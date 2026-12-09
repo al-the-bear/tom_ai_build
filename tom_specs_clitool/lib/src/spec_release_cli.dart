@@ -3,9 +3,11 @@
 /// folder (`tom_specs_release_cycles.md` §RCY-FLD-CRE, §RCY-FLD-INI), and
 /// `:spec-round-end`, the end of a review round: the round change report,
 /// then the release change marks removed (`tom_specs_release_cycles.md`
-/// §RCY-MRK-RND).
+/// §RCY-MRK-RND), and `:spec-section-history`, one section's history
+/// through a release from its round reports.
 ///
-/// The decisions are the runtime's `createReleaseFolder` and `roundEnd`;
+/// The decisions are the runtime's `createReleaseFolder`, `roundEnd` and
+/// `sectionHistory`;
 /// this file reads the folders (the round start through `git show`) and
 /// writes the results. Every path is an argument: the
 /// command assumes no layout (`tom_specs_release_cycles.md` §RCY-FLD-ARG). In the base folder it reads the
@@ -1213,4 +1215,271 @@ void _writeAtomic(String path, String text) {
   final tmp = File('$path.tmp');
   tmp.writeAsStringSync(text, flush: true);
   tmp.renameSync(path);
+}
+
+// ---------------------------------------------------------------------------
+// :spec-section-history
+// ---------------------------------------------------------------------------
+
+/// `:spec-section-history` `--release <folder> --section <path> --out <file>`
+/// `[--reports <file>…] [--document <name>] [--if-stale] [--json]`.
+ArgParser specSectionHistoryParser() => ArgParser()
+  ..addOption(
+    'release',
+    help:
+        'The release folder: its round reports (every *.change-report.md '
+        'below it of kind round) are read, its documents/ name the section '
+        'as it is now.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'section',
+    help:
+        "The section: a document path, the root's section id first "
+        '(SBP/requirements/FRE-REQU-LST-1).',
+    valueHelp: 'path',
+  )
+  ..addOption(
+    'out',
+    help: 'The Markdown file the history is written to.',
+    valueHelp: 'file',
+  )
+  ..addMultiOption(
+    'reports',
+    help:
+        'The round reports to read instead of those below --release; '
+        'repeatable.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'document',
+    help: 'Only the changed sections of this document (its file name).',
+    valueHelp: 'name',
+  )
+  ..addFlag(
+    'if-stale',
+    help:
+        'Write only when --out is missing or older than the newest report '
+        'read; else answer fresh.',
+    negatable: false,
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _sectionHistoryUsage =
+    'spec-section-history --release <folder> --section <path> --out <file>';
+
+/// `:spec-section-history`: one section's history through a release, from
+/// its round change reports (`tom_specs_release_cycles.md` §RCY-MRK-RND).
+///
+/// Exit codes: `0` written, fresh (`--if-stale`) or no history; `2` a usage
+/// error or a refusal.
+Future<int> runSpecSectionHistory(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  final parser = specSectionHistoryParser();
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$_sectionHistoryUsage [options]')
+        ..writeln()
+        ..writeln(
+          "Write one section's history through a release: the section as it "
+          "stood at the release's base with every change of the release "
+          'marked, then round by round as the round change reports hold it.',
+        )
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    return _sectionHistory(r, o);
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$_sectionHistoryUsage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+int _sectionHistory(ArgResults r, StringSink o) {
+  final section = _required(r, 'section');
+  final outPath = _required(r, 'out');
+  final release = r.option('release');
+  final given = r.multiOption('reports');
+  final json = r.flag('json');
+  if (release == null && given.isEmpty) {
+    throw const _UsageError('--release or --reports is required');
+  }
+  if (release != null && !Directory(release).existsSync()) {
+    throw _UsageError('no such folder: $release');
+  }
+
+  // The reports: given, or every round report below the release folder.
+  final files = given.isNotEmpty
+      ? [for (final f in given) p.normalize(f)]
+      : (Directory(release!)
+            .listSync(recursive: true)
+            .whereType<File>()
+            .map((f) => p.normalize(f.path))
+            .where((f) => f.endsWith('.change-report.md'))
+            .toList()
+          ..sort());
+  for (final f in files) {
+    if (!File(f).existsSync()) throw _UsageError('no such file: $f');
+  }
+  final resolver = tomSpecsSchemaResolver();
+  final read = <(String, SpecChangeReport)>[];
+  for (final f in files) {
+    final name = release == null ? f : p.relative(f, from: release);
+    try {
+      final report = SpecChangeReport.read(
+        File(f).readAsStringSync(),
+        name,
+        schemas: resolver,
+      );
+      // Found below the release, only its round reports count; given, a
+      // report of another kind is refused by the history.
+      if (given.isEmpty && report.kind != 'round') continue;
+      read.add((f, report));
+    } on SpecSectionHistoryRefusal catch (x) {
+      throw _Refused({'refused': x.toJson()}, x.message);
+    }
+  }
+
+  // Ordered by their end commits, ties (and commits git does not know) by
+  // path: a report before another whose end commit descends from its own.
+  final cwd = release ?? p.dirname(p.absolute(files.first));
+  final ancestry = <String, bool>{};
+  bool before(String a, String b) => ancestry.putIfAbsent(
+    '$a $b',
+    () =>
+        a != b &&
+        Process.runSync('git', [
+              'merge-base',
+              '--is-ancestor',
+              a,
+              b,
+            ], workingDirectory: cwd).exitCode ==
+            0,
+  );
+  final ordered = <(String, SpecChangeReport)>[];
+  for (final entry in read) {
+    var at = ordered.length;
+    for (var k = 0; k < ordered.length; k++) {
+      final other = ordered[k].$2;
+      final a = entry.$2.toCommit ?? '', b = other.toCommit ?? '';
+      if (a.isNotEmpty && b.isNotEmpty && before(a, b)) {
+        at = k;
+        break;
+      }
+    }
+    ordered.insert(at, entry);
+  }
+
+  // Fresh: the file is there and no report is newer.
+  final outFile = File(outPath);
+  if (r.flag('if-stale') && outFile.existsSync() && ordered.isNotEmpty) {
+    final newest = ordered
+        .map((e) => File(e.$1).lastModifiedSync())
+        .reduce((a, b) => a.isAfter(b) ? a : b);
+    if (!outFile.lastModifiedSync().isBefore(newest)) {
+      if (json) {
+        o.writeln(jsonEncode({'fresh': true, 'file': outPath}));
+      } else {
+        o.writeln('fresh: $outPath');
+      }
+      return 0;
+    }
+  }
+
+  // The section's chain as the release's documents hold it now.
+  String? chain;
+  if (release != null) {
+    final docsDir = Directory(p.join(release, 'documents'));
+    if (docsDir.existsSync()) {
+      final now = <String, SpecDocument>{
+        for (final f
+            in docsDir
+                .listSync()
+                .whereType<File>()
+                .where((f) => f.path.endsWith('.tomspecs.yaml'))
+                .toList()
+              ..sort((a, b) => a.path.compareTo(b.path)))
+          p.basename(f.path): _decodeText(
+            f.path,
+            f.readAsStringSync(),
+          ).document,
+      };
+      try {
+        final set = SpecDocumentSet.fromFragments(somSpecModel, now);
+        final root = SpecReflection(
+          somSpecModel,
+        ).rootForSegment(section.split('/').first);
+        final name = root == null ? null : set.nameOf(root.type);
+        final doc = name == null ? null : set[name];
+        if (doc != null && doc.hasValuesUnder(section)) {
+          chain = specSectionChain(somSpecModel, doc, section);
+        }
+      } on SpecDocumentSetError catch (x) {
+        throw _Refused({
+          'refused': {'code': 'documents', 'set': x.toJson()},
+        }, 'the documents of $release do not form a set: ${x.message}');
+      }
+    }
+  }
+
+  final SpecSectionHistory history;
+  try {
+    history = sectionHistory(
+      [for (final (_, rep) in ordered) rep],
+      section: section,
+      chain: chain,
+      document: r.option('document'),
+    );
+  } on SpecSectionHistoryRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  }
+  if (!history.hasHistory) {
+    if (json) {
+      o.writeln(jsonEncode({...history.toJson(), 'written': null}));
+    } else {
+      o.writeln('noHistory: no round report of the release holds $section');
+    }
+    return 0;
+  }
+  outFile.parent.createSync(recursive: true);
+  _writeAtomic(outPath, history.markdown!);
+  if (json) {
+    o.writeln(jsonEncode({...history.toJson(), 'written': outPath}));
+  } else {
+    o.writeln(
+      'section history of ${history.chain}: '
+      '${history.rounds.length} round(s) of ${history.reports.length} '
+      'report(s) → $outPath',
+    );
+  }
+  return 0;
 }

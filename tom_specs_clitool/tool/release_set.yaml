@@ -105,7 +105,16 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift: {}
+unpublished_drift:
+  tom_som_dart_runtime: >-
+    Since 1.19.1: a section's history from a release's round reports
+    (04_rcy6: SpecChangeReport.read, sectionHistory, specSectionChain,
+    specListItemSectionId, releaseChangeMarksOf, conflictBlocksOf). Published
+    with the runtime group's next release (04_rcy9).
+  tom_specs_clitool: >-
+    Since 0.22.0: :spec-section-history writes a section's history through a
+    release from its round reports (04_rcy6). Published with the runtime
+    group's next release (04_rcy9).
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}

@@ -283,6 +283,21 @@ final List<CorpusGuardedEnum> _guarded = [
         '§RCY-MRK-RND): every refusal of roundEnd has a case',
   ),
   CorpusGuardedEnum(
+    enumName: 'SpecSectionHistoryRefusalCode',
+    declared: _wire(SpecSectionHistoryRefusalCode.values),
+    corpusFile: 'section_history_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        ..._refusedCodes(k['expect']),
+    },
+    why:
+        'a section\'s history from a release\'s round reports '
+        '(`tom_specs_release_cycles.md` §RCY-MRK-HIS): every refusal of '
+        'SpecChangeReport.read and sectionHistory has a case',
+  ),
+  CorpusGuardedEnum(
     enumName: 'SpecVersionChangeKind',
     declared: _wire(SpecVersionChangeKind.values),
     corpusFile: 'round_end_cases.json',

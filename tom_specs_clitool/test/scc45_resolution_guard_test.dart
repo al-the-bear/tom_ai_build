@@ -64,7 +64,13 @@ const _ownedPrefix = 'tom_';
 /// that stops describing a frozen lock. Keep the map rather than removing it:
 /// re-deriving the shape under time pressure is how an exemption gets added
 /// without an owner.
-const Map<String, String> _frozenLockExceptions = <String, String>{};
+const Map<String, String> _frozenLockExceptions = <String, String>{
+  // tom_analyzer_shared 0.14.0 is published, but tom_d4rt_generator (path
+  // dependency here) still declares ^0.13.0: a constraint outside this repo
+  // holds the lock.
+  'tom_spec_engine':
+      'd4rt/genanalyzer1_alif-d4rt-generator-tom-analyzer-shared-0-14',
+};
 
 /// A range of cached versions of one package that no lock here can take.
 class _HeldBack {

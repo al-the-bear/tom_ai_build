@@ -1,4 +1,4 @@
-# The release tools: `tomspecs :spec-release-create` and `:spec-round-end`
+# The release tools: `tomspecs :spec-release-create`, `:spec-round-end` and `:spec-section-history`
 
 The release tools work on a product's **release folders**: one folder per
 release, each holding the release's own copy of the specification and its
@@ -11,6 +11,7 @@ release folder is, and why it is created the way it is, is decided in
 dart pub global activate tom_specs_clitool
 dart pub global run tom_specs_clitool:tomspecs :spec-release-create <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-round-end <options>
+dart pub global run tom_specs_clitool:tomspecs :spec-section-history <options>
 ```
 
 Inside this repository, `dart run tom_specs_clitool:tomspecs` from the
@@ -27,8 +28,10 @@ paths.
 | --- | --- | --- |
 | `:spec-release-create` | `--to <folder> --version <version> --kind <kind> [--from <folder>] [--product <product>] [--line <line>] [--releases <dir>] [--stage-folder <dir>] [--dry-run] [--json]` | Creates a release folder from its base release's folder; see [Creating a release folder](#creating-a-release-folder). |
 | `:spec-round-end` | `--release <folder> --from-commit <commit> --out <step folder> [--round <n>] [--step <step>] [--prm <file>] [--report-only] [--stage-folder <dir>] [--expected-revision <file>=<revision>]... [--dry-run] [--json]` | Ends a review round: the round change report, then the release change marks removed; see [Ending a review round](#ending-a-review-round). |
+| `:spec-section-history` | `--release <folder> --section <path> --out <file> [--reports <file>]... [--document <name>] [--if-stale] [--json]` | Writes one section's history through the release from its round reports; see [A section's history](#a-sections-history). |
 
-Exit codes: `0` done (or a dry run), `2` a usage error or a refusal. With
+Exit codes: `0` done (or a dry run, a fresh history, no history), `2` a
+usage error or a refusal. With
 `--json` a refusal is printed as `{"refused": {"code": …}}`.
 
 ## Creating a release folder
@@ -226,3 +229,81 @@ The decisions are the runtime's `roundEnd` and `compareSpecVersions`
 (`tom_som_dart_runtime`, `lib/src/release/spec_round_end.dart` and
 `spec_version_compare.dart`); this command reads the documents, validates
 and writes around them.
+
+## A section's history
+
+```bash
+tomspecs :spec-section-history \
+  --release products/tom_uam/releases/1.2.0 \
+  --section SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1 \
+  --out ~/.cache/tom/history/FRE-REQU-1.md \
+  --if-stale
+```
+
+One section's history through a release, read from the release's round
+change reports (`tom_specs_release_cycles.md` §RCY-MRK-RND; the report
+format, `tom_specs_change_report.md`). It is a view, generated on demand:
+the VS Code extension keeps the file in a cache outside git and opens it from
+the MD Browser's badge on a heading's change ids; the command takes the path
+it is given and assumes no place for it.
+
+### What the history reads
+
+- The round reports: every `*.change-report.md` below `--release` whose
+  embedded section says `kind: round` (a `base-to-release` report is passed
+  over), or the files of `--reports` (repeatable; a report of another kind
+  is refused). Each is read through its embedded section, checked against
+  `change-report/1.0`, and its changed sections as they stood at the round's
+  start and end. Only one release's reports are read: history across
+  releases is not this command's.
+- The order: by the reports' recorded end commits, a report before one
+  whose end commit descends from its own (`git merge-base --is-ancestor`, in
+  the release folder's repository); ties, and commits git does not know, by
+  the reports' paths.
+- The section: `--section`, a document path with the root's section id
+  first, as the other commands take it. With `--release`, the release's
+  `documents/` name the section as it is now: its section-id chain, which a
+  move keeps — so the history follows the section, not whichever section
+  holds the path today. A rename of its section id is recorded in the
+  reports (an `itemId` change) and followed too. Without documents (only
+  `--reports`), the section is found by its path in the newest report
+  holding it, then by its chain. `--document` keeps the changed sections of
+  one document (its file name).
+
+### What the history writes
+
+`--out`, one Markdown document:
+
+| Part | What it holds |
+| --- | --- |
+| The header | The product and version, the document, the section's path and section-id chain, the reports read (`round (report)`), the newest end commit (so a caller can tell a stale file) and the rounds that changed the section. |
+| *Through the Release* | The section as it stood at the release's base — the start of the earliest round that changed it — with every change of the release marked (`{++ ++}`, `{-- --}`, `{~~ ~> ~~}`), each mark naming the change items of the round marks it overlaps (`{#CHI-ITEM-3,CHI-ITEM-5}`; a change no round marked names none). Compared line by line and, within a changed line, word by word; an item that was a row of its list's table at the base is shown as its own section. Then the conflict blocks of take-ins as the rounds recorded them, and the removal, when a round removed the section. |
+| *Round by Round* | Each round that changed the section: its report, step, the two commits, the section's path then, its change items, its changes with the unattributed ones flagged, and the section as the report holds it at the round's end, with all its markers (as it stood, for the round that removed it). |
+
+A section shown inside the history has its heading as a `**Heading:**` line
+and no anchors: the history's own headings frame it.
+
+`--if-stale` writes only when `--out` is missing or older than the newest
+report read, and otherwise answers `fresh` (exit `0`). A section no report
+holds answers `noHistory` (exit `0`) and writes nothing. `--json` prints the
+result: `section`, `document`, `chain`, `reports`, `newestCommit`, `rounds`
+(each with its report, round, step, commits, path, chain, change items,
+unattributed count, `added`, `removed`), `noHistory` and `written`; or
+`{"fresh": true, "file": …}`.
+
+### What the history refuses
+
+Every refusal exits `2` and writes nothing.
+
+| Code | When |
+| --- | --- |
+| `reportInvalid` | A report has no `CHANGES` block, its block does not read, or it fails `change-report/1.0`. |
+| `notRound` | A report given with `--reports` is no round report. |
+| `mixedReleases` | The reports are of more than one release. |
+| `documents` | The release's `documents/` do not form a document set. |
+| `notEditable`, `noRoot`, `unreadable` | A document of `documents/` may not be read. |
+
+The decisions are the runtime's `SpecChangeReport.read`, `sectionHistory`
+and `specSectionChain` (`tom_som_dart_runtime`,
+`lib/src/release/spec_section_history.dart` and `spec_round_end.dart`); this
+command finds, orders and reads the reports and writes the file.

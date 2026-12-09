@@ -724,6 +724,29 @@ bool _isProseAt(SpecSchemaView? view, String pointer, {required bool keyed}) {
   return v?.isProse ?? false;
 }
 
+/// The section-id chain of the section [section] of [document] (a document
+/// of [model]) as a round report names a changed section
+/// ([SpecRoundChange.chain]): the ids of the headings of the document's
+/// rendition above it and its own, an item without a heading of its own
+/// adding its section id. Null when no root of [model] has [section]'s first
+/// segment.
+String? specSectionChain(
+  SpecModel model,
+  SpecDocument document,
+  String section,
+) {
+  final refl = SpecReflection(model);
+  final root = refl.rootForSegment(section.split('/').first);
+  if (root == null) return null;
+  final view = document.isEmpty
+      ? null
+      : SpecDocumentMarkdown(model, document).exportRootWithMap(root);
+  return _Chunks(
+    view,
+    refl.rootSegment(root),
+  ).chain(section, specListItemSectionId(model, document, section));
+}
+
 /// A document's rendition cut into its sections' parts.
 class _Chunks {
   _Chunks(this.rendition, this.rootSegment)

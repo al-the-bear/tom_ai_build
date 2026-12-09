@@ -128,6 +128,7 @@ export 'src/release/spec_release.dart';
 export 'src/release/spec_release_checks.dart';
 export 'src/release/spec_release_folder.dart';
 export 'src/release/spec_round_end.dart';
+export 'src/release/spec_section_history.dart';
 export 'src/release/spec_version_compare.dart';
 export 'src/spec_query.dart';
 export 'src/spec_section_id.dart';

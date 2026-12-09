@@ -1598,3 +1598,107 @@ exceptions:
       exist in the Dart and TypeScript runtimes (04_rcy5), both replaying
       `corpus/round_end_cases.json`; the other planes port it in
       14_rcy2_alfj-embedded-sections-prm-checks-change-marks.
+
+  - token: conflictBlocksOf
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a section's history from a release's round reports
+      (`tom_specs_release_cycles.md` §RCY-MRK-HIS; `tom_specs_change_report.md`):
+      the text readers `releaseChangeMarksOf` and `conflictBlocksOf`,
+      `SpecChangeReport.read` and `sectionHistory` (its result's
+      `newestCommit` and `noHistory`, its refusal codes `reportInvalid`,
+      `notRound`, `mixedReleases`) exist in the Dart and TypeScript runtimes
+      (04_rcy6), both replaying `corpus/section_history_cases.json`; the
+      other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: mixedReleases
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a section's history from a release's round reports
+      (`tom_specs_release_cycles.md` §RCY-MRK-HIS; `tom_specs_change_report.md`):
+      the text readers `releaseChangeMarksOf` and `conflictBlocksOf`,
+      `SpecChangeReport.read` and `sectionHistory` (its result's
+      `newestCommit` and `noHistory`, its refusal codes `reportInvalid`,
+      `notRound`, `mixedReleases`) exist in the Dart and TypeScript runtimes
+      (04_rcy6), both replaying `corpus/section_history_cases.json`; the
+      other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: newestCommit
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a section's history from a release's round reports
+      (`tom_specs_release_cycles.md` §RCY-MRK-HIS; `tom_specs_change_report.md`):
+      the text readers `releaseChangeMarksOf` and `conflictBlocksOf`,
+      `SpecChangeReport.read` and `sectionHistory` (its result's
+      `newestCommit` and `noHistory`, its refusal codes `reportInvalid`,
+      `notRound`, `mixedReleases`) exist in the Dart and TypeScript runtimes
+      (04_rcy6), both replaying `corpus/section_history_cases.json`; the
+      other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: noHistory
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a section's history from a release's round reports
+      (`tom_specs_release_cycles.md` §RCY-MRK-HIS; `tom_specs_change_report.md`):
+      the text readers `releaseChangeMarksOf` and `conflictBlocksOf`,
+      `SpecChangeReport.read` and `sectionHistory` (its result's
+      `newestCommit` and `noHistory`, its refusal codes `reportInvalid`,
+      `notRound`, `mixedReleases`) exist in the Dart and TypeScript runtimes
+      (04_rcy6), both replaying `corpus/section_history_cases.json`; the
+      other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: notRound
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a section's history from a release's round reports
+      (`tom_specs_release_cycles.md` §RCY-MRK-HIS; `tom_specs_change_report.md`):
+      the text readers `releaseChangeMarksOf` and `conflictBlocksOf`,
+      `SpecChangeReport.read` and `sectionHistory` (its result's
+      `newestCommit` and `noHistory`, its refusal codes `reportInvalid`,
+      `notRound`, `mixedReleases`) exist in the Dart and TypeScript runtimes
+      (04_rcy6), both replaying `corpus/section_history_cases.json`; the
+      other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: releaseChangeMarksOf
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a section's history from a release's round reports
+      (`tom_specs_release_cycles.md` §RCY-MRK-HIS; `tom_specs_change_report.md`):
+      the text readers `releaseChangeMarksOf` and `conflictBlocksOf`,
+      `SpecChangeReport.read` and `sectionHistory` (its result's
+      `newestCommit` and `noHistory`, its refusal codes `reportInvalid`,
+      `notRound`, `mixedReleases`) exist in the Dart and TypeScript runtimes
+      (04_rcy6), both replaying `corpus/section_history_cases.json`; the
+      other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: reportInvalid
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a section's history from a release's round reports
+      (`tom_specs_release_cycles.md` §RCY-MRK-HIS; `tom_specs_change_report.md`):
+      the text readers `releaseChangeMarksOf` and `conflictBlocksOf`,
+      `SpecChangeReport.read` and `sectionHistory` (its result's
+      `newestCommit` and `noHistory`, its refusal codes `reportInvalid`,
+      `notRound`, `mixedReleases`) exist in the Dart and TypeScript runtimes
+      (04_rcy6), both replaying `corpus/section_history_cases.json`; the
+      other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: sectionHistory
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a section's history from a release's round reports
+      (`tom_specs_release_cycles.md` §RCY-MRK-HIS; `tom_specs_change_report.md`):
+      the text readers `releaseChangeMarksOf` and `conflictBlocksOf`,
+      `SpecChangeReport.read` and `sectionHistory` (its result's
+      `newestCommit` and `noHistory`, its refusal codes `reportInvalid`,
+      `notRound`, `mixedReleases`) exist in the Dart and TypeScript runtimes
+      (04_rcy6), both replaying `corpus/section_history_cases.json`; the
+      other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.

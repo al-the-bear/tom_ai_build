@@ -2664,6 +2664,73 @@ String acceptReleaseChangesText(String value) =>
 /// release's) — the text a writer of the release compares its own with.
 String releaseCleanText(String value) => _decideWhere(value, (m) => m.release);
 
+/// One release change mark of a text (SOM §11.9.3), as
+/// [releaseChangeMarksOf] reads it.
+class SpecReleaseChangeMark {
+  /// An insertion, a deletion or a substitution.
+  final SpecMarkKind kind;
+
+  /// The text the mark removes: a deletion's text, a substitution's old
+  /// text; empty for an insertion.
+  final String removed;
+
+  /// The text the mark adds: an insertion's text, a substitution's new
+  /// text; empty for a deletion.
+  final String added;
+
+  /// The change items its token names, as written.
+  final List<String> changeItems;
+
+  /// Creates a mark.
+  const SpecReleaseChangeMark(
+    this.kind,
+    this.removed,
+    this.added,
+    this.changeItems,
+  );
+
+  /// The canonical JSON form.
+  Map<String, Object?> toJson() => {
+    'kind': kind.name,
+    'removed': removed,
+    'added': added,
+    'changeItems': changeItems,
+  };
+}
+
+/// The release change marks of [value], in order: every insert, delete or
+/// substitute mark followed by a change-item token (SOM §11.9.3). Marks in
+/// code and malformed marks are not read.
+List<SpecReleaseChangeMark> releaseChangeMarksOf(String value) {
+  if (!value.contains('{#')) return const [];
+  return [
+    for (final m in _parse(value).marks)
+      if (m.release)
+        SpecReleaseChangeMark(
+          m.kind,
+          m.kind == SpecMarkKind.insertion ? '' : m.text,
+          switch (m.kind) {
+            SpecMarkKind.insertion => m.text,
+            SpecMarkKind.substitution => m.newText ?? '',
+            _ => '',
+          },
+          m.changeItems,
+        ),
+  ];
+}
+
+/// The conflict blocks of [value] (SOM §11.9.8), in order, each its lines
+/// as written joined by line breaks.
+List<String> conflictBlocksOf(String value) {
+  if (!value.contains('X-')) return const [];
+  final p = _parse(value);
+  return [
+    for (final b in p.blocks)
+      if (b.kind == SpecReviewAnnotationKind.conflict)
+        p.lines.sublist(b.start, b.end + 1).join('\n'),
+  ];
+}
+
 /// [value] as the round began: every release change mark rejected, every
 /// review mark left as written (SOM §11.9.3, the value's round original).
 String rejectReleaseChangesText(String value) =>

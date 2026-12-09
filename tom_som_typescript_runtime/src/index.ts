@@ -370,6 +370,9 @@ export {
   formatChangeToken,
   removeAnnotationBlocksText,
   replaceAnnotationBlocksText,
+  SpecReleaseChangeMark,
+  releaseChangeMarksOf,
+  conflictBlocksOf,
 } from './spec_review_annotations';
 export type {
   SpecReviewAnnotationKindValue,
@@ -680,6 +683,7 @@ export {
   diffEmbeddedValues,
   embeddedValuesEqual,
   specListOfItem,
+  specListItemSectionId,
 } from './release/spec_version_compare';
 export type {
   SpecCompareViewValue,
@@ -698,5 +702,21 @@ export {
   SpecRoundEnd,
   specRoundEndRelease,
   roundEnd,
+  specSectionChain,
 } from './release/spec_round_end';
 export type { SpecRoundEndRefusalCodeValue, RoundEndOptions } from './release/spec_round_end';
+// one section's history through a release, read from its round change
+// reports (tom_specs_release_cycles.md §RCY-MRK-RND)
+export {
+  SpecSectionHistoryRefusalCode,
+  SpecSectionHistoryRefusal,
+  SpecChangeReportSection,
+  SpecChangeReport,
+  SpecSectionRound,
+  SpecSectionHistory,
+  sectionHistory,
+} from './release/spec_section_history';
+export type {
+  SpecSectionHistoryRefusalCodeValue,
+  SectionHistoryOptions,
+} from './release/spec_section_history';

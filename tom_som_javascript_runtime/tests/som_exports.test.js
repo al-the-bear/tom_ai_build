@@ -225,6 +225,22 @@ const PENDING_PARITY = new Set([
   'SpecRoundEnd',
   'specRoundEndRelease',
   'roundEnd',
+  'specListItemSectionId',
+  'specSectionChain',
+  // A section's history from a release's round reports
+  // (tom_specs_release_cycles.md §RCY-MRK-HIS): the text readers in
+  // spec_review_annotations.ts and release/spec_section_history.ts — ported by
+  // 14_rcy3_alfj-round-end-section-history-diff-merge.
+  'SpecReleaseChangeMark',
+  'releaseChangeMarksOf',
+  'conflictBlocksOf',
+  'SpecSectionHistoryRefusalCode',
+  'SpecSectionHistoryRefusal',
+  'SpecChangeReportSection',
+  'SpecChangeReport',
+  'SpecSectionRound',
+  'SpecSectionHistory',
+  'sectionHistory',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

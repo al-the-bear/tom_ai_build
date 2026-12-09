@@ -44,6 +44,7 @@ import {
   SpecVersionValueKind,
   compareSpecVersions,
   diffEmbeddedValues,
+  specListItemSectionId,
   specListOfItem,
   specRoundOriginalText,
 } from './spec_version_compare';
@@ -782,6 +783,30 @@ function _isProseAt(view: SpecSchemaView | null, pointer: string, keyed: boolean
 const _HEADING_ID = /<!--\[([^\]]+)\]/;
 const _HASHES = /^(#+) /;
 const _DIV = /^<div class="heading([0-9]+)"/;
+
+/**
+ * The section-id chain of the section `section` of `document` (a document of
+ * `model`) as a round report names a changed section
+ * ({@link SpecRoundChange.chain}): the ids of the headings of the document's
+ * rendition above it and its own, an item without a heading of its own adding
+ * its section id. Null when no root of `model` has `section`'s first segment.
+ */
+export function specSectionChain(
+  model: SpecModel,
+  document: SpecDocument,
+  section: string,
+): string | null {
+  const refl = new SpecReflection(model);
+  const root = refl.rootForSegment(section.split('/')[0]);
+  if (root === null) return null;
+  const view = document.isEmpty
+    ? null
+    : new SpecDocumentMarkdown(model, document).exportRootWithMap(root);
+  return new _Chunks(view, refl.rootSegment(root)).chain(
+    section,
+    specListItemSectionId(model, document, section),
+  );
+}
 
 /** A document's rendition cut into its sections' parts. */
 class _Chunks {

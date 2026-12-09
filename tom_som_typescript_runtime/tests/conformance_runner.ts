@@ -57,7 +57,13 @@
  *     `tom_specs_release_cycles.md` §RCY-MRK-RND): `compareSpecVersions`, the
  *     views, `diffEmbeddedValues` and `roundEnd` with its change report, with
  *     the log `golden/round_end/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_ROUND_END=1` rewrites it).
+ *     (`UPDATE_ROUND_END=1` rewrites it);
+ *   * a section's history (`section_history_cases.json`,
+ *     `tom_specs_release_cycles.md` §RCY-MRK-RND): `releaseChangeMarksOf`,
+ *     `conflictBlocksOf`, `SpecChangeReport.read` and `sectionHistory` with
+ *     its history document, with the log
+ *     `golden/section_history/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_SECTION_HISTORY=1` rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -190,6 +196,7 @@ import { runReleaseTier } from './release_case_runner';
 import { runChangeMarksTier } from './change_mark_case_runner';
 import { runReleaseFolderTier } from './release_folder_case_runner';
 import { runRoundEndTier } from './round_end_case_runner';
+import { runSectionHistoryTier } from './section_history_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4469,6 +4476,11 @@ export function main(): number {
   // round_end_cases.json, and the log golden/round_end/typescript.log,
   // byte-equal to golden/round_end/dart.log.
   runRoundEndTier(_check);
+  // A section's history (tom_specs_release_cycles.md §RCY-MRK-RND):
+  // section_history_cases.json, and the log
+  // golden/section_history/typescript.log, byte-equal to
+  // golden/section_history/dart.log.
+  runSectionHistoryTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

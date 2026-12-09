@@ -480,7 +480,10 @@ round.
 A section's history inside one release is generated from the round reports on
 demand: the section as it stood at the base with every change of the release
 marked, conflicts from take-ins included, and below it the changes round by
-round, each with its round, step and change items. It is generated, not kept.
+round, each with its round, step and change items. It is generated, not kept:
+`tomspecs :spec-section-history` writes it (`tom_specs_clitool`'s
+`doc/release_tools.md`), following the section by its section-id chain, which
+a move keeps, and through the renames the reports record.
 
 ### RCY-MRK-BND Bounds
 

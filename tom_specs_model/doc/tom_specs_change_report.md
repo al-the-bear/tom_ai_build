@@ -33,6 +33,15 @@ them.
 Both use the same DocSpecs schema and the same embedded schema; the kind is
 the first field of both.
 
+A release's round reports are read back as its history: `tomspecs
+:spec-section-history` follows one section through them (by its path and
+its section-id chain, the `chain` each changed section and change records)
+and writes the section at the release's base with every change of the
+release marked, then round by round (`tom_specs_clitool`'s
+`doc/release_tools.md`). It reads the embedded section and the changed
+sections' parts as they stood and stand, so those are the report's contract
+with its readers as much as with the gate.
+
 ---
 
 ## CRP-FIL The File

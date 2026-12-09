@@ -737,6 +737,19 @@ int _byDepth(String a, String b) {
 
 /// The section ids of list items: stored, else the positional id the list's
 /// `@SectionIdPattern` gives (as the rendition writes it), else the path.
+/// The section id of the list item [itemPath] of [doc] (a document of
+/// [model]): its stored id, else the one its list's pattern gives its
+/// position; null when the path names no list item of the model.
+String? specListItemSectionId(
+  SpecModel model,
+  SpecDocument doc,
+  String itemPath,
+) {
+  final m = RegExp(r'^(.*)-([0-9]+)$').firstMatch(itemPath);
+  if (m == null) return null;
+  return _ItemIds(model).of(doc, m.group(1)!, itemPath, int.parse(m.group(2)!));
+}
+
 class _ItemIds {
   _ItemIds(this.model) : refl = model == null ? null : SpecReflection(model);
 

@@ -556,6 +556,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecRoundEnd,
   ),
   _tool(
+    'spec-section-history',
+    "Write one section's history through a release from its round reports",
+    specSectionHistoryParser,
+    runSpecSectionHistory,
+  ),
+  _tool(
     'md-links',
     'List the links of Markdown files, the ones that do not resolve marked',
     mdLinksParser,

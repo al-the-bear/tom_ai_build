@@ -48,7 +48,7 @@ dependencies:
   # named by its dependency closure, so no run deletes a bundle another links
   # against. This CLI uses only GroupedPackageBundleBuilder and the embedder
   # lookups, which 0.13.0's cache API changes leave as they are.
-  tom_analyzer_shared: ^0.13.0
+  tom_analyzer_shared: ^0.14.0
   # Co-developed release-set siblings, resolved by path locally via
   # pubspec_overrides.yaml (excluded from publish); the published package uses
   # these hosted constraints.

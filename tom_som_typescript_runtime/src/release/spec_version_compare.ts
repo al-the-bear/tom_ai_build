@@ -795,6 +795,21 @@ function _readEmbedded(text: string): { value: unknown } | null {
 }
 
 /**
+ * The section id of the list item `itemPath` of `doc` (a document of
+ * `model`): its stored id, else the one its list's pattern gives its
+ * position; null when the path names no list item of the model.
+ */
+export function specListItemSectionId(
+  model: SpecModel,
+  doc: SpecDocument,
+  itemPath: string,
+): string | null {
+  const m = /^(.*)-([0-9]+)$/.exec(itemPath);
+  if (m === null) return null;
+  return new _ItemIds(model).of(doc, m[1], itemPath, parseInt(m[2], 10));
+}
+
+/**
  * The section ids of list items: stored, else the positional id the list's
  * `@SectionIdPattern` gives (as the rendition writes it), else the path.
  */

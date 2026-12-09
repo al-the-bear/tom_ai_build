@@ -2679,6 +2679,79 @@ export function releaseCleanText(value: string): string {
 }
 
 /**
+ * One release change mark of a text (SOM §11.9.3), as
+ * {@link releaseChangeMarksOf} reads it.
+ */
+export class SpecReleaseChangeMark {
+  constructor(
+    /** An insertion, a deletion or a substitution. */
+    readonly kind: SpecMarkKindValue,
+    /**
+     * The text the mark removes: a deletion's text, a substitution's old
+     * text; empty for an insertion.
+     */
+    readonly removed: string,
+    /**
+     * The text the mark adds: an insertion's text, a substitution's new text;
+     * empty for a deletion.
+     */
+    readonly added: string,
+    /** The change items its token names, as written. */
+    readonly changeItems: readonly string[],
+  ) {}
+
+  /** The canonical JSON form. */
+  toJson(): Record<string, unknown> {
+    return {
+      kind: this.kind,
+      removed: this.removed,
+      added: this.added,
+      changeItems: [...this.changeItems],
+    };
+  }
+}
+
+/**
+ * The release change marks of `value`, in order: every insert, delete or
+ * substitute mark followed by a change-item token (SOM §11.9.3). Marks in code
+ * and malformed marks are not read.
+ */
+export function releaseChangeMarksOf(value: string): SpecReleaseChangeMark[] {
+  if (!value.includes('{#')) return [];
+  const out: SpecReleaseChangeMark[] = [];
+  for (const m of _parse(value).marks) {
+    if (!m.release) continue;
+    const added =
+      m.kind === SpecMarkKind.INSERTION
+        ? m.text
+        : m.kind === SpecMarkKind.SUBSTITUTION
+          ? (m.newText ?? '')
+          : '';
+    out.push(
+      new SpecReleaseChangeMark(
+        m.kind,
+        m.kind === SpecMarkKind.INSERTION ? '' : m.text,
+        added,
+        [...m.changeItems],
+      ),
+    );
+  }
+  return out;
+}
+
+/**
+ * The conflict blocks of `value` (SOM §11.9.8), in order, each its lines as
+ * written joined by line breaks.
+ */
+export function conflictBlocksOf(value: string): string[] {
+  if (!value.includes('X-')) return [];
+  const p = _parse(value);
+  return p.blocks
+    .filter((b) => b.kind === SpecReviewAnnotationKind.CONFLICT)
+    .map((b) => p.lines.slice(b.start, b.end + 1).join('\n'));
+}
+
+/**
  * `value` as the round began: every release change mark rejected, every review
  * mark left as written (SOM §11.9.3, the value's round original).
  */

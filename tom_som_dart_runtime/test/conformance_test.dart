@@ -28,6 +28,7 @@ import 'reading_view_markdown_import_cases.dart';
 import 'release_case_runner.dart';
 import 'release_folder_case_runner.dart';
 import 'round_end_case_runner.dart';
+import 'section_history_case_runner.dart';
 import 'strip_case_runner.dart';
 
 void main() {
@@ -2145,6 +2146,12 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_ROUND_END'] == '1',
   );
+
+  // `UPDATE_SECTION_HISTORY=1` rewrites this tier's files alone.
+  _sectionHistoryGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_SECTION_HISTORY'] == '1',
+  );
 }
 
 /// `round_end_cases.json` (the end of a review round,
@@ -2251,6 +2258,83 @@ void _roundEndGroup(Directory corpusDir, bool update) {
 
     test('the log equals golden/round_end/dart.log', () {
       expect(roundEndLog(onDisk()), golden.readAsStringSync());
+    });
+  });
+}
+
+/// `section_history_cases.json` (a section's history from a release's round
+/// reports, `tom_specs_release_cycles.md` §RCY-MRK-RND): the case file the
+/// builder writes (`UPDATE_CORPUS=1`, or `UPDATE_SECTION_HISTORY=1` for this
+/// tier alone) — the reports from the change-marks tier's model and document
+/// and the release tier's release document —, every case replayed to its
+/// `expect`, and the log equal to `golden/section_history/dart.log` (the
+/// TypeScript runtime writes `typescript.log`, which must equal it).
+void _sectionHistoryGroup(Directory corpusDir, bool update) {
+  group('section_history_cases.json (a section\'s history, '
+      '`tom_specs_release_cycles.md` §RCY-MRK-RND)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/section_history_cases.json');
+    final golden = File('$corpus/../golden/section_history/dart.log');
+    ChangeMarksContext context() => ChangeMarksContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/change_marks.meta.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      final cases = buildSectionHistoryCases(context());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          sectionHistoryLog(
+            (cases['cases'] as List).cast<Map<String, dynamic>>(),
+          ),
+        );
+    });
+
+    Map<String, dynamic> onDisk() =>
+        jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    List<Map<String, dynamic>> cases() =>
+        (onDisk()['cases'] as List).cast<Map<String, dynamic>>();
+
+    test('the reports and the case inputs are the builder\'s', () {
+      expect(
+        onDisk()['reports'],
+        jsonDecode(jsonEncode(sectionHistoryReportInputs(context()))),
+      );
+      expect([
+        for (final c in cases()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(sectionHistoryCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final reports = (onDisk()['reports'] as List)
+          .cast<Map<String, dynamic>>();
+      for (final c in cases()) {
+        expect(
+          jsonDecode(jsonEncode(runSectionHistoryCase(c, reports))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every refusal code has a case', () {
+      final codes = {
+        for (final c in cases())
+          if ((c['expect'] as Map)['refused'] case final Map r) r['code'],
+      };
+      expect(codes, {
+        for (final v in SpecSectionHistoryRefusalCode.values) v.name,
+      });
+    });
+
+    test('the log equals golden/section_history/dart.log', () {
+      expect(sectionHistoryLog(cases()), golden.readAsStringSync());
     });
   });
 }
