@@ -9,7 +9,7 @@
 ## 0.14.2
 
 - Documentation: `codespecs_mapping.md` names the forge libraries at their
-  home `tom_ai/forge_modules`. No code change.
+  home `tom_ai/modules_forge`. No code change.
 
 ## 0.14.1
 

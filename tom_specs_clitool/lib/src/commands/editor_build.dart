@@ -69,7 +69,7 @@ ArgParser buildParser() => ArgParser()
     'editor',
     help:
         'Path to the tom_specs_editor Flutter package. '
-        'Default: <container>/tom_ai/forge_modules/tom_specs_editor.',
+        'Default: <container>/tom_ai/modules_forge/tom_specs_editor.',
   )
   ..addOption(
     'summaries',
@@ -133,7 +133,7 @@ Future<void> _mainBuild(List<String> arguments) async {
   );
   final editorDir = p.normalize(
     args.option('editor') ??
-        p.join(container, 'tom_ai', 'forge_modules', 'tom_specs_editor'),
+        p.join(container, 'tom_ai', 'modules_forge', 'tom_specs_editor'),
   );
   final buildkit = args.option('buildkit')!;
   final os = (args.option('os') ?? Platform.operatingSystem).toLowerCase();
@@ -262,7 +262,7 @@ Future<void> _mainBuild(List<String> arguments) async {
     final bundlerDir = p.join(
       container,
       'tom_ai',
-      'forge_modules',
+      'modules_forge',
       'tom_dart_editor_bundler',
     );
     final editorBuildkit = p.join(editorDir, 'buildkit.yaml');

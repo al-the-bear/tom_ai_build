@@ -67,7 +67,7 @@ enum ModelJsonTarget {
   /// schemas.
   editor(
     'editor',
-    'tom_ai/forge_modules/tom_specs_editor/assets/spec_model.json',
+    'tom_ai/modules_forge/tom_specs_editor/assets/spec_model.json',
   ),
 
   /// The object-model review app's committed snapshot, refreshed periodically.
