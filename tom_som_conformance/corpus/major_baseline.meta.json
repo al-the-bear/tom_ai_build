@@ -1,0 +1,401 @@
+{
+  "metaSchemaVersion": 1,
+  "modelVersion": 1,
+  "modelVersionLabel": "major-baseline-1.0",
+  "generatedAt": "2026-12-09T08:00:00.000000Z",
+  "classCount": 9,
+  "rootCount": 2,
+  "roots": [
+    {
+      "type": "D00SolutionBlueprint",
+      "title": "Solution Blueprint",
+      "sectionId": "SBP",
+      "description": "The history-reset fixture: a Solution Blueprint with its document control and business rules carrying clarifications."
+    },
+    {
+      "type": "D14ProductReleaseManagement",
+      "title": "Product and Release Management",
+      "sectionId": "PRM",
+      "description": "The history-reset fixture: a release document with its header and revision history."
+    }
+  ],
+  "classes": {
+    "D00SolutionBlueprint": {
+      "name": "D00SolutionBlueprint",
+      "sectionId": "SBP",
+      "annotations": [
+        {
+          "name": "Document",
+          "arguments": {
+            "title": "Solution Blueprint"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SBP"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "contentType": "text",
+          "serializationOrder": 0
+        },
+        {
+          "name": "documentControl",
+          "kind": "complex",
+          "type": "DocumentControl",
+          "serializationOrder": 1
+        },
+        {
+          "name": "businessRules",
+          "kind": "list",
+          "sectionId": "BRULE-RULE-LST",
+          "sectionIdPattern": "BRULE-RULE-xxx",
+          "elementType": "BusinessRuleEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        }
+      ]
+    },
+    "DocumentControl": {
+      "name": "DocumentControl",
+      "sectionId": "DOCTL",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DOCTL"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "contentType": "text",
+          "serializationOrder": 0
+        },
+        {
+          "name": "header",
+          "kind": "complex",
+          "type": "DocumentHeader",
+          "serializationOrder": 1
+        },
+        {
+          "name": "revisionHistory",
+          "kind": "list",
+          "sectionId": "RVENT-REVS-LST",
+          "sectionIdPattern": "RVENT-REVS-xxx",
+          "elementType": "RevisionEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        }
+      ]
+    },
+    "DocumentHeader": {
+      "name": "DocumentHeader",
+      "sectionId": "DOCHD",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DOCHD"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "documentId",
+              "label": "documentId",
+              "type": "String"
+            },
+            {
+              "name": "project",
+              "label": "project",
+              "type": "String"
+            },
+            {
+              "name": "version",
+              "label": "version",
+              "type": "String"
+            },
+            {
+              "name": "date",
+              "label": "date",
+              "type": "String"
+            },
+            {
+              "name": "author",
+              "label": "author",
+              "type": "String"
+            },
+            {
+              "name": "status",
+              "label": "status",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "RevisionEntry": {
+      "name": "RevisionEntry",
+      "sectionId": "RVENT",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "RVENT"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "version",
+              "label": "version",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "date",
+              "label": "date",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "author",
+              "label": "author",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "summary",
+              "label": "summary",
+              "type": "String"
+            },
+            {
+              "name": "changeId",
+              "label": "changeId",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "BusinessRuleEntry": {
+      "name": "BusinessRuleEntry",
+      "sectionId": "BRULE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "BRULE"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "statement",
+              "label": "statement",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "rationale",
+              "label": "rationale",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        },
+        {
+          "name": "examplesAndCriteria",
+          "kind": "complex",
+          "type": "ExamplesAndCriteria",
+          "serializationOrder": 1
+        }
+      ]
+    },
+    "ExamplesAndCriteria": {
+      "name": "ExamplesAndCriteria",
+      "sectionId": "EXACR",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "EXACR"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "contentType": "text",
+          "serializationOrder": 0
+        },
+        {
+          "name": "criteria",
+          "kind": "list",
+          "sectionId": "FACRIT-CRIT-LST",
+          "sectionIdPattern": "FACRIT-CRIT-xxx",
+          "elementType": "FacetCriterionEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        },
+        {
+          "name": "examples",
+          "kind": "list",
+          "sectionId": "FAEXM-EXAM-LST",
+          "sectionIdPattern": "FAEXM-EXAM-xxx",
+          "elementType": "FacetExampleEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        }
+      ]
+    },
+    "FacetCriterionEntry": {
+      "name": "FacetCriterionEntry",
+      "sectionId": "FACRIT",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FACRIT"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "given",
+              "label": "given",
+              "type": "String"
+            },
+            {
+              "name": "when",
+              "label": "when",
+              "type": "String"
+            },
+            {
+              "name": "then",
+              "label": "then",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "origin",
+              "label": "origin",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "FacetExampleEntry": {
+      "name": "FacetExampleEntry",
+      "sectionId": "FAEXM",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FAEXM"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "scenario",
+              "label": "scenario",
+              "type": "String"
+            },
+            {
+              "name": "input",
+              "label": "input",
+              "type": "String"
+            },
+            {
+              "name": "expectedOutcome",
+              "label": "expectedOutcome",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "origin",
+              "label": "origin",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
+        }
+      ]
+    },
+    "D14ProductReleaseManagement": {
+      "name": "D14ProductReleaseManagement",
+      "sectionId": "PRM",
+      "annotations": [
+        {
+          "name": "Document",
+          "arguments": {
+            "title": "Product and Release Management"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "PRM"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "contentType": "text",
+          "serializationOrder": 0
+        },
+        {
+          "name": "header",
+          "kind": "complex",
+          "type": "DocumentHeader",
+          "serializationOrder": 1
+        },
+        {
+          "name": "revisionHistory",
+          "kind": "list",
+          "sectionId": "RVENT-REVS-LST",
+          "sectionIdPattern": "RVENT-REVS-xxx",
+          "elementType": "RevisionEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 2
+        }
+      ]
+    }
+  }
+}

@@ -627,7 +627,9 @@ Clarifications accumulate. When a major starts, they are merged into the main
 text of their item as a change item of the major: the clarification keeps its
 section id, its origin and its tests, the main text is rewritten around it, and
 overlapping clarifications are combined. A person reviews the result like any
-change.
+change. `tomspecs :spec-major-baseline --clarifications` writes the worklist of
+the merge (each item with its clarifications, their tests and overlaps), and
+`--check-clarifications` checks the result against it.
 
 ---
 
@@ -1276,6 +1278,9 @@ So **a major starts clean**. Its Phase 0 writes, as its first step:
   the consolidation of its released folders gives it;
 - the **previous major's revision entries are dropped**, each only after it is
   confirmed reachable at its tag.
+
+`tomspecs :spec-major-baseline` writes both, without a change mark, and leaves
+a document that has the baseline entry already as it is.
 
 Then the major's first update round runs the **clarification merge**
 ([RCY-DEF-MRG](#rcy-def-mrg-the-clarification-merge-at-a-major)), and Phase 0's

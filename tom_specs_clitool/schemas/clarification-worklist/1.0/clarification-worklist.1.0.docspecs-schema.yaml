@@ -1,0 +1,70 @@
+# Schema: clarification-worklist/1.0
+#
+# The worklist of the clarification merge at a major
+# (tom_specs_release_cycles.md §RCY-DEF-MRG): one DocSpecs Markdown document
+# written by `tomspecs :spec-major-baseline --clarifications <file>` — per
+# item that holds clarifications, its main text, each clarification with its
+# origin, values and mapped tests, and the overlaps; the summary and the
+# items for a person, and the embedded YAML section `WORKLIST` holding the
+# data the check reads back (`--check-clarifications`), checked against the
+# JSON Schema `clarification-worklist/1.0`.
+#
+# Owner: tom_specs_clitool. The canonical copy is
+# tom_specs_clitool/schemas/clarification-worklist/1.0/, bundled into the
+# `tomspecs` binary by tool/bundle_schemas.dart beside the JSON Schema of the
+# same folder.
+title-format: "# <!--[CLARIFICATIONS]--> Clarification Merge"
+
+section-types:
+  summary:
+    prefix: SUMMARY
+    format: summary-form
+    description: "The documents read, the items and clarifications counted, the change item of the major"
+
+  how:
+    prefix: HOW
+    text-required: true
+    description: "How the merge is done: each clarification folded into its item's main text, or kept with a reason"
+
+  items:
+    prefix: ITEMS
+    text-required: true
+    description: "Per item its main text and its clarifications with their origins, tests and overlaps"
+
+  worklist:
+    prefix: WORKLIST
+    format: yaml
+    content:
+      media-type: application/vnd.tom.tomspecs.clarification-worklist+yaml
+      schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/clarification-worklist/1.0/clarification-worklist.schema.json
+      shape: map
+    description: "Embedded YAML: the worklist's data (clarification-worklist.schema.json), its decisions set by the spec author"
+
+form-types:
+  summary-form:
+    fields:
+      - fieldname: Documents
+        required: true
+      - fieldname: Items
+        required: true
+        pattern-check:
+          pattern: "^[0-9]+$"
+          error-message: "Items is a count"
+      - fieldname: Clarifications
+        required: true
+        pattern-check:
+          pattern: "^[0-9]+$"
+          error-message: "Clarifications is a count"
+      - fieldname: ChangeItem
+        required: true
+
+document:
+  sections:
+    summary:
+      section-type: summary
+    how:
+      section-type: how
+    items:
+      section-type: items
+    worklist:
+      section-type: worklist

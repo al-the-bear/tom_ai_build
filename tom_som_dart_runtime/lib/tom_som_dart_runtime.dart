@@ -129,6 +129,7 @@ export 'src/release/spec_consolidate.dart';
 export 'src/release/spec_diff.dart';
 export 'src/release/spec_sync_check.dart';
 export 'src/release/spec_impact_set.dart';
+export 'src/release/spec_major_baseline.dart';
 export 'src/release/spec_release.dart';
 export 'src/release/spec_release_checks.dart';
 export 'src/release/spec_release_folder.dart';

@@ -18,6 +18,13 @@
   `sharedSectionsOf`, `SpecSharedSection`, `resolveSharedSection`,
   `SpecResolvedSection`, `sharedSectionValues`, `sectionExtract`,
   `SpecSectionExtract`.
+- Bundled later at the same version: the history reset at a major and the
+  clarification merge, held to the Dart reference byte for byte by
+  `major_baseline_cases.json` — `majorBaseline`, `SpecMajorBaseline`,
+  `SpecBaselineDocument`, `SpecDroppedRevision`, `SpecBaselineStatus`,
+  `SpecMajorBaselineRefusal`, `revisionListPath`, `baselineEntryId`,
+  `releaseMajorOf`, `specItemIdOf`, `clarificationWorklist`,
+  `testMappingsOfBacklinks`, `checkClarifications` and their types.
 - Bundled later at the same version: the consolidation of a major, held to
   the Dart reference byte for byte by `consolidate_cases.json` —
   `consolidate`, `SpecConsolidation`, `SpecConsolidatedEntry`,

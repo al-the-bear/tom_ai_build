@@ -413,6 +413,34 @@ final List<CorpusGuardedEnum> _guarded = [
     why: 'the consolidation: every finding has a case',
   ),
   CorpusGuardedEnum(
+    enumName: 'SpecMajorBaselineRefusalCode',
+    declared: _wire(SpecMajorBaselineRefusalCode.values),
+    corpusFile: 'major_baseline_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        if ((k['expect'] as Map)['refused'] case final Map r)
+          r['code'] as String,
+    },
+    why: 'the history reset at a major: every refusal has a case',
+  ),
+  CorpusGuardedEnum(
+    enumName: 'SpecBaselineStatus',
+    declared: _wire(SpecBaselineStatus.values),
+    corpusFile: 'major_baseline_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        for (final d
+            in ((k['expect'] as Map)['documents'] as List? ?? const [])
+                .cast<Map>())
+          d['status'] as String,
+    },
+    why: 'the history reset at a major: every document status has a case',
+  ),
+  CorpusGuardedEnum(
     enumName: 'SpecChangeSetRefusalCode',
     declared: _wire(SpecChangeSetRefusalCode.values),
     corpusFile: 'change_set_cases.json',
@@ -1001,6 +1029,27 @@ final List<CorpusGuardedEnum> _guarded = [
 /// above, so the list doubles as the standing answer to "which parts of the
 /// runtime vocabulary are outside the shared corpus, and on whose authority".
 final List<ExemptEnum> _exempt = [
+  ExemptEnum(
+    enumName: 'SpecClarificationFindingCode',
+    reason: ExemptionReason.noCorpusYet,
+    note:
+        'The findings of the clarification merge check (checkClarifications, '
+        'tom_specs_release_cycles.md §RCY-DEF-MRG), in the Dart and '
+        'TypeScript runtimes and pinned by their unit tests '
+        '(spec_major_baseline_test); the corpus table comes with the port to '
+        'the other seven runtimes, '
+        '14_rcy3_alfj-round-end-section-history-diff-merge.',
+  ),
+  ExemptEnum(
+    enumName: 'SpecClarificationOutcome',
+    reason: ExemptionReason.noCorpusYet,
+    note:
+        'How a clarification stands after the merge (folded, combined, kept, '
+        'notFolded), answered by checkClarifications in the Dart and '
+        'TypeScript runtimes and pinned by their unit tests; the corpus table '
+        'comes with the port to the other seven runtimes, '
+        '14_rcy3_alfj-round-end-section-history-diff-merge.',
+  ),
   ExemptEnum(
     enumName: 'CoverageClass',
     reason: ExemptionReason.processCheck,

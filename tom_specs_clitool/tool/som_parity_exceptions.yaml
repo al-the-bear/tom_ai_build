@@ -2536,3 +2536,91 @@ exceptions:
       TypeScript runtimes (09b_rcy2), both replaying
       `corpus/consolidate_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: entryId
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the history reset at a major (`tom_specs_release_cycles.md`
+      §RCY-MAJ): `majorBaseline` (the result's `entryId`, the document status
+      `noRevisionHistory`, the refusals `releaseReleased`, `notMajor`,
+      `previousNotReleased`, `previousNoTag` and `unreachableRevision`)
+      exists in the Dart and TypeScript runtimes (09b_rcy3), both replaying
+      `corpus/major_baseline_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: majorBaseline
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the history reset at a major (`tom_specs_release_cycles.md`
+      §RCY-MAJ): `majorBaseline` (the result's `entryId`, the document status
+      `noRevisionHistory`, the refusals `releaseReleased`, `notMajor`,
+      `previousNotReleased`, `previousNoTag` and `unreachableRevision`)
+      exists in the Dart and TypeScript runtimes (09b_rcy3), both replaying
+      `corpus/major_baseline_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: noRevisionHistory
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the history reset at a major (`tom_specs_release_cycles.md`
+      §RCY-MAJ): `majorBaseline` (the result's `entryId`, the document status
+      `noRevisionHistory`, the refusals `releaseReleased`, `notMajor`,
+      `previousNotReleased`, `previousNoTag` and `unreachableRevision`)
+      exists in the Dart and TypeScript runtimes (09b_rcy3), both replaying
+      `corpus/major_baseline_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: notMajor
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the history reset at a major (`tom_specs_release_cycles.md`
+      §RCY-MAJ): `majorBaseline` (the result's `entryId`, the document status
+      `noRevisionHistory`, the refusals `releaseReleased`, `notMajor`,
+      `previousNotReleased`, `previousNoTag` and `unreachableRevision`)
+      exists in the Dart and TypeScript runtimes (09b_rcy3), both replaying
+      `corpus/major_baseline_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: previousNoTag
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the history reset at a major (`tom_specs_release_cycles.md`
+      §RCY-MAJ): `majorBaseline` (the result's `entryId`, the document status
+      `noRevisionHistory`, the refusals `releaseReleased`, `notMajor`,
+      `previousNotReleased`, `previousNoTag` and `unreachableRevision`)
+      exists in the Dart and TypeScript runtimes (09b_rcy3), both replaying
+      `corpus/major_baseline_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: previousNotReleased
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the history reset at a major (`tom_specs_release_cycles.md`
+      §RCY-MAJ): `majorBaseline` (the result's `entryId`, the document status
+      `noRevisionHistory`, the refusals `releaseReleased`, `notMajor`,
+      `previousNotReleased`, `previousNoTag` and `unreachableRevision`)
+      exists in the Dart and TypeScript runtimes (09b_rcy3), both replaying
+      `corpus/major_baseline_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: releaseReleased
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the history reset at a major (`tom_specs_release_cycles.md`
+      §RCY-MAJ): `majorBaseline` (the result's `entryId`, the document status
+      `noRevisionHistory`, the refusals `releaseReleased`, `notMajor`,
+      `previousNotReleased`, `previousNoTag` and `unreachableRevision`)
+      exists in the Dart and TypeScript runtimes (09b_rcy3), both replaying
+      `corpus/major_baseline_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: unreachableRevision
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the history reset at a major (`tom_specs_release_cycles.md`
+      §RCY-MAJ): `majorBaseline` (the result's `entryId`, the document status
+      `noRevisionHistory`, the refusals `releaseReleased`, `notMajor`,
+      `previousNotReleased`, `previousNoTag` and `unreachableRevision`)
+      exists in the Dart and TypeScript runtimes (09b_rcy3), both replaying
+      `corpus/major_baseline_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.

@@ -1,0 +1,23 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+document:
+  PRM D14ProductReleaseManagement:
+    content: |2-
+      The release 2.0.0 of tom_uam.
+    DOCHD header:
+      content:
+        documentId: |2-
+          PRM
+    RVENT-REVS-LST revisionHistory:
+      RVENT-REVS-CREATED:
+        content:
+          version: |2-
+            1.0
+          date: |2-
+            2026-11-30
+          author: |2-
+            carol
+          summary: |2-
+            The release folder created.
+          changeId: |2-
+            c3

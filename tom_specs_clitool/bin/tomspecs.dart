@@ -619,6 +619,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecConsolidate,
   ),
   _tool(
+    'spec-major-baseline',
+    'Reset the history at a major; the clarification merge worklist and check',
+    specMajorBaselineParser,
+    runSpecMajorBaseline,
+  ),
+  _tool(
     'spec-sync-agree',
     'Record a passed synchronization point and its agreed versions',
     specSyncAgreeParser,

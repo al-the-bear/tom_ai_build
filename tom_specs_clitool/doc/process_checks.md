@@ -36,6 +36,7 @@ package folder does the same.
 | `:spec-sync-check` | `(--release <folder> \| --files <file>…) [--partner <folder>] [--partner-product <id>] [--agreed <folder>] [--point <id>] [--out <file.md>] [--result <file>] [--plan-out <file>] [--filed <file>] [--json]` | One verdict per shared section against the partner product and the agreed versions; see [Shared sections between products](#shared-sections-between-products). Exits `1` on differences. |
 | `:spec-sync-agree` | `--release <folder> --partner <folder> --point <id> [--decision <file>] [--date <date>] [--expected-revision <rev>] [--stage-folder <dir>] [--force-released] [--dry-run] [--json]` | Writes the agreed versions of a synchronization point that passes, the point `agreed` or `decided`; see [When a point passes](#when-a-point-passes-spec-sync-agree). |
 | `:spec-consolidate` | `(--releases <folder>… \| --tag <tag>:<folder>…) [--repo <dir>] [--major <n>] [--out <file.md>] [--json]` | What the released releases of a major delivered; see [Consolidating a major](#consolidating-a-major). Exits `1` with findings. |
+| `:spec-major-baseline` | `--release <folder> (--previous <folder> --repo <dir> [--consolidation <file>] [--date <date>] [--author <id>] [--expected-revision <file>=<rev>] [--stage-folder <dir>] [--dry-run] \| --clarifications <file.md> [--change-item <id>] \| --check-clarifications <worklist.md>) [--backlinks <file>] [--tests-map <file>] [--json]` | The history reset at a major, and the clarification merge's worklist and check; see [The history reset at a major](#the-history-reset-at-a-major). The check exits `1` with findings. |
 
 Exit codes: `0` clean, `1` findings, `2` usage error (or a refused import).
 The model is the one the installed `tom_som_dart_v0` embeds; the document's
@@ -609,7 +610,7 @@ switched off after a late slip, the stages delivered
 (`tom_specs_release_cycles.md` §RCY-PRM-DLV). The Blueprint holds no delivery
 status, so the consolidation is the one place the delivered state of a major
 is read. Its result is the input to the next major's baseline (the reference
-to the previous major's delivery, §RCY-MAJ) and to the step of a major that
+to the previous major's delivery, `tom_specs_release_cycles.md` §RCY-MAJ) and to the step of a major that
 takes over, moves or drops each stage the production line will not deliver.
 
 Each folder is a release folder: its release document and `documents/` with
@@ -630,6 +631,86 @@ assumes no layout of the release folders and only reads. A release whose
 (summary, delivered, not delivered, findings, and the embedded YAML section
 `RESULT` checked against `schemas/consolidation/1.0/consolidation.schema.json`),
 and the same result as `<file>.yaml` beside it.
+
+## The history reset at a major
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-major-baseline \
+  --release products/tom_uam/releases/2.0.0 \
+  --previous products/tom_uam/releases/1.4.0 \
+  --repo products/tom_uam \
+  --consolidation products/tom_uam/consolidation/major-1.md
+```
+
+A major starts clean (`tom_specs_release_cycles.md` §RCY-MAJ). Change marks
+never outlive their release, so what grows within a major is the documents'
+revision entries, and the reset is two things, written by Phase 0 as its first
+step into the folder `:spec-release-create` made from the base (which carried
+the open state over):
+
+| Part | What it does |
+| --- | --- |
+| The baseline entry | One entry `RVENT-REVS-BASELINE-<major>` in the revision history of every document of the folder, the release document included: the new version, the date, the author (the document's newest entry's unless `--author`), a summary naming the release the major starts from, its tag and the previous major's delivery record, and the tag as its change. The delivery record is the consolidation report given by `--consolidation` (see [Consolidating a major](#consolidating-a-major)), else the previous release document's `DLR`. The header's derived version, date and author follow the new entry. |
+| The dropped entries | Every other revision entry of the document, each only after its revision (its `changeId`, a commit) is confirmed reachable from the previous major's tag in `--repo` (`git merge-base --is-ancestor`). One entry that is not, or that names no revision, refuses the whole write, and every such entry is listed (`unreachableRevision`): git keeps every release's specification at its tag, and only an entry that tag reaches may go. |
+
+It writes no change mark: the reset is not a change of the release. It is
+idempotent: a document that has the baseline entry of this major already is
+left as it is. It refuses a released `--release`, one not of kind `major`, a
+`--previous` that is not released or has no tag, a tag git does not hold, and a
+document moved since it was read (`--expected-revision`); the documents are
+staged (`--stage-folder`) and their renditions regenerated, and `--dry-run`
+writes nothing.
+
+### The clarification merge
+
+A clarification is a criterion or example added to an item's examples and
+criteria to clarify a defect; it carries the lasting `origin` field (the
+release and the defect's change item) and its regression tests are mapped to
+its section id. At a major, clarifications are folded into the main text of
+their item (`tom_specs_release_cycles.md` §RCY-DEF-MRG). The merge is a change item of the major, written
+with change marks in its first update round by the spec author with the
+specification edit tools and reviewed like any change; the command supports
+it on both sides:
+
+```bash
+# The worklist, before the merge.
+dart run tom_specs_clitool:tomspecs :spec-major-baseline \
+  --release products/tom_uam/releases/2.0.0 \
+  --clarifications products/tom_uam/releases/2.0.0/clarifications.md \
+  --tests-map products/tom_uam/tests_map.yaml --change-item CHI-ITEM-7
+
+# The check, after it.
+dart run tom_specs_clitool:tomspecs :spec-major-baseline \
+  --release products/tom_uam/releases/2.0.0 \
+  --check-clarifications products/tom_uam/releases/2.0.0/clarifications.md \
+  --tests-map products/tom_uam/tests_map.yaml
+```
+
+The worklist is a DocSpecs document `clarification-worklist/1.0` (summary, how
+to merge, the items, and the embedded YAML section `WORKLIST` checked against
+`schemas/clarification-worklist/1.0/clarification-worklist.schema.json`): per
+item that holds clarifications its path and main text, each clarification
+with its section id, `origin`, values and mapped tests, and the clarifications
+that overlap (same item, same `when`). The mapped tests come from
+`--backlinks` (the index `:codespecs-validate --backlinks` writes, each
+declaration citing a section id a test) and `--tests-map` (the Phase 5 test
+mapping, `tests: [{test, sections}]`).
+
+How the merge is written:
+
+- each clarification entry **stays**, with its section id, its `origin` and
+  its tests, and the item's main text is **rewritten around it**;
+- clarifications that **overlap** are **combined** into one entry, the tests
+  of the others mapped to it;
+- a clarification better left as it is gets `decision: kept` and a `reason`
+  in the worklist's YAML.
+
+The check answers per clarification `folded` (entry and origin kept, the
+item's main text changed), `combined` (gone, an overlapping clarification of
+its group kept), `kept` (with a reason) or `notFolded`, and two findings:
+`clarificationNotFolded` and `clarificationTestUnmapped` (a test the worklist
+maps to a clarification is mapped to no section id the documents hold). It
+exits `1` with findings.
 
 ## The project's data: `<spec-root>/checks/`
 

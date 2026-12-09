@@ -1100,14 +1100,23 @@ String _basePrmOf(String folder) {
 Map<String, (String, String)> _roundEndFiles(
   SpecRoundEnd result,
   Map<String, _NowDocument> now,
+) => _documentFiles(result.cleaned, now);
+
+/// The YAML and the rendition of every document of [changed] (by file name,
+/// a document of [now], the documents/ of a release folder): written with
+/// the file's own stamp and layout, verified by decoding it, rendered in the
+/// set as it is after the change.
+Map<String, (String, String)> _documentFiles(
+  Map<String, SpecDocument> changed,
+  Map<String, _NowDocument> now,
 ) {
-  if (result.cleaned.isEmpty) return const {};
+  if (changed.isEmpty) return const {};
   final model = somSpecModel;
   SpecRoot root(String type) => model.roots.firstWhere((x) => x.type == type);
-  // The set as it is after the round end, each fragment named by its file.
+  // The set as it is after the change, each fragment named by its file.
   final after = {
     for (final MapEntry(:key, :value) in now.entries)
-      key: result.cleaned[key] ?? value.contents.document,
+      key: changed[key] ?? value.contents.document,
   };
   final set = SpecDocumentSet.fromFragments(model, after);
   final members = [
@@ -1120,7 +1129,7 @@ Map<String, (String, String)> _roundEndFiles(
   ];
   final refl = SpecReflection(model);
   final out = <String, (String, String)>{};
-  for (final MapEntry(key: name, value: doc) in result.cleaned.entries) {
+  for (final MapEntry(key: name, value: doc) in changed.entries) {
     final d = now[name]!;
     final type = _populatedRoot(refl, doc);
     final stamp = somWriteStamp(
@@ -6126,5 +6135,637 @@ String _consolidationReport(SpecConsolidation c) {
     ..writeln('## <!--[RESULT]--> Result')
     ..writeln()
     ..writeln(embeddedYamlFence(writeEmbeddedYaml(c.toJson())));
+  return b.toString();
+}
+
+// ---------------------------------------------------------------------------
+// :spec-major-baseline
+// ---------------------------------------------------------------------------
+
+/// The DocSpecs schema of the clarification worklist.
+const kClarificationWorklistDocSpec = 'clarification-worklist/1.0';
+
+/// `:spec-major-baseline` options.
+ArgParser specMajorBaselineParser() => ArgParser()
+  ..addOption(
+    'release',
+    help:
+        "The new major's release folder, created from its base by "
+        ':spec-release-create: its *.prm.tomspecs.yaml and documents/.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'previous',
+    help:
+        'The last release of the previous major (released, with its tag): '
+        'its release folder.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'repo',
+    help:
+        'The git repository the dropped entries are checked in: each '
+        "entry's changeId must be reachable from the previous release's tag.",
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'consolidation',
+    help:
+        "The previous major's consolidation report (:spec-consolidate "
+        "--out), the baseline entry's delivery record; default the previous "
+        "release document's DLR.",
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'date',
+    help: "The baseline entry's date, YYYY-MM-DD; default today.",
+    valueHelp: 'date',
+  )
+  ..addOption(
+    'author',
+    help:
+        "The baseline entry's author; default each document's newest "
+        'entry\'s.',
+    valueHelp: 'id',
+  )
+  ..addMultiOption(
+    'expected-revision',
+    help:
+        "A document's revision as last read, <file>=<sha256 of its bytes, "
+        'hex>, the file a path or a file name of the release folder; '
+        'repeatable. A document that moved since is refused.',
+    valueHelp: 'file=rev',
+  )
+  ..addOption(
+    'stage-folder',
+    help:
+        'Keep a copy of each written document (YAML and rendition) here, '
+        'written before the documents of record.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'clarifications',
+    help:
+        'Instead of the baseline: write the clarification worklist (DocSpecs '
+        '$kClarificationWorklistDocSpec) of the documents of --release to '
+        'this file.',
+    valueHelp: 'file.md',
+  )
+  ..addOption(
+    'check-clarifications',
+    help:
+        'Instead of the baseline: check the documents of --release after the '
+        'clarification merge against this worklist.',
+    valueHelp: 'worklist.md',
+  )
+  ..addOption(
+    'backlinks',
+    help:
+        'With --clarifications / --check-clarifications: the back-link index '
+        '(:codespecs-validate --backlinks), each declaration a mapped test.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'tests-map',
+    help:
+        'With --clarifications / --check-clarifications: the Phase 5 test '
+        'mapping (tests: [{test, sections}]).',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'change-item',
+    help:
+        'With --clarifications: the change item of the major the merge is '
+        'written under.',
+    valueHelp: 'id',
+  )
+  ..addFlag(
+    'dry-run',
+    help: 'Report what would be written; write nothing.',
+    negatable: false,
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _majorBaselineUsage =
+    'spec-major-baseline --release <folder> (--previous <folder> --repo <dir> '
+    '| --clarifications <file.md> | --check-clarifications <worklist.md>)';
+
+/// `:spec-major-baseline`: the history reset at a major
+/// (`tom_specs_release_cycles.md` §RCY-MAJ) — the baseline entry written
+/// into every document's revision history, the previous major's entries
+/// dropped once reachable at its tag — and the clarification merge's
+/// worklist and check (`tom_specs_release_cycles.md` §RCY-DEF-MRG).
+///
+/// Exit codes: `0` written (or unchanged, a dry run, a worklist written, a
+/// check without findings); `1` a check with findings; `2` a usage error or
+/// a refusal, nothing written.
+Future<int> runSpecMajorBaseline(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _majorBaselineUsage,
+  'Reset the history at a major: write the baseline entry into the revision '
+  "history of every document of the new major's release folder and drop "
+  "the previous major's entries once each is reachable at its tag. With "
+  '--clarifications, write the clarification merge\'s worklist; with '
+  '--check-clarifications, check the documents after the merge.',
+  specMajorBaselineParser(),
+  arguments,
+  out,
+  err,
+  _majorBaselineCommand,
+);
+
+int _majorBaselineCommand(ArgResults r, StringSink o) {
+  final worklistOut = r.option('clarifications');
+  final check = r.option('check-clarifications');
+  if (worklistOut != null && check != null) {
+    throw const _UsageError(
+      '--clarifications and --check-clarifications are two runs; give one',
+    );
+  }
+  if (worklistOut == null && check == null) {
+    for (final only in ['backlinks', 'tests-map', 'change-item']) {
+      if (r.option(only) != null) {
+        throw _UsageError(
+          '--$only goes with --clarifications or --check-clarifications',
+        );
+      }
+    }
+    return _majorBaseline(r, o);
+  }
+  for (final only in [
+    'previous',
+    'repo',
+    'consolidation',
+    'date',
+    'author',
+    'stage-folder',
+  ]) {
+    if (r.option(only) != null) {
+      throw _UsageError('--$only belongs to the baseline, not the worklist');
+    }
+  }
+  if (r.wasParsed('expected-revision') || r.flag('dry-run')) {
+    throw const _UsageError(
+      '--expected-revision and --dry-run belong to the baseline',
+    );
+  }
+  if (check != null && r.option('change-item') != null) {
+    throw const _UsageError('--change-item goes with --clarifications');
+  }
+  return worklistOut != null
+      ? _clarificationWorklist(r, o, worklistOut)
+      : _checkClarifications(r, o, check!);
+}
+
+/// The documents of the release folder [folder]'s `documents/`, by file
+/// name.
+Map<String, _NowDocument> _releaseDocuments(String folder) {
+  final out = <String, _NowDocument>{};
+  final dir = Directory(p.join(folder, 'documents'));
+  if (!dir.existsSync()) return out;
+  final files =
+      dir
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.tomspecs.yaml'))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+  for (final f in files) {
+    final text = f.readAsStringSync();
+    out[p.basename(f.path)] = _NowDocument(
+      f.path,
+      text,
+      _decodeText(f.path, text),
+    );
+  }
+  return out;
+}
+
+/// The release part of the release document at [prmPath].
+SpecReleasePart _releasePartOf(String prmPath, SpecDocument prm) {
+  SpecRelease? read;
+  try {
+    read = SpecRelease.read(
+      SpecDocumentSet(somSpecModel, {p.basename(prmPath): prm}),
+    );
+  } on SpecDocumentSetError {
+    read = null;
+  }
+  if (read == null) {
+    throw _Refused({
+      'refused': {'code': 'prmInvalid', 'file': prmPath},
+    }, '$prmPath holds no release');
+  }
+  return read.release;
+}
+
+int _majorBaseline(ArgResults r, StringSink o) {
+  final releaseDir = _required(r, 'release');
+  final previousDir = _required(r, 'previous');
+  final repo = _required(r, 'repo');
+  final stageFolder = r.option('stage-folder');
+  final dryRun = r.flag('dry-run');
+  for (final d in [releaseDir, previousDir, repo]) {
+    if (!Directory(d).existsSync()) throw _UsageError('no such folder: $d');
+  }
+  final date =
+      r.option('date') ?? DateTime.now().toIso8601String().substring(0, 10);
+  if (!RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(date)) {
+    throw _UsageError('--date takes YYYY-MM-DD, not "$date"');
+  }
+  if (stageFolder != null &&
+      Directory(stageFolder).existsSync() &&
+      Directory(stageFolder).listSync().isNotEmpty) {
+    throw _UsageError('the stage folder $stageFolder is not empty');
+  }
+
+  // The new major's documents, the release document among them.
+  final prmPath = _basePrmOf(releaseDir);
+  final prmText = File(prmPath).readAsStringSync();
+  final prm = _NowDocument(prmPath, prmText, _decodeText(prmPath, prmText));
+  final docs = _releaseDocuments(releaseDir);
+  final all = {p.basename(prmPath): prm, ...docs};
+  for (final spec in r.multiOption('expected-revision')) {
+    final eq = spec.lastIndexOf('=');
+    if (eq <= 0) {
+      throw _UsageError('--expected-revision $spec is not <file>=<revision>');
+    }
+    final file = spec.substring(0, eq);
+    final expected = spec.substring(eq + 1);
+    final match = all.entries
+        .where(
+          (d) =>
+              d.key == file ||
+              p.equals(p.absolute(file), p.absolute(d.value.path)),
+        )
+        .firstOrNull;
+    if (match == null) {
+      throw _UsageError(
+        '--expected-revision names $file, no document of $releaseDir',
+      );
+    }
+    final actual = specDocumentRevision(match.value.text);
+    if (actual != expected) {
+      throw _Refused(
+        {
+          'refused': {
+            'code': 'revisionConflict',
+            'file': match.value.path,
+            'expected': expected,
+            'actual': actual,
+          },
+        },
+        '${match.value.path} moved since it was read (revision $actual, '
+        'expected $expected)',
+      );
+    }
+  }
+  final release = _releasePartOf(prmPath, prm.contents.document);
+
+  // The previous major's last release.
+  final previousPrm = _basePrmOf(previousDir);
+  final previous = _releasePartOf(previousPrm, _decode(previousPrm).document);
+
+  // The delivery record the baseline entry names.
+  final consolidation = r.option('consolidation');
+  if (consolidation != null && !File(consolidation).existsSync()) {
+    throw _UsageError('no such file: $consolidation');
+  }
+  String rel(String path) =>
+      p.posix.joinAll(p.split(p.relative(path, from: releaseDir)));
+  final deliveryRecord = consolidation != null
+      ? rel(consolidation)
+      : '${rel(previousPrm)}#DLR';
+
+  // The git check: each revision reachable from the tag.
+  final top = _git(repo, ['rev-parse', '--show-toplevel'])?.trim();
+  if (top == null) {
+    throw _Refused({
+      'refused': {'code': 'notInGit', 'folder': repo},
+    }, '$repo is in no git repository');
+  }
+  final tag = (previous.tag ?? '').trim();
+  if (tag.isNotEmpty &&
+      (_git(top, ['rev-parse', '--verify', '--quiet', '$tag^{commit}']) ?? '')
+          .trim()
+          .isEmpty) {
+    throw _Refused({
+      'refused': {'code': 'tagMissing', 'tag': tag, 'repo': top},
+    }, 'no tag $tag in ${p.normalize(top)}');
+  }
+  bool reachable(String revision) {
+    final commit = _git(top, [
+      'rev-parse',
+      '--verify',
+      '--quiet',
+      '$revision^{commit}',
+    ])?.trim();
+    if (commit == null || commit.isEmpty) return false;
+    return Process.runSync('git', [
+          'merge-base',
+          '--is-ancestor',
+          commit,
+          tag,
+        ], workingDirectory: top).exitCode ==
+        0;
+  }
+
+  final SpecMajorBaseline result;
+  try {
+    result = majorBaseline(
+      somSpecModel,
+      documents: {
+        for (final MapEntry(:key, :value) in all.entries)
+          key: value.contents.document,
+      },
+      release: release,
+      previous: previous,
+      reachable: reachable,
+      deliveryRecord: deliveryRecord,
+      date: date,
+      author: r.option('author'),
+    );
+  } on SpecMajorBaselineRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  }
+
+  // The documents written back: rendered and verified first, then each
+  // checked unmoved.
+  final prmName = p.basename(prmPath);
+  final changedDocs = {
+    for (final MapEntry(:key, :value) in result.written.entries)
+      if (key != prmName) key: value,
+  };
+  final files = _documentFiles(changedDocs, docs);
+  final written = <String>[];
+  if (!dryRun) {
+    for (final name in result.written.keys) {
+      final d = all[name]!;
+      if (File(d.path).readAsStringSync() != d.text) {
+        throw _Refused({
+          'refused': {'code': 'revisionConflict', 'file': d.path},
+        }, '${d.path} moved since it was read; nothing is written');
+      }
+    }
+    for (final MapEntry(key: name, value: texts) in files.entries) {
+      final record = docs[name]!.path;
+      _stageAndWrite(record, texts.$1, texts.$2, stageFolder, null, {
+        for (final n in docs.keys) renditionFileName(n),
+      });
+      written
+        ..add(record)
+        ..add(_renditionOf(record));
+    }
+    final newPrm = result.written[prmName];
+    if (newPrm != null) {
+      written.addAll(
+        _writePrm(prmPath, prmText, prm.contents, newPrm, stageFolder),
+      );
+    }
+  }
+
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({...result.toJson(), 'dryRun': dryRun, 'written': written}),
+    );
+  } else {
+    o
+      ..writeln(
+        'BASELINE major ${result.major}: ${result.release} starts from '
+        '${result.previous} (tag ${result.tag})',
+      )
+      ..writeln('ENTRY    ${result.entryId}: ${result.summary}');
+    for (final d in result.documents) {
+      o.writeln(
+        'DOCUMENT ${d.name}: ${d.status.name}'
+        '${d.dropped.isEmpty ? '' : ', ${d.dropped.length} entr${d.dropped.length == 1 ? 'y' : 'ies'} dropped'}',
+      );
+      for (final x in d.dropped) {
+        o.writeln(
+          'DROPPED  ${x.id} ${x.version ?? '-'} (${x.changeId}, reachable at '
+          '${result.tag})',
+        );
+      }
+    }
+    o.writeln(
+      'major-baseline: ${result.written.length} document(s) written, '
+      '${result.droppedCount} entr${result.droppedCount == 1 ? 'y' : 'ies'} '
+      'dropped; '
+      '${dryRun ? 'dry run, nothing written' : 'no change mark written'}',
+    );
+  }
+  return 0;
+}
+
+/// The test mapping of `--backlinks` and `--tests-map`.
+List<SpecImpactTestMapping> _clarificationTests(ArgResults r) {
+  final out = <SpecImpactTestMapping>[];
+  final backlinks = r.option('backlinks');
+  if (backlinks != null) {
+    final Object? json;
+    try {
+      json = jsonDecode(_readFile(backlinks));
+    } on FormatException catch (x) {
+      throw _UsageError('$backlinks is no JSON: ${x.message}');
+    }
+    if (json is! Map<String, Object?> ||
+        json['format'] != 'codespecs-backlinks') {
+      throw _UsageError('$backlinks is no codespecs-backlinks index');
+    }
+    out.addAll(testMappingsOfBacklinks(json));
+  }
+  final map = r.option('tests-map');
+  if (map != null) {
+    try {
+      out.addAll(readImpactTestsMap(_readFile(map)));
+    } on SpecImpactSetRefusal catch (x) {
+      throw _UsageError('$map: ${x.message}');
+    }
+  }
+  return out;
+}
+
+int _clarificationWorklist(ArgResults r, StringSink o, String outFile) {
+  final releaseDir = _required(r, 'release');
+  if (!Directory(releaseDir).existsSync()) {
+    throw _UsageError('no such folder: $releaseDir');
+  }
+  final docs = _releaseDocuments(releaseDir);
+  final worklist = clarificationWorklist(
+    {for (final e in docs.entries) e.key: e.value.contents.document},
+    tests: _clarificationTests(r),
+    changeItem: r.option('change-item'),
+  );
+  final text = _worklistReport(worklist, docs.keys.toList(), releaseDir);
+  final resolver = tomSpecsSchemaResolver();
+  final violations = DocSpecsValidator(
+    DocSpecsSchema.fromYamlText(
+      tomSpecsBundledDocSpecsSchemas[kClarificationWorklistDocSpec]!,
+    ),
+    schemas: resolver,
+  ).validateMarkdown(text);
+  if (violations.isNotEmpty) {
+    throw _Refused(
+      {
+        'refused': {
+          'code': 'worklistInvalid',
+          'violations': [
+            for (final v in violations)
+              {'rule': v.rule.name, 'line': v.line, 'message': v.message},
+          ],
+        },
+      },
+      'the worklist does not pass $kClarificationWorklistDocSpec: '
+      '${violations.first.message}',
+    );
+  }
+  _writeFile(outFile, text);
+  if (r.flag('json')) {
+    o.writeln(jsonEncode({...worklist.toJson(), 'written': outFile}));
+  } else {
+    for (final i in worklist.items) {
+      o.writeln(
+        'ITEM     ${i.document} ${i.sectionId}: '
+        '${i.clarifications.length} clarification(s)'
+        '${i.overlaps.isEmpty ? '' : ', ${i.overlaps.length} overlap(s)'}',
+      );
+    }
+    o.writeln(
+      'major-baseline: ${worklist.clarificationCount} clarification(s) in '
+      '${worklist.items.length} item(s); wrote $outFile',
+    );
+  }
+  return 0;
+}
+
+/// The worklist's data: the embedded YAML of its `WORKLIST` section.
+Map<String, Object?> _readWorklist(String file) {
+  final lines = _readFile(file).split('\n');
+  final at = lines.indexWhere((l) => l.contains('<!--[WORKLIST]-->'));
+  if (at < 0) {
+    throw _UsageError('$file has no WORKLIST section');
+  }
+  final block = findEmbeddedYamlBlock(lines.sublist(at + 1));
+  if (block.problem != null) {
+    throw _UsageError('$file: the WORKLIST section holds no YAML block');
+  }
+  final parsed = parseEmbeddedYaml(block.content);
+  if (parsed.errors.isNotEmpty || parsed.value is! Map<String, Object?>) {
+    throw _UsageError('$file: the WORKLIST YAML does not read');
+  }
+  final value = parsed.value as Map<String, Object?>;
+  if (value['format'] != kClarificationWorklistFormat) {
+    throw _UsageError('$file is no clarification worklist');
+  }
+  return value;
+}
+
+int _checkClarifications(ArgResults r, StringSink o, String worklistFile) {
+  final releaseDir = _required(r, 'release');
+  if (!Directory(releaseDir).existsSync()) {
+    throw _UsageError('no such folder: $releaseDir');
+  }
+  final worklist = _readWorklist(worklistFile);
+  final docs = _releaseDocuments(releaseDir);
+  final result = checkClarifications(
+    {for (final e in docs.entries) e.key: e.value.contents.document},
+    worklist,
+    tests: _clarificationTests(r),
+  );
+  if (r.flag('json')) {
+    o.writeln(jsonEncode({...result.toJson(), 'worklist': worklistFile}));
+  } else {
+    for (final (d, id, outcome) in result.outcomes) {
+      o.writeln('${outcome.name.padRight(9)} $d $id');
+    }
+    for (final f in result.findings) {
+      o.writeln('FINDING  ${f.code.name} ${f.sectionId}: ${f.message}');
+    }
+    o.writeln(
+      'major-baseline: ${result.outcomes.length} clarification(s) checked, '
+      '${result.findings.length} finding(s)',
+    );
+  }
+  return result.findings.isEmpty ? 0 : 1;
+}
+
+/// The clarification worklist (DocSpecs `clarification-worklist/1.0`).
+String _worklistReport(
+  SpecClarificationWorklist w,
+  List<String> documents,
+  String releaseDir,
+) {
+  String values(Map<String, String> m) => m.isEmpty
+      ? '—'
+      : [
+          for (final e in m.entries)
+            '${e.key}: ${e.value.replaceAll('\n', ' ')}',
+        ].join('; ');
+  final b = StringBuffer()
+    ..writeln('<!-- docspec: $kClarificationWorklistDocSpec -->')
+    ..writeln(
+      '# <!--[CLARIFICATIONS]--> Clarification Merge: '
+      '${p.basename(p.normalize(p.absolute(releaseDir)))}',
+    )
+    ..writeln()
+    ..writeln('## <!--[SUMMARY]--> Summary')
+    ..writeln()
+    ..writeln('Documents: ${documents.isEmpty ? '-' : documents.join(', ')}')
+    ..writeln('Items: ${w.items.length}')
+    ..writeln('Clarifications: ${w.clarificationCount}')
+    ..writeln('ChangeItem: ${w.changeItem ?? '-'}')
+    ..writeln()
+    ..writeln('## <!--[HOW]--> How to Merge')
+    ..writeln()
+    ..writeln(
+      'The clarification merge is a change item of the major, written with '
+      'change marks in its first update round and reviewed like any change. '
+      "Per item, the main text is rewritten around its clarifications: each "
+      'clarification entry stays, with its section id, its `origin` and its '
+      'mapped tests; clarifications that overlap (same item, same `when`) '
+      'are combined into one entry, the tests of the others mapped to it. '
+      'A clarification that is better left as it is gets `decision: kept` '
+      'and a `reason` in the worklist below. Then '
+      '`tomspecs :spec-major-baseline --release <folder> '
+      '--check-clarifications <this file>` checks the result.',
+    )
+    ..writeln()
+    ..writeln('## <!--[ITEMS]--> Items')
+    ..writeln();
+  if (w.items.isEmpty) {
+    b.writeln('No item holds a clarification: there is nothing to merge.');
+  } else {
+    for (final i in w.items) {
+      b.writeln(
+        '- **${i.sectionId}**'
+        '${i.headline == null ? '' : ' ${i.headline}'} '
+        '(${i.document}, `${i.path}`): ${values(i.mainText)}',
+      );
+      for (final c in i.clarifications) {
+        b.writeln(
+          '  - ${c.kind} **${c.sectionId}**, origin `${c.origin}`: '
+          '${values({...c.fields}..remove('origin'))}; tests: '
+          '${c.tests.isEmpty ? 'none mapped' : c.tests.join(', ')}',
+        );
+      }
+      for (final g in i.overlaps) {
+        b.writeln('  - overlap (same `when`): ${g.join(', ')}');
+      }
+    }
+  }
+  b
+    ..writeln()
+    ..writeln('## <!--[WORKLIST]--> Worklist')
+    ..writeln()
+    ..writeln(embeddedYamlFence(writeEmbeddedYaml(w.toJson())));
   return b.toString();
 }

@@ -33,6 +33,7 @@ import 'diff_case_runner.dart';
 import 'impact_set_case_runner.dart';
 import 'change_set_case_runner.dart';
 import 'consolidate_case_runner.dart';
+import 'major_baseline_case_runner.dart';
 import 'take_in_case_runner.dart';
 import 'three_way_merge_case_runner.dart';
 import 'release_report_case_runner.dart';
@@ -2210,6 +2211,93 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_CONSOLIDATE'] == '1',
   );
+  // `UPDATE_MAJOR_BASELINE=1` rewrites this tier's files alone.
+  _majorBaselineGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_MAJOR_BASELINE'] == '1',
+  );
+}
+
+/// `major_baseline_cases.json` (the history reset at a major,
+/// `tom_specs_release_cycles.md` §RCY-MAJ): the model, the two documents and
+/// the case file the builder writes (`UPDATE_CORPUS=1`, or
+/// `UPDATE_MAJOR_BASELINE=1` for this tier alone), every case replayed to its
+/// `expect`, every refusal code covered, and the log equal to
+/// `golden/major_baseline/dart.log` (the TypeScript runtime writes
+/// `typescript.log`, which must equal it).
+void _majorBaselineGroup(Directory corpusDir, bool update) {
+  group('major_baseline_cases.json (the history reset at a major)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/major_baseline_cases.json');
+    final golden = File('$corpus/../golden/major_baseline/dart.log');
+
+    setUpAll(() {
+      if (!update) return;
+      for (final MapEntry(:key, :value) in majorBaselineCorpusFiles().entries) {
+        File('$corpus/$key')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(value);
+      }
+      final cases = buildMajorBaselineCases(MajorBaselineCaseContext(corpus));
+      file.writeAsStringSync(majorBaselineJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          majorBaselineLog(
+            (cases['cases'] as List).cast<Map<String, dynamic>>(),
+          ),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the model and the documents are the builder\'s', () {
+      for (final MapEntry(:key, :value) in majorBaselineCorpusFiles().entries) {
+        expect(File('$corpus/$key').readAsStringSync(), value, reason: key);
+      }
+    });
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(majorBaselineCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = MajorBaselineCaseContext(corpus);
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runMajorBaselineCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every refusal code and status has a case', () {
+      final codes = {
+        for (final c in onDisk())
+          if ((c['expect'] as Map)['refused'] case final Map r) r['code'],
+      };
+      expect(codes, {
+        for (final c in SpecMajorBaselineRefusalCode.values) c.name,
+      });
+      final statuses = {
+        for (final c in onDisk())
+          for (final d
+              in ((c['expect'] as Map)['documents'] as List? ?? const [])
+                  .cast<Map>())
+            d['status'],
+      };
+      expect(statuses, {for (final s in SpecBaselineStatus.values) s.name});
+    });
+
+    test('the log is golden/major_baseline/dart.log', () {
+      expect(majorBaselineLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `consolidate_cases.json` (the consolidation of a major,

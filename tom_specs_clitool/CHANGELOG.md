@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.29.0
+
+- `:spec-major-baseline`: the history reset at a major — the baseline entry
+  written into the revision history of every document of the new major's
+  release folder (the release document included), the previous major's
+  entries dropped once each is reachable from the previous release's tag
+  (`git merge-base --is-ancestor` in `--repo`), the delivery record named
+  from `--consolidation` or the previous `PRM`'s `DLR`; no change mark;
+  idempotent; staged with the renditions regenerated. With
+  `--clarifications` it writes the clarification merge's worklist (DocSpecs
+  `clarification-worklist/1.0`, the mapped tests from `--backlinks` and
+  `--tests-map`); with `--check-clarifications` it checks the documents
+  after the merge (exit `1` with findings).
+- The schemas `clarification-worklist/1.0` (DocSpecs and JSON), bundled.
+- Requires `tom_som_dart_runtime` 1.26.0.
+
 ## 0.28.0
 
 - `:spec-consolidate`: what the released releases of a major delivered,

@@ -1,0 +1,767 @@
+{
+  "description": "The history reset at a major (tom_specs_release_cycles.md §RCY-MAJ): majorBaseline writes the baseline entry RVENT-REVS-BASELINE-<major> into each document's revision history (version, date, author, a summary naming the release the major starts from, its tag and the previous major's delivery record; the tag as its change) and drops the previous major's revision entries, each only when its changeId is reachable at the tag (the git check stubbed by the list `reachable`); an unreachable entry refuses the whole write; a document with the entry already is left as it is. Refusals: releaseReleased, notMajor, previousNotReleased, previousNoTag, unreachableRevision. Model: major_baseline.meta.json; document files are relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/major_baseline/<language>.log.",
+  "model": "major_baseline.meta.json",
+  "documents": [
+    "major_baseline/major_baseline.sbp.tomspecs.yaml",
+    "major_baseline/major_baseline.prm.tomspecs.yaml"
+  ],
+  "cases": [
+    {
+      "name": "both documents: the baseline entry, three entries dropped",
+      "release": {
+        "version": "2.0.0",
+        "kind": "major",
+        "status": "inWork",
+        "tag": null
+      },
+      "previous": {
+        "version": "1.4.0",
+        "kind": "minor",
+        "status": "released",
+        "tag": "v1.4.0"
+      },
+      "reachable": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "deliveryRecord": "releases/consolidation/major1.md",
+      "date": "2026-12-09",
+      "author": null,
+      "edits": [],
+      "expect": {
+        "major": 2,
+        "release": "2.0.0",
+        "previous": "1.4.0",
+        "tag": "v1.4.0",
+        "deliveryRecord": "releases/consolidation/major1.md",
+        "entry": {
+          "id": "RVENT-REVS-BASELINE-2",
+          "version": "2.0.0",
+          "date": "2026-12-09",
+          "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+          "changeId": "v1.4.0"
+        },
+        "documents": [
+          {
+            "name": "major_baseline.prm.tomspecs.yaml",
+            "status": "written",
+            "list": "PRM/RVENT-REVS-LST",
+            "entry": "PRM/RVENT-REVS-LST-1",
+            "author": "carol",
+            "dropped": [
+              {
+                "document": "major_baseline.prm.tomspecs.yaml",
+                "path": "PRM/RVENT-REVS-LST-1",
+                "id": "RVENT-REVS-CREATED",
+                "version": "1.0",
+                "date": "2026-11-30",
+                "changeId": "c3",
+                "reachable": true
+              }
+            ]
+          },
+          {
+            "name": "major_baseline.sbp.tomspecs.yaml",
+            "status": "written",
+            "list": "SBP/documentControl/RVENT-REVS-LST",
+            "entry": "SBP/documentControl/RVENT-REVS-LST-1",
+            "author": "bob",
+            "dropped": [
+              {
+                "document": "major_baseline.sbp.tomspecs.yaml",
+                "path": "SBP/documentControl/RVENT-REVS-LST-1",
+                "id": "RVENT-REVS-INITIAL",
+                "version": "1.0",
+                "date": "2026-01-10",
+                "changeId": "c1",
+                "reachable": true
+              },
+              {
+                "document": "major_baseline.sbp.tomspecs.yaml",
+                "path": "SBP/documentControl/RVENT-REVS-LST-2",
+                "id": "RVENT-REVS-ROUND-2",
+                "version": "1.1",
+                "date": "2026-03-02",
+                "changeId": "c2",
+                "reachable": true
+              }
+            ]
+          }
+        ],
+        "written": {
+          "major_baseline.prm.tomspecs.yaml": [
+            {
+              "path": "PRM/RVENT-REVS-LST-1",
+              "id": "RVENT-REVS-BASELINE-2",
+              "fields": {
+                "author": "carol",
+                "changeId": "v1.4.0",
+                "date": "2026-12-09",
+                "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+                "version": "2.0.0"
+              }
+            }
+          ],
+          "major_baseline.sbp.tomspecs.yaml": [
+            {
+              "path": "SBP/documentControl/RVENT-REVS-LST-1",
+              "id": "RVENT-REVS-BASELINE-2",
+              "fields": {
+                "author": "bob",
+                "changeId": "v1.4.0",
+                "date": "2026-12-09",
+                "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+                "version": "2.0.0"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the author given",
+      "release": {
+        "version": "2.0.0",
+        "kind": "major",
+        "status": "inWork",
+        "tag": null
+      },
+      "previous": {
+        "version": "1.4.0",
+        "kind": "minor",
+        "status": "released",
+        "tag": "v1.4.0"
+      },
+      "reachable": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "deliveryRecord": "releases/consolidation/major1.md",
+      "date": "2026-12-09",
+      "author": "release_master",
+      "edits": [],
+      "expect": {
+        "major": 2,
+        "release": "2.0.0",
+        "previous": "1.4.0",
+        "tag": "v1.4.0",
+        "deliveryRecord": "releases/consolidation/major1.md",
+        "entry": {
+          "id": "RVENT-REVS-BASELINE-2",
+          "version": "2.0.0",
+          "date": "2026-12-09",
+          "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+          "changeId": "v1.4.0"
+        },
+        "documents": [
+          {
+            "name": "major_baseline.prm.tomspecs.yaml",
+            "status": "written",
+            "list": "PRM/RVENT-REVS-LST",
+            "entry": "PRM/RVENT-REVS-LST-1",
+            "author": "release_master",
+            "dropped": [
+              {
+                "document": "major_baseline.prm.tomspecs.yaml",
+                "path": "PRM/RVENT-REVS-LST-1",
+                "id": "RVENT-REVS-CREATED",
+                "version": "1.0",
+                "date": "2026-11-30",
+                "changeId": "c3",
+                "reachable": true
+              }
+            ]
+          },
+          {
+            "name": "major_baseline.sbp.tomspecs.yaml",
+            "status": "written",
+            "list": "SBP/documentControl/RVENT-REVS-LST",
+            "entry": "SBP/documentControl/RVENT-REVS-LST-1",
+            "author": "release_master",
+            "dropped": [
+              {
+                "document": "major_baseline.sbp.tomspecs.yaml",
+                "path": "SBP/documentControl/RVENT-REVS-LST-1",
+                "id": "RVENT-REVS-INITIAL",
+                "version": "1.0",
+                "date": "2026-01-10",
+                "changeId": "c1",
+                "reachable": true
+              },
+              {
+                "document": "major_baseline.sbp.tomspecs.yaml",
+                "path": "SBP/documentControl/RVENT-REVS-LST-2",
+                "id": "RVENT-REVS-ROUND-2",
+                "version": "1.1",
+                "date": "2026-03-02",
+                "changeId": "c2",
+                "reachable": true
+              }
+            ]
+          }
+        ],
+        "written": {
+          "major_baseline.prm.tomspecs.yaml": [
+            {
+              "path": "PRM/RVENT-REVS-LST-1",
+              "id": "RVENT-REVS-BASELINE-2",
+              "fields": {
+                "author": "release_master",
+                "changeId": "v1.4.0",
+                "date": "2026-12-09",
+                "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+                "version": "2.0.0"
+              }
+            }
+          ],
+          "major_baseline.sbp.tomspecs.yaml": [
+            {
+              "path": "SBP/documentControl/RVENT-REVS-LST-1",
+              "id": "RVENT-REVS-BASELINE-2",
+              "fields": {
+                "author": "release_master",
+                "changeId": "v1.4.0",
+                "date": "2026-12-09",
+                "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+                "version": "2.0.0"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unreachableRevision: an entry not reachable at the tag",
+      "release": {
+        "version": "2.0.0",
+        "kind": "major",
+        "status": "inWork",
+        "tag": null
+      },
+      "previous": {
+        "version": "1.4.0",
+        "kind": "minor",
+        "status": "released",
+        "tag": "v1.4.0"
+      },
+      "reachable": [
+        "c1",
+        "c3"
+      ],
+      "deliveryRecord": "releases/consolidation/major1.md",
+      "date": "2026-12-09",
+      "author": null,
+      "edits": [],
+      "expect": {
+        "refused": {
+          "code": "unreachableRevision",
+          "concerns": "v1.4.0",
+          "message": "1 revision entry is not reachable at v1.4.0: major_baseline.sbp.tomspecs.yaml RVENT-REVS-ROUND-2 (c2)",
+          "entries": [
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "path": "SBP/documentControl/RVENT-REVS-LST-2",
+              "id": "RVENT-REVS-ROUND-2",
+              "version": "1.1",
+              "date": "2026-03-02",
+              "changeId": "c2",
+              "reachable": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unreachableRevision: an entry that names no revision",
+      "release": {
+        "version": "2.0.0",
+        "kind": "major",
+        "status": "inWork",
+        "tag": null
+      },
+      "previous": {
+        "version": "1.4.0",
+        "kind": "minor",
+        "status": "released",
+        "tag": "v1.4.0"
+      },
+      "reachable": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "deliveryRecord": "releases/consolidation/major1.md",
+      "date": "2026-12-09",
+      "author": null,
+      "edits": [
+        {
+          "op": "formField",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/documentControl/RVENT-REVS-LST-1/content",
+          "field": "changeId",
+          "value": ""
+        }
+      ],
+      "expect": {
+        "refused": {
+          "code": "unreachableRevision",
+          "concerns": "v1.4.0",
+          "message": "1 revision entry is not reachable at v1.4.0: major_baseline.sbp.tomspecs.yaml RVENT-REVS-INITIAL (no revision)",
+          "entries": [
+            {
+              "document": "major_baseline.sbp.tomspecs.yaml",
+              "path": "SBP/documentControl/RVENT-REVS-LST-1",
+              "id": "RVENT-REVS-INITIAL",
+              "version": "1.0",
+              "date": "2026-01-10",
+              "changeId": null,
+              "reachable": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "idempotent: the Blueprint has the baseline entry already",
+      "release": {
+        "version": "2.0.0",
+        "kind": "major",
+        "status": "inWork",
+        "tag": null
+      },
+      "previous": {
+        "version": "1.4.0",
+        "kind": "minor",
+        "status": "released",
+        "tag": "v1.4.0"
+      },
+      "reachable": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "deliveryRecord": "releases/consolidation/major1.md",
+      "date": "2026-12-09",
+      "author": null,
+      "edits": [
+        {
+          "op": "clear",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/documentControl/RVENT-REVS-LST"
+        },
+        {
+          "op": "addItem",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/documentControl/RVENT-REVS-LST",
+          "sectionId": "RVENT-REVS-BASELINE-2"
+        },
+        {
+          "op": "formField",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/documentControl/RVENT-REVS-LST-1/content",
+          "field": "version",
+          "value": "2.0.0"
+        },
+        {
+          "op": "formField",
+          "document": "major_baseline.sbp.tomspecs.yaml",
+          "path": "SBP/documentControl/RVENT-REVS-LST-1/content",
+          "field": "author",
+          "value": "dave"
+        }
+      ],
+      "expect": {
+        "major": 2,
+        "release": "2.0.0",
+        "previous": "1.4.0",
+        "tag": "v1.4.0",
+        "deliveryRecord": "releases/consolidation/major1.md",
+        "entry": {
+          "id": "RVENT-REVS-BASELINE-2",
+          "version": "2.0.0",
+          "date": "2026-12-09",
+          "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+          "changeId": "v1.4.0"
+        },
+        "documents": [
+          {
+            "name": "major_baseline.prm.tomspecs.yaml",
+            "status": "written",
+            "list": "PRM/RVENT-REVS-LST",
+            "entry": "PRM/RVENT-REVS-LST-1",
+            "author": "carol",
+            "dropped": [
+              {
+                "document": "major_baseline.prm.tomspecs.yaml",
+                "path": "PRM/RVENT-REVS-LST-1",
+                "id": "RVENT-REVS-CREATED",
+                "version": "1.0",
+                "date": "2026-11-30",
+                "changeId": "c3",
+                "reachable": true
+              }
+            ]
+          },
+          {
+            "name": "major_baseline.sbp.tomspecs.yaml",
+            "status": "unchanged",
+            "list": "SBP/documentControl/RVENT-REVS-LST",
+            "entry": "SBP/documentControl/RVENT-REVS-LST-1",
+            "author": "dave",
+            "dropped": []
+          }
+        ],
+        "written": {
+          "major_baseline.prm.tomspecs.yaml": [
+            {
+              "path": "PRM/RVENT-REVS-LST-1",
+              "id": "RVENT-REVS-BASELINE-2",
+              "fields": {
+                "author": "carol",
+                "changeId": "v1.4.0",
+                "date": "2026-12-09",
+                "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+                "version": "2.0.0"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a document without revision entries: the baseline entry alone",
+      "release": {
+        "version": "2.0.0",
+        "kind": "major",
+        "status": "inWork",
+        "tag": null
+      },
+      "previous": {
+        "version": "1.4.0",
+        "kind": "minor",
+        "status": "released",
+        "tag": "v1.4.0"
+      },
+      "reachable": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "deliveryRecord": "releases/consolidation/major1.md",
+      "date": "2026-12-09",
+      "author": null,
+      "edits": [
+        {
+          "op": "clear",
+          "document": "major_baseline.prm.tomspecs.yaml",
+          "path": "PRM/RVENT-REVS-LST"
+        }
+      ],
+      "expect": {
+        "major": 2,
+        "release": "2.0.0",
+        "previous": "1.4.0",
+        "tag": "v1.4.0",
+        "deliveryRecord": "releases/consolidation/major1.md",
+        "entry": {
+          "id": "RVENT-REVS-BASELINE-2",
+          "version": "2.0.0",
+          "date": "2026-12-09",
+          "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+          "changeId": "v1.4.0"
+        },
+        "documents": [
+          {
+            "name": "major_baseline.prm.tomspecs.yaml",
+            "status": "written",
+            "list": "PRM/RVENT-REVS-LST",
+            "entry": "PRM/RVENT-REVS-LST-1",
+            "author": "release_master",
+            "dropped": []
+          },
+          {
+            "name": "major_baseline.sbp.tomspecs.yaml",
+            "status": "written",
+            "list": "SBP/documentControl/RVENT-REVS-LST",
+            "entry": "SBP/documentControl/RVENT-REVS-LST-1",
+            "author": "bob",
+            "dropped": [
+              {
+                "document": "major_baseline.sbp.tomspecs.yaml",
+                "path": "SBP/documentControl/RVENT-REVS-LST-1",
+                "id": "RVENT-REVS-INITIAL",
+                "version": "1.0",
+                "date": "2026-01-10",
+                "changeId": "c1",
+                "reachable": true
+              },
+              {
+                "document": "major_baseline.sbp.tomspecs.yaml",
+                "path": "SBP/documentControl/RVENT-REVS-LST-2",
+                "id": "RVENT-REVS-ROUND-2",
+                "version": "1.1",
+                "date": "2026-03-02",
+                "changeId": "c2",
+                "reachable": true
+              }
+            ]
+          }
+        ],
+        "written": {
+          "major_baseline.prm.tomspecs.yaml": [
+            {
+              "path": "PRM/RVENT-REVS-LST-1",
+              "id": "RVENT-REVS-BASELINE-2",
+              "fields": {
+                "author": "release_master",
+                "changeId": "v1.4.0",
+                "date": "2026-12-09",
+                "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+                "version": "2.0.0"
+              }
+            }
+          ],
+          "major_baseline.sbp.tomspecs.yaml": [
+            {
+              "path": "SBP/documentControl/RVENT-REVS-LST-1",
+              "id": "RVENT-REVS-BASELINE-2",
+              "fields": {
+                "author": "bob",
+                "changeId": "v1.4.0",
+                "date": "2026-12-09",
+                "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+                "version": "2.0.0"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "noRevisionHistory: a document that holds no root",
+      "release": {
+        "version": "2.0.0",
+        "kind": "major",
+        "status": "inWork",
+        "tag": null
+      },
+      "previous": {
+        "version": "1.4.0",
+        "kind": "minor",
+        "status": "released",
+        "tag": "v1.4.0"
+      },
+      "reachable": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "deliveryRecord": "releases/consolidation/major1.md",
+      "date": "2026-12-09",
+      "author": null,
+      "edits": [
+        {
+          "op": "clear",
+          "document": "major_baseline.prm.tomspecs.yaml",
+          "path": "PRM"
+        }
+      ],
+      "expect": {
+        "major": 2,
+        "release": "2.0.0",
+        "previous": "1.4.0",
+        "tag": "v1.4.0",
+        "deliveryRecord": "releases/consolidation/major1.md",
+        "entry": {
+          "id": "RVENT-REVS-BASELINE-2",
+          "version": "2.0.0",
+          "date": "2026-12-09",
+          "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+          "changeId": "v1.4.0"
+        },
+        "documents": [
+          {
+            "name": "major_baseline.prm.tomspecs.yaml",
+            "status": "noRevisionHistory",
+            "list": null,
+            "entry": null,
+            "author": null,
+            "dropped": []
+          },
+          {
+            "name": "major_baseline.sbp.tomspecs.yaml",
+            "status": "written",
+            "list": "SBP/documentControl/RVENT-REVS-LST",
+            "entry": "SBP/documentControl/RVENT-REVS-LST-1",
+            "author": "bob",
+            "dropped": [
+              {
+                "document": "major_baseline.sbp.tomspecs.yaml",
+                "path": "SBP/documentControl/RVENT-REVS-LST-1",
+                "id": "RVENT-REVS-INITIAL",
+                "version": "1.0",
+                "date": "2026-01-10",
+                "changeId": "c1",
+                "reachable": true
+              },
+              {
+                "document": "major_baseline.sbp.tomspecs.yaml",
+                "path": "SBP/documentControl/RVENT-REVS-LST-2",
+                "id": "RVENT-REVS-ROUND-2",
+                "version": "1.1",
+                "date": "2026-03-02",
+                "changeId": "c2",
+                "reachable": true
+              }
+            ]
+          }
+        ],
+        "written": {
+          "major_baseline.sbp.tomspecs.yaml": [
+            {
+              "path": "SBP/documentControl/RVENT-REVS-LST-1",
+              "id": "RVENT-REVS-BASELINE-2",
+              "fields": {
+                "author": "bob",
+                "changeId": "v1.4.0",
+                "date": "2026-12-09",
+                "summary": "Baseline of major 2: it starts from 1.4.0 (tag v1.4.0). The delivery record of major 1: releases/consolidation/major1.md. The revision entries of major 1 are kept in git at v1.4.0.",
+                "version": "2.0.0"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "releaseReleased",
+      "release": {
+        "version": "2.0.0",
+        "kind": "major",
+        "status": "released",
+        "tag": null
+      },
+      "previous": {
+        "version": "1.4.0",
+        "kind": "minor",
+        "status": "released",
+        "tag": "v1.4.0"
+      },
+      "reachable": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "deliveryRecord": "releases/consolidation/major1.md",
+      "date": "2026-12-09",
+      "author": null,
+      "edits": [],
+      "expect": {
+        "refused": {
+          "code": "releaseReleased",
+          "concerns": "2.0.0",
+          "message": "the release 2.0.0 is released; its history is final",
+          "entries": []
+        }
+      }
+    },
+    {
+      "name": "notMajor",
+      "release": {
+        "version": "1.5.0",
+        "kind": "minor",
+        "status": "inWork",
+        "tag": null
+      },
+      "previous": {
+        "version": "1.4.0",
+        "kind": "minor",
+        "status": "released",
+        "tag": "v1.4.0"
+      },
+      "reachable": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "deliveryRecord": "releases/consolidation/major1.md",
+      "date": "2026-12-09",
+      "author": null,
+      "edits": [],
+      "expect": {
+        "refused": {
+          "code": "notMajor",
+          "concerns": "1.5.0",
+          "message": "the release 1.5.0 is of kind minor, not major: only a major starts clean",
+          "entries": []
+        }
+      }
+    },
+    {
+      "name": "previousNotReleased",
+      "release": {
+        "version": "2.0.0",
+        "kind": "major",
+        "status": "inWork",
+        "tag": null
+      },
+      "previous": {
+        "version": "1.4.0",
+        "kind": "minor",
+        "status": "inWork",
+        "tag": "v1.4.0"
+      },
+      "reachable": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "deliveryRecord": "releases/consolidation/major1.md",
+      "date": "2026-12-09",
+      "author": null,
+      "edits": [],
+      "expect": {
+        "refused": {
+          "code": "previousNotReleased",
+          "concerns": "1.4.0",
+          "message": "the previous release 1.4.0 is inWork, not released",
+          "entries": []
+        }
+      }
+    },
+    {
+      "name": "previousNoTag",
+      "release": {
+        "version": "2.0.0",
+        "kind": "major",
+        "status": "inWork",
+        "tag": null
+      },
+      "previous": {
+        "version": "1.4.0",
+        "kind": "minor",
+        "status": "released",
+        "tag": null
+      },
+      "reachable": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "deliveryRecord": "releases/consolidation/major1.md",
+      "date": "2026-12-09",
+      "author": null,
+      "edits": [],
+      "expect": {
+        "refused": {
+          "code": "previousNoTag",
+          "concerns": "1.4.0",
+          "message": "the previous release 1.4.0 has no tag: the dropped entries are confirmed at it",
+          "entries": []
+        }
+      }
+    }
+  ]
+}

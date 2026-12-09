@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.26.0
+
+- The history reset at a major (`tom_specs_release_cycles.md` §RCY-MAJ):
+  `majorBaseline` writes the baseline entry `RVENT-REVS-BASELINE-<major>`
+  into every document's revision history and drops the previous major's
+  entries, each only when its `changeId` is reachable at the previous
+  major's tag (the check the caller's); no change mark is written, and a
+  document with the entry already is left as it is (`SpecMajorBaseline`,
+  `SpecBaselineDocument`, `SpecDroppedRevision`, `SpecBaselineStatus`,
+  `SpecMajorBaselineRefusal`); `revisionListPath`, `baselineEntryId`,
+  `releaseMajorOf`, `specItemIdOf`.
+- The clarification merge at a major (`tom_specs_release_cycles.md`
+  §RCY-DEF-MRG):
+  `clarificationWorklist` (each item holding clarifications with its main
+  text, the clarifications with their origins and mapped tests, the
+  overlaps), `testMappingsOfBacklinks` and `checkClarifications` (folded,
+  combined, kept or not folded; the findings `clarificationTestUnmapped`,
+  `clarificationNotFolded`).
+
 ## 1.25.0
 
 - The consolidation of a major (`tom_specs_release_cycles.md`

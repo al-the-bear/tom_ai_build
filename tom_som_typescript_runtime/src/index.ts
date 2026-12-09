@@ -811,6 +811,40 @@ export {
   consolidate,
 } from './release/spec_consolidate';
 export type { SpecConsolidationFindingCodeValue } from './release/spec_consolidate';
+// the history reset at a major and the clarification merge
+// (tom_specs_release_cycles.md §RCY-MAJ, §RCY-DEF-MRG)
+export {
+  K_BASELINE_ENTRY_STEM,
+  K_CLARIFICATION_WORKLIST_FORMAT,
+  K_CLARIFICATION_WORKLIST_FORMAT_VERSION,
+  SpecMajorBaselineRefusalCode,
+  SpecMajorBaselineRefusal,
+  SpecDroppedRevision,
+  SpecBaselineStatus,
+  SpecBaselineDocument,
+  SpecMajorBaseline,
+  SpecClarification,
+  SpecClarificationItem,
+  SpecClarificationWorklist,
+  SpecClarificationFindingCode,
+  SpecClarificationFinding,
+  SpecClarificationOutcome,
+  SpecClarificationCheck,
+  baselineEntryId,
+  releaseMajorOf,
+  revisionListPath,
+  specItemIdOf,
+  majorBaseline,
+  testMappingsOfBacklinks,
+  clarificationWorklist,
+  checkClarifications,
+} from './release/spec_major_baseline';
+export type {
+  SpecMajorBaselineRefusalCodeValue,
+  SpecBaselineStatusValue,
+  SpecClarificationFindingCodeValue,
+  SpecClarificationOutcomeValue,
+} from './release/spec_major_baseline';
 // the semantic diff of two specification versions, document by document and
 // section by section, and its report (RC-T1, tom_specs_release_cycles.md)
 export {

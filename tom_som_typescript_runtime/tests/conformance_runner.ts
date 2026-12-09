@@ -127,7 +127,14 @@
  *     its line, a taken-in item counts once at its original release), what
  *     was planned and not delivered, the open dependency changes, every
  *     finding code covered — with the log `golden/consolidate/typescript.log`
- *     byte-equal to `dart.log` (`UPDATE_CONSOLIDATE=1` rewrites it).
+ *     byte-equal to `dart.log` (`UPDATE_CONSOLIDATE=1` rewrites it);
+ *   * the history reset at a major (`major_baseline_cases.json`,
+ *     `tom_specs_release_cycles.md` §RCY-MAJ): `majorBaseline` — the baseline
+ *     entry written, the previous major's entries dropped when reachable at
+ *     the tag (the git check stubbed), a document with the entry left as it
+ *     is, every refusal and status covered — with the log
+ *     `golden/major_baseline/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_MAJOR_BASELINE=1` rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -270,6 +277,7 @@ import { runTakeInTier } from './take_in_case_runner';
 import { runReplayTier } from './replay_case_runner';
 import { runSyncCheckTier } from './sync_check_case_runner';
 import { runConsolidateTier } from './consolidate_case_runner';
+import { runMajorBaselineTier } from './major_baseline_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4593,6 +4601,10 @@ export function main(): number {
   // consolidate_cases.json, and the log golden/consolidate/typescript.log,
   // byte-equal to golden/consolidate/dart.log.
   runConsolidateTier(_check);
+  // The history reset at a major (tom_specs_release_cycles.md §RCY-MAJ):
+  // major_baseline_cases.json, and the log golden/major_baseline/typescript.log,
+  // byte-equal to golden/major_baseline/dart.log.
+  runMajorBaselineTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

@@ -352,6 +352,33 @@ const PENDING_PARITY = new Set([
   'K_TAKEN_ITEM_STATUSES',
   'releaseMinorLine',
   'consolidate',
+  // The history reset at a major and the clarification merge:
+  // release/spec_major_baseline.ts — ported by
+  // 14_rcy3_alfj-round-end-section-history-diff-merge.
+  'K_BASELINE_ENTRY_STEM',
+  'K_CLARIFICATION_WORKLIST_FORMAT',
+  'K_CLARIFICATION_WORKLIST_FORMAT_VERSION',
+  'SpecMajorBaselineRefusalCode',
+  'SpecMajorBaselineRefusal',
+  'SpecDroppedRevision',
+  'SpecBaselineStatus',
+  'SpecBaselineDocument',
+  'SpecMajorBaseline',
+  'SpecClarification',
+  'SpecClarificationItem',
+  'SpecClarificationWorklist',
+  'SpecClarificationFindingCode',
+  'SpecClarificationFinding',
+  'SpecClarificationOutcome',
+  'SpecClarificationCheck',
+  'baselineEntryId',
+  'releaseMajorOf',
+  'revisionListPath',
+  'specItemIdOf',
+  'majorBaseline',
+  'testMappingsOfBacklinks',
+  'clarificationWorklist',
+  'checkClarifications',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

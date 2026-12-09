@@ -67,6 +67,7 @@ const _tsb7 = [
   'spec-replay',
   'spec-sync-check',
   'spec-consolidate',
+  'spec-major-baseline',
   'spec-sync-agree',
   'md-links',
   'md-relink',

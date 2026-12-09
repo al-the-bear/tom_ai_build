@@ -1,0 +1,84 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+document:
+  SBP D00SolutionBlueprint:
+    content: |2-
+      The order capture of tom_uam.
+    DOCTL documentControl:
+      DOCHD header:
+        content:
+          documentId: |2-
+            SBP
+          version: |2-
+            1.1
+      RVENT-REVS-LST revisionHistory:
+        RVENT-REVS-INITIAL:
+          content:
+            version: |2-
+              1.0
+            date: |2-
+              2026-01-10
+            author: |2-
+              alice
+            summary: |2-
+              The first version.
+            changeId: |2-
+              c1
+        RVENT-REVS-ROUND-2:
+          content:
+            version: |2-
+              1.1
+            date: |2-
+              2026-03-02
+            author: |2-
+              bob
+            summary: |2-
+              The second round.
+            changeId: |2-
+              c2
+    BRULE-RULE-LST businessRules:
+      BRULE-RULE-LIMIT:
+        headline: |2-
+          The order limit
+        content:
+          statement: |2-
+            An order above the limit is refused.
+        EXACR examplesAndCriteria:
+          FACRIT-CRIT-LST criteria:
+            FACRIT-CRIT-1:
+              content:
+                when: |2-
+                  an order of 100 EUR is placed
+                then: |2-
+                  it is accepted
+            FACRIT-CRIT-2:
+              content:
+                when: |2-
+                  an order of exactly the limit is placed
+                then: |2-
+                  it is accepted
+                origin: |2-
+                  1.0.1:CHI-ITEM-1
+            FACRIT-CRIT-3:
+              content:
+                when: |2-
+                  an order of exactly the limit is placed
+                then: |2-
+                  no warning is shown
+                origin: |2-
+                  1.0.2:CHI-ITEM-1
+          FAEXM-EXAM-LST examples:
+            FAEXM-EXAM-1:
+              content:
+                input: |2-
+                  1000.01 EUR
+                expectedOutcome: |2-
+                  refused
+                origin: |2-
+                  1.1.1:CHI-ITEM-2
+      BRULE-RULE-CURRENCY:
+        headline: |2-
+          The currency
+        content:
+          statement: |2-
+            Orders are placed in EUR.
