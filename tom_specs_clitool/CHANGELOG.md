@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.23.0
+
+- `:spec-section-history`: one section's history through a release from its
+  round reports.
+- `:spec-diff`: the semantic diff of two specification versions (files,
+  folders, git versions or nothing).
+- `:spec-impact-set`: a release's impact set from the impact walk and the
+  change analyst's verdicts; `:spec-impact-walk --documents` walks a release
+  folder's `documents/`. The clitool depends on `tom_specs_model` for the
+  CodeSpecs area catalogue.
+- `:spec-release-report`: the change report of a release — its round reports
+  in order, the base-to-release report, the completeness check
+  (`escapedChange`), the generated artefacts as the git diff from the base
+  release (extracts entry by entry, IR, code and tests) and the index. The
+  DocSpecs schema `change-report/1.1` (the release's index) is bundled.
+- Requires `tom_som_dart_runtime` 1.20.0.
+
 ## 0.22.0
 
 - `:spec-round-end --release <folder> --from-commit <commit> --out <step

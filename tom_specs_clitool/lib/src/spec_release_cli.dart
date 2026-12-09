@@ -1338,67 +1338,9 @@ int _sectionHistory(ArgResults r, StringSink o) {
     throw _UsageError('no such folder: $release');
   }
 
-  // The reports: given, or every round report below the release folder.
-  final files = given.isNotEmpty
-      ? [for (final f in given) p.normalize(f)]
-      : (Directory(release!)
-            .listSync(recursive: true)
-            .whereType<File>()
-            .map((f) => p.normalize(f.path))
-            .where((f) => f.endsWith('.change-report.md'))
-            .toList()
-          ..sort());
-  for (final f in files) {
-    if (!File(f).existsSync()) throw _UsageError('no such file: $f');
-  }
-  final resolver = tomSpecsSchemaResolver();
-  final read = <(String, SpecChangeReport)>[];
-  for (final f in files) {
-    final name = release == null ? f : p.relative(f, from: release);
-    try {
-      final report = SpecChangeReport.read(
-        File(f).readAsStringSync(),
-        name,
-        schemas: resolver,
-      );
-      // Found below the release, only its round reports count; given, a
-      // report of another kind is refused by the history.
-      if (given.isEmpty && report.kind != 'round') continue;
-      read.add((f, report));
-    } on SpecSectionHistoryRefusal catch (x) {
-      throw _Refused({'refused': x.toJson()}, x.message);
-    }
-  }
-
-  // Ordered by their end commits, ties (and commits git does not know) by
-  // path: a report before another whose end commit descends from its own.
-  final cwd = release ?? p.dirname(p.absolute(files.first));
-  final ancestry = <String, bool>{};
-  bool before(String a, String b) => ancestry.putIfAbsent(
-    '$a $b',
-    () =>
-        a != b &&
-        Process.runSync('git', [
-              'merge-base',
-              '--is-ancestor',
-              a,
-              b,
-            ], workingDirectory: cwd).exitCode ==
-            0,
-  );
-  final ordered = <(String, SpecChangeReport)>[];
-  for (final entry in read) {
-    var at = ordered.length;
-    for (var k = 0; k < ordered.length; k++) {
-      final other = ordered[k].$2;
-      final a = entry.$2.toCommit ?? '', b = other.toCommit ?? '';
-      if (a.isNotEmpty && b.isNotEmpty && before(a, b)) {
-        at = k;
-        break;
-      }
-    }
-    ordered.insert(at, entry);
-  }
+  final ordered = [
+    for (final x in _roundReports(release, given)) (x.file, x.report),
+  ];
 
   // Fresh: the file is there and no report is newer.
   final outFile = File(outPath);
@@ -1483,6 +1425,89 @@ int _sectionHistory(ArgResults r, StringSink o) {
     );
   }
   return 0;
+}
+
+/// A round report read: its file, its name (relative to the release folder
+/// when found below it), its text and its contents.
+typedef _RoundReport = ({
+  String file,
+  String name,
+  String text,
+  SpecChangeReport report,
+});
+
+/// The round reports of a release: [given], else every `*.change-report.md`
+/// below [release] of kind round (none below [exclude]), ordered by their
+/// end commits — a report before another whose end commit descends from its
+/// own; ties, and commits git does not know, by path.
+List<_RoundReport> _roundReports(
+  String? release,
+  List<String> given, {
+  String? exclude,
+}) {
+  final outside = exclude == null ? null : p.normalize(p.absolute(exclude));
+  final files = given.isNotEmpty
+      ? [for (final f in given) p.normalize(f)]
+      : (Directory(release!)
+            .listSync(recursive: true)
+            .whereType<File>()
+            .map((f) => p.normalize(f.path))
+            .where((f) => f.endsWith('.change-report.md'))
+            .where(
+              (f) =>
+                  outside == null ||
+                  !p.isWithin(outside, p.normalize(p.absolute(f))),
+            )
+            .toList()
+          ..sort());
+  for (final f in files) {
+    if (!File(f).existsSync()) throw _UsageError('no such file: $f');
+  }
+  final resolver = tomSpecsSchemaResolver();
+  final read = <_RoundReport>[];
+  for (final f in files) {
+    final name = release == null ? f : p.relative(f, from: release);
+    final text = File(f).readAsStringSync();
+    try {
+      final report = SpecChangeReport.read(text, name, schemas: resolver);
+      // Found below the release, only its round reports count; given, a
+      // report of another kind is refused by the caller's function.
+      if (given.isEmpty && report.kind != 'round') continue;
+      read.add((file: f, name: name, text: text, report: report));
+    } on SpecSectionHistoryRefusal catch (x) {
+      throw _Refused({'refused': x.toJson()}, x.message);
+    }
+  }
+  if (read.isEmpty) return read;
+
+  final cwd = release ?? p.dirname(p.absolute(files.first));
+  final ancestry = <String, bool>{};
+  bool before(String a, String b) => ancestry.putIfAbsent(
+    '$a $b',
+    () =>
+        a != b &&
+        Process.runSync('git', [
+              'merge-base',
+              '--is-ancestor',
+              a,
+              b,
+            ], workingDirectory: cwd).exitCode ==
+            0,
+  );
+  final ordered = <_RoundReport>[];
+  for (final entry in read) {
+    var at = ordered.length;
+    for (var k = 0; k < ordered.length; k++) {
+      final a = entry.report.toCommit ?? '';
+      final b = ordered[k].report.toCommit ?? '';
+      if (a.isNotEmpty && b.isNotEmpty && before(a, b)) {
+        at = k;
+        break;
+      }
+    }
+    ordered.insert(at, entry);
+  }
+  return ordered;
 }
 
 // ---------------------------------------------------------------------------
@@ -2216,4 +2241,713 @@ void _stageFile(String path, String text, String? stageFolder) {
   _writeAtomic(staged, text);
   _writeAtomic(path, File(staged).readAsStringSync());
   if (stageFolder == null) File(staged).deleteSync();
+}
+
+// ---------------------------------------------------------------------------
+// :spec-release-report
+// ---------------------------------------------------------------------------
+
+/// `:spec-release-report` `--release <folder> (--base <folder> |`
+/// `--from-empty) --out <folder> [--reports <file>…] [--prm <file>]`
+/// `[--base-ref <ref>] [--release-ref <ref>] [--extracts <folder>]`
+/// `[--ir <folder>] [--code <folder>…] [--tests <folder>…]`
+/// `[--max-diff-lines <n>] [--overwrite] [--stage-folder <dir>]`
+/// `[--dry-run] [--json]`.
+ArgParser specReleaseReportParser() => ArgParser()
+  ..addOption(
+    'release',
+    help:
+        'The release folder: its documents/ are the release, its round '
+        'reports (every *.change-report.md below it of kind round, none '
+        'below --out) are part one, its *.prm.tomspecs.yaml names it.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'base',
+    help:
+        "The base release's folder, a released release: its documents/ are "
+        'what the release is compared with.',
+    valueHelp: 'folder',
+  )
+  ..addFlag(
+    'from-empty',
+    help:
+        'An initial development: compare against nothing, no completeness '
+        'check.',
+    negatable: false,
+  )
+  ..addOption(
+    'out',
+    help:
+        'The folder the report is written to (the release folder\'s '
+        'change_report/). An existing folder that is not empty is refused '
+        'unless --overwrite.',
+    valueHelp: 'folder',
+  )
+  ..addMultiOption(
+    'reports',
+    help:
+        'The round reports to take instead of those below --release; '
+        'repeatable.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'prm',
+    help:
+        "The release's release document: its delivery record names the "
+        "index (changeReport); default the release folder's, read only.",
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'base-ref',
+    help:
+        "The base release's git ref (its tag): part two compares from it. "
+        'Required for part two unless --from-empty.',
+    valueHelp: 'ref',
+  )
+  ..addOption(
+    'release-ref',
+    help: 'The git ref part two compares to.',
+    valueHelp: 'ref',
+    defaultsTo: 'HEAD',
+  )
+  ..addOption(
+    'extracts',
+    help:
+        "The release's CodeSpecs extracts (*.extract.yaml), compared entry "
+        'by entry with the same folder at --base-ref.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'ir',
+    help: 'The IR folder, rendered as the git diff.',
+    valueHelp: 'folder',
+  )
+  ..addMultiOption(
+    'code',
+    help: 'A code folder, rendered as the git diff; repeatable.',
+    valueHelp: 'folder',
+  )
+  ..addMultiOption(
+    'tests',
+    help: 'A test folder, rendered as the git diff; repeatable.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'max-diff-lines',
+    help:
+        "Cut a file's diff after this many lines, with a note; the full "
+        'diff stays available from git.',
+    valueHelp: 'n',
+    defaultsTo: '400',
+  )
+  ..addFlag(
+    'overwrite',
+    help: 'Replace an existing --out folder.',
+    negatable: false,
+  )
+  ..addOption(
+    'stage-folder',
+    help:
+        'Stage the folder here before it is moved into place, and keep that '
+        'copy. Without it the stage is a scratch folder beside --out.',
+    valueHelp: 'dir',
+  )
+  ..addFlag(
+    'dry-run',
+    help: 'Show what would be written, write nothing.',
+    negatable: false,
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _releaseReportUsage =
+    'spec-release-report --release <folder> (--base <folder> | --from-empty) '
+    '--out <folder>';
+
+/// `:spec-release-report`: the change report of a release (BP-9,
+/// `tom_specs_release_cycles.md` §RCY-MRK-REP) — its round reports in
+/// order, the base-to-release report, the completeness check, the generated
+/// artefacts and the index.
+///
+/// Exit codes: `0` written (or a dry run), `1` written with changes no
+/// round report covers (`escapedChange`), `2` a usage error or a refusal.
+Future<int> runSpecReleaseReport(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  final parser = specReleaseReportParser();
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$_releaseReportUsage [options]')
+        ..writeln()
+        ..writeln(
+          "Write a release's change report: its round reports in order, the "
+          'base-to-release report, the check that every change from the '
+          'base is in a round report, the generated artefacts as the git '
+          'diff from the base release, and the index.',
+        )
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    return _releaseReport(r, o);
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$_releaseReportUsage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+/// The documents directly in [folder]'s `documents/`, by file name.
+Map<String, SpecDocument> _documentsOf(String folder) {
+  final dir = Directory(p.join(folder, 'documents'));
+  if (!dir.existsSync()) {
+    throw _Refused({
+      'refused': {'code': 'documentsMissing', 'folder': folder},
+    }, '$folder has no documents/ folder');
+  }
+  final files =
+      dir
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.tomspecs.yaml'))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+  return {
+    for (final f in files)
+      p.basename(f.path): _decodeToRead(f.path, f.readAsStringSync()),
+  };
+}
+
+/// The release named by the release document at [path].
+SpecReleasePart _releaseOf(String path) {
+  final release = specReleaseOfPrm(
+    somSpecModel,
+    _decodeToRead(path, File(path).readAsStringSync()),
+  )?.release;
+  if (release == null) {
+    throw _Refused({
+      'refused': {'code': 'prmInvalid', 'file': path},
+    }, '$path holds no release (PRM)');
+  }
+  return release;
+}
+
+int _releaseReport(ArgResults r, StringSink o) {
+  final release = _required(r, 'release');
+  final outDir = _required(r, 'out');
+  final base = r.option('base');
+  final initial = r.flag('from-empty');
+  final json = r.flag('json');
+  final dryRun = r.flag('dry-run');
+  if ((base == null) == !initial) {
+    throw const _UsageError('give --base <folder> or --from-empty, not both');
+  }
+  for (final f in [release, ?base]) {
+    if (!Directory(f).existsSync()) throw _UsageError('no such folder: $f');
+  }
+  final maxLines = int.tryParse(r.option('max-diff-lines')!);
+  if (maxLines == null || maxLines < 1) {
+    throw const _UsageError('--max-diff-lines takes a positive number');
+  }
+  final parts = {
+    'extracts': [?r.option('extracts')],
+    'ir': [?r.option('ir')],
+    'code': r.multiOption('code'),
+    'tests': r.multiOption('tests'),
+  };
+  final baseRef = r.option('base-ref');
+  if (!initial && baseRef == null && parts.values.any((l) => l.isNotEmpty)) {
+    throw const _UsageError(
+      'part two compares from the base release: give --base-ref',
+    );
+  }
+  for (final f in parts.values.expand((l) => l)) {
+    if (!Directory(f).existsSync()) throw _UsageError('no such folder: $f');
+  }
+
+  // The out folder: absent, empty, or replaced with --overwrite.
+  final outFolder = Directory(outDir);
+  if (outFolder.existsSync() &&
+      outFolder.listSync().isNotEmpty &&
+      !r.flag('overwrite')) {
+    throw _Refused({
+      'refused': {'code': 'outNotEmpty', 'folder': outDir},
+    }, '$outDir exists and is not empty; give --overwrite to replace it');
+  }
+
+  // The release and its base.
+  final prmPath = r.option('prm');
+  final releasePrm = _releaseOf(prmPath ?? _basePrmOf(release));
+  String? baseVersion;
+  if (base != null) {
+    final basePrmPath = _basePrmOf(base);
+    final b = _releaseOf(basePrmPath);
+    if (b.status != 'released') {
+      throw _Refused(
+        {
+          'refused': {
+            'code': 'baseNotReleased',
+            'file': basePrmPath,
+            'status': b.status,
+          },
+        },
+        'the base ${b.version ?? base} is ${b.status ?? 'without a status'}, '
+        'not released',
+      );
+    }
+    baseVersion = b.version ?? releasePrm.base;
+  }
+
+  // Part one.
+  final rounds = _roundReports(
+    release,
+    r.multiOption('reports'),
+    exclude: outDir,
+  );
+  final artefacts = <SpecReleaseArtefactPart>[];
+  final artefactsMd = _generatedArtefacts(
+    release: release,
+    parts: parts,
+    baseRef: initial ? null : baseRef,
+    releaseRef: r.option('release-ref')!,
+    maxLines: maxLines,
+    summaries: artefacts,
+  );
+  final SpecReleaseReport report;
+  try {
+    report = releaseReport(
+      somSpecModel,
+      rounds: [for (final x in rounds) (x.name, x.text)],
+      base: base == null ? null : _documentsOf(base),
+      release: _documentsOf(release),
+      product: releasePrm.product ?? '?',
+      version: releasePrm.version ?? '?',
+      kind: releasePrm.kind,
+      baseVersion: baseVersion,
+      artefacts: artefacts,
+      schemas: tomSpecsSchemaResolver(),
+    );
+  } on SpecSectionHistoryRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  } on SpecRoundEndRefusal catch (x) {
+    throw _Refused({'refused': x.toJson()}, x.message);
+  }
+
+  final files = <String, String>{
+    for (final (name, text) in report.rounds) name: text,
+    'base-to-release.change-report.md': report.baseToRelease.report,
+    'generated-artefacts.md': artefactsMd,
+    'index.md': report.index,
+  };
+  final written = <String>[];
+  if (!dryRun) {
+    _writeFolder(outDir, files, r.option('stage-folder'));
+    written.addAll([for (final f in files.keys) p.join(outDir, f)]);
+    if (prmPath != null) {
+      written.addAll(_recordChangeReport(prmPath, p.join(outDir, 'index.md')));
+    }
+  }
+  final exit = report.escaped.isEmpty ? 0 : 1;
+  if (json) {
+    o.writeln(
+      jsonEncode({
+        ...report.toJson(),
+        'out': outDir,
+        'files': files.keys.toList(),
+        'written': written,
+        'dryRun': dryRun,
+      }),
+    );
+  } else {
+    o.writeln(
+      'spec-release-report: ${report.rounds.length} round report(s), '
+      '${report.baseToRelease.changes.length} change(s) from the base, '
+      '${report.checked ? '${report.escaped.length} escaped' : 'not checked (initial development)'}'
+      '${dryRun ? ' (dry run, nothing written)' : ' → $outDir'}',
+    );
+    for (final x in report.escaped) {
+      o.writeln('  escapedChange: ${x.toJson()['message']}');
+    }
+  }
+  return exit;
+}
+
+/// [files] (relative path → text) written as the folder [outDir], complete
+/// or not at all: staged in [stageFolder] (kept) or beside [outDir]
+/// (removed), then moved into place.
+void _writeFolder(
+  String outDir,
+  Map<String, String> files,
+  String? stageFolder,
+) {
+  final target = p.normalize(p.absolute(outDir));
+  Directory(p.dirname(target)).createSync(recursive: true);
+  final stage = stageFolder != null
+      ? p.normalize(p.absolute(stageFolder))
+      : p.join(p.dirname(target), '.${p.basename(target)}.stage');
+  final stageDir = Directory(stage);
+  if (stageDir.existsSync()) stageDir.deleteSync(recursive: true);
+  for (final MapEntry(:key, :value) in files.entries) {
+    final f = File(p.join(stage, key))..parent.createSync(recursive: true);
+    f.writeAsStringSync(value, flush: true);
+  }
+  final old = Directory(target);
+  if (old.existsSync()) old.deleteSync(recursive: true);
+  if (stageFolder == null) {
+    stageDir.renameSync(target);
+  } else {
+    for (final MapEntry(:key, :value) in files.entries) {
+      File(p.join(target, key))
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(value, flush: true);
+    }
+  }
+}
+
+/// The delivery record of the release document [prmPath] names [index]
+/// (relative to its folder) as its change report: a plain write of the
+/// document and its rendition. Answers the files written (none when it
+/// named it already).
+List<String> _recordChangeReport(String prmPath, String index) {
+  const path = 'PRM/deliveryRecord/content';
+  final text = File(prmPath).readAsStringSync();
+  final prm = _decodeText(prmPath, text);
+  final reference = p.posix.joinAll(
+    p.split(
+      p.relative(
+        p.normalize(p.absolute(index)),
+        from: p.dirname(p.normalize(p.absolute(prmPath))),
+      ),
+    ),
+  );
+  if (prm.document.formField(path, 'changeReport') == reference) {
+    return const [];
+  }
+  final doc = prm.document..setFormField(path, 'changeReport', reference);
+  final root = somSpecModel.rootByType(_prmRoot);
+  final stamp = somWriteStamp(
+    somSpecModel.modelVersionString,
+    prm.modelVersion,
+    keepStamp: true,
+  );
+  if (stamp == null) {
+    throw _Refused({
+      'refused': {'code': 'notEditable', 'file': prmPath},
+    }, '$prmPath may not be written');
+  }
+  final encoded = SpecDocumentYaml.encode(
+    document: doc,
+    tree: _tree(root.type),
+    modelVersion: stamp,
+    review: prm.review,
+  );
+  final yaml = keepYamlLayout(text, encoded, _tree(root.type));
+  final markdown = renderInDocumentSet(
+    somSpecModel,
+    doc,
+    root,
+    prmPath,
+    set: [
+      SpecSetRenditionMember(renditionFileName(p.basename(prmPath)), doc, root),
+    ],
+  );
+  if (File(prmPath).readAsStringSync() != text) {
+    throw _Refused({
+      'refused': {'code': 'revisionConflict', 'file': prmPath},
+    }, '$prmPath moved since it was read');
+  }
+  _stageAndWrite(prmPath, yaml, markdown, null, null, {
+    renditionFileName(p.basename(prmPath)),
+  });
+  return [prmPath, _renditionOf(prmPath)];
+}
+
+/// git's empty tree: what an initial development's artefacts are compared
+/// from.
+const _emptyTree = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+
+/// `generated-artefacts.md`: per part (`extracts`, `ir`, `code`, `tests`)
+/// the comparison from [baseRef] (null: the empty tree) to [releaseRef], or
+/// the note that it was not given; each part's one-line summary is added to
+/// [summaries].
+String _generatedArtefacts({
+  required String release,
+  required Map<String, List<String>> parts,
+  required String? baseRef,
+  required String releaseRef,
+  required int maxLines,
+  required List<SpecReleaseArtefactPart> summaries,
+}) {
+  final given = parts.values.any((l) => l.isNotEmpty);
+  String? top;
+  String? from, to;
+  if (given) {
+    top = _git(release, ['rev-parse', '--show-toplevel'])?.trim();
+    if (top == null) {
+      throw _Refused({
+        'refused': {'code': 'notInGit', 'folder': release},
+      }, '$release is in no git repository');
+    }
+    String commit(String ref) {
+      final c = _git(top!, [
+        'rev-parse',
+        '--verify',
+        '--quiet',
+        '$ref^{commit}',
+      ])?.trim();
+      if (c == null || c.isEmpty) {
+        throw _Refused({
+          'refused': {'code': 'refMissing', 'ref': ref},
+        }, 'no commit $ref in $top (fetch it first)');
+      }
+      return c;
+    }
+
+    from = baseRef == null ? _emptyTree : commit(baseRef);
+    to = commit(releaseRef);
+  }
+  final b = StringBuffer()
+    ..writeln('# Generated Artefacts')
+    ..writeln()
+    ..writeln(
+      given
+          ? 'From ${baseRef ?? 'nothing (an initial development)'} to '
+                '$releaseRef.'
+          : 'No part of the generated artefacts was given.',
+    );
+  String rel(String folder) => p.posix.joinAll(
+    p.split(
+      p.relative(
+        Directory(folder).resolveSymbolicLinksSync(),
+        from: Directory(top!).resolveSymbolicLinksSync(),
+      ),
+    ),
+  );
+
+  const titles = {
+    'extracts': 'CodeSpecs Extracts',
+    'ir': 'IR',
+    'code': 'Code',
+    'tests': 'Tests',
+  };
+  for (final MapEntry(key: part, value: folders) in parts.entries) {
+    b
+      ..writeln()
+      ..writeln('## ${titles[part]}')
+      ..writeln();
+    if (folders.isEmpty) {
+      final why = 'no --$part given';
+      b.writeln('Not given: $why.');
+      summaries.add(SpecReleaseArtefactPart(part, false, why));
+      continue;
+    }
+    if (part == 'extracts') {
+      final summary = _extractComparison(
+        b,
+        top!,
+        rel(folders.single),
+        folders.single,
+        baseRef == null ? null : from!,
+      );
+      summaries.add(SpecReleaseArtefactPart(part, true, summary));
+      continue;
+    }
+    var files = 0, added = 0, removed = 0;
+    for (final folder in folders) {
+      final (f, a, d) = _folderDiff(b, top!, rel(folder), from!, to!, maxLines);
+      files += f;
+      added += a;
+      removed += d;
+    }
+    summaries.add(
+      SpecReleaseArtefactPart(
+        part,
+        true,
+        '$files file(s), +$added -$removed lines',
+      ),
+    );
+  }
+  return b.toString();
+}
+
+/// One folder's `git diff` from [from] to [to] into [b]: the summary, then
+/// one fenced diff per file, cut after [maxLines] lines. Answers (files,
+/// added, removed).
+(int, int, int) _folderDiff(
+  StringBuffer b,
+  String top,
+  String folder,
+  String from,
+  String to,
+  int maxLines,
+) {
+  final numstat =
+      (_git(top, ['diff', '--numstat', from, to, '--', folder]) ?? '')
+          .split('\n')
+          .where((l) => l.isNotEmpty)
+          .map((l) => l.split('\t'))
+          .toList();
+  var added = 0, removed = 0;
+  for (final n in numstat) {
+    added += int.tryParse(n[0]) ?? 0;
+    removed += int.tryParse(n[1]) ?? 0;
+  }
+  b
+    ..writeln('### `$folder`')
+    ..writeln()
+    ..writeln(
+      numstat.isEmpty
+          ? 'No change.'
+          : '${numstat.length} file(s) changed, +$added -$removed lines.',
+    );
+  for (final n in numstat) {
+    final file = n.sublist(2).join('\t');
+    b
+      ..writeln()
+      ..writeln('#### `$file`')
+      ..writeln();
+    if (n[0] == '-') {
+      b.writeln('A binary file: not rendered.');
+      continue;
+    }
+    final diff = (_git(top, ['diff', from, to, '--', file]) ?? '').trimRight();
+    final lines = diff.split('\n');
+    b.writeln('+${n[0]} -${n[1]} lines, a diff of ${lines.length} lines.');
+    final shown = lines.length > maxLines ? lines.sublist(0, maxLines) : lines;
+    final fence = _fenceFor(shown);
+    b
+      ..writeln()
+      ..writeln('${fence}diff')
+      ..writeln(shown.join('\n'))
+      ..writeln(fence);
+    if (shown.length < lines.length) {
+      b
+        ..writeln()
+        ..writeln(
+          'Cut after $maxLines of ${lines.length} lines; the full diff: '
+          '`git diff $from $to -- $file`.',
+        );
+    }
+  }
+  return (numstat.length, added, removed);
+}
+
+/// A backtick fence longer than any backtick run in [lines].
+String _fenceFor(List<String> lines) {
+  var longest = 0;
+  for (final m in RegExp('`+').allMatches(lines.join('\n'))) {
+    if (m.group(0)!.length > longest) longest = m.group(0)!.length;
+  }
+  return '`' * (longest < 3 ? 3 : longest + 1);
+}
+
+/// The extract comparison into [b]: the release's extracts in [folder] (on
+/// disk) against the same folder ([relFolder] in [top]) at [from] (null: an
+/// initial development, compared with nothing), area by area and entry by
+/// entry — an entry is its path, field and form field. Answers the summary.
+String _extractComparison(
+  StringBuffer b,
+  String top,
+  String relFolder,
+  String folder,
+  String? from,
+) {
+  Map<String, CodeSpecsExtract> read(Map<String, String> texts) => {
+    for (final MapEntry(:key, :value) in texts.entries)
+      key: () {
+        try {
+          return CodeSpecsExtract.fromYaml(value, source: key);
+        } on Object catch (x) {
+          throw _Refused({
+            'refused': {'code': 'extractsInvalid', 'file': key},
+          }, '$key does not read: $x');
+        }
+      }(),
+  };
+  final now = read({
+    for (final f in Directory(folder).listSync().whereType<File>().where(
+      (f) => f.path.endsWith('.extract.yaml'),
+    ))
+      p.basename(f.path): f.readAsStringSync(),
+  });
+  final listed = from == null
+      ? const <String>[]
+      : (_git(top, ['ls-tree', '--name-only', from, '--', '$relFolder/']) ?? '')
+            .split('\n')
+            .where((l) => l.endsWith('.extract.yaml'))
+            .toList();
+  final then = read({
+    for (final f in listed)
+      p.posix.basename(f): _git(top, ['show', '$from:$f'])!,
+  });
+  String key(CodeSpecsExtractEntry e) =>
+      '${e.path}\u0000${e.fieldName}\u0000${e.formField ?? ''}';
+  String label(CodeSpecsExtractEntry e) =>
+      '`${e.path}` ${e.formField ?? e.fieldName}';
+  String short(String v) {
+    final one = v.replaceAll('\n', ' ');
+    return one.length > 80 ? '${one.substring(0, 77)}...' : one;
+  }
+
+  final names = {...now.keys, ...then.keys}.toList()..sort();
+  var areas = 0, total = 0;
+  b.writeln(
+    '`$relFolder` against ${from == null ? 'nothing' : 'the base'}, entry '
+    'by entry.',
+  );
+  for (final name in names) {
+    final a = {for (final e in then[name]?.entries ?? const []) key(e): e};
+    final z = {for (final e in now[name]?.entries ?? const []) key(e): e};
+    final lines = <String>[
+      for (final MapEntry(:key, value: e) in z.entries)
+        if (!a.containsKey(key))
+          '- added: ${label(e)}: ${short(e.value)}'
+        else if (a[key]!.value != e.value)
+          '- changed: ${label(e)}: ${short(a[key]!.value)} → ${short(e.value)}',
+      for (final MapEntry(:key, value: e) in a.entries)
+        if (!z.containsKey(key)) '- removed: ${label(e)}: ${short(e.value)}',
+    ];
+    final area = (now[name] ?? then[name])!.area;
+    b
+      ..writeln()
+      ..writeln('### ${area.code} ${area.canonicalId}')
+      ..writeln();
+    if (lines.isEmpty) {
+      b.writeln('No change (${z.length} entries).');
+      continue;
+    }
+    areas++;
+    total += lines.length;
+    b
+      ..writeln('${lines.length} change(s) of ${z.length} entries.')
+      ..writeln()
+      ..writeln(lines.join('\n'));
+  }
+  return '${names.length} area(s), $total entry change(s) in $areas area(s)';
 }

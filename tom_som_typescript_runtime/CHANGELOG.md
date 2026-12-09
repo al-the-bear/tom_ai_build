@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.20.0
+
+- Ports of the Dart reference, each held to it byte for byte by its
+  conformance table: a section's history through a release
+  (`section_history_cases.json`: `SpecChangeReport`, `sectionHistory`,
+  `specSectionChain`, `specListItemSectionId`, `releaseChangeMarksOf`,
+  `conflictBlocksOf`); the semantic diff (`diff_cases.json`: `specDiff`,
+  `specDiffMarkdown`); the impact set (`impact_set_cases.json`: `impactSet`,
+  `SpecImpactVerdicts`, `readImpactTestsMap`, `impactEvaluationMarkdown`) and
+  the impact walk of a release folder's `documents/`
+  (`specImpactDocumentFiles`); the change report of a release
+  (`release_report_cases.json`: `releaseReport`, `baseToReleaseReport`,
+  `SpecEscapedChange`, `SpecReleaseArtefactPart`,
+  `K_RELEASE_REPORT_INDEX_DOC_SPEC`).
+
 ## 1.19.0
 
 - The end of a review round (`tom_specs_release_cycles.md` §RCY-MRK-RND;

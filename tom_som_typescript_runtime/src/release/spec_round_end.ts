@@ -417,6 +417,24 @@ export interface RoundEndOptions {
   schemas?: SpecSchemaResolver | null;
 }
 
+/** What {@link baseToReleaseReport} takes besides the model. */
+export interface BaseToReleaseOptions {
+  /** The base release's documents, by file name (empty for an initial development). */
+  base: ReadonlyMap<string, SpecDocument>;
+  /** The release's documents, by file name. */
+  release: ReadonlyMap<string, SpecDocument>;
+  /** The release's product. */
+  product: string;
+  /** The release's version. */
+  version: string;
+  /** The release's kind (`initial`, `minor`, …), or null. */
+  kind?: string | null;
+  /** The base release's version, or null. */
+  baseVersion?: string | null;
+  /** Where the embedded members' schemas are found (default: the bundled copies). */
+  schemas?: SpecSchemaResolver | null;
+}
+
 function _cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
@@ -472,13 +490,170 @@ export function roundEnd(model: SpecModel, options: RoundEndOptions): SpecRoundE
   const fromSet = assemble(options.from, SpecRoundEndRefusalCode.FROM_DOCUMENTS, 'at the round start');
   const toSet = assemble(options.to, SpecRoundEndRefusalCode.TO_DOCUMENTS, 'now');
   const resolver = options.schemas ?? new SpecSchemaResolver();
-  const refl = new SpecReflection(model);
   // The initial development marks no change (`tom_specs_release_cycles.md`
   // §RCY-MRK-BND): its changes are recorded, none unattributed.
-  const attributing = release.release.kind !== 'initial';
+  const compared = _compareSets(model, resolver, fromSet, toSet, {
+    attributing: release.release.kind !== 'initial',
+  });
+  const { changes, sections } = compared;
 
-  // The documents, matched by root: the later set's order, then the roots
-  // only the round start had.
+  // The marks removed, file by file.
+  const cleaned = new Map<string, SpecDocument>();
+  const removed = new Map<string, SpecRemovedMarks[]>();
+  if (!(options.reportOnly ?? false)) {
+    for (const [file, doc] of options.to) {
+      const values = _markedValues(doc);
+      if (values.length === 0) continue;
+      const view = SpecChangeWriter.releaseView(doc, { model, schemas: resolver });
+      view.embeddedBinding = doc.embeddedBinding;
+      cleaned.set(file, view);
+      removed.set(file, values);
+    }
+  }
+
+  const rel = release.release;
+  const releasePart: Record<string, string | null> = {
+    product: rel.product,
+    version: rel.version,
+    kind: rel.kind,
+  };
+  const documents = compared.documents;
+  const data: Record<string, unknown> = {
+    kind: 'round',
+    product: rel.product ?? '',
+    version: rel.version ?? '',
+    round,
+    step,
+    fromCommit,
+    toCommit,
+    documents: [...documents],
+    summary: {
+      changes: changes.length,
+      sections: sections.length,
+      unattributed: changes.filter((c) => c.unattributed).length,
+    },
+    changes: changes.map((c) => c.toReportEntry()),
+  };
+  const report = _report(releasePart, {
+    round,
+    step,
+    fromCommit,
+    toCommit,
+    documents,
+    changes,
+    sections,
+    data,
+  });
+  return new SpecRoundEnd({
+    release: releasePart,
+    round,
+    step,
+    fromCommit,
+    toCommit,
+    documents,
+    changes,
+    sections,
+    data,
+    report,
+    cleaned,
+    removed,
+  });
+}
+
+/**
+ * The base-to-release report of a release (`tom_specs_release_cycles.md`
+ * §RCY-MRK-REP; `kind: base-to-release` of `change-report/1.0`): the
+ * release's documents `release` compared with its base release's `base`
+ * (each a map of file name to document; fragments assembled; an initial
+ * development compares against an empty `base`) value by value, as a round
+ * report compares its round — every changed section as it stood in the base
+ * and as it stands in the release, with its heading change ids; each change
+ * with the change items its section's heading change ids name, unattributed
+ * when it names none (never in the initial development). `product`,
+ * `version` and `kind` name the release, `baseVersion` its base. Throws a
+ * {@link SpecRoundEndRefusal} (`fromDocuments` for the base, `toDocuments`
+ * for the release).
+ */
+export function baseToReleaseReport(model: SpecModel, options: BaseToReleaseOptions): SpecRoundEnd {
+  const { product, version } = options;
+  const kind = options.kind ?? null;
+  const baseVersion = options.baseVersion ?? null;
+  const assemble = (
+    docs: ReadonlyMap<string, SpecDocument>,
+    code: SpecRoundEndRefusalCodeValue,
+    which: string,
+  ): SpecDocumentSet => {
+    try {
+      return SpecDocumentSet.fromFragments(model, docs);
+    } catch (e) {
+      if (!(e instanceof SpecDocumentSetError)) throw e;
+      throw new SpecRoundEndRefusal(
+        code,
+        `the documents of the ${which} do not form a document set: ${e.message}`,
+        { set: e.toJson() },
+      );
+    }
+  };
+
+  const compared = _compareSets(
+    model,
+    options.schemas ?? new SpecSchemaResolver(),
+    assemble(options.base, SpecRoundEndRefusalCode.FROM_DOCUMENTS, 'base'),
+    assemble(options.release, SpecRoundEndRefusalCode.TO_DOCUMENTS, 'release'),
+    { attributing: kind !== 'initial', byHeadingIds: true },
+  );
+  const releasePart: Record<string, string | null> = { product, version, kind };
+  const data: Record<string, unknown> = {
+    kind: 'base-to-release',
+    product,
+    version,
+  };
+  if (baseVersion !== null) data.base = baseVersion;
+  data.documents = [...compared.documents];
+  data.summary = {
+    changes: compared.changes.length,
+    sections: compared.sections.length,
+    unattributed: compared.changes.filter((c) => c.unattributed).length,
+  };
+  data.changes = compared.changes.map((c) => c.toReportEntry());
+  return new SpecRoundEnd({
+    release: releasePart,
+    round: 'base-to-release',
+    step: null,
+    fromCommit: '',
+    toCommit: '',
+    documents: compared.documents,
+    changes: compared.changes,
+    sections: compared.sections,
+    data,
+    report: _report(releasePart, {
+      kind: 'base-to-release',
+      base: baseVersion,
+      documents: compared.documents,
+      changes: compared.changes,
+      sections: compared.sections,
+      data,
+    }),
+    cleaned: new Map(),
+    removed: new Map(),
+  });
+}
+
+/**
+ * The changes and changed sections of `toSet` against `fromSet`, documents
+ * matched by root (the later set's order, then the roots only the earlier
+ * set has), each change with its change items and attribution.
+ */
+function _compareSets(
+  model: SpecModel,
+  resolver: SpecSchemaResolver,
+  fromSet: SpecDocumentSet,
+  toSet: SpecDocumentSet,
+  options: { attributing: boolean; byHeadingIds?: boolean },
+): { documents: string[]; changes: SpecRoundChange[]; sections: SpecRoundSection[] } {
+  const attributing = options.attributing;
+  const byHeadingIds = options.byHeadingIds ?? false;
+  const refl = new SpecReflection(model);
   const pairs: Array<[string, string, SpecDocument, SpecDocument]> = [];
   for (const name of toSet.names) {
     const root = toSet.rootOf(name) as string;
@@ -514,13 +689,10 @@ export function roundEnd(model: SpecModel, options: RoundEndOptions): SpecRoundE
     const bySection = new Map<string, number>();
     for (const c of comparison.changes) {
       const removed = c.kind === SpecVersionChangeKind.REMOVED;
-      const [items, unattributed] = _attribute(
-        model,
-        resolver,
-        c,
-        after,
-        comparison.renamed,
-      );
+      const [items, unattributed] =
+        byHeadingIds && _isValue(c)
+          ? _attributeByHeading(c, removed ? before : after)
+          : _attribute(model, resolver, c, after, comparison.renamed);
       const chunks = removed ? fromChunks : toChunks;
       const chain = chunks.chain(c.section, c.sectionId);
       const index = changes.length;
@@ -565,68 +737,7 @@ export function roundEnd(model: SpecModel, options: RoundEndOptions): SpecRoundE
       );
     }
   }
-
-  // The marks removed, file by file.
-  const cleaned = new Map<string, SpecDocument>();
-  const removed = new Map<string, SpecRemovedMarks[]>();
-  if (!(options.reportOnly ?? false)) {
-    for (const [file, doc] of options.to) {
-      const values = _markedValues(doc);
-      if (values.length === 0) continue;
-      const view = SpecChangeWriter.releaseView(doc, { model, schemas: resolver });
-      view.embeddedBinding = doc.embeddedBinding;
-      cleaned.set(file, view);
-      removed.set(file, values);
-    }
-  }
-
-  const rel = release.release;
-  const releasePart: Record<string, string | null> = {
-    product: rel.product,
-    version: rel.version,
-    kind: rel.kind,
-  };
-  const documents = pairs.map((p) => p[0]);
-  const data: Record<string, unknown> = {
-    kind: 'round',
-    product: rel.product ?? '',
-    version: rel.version ?? '',
-    round,
-    step,
-    fromCommit,
-    toCommit,
-    documents: [...documents],
-    summary: {
-      changes: changes.length,
-      sections: sections.length,
-      unattributed: changes.filter((c) => c.unattributed).length,
-    },
-    changes: changes.map((c) => c.toReportEntry()),
-  };
-  const report = _report(releasePart, {
-    round,
-    step,
-    fromCommit,
-    toCommit,
-    documents,
-    changes,
-    sections,
-    data,
-  });
-  return new SpecRoundEnd({
-    release: releasePart,
-    round,
-    step,
-    fromCommit,
-    toCommit,
-    documents,
-    changes,
-    sections,
-    data,
-    report,
-    cleaned,
-    removed,
-  });
+  return { documents: pairs.map((p) => p[0]), changes, sections };
 }
 
 /** `path` carried through `renamed` (earlier → later) by its longest renamed prefix. */
@@ -690,6 +801,30 @@ function _tokens(text: string | null): string[] {
     }
   }
   return out;
+}
+
+/** Whether `c` is a value change (content, a form field, a headline). */
+function _isValue(c: SpecVersionChange): boolean {
+  return (
+    c.what === SpecVersionValueKind.CONTENT ||
+    c.what === SpecVersionValueKind.FORM_FIELD ||
+    c.what === SpecVersionValueKind.HEADLINE
+  );
+}
+
+/**
+ * A value change of a base-to-release report: its change items are the
+ * release change marks still in it and the heading change ids of its
+ * section in `holder` (the release, the base for a removal) — the record
+ * every round end leaves when it removes the marks; unattributed when it has
+ * none.
+ */
+function _attributeByHeading(c: SpecVersionChange, holder: SpecDocument): [string[], boolean] {
+  const items = _tokens(c.newValue);
+  for (const i of holder.changes(c.section) ?? []) {
+    if (!items.includes(i)) items.push(i);
+  }
+  return [items, items.length === 0];
 }
 
 /** The change items and the attribution of `c` ({@link SpecRoundChange}). */
@@ -963,17 +1098,23 @@ function _describe(rc: SpecRoundChange): string {
 function _report(
   release: Record<string, string | null>,
   p: {
-    round: string;
-    step: string | null;
-    fromCommit: string;
-    toCommit: string;
+    kind?: string;
+    base?: string | null;
+    round?: string | null;
+    step?: string | null;
+    fromCommit?: string | null;
+    toCommit?: string | null;
     documents: string[];
     changes: SpecRoundChange[];
     sections: SpecRoundSection[];
     data: Record<string, unknown>;
   },
 ): string {
-  const { round, step, changes, sections } = p;
+  const { changes, sections } = p;
+  const kind = p.kind ?? 'round';
+  const round = p.round ?? null;
+  const step = p.step ?? null;
+  const isRound = kind === 'round';
   const unattributed = changes.filter((c) => c.unattributed).length;
   const b: string[] = [];
   const w = (line = ''): void => {
@@ -981,19 +1122,20 @@ function _report(
   };
   w(`<!-- docspec: ${K_CHANGE_REPORT_DOC_SPEC} -->`);
   w(
-    `# <!--[CHANGE-REPORT]--> Change Report ${round}: ` +
+    `# <!--[CHANGE-REPORT]--> Change Report ${isRound ? round : kind}: ` +
       `${release.product ?? ''} ${release.version ?? ''}`,
   );
   w();
   w('## <!--[REPORT]--> Report');
   w();
-  w('Kind: round');
+  w(`Kind: ${kind}`);
   w(`Product: ${release.product ?? ''}`);
   w(`Version: ${release.version ?? ''}`);
-  w(`Round: ${round}`);
+  if (!isRound) w(`Base: ${p.base ?? '-'}`);
+  if (round !== null) w(`Round: ${round}`);
   if (step !== null) w(`Step: ${step}`);
-  w(`FromCommit: ${p.fromCommit}`);
-  w(`ToCommit: ${p.toCommit}`);
+  if ((p.fromCommit ?? null) !== null) w(`FromCommit: ${p.fromCommit}`);
+  if ((p.toCommit ?? null) !== null) w(`ToCommit: ${p.toCommit}`);
   w(`Documents: ${p.documents.length === 0 ? '-' : p.documents.join(', ')}`);
   w(`Summary: ${changes.length} change(s) in ${sections.length} section(s), ${unattributed} unattributed`);
   w();
@@ -1001,9 +1143,14 @@ function _report(
   w();
   w(
     sections.length === 0
-      ? 'The round changed no section.'
-      : 'Every section the round changed, as it stood at the round start ' +
-          'and as it stands now, with all its markers.',
+      ? isRound
+        ? 'The round changed no section.'
+        : 'The release changed no section of its base.'
+      : isRound
+        ? 'Every section the round changed, as it stood at the round start ' +
+          'and as it stands now, with all its markers.'
+        : 'Every section the release changed, as it stood in the base and ' +
+          'as it stands in the release, with its heading change ids.',
   );
   for (const s of sections) {
     const own = s.changes.map((i) => changes[i]);
@@ -1023,13 +1170,13 @@ function _report(
     w(`Changes: ${own.map(_describe).join('; ')}`);
     if (s.start !== null) {
       w();
-      w(`#### <!--[START-${s.number}]--> At the Round Start`);
+      w(`#### <!--[START-${s.number}]--> ${isRound ? 'At the Round Start' : 'In the Base'}`);
       w();
       w(_fenced('markdown', s.start));
     }
     if (s.now !== null) {
       w();
-      w(`#### <!--[NOW-${s.number}]--> Now`);
+      w(`#### <!--[NOW-${s.number}]--> ${isRound ? 'Now' : 'In the Release'}`);
       w();
       w(_fenced('markdown', s.now));
     }

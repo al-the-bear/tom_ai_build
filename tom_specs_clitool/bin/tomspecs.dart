@@ -575,6 +575,13 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecImpactSet,
   ),
   _tool(
+    'spec-release-report',
+    "Write a release's change report: its rounds, base to release, the "
+        'completeness check and the generated artefacts',
+    specReleaseReportParser,
+    runSpecReleaseReport,
+  ),
+  _tool(
     'md-links',
     'List the links of Markdown files, the ones that do not resolve marked',
     mdLinksParser,

@@ -395,13 +395,192 @@ SpecRoundEnd roundEnd(
   );
   final toSet = assemble(to, SpecRoundEndRefusalCode.toDocuments, 'now');
   final resolver = schemas ?? SpecSchemaResolver();
-  final refl = SpecReflection(model);
   // The initial development marks no change (`tom_specs_release_cycles.md`
   // §RCY-MRK-BND): its changes are recorded, none unattributed.
-  final attributing = release.release.kind != 'initial';
+  final compared = _compareSets(
+    model,
+    resolver,
+    fromSet,
+    toSet,
+    attributing: release.release.kind != 'initial',
+  );
+  final changes = compared.changes;
+  final sections = compared.sections;
 
-  // The documents, matched by root: the later set's order, then the roots
-  // only the round start had.
+  // The marks removed, file by file.
+  final cleaned = <String, SpecDocument>{};
+  final removed = <String, List<SpecRemovedMarks>>{};
+  if (!reportOnly) {
+    for (final MapEntry(key: file, value: doc) in to.entries) {
+      final values = _markedValues(doc);
+      if (values.isEmpty) continue;
+      final view = SpecChangeWriter.releaseView(
+        doc,
+        model: model,
+        schemas: resolver,
+      );
+      view.embeddedBinding = doc.embeddedBinding;
+      cleaned[file] = view;
+      removed[file] = values;
+    }
+  }
+
+  final rel = release.release;
+  final releasePart = <String, String?>{
+    'product': rel.product,
+    'version': rel.version,
+    'kind': rel.kind,
+  };
+  final documents = compared.documents;
+  final data = <String, Object?>{
+    'kind': 'round',
+    'product': rel.product ?? '',
+    'version': rel.version ?? '',
+    'round': round,
+    'step': step,
+    'fromCommit': fromCommit,
+    'toCommit': toCommit,
+    'documents': documents,
+    'summary': {
+      'changes': changes.length,
+      'sections': sections.length,
+      'unattributed': changes.where((c) => c.unattributed).length,
+    },
+    'changes': [for (final c in changes) c.toReportEntry()],
+  };
+  final report = _report(
+    releasePart,
+    round: round,
+    step: step,
+    fromCommit: fromCommit,
+    toCommit: toCommit,
+    documents: documents,
+    changes: changes,
+    sections: sections,
+    data: data,
+  );
+  return SpecRoundEnd(
+    release: releasePart,
+    round: round,
+    step: step,
+    fromCommit: fromCommit,
+    toCommit: toCommit,
+    documents: documents,
+    changes: changes,
+    sections: sections,
+    data: data,
+    report: report,
+    cleaned: cleaned,
+    removed: removed,
+  );
+}
+
+/// The base-to-release report of a release (`tom_specs_release_cycles.md`
+/// §RCY-MRK-REP; `kind: base-to-release` of `change-report/1.0`): the
+/// release's documents [release] compared with its base release's [base]
+/// (each a map of file name to document; fragments assembled; an initial
+/// development compares against an empty [base]) value by value, as a round
+/// report compares its round — every changed section as it stood in the base
+/// and as it stands in the release, with its heading change ids; each change
+/// with the change items its section's heading change ids name, unattributed
+/// when it names none (never in the initial development). [product],
+/// [version] and [kind] name the release, [baseVersion] its base. Throws a
+/// [SpecRoundEndRefusal] (`fromDocuments` for the base, `toDocuments` for
+/// the release).
+SpecRoundEnd baseToReleaseReport(
+  SpecModel model, {
+  required Map<String, SpecDocument> base,
+  required Map<String, SpecDocument> release,
+  required String product,
+  required String version,
+  String? kind,
+  String? baseVersion,
+  SpecSchemaResolver? schemas,
+}) {
+  SpecDocumentSet assemble(
+    Map<String, SpecDocument> docs,
+    SpecRoundEndRefusalCode code,
+    String which,
+  ) {
+    try {
+      return SpecDocumentSet.fromFragments(model, docs);
+    } on SpecDocumentSetError catch (e) {
+      throw SpecRoundEndRefusal(
+        code,
+        'the documents of the $which do not form a document set: '
+        '${e.message}',
+        set: e.toJson(),
+      );
+    }
+  }
+
+  final compared = _compareSets(
+    model,
+    schemas ?? SpecSchemaResolver(),
+    assemble(base, SpecRoundEndRefusalCode.fromDocuments, 'base'),
+    assemble(release, SpecRoundEndRefusalCode.toDocuments, 'release'),
+    attributing: kind != 'initial',
+    byHeadingIds: true,
+  );
+  final releasePart = <String, String?>{
+    'product': product,
+    'version': version,
+    'kind': kind,
+  };
+  final data = <String, Object?>{
+    'kind': 'base-to-release',
+    'product': product,
+    'version': version,
+    if (baseVersion != null) 'base': baseVersion,
+    'documents': compared.documents,
+    'summary': {
+      'changes': compared.changes.length,
+      'sections': compared.sections.length,
+      'unattributed': compared.changes.where((c) => c.unattributed).length,
+    },
+    'changes': [for (final c in compared.changes) c.toReportEntry()],
+  };
+  return SpecRoundEnd(
+    release: releasePart,
+    round: 'base-to-release',
+    step: null,
+    fromCommit: '',
+    toCommit: '',
+    documents: compared.documents,
+    changes: compared.changes,
+    sections: compared.sections,
+    data: data,
+    report: _report(
+      releasePart,
+      kind: 'base-to-release',
+      base: baseVersion,
+      documents: compared.documents,
+      changes: compared.changes,
+      sections: compared.sections,
+      data: data,
+    ),
+    cleaned: const {},
+    removed: const {},
+  );
+}
+
+/// The changes and changed sections of [toSet] against [fromSet], documents
+/// matched by root (the later set's order, then the roots only the earlier
+/// set has), each change with its change items and attribution.
+({
+  List<String> documents,
+  List<SpecRoundChange> changes,
+  List<SpecRoundSection> sections,
+})
+_compareSets(
+  SpecModel model,
+  SpecSchemaResolver resolver,
+  SpecDocumentSet fromSet,
+  SpecDocumentSet toSet, {
+  required bool attributing,
+  bool byHeadingIds = false,
+}) {
+  final refl = SpecReflection(model);
   final pairs = <(String, String, SpecDocument, SpecDocument)>[];
   for (final name in toSet.names) {
     final root = toSet.rootOf(name)!;
@@ -442,14 +621,9 @@ SpecRoundEnd roundEnd(
     final bySection = <String, int>{};
     for (final c in comparison.changes) {
       final removed = c.kind == SpecVersionChangeKind.removed;
-      final attribution = _attribute(
-        model,
-        resolver,
-        c,
-        before,
-        after,
-        comparison.renamed,
-      );
+      final attribution = byHeadingIds && _isValue(c)
+          ? _attributeByHeading(c, removed ? before : after)
+          : _attribute(model, resolver, c, before, after, comparison.renamed);
       final chunks = removed ? fromChunks : toChunks;
       final chain = chunks.chain(c.section, c.sectionId);
       final index = changes.length;
@@ -493,72 +667,10 @@ SpecRoundEnd roundEnd(
       );
     }
   }
-
-  // The marks removed, file by file.
-  final cleaned = <String, SpecDocument>{};
-  final removed = <String, List<SpecRemovedMarks>>{};
-  if (!reportOnly) {
-    for (final MapEntry(key: file, value: doc) in to.entries) {
-      final values = _markedValues(doc);
-      if (values.isEmpty) continue;
-      final view = SpecChangeWriter.releaseView(
-        doc,
-        model: model,
-        schemas: resolver,
-      );
-      view.embeddedBinding = doc.embeddedBinding;
-      cleaned[file] = view;
-      removed[file] = values;
-    }
-  }
-
-  final rel = release.release;
-  final releasePart = <String, String?>{
-    'product': rel.product,
-    'version': rel.version,
-    'kind': rel.kind,
-  };
-  final documents = [for (final p in pairs) p.$1];
-  final data = <String, Object?>{
-    'kind': 'round',
-    'product': rel.product ?? '',
-    'version': rel.version ?? '',
-    'round': round,
-    'step': step,
-    'fromCommit': fromCommit,
-    'toCommit': toCommit,
-    'documents': documents,
-    'summary': {
-      'changes': changes.length,
-      'sections': sections.length,
-      'unattributed': changes.where((c) => c.unattributed).length,
-    },
-    'changes': [for (final c in changes) c.toReportEntry()],
-  };
-  final report = _report(
-    releasePart,
-    round: round,
-    step: step,
-    fromCommit: fromCommit,
-    toCommit: toCommit,
-    documents: documents,
+  return (
+    documents: [for (final p in pairs) p.$1],
     changes: changes,
     sections: sections,
-    data: data,
-  );
-  return SpecRoundEnd(
-    release: releasePart,
-    round: round,
-    step: step,
-    fromCommit: fromCommit,
-    toCommit: toCommit,
-    documents: documents,
-    changes: changes,
-    sections: sections,
-    data: data,
-    report: report,
-    cleaned: cleaned,
-    removed: removed,
   );
 }
 
@@ -627,6 +739,27 @@ List<String> _tokens(String? text) {
 }
 
 /// The change items and the attribution of [c] ([SpecRoundChange]).
+bool _isValue(SpecVersionChange c) =>
+    c.what == SpecVersionValueKind.content ||
+    c.what == SpecVersionValueKind.formField ||
+    c.what == SpecVersionValueKind.headline;
+
+/// A value change of a base-to-release report: its change items are the
+/// release change marks still in it and the heading change ids of its
+/// section in [holder] (the release, the base for a removal) — the record
+/// every round end leaves when it removes the marks; unattributed when it has
+/// none.
+(List<String>, bool) _attributeByHeading(
+  SpecVersionChange c,
+  SpecDocument holder,
+) {
+  final items = [..._tokens(c.newValue)];
+  for (final i in holder.changes(c.section) ?? const <String>[]) {
+    if (!items.contains(i)) items.add(i);
+  }
+  return (items, items.isEmpty);
+}
+
 (List<String>, bool) _attribute(
   SpecModel model,
   SpecSchemaResolver resolver,
@@ -874,33 +1007,37 @@ String _describe(SpecRoundChange rc) {
 
 String _report(
   Map<String, String?> release, {
-  required String round,
-  required String? step,
-  required String fromCommit,
-  required String toCommit,
+  String kind = 'round',
+  String? base,
+  String? round,
+  String? step,
+  String? fromCommit,
+  String? toCommit,
   required List<String> documents,
   required List<SpecRoundChange> changes,
   required List<SpecRoundSection> sections,
   required Map<String, Object?> data,
 }) {
   final unattributed = changes.where((c) => c.unattributed).length;
+  final isRound = kind == 'round';
   final b = StringBuffer()
     ..writeln('<!-- docspec: $kChangeReportDocSpec -->')
     ..writeln(
-      '# <!--[CHANGE-REPORT]--> Change Report $round: '
+      '# <!--[CHANGE-REPORT]--> Change Report ${isRound ? round : kind}: '
       '${release['product'] ?? ''} ${release['version'] ?? ''}',
     )
     ..writeln()
     ..writeln('## <!--[REPORT]--> Report')
     ..writeln()
-    ..writeln('Kind: round')
+    ..writeln('Kind: $kind')
     ..writeln('Product: ${release['product'] ?? ''}')
-    ..writeln('Version: ${release['version'] ?? ''}')
-    ..writeln('Round: $round');
+    ..writeln('Version: ${release['version'] ?? ''}');
+  if (!isRound) b.writeln('Base: ${base ?? '-'}');
+  if (round != null) b.writeln('Round: $round');
   if (step != null) b.writeln('Step: $step');
+  if (fromCommit != null) b.writeln('FromCommit: $fromCommit');
+  if (toCommit != null) b.writeln('ToCommit: $toCommit');
   b
-    ..writeln('FromCommit: $fromCommit')
-    ..writeln('ToCommit: $toCommit')
     ..writeln('Documents: ${documents.isEmpty ? '-' : documents.join(', ')}')
     ..writeln(
       'Summary: ${changes.length} change(s) in ${sections.length} '
@@ -911,9 +1048,14 @@ String _report(
     ..writeln()
     ..writeln(
       sections.isEmpty
-          ? 'The round changed no section.'
-          : 'Every section the round changed, as it stood at the round start '
-                'and as it stands now, with all its markers.',
+          ? (isRound
+                ? 'The round changed no section.'
+                : 'The release changed no section of its base.')
+          : isRound
+          ? 'Every section the round changed, as it stood at the round start '
+                'and as it stands now, with all its markers.'
+          : 'Every section the release changed, as it stood in the base and '
+                'as it stands in the release, with its heading change ids.',
     );
   for (final s in sections) {
     final own = [for (final i in s.changes) changes[i]];
@@ -935,14 +1077,19 @@ String _report(
     if (s.start case final start?) {
       b
         ..writeln()
-        ..writeln('#### <!--[START-${s.number}]--> At the Round Start')
+        ..writeln(
+          '#### <!--[START-${s.number}]--> '
+          '${isRound ? 'At the Round Start' : 'In the Base'}',
+        )
         ..writeln()
         ..writeln(_fenced('markdown', start));
     }
     if (s.now case final now?) {
       b
         ..writeln()
-        ..writeln('#### <!--[NOW-${s.number}]--> Now')
+        ..writeln(
+          '#### <!--[NOW-${s.number}]--> ${isRound ? 'Now' : 'In the Release'}',
+        )
         ..writeln()
         ..writeln(_fenced('markdown', now));
     }

@@ -470,7 +470,15 @@ At the release, its **change report** is written into `change_report/`:
   by some round report;
 - a part for the generated artefacts: the comparison of the CodeSpecs extracts
   per area, and the differences of IR, code and tests between the base tag and
-  the release.
+  the release;
+- an index naming the files, the completeness result and what the part for
+  the generated artefacts covers.
+
+A change of the base-to-release report that no round report covers is an
+escaped change: listed, never hidden, and the report is still written. An
+initial development has no base: it is compared against nothing and not
+checked. `tomspecs :spec-release-report` writes the report (`tom_specs_clitool`'s
+`doc/release_tools.md`).
 
 Compact forms are generated from this comprehensive report, never the other way
 round.

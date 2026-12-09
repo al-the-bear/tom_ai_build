@@ -29,8 +29,10 @@ import 'release_case_runner.dart';
 import 'release_folder_case_runner.dart';
 import 'diff_case_runner.dart';
 import 'impact_set_case_runner.dart';
+import 'release_report_case_runner.dart';
 import 'round_end_case_runner.dart';
 import 'section_history_case_runner.dart';
+import 'section_history_scenario.dart';
 import 'strip_case_runner.dart';
 
 void main() {
@@ -2163,6 +2165,151 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_IMPACT_SET'] == '1',
   );
+
+  // `UPDATE_RELEASE_REPORT=1` rewrites this tier's files alone.
+  _releaseReportGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_RELEASE_REPORT'] == '1',
+  );
+}
+
+/// `release_report_cases.json` (a release's change report, BP-9): the case
+/// file and the release document the builder writes (`UPDATE_CORPUS=1`, or
+/// `UPDATE_RELEASE_REPORT=1` for this tier alone) over the change-marks
+/// tier's document and the section-history tier's round reports, every case
+/// replayed to its `expect`, every written report passing its schema, and
+/// the log equal to `golden/release_report/dart.log` (the TypeScript runtime
+/// writes `typescript.log`, which must equal it).
+void _releaseReportGroup(Directory corpusDir, bool update) {
+  group('release_report_cases.json (a release\'s change report, BP-9)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/release_report_cases.json');
+    final releaseFile = File('$corpus/$releaseReportReleaseFile');
+    final golden = File('$corpus/../golden/release_report/dart.log');
+    ChangeMarksContext context() => ChangeMarksContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/change_marks.meta.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+    List<Map<String, dynamic>> reports() =>
+        ((jsonDecode(
+                      File(
+                        '$corpus/section_history_cases.json',
+                      ).readAsStringSync(),
+                    )
+                    as Map)['reports']
+                as List)
+            .cast<Map<String, dynamic>>();
+
+    /// The release document as the third round leaves it.
+    String releaseYaml(ChangeMarksContext ctx) {
+      final states = <SpecDocument>[];
+      sectionHistoryReports(
+        model: ctx.model,
+        sbp: ctx.load(changeMarksSbpFile),
+        prm: ctx.load(releasePrmFile),
+        schemas: ctx.schemas,
+        documents: states,
+      );
+      return SpecDocumentYaml.encode(
+        document: states.last,
+        tree: ctx.tree('D00SolutionBlueprint'),
+      );
+    }
+
+    setUpAll(() {
+      if (!update) return;
+      final ctx = context();
+      releaseFile
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(releaseYaml(ctx));
+      final cases = buildReleaseReportCases(ctx, reports());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          releaseReportLog(
+            (cases['cases'] as List).cast<Map<String, dynamic>>(),
+          ),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the case inputs and the release document are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(releaseReportCaseInputs())));
+      expect(releaseFile.readAsStringSync(), releaseYaml(context()));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = context();
+      final rs = reports();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runReleaseReportCase(c, ctx, rs))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every written report passes its schema with the clitool\'s '
+        'schemas', () {
+      final schemas = Directory('$corpus/../../tom_specs_clitool/schemas');
+      if (!schemas.existsSync()) {
+        markTestSkipped('no tom_specs_clitool beside the corpus');
+        return;
+      }
+      DocSpecsValidator validator(String version) => DocSpecsValidator(
+        DocSpecsSchema.fromYamlText(
+          File(
+            '${schemas.path}/change-report/$version/'
+            'change-report.$version.docspecs-schema.yaml',
+          ).readAsStringSync(),
+        ),
+        schemas: SpecSchemaResolver(overrideDirs: [schemas.path]),
+      );
+      final v10 = validator('1.0'), v11 = validator('1.1');
+      for (final c in onDisk()) {
+        final e = c['expect'] as Map;
+        if (e['index'] == null) continue;
+        for (final (v, text) in [
+          (v10, e['baseToRelease'] as String),
+          (v11, e['baseToRelease'] as String),
+          (v11, e['index'] as String),
+        ]) {
+          expect(
+            [for (final f in v.validateMarkdown(text)) f.message],
+            isEmpty,
+            reason: '${c['name']}',
+          );
+        }
+      }
+    });
+
+    test('every refusal code has a case', () {
+      final codes = {
+        for (final c in onDisk())
+          if ((c['expect'] as Map)['refused'] case final Map r) r['code'],
+      };
+      expect(codes, {
+        'notRound',
+        'reportInvalid',
+        'fromDocuments',
+        'toDocuments',
+      });
+    });
+
+    test('the log equals golden/release_report/dart.log', () {
+      expect(releaseReportLog(onDisk()), golden.readAsStringSync());
+    });
+  });
 }
 
 /// `impact_set_cases.json` (the impact set of a release, RC-T4): the case

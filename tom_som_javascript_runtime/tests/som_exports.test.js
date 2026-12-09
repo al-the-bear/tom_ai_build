@@ -269,6 +269,15 @@ const PENDING_PARITY = new Set([
   'SpecImpactSet',
   'impactSet',
   'impactEvaluationMarkdown',
+  // The change report of a release (BP-9): release/spec_release_report.ts and
+  // baseToReleaseReport in release/spec_round_end.ts — ported by
+  // 14_rcy3_alfj-round-end-section-history-diff-merge.
+  'K_RELEASE_REPORT_INDEX_DOC_SPEC',
+  'SpecEscapedChange',
+  'SpecReleaseArtefactPart',
+  'SpecReleaseReport',
+  'releaseReport',
+  'baseToReleaseReport',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

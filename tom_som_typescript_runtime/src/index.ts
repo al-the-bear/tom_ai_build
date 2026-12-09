@@ -702,9 +702,14 @@ export {
   SpecRoundEnd,
   specRoundEndRelease,
   roundEnd,
+  baseToReleaseReport,
   specSectionChain,
 } from './release/spec_round_end';
-export type { SpecRoundEndRefusalCodeValue, RoundEndOptions } from './release/spec_round_end';
+export type {
+  SpecRoundEndRefusalCodeValue,
+  RoundEndOptions,
+  BaseToReleaseOptions,
+} from './release/spec_round_end';
 // one section's history through a release, read from its round change
 // reports (tom_specs_release_cycles.md §RCY-MRK-RND)
 export {
@@ -720,6 +725,17 @@ export type {
   SpecSectionHistoryRefusalCodeValue,
   SectionHistoryOptions,
 } from './release/spec_section_history';
+// a release's change report: its round reports in order, the base-to-release
+// report, the completeness check and the index (BP-9,
+// tom_specs_release_cycles.md §RCY-MRK-REP)
+export {
+  K_RELEASE_REPORT_INDEX_DOC_SPEC,
+  SpecEscapedChange,
+  SpecReleaseArtefactPart,
+  SpecReleaseReport,
+  releaseReport,
+} from './release/spec_release_report';
+export type { ReleaseReportOptions } from './release/spec_release_report';
 // the semantic diff of two specification versions, document by document and
 // section by section, and its report (RC-T1, tom_specs_release_cycles.md)
 export {

@@ -1898,3 +1898,63 @@ exceptions:
       exist in the Dart and TypeScript runtimes (04_rcy8), both replaying
       `corpus/impact_set_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: releaseReport
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change report of a release (BP-9,
+      `tom_specs_release_cycles.md` §RCY-MRK-REP): `releaseReport` (the
+      round reports in order, the completeness check with its finding
+      `escapedChange`, the index with the base's `baseVersion`) and
+      `baseToReleaseReport` (its `baseToRelease` report) exist in the Dart
+      and TypeScript runtimes (04_rcy9), both replaying
+      `corpus/release_report_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: baseToReleaseReport
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change report of a release (BP-9,
+      `tom_specs_release_cycles.md` §RCY-MRK-REP): `releaseReport` (the
+      round reports in order, the completeness check with its finding
+      `escapedChange`, the index with the base's `baseVersion`) and
+      `baseToReleaseReport` (its `baseToRelease` report) exist in the Dart
+      and TypeScript runtimes (04_rcy9), both replaying
+      `corpus/release_report_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: baseToRelease
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change report of a release (BP-9,
+      `tom_specs_release_cycles.md` §RCY-MRK-REP): `releaseReport` (the
+      round reports in order, the completeness check with its finding
+      `escapedChange`, the index with the base's `baseVersion`) and
+      `baseToReleaseReport` (its `baseToRelease` report) exist in the Dart
+      and TypeScript runtimes (04_rcy9), both replaying
+      `corpus/release_report_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: baseVersion
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change report of a release (BP-9,
+      `tom_specs_release_cycles.md` §RCY-MRK-REP): `releaseReport` (the
+      round reports in order, the completeness check with its finding
+      `escapedChange`, the index with the base's `baseVersion`) and
+      `baseToReleaseReport` (its `baseToRelease` report) exist in the Dart
+      and TypeScript runtimes (04_rcy9), both replaying
+      `corpus/release_report_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: escapedChange
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change report of a release (BP-9,
+      `tom_specs_release_cycles.md` §RCY-MRK-REP): `releaseReport` (the
+      round reports in order, the completeness check with its finding
+      `escapedChange`, the index with the base's `baseVersion`) and
+      `baseToReleaseReport` (its `baseToRelease` report) exist in the Dart
+      and TypeScript runtimes (04_rcy9), both replaying
+      `corpus/release_report_cases.json`; the other planes port it in
+      14_rcy3_alfj-round-end-section-history-diff-merge.

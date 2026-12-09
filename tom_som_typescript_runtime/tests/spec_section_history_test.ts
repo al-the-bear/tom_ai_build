@@ -6,8 +6,8 @@
  * with `roundEnd` from the release fixtures in `tests/fixtures/release/`
  * (copies of the conformance corpus's), and `specSectionChain` /
  * `specListItemSectionId` on the Blueprint as the last round left it. A port
- * of `tom_som_dart_runtime/test/spec_section_history_test.dart` and its
- * scenario `section_history_scenario.dart`; the conformance tier
+ * of `tom_som_dart_runtime/test/spec_section_history_test.dart` over its
+ * scenario (`section_history_scenario.ts`); the conformance tier
  * `section_history_cases.json` replays the same functions case by case.
  *
  * Build with `tsc`, then run `node dist/tests/spec_section_history_test.js`.
@@ -18,24 +18,21 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import {
-  SpecChangeContext,
   SpecChangeReport,
-  SpecChangeWriter,
   SpecDocument,
   SpecModel,
-  SpecSchemaResolver,
   SpecSectionHistoryRefusal,
   SpecSectionHistoryRefusalCode,
   buildSomMetaTree,
   conflictBlocksOf,
   releaseChangeMarksOf,
-  roundEnd,
   sectionHistory,
   specListItemSectionId,
   specSectionChain,
 } from '../src/index';
 import type { SpecSectionHistoryRefusalCodeValue } from '../src/index';
 import { jsonText } from '../src/spec_json_schema';
+import { SECTION_HISTORY_CONFLICT, sectionHistoryReports } from './section_history_scenario';
 
 let _passed = 0;
 const _failed: string[] = [];
@@ -73,7 +70,6 @@ function _refused(name: string, code: SpecSectionHistoryRefusalCodeValue, f: () 
 
 const _DIR = path.normalize(path.join(__dirname, '..', '..', 'tests', 'fixtures', 'release'));
 const _FRE = 'SBP/requirements/FRE-REQU-LST';
-const _AT = '2027-03-01T10:00+01:00';
 
 const _model = SpecModel.fromJson(
   JSON.parse(fs.readFileSync(path.join(_DIR, 'release.meta.json'), 'utf8')),
@@ -86,106 +82,8 @@ function _load(name: string, rootType: string): SpecDocument {
   );
 }
 
-// ---------------------------------------------------------------------------
-// The scenario (section_history_scenario.dart)
-// ---------------------------------------------------------------------------
-
-/** The conflict block a take-in leaves in the root's content. */
-const _CONFLICT =
-  '> ⚖️ **X-1 — Conflicting changes:** SBP, paragraph 0\n' +
-  '> - (base) The Tom UAM Solution Blueprint, cut down for the export.\n' +
-  '> - (a) **1.0.1:** The Tom UAM Solution Blueprint, cut down for the ' +
-  'patch.\n' +
-  '>\n' +
-  '> **Decision:**';
-
-/**
- * The three round reports of the release, in round order, as `[name, text]`;
- * `sbp` and `prm` are fresh copies of the documents (the release in work).
- * `documents` receives the Blueprint as each round left it (its marks
- * removed).
- *
- * - round-1: FRE-REQU-1's statement (marked) and description (by hand,
- *   unattributed); EXTINT-ITEM-1's name; STAGE-STAG-1's name; the root's
- *   content.
- * - round-2: FRE-REQU-2 moved before FRE-REQU-1 (FRE-REQU-1 is now
- *   `FRE-REQU-LST-2`) and its statement changed; EXTINT-ITEM-1 renamed
- *   EXTINT-ITEM-9.
- * - round-3: FRE-REQU-1's statement again; STAGE-STAG-1 removed; the root's
- *   content changed and a take-in's conflict block added to it.
- */
-function _sectionHistoryReports(init: {
-  model: SpecModel;
-  sbp: SpecDocument;
-  prm: SpecDocument;
-  schemas?: SpecSchemaResolver | null;
-  documents?: SpecDocument[] | null;
-}): Array<[string, string]> {
-  const { model, prm } = init;
-  const schemas = init.schemas ?? null;
-  const writer = (d: SpecDocument, item: string): SpecChangeWriter =>
-    new SpecChangeWriter(d, new SpecChangeContext([item], { author: 'alice', at: _AT }), {
-      model,
-      schemas,
-    });
-  const copy = (d: SpecDocument): SpecDocument => {
-    const c = new SpecDocument();
-    c.loadJson(d.toJson());
-    return c;
-  };
-
-  const reports: Array<[string, string]> = [];
-  let current = init.sbp;
-  const end = (n: number, to: SpecDocument): void => {
-    const result = roundEnd(model, {
-      prm,
-      from: new Map([['a.sbp.tomspecs.yaml', current]]),
-      to: new Map([['a.sbp.tomspecs.yaml', to]]),
-      round: `round-${n}`,
-      step: `03_review/${n}`,
-      fromCommit: `${String(n).repeat(8)}a`,
-      toCommit: `${String(n + 1).repeat(8)}a`,
-      schemas,
-    });
-    reports.push([`phase3/03_review/${n}/round-${n}.change-report.md`, result.report]);
-    current = result.cleaned.get('a.sbp.tomspecs.yaml') ?? to;
-    init.documents?.push(current);
-  };
-
-  // round-1
-  let d = copy(current);
-  writer(d, 'CHI-ITEM-3').setFormField(`${_FRE}-1/content`, 'statement', 'Tenant export with audit');
-  d.setFormField(`${_FRE}-1/content`, 'description', 'A tenant administrator exports the whole tenant.');
-  writer(d, 'CHI-ITEM-3').setFormField('SBP/EXTINT-ITEM-LST-1/content', 'name', 'Tenant export API v2');
-  writer(d, 'CHI-ITEM-1').setFormField('SBP/STAGE-STAG-LST-1/content', 'name', 'Stage 1: pilot');
-  writer(d, 'CHI-ITEM-3').setContent(
-    'SBP/content',
-    'The Tom UAM Solution Blueprint, cut down for the export.',
-  );
-  end(1, d);
-
-  // round-2
-  d = copy(current);
-  writer(d, 'CHI-ITEM-5').moveListItem(model, `${_FRE}-2`, 0);
-  writer(d, 'CHI-ITEM-5').setItemSectionId('SBP/EXTINT-ITEM-LST-1', 'EXTINT-ITEM-9');
-  writer(d, 'CHI-ITEM-5').setFormField(`${_FRE}-1/content`, 'statement', 'Delegation expiry at midnight');
-  end(2, d);
-
-  // round-3
-  d = copy(current);
-  writer(d, 'CHI-ITEM-5').setFormField(`${_FRE}-2/content`, 'statement', 'Tenant export with signed audit');
-  writer(d, 'CHI-ITEM-1').removeListItem('SBP/STAGE-STAG-LST-1');
-  writer(d, 'CHI-ITEM-3').setContent(
-    'SBP/content',
-    'The Tom UAM Solution Blueprint, cut down for the export of tenants.',
-  );
-  d.setContent('SBP/content', `${d.content('SBP/content')}\n\n${_CONFLICT}`);
-  end(3, d);
-  return reports;
-}
-
 const _rounds: SpecDocument[] = [];
-const _texts = _sectionHistoryReports({
+const _texts = sectionHistoryReports({
   model: _model,
   sbp: _load('release.sbp.tomspecs.yaml', 'D00SolutionBlueprint'),
   prm: _load('release.prm.tomspecs.yaml', 'D14ProductReleaseManagement'),
@@ -216,8 +114,8 @@ _eq(
 _eq('releaseChangeMarksOf: none without a token', releaseChangeMarksOf('No {++ token ++} here.'), []);
 _eq(
   'conflictBlocksOf reads every conflict block as written',
-  conflictBlocksOf(`Text.\n\n${_CONFLICT}\n\nMore.`),
-  [_CONFLICT],
+  conflictBlocksOf(`Text.\n\n${SECTION_HISTORY_CONFLICT}\n\nMore.`),
+  [SECTION_HISTORY_CONFLICT],
 );
 _eq('conflictBlocksOf: none', conflictBlocksOf('No block.'), []);
 
@@ -360,7 +258,7 @@ _eq('conflictBlocksOf: none', conflictBlocksOf('No block.'), []);
   // A take-in's conflict block as the round recorded it.
   const md = sectionHistory(_reports(), { section: 'SBP' }).markdown;
   _contains('conflict: marked', md, 'cut down{++ for the export of tenants++}');
-  _contains('conflict: block', md, `Conflict recorded in round-3:\n\n${_CONFLICT}\n`);
+  _contains('conflict: block', md, `Conflict recorded in round-3:\n\n${SECTION_HISTORY_CONFLICT}\n`);
 }
 
 {

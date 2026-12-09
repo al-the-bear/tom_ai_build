@@ -1,4 +1,4 @@
-# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff` and `:spec-impact-set`
+# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set` and `:spec-release-report`
 
 The release tools work on a product's **release folders**: one folder per
 release, each holding the release's own copy of the specification and its
@@ -14,6 +14,7 @@ dart pub global run tom_specs_clitool:tomspecs :spec-round-end <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-section-history <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-diff <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-impact-set <options>
+dart pub global run tom_specs_clitool:tomspecs :spec-release-report <options>
 ```
 
 Inside this repository, `dart run tom_specs_clitool:tomspecs` from the
@@ -33,11 +34,13 @@ paths.
 | `:spec-section-history` | `--release <folder> --section <path> --out <file> [--reports <file>]... [--document <name>] [--if-stale] [--json]` | Writes one section's history through the release from its round reports; see [A section's history](#a-sections-history). |
 | `:spec-diff` | `(--from <file\|folder>... \| --from-ref <ref>:<path> \| --from-empty) (--to <file\|folder>... \| --to-ref <ref>:<path>) [--path <document path>] [--marks accept\|reject\|keep] [--json] [--out <file.md>]` | Compares two versions of the specification: every change added, removed, moved or changed; see [The semantic diff](#the-semantic-diff). |
 | `:spec-impact-set` | `--walk <file> --verdicts <file> --documents <folder> --out <file> [--extracts <folder>] [--backlinks <file>] [--tests-map <file>] [--prm <file>] [--evaluation <file.md>] [--stage-folder <dir>] [--dry-run] [--json]` | Writes the release's impact set from the impact walk and the verdicts; see [The impact set](#the-impact-set). |
+| `:spec-release-report` | `--release <folder> (--base <folder> \| --from-empty) --out <folder> [--reports <file>]... [--prm <file>] [--base-ref <ref>] [--release-ref <ref>] [--extracts <folder>] [--ir <folder>] [--code <folder>]... [--tests <folder>]... [--max-diff-lines <n>] [--overwrite] [--stage-folder <dir>] [--dry-run] [--json]` | Writes the release's change report; see [The change report of a release](#the-change-report-of-a-release). |
 
 Exit codes: `0` done (or a dry run, a fresh history, no history), `2` a
 usage error or a refusal; `:spec-diff` answers `0` when the two versions are
 equal and `1` when they differ, `:spec-impact-set` `1` when the verdicts
-have findings. With
+have findings, `:spec-release-report` `1` when a change from the base is in
+no round report. With
 `--json` a refusal is printed as `{"refused": {"code": …}}`.
 
 ## Creating a release folder
@@ -523,3 +526,95 @@ The decisions are the runtime's `impactSet`, `SpecImpactVerdicts.read`,
 `readImpactTestsMap` and `impactEvaluationMarkdown` (`tom_som_dart_runtime`,
 `lib/src/release/spec_impact_set.dart`); the area catalogue is
 `tom_specs_model`'s.
+
+## The change report of a release
+
+```bash
+tomspecs :spec-release-report \
+  --release products/tom_uam/releases/1.2.0 \
+  --base products/tom_uam/releases/1.1.0 \
+  --out products/tom_uam/releases/1.2.0/change_report \
+  --prm products/tom_uam/releases/1.2.0/tom_uam.prm.tomspecs.yaml \
+  --base-ref tom_uam-1.1.0 \
+  --extracts products/tom_uam/releases/1.2.0/generated-doc/codespecs_extracts \
+  --ir products/tom_uam/releases/1.2.0/irspecs \
+  --code packages/tom_uam_server/lib --tests packages/tom_uam_server/test
+```
+
+The change report of a release (BP-9, `tom_specs_release_cycles.md`
+§RCY-MRK-REP): everything the release changed, from its base release's
+specification to its own, round by round and as a whole, and what that
+changed in the generated artefacts. It is written at the release, into the
+release folder's `change_report/`; the extension's tool passes the paths.
+
+### The folder it writes
+
+| File | Content |
+| --- | --- |
+| `rounds/<nn>_<round>.change-report.md` | The release's round reports, copied as the rounds wrote them, numbered from `01` in order. They are the `*.change-report.md` files below `--release` of `kind: round` (none below `--out`, so a report written before is not read as a round), or the `--reports` given, ordered by their end commits as `:spec-section-history` orders them. |
+| `base-to-release.change-report.md` | The base-to-release report (`change-report/1.0`, `Kind: base-to-release`, `Base: <version>`): the base's `documents/` against the release's, each changed section as it stood in the base and stands in the release, with its heading change ids, and every change as data. Its changes are attributed by the change ids of the heading they are under; a change under no change id is listed as unattributed. |
+| `generated-artefacts.md` | Part two: the generated artefacts from `--base-ref` to `--release-ref` (default `HEAD`). |
+| `index.md` | The index (`change-report/1.1`, `Kind: release`): the release, its base, the documents, the files in order with their round, commits and number of changes, the counts of the semantic diff (added, removed, moved, changed), the completeness result and part two's coverage. |
+
+`change-report/1.1` adds the release's index to `change-report/1.0`: the kind
+`release` and its sections `FILES`, `COMPLETENESS` and `ARTEFACTS`. The round
+and base-to-release reports keep `1.0`.
+
+### The completeness check
+
+Every change of the base-to-release report must be covered by a change of
+some round report of the same document, path (a round's path or the path its
+item came from) and field. A change that is not — an edit made without a
+review round, or after the last one — is an **escaped change**
+(`escapedChange`): listed in the index's completeness section and in
+`--json`, exit `1`. The report is still written; the escaped change is
+reviewed, not hidden.
+
+An initial development (`--from-empty`, no `--base`) compares against
+nothing: its base-to-release report lists every section as added, and the
+check does not run, because its documents were written before its first
+round (§RCY-MRK-BND). Its round reports are copied when there are any.
+
+### The generated artefacts
+
+| Part | Option | Rendered as |
+| --- | --- | --- |
+| Extracts | `--extracts <folder>` | The release's `*.extract.yaml` on disk against the same folder at `--base-ref` (`git ls-tree` and `git show`, never a checkout), per CodeSpecs area: each entry (its path, field and form field) added, removed or changed with its old and new value, or the area unchanged. |
+| IR | `--ir <folder>` | The `git diff` of the folder. |
+| Code | `--code <folder>`, repeatable | The `git diff` of each folder. |
+| Tests | `--tests <folder>`, repeatable | The `git diff` of each folder. |
+
+A `git diff` is rendered per folder: the files changed with the lines added
+and removed, then one fenced `diff` block per file headed by its size. A file
+whose diff is longer than `--max-diff-lines` (default 400) is cut there, with
+a note naming the `git diff` command that shows it whole; a binary file is
+named, not rendered. A part whose option is not given is listed as not given
+— in `generated-artefacts.md` and in the index — never left out.
+
+Part two needs `--base-ref` unless the release is an initial development,
+which compares from git's empty tree. The folders must lie in the git
+repository of `--release`.
+
+### Writing and refusals
+
+The folder appears complete or not at all: it is staged (`--stage-folder`,
+kept; else a scratch folder beside `--out`, removed) and moved into place.
+An existing `--out` that is not empty is refused unless `--overwrite`, which
+replaces it. With `--prm`, the release document's delivery record
+(`PRM/deliveryRecord/content`, field `changeReport`) names the index,
+relative to the release document's folder (`change_report/index.md`): a
+plain write, as for the impact set. `--dry-run` writes nothing; `--json`
+prints `{release, rounds, baseToRelease, diff, completeness, artefacts, out,
+files, written, dryRun}`.
+
+Refused, exit `2`: `outNotEmpty`, `baseNotReleased` (the base's release
+document is not `released`), `prmMissing`, `prmInvalid`, `documentsMissing`
+(a folder without `documents/`), `reportInvalid` (a round report that does
+not read), `notRound` (a given report of another kind), `fromDocuments` /
+`toDocuments` (documents that do not form a set), `notInGit`, `refMissing`,
+`extractsInvalid`, `notEditable`, `revisionConflict`.
+
+The decisions are the runtime's `releaseReport` and `baseToReleaseReport`
+(`tom_som_dart_runtime`, `lib/src/release/spec_release_report.dart` and
+`spec_round_end.dart`); this command finds the reports, reads the folders,
+renders part two from git and writes the folder.

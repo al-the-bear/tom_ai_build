@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The impact walk reads a release folder's `documents/` first, and the
+  phase layout only without one, as the Dart reference does
+  (`impact_walk_cases.json`).
+
 ## 1.19.0
 
 - Released with the TomSpecs set at model 1.19.0: the dependency changes

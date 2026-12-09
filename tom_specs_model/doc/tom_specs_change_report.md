@@ -28,10 +28,22 @@ them.
 | Kind | Written by | Compares |
 | --- | --- | --- |
 | `round` | `tomspecs :spec-round-end`, at the end of every review round of a release in work | the documents at the round's start commit with the documents as they stand at its end |
-| `base-to-release` | the release change report at the release (`tom_specs_release_cycles.md` §RCY-MRK-REP) | the base release's folder with the released folder |
+| `base-to-release` | `tomspecs :spec-release-report`, at the release (`tom_specs_release_cycles.md` §RCY-MRK-REP) | the base release's documents with the release's |
 
 Both use the same DocSpecs schema and the same embedded schema; the kind is
-the first field of both.
+the first field of both. A base-to-release report attributes each change by
+the change ids of the heading it is under, since its marks were removed
+round by round; an initial development's compares against nothing and
+names its base `-`.
+
+The release's change report is a folder of them: its round reports in order,
+the base-to-release report, the generated artefacts and an **index**
+(`index.md`, kind `release`). The index declares `change-report/1.1`, which
+adds to `1.0` the kind `release` and the index's sections `FILES` (the files
+in order), `COMPLETENESS` (the changes from the base no round report covers,
+`escapedChange`) and `ARTEFACTS` (what the generated artefacts cover); it has
+no `SECTIONS` or `CHANGES`. The folder and each file: `tom_specs_clitool`'s
+`doc/release_tools.md`, § The change report of a release.
 
 A release's round reports are read back as its history: `tomspecs
 :spec-section-history` follows one section through them (by its path and
@@ -59,6 +71,7 @@ round is ended once.
 | What | Schema | Owner and source |
 | --- | --- | --- |
 | The Markdown document | DocSpecs `change-report/1.0` (`<!-- docspec: change-report/1.0 -->` on its first line) | `tom_specs_clitool`, `schemas/change-report/1.0/change-report.1.0.docspecs-schema.yaml`, bundled in the `tomspecs` binary |
+| A release's index | DocSpecs `change-report/1.1`, the `1.0` schema with the kind `release` and its sections | `tom_specs_clitool`, `schemas/change-report/1.1/change-report.1.1.docspecs-schema.yaml`, bundled in the `tomspecs` binary |
 | Its embedded section `CHANGES` | JSON Schema `change-report/1.0`, `$id` `https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/change-report/1.0/change-report.schema.json`, media type `application/vnd.tom.tomspecs.change-report+yaml` | `tom_specs_clitool`, `schemas/change-report/1.0/change-report.schema.json`, bundled in the binary and published into `tom_binaries` with the clitool's release |
 
 The report is checked against both before it is written; a report that does

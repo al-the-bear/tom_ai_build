@@ -76,7 +76,14 @@
  *     on, the areas, tests and code, per change item, the findings and
  *     refusals — and `impactEvaluationMarkdown`, with the log
  *     `golden/impact_set/typescript.log` byte-equal to `dart.log`
- *     (`UPDATE_IMPACT_SET=1` rewrites it).
+ *     (`UPDATE_IMPACT_SET=1` rewrites it);
+ *   * a release's change report (`release_report_cases.json`, BP-9,
+ *     `tom_specs_release_cycles.md` §RCY-MRK-REP): `releaseReport` — the
+ *     round reports in order, the base-to-release report
+ *     (`baseToReleaseReport`), the completeness check (`escapedChange`) and
+ *     the index — every written report passing its schema, with the log
+ *     `golden/release_report/typescript.log` byte-equal to `dart.log`
+ *     (`UPDATE_RELEASE_REPORT=1` rewrites it).
  *
  * Build with `tsc`, then run `node dist/tests/conformance_runner.js`. Exit code
  * 0 == all green.
@@ -212,6 +219,7 @@ import { runRoundEndTier } from './round_end_case_runner';
 import { runSectionHistoryTier } from './section_history_case_runner';
 import { runDiffTier } from './diff_case_runner';
 import { runImpactSetTier } from './impact_set_case_runner';
+import { runReleaseReportTier } from './release_report_case_runner';
 
 const _HERE = __dirname; // dist/tests
 const _PKG_ROOT = path.dirname(path.dirname(_HERE)); // tom_som_typescript_runtime
@@ -4504,6 +4512,11 @@ export function main(): number {
   // §RCY-PTH-P0): impact_set_cases.json, and the log
   // golden/impact_set/typescript.log, byte-equal to golden/impact_set/dart.log.
   runImpactSetTier(_check);
+  // A release's change report (BP-9, tom_specs_release_cycles.md
+  // §RCY-MRK-REP): release_report_cases.json, and the log
+  // golden/release_report/typescript.log, byte-equal to
+  // golden/release_report/dart.log.
+  runReleaseReportTier(_check);
 
   const total = _passed + _failed.length;
   if (_failed.length > 0) {

@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.20.0
+
+- A section's history through a release, from its round change reports
+  (`tom_specs_release_cycles.md` §RCY-MRK-HIS): `SpecChangeReport.read`
+  reads a change report back (`SpecSectionHistoryRefusal` `reportInvalid`),
+  `sectionHistory` follows one section through a release's round reports by
+  its path and section-id chain (`notRound`, `mixedReleases`), with
+  `specSectionChain`, `specListItemSectionId`, `releaseChangeMarksOf` and
+  `conflictBlocksOf`.
+- The semantic diff of two specification versions (RC-T1): `specDiff`
+  compares two document sets document by document and section by section
+  (`SpecDiffMarks` accept, reject, keep; `SpecDiffRefusal`) and
+  `specDiffMarkdown` writes its report.
+- The impact set of a release's change set (RC-T4): `impactSet`,
+  `SpecImpactVerdicts.read`, `readImpactTestsMap`,
+  `impactEvaluationMarkdown`; the impact walk reads a release folder's
+  `documents/` (`specImpactDocumentFiles`) and round-trips through its JSON
+  (`SpecImpactRootWalk.fromJson`).
+- The change report of a release (BP-9, `tom_specs_release_cycles.md`
+  §RCY-MRK-REP): `releaseReport`
+  (the round reports in order, the completeness check with
+  `SpecEscapedChange` `escapedChange`, the index `change-report/1.1` with
+  `SpecReleaseArtefactPart`) and `baseToReleaseReport` (`kind:
+  base-to-release`, attributed by the heading change ids).
+- All four are held to the TypeScript runtime by the conformance tables
+  `section_history_cases.json`, `diff_cases.json`, `impact_set_cases.json`,
+  `impact_walk_cases.json` and `release_report_cases.json`.
+
 ## 1.19.1
 
 - The shipped tests run from the pub.dev archive again:
