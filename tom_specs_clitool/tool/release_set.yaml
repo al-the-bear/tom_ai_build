@@ -121,7 +121,7 @@ unpublished_drift:
     tom_specs_tooling.md §4.5 describes the spec root migration (09b_rcy7);
     the gate checklists G0, GS, GE and GR and the release criteria of the
     others, with tom_specs_project_flow.md §PF-GAT (05b_rcy4); the checklists
-    GS1, GS2 and G8C retired with their sections, the short path (PF-UPG-SML)
+    of the former small-change and change-mode gates retired with their sections, the short path (PF-UPG-SML)
     pointed at Phase S of tom_specs (05b_rcy6). No
     model change: a version of its own would regenerate the nine facades
     for prose, so it is published with the next model change.
