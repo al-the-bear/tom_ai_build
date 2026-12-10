@@ -1,0 +1,100 @@
+# Generic gate checklist — GS, Short Path Complete (Phase S of a release).
+#
+# The criteria are tom_specs_project_flow.md §PF-GAT-GS. It replaces GS1 and
+# GS2 of the former process tom_specs_small_change: Phase 0 and G0 do what
+# GS1 did; GS keeps GS2's criteria and adds the release criteria of G1–G3.1,
+# G5.1 and G7 for what the short path changed. Format, location, versioning and
+# the gate report: tom_specs_gate_checklists.md.
+#
+# Paths are relative to the release folder `<spec-root>/releases/<version>/`.
+formatVersion: 1
+gate: GS
+title: Short Path Complete
+checklistVersion: 1.0.0
+criteria: tom_specs_project_flow.md §PF-GAT-GS
+document: the documents the impact set names, the PRM
+items:
+  - id: GS-SCOPE-1
+    criterion: "Change limited to its impact"
+    inspect: "Every modification lies within the release's impact set or an accepted amendment, written as change marks naming its change items."
+    method: reading
+    how: "impact/impact_set.yaml and impact/impact_evaluation.md (§ Amendments) against the round change reports of S1 and the documents' change marks."
+    evidence: "Each modification mapped to its impact-set item or amendment."
+    pass: "Every modification is mapped and marked."
+  - id: GS-VALID-1
+    criterion: "Changed documents valid"
+    inspect: "Every changed specification document is valid on every tier; the CodeSpecs and IR are valid when the short path reached them."
+    method: tool
+    how: "tomspecs :spec-validate on each changed document; tomAi_specCodeSpecsValidate (with ir) when S2 changed the IR."
+    evidence: "The validation results."
+    pass: "No finding on any tier; the IR validates when it was changed."
+  - id: GS-REG-1
+    criterion: "Regression passed"
+    inspect: "The regression against the base release's frozen baseline shows 0 regressions, or the product has no code."
+    method: tool
+    how: "testkit :test on the release's code branch against the frozen baseline of the base release."
+    evidence: "The run's result and its comparison with the baseline."
+    pass: "0 regressions, or the product has no code."
+  - id: GS-TEST-1
+    criterion: "No expected-to-fail test left"
+    inspect: "Every test a change item made false is inverted and archived."
+    method: query
+    how: "The test suite's expected-to-fail markers naming this release's change items."
+    evidence: "The markers found."
+    pass: "None left."
+  - id: GS-DOCS-1
+    criterion: "Documents final"
+    inspect: "Every changed document is final: its last round ended, and every revision entry it wrote carries the release version and its change items."
+    method: query
+    how: "The round change reports of S1 (the last round ended) and the revision entries of each changed document."
+    evidence: "The last round report and the revision entries."
+    pass: "The last round is ended; every revision entry carries the version and its change items."
+  - id: GS-DIFF-1
+    criterion: "Nothing outside the impact"
+    inspect: "The release's code branch, compared with the base release's tag, changes nothing outside the impact set and its accepted amendments."
+    method: tool
+    how: "git diff <base tag>..release/<version> --stat, each path mapped to the impact set."
+    evidence: "The diff's file list with the mapping."
+    pass: "Every changed path maps to the impact set or an accepted amendment."
+  - id: GS-ACC-1
+    criterion: "Short path accepted"
+    inspect: "Your review of S1 is confirmed, and the escalation decision kept the short path."
+    method: sign-off
+    how: "The confirmation of S1 Review the Update and the escalation decision's record (the process journal)."
+    evidence: "Both records."
+    pass: "Both recorded; the decision is to stay on the short path."
+  - id: GS-SPEC-1
+    criterion: "Specification criteria met for what changed"
+    inspect: "For the documents of Phases 1–3 the short path changed, the release criteria of G1–G3.1 hold: heading change ids, round reports, unattributed changes decided."
+    method: tool
+    how: "tomAi_specSyncReport (release findings prmUnnamedChange, prmUnchangedItem), the round reports of S1, and their unattributed entries with their decisions."
+    evidence: "The findings, the reports and the decisions."
+    pass: "No finding; every review round has its report; every unattributed change decided."
+  - id: GS-DERIV-1
+    criterion: "Derivation criteria met for what changed"
+    inspect: "For the tests the short path changed or added, the criteria of G5.1 hold."
+    method: tool
+    how: "tomspecs :spec-derivation-check --release <release folder> --backlinks <index>, restricted to the items the short path changed."
+    evidence: "The check's result."
+    pass: "No criterionWithoutTest, mappedIdMissing or clarificationWithoutRegressionTest for those items."
+  - id: GS-DEFECT-1
+    criterion: "Defects closed"
+    inspect: "For every category F item of the release, the defect criteria of G7 hold."
+    method: reading
+    how: "As G7-DEFECT-1: the PRM's defect details, the clarifications, the red-green evidence and the change items the escape notes name."
+    evidence: "Per item: root cause, clarification, tests, red-green verdict, places closed."
+    pass: "Every part present and the red-green verdict holds as G7-DEFECT-1 says."
+  - id: GS-FGAP-1
+    criterion: "F4 gaps closed in their area"
+    inspect: "For every F4 item the defect's own area is closed in this release, and for each other area its escape note names your answer is recorded."
+    method: sign-off
+    how: "The F4 items' escape notes and the derivation check's F4 report, with the answers recorded in the PRM."
+    evidence: "Each F4 item, its areas and the answers."
+    pass: "The own area is closed; every other area has your answer: a second emergency release, or the next patch."
+  - id: GS-SYNC-1
+    criterion: "Synchronization points before Phase 4"
+    inspect: "Every beforePhase4 synchronization point passed, or your answer for it is recorded, before S2."
+    method: tool
+    how: "tomAi_checkSyncPoints (tomspecs :spec-sync-check --release <release folder> --point <SYNPOI-…> for each beforePhase4 point of the PRM) and the answers recorded per point (tom_specs_sync_points.md)."
+    evidence: "The result per point and the answers."
+    pass: "Every point equal, or your answer recorded; none partnerUnavailable skipped."

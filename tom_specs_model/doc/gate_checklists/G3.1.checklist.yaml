@@ -11,7 +11,7 @@
 formatVersion: 1
 gate: G3.1
 title: Detailed Specifications Complete
-checklistVersion: 2.0.0
+checklistVersion: 3.0.0
 criteria: tom_specs_project_flow.md §PF-GAT-G3-1
 document: CLA, TOM, IFM, RSP, ISC, ATS, IIS, SAS, XDS, QAP, DRM, TRP
 items:
@@ -176,11 +176,32 @@ items:
     how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G2's gate report recorded it, and the risks that name the dependency or its subject.
     evidence: The review record — the risks added, changed and closed since G2, each dependency that changed state with the risks re-assessed for it, or "no change".
     pass: The review is recorded, and no dependency that changed state is left without a re-assessment of its risks.
-  # ── Change limited to its impact (change mode) ────────────────────────────
+  # ── Change limited to its impact (release) ───────────────────────────────
   - id: G3-CHANGE-1
-    criterion: Change limited to its impact *(change mode)*
-    inspect: In change mode, every modification this phase made lies within the change's impact set or an accepted amendment, the accumulated copies against the base commit were written for every review, and the phase's change summary lists every change — or the phase records "no change in this phase". Not applicable to the initial development.
+    criterion: "Change limited to its impact *(release)*"
+    inspect: "In a release, every modification this phase made lies within the release's impact set or an accepted amendment, written as change marks naming its change items, or the phase records no change."
     method: reading
-    how: "<spec-root>/changes/<change-id>/impact_evaluation.md (§ Impact set, § Amendments) against the phase's change_summary.md and the branch's diff against the base commit (git diff <base> -- <the phase's documents>); the accumulated copies in the phase's step folders."
-    evidence: The change summary and the diff, each modification mapped to its impact-set item or amendment.
-    pass: Initial development — not applicable. Change mode — every modification is mapped, every review had its accumulated copies, or the phase records no change.
+    how: "impact/impact_set.yaml and impact/impact_evaluation.md (§ Amendments) of the release folder against the phase's round change reports and the documents' change marks (tomAi_specAnnotations, marks)."
+    evidence: "Each modification mapped to its impact-set item or amendment and its change items."
+    pass: "Initial development — not applicable. Release — every modification is mapped and marked, or the phase records no change."
+  - id: G3-HEAD-1
+    criterion: "Heading change ids present *(release)*"
+    inspect: "Every section this phase changed carries heading change ids, each naming an item of the change set or a qualified item of a release taken in (the PRM check 4)."
+    method: tool
+    how: "tomAi_specSyncReport over the release's documents with its PRM: the release findings prmUnnamedChange and prmUnchangedItem for this phase's documents."
+    evidence: "The release findings for the phase's documents."
+    pass: "Initial development — not applicable (no change marks there). Release — no prmUnnamedChange and no prmUnchangedItem for the phase's documents."
+  - id: G3-ROUND-1
+    criterion: "Round reports written *(release)*"
+    inspect: "Every review round of the phase has its round change report."
+    method: query
+    how: "The phase's step folders in the release folder: each review step folder holds its <round>.change-report.md (DocSpecs change-report/1.0, written by tomspecs :spec-round-end)."
+    evidence: "Each review round and its report file."
+    pass: "Initial development — not applicable. Release — every review round of the phase has a report that validates against change-report/1.0."
+  - id: G3-UNATTR-1
+    criterion: "Unattributed changes decided *(release)*"
+    inspect: "Every change the phase's round reports list as unattributed (found without a mark) is decided."
+    method: reading
+    how: "The unattributed entries of the phase's round change reports, and for each the change item that took it in or the commit that reverted it."
+    evidence: "Each unattributed change and its decision."
+    pass: "Initial development — not applicable. Release — every unattributed change is taken into a change item or reverted."

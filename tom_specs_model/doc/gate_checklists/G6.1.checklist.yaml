@@ -10,7 +10,7 @@
 formatVersion: 1
 gate: G6.1
 title: Implementation Complete
-checklistVersion: 2.0.0
+checklistVersion: 2.1.0
 criteria: tom_specs_project_flow.md §PF-GAT-G6-1
 document: the implementation, its tests and its documentation
 items:
@@ -100,11 +100,11 @@ items:
     how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G5.1's gate report recorded it, and the risks that name the dependency or its subject.
     evidence: The review record — the risks added, changed and closed since G5.1, each dependency that changed state with the risks re-assessed for it, or "no change".
     pass: The review is recorded, and no dependency that changed state is left without a re-assessment of its risks.
-  # ── Change limited to its impact (change mode) ────────────────────────────
+  # ── Change limited to its impact (release) ───────────────────────────────
   - id: G6-CHANGE-1
-    criterion: Change limited to its impact *(change mode)*
-    inspect: In change mode, every modification this phase made lies within the change's impact set or an accepted amendment, the accumulated copies against the base commit were written for every review, and the phase's change summary lists every change — or the phase records "no change in this phase". Not applicable to the initial development.
+    criterion: "Change limited to its impact *(release)*"
+    inspect: "In a release, every modification this phase made lies within the release's impact set or an accepted amendment, and the phase's change summary lists it, or the phase records no change."
     method: reading
-    how: "<spec-root>/changes/<change-id>/impact_evaluation.md (§ Impact set, § Amendments) against the phase's change_summary.md and the branch's diff against the base commit (git diff <base> -- <the phase's documents>); the accumulated copies in the phase's step folders."
-    evidence: The change summary and the diff, each modification mapped to its impact-set item or amendment.
-    pass: Initial development — not applicable. Change mode — every modification is mapped, every review had its accumulated copies, or the phase records no change.
+    how: "impact/impact_set.yaml and impact/impact_evaluation.md (§ Amendments) of the release folder against the phase's change_summary.md and the code branch's diff against the base release's tag (git diff <base tag> -- <the phase's paths>)."
+    evidence: "The change summary and the diff, each modification mapped to its impact-set item or amendment."
+    pass: "Initial development — not applicable. Release — every modification is mapped and listed, or the phase records no change."

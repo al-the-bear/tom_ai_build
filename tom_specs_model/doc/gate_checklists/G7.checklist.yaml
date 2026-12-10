@@ -8,7 +8,7 @@
 formatVersion: 1
 gate: G7
 title: Business Acceptance Complete
-checklistVersion: 1.3.1
+checklistVersion: 2.0.0
 criteria: tom_specs_project_flow.md §PF-GAT-G7
 document: the application candidate in its acceptance environment
 items:
@@ -112,11 +112,32 @@ items:
     evidence: consistency.md — each change with the result it changed and what caused it, or "no change".
     pass: consistency.md exists, every change it lists is in its result and reviewed, and no statement of an earlier result contradicts this phase's.
 
-  # ── Change limited to its impact (change mode) ────────────────────────────
+  # ── Change limited to its impact (release) ───────────────────────────────
   - id: G7-CHANGE-1
-    criterion: Change limited to its impact *(change mode)*
-    inspect: In change mode, every modification this phase made lies within the change's impact set or an accepted amendment, the accumulated copies against the base commit were written for every review, and the phase's change summary lists every change — or the phase records "no change in this phase". Not applicable to the initial development.
+    criterion: "Change limited to its impact *(release)*"
+    inspect: "In a release, every modification this phase made lies within the release's impact set or an accepted amendment, and the phase's change summary lists it, or the phase records no change."
     method: reading
-    how: "<spec-root>/changes/<change-id>/impact_evaluation.md (§ Impact set, § Amendments) against the phase's change_summary.md and the branch's diff against the base commit (git diff <base> -- <the phase's documents>); the accumulated copies in the phase's step folders."
-    evidence: The change summary and the diff, each modification mapped to its impact-set item or amendment.
-    pass: Initial development — not applicable. Change mode — every modification is mapped, every review had its accumulated copies, or the phase records no change.
+    how: "impact/impact_set.yaml and impact/impact_evaluation.md (§ Amendments) of the release folder against the phase's change_summary.md and the code branch's diff against the base release's tag (git diff <base tag> -- <the phase's paths>)."
+    evidence: "The change summary and the diff, each modification mapped to its impact-set item or amendment."
+    pass: "Initial development — not applicable. Release — every modification is mapped and listed, or the phase records no change."
+  - id: G7-SLIP-1
+    criterion: "Late slips decided *(release)*"
+    inspect: "Every dependency that missed byImplementation has your late-slip answer."
+    method: sign-off
+    how: "The PRM's dependency changes whose byImplementation date passed without the change available, and the answers recorded for them (tom_specs_dependency_gate.md: switch the feature off, or the release waits)."
+    evidence: "Each late dependency and your answer."
+    pass: "Every late dependency has your answer recorded; a feature switched off is recorded in the delivery record."
+  - id: G7-DEFECT-1
+    criterion: "Defects closed *(release)*"
+    inspect: "Every category F item has its root cause (F1–F5), clarification, regression tests, red-green evidence and escape note, each other place of the escape note closed by a change item of this release."
+    method: reading
+    how: "The PRM's defect details (the PRM check 5), the clarifications (for F4 the QAP change, for F5 the dependency change or the corrected interface), evidence/CI-<n>/red_green.yaml of each item, and the change items the escape notes name."
+    evidence: "Per item: the root cause, the clarification, the tests, the red-green verdict and the places closed."
+    pass: "Every part present; red-green verdict red-green, or redByCompileFailure only when the failure is in the test itself and the reviewer confirms it; notReproduced fails the item."
+  - id: G7-FGAP-1
+    criterion: "F4 gaps closed in their area *(release)*"
+    inspect: "For every F4 item the defect's own area is closed in this release, and for each other area its escape note names your answer is recorded."
+    method: sign-off
+    how: "The F4 items' escape notes and the F4 report of tomspecs :spec-derivation-check (covered and uncovered areas), with the answers recorded in the PRM."
+    evidence: "Each F4 item, its areas and the answers."
+    pass: "The own area is closed; every other area has your answer: a second emergency release, or the next patch."

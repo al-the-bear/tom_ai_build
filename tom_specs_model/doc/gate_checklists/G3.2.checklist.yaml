@@ -9,7 +9,7 @@
 formatVersion: 1
 gate: G3.2
 title: Earlier Results Brought Level
-checklistVersion: 2.0.0
+checklistVersion: 3.0.0
 criteria: tom_specs_project_flow.md §PF-GAT-G3-2
 document: SBP and the Phase-3 document set (CLA, TOM, IFM, RSP, ISC, ATS, IIS, SAS, XDS, QAP, DRM, TRP), the Project Idea, and the quest's todos
 items:
@@ -57,11 +57,32 @@ items:
     evidence: Each parked todo with its status, or "none parked".
     pass: Every parked todo is completed, or moved to a later phase with the reason.
 
-  # ── Change limited to its impact (change mode) ────────────────────────────
+  # ── Change limited to its impact (release) ───────────────────────────────
   - id: G3-CHANGE-2
-    criterion: Change limited to its impact *(change mode)*
-    inspect: In change mode, every modification Phase 3.2 made to an earlier result lies within the change's impact set or an accepted amendment, and the phase's change summary lists it — or Phase 3.2 records "no change". Not applicable to the initial development.
+    criterion: "Change limited to its impact *(release)*"
+    inspect: "In a release, every modification this phase made to an earlier result lies within the release's impact set or an accepted amendment, or the phase records no change."
     method: reading
-    how: "<spec-root>/changes/<change-id>/impact_evaluation.md (§ Impact set, § Amendments) against the change summary and the branch's diff of Phase 3.2 (git diff <the commit G3.1 inspected> -- <the earlier results>)."
-    evidence: The change summary and the diff, each modification mapped to its impact-set item or amendment.
-    pass: Initial development — not applicable. Change mode — every modification is mapped, or Phase 3.2 records no change.
+    how: "impact/impact_set.yaml and impact/impact_evaluation.md (§ Amendments) of the release folder against consistency.md of the phase's last step and the changes it lists."
+    evidence: "Each modification mapped to its impact-set item or amendment."
+    pass: "Initial development — not applicable. Release — every modification is mapped, or the phase records no change."
+  - id: G3-DEPGATE-1
+    criterion: "Dependency gate passed *(release)*"
+    inspect: "Every feature taken into the release has its dependency changes agreed or available and planned available before Phase 7, or your answer for the feature is recorded."
+    method: sign-off
+    how: "The PRM's dependency changes per feature (DEPCH: status, neededBy, the provider's date) and the dependency gate's answers recorded in the PRM (tom_specs_dependency_gate.md)."
+    evidence: "Each feature with its dependency changes and, where needed, your answer with name, date and reason."
+    pass: "Every feature's dependencies are agreed or available and planned before Phase 7, or your answer (will be ready, later release, reduce, the release waits) is recorded; no deputy answered."
+  - id: G3-DEPFILE-1
+    criterion: "No dependency change unfiled *(release)*"
+    inspect: "No section that needs another product is without its dependency change."
+    method: tool
+    how: "tomspecs :spec-dep-check --release <release folder> (the dependency check)."
+    evidence: "The check's output."
+    pass: "No depNotFiled finding."
+  - id: G3-SYNC-1
+    criterion: "Synchronization points before Phase 4 *(release)*"
+    inspect: "Every beforePhase4 synchronization point of the release passed, or your answer for it is recorded."
+    method: tool
+    how: "tomAi_checkSyncPoints (tomspecs :spec-sync-check --release <release folder> --point <SYNPOI-…> for each beforePhase4 point of the PRM) and the answers recorded per point (tom_specs_sync_points.md)."
+    evidence: "The check's result per point and the recorded answers."
+    pass: "Every beforePhase4 point is equal (the agreed versions written), or your answer is recorded; no point partnerUnavailable skipped."

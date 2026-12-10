@@ -1,0 +1,56 @@
+# Generic gate checklist — GE, Emergency Release Ready (Phase E of an emergency).
+#
+# The criteria are tom_specs_project_flow.md §PF-GAT-GE. After it, Phase R is
+# E4 Release. Format, location, versioning and the gate report:
+# tom_specs_gate_checklists.md.
+#
+# Paths are relative to the release folder `<spec-root>/releases/<version>/`.
+formatVersion: 1
+gate: GE
+title: Emergency Release Ready
+checklistVersion: 1.0.0
+criteria: tom_specs_project_flow.md §PF-GAT-GE
+document: the PRM, evidence/
+items:
+  - id: GE-FIX-1
+    criterion: "Fix complete"
+    inspect: "Every change item of the emergency has its fix on release/<version>, cut from the production tag."
+    method: query
+    how: "The PRM's change set (category D and F items) and the release branch's commits since the production tag (git log <production tag>..release/<version>)."
+    evidence: "Each item with the commits that fix it."
+    pass: "Every item has its fix on the branch, and the branch starts at the production tag."
+  - id: GE-RG-1
+    criterion: "Red-green evidence recorded"
+    inspect: "Each item's regression tests ran red on the production tag and green on the fix, recorded and stable."
+    method: tool
+    how: "evidence/CI-<n>/red_green.yaml of each item (tomspecs :spec-red-green) and the item's defect detail naming it."
+    evidence: "Each item's verdict and its runs."
+    pass: "Verdict red-green for every item, the runs agreeing (no unstable); a flaky result is no evidence."
+  - id: GE-REG-1
+    criterion: "Regression passed"
+    inspect: "The whole suite passes on the fix."
+    method: tool
+    how: "testkit :test on release/<version>."
+    evidence: "The run's result."
+    pass: "Every test passes, or a failure is the expected-to-fail marker of an emergency item."
+  - id: GE-SYNC-1
+    criterion: "Synchronization points before the release"
+    inspect: "Every beforeRelease synchronization point passed, or your answer for it is recorded."
+    method: tool
+    how: "tomAi_checkSyncPoints (tomspecs :spec-sync-check --release <release folder> --point <SYNPOI-…> for each beforeRelease point of the PRM) and the answers recorded per point (tom_specs_sync_points.md)."
+    evidence: "The result per point and the answers."
+    pass: "Every point equal, or your answer recorded; none partnerUnavailable skipped."
+  - id: GE-SPEC-1
+    criterion: "Specification done or scheduled"
+    inspect: "E3 is done (specify first), or scheduled with its deadline specifyWithin in the PRM (release first)."
+    method: query
+    how: "The order decision's record, the E3 review's confirmation, or the PRM's specifyWithin with the date it gives."
+    evidence: "The order chosen and the E3 state or its deadline."
+    pass: "Specify first: E3 reviewed. Release first: specifyWithin set and the deadline named."
+  - id: GE-FGAP-1
+    criterion: "F4 gaps closed in their area"
+    inspect: "For every F4 item the defect's own area is closed in this release, and for each other area its escape note names your answer is recorded."
+    method: sign-off
+    how: "The F4 items' escape notes, with the answers recorded in the PRM."
+    evidence: "Each F4 item, its areas and the answers."
+    pass: "The own area is closed; every other area has your answer: a second emergency release, or the next patch."

@@ -9,7 +9,7 @@
 formatVersion: 1
 gate: G6.2
 title: Earlier Results Brought Level
-checklistVersion: 2.0.0
+checklistVersion: 2.1.0
 criteria: tom_specs_project_flow.md §PF-GAT-G6-2
 document: the earlier phases' results Phase 6.1 changed (SBP, the Phase-3 documents, the CodeSpecs trio, the test suite), and the quest's todos
 items:
@@ -57,11 +57,11 @@ items:
     evidence: Each parked todo with its status, or "none parked".
     pass: Every parked todo is completed, or moved to a later phase with the reason.
 
-  # ── Change limited to its impact (change mode) ────────────────────────────
+  # ── Change limited to its impact (release) ───────────────────────────────
   - id: G6-CHANGE-2
-    criterion: Change limited to its impact *(change mode)*
-    inspect: In change mode, every modification Phase 6.2 made to an earlier result lies within the change's impact set or an accepted amendment, and the phase's change summary lists it — or Phase 6.2 records "no change". Not applicable to the initial development.
+    criterion: "Change limited to its impact *(release)*"
+    inspect: "In a release, every modification this phase made to an earlier result lies within the release's impact set or an accepted amendment, or the phase records no change."
     method: reading
-    how: "<spec-root>/changes/<change-id>/impact_evaluation.md (§ Impact set, § Amendments) against the change summary and the branch's diff of Phase 6.2 (git diff <the commit G6.1 inspected> -- <the earlier results>)."
-    evidence: The change summary and the diff, each modification mapped to its impact-set item or amendment.
-    pass: Initial development — not applicable. Change mode — every modification is mapped, or Phase 6.2 records no change.
+    how: "impact/impact_set.yaml and impact/impact_evaluation.md (§ Amendments) of the release folder against consistency.md of the phase's last step and the changes it lists."
+    evidence: "Each modification mapped to its impact-set item or amendment."
+    pass: "Initial development — not applicable. Release — every modification is mapped, or the phase records no change."

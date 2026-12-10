@@ -1,0 +1,50 @@
+# Generic gate checklist — GR, Release Ready (Phase R, the end of every path).
+#
+# The criteria are tom_specs_project_flow.md §PF-GAT-GR. It replaces G8C of
+# the former change mode. After it the post-gate R4 tags, merges and hands the
+# release over. Format, location, versioning and the gate report:
+# tom_specs_gate_checklists.md.
+#
+# Paths are relative to the release folder `<spec-root>/releases/<version>/`.
+formatVersion: 1
+gate: GR
+title: Release Ready
+checklistVersion: 1.0.0
+criteria: tom_specs_project_flow.md §PF-GAT-GR
+document: the PRM, change_report/
+items:
+  - id: GR-SYNC-1
+    criterion: "Synchronization points before the release"
+    inspect: "Every beforeRelease synchronization point passed, or your answer for it is recorded."
+    method: tool
+    how: "tomAi_checkSyncPoints (tomspecs :spec-sync-check --release <release folder> --point <SYNPOI-…> for each beforeRelease point of the PRM) and the answers recorded per point (tom_specs_sync_points.md)."
+    evidence: "The result per point and the answers."
+    pass: "Every point equal, or your answer recorded; none partnerUnavailable skipped."
+  - id: GR-REPORT-1
+    criterion: "Release report complete"
+    inspect: "change_report/ holds the release report and its completeness check passed."
+    method: tool
+    how: "tomspecs :spec-release-report --release <release folder> --base <base folder> --out change_report/ (its completeness check), or the report written at R2 and the check's result."
+    evidence: "The report and the check's output."
+    pass: "The report exists and the completeness check passes."
+  - id: GR-DELIV-1
+    criterion: "Delivery record complete"
+    inspect: "The delivery record names every change item delivered or not, the features switched off after a late slip and the stages delivered (the PRM check 7)."
+    method: tool
+    how: "tomAi_specSyncReport over the release's documents with its PRM: the release finding prmDelivery; the delivery record (DLR) read against the change set."
+    evidence: "The findings and the delivery record."
+    pass: "No prmDelivery finding; every change item has its entry."
+  - id: GR-SUITE-1
+    criterion: "Suite check passed"
+    inspect: "Every test mapped to a clarification still runs and passes; a mapped test missing or a clarification without its test is a finding."
+    method: tool
+    how: "tomspecs :spec-suite-check --release <release folder> --backlinks <index> --suite <the code's testkit baseline>."
+    evidence: "The check's JSON result."
+    pass: "No clarificationTestMissing, clarificationWithoutTest or clarificationTestFailing."
+  - id: GR-EMERG-1
+    criterion: "No emergency specification overdue"
+    inspect: "No emergency release of the product has its E3 past its specifyWithin deadline."
+    method: query
+    how: "The product's emergency releases (their PRM: kind emergency, the order release first) with their specifyWithin and the state of their E3."
+    evidence: "Each emergency with its deadline and E3 state."
+    pass: "None past its deadline with its E3 open."

@@ -1,7 +1,8 @@
 // The generic gate checklists (tom_specs_model/doc/gate_checklists/) are held
 // to tom_specs_gate_checklists.md §3, and to the criteria tables of
-// tom_specs_project_flow.md §PF-GAT-G1..G8 they expand: every criterion has at
-// least one item, and every item names a criterion of its gate.
+// tom_specs_project_flow.md §PF-GAT-G0..G8, GS, GE and GR they expand: every
+// criterion has at least one item, and every item names a criterion of its
+// gate.
 //
 // A split phase (3 to 6) has two gates, G<N>.1 and G<N>.2, each with its own
 // checklist (`G3.1.checklist.yaml`) and its own criteria table under the
@@ -72,9 +73,11 @@ List<String> _criteriaOf(String flow, String gate) {
   return criteria;
 }
 
-/// Every gate of the flow: G1, G2, the two gates of each split phase 3 to 6,
-/// G7, G8.
+/// Every gate of the flow: G0 of every release, G1, G2, the two gates of each
+/// split phase 3 to 6, G7, G8, GS of the short path, GE of the emergency path
+/// and GR of Phase R.
 const _gates = [
+  'G0',
   'G1',
   'G2',
   'G3.1',
@@ -87,6 +90,9 @@ const _gates = [
   'G6.2',
   'G7',
   'G8',
+  'GS',
+  'GE',
+  'GR',
 ];
 
 void main() {
@@ -101,8 +107,8 @@ void main() {
           .toList()
         ..sort((a, b) => a.path.compareTo(b.path));
 
-  test('GC-1: every gate G1 to G8 has a generic checklist, a split phase '
-      'one per gate', () {
+  test('GC-1: every gate of the flow has a generic checklist, a split '
+      'phase one per gate', () {
     final names = files.map((f) => p.basename(f.path)).toSet();
     expect(names, containsAll(_gates.map((g) => '$g.checklist.yaml')));
     // A split phase has no checklist of its own any more.

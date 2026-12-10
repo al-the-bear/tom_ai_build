@@ -876,7 +876,10 @@ Two families of measure run continuously alongside the gates:
 | Sources recorded | Content check | The material the idea was drawn from is listed and retrievable |
 | No blocking clarifications | Clarification check | No open items in `_ai/clarifications/` that prevent Blueprint work |
 | Risk register reviewed | Risk review | The risks known so far are listed in the PI with what would trigger each, or the PI states that none is known |
-| Change limited to its impact *(change mode)* | Change review | In change mode: every modification of this phase lies within the change's impact set or an accepted amendment, the accumulated copies against the change's base commit were written for every review, and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase" |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), written as change marks naming its change items — or the phase records "no change in this phase"; not applicable in the initial development |
+| Heading change ids present *(release)* | `PRM` check 4 | Every section this phase changed carries heading change ids, each naming an item of the change set or a qualified item of a release taken in; not applicable in the initial development (no change marks there) |
+| Round reports written *(release)* | File check | A round change report (DocSpecs `change-report/1.0`, `tomspecs :spec-round-end`) exists in the step folder of every review round of the phase; not applicable in the initial development |
+| Unattributed changes decided *(release)* | Change review | Every change the phase's round reports list as unattributed (found without a mark) is decided: taken into a change item, or reverted; not applicable in the initial development |
 
 ### PF-GAT-G2 G2 — Solution Blueprint Complete
 
@@ -896,7 +899,10 @@ Two families of measure run continuously alongside the gates:
 | Business review recorded | Sign-off check | The business review of the Blueprint is documented |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
 | Earlier results consistent | Consistency review | Every earlier phase's result this phase changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of the phase's last step before the gate (or "no change") |
-| Change limited to its impact *(change mode)* | Change review | In change mode: every modification of this phase lies within the change's impact set or an accepted amendment, the accumulated copies against the change's base commit were written for every review, and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase" |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), written as change marks naming its change items — or the phase records "no change in this phase"; not applicable in the initial development |
+| Heading change ids present *(release)* | `PRM` check 4 | Every section this phase changed carries heading change ids, each naming an item of the change set or a qualified item of a release taken in; not applicable in the initial development (no change marks there) |
+| Round reports written *(release)* | File check | A round change report (DocSpecs `change-report/1.0`, `tomspecs :spec-round-end`) exists in the step folder of every review round of the phase; not applicable in the initial development |
+| Unattributed changes decided *(release)* | Change review | Every change the phase's round reports list as unattributed (found without a mark) is decided: taken into a change item, or reverted; not applicable in the initial development |
 
 **Why this gate is heavy.** Twelve documents are derived from this one. Every
 defect that survives G2 is multiplied by the Phase-3 expansion.
@@ -927,7 +933,10 @@ quest's own todos parked for after G3.1 done. Their generic checklists are
 | Acceptance plan complete | Content check | `QAP` defines the acceptance scenarios and their pass criteria |
 | Cross-document consistency | Consistency check | No contradictions between related sections |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
-| Change limited to its impact *(change mode)* | Change review | In change mode: every modification of this phase lies within the change's impact set or an accepted amendment, the accumulated copies against the change's base commit were written for every review, and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase" |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), written as change marks naming its change items — or the phase records "no change in this phase"; not applicable in the initial development |
+| Heading change ids present *(release)* | `PRM` check 4 | Every section this phase changed carries heading change ids, each naming an item of the change set or a qualified item of a release taken in; not applicable in the initial development (no change marks there) |
+| Round reports written *(release)* | File check | A round change report (DocSpecs `change-report/1.0`, `tomspecs :spec-round-end`) exists in the step folder of every review round of the phase; not applicable in the initial development |
+| Unattributed changes decided *(release)* | Change review | Every change the phase's round reports list as unattributed (found without a mark) is decided: taken into a change item, or reverted; not applicable in the initial development |
 
 **Consistency check.** A dedicated agent compares related sections across
 documents and reports four classes of defect:
@@ -954,7 +963,10 @@ what no annotation links.
 | Earlier results consistent | Consistency review | Every earlier phase's result Phase 3.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 3.2's backfill step (or "no change") |
 | Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
 | Parked todos done | Todo review | Every todo the quest parked for after G3.1 is completed, or moved to a later phase with the reason |
-| Change limited to its impact *(change mode)* | Change review | In change mode: every modification Phase 3.2 made to an earlier result lies within the change's impact set or an accepted amendment, and the change summary lists it — or the phase records "no change in this phase" |
+| Change limited to its impact *(release)* | Change review | In a release: every modification Phase 3.2 made to an earlier result lies within the release's impact set or an accepted amendment — or the phase records "no change in this phase"; not applicable in the initial development |
+| Dependency gate passed *(release)* | Decision check | Every feature taken into the release has its dependency changes `agreed` or `available` and planned available before Phase 7, or your answer for the feature is recorded in the `PRM` — will be ready (with name, date and reason, and whether the feature gets a switch), later release, reduce, or the release waits (`tom_specs_dependency_gate.md`) |
+| No dependency change unfiled *(release)* | Tool check | The dependency check (`tomspecs :spec-dep-check`) reports no `depNotFiled` |
+| Synchronization points before Phase 4 *(release)* | Cross-product check | Every `beforePhase4` synchronization point passed (`tomspecs :spec-sync-check`, all `equal`), or your answer for it is recorded (`tom_specs_sync_points.md`) |
 
 ### PF-GAT-G4 G4 — CodeSpecs Complete
 
@@ -993,7 +1005,7 @@ quest's own todos parked for after G4.1 done. Their generic checklists are
 | No protocol endpoint re-declared | `tomspecs :codespecs-validate` (check 41) | No binding declares a route under a path the framework reserves for a protocol feature |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
 | Generation units mapped | Register check | Every area a unit of the generation-unit register holds that the run routed with a `sufficient` verdict has a mapping in that unit; every mapper and emitter the register names exists |
-| Change limited to its impact *(change mode)* | Change review | In change mode: every modification of this phase lies within the change's impact set or an accepted amendment, the accumulated copies against the change's base commit were written for every review, and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase" |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
 
 The four rows from *Trio is self-sufficient* to *Output is determined, not preferred* are what PF-PHA-P4's two-pass production model makes checkable:
 pass 1 is verified by comparing extracts against their source, pass 2 by the
@@ -1009,7 +1021,7 @@ validator and by the determinism the derivation contract obliges it to.
 | Earlier results consistent | Consistency review | Every earlier phase's result Phase 4.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 4.2's backfill step (or "no change") |
 | Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
 | Parked todos done | Todo review | Every todo the quest parked for after G4.1 is completed, or moved to a later phase with the reason |
-| Change limited to its impact *(change mode)* | Change review | In change mode: every modification Phase 4.2 made to an earlier result lies within the change's impact set or an accepted amendment, and the change summary lists it — or the phase records "no change in this phase" |
+| Change limited to its impact *(release)* | Change review | In a release: every modification Phase 4.2 made to an earlier result lies within the release's impact set or an accepted amendment — or the phase records "no change in this phase"; not applicable in the initial development |
 
 ### PF-GAT-G5 G5 — Test Suite Derived
 
@@ -1038,7 +1050,9 @@ quest's own todos parked for after G5.1 done. Their generic checklists are
 | No redundant coverage | Redundancy check | Tests do not unnecessarily overlap |
 | Baseline recorded | Baseline check | A test baseline exists for Phase 6 comparison |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
-| Change limited to its impact *(change mode)* | Change review | In change mode: every modification of this phase lies within the change's impact set or an accepted amendment, the accumulated copies against the change's base commit were written for every review, and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase" |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
+| Derivation check passed | Tool check | `tomspecs :spec-derivation-check` reports no `criterionWithoutTest` and no `mappedIdMissing`: every criterion and example has at least one mapped test, every mapped section id exists |
+| Defect regression tests derived *(release)* | Tool check | For every category F item of the release, its regression tests are derived from its clarification (no `clarificationWithoutRegressionTest`); not applicable in the initial development |
 
 #### PF-GAT-G5-2 G5.2 — Earlier Results Brought Level
 
@@ -1050,7 +1064,7 @@ quest's own todos parked for after G5.1 done. Their generic checklists are
 | Earlier results consistent | Consistency review | Every earlier phase's result Phase 5.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 5.2's backfill step (or "no change") |
 | Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
 | Parked todos done | Todo review | Every todo the quest parked for after G5.1 is completed, or moved to a later phase with the reason |
-| Change limited to its impact *(change mode)* | Change review | In change mode: every modification Phase 5.2 made to an earlier result lies within the change's impact set or an accepted amendment, and the change summary lists it — or the phase records "no change in this phase" |
+| Change limited to its impact *(release)* | Change review | In a release: every modification Phase 5.2 made to an earlier result lies within the release's impact set or an accepted amendment — or the phase records "no change in this phase"; not applicable in the initial development |
 
 ### PF-GAT-G6 G6 — Implementation Complete
 
@@ -1081,7 +1095,7 @@ The most comprehensive gate — it evaluates the actual code.
 | No untracked markers | Pattern scan | 0 untracked TODO / FIXME |
 | Coverage adequate | Coverage analysis | Line coverage above the project threshold (default 80%) |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
-| Change limited to its impact *(change mode)* | Change review | In change mode: every modification of this phase lies within the change's impact set or an accepted amendment, the accumulated copies against the change's base commit were written for every review, and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase" |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
 
 **Execution order.** The orchestrator runs the checks fast-failure-first —
 static analysis, tests, security audit, code review passes, traceability, doc
@@ -1105,7 +1119,7 @@ business logic can still leak data or bypass a rule.
 | Earlier results consistent | Consistency review | Every earlier phase's result Phase 6.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 6.2's backfill step (or "no change") |
 | Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
 | Parked todos done | Todo review | Every todo the quest parked for after G6.1 is completed, or moved to a later phase with the reason |
-| Change limited to its impact *(change mode)* | Change review | In change mode: every modification Phase 6.2 made to an earlier result lies within the change's impact set or an accepted amendment, and the change summary lists it — or the phase records "no change in this phase" |
+| Change limited to its impact *(release)* | Change review | In a release: every modification Phase 6.2 made to an earlier result lies within the release's impact set or an accepted amendment — or the phase records "no change in this phase"; not applicable in the initial development |
 
 ### PF-GAT-G7 G7 — Business Acceptance Complete
 
@@ -1124,7 +1138,10 @@ business logic can still leak data or bypass a rule.
 | Human sign-off recorded | File check | A signed acceptance record exists |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
 | Earlier results consistent | Consistency review | Every earlier phase's result this phase changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of the phase's last step before the gate (or "no change") |
-| Change limited to its impact *(change mode)* | Change review | In change mode: every modification of this phase lies within the change's impact set or an accepted amendment, the accumulated copies against the change's base commit were written for every review, and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase" |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
+| Late slips decided *(release)* | Decision check | Every dependency that missed `byImplementation` has your late-slip answer recorded in the `PRM` — switch the feature off, or the release waits (`tom_specs_dependency_gate.md`) |
+| Defects closed *(release)* | `PRM` check 5 and evidence | Every category F item has its root cause (F1–F5), its clarification (for F4 the `QAP` change, for F5 the dependency change or the corrected interface), its regression tests, red-green evidence, and its escape note with each other place closed by a change item of this release. A test that cannot compile on the base counts as red only when the failure is in the test itself and the reviewer confirms it; a base that passes means the defect is not reproduced and the item fails |
+| F4 gaps closed in their area *(release)* | Decision check | For every F4 item (a test type missing from the strategy) the defect's own area is closed in this release; for each other area its escape note names, your answer is recorded: a second emergency release, or the next patch |
 
 **This is the only gate where human sign-off is a hard requirement.** The agents
 assemble the evidence and recommend; the business decides.
@@ -1147,18 +1164,64 @@ assemble the evidence and recommend; the business decides.
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
 | Earlier results consistent | Consistency review | Every earlier phase's result this phase changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of the phase's last step before the gate (or "no change") |
 
-### PF-GAT-G0 G0 — Change Accepted
+### PF-GAT-G0 G0 — Release Planned
 
-**Transition:** Phase 0 → Phase 1 (change mode, PF-UPG-CHG) · **Review type:** business
+**Transition:** Phase 0 → the release's path (Phase 1 on the full path, Phase S on the short path) · **Review type:** business
+
+The paths are relative to the release folder `<spec-root>/releases/<version>/`.
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
-| Change identified | File and branch check | The change id, its branch `change/<id>` and its folder `<spec-root>/changes/<id>/` exist; `change_intend.md` records the mode, the id and the base commit |
-| Intent stated | Content check | The intended effect and the exclusions are stated; no question that decides the size is open |
-| Every part rated | Content check | Every SOM root and section, every CodeSpecs and IR area, the tests and the code have a verdict (affected, needed, unaffected) with a reason |
-| Project level recorded | Content check | The level the project has reached is recorded and the phases the change leaves out are named |
-| Assumptions decided | Decision check | Every assumption or rule the change touches has the user's decision (keep, change, stop); every completion declined is a known gap |
-| Impact accepted | Sign-off check | The user accepted the impact (effort for the specification and for the implementation, size class) |
+| --- | --- | --- |
+| Release checks pass | `PRM` checks 1–3 and 6 | The `PRM`, checked with the release's copy of the Blueprint, passes the checks of references, categories, blocked features, and version and base (`tom_specs_model_rules.md` §2.7) |
+| Change set accepted | Sign-off check | The change set is non-empty and you accepted it at 03 Review the Planning |
+| Impact set accepted | Sign-off check | `impact/impact_set.yaml` and `impact/impact_evaluation.md` are written and you accepted them at 06 Accept the Impact and the Path |
+| Path decided | Decision check | `release-path` is `full` or `short` as you confirmed at 06; a major is full |
+| Dependency update clean | Tool check | The dependency update ran at planning without unhandled findings |
+| Synchronization points listed | Content check | `impact/impact_evaluation.md` lists the synchronization points the change set touches, or states that it touches none |
+
+### PF-GAT-GS GS — Short Path Complete
+
+**Transition:** Phase S → Phase R (the short path) · **Review type:** technical and business
+
+| Criterion | Check method | Pass condition |
+| --- | --- | --- |
+| Change limited to its impact | Change review | Every modification lies within the release's impact set or an accepted amendment, written as change marks naming its change items |
+| Changed documents valid | Validation | Every changed specification document is valid on every tier; the CodeSpecs and IR are valid when the short path reached them |
+| Regression passed | Full suite execution | The regression against the base release's frozen baseline shows 0 regressions, or the product has no code |
+| No expected-to-fail test left | Test check | Every test a change item made false is inverted and archived |
+| Documents final | Content check | Every changed document is final: its last round ended, every revision entry it wrote carries the release version and its change items |
+| Nothing outside the impact | Diff review | The release's code branch, compared with the base release's tag, changes nothing outside the impact set and its accepted amendments |
+| Short path accepted | Sign-off check | Your review of S1 is confirmed and the escalation decision kept the short path |
+| Specification criteria met for what changed | Gate criteria | For the documents of Phases 1–3 the short path changed, the release criteria of G1–G3.1 hold: heading change ids, round reports, unattributed changes decided |
+| Derivation criteria met for what changed | Tool check | For the tests the short path changed or added, the criteria of G5.1 hold: the derivation check, and each category F item's regression tests derived from its clarification |
+| Defects closed | `PRM` check 5 and evidence | For every category F item of the release, the defect criteria of G7 hold |
+| F4 gaps closed in their area | Decision check | For every F4 item the defect's own area is closed in this release; for each other area its escape note names, your answer is recorded: a second emergency release, or the next patch |
+| Synchronization points before Phase 4 | Cross-product check | Every `beforePhase4` synchronization point passed, or your answer for it is recorded (before S2) |
+
+### PF-GAT-GE GE — Emergency Release Ready
+
+**Transition:** Phase E → Phase R (E4 Release) · **Review type:** technical, under time pressure
+
+| Criterion | Check method | Pass condition |
+| --- | --- | --- |
+| Fix complete | Content check | Every change item of the emergency has its fix on `release/<version>`, cut from the production tag |
+| Red-green evidence recorded | Tool check | Each item's regression tests ran red on the production tag and green on the fix (`tomspecs :spec-red-green`, verdict `red-green`), recorded in `evidence/CI-<n>/red_green.yaml` and stable over its repeated runs; a flaky result is no evidence |
+| Regression passed | Full suite execution | The whole suite passes on the fix |
+| Synchronization points before the release | Cross-product check | Every `beforeRelease` synchronization point passed, or your answer for it is recorded |
+| Specification done or scheduled | Content check | E3 is done (specify first), or scheduled with its deadline `specifyWithin` in the `PRM` (release first) |
+| F4 gaps closed in their area | Decision check | For every F4 item the defect's own area is closed in this release; for each other area its escape note names, your answer is recorded: a second emergency release, or the next patch |
+
+### PF-GAT-GR GR — Release Ready
+
+**Transition:** Phase R → R4 Tag, Merge and Hand Over · **Review type:** technical and business
+
+| Criterion | Check method | Pass condition |
+| --- | --- | --- |
+| Synchronization points before the release | Cross-product check | Every `beforeRelease` synchronization point passed, or your answer for it is recorded |
+| Release report complete | Tool check | `change_report/` holds the release report (`tomspecs :spec-release-report`) and its completeness check passed |
+| Delivery record complete | `PRM` check 7 | The delivery record names every change item delivered or not, the features switched off after a late slip and the stages delivered |
+| Suite check passed | Tool check | `tomspecs :spec-suite-check` reports no finding: every test mapped to a clarification still runs and passes; a mapped test missing or a clarification without its test is a finding |
+| No emergency specification overdue | Content check | No emergency release of the product has its E3 past its `specifyWithin` deadline |
 
 ### PF-GAT-G8C G8C — Change Ready for Its Pull Request
 
