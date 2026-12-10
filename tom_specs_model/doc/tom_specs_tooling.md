@@ -327,6 +327,35 @@ nothing is installed globally and nothing is scheduled.
 | `tomspecs :spec-merge-driver --uninstall --repo <dir>` | Removes the local config and the hook; `.gitattributes` stays as committed. |
 | `tomspecs :spec-merge-driver --render-merged --repo <dir> [--from <rev>]` | Regenerates the renditions of the `*.tomspecs.yaml` the merge changed (`--from` `ORIG_HEAD` to `HEAD`). |
 
+### 4.5 Moving a spec root into the release layout
+
+A product specified before release cycles keeps its spec root in one layout:
+`documents/`, the phase folders with their step folders, `gates/`,
+`quality/`, `checks/` and `README.md`. With releases every release has a
+folder of its own, `releases/<version>/`, holding these folders and its
+release document (`tom_specs_release_cycles.md`); the files of §8 lie in that
+folder from then on, and the README stays at the spec root. The move is made
+once, by a tool rather than by hand: `tomspecs :spec-root-migrate --spec-root
+<folder> --version 1.0.0 --product <id> [--refs <folder>…] [--providers
+<file>]` (the version is the initial development's, `<major>.0.0`; the
+command assumes none).
+
+- The folders move with `git mv`, so their history follows, and stay byte for
+  byte; the release document of the initial development is written beside
+  them, with the providers the extension computes from the open dependency
+  todos, and with the release values the Blueprint still holds.
+- The references to the moved paths are rewritten in the spec root's README
+  and in the folders given as `--refs` (a quest folder, a guideline folder):
+  Markdown links and plain path mentions. A step folder's `revision.md`
+  records a commit and is left alone.
+- The command checks that the documents give the same findings before and
+  after, that every moved file is a pure rename, and that no reference to an
+  old path is left; it lists the links of moved files that leave the moved
+  folders, which no longer resolve.
+- It stages and commits nothing: whoever runs it commits each repository
+  once. A repository whose working tree is
+  not clean is refused, so the commit holds the migration alone.
+
 ## 5. The processes the tools run
 
 Five processes in `_ai/processes/` are what a host runs for TomSpecs work.

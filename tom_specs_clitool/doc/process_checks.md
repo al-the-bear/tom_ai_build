@@ -39,6 +39,7 @@ package folder does the same.
 | `:spec-derivation-check` | `(--release <folder> \| --files <file>…) --backlinks <file> [--tests-map <file>] [--out <file.md>] [--result <file>] [--json]` | Every criterion and example has a mapped test, every mapped id exists, every category F item's clarification its regression test; see [The defect tools](#the-defect-tools). |
 | `:spec-red-green` | `--release <folder> --item <id> --repo <dir> --base-ref <tag> [--release-ref <ref>] [--worktrees <dir>] [--package <path>] [--repeat <n>] [--runner testkit\|command] [--test-command <template>] [--tests <id>…] [--backlinks <file>] [--tests-map <file>] [--dry-run] [--json]` | A defect item's regression tests on the base and on the release, the evidence recorded; see [The defect tools](#the-defect-tools). |
 | `:spec-suite-check` | `(--release <folder> \| --files <file>…) --backlinks <file> --suite <baseline>… [--result <file>] [--json]` | Every test mapped to a clarification is in the suite and passes; see [The defect tools](#the-defect-tools). |
+| `:spec-root-migrate` | `--spec-root <folder> --version <version> --product <id> [--refs <folder>…] [--providers <file>] [--dry-run] [--json]` | Moves a spec root in today's layout into `releases/<version>/` with its release document, the references rewritten; see [Moving a spec root into the release layout](#moving-a-spec-root-into-the-release-layout). |
 | `:spec-release-view` | `--release <folder> [--later marked\|omitted] [--path <doc path>] [--out <file.md>] [--json]` | The release's documents filtered by the features it delivers; see [Release views, notes and traces](#release-views-notes-and-traces). |
 | `:spec-release-notes` | `--release <folder> [--base <folder>] [--out <file.md>] [--json]` | The release's change set, delivery and diff summary (DocSpecs `release-notes/1.0`); see [Release views, notes and traces](#release-views-notes-and-traces). |
 | `:spec-trace` | `--release <folder> (--item <id> \| --section <path>) [--extracts <dir>] [--backlinks <file>] [--tests-map <file>] [--evidence <dir>] [--phase <n>] [--out <file.md>] [--json]` | From a change item to its sections, areas, code and tests, with the trace strip; see [Release views, notes and traces](#release-views-notes-and-traces). |
@@ -637,6 +638,45 @@ assumes no layout of the release folders and only reads. A release whose
 (summary, delivered, not delivered, findings, and the embedded YAML section
 `RESULT` checked against `schemas/consolidation/1.0/consolidation.schema.json`),
 and the same result as `<file>.yaml` beside it.
+
+## Moving a spec root into the release layout
+
+A spec root in today's layout holds `documents/`, the phase folders with their
+step folders, `gates/`, `quality/`, `checks/` and `README.md`. Its first
+release, the initial development, moves it once into `releases/<version>/`
+(`tom_specs_tooling.md` §4.5):
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-root-migrate \
+  --spec-root tom_uam/tom_specs --version 1.0.0 --product tom_uam \
+  --refs _ai/quests/tom_uam --dry-run
+```
+
+- **Moves** with `git mv`, so the history follows: `documents/`, every phase
+  folder, `gates/`, `quality/` and `checks/`. The project's check data in
+  `checks/` moves with the documents: each release folder holds its own copy,
+  which the next release copies from its base.
+- **Writes** the release document `<product>.prm.tomspecs.yaml` and its
+  rendition into the release folder: kind and path `initial`, status
+  `inWork`, no base and no change set; the providers of `--providers`; and
+  the values the Blueprint still fills in the fields that moved into the
+  release document. The Blueprint keeps them until `:spec-prm-migrate`
+  clears them in a change of its own.
+- **Rewrites** the references to the moved paths: in the spec root's own
+  files that stay (the README, which also gets a layout table naming
+  `releases/` between its markers) and in every file under each `--refs`
+  folder — Markdown links and plain path mentions. `revision.md` files record
+  commits and are left alone.
+- **Checks** before and after: `:spec-validate` on every document and
+  `:spec-sync-report` over `documents/` give the same findings; every moved
+  file is a pure rename (`git diff --cached -M100%`); no reference to an old
+  path is left. A failed check exits `1` and leaves the moves staged for you
+  to inspect or undo by path.
+- **Reports** the links of moved Markdown files that leave the moved folders
+  (to the README, another repository, `_ai`): the moved files stay byte for
+  byte, so these no longer resolve, and are fixed in a change of their own.
+- **Commits nothing:** every repository it staged in is committed by the
+  caller, once.
 
 ## The defect tools
 

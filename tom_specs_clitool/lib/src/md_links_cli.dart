@@ -145,7 +145,7 @@ List<MdLink> readMdLinks(File file, {Map<String, Set<String>>? anchorCache}) {
       final target = hash < 0 ? raw : raw.substring(0, hash);
       final anchor = hash < 0 ? null : raw.substring(hash + 1);
       final resolved = p.normalize(
-        p.join(file.parent.path, Uri.decodeFull(target)),
+        p.join(file.parent.path, _decodedTarget(target)),
       );
       String? dead;
       if (!File(resolved).existsSync() && !Directory(resolved).existsSync()) {
@@ -216,18 +216,35 @@ class MdRelinkMapping {
     );
   }
 
+  /// The mapping of one moved file or folder: every link resolving to
+  /// [from] goes to [to] (both read from the working directory, or
+  /// absolute).
+  factory MdRelinkMapping.move(String from, String to) {
+    String abs(String s) => p.normalize(File(s).absolute.path);
+    return MdRelinkMapping._(p.basename(from), abs(from), abs(to));
+  }
+
   /// Whether [link] is one this mapping moves.
   bool matches(MdLink link) =>
       p.basename(link.target) == name &&
       (from == null || p.normalize(File(link.resolved).absolute.path) == from);
 }
 
+/// One link [relinkMarkdown] rewrote: its 1-based line, the target as it
+/// was written and as it is now (anchors not included).
+typedef MdRelinked = ({int line, String from, String to});
+
 /// [text] of [file] with the links [mappings] move rewritten, and how many.
+///
+/// A target is matched decoded (`%20` read as a space); a rewritten target
+/// keeps the original's spelling of spaces and its trailing `/`. Each
+/// rewrite is added to [changes] when given.
 (String, int) relinkMarkdown(
   File file,
   String text,
-  List<MdRelinkMapping> mappings,
-) {
+  List<MdRelinkMapping> mappings, {
+  List<MdRelinked>? changes,
+}) {
   var count = 0;
   var inFence = false;
   final lines = text.split('\n');
@@ -244,12 +261,13 @@ class MdRelinkMapping {
       final hash = raw.indexOf('#');
       final target = hash < 0 ? raw : raw.substring(0, hash);
       final rest = hash < 0 ? '' : raw.substring(hash);
+      final decoded = _decodedTarget(target);
       final link = MdLink(
         file: file.path,
         line: i + 1,
-        target: target,
+        target: decoded,
         anchor: null,
-        resolved: p.normalize(p.join(file.parent.path, target)),
+        resolved: p.normalize(p.join(file.parent.path, decoded)),
         dead: null,
       );
       for (final map in mappings) {
@@ -258,14 +276,29 @@ class MdRelinkMapping {
           map.to,
           from: p.normalize(file.parent.absolute.path),
         );
-        if (rel == target) return m.group(0)!;
+        if (rel == p.normalize(decoded)) return m.group(0)!;
+        var written = p.posix.joinAll(p.split(rel));
+        if (target.contains('%')) written = written.replaceAll(' ', '%20');
+        if (target.endsWith('/') && !written.endsWith('/')) written += '/';
+        if (written == target) return m.group(0)!;
         count++;
-        return '](${p.posix.joinAll(p.split(rel))}$rest)';
+        changes?.add((line: i + 1, from: target, to: written));
+        return ']($written$rest)';
       }
       return m.group(0)!;
     });
   }
   return (lines.join('\n'), count);
+}
+
+/// [target] with its percent escapes decoded; as written when it has a `%`
+/// that is no escape.
+String _decodedTarget(String target) {
+  try {
+    return Uri.decodeFull(target);
+  } on ArgumentError {
+    return target;
+  }
 }
 
 /// The options of `:md-links`.

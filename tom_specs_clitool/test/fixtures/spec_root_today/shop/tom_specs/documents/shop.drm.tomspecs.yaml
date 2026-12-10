@@ -1,0 +1,25 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.18"
+document:
+  DRM D11DeliveryRoadmap:
+    content: |2-
+      The shop: a fixture Delivery Roadmap.
+    STAGOV stageOverview:
+      SGOVBS baseline:
+        baselineVersion: |2-
+          v2.1
+        baselineApprovalDate: |2-
+          2026-03-15
+        baselineApprovedBy: |2-
+          Steering board
+        plannedStartDate: |2-
+          2026-04-01
+        plannedEndDate: |2-
+          2027-09-30
+        lastPlanRevisionDate: |2-
+          2026-06-01
+        revisionCount: |2-
+          3
+        nextScheduledReview: |2-
+          2026-07-15

@@ -70,6 +70,7 @@ const _tsb7 = [
   'spec-derivation-check',
   'spec-red-green',
   'spec-suite-check',
+  'spec-root-migrate',
   'spec-merge-driver',
   'spec-release-view',
   'spec-release-notes',

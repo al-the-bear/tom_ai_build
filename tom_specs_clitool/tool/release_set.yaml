@@ -117,7 +117,8 @@ unpublished_drift:
     §RCY-PRM-DLV names the consolidation's command (09b_rcy2);
     §RCY-MAJ and §RCY-DEF-MRG name the history reset's (09b_rcy3);
     tom_specs_tooling.md §4.4 describes the git merge driver (09b_rcy5);
-    tom_specs_project_flow.md Phase 5.1 names the derivation check (09b_rcy6). No
+    tom_specs_project_flow.md Phase 5.1 names the derivation check (09b_rcy6);
+    tom_specs_tooling.md §4.5 describes the spec root migration (09b_rcy7). No
     model change: a version of its own would regenerate the nine facades
     for prose, so it is published with the next model change.
 

@@ -36,9 +36,13 @@ import 'package:tom_specs_model/codespecs_areas.dart';
 import 'package:yaml/yaml.dart';
 
 import 'bundled_schemas.dart';
-import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
+import 'md_links_cli.dart'
+    show MdRelinkMapping, MdRelinked, readMdLinks, relinkMarkdown;
 import 'spec_checks_cli.dart' show specDocumentRevision;
+import 'spec_prm_migrate.dart' show kPrmReleaseForm, migrateReleaseFields;
+import 'spec_sync_cli.dart' show runSpecSyncReport;
 import 'spec_rendition_set.dart';
+import 'validate_spec_cli.dart' show runValidateSpec;
 import 'yaml_layout_merge.dart' show keepYamlLayout;
 
 class _UsageError implements Exception {
@@ -9196,4 +9200,838 @@ int _redGreen(ArgResults r, StringSink o) {
       );
   }
   return verdict == 'red-green' ? 0 : 1;
+}
+
+// ---------------------------------------------------------------------------
+// :spec-root-migrate
+// ---------------------------------------------------------------------------
+
+/// The marker lines around the layout table `:spec-root-migrate` writes into
+/// the spec root's README; a second run replaces what stands between them.
+const String kSpecRootLayoutStart = '<!-- spec-root-migrate:layout -->';
+
+/// The closing marker of [kSpecRootLayoutStart].
+const String kSpecRootLayoutEnd = '<!-- /spec-root-migrate:layout -->';
+
+/// Called once the moves are staged and the new files written, before the
+/// after-checks, with the new release folder. Tests provoke a failed check
+/// there. Null in normal runs.
+typedef SpecRootMigrateHook = void Function(String releaseFolder);
+
+/// `:spec-root-migrate` `--spec-root <folder> --version <version>`
+/// `--product <id> [--refs <folder>…] [--providers <file>] [--dry-run]`
+/// `[--json]`.
+ArgParser specRootMigrateParser() => ArgParser()
+  ..addOption(
+    'spec-root',
+    help:
+        "The spec root in today's layout: documents/, the phase folders, "
+        'gates/, quality/, checks/ and README.md.',
+    valueHelp: 'folder',
+  )
+  ..addOption(
+    'version',
+    help:
+        "The initial development's version, <major>.0.0 (1.0.0 by "
+        'convention): the folder releases/<version>/.',
+    valueHelp: 'version',
+  )
+  ..addOption(
+    'product',
+    help: 'The product the release document names.',
+    valueHelp: 'id',
+  )
+  ..addMultiOption(
+    'refs',
+    help:
+        'A folder whose files may name the moved paths: their Markdown links '
+        'and plain path mentions are rewritten (revision.md files are left '
+        "alone); repeatable. The spec root's own files that stay, README.md "
+        'among them, are always rewritten.',
+    valueHelp: 'folder',
+    splitCommas: false,
+  )
+  ..addOption(
+    'providers',
+    help:
+        'A YAML list of {id, name, kind, quest, repository, specRoot}: the '
+        'providers the release document lists. None without it.',
+    valueHelp: 'file',
+  )
+  ..addFlag(
+    'dry-run',
+    help:
+        'Run the before-checks and list the moves, the release document and '
+        'the rewritten references; move and write nothing.',
+    negatable: false,
+  )
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _rootMigrateUsage =
+    'spec-root-migrate --spec-root <folder> --version <version> '
+    '--product <id> [--refs <folder>…] [--providers <file>]';
+
+/// The folders of a spec root in today's layout that move, in this order:
+/// `documents/`, every phase folder, `gates/`, `quality/` and `checks/`.
+List<String> _rootMigrateEntries(String root) {
+  final phases = [
+    for (final d in Directory(root).listSync().whereType<Directory>())
+      if (RegExp(r'^phase\d').hasMatch(p.basename(d.path))) p.basename(d.path),
+  ]..sort();
+  return [
+    for (final e in ['documents', ...phases, 'gates', 'quality', 'checks'])
+      if (Directory(p.join(root, e)).existsSync()) e,
+  ];
+}
+
+ProcessResult _gitAt(String dir, List<String> args) =>
+    Process.runSync('git', args, workingDirectory: dir);
+
+/// `:spec-root-migrate`: a spec root in today's layout moved, once, into
+/// `releases/<version>/` with its release document.
+Future<int> runSpecRootMigrate(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+  SpecRootMigrateHook? onMoved,
+}) async {
+  final o = out ?? stdout;
+  final e = err ?? stderr;
+  final parser = specRootMigrateParser();
+  ArgResults? r;
+  try {
+    try {
+      r = parser.parse(arguments);
+    } on FormatException catch (x) {
+      throw _UsageError(x.message);
+    }
+    if (r.flag('help')) {
+      o
+        ..writeln('Usage: tomspecs :$_rootMigrateUsage [options]')
+        ..writeln()
+        ..writeln(
+          "Move a spec root in today's layout into releases/<version>/ (git "
+          'mv, history follows), write its release document (PRM), rewrite '
+          'the references to the moved paths, and check that nothing but '
+          'the paths changed. Stages; commits nothing.',
+        )
+        ..writeln()
+        ..writeln(parser.usage);
+      return 0;
+    }
+    if (r.rest.isNotEmpty) {
+      throw _UsageError('unexpected argument: ${r.rest.first}');
+    }
+    return await _rootMigrate(r, o, onMoved);
+  } on _UsageError catch (x) {
+    e
+      ..writeln('error: ${x.message}')
+      ..writeln('Usage: tomspecs :$_rootMigrateUsage [options]')
+      ..writeln(parser.usage);
+    return 2;
+  } on _Refused catch (x) {
+    if (r?.flag('json') ?? false) o.writeln(jsonEncode(x.json));
+    e.writeln('refused: ${x.message}');
+    return 2;
+  }
+}
+
+/// A reference [_rootMigrate] rewrites: the file, its line, the text before
+/// and after, and whether it is a Markdown `link` or a plain `mention`.
+typedef _RootRef = ({int line, String from, String to, String kind});
+
+Future<int> _rootMigrate(
+  ArgResults r,
+  StringSink o,
+  SpecRootMigrateHook? onMoved,
+) async {
+  final rootArg = _required(r, 'spec-root');
+  final version = _required(r, 'version');
+  final product = _required(r, 'product');
+  final dryRun = r.flag('dry-run');
+  if (!Directory(rootArg).existsSync()) {
+    throw _UsageError('no such folder: $rootArg');
+  }
+  final root = Directory(rootArg).resolveSymbolicLinksSync();
+  final refs = <String>[];
+  for (final f in r.multiOption('refs')) {
+    if (!Directory(f).existsSync()) throw _UsageError('no such folder: $f');
+    refs.add(Directory(f).resolveSymbolicLinksSync());
+  }
+  final providers = _rootMigrateProviders(r.option('providers'));
+
+  // ---- Refusals ----------------------------------------------------------
+  if (!Directory(p.join(root, 'documents')).existsSync()) {
+    throw _Refused({
+      'refused': {'code': 'noDocuments', 'specRoot': rootArg},
+    }, '$rootArg holds no documents/; it is no spec root in today\'s layout');
+  }
+  if (FileSystemEntity.typeSync(p.join(root, 'releases')) !=
+      FileSystemEntityType.notFound) {
+    throw _Refused({
+      'refused': {'code': 'releasesExist', 'specRoot': rootArg},
+    }, '$rootArg has releases/ already; it is migrated once');
+  }
+  final initial = RegExp(r'^([1-9]\d*)\.0\.0$');
+  if (!initial.hasMatch(version)) {
+    throw _Refused(
+      {
+        'refused': {'code': 'versionNotInitial', 'version': version},
+      },
+      '$version is no initial development\'s version (<major>.0.0, 1.0.0 by '
+      'convention)',
+    );
+  }
+  final top = _gitAt(root, ['rev-parse', '--show-toplevel']);
+  if (top.exitCode != 0) {
+    throw _Refused({
+      'refused': {'code': 'notInGit', 'specRoot': rootArg},
+    }, '$rootArg is in no git repository; the moves are git mv');
+  }
+  final repo = (top.stdout as String).trim();
+  final status = _gitAt(repo, [
+    'status',
+    '--porcelain',
+    '--untracked-files=all',
+  ]);
+  final dirty = const LineSplitter()
+      .convert(status.stdout as String)
+      .where((l) => l.trim().isNotEmpty)
+      .toList();
+  if (dirty.isNotEmpty) {
+    throw _Refused(
+      {
+        'refused': {'code': 'dirtyTree', 'repository': repo, 'changes': dirty},
+      },
+      'the working tree of $repo is not clean (${dirty.length} change(s)); '
+      'commit or put them aside first',
+    );
+  }
+
+  // ---- What moves --------------------------------------------------------
+  final relRelease = p.posix.join('releases', version);
+  final releaseDir = p.join(root, 'releases', version);
+  final entries = <String>[];
+  final skipped = <String>[];
+  final oldBlobs = <String, String>{};
+  for (final entry in _rootMigrateEntries(root)) {
+    final ls = _gitAt(root, ['ls-files', '-s', '-z', '--', entry]);
+    final records = (ls.stdout as String).split('\u0000')
+      ..removeWhere((x) => x.isEmpty);
+    if (records.isEmpty) {
+      skipped.add(entry);
+      continue;
+    }
+    entries.add(entry);
+    for (final rec in records) {
+      final tab = rec.indexOf('\t');
+      oldBlobs[rec.substring(tab + 1)] = rec.substring(0, tab).split(' ')[1];
+    }
+  }
+  final moves = [
+    for (final e in entries) (from: e, to: p.posix.join(relRelease, e)),
+  ];
+  final fileMoves = [
+    for (final f in oldBlobs.keys.toList()..sort())
+      (from: f, to: p.posix.join(relRelease, f)),
+  ];
+  bool underOld(String abs) => entries.any(
+    (e) => abs == p.join(root, e) || p.isWithin(p.join(root, e), abs),
+  );
+
+  // ---- Before ------------------------------------------------------------
+  final docsBefore = p.join(root, 'documents');
+  final before = await _rootMigrateFindings(docsBefore);
+
+  // ---- The release document ----------------------------------------------
+  final docNames = [
+    for (final f in Directory(docsBefore).listSync().whereType<File>())
+      if (f.path.endsWith('.tomspecs.yaml')) f.path,
+  ]..sort();
+  final folder = createReleaseFolder(
+    somSpecModel,
+    product: product,
+    version: version,
+    kind: 'initial',
+  );
+  final prm = folder.prm;
+  prm.setFormField(kPrmReleaseForm, 'path', 'initial');
+  prm.setFormField(kPrmReleaseForm, 'status', 'inWork');
+  final providerIds = _addRootMigrateProviders(prm, providers);
+  final sources = <String, SpecDocument>{};
+  for (final f in docNames) {
+    final doc = _decode(f).document;
+    sources[p.basename(f)] = SpecDocument()
+      ..loadJson(doc.toJson())
+      ..embeddedBinding = doc.embeddedBinding;
+  }
+  // The migration runs on copies: the moved documents stay byte for byte,
+  // and the Blueprint's deprecated values are cleared by :spec-prm-migrate
+  // in a change of their own.
+  final migration = migrateReleaseFields(somSpecModel, sources, prm);
+  final prmFiles = _render(folder, null);
+  final prmPath = p.posix.join(relRelease, folder.prmName);
+
+  // ---- References ----------------------------------------------------------
+  final mappings = <MdRelinkMapping>[
+    for (final m in [...moves, ...fileMoves])
+      MdRelinkMapping.move(p.join(root, m.from), p.join(root, m.to)),
+  ];
+  // Every folder that moves, so a link to a step folder follows too.
+  final dirs = <String>{};
+  for (final f in fileMoves) {
+    var d = p.posix.dirname(f.from);
+    while (d != '.' && dirs.add(d)) {
+      d = p.posix.dirname(d);
+    }
+  }
+  for (final d in dirs) {
+    if (entries.contains(d)) continue;
+    mappings.add(MdRelinkMapping.move(p.join(root, d), p.join(releaseDir, d)));
+  }
+  final rewriteFiles = _rootRewriteFiles(root, refs, underOld);
+  final readmePath = p.join(root, 'README.md');
+  final rewritten = <String, String>{};
+  final references = <String, List<_RootRef>>{};
+  for (final path in rewriteFiles) {
+    if (p.basename(path) == 'revision.md') continue;
+    final text = _readText(path);
+    if (text == null) continue;
+    final found = <_RootRef>[];
+    var next = text;
+    if (path.endsWith('.md')) {
+      final changes = <MdRelinked>[];
+      next = relinkMarkdown(File(path), next, mappings, changes: changes).$1;
+      found.addAll([
+        for (final c in changes)
+          (line: c.line, from: c.from, to: c.to, kind: 'link'),
+      ]);
+    }
+    next = _rewriteRootMentions(
+      next,
+      p.dirname(path),
+      root,
+      entries,
+      relRelease,
+      found,
+    );
+    if (next != text) {
+      rewritten[path] = next;
+      references[path] = found;
+    }
+  }
+  final readmeOld =
+      rewritten[readmePath] ??
+      (File(readmePath).existsSync()
+          ? File(readmePath).readAsStringSync()
+          : '# ${_titleCase(product)} specification\n');
+  rewritten[readmePath] = _withLayoutTable(
+    readmeOld,
+    version,
+    folder.prmName,
+    entries,
+  );
+
+  // Links out of the moved folders: the moved files stay byte for byte, so
+  // these no longer resolve after the move and are fixed in a change of
+  // their own.
+  final outward = <Map<String, Object?>>[];
+  for (final f in fileMoves) {
+    if (!f.from.endsWith('.md')) continue;
+    for (final l in readMdLinks(File(p.join(root, f.from)))) {
+      if (underOld(p.normalize(l.resolved))) continue;
+      outward.add({'file': f.to, 'line': l.line, 'target': l.target});
+    }
+  }
+
+  // ---- Moving --------------------------------------------------------------
+  final failures = <String>[];
+  Map<String, Object?>? after;
+  if (!dryRun) {
+    Directory(releaseDir).createSync(recursive: true);
+    for (final m in moves) {
+      final mv = _gitAt(root, ['mv', '--', m.from, m.to]);
+      if (mv.exitCode != 0) {
+        failures.add(
+          'git mv ${m.from} ${m.to}: ${(mv.stderr as String).trim()}',
+        );
+      }
+    }
+    for (final MapEntry(key: rel, value: text) in prmFiles.entries) {
+      File(p.join(releaseDir, rel))
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(text, flush: true);
+      _gitAt(root, ['add', '--', p.join(relRelease, rel)]);
+    }
+    for (final MapEntry(key: path, value: text) in rewritten.entries) {
+      File(path).writeAsStringSync(text, flush: true);
+      final at = _gitAt(p.dirname(path), ['rev-parse', '--show-toplevel']);
+      if (at.exitCode == 0) _gitAt(p.dirname(path), ['add', '--', path]);
+    }
+    onMoved?.call(releaseDir);
+
+    // ---- After -------------------------------------------------------------
+    if (failures.isEmpty) {
+      failures.addAll(_pureRenameFailures(root, relRelease, entries, oldBlobs));
+      after = await _rootMigrateFindings(p.join(releaseDir, 'documents'));
+      if (jsonEncode(after['normalised']) != jsonEncode(before['normalised'])) {
+        failures.add(
+          'the findings of :spec-validate / :spec-sync-report differ from '
+          'before the move',
+        );
+      }
+      // Read again: a file written since the references were rewritten is
+      // checked too.
+      for (final path in _rootRewriteFiles(root, refs, underOld)) {
+        if (p.basename(path) == 'revision.md') continue;
+        for (final left in _oldReferencesIn(path, root, entries, underOld)) {
+          failures.add('${p.relative(path, from: repo)}: $left');
+        }
+      }
+    }
+  }
+
+  String rel(String path) => p.relative(path, from: root);
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({
+        'specRoot': rootArg,
+        'repository': repo,
+        'version': version,
+        'product': product,
+        'dryRun': dryRun,
+        'moves': [
+          for (final m in moves) {'from': m.from, 'to': m.to},
+        ],
+        'files': [
+          for (final m in fileMoves) {'from': m.from, 'to': m.to},
+        ],
+        'skipped': skipped,
+        'prm': prmPath,
+        'prmRendition': p.posix.join(
+          relRelease,
+          renditionFileName(folder.prmName),
+        ),
+        'providers': providerIds,
+        'blueprintFields': migration.toJson(),
+        'references': {
+          for (final MapEntry(key: f, value: list) in references.entries)
+            p.relative(f, from: root): [
+              for (final x in list)
+                {'line': x.line, 'kind': x.kind, 'from': x.from, 'to': x.to},
+            ],
+        },
+        'readme': 'README.md',
+        'outwardLinks': outward,
+        'before': before['normalised'],
+        'after': after?['normalised'],
+        'passed': failures.isEmpty,
+        'failures': failures,
+      }),
+    );
+  } else {
+    for (final m in moves) {
+      final n = fileMoves.where((f) => p.posix.isWithin(m.from, f.from)).length;
+      o.writeln('MOVE     ${m.from} -> ${m.to} ($n file(s))');
+    }
+    for (final s in skipped) {
+      o.writeln('SKIPPED  $s (no tracked file)');
+    }
+    o.writeln(
+      'PRM      $prmPath'
+      '${providerIds.isEmpty ? '' : ', providers ${providerIds.join(', ')}'}'
+      '${migration.moved.isEmpty ? '' : ', ${migration.moved.length} Blueprint value(s) taken over'}',
+    );
+    for (final MapEntry(key: f, value: list) in references.entries) {
+      for (final x in list) {
+        o.writeln(
+          'REF      ${rel(f)}:${x.line} ${x.from} -> ${x.to} (${x.kind})',
+        );
+      }
+    }
+    o.writeln('README   README.md: layout table between its markers');
+    for (final l in outward) {
+      o.writeln(
+        'OUTWARD  ${l['file']}:${l['line']} ${l['target']} (a link out of the '
+        'moved folders; it no longer resolves after the move)',
+      );
+    }
+    if (migration.changedSources.isNotEmpty) {
+      o.writeln(
+        'BLUEPRINT ${migration.changedSources.join(', ')} still fill the '
+        'release fields taken over; :spec-prm-migrate clears them',
+      );
+    }
+    for (final f in failures) {
+      o.writeln('FAILED   $f');
+    }
+    o.writeln(
+      'root-migrate: ${moves.length} folder(s), ${fileMoves.length} file(s), '
+      '${references.values.fold<int>(0, (a, l) => a + l.length)} '
+      'reference(s) in ${references.length} file(s); '
+      '${dryRun
+          ? 'dry run, nothing moved'
+          : failures.isEmpty
+          ? 'staged in $repo, after-checks passed; commit it'
+          : 'staged in $repo, an after-check FAILED; inspect or undo the staged moves'}',
+    );
+  }
+  return failures.isEmpty ? 0 : 1;
+}
+
+/// The files whose references [_rootMigrate] rewrites, sorted: the spec
+/// root's own files that stay, and every file under [refs]; never a file
+/// that moves, one below `releases/`, or one in a `.git` folder.
+List<String> _rootRewriteFiles(
+  String root,
+  List<String> refs,
+  bool Function(String) underOld,
+) {
+  final releases = p.join(root, 'releases');
+  final out = <String>{};
+  for (final dir in [root, ...refs]) {
+    for (final f in Directory(
+      dir,
+    ).listSync(recursive: true, followLinks: false).whereType<File>()) {
+      if (underOld(f.path) ||
+          p.isWithin(releases, f.path) ||
+          f.path.split(p.separator).contains('.git')) {
+        continue;
+      }
+      out.add(f.path);
+    }
+  }
+  return out.toList()..sort();
+}
+
+/// The providers of `--providers`: a YAML list of maps.
+List<Map<String, String>> _rootMigrateProviders(String? file) {
+  if (file == null) return const [];
+  if (!File(file).existsSync()) throw _UsageError('no such file: $file');
+  final Object? yaml;
+  try {
+    yaml = loadYaml(File(file).readAsStringSync());
+  } on YamlException catch (x) {
+    throw _UsageError('$file does not read as YAML: ${x.message}');
+  }
+  if (yaml == null) return const [];
+  if (yaml is! YamlList) throw _UsageError('$file is no YAML list');
+  final out = <Map<String, String>>[];
+  for (final item in yaml) {
+    if (item is! YamlMap || item['id'] == null || item['kind'] == null) {
+      throw _UsageError('every provider of $file has an id and a kind');
+    }
+    out.add({
+      for (final MapEntry(:key, :value) in item.entries)
+        if (value != null) '$key': '$value',
+    });
+  }
+  return out;
+}
+
+/// Appends [providers] to [prm]'s provider list; answers their section ids.
+List<String> _addRootMigrateProviders(
+  SpecDocument prm,
+  List<Map<String, String>> providers,
+) {
+  final tree = _tree(_prmRoot);
+  final list = tree.root.childByMember('providers')!;
+  final listPath = '${tree.root.segment}/${list.segment}';
+  final form = list.elementNode?.childByMember('content')?.segment ?? 'content';
+  final ids = <String>[];
+  for (final pr in providers) {
+    final raw = pr['id']!;
+    final id = raw.startsWith('PRV-PROV-')
+        ? raw
+        : 'PRV-PROV-${raw.toUpperCase().replaceAll(RegExp('[^A-Z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '')}';
+    final item = prm.addListItem(listPath, sectionId: id);
+    final name = pr['name'];
+    if (name != null && name.isNotEmpty) prm.setHeadline(item, name);
+    for (final f in [
+      'kind',
+      'quest',
+      'repository',
+      'forkOrOrganisation',
+      'specRoot',
+      'flow',
+    ]) {
+      final v = pr[f];
+      if (v != null && v.isNotEmpty) prm.setFormField('$item/$form', f, v);
+    }
+    ids.add(id);
+  }
+  return ids;
+}
+
+/// The findings of `:spec-validate` on every document of [docsDir] and of
+/// `:spec-sync-report` over them: `report` as the commands print them,
+/// `normalised` with the folder's path replaced, for comparing two places.
+Future<Map<String, Object?>> _rootMigrateFindings(String docsDir) async {
+  final files = [
+    for (final f in Directory(docsDir).listSync().whereType<File>())
+      if (f.path.endsWith('.tomspecs.yaml')) f.path,
+  ]..sort();
+  Object? read(int code, StringBuffer out, StringBuffer err) {
+    try {
+      return jsonDecode('$out');
+    } on FormatException {
+      return {'exitCode': code, 'error': '$err'.trim()};
+    }
+  }
+
+  final validate = <String, Object?>{};
+  for (final f in files) {
+    final out = StringBuffer(), err = StringBuffer();
+    Object? json;
+    try {
+      final code = await runValidateSpec([f, '--json'], out: out, err: err);
+      json = read(code, out, err);
+    } on Object catch (x) {
+      json = {'error': '$x'};
+    }
+    validate[p.basename(f)] = json is Map
+        ? {
+            for (final k in ['passed', 'notRun', 'warnings', 'violations'])
+              if (json.containsKey(k)) k: json[k],
+            if (json.containsKey('exitCode')) ...json,
+          }
+        : json;
+  }
+  Object? sync;
+  if (files.isNotEmpty) {
+    final out = StringBuffer(), err = StringBuffer();
+    try {
+      final code = await runSpecSyncReport(
+        [...files, '--json'],
+        out: out,
+        err: err,
+      );
+      sync = read(code, out, err);
+    } on Object catch (x) {
+      sync = {'error': '$x'};
+    }
+  }
+  final report = {'validate': validate, 'syncReport': sync};
+  final normalised = jsonDecode(
+    jsonEncode(report).replaceAll(docsDir, '<documents>'),
+  );
+  return {'report': report, 'normalised': normalised};
+}
+
+/// The text of [path], or null when it is no UTF-8 text.
+String? _readText(String path) {
+  try {
+    final bytes = File(path).readAsBytesSync();
+    if (bytes.length > 8 * 1024 * 1024 || bytes.contains(0)) return null;
+    return utf8.decode(bytes);
+  } on FormatException {
+    return null;
+  } on FileSystemException {
+    return null;
+  }
+}
+
+String _titleCase(String id) => id
+    .split(RegExp('[_-]+'))
+    .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}')
+    .join(' ');
+
+/// A plain mention of a moved folder: `<…/><spec root's name>/<entry>`, whole
+/// path segments only.
+RegExp _rootMentionPattern(String root, List<String> entries) {
+  const lead = r'(?<![A-Za-z0-9_.~/-])(/?(?:[A-Za-z0-9_.~-]+/)*)';
+  const end = r'(?![A-Za-z0-9_~-]|\.[A-Za-z0-9_~-])';
+  final name = RegExp.escape(p.basename(root));
+  final moved = entries.map(RegExp.escape).join('|');
+  return RegExp('$lead$name/($moved)$end');
+}
+
+/// Whether the path a mention's leading segments [lead] name, with the spec
+/// root's own name, is [root]: a relative lead (`./`, `../`) is resolved
+/// from [dir], an absolute one compared as it is, any other is a suffix of
+/// [root]'s path.
+bool _mentionIsRoot(String lead, String dir, String root) {
+  final name = p.basename(root);
+  final segs = lead.split('/').where((s) => s.isNotEmpty).toList();
+  if (lead.startsWith('/')) return p.normalize('$lead$name') == root;
+  if (segs.isNotEmpty && (segs.first == '.' || segs.first == '..')) {
+    return p.normalize(p.join(dir, lead, name)) == root;
+  }
+  final rootSegs = p.split(root);
+  final want = [...segs, name];
+  if (want.length > rootSegs.length) return false;
+  final tail = rootSegs.sublist(rootSegs.length - want.length);
+  for (var i = 0; i < want.length; i++) {
+    if (tail[i] != want[i]) return false;
+  }
+  return true;
+}
+
+/// [text] with every plain mention of a moved folder pointed into
+/// [relRelease]; each is added to [found].
+String _rewriteRootMentions(
+  String text,
+  String dir,
+  String root,
+  List<String> entries,
+  String relRelease,
+  List<_RootRef> found,
+) {
+  if (entries.isEmpty) return text;
+  final name = p.basename(root);
+  return text.replaceAllMapped(_rootMentionPattern(root, entries), (m) {
+    final lead = m.group(1)!;
+    if (!_mentionIsRoot(lead, dir, root)) return m.group(0)!;
+    final to = '$lead$name/$relRelease/${m.group(2)}';
+    found.add((
+      line: '\n'.allMatches(text.substring(0, m.start)).length + 1,
+      from: m.group(0)!,
+      to: to,
+      kind: 'mention',
+    ));
+    return to;
+  });
+}
+
+/// The references to an old path left in [path]: a Markdown link resolving
+/// into a moved folder, a plain mention of one.
+List<String> _oldReferencesIn(
+  String path,
+  String root,
+  List<String> entries,
+  bool Function(String) underOld,
+) {
+  final text = _readText(path);
+  if (text == null) return const [];
+  final out = <String>[];
+  if (path.endsWith('.md')) {
+    for (final l in readMdLinks(File(path))) {
+      if (underOld(p.normalize(l.resolved))) {
+        out.add('line ${l.line}: a link to ${l.target}');
+      }
+    }
+  }
+  for (final m in _rootMentionPattern(root, entries).allMatches(text)) {
+    if (!_mentionIsRoot(m.group(1)!, p.dirname(path), root)) continue;
+    final line = '\n'.allMatches(text.substring(0, m.start)).length + 1;
+    out.add('line $line: the path ${m.group(0)}');
+  }
+  return out;
+}
+
+/// The check that the moves are pure renames: `git diff --cached -M100%`
+/// shows each moved file as a rename with nothing else, each file's blob is
+/// the one it had, and no moved file has an unstaged change.
+List<String> _pureRenameFailures(
+  String root,
+  String relRelease,
+  List<String> entries,
+  Map<String, String> oldBlobs,
+) {
+  final failures = <String>[];
+  final newPaths = [for (final e in entries) p.posix.join(relRelease, e)];
+  final diff = _gitAt(root, [
+    'diff',
+    '--cached',
+    '-M100%',
+    '--name-status',
+    '-z',
+    '--relative',
+    '--',
+    ...entries,
+    ...newPaths,
+  ]);
+  final parts = (diff.stdout as String).split('\u0000');
+  var renames = 0;
+  for (var i = 0; i < parts.length && parts[i].isNotEmpty;) {
+    final st = parts[i];
+    if (st.startsWith('R') || st.startsWith('C')) {
+      if (st != 'R100') {
+        failures.add(
+          '${parts[i + 1]} -> ${parts[i + 2]} is $st, not a pure rename',
+        );
+      } else {
+        renames++;
+      }
+      i += 3;
+    } else {
+      failures.add('${parts[i + 1]}: $st, not a rename');
+      i += 2;
+    }
+  }
+  if (renames != oldBlobs.length && failures.isEmpty) {
+    failures.add('${oldBlobs.length} file(s) moved, $renames rename(s) staged');
+  }
+  final ls = _gitAt(root, ['ls-files', '-s', '-z', '--', ...newPaths]);
+  final now = <String, String>{};
+  for (final rec in (ls.stdout as String).split('\u0000')) {
+    if (rec.isEmpty) continue;
+    final tab = rec.indexOf('\t');
+    now[rec.substring(tab + 1)] = rec.substring(0, tab).split(' ')[1];
+  }
+  for (final MapEntry(key: old, value: blob) in oldBlobs.entries) {
+    final moved = p.posix.join(relRelease, old);
+    if (now[moved] == null) {
+      failures.add('$old is not staged at $moved');
+    } else if (now[moved] != blob) {
+      failures.add('$moved differs from $old');
+    }
+  }
+  final unstaged = _gitAt(root, [
+    'diff',
+    '--name-only',
+    '--relative',
+    '--',
+    ...newPaths,
+  ]);
+  for (final f in const LineSplitter().convert(unstaged.stdout as String)) {
+    if (f.trim().isNotEmpty) failures.add('$f is changed in the working tree');
+  }
+  return failures;
+}
+
+/// [text] with the layout table naming `releases/` between its markers:
+/// replaced where the markers stand, else put before the first `##`
+/// heading, else at the end.
+String _withLayoutTable(
+  String text,
+  String version,
+  String prmName,
+  List<String> entries,
+) {
+  final rel = 'releases/$version';
+  final moved = [for (final e in entries) '`$e/`'].join(', ');
+  final block = [
+    kSpecRootLayoutStart,
+    '',
+    '## Release layout',
+    '',
+    'Every release of the product has a folder of its own under `releases/`, '
+        'named by its version; the release document (`PRM`) in each says '
+        'what the release is and where it stands.',
+    '',
+    '| Path | Content |',
+    '| --- | --- |',
+    '| [`releases/`](releases/) | One folder per release, named by its version |',
+    '| [`$rel/`]($rel/) | The initial development: its release document [`$prmName`]($rel/$prmName) and $moved |',
+    '| `README.md` | This file; it stays at the product folder |',
+    '',
+    kSpecRootLayoutEnd,
+  ].join('\n');
+  final start = text.indexOf(kSpecRootLayoutStart);
+  final end = text.indexOf(kSpecRootLayoutEnd);
+  if (start >= 0 && end > start) {
+    return text.replaceRange(start, end + kSpecRootLayoutEnd.length, block);
+  }
+  final heading = RegExp(r'^## ', multiLine: true).firstMatch(text);
+  if (heading != null) {
+    return text.replaceRange(heading.start, heading.start, '$block\n\n');
+  }
+  return '${text.trimRight()}\n\n$block\n';
 }

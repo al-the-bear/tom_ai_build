@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.33.0
+
+- `:spec-root-migrate`: a spec root in today's layout moved, once, into
+  `releases/<version>/` — `documents/`, the phase folders, `gates/`,
+  `quality/` and `checks/` with `git mv`; the initial development's release
+  document written (kind and path `initial`, status `inWork`, the providers
+  of `--providers`, the Blueprint's release values); the references to the
+  moved paths rewritten in the spec root's README and under `--refs` (links
+  and plain mentions); before- and after-checks (`:spec-validate`,
+  `:spec-sync-report`, pure renames, no old reference left); staged, never
+  committed.
+- `relinkMarkdown` matches a percent-encoded target decoded and keeps its
+  spelling and a trailing `/`; `MdRelinkMapping.move` maps one moved file or
+  folder.
+
 ## 0.32.0
 
 - The defect tools: `:spec-derivation-check` (every criterion and example

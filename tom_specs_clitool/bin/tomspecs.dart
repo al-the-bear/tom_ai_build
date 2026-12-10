@@ -637,6 +637,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecSuiteCheck,
   ),
   _tool(
+    'spec-root-migrate',
+    "Move a spec root in today's layout into its first release folder",
+    specRootMigrateParser,
+    runSpecRootMigrate,
+  ),
+  _tool(
     'spec-merge-driver',
     'The git merge driver of *.tomspecs.yaml, its registration and renditions',
     specMergeDriverParser,

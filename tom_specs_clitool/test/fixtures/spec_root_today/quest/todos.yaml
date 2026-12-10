@@ -1,0 +1,3 @@
+- id: t1
+  references:
+    - path: shop/tom_specs/checks/coverage_rows.yaml
