@@ -1,9 +1,9 @@
 # Generic gate checklist — GR, Release Ready (Phase R, the end of every path).
 #
-# The criteria are tom_specs_project_flow.md §PF-GAT-GR. It replaces G8C of
-# the former change mode. After it the post-gate R4 tags, merges and hands the
-# release over. Format, location, versioning and the gate report:
-# tom_specs_gate_checklists.md.
+# The criteria are tom_specs_project_flow.md §PF-GAT-GR. It replaces the gate
+# of the former change mode's Phase 8C. After it the post-gate R4 tags,
+# merges and hands the release over. Format, location, versioning and the gate
+# report: tom_specs_gate_checklists.md.
 #
 # Paths are relative to the release folder `<spec-root>/releases/<version>/`.
 formatVersion: 1

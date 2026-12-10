@@ -63,7 +63,7 @@ checklist that was in force: check out that package version and read the file.
 
 **Checked by.** `tom_specs_clitool/test/gate_checklist_test.dart` holds every
 file to this document:
-- the file parses and has the format below, and every gate has one: G0 of every release, G1 to G8 — the two gates of a split phase one each, the phase none of its own —, GS of the short path, GE of the emergency path and GR of Phase R (G8C, GS1 and GS2, the gates of the former change mode and small-change process, keep theirs until they are archived);
+- the file parses and has the format below, and every gate has one: G0 of every release, G1 to G8 — the two gates of a split phase one each, the phase none of its own —, GS of the short path, GE of the emergency path and GR of Phase R;
 - item ids are unique and well-formed, across all the files: the two gates of a split phase share the phase's id prefix;
 - every criterion of the gate's criteria table in `tom_specs_project_flow.md`
   has at least one item, and
@@ -256,7 +256,6 @@ CodeSpecs gate record (`gate.verdicts.yaml`, `codespecs_prompt.md` §6.3).
 | GS *(short path)* | [`gate_checklists/GS.checklist.yaml`](gate_checklists/GS.checklist.yaml) |
 | GE *(emergency path)* | [`gate_checklists/GE.checklist.yaml`](gate_checklists/GE.checklist.yaml) |
 | GR *(Phase R, every path)* | [`gate_checklists/GR.checklist.yaml`](gate_checklists/GR.checklist.yaml) |
-| G8C, GS1, GS2 *(former change mode and small-change process; archived with `tom_specs_small_change`)* | [`G8C`](gate_checklists/G8C.checklist.yaml), [`GS1`](gate_checklists/GS1.checklist.yaml), [`GS2`](gate_checklists/GS2.checklist.yaml) |
 
 Every gate has one. Where an item's method is `tool` and the workspace has no
 tool for it — an acceptance suite, a security scanner, a deployment pipeline —

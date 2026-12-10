@@ -1,8 +1,8 @@
 # Generic gate checklist — GS, Short Path Complete (Phase S of a release).
 #
-# The criteria are tom_specs_project_flow.md §PF-GAT-GS. It replaces GS1 and
-# GS2 of the former process tom_specs_small_change: Phase 0 and G0 do what
-# GS1 did; GS keeps GS2's criteria and adds the release criteria of G1–G3.1,
+# The criteria are tom_specs_project_flow.md §PF-GAT-GS. It replaces the two
+# gates of the retired small-change process: Phase 0 and G0 do what the first
+# did; GS keeps the second's criteria and adds the release criteria of G1–G3.1,
 # G5.1 and G7 for what the short path changed. Format, location, versioning and
 # the gate report: tom_specs_gate_checklists.md.
 #

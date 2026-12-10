@@ -362,8 +362,8 @@ Five processes in `_ai/processes/` are what a host runs for TomSpecs work.
 
 | Process | What it is for | Shape |
 | --- | --- | --- |
-| `tom_specs` | The creation process of `tom_specs_project_flow.md`, for initial development and, in change mode, for a change to an existing application | Phases 0 (change intent and impact) and 1–8, Phase 8C (regression and pull request); gates G0–G8 and G8C with their checklists (`tom_specs_gate_checklists.md`); the Phase 2 and 3 step plan with step folders |
-| `tom_specs_small_change` | The short path for a small change to an existing application, handing over to `tom_specs`' change mode when the change grows | Intent and impact (gate GS1); update, implementation and close (gate GS2); the pull request |
+| `tom_specs` | The creation process of `tom_specs_project_flow.md`, for every specification run of a product's life: the initial development and every release (patch, minor, major, emergency) | Phase 0 (release start, planning and impact) and Phases 1–8 on the initial-development and full paths, Phase S on the short path, Phase E on the emergency path, Phase R on every path; gates G0–G8, GS, GE and GR with their checklists (`tom_specs_gate_checklists.md`); the Phase 2 and 3 step plan with step folders |
+| `tom_specs_take_in` | Another line's released release taken into a release in work, started as a subprocess from a step of Phases 0–3 | One step (merge, conflicts, `takenIn`, `repeatFrom`) and its review |
 | `team_document_review` | A review round by a team, started as a subprocess from a review step | Distribute (prepare, collect, check) and consolidate (merge, review, iterate, hand back) |
 | `idea_to_todos` | From an idea to filed todos in the quests it affects | Idea, blueprint, deepening, todos; four gates |
 | `process_design` | Designing or revising a process, this one included | Intent, design, generation; three gates |

@@ -1223,46 +1223,6 @@ The paths are relative to the release folder `<spec-root>/releases/<version>/`.
 | Suite check passed | Tool check | `tomspecs :spec-suite-check` reports no finding: every test mapped to a clarification still runs and passes; a mapped test missing or a clarification without its test is a finding |
 | No emergency specification overdue | Content check | No emergency release of the product has its E3 past its `specifyWithin` deadline |
 
-### PF-GAT-G8C G8C — Change Ready for Its Pull Request
-
-**Transition:** Phase 8C → the pull request (change mode, PF-UPG-CHG) · **Review type:** technical and business
-
-| Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
-| Regression passed | Full suite execution | The regression run against the frozen baseline shows 0 regressions (PF-UPG-REG) |
-| No expected-to-fail test left | Test check | Every test the change made false is inverted and archived |
-| Documents final | Content check | Every changed document is final, its last accumulated copy kept, every revision entry it wrote carries `changeId` |
-| Nothing outside the impact | Diff review | The branch, compared with the base commit, changes nothing outside the impact set and its accepted amendments |
-| Change accepted | Sign-off check | Phase 7's acceptance of the change is recorded, or the phase was left out by the project's level |
-
-### PF-GAT-GS1 GS1 — Small Change Accepted
-
-**Transition:** Phase S1 → Phase S2 (the short path, PF-UPG-SML) · **Review type:** business
-
-| Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
-| Change identified | File and branch check | The change id, its branch `change/<id>` and its folder exist; `change_intend.md` records the mode, the id, the base commit and the short path |
-| Intent stated | Content check | The intended effect and the exclusions are stated; no question that decides the size is open |
-| Every part rated | Content check | Every SOM root and section, every CodeSpecs and IR area, the tests and the code have a verdict (affected, needed, unaffected) with a reason |
-| Project level recorded | Content check | The level the project has reached is recorded and the steps the change leaves out are named |
-| Assumptions decided | Decision check | Every assumption or rule the change touches has the user's decision (keep, change, stop); every completion declined is a known gap |
-| Size checked | Content and decision check | The size check is written; when it warns (more than 12 sections of the specification in the impact set), the user's decision to stay on the short path is recorded |
-| Impact accepted | Sign-off check | The user accepted the impact (effort, size check) |
-
-### PF-GAT-GS2 GS2 — Small Change Ready for Its Pull Request
-
-**Transition:** Phase S2 → the pull request (the short path, PF-UPG-SML) · **Review type:** technical and business
-
-| Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
-| Change limited to its impact | Change review | Every modification lies within the impact set or an accepted amendment, the accumulated copies were written for every review, and `change_summary.md` lists every change (the `G<n>-CHANGE-1` checks of G1–G7 in one) |
-| Changed documents valid | Validation | Every changed specification document is valid on every tier; the CodeSpecs and IR are valid when the change reached them |
-| Regression passed | Full suite execution | The regression against the frozen baseline shows 0 regressions (PF-UPG-REG), or the project has no code |
-| No expected-to-fail test left | Test check | Every test the change made false is inverted and archived |
-| Documents final | Content check | Every changed document is final, its last accumulated copy kept, every revision entry it wrote carries `changeId` |
-| Nothing outside the impact | Diff review | The branch, compared with the base commit, changes nothing outside the impact set and its accepted amendments |
-| Change accepted | Sign-off check | The user's review of the change summary (step 04) is confirmed |
-
 ### PF-GAT-CHK Gate Checklists
 
 The criteria tables above are the **generic** gate definition — they apply to
@@ -2091,7 +2051,7 @@ upgrade cycle maps onto the phases as follows:
 | UC-4 CodeSpec Update | Phase 4: the change's own clone; the CodeSpecs and IR delta by token |
 | UC-5 Test Update | Phase 5: the frozen baseline; tests the change makes false marked expected to fail |
 | UC-6 Implementation | Phase 6, scoped to the change; the expected-to-fail tests inverted and archived |
-| UC-7 Release | Phase 7 scoped to the change; Phase 8C: the regression gate (G8C) and a tested pull request with its record. Grouping pull requests into a release is a process of its own |
+| UC-7 Release | Phase 7 scoped to the change; Phase R: the regression against the base release, the final documents and the release report, the delivery record, gate GR, then R4 — the tag, the merge and the hand-over |
 
 **Traceability.** A change has an id that names its branch, its folder
 (`<spec-root>/changes/<id>/`) and its commits; every revision entry it writes
@@ -2102,24 +2062,22 @@ what the change did stays visible after every round.
 ### PF-UPG-SML The Short Path for a Small Change
 
 A small change — one requirement reworded, one field added, one screen's text
-— does not need nine gates. The process `tom_specs_small_change` runs it on a
-short path, in a run of its own like any change: **Phase S1** creates the change
-(id, branch, folder, base commit) and works out its intent and its impact in one
-step with one review, closing with gate GS1; **Phase S2** updates every affected
-document of Phases 1–3 in one walk over the impact set (no waves), carries the
-change into the CodeSpecs, IR, tests and code when the project has them, closes
-with the regression, the final documents and the change summary, and after gate
-GS2 opens the tested pull request.
+— does not need nine gates. It is a release on the **short path** of
+`tom_specs`, Phase S (`_ai/processes/tom_specs/tom_specs.md` § Releases and
+paths): Phase 0 plans the release and walks its impact, and its path proposal
+chooses the short path when the change set is small — a few sections, no new
+document, no new entity or interface operation, no assumption broken, at most
+about 12 sections. **S1** updates every affected document of Phases 1–3 in one
+walk over the impact set (no waves), with your review; the **escalation
+decision** after it moves the release to the full path when the change grows,
+nothing lost (same folder, `PRM`, marks and reports); **S2** carries the change
+into the CodeSpecs, IR, tests and code when the project has them; gate **GS**
+closes Phase S, and Phase R releases it.
 
-It keeps what makes a change safe — the impact walk and its acceptance, changes
-only inside the impact set, marked changes and accumulated copies, requirement
-confirmation, `changeId`, the branch, the regression, the pull request, one
-change at a time — and drops the separate gates G1–G7, Phase 3's waves, the
-section walk of the whole documents and Phase 7 as a phase of its own. The user
-decides the path: the impact walk's **size check** warns when the change touches
-more than 12 sections of the specification, and the change can continue in the
-full change mode at any point of Phase S1, nothing lost (same documents, folders
-and run parameters).
+It keeps what makes a change safe — the impact walk and its acceptance at G0,
+changes only inside the impact set, change marks naming their change items, the
+round end after every review, the regression — and drops the separate gates
+G1–G7, Phase 3's waves and Phase 7 as a phase of its own.
 
 ### PF-UPG-TYP Upgrade Types
 
