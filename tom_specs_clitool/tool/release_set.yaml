@@ -117,6 +117,11 @@ unpublished_drift:
     Since 0.14.3: documentation only — codespecs_mapping.md and the
     CHANGELOG name the editor's folder tom_ai/modules_forge (tom_forge
     moreforge1, bb3334ed). Published with the package's next release.
+  tom_specs_clitool: >-
+    Since 0.34.0: tool/som_parity_exceptions.yaml acknowledges one more token
+    of the dependency double check, `checkDependencies`, which the
+    conformance README's tier names (08b_rcy1). No code change; published
+    with the package's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}

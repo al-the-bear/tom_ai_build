@@ -2712,6 +2712,17 @@ exceptions:
       `corpus/defect_criteria_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
 
+  - token: checkDependencies
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
   - token: ciNoTodo
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-
