@@ -95783,6 +95783,20 @@ char *external_interface_entry_identification_content_form_status(const External
 void external_interface_entry_identification_content_form_set_status(ExternalInterfaceEntryIdentificationContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "status", value);
 }
+char *external_interface_entry_identification_content_form_provider(const ExternalInterfaceEntryIdentificationContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "provider");
+  return som_strdup(v != NULL ? v : "");
+}
+void external_interface_entry_identification_content_form_set_provider(ExternalInterfaceEntryIdentificationContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "provider", value);
+}
+bool external_interface_entry_identification_content_form_provider_offers_as_is(const ExternalInterfaceEntryIdentificationContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "providerOffersAsIs");
+  return v != NULL && strcmp(v, "true") == 0;
+}
+void external_interface_entry_identification_content_form_set_provider_offers_as_is(ExternalInterfaceEntryIdentificationContentForm *self, bool value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "providerOffersAsIs", value ? "true" : "false");
+}
 
 void external_network_requirements_cloud_form_init(ExternalNetworkRequirementsCloudForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);

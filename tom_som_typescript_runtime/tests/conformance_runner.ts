@@ -120,6 +120,10 @@
  *     two copies compared value by value and with the agreed version, every
  *     verdict covered — with the log `golden/sync_check/typescript.log`
  *     byte-equal to `dart.log` (`UPDATE_SYNC_CHECK=1` rewrites it);
+ *   * the dependency double check (`dep_check_cases.json`, `tomspecs
+ *     :spec-dep-check`): `checkDependencies` — every case, every finding
+ *     code covered — with the log `golden/dep_check/typescript.log` equal to
+ *     `dart.log`;
  *   * the consolidation of a major (`consolidate_cases.json`,
  *     `tom_specs_release_cycles.md` §RCY-PRM-DLV, §RCY-MAJ): `consolidate` —
  *     per feature, requirement and stage the release that delivered it, per
@@ -289,6 +293,7 @@ import { runTakeInTier } from './take_in_case_runner';
 import { runReplayTier } from './replay_case_runner';
 import { runSyncCheckTier } from './sync_check_case_runner';
 import { runConsolidateTier } from './consolidate_case_runner';
+import { runDepCheckTier } from './dep_check_case_runner';
 import { runMajorBaselineTier } from './major_baseline_case_runner';
 import { runReleaseViewsTier } from './release_views_case_runner';
 import { runDefectCriteriaTier } from './defect_criteria_case_runner';
@@ -4615,6 +4620,11 @@ export function main(): number {
   // consolidate_cases.json, and the log golden/consolidate/typescript.log,
   // byte-equal to golden/consolidate/dart.log.
   runConsolidateTier(_check);
+
+  // The dependency double check (tomspecs :spec-dep-check): every case of
+  // dep_check_cases.json, and the log golden/dep_check/typescript.log,
+  // byte-equal to golden/dep_check/dart.log.
+  runDepCheckTier(_check);
   // The history reset at a major (tom_specs_release_cycles.md §RCY-MAJ):
   // major_baseline_cases.json, and the log golden/major_baseline/typescript.log,
   // byte-equal to golden/major_baseline/dart.log.

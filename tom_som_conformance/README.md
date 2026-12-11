@@ -1738,6 +1738,49 @@ Fields are separated by a tab, text escaped (`\\`, `\n`, `\r`, `\t`).
 `UPDATE_CONSOLIDATE=1 dart test test/conformance_test.dart` (in
 `tom_som_dart_runtime`) rewrites the table and the Dart log.
 
+##### …and the dependency double check — Dart and TypeScript
+
+[`corpus/dep_check_cases.json`](corpus/dep_check_cases.json) pins the
+dependency double check (`tom_specs_release_cycles.md`, the dependency
+changes; `tomspecs :spec-dep-check`): `checkDependencies` compares a release
+document's dependency changes and change set with a snapshot of the todo
+files, and with the integration specification for the body drift and the
+missing dependency changes. Its model
+[`corpus/dep_check.meta.json`](corpus/dep_check.meta.json) is the release
+tier's with an integration specification `IIS` cut down to its external
+interfaces, each with its identification form (external system, provider,
+offered as is); its documents are the release tier's Blueprint and `PRM` and
+[`corpus/dep_check/dep_check.iis.tomspecs.yaml`](corpus/dep_check/dep_check.iis.tomspecs.yaml).
+Every finding code has a case that finds it and one that passes: an entry not
+filed (and excused by `--since`), an orphan todo, a status, a flow status, a
+flow not run and a source naming another release (accepted when another
+release of the product has the entry for the same interface, refused for
+another interface), the body drift on each side (ours, theirs, unknown without
+the section at the extract's commit), a member no entry lists, readiness
+without a gate and at gates `G3.1`, `G3.2` and `G6.2`, an unneeded entry, a
+missing dependency change, a deleted record, and the change items' codes.
+It is replayed by the Dart and TypeScript runtimes only, until
+`14_rcy4_alkt-dependency-double-check-other-seven-runtimes` ports it to the
+other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
+`partial_suites`.
+
+<!-- markdownlint-disable MD013 -->
+| Inputs | `expect` |
+| ------ | -------- |
+| `documents`, `edits` (as the release tier applies them); `todos` (the snapshot: `ref`, `status`, `source`, `change_item`, `body`, `body_type`, `deleted`, `processes`, `members`); `options`: `unreadable`, `excused`, `gate`, `prmFile`, `otherReleases` [{documents, edits}], `integrationAt` {commit: {documents, edits}} | `findings` (`SpecDepCheckFinding.toJson`: `code`, `entry`, `item`, `todo`, `side`, `detail`, each present when it applies) |
+<!-- markdownlint-enable MD013 -->
+
+Both runners write one log —
+[`golden/dep_check/dart.log`](golden/dep_check/dart.log) and
+`golden/dep_check/typescript.log`, committed — which must be byte-identical:
+a header, `FORMAT 1`, then per case a `CASE` line, an `F` line per finding
+(code, entry, item, todo, side, detail; `-` for an absent part) and the
+`COUNT`. Fields are separated by a tab, text escaped (`\\`, `\n`, `\t`).
+
+`UPDATE_DEP_CHECK=1 dart test test/conformance_test.dart` (in
+`tom_som_dart_runtime`) rewrites the model, the integration specification, the
+table and the Dart log.
+
 ##### …and the history reset at a major — Dart and TypeScript
 
 [`corpus/major_baseline_cases.json`](corpus/major_baseline_cases.json) pins

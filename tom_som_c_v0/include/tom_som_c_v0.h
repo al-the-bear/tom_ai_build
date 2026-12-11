@@ -49224,6 +49224,10 @@ char *external_interface_entry_identification_content_form_priority(const Extern
 void external_interface_entry_identification_content_form_set_priority(ExternalInterfaceEntryIdentificationContentForm *self, const char *value);
 char *external_interface_entry_identification_content_form_status(const ExternalInterfaceEntryIdentificationContentForm *self);
 void external_interface_entry_identification_content_form_set_status(ExternalInterfaceEntryIdentificationContentForm *self, const char *value);
+char *external_interface_entry_identification_content_form_provider(const ExternalInterfaceEntryIdentificationContentForm *self);
+void external_interface_entry_identification_content_form_set_provider(ExternalInterfaceEntryIdentificationContentForm *self, const char *value);
+bool external_interface_entry_identification_content_form_provider_offers_as_is(const ExternalInterfaceEntryIdentificationContentForm *self);
+void external_interface_entry_identification_content_form_set_provider_offers_as_is(ExternalInterfaceEntryIdentificationContentForm *self, bool value);
 
 // ExternalNetworkRequirementsCloudForm is the generated section facade for the `cloud` @Form section: its own `content` text followed by one typed member per form field.
 void external_network_requirements_cloud_form_init(ExternalNetworkRequirementsCloudForm *self, SpecDocument *doc, const char *path);

@@ -177,6 +177,76 @@ void main() {
     });
   });
 
+  group('alignManifestVersionContent: a runtime released past the model '
+      'keeps its version', () {
+    test('a runtime behind the model is raised to it', () {
+      const src = 'name: foo\nversion: 1.23.0\n';
+      expect(
+        alignManifestVersionContent(src, ManifestFormat.pubspec, '1.23.1'),
+        contains('version: 1.23.1'),
+      );
+    });
+
+    test('a runtime ahead of the model is left as it is', () {
+      const src = 'name: foo\nversion: 1.29.0\n';
+      expect(
+        alignManifestVersionContent(src, ManifestFormat.pubspec, '1.23.1'),
+        src,
+      );
+      const go = 'package somv0\n\nconst Version = "v1.30.0"\n';
+      expect(
+        alignManifestVersionContent(
+          go,
+          ManifestFormat.goVersionConst,
+          '1.29.0',
+        ),
+        go,
+      );
+      const json = '{\n  "name": "foo",\n  "version": "2.0.0"\n}\n';
+      expect(
+        alignManifestVersionContent(json, ManifestFormat.packageJson, '1.0.0'),
+        json,
+      );
+    });
+
+    test('readManifestVersion reads every format', () {
+      expect(
+        readManifestVersion('version: 1.2.3\n', ManifestFormat.pubspec),
+        '1.2.3',
+      );
+      expect(
+        readManifestVersion(
+          '[package]\nversion = "1.2.3"\n',
+          ManifestFormat.cargoToml,
+        ),
+        '1.2.3',
+      );
+      expect(
+        readManifestVersion('VERSION := 1.2.3\n', ManifestFormat.makefileVar),
+        '1.2.3',
+      );
+      expect(
+        readManifestVersion(
+          '<project><version>1.2.3</version></project>',
+          ManifestFormat.pomXml,
+        ),
+        '1.2.3',
+      );
+      expect(
+        readManifestVersion('name: foo\n', ManifestFormat.pubspec),
+        isNull,
+      );
+    });
+
+    test('a version that is not semantic is realigned', () {
+      const src = 'name: foo\nversion: dev\n';
+      expect(
+        alignManifestVersionContent(src, ManifestFormat.pubspec, '1.0.0'),
+        contains('version: 1.0.0'),
+      );
+    });
+  });
+
   group('renderFacadeReadme — the §2 template (SOM §17)', () {
     String render() => renderFacadeReadme(
       _sampleDescriptor(),

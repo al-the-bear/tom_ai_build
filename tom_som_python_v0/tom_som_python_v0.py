@@ -97849,6 +97849,23 @@ class ExternalInterfaceEntryIdentificationContentForm(SomNode):
     def status(self, value):
         self.doc.set_form_field(self.path, "status", value)
 
+    @property
+    def provider(self) -> str:
+        return self.doc.form_field(self.path, "provider") or ""
+
+    @provider.setter
+    def provider(self, value):
+        self.doc.set_form_field(self.path, "provider", value)
+
+    @property
+    def providerOffersAsIs(self) -> "bool | None":
+        v = self.doc.form_field(self.path, "providerOffersAsIs")
+        return None if v is None else (v == "true")
+
+    @providerOffersAsIs.setter
+    def providerOffersAsIs(self, value):
+        self.doc.set_form_field(self.path, "providerOffersAsIs", "" if value is None else ("true" if value else "false"))
+
 class ExternalNetworkRequirementsCloudForm(SomNode):
     """Generated section facade for the `cloud` @Form section: its own content text followed by one typed member per form field."""
 

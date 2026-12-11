@@ -56454,6 +56454,20 @@ std::string ExternalInterfaceEntryIdentificationContentForm::status() const {
 void ExternalInterfaceEntryIdentificationContentForm::setStatus(const std::string& value) {
   doc().setFormField(path(), "status", value);
 }
+std::string ExternalInterfaceEntryIdentificationContentForm::provider() const {
+  return doc().formField(path(), "provider");
+}
+void ExternalInterfaceEntryIdentificationContentForm::setProvider(const std::string& value) {
+  doc().setFormField(path(), "provider", value);
+}
+std::optional<bool> ExternalInterfaceEntryIdentificationContentForm::providerOffersAsIs() const {
+  const std::string v = doc().formField(path(), "providerOffersAsIs");
+  if (v.empty()) return std::nullopt;
+  return v == "true";
+}
+void ExternalInterfaceEntryIdentificationContentForm::setProviderOffersAsIs(std::optional<bool> value) {
+  doc().setFormField(path(), "providerOffersAsIs", value.has_value() ? (*value ? "true" : "false") : "");
+}
 
 ExternalNetworkRequirementsCloudForm::ExternalNetworkRequirementsCloudForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}

@@ -496,6 +496,8 @@ export 'src/packaging.dart'
         renderChangelog,
         licenseText,
         rewriteManifestVersion,
+        readManifestVersion,
+        alignManifestVersionContent,
         ensureGitignoreContent,
         writeFacadePackaging,
         alignRuntimeManifestVersion;

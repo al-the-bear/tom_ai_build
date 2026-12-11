@@ -32,6 +32,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:pub_semver/pub_semver.dart' show Version;
 
 import 'spec_object_model_config.dart' show SomLanguage;
 
@@ -1002,10 +1003,53 @@ void writeFacadePackaging({
   }
 }
 
+/// The package's own version declared in [content], as
+/// [rewriteManifestVersion] finds the field (a Go constant's `v` prefix
+/// dropped), or `null` when it declares none.
+String? readManifestVersion(String content, ManifestFormat format) {
+  final pattern = switch (format) {
+    ManifestFormat.pubspec => RegExp(r'^version:\s*(\S+)\s*$', multiLine: true),
+    ManifestFormat.pyproject || ManifestFormat.cargoToml => RegExp(
+      r'^version\s*=\s*"([^"]*)"',
+      multiLine: true,
+    ),
+    ManifestFormat.packageJson => RegExp(r'"version"\s*:\s*"([^"]*)"'),
+    ManifestFormat.goVersionConst => RegExp(r'Version\s*=\s*"v?([^"]*)"'),
+    ManifestFormat.makefileVar => RegExp(
+      r'^VERSION\s*[:?]?=\s*(\S+)\s*$',
+      multiLine: true,
+    ),
+    ManifestFormat.pomXml => RegExp(r'<version>([^<]*)</version>'),
+  };
+  return pattern.firstMatch(content)?.group(1);
+}
+
+/// [content] with the package's version raised to [version]: rewritten
+/// ([rewriteManifestVersion]) unless it already declares a later version. A
+/// runtime is released on its own, past the model (a new runtime API needs no
+/// model change), and a regeneration must never move a published version
+/// back. A version that does not parse as semantic is rewritten.
+String alignManifestVersionContent(
+  String content,
+  ManifestFormat format,
+  String version,
+) {
+  final current = readManifestVersion(content, format);
+  if (current != null) {
+    try {
+      if (Version.parse(current) > Version.parse(version)) return content;
+    } on FormatException {
+      // Not semantic: realigned below.
+    }
+  }
+  return rewriteManifestVersion(content, format, version);
+}
+
 /// Realigns the hand-authored runtime package's version to [version]. The
 /// runtime source is never regenerated; only its manifest version field is
-/// rewritten so runtime and facade stay in lockstep with the model version.
-/// No-op (leaves the file untouched) if it already declares [version].
+/// rewritten so runtime and facade stay in step with the model version
+/// ([alignManifestVersionContent]: a runtime released past the model keeps
+/// its version). No-op (leaves the file untouched) when nothing changes.
 void alignRuntimeManifestVersion({
   required String runtimeDir,
   required PackagingDescriptor descriptor,
@@ -1016,7 +1060,7 @@ void alignRuntimeManifestVersion({
     throw StateError('runtime manifest not found: ${manifest.path}');
   }
   final content = manifest.readAsStringSync();
-  final updated = rewriteManifestVersion(
+  final updated = alignManifestVersionContent(
     content,
     descriptor.runtimeManifestFormat,
     version,

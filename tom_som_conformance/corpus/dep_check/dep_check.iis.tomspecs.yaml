@@ -1,0 +1,33 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+document:
+  IIS D07IntegrationInterfaceSpecification:
+    content: |2-
+      Tom UAM 1.1.0: the external interfaces.
+    EXIN externalInterfaces:
+      content: |2-
+        The interfaces to Tom Core.
+      EIE-INTE-LST interfaces:
+        EIE-INTE-1:
+          content: |2-
+            The tenant export endpoint the export calls.
+          EIE-IDEN identificationContent:
+            externalSystem: |2-
+              Tom Core export API
+            provider: |2-
+              PRV-PROV-1
+        EIE-INTE-2:
+          content: |2-
+            The tenant directory read at sign-in.
+          EIE-IDEN identificationContent:
+            externalSystem: |2-
+              Tom Core directory
+            provider: |2-
+              PRV-PROV-1
+            providerOffersAsIs: true
+        EIE-INTE-3:
+          content: |2-
+            The audit feed, served by our own platform.
+          EIE-IDEN identificationContent:
+            externalSystem: |2-
+              Audit feed

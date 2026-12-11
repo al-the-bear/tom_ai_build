@@ -33,6 +33,7 @@ import 'diff_case_runner.dart';
 import 'impact_set_case_runner.dart';
 import 'change_set_case_runner.dart';
 import 'consolidate_case_runner.dart';
+import 'dep_check_case_runner.dart';
 import 'major_baseline_case_runner.dart';
 import 'release_views_case_runner.dart';
 import 'defect_criteria_case_runner.dart';
@@ -2213,6 +2214,11 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_CONSOLIDATE'] == '1',
   );
+  // `UPDATE_DEP_CHECK=1` rewrites this tier's files alone.
+  _depCheckGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_DEP_CHECK'] == '1',
+  );
   // `UPDATE_MAJOR_BASELINE=1` rewrites this tier's files alone.
   _majorBaselineGroup(
     corpusDir,
@@ -2532,6 +2538,85 @@ void _consolidateGroup(Directory corpusDir, bool update) {
 
     test('the log is golden/consolidate/dart.log', () {
       expect(consolidateLog(onDisk()), golden.readAsStringSync());
+    });
+  });
+}
+
+/// `dep_check_cases.json` (the dependency double check, `tomspecs
+/// :spec-dep-check`): the model, the integration specification and the case
+/// file the builder writes (`UPDATE_CORPUS=1`, or `UPDATE_DEP_CHECK=1` for this
+/// tier alone) over the release tier's Blueprint and `PRM`, every case
+/// replayed to its `expect`, every finding code covered, and the log equal to
+/// `golden/dep_check/dart.log` (the TypeScript runtime writes
+/// `typescript.log`, which must equal it).
+void _depCheckGroup(Directory corpusDir, bool update) {
+  group('dep_check_cases.json (the dependency double check)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/dep_check_cases.json');
+    final golden = File('$corpus/../golden/dep_check/dart.log');
+    ReleaseCaseContext context() => ReleaseCaseContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/$depCheckMetaFile').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      for (final MapEntry(:key, :value) in depCheckCorpusFiles().entries) {
+        File('$corpus/$key')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(value);
+      }
+      final cases = buildDepCheckCases(context());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          depCheckLog((cases['cases'] as List).cast<Map<String, dynamic>>()),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+
+    test('the corpus files are the builder\'s', () {
+      for (final MapEntry(:key, :value) in depCheckCorpusFiles().entries) {
+        expect(File('$corpus/$key').readAsStringSync(), value, reason: key);
+      }
+    });
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(depCheckCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = context();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runDepCheckCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every finding code has a case that finds it', () {
+      final codes = {
+        for (final c in onDisk())
+          for (final f
+              in ((c['expect'] as Map)['findings'] as List).cast<Map>())
+            f['code'],
+      };
+      expect(codes, {for (final c in SpecDepCheckCode.values) c.name});
+    });
+
+    test('the log is golden/dep_check/dart.log', () {
+      expect(depCheckLog(onDisk()), golden.readAsStringSync());
     });
   });
 }

@@ -1,6 +1,6 @@
 name: tom_specs_clitool
 description: CLI tools for TomSpecs model analysis, validation, and SOM code generation.
-version: 0.33.0
+version: 0.34.0
 
 repository: https://github.com/al-the-bear/tom_ai_build
 homepage: https://github.com/al-the-bear/tom_ai_build/tree/main/tom_specs_clitool
@@ -56,11 +56,11 @@ dependencies:
   tom_doc_specs: ^0.5.4
   # The generic SOM runtime the Dart emitter targets — the emitter drives its
   # SpecModel and the generated code extends its SomNode/SomList facade base.
-  tom_som_dart_runtime: ^1.28.0
+  tom_som_dart_runtime: ^1.29.0
   # The generated Dart facade's embedded object model and DocSpecs schemas —
   # tomspecs :spec-validate checks a project's document against them, so a project needs
   # no runner of its own and no second copy of the model.
-  tom_som_dart_v0: ^1.23.0
+  tom_som_dart_v0: ^1.23.1
   # The annotation library the model is written against. The validator reads
   # `deferredCodeSpecParts` from it (invariant PART-ROUTED's exemption) rather than
   # restating which CodeSpecs parts have no generated surface.
@@ -68,7 +68,11 @@ dependencies:
   # The CodeSpecs area catalogue (`package:tom_specs_model/codespecs_areas.dart`,
   # which imports the runtime alone): :spec-impact-set maps a section's routing
   # to its areas and IR documents.
-  tom_specs_model: ^1.23.0
+  tom_specs_model: ^1.23.1
+  # The todo files as the workspace reads them: `tomspecs :spec-dep-check`
+  # parses every quest's *.todo.yaml with its codec and resolves pointers with
+  # its resolver, so the check reads a todo exactly as the tools write it.
+  tom_todo_model: ^7.1.0
 
 dev_dependencies:
   json_schema: ^5.2.2

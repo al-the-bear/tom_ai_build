@@ -671,14 +671,14 @@ packages:
       path: "../tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.28.0"
+    version: "1.29.0"
   tom_som_dart_v0:
     dependency: "direct main"
     description:
       path: "../tom_som_dart_v0"
       relative: true
     source: path
-    version: "1.23.0"
+    version: "1.23.1"
   tom_specs_core:
     dependency: "direct main"
     description:
@@ -692,7 +692,15 @@ packages:
       path: "../tom_specs_model"
       relative: true
     source: path
-    version: "1.23.0"
+    version: "1.23.1"
+  tom_todo_model:
+    dependency: "direct main"
+    description:
+      name: tom_todo_model
+      sha256: "737a5eba72d587554ddf34689c8e8f6cf15ac3659d05c5abdf890d815c2482a3"
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.1.0"
   typed_data:
     dependency: transitive
     description:

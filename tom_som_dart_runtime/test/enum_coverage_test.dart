@@ -413,6 +413,19 @@ final List<CorpusGuardedEnum> _guarded = [
     why: 'the consolidation: every finding has a case',
   ),
   CorpusGuardedEnum(
+    enumName: 'SpecDepCheckCode',
+    declared: _wire(SpecDepCheckCode.values),
+    corpusFile: 'dep_check_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        for (final f in ((k['expect'] as Map)['findings'] as List).cast<Map>())
+          f['code'] as String,
+    },
+    why: 'the dependency double check: every finding code has a case',
+  ),
+  CorpusGuardedEnum(
     enumName: 'SpecReleaseViewLater',
     declared: _wire(SpecReleaseViewLater.values),
     corpusFile: 'release_views_cases.json',

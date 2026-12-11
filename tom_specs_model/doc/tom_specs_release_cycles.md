@@ -797,6 +797,14 @@ interface we use has a provider that delivers it, every feature taken into a
 release has its dependency changes available, every dependency change is needed
 by something.
 
+An external interface names the provider that offers it in its identification
+(`EIE-IDEN` `provider`, a provider of the release's `PRM`, `PRV-PROV-<n>`).
+When that provider already offers the interface as specified, a person who
+knows, or has found out, records it there (`providerOffersAsIs`), and no
+dependency change is needed. An interface naming a provider with neither a
+dependency change nor that record is a finding of the dependency check
+(`depMissing`, `tomspecs :spec-dep-check`).
+
 ### RCY-DEP-ENT Dependency Changes Are Todos in the `PRM`
 
 The dependency changes are an **embedded YAML section** of the `PRM`

@@ -796,6 +796,22 @@ export {
   owedReplayStates,
 } from './release/spec_replay';
 export type { SpecReplayRefusalCodeValue, ReplayOptions, OweReplayOptions } from './release/spec_replay';
+// the dependency double check: the PRM's dependency changes and change set
+// against the todo files (tom_specs_release_cycles.md, the dependency
+// changes; tomspecs :spec-dep-check)
+export {
+  SpecDepCheckCode,
+  SpecDepTodoProcess,
+  SpecDepTodo,
+  SpecDepCheckFinding,
+  SpecDepCheckResult,
+  K_DEP_FRAGMENT_MEDIA_TYPE,
+  K_DEP_AGREED_FLOW_STATUSES,
+  K_OPEN_TODO_STATUSES,
+  phaseAfterGate,
+  checkDependencies,
+} from './release/spec_dep_check';
+export type { SpecDepCheckCodeValue, DepCheckOptions } from './release/spec_dep_check';
 // the consolidation of a major: what its released releases delivered, read
 // from their delivery records (tom_specs_release_cycles.md §RCY-PRM-DLV,
 // §RCY-MAJ)

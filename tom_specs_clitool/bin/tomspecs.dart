@@ -613,6 +613,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecSyncCheck,
   ),
   _tool(
+    'spec-dep-check',
+    "Check a release's dependency changes and change items against the todos",
+    specDepCheckParser,
+    runSpecDepCheck,
+  ),
+  _tool(
     'spec-consolidate',
     "Consolidate what a major's released releases delivered",
     specConsolidateParser,

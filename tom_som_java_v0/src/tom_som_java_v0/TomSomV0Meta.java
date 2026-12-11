@@ -42050,7 +42050,9 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("interfaceCategory", "String", "Category (Payment, Identity, Data, Messaging, etc.)", false, "Functional category of the interface", 2),
             new SomFormFieldMeta("integrationPattern", "String", "Pattern (Request-Reply, Fire-and-Forget, Pub-Sub, Event-Driven)", false, "Primary integration pattern used", 3),
             new SomFormFieldMeta("priority", "ImportanceBand", "Priority", false, "Relative importance of this interface.", 4, java.util.List.of("critical", "high", "medium", "low")),
-            new SomFormFieldMeta("status", "String", "Status (Existing, New, To be replaced)", false, "Lifecycle status of the interface", 5)));
+            new SomFormFieldMeta("status", "String", "Status (Existing, New, To be replaced)", false, "Lifecycle status of the interface", 5),
+            new SomFormFieldMeta("provider", "String", "Provider (PRV-PROV-…)", false, "The provider of the release document (PRM) that offers this interface, as its provider list names it (PRV-PROV-<n>); empty when no provider of the release is involved. The dependency check reports an interface naming a provider with no dependency change for it (depMissing).", 6),
+            new SomFormFieldMeta("providerOffersAsIs", "bool", "Provider offers it as is", false, "Yes when the provider already offers this interface as specified, so it needs no dependency change: recorded by a person who knows, or has found out, what the provider offers.", 7)));
         out.add(n);
       }
       out.add(metaCx("InterfaceBusinessContext", s, InterfaceBusinessContextNav::metaChildren, (r, c) -> {

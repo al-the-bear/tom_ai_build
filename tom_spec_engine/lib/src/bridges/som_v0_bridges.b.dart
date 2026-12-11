@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-11T18:06:06.845603 by tom_d4rt_generator 1.78.0
+// Generated: 2026-12-11T19:50:37.463681 by tom_d4rt_generator 1.78.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -206990,6 +206990,8 @@ BridgedClass _createExternalInterfaceEntryIdentificationContentFormBridge() {
       'integrationPattern': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').integrationPattern,
       'priority': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').priority,
       'status': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').status,
+      'provider': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').provider,
+      'providerOffersAsIs': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').providerOffersAsIs,
       'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').doc,
       'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').path,
       'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').isEmpty,
@@ -207013,6 +207015,10 @@ BridgedClass _createExternalInterfaceEntryIdentificationContentFormBridge() {
         D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').priority = D4.extractBridgedArgOrNull<$tom_som_dart_v0_1.ImportanceBand>(value, 'priority'),
       'status': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').status = D4.extractBridgedArg<String>(value, 'status'),
+      'provider': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').provider = D4.extractBridgedArg<String>(value, 'provider'),
+      'providerOffersAsIs': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').providerOffersAsIs = D4.extractBridgedArgOrNull<bool>(value, 'providerOffersAsIs'),
       '\$sectionId': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').$sectionId = D4.extractBridgedArg<String>(value, '\\\$sectionId'),
       '\$headline': (visitor, target, value) => 
@@ -207034,6 +207040,8 @@ BridgedClass _createExternalInterfaceEntryIdentificationContentFormBridge() {
       'integrationPattern': 'String get integrationPattern',
       'priority': 'ImportanceBand? get priority',
       'status': 'String get status',
+      'provider': 'String get provider',
+      'providerOffersAsIs': 'bool? get providerOffersAsIs',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -207050,6 +207058,8 @@ BridgedClass _createExternalInterfaceEntryIdentificationContentFormBridge() {
       'integrationPattern': 'set integrationPattern(String value)',
       'priority': 'set priority(ImportanceBand? value)',
       'status': 'set status(String value)',
+      'provider': 'set provider(String value)',
+      'providerOffersAsIs': 'set providerOffersAsIs(bool? value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',

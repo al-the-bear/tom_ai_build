@@ -15560,6 +15560,26 @@ class ExternalInterfaceEntry extends DocSpecsSection {
       'Status (Existing, New, To be replaced)',
       hint: 'Lifecycle status of the interface',
     ),
+    Field(
+      'provider',
+      String,
+      'Provider (PRV-PROV-…)',
+      hint:
+          'The provider of the release document (PRM) that offers this '
+          'interface, as its provider list names it (PRV-PROV-<n>); empty when '
+          'no provider of the release is involved. The dependency check '
+          'reports an interface naming a provider with no dependency change '
+          'for it (depMissing).',
+    ),
+    Field(
+      'providerOffersAsIs',
+      bool,
+      'Provider offers it as is',
+      hint:
+          'Yes when the provider already offers this interface as specified, '
+          'so it needs no dependency change: recorded by a person who knows, '
+          'or has found out, what the provider offers.',
+    ),
   ])
   @SerializationOrder(1)
   DocSpecsSection? identificationContent;

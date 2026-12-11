@@ -101156,6 +101156,23 @@ export class ExternalInterfaceEntryIdentificationContentForm extends SomNode {
   set status(value: string) {
     this.doc.setFormField(this.path, "status", value);
   }
+
+  get provider(): string {
+    return this.doc.formField(this.path, "provider") || '';
+  }
+
+  set provider(value: string) {
+    this.doc.setFormField(this.path, "provider", value);
+  }
+
+  get providerOffersAsIs(): boolean | null {
+    const v = this.doc.formField(this.path, "providerOffersAsIs");
+    return v == null ? null : v === 'true';
+  }
+
+  set providerOffersAsIs(value: boolean | null) {
+    this.doc.setFormField(this.path, "providerOffersAsIs", value == null ? '' : (value ? 'true' : 'false'));
+  }
 }
 
 // Generated section facade for the `cloud` @Form section: its own content text followed by one typed member per form field.

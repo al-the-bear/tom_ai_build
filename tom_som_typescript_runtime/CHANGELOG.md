@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.23.1
+
+- The model 1.23.1: an external interface names its provider (`EIE-IDEN`
+  `provider`, `providerOffersAsIs`).
+- The dependency double check, a port of the Dart reference held to it byte
+  for byte by `dep_check_cases.json`: `checkDependencies` with
+  `SpecDepTodo`, `SpecDepTodoProcess`, `SpecDepCheckFinding`,
+  `SpecDepCheckResult`, `SpecDepCheckCode` and `phaseAfterGate`.
+
 ## 1.23.0
 
 - The model 1.23.0 (the model's version follows the Dart runtime, released

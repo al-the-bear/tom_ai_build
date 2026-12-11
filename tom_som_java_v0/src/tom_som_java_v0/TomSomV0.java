@@ -110086,6 +110086,25 @@ public final class TomSomV0 {
     public void status(String value) {
       doc.setFormField(path, "status", value);
     }
+
+    public String provider() {
+      String v = doc.formField(path, "provider");
+      return v == null ? "" : v;
+    }
+
+    public void provider(String value) {
+      doc.setFormField(path, "provider", value);
+    }
+
+    public Boolean providerOffersAsIs() {
+      String v = doc.formField(path, "providerOffersAsIs");
+      if (v == null) return null;
+      return Boolean.valueOf("true".equals(v));
+    }
+
+    public void providerOffersAsIs(Boolean value) {
+      doc.setFormField(path, "providerOffersAsIs", value == null ? "" : (value ? "true" : "false"));
+    }
   }
 
   // Generated section facade for the `cloud` @Form section: its own content

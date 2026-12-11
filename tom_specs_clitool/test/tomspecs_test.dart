@@ -27,8 +27,9 @@ import '../bin/tomspecs.dart';
 /// impact set `spec-impact-set`, the release report `spec-release-report` and
 /// the change set `spec-change-set`, the merge `spec-merge`, the take-in
 /// `spec-take-in` and the replay `spec-replay` after it, the cross-product
-/// check `spec-sync-check`, the consolidation `spec-consolidate` and the
-/// agreed-version writer `spec-sync-agree`, then
+/// check `spec-sync-check`, the dependency double check `spec-dep-check`,
+/// the consolidation `spec-consolidate` and the agreed-version writer
+/// `spec-sync-agree`, then
 /// the link commands `md-links` and `md-relink` (a document set's renditions and
 /// their copies), and the gate `gate-extension-bundles` (the extension's
 /// bundled copies of ai_build) after `gate-release-drift`.
@@ -66,6 +67,7 @@ const _tsb7 = [
   'spec-take-in',
   'spec-replay',
   'spec-sync-check',
+  'spec-dep-check',
   'spec-consolidate',
   'spec-derivation-check',
   'spec-red-green',

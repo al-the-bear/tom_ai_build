@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.29.0
+
+- The dependency double check (`tom_specs_release_cycles.md`, the
+  dependency changes): `checkDependencies` compares a release document's
+  dependency changes and change set (`SpecRelease`) with a snapshot of the
+  todo files (`SpecDepTodo`, `SpecDepTodoProcess`) and answers
+  `SpecDepCheckResult` with `SpecDepCheckFinding`s of the codes
+  `SpecDepCheckCode`: `depNotFiled`, `depOrphanTodo`, `depStateMismatch`,
+  `depBodyDrift` (with the side that changed), `depAddedTodo`,
+  `depNotAvailable` (by gate, `phaseAfterGate`), `depUnneeded`, `depMissing`
+  (an `IIS` interface naming a provider), `depRefDeleted`, `ciNoTodo`,
+  `ciTodoNotInSet`, `ciStateMismatch`, `ciTwoTodos`, `todoFileUnreadable`.
+  The conformance tier `dep_check_cases.json` holds it to the TypeScript
+  port.
+- The model 1.23.1: an external interface names its provider (`EIE-IDEN`
+  `provider`, `providerOffersAsIs`). The runtime is released past the model
+  (a new API needs no model change), so `tomspecs :som-generate` leaves its
+  version as it is.
+
 ## 1.28.0
 
 - The defect tools' document side (`tom_specs_release_cycles.md`

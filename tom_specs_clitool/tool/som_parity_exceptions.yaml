@@ -2711,3 +2711,212 @@ exceptions:
       in the Dart and TypeScript runtimes (09b_rcy6), both replaying
       `corpus/defect_criteria_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: ciNoTodo
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: ciStateMismatch
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: ciTodoNotInSet
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: ciTwoTodos
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: depAddedTodo
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: depBodyDrift
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: depMissing
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: depNotAvailable
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: depNotFiled
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: depOrphanTodo
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: depRefDeleted
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: depStateMismatch
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: depUnneeded
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: integrationAt
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: otherReleases
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: phaseNumber
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: prmFile
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: providerOffersAsIs
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: todoFileUnreadable
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency double check (`tom_specs_release_cycles.md`,
+      the dependency changes; `tomspecs :spec-dep-check`): `checkDependencies`
+      (its codes, the options `otherReleases`, `prmFile` and `integrationAt`,
+      the gate's phase, and the interface's `providerOffersAsIs` it reads)
+      exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
+      `corpus/dep_check_cases.json`; the other planes port it in
+      14_rcy4_alkt-dependency-double-check-other-seven-runtimes.

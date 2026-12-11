@@ -36,6 +36,7 @@ import 'package:tom_specs_model/codespecs_areas.dart';
 import 'package:yaml/yaml.dart';
 
 import 'bundled_schemas.dart';
+import 'dep_check_todos.dart';
 import 'md_links_cli.dart'
     show MdRelinkMapping, MdRelinked, readMdLinks, relinkMarkdown;
 import 'spec_checks_cli.dart' show specDocumentRevision;
@@ -10034,4 +10035,217 @@ String _withLayoutTable(
     return text.replaceRange(heading.start, heading.start, '$block\n\n');
   }
   return '${text.trimRight()}\n\n$block\n';
+}
+
+// ---------------------------------------------------------------------------
+// :spec-dep-check
+// ---------------------------------------------------------------------------
+
+/// `:spec-dep-check` options.
+ArgParser specDepCheckParser() => ArgParser()
+  ..addOption(
+    'prm',
+    help: "The release's document PRM (*.prm.tomspecs.yaml).",
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'quests-root',
+    help:
+        "The folder holding the quests' todo files (_ai/quests): every "
+        "quest folder's *.todo.yaml, archived and deleted siblings included.",
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'blueprint',
+    help:
+        "The release's Solution Blueprint: the features and stages an entry "
+        'is needed by.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'integration',
+    help:
+        'The integration specification (IIS): the interface sections a '
+        'body is compared with (depBodyDrift) and the interfaces naming a '
+        'provider (depMissing). Without it both checks are left out.',
+    valueHelp: 'file',
+  )
+  ..addMultiOption(
+    'prm-set',
+    help:
+        "Another open PRM of the product: a todo named by entries of two "
+        'releases is accepted when both name the same interface. Repeatable.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'since',
+    help:
+        'A commit: entries absent from the PRM there (git show) are being '
+        'written by the running step and not reported unfiled.',
+    valueHelp: 'commit',
+  )
+  ..addOption(
+    'gate',
+    help:
+        'The gate the check runs before (G3.2, G6.2, GS, GR, ...): the '
+        'dependencies taken items need agreed or available by then.',
+    valueHelp: 'id',
+  )
+  ..addFlag(
+    'json',
+    help: 'Print {outcome, findings} as JSON.',
+    negatable: false,
+  )
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _depCheckUsage =
+    'spec-dep-check --prm <file> --quests-root <dir> [--blueprint <file>] '
+    '[--integration <file>] [--prm-set <file>…] [--since <commit>] '
+    '[--gate <id>] [--json]';
+
+/// `:spec-dep-check`: the release document's dependency changes and change
+/// set against the todo files, read-only (`tom_specs_release_cycles.md`, the
+/// dependency changes). Exit 0 clean, 1 findings, 2 a usage error or a
+/// refusal.
+Future<int> runSpecDepCheck(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _depCheckUsage,
+  "Check that a release's dependency changes and change items agree with "
+  'the todo files: filed, in the same state, with bodies that match the '
+  'interface, and ready by the gate.',
+  specDepCheckParser(),
+  arguments,
+  out,
+  err,
+  _depCheck,
+);
+
+/// The document of [file], read and checked for its model stamp.
+SpecDocument _depCheckDocument(String file) {
+  if (!File(file).existsSync()) throw _UsageError('no such file: $file');
+  return _decodeToRead(file, File(file).readAsStringSync());
+}
+
+/// The release of the documents [files] (the PRM first).
+SpecRelease _depCheckRelease(List<String> files, String label) {
+  final docs = <String, SpecDocument>{
+    for (final f in files) p.basename(f): _depCheckDocument(f),
+  };
+  final SpecDocumentSet set;
+  try {
+    set = SpecDocumentSet.fromFragments(somSpecModel, docs);
+  } on SpecDocumentSetError catch (x) {
+    throw _Refused({
+      'refused': {'code': 'setRefused', 'file': label},
+    }, '$label does not form a document set: ${x.message}');
+  }
+  final release = SpecRelease.read(set);
+  if (release == null) {
+    throw _Refused({
+      'refused': {'code': 'prmInvalid', 'file': label},
+    }, '$label holds no release document (PRM)');
+  }
+  return release;
+}
+
+/// The text of [file] at [commit] (`git show`, never a checkout), or null.
+String? _depCheckAt(String file, String commit) {
+  final dir = p.dirname(p.absolute(file));
+  final top = _git(dir, ['rev-parse', '--show-toplevel'])?.trim();
+  if (top == null || top.isEmpty) return null;
+  final rel = p.relative(p.absolute(file), from: top);
+  return _git(top, ['show', '$commit:$rel']);
+}
+
+int _depCheck(ArgResults r, StringSink o) {
+  final prm = r.option('prm');
+  final questsRoot = r.option('quests-root');
+  if (prm == null) throw const _UsageError('--prm is required');
+  if (questsRoot == null) throw const _UsageError('--quests-root is required');
+  if (!Directory(questsRoot).existsSync()) {
+    throw _UsageError('no such folder: $questsRoot');
+  }
+  final blueprint = r.option('blueprint');
+  final integration = r.option('integration');
+  final release = _depCheckRelease([prm, ?blueprint, ?integration], prm);
+  final others = [
+    for (final f in r.multiOption('prm-set'))
+      _depCheckRelease([f, ?blueprint], f),
+  ];
+
+  // Entries the PRM holds now but did not hold at --since.
+  final excused = <String>{};
+  final since = r.option('since');
+  if (since != null) {
+    final then = _depCheckAt(prm, since);
+    final ids = <String>{};
+    if (then != null) {
+      final docs = {p.basename(prm): _decodeToRead('$prm@$since', then)};
+      final old = SpecRelease.read(
+        SpecDocumentSet.fromFragments(somSpecModel, docs),
+      );
+      ids.addAll([for (final d in old?.dependencyChanges ?? const []) d.id]);
+    }
+    excused.addAll([
+      for (final d in release.dependencyChanges)
+        if (!ids.contains(d.id)) d.id,
+    ]);
+  }
+
+  final todos = readDepCheckTodos(DepCheckTodoSource(questsRoot));
+
+  // The integration specification at each commit an extract was taken at.
+  final at = <String, SpecDocument>{};
+  if (integration != null) {
+    for (final t in todos.todos) {
+      final body = t.body;
+      if (body == null || t.bodyType != kDepFragmentMediaType) continue;
+      final m = RegExp(
+        r'^  commit: "?([^"\n]+)"?$',
+        multiLine: true,
+      ).firstMatch(body);
+      final commit = m?.group(1);
+      if (commit == null || commit == 'null' || at.containsKey(commit)) {
+        continue;
+      }
+      final text = _depCheckAt(integration, commit.replaceAll('-dirty', ''));
+      if (text == null) continue;
+      try {
+        at[commit] = _decodeToRead('$integration@$commit', text);
+      } on _Refused {
+        continue;
+      }
+    }
+  }
+
+  final result = checkDependencies(
+    release,
+    todos: todos.todos,
+    unreadable: todos.unreadable,
+    otherReleases: others,
+    excusedEntries: excused,
+    gate: r.option('gate'),
+    prmFile: p.basename(prm),
+    integrationAt: at,
+  );
+  if (r.flag('json')) {
+    o.writeln(const JsonEncoder.withIndent('  ').convert(result.toJson()));
+  } else {
+    o.writeln(
+      'spec-dep-check: ${release.label}, ${todos.todos.length} todos read, '
+      '${result.findings.length} finding(s)',
+    );
+    for (final f in result.findings) {
+      o.writeln('  $f');
+    }
+  }
+  return result.findings.isEmpty ? 0 : 1;
 }

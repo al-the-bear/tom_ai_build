@@ -68129,8 +68129,8 @@ static void meta_build_external_interface_entry_identification_content(SomMetaNo
   n->serialization_order = 1;
   meta_set(&n->doc_comment, "Which external system this interface reaches, and what kind of\nintegration it is.\n\nThe identity band of an interface: the party on the far side, who\nprovides it, the functional category it falls in, and the integration\npattern that governs how the two ends exchange control. It is kept apart\nfrom [technicalSpec] because the pattern is an architectural commitment —\nrequest-reply and pub-sub imply different failure modes and different\noperational obligations — while the technical band records how that\ncommitment is realised, which can change without the interface becoming a\ndifferent interface.\n\nIt is also the band that fixes the CE-SU service-unit boundary this entry\nmaps to (`codespecs_mapping.md` §5.1): one external system, one cohesive\ngrouping of operations.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 6;
-  n->form->fields = (SomFormFieldMeta *)calloc(6, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 8;
+  n->form->fields = (SomFormFieldMeta *)calloc(8, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("externalSystem");
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("External System Name");
@@ -68173,6 +68173,18 @@ static void meta_build_external_interface_entry_identification_content(SomMetaNo
   n->form->fields[5].required = 0;
   n->form->fields[5].hint = som_strdup("Lifecycle status of the interface");
   n->form->fields[5].order = 5;
+  n->form->fields[6].name = som_strdup("provider");
+  n->form->fields[6].type_name = som_strdup("String");
+  n->form->fields[6].description = som_strdup("Provider (PRV-PROV-…)");
+  n->form->fields[6].required = 0;
+  n->form->fields[6].hint = som_strdup("The provider of the release document (PRM) that offers this interface, as its provider list names it (PRV-PROV-<n>); empty when no provider of the release is involved. The dependency check reports an interface naming a provider with no dependency change for it (depMissing).");
+  n->form->fields[6].order = 6;
+  n->form->fields[7].name = som_strdup("providerOffersAsIs");
+  n->form->fields[7].type_name = som_strdup("bool");
+  n->form->fields[7].description = som_strdup("Provider offers it as is");
+  n->form->fields[7].required = 0;
+  n->form->fields[7].hint = som_strdup("Yes when the provider already offers this interface as specified, so it needs no dependency change: recorded by a person who knows, or has found out, what the provider offers.");
+  n->form->fields[7].order = 7;
 }
 static void meta_build_external_interface_entry_business_context(SomMetaNode *n) {
   meta_set(&n->class_name, "InterfaceBusinessContext");

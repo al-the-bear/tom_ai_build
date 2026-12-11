@@ -1,3 +1,13 @@
+## 1.23.1
+
+- An external interface's identification (`EIE-IDEN`) names its provider:
+  `provider`, the release document's provider (`PRV-PROV-<n>`) that offers the
+  interface, and `providerOffersAsIs`, set by a person when that provider
+  already offers the interface as specified, so it needs no dependency change.
+  `tomspecs :spec-dep-check` reports an interface that names a provider with
+  neither (`depMissing`). A patch: the schema ids of the documents stay
+  `<root>/1.23`.
+
 ## 1.23.0
 
 - The release part's owed replays `owedReplays` (`OWEREP-OWED-LST`,

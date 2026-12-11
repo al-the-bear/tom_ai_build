@@ -85842,6 +85842,18 @@ class ExternalInterfaceEntryIdentificationContentForm extends SomNode {
   /// Lifecycle status of the interface
   String get status => doc.formField(path, 'status') ?? '';
   set status(String value) => doc.setFormField(path, 'status', value);
+
+  /// Provider (PRV-PROV-…).
+  ///
+  /// The provider of the release document (PRM) that offers this interface, as its provider list names it (PRV-PROV-<n>); empty when no provider of the release is involved. The dependency check reports an interface naming a provider with no dependency change for it (depMissing).
+  String get provider => doc.formField(path, 'provider') ?? '';
+  set provider(String value) => doc.setFormField(path, 'provider', value);
+
+  /// Provider offers it as is.
+  ///
+  /// Yes when the provider already offers this interface as specified, so it needs no dependency change: recorded by a person who knows, or has found out, what the provider offers.
+  bool? get providerOffersAsIs => somParseBool(doc.formField(path, 'providerOffersAsIs'));
+  set providerOffersAsIs(bool? value) => doc.setFormField(path, 'providerOffersAsIs', somFormatBool(value));
 }
 
 /// Generated section facade for the `cloud` `@Form` section:

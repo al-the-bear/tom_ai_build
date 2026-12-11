@@ -118742,6 +118742,35 @@ func (x *ExternalInterfaceEntryIdentificationContentForm) SetStatus(value string
 	x.Doc().SetFormField(x.Path(), "status", value)
 }
 
+func (x *ExternalInterfaceEntryIdentificationContentForm) Provider() string {
+	return x.Doc().FormFieldOr(x.Path(), "provider")
+}
+
+func (x *ExternalInterfaceEntryIdentificationContentForm) SetProvider(value string) {
+	x.Doc().SetFormField(x.Path(), "provider", value)
+}
+
+func (x *ExternalInterfaceEntryIdentificationContentForm) ProviderOffersAsIs() *bool {
+	v := x.Doc().FormFieldOr(x.Path(), "providerOffersAsIs")
+	if v == "" {
+		return nil
+	}
+	result := v == "true"
+	return &result
+}
+
+func (x *ExternalInterfaceEntryIdentificationContentForm) SetProviderOffersAsIs(value *bool) {
+	if value == nil {
+		x.Doc().SetFormField(x.Path(), "providerOffersAsIs", "")
+		return
+	}
+	if *value {
+		x.Doc().SetFormField(x.Path(), "providerOffersAsIs", "true")
+	} else {
+		x.Doc().SetFormField(x.Path(), "providerOffersAsIs", "false")
+	}
+}
+
 // ExternalNetworkRequirementsCloudForm is the generated section facade for the `cloud` @Form section: its own
 // content text followed by one typed member per form field.
 type ExternalNetworkRequirementsCloudForm struct {

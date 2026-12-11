@@ -52831,6 +52831,10 @@ class ExternalInterfaceEntryIdentificationContentForm : public som::SomNode {
   void setPriority(const std::string& value);
   std::string status() const;
   void setStatus(const std::string& value);
+  std::string provider() const;
+  void setProvider(const std::string& value);
+  std::optional<bool> providerOffersAsIs() const;
+  void setProviderOffersAsIs(std::optional<bool> value);
 };
 
 // Generated section facade for the `cloud` @Form section: its own `content` text followed by one typed member per form field.

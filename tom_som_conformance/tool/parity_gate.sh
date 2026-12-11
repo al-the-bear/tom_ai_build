@@ -31,8 +31,8 @@
 #             three_way_merge_cases.json, take_in_cases.json,
 #             replay_cases.json, sync_check_cases.json,
 #             consolidate_cases.json, major_baseline_cases.json,
-#             release_views_cases.json and defect_criteria_cases.json →
-#             dart_runtime typescript_runtime).
+#             release_views_cases.json, defect_criteria_cases.json and
+#             dep_check_cases.json → dart_runtime typescript_runtime).
 #
 # Example — the editor tier's integral-double rule (`2.0`, never `2`), the one
 # a single-numeric-type port gets wrong by default:
@@ -78,7 +78,8 @@ fi
 #   take_in_cases.json, replay_cases.json, sync_check_cases.json,
 #   consolidate_cases.json, major_baseline_cases.json,
 #   release_views_cases.json and defect_criteria_cases.json likewise, until
-#   14_rcy3_alfj-round-end-section-history-diff-merge.
+#   14_rcy3_alfj-round-end-section-history-diff-merge; dep_check_cases.json
+#   until 14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
 partial_suites() {
   case "$(basename "$1")" in
     embedded_cases.json) echo "dart_runtime typescript_runtime" ;;
@@ -100,6 +101,7 @@ partial_suites() {
     major_baseline_cases.json) echo "dart_runtime typescript_runtime" ;;
     release_views_cases.json) echo "dart_runtime typescript_runtime" ;;
     defect_criteria_cases.json) echo "dart_runtime typescript_runtime" ;;
+    dep_check_cases.json) echo "dart_runtime typescript_runtime" ;;
     *) echo "" ;;
   esac
 }

@@ -36,6 +36,7 @@ package folder does the same.
 | `:spec-sync-check` | `(--release <folder> \| --files <file>…) [--partner <folder>] [--partner-product <id>] [--agreed <folder>] [--point <id>] [--out <file.md>] [--result <file>] [--plan-out <file>] [--filed <file>] [--json]` | One verdict per shared section against the partner product and the agreed versions; see [Shared sections between products](#shared-sections-between-products). Exits `1` on differences. |
 | `:spec-sync-agree` | `--release <folder> --partner <folder> --point <id> [--decision <file>] [--date <date>] [--expected-revision <rev>] [--stage-folder <dir>] [--force-released] [--dry-run] [--json]` | Writes the agreed versions of a synchronization point that passes, the point `agreed` or `decided`; see [When a point passes](#when-a-point-passes-spec-sync-agree). |
 | `:spec-consolidate` | `(--releases <folder>… \| --tag <tag>:<folder>…) [--repo <dir>] [--major <n>] [--out <file.md>] [--json]` | What the released releases of a major delivered; see [Consolidating a major](#consolidating-a-major). Exits `1` with findings. |
+| `:spec-dep-check` | `--prm <file> --quests-root <dir> [--blueprint <file>] [--integration <file>] [--prm-set <file>…] [--since <commit>] [--gate <id>] [--json]` | The release document's dependency changes and change items against the todo files, read-only; see [Checking dependencies against the todos](#checking-dependencies-against-the-todos). Exits `1` with findings. |
 | `:spec-derivation-check` | `(--release <folder> \| --files <file>…) --backlinks <file> [--tests-map <file>] [--out <file.md>] [--result <file>] [--json]` | Every criterion and example has a mapped test, every mapped id exists, every category F item's clarification its regression test; see [The defect tools](#the-defect-tools). |
 | `:spec-red-green` | `--release <folder> --item <id> --repo <dir> --base-ref <tag> [--release-ref <ref>] [--worktrees <dir>] [--package <path>] [--repeat <n>] [--runner testkit\|command] [--test-command <template>] [--tests <id>…] [--backlinks <file>] [--tests-map <file>] [--dry-run] [--json]` | A defect item's regression tests on the base and on the release, the evidence recorded; see [The defect tools](#the-defect-tools). |
 | `:spec-suite-check` | `(--release <folder> \| --files <file>…) --backlinks <file> --suite <baseline>… [--result <file>] [--json]` | Every test mapped to a clarification is in the suite and passes; see [The defect tools](#the-defect-tools). |
@@ -638,6 +639,66 @@ assumes no layout of the release folders and only reads. A release whose
 (summary, delivered, not delivered, findings, and the embedded YAML section
 `RESULT` checked against `schemas/consolidation/1.0/consolidation.schema.json`),
 and the same result as `<file>.yaml` beside it.
+
+## Checking dependencies against the todos
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-dep-check \
+  --prm products/tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml \
+  --quests-root _ai/quests \
+  --blueprint products/tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml \
+  --integration products/tom_uam/releases/1.1.0/documents/tom_uam.iis.tomspecs.yaml \
+  --gate G3.2
+```
+
+Every dependency change and every change item is recorded twice: in the
+release document (`PRM`: its dependency changes `DEPCH` and its change set) and
+in the todo system (the todos a dependency update filed, the todos planned into
+the change set). The double check compares the two and changes nothing
+(`tom_specs_release_cycles.md`, the dependency changes). It runs at release
+planning, before every gate and inside every dependency update, and a finding
+at a gate is a gate finding.
+
+The todo files are every quest folder's `*.todo.yaml` under `--quests-root`,
+archived and deleted siblings included (a live record wins over an archived
+one, an archived one over a deleted one), read with `tom_todo_model`'s codec.
+A pointer carries the fields of the record it resolves to. A file that does not
+parse is a finding, and its todos are left out.
+
+| Option | What it does |
+| --- | --- |
+| `--blueprint` | The release's Blueprint: the features and stages an entry is needed by. |
+| `--integration` | The integration specification (`IIS`): the interface sections a filed todo's body (its interface extract) is compared with, and the interfaces that name a provider. Without it `depBodyDrift` and `depMissing` are left out. |
+| `--prm-set <file>…` | The product's other open `PRM`s: one todo named by entries of two releases is accepted when both name the same interface and its body shows no drift. |
+| `--since <commit>` | Entries the `PRM` did not hold at that commit (`git show`) are being written by the running step and are not reported unfiled. |
+| `--gate <id>` | The gate the check runs before. A gate `G<n>.1` stays in phase `n`, `G<n>` and `G<n>.2` lead to phase `n + 1`, `GS`, `GE` and `GR` past every phase. An entry needed by a taken item is due agreed before its `byContract` phase (default 4) and available before its `byImplementation` phase (default 7). Without a gate it is due available, or planned available by its `due` date, by the release's planned release date. |
+
+**Agreed and available** are read from the todos the entry filed: available
+when every one is completed, agreed when available or when a filed todo's flow
+stands at `agreed` (a negotiation) or `accepted` (a candidate, a pull request).
+
+The codes, which the gate checklists name:
+
+| Code | Finding |
+| --- | --- |
+| `depNotFiled` | A dependency change with no filed todo that resolves to a live record; an entry absent at `--since` is excused. |
+| `depOrphanTodo` | A todo whose `source` (`tomspecs:<…>/releases/<version>/<prm file>#DEP-<n>`) names an entry this `PRM` does not have. |
+| `depStateMismatch` | The status or flow status the entry records for a filed todo differs from the todo's; the entry records a flow the todo does not run; or the todo's `source` names another entry and is not accepted as shared (`--prm-set`). |
+| `depBodyDrift` | A filed todo's body (an interface extract, `application/vnd.tom.tomspecs.fragment+yaml`) differs from the current interface section. `side`: `ours` (the section changed since the extract's commit: the body is to be refreshed), `theirs` (the provider edited the body: a proposal), `both`, or `unknown` when the section at that commit could not be read. |
+| `depAddedTodo` | A member of a filed group that no entry lists. |
+| `depNotAvailable` | A taken item needs the entry (by change item or feature), and it is not agreed or available by the gate, or not planned available by the release. |
+| `depUnneeded` | No change item still in the set, feature or stage needs the entry. |
+| `depMissing` | An interface of the `IIS` naming a provider (`EIE-IDEN` `provider`) with no dependency change for it and not recorded as offered as is (`providerOffersAsIs`), or naming a provider the `PRM` does not have. |
+| `depRefDeleted` | A filed todo resolving to a deleted record. |
+| `ciNoTodo` | A change item still in the set whose `todo` is empty or does not resolve to a live record. |
+| `ciTodoNotInSet` | A todo whose `change_item` names an item of this release the change set does not have, or one dropped or moved. |
+| `ciStateMismatch` | An item taken or later whose todo is cancelled, or one delivered whose todo is open. |
+| `ciTwoTodos` | Two todos naming one change item. |
+| `todoFileUnreadable` | A todo file that does not parse. |
+
+A withdrawn entry (its todo status `cancelled`) is not checked. `--json`
+answers `{outcome, findings: [{code, entry, item, todo, side, detail}]}`, each
+part present when it applies.
 
 ## Moving a spec root into the release layout
 

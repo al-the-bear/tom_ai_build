@@ -66,6 +66,13 @@ allow:
       dependency of tom_build_base from 2.27.0. Its own dependencies are all
       third-party.
 
+  tom_todo_model:
+    path: tom_ai/modules/tom_todo_model
+    reason: >-
+      Published to pub.dev; hosted dependency of tom_specs_clitool (the todo
+      file codec and pointer resolver `tomspecs :spec-dep-check` reads the
+      quests' todo files with). Its own dependencies are third-party.
+
 # Never reachable, allowlisted or not. Exact names, or `prefix*`.
 forbid:
   - tom_spec_engine
@@ -110,21 +117,6 @@ unpublished_drift:
     Since 0.14.3: documentation only — codespecs_mapping.md and the
     CHANGELOG name the editor's folder tom_ai/modules_forge (tom_forge
     moreforge1, bb3334ed). Published with the package's next release.
-  tom_specs_model: >-
-    Since 1.23.0: documentation only — tom_specs_model_rules.md §9.7.1 and
-    tom_specs_release_cycles.md §RCY-SYN-CHK name the cross-product check's
-    verdicts as implemented and the commands that run it (09b_rcy1);
-    §RCY-PRM-DLV names the consolidation's command (09b_rcy2);
-    §RCY-MAJ and §RCY-DEF-MRG name the history reset's (09b_rcy3);
-    tom_specs_tooling.md §4.4 describes the git merge driver (09b_rcy5);
-    tom_specs_project_flow.md Phase 5.1 names the derivation check (09b_rcy6);
-    tom_specs_tooling.md §4.5 describes the spec root migration (09b_rcy7);
-    the gate checklists G0, GS, GE and GR and the release criteria of the
-    others, with tom_specs_project_flow.md §PF-GAT (05b_rcy4); the checklists
-    of the former small-change and change-mode gates retired with their sections, the short path (PF-UPG-SML)
-    pointed at Phase S of tom_specs (05b_rcy6). No
-    model change: a version of its own would regenerate the nine facades
-    for prose, so it is published with the next model change.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}

@@ -137355,6 +137355,26 @@ impl ExternalInterfaceEntryIdentificationContentForm {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "status", value);
     }
+
+    pub fn provider(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "provider")
+    }
+
+    pub fn set_provider(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "provider", value);
+    }
+
+    pub fn provider_offers_as_is(&self) -> Option<bool> {
+        let v = self.node.doc().borrow().form_field_or(self.node.path(), "providerOffersAsIs");
+        if v.is_empty() { None } else { Some(v == "true") }
+    }
+
+    pub fn set_provider_offers_as_is(&self, value: Option<bool>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(true) => "true".to_string(), Some(false) => "false".to_string(), None => String::new() };
+        self.node.doc().borrow_mut().set_form_field(&path, "providerOffersAsIs", &text);
+    }
 }
 
 /// ExternalNetworkRequirementsCloudForm is the generated section facade for the `cloud` @Form section: its own

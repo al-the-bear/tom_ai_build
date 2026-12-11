@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.34.0
+
+- `:spec-dep-check`: the dependency double check of a release, read-only —
+  `--prm <file> --quests-root <dir>` with `--blueprint`, `--integration`,
+  `--prm-set`, `--since` and `--gate`; the quests' todo files read with
+  `tom_todo_model` (pointers resolved, archived and deleted siblings read, a
+  file that does not parse a finding). Exit 0 clean, 1 findings, 2 a usage
+  error; `--json` answers `{outcome, findings}` (`doc/process_checks.md`,
+  Checking dependencies against the todos). New dependency: `tom_todo_model`
+  `^7.1.0`, an approved crossing of the release set.
+- The model 1.23.1 (an external interface names its provider), regenerated
+  into the nine languages. `:som-generate` raises a runtime's version to the
+  model's and never lowers it: a runtime released past the model keeps its
+  version (`alignManifestVersionContent`).
+
 ## 0.33.0
 
 - `:spec-root-migrate`: a spec root in today's layout moved, once, into
