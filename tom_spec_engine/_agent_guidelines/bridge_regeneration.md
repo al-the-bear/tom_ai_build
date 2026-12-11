@@ -159,9 +159,12 @@ instead, and the tool refuses to stamp when it says no:
 The last one is the load-bearing one. Existence is not enough: in a real
 checkout the previous run's bridges are already on disk, so a generation that
 quietly does nothing leaves files that exist, are non-empty, and are wrong. Only
-"this run wrote them" separates the two. It is sound because the generator's
-write is unconditional — it never skips a file whose content is unchanged — so a
-legitimate idempotent regeneration still advances every mtime.
+"this run wrote them" separates the two. The generator does not write
+unconditionally — `tom_d4rt_generator` 1.78.0 skips an output whose content is
+unchanged — so the driver first deletes every `*.b.dart` under `lib/`
+(`clearBridgeOutputs`): each output must then be written again by this run, and
+an idempotent regeneration still advances every mtime. A failed run leaves the
+bridges deleted; `git restore` brings back the committed ones.
 
 The tolerance is **two seconds, not one**: modification times are truncated to
 whole seconds (measured: a file written at `12:01:19.786` reads back as

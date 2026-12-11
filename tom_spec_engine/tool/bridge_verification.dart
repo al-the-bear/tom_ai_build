@@ -16,9 +16,12 @@
 /// enough: in a real checkout the previous run's bridges are already on disk,
 /// so a generation that quietly does nothing leaves files that exist, are
 /// non-empty, and are wrong. Only "this run wrote them" distinguishes the two.
-/// That check is sound because the generator's write is unconditional — it
-/// never skips a file whose content is unchanged — so a legitimate idempotent
-/// regeneration still advances every mtime.
+/// The generator does **not** write unconditionally: `tom_d4rt_generator`
+/// 1.78.0 skips an output whose content is unchanged, which would leave an
+/// honest regeneration's untouched files looking like a no-op. So the driver
+/// first deletes every bridge output ([clearBridgeOutputs]); each file the run
+/// names must then exist again, written by this run, and the mtime check keeps
+/// its meaning.
 library;
 
 import 'dart:io';
@@ -90,4 +93,22 @@ String? bridgeRegenerationFailure({
   }
 
   return null;
+}
+
+/// Deletes every bridge output under [projectRoot]'s `lib/` (`*.b.dart`), so
+/// that the generator writes each one again and [bridgeRegenerationFailure]
+/// can tell a file this run wrote from one a skipped write left behind.
+/// Answers the deleted paths. A failed run leaves them deleted: `git restore`
+/// brings back the committed bridges.
+List<String> clearBridgeOutputs(String projectRoot) {
+  final lib = Directory('$projectRoot/lib');
+  if (!lib.existsSync()) return const [];
+  final deleted = <String>[];
+  for (final f in lib.listSync(recursive: true).whereType<File>()) {
+    if (!f.path.endsWith('.b.dart')) continue;
+    f.deleteSync();
+    deleted.add(f.path);
+  }
+  deleted.sort();
+  return deleted;
 }

@@ -175,4 +175,26 @@ void main() {
       expect(failure, isNot(contains('untouched')));
     });
   });
+
+  group('clearBridgeOutputs', () {
+    test('deletes every *.b.dart under lib/ and nothing else', () {
+      Directory('${dir.path}/lib/src/bridges').createSync(recursive: true);
+      Directory('${dir.path}/tool').createSync();
+      write('lib/d4rt_bridges.b.dart', 'a');
+      write('lib/src/bridges/som_v0_bridges.b.dart', 'b');
+      write('lib/keep.dart', 'c');
+      write('tool/other.b.dart', 'd');
+      final deleted = clearBridgeOutputs(dir.path);
+      expect(deleted.map((p) => p.substring(dir.path.length)), [
+        '/lib/d4rt_bridges.b.dart',
+        '/lib/src/bridges/som_v0_bridges.b.dart',
+      ]);
+      expect(File('${dir.path}/lib/keep.dart').existsSync(), isTrue);
+      expect(File('${dir.path}/tool/other.b.dart').existsSync(), isTrue);
+    });
+
+    test('a project without lib/ clears nothing', () {
+      expect(clearBridgeOutputs(dir.path), isEmpty);
+    });
+  });
 }

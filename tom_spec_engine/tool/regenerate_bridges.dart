@@ -26,6 +26,11 @@ Future<void> main() async {
   print('Config: $configPath');
   print('');
 
+  // The generator skips an output whose content is unchanged, so the previous
+  // run's bridges are removed first: every output must be written again.
+  final cleared = clearBridgeOutputs(projectPath);
+  print('Cleared ${cleared.length} bridge output(s) before generating.');
+
   // Captured before generation so `bridgeRegenerationFailure` can tell a file
   // this run wrote from one left over from the last.
   final startedAt = DateTime.now();
