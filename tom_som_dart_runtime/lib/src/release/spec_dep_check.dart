@@ -17,7 +17,7 @@ import '../spec_model.dart';
 import 'spec_consolidate.dart' show kTakenItemStatuses;
 import 'spec_release.dart';
 import 'spec_release_checks.dart';
-import 'spec_sync_check.dart';
+import 'spec_diff.dart';
 
 /// The code of a double-check finding.
 enum SpecDepCheckCode {
@@ -484,15 +484,21 @@ class _DepCheck {
     return false;
   }
 
-  /// The interface values of [path] in [doc], or `null` when it holds none.
-  Map<String, String>? _values(SpecDocument? doc, String? path) {
-    if (doc == null || path == null) return null;
-    final v = sharedSectionValues(model, doc, path);
-    return v;
+  /// Whether the section at [path] differs between [a] and [b]: the semantic
+  /// diff ([specDiff], inline marks read accepted) restricted to [path]. Two
+  /// documents that do not form a set differ.
+  bool _differs(SpecDocument a, SpecDocument b, String path) {
+    try {
+      return !specDiff(
+        model,
+        from: {'integration': a},
+        to: {'integration': b},
+        path: path,
+      ).isEmpty;
+    } on SpecDiffRefusal {
+      return true;
+    }
   }
-
-  bool _same(Map<String, String> a, Map<String, String> b) =>
-      a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
 
   /// `null` when the body agrees with the section, else `(side, detail)`;
   /// also `null` when there is nothing to compare.
@@ -508,10 +514,8 @@ class _DepCheck {
     } on Object catch (e) {
       return ('unknown', 'the body is no interface extract that reads: $e');
     }
-    final bodyPath = '${header['path'] ?? d.interface}';
-    final current = _values(iis, d.interface) ?? const {};
-    final inBody = _values(body, bodyPath) ?? const {};
-    if (_same(current, inBody)) return null;
+    final path = '${header['path'] ?? d.interface}';
+    if (!_differs(body, iis!, path)) return null;
     final commit = header['commit'];
     final at = commit == null ? null : integrationAt['$commit'];
     if (at == null) {
@@ -521,9 +525,8 @@ class _DepCheck {
             'commit ${commit ?? '(none)'} was not given, so the side is unknown',
       );
     }
-    final then = _values(at, d.interface) ?? const {};
-    final ours = !_same(then, current);
-    final theirs = !_same(then, inBody);
+    final ours = _differs(at, iis!, path);
+    final theirs = _differs(at, body, path);
     final side = ours && theirs ? 'both' : (ours ? 'ours' : 'theirs');
     return (
       side,

@@ -38,57 +38,59 @@ COUNT	1
 CASE	13	depBodyDrift-ours
 F	depBodyDrift	DEP-1	-	tom_core/cand_algs-tenant-export	ours	IIS/externalInterfaces/EIE-INTE-LST-1 changed since the extract was taken; the body is to be refreshed (sent to the provider as a proposal)
 COUNT	1
-CASE	14	depBodyDrift-unknown-without-the-commit
+CASE	14	depBodyDrift-marks-read-accepted
+COUNT	0
+CASE	15	depBodyDrift-unknown-without-the-commit
 F	depBodyDrift	DEP-1	-	tom_core/cand_algs-tenant-export	unknown	the body differs from IIS/externalInterfaces/EIE-INTE-LST-1; the section at the extract's commit c0ffee1 was not given, so the side is unknown
 COUNT	1
-CASE	15	depAddedTodo
+CASE	16	depAddedTodo
 F	depAddedTodo	DEP-1	-	tom_core/m2	-	a member of the generated group tom_core/grp that no entry lists
 COUNT	1
-CASE	16	depAddedTodo-every-member-listed
+CASE	17	depAddedTodo-every-member-listed
 COUNT	0
-CASE	17	depNotAvailable-without-gate
+CASE	18	depNotAvailable-without-gate
 F	depNotAvailable	DEP-1	-	-	-	CHI-ITEM-1 needs it; it is neither available nor planned available by the release (2027-04-30)
 COUNT	1
-CASE	18	depNotAvailable-planned-by-the-release
+CASE	19	depNotAvailable-planned-by-the-release
 COUNT	0
-CASE	19	depNotAvailable-gate-G3.2-proposed
+CASE	20	depNotAvailable-gate-G3.2-proposed
 F	depNotAvailable	DEP-1	-	-	-	CHI-ITEM-1 needs it agreed before phase 4; at G3.2 no todo it filed is agreed or accepted
 COUNT	1
-CASE	20	depNotAvailable-gate-G3.2-accepted
+CASE	21	depNotAvailable-gate-G3.2-accepted
 COUNT	0
-CASE	21	depNotAvailable-gate-G6.2-accepted
+CASE	22	depNotAvailable-gate-G6.2-accepted
 F	depNotAvailable	DEP-1	-	-	-	CHI-ITEM-1 needs it available before phase 7; at G6.2 not every todo it filed is completed
 COUNT	1
-CASE	22	depNotAvailable-gate-G3.1-proposed
+CASE	23	depNotAvailable-gate-G3.1-proposed
 COUNT	0
-CASE	23	depUnneeded
+CASE	24	depUnneeded
 F	depUnneeded	DEP-1	-	-	-	no change item, feature or stage needs the dependency change any more
 COUNT	1
-CASE	24	depUnneeded-a-stage-needs-it
+CASE	25	depUnneeded-a-stage-needs-it
 COUNT	0
-CASE	25	depMissing
+CASE	26	depMissing
 F	depMissing	IIS/externalInterfaces/EIE-INTE-LST-2	-	-	-	the interface uses PRV-PROV-1 and has no dependency change; file one, or record that the provider offers it as is
 F	depMissing	IIS/externalInterfaces/EIE-INTE-LST-3	-	-	-	the interface names the provider PRV-PROV-7, which the PRM's providers do not have
 COUNT	2
-CASE	26	depRefDeleted
+CASE	27	depRefDeleted
 F	depRefDeleted	DEP-1	-	tom_core/cand_algs-tenant-export	-	the generated todo tom_core/cand_algs-tenant-export resolves to a deleted record
 F	depNotFiled	DEP-1	-	-	-	none of its generated todos (tom_core/cand_algs-tenant-export) resolves to a live record
 COUNT	2
-CASE	27	ciNoTodo
+CASE	28	ciNoTodo
 F	ciNoTodo	-	CHI-ITEM-3	-	-	the item names no todo
 F	ciNoTodo	-	CHI-ITEM-6	tom_uam/gone	-	its todo tom_uam/gone does not resolve to a live record
 COUNT	2
-CASE	28	ciTodoNotInSet
+CASE	29	ciTodoNotInSet
 F	ciTodoNotInSet	-	CHI-ITEM-9	tom_uam/ci9	-	its change_item names CHI-ITEM-9, which the change set does not have
 F	ciTodoNotInSet	-	CHI-ITEM-4	tom_uam/ci4	-	its change_item names CHI-ITEM-4, which is moved
 COUNT	2
-CASE	29	ciStateMismatch
+CASE	30	ciStateMismatch
 F	ciStateMismatch	-	CHI-ITEM-3	tom_uam/ci3	-	the item is taken, its todo is cancelled
 F	ciStateMismatch	-	CHI-ITEM-5	tom_uam/ci5	-	the item is delivered, its todo is in-progress
 COUNT	2
-CASE	30	ciTwoTodos
+CASE	31	ciTwoTodos
 F	ciTwoTodos	-	CHI-ITEM-1	-	-	named by tom_uam/ci1, tom_uam/ci1b
 COUNT	1
-CASE	31	todoFileUnreadable
+CASE	32	todoFileUnreadable
 F	todoFileUnreadable	-	-	tom_core/todos.tom_core.todo.yaml	-	the todo file tom_core/todos.tom_core.todo.yaml does not parse; its todos are not checked
 COUNT	1

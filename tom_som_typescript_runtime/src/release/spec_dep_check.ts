@@ -19,7 +19,7 @@ import { SpecModel } from '../spec_model';
 import { K_TAKEN_ITEM_STATUSES } from './spec_consolidate';
 import { SpecDependencyChange, SpecGeneratedTodo, SpecRelease } from './spec_release';
 import { K_LEFT_ITEM_STATUSES, dependencyChangeAvailable, releaseRegistryIds } from './spec_release_checks';
-import { sharedSectionValues } from './spec_sync_check';
+import { SpecDiffRefusal, specDiff } from './spec_diff';
 
 /** The code of a double-check finding. */
 export const SpecDepCheckCode = {
@@ -379,15 +379,22 @@ class _DepCheck {
     return false;
   }
 
-  private values(doc: SpecDocument | null, path: string | null): Map<string, string> {
-    if (doc === null || path === null) return new Map();
-    return sharedSectionValues(this.model, doc, path);
-  }
-
-  private same(a: Map<string, string>, b: Map<string, string>): boolean {
-    if (a.size !== b.size) return false;
-    for (const [k, v] of a) if (b.get(k) !== v) return false;
-    return true;
+  /**
+   * Whether the section at `path` differs between `a` and `b`: the semantic
+   * diff (`specDiff`, inline marks read accepted) restricted to `path`. Two
+   * documents that do not form a set differ.
+   */
+  private differs(a: SpecDocument, b: SpecDocument, path: string): boolean {
+    try {
+      return !specDiff(this.model, {
+        from: new Map([['integration', a]]),
+        to: new Map([['integration', b]]),
+        path,
+      }).isEmpty;
+    } catch (e) {
+      if (e instanceof SpecDiffRefusal) return true;
+      throw e;
+    }
   }
 
   private driftOf(d: SpecDependencyChange, t: SpecDepTodo): [string, string] | null {
@@ -400,10 +407,8 @@ class _DepCheck {
     } catch (e) {
       return ['unknown', `the body is no interface extract that reads: ${e instanceof Error ? e.message : String(e)}`];
     }
-    const bodyPath = header.get('path') ?? d.interface;
-    const current = this.values(this.iis, d.interface);
-    const inBody = this.values(body, bodyPath ?? null);
-    if (this.same(current, inBody)) return null;
+    const path = header.get('path') ?? d.interface ?? '';
+    if (!this.differs(body, this.iis, path)) return null;
     const commit = header.get('commit') ?? null;
     const at = commit === null ? undefined : this.integrationAt.get(commit);
     if (at === undefined) {
@@ -412,9 +417,8 @@ class _DepCheck {
         `the body differs from ${d.interface}; the section at the extract's commit ${commit ?? '(none)'} was not given, so the side is unknown`,
       ];
     }
-    const then = this.values(at, d.interface);
-    const ours = !this.same(then, current);
-    const theirs = !this.same(then, inBody);
+    const ours = this.differs(at, this.iis, path);
+    const theirs = this.differs(at, body, path);
     const side = ours && theirs ? 'both' : ours ? 'ours' : 'theirs';
     const detail =
       side === 'ours'

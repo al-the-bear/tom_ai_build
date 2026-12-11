@@ -515,6 +515,19 @@ List<Map<String, Object?>> depCheckCaseInputs() {
       },
     ),
     _case(
+      'depBodyDrift-marks-read-accepted',
+      edits: [
+        ..._baseEdits(),
+        {
+          'op': 'content',
+          'document': _iis,
+          'path': '$_iisItem/content',
+          'value': 'The tenant export endpoint{++, paged++}.',
+        },
+      ],
+      todos: _baseTodos(candidate: _candidate(body: providerEdited)),
+    ),
+    _case(
       'depBodyDrift-unknown-without-the-commit',
       edits: [..._baseEdits(), editIis],
       todos: _baseTodos(candidate: _candidate(body: asFiled)),

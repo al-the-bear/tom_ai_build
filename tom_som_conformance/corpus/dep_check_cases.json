@@ -2047,6 +2047,144 @@
       }
     },
     {
+      "name": "depBodyDrift-marks-read-accepted",
+      "documents": [
+        "release/release.sbp.tomspecs.yaml",
+        "release/release.prm.tomspecs.yaml",
+        "dep_check/dep_check.iis.tomspecs.yaml"
+      ],
+      "edits": [
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-1/content",
+          "field": "todo",
+          "value": "tom_uam/ci1"
+        },
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-2/content",
+          "field": "todo",
+          "value": "tom_uam/ci2"
+        },
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-3/content",
+          "field": "todo",
+          "value": "tom_uam/ci3"
+        },
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-5/content",
+          "field": "todo",
+          "value": "tom_uam/ci5"
+        },
+        {
+          "op": "formField",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-6/content",
+          "field": "todo",
+          "value": "tom_uam/ci6"
+        },
+        {
+          "op": "embedded",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/dependencyChanges/content",
+          "value": [
+            {
+              "id": "DEP-1",
+              "title": "Tenant export API in tom_core",
+              "description": "The export endpoint the tenant export calls.",
+              "status": "in-progress",
+              "due": "2027-03-15",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-1",
+                "form": "candidate",
+                "interface": "IIS/externalInterfaces/EIE-INTE-LST-1",
+                "neededBy": {
+                  "changeItems": [
+                    "CHI-ITEM-1"
+                  ],
+                  "features": [
+                    "FPE-ITEM-1"
+                  ],
+                  "byContract": "phase4"
+                },
+                "changeItems": [
+                  "tom_uam@1.1.0#CHI-ITEM-1"
+                ],
+                "generated": [
+                  {
+                    "todo": "tom_core/cand_algs-tenant-export",
+                    "flow": "candidate@tom_core",
+                    "status": "completed"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "content",
+          "document": "dep_check.iis.tomspecs.yaml",
+          "path": "IIS/externalInterfaces/EIE-INTE-LST-1/content",
+          "value": "The tenant export endpoint{++, paged++}."
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_core/cand_algs-tenant-export",
+          "status": "completed",
+          "source": "tomspecs:tom_uam/releases/1.1.0/release.prm.tomspecs.yaml#DEP-1",
+          "body": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nfragment:\n  mediaType: application/vnd.tom.tomspecs.fragment+yaml\n  source: \"dep_check/dep_check.iis.tomspecs.yaml\"\n  path: \"IIS/externalInterfaces/EIE-INTE-LST-1\"\n  commit: \"c0ffee1\"\ndocument:\n  IIS D07IntegrationInterfaceSpecification:\n    EXIN externalInterfaces:\n      EIE-INTE-LST interfaces:\n        EIE-INTE-1:\n          content: |2-\n            The tenant export endpoint, paged.\n          EIE-IDEN identificationContent:\n            externalSystem: |2-\n              Tom Core export API\n            provider: |2-\n              PRV-PROV-1\n",
+          "body_type": "application/vnd.tom.tomspecs.fragment+yaml",
+          "processes": [
+            {
+              "process": "candidate",
+              "status": "accepted"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/ci1",
+          "status": "in-progress",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-1"
+        },
+        {
+          "ref": "tom_uam/ci2",
+          "status": "in-progress",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-2"
+        },
+        {
+          "ref": "tom_uam/ci3",
+          "status": "not-started",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-3"
+        },
+        {
+          "ref": "tom_uam/ci5",
+          "status": "completed",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-5"
+        },
+        {
+          "ref": "tom_uam/ci6",
+          "status": "not-started",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-6"
+        }
+      ],
+      "options": {
+        "prmFile": "release.prm.tomspecs.yaml"
+      },
+      "expect": {
+        "findings": []
+      }
+    },
+    {
       "name": "depBodyDrift-unknown-without-the-commit",
       "documents": [
         "release/release.sbp.tomspecs.yaml",
