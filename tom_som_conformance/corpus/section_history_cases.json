@@ -516,7 +516,7 @@
         "refused": {
           "code": "reportInvalid",
           "concerns": "broken/schema.change-report.md",
-          "message": "broken/schema.change-report.md: its CHANGES block fails change-report/1.0 at $.kind: Value must be one of [\"round\",\"base-to-release\"]."
+          "message": "broken/schema.change-report.md: its CHANGES block fails change-report/1.1 at $.kind: Value must be one of [\"round\",\"base-to-release\"]."
         },
         "report": null
       }

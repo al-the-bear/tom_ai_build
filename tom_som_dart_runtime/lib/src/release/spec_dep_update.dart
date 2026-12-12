@@ -23,6 +23,7 @@ import '../spec_model.dart';
 import 'spec_dep_check.dart';
 import 'spec_release.dart';
 import 'spec_release_checks.dart';
+import 'spec_version_compare.dart' show SpecEmbeddedChange, diffEmbeddedValues;
 
 /// The plan's format id and version.
 const String kDepUpdatePlanFormat = 'dependency-update-plan';
@@ -47,6 +48,49 @@ const List<Map<String, Object?>> kDepUpdateOnEvent = [
   {'when': 'flow', 'action': 'dependency_update'},
   {'when': 'member_added', 'action': 'dependency_update'},
 ];
+
+/// The media type of the release document's dependency changes (`DEPCH`).
+const String kDepChangesMediaType =
+    'application/vnd.tom.tomspecs.dependency-changes+yaml';
+
+/// The places of a dependency change entry the dependency update writes on
+/// its own (planning state, dependency change 1.2), as JSON Pointers into the
+/// entry. A change confined to them is a planning write, never a change of
+/// the specification ([specPlanningWrites]).
+const List<String> kDepPlanningPlaces = [
+  '/spec/generated',
+  '/spec/state',
+  '/spec/plannedAvailability',
+  '/spec/providerRelease',
+  '/spec/providerReleaseStatus',
+];
+
+/// The planning writes among [changes], the changes of an embedded value of
+/// the content [def] ([diffEmbeddedValues]): by index, the changes of every
+/// entry of the dependency changes (media type [kDepChangesMediaType]) whose
+/// changes are all at or below a [kDepPlanningPlaces] place — the entry's
+/// other fields unchanged. An entry added or removed whole, or one with any
+/// other change, contributes none. Empty for any other value.
+Set<int> specPlanningWrites(
+  SpecEmbeddedContent? def,
+  List<SpecEmbeddedChange> changes,
+) {
+  if (def == null || def.mediaType != kDepChangesMediaType) return const {};
+  bool atPlace(String pointer) =>
+      kDepPlanningPlaces.any((p) => pointer == p || pointer.startsWith('$p/'));
+  final byEntry = <String, List<int>>{};
+  final mixed = <String>{};
+  for (var i = 0; i < changes.length; i++) {
+    final key = changes[i].key;
+    if (key == null) continue;
+    byEntry.putIfAbsent(key, () => []).add(i);
+    if (!atPlace(changes[i].pointer)) mixed.add(key);
+  }
+  return {
+    for (final MapEntry(:key, :value) in byEntry.entries)
+      if (!mixed.contains(key)) ...value,
+  };
+}
 
 /// The entry states (`spec.state`, dependency change 1.2), in the order the
 /// update derives them.

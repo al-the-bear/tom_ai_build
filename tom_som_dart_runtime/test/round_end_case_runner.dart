@@ -59,7 +59,8 @@ import 'dart:convert';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
 import 'change_mark_case_runner.dart';
-import 'release_case_runner.dart' show releasePrmFile;
+import 'release_case_runner.dart'
+    show releaseBaseDependencyChanges, releasePrmFile;
 
 /// The description of `round_end_cases.json`.
 const roundEndCasesDescription =
@@ -133,6 +134,45 @@ List<Map<String, Object?>> _tasks(
   edit(tasks);
   return tasks;
 }
+
+/// The release document's dependency changes: the release tier's DEP-1,
+/// [dep1] applied to a copy, and, with [dep2], a second entry DEP-2 (the
+/// same, keyed `DEP-2`) with [dep2] applied.
+List<Map<String, Object?>> _depch({
+  void Function(Map<String, Object?> spec)? dep1,
+  void Function(Map<String, Object?> spec)? dep2,
+  bool withDep2 = false,
+}) {
+  Map<String, Object?> entry(
+    String id,
+    void Function(Map<String, Object?>)? f,
+  ) {
+    final e =
+        jsonDecode(jsonEncode(releaseBaseDependencyChanges.first))
+            as Map<String, Object?>;
+    e['id'] = id;
+    f?.call(e['spec'] as Map<String, Object?>);
+    return e;
+  }
+
+  return [
+    entry('DEP-1', dep1),
+    if (withDep2 || dep2 != null) entry('DEP-2', dep2),
+  ];
+}
+
+/// The planning state the dependency update writes into DEP-1: its filed
+/// todo's status, the entry's state and its planned availability.
+void _planned(Map<String, Object?> spec) {
+  ((spec['generated'] as List).first as Map)['status'] = 'in-progress';
+  spec['state'] = 'in-work';
+  spec['plannedAvailability'] = '2027-03-20';
+}
+
+Map<String, Object?> _prmDoc(List<Map<String, Object?>> deps) =>
+    _doc('release.prm.tomspecs.yaml', [
+      _e('embedded', 'PRM/dependencyChanges/content', {'value': deps}),
+    ], releasePrmFile);
 
 /// Every case's inputs, in order.
 List<Map<String, Object?>> roundEndCaseInputs() {
@@ -462,6 +502,54 @@ List<Map<String, Object?>> roundEndCaseInputs() {
       ],
     ),
 
+    // --- the dependency update's planning writes ----------------------
+    round(
+      'planning-writes-only',
+      from: [_doc('a.sbp.tomspecs.yaml'), _prmDoc(_depch())],
+      to: [
+        _doc('a.sbp.tomspecs.yaml'),
+        _prmDoc(_depch(dep1: _planned)),
+      ],
+    ),
+    round(
+      'planning-write-beside-an-unmarked-change',
+      from: [_doc('a.sbp.tomspecs.yaml'), _prmDoc(_depch())],
+      to: [
+        _doc('a.sbp.tomspecs.yaml', [
+          _ff('$_fre-2/content', 'statement', 'Delegation expiry by hand'),
+        ]),
+        _prmDoc(_depch(dep1: _planned)),
+      ],
+    ),
+    round(
+      'planning-places-of-an-entry-whose-interface-changed',
+      from: [_doc('a.sbp.tomspecs.yaml'), _prmDoc(_depch())],
+      to: [
+        _doc('a.sbp.tomspecs.yaml'),
+        _prmDoc(
+          _depch(
+            dep1: (spec) {
+              _planned(spec);
+              spec['interface'] = 'SBP/EXTINT-ITEM-LST-2';
+            },
+          ),
+        ),
+      ],
+    ),
+    round(
+      'planning-writes-beside-another-entrys-change',
+      from: [_doc('a.sbp.tomspecs.yaml'), _prmDoc(_depch(withDep2: true))],
+      to: [
+        _doc('a.sbp.tomspecs.yaml'),
+        _prmDoc(
+          _depch(
+            dep1: _planned,
+            dep2: (spec) => spec['interface'] = 'SBP/EXTINT-ITEM-LST-2',
+          ),
+        ),
+      ],
+    ),
+
     // --- refusals ------------------------------------------------------
     round(
       'refused-prm-invalid',
@@ -667,7 +755,7 @@ void _embedded(StringBuffer b, Object? list) {
     b.writeln(
       'EMBEDDED\t${e['kind']}\t${_opt(e['key'])}\t${_opt(e['address'])}\t'
       '${_esc(e['pointer'] as String)}\t${_json(e['old'])}\t'
-      '${_json(e['new'])}',
+      '${_json(e['new'])}${e['planning'] == true ? '\tplanning' : ''}',
     );
   }
 }
@@ -681,7 +769,8 @@ void _embedded(StringBuffer b, Object? list) {
 ///
 /// - `VIEW text release original` per row of a `views` case;
 /// - `EMBEDDED kind key address pointer old new` per embedded change (of an
-///   `embeddedDiff` case, and under the change it belongs to);
+///   `embeddedDiff` case, and under the change it belongs to), `planning`
+///   after it for a planning write;
 /// - `CHANGE kind what path fromPath field section sectionId old new` per
 ///   change of a `compare` case, then `RENAMED from to` per renamed item;
 /// - `REFUSED code concerns message` (or `REFUSED -`), `SET json` for a
@@ -690,7 +779,8 @@ void _embedded(StringBuffer b, Object? list) {
 ///   path fromPath field section chain sectionId items unattributed old new`
 ///   per change (its `EMBEDDED` lines after it), `SECTION number document
 ///   path chain changes`, `START number text` and `NOW number text`,
-///   `REMOVED file path field` per value whose marks were removed,
+///   `PLANNING document path address pointer kind old new` per planning
+///   write, `REMOVED file path field` per value whose marks were removed,
 ///   `DOCUMENT name yaml` per cleaned document, `REPORT text`.
 String roundEndLog(List<Map<String, dynamic>> cases) {
   final b = StringBuffer()
@@ -777,6 +867,14 @@ String roundEndLog(List<Map<String, dynamic>> cases) {
           if (s['now'] != null) {
             b.writeln('NOW\t${s['number']}\t${_esc(s['now'] as String)}');
           }
+        }
+        for (final w
+            in ((res['planningWrites'] as List?) ?? const []).cast<Map>()) {
+          b.writeln(
+            'PLANNING\t${w['document']}\t${_esc(w['path'] as String)}\t'
+            '${_opt(w['address'])}\t${_esc(w['pointer'] as String)}\t'
+            '${w['kind']}\t${_json(w['old'])}\t${_json(w['new'])}',
+          );
         }
         for (final MapEntry(:key, :value) in (res['removed'] as Map).entries) {
           for (final m in (value as List).cast<Map>()) {

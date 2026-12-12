@@ -3,7 +3,7 @@
 /// format, `tom_specs_change_report.md`).
 ///
 /// [SpecChangeReport.read] reads a round report: its embedded section
-/// (checked against `change-report/1.0`) and its changed sections as they
+/// (checked against `change-report/1.1`) and its changed sections as they
 /// stood and stand. [sectionHistory] takes the reports of one release, in
 /// round order, follows one section through them — by its path, and once
 /// known by its section-id chain, which a move keeps and whose renames the
@@ -140,6 +140,14 @@ class SpecChangeReport {
     for (final c in data['changes'] as List) (c as Map).cast<String, Object?>(),
   ];
 
+  /// The dependency update's planning writes (`$defs/planningWrite`,
+  /// `change-report.schema.json` 1.1), in the report's order; empty for a
+  /// report that lists none (every 1.0 report).
+  List<Map<String, Object?>> get planningWrites => [
+    for (final w in (data['planningWrites'] as List?) ?? const [])
+      (w as Map).cast<String, Object?>(),
+  ];
+
   static final RegExp _changesHeading = RegExp(r'^## <!--\[CHANGES\]-->');
   static final RegExp _sectionHeading = RegExp(
     r'^### <!--\[CS-([0-9]+)\]--> (.*)$',
@@ -149,7 +157,7 @@ class SpecChangeReport {
   );
   static final RegExp _fence = RegExp(r'^(`{3,})([A-Za-z]*)$');
 
-  /// Reads the change report [markdown] (`change-report/1.0`), called
+  /// Reads the change report [markdown] (`change-report/1.0` or `1.2`), called
   /// [name]. Its embedded section is checked against
   /// `change-report.schema.json`, found by [schemas] (default: the bundled
   /// copies). Throws a [SpecSectionHistoryRefusal] (`reportInvalid`).
@@ -264,7 +272,7 @@ class SpecChangeReport {
     if (result.errors.isNotEmpty) {
       final e = result.errors.first;
       throw invalid(
-        'its CHANGES block fails change-report/1.0 at '
+        'its CHANGES block fails change-report/1.1 at '
         '${e.path.isEmpty ? '/' : e.path}: ${e.message}',
       );
     }

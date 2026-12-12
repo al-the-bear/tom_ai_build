@@ -380,6 +380,52 @@ void main() {
     expect(embedded['new'], 'blocked');
   });
 
+  test("the dependency update's planning writes are listed apart, never "
+      'unattributed (change-report/1.2)', () async {
+    writeRelease();
+    put('tom_uam.dep.tomspecs.yaml', _prm(), _prmRoot);
+    _git(repo, ['add', '-A']);
+    _git(repo, ['commit', '-q', '-m', 'round start']);
+    final from = start();
+    final doc = _read('$docs/tom_uam.dep.tomspecs.yaml', _prmRoot);
+    const path = 'PRM/dependencyChanges/content';
+    final deps = jsonDecode(jsonEncode(doc.embedded(path))) as List;
+    final spec = (deps.first as Map)['spec'] as Map;
+    ((spec['generated'] as List).first as Map)['status'] = 'in-progress';
+    spec['state'] = 'in-work';
+    spec['plannedAvailability'] = '2027-03-20';
+    // Written as the dependency update writes it: no mark.
+    doc.setEmbedded(path, deps, model: somSpecModel);
+    put('tom_uam.dep.tomspecs.yaml', doc, _prmRoot);
+
+    final (code, out, err) = await run(args(from));
+    expect(code, 0, reason: '$out$err');
+    final report = File(reportFile()).readAsStringSync();
+    expect(report, startsWith('<!-- docspec: change-report/1.2 -->\n'));
+    expect(
+      DocSpecsValidator(
+        DocSpecsSchema.fromYamlText(
+          tomSpecsBundledDocSpecsSchemas['change-report/1.2']!,
+        ),
+        schemas: tomSpecsSchemaResolver(),
+      ).validateMarkdown(report),
+      isEmpty,
+    );
+    expect(report, contains('## <!--[PLANNING]--> Planning Writes'));
+    final d = data(report);
+    expect(d['changes'], isEmpty);
+    expect(d['summary'], {
+      'changes': 0,
+      'sections': 0,
+      'unattributed': 0,
+      'planningWrites': 3,
+    });
+    expect(
+      [for (final w in (d['planningWrites'] as List).cast<Map>()) w['pointer']],
+      ['/spec/generated', '/spec/state', '/spec/plannedAvailability'],
+    );
+  });
+
   test('fragments are compared assembled and written back to their own '
       'files', () async {
     writeRelease(fragments: true);

@@ -34,6 +34,20 @@
   port.
 - `dependencyChangeAvailable` reads the planned availability from
   `spec.plannedAvailability`, else the entry's `due`.
+- The round end lists the dependency update's planning writes apart
+  (`tom_specs_change_report.md`, planning writes): a change of a `DEPCH`
+  entry confined to `spec.generated`, `spec.state`,
+  `spec.plannedAvailability`, `spec.providerRelease` and
+  `spec.providerReleaseStatus` (`specPlanningWrites`, `kDepPlanningPlaces`)
+  is never unattributed. `roundEnd` and `baseToReleaseReport` answer them as
+  `SpecRoundEnd.planningWrites` (`SpecPlanningWrite`); a value holding only
+  them is no change, one holding others too marks them `planning`. A report
+  listing them declares `change-report/1.2` (`kChangeReportPlanningDocSpec`)
+  with the section `PLANNING` and the data's `planningWrites`; the embedded
+  section is read against JSON Schema `change-report/1.1`
+  (`kChangeReportSchemaId`, bundled beside 1.0), under which every 1.0 value
+  is valid. `SpecChangeReport.planningWrites` reads them back; the release
+  report's index counts them per file.
 - The model 1.23.1: an external interface names its provider (`EIE-IDEN`
   `provider`, `providerOffersAsIs`). The runtime is released past the model
   (a new API needs no model change), so `tomspecs :som-generate` leaves its

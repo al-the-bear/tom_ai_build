@@ -448,7 +448,11 @@ At the end of every review round:
    changed section as original and with all its markers, heading change ids
    included, plus the round's start and end commits;
 2. a change found **without a mark** is recorded as unattributed in the report;
-   the round does not stop, and the gate lists it as a finding;
+   the round does not stop, and the gate lists it as a finding. The planning
+   status the dependency update writes into the `PRM` (RCY-DEP-UPD) is no
+   such change: the report lists it in a section of its own, **Planning
+   Writes**, apart from the specification's changes, and never as
+   unattributed;
 3. then **every inline change mark is removed**, and the documents are written
    back.
 
@@ -477,7 +481,9 @@ At the release, its **change report** is written into `change_report/`:
 - the **base-to-release report**: the semantic difference between the base
   folder and the released folder, every changed section original and final
   with its heading change ids, and a check that every change in it is covered
-  by some round report;
+  by some round report; the dependency update's planning writes since the
+  base are listed apart, as in a round report, and are never an escaped
+  change;
 - a part for the generated artefacts: the comparison of the CodeSpecs extracts
   per area, and the differences of IR, code and tests between the base tag and
   the release;
@@ -905,7 +911,10 @@ and then:
 - **writes on its own** what is planning status only and changes no statement
   of the specification about the system: the entries' states and expected
   availability, and the provider's release, in the fields named above. These
-  writes are not change marks; the round report lists them apart;
+  writes are not change marks; the round report lists them in its section
+  **Planning Writes**, apart from the specification's changes and never
+  unattributed, and the release report carries them through
+  ([tom_specs_change_report.md](tom_specs_change_report.md), planning writes);
 - **derives, never stores**, what follows from them: a feature becomes
   **takeable** when every dependency change it needs is agreed, and a stage is
   **ready** when every feature of it is takeable. The update shows them in its

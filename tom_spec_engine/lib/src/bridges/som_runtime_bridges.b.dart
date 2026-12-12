@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 58 files
-// Generated: 2026-12-12T11:22:25.252905 by tom_d4rt_generator 1.78.0
+// Generated: 2026-12-12T11:55:32.296279 by tom_d4rt_generator 1.78.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -365,6 +365,7 @@ class SomRuntimeBridge {
       _createSpecRoundChangeBridge(),
       _createSpecRoundSectionBridge(),
       _createSpecRemovedMarksBridge(),
+      _createSpecPlanningWriteBridge(),
       _createSpecRoundEndBridge(),
       _createSpecSectionHistoryRefusalBridge(),
       _createSpecChangeReportSectionBridge(),
@@ -687,6 +688,7 @@ class SomRuntimeBridge {
       'SpecRoundChange': _createSpecRoundChangeBridge,
       'SpecRoundSection': _createSpecRoundSectionBridge,
       'SpecRemovedMarks': _createSpecRemovedMarksBridge,
+      'SpecPlanningWrite': _createSpecPlanningWriteBridge,
       'SpecRoundEnd': _createSpecRoundEndBridge,
       'SpecSectionHistoryRefusal': _createSpecSectionHistoryRefusalBridge,
       'SpecChangeReportSection': _createSpecChangeReportSectionBridge,
@@ -1008,6 +1010,7 @@ class SomRuntimeBridge {
       'SpecRoundChange': $tom_som_dart_runtime_17.SpecRoundChange,
       'SpecRoundSection': $tom_som_dart_runtime_17.SpecRoundSection,
       'SpecRemovedMarks': $tom_som_dart_runtime_17.SpecRemovedMarks,
+      'SpecPlanningWrite': $tom_som_dart_runtime_17.SpecPlanningWrite,
       'SpecRoundEnd': $tom_som_dart_runtime_17.SpecRoundEnd,
       'SpecSectionHistoryRefusal': $tom_som_dart_runtime_18.SpecSectionHistoryRefusal,
       'SpecChangeReportSection': $tom_som_dart_runtime_18.SpecChangeReportSection,
@@ -1330,6 +1333,7 @@ class SomRuntimeBridge {
       'SpecRoundChange': 'package:tom_som_dart_runtime/src/release/spec_round_end.dart',
       'SpecRoundSection': 'package:tom_som_dart_runtime/src/release/spec_round_end.dart',
       'SpecRemovedMarks': 'package:tom_som_dart_runtime/src/release/spec_round_end.dart',
+      'SpecPlanningWrite': 'package:tom_som_dart_runtime/src/release/spec_round_end.dart',
       'SpecRoundEnd': 'package:tom_som_dart_runtime/src/release/spec_round_end.dart',
       'SpecSectionHistoryRefusal': 'package:tom_som_dart_runtime/src/release/spec_section_history.dart',
       'SpecChangeReportSection': 'package:tom_som_dart_runtime/src/release/spec_section_history.dart',
@@ -2276,6 +2280,20 @@ class SomRuntimeBridge {
     }
     if (include == null || include('package:tom_som_dart_runtime/src/release/spec_dep_update.dart')) {
     try {
+      interpreter.registerGlobalVariable('kDepChangesMediaType', $tom_som_dart_runtime_8.kDepChangesMediaType, importPath, sourceUri: 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart');
+    } catch (e) {
+      errors.add('Failed to register variable "kDepChangesMediaType": $e');
+    }
+    }
+    if (include == null || include('package:tom_som_dart_runtime/src/release/spec_dep_update.dart')) {
+    try {
+      interpreter.registerGlobalVariable('kDepPlanningPlaces', $tom_som_dart_runtime_8.kDepPlanningPlaces, importPath, sourceUri: 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart');
+    } catch (e) {
+      errors.add('Failed to register variable "kDepPlanningPlaces": $e');
+    }
+    }
+    if (include == null || include('package:tom_som_dart_runtime/src/release/spec_dep_update.dart')) {
+    try {
       interpreter.registerGlobalVariable('kDepEntryStates', $tom_som_dart_runtime_8.kDepEntryStates, importPath, sourceUri: 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart');
     } catch (e) {
       errors.add('Failed to register variable "kDepEntryStates": $e');
@@ -2496,6 +2514,13 @@ class SomRuntimeBridge {
       interpreter.registerGlobalVariable('kChangeReportDocSpec', $tom_som_dart_runtime_17.kChangeReportDocSpec, importPath, sourceUri: 'package:tom_som_dart_runtime/src/release/spec_round_end.dart');
     } catch (e) {
       errors.add('Failed to register variable "kChangeReportDocSpec": $e');
+    }
+    }
+    if (include == null || include('package:tom_som_dart_runtime/src/release/spec_round_end.dart')) {
+    try {
+      interpreter.registerGlobalVariable('kChangeReportPlanningDocSpec', $tom_som_dart_runtime_17.kChangeReportPlanningDocSpec, importPath, sourceUri: 'package:tom_som_dart_runtime/src/release/spec_round_end.dart');
+    } catch (e) {
+      errors.add('Failed to register variable "kChangeReportPlanningDocSpec": $e');
     }
     }
     if (include == null || include('package:tom_som_dart_runtime/src/release/spec_round_end.dart')) {
@@ -3318,6 +3343,15 @@ class SomRuntimeBridge {
             : const <String, $tom_som_dart_runtime_28.SpecDocument>{};
         return $tom_som_dart_runtime_7.checkDependencies(release, todos: todos, unreadable: unreadable, otherReleases: otherReleases, excusedEntries: excusedEntries, gate: gate, prmFile: prmFile, integrationAt: integrationAt);
       },
+      'specPlanningWrites': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 2, 'specPlanningWrites');
+        final def = D4.getRequiredArg<$tom_som_dart_runtime_36.SpecEmbeddedContent?>(positional, 0, 'def', 'specPlanningWrites');
+        if (positional.length <= 1) {
+          throw ArgumentError('specPlanningWrites: Missing required argument "changes" at position 1');
+        }
+        final changes = D4.coerceList<$tom_som_dart_runtime_20.SpecEmbeddedChange>(positional[1], 'changes');
+        return $tom_som_dart_runtime_8.specPlanningWrites(def, changes);
+      },
       'depUpdateIdStem': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'depUpdateIdStem');
         final release = D4.getRequiredArg<$tom_som_dart_runtime_12.SpecRelease>(positional, 0, 'release', 'depUpdateIdStem');
@@ -4090,6 +4124,7 @@ class SomRuntimeBridge {
       'consolidate': 'package:tom_som_dart_runtime/src/release/spec_consolidate.dart',
       'phaseAfterGate': 'package:tom_som_dart_runtime/src/release/spec_dep_check.dart',
       'checkDependencies': 'package:tom_som_dart_runtime/src/release/spec_dep_check.dart',
+      'specPlanningWrites': 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart',
       'depUpdateIdStem': 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart',
       'planDependencyUpdate': 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart',
       'applyDependencyUpdate': 'package:tom_som_dart_runtime/src/release/spec_dep_update.dart',
@@ -4282,6 +4317,7 @@ class SomRuntimeBridge {
       'consolidate': 'SpecConsolidation consolidate(List<SpecRelease> releases)',
       'phaseAfterGate': 'int? phaseAfterGate(String gate)',
       'checkDependencies': 'SpecDepCheckResult checkDependencies(SpecRelease release, {required List<SpecDepTodo> todos, List<String> unreadable = const [], List<SpecRelease> otherReleases = const [], Set<String> excusedEntries = const {}, String? gate, String? prmFile, Map<String, SpecDocument> integrationAt = const {}})',
+      'specPlanningWrites': 'Set<int> specPlanningWrites(SpecEmbeddedContent? def, List<SpecEmbeddedChange> changes)',
       'depUpdateIdStem': 'String depUpdateIdStem(SpecRelease release)',
       'planDependencyUpdate': 'SpecDepUpdateResult planDependencyUpdate(SpecRelease release, {required List<SpecDepTodo> todos, required String ownerQuest, required String prmSource, Map<String, String> interfaceBodies = const {}, Map<String, String> providerReleases = const {}, Map<String, String> phaseDates = const {}, List<String> unreadable = const [], List<SpecRelease> otherReleases = const [], Set<String> excusedEntries = const {}, String? gate, Map<String, SpecDocument> integrationAt = const {}})',
       'applyDependencyUpdate': 'SpecDepUpdateResult applyDependencyUpdate(SpecRelease release, Map<String, Object?> applied, {required List<SpecDepTodo> todos, required String ownerQuest, required String prmSource, Map<String, String> interfaceBodies = const {}, Map<String, String> providerReleases = const {}, Map<String, String> phaseDates = const {}, List<String> unreadable = const [], List<SpecRelease> otherReleases = const [], Set<String> excusedEntries = const {}, String? gate, Map<String, SpecDocument> integrationAt = const {}})',
@@ -7374,6 +7410,7 @@ BridgedClass _createSpecReviewMergeResultBridge() {
           case $tom_som_dart_runtime_48.SpecPlace _: return $tom_som_dart_runtime_52.SpecReviewMergeResult<$tom_som_dart_runtime_48.SpecPlace>(merged, report);
           case $tom_som_dart_runtime_48.SpecPlaceFilter _: return $tom_som_dart_runtime_52.SpecReviewMergeResult<$tom_som_dart_runtime_48.SpecPlaceFilter>(merged, report);
           case $tom_som_dart_runtime_48.SpecPlaceResolution _: return $tom_som_dart_runtime_52.SpecReviewMergeResult<$tom_som_dart_runtime_48.SpecPlaceResolution>(merged, report);
+          case $tom_som_dart_runtime_17.SpecPlanningWrite _: return $tom_som_dart_runtime_52.SpecReviewMergeResult<$tom_som_dart_runtime_17.SpecPlanningWrite>(merged, report);
           case $tom_som_dart_runtime_31.SpecPrefillResult _: return $tom_som_dart_runtime_52.SpecReviewMergeResult<$tom_som_dart_runtime_31.SpecPrefillResult>(merged, report);
           case $tom_som_dart_runtime_12.SpecProvider _: return $tom_som_dart_runtime_52.SpecReviewMergeResult<$tom_som_dart_runtime_12.SpecProvider>(merged, report);
           case $tom_som_dart_runtime_49.SpecQuery _: return $tom_som_dart_runtime_52.SpecReviewMergeResult<$tom_som_dart_runtime_49.SpecQuery>(merged, report);
@@ -21179,7 +21216,10 @@ BridgedClass _createSpecRoundChangeBridge() {
         final changeItems = D4.coerceList<String>(named['changeItems'], 'changeItems');
         final unattributed = D4.getRequiredNamedArg<bool>(named, 'unattributed', 'SpecRoundChange');
         final embeddedSection = D4.getOptionalNamedArg<String?>(named, 'embeddedSection');
-        return $tom_som_dart_runtime_17.SpecRoundChange(document: document, change: change, chain: chain, changeItems: changeItems, unattributed: unattributed, embeddedSection: embeddedSection);
+        final planning = named.containsKey('planning') && named['planning'] != null
+            ? D4.coerceSet<int>(named['planning'], 'planning')
+            : const <int>{};
+        return $tom_som_dart_runtime_17.SpecRoundChange(document: document, change: change, chain: chain, changeItems: changeItems, unattributed: unattributed, embeddedSection: embeddedSection, planning: planning);
       },
     },
     getters: {
@@ -21189,6 +21229,7 @@ BridgedClass _createSpecRoundChangeBridge() {
       'changeItems': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecRoundChange>(target, 'SpecRoundChange').changeItems,
       'unattributed': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecRoundChange>(target, 'SpecRoundChange').unattributed,
       'embeddedSection': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecRoundChange>(target, 'SpecRoundChange').embeddedSection,
+      'planning': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecRoundChange>(target, 'SpecRoundChange').planning,
     },
     methods: {
       'toReportEntry': (visitor, target, positional, named, typeArgs) {
@@ -21201,7 +21242,7 @@ BridgedClass _createSpecRoundChangeBridge() {
       },
     },
     constructorSignatures: {
-      '': 'const SpecRoundChange({required String document, required SpecVersionChange change, required String chain, required List<String> changeItems, required bool unattributed, String? embeddedSection})',
+      '': 'const SpecRoundChange({required String document, required SpecVersionChange change, required String chain, required List<String> changeItems, required bool unattributed, String? embeddedSection, Set<int> planning = const {}})',
     },
     methodSignatures: {
       'toReportEntry': 'Map<String, Object?> toReportEntry()',
@@ -21214,6 +21255,7 @@ BridgedClass _createSpecRoundChangeBridge() {
       'changeItems': 'List<String> get changeItems',
       'unattributed': 'bool get unattributed',
       'embeddedSection': 'String? get embeddedSection',
+      'planning': 'Set<int> get planning',
     },
   );
 }
@@ -21316,6 +21358,53 @@ BridgedClass _createSpecRemovedMarksBridge() {
 }
 
 // =============================================================================
+// SpecPlanningWrite Bridge
+// =============================================================================
+
+BridgedClass _createSpecPlanningWriteBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_17.SpecPlanningWrite,
+    name: 'SpecPlanningWrite',
+    isAssignable: (v) => v is $tom_som_dart_runtime_17.SpecPlanningWrite,
+    constructors: {
+      '': (visitor, positional, named) {
+        final document = D4.getRequiredNamedArg<String>(named, 'document', 'SpecPlanningWrite');
+        final path = D4.getRequiredNamedArg<String>(named, 'path', 'SpecPlanningWrite');
+        final section = D4.getRequiredNamedArg<String?>(named, 'section', 'SpecPlanningWrite');
+        final change = D4.getRequiredNamedArg<$tom_som_dart_runtime_20.SpecEmbeddedChange>(named, 'change', 'SpecPlanningWrite');
+        return $tom_som_dart_runtime_17.SpecPlanningWrite(document: document, path: path, section: section, change: change);
+      },
+    },
+    getters: {
+      'document': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecPlanningWrite>(target, 'SpecPlanningWrite').document,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecPlanningWrite>(target, 'SpecPlanningWrite').path,
+      'section': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecPlanningWrite>(target, 'SpecPlanningWrite').section,
+      'change': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecPlanningWrite>(target, 'SpecPlanningWrite').change,
+      'address': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecPlanningWrite>(target, 'SpecPlanningWrite').address,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_17.SpecPlanningWrite>(target, 'SpecPlanningWrite');
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecPlanningWrite({required String document, required String path, required String? section, required SpecEmbeddedChange change})',
+    },
+    methodSignatures: {
+      'toJson': 'Map<String, Object?> toJson()',
+    },
+    getterSignatures: {
+      'document': 'String get document',
+      'path': 'String get path',
+      'section': 'String? get section',
+      'change': 'SpecEmbeddedChange get change',
+      'address': 'String? get address',
+    },
+  );
+}
+
+// =============================================================================
 // SpecRoundEnd Bridge
 // =============================================================================
 
@@ -21346,6 +21435,9 @@ BridgedClass _createSpecRoundEndBridge() {
           throw ArgumentError('SpecRoundEnd: Missing required named argument "sections"');
         }
         final sections = D4.coerceList<$tom_som_dart_runtime_17.SpecRoundSection>(named['sections'], 'sections');
+        final planningWrites = named.containsKey('planningWrites') && named['planningWrites'] != null
+            ? D4.coerceList<$tom_som_dart_runtime_17.SpecPlanningWrite>(named['planningWrites'], 'planningWrites')
+            : const <$tom_som_dart_runtime_17.SpecPlanningWrite>[];
         if (!named.containsKey('data') || named['data'] == null) {
           throw ArgumentError('SpecRoundEnd: Missing required named argument "data"');
         }
@@ -21359,7 +21451,7 @@ BridgedClass _createSpecRoundEndBridge() {
           throw ArgumentError('SpecRoundEnd: Missing required named argument "removed"');
         }
         final removed = D4.coerceMap<String, List<$tom_som_dart_runtime_17.SpecRemovedMarks>>(named['removed'], 'removed');
-        return $tom_som_dart_runtime_17.SpecRoundEnd(release: release, round: round, step: step, fromCommit: fromCommit, toCommit: toCommit, documents: documents, changes: changes, sections: sections, data: data, report: report, cleaned: cleaned, removed: removed);
+        return $tom_som_dart_runtime_17.SpecRoundEnd(release: release, round: round, step: step, fromCommit: fromCommit, toCommit: toCommit, documents: documents, changes: changes, sections: sections, planningWrites: planningWrites, data: data, report: report, cleaned: cleaned, removed: removed);
       },
     },
     getters: {
@@ -21371,6 +21463,7 @@ BridgedClass _createSpecRoundEndBridge() {
       'documents': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecRoundEnd>(target, 'SpecRoundEnd').documents,
       'changes': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecRoundEnd>(target, 'SpecRoundEnd').changes,
       'sections': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecRoundEnd>(target, 'SpecRoundEnd').sections,
+      'planningWrites': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecRoundEnd>(target, 'SpecRoundEnd').planningWrites,
       'data': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecRoundEnd>(target, 'SpecRoundEnd').data,
       'report': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecRoundEnd>(target, 'SpecRoundEnd').report,
       'cleaned': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_17.SpecRoundEnd>(target, 'SpecRoundEnd').cleaned,
@@ -21384,7 +21477,7 @@ BridgedClass _createSpecRoundEndBridge() {
       },
     },
     constructorSignatures: {
-      '': 'const SpecRoundEnd({required Map<String, String?> release, required String round, required String? step, required String fromCommit, required String toCommit, required List<String> documents, required List<SpecRoundChange> changes, required List<SpecRoundSection> sections, required Map<String, Object?> data, required String report, required Map<String, SpecDocument> cleaned, required Map<String, List<SpecRemovedMarks>> removed})',
+      '': 'const SpecRoundEnd({required Map<String, String?> release, required String round, required String? step, required String fromCommit, required String toCommit, required List<String> documents, required List<SpecRoundChange> changes, required List<SpecRoundSection> sections, List<SpecPlanningWrite> planningWrites = const [], required Map<String, Object?> data, required String report, required Map<String, SpecDocument> cleaned, required Map<String, List<SpecRemovedMarks>> removed})',
     },
     methodSignatures: {
       'toJson': 'Map<String, Object?> toJson()',
@@ -21398,6 +21491,7 @@ BridgedClass _createSpecRoundEndBridge() {
       'documents': 'List<String> get documents',
       'changes': 'List<SpecRoundChange> get changes',
       'sections': 'List<SpecRoundSection> get sections',
+      'planningWrites': 'List<SpecPlanningWrite> get planningWrites',
       'data': 'Map<String, Object?> get data',
       'report': 'String get report',
       'cleaned': 'Map<String, SpecDocument> get cleaned',
@@ -21543,6 +21637,7 @@ BridgedClass _createSpecChangeReportBridge() {
       'fromCommit': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_18.SpecChangeReport>(target, 'SpecChangeReport').fromCommit,
       'toCommit': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_18.SpecChangeReport>(target, 'SpecChangeReport').toCommit,
       'changes': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_18.SpecChangeReport>(target, 'SpecChangeReport').changes,
+      'planningWrites': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_18.SpecChangeReport>(target, 'SpecChangeReport').planningWrites,
     },
     staticMethods: {
       'read': (visitor, positional, named, typeArgs) {
@@ -21568,6 +21663,7 @@ BridgedClass _createSpecChangeReportBridge() {
       'fromCommit': 'String? get fromCommit',
       'toCommit': 'String? get toCommit',
       'changes': 'List<Map<String, Object?>> get changes',
+      'planningWrites': 'List<Map<String, Object?>> get planningWrites',
     },
     staticMethodSignatures: {
       'read': 'SpecChangeReport read(String markdown, String name, {SpecSchemaResolver? schemas})',

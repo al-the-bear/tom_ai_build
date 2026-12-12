@@ -15,6 +15,7 @@
 
 import { SpecDocument } from '../spec_document';
 import { SpecDocumentSet } from '../spec_document_set';
+import { SpecEmbeddedContent } from '../spec_embedded';
 import { SpecSchemaResolver } from '../spec_json_schema';
 import { SpecModel } from '../spec_model';
 import {
@@ -27,6 +28,7 @@ import {
 } from './spec_dep_check';
 import { SpecDependencyChange, SpecGeneratedTodo, SpecProvider, SpecRelease, splitReleaseList } from './spec_release';
 import { K_LEFT_ITEM_STATUSES } from './spec_release_checks';
+import { SpecEmbeddedChange } from './spec_version_compare';
 
 /** The plan's format id. */
 export const K_DEP_UPDATE_PLAN_FORMAT = 'dependency-update-plan';
@@ -51,6 +53,52 @@ export const K_DEP_UPDATE_ON_EVENT: readonly Record<string, unknown>[] = Object.
   { when: 'flow', action: 'dependency_update' },
   { when: 'member_added', action: 'dependency_update' },
 ]);
+
+/** The media type of the release document's dependency changes (`DEPCH`). */
+export const K_DEP_CHANGES_MEDIA_TYPE = 'application/vnd.tom.tomspecs.dependency-changes+yaml';
+
+/**
+ * The places of a dependency change entry the dependency update writes on its
+ * own (planning state, dependency change 1.2), as JSON Pointers into the
+ * entry. A change confined to them is a planning write, never a change of the
+ * specification ({@link specPlanningWrites}).
+ */
+export const K_DEP_PLANNING_PLACES: readonly string[] = Object.freeze([
+  '/spec/generated',
+  '/spec/state',
+  '/spec/plannedAvailability',
+  '/spec/providerRelease',
+  '/spec/providerReleaseStatus',
+]);
+
+/**
+ * The planning writes among `changes`, the changes of an embedded value of the
+ * content `def`: by index, the changes of every entry of the dependency
+ * changes whose changes are all at or below a {@link K_DEP_PLANNING_PLACES}
+ * place — the entry's other fields unchanged. Empty for any other value.
+ */
+export function specPlanningWrites(
+  def: SpecEmbeddedContent | null,
+  changes: readonly SpecEmbeddedChange[],
+): Set<number> {
+  const out = new Set<number>();
+  if (def === null || def.mediaType !== K_DEP_CHANGES_MEDIA_TYPE) return out;
+  const atPlace = (pointer: string): boolean =>
+    K_DEP_PLANNING_PLACES.some((p) => pointer === p || pointer.startsWith(`${p}/`));
+  const byEntry = new Map<string, number[]>();
+  const mixed = new Set<string>();
+  changes.forEach((c, i) => {
+    if (c.key === null) return;
+    const l = byEntry.get(c.key) ?? [];
+    l.push(i);
+    byEntry.set(c.key, l);
+    if (!atPlace(c.pointer)) mixed.add(c.key);
+  });
+  for (const [key, idx] of byEntry) {
+    if (!mixed.has(key)) for (const i of idx) out.add(i);
+  }
+  return out;
+}
 
 /** The entry states (`spec.state`, dependency change 1.2). */
 export const K_DEP_ENTRY_STATES: readonly string[] = Object.freeze([

@@ -271,15 +271,27 @@ export function runReleaseReportTier(check: (name: string, ok: boolean, detail?:
       );
     const v10 = validator('1.0');
     const v11 = validator('1.1');
+    const v12 = validator('1.2');
     for (let i = 0; i < cases.length; i++) {
       const e = _get(cases[i], 'expect');
       const index = _get(e, 'index');
       if (typeof index !== 'string') continue;
       const b2r = _str(e, 'baseToRelease');
+      // A report declares 1.2 exactly when it lists planning writes; every
+      // other one is a valid 1.0, 1.1 and 1.2 document.
+      const planning = b2r.startsWith('<!-- docspec: change-report/1.2 -->');
+      const counted = _get(_get(_get(e, 'result'), 'baseToRelease'), 'planningWrites') !== undefined;
+      check(`releaseReport.${_str(cases[i], 'name')}.planningVersion`, planning === counted, b2r.slice(0, 40));
       const checks: Array<[string, DocSpecsValidator, string]> = [
-        ['baseToRelease@1.0', v10, b2r],
-        ['baseToRelease@1.1', v11, b2r],
+        ...(planning
+          ? []
+          : ([
+              ['baseToRelease@1.0', v10, b2r],
+              ['baseToRelease@1.1', v11, b2r],
+            ] as Array<[string, DocSpecsValidator, string]>)),
+        ['baseToRelease@1.2', v12, b2r],
         ['index@1.1', v11, index],
+        ['index@1.2', v12, index],
       ];
       for (const [what, v, text] of checks) {
         const messages = v.validateMarkdown(text).map((f) => f.message);

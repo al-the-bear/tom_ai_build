@@ -147,6 +147,7 @@ export 'src/shipped_script_paths.dart'
         shippedScriptDirs,
         EscapingPath,
         readPubignoreDirs,
+        readPubignoreFiles,
         findEscapingPaths,
         notAPathMarker;
 export 'src/spec_tree_duplication.dart'

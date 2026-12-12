@@ -975,9 +975,13 @@ int _roundEnd(ArgResults r, StringSink o, SpecReleaseStageHook? onStaged) {
     throw _Refused({'refused': x.toJson()}, x.message);
   }
 
-  // The report is checked before anything is written.
+  // The report is checked before anything is written, against the version
+  // it declares: 1.2 when it lists the dependency update's planning writes.
+  final docSpec = result.planningWrites.isEmpty
+      ? kChangeReportDocSpec
+      : kChangeReportPlanningDocSpec;
   final schema = DocSpecsSchema.fromYamlText(
-    tomSpecsBundledDocSpecsSchemas[kChangeReportDocSpec]!,
+    tomSpecsBundledDocSpecsSchemas[docSpec]!,
   );
   final violations = DocSpecsValidator(
     schema,
@@ -999,7 +1003,7 @@ int _roundEnd(ArgResults r, StringSink o, SpecReleaseStageHook? onStaged) {
           ],
         },
       },
-      'the change report does not pass $kChangeReportDocSpec: '
+      'the change report does not pass $docSpec: '
       '${violations.first.message}',
     );
   }

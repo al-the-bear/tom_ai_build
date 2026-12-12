@@ -3277,13 +3277,25 @@ void _releaseReportGroup(Directory corpusDir, bool update) {
         schemas: SpecSchemaResolver(overrideDirs: [schemas.path]),
       );
       final v10 = validator('1.0'), v11 = validator('1.1');
+      final v12 = validator('1.2');
       for (final c in onDisk()) {
         final e = c['expect'] as Map;
         if (e['index'] == null) continue;
+        final b2r = e['baseToRelease'] as String;
+        // A report declares 1.2 exactly when it lists planning writes; every
+        // other one is a valid 1.0, 1.1 and 1.2 document.
+        final planning = b2r.startsWith('<!-- docspec: change-report/1.2 -->');
+        expect(
+          planning,
+          (e['result'] as Map)['baseToRelease']['planningWrites'] != null,
+          reason: '${c['name']}',
+        );
         for (final (v, text) in [
-          (v10, e['baseToRelease'] as String),
-          (v11, e['baseToRelease'] as String),
+          if (!planning) (v10, b2r),
+          if (!planning) (v11, b2r),
+          (v12, b2r),
           (v11, e['index'] as String),
+          (v12, e['index'] as String),
         ]) {
           expect(
             [for (final f in v.validateMarkdown(text)) f.message],
@@ -3553,32 +3565,48 @@ void _roundEndGroup(Directory corpusDir, bool update) {
     });
 
     test(
-      'every report passes change-report/1.0 with the clitool\'s schemas',
+      'every report passes the change-report version it declares with '
+      'the clitool\'s schemas (1.2 exactly when it lists planning writes)',
       () {
         final schemas = Directory('$corpus/../../tom_specs_clitool/schemas');
         if (!schemas.existsSync()) {
           markTestSkipped('no tom_specs_clitool beside the corpus');
           return;
         }
-        final schema = DocSpecsSchema.fromYamlText(
-          File(
-            '${schemas.path}/change-report/1.0/'
-            'change-report.1.0.docspecs-schema.yaml',
-          ).readAsStringSync(),
+        final validators = <String, DocSpecsValidator>{};
+        DocSpecsValidator validator(String version) => validators.putIfAbsent(
+          version,
+          () => DocSpecsValidator(
+            DocSpecsSchema.fromYamlText(
+              File(
+                '${schemas.path}/change-report/$version/'
+                'change-report.$version.docspecs-schema.yaml',
+              ).readAsStringSync(),
+            ),
+            schemas: SpecSchemaResolver(overrideDirs: [schemas.path]),
+          ),
         );
-        final validator = DocSpecsValidator(
-          schema,
-          schemas: SpecSchemaResolver(overrideDirs: [schemas.path]),
-        );
+        var planningReports = 0;
         for (final c in onDisk()) {
           final report = (c['expect'] as Map)['report'] as String?;
           if (report == null) continue;
+          final version = RegExp(
+            r'^<!-- docspec: change-report/([0-9.]+) -->',
+          ).firstMatch(report)!.group(1)!;
+          final result = (c['expect'] as Map)['result'] as Map;
+          final planning = result['planningWrites'] != null;
+          expect(version, planning ? '1.2' : '1.0', reason: '${c['name']}');
+          if (planning) planningReports++;
           expect(
-            [for (final v in validator.validateMarkdown(report)) v.message],
+            [
+              for (final v in validator(version).validateMarkdown(report))
+                v.message,
+            ],
             isEmpty,
             reason: '${c['name']}',
           );
         }
+        expect(planningReports, greaterThan(0));
       },
     );
 

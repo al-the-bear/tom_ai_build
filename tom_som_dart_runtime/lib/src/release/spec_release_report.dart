@@ -113,6 +113,8 @@ class SpecReleaseReport {
       'changes': baseToRelease.changes.length,
       'sections': baseToRelease.sections.length,
       'unattributed': baseToRelease.unattributedCount,
+      if (baseToRelease.planningWrites.isNotEmpty)
+        'planningWrites': baseToRelease.planningWrites.length,
     },
     'diff': diff.counts,
     'completeness': {
@@ -138,7 +140,9 @@ class SpecReleaseReport {
 ///    is an [SpecEscapedChange]. An initial development is not checked: its
 ///    documents were written before its first round;
 /// 4. the index: the release, its base, the files in order, the
-///    completeness result and part two's coverage ([artefacts]).
+///    completeness result and part two's coverage ([artefacts]); a report
+///    listing the dependency update's planning writes says how many (they
+///    are no changes, so the completeness check never reads them).
 ///
 /// [product], [version], [kind] and [baseVersion] name the release (its
 /// `PRM`). Throws a [SpecSectionHistoryRefusal] for a round report and a
@@ -245,7 +249,8 @@ SpecReleaseReport releaseReport(
     b.writeln(
       '- [${files[k].$1}](${files[k].$1}): ${r.round}'
       '${r.step == null ? '' : ', step ${r.step}'}, ${r.fromCommit} → '
-      '${r.toCommit}, ${r.changes.length} change(s)',
+      '${r.toCommit}, ${r.changes.length} change(s)'
+      '${_planning(r.planningWrites.length)}',
     );
   }
   final counts = diff.counts;
@@ -254,7 +259,8 @@ SpecReleaseReport releaseReport(
       '- [base-to-release.change-report.md](base-to-release.change-report.md):'
       ' ${baseVersion ?? 'nothing'} → $version, ${b2r.changes.length} '
       'change(s) (${counts['added']} added, ${counts['removed']} removed, '
-      '${counts['moved']} moved, ${counts['changed']} changed)',
+      '${counts['moved']} moved, ${counts['changed']} changed)'
+      '${_planning(b2r.planningWrites.length)}',
     )
     ..writeln(
       '- [generated-artefacts.md](generated-artefacts.md): the generated '
@@ -311,3 +317,7 @@ SpecReleaseReport releaseReport(
     index: b.toString(),
   );
 }
+
+/// The planning writes of a report in the index's file list: nothing when
+/// it lists none, so a release without them reads as before.
+String _planning(int n) => n == 0 ? '' : ', $n planning write(s)';

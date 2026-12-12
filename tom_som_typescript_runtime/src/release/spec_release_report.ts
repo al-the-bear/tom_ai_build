@@ -125,6 +125,7 @@ export class SpecReleaseReport {
         changes: b2r.changes.length,
         sections: b2r.sections.length,
         unattributed: b2r.unattributedCount,
+        ...(b2r.planningWrites.length > 0 ? { planningWrites: b2r.planningWrites.length } : {}),
       },
       diff: this.diff.counts,
       completeness: {
@@ -277,7 +278,8 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
     w(
       `- [${files[k][0]}](${files[k][0]}): ${r.round}` +
         `${r.step === null ? '' : `, step ${r.step}`}, ${r.fromCommit} → ` +
-        `${r.toCommit}, ${r.changes.length} change(s)`,
+        `${r.toCommit}, ${r.changes.length} change(s)` +
+        _planning(r.planningWrites.length),
     );
   }
   const counts = diff.counts;
@@ -285,7 +287,8 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
     '- [base-to-release.change-report.md](base-to-release.change-report.md):' +
       ` ${baseVersion ?? 'nothing'} → ${version}, ${b2r.changes.length} ` +
       `change(s) (${counts.added} added, ${counts.removed} removed, ` +
-      `${counts.moved} moved, ${counts.changed} changed)`,
+      `${counts.moved} moved, ${counts.changed} changed)` +
+      _planning(b2r.planningWrites.length),
   );
   w('- [generated-artefacts.md](generated-artefacts.md): the generated artefacts');
   w();
@@ -336,4 +339,9 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
 /** A value as Dart's string interpolation writes it (`null` for null). */
 function _s(v: unknown): string {
   return v === null || v === undefined ? 'null' : String(v);
+}
+
+/** The planning writes of a report in the index's file list: nothing when it lists none. */
+function _planning(n: number): string {
+  return n === 0 ? '' : `, ${n} planning write(s)`;
 }

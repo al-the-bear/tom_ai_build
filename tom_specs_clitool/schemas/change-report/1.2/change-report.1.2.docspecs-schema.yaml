@@ -1,0 +1,157 @@
+# Schema: change-report/1.2
+#
+# A change report (tom_specs_model/doc/tom_specs_change_report.md): one
+# DocSpecs Markdown document `<name>.change-report.md` per review round of a
+# release, written by `tomspecs :spec-round-end` into the review's step folder
+# (`kind: round`), the base-to-release report of a release
+# (`kind: base-to-release`), and the index of a release's change report
+# (`kind: release`, `index.md`, written by `tomspecs :spec-release-report`).
+# New in 1.2, additive: the section `PLANNING`, the dependency update's
+# planning writes (tom_specs_release_cycles.md §RCY-DEP-UPD) listed apart from
+# the specification's changes, and the embedded section `CHANGES` checked
+# against the JSON Schema `change-report/1.1`, which adds them to the data.
+# Every 1.0 and 1.1 document is a valid 1.2 document; a report declares 1.2
+# when it lists planning writes, else the version it declared before. The
+# release, the round and its two commits; per changed section its part of the
+# document's rendition at the start and now, with all its markers; and the
+# embedded YAML section `CHANGES` listing every change as data.
+#
+# Owner: tom_specs_clitool. The canonical copy is
+# tom_specs_clitool/schemas/change-report/1.2/, bundled into the `tomspecs`
+# binary by tool/bundle_schemas.dart; the embedded section's JSON Schema is in
+# the 1.1 folder. A workspace's `.tom/docspecs-schema/change-report/` may hold a
+# byte-equal mirror for the DocSpecs tools that look the schema up there.
+title-format: "# <!--[CHANGE-REPORT]--> Change Report"
+
+section-types:
+  report:
+    prefix: REPORT
+    format: report-form
+    description: "The release, the round, the step, the start and end commits, the documents compared and the counts"
+
+  changed-sections:
+    prefix: SECTIONS
+    text-required: true
+    description: "Every section the report's changes belong to, one subsection each"
+    subsection-types:
+      changed-section:
+        max-count: infinite
+
+  changed-section:
+    prefix: CS_
+    pattern-check-id:
+      pattern: "^CS-[1-9][0-9]*$"
+      error-message: "A changed section's id is CS-<n>"
+    format: section-form
+    description: "One changed section: its document, path, change items, unattributed changes and changes; then the section as it stood at the start and as it stands now"
+    subsection-types:
+      at-start:
+        max-count: 1
+      now:
+        max-count: 1
+
+  at-start:
+    prefix: START_
+    pattern-check-id:
+      pattern: "^START-[1-9][0-9]*$"
+      error-message: "The section at the start is START-<n>, n its changed section's"
+    format: markdown
+    description: "The section's own part of its document's rendition at the start: its heading with the heading change ids and its body, every marker as written"
+
+  now:
+    prefix: NOW_
+    pattern-check-id:
+      pattern: "^NOW-[1-9][0-9]*$"
+      error-message: "The section now is NOW-<n>, n its changed section's"
+    format: markdown
+    description: "The same part of the rendition as the section stands now"
+
+  changes:
+    prefix: CHANGES
+    format: yaml
+    content:
+      media-type: application/vnd.tom.tomspecs.change-report+yaml
+      schema: https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/change-report/1.1/change-report.schema.json
+      shape: map
+    description: "Embedded YAML: every change as data (change-report.schema.json)"
+
+  planning-writes:
+    prefix: PLANNING
+    text-required: true
+    description: "The dependency update's planning writes, apart from the specification's changes: per dependency change entry the planning places it wrote (generated, state, planned availability, provider release), each with its value before and after"
+
+  files:
+    prefix: FILES
+    text-required: true
+    description: "The release report's files, in order: the round reports, the base-to-release report, the generated artefacts"
+
+  completeness:
+    prefix: COMPLETENESS
+    text-required: true
+    description: "Whether every change from the base is covered by a round report; the escaped changes"
+
+  artefacts:
+    prefix: ARTEFACTS
+    text-required: true
+    description: "What the generated artefacts cover, each part given or not given"
+
+form-types:
+  report-form:
+    fields:
+      - fieldname: Kind
+        required: true
+        pattern-check:
+          pattern: "^(round|base-to-release|release)$"
+          error-message: "Kind is round, base-to-release or release"
+      - fieldname: Product
+        required: true
+      - fieldname: Version
+        required: true
+      - fieldname: Base
+      - fieldname: Round
+      - fieldname: Step
+      - fieldname: FromCommit
+      - fieldname: ToCommit
+      - fieldname: Documents
+        required: true
+      - fieldname: Summary
+        required: true
+
+  section-form:
+    fields:
+      - fieldname: Document
+        required: true
+      - fieldname: Path
+        required: true
+      - fieldname: ChangeItems
+        required: true
+      - fieldname: Unattributed
+        required: true
+        pattern-check:
+          pattern: "^[0-9]+$"
+          error-message: "Unattributed is a count"
+      - fieldname: Changes
+        required: true
+
+document:
+  sections:
+    report:
+      section-type: report
+    sections:
+      section-type: changed-sections
+      optional: true
+    planning:
+      section-type: planning-writes
+      optional: true
+    changes:
+      section-type: changes
+      optional: true
+    files:
+      section-type: files
+      optional: true
+    completeness:
+      section-type: completeness
+      optional: true
+    artefacts:
+      section-type: artefacts
+      optional: true

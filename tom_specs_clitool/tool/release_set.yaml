@@ -124,16 +124,19 @@ unpublished_drift:
     the case that pins it (08b_rcy1); it reads the dependency changes'
     planning state of schema 1.2 and bundles that schema (08b_rcy1b); it adds
     the dependency update and reads the planned availability from the entry's
-    spec (08b_rcy2). 1.29.0 is not published yet; published together with
-    it.
+    spec (08b_rcy2); the round end lists the dependency update's planning
+    writes apart (08b_rcy2b). 1.29.0 is not published yet; published
+    together with it.
   tom_specs_clitool: >-
     Since 0.34.0: tool/som_parity_exceptions.yaml acknowledges one more token
     of the dependency double check, `checkDependencies`, which the
     conformance README's tier names (08b_rcy1); the bundled schemas gain
     `dependency-change` 1.2 and the tests name it (08b_rcy1b); the command
     `:spec-dep-update`, its plan schema `dependency-update-plan` 1.0 and the
-    documentation fixes of its pages (08b_rcy2). Published with the package's
-    next release, 0.34.0 not being published yet.
+    documentation fixes of its pages (08b_rcy2); the round end's planning
+    writes, the schemas `change-report` 1.1 (JSON) and 1.2 (DocSpecs)
+    (08b_rcy2b). Published with the package's next release, 0.34.0 not being
+    published yet.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}

@@ -1282,8 +1282,9 @@ through (`specCompareViewText`, `specRoundOriginalText`),
 `diffEmbeddedValues`, and `roundEnd`: each change with its change items and
 whether it was made without a mark, the changed sections as they stood at
 the round start and stand now (their part of the rendition), the change
-report (`change-report/1.0`), the documents with every release change mark
-removed, and the refusals. It is replayed by the Dart and TypeScript
+report (`change-report/1.0`, or `1.2` when it lists the dependency update's
+planning writes), the documents with every release change mark removed, and
+the refusals. It is replayed by the Dart and TypeScript
 runtimes only, until `14_rcy2_alfj-embedded-sections-prm-checks-change-marks`
 ports it to the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh)
 lists it in `partial_suites`.
@@ -1314,7 +1315,13 @@ The YAML is `SpecDocumentYaml.encode` with the root's tree and no model
 version stamp. The refusal codes are `prmInvalid`, `notInWork`,
 `fromDocuments` and `toDocuments`, checked in that order; each has a case,
 and so has every change kind and every kind of value. The initial
-development's round is ended too, no change unattributed.
+development's round is ended too, no change unattributed. The dependency
+update's planning writes have four: a round with only planning writes
+(nothing unattributed, the report's section `PLANNING`), one with a planning
+write beside an unmarked change (only that change unattributed), an entry
+whose interface changed with its planning places (no planning write), and
+planning writes beside another entry's change in one value (marked
+`planning`, kept out of the attribution).
 
 Both runners write one log —
 [`golden/round_end/dart.log`](golden/round_end/dart.log) and
@@ -1322,7 +1329,8 @@ Both runners write one log —
 byte-identical: a header, `FORMAT 1`, then per case a
 `CASE <index> <kind> <name>` line and its outcome lines: `VIEW <text>
 <release> <original>`; `EMBEDDED <kind> <key> <address> <pointer> <old>
-<new>` (old and new compact JSON); `CHANGE <kind> <what> <path> <fromPath>
+<new>` (old and new compact JSON; `planning` after it for a planning
+write); `CHANGE <kind> <what> <path> <fromPath>
 <field> <section> <sectionId> <old> <new>` and `RENAMED <from> <to>`;
 `REFUSED <code> <concerns> <message>` (and `SET <json>`), or `REFUSED -`
 followed by `RELEASE <field> <value>`, `ROUND <round> <step> <fromCommit>
@@ -1330,7 +1338,9 @@ followed by `RELEASE <field> <value>`, `ROUND <round> <step> <fromCommit>
 <path> <fromPath> <field> <section> <chain> <sectionId> <items>
 <unattributed> <old> <new>` (its `EMBEDDED` lines after it), `SECTION
 <number> <document> <path> <chain> <changes>`, `START <number> <text>`,
-`NOW <number> <text>`, `REMOVED <file> <path> <field>`, `DOCUMENT <name>
+`NOW <number> <text>`, `PLANNING <document> <path> <address> <pointer>
+<kind> <old> <new>` per planning write, `REMOVED <file> <path> <field>`,
+`DOCUMENT <name>
 <yaml>` and `REPORT <text>`; each case ends with `COUNT`. Fields are
 separated by a tab, text escaped (`\\`, `\n`, `\r`, `\t`), a missing value or
 an empty list `-`, a list joined with `,`. No value is a float.
@@ -1475,8 +1485,11 @@ completeness check (every change from the base covered by a change of a
 round report of the same document, path and field, else `escapedChange`; an
 initial development not checked) and the index (`change-report/1.1`,
 `Kind: release`). Every refusal (`notRound`, `reportInvalid`,
-`fromDocuments`, `toDocuments`) has a case. It is replayed by the Dart and
-TypeScript runtimes only, until
+`fromDocuments`, `toDocuments`) has a case, and so has a release whose
+release document differs from its base's only by the dependency update's
+planning writes: listed apart in the base-to-release report
+(`change-report/1.2`), counted in the index, never escaped. It is replayed
+by the Dart and TypeScript runtimes only, until
 `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the other
 seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 `partial_suites`.

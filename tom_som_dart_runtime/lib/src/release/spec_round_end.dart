@@ -13,6 +13,8 @@
 /// files are the caller's (`tomspecs :spec-round-end`).
 library;
 
+import 'dart:convert';
+
 import '../spec_document.dart';
 import '../spec_document_markdown.dart';
 import '../spec_document_set.dart';
@@ -22,18 +24,26 @@ import '../spec_model.dart';
 import '../spec_reflection.dart';
 import '../spec_review_annotations.dart';
 import 'spec_change_marks.dart';
+import 'spec_dep_update.dart' show specPlanningWrites;
 import 'spec_release.dart';
 import 'spec_version_compare.dart';
 
 /// The DocSpecs schema of a change report (`<!-- docspec: … -->`).
 const String kChangeReportDocSpec = 'change-report/1.0';
 
+/// The DocSpecs schema of a change report that lists the dependency update's
+/// planning writes (its section `PLANNING`): `change-report/1.2`, which adds
+/// that section to 1.1. A report without planning writes declares
+/// [kChangeReportDocSpec] as before.
+const String kChangeReportPlanningDocSpec = 'change-report/1.2';
+
 /// The `$id` of the JSON Schema of a change report's embedded section
-/// (`schemas/change-report/1.0/change-report.schema.json` in `tom_binaries`;
-/// its owner is `tom_specs_clitool`).
+/// (`schemas/change-report/1.1/change-report.schema.json` in `tom_binaries`;
+/// its owner is `tom_specs_clitool`): 1.1 adds the planning writes to 1.0,
+/// and every value written by 1.0 is valid under it.
 const String kChangeReportSchemaId =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/'
-    'change-report/1.0/change-report.schema.json';
+    'change-report/1.1/change-report.schema.json';
 
 /// The media type of a change report's embedded section.
 const String kChangeReportMediaType =
@@ -146,6 +156,11 @@ class SpecRoundChange {
   /// (`DEPCH`, giving `DEPCH#DEP-2`); null for any other value.
   final String? embeddedSection;
 
+  /// The dependency update's planning writes among the embedded changes, by
+  /// index ([specPlanningWrites]): kept out of the attribution and listed in
+  /// [SpecRoundEnd.planningWrites] too.
+  final Set<int> planning;
+
   /// Creates a change.
   const SpecRoundChange({
     required this.document,
@@ -154,6 +169,7 @@ class SpecRoundChange {
     required this.changeItems,
     required this.unattributed,
     this.embeddedSection,
+    this.planning = const {},
   });
 
   /// The entry of the report's embedded section (`change-report.schema.json`,
@@ -174,16 +190,17 @@ class SpecRoundChange {
     'new': change.newValue,
     if (change.embedded case final e?)
       'embedded': [
-        for (final c in e)
+        for (var i = 0; i < e.length; i++)
           {
-            'kind': c.kind.name,
-            'key': c.key,
-            'address': c.key == null || embeddedSection == null
+            'kind': e[i].kind.name,
+            'key': e[i].key,
+            'address': e[i].key == null || embeddedSection == null
                 ? null
-                : SpecEmbeddedContent.entryAddress(embeddedSection!, c.key),
-            'pointer': c.pointer,
-            'old': c.oldValue,
-            'new': c.newValue,
+                : SpecEmbeddedContent.entryAddress(embeddedSection!, e[i].key),
+            'pointer': e[i].pointer,
+            'old': e[i].oldValue,
+            'new': e[i].newValue,
+            if (planning.contains(i)) 'planning': true,
           },
       ],
   };
@@ -257,6 +274,47 @@ class SpecRemovedMarks {
   Map<String, Object?> toJson() => {'path': path, 'field': field};
 }
 
+/// One planning write of the dependency update (`tom_specs_release_cycles.md`
+/// §RCY-DEP-UPD): one planning place of a dependency change entry, listed
+/// apart from the specification's changes and never unattributed.
+class SpecPlanningWrite {
+  /// The document and the path of the embedded member.
+  final String document, path;
+
+  /// The member's section id (`DEPCH`), or null.
+  final String? section;
+
+  /// The embedded change: its entry key, pointer, kind and values.
+  final SpecEmbeddedChange change;
+
+  /// Creates a write.
+  const SpecPlanningWrite({
+    required this.document,
+    required this.path,
+    required this.section,
+    required this.change,
+  });
+
+  /// The entry's address (`DEPCH#DEP-2`), or null without a section.
+  String? get address => section == null || change.key == null
+      ? null
+      : SpecEmbeddedContent.entryAddress(section!, change.key);
+
+  /// The entry of the report's `planningWrites` (`change-report.schema.json`
+  /// 1.1, `$defs/planningWrite`).
+  Map<String, Object?> toJson() => {
+    'document': document,
+    'path': path,
+    'section': section,
+    'key': change.key,
+    'address': address,
+    'pointer': change.pointer,
+    'kind': change.kind.name,
+    'old': change.oldValue,
+    'new': change.newValue,
+  };
+}
+
 /// What [roundEnd] answers.
 class SpecRoundEnd {
   /// The release part the report names: `product`, `version`, `kind`.
@@ -281,6 +339,11 @@ class SpecRoundEnd {
 
   /// The changed sections, in the order of their first change.
   final List<SpecRoundSection> sections;
+
+  /// The dependency update's planning writes, listed apart from [changes]:
+  /// every planning write, those of a value holding only planning writes
+  /// (which is then no change) and those of a value holding others too.
+  final List<SpecPlanningWrite> planningWrites;
 
   /// The report's embedded value (`change-report.schema.json`).
   final Map<String, Object?> data;
@@ -307,6 +370,7 @@ class SpecRoundEnd {
     required this.documents,
     required this.changes,
     required this.sections,
+    this.planningWrites = const [],
     required this.data,
     required this.report,
     required this.cleaned,
@@ -326,6 +390,8 @@ class SpecRoundEnd {
     'documents': documents,
     'changes': [for (final c in changes) c.toJson()],
     'sections': [for (final s in sections) s.toJson()],
+    if (planningWrites.isNotEmpty)
+      'planningWrites': [for (final w in planningWrites) w.toJson()],
     'unattributed': unattributedCount,
     'removed': {
       for (final MapEntry(:key, :value) in removed.entries)
@@ -406,6 +472,7 @@ SpecRoundEnd roundEnd(
   );
   final changes = compared.changes;
   final sections = compared.sections;
+  final planning = compared.planningWrites;
 
   // The marks removed, file by file.
   final cleaned = <String, SpecDocument>{};
@@ -445,8 +512,11 @@ SpecRoundEnd roundEnd(
       'changes': changes.length,
       'sections': sections.length,
       'unattributed': changes.where((c) => c.unattributed).length,
+      if (planning.isNotEmpty) 'planningWrites': planning.length,
     },
     'changes': [for (final c in changes) c.toReportEntry()],
+    if (planning.isNotEmpty)
+      'planningWrites': [for (final w in planning) w.toJson()],
   };
   final report = _report(
     releasePart,
@@ -457,6 +527,7 @@ SpecRoundEnd roundEnd(
     documents: documents,
     changes: changes,
     sections: sections,
+    planningWrites: planning,
     data: data,
   );
   return SpecRoundEnd(
@@ -468,6 +539,7 @@ SpecRoundEnd roundEnd(
     documents: documents,
     changes: changes,
     sections: sections,
+    planningWrites: planning,
     data: data,
     report: report,
     cleaned: cleaned,
@@ -537,8 +609,12 @@ SpecRoundEnd baseToReleaseReport(
       'changes': compared.changes.length,
       'sections': compared.sections.length,
       'unattributed': compared.changes.where((c) => c.unattributed).length,
+      if (compared.planningWrites.isNotEmpty)
+        'planningWrites': compared.planningWrites.length,
     },
     'changes': [for (final c in compared.changes) c.toReportEntry()],
+    if (compared.planningWrites.isNotEmpty)
+      'planningWrites': [for (final w in compared.planningWrites) w.toJson()],
   };
   return SpecRoundEnd(
     release: releasePart,
@@ -549,6 +625,7 @@ SpecRoundEnd baseToReleaseReport(
     documents: compared.documents,
     changes: compared.changes,
     sections: compared.sections,
+    planningWrites: compared.planningWrites,
     data: data,
     report: _report(
       releasePart,
@@ -557,6 +634,7 @@ SpecRoundEnd baseToReleaseReport(
       documents: compared.documents,
       changes: compared.changes,
       sections: compared.sections,
+      planningWrites: compared.planningWrites,
       data: data,
     ),
     cleaned: const {},
@@ -566,11 +644,16 @@ SpecRoundEnd baseToReleaseReport(
 
 /// The changes and changed sections of [toSet] against [fromSet], documents
 /// matched by root (the later set's order, then the roots only the earlier
-/// set has), each change with its change items and attribution.
+/// set has), each change with its change items and attribution, and the
+/// dependency update's planning writes ([specPlanningWrites]): a value whose
+/// embedded changes are all planning writes is no change and changes no
+/// section; one holding others too stays a change, its planning writes
+/// marked and kept out of its attribution.
 ({
   List<String> documents,
   List<SpecRoundChange> changes,
   List<SpecRoundSection> sections,
+  List<SpecPlanningWrite> planningWrites,
 })
 _compareSets(
   SpecModel model,
@@ -600,6 +683,7 @@ _compareSets(
 
   final changes = <SpecRoundChange>[];
   final sections = <SpecRoundSection>[];
+  final planningWrites = <SpecPlanningWrite>[];
   for (final (name, rootType, before, after) in pairs) {
     final comparison = compareSpecVersions(
       before,
@@ -621,6 +705,29 @@ _compareSets(
     final bySection = <String, int>{};
     for (final c in comparison.changes) {
       final removed = c.kind == SpecVersionChangeKind.removed;
+      final embedded = c.embedded;
+      final planning = embedded == null
+          ? const <int>{}
+          : specPlanningWrites(specEmbeddedContentAt(model, c.path), embedded);
+      if (planning.isNotEmpty) {
+        final section = specEmbeddedSectionId(
+          model,
+          removed ? before : after,
+          c.path,
+        );
+        for (final i in planning.toList()..sort()) {
+          planningWrites.add(
+            SpecPlanningWrite(
+              document: name,
+              path: c.path,
+              section: section,
+              change: embedded![i],
+            ),
+          );
+        }
+        // Nothing but planning writes: no change of the specification.
+        if (planning.length == embedded!.length) continue;
+      }
       final attribution = byHeadingIds && _isValue(c)
           ? _attributeByHeading(c, removed ? before : after)
           : _attribute(model, resolver, c, before, after, comparison.renamed);
@@ -637,6 +744,7 @@ _compareSets(
           embeddedSection: c.embedded == null
               ? null
               : specEmbeddedSectionId(model, removed ? before : after, c.path),
+          planning: planning,
         ),
       );
       final key = c.section;
@@ -671,6 +779,7 @@ _compareSets(
     documents: [for (final p in pairs) p.$1],
     changes: changes,
     sections: sections,
+    planningWrites: planningWrites,
   );
 }
 
@@ -787,11 +896,18 @@ bool _isValue(SpecVersionChange c) =>
       if (def != null && origNew.isNotEmpty && origOld.isNotEmpty) {
         final pn = parseEmbeddedYaml(origNew), po = parseEmbeddedYaml(origOld);
         if (pn.ok && po.ok) {
-          final rest = diffEmbeddedValues(
+          final all = diffEmbeddedValues(
             po.value,
             pn.value,
             itemKey: def.itemKey,
           );
+          // The dependency update's planning writes are no change of the
+          // specification: never unattributed.
+          final planning = specPlanningWrites(def, all);
+          final rest = [
+            for (var i = 0; i < all.length; i++)
+              if (!planning.contains(i)) all[i],
+          ];
           final heading = ids(c.section);
           final items = merged(tokens, heading);
           if (rest.isEmpty) return (items, false);
@@ -1016,12 +1132,17 @@ String _report(
   required List<String> documents,
   required List<SpecRoundChange> changes,
   required List<SpecRoundSection> sections,
+  List<SpecPlanningWrite> planningWrites = const [],
   required Map<String, Object?> data,
 }) {
   final unattributed = changes.where((c) => c.unattributed).length;
   final isRound = kind == 'round';
+  final planning = planningWrites.isNotEmpty;
   final b = StringBuffer()
-    ..writeln('<!-- docspec: $kChangeReportDocSpec -->')
+    ..writeln(
+      '<!-- docspec: '
+      '${planning ? kChangeReportPlanningDocSpec : kChangeReportDocSpec} -->',
+    )
     ..writeln(
       '# <!--[CHANGE-REPORT]--> Change Report ${isRound ? round : kind}: '
       '${release['product'] ?? ''} ${release['version'] ?? ''}',
@@ -1041,7 +1162,8 @@ String _report(
     ..writeln('Documents: ${documents.isEmpty ? '-' : documents.join(', ')}')
     ..writeln(
       'Summary: ${changes.length} change(s) in ${sections.length} '
-      'section(s), $unattributed unattributed',
+      'section(s), $unattributed unattributed'
+      '${planning ? ', ${planningWrites.length} planning write(s)' : ''}',
     )
     ..writeln()
     ..writeln('## <!--[SECTIONS]--> Changed Sections')
@@ -1092,6 +1214,25 @@ String _report(
         )
         ..writeln()
         ..writeln(_fenced('markdown', now));
+    }
+  }
+  if (planning) {
+    b
+      ..writeln()
+      ..writeln('## <!--[PLANNING]--> Planning Writes')
+      ..writeln()
+      ..writeln(
+        "The dependency update's planning writes, apart from the "
+        "specification's changes: never change marks, never unattributed.",
+      )
+      ..writeln();
+    for (final w in planningWrites) {
+      final c = w.change;
+      b.writeln(
+        '- ${w.document}: ${w.address ?? c.key} `${c.pointer}` '
+        '${c.kind.name}: ${jsonEncode(c.oldValue)} → '
+        '${jsonEncode(c.newValue)}',
+      );
     }
   }
   b

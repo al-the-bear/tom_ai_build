@@ -27,6 +27,8 @@ import 'dart:convert';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
 import 'change_mark_case_runner.dart';
+import 'release_case_runner.dart'
+    show releaseBaseDependencyChanges, releasePrmFile;
 import 'round_end_case_runner.dart' show loadCaseDocument;
 
 /// The description of `release_report_cases.json`.
@@ -55,6 +57,18 @@ Map<String, Object?> _doc(
   List<Map<String, Object?>> edits = const [],
   String name = _a,
 ]) => {'name': name, 'file': file, 'edits': edits};
+
+/// The release tier's dependency changes with the planning state the
+/// dependency update writes into DEP-1 (its todo's status, its state and
+/// planned availability) and nothing else changed.
+List<Object?> _planned() {
+  final deps = jsonDecode(jsonEncode(releaseBaseDependencyChanges)) as List;
+  final spec = (deps.first as Map)['spec'] as Map;
+  ((spec['generated'] as List).first as Map)['status'] = 'in-progress';
+  spec['state'] = 'in-work';
+  spec['plannedAvailability'] = '2027-03-20';
+  return deps;
+}
 
 /// Every case's inputs, in order.
 List<Map<String, Object?>> releaseReportCaseInputs() {
@@ -87,6 +101,23 @@ List<Map<String, Object?>> releaseReportCaseInputs() {
             'value': 'Signed archives, changed after the last round',
           },
         ]),
+      ],
+    ),
+    c(
+      'the dependency update\'s planning writes are listed, never escaped',
+      base: [
+        _doc(changeMarksSbpFile),
+        _doc(releasePrmFile, const [], 'r.prm.tomspecs.yaml'),
+      ],
+      release: [
+        _doc(releaseReportReleaseFile),
+        _doc(releasePrmFile, [
+          {
+            'op': 'embedded',
+            'path': 'PRM/dependencyChanges/content',
+            'value': _planned(),
+          },
+        ], 'r.prm.tomspecs.yaml'),
       ],
     ),
     c('the rounds numbered in the order given', rounds: [2, 0, 1]),

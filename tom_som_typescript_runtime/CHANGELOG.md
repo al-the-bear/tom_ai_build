@@ -15,6 +15,13 @@
   byte-identical log.
 - `dependencyChangeAvailable` reads the planned availability from
   `spec.plannedAvailability`, else the entry's `due`.
+- The round end lists the dependency update's planning writes apart, a port
+  of the Dart runtime's: `specPlanningWrites`, `K_DEP_PLANNING_PLACES`,
+  `SpecPlanningWrite`, `SpecRoundEnd.planningWrites`,
+  `K_CHANGE_REPORT_PLANNING_DOC_SPEC` (`change-report/1.2`), the embedded
+  section read against `change-report/1.1`, `SpecChangeReport.planningWrites`
+  and the release report's counts; `round_end_cases.json` and
+  `release_report_cases.json` replayed byte for byte.
 
 ## 1.23.1
 

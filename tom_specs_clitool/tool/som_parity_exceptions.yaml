@@ -3320,3 +3320,15 @@ exceptions:
       Dart and TypeScript runtimes (08b_rcy2), both replaying
       `corpus/dep_update_cases.json`; the other planes port it in
       14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: planningWrites
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the round end's planning writes (`tom_specs_change_report.md`,
+      planning writes; 08b_rcy2b): `roundEnd` and `baseToReleaseReport` list
+      the dependency update's planning writes apart (`SpecRoundEnd`'s
+      `planningWrites`, the report's `PLANNING` section and its data's
+      `planningWrites`) in the Dart and TypeScript runtimes, both replaying
+      `corpus/round_end_cases.json`; the other planes port the round end with
+      them in 14_rcy3_alfj-round-end-section-history-diff-merge, which replays
+      that file.

@@ -9,7 +9,11 @@ import 'package:schema_engine/schema_engine.dart' as se;
 import 'package:test/test.dart';
 import 'package:tom_doc_specs/tom_doc_specs.dart' show JsonSchemaRegistry;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
-    show DocSpecsSchema, kChangeReportSchemaId;
+    show
+        DocSpecsSchema,
+        kChangeReportDocSpec,
+        kChangeReportPlanningDocSpec,
+        kChangeReportSchemaId;
 import 'package:tom_specs_clitool/src/bundled_schemas.dart';
 
 const _dependencyChangeId =
@@ -59,22 +63,25 @@ void main() {
     expect(tomSpecsBundledSchemas.keys, contains(_dependencyChangeId));
     expect(tomSpecsBundledSchemas.keys, contains(kChangeReportSchemaId));
     expect(tomSpecsBundledDocSpecsSchemas.keys, contains('change-report/1.0'));
+    expect(tomSpecsBundledDocSpecsSchemas.keys, contains('change-report/1.2'));
   });
 
   test('the change-report schema is the runtime\'s id and the DocSpecs '
-      'schema names it', () {
-    final docspecs = DocSpecsSchema.fromYamlText(
-      tomSpecsBundledDocSpecsSchemas['change-report/1.0']!,
-    );
-    expect(docspecs.warnings, isEmpty);
-    expect(
-      docspecs.sectionTypesByName['changes']!.content!.schema,
-      kChangeReportSchemaId,
-    );
-    expect(
-      tomSpecsSchemaResolver().lookupId(kChangeReportSchemaId)?.source,
-      'bundled',
-    );
+      'schema of a report with planning writes names it; 1.0 names 1.0', () {
+    String named(String docSpec) {
+      final docspecs = DocSpecsSchema.fromYamlText(
+        tomSpecsBundledDocSpecsSchemas[docSpec]!,
+      );
+      expect(docspecs.warnings, isEmpty, reason: docSpec);
+      return docspecs.sectionTypesByName['changes']!.content!.schema!;
+    }
+
+    expect(named(kChangeReportPlanningDocSpec), kChangeReportSchemaId);
+    final v10 = named(kChangeReportDocSpec);
+    expect(v10, kChangeReportSchemaId.replaceFirst('/1.1/', '/1.0/'));
+    for (final id in [kChangeReportSchemaId, v10]) {
+      expect(tomSpecsSchemaResolver().lookupId(id)?.source, 'bundled');
+    }
   });
 
   group('the dependency-change schema', () {

@@ -50,7 +50,9 @@
 /// * a package whose tests are genuinely workspace-bound — a workspace tool
 ///   testing the real model, the real documentation corpus — takes `test/` out
 ///   of the archive with a `.pubignore` entry, and the scan then skips it for
-///   the same reason it skips an unshipped `tool/`.
+///   the same reason it skips an unshipped `tool/`; a single workspace-bound
+///   test is taken out by a `.pubignore` entry naming its file
+///   ([readPubignoreFiles]), and the scan skips that file.
 ///
 /// So the rule has one statement and two admissible answers, and neither is a
 /// silent exception: the `.pubignore` entry is a decision a reader can see.
@@ -157,12 +159,37 @@ Set<String> readPubignoreDirs(Directory packageRoot) {
   };
 }
 
+/// Files `.pubignore` removes from the published archive, by their path
+/// relative to the package (`test/conformance_test.dart`).
+///
+/// Only a plain file path is understood: a line naming a file below a
+/// directory, with no wildcard (`*`, `?`, `[`), no leading `!` or `/` and no
+/// trailing `/`. As for [readPubignoreDirs], a pattern this cannot read is
+/// ignored, so the file stays in scope.
+Set<String> readPubignoreFiles(Directory packageRoot) {
+  final f = File('${packageRoot.path}/.pubignore');
+  if (!f.existsSync()) return {};
+  return {
+    for (final raw in f.readAsLinesSync())
+      if (raw.trim() case final t
+          when t.isNotEmpty &&
+              !t.startsWith('#') &&
+              !t.startsWith('!') &&
+              !t.startsWith('/') &&
+              !t.endsWith('/') &&
+              t.contains('/') &&
+              !t.contains(RegExp(r'[*?\[]')))
+        t,
+  };
+}
+
 /// Every escaping path literal in [packageRoot]'s shipped script directories.
 List<EscapingPath> findEscapingPaths(Directory packageRoot) {
   final out = <EscapingPath>[];
   if (!packageRoot.existsSync()) return out;
   final rootPath = packageRoot.uri.toFilePath();
   final unshipped = readPubignoreDirs(packageRoot);
+  final unshippedFiles = readPubignoreFiles(packageRoot);
 
   for (final dirName in shippedScriptDirs) {
     if (unshipped.contains(dirName)) continue;
@@ -171,6 +198,11 @@ List<EscapingPath> findEscapingPaths(Directory packageRoot) {
 
     for (final entity in dir.listSync(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      final relative = entity.uri
+          .toFilePath()
+          .substring(rootPath.length)
+          .replaceAll(r'\', '/');
+      if (unshippedFiles.contains(relative)) continue;
       final lines = entity.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
         if (_isCommentOrDirective(lines[i])) continue;

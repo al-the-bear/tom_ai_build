@@ -299,7 +299,8 @@ function _embedded(w: (line: string) => void, list: Json): void {
   for (const e of list as Json[]) {
     w(
       `EMBEDDED\t${_str(e, 'kind')}\t${_opt(_get(e, 'key'))}\t${_opt(_get(e, 'address'))}\t` +
-        `${_esc(_str(e, 'pointer'))}\t${_json(_get(e, 'old'))}\t${_json(_get(e, 'new'))}`,
+        `${_esc(_str(e, 'pointer'))}\t${_json(_get(e, 'old'))}\t${_json(_get(e, 'new'))}` +
+        (_get(e, 'planning') === true ? '\tplanning' : ''),
     );
   }
 }
@@ -393,6 +394,14 @@ export function roundEndLog(cases: Case[], expects: Json[]): string {
           if (start !== null && start !== undefined) w(`START\t${n}\t${_esc(start as string)}`);
           const now = _get(s, 'now');
           if (now !== null && now !== undefined) w(`NOW\t${n}\t${_esc(now as string)}`);
+        }
+        const planning = _get(res, 'planningWrites');
+        for (const pw of Array.isArray(planning) ? planning : []) {
+          w(
+            `PLANNING\t${_str(pw, 'document')}\t${_esc(_str(pw, 'path'))}\t` +
+              `${_opt(_get(pw, 'address'))}\t${_esc(_str(pw, 'pointer'))}\t` +
+              `${_str(pw, 'kind')}\t${_json(_get(pw, 'old'))}\t${_json(_get(pw, 'new'))}`,
+          );
         }
         for (const [k, v] of _get(res, 'removed') as Map<string, Json>) {
           for (const m of _list(v)) {
@@ -488,22 +497,36 @@ export function runRoundEndTier(check: (name: string, ok: boolean, detail?: stri
     Array.from(whats).join(','),
   );
 
-  // Every report passes change-report/1.0 with the clitool's schemas.
+  // Every report passes the change-report version it declares with the
+  // clitool's schemas: 1.2 exactly when it lists planning writes, else 1.0.
   if (fs.existsSync(_CLITOOL_SCHEMAS)) {
-    const schema = DocSpecsSchema.fromYamlText(
-      fs.readFileSync(
-        path.join(_CLITOOL_SCHEMAS, 'change-report', '1.0', 'change-report.1.0.docspecs-schema.yaml'),
-        'utf8',
-      ),
-    );
-    const validator = new DocSpecsValidator(schema, {
-      schemas: new SpecSchemaResolver({ overrideDirs: [_CLITOOL_SCHEMAS] }),
-    });
+    const validators = new Map<string, DocSpecsValidator>();
+    const validator = (version: string): DocSpecsValidator => {
+      let v = validators.get(version);
+      if (v === undefined) {
+        v = new DocSpecsValidator(
+          DocSpecsSchema.fromYamlText(
+            fs.readFileSync(
+              path.join(_CLITOOL_SCHEMAS, 'change-report', version, `change-report.${version}.docspecs-schema.yaml`),
+              'utf8',
+            ),
+          ),
+          { schemas: new SpecSchemaResolver({ overrideDirs: [_CLITOOL_SCHEMAS] }) },
+        );
+        validators.set(version, v);
+      }
+      return v;
+    };
     for (let i = 0; i < cases.length; i++) {
       const report = _get(expects[i], 'report');
       if (typeof report !== 'string') continue;
-      const messages = validator.validateMarkdown(report).map((v) => v.message);
-      check(`roundEnd.${_str(cases[i], 'name')}.report`, messages.length === 0, messages.join('; '));
+      const name = `roundEnd.${_str(cases[i], 'name')}.report`;
+      const version = (/^<!-- docspec: change-report\/([0-9.]+) -->/.exec(report) ?? [])[1] ?? '?';
+      const planning = _get(_get(expects[i], 'result'), 'planningWrites') !== undefined;
+      check(`${name}.version`, version === (planning ? '1.2' : '1.0'), `declares ${version}`);
+      if (version !== '1.0' && version !== '1.2') continue;
+      const messages = validator(version).validateMarkdown(report).map((v) => v.message);
+      check(name, messages.length === 0, messages.join('; '));
     }
   }
 

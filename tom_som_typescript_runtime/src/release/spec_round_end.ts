@@ -27,7 +27,7 @@ import {
   specEmbeddedSectionId,
   writeEmbeddedYaml,
 } from '../spec_embedded';
-import { SpecSchemaResolver, SpecSchemaView } from '../spec_json_schema';
+import { SpecSchemaResolver, SpecSchemaView, jsonText } from '../spec_json_schema';
 import { SpecModel } from '../spec_model';
 import { SpecReflection } from '../spec_reflection';
 import {
@@ -36,8 +36,10 @@ import {
   reviewMarks,
 } from '../spec_review_annotations';
 import { SpecChangeWriter, specChangeSectionOf, specReleaseOfPrm } from './spec_change_marks';
+import { specPlanningWrites } from './spec_dep_update';
 import { SpecRelease } from './spec_release';
 import {
+  SpecEmbeddedChange,
   SpecVersionChange,
   SpecVersionChangeKind,
   SpecVersionComparison,
@@ -53,13 +55,22 @@ import {
 export const K_CHANGE_REPORT_DOC_SPEC = 'change-report/1.0';
 
 /**
+ * The DocSpecs schema of a change report that lists the dependency update's
+ * planning writes (its section `PLANNING`): `change-report/1.2`, which adds
+ * that section to 1.1. A report without planning writes declares
+ * {@link K_CHANGE_REPORT_DOC_SPEC} as before.
+ */
+export const K_CHANGE_REPORT_PLANNING_DOC_SPEC = 'change-report/1.2';
+
+/**
  * The `$id` of the JSON Schema of a change report's embedded section
- * (`schemas/change-report/1.0/change-report.schema.json` in `tom_binaries`;
- * its owner is `tom_specs_clitool`).
+ * (`schemas/change-report/1.1/change-report.schema.json` in `tom_binaries`;
+ * its owner is `tom_specs_clitool`): 1.1 adds the planning writes to 1.0, and
+ * every value written by 1.0 is valid under it.
  */
 export const K_CHANGE_REPORT_SCHEMA_ID =
   'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/' +
-  'change-report/1.0/change-report.schema.json';
+  'change-report/1.1/change-report.schema.json';
 
 /** The media type of a change report's embedded section. */
 export const K_CHANGE_REPORT_MEDIA_TYPE = 'application/vnd.tom.tomspecs.change-report+yaml';
@@ -180,6 +191,12 @@ export class SpecRoundChange {
    * giving `DEPCH#DEP-2`); null for any other value.
    */
   readonly embeddedSection: string | null;
+  /**
+   * The dependency update's planning writes among the embedded changes, by
+   * index: kept out of the attribution and listed in
+   * {@link SpecRoundEnd.planningWrites} too.
+   */
+  readonly planning: ReadonlySet<number>;
 
   constructor(init: {
     document: string;
@@ -188,6 +205,7 @@ export class SpecRoundChange {
     changeItems: readonly string[];
     unattributed: boolean;
     embeddedSection?: string | null;
+    planning?: ReadonlySet<number>;
   }) {
     this.document = init.document;
     this.change = init.change;
@@ -195,6 +213,7 @@ export class SpecRoundChange {
     this.changeItems = init.changeItems;
     this.unattributed = init.unattributed;
     this.embeddedSection = init.embeddedSection ?? null;
+    this.planning = init.planning ?? new Set();
   }
 
   /**
@@ -220,17 +239,21 @@ export class SpecRoundChange {
     };
     if (c.embedded !== null) {
       const section = this.embeddedSection;
-      out.embedded = c.embedded.map((e) => ({
-        kind: e.kind,
-        key: e.key,
-        address:
-          e.key === null || section === null
-            ? null
-            : SpecEmbeddedContent.entryAddress(section, e.key),
-        pointer: e.pointer,
-        old: e.oldValue,
-        new: e.newValue,
-      }));
+      out.embedded = c.embedded.map((e, i) => {
+        const entry: Record<string, unknown> = {
+          kind: e.kind,
+          key: e.key,
+          address:
+            e.key === null || section === null
+              ? null
+              : SpecEmbeddedContent.entryAddress(section, e.key),
+          pointer: e.pointer,
+          old: e.oldValue,
+          new: e.newValue,
+        };
+        if (this.planning.has(i)) entry.planning = true;
+        return entry;
+      });
     }
     return out;
   }
@@ -310,6 +333,46 @@ export class SpecRemovedMarks {
   }
 }
 
+/**
+ * One planning write of the dependency update (`tom_specs_release_cycles.md`
+ * §RCY-DEP-UPD): one planning place of a dependency change entry, listed
+ * apart from the specification's changes and never unattributed.
+ */
+export class SpecPlanningWrite {
+  constructor(
+    /** The document. */
+    readonly document: string,
+    /** The path of the embedded member. */
+    readonly path: string,
+    /** The member's section id (`DEPCH`), or null. */
+    readonly section: string | null,
+    /** The embedded change: its entry key, pointer, kind and values. */
+    readonly change: SpecEmbeddedChange,
+  ) {}
+
+  /** The entry's address (`DEPCH#DEP-2`), or null without a section. */
+  get address(): string | null {
+    return this.section === null || this.change.key === null
+      ? null
+      : SpecEmbeddedContent.entryAddress(this.section, this.change.key);
+  }
+
+  /** The entry of the report's `planningWrites` (`$defs/planningWrite`). */
+  toJson(): Record<string, unknown> {
+    return {
+      document: this.document,
+      path: this.path,
+      section: this.section,
+      key: this.change.key,
+      address: this.address,
+      pointer: this.change.pointer,
+      kind: this.change.kind,
+      old: this.change.oldValue,
+      new: this.change.newValue,
+    };
+  }
+}
+
 /** What {@link roundEnd} answers. */
 export class SpecRoundEnd {
   /** The release part the report names: `product`, `version`, `kind`. */
@@ -331,6 +394,8 @@ export class SpecRoundEnd {
   readonly changes: readonly SpecRoundChange[];
   /** The changed sections, in the order of their first change. */
   readonly sections: readonly SpecRoundSection[];
+  /** The dependency update's planning writes, listed apart from {@link changes}. */
+  readonly planningWrites: readonly SpecPlanningWrite[];
   /** The report's embedded value (`change-report.schema.json`). */
   readonly data: Readonly<Record<string, unknown>>;
   /** The report: a DocSpecs Markdown document `change-report/1.0`, ending with a line break. */
@@ -352,6 +417,7 @@ export class SpecRoundEnd {
     documents: string[];
     changes: SpecRoundChange[];
     sections: SpecRoundSection[];
+    planningWrites?: SpecPlanningWrite[];
     data: Record<string, unknown>;
     report: string;
     cleaned: Map<string, SpecDocument>;
@@ -365,6 +431,7 @@ export class SpecRoundEnd {
     this.documents = init.documents;
     this.changes = init.changes;
     this.sections = init.sections;
+    this.planningWrites = init.planningWrites ?? [];
     this.data = init.data;
     this.report = init.report;
     this.cleaned = init.cleaned;
@@ -380,7 +447,7 @@ export class SpecRoundEnd {
   toJson(): Record<string, unknown> {
     const removed: Record<string, unknown> = {};
     for (const [k, v] of this.removed) removed[k] = v.map((r) => r.toJson());
-    return {
+    const out: Record<string, unknown> = {
       release: { ...this.release },
       round: this.round,
       step: this.step,
@@ -389,9 +456,13 @@ export class SpecRoundEnd {
       documents: [...this.documents],
       changes: this.changes.map((c) => c.toJson()),
       sections: this.sections.map((s) => s.toJson()),
-      unattributed: this.unattributedCount,
-      removed,
     };
+    if (this.planningWrites.length > 0) {
+      out.planningWrites = this.planningWrites.map((w) => w.toJson());
+    }
+    out.unattributed = this.unattributedCount;
+    out.removed = removed;
+    return out;
   }
 }
 
@@ -496,6 +567,7 @@ export function roundEnd(model: SpecModel, options: RoundEndOptions): SpecRoundE
     attributing: release.release.kind !== 'initial',
   });
   const { changes, sections } = compared;
+  const planning = compared.planningWrites;
 
   // The marks removed, file by file.
   const cleaned = new Map<string, SpecDocument>();
@@ -527,13 +599,10 @@ export function roundEnd(model: SpecModel, options: RoundEndOptions): SpecRoundE
     fromCommit,
     toCommit,
     documents: [...documents],
-    summary: {
-      changes: changes.length,
-      sections: sections.length,
-      unattributed: changes.filter((c) => c.unattributed).length,
-    },
+    summary: _summary(changes, sections.length, planning.length),
     changes: changes.map((c) => c.toReportEntry()),
   };
+  if (planning.length > 0) data.planningWrites = planning.map((w) => w.toJson());
   const report = _report(releasePart, {
     round,
     step,
@@ -542,6 +611,7 @@ export function roundEnd(model: SpecModel, options: RoundEndOptions): SpecRoundE
     documents,
     changes,
     sections,
+    planningWrites: planning,
     data,
   });
   return new SpecRoundEnd({
@@ -553,6 +623,7 @@ export function roundEnd(model: SpecModel, options: RoundEndOptions): SpecRoundE
     documents,
     changes,
     sections,
+    planningWrites: planning,
     data,
     report,
     cleaned,
@@ -610,12 +681,11 @@ export function baseToReleaseReport(model: SpecModel, options: BaseToReleaseOpti
   };
   if (baseVersion !== null) data.base = baseVersion;
   data.documents = [...compared.documents];
-  data.summary = {
-    changes: compared.changes.length,
-    sections: compared.sections.length,
-    unattributed: compared.changes.filter((c) => c.unattributed).length,
-  };
+  data.summary = _summary(compared.changes, compared.sections.length, compared.planningWrites.length);
   data.changes = compared.changes.map((c) => c.toReportEntry());
+  if (compared.planningWrites.length > 0) {
+    data.planningWrites = compared.planningWrites.map((w) => w.toJson());
+  }
   return new SpecRoundEnd({
     release: releasePart,
     round: 'base-to-release',
@@ -625,6 +695,7 @@ export function baseToReleaseReport(model: SpecModel, options: BaseToReleaseOpti
     documents: compared.documents,
     changes: compared.changes,
     sections: compared.sections,
+    planningWrites: compared.planningWrites,
     data,
     report: _report(releasePart, {
       kind: 'base-to-release',
@@ -632,6 +703,7 @@ export function baseToReleaseReport(model: SpecModel, options: BaseToReleaseOpti
       documents: compared.documents,
       changes: compared.changes,
       sections: compared.sections,
+      planningWrites: compared.planningWrites,
       data,
     }),
     cleaned: new Map(),
@@ -639,10 +711,29 @@ export function baseToReleaseReport(model: SpecModel, options: BaseToReleaseOpti
   });
 }
 
+/** A report's summary: its counts, the planning writes' only when it lists some. */
+function _summary(
+  changes: readonly SpecRoundChange[],
+  sections: number,
+  planningWrites: number,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {
+    changes: changes.length,
+    sections,
+    unattributed: changes.filter((c) => c.unattributed).length,
+  };
+  if (planningWrites > 0) out.planningWrites = planningWrites;
+  return out;
+}
+
 /**
  * The changes and changed sections of `toSet` against `fromSet`, documents
  * matched by root (the later set's order, then the roots only the earlier
- * set has), each change with its change items and attribution.
+ * set has), each change with its change items and attribution, and the
+ * dependency update's planning writes: a value whose embedded changes are all
+ * planning writes is no change and changes no section; one holding others
+ * too stays a change, its planning writes marked and kept out of its
+ * attribution.
  */
 function _compareSets(
   model: SpecModel,
@@ -650,7 +741,12 @@ function _compareSets(
   fromSet: SpecDocumentSet,
   toSet: SpecDocumentSet,
   options: { attributing: boolean; byHeadingIds?: boolean },
-): { documents: string[]; changes: SpecRoundChange[]; sections: SpecRoundSection[] } {
+): {
+  documents: string[];
+  changes: SpecRoundChange[];
+  sections: SpecRoundSection[];
+  planningWrites: SpecPlanningWrite[];
+} {
   const attributing = options.attributing;
   const byHeadingIds = options.byHeadingIds ?? false;
   const refl = new SpecReflection(model);
@@ -673,6 +769,7 @@ function _compareSets(
 
   const changes: SpecRoundChange[] = [];
   const sections: SpecRoundSection[] = [];
+  const planningWrites: SpecPlanningWrite[] = [];
   for (const [name, rootType, before, after] of pairs) {
     const comparison = compareSpecVersions(before, after, { model, schemas: resolver });
     if (comparison.isEmpty) continue;
@@ -689,6 +786,19 @@ function _compareSets(
     const bySection = new Map<string, number>();
     for (const c of comparison.changes) {
       const removed = c.kind === SpecVersionChangeKind.REMOVED;
+      const embedded = c.embedded;
+      const planning =
+        embedded === null
+          ? new Set<number>()
+          : specPlanningWrites(specEmbeddedContentAt(model, c.path), embedded);
+      if (embedded !== null && planning.size > 0) {
+        const section = specEmbeddedSectionId(model, removed ? before : after, c.path);
+        for (const i of [...planning].sort((a, b) => a - b)) {
+          planningWrites.push(new SpecPlanningWrite(name, c.path, section, embedded[i]));
+        }
+        // Nothing but planning writes: no change of the specification.
+        if (planning.size === embedded.length) continue;
+      }
       const [items, unattributed] =
         byHeadingIds && _isValue(c)
           ? _attributeByHeading(c, removed ? before : after)
@@ -707,6 +817,7 @@ function _compareSets(
             c.embedded === null
               ? null
               : specEmbeddedSectionId(model, removed ? before : after, c.path),
+          planning,
         }),
       );
       const key = c.section;
@@ -737,7 +848,7 @@ function _compareSets(
       );
     }
   }
-  return { documents: pairs.map((p) => p[0]), changes, sections };
+  return { documents: pairs.map((p) => p[0]), changes, sections, planningWrites };
 }
 
 /** `path` carried through `renamed` (earlier → later) by its longest renamed prefix. */
@@ -852,7 +963,11 @@ function _attribute(
         const pn = parseEmbeddedYaml(origNew);
         const po = parseEmbeddedYaml(origOld);
         if (pn.ok && po.ok) {
-          const rest = diffEmbeddedValues(po.value, pn.value, { itemKey: def.itemKey });
+          const all = diffEmbeddedValues(po.value, pn.value, { itemKey: def.itemKey });
+          // The dependency update's planning writes are no change of the
+          // specification: never unattributed.
+          const planning = specPlanningWrites(def, all);
+          const rest = all.filter((_, i) => !planning.has(i));
           const heading = ids(c.section);
           const items = merged(tokens, heading);
           if (rest.length === 0) return [items, false];
@@ -1107,10 +1222,13 @@ function _report(
     documents: string[];
     changes: SpecRoundChange[];
     sections: SpecRoundSection[];
+    planningWrites?: SpecPlanningWrite[];
     data: Record<string, unknown>;
   },
 ): string {
   const { changes, sections } = p;
+  const planningWrites = p.planningWrites ?? [];
+  const planning = planningWrites.length > 0;
   const kind = p.kind ?? 'round';
   const round = p.round ?? null;
   const step = p.step ?? null;
@@ -1120,7 +1238,7 @@ function _report(
   const w = (line = ''): void => {
     b.push(line, '\n');
   };
-  w(`<!-- docspec: ${K_CHANGE_REPORT_DOC_SPEC} -->`);
+  w(`<!-- docspec: ${planning ? K_CHANGE_REPORT_PLANNING_DOC_SPEC : K_CHANGE_REPORT_DOC_SPEC} -->`);
   w(
     `# <!--[CHANGE-REPORT]--> Change Report ${isRound ? round : kind}: ` +
       `${release.product ?? ''} ${release.version ?? ''}`,
@@ -1137,7 +1255,10 @@ function _report(
   if ((p.fromCommit ?? null) !== null) w(`FromCommit: ${p.fromCommit}`);
   if ((p.toCommit ?? null) !== null) w(`ToCommit: ${p.toCommit}`);
   w(`Documents: ${p.documents.length === 0 ? '-' : p.documents.join(', ')}`);
-  w(`Summary: ${changes.length} change(s) in ${sections.length} section(s), ${unattributed} unattributed`);
+  w(
+    `Summary: ${changes.length} change(s) in ${sections.length} section(s), ${unattributed} unattributed` +
+      (planning ? `, ${planningWrites.length} planning write(s)` : ''),
+  );
   w();
   w('## <!--[SECTIONS]--> Changed Sections');
   w();
@@ -1179,6 +1300,23 @@ function _report(
       w(`#### <!--[NOW-${s.number}]--> ${isRound ? 'Now' : 'In the Release'}`);
       w();
       w(_fenced('markdown', s.now));
+    }
+  }
+  if (planning) {
+    w();
+    w('## <!--[PLANNING]--> Planning Writes');
+    w();
+    w(
+      "The dependency update's planning writes, apart from the " +
+        "specification's changes: never change marks, never unattributed.",
+    );
+    w();
+    for (const pw of planningWrites) {
+      const c = pw.change;
+      w(
+        `- ${pw.document}: ${pw.address ?? c.key} \`${c.pointer}\` ` +
+          `${c.kind}: ${jsonText(c.oldValue)} → ${jsonText(c.newValue)}`,
+      );
     }
   }
   w();

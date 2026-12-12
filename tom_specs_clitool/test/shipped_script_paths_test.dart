@@ -188,6 +188,22 @@ var f = File('../../elsewhere/thing.yaml');
       );
     });
 
+    test('a .pubignore-d file is out of scope, its siblings are not', () {
+      write('test/bound_test.dart', "var f = File('../../elsewhere/x.yaml');");
+      write('test/own_test.dart', "var f = File('../../elsewhere/y.yaml');");
+      write('.pubignore', '# workspace-bound\ntest/bound_test.dart\n');
+      expect(readPubignoreFiles(root), {'test/bound_test.dart'});
+      expect(
+        [for (final e in findEscapingPaths(root)) e.literal],
+        ['../../elsewhere/y.yaml'],
+      );
+    });
+
+    test('a file pattern the reader cannot understand stays in scope', () {
+      write('.pubignore', 'test/*_test.dart\n!test/keep.dart\n/top.dart\n');
+      expect(readPubignoreFiles(root), isEmpty);
+    });
+
     test('reading a .pubignore that is absent yields no exclusions', () {
       expect(readPubignoreDirs(root), isEmpty);
     });

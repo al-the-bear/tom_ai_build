@@ -32,9 +32,14 @@
 # the corpus's backfill, derive and prefill cases and the corpus folder itself
 # (the readable rendition's merge cases), with the corpus's link, change-mark
 # and release models: its subject is those cases, so it stays behind too.
+#
+# spec_planning_writes_test.dart reads the round-end tier's case
+# `planning-writes-only` (round_end_cases.json) and feeds its report to the
+# release report: its subject is that corpus case, so it stays behind.
 test/conformance_test.dart
 test/enum_coverage_test.dart
 test/strip_case_runner.dart
 test/spec_document_merge_test.dart
 test/section_link_conformance_test.dart
 test/spec_change_marks_test.dart
+test/spec_planning_writes_test.dart

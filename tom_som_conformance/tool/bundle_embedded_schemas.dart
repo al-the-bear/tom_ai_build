@@ -22,6 +22,7 @@ import 'dart:io';
 /// of a release (`DEPCH`) and the todo schemas it references.
 const List<(String, String)> _bundled = [
   ('change-report', '1.0'),
+  ('change-report', '1.1'),
   ('dependency-change', '1.0'),
   ('dependency-change', '1.1'),
   ('dependency-change', '1.2'),

@@ -216,6 +216,20 @@ section changed while its heading holds no change id — is listed as
 **unattributed** (`UNMARKED` lines; `unattributed` in the report); the round
 goes on and the gate lists it.
 
+The planning state the dependency update writes into the release document
+(`:spec-dep-update`, below) is no change of the specification. A change of a
+dependency change entry confined to its planning places — `spec.generated`,
+`spec.state`, `spec.plannedAvailability`, `spec.providerRelease`,
+`spec.providerReleaseStatus`, the entry's other fields unchanged — is a
+**planning write**: it is never unattributed, and the report lists it in its
+section `PLANNING` (*Planning Writes*) and its data's `planningWrites`. An
+embedded value holding only planning writes is no change and changes no
+section; one holding others too stays a change, its planning writes marked
+`planning`. A report that lists planning writes declares `change-report/1.2`
+(and its embedded section the JSON Schema `change-report/1.1`); every other
+report declares `change-report/1.0` as before. The format is
+`tom_specs_model/doc/tom_specs_change_report.md`.
+
 `--report-only` writes the report and removes no mark. `--dry-run` writes
 nothing. Each document written back is staged first — in `--stage-folder`
 (kept there, its rendition relinked to the documents of record) or beside the
@@ -227,8 +241,9 @@ changes while the command runs is refused too.
 
 `--json` prints the result: `release`, `round`, `step`, `fromCommit`,
 `toCommit`, `documents`, `changes` (each as in the report), `sections`,
-`unattributed` (the count), `removed` (per file, the values whose marks were
-removed), `report` (its path), `reportOnly`, `dryRun` and `written`.
+`unattributed` (the count), `planningWrites` (when there are any), `removed`
+(per file, the values whose marks were removed), `report` (its path),
+`reportOnly`, `dryRun` and `written`.
 
 ### What the round end refuses
 
@@ -564,13 +579,14 @@ release folder's `change_report/`; the extension's tool passes the paths.
 | File | Content |
 | --- | --- |
 | `rounds/<nn>_<round>.change-report.md` | The release's round reports, copied as the rounds wrote them, numbered from `01` in order. They are the `*.change-report.md` files below `--release` of `kind: round` (none below `--out`, so a report written before is not read as a round), or the `--reports` given, ordered by their end commits as `:spec-section-history` orders them. |
-| `base-to-release.change-report.md` | The base-to-release report (`change-report/1.0`, `Kind: base-to-release`, `Base: <version>`): the base's `documents/` against the release's, each changed section as it stood in the base and stands in the release, with its heading change ids, and every change as data. Its changes are attributed by the change ids of the heading they are under; a change under no change id is listed as unattributed. |
+| `base-to-release.change-report.md` | The base-to-release report (`change-report/1.0`, `Kind: base-to-release`, `Base: <version>`): the base's `documents/` against the release's, each changed section as it stood in the base and stands in the release, with its heading change ids, and every change as data. Its changes are attributed by the change ids of the heading they are under; a change under no change id is listed as unattributed. The dependency update's planning writes since the base are listed apart, as in a round report (`change-report/1.2`), and are never an escaped change. |
 | `generated-artefacts.md` | Part two: the generated artefacts from `--base-ref` to `--release-ref` (default `HEAD`). |
-| `index.md` | The index (`change-report/1.1`, `Kind: release`): the release, its base, the documents, the files in order with their round, commits and number of changes, the counts of the semantic diff (added, removed, moved, changed), the completeness result and part two's coverage. |
+| `index.md` | The index (`change-report/1.1`, `Kind: release`): the release, its base, the documents, the files in order with their round, commits, number of changes and, when there are any, of planning writes, the counts of the semantic diff (added, removed, moved, changed), the completeness result and part two's coverage. |
 
 `change-report/1.1` adds the release's index to `change-report/1.0`: the kind
 `release` and its sections `FILES`, `COMPLETENESS` and `ARTEFACTS`. The round
-and base-to-release reports keep `1.0`.
+and base-to-release reports keep `1.0`, or declare `1.2` (`1.1` with the
+section `PLANNING`) when they list planning writes.
 
 ### The completeness check
 

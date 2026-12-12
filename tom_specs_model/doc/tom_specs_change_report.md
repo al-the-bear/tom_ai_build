@@ -31,7 +31,9 @@ them.
 | `base-to-release` | `tomspecs :spec-release-report`, at the release (`tom_specs_release_cycles.md` §RCY-MRK-REP) | the base release's documents with the release's |
 
 Both use the same DocSpecs schema and the same embedded schema; the kind is
-the first field of both. A base-to-release report attributes each change by
+the first field of both. A report that lists the dependency update's planning
+writes (CRP-CMP-PLN) declares `change-report/1.2`, which adds their section
+`PLANNING`; every other report declares `change-report/1.0`. A base-to-release report attributes each change by
 the change ids of the heading it is under, since its marks were removed
 round by round; an initial development's compares against nothing and
 names its base `-`.
@@ -72,7 +74,8 @@ round is ended once.
 | --- | --- | --- |
 | The Markdown document | DocSpecs `change-report/1.0` (`<!-- docspec: change-report/1.0 -->` on its first line) | `tom_specs_clitool`, `schemas/change-report/1.0/change-report.1.0.docspecs-schema.yaml`, bundled in the `tomspecs` binary |
 | A release's index | DocSpecs `change-report/1.1`, the `1.0` schema with the kind `release` and its sections | `tom_specs_clitool`, `schemas/change-report/1.1/change-report.1.1.docspecs-schema.yaml`, bundled in the `tomspecs` binary |
-| Its embedded section `CHANGES` | JSON Schema `change-report/1.0`, `$id` `https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/change-report/1.0/change-report.schema.json`, media type `application/vnd.tom.tomspecs.change-report+yaml` | `tom_specs_clitool`, `schemas/change-report/1.0/change-report.schema.json`, bundled in the binary and published into `tom_binaries` with the clitool's release |
+| A report with planning writes | DocSpecs `change-report/1.2`, the `1.1` schema with the section `PLANNING`, its `CHANGES` checked against JSON Schema `1.1`; every `1.0` and `1.1` document is a valid `1.2` document | `tom_specs_clitool`, `schemas/change-report/1.2/change-report.1.2.docspecs-schema.yaml`, bundled in the `tomspecs` binary |
+| Its embedded section `CHANGES` | JSON Schema `change-report/1.0` (`$id` `https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/change-report/1.0/change-report.schema.json`), and `1.1` (`…/change-report/1.1/change-report.schema.json`), which adds the planning writes; every `1.0` value is valid under `1.1`, against which a report is read back. Media type `application/vnd.tom.tomspecs.change-report+yaml` | `tom_specs_clitool`, `schemas/change-report/<version>/change-report.schema.json`, bundled in the binary and published into `tom_binaries` with the clitool's release |
 
 The report is checked against both before it is written; a report that does
 not pass is a defect of the writer and is refused (`reportInvalid`).
@@ -91,6 +94,7 @@ not pass is a defect of the writer and is refused (`reportInvalid`).
 ### <!--[CS-<n>]--> <document>: <section-id chain>
 #### <!--[START-<n>]--> At the Round Start     the section as it stood (fenced markdown)
 #### <!--[NOW-<n>]--> Now                      the section as it stands (fenced markdown)
+## <!--[PLANNING]--> Planning Writes          (1.2) the dependency update's planning writes
 ## <!--[CHANGES]--> Changes                    the embedded YAML: every change as data
 ```
 
@@ -99,7 +103,7 @@ not pass is a defect of the writer and is refused (`reportInvalid`).
   `ToCommit` (the commit the round ended at, `HEAD` when the report was
   written — the next round starts there), `Documents` (the documents
   compared) and `Summary` (the counts of changes, sections and unattributed
-  changes). A base-to-release report names its `Base` instead of the round.
+  changes, and of planning writes when there are any). A base-to-release report names its `Base` instead of the round.
 - **`CS-<n>`**, one per changed section, in the order of its first change:
   a form with `Document`, `Path` (the section's document path),
   `ChangeItems` (`-` when none), `Unattributed` (a count) and `Changes` (each
@@ -112,6 +116,9 @@ not pass is a defect of the writer and is refused (`reportInvalid`).
   without a heading of its own (an item of a record table) shows the part of
   its nearest heading. `START` is left out for a section the round added,
   `NOW` for one it removed.
+- **`PLANNING`** (`1.2`, only when there are any) lists the dependency
+  update's planning writes (CRP-CMP-PLN), one line each: the document, the
+  entry's address, the place, and the value before and after.
 - **`CHANGES`** is the embedded YAML section (CRP-DAT).
 
 ### CRP-STR-CHN The Section-Id Chain
@@ -136,8 +143,9 @@ id to its nearest heading's chain.
 | `fromCommit`, `toCommit` | the commits compared; required with `kind: round` |
 | `base` | with `kind: base-to-release`: the base release's version |
 | `documents` | the documents compared, by name (a fragmented document by its first fragment's file name) |
-| `summary` | `changes`, `sections`, `unattributed`: counts |
+| `summary` | `changes`, `sections`, `unattributed`: counts; `planningWrites` (1.1) when there are any |
 | `changes` | every change (CRP-DAT-CHG), document by document |
+| `planningWrites` | (1.1, only when there are any) every planning write (CRP-CMP-PLN): `document`, `path` (the embedded member's), `section` (`DEPCH`), `key`, `address`, `pointer`, `kind`, `old`, `new` |
 
 ### CRP-DAT-CHG A Change
 
@@ -166,7 +174,8 @@ matched entry is compared place by place. A place is a mapping's key; a list
 that is not keyed is compared whole, as a scalar is. Each change carries
 `kind`, `key` (the entry's item-key value), `address` (`<SECTION-ID>#<key>`,
 `DEPCH#DEP-2`), `pointer` (a JSON Pointer inside the entry, `/spec/form`),
-`old` and `new` (any JSON value).
+`old` and `new` (any JSON value), and (1.1) `planning: true` for a planning
+write of a value that holds other changes too (CRP-CMP-PLN).
 
 ---
 
@@ -210,6 +219,31 @@ as a finding. The initial development marks no change
 (`tom_specs_release_cycles.md` §RCY-MRK-BND): its rounds end with a round
 report too — its release report holds them — and no change in it is
 unattributed.
+
+### CRP-CMP-PLN Planning Writes
+
+The dependency update (`tom_specs_release_cycles.md` §RCY-DEP-UPD) writes the
+planning state of the release document's dependency changes on its own, with
+no mark. Such a write is no change of the specification:
+
+- **What one is.** A change of an entry of the dependency changes (`DEPCH`,
+  media type `application/vnd.tom.tomspecs.dependency-changes+yaml`) confined
+  to its planning places — `spec.generated`, `spec.state`,
+  `spec.plannedAvailability`, `spec.providerRelease`,
+  `spec.providerReleaseStatus` — the entry's other fields unchanged. An entry
+  whose interface (or anything else) changed too, or one added or removed
+  whole, holds no planning write: all its changes are changes.
+- **Where it goes.** Into the report's `planningWrites` and its section
+  `PLANNING`, never into the attribution: it is never unattributed. A value
+  holding nothing but planning writes is no change and changes no section;
+  one holding other changes too stays a change, its planning writes marked
+  `planning` in its `embedded` list.
+- **The release report** carries them through: the round reports as they
+  were written, its base-to-release report listing those from the base, and
+  its index counting them per file. Not being changes, they are never an
+  escaped change.
+
+The change items' statuses are not among them: the update writes none.
 
 ### CRP-CMP-RMV Then the Marks Go
 

@@ -11,8 +11,9 @@
 /// is a step of the owner's release (`tom_binaries/schemas/publish_schema.py`).
 ///
 /// A folder may also hold the DocSpecs schema of a document the binary
-/// writes, `<id>/<version>/<id>.<version>.docspecs-schema.yaml` (today
-/// `change-report/1.0`): bundled as [tomSpecsBundledDocSpecsSchemas], so the
+/// writes, `<id>/<version>/<id>.<version>.docspecs-schema.yaml` (the change
+/// reports' `change-report/1.0` to `1.2`, among others): bundled as
+/// [tomSpecsBundledDocSpecsSchemas], so the
 /// binary validates what it writes without a workspace.
 library;
 

@@ -24,6 +24,17 @@
   Refused: `embeddedParse` (a YAML error inside the dependency changes),
   `embeddedSchema`, `revisionConflict`, `appliedInvalid`
   (`doc/release_tools.md`, The dependency update).
+- `:spec-round-end` and `:spec-release-report` list the dependency update's
+  planning writes apart from the specification's changes, never
+  unattributed: the report's section `PLANNING` and data `planningWrites`. A
+  report listing them declares `change-report/1.2`, checked against the
+  bundled DocSpecs schema of that version; its data's JSON Schema is
+  `change-report/1.1` (`schemas/change-report/1.1/`, published into
+  `tom_binaries`, bundled beside 1.0). Every 1.0 report still validates.
+- `:gate-shipped-paths` reads a `.pubignore` entry naming a file
+  (`readPubignoreFiles`): a single workspace-bound test taken out of the
+  archive that way is out of scope, as a `.pubignore`d directory already
+  was.
 - The model 1.23.1 (an external interface names its provider), regenerated
   into the nine languages. `:som-generate` raises a runtime's version to the
   model's and never lowers it: a runtime released past the model keeps its

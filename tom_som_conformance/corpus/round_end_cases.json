@@ -2815,6 +2815,1015 @@
       }
     },
     {
+      "name": "planning-writes-only",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "embedded",
+              "path": "PRM/dependencyChanges/content",
+              "value": [
+                {
+                  "id": "DEP-1",
+                  "title": "Tenant export API in tom_core",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "in-progress",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "embedded",
+              "path": "PRM/dependencyChanges/content",
+              "value": [
+                {
+                  "id": "DEP-1",
+                  "title": "Tenant export API in tom_core",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "in-progress",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "in-progress"
+                      }
+                    ],
+                    "state": "in-work",
+                    "plannedAvailability": "2027-03-20"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor"
+          },
+          "round": "round-2",
+          "step": "03_review",
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "a.sbp.tomspecs.yaml",
+            "release.prm.tomspecs.yaml"
+          ],
+          "changes": [],
+          "sections": [],
+          "planningWrites": [
+            {
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges/content",
+              "section": "DEPCH",
+              "key": "DEP-1",
+              "address": "DEPCH#DEP-1",
+              "pointer": "/spec/generated",
+              "kind": "changed",
+              "old": [
+                {
+                  "todo": "tom_core/cand_algs-tenant-export",
+                  "flow": "candidate@tom_core",
+                  "status": "completed"
+                }
+              ],
+              "new": [
+                {
+                  "todo": "tom_core/cand_algs-tenant-export",
+                  "flow": "candidate@tom_core",
+                  "status": "in-progress"
+                }
+              ]
+            },
+            {
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges/content",
+              "section": "DEPCH",
+              "key": "DEP-1",
+              "address": "DEPCH#DEP-1",
+              "pointer": "/spec/state",
+              "kind": "added",
+              "old": null,
+              "new": "in-work"
+            },
+            {
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges/content",
+              "section": "DEPCH",
+              "key": "DEP-1",
+              "address": "DEPCH#DEP-1",
+              "pointer": "/spec/plannedAvailability",
+              "kind": "added",
+              "old": null,
+              "new": "2027-03-20"
+            }
+          ],
+          "unattributed": 0,
+          "removed": {}
+        },
+        "report": "<!-- docspec: change-report/1.2 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nStep: 03_review\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: a.sbp.tomspecs.yaml, release.prm.tomspecs.yaml\nSummary: 0 change(s) in 0 section(s), 0 unattributed, 3 planning write(s)\n\n## <!--[SECTIONS]--> Changed Sections\n\nThe round changed no section.\n\n## <!--[PLANNING]--> Planning Writes\n\nThe dependency update's planning writes, apart from the specification's changes: never change marks, never unattributed.\n\n- release.prm.tomspecs.yaml: DEPCH#DEP-1 `/spec/generated` changed: [{\"todo\":\"tom_core/cand_algs-tenant-export\",\"flow\":\"candidate@tom_core\",\"status\":\"completed\"}] → [{\"todo\":\"tom_core/cand_algs-tenant-export\",\"flow\":\"candidate@tom_core\",\"status\":\"in-progress\"}]\n- release.prm.tomspecs.yaml: DEPCH#DEP-1 `/spec/state` added: null → \"in-work\"\n- release.prm.tomspecs.yaml: DEPCH#DEP-1 `/spec/plannedAvailability` added: null → \"2027-03-20\"\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: 03_review\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - a.sbp.tomspecs.yaml\n  - release.prm.tomspecs.yaml\nsummary:\n  changes: 0\n  sections: 0\n  unattributed: 0\n  planningWrites: 3\nchanges: []\nplanningWrites:\n  - document: release.prm.tomspecs.yaml\n    path: PRM/dependencyChanges/content\n    section: DEPCH\n    key: DEP-1\n    address: DEPCH#DEP-1\n    pointer: /spec/generated\n    kind: changed\n    old:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n    new:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: in-progress\n  - document: release.prm.tomspecs.yaml\n    path: PRM/dependencyChanges/content\n    section: DEPCH\n    key: DEP-1\n    address: DEPCH#DEP-1\n    pointer: /spec/state\n    kind: added\n    old: null\n    new: in-work\n  - document: release.prm.tomspecs.yaml\n    path: PRM/dependencyChanges/content\n    section: DEPCH\n    key: DEP-1\n    address: DEPCH#DEP-1\n    pointer: /spec/plannedAvailability\n    kind: added\n    old: null\n    new: 2027-03-20\n```\n",
+        "documents": {}
+      }
+    },
+    {
+      "name": "planning-write-beside-an-unmarked-change",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "embedded",
+              "path": "PRM/dependencyChanges/content",
+              "value": [
+                {
+                  "id": "DEP-1",
+                  "title": "Tenant export API in tom_core",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "in-progress",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "field": "statement",
+              "value": "Delegation expiry by hand"
+            }
+          ]
+        },
+        {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "embedded",
+              "path": "PRM/dependencyChanges/content",
+              "value": [
+                {
+                  "id": "DEP-1",
+                  "title": "Tenant export API in tom_core",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "in-progress",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "in-progress"
+                      }
+                    ],
+                    "state": "in-work",
+                    "plannedAvailability": "2027-03-20"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor"
+          },
+          "round": "round-2",
+          "step": "03_review",
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "a.sbp.tomspecs.yaml",
+            "release.prm.tomspecs.yaml"
+          ],
+          "changes": [
+            {
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-2/content",
+              "fromPath": "SBP/requirements/FRE-REQU-LST-2/content",
+              "section": "SBP/requirements/FRE-REQU-LST-2",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-2",
+              "kind": "changed",
+              "what": "formField",
+              "field": "statement",
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "Delegation expiry",
+              "new": "Delegation expiry by hand"
+            }
+          ],
+          "sections": [
+            {
+              "number": 1,
+              "document": "a.sbp.tomspecs.yaml",
+              "path": "SBP/requirements/FRE-REQU-LST-2",
+              "chain": "SBP > REQS > FRE-REQU-LST > FRE-REQU-2",
+              "start": "#### <!--[FRE-REQU-2]--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry |\n| Description | A delegation ends at the end of its validity window. |",
+              "now": "#### <!--[FRE-REQU-2]--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry by hand |\n| Description | A delegation ends at the end of its validity window. |",
+              "changes": [
+                0
+              ]
+            }
+          ],
+          "planningWrites": [
+            {
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges/content",
+              "section": "DEPCH",
+              "key": "DEP-1",
+              "address": "DEPCH#DEP-1",
+              "pointer": "/spec/generated",
+              "kind": "changed",
+              "old": [
+                {
+                  "todo": "tom_core/cand_algs-tenant-export",
+                  "flow": "candidate@tom_core",
+                  "status": "completed"
+                }
+              ],
+              "new": [
+                {
+                  "todo": "tom_core/cand_algs-tenant-export",
+                  "flow": "candidate@tom_core",
+                  "status": "in-progress"
+                }
+              ]
+            },
+            {
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges/content",
+              "section": "DEPCH",
+              "key": "DEP-1",
+              "address": "DEPCH#DEP-1",
+              "pointer": "/spec/state",
+              "kind": "added",
+              "old": null,
+              "new": "in-work"
+            },
+            {
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges/content",
+              "section": "DEPCH",
+              "key": "DEP-1",
+              "address": "DEPCH#DEP-1",
+              "pointer": "/spec/plannedAvailability",
+              "kind": "added",
+              "old": null,
+              "new": "2027-03-20"
+            }
+          ],
+          "unattributed": 1,
+          "removed": {}
+        },
+        "report": "<!-- docspec: change-report/1.2 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nStep: 03_review\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: a.sbp.tomspecs.yaml, release.prm.tomspecs.yaml\nSummary: 1 change(s) in 1 section(s), 1 unattributed, 3 planning write(s)\n\n## <!--[SECTIONS]--> Changed Sections\n\nEvery section the round changed, as it stood at the round start and as it stands now, with all its markers.\n\n### <!--[CS-1]--> a.sbp.tomspecs.yaml: SBP > REQS > FRE-REQU-LST > FRE-REQU-2\n\nDocument: a.sbp.tomspecs.yaml\nPath: SBP/requirements/FRE-REQU-LST-2\nChangeItems: -\nUnattributed: 1\nChanges: changed form field statement, unattributed\n\n#### <!--[START-1]--> At the Round Start\n\n```markdown\n#### <!--[FRE-REQU-2]--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry |\n| Description | A delegation ends at the end of its validity window. |\n```\n\n#### <!--[NOW-1]--> Now\n\n```markdown\n#### <!--[FRE-REQU-2]--> <a id=\"FRE-REQU-2\"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry by hand |\n| Description | A delegation ends at the end of its validity window. |\n```\n\n## <!--[PLANNING]--> Planning Writes\n\nThe dependency update's planning writes, apart from the specification's changes: never change marks, never unattributed.\n\n- release.prm.tomspecs.yaml: DEPCH#DEP-1 `/spec/generated` changed: [{\"todo\":\"tom_core/cand_algs-tenant-export\",\"flow\":\"candidate@tom_core\",\"status\":\"completed\"}] → [{\"todo\":\"tom_core/cand_algs-tenant-export\",\"flow\":\"candidate@tom_core\",\"status\":\"in-progress\"}]\n- release.prm.tomspecs.yaml: DEPCH#DEP-1 `/spec/state` added: null → \"in-work\"\n- release.prm.tomspecs.yaml: DEPCH#DEP-1 `/spec/plannedAvailability` added: null → \"2027-03-20\"\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: 03_review\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - a.sbp.tomspecs.yaml\n  - release.prm.tomspecs.yaml\nsummary:\n  changes: 1\n  sections: 1\n  unattributed: 1\n  planningWrites: 3\nchanges:\n  - document: a.sbp.tomspecs.yaml\n    path: SBP/requirements/FRE-REQU-LST-2/content\n    fromPath: SBP/requirements/FRE-REQU-LST-2/content\n    section: SBP/requirements/FRE-REQU-LST-2\n    chain: SBP > REQS > FRE-REQU-LST > FRE-REQU-2\n    kind: changed\n    what: formField\n    field: statement\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: Delegation expiry\n    new: Delegation expiry by hand\nplanningWrites:\n  - document: release.prm.tomspecs.yaml\n    path: PRM/dependencyChanges/content\n    section: DEPCH\n    key: DEP-1\n    address: DEPCH#DEP-1\n    pointer: /spec/generated\n    kind: changed\n    old:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n    new:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: in-progress\n  - document: release.prm.tomspecs.yaml\n    path: PRM/dependencyChanges/content\n    section: DEPCH\n    key: DEP-1\n    address: DEPCH#DEP-1\n    pointer: /spec/state\n    kind: added\n    old: null\n    new: in-work\n  - document: release.prm.tomspecs.yaml\n    path: PRM/dependencyChanges/content\n    section: DEPCH\n    key: DEP-1\n    address: DEPCH#DEP-1\n    pointer: /spec/plannedAvailability\n    kind: added\n    old: null\n    new: 2027-03-20\n```\n",
+        "documents": {}
+      }
+    },
+    {
+      "name": "planning-places-of-an-entry-whose-interface-changed",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "embedded",
+              "path": "PRM/dependencyChanges/content",
+              "value": [
+                {
+                  "id": "DEP-1",
+                  "title": "Tenant export API in tom_core",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "in-progress",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "embedded",
+              "path": "PRM/dependencyChanges/content",
+              "value": [
+                {
+                  "id": "DEP-1",
+                  "title": "Tenant export API in tom_core",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "in-progress",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-2",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "in-progress"
+                      }
+                    ],
+                    "state": "in-work",
+                    "plannedAvailability": "2027-03-20"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor"
+          },
+          "round": "round-2",
+          "step": "03_review",
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "a.sbp.tomspecs.yaml",
+            "release.prm.tomspecs.yaml"
+          ],
+          "changes": [
+            {
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges/content",
+              "fromPath": "PRM/dependencyChanges/content",
+              "section": "PRM/dependencyChanges",
+              "chain": "PRM > DEPCH",
+              "kind": "changed",
+              "what": "content",
+              "field": null,
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed",
+              "new": "- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-2\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: in-progress\n    state: in-work\n    plannedAvailability: 2027-03-20",
+              "embedded": [
+                {
+                  "kind": "changed",
+                  "key": "DEP-1",
+                  "address": "DEPCH#DEP-1",
+                  "pointer": "/spec/interface",
+                  "old": "SBP/EXTINT-ITEM-LST-1",
+                  "new": "SBP/EXTINT-ITEM-LST-2"
+                },
+                {
+                  "kind": "changed",
+                  "key": "DEP-1",
+                  "address": "DEPCH#DEP-1",
+                  "pointer": "/spec/generated",
+                  "old": [
+                    {
+                      "todo": "tom_core/cand_algs-tenant-export",
+                      "flow": "candidate@tom_core",
+                      "status": "completed"
+                    }
+                  ],
+                  "new": [
+                    {
+                      "todo": "tom_core/cand_algs-tenant-export",
+                      "flow": "candidate@tom_core",
+                      "status": "in-progress"
+                    }
+                  ]
+                },
+                {
+                  "kind": "added",
+                  "key": "DEP-1",
+                  "address": "DEPCH#DEP-1",
+                  "pointer": "/spec/state",
+                  "old": null,
+                  "new": "in-work"
+                },
+                {
+                  "kind": "added",
+                  "key": "DEP-1",
+                  "address": "DEPCH#DEP-1",
+                  "pointer": "/spec/plannedAvailability",
+                  "old": null,
+                  "new": "2027-03-20"
+                }
+              ]
+            }
+          ],
+          "sections": [
+            {
+              "number": 1,
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges",
+              "chain": "PRM > DEPCH",
+              "start": "## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n```",
+              "now": "## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-2\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: in-progress\n    state: in-work\n    plannedAvailability: 2027-03-20\n```",
+              "changes": [
+                0
+              ]
+            }
+          ],
+          "unattributed": 1,
+          "removed": {}
+        },
+        "report": "<!-- docspec: change-report/1.0 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nStep: 03_review\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: a.sbp.tomspecs.yaml, release.prm.tomspecs.yaml\nSummary: 1 change(s) in 1 section(s), 1 unattributed\n\n## <!--[SECTIONS]--> Changed Sections\n\nEvery section the round changed, as it stood at the round start and as it stands now, with all its markers.\n\n### <!--[CS-1]--> release.prm.tomspecs.yaml: PRM > DEPCH\n\nDocument: release.prm.tomspecs.yaml\nPath: PRM/dependencyChanges\nChangeItems: -\nUnattributed: 1\nChanges: changed content, unattributed\n\n#### <!--[START-1]--> At the Round Start\n\n````markdown\n## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n```\n````\n\n#### <!--[NOW-1]--> Now\n\n````markdown\n## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-2\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: in-progress\n    state: in-work\n    plannedAvailability: 2027-03-20\n```\n````\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: 03_review\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - a.sbp.tomspecs.yaml\n  - release.prm.tomspecs.yaml\nsummary:\n  changes: 1\n  sections: 1\n  unattributed: 1\nchanges:\n  - document: release.prm.tomspecs.yaml\n    path: PRM/dependencyChanges/content\n    fromPath: PRM/dependencyChanges/content\n    section: PRM/dependencyChanges\n    chain: PRM > DEPCH\n    kind: changed\n    what: content\n    field: null\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: |-\n      - id: DEP-1\n        title: Tenant export API in tom_core\n        description: The export endpoint the tenant export calls.\n        status: in-progress\n        due: 2027-03-15\n        item_types:\n          - dependency-change\n        spec:\n          provider: PRV-PROV-1\n          form: candidate\n          interface: SBP/EXTINT-ITEM-LST-1\n          neededBy:\n            changeItems:\n              - CHI-ITEM-1\n            features:\n              - FPE-ITEM-1\n            stages:\n              - STAGE-STAG-2\n            byContract: phase4\n          changeItems:\n            - tom_uam@1.1.0#CHI-ITEM-1\n          generated:\n            - todo: tom_core/cand_algs-tenant-export\n              flow: candidate@tom_core\n              status: completed\n    new: |-\n      - id: DEP-1\n        title: Tenant export API in tom_core\n        description: The export endpoint the tenant export calls.\n        status: in-progress\n        due: 2027-03-15\n        item_types:\n          - dependency-change\n        spec:\n          provider: PRV-PROV-1\n          form: candidate\n          interface: SBP/EXTINT-ITEM-LST-2\n          neededBy:\n            changeItems:\n              - CHI-ITEM-1\n            features:\n              - FPE-ITEM-1\n            stages:\n              - STAGE-STAG-2\n            byContract: phase4\n          changeItems:\n            - tom_uam@1.1.0#CHI-ITEM-1\n          generated:\n            - todo: tom_core/cand_algs-tenant-export\n              flow: candidate@tom_core\n              status: in-progress\n          state: in-work\n          plannedAvailability: 2027-03-20\n    embedded:\n      - kind: changed\n        key: DEP-1\n        address: DEPCH#DEP-1\n        pointer: /spec/interface\n        old: SBP/EXTINT-ITEM-LST-1\n        new: SBP/EXTINT-ITEM-LST-2\n      - kind: changed\n        key: DEP-1\n        address: DEPCH#DEP-1\n        pointer: /spec/generated\n        old:\n          - todo: tom_core/cand_algs-tenant-export\n            flow: candidate@tom_core\n            status: completed\n        new:\n          - todo: tom_core/cand_algs-tenant-export\n            flow: candidate@tom_core\n            status: in-progress\n      - kind: added\n        key: DEP-1\n        address: DEPCH#DEP-1\n        pointer: /spec/state\n        old: null\n        new: in-work\n      - kind: added\n        key: DEP-1\n        address: DEPCH#DEP-1\n        pointer: /spec/plannedAvailability\n        old: null\n        new: 2027-03-20\n```\n",
+        "documents": {}
+      }
+    },
+    {
+      "name": "planning-writes-beside-another-entrys-change",
+      "kind": "roundEnd",
+      "prm": {
+        "name": "release.prm.tomspecs.yaml",
+        "file": "release/release.prm.tomspecs.yaml",
+        "edits": []
+      },
+      "from": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "embedded",
+              "path": "PRM/dependencyChanges/content",
+              "value": [
+                {
+                  "id": "DEP-1",
+                  "title": "Tenant export API in tom_core",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "in-progress",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "DEP-2",
+                  "title": "Tenant export API in tom_core",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "in-progress",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "to": [
+        {
+          "name": "a.sbp.tomspecs.yaml",
+          "file": "change_marks/change_marks.sbp.tomspecs.yaml",
+          "edits": []
+        },
+        {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "embedded",
+              "path": "PRM/dependencyChanges/content",
+              "value": [
+                {
+                  "id": "DEP-1",
+                  "title": "Tenant export API in tom_core",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "in-progress",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-1",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "in-progress"
+                      }
+                    ],
+                    "state": "in-work",
+                    "plannedAvailability": "2027-03-20"
+                  }
+                },
+                {
+                  "id": "DEP-2",
+                  "title": "Tenant export API in tom_core",
+                  "description": "The export endpoint the tenant export calls.",
+                  "status": "in-progress",
+                  "due": "2027-03-15",
+                  "item_types": [
+                    "dependency-change"
+                  ],
+                  "spec": {
+                    "provider": "PRV-PROV-1",
+                    "form": "candidate",
+                    "interface": "SBP/EXTINT-ITEM-LST-2",
+                    "neededBy": {
+                      "changeItems": [
+                        "CHI-ITEM-1"
+                      ],
+                      "features": [
+                        "FPE-ITEM-1"
+                      ],
+                      "stages": [
+                        "STAGE-STAG-2"
+                      ],
+                      "byContract": "phase4"
+                    },
+                    "changeItems": [
+                      "tom_uam@1.1.0#CHI-ITEM-1"
+                    ],
+                    "generated": [
+                      {
+                        "todo": "tom_core/cand_algs-tenant-export",
+                        "flow": "candidate@tom_core",
+                        "status": "completed"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "round": "round-2",
+      "step": "03_review",
+      "fromCommit": "1111111111111111111111111111111111111111",
+      "toCommit": "2222222222222222222222222222222222222222",
+      "reportOnly": false,
+      "expect": {
+        "refused": null,
+        "result": {
+          "release": {
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor"
+          },
+          "round": "round-2",
+          "step": "03_review",
+          "fromCommit": "1111111111111111111111111111111111111111",
+          "toCommit": "2222222222222222222222222222222222222222",
+          "documents": [
+            "a.sbp.tomspecs.yaml",
+            "release.prm.tomspecs.yaml"
+          ],
+          "changes": [
+            {
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges/content",
+              "fromPath": "PRM/dependencyChanges/content",
+              "section": "PRM/dependencyChanges",
+              "chain": "PRM > DEPCH",
+              "kind": "changed",
+              "what": "content",
+              "field": null,
+              "sectionId": null,
+              "changeItems": [],
+              "unattributed": true,
+              "old": "- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n- id: DEP-2\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed",
+              "new": "- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: in-progress\n    state: in-work\n    plannedAvailability: 2027-03-20\n- id: DEP-2\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-2\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed",
+              "embedded": [
+                {
+                  "kind": "changed",
+                  "key": "DEP-1",
+                  "address": "DEPCH#DEP-1",
+                  "pointer": "/spec/generated",
+                  "old": [
+                    {
+                      "todo": "tom_core/cand_algs-tenant-export",
+                      "flow": "candidate@tom_core",
+                      "status": "completed"
+                    }
+                  ],
+                  "new": [
+                    {
+                      "todo": "tom_core/cand_algs-tenant-export",
+                      "flow": "candidate@tom_core",
+                      "status": "in-progress"
+                    }
+                  ],
+                  "planning": true
+                },
+                {
+                  "kind": "added",
+                  "key": "DEP-1",
+                  "address": "DEPCH#DEP-1",
+                  "pointer": "/spec/state",
+                  "old": null,
+                  "new": "in-work",
+                  "planning": true
+                },
+                {
+                  "kind": "added",
+                  "key": "DEP-1",
+                  "address": "DEPCH#DEP-1",
+                  "pointer": "/spec/plannedAvailability",
+                  "old": null,
+                  "new": "2027-03-20",
+                  "planning": true
+                },
+                {
+                  "kind": "changed",
+                  "key": "DEP-2",
+                  "address": "DEPCH#DEP-2",
+                  "pointer": "/spec/interface",
+                  "old": "SBP/EXTINT-ITEM-LST-1",
+                  "new": "SBP/EXTINT-ITEM-LST-2"
+                }
+              ]
+            }
+          ],
+          "sections": [
+            {
+              "number": 1,
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges",
+              "chain": "PRM > DEPCH",
+              "start": "## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n- id: DEP-2\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n```",
+              "now": "## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: in-progress\n    state: in-work\n    plannedAvailability: 2027-03-20\n- id: DEP-2\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-2\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n```",
+              "changes": [
+                0
+              ]
+            }
+          ],
+          "planningWrites": [
+            {
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges/content",
+              "section": "DEPCH",
+              "key": "DEP-1",
+              "address": "DEPCH#DEP-1",
+              "pointer": "/spec/generated",
+              "kind": "changed",
+              "old": [
+                {
+                  "todo": "tom_core/cand_algs-tenant-export",
+                  "flow": "candidate@tom_core",
+                  "status": "completed"
+                }
+              ],
+              "new": [
+                {
+                  "todo": "tom_core/cand_algs-tenant-export",
+                  "flow": "candidate@tom_core",
+                  "status": "in-progress"
+                }
+              ]
+            },
+            {
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges/content",
+              "section": "DEPCH",
+              "key": "DEP-1",
+              "address": "DEPCH#DEP-1",
+              "pointer": "/spec/state",
+              "kind": "added",
+              "old": null,
+              "new": "in-work"
+            },
+            {
+              "document": "release.prm.tomspecs.yaml",
+              "path": "PRM/dependencyChanges/content",
+              "section": "DEPCH",
+              "key": "DEP-1",
+              "address": "DEPCH#DEP-1",
+              "pointer": "/spec/plannedAvailability",
+              "kind": "added",
+              "old": null,
+              "new": "2027-03-20"
+            }
+          ],
+          "unattributed": 1,
+          "removed": {}
+        },
+        "report": "<!-- docspec: change-report/1.2 -->\n# <!--[CHANGE-REPORT]--> Change Report round-2: tom_uam 1.1.0\n\n## <!--[REPORT]--> Report\n\nKind: round\nProduct: tom_uam\nVersion: 1.1.0\nRound: round-2\nStep: 03_review\nFromCommit: 1111111111111111111111111111111111111111\nToCommit: 2222222222222222222222222222222222222222\nDocuments: a.sbp.tomspecs.yaml, release.prm.tomspecs.yaml\nSummary: 1 change(s) in 1 section(s), 1 unattributed, 3 planning write(s)\n\n## <!--[SECTIONS]--> Changed Sections\n\nEvery section the round changed, as it stood at the round start and as it stands now, with all its markers.\n\n### <!--[CS-1]--> release.prm.tomspecs.yaml: PRM > DEPCH\n\nDocument: release.prm.tomspecs.yaml\nPath: PRM/dependencyChanges\nChangeItems: -\nUnattributed: 1\nChanges: changed content, unattributed\n\n#### <!--[START-1]--> At the Round Start\n\n````markdown\n## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n- id: DEP-2\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n```\n````\n\n#### <!--[NOW-1]--> Now\n\n````markdown\n## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: in-progress\n    state: in-work\n    plannedAvailability: 2027-03-20\n- id: DEP-2\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  due: 2027-03-15\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: SBP/EXTINT-ITEM-LST-2\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      stages:\n        - STAGE-STAG-2\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n```\n````\n\n## <!--[PLANNING]--> Planning Writes\n\nThe dependency update's planning writes, apart from the specification's changes: never change marks, never unattributed.\n\n- release.prm.tomspecs.yaml: DEPCH#DEP-1 `/spec/generated` changed: [{\"todo\":\"tom_core/cand_algs-tenant-export\",\"flow\":\"candidate@tom_core\",\"status\":\"completed\"}] → [{\"todo\":\"tom_core/cand_algs-tenant-export\",\"flow\":\"candidate@tom_core\",\"status\":\"in-progress\"}]\n- release.prm.tomspecs.yaml: DEPCH#DEP-1 `/spec/state` added: null → \"in-work\"\n- release.prm.tomspecs.yaml: DEPCH#DEP-1 `/spec/plannedAvailability` added: null → \"2027-03-20\"\n\n## <!--[CHANGES]--> Changes\n\n```yaml\nkind: round\nproduct: tom_uam\nversion: 1.1.0\nround: round-2\nstep: 03_review\nfromCommit: \"1111111111111111111111111111111111111111\"\ntoCommit: \"2222222222222222222222222222222222222222\"\ndocuments:\n  - a.sbp.tomspecs.yaml\n  - release.prm.tomspecs.yaml\nsummary:\n  changes: 1\n  sections: 1\n  unattributed: 1\n  planningWrites: 3\nchanges:\n  - document: release.prm.tomspecs.yaml\n    path: PRM/dependencyChanges/content\n    fromPath: PRM/dependencyChanges/content\n    section: PRM/dependencyChanges\n    chain: PRM > DEPCH\n    kind: changed\n    what: content\n    field: null\n    sectionId: null\n    changeItems: []\n    unattributed: true\n    old: |-\n      - id: DEP-1\n        title: Tenant export API in tom_core\n        description: The export endpoint the tenant export calls.\n        status: in-progress\n        due: 2027-03-15\n        item_types:\n          - dependency-change\n        spec:\n          provider: PRV-PROV-1\n          form: candidate\n          interface: SBP/EXTINT-ITEM-LST-1\n          neededBy:\n            changeItems:\n              - CHI-ITEM-1\n            features:\n              - FPE-ITEM-1\n            stages:\n              - STAGE-STAG-2\n            byContract: phase4\n          changeItems:\n            - tom_uam@1.1.0#CHI-ITEM-1\n          generated:\n            - todo: tom_core/cand_algs-tenant-export\n              flow: candidate@tom_core\n              status: completed\n      - id: DEP-2\n        title: Tenant export API in tom_core\n        description: The export endpoint the tenant export calls.\n        status: in-progress\n        due: 2027-03-15\n        item_types:\n          - dependency-change\n        spec:\n          provider: PRV-PROV-1\n          form: candidate\n          interface: SBP/EXTINT-ITEM-LST-1\n          neededBy:\n            changeItems:\n              - CHI-ITEM-1\n            features:\n              - FPE-ITEM-1\n            stages:\n              - STAGE-STAG-2\n            byContract: phase4\n          changeItems:\n            - tom_uam@1.1.0#CHI-ITEM-1\n          generated:\n            - todo: tom_core/cand_algs-tenant-export\n              flow: candidate@tom_core\n              status: completed\n    new: |-\n      - id: DEP-1\n        title: Tenant export API in tom_core\n        description: The export endpoint the tenant export calls.\n        status: in-progress\n        due: 2027-03-15\n        item_types:\n          - dependency-change\n        spec:\n          provider: PRV-PROV-1\n          form: candidate\n          interface: SBP/EXTINT-ITEM-LST-1\n          neededBy:\n            changeItems:\n              - CHI-ITEM-1\n            features:\n              - FPE-ITEM-1\n            stages:\n              - STAGE-STAG-2\n            byContract: phase4\n          changeItems:\n            - tom_uam@1.1.0#CHI-ITEM-1\n          generated:\n            - todo: tom_core/cand_algs-tenant-export\n              flow: candidate@tom_core\n              status: in-progress\n          state: in-work\n          plannedAvailability: 2027-03-20\n      - id: DEP-2\n        title: Tenant export API in tom_core\n        description: The export endpoint the tenant export calls.\n        status: in-progress\n        due: 2027-03-15\n        item_types:\n          - dependency-change\n        spec:\n          provider: PRV-PROV-1\n          form: candidate\n          interface: SBP/EXTINT-ITEM-LST-2\n          neededBy:\n            changeItems:\n              - CHI-ITEM-1\n            features:\n              - FPE-ITEM-1\n            stages:\n              - STAGE-STAG-2\n            byContract: phase4\n          changeItems:\n            - tom_uam@1.1.0#CHI-ITEM-1\n          generated:\n            - todo: tom_core/cand_algs-tenant-export\n              flow: candidate@tom_core\n              status: completed\n    embedded:\n      - kind: changed\n        key: DEP-1\n        address: DEPCH#DEP-1\n        pointer: /spec/generated\n        old:\n          - todo: tom_core/cand_algs-tenant-export\n            flow: candidate@tom_core\n            status: completed\n        new:\n          - todo: tom_core/cand_algs-tenant-export\n            flow: candidate@tom_core\n            status: in-progress\n        planning: true\n      - kind: added\n        key: DEP-1\n        address: DEPCH#DEP-1\n        pointer: /spec/state\n        old: null\n        new: in-work\n        planning: true\n      - kind: added\n        key: DEP-1\n        address: DEPCH#DEP-1\n        pointer: /spec/plannedAvailability\n        old: null\n        new: 2027-03-20\n        planning: true\n      - kind: changed\n        key: DEP-2\n        address: DEPCH#DEP-2\n        pointer: /spec/interface\n        old: SBP/EXTINT-ITEM-LST-1\n        new: SBP/EXTINT-ITEM-LST-2\nplanningWrites:\n  - document: release.prm.tomspecs.yaml\n    path: PRM/dependencyChanges/content\n    section: DEPCH\n    key: DEP-1\n    address: DEPCH#DEP-1\n    pointer: /spec/generated\n    kind: changed\n    old:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: completed\n    new:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        status: in-progress\n  - document: release.prm.tomspecs.yaml\n    path: PRM/dependencyChanges/content\n    section: DEPCH\n    key: DEP-1\n    address: DEPCH#DEP-1\n    pointer: /spec/state\n    kind: added\n    old: null\n    new: in-work\n  - document: release.prm.tomspecs.yaml\n    path: PRM/dependencyChanges/content\n    section: DEPCH\n    key: DEP-1\n    address: DEPCH#DEP-1\n    pointer: /spec/plannedAvailability\n    kind: added\n    old: null\n    new: 2027-03-20\n```\n",
+        "documents": {}
+      }
+    },
+    {
       "name": "refused-prm-invalid",
       "kind": "roundEnd",
       "prm": {
