@@ -1,3 +1,8 @@
+## 1.23.3
+
+- The archive ships the package's tests again (1.23.2 was published from a
+  staged copy that left `test/` out).
+
 ## 1.23.2
 
 - The release document's dependency changes (`DEPCH`) are checked against

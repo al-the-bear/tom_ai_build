@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.3
+
+- The model 1.23.3, regenerated with it (no change of the model's classes).
+
 ## 1.23.2
 
 - The model 1.23.2: the release document's dependency changes are checked

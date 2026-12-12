@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.29.1
+
+- The archive ships the package's tests again (1.29.0 was published from a
+  staged copy that left `test/` out).
+
 ## 1.29.0
 
 - The dependency double check (`tom_specs_release_cycles.md`, the
