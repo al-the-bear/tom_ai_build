@@ -10705,6 +10705,231 @@ String? _checkDepUpdatePlan(Map<String, Object?> plan) {
   return result.passed ? null : result.errors.first.toString();
 }
 
+// ---------------------------------------------------------------------------
+// :spec-candidates-sync
+// ---------------------------------------------------------------------------
+
+/// `:spec-candidates-sync` options.
+ArgParser specCandidatesSyncParser() => ArgParser()
+  ..addOption(
+    'blueprint',
+    help:
+        "The release's working copy of the Solution Blueprint "
+        '(*.sbp.tomspecs.yaml): its deferred features and stage plan.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'quests-root',
+    help:
+        "The folder holding the quests' todo files (_ai/quests): every "
+        "quest folder's *.todo.yaml, archived and deleted siblings included.",
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'quest',
+    help: "The product's quest: every candidate is created there.",
+    valueHelp: 'quest',
+  )
+  ..addOption(
+    'product',
+    help:
+        "The product whose candidates group is kept level (a product of "
+        "the quest's record).",
+    valueHelp: 'product',
+  )
+  ..addMultiOption(
+    'prm',
+    help:
+        "One of the product's released release documents (PRM): the stages "
+        'and features it delivered. Repeatable; a PRM not released counts '
+        'for nothing.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'root',
+    help:
+        "The Tom root the Blueprint's source path is relative to. Default: "
+        'the folder holding the _ai folder of --quests-root.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'blueprint-source',
+    help:
+        "The Blueprint as a candidate's source names it "
+        '(tomspecs:<blueprint-source>#<feature id>). Default: --blueprint '
+        'relative to --root.',
+    valueHelp: 'path',
+  )
+  ..addOption(
+    'plan-out',
+    help: 'Write the plan (JSON, candidates-sync-plan/1.0) to this file.',
+    valueHelp: 'file',
+  )
+  ..addFlag(
+    'json',
+    help: 'Print {blueprint, quest, product, written, plan} as JSON.',
+    negatable: false,
+  )
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _candidatesSyncUsage =
+    'spec-candidates-sync --blueprint <file> --quests-root <dir> '
+    '--quest <quest> --product <product> [--prm <file>…] [--root <dir>] '
+    '[--blueprint-source <path>] [--plan-out <file>] [--json]';
+
+/// `:spec-candidates-sync`: the plan that keeps a product's candidates group
+/// level with the specification's open scope (`tom_specs_release_cycles.md`
+/// §RCY-CAN-PRO): a candidate per deferred feature and per feature of the
+/// stage plan no released `PRM` delivered, one group per stage and one for
+/// the deferred features, a changed feature's content carried over, a moved
+/// feature moved to its stage's group, a removed or delivered feature's
+/// candidate cancelled with a note, the blocked state from the dependency
+/// changes' generated todos; a taken candidate is left alone. Nothing is
+/// written but the plan; the extension applies it (`tomAi_syncSpecTodos`).
+/// Exit 0 without findings, 1 with findings, 2 a usage error or a refusal
+/// (`notBlueprint`, `prmInvalid`, `planInvalid`, ...).
+Future<int> runSpecCandidatesSync(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _candidatesSyncUsage,
+  "Plan the sync of a product's candidates group with the specification's "
+  'open scope: deferred features and features of stages not delivered.',
+  specCandidatesSyncParser(),
+  arguments,
+  out,
+  err,
+  _candidatesSync,
+);
+
+int _candidatesSync(ArgResults r, StringSink o) {
+  final blueprintPath = _required(r, 'blueprint');
+  final questsRoot = _required(r, 'quests-root');
+  final quest = _required(r, 'quest');
+  final product = _required(r, 'product');
+  if (!Directory(questsRoot).existsSync()) {
+    throw _UsageError('no such folder: $questsRoot');
+  }
+  final root =
+      r.option('root') ??
+      p.dirname(p.dirname(p.normalize(p.absolute(questsRoot))));
+  final blueprintSource =
+      r.option('blueprint-source') ??
+      p.posix.joinAll(
+        p.split(p.relative(p.normalize(p.absolute(blueprintPath)), from: root)),
+      );
+
+  final blueprint = _depCheckDocument(blueprintPath);
+  final SpecDocumentSet set;
+  try {
+    set = SpecDocumentSet.fromFragments(somSpecModel, {
+      p.basename(blueprintPath): blueprint,
+    });
+  } on SpecDocumentSetError catch (x) {
+    throw _Refused({
+      'refused': {'code': 'setRefused', 'file': blueprintPath},
+    }, '$blueprintPath does not read as a document: ${x.message}');
+  }
+  if (set.nameOf(kBlueprintRootSectionId) == null) {
+    throw _Refused({
+      'refused': {'code': 'notBlueprint', 'file': blueprintPath},
+    }, '$blueprintPath holds no Solution Blueprint (SBP)');
+  }
+  final releases = [
+    for (final f in r.multiOption('prm')) _depCheckRelease([f], f),
+  ];
+  final todos = readDepCheckTodos(DepCheckTodoSource(questsRoot));
+
+  final plan = planCandidatesSync(
+    blueprint,
+    somSpecModel,
+    quest: quest,
+    product: product,
+    blueprintSource: blueprintSource,
+    releases: releases,
+    todos: todos.todos,
+  );
+  final json = plan.toJson();
+  final schemaCheck = _checkCandidatesSyncPlan(json);
+  if (schemaCheck != null) {
+    throw _Refused({
+      'refused': {'code': 'planInvalid', 'file': blueprintPath},
+    }, 'the plan does not meet $kCandidatesSyncPlanSchemaId: $schemaCheck');
+  }
+
+  final written = <String>[];
+  final planOut = r.option('plan-out');
+  if (planOut != null) {
+    File(planOut)
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(
+        '${const JsonEncoder.withIndent('  ').convert(json)}\n',
+      );
+    written.add(planOut);
+  }
+
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({
+        'blueprint': blueprintPath,
+        'quest': quest,
+        'product': product,
+        'written': written,
+        'plan': json,
+      }),
+    );
+  } else {
+    o.writeln(
+      'spec-candidates-sync: $product in $quest, ${todos.todos.length} '
+      'todos read, ${plan.releases.length} released release(s); '
+      '${plan.ensureGroups.length} group(s) to ensure, ${plan.create.length} '
+      'to create, ${plan.update.length} to update, ${plan.move.length} to '
+      'move, ${plan.cancel.length} to cancel'
+      '${plan.isEmpty ? ' (level)' : ''}, ${plan.findings.length} '
+      'finding(s)',
+    );
+    for (final g in plan.ensureGroups) {
+      o.writeln('  group ${g['key']}: ${g['title']}');
+    }
+    for (final c in plan.create) {
+      o.writeln('  create ${c['item']} (${c['status']}): ${c['title']}');
+    }
+    for (final u in plan.update) {
+      o.writeln(
+        '  update ${u['todo']}: ${(u['fields'] as Map).keys.join(', ')}',
+      );
+    }
+    for (final m in plan.move) {
+      o.writeln('  move ${m['todo']} to ${m['to']}');
+    }
+    for (final x in plan.cancel) {
+      o.writeln('  cancel ${x['todo']}: ${x['note']}');
+    }
+    for (final f in plan.findings) {
+      o.writeln('  ${f['code']} ${f['item'] ?? ''}: ${f['detail']}');
+    }
+  }
+  return plan.findings.isEmpty ? 0 : 1;
+}
+
+/// `null` when [plan] meets the bundled schema `candidates-sync-plan/1.0`,
+/// else its first error.
+String? _checkCandidatesSyncPlan(Map<String, Object?> plan) {
+  final resolver = tomSpecsSchemaResolver();
+  final schema = resolver.lookupId(kCandidatesSyncPlanSchemaId);
+  if (schema == null) return 'the schema is not bundled';
+  final result = SpecJsonSchemaChecker(
+    resolver,
+  ).check(jsonDecode(jsonEncode(plan)), schema, kCandidatesSyncPlanSchemaId);
+  return result.passed ? null : result.errors.first.toString();
+}
+
 /// The status of every provider release that took a candidate of [release]
 /// (the `change_item` on the candidate, `<product>@<version>#…`), read from
 /// the provider's release document: one given with `--provider-prm`, else

@@ -1,0 +1,41 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+document:
+  PRM D14ProductReleaseManagement:
+    content: |2-
+      Tom UAM 1.1.0.
+    REL release:
+      content:
+        product: |2-
+          tom_uam
+        version: |2-
+          1.1.0
+        kind: |2-
+          minor
+        line: |2-
+          1.x
+        path: |2-
+          full
+        status: |2-
+          inWork
+        base: |2-
+          1.0.0
+    CHI-ITEM-LST changeSet:
+      CHI-ITEM-1:
+        headline: |2-
+          Bulk import
+        content:
+          category: |2-
+            cFeature
+          source: |2-
+            stage
+          features: |2-
+            FPE-ITEM-4
+          stages: |2-
+            STAGE-STAG-3
+          status: |2-
+            taken
+    DLR deliveryRecord:
+      content:
+        stagesDelivered: |2-
+          STAGE-STAG-3

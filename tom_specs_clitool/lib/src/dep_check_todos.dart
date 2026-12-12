@@ -1,6 +1,7 @@
 /// The todo side of `tomspecs :spec-dep-check`: every quest's todo files
 /// read with `tom_todo_model` (its file codec and its pointer resolver) into
-/// the neutral snapshot the runtime's `checkDependencies` compares.
+/// the neutral snapshot the runtime's `checkDependencies`,
+/// `planDependencyUpdate` and `planCandidatesSync` compare.
 library;
 
 import 'dart:convert';
@@ -65,14 +66,16 @@ class DepCheckTodoSource implements TomTodoSource {
 /// with [TomTodoFile.parse]; one that does not parse is answered in
 /// [DepCheckTodos.unreadable] and its todos are left out. A todo is read from
 /// its YAML as written (`status`, `source`, `change_item`, `body`,
-/// `body_type`, `due`, `processes`, `comprised_of`); a pointer (`ref`) carries the
+/// `body_type`, `due`, `processes`, `comprised_of`, `title`, `description`,
+/// `group_kind`, `product`, `blocked_by`), with the name of the file it is
+/// in; a pointer (`ref`) carries the
 /// fields of the record [TomTodoResolver] resolves it to, and `deleted` when
 /// that record is deleted. The live entry of an id wins over an archived one,
 /// an archived one over a deleted one.
 DepCheckTodos readDepCheckTodos(TomTodoSource source) {
   final unreadable = <String>[];
-  // `<quest>/<id>` → (the raw entry, its sibling).
-  final raw = <String, (Map<String, Object?>, TomTodoFileSibling)>{};
+  // `<quest>/<id>` → (the raw entry, its sibling, its file's name).
+  final raw = <String, (Map<String, Object?>, TomTodoFileSibling, String)>{};
   for (final quest in source.quests()) {
     for (final name in source.todoFileNames(quest)) {
       final parsed = TomTodoFileName.parse(name);
@@ -97,7 +100,7 @@ DepCheckTodos readDepCheckTodos(TomTodoSource source) {
         final ref = '$quest/$id';
         final had = raw[ref];
         if (had == null || parsed.sibling.index < had.$2.index) {
-          raw[ref] = (entry.raw, parsed.sibling);
+          raw[ref] = (entry.raw, parsed.sibling, name);
         }
       }
     }
@@ -105,7 +108,7 @@ DepCheckTodos readDepCheckTodos(TomTodoSource source) {
 
   final resolver = TomTodoResolver(source);
   final todos = <SpecDepTodo>[];
-  for (final MapEntry(key: ref, value: (entry, sibling)) in raw.entries) {
+  for (final MapEntry(key: ref, value: (entry, sibling, file)) in raw.entries) {
     var fields = entry;
     var deleted = sibling == TomTodoFileSibling.deleted;
     if (entry['ref'] != null) {
@@ -119,10 +122,12 @@ DepCheckTodos readDepCheckTodos(TomTodoSource source) {
       fields = raw[record.ref]?.$1 ?? entry;
       deleted = r.isDeleted;
       // A flow without an owner is the record's quest's, not the pointer's.
-      todos.add(_snapshot(ref, fields, deleted, ownerQuest: record.quest));
+      todos.add(
+        _snapshot(ref, fields, deleted, file, ownerQuest: record.quest),
+      );
       continue;
     }
-    todos.add(_snapshot(ref, fields, deleted));
+    todos.add(_snapshot(ref, fields, deleted, file));
   }
   return DepCheckTodos(todos, unreadable);
 }
@@ -130,7 +135,8 @@ DepCheckTodos readDepCheckTodos(TomTodoSource source) {
 SpecDepTodo _snapshot(
   String ref,
   Map<String, Object?> f,
-  bool deleted, {
+  bool deleted,
+  String file, {
   String? ownerQuest,
 }) {
   String? text(String key) => f[key] == null ? null : '${f[key]}';
@@ -156,5 +162,11 @@ SpecDepTodo _snapshot(
           ),
     ],
     members: [for (final m in (f['comprised_of'] as List?) ?? const []) '$m'],
+    file: file,
+    title: text('title'),
+    description: text('description'),
+    groupKind: text('group_kind'),
+    product: text('product'),
+    blockedBy: [for (final b in (f['blocked_by'] as List?) ?? const []) '$b'],
   );
 }

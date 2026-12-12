@@ -3332,3 +3332,120 @@ exceptions:
       `corpus/round_end_cases.json`; the other planes port the round end with
       them in 14_rcy3_alfj-round-end-section-history-diff-merge, which replays
       that file.
+
+  - token: blueprintSource
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the candidates sync (`tom_specs_release_cycles.md`
+      §RCY-CAN-PRO; `tomspecs :spec-candidates-sync`): `planCandidatesSync`
+      (its option `blueprintSource`; the plan's `ensureGroups` and its
+      finding `unfiledDependency`; the Blueprint fields it reads, a
+      feature's `featureDescription` and `targetStage` and a deferred item's
+      `itemDescription`, `targetPhase` and `deferralReason`) exists in the
+      Dart and TypeScript runtimes (08b_rcy3), both replaying
+      `corpus/candidates_sync_cases.json`; the other planes port it in
+      14_rcy4c_allu-candidates-sync-other-seven-runtimes.
+
+  - token: deferralReason
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the candidates sync (`tom_specs_release_cycles.md`
+      §RCY-CAN-PRO; `tomspecs :spec-candidates-sync`): `planCandidatesSync`
+      (its option `blueprintSource`; the plan's `ensureGroups` and its
+      finding `unfiledDependency`; the Blueprint fields it reads, a
+      feature's `featureDescription` and `targetStage` and a deferred item's
+      `itemDescription`, `targetPhase` and `deferralReason`) exists in the
+      Dart and TypeScript runtimes (08b_rcy3), both replaying
+      `corpus/candidates_sync_cases.json`; the other planes port it in
+      14_rcy4c_allu-candidates-sync-other-seven-runtimes.
+
+  - token: ensureGroups
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the candidates sync (`tom_specs_release_cycles.md`
+      §RCY-CAN-PRO; `tomspecs :spec-candidates-sync`): `planCandidatesSync`
+      (its option `blueprintSource`; the plan's `ensureGroups` and its
+      finding `unfiledDependency`; the Blueprint fields it reads, a
+      feature's `featureDescription` and `targetStage` and a deferred item's
+      `itemDescription`, `targetPhase` and `deferralReason`) exists in the
+      Dart and TypeScript runtimes (08b_rcy3), both replaying
+      `corpus/candidates_sync_cases.json`; the other planes port it in
+      14_rcy4c_allu-candidates-sync-other-seven-runtimes.
+
+  - token: featureDescription
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the candidates sync (`tom_specs_release_cycles.md`
+      §RCY-CAN-PRO; `tomspecs :spec-candidates-sync`): `planCandidatesSync`
+      (its option `blueprintSource`; the plan's `ensureGroups` and its
+      finding `unfiledDependency`; the Blueprint fields it reads, a
+      feature's `featureDescription` and `targetStage` and a deferred item's
+      `itemDescription`, `targetPhase` and `deferralReason`) exists in the
+      Dart and TypeScript runtimes (08b_rcy3), both replaying
+      `corpus/candidates_sync_cases.json`; the other planes port it in
+      14_rcy4c_allu-candidates-sync-other-seven-runtimes.
+
+  - token: itemDescription
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the candidates sync (`tom_specs_release_cycles.md`
+      §RCY-CAN-PRO; `tomspecs :spec-candidates-sync`): `planCandidatesSync`
+      (its option `blueprintSource`; the plan's `ensureGroups` and its
+      finding `unfiledDependency`; the Blueprint fields it reads, a
+      feature's `featureDescription` and `targetStage` and a deferred item's
+      `itemDescription`, `targetPhase` and `deferralReason`) exists in the
+      Dart and TypeScript runtimes (08b_rcy3), both replaying
+      `corpus/candidates_sync_cases.json`; the other planes port it in
+      14_rcy4c_allu-candidates-sync-other-seven-runtimes.
+
+  - token: planCandidatesSync
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the candidates sync (`tom_specs_release_cycles.md`
+      §RCY-CAN-PRO; `tomspecs :spec-candidates-sync`): `planCandidatesSync`
+      (its option `blueprintSource`; the plan's `ensureGroups` and its
+      finding `unfiledDependency`; the Blueprint fields it reads, a
+      feature's `featureDescription` and `targetStage` and a deferred item's
+      `itemDescription`, `targetPhase` and `deferralReason`) exists in the
+      Dart and TypeScript runtimes (08b_rcy3), both replaying
+      `corpus/candidates_sync_cases.json`; the other planes port it in
+      14_rcy4c_allu-candidates-sync-other-seven-runtimes.
+
+  - token: targetPhase
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the candidates sync (`tom_specs_release_cycles.md`
+      §RCY-CAN-PRO; `tomspecs :spec-candidates-sync`): `planCandidatesSync`
+      (its option `blueprintSource`; the plan's `ensureGroups` and its
+      finding `unfiledDependency`; the Blueprint fields it reads, a
+      feature's `featureDescription` and `targetStage` and a deferred item's
+      `itemDescription`, `targetPhase` and `deferralReason`) exists in the
+      Dart and TypeScript runtimes (08b_rcy3), both replaying
+      `corpus/candidates_sync_cases.json`; the other planes port it in
+      14_rcy4c_allu-candidates-sync-other-seven-runtimes.
+
+  - token: targetStage
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the candidates sync (`tom_specs_release_cycles.md`
+      §RCY-CAN-PRO; `tomspecs :spec-candidates-sync`): `planCandidatesSync`
+      (its option `blueprintSource`; the plan's `ensureGroups` and its
+      finding `unfiledDependency`; the Blueprint fields it reads, a
+      feature's `featureDescription` and `targetStage` and a deferred item's
+      `itemDescription`, `targetPhase` and `deferralReason`) exists in the
+      Dart and TypeScript runtimes (08b_rcy3), both replaying
+      `corpus/candidates_sync_cases.json`; the other planes port it in
+      14_rcy4c_allu-candidates-sync-other-seven-runtimes.
+
+  - token: unfiledDependency
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the candidates sync (`tom_specs_release_cycles.md`
+      §RCY-CAN-PRO; `tomspecs :spec-candidates-sync`): `planCandidatesSync`
+      (its option `blueprintSource`; the plan's `ensureGroups` and its
+      finding `unfiledDependency`; the Blueprint fields it reads, a
+      feature's `featureDescription` and `targetStage` and a deferred item's
+      `itemDescription`, `targetPhase` and `deferralReason`) exists in the
+      Dart and TypeScript runtimes (08b_rcy3), both replaying
+      `corpus/candidates_sync_cases.json`; the other planes port it in
+      14_rcy4c_allu-candidates-sync-other-seven-runtimes.

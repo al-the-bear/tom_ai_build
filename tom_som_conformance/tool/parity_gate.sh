@@ -32,7 +32,8 @@
 #             replay_cases.json, sync_check_cases.json,
 #             consolidate_cases.json, major_baseline_cases.json,
 #             release_views_cases.json, defect_criteria_cases.json,
-#             dep_check_cases.json and dep_update_cases.json →
+#             dep_check_cases.json, dep_update_cases.json and
+#             candidates_sync_cases.json →
 #             dart_runtime typescript_runtime).
 #
 # Example — the editor tier's integral-double rule (`2.0`, never `2`), the one
@@ -105,6 +106,7 @@ partial_suites() {
     defect_criteria_cases.json) echo "dart_runtime typescript_runtime" ;;
     dep_check_cases.json) echo "dart_runtime typescript_runtime" ;;
     dep_update_cases.json) echo "dart_runtime typescript_runtime" ;;
+    candidates_sync_cases.json) echo "dart_runtime typescript_runtime" ;;
     *) echo "" ;;
   esac
 }

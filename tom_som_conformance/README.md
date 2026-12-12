@@ -1845,6 +1845,57 @@ separated by a tab, text escaped (`\\`, `\n`, `\t`).
 `tom_som_dart_runtime`) rewrites the model, the `PRM`, the table and the Dart
 log.
 
+##### …and the candidates sync — Dart and TypeScript
+
+[`corpus/candidates_sync_cases.json`](corpus/candidates_sync_cases.json) pins
+the specification's open scope in the candidates group
+(`tom_specs_release_cycles.md` §RCY-CAN-PRO; `tomspecs
+:spec-candidates-sync`): `planCandidatesSync` plans what keeps a product's
+candidates group level with the Solution Blueprint — the groups to make sure
+of (the candidates group, one group per open stage, the deferred group), the
+candidates to create (category C, the candidate process at `accepted`,
+`blocked` with `blocked_by` while a dependency change's generated todo is
+open), the fields to update, the candidates to move to another stage's group
+and the todos to cancel with a note. Its model
+[`corpus/candidates_sync.meta.json`](corpus/candidates_sync.meta.json) is the
+release tier's with a feature carrying its description, stage assignment and
+dependency changes, a stage naming its features, and a deferred list; its
+documents are
+[`corpus/candidates_sync/candidates_sync.sbp.tomspecs.yaml`](corpus/candidates_sync/candidates_sync.sbp.tomspecs.yaml)
+(three stages, six features, two deferred features),
+[`corpus/candidates_sync/candidates_sync_100.prm.tomspecs.yaml`](corpus/candidates_sync/candidates_sync_100.prm.tomspecs.yaml)
+(released, delivering the first stage and one feature) and
+[`corpus/candidates_sync/candidates_sync_110.prm.tomspecs.yaml`](corpus/candidates_sync/candidates_sync_110.prm.tomspecs.yaml)
+(in work, so it delivers nothing). The cases: the first sync; the same
+specification again (nothing planned), also with the group members named
+by their id alone as a todo file names them; a changed, a moved, a removed and a
+delivered feature; a taken candidate and a taken stage group, left alone; a
+candidate unblocked and blocked again; and the Blueprint of the next release
+folder. The snapshot of every case after the first is the first plan applied,
+and the Dart runner checks that every plan, applied, leaves nothing to plan.
+It is replayed by the Dart and TypeScript runtimes only, until
+`14_rcy4c_allu-candidates-sync-other-seven-runtimes` ports it to the other
+seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
+`partial_suites`.
+
+<!-- markdownlint-disable MD013 -->
+| Inputs | `expect` |
+| ------ | -------- |
+| `documents`, `edits` (the Blueprint); `releases` [{documents, edits}] (each a `PRM`); `todos` (the snapshot, with `title`, `description`, `product`, `group_kind`, `blocked_by`); `options`: `quest`, `product`, `blueprintSource` | `plan` (`SpecCandidatesSyncPlan.toJson`, format `candidates-sync-plan/1.0`) |
+<!-- markdownlint-enable MD013 -->
+
+Both runners write one log —
+[`golden/candidates_sync/dart.log`](golden/candidates_sync/dart.log) and
+`golden/candidates_sync/typescript.log`, committed — which must be
+byte-identical: a header, `FORMAT 1`, then per case a `CASE` line, an `R` line
+(the released releases read and the candidates group) and one JSON line per
+plan entry (`G` group to make sure of, `C` create, `U` update, `MV` move, `X`
+cancel, `F` finding). Fields are separated by a tab.
+
+`UPDATE_CANDIDATES_SYNC=1 dart test test/conformance_test.dart` (in
+`tom_som_dart_runtime`) rewrites the model, the documents, the table and the
+Dart log.
+
 ##### …and the history reset at a major — Dart and TypeScript
 
 [`corpus/major_baseline_cases.json`](corpus/major_baseline_cases.json) pins

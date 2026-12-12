@@ -3,6 +3,15 @@
 ## 1.23.3
 
 - The model 1.23.3, regenerated with it (no change of the model's classes).
+- Bundled later at the same version (the runtime carries the model version,
+  and the model did not change): the candidates sync, a port of the Dart
+  runtime's (`tom_specs_release_cycles.md` §RCY-CAN-PRO; `tomspecs
+  :spec-candidates-sync`): `planCandidatesSync`, `SpecCandidatesSyncPlan`
+  (format `candidates-sync-plan/1.0`), `candidatesSyncIdStem`,
+  `candidatesFileOf`; `SpecDepTodo` carries `title`, `description`,
+  `groupKind`, `product` and `blockedBy`. The conformance tier
+  `candidates_sync_cases.json` replays the Dart cases with a byte-identical
+  log.
 
 ## 1.23.2
 

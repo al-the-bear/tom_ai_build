@@ -35,6 +35,7 @@ import 'change_set_case_runner.dart';
 import 'consolidate_case_runner.dart';
 import 'dep_check_case_runner.dart';
 import 'dep_update_case_runner.dart';
+import 'candidates_sync_case_runner.dart';
 import 'major_baseline_case_runner.dart';
 import 'release_views_case_runner.dart';
 import 'defect_criteria_case_runner.dart';
@@ -2225,6 +2226,11 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_DEP_UPDATE'] == '1',
   );
+  // `UPDATE_CANDIDATES_SYNC=1` rewrites this tier's files alone.
+  _candidatesSyncGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_CANDIDATES_SYNC'] == '1',
+  );
   // `UPDATE_MAJOR_BASELINE=1` rewrites this tier's files alone.
   _majorBaselineGroup(
     corpusDir,
@@ -2750,6 +2756,249 @@ void _depUpdateGroup(Directory corpusDir, bool update) {
 
     test('the log is golden/dep_update/dart.log', () {
       expect(depUpdateLog(onDisk()), golden.readAsStringSync());
+    });
+  });
+}
+
+/// `candidates_sync_cases.json` (the specification's open scope in the
+/// candidates group, `tomspecs :spec-candidates-sync`): the model, the
+/// documents and the case file the builder writes (`UPDATE_CORPUS=1`, or
+/// `UPDATE_CANDIDATES_SYNC=1` for this tier alone), every case replayed to
+/// its `expect`, every plan list exercised, every plan levelling the group
+/// (applied, a second run plans nothing), and the log equal to
+/// `golden/candidates_sync/dart.log` (the TypeScript runtime writes
+/// `typescript.log`, which must equal it).
+void _candidatesSyncGroup(Directory corpusDir, bool update) {
+  group('candidates_sync_cases.json (the candidates sync)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/candidates_sync_cases.json');
+    final golden = File('$corpus/../golden/candidates_sync/dart.log');
+    ReleaseCaseContext context() => ReleaseCaseContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/$candidatesSyncMetaFile').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      for (final MapEntry(:key, :value)
+          in candidatesSyncCorpusFiles().entries) {
+        File('$corpus/$key')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(value);
+      }
+      final cases = buildCandidatesSyncCases(context());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          candidatesSyncLog(
+            (cases['cases'] as List).cast<Map<String, dynamic>>(),
+          ),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+    Map plan(String name) =>
+        (onDisk().firstWhere((c) => c['name'] == name)['expect'] as Map)['plan']
+            as Map;
+    Iterable<Map> entries(String name, String list) =>
+        (plan(name)[list] as List).cast<Map>();
+
+    test('the corpus files are the builder\'s', () {
+      for (final MapEntry(:key, :value)
+          in candidatesSyncCorpusFiles().entries) {
+        expect(File('$corpus/$key').readAsStringSync(), value, reason: key);
+      }
+    });
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(candidatesSyncCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = context();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runCandidatesSyncCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('the first sync makes the groups and the candidates', () {
+      expect(
+        [for (final g in entries('first-sync', 'ensureGroups')) g['key']],
+        ['candidates', 'stage/STAGE-STAG-2', 'stage/STAGE-STAG-3', 'deferred'],
+      );
+      final created = {
+        for (final c in entries('first-sync', 'create')) c['item']: c,
+      };
+      // Stage 1 is delivered, FPE-ITEM-5 delivered on its own, FPE-ITEM-6
+      // in no stage; 1.1.0 is in work and delivers nothing yet.
+      expect(created.keys, [
+        'FPE-ITEM-2',
+        'FPE-ITEM-3',
+        'FPE-ITEM-4',
+        'DFSCP-DEFE-1',
+        'DFSCP-DEFE-2',
+      ]);
+      expect(created['FPE-ITEM-3']!['status'], 'blocked');
+      expect(created['FPE-ITEM-3']!['blocked_by'], [
+        'uamdep110_alma-audit-feed',
+      ]);
+      for (final c in created.values) {
+        expect(c['category'], 'C');
+        expect(c['product'], 'tom_uam');
+        expect('${c['source']}', endsWith('#${c['item']}'));
+        expect(c['processes'], [
+          {'process': 'candidate', 'owner': 'tom_uam', 'status': 'accepted'},
+        ]);
+      }
+      expect(plan('first-sync')['releases'], ['tom_uam@1.0.0']);
+      expect(
+        [for (final f in entries('first-sync', 'findings')) f['code']],
+        ['unfiledDependency'],
+      );
+    });
+
+    test('a second run on an unchanged specification plans nothing', () {
+      for (final name in ['level', 'level-plain-members']) {
+        final p = plan(name);
+        for (final list in [
+          'ensureGroups',
+          'create',
+          'update',
+          'move',
+          'cancel',
+        ]) {
+          expect(p[list], isEmpty, reason: '$name $list');
+        }
+      }
+    });
+    test('changed, moved, removed and delivered features', () {
+      expect(
+        [
+          for (final u in entries('changed-feature', 'update'))
+            [u['item'], ...(u['fields'] as Map).keys],
+        ],
+        [
+          ['FPE-ITEM-2', 'title', 'description'],
+        ],
+      );
+      expect(
+        [
+          for (final m in entries('moved-feature', 'move'))
+            (m['item'], m['to']),
+        ],
+        [('FPE-ITEM-4', 'tom_uam/uamcand_stage-stage-stag-2')],
+      );
+      expect(
+        [
+          for (final x in entries('moved-feature', 'cancel'))
+            (x['item'], x['kind']),
+        ],
+        [('STAGE-STAG-3', 'group')],
+      );
+      expect(
+        [
+          for (final x in entries('removed-feature', 'cancel'))
+            (x['item'], x['note']),
+        ],
+        [
+          (
+            'FPE-ITEM-2',
+            'Cancelled by the candidates sync: it was removed from the '
+                'specification.',
+          ),
+        ],
+      );
+      expect(
+        {
+          for (final x in entries('delivered-feature', 'cancel'))
+            x['item']: x['note'],
+        },
+        {
+          'FPE-ITEM-4':
+              'Cancelled by the candidates sync: it was delivered by '
+              'tom_uam@1.0.0.',
+          'STAGE-STAG-3':
+              'Cancelled by the candidates sync: no open feature of '
+              'STAGE-STAG-3 is left.',
+        },
+      );
+    });
+
+    test('a taken candidate or stage group is left alone', () {
+      for (final name in ['taken-candidate', 'taken-stage-group']) {
+        final p = plan(name);
+        for (final list in [
+          'ensureGroups',
+          'create',
+          'update',
+          'move',
+          'cancel',
+        ]) {
+          expect(p[list], isEmpty, reason: '$name $list');
+        }
+      }
+    });
+
+    test('blocked candidates follow their blocking todos', () {
+      expect(
+        [for (final u in entries('unblocked', 'update')) u['fields']],
+        [
+          {'blocked_by': <Object?>[], 'status': 'not-started'},
+        ],
+      );
+      expect(
+        [for (final u in entries('blocked-again', 'update')) u['fields']],
+        [
+          {
+            'blocked_by': [
+              'tom_core/coredep_alma-audit-api',
+              'uamdep110_alma-audit-feed',
+            ],
+            'status': 'blocked',
+          },
+        ],
+      );
+    });
+
+    test('applied, every plan levels the group', () {
+      final ctx = context();
+      for (final c in onDisk()) {
+        final applied = applyCandidatesSyncPlan(
+          (c['todos'] as List).cast<Map<String, Object?>>(),
+          ((c['expect'] as Map)['plan'] as Map).cast<String, Object?>(),
+        );
+        final again =
+            runCandidatesSyncCase({
+                  ...c,
+                  'todos': jsonDecode(jsonEncode(applied)),
+                }, ctx)['plan']
+                as Map<String, Object?>;
+        for (final list in [
+          'ensureGroups',
+          'create',
+          'update',
+          'move',
+          'cancel',
+        ]) {
+          expect(again[list], isEmpty, reason: '${c['name']} $list');
+        }
+      }
+    });
+
+    test('the log is golden/candidates_sync/dart.log', () {
+      expect(candidatesSyncLog(onDisk()), golden.readAsStringSync());
     });
   });
 }

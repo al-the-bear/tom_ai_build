@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.35.0
+
+- `:spec-candidates-sync`: the plan that keeps a product's candidates group
+  level with the specification's open scope — `--blueprint <file>
+  --quests-root <dir> --quest <quest> --product <product>` with `--prm
+  <file>…` (the released release documents), `--root`,
+  `--blueprint-source`, `--plan-out` and `--json`. The plan is JSON
+  `candidates-sync-plan/1.0`, its schema bundled
+  (`schemas/candidates-sync-plan/1.0/`); nothing else is written. Exit 0
+  without findings, 1 with findings, 2 a usage error or a refusal
+  (`notBlueprint`, `prmInvalid`, `planInvalid`); `doc/release_tools.md`, The
+  candidates sync.
+- The todo snapshot of `:spec-dep-check`, `:spec-dep-update` and
+  `:spec-candidates-sync` reads `title`, `description`, `group_kind`,
+  `product` and `blocked_by`, and the file each todo is in.
+- Requires `tom_som_dart_runtime` `^1.30.0`.
+
 ## 0.34.0
 
 - `:spec-dep-check`: the dependency double check of a release, read-only —

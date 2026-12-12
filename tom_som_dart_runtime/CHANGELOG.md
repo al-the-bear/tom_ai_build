@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.30.0
+
+- The candidates sync (`tom_specs_release_cycles.md` §RCY-CAN-PRO;
+  `tomspecs :spec-candidates-sync`): `planCandidatesSync` plans what keeps a
+  product's candidates group level with the Solution Blueprint's open scope —
+  a candidate (category C, the candidate process at `accepted`) per deferred
+  feature and per feature of the stage plan no released `PRM` delivered, one
+  group per stage and one for the deferred features, a changed feature's
+  content carried over, a moved feature moved to its stage's group, a removed
+  or delivered feature's candidate cancelled with a note, `blocked_by` from
+  the open generated todos of its dependency changes; a taken candidate (its
+  `change_item`, or its group's) is left alone. `SpecCandidatesSyncPlan`
+  (format `candidates-sync-plan/1.0`), `candidatesSyncIdStem`,
+  `candidatesFileOf`. `SpecDepTodo` carries `title`, `description`,
+  `groupKind`, `product` and `blockedBy`. Conformance tier
+  `candidates_sync_cases.json`, replayed by the TypeScript runtime too.
+
 ## 1.29.1
 
 - The archive ships the package's tests again (1.29.0 was published from a

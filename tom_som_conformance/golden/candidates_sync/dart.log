@@ -1,0 +1,64 @@
+# TomSpecs SOM candidates sync — corpus/candidates_sync_cases.json.
+# Dart and TypeScript must emit byte-identical output.
+FORMAT	1
+CASE	0	first-sync
+R	tom_uam@1.0.0	-
+G	{"key":"candidates","kind":"candidates","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","stem":"uamcand","title":"Candidates of tom_uam","product":"tom_uam"}
+G	{"key":"stage/STAGE-STAG-2","kind":"stage","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","stem":"uamcand","title":"Stage Exports","description":"The open features of stage STAGE-STAG-2 of the Solution Blueprint.","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2","product":"tom_uam","group":"candidates"}
+G	{"key":"stage/STAGE-STAG-3","kind":"stage","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","stem":"uamcand","title":"Stage Imports","description":"The open features of stage STAGE-STAG-3 of the Solution Blueprint.","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3","product":"tom_uam","group":"candidates"}
+G	{"key":"deferred","kind":"deferred","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","stem":"uamcand","title":"Deferred features","description":"The deferred features of the Solution Blueprint.","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST","product":"tom_uam","group":"candidates"}
+C	{"key":"feature/FPE-ITEM-2","kind":"feature","item":"FPE-ITEM-2","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","stem":"uamcand","title":"Invoice export","description":"An accountant exports the invoices of a month.","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2","product":"tom_uam","category":"C","group":"stage/STAGE-STAG-2","status":"not-started","processes":[{"process":"candidate","owner":"tom_uam","status":"accepted"}]}
+C	{"key":"feature/FPE-ITEM-3","kind":"feature","item":"FPE-ITEM-3","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","stem":"uamcand","title":"Audit feed","description":"The audit feed streams every change to the auditors.","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3","product":"tom_uam","category":"C","group":"stage/STAGE-STAG-2","status":"blocked","blocked_by":["uamdep110_alma-audit-feed"],"processes":[{"process":"candidate","owner":"tom_uam","status":"accepted"}]}
+C	{"key":"feature/FPE-ITEM-4","kind":"feature","item":"FPE-ITEM-4","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","stem":"uamcand","title":"Bulk import","description":"An administrator imports users from a CSV file.","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4","product":"tom_uam","category":"C","group":"stage/STAGE-STAG-3","status":"not-started","processes":[{"process":"candidate","owner":"tom_uam","status":"accepted"}]}
+C	{"key":"deferred/DFSCP-DEFE-1","kind":"deferred","item":"DFSCP-DEFE-1","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","stem":"uamcand","title":"A mobile app for administrators","description":"A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1","product":"tom_uam","category":"C","group":"deferred","status":"not-started","processes":[{"process":"candidate","owner":"tom_uam","status":"accepted"}]}
+C	{"key":"deferred/DFSCP-DEFE-2","kind":"deferred","item":"DFSCP-DEFE-2","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","stem":"uamcand","title":"Offline mode","description":"Offline mode","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2","product":"tom_uam","category":"C","group":"deferred","status":"not-started","processes":[{"process":"candidate","owner":"tom_uam","status":"accepted"}]}
+F	{"code":"unfiledDependency","item":"DFSCP-DEFE-2","detail":"the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"}
+CASE	1	level
+R	tom_uam@1.0.0	tom_uam/uamcand_candidates
+F	{"code":"unfiledDependency","item":"DFSCP-DEFE-2","detail":"the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"}
+CASE	2	level-plain-members
+R	tom_uam@1.0.0	tom_uam/uamcand_candidates
+F	{"code":"unfiledDependency","item":"DFSCP-DEFE-2","detail":"the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"}
+CASE	3	changed-feature
+R	tom_uam@1.0.0	tom_uam/uamcand_candidates
+U	{"todo":"tom_uam/uamcand_feature-fpe-item-2","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2","item":"FPE-ITEM-2","fields":{"title":"Invoice and credit export","description":"An accountant exports the invoices and credit notes of a month."}}
+F	{"code":"unfiledDependency","item":"DFSCP-DEFE-2","detail":"the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"}
+CASE	4	moved-feature
+R	tom_uam@1.0.0	tom_uam/uamcand_candidates
+MV	{"todo":"tom_uam/uamcand_feature-fpe-item-4","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4","item":"FPE-ITEM-4","from":"tom_uam/uamcand_stage-stage-stag-3","to":"tom_uam/uamcand_stage-stage-stag-2"}
+X	{"todo":"tom_uam/uamcand_stage-stage-stag-3","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3","kind":"group","item":"STAGE-STAG-3","note":"Cancelled by the candidates sync: no open feature of STAGE-STAG-3 is left."}
+F	{"code":"unfiledDependency","item":"DFSCP-DEFE-2","detail":"the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"}
+CASE	5	removed-feature
+R	tom_uam@1.0.0	tom_uam/uamcand_candidates
+X	{"todo":"tom_uam/uamcand_feature-fpe-item-2","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2","kind":"candidate","item":"FPE-ITEM-2","note":"Cancelled by the candidates sync: it was removed from the specification."}
+F	{"code":"unfiledDependency","item":"DFSCP-DEFE-2","detail":"the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"}
+CASE	6	delivered-feature
+R	tom_uam@1.0.0	tom_uam/uamcand_candidates
+X	{"todo":"tom_uam/uamcand_feature-fpe-item-4","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4","kind":"candidate","item":"FPE-ITEM-4","note":"Cancelled by the candidates sync: it was delivered by tom_uam@1.0.0."}
+X	{"todo":"tom_uam/uamcand_stage-stage-stag-3","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3","kind":"group","item":"STAGE-STAG-3","note":"Cancelled by the candidates sync: no open feature of STAGE-STAG-3 is left."}
+F	{"code":"unfiledDependency","item":"DFSCP-DEFE-2","detail":"the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"}
+CASE	7	taken-candidate
+R	tom_uam@1.0.0	tom_uam/uamcand_candidates
+F	{"code":"unfiledDependency","item":"DFSCP-DEFE-2","detail":"the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"}
+CASE	8	taken-stage-group
+R	tom_uam@1.0.0	tom_uam/uamcand_candidates
+F	{"code":"unfiledDependency","item":"DFSCP-DEFE-2","detail":"the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"}
+CASE	9	unblocked
+R	tom_uam@1.0.0	tom_uam/uamcand_candidates
+U	{"todo":"tom_uam/uamcand_feature-fpe-item-3","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3","item":"FPE-ITEM-3","fields":{"blocked_by":[],"status":"not-started"}}
+F	{"code":"unfiledDependency","item":"DFSCP-DEFE-2","detail":"the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"}
+CASE	10	blocked-again
+R	tom_uam@1.0.0	tom_uam/uamcand_candidates
+U	{"todo":"tom_uam/uamcand_feature-fpe-item-3","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3","item":"FPE-ITEM-3","fields":{"blocked_by":["tom_core/coredep_alma-audit-api","uamdep110_alma-audit-feed"],"status":"blocked"}}
+F	{"code":"unfiledDependency","item":"DFSCP-DEFE-2","detail":"the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"}
+CASE	11	next-release-folder
+R	tom_uam@1.0.0	tom_uam/uamcand_candidates
+U	{"todo":"tom_uam/uamcand_deferred","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST","item":"DFSCP-DEFE-LST","fields":{"source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST"}}
+U	{"todo":"tom_uam/uamcand_deferred-dfscp-defe-1","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1","item":"DFSCP-DEFE-1","fields":{"source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1"}}
+U	{"todo":"tom_uam/uamcand_deferred-dfscp-defe-2","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2","item":"DFSCP-DEFE-2","fields":{"source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2"}}
+U	{"todo":"tom_uam/uamcand_feature-fpe-item-2","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2","item":"FPE-ITEM-2","fields":{"source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2"}}
+U	{"todo":"tom_uam/uamcand_feature-fpe-item-3","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3","item":"FPE-ITEM-3","fields":{"source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3"}}
+U	{"todo":"tom_uam/uamcand_feature-fpe-item-4","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4","item":"FPE-ITEM-4","fields":{"source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4"}}
+U	{"todo":"tom_uam/uamcand_stage-stage-stag-2","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2","item":"STAGE-STAG-2","fields":{"source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2"}}
+U	{"todo":"tom_uam/uamcand_stage-stage-stag-3","quest":"tom_uam","file":"candidates.tom_uam.todo.yaml","source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3","item":"STAGE-STAG-3","fields":{"source":"tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3"}}
+F	{"code":"unfiledDependency","item":"DFSCP-DEFE-2","detail":"the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"}

@@ -75,6 +75,14 @@ export class SpecDepTodo {
   readonly deleted: boolean;
   readonly processes: readonly SpecDepTodoProcess[];
   readonly members: readonly string[];
+  /** Its title and description, as written (the candidates sync compares them). */
+  readonly title: string | null;
+  readonly description: string | null;
+  /** Its group kind (`candidates`) and the product it belongs to, as written. */
+  readonly groupKind: string | null;
+  readonly product: string | null;
+  /** The todos blocking it (`blocked_by`), as written. */
+  readonly blockedBy: readonly string[];
 
   constructor(p: {
     ref: string;
@@ -88,6 +96,11 @@ export class SpecDepTodo {
     deleted?: boolean;
     processes?: readonly SpecDepTodoProcess[];
     members?: readonly string[];
+    title?: string | null;
+    description?: string | null;
+    groupKind?: string | null;
+    product?: string | null;
+    blockedBy?: readonly string[];
   }) {
     this.ref = p.ref;
     this.status = p.status ?? null;
@@ -100,6 +113,11 @@ export class SpecDepTodo {
     this.deleted = p.deleted ?? false;
     this.processes = p.processes ?? [];
     this.members = p.members ?? [];
+    this.title = p.title ?? null;
+    this.description = p.description ?? null;
+    this.groupKind = p.groupKind ?? null;
+    this.product = p.product ?? null;
+    this.blockedBy = p.blockedBy ?? [];
   }
 
   /** The quest part of `ref`. */
@@ -125,6 +143,11 @@ export class SpecDepTodo {
         SpecDepTodoProcess.fromJson(p as Map<string, unknown> | Record<string, unknown>),
       ),
       members: list(get('members')).map((m) => String(m)),
+      title: (get('title') as string | undefined) ?? null,
+      description: (get('description') as string | undefined) ?? null,
+      groupKind: (get('group_kind') as string | undefined) ?? null,
+      product: (get('product') as string | undefined) ?? null,
+      blockedBy: list(get('blocked_by')).map((b) => String(b)),
     });
   }
 }

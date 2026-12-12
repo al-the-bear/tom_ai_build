@@ -1,0 +1,2659 @@
+{
+  "description": "The specification's open scope in the candidates group (tom_specs_release_cycles.md, candidates and change sets; tomspecs :spec-candidates-sync): the plan that keeps a product's candidates group level with the Solution Blueprint's deferred features and the features of its stage plan not delivered by a released PRM — groups, candidates, a changed, moved, removed and delivered feature, taken candidates left alone, blocked candidates. Model: candidates_sync.meta.json; document files are relative to this folder. Replayed by the Dart and TypeScript runtimes; their logs are golden/candidates_sync/<language>.log.",
+  "model": "candidates_sync.meta.json",
+  "cases": [
+    {
+      "name": "first-sync",
+      "documents": [
+        "candidates_sync/candidates_sync.sbp.tomspecs.yaml"
+      ],
+      "edits": [],
+      "releases": [
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_100.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        },
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_110.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-audit-feed",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "quest": "tom_uam",
+        "product": "tom_uam",
+        "blueprintSource": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml"
+      },
+      "expect": {
+        "plan": {
+          "format": "candidates-sync-plan",
+          "formatVersion": "1.0",
+          "quest": "tom_uam",
+          "product": "tom_uam",
+          "blueprint": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml",
+          "idStem": "uamcand",
+          "candidatesGroup": null,
+          "releases": [
+            "tom_uam@1.0.0"
+          ],
+          "ensureGroups": [
+            {
+              "key": "candidates",
+              "kind": "candidates",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "stem": "uamcand",
+              "title": "Candidates of tom_uam",
+              "product": "tom_uam"
+            },
+            {
+              "key": "stage/STAGE-STAG-2",
+              "kind": "stage",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "stem": "uamcand",
+              "title": "Stage Exports",
+              "description": "The open features of stage STAGE-STAG-2 of the Solution Blueprint.",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+              "product": "tom_uam",
+              "group": "candidates"
+            },
+            {
+              "key": "stage/STAGE-STAG-3",
+              "kind": "stage",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "stem": "uamcand",
+              "title": "Stage Imports",
+              "description": "The open features of stage STAGE-STAG-3 of the Solution Blueprint.",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+              "product": "tom_uam",
+              "group": "candidates"
+            },
+            {
+              "key": "deferred",
+              "kind": "deferred",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "stem": "uamcand",
+              "title": "Deferred features",
+              "description": "The deferred features of the Solution Blueprint.",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+              "product": "tom_uam",
+              "group": "candidates"
+            }
+          ],
+          "create": [
+            {
+              "key": "feature/FPE-ITEM-2",
+              "kind": "feature",
+              "item": "FPE-ITEM-2",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "stem": "uamcand",
+              "title": "Invoice export",
+              "description": "An accountant exports the invoices of a month.",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+              "product": "tom_uam",
+              "category": "C",
+              "group": "stage/STAGE-STAG-2",
+              "status": "not-started",
+              "processes": [
+                {
+                  "process": "candidate",
+                  "owner": "tom_uam",
+                  "status": "accepted"
+                }
+              ]
+            },
+            {
+              "key": "feature/FPE-ITEM-3",
+              "kind": "feature",
+              "item": "FPE-ITEM-3",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "stem": "uamcand",
+              "title": "Audit feed",
+              "description": "The audit feed streams every change to the auditors.",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+              "product": "tom_uam",
+              "category": "C",
+              "group": "stage/STAGE-STAG-2",
+              "status": "blocked",
+              "blocked_by": [
+                "uamdep110_alma-audit-feed"
+              ],
+              "processes": [
+                {
+                  "process": "candidate",
+                  "owner": "tom_uam",
+                  "status": "accepted"
+                }
+              ]
+            },
+            {
+              "key": "feature/FPE-ITEM-4",
+              "kind": "feature",
+              "item": "FPE-ITEM-4",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "stem": "uamcand",
+              "title": "Bulk import",
+              "description": "An administrator imports users from a CSV file.",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+              "product": "tom_uam",
+              "category": "C",
+              "group": "stage/STAGE-STAG-3",
+              "status": "not-started",
+              "processes": [
+                {
+                  "process": "candidate",
+                  "owner": "tom_uam",
+                  "status": "accepted"
+                }
+              ]
+            },
+            {
+              "key": "deferred/DFSCP-DEFE-1",
+              "kind": "deferred",
+              "item": "DFSCP-DEFE-1",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "stem": "uamcand",
+              "title": "A mobile app for administrators",
+              "description": "A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+              "product": "tom_uam",
+              "category": "C",
+              "group": "deferred",
+              "status": "not-started",
+              "processes": [
+                {
+                  "process": "candidate",
+                  "owner": "tom_uam",
+                  "status": "accepted"
+                }
+              ]
+            },
+            {
+              "key": "deferred/DFSCP-DEFE-2",
+              "kind": "deferred",
+              "item": "DFSCP-DEFE-2",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "stem": "uamcand",
+              "title": "Offline mode",
+              "description": "Offline mode",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+              "product": "tom_uam",
+              "category": "C",
+              "group": "deferred",
+              "status": "not-started",
+              "processes": [
+                {
+                  "process": "candidate",
+                  "owner": "tom_uam",
+                  "status": "accepted"
+                }
+              ]
+            }
+          ],
+          "update": [],
+          "move": [],
+          "cancel": [],
+          "findings": [
+            {
+              "code": "unfiledDependency",
+              "item": "DFSCP-DEFE-2",
+              "detail": "the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "level",
+      "documents": [
+        "candidates_sync/candidates_sync.sbp.tomspecs.yaml"
+      ],
+      "edits": [],
+      "releases": [
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_100.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        },
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_110.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-audit-feed",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_candidates",
+          "status": "group",
+          "title": "Candidates of tom_uam",
+          "product": "tom_uam",
+          "group_kind": "candidates",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_stage-stage-stag-2",
+            "tom_uam/uamcand_stage-stage-stag-3",
+            "tom_uam/uamcand_deferred"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-2",
+          "status": "group",
+          "title": "Stage Exports",
+          "description": "The open features of stage STAGE-STAG-2 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-2",
+            "tom_uam/uamcand_feature-fpe-item-3"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-3",
+          "status": "group",
+          "title": "Stage Imports",
+          "description": "The open features of stage STAGE-STAG-3 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-4"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred",
+          "status": "group",
+          "title": "Deferred features",
+          "description": "The deferred features of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_deferred-dfscp-defe-1",
+            "tom_uam/uamcand_deferred-dfscp-defe-2"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-2",
+          "status": "not-started",
+          "title": "Invoice export",
+          "description": "An accountant exports the invoices of a month.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-3",
+          "status": "blocked",
+          "title": "Audit feed",
+          "description": "The audit feed streams every change to the auditors.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+          "product": "tom_uam",
+          "blocked_by": [
+            "uamdep110_alma-audit-feed"
+          ],
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-4",
+          "status": "not-started",
+          "title": "Bulk import",
+          "description": "An administrator imports users from a CSV file.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-1",
+          "status": "not-started",
+          "title": "A mobile app for administrators",
+          "description": "A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-2",
+          "status": "not-started",
+          "title": "Offline mode",
+          "description": "Offline mode",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        }
+      ],
+      "options": {
+        "quest": "tom_uam",
+        "product": "tom_uam",
+        "blueprintSource": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml"
+      },
+      "expect": {
+        "plan": {
+          "format": "candidates-sync-plan",
+          "formatVersion": "1.0",
+          "quest": "tom_uam",
+          "product": "tom_uam",
+          "blueprint": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml",
+          "idStem": "uamcand",
+          "candidatesGroup": "tom_uam/uamcand_candidates",
+          "releases": [
+            "tom_uam@1.0.0"
+          ],
+          "ensureGroups": [],
+          "create": [],
+          "update": [],
+          "move": [],
+          "cancel": [],
+          "findings": [
+            {
+              "code": "unfiledDependency",
+              "item": "DFSCP-DEFE-2",
+              "detail": "the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "level-plain-members",
+      "documents": [
+        "candidates_sync/candidates_sync.sbp.tomspecs.yaml"
+      ],
+      "edits": [],
+      "releases": [
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_100.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        },
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_110.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-audit-feed",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_candidates",
+          "status": "group",
+          "title": "Candidates of tom_uam",
+          "product": "tom_uam",
+          "group_kind": "candidates",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "uamcand_stage-stage-stag-2",
+            "uamcand_stage-stage-stag-3",
+            "uamcand_deferred"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-2",
+          "status": "group",
+          "title": "Stage Exports",
+          "description": "The open features of stage STAGE-STAG-2 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "uamcand_feature-fpe-item-2",
+            "uamcand_feature-fpe-item-3"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-3",
+          "status": "group",
+          "title": "Stage Imports",
+          "description": "The open features of stage STAGE-STAG-3 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "uamcand_feature-fpe-item-4"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred",
+          "status": "group",
+          "title": "Deferred features",
+          "description": "The deferred features of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "uamcand_deferred-dfscp-defe-1",
+            "uamcand_deferred-dfscp-defe-2"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-2",
+          "status": "not-started",
+          "title": "Invoice export",
+          "description": "An accountant exports the invoices of a month.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-3",
+          "status": "blocked",
+          "title": "Audit feed",
+          "description": "The audit feed streams every change to the auditors.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+          "product": "tom_uam",
+          "blocked_by": [
+            "uamdep110_alma-audit-feed"
+          ],
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-4",
+          "status": "not-started",
+          "title": "Bulk import",
+          "description": "An administrator imports users from a CSV file.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-1",
+          "status": "not-started",
+          "title": "A mobile app for administrators",
+          "description": "A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-2",
+          "status": "not-started",
+          "title": "Offline mode",
+          "description": "Offline mode",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        }
+      ],
+      "options": {
+        "quest": "tom_uam",
+        "product": "tom_uam",
+        "blueprintSource": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml"
+      },
+      "expect": {
+        "plan": {
+          "format": "candidates-sync-plan",
+          "formatVersion": "1.0",
+          "quest": "tom_uam",
+          "product": "tom_uam",
+          "blueprint": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml",
+          "idStem": "uamcand",
+          "candidatesGroup": "tom_uam/uamcand_candidates",
+          "releases": [
+            "tom_uam@1.0.0"
+          ],
+          "ensureGroups": [],
+          "create": [],
+          "update": [],
+          "move": [],
+          "cancel": [],
+          "findings": [
+            {
+              "code": "unfiledDependency",
+              "item": "DFSCP-DEFE-2",
+              "detail": "the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "changed-feature",
+      "documents": [
+        "candidates_sync/candidates_sync.sbp.tomspecs.yaml"
+      ],
+      "edits": [
+        {
+          "op": "formField",
+          "document": "candidates_sync.sbp.tomspecs.yaml",
+          "path": "SBP/FPE-ITEM-LST-2/content",
+          "field": "name",
+          "value": "Invoice and credit export"
+        },
+        {
+          "op": "formField",
+          "document": "candidates_sync.sbp.tomspecs.yaml",
+          "path": "SBP/FPE-ITEM-LST-2/FEID",
+          "field": "featureDescription",
+          "value": "An accountant exports the invoices and credit notes of a month."
+        }
+      ],
+      "releases": [
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_100.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        },
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_110.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-audit-feed",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_candidates",
+          "status": "group",
+          "title": "Candidates of tom_uam",
+          "product": "tom_uam",
+          "group_kind": "candidates",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_stage-stage-stag-2",
+            "tom_uam/uamcand_stage-stage-stag-3",
+            "tom_uam/uamcand_deferred"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-2",
+          "status": "group",
+          "title": "Stage Exports",
+          "description": "The open features of stage STAGE-STAG-2 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-2",
+            "tom_uam/uamcand_feature-fpe-item-3"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-3",
+          "status": "group",
+          "title": "Stage Imports",
+          "description": "The open features of stage STAGE-STAG-3 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-4"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred",
+          "status": "group",
+          "title": "Deferred features",
+          "description": "The deferred features of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_deferred-dfscp-defe-1",
+            "tom_uam/uamcand_deferred-dfscp-defe-2"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-2",
+          "status": "not-started",
+          "title": "Invoice export",
+          "description": "An accountant exports the invoices of a month.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-3",
+          "status": "blocked",
+          "title": "Audit feed",
+          "description": "The audit feed streams every change to the auditors.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+          "product": "tom_uam",
+          "blocked_by": [
+            "uamdep110_alma-audit-feed"
+          ],
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-4",
+          "status": "not-started",
+          "title": "Bulk import",
+          "description": "An administrator imports users from a CSV file.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-1",
+          "status": "not-started",
+          "title": "A mobile app for administrators",
+          "description": "A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-2",
+          "status": "not-started",
+          "title": "Offline mode",
+          "description": "Offline mode",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        }
+      ],
+      "options": {
+        "quest": "tom_uam",
+        "product": "tom_uam",
+        "blueprintSource": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml"
+      },
+      "expect": {
+        "plan": {
+          "format": "candidates-sync-plan",
+          "formatVersion": "1.0",
+          "quest": "tom_uam",
+          "product": "tom_uam",
+          "blueprint": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml",
+          "idStem": "uamcand",
+          "candidatesGroup": "tom_uam/uamcand_candidates",
+          "releases": [
+            "tom_uam@1.0.0"
+          ],
+          "ensureGroups": [],
+          "create": [],
+          "update": [
+            {
+              "todo": "tom_uam/uamcand_feature-fpe-item-2",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+              "item": "FPE-ITEM-2",
+              "fields": {
+                "title": "Invoice and credit export",
+                "description": "An accountant exports the invoices and credit notes of a month."
+              }
+            }
+          ],
+          "move": [],
+          "cancel": [],
+          "findings": [
+            {
+              "code": "unfiledDependency",
+              "item": "DFSCP-DEFE-2",
+              "detail": "the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "moved-feature",
+      "documents": [
+        "candidates_sync/candidates_sync.sbp.tomspecs.yaml"
+      ],
+      "edits": [
+        {
+          "op": "formField",
+          "document": "candidates_sync.sbp.tomspecs.yaml",
+          "path": "SBP/FPE-ITEM-LST-4/FESTAS",
+          "field": "targetStage",
+          "value": "STAGE-STAG-2"
+        },
+        {
+          "op": "formField",
+          "document": "candidates_sync.sbp.tomspecs.yaml",
+          "path": "SBP/STAGE-STAG-LST-3/content",
+          "field": "includedFeatures",
+          "value": ""
+        }
+      ],
+      "releases": [
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_100.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        },
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_110.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-audit-feed",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_candidates",
+          "status": "group",
+          "title": "Candidates of tom_uam",
+          "product": "tom_uam",
+          "group_kind": "candidates",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_stage-stage-stag-2",
+            "tom_uam/uamcand_stage-stage-stag-3",
+            "tom_uam/uamcand_deferred"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-2",
+          "status": "group",
+          "title": "Stage Exports",
+          "description": "The open features of stage STAGE-STAG-2 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-2",
+            "tom_uam/uamcand_feature-fpe-item-3"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-3",
+          "status": "group",
+          "title": "Stage Imports",
+          "description": "The open features of stage STAGE-STAG-3 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-4"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred",
+          "status": "group",
+          "title": "Deferred features",
+          "description": "The deferred features of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_deferred-dfscp-defe-1",
+            "tom_uam/uamcand_deferred-dfscp-defe-2"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-2",
+          "status": "not-started",
+          "title": "Invoice export",
+          "description": "An accountant exports the invoices of a month.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-3",
+          "status": "blocked",
+          "title": "Audit feed",
+          "description": "The audit feed streams every change to the auditors.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+          "product": "tom_uam",
+          "blocked_by": [
+            "uamdep110_alma-audit-feed"
+          ],
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-4",
+          "status": "not-started",
+          "title": "Bulk import",
+          "description": "An administrator imports users from a CSV file.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-1",
+          "status": "not-started",
+          "title": "A mobile app for administrators",
+          "description": "A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-2",
+          "status": "not-started",
+          "title": "Offline mode",
+          "description": "Offline mode",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        }
+      ],
+      "options": {
+        "quest": "tom_uam",
+        "product": "tom_uam",
+        "blueprintSource": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml"
+      },
+      "expect": {
+        "plan": {
+          "format": "candidates-sync-plan",
+          "formatVersion": "1.0",
+          "quest": "tom_uam",
+          "product": "tom_uam",
+          "blueprint": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml",
+          "idStem": "uamcand",
+          "candidatesGroup": "tom_uam/uamcand_candidates",
+          "releases": [
+            "tom_uam@1.0.0"
+          ],
+          "ensureGroups": [],
+          "create": [],
+          "update": [],
+          "move": [
+            {
+              "todo": "tom_uam/uamcand_feature-fpe-item-4",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+              "item": "FPE-ITEM-4",
+              "from": "tom_uam/uamcand_stage-stage-stag-3",
+              "to": "tom_uam/uamcand_stage-stage-stag-2"
+            }
+          ],
+          "cancel": [
+            {
+              "todo": "tom_uam/uamcand_stage-stage-stag-3",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+              "kind": "group",
+              "item": "STAGE-STAG-3",
+              "note": "Cancelled by the candidates sync: no open feature of STAGE-STAG-3 is left."
+            }
+          ],
+          "findings": [
+            {
+              "code": "unfiledDependency",
+              "item": "DFSCP-DEFE-2",
+              "detail": "the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "removed-feature",
+      "documents": [
+        "candidates_sync/candidates_sync.sbp.tomspecs.yaml"
+      ],
+      "edits": [
+        {
+          "op": "removeItem",
+          "document": "candidates_sync.sbp.tomspecs.yaml",
+          "path": "SBP/FPE-ITEM-LST-2"
+        }
+      ],
+      "releases": [
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_100.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        },
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_110.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-audit-feed",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_candidates",
+          "status": "group",
+          "title": "Candidates of tom_uam",
+          "product": "tom_uam",
+          "group_kind": "candidates",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_stage-stage-stag-2",
+            "tom_uam/uamcand_stage-stage-stag-3",
+            "tom_uam/uamcand_deferred"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-2",
+          "status": "group",
+          "title": "Stage Exports",
+          "description": "The open features of stage STAGE-STAG-2 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-2",
+            "tom_uam/uamcand_feature-fpe-item-3"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-3",
+          "status": "group",
+          "title": "Stage Imports",
+          "description": "The open features of stage STAGE-STAG-3 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-4"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred",
+          "status": "group",
+          "title": "Deferred features",
+          "description": "The deferred features of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_deferred-dfscp-defe-1",
+            "tom_uam/uamcand_deferred-dfscp-defe-2"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-2",
+          "status": "not-started",
+          "title": "Invoice export",
+          "description": "An accountant exports the invoices of a month.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-3",
+          "status": "blocked",
+          "title": "Audit feed",
+          "description": "The audit feed streams every change to the auditors.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+          "product": "tom_uam",
+          "blocked_by": [
+            "uamdep110_alma-audit-feed"
+          ],
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-4",
+          "status": "not-started",
+          "title": "Bulk import",
+          "description": "An administrator imports users from a CSV file.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-1",
+          "status": "not-started",
+          "title": "A mobile app for administrators",
+          "description": "A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-2",
+          "status": "not-started",
+          "title": "Offline mode",
+          "description": "Offline mode",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        }
+      ],
+      "options": {
+        "quest": "tom_uam",
+        "product": "tom_uam",
+        "blueprintSource": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml"
+      },
+      "expect": {
+        "plan": {
+          "format": "candidates-sync-plan",
+          "formatVersion": "1.0",
+          "quest": "tom_uam",
+          "product": "tom_uam",
+          "blueprint": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml",
+          "idStem": "uamcand",
+          "candidatesGroup": "tom_uam/uamcand_candidates",
+          "releases": [
+            "tom_uam@1.0.0"
+          ],
+          "ensureGroups": [],
+          "create": [],
+          "update": [],
+          "move": [],
+          "cancel": [
+            {
+              "todo": "tom_uam/uamcand_feature-fpe-item-2",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+              "kind": "candidate",
+              "item": "FPE-ITEM-2",
+              "note": "Cancelled by the candidates sync: it was removed from the specification."
+            }
+          ],
+          "findings": [
+            {
+              "code": "unfiledDependency",
+              "item": "DFSCP-DEFE-2",
+              "detail": "the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "delivered-feature",
+      "documents": [
+        "candidates_sync/candidates_sync.sbp.tomspecs.yaml"
+      ],
+      "edits": [],
+      "releases": [
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_100.prm.tomspecs.yaml"
+          ],
+          "edits": [
+            {
+              "op": "formField",
+              "document": "candidates_sync_100.prm.tomspecs.yaml",
+              "path": "PRM/deliveryRecord/content",
+              "field": "stagesDelivered",
+              "value": "STAGE-STAG-1, STAGE-STAG-3"
+            }
+          ]
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-audit-feed",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_candidates",
+          "status": "group",
+          "title": "Candidates of tom_uam",
+          "product": "tom_uam",
+          "group_kind": "candidates",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_stage-stage-stag-2",
+            "tom_uam/uamcand_stage-stage-stag-3",
+            "tom_uam/uamcand_deferred"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-2",
+          "status": "group",
+          "title": "Stage Exports",
+          "description": "The open features of stage STAGE-STAG-2 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-2",
+            "tom_uam/uamcand_feature-fpe-item-3"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-3",
+          "status": "group",
+          "title": "Stage Imports",
+          "description": "The open features of stage STAGE-STAG-3 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-4"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred",
+          "status": "group",
+          "title": "Deferred features",
+          "description": "The deferred features of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_deferred-dfscp-defe-1",
+            "tom_uam/uamcand_deferred-dfscp-defe-2"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-2",
+          "status": "not-started",
+          "title": "Invoice export",
+          "description": "An accountant exports the invoices of a month.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-3",
+          "status": "blocked",
+          "title": "Audit feed",
+          "description": "The audit feed streams every change to the auditors.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+          "product": "tom_uam",
+          "blocked_by": [
+            "uamdep110_alma-audit-feed"
+          ],
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-4",
+          "status": "not-started",
+          "title": "Bulk import",
+          "description": "An administrator imports users from a CSV file.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-1",
+          "status": "not-started",
+          "title": "A mobile app for administrators",
+          "description": "A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-2",
+          "status": "not-started",
+          "title": "Offline mode",
+          "description": "Offline mode",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        }
+      ],
+      "options": {
+        "quest": "tom_uam",
+        "product": "tom_uam",
+        "blueprintSource": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml"
+      },
+      "expect": {
+        "plan": {
+          "format": "candidates-sync-plan",
+          "formatVersion": "1.0",
+          "quest": "tom_uam",
+          "product": "tom_uam",
+          "blueprint": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml",
+          "idStem": "uamcand",
+          "candidatesGroup": "tom_uam/uamcand_candidates",
+          "releases": [
+            "tom_uam@1.0.0"
+          ],
+          "ensureGroups": [],
+          "create": [],
+          "update": [],
+          "move": [],
+          "cancel": [
+            {
+              "todo": "tom_uam/uamcand_feature-fpe-item-4",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+              "kind": "candidate",
+              "item": "FPE-ITEM-4",
+              "note": "Cancelled by the candidates sync: it was delivered by tom_uam@1.0.0."
+            },
+            {
+              "todo": "tom_uam/uamcand_stage-stage-stag-3",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+              "kind": "group",
+              "item": "STAGE-STAG-3",
+              "note": "Cancelled by the candidates sync: no open feature of STAGE-STAG-3 is left."
+            }
+          ],
+          "findings": [
+            {
+              "code": "unfiledDependency",
+              "item": "DFSCP-DEFE-2",
+              "detail": "the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "taken-candidate",
+      "documents": [
+        "candidates_sync/candidates_sync.sbp.tomspecs.yaml"
+      ],
+      "edits": [
+        {
+          "op": "removeItem",
+          "document": "candidates_sync.sbp.tomspecs.yaml",
+          "path": "SBP/FPE-ITEM-LST-2"
+        }
+      ],
+      "releases": [
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_100.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        },
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_110.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-audit-feed",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_candidates",
+          "status": "group",
+          "title": "Candidates of tom_uam",
+          "product": "tom_uam",
+          "group_kind": "candidates",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_stage-stage-stag-2",
+            "tom_uam/uamcand_stage-stage-stag-3",
+            "tom_uam/uamcand_deferred"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-2",
+          "status": "group",
+          "title": "Stage Exports",
+          "description": "The open features of stage STAGE-STAG-2 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-3"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-3",
+          "status": "group",
+          "title": "Stage Imports",
+          "description": "The open features of stage STAGE-STAG-3 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-4"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred",
+          "status": "group",
+          "title": "Deferred features",
+          "description": "The deferred features of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_deferred-dfscp-defe-1",
+            "tom_uam/uamcand_deferred-dfscp-defe-2"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-2",
+          "status": "not-started",
+          "title": "Invoice export",
+          "description": "An accountant exports the invoices of a month.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-1"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-3",
+          "status": "blocked",
+          "title": "Audit feed",
+          "description": "The audit feed streams every change to the auditors.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+          "product": "tom_uam",
+          "blocked_by": [
+            "uamdep110_alma-audit-feed"
+          ],
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-4",
+          "status": "not-started",
+          "title": "Bulk import",
+          "description": "An administrator imports users from a CSV file.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-1",
+          "status": "not-started",
+          "title": "A mobile app for administrators",
+          "description": "A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-2",
+          "status": "not-started",
+          "title": "Offline mode",
+          "description": "Offline mode",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        }
+      ],
+      "options": {
+        "quest": "tom_uam",
+        "product": "tom_uam",
+        "blueprintSource": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml"
+      },
+      "expect": {
+        "plan": {
+          "format": "candidates-sync-plan",
+          "formatVersion": "1.0",
+          "quest": "tom_uam",
+          "product": "tom_uam",
+          "blueprint": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml",
+          "idStem": "uamcand",
+          "candidatesGroup": "tom_uam/uamcand_candidates",
+          "releases": [
+            "tom_uam@1.0.0"
+          ],
+          "ensureGroups": [],
+          "create": [],
+          "update": [],
+          "move": [],
+          "cancel": [],
+          "findings": [
+            {
+              "code": "unfiledDependency",
+              "item": "DFSCP-DEFE-2",
+              "detail": "the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "taken-stage-group",
+      "documents": [
+        "candidates_sync/candidates_sync.sbp.tomspecs.yaml"
+      ],
+      "edits": [
+        {
+          "op": "formField",
+          "document": "candidates_sync.sbp.tomspecs.yaml",
+          "path": "SBP/FPE-ITEM-LST-3/FEID",
+          "field": "featureDescription",
+          "value": "The audit feed streams every change, signed."
+        }
+      ],
+      "releases": [
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_100.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        },
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_110.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-audit-feed",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_candidates",
+          "status": "group",
+          "title": "Candidates of tom_uam",
+          "product": "tom_uam",
+          "group_kind": "candidates",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_stage-stage-stag-2",
+            "tom_uam/uamcand_stage-stage-stag-3",
+            "tom_uam/uamcand_deferred"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-2",
+          "status": "group",
+          "title": "Stage Exports",
+          "description": "The open features of stage STAGE-STAG-2 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-2",
+            "tom_uam/uamcand_feature-fpe-item-3"
+          ],
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-2"
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-3",
+          "status": "group",
+          "title": "Stage Imports",
+          "description": "The open features of stage STAGE-STAG-3 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-4"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred",
+          "status": "group",
+          "title": "Deferred features",
+          "description": "The deferred features of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_deferred-dfscp-defe-1",
+            "tom_uam/uamcand_deferred-dfscp-defe-2"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-2",
+          "status": "not-started",
+          "title": "Invoice export",
+          "description": "An accountant exports the invoices of a month.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-3",
+          "status": "blocked",
+          "title": "Audit feed",
+          "description": "The audit feed streams every change to the auditors.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+          "product": "tom_uam",
+          "blocked_by": [
+            "uamdep110_alma-audit-feed"
+          ],
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-4",
+          "status": "not-started",
+          "title": "Bulk import",
+          "description": "An administrator imports users from a CSV file.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-1",
+          "status": "not-started",
+          "title": "A mobile app for administrators",
+          "description": "A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-2",
+          "status": "not-started",
+          "title": "Offline mode",
+          "description": "Offline mode",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        }
+      ],
+      "options": {
+        "quest": "tom_uam",
+        "product": "tom_uam",
+        "blueprintSource": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml"
+      },
+      "expect": {
+        "plan": {
+          "format": "candidates-sync-plan",
+          "formatVersion": "1.0",
+          "quest": "tom_uam",
+          "product": "tom_uam",
+          "blueprint": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml",
+          "idStem": "uamcand",
+          "candidatesGroup": "tom_uam/uamcand_candidates",
+          "releases": [
+            "tom_uam@1.0.0"
+          ],
+          "ensureGroups": [],
+          "create": [],
+          "update": [],
+          "move": [],
+          "cancel": [],
+          "findings": [
+            {
+              "code": "unfiledDependency",
+              "item": "DFSCP-DEFE-2",
+              "detail": "the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unblocked",
+      "documents": [
+        "candidates_sync/candidates_sync.sbp.tomspecs.yaml"
+      ],
+      "edits": [],
+      "releases": [
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_100.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        },
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_110.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-audit-feed",
+          "status": "completed",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_candidates",
+          "status": "group",
+          "title": "Candidates of tom_uam",
+          "product": "tom_uam",
+          "group_kind": "candidates",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_stage-stage-stag-2",
+            "tom_uam/uamcand_stage-stage-stag-3",
+            "tom_uam/uamcand_deferred"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-2",
+          "status": "group",
+          "title": "Stage Exports",
+          "description": "The open features of stage STAGE-STAG-2 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-2",
+            "tom_uam/uamcand_feature-fpe-item-3"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-3",
+          "status": "group",
+          "title": "Stage Imports",
+          "description": "The open features of stage STAGE-STAG-3 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-4"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred",
+          "status": "group",
+          "title": "Deferred features",
+          "description": "The deferred features of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_deferred-dfscp-defe-1",
+            "tom_uam/uamcand_deferred-dfscp-defe-2"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-2",
+          "status": "not-started",
+          "title": "Invoice export",
+          "description": "An accountant exports the invoices of a month.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-3",
+          "status": "blocked",
+          "title": "Audit feed",
+          "description": "The audit feed streams every change to the auditors.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+          "product": "tom_uam",
+          "blocked_by": [
+            "uamdep110_alma-audit-feed"
+          ],
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-4",
+          "status": "not-started",
+          "title": "Bulk import",
+          "description": "An administrator imports users from a CSV file.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-1",
+          "status": "not-started",
+          "title": "A mobile app for administrators",
+          "description": "A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-2",
+          "status": "not-started",
+          "title": "Offline mode",
+          "description": "Offline mode",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        }
+      ],
+      "options": {
+        "quest": "tom_uam",
+        "product": "tom_uam",
+        "blueprintSource": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml"
+      },
+      "expect": {
+        "plan": {
+          "format": "candidates-sync-plan",
+          "formatVersion": "1.0",
+          "quest": "tom_uam",
+          "product": "tom_uam",
+          "blueprint": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml",
+          "idStem": "uamcand",
+          "candidatesGroup": "tom_uam/uamcand_candidates",
+          "releases": [
+            "tom_uam@1.0.0"
+          ],
+          "ensureGroups": [],
+          "create": [],
+          "update": [
+            {
+              "todo": "tom_uam/uamcand_feature-fpe-item-3",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+              "item": "FPE-ITEM-3",
+              "fields": {
+                "blocked_by": [],
+                "status": "not-started"
+              }
+            }
+          ],
+          "move": [],
+          "cancel": [],
+          "findings": [
+            {
+              "code": "unfiledDependency",
+              "item": "DFSCP-DEFE-2",
+              "detail": "the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "blocked-again",
+      "documents": [
+        "candidates_sync/candidates_sync.sbp.tomspecs.yaml"
+      ],
+      "edits": [],
+      "releases": [
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_100.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        },
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_110.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-audit-feed",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_candidates",
+          "status": "group",
+          "title": "Candidates of tom_uam",
+          "product": "tom_uam",
+          "group_kind": "candidates",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_stage-stage-stag-2",
+            "tom_uam/uamcand_stage-stage-stag-3",
+            "tom_uam/uamcand_deferred"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-2",
+          "status": "group",
+          "title": "Stage Exports",
+          "description": "The open features of stage STAGE-STAG-2 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-2",
+            "tom_uam/uamcand_feature-fpe-item-3"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-3",
+          "status": "group",
+          "title": "Stage Imports",
+          "description": "The open features of stage STAGE-STAG-3 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-4"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred",
+          "status": "group",
+          "title": "Deferred features",
+          "description": "The deferred features of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_deferred-dfscp-defe-1",
+            "tom_uam/uamcand_deferred-dfscp-defe-2"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-2",
+          "status": "not-started",
+          "title": "Invoice export",
+          "description": "An accountant exports the invoices of a month.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-3",
+          "status": "not-started",
+          "title": "Audit feed",
+          "description": "The audit feed streams every change to the auditors.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+          "product": "tom_uam",
+          "blocked_by": [
+            "uamdep110_alma-audit-feed"
+          ],
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-4",
+          "status": "not-started",
+          "title": "Bulk import",
+          "description": "An administrator imports users from a CSV file.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-1",
+          "status": "not-started",
+          "title": "A mobile app for administrators",
+          "description": "A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-2",
+          "status": "not-started",
+          "title": "Offline mode",
+          "description": "Offline mode",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_core/coredep_alma-audit-api",
+          "status": "not-started",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1"
+        }
+      ],
+      "options": {
+        "quest": "tom_uam",
+        "product": "tom_uam",
+        "blueprintSource": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml"
+      },
+      "expect": {
+        "plan": {
+          "format": "candidates-sync-plan",
+          "formatVersion": "1.0",
+          "quest": "tom_uam",
+          "product": "tom_uam",
+          "blueprint": "tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml",
+          "idStem": "uamcand",
+          "candidatesGroup": "tom_uam/uamcand_candidates",
+          "releases": [
+            "tom_uam@1.0.0"
+          ],
+          "ensureGroups": [],
+          "create": [],
+          "update": [
+            {
+              "todo": "tom_uam/uamcand_feature-fpe-item-3",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+              "item": "FPE-ITEM-3",
+              "fields": {
+                "blocked_by": [
+                  "tom_core/coredep_alma-audit-api",
+                  "uamdep110_alma-audit-feed"
+                ],
+                "status": "blocked"
+              }
+            }
+          ],
+          "move": [],
+          "cancel": [],
+          "findings": [
+            {
+              "code": "unfiledDependency",
+              "item": "DFSCP-DEFE-2",
+              "detail": "the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "next-release-folder",
+      "documents": [
+        "candidates_sync/candidates_sync.sbp.tomspecs.yaml"
+      ],
+      "edits": [],
+      "releases": [
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_100.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        },
+        {
+          "documents": [
+            "candidates_sync/candidates_sync_110.prm.tomspecs.yaml"
+          ],
+          "edits": []
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-audit-feed",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "filed"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_candidates",
+          "status": "group",
+          "title": "Candidates of tom_uam",
+          "product": "tom_uam",
+          "group_kind": "candidates",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_stage-stage-stag-2",
+            "tom_uam/uamcand_stage-stage-stag-3",
+            "tom_uam/uamcand_deferred"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-2",
+          "status": "group",
+          "title": "Stage Exports",
+          "description": "The open features of stage STAGE-STAG-2 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-2",
+            "tom_uam/uamcand_feature-fpe-item-3"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_stage-stage-stag-3",
+          "status": "group",
+          "title": "Stage Imports",
+          "description": "The open features of stage STAGE-STAG-3 of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_feature-fpe-item-4"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred",
+          "status": "group",
+          "title": "Deferred features",
+          "description": "The deferred features of the Solution Blueprint.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+          "product": "tom_uam",
+          "file": "candidates.tom_uam.todo.yaml",
+          "members": [
+            "tom_uam/uamcand_deferred-dfscp-defe-1",
+            "tom_uam/uamcand_deferred-dfscp-defe-2"
+          ]
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-2",
+          "status": "not-started",
+          "title": "Invoice export",
+          "description": "An accountant exports the invoices of a month.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-3",
+          "status": "blocked",
+          "title": "Audit feed",
+          "description": "The audit feed streams every change to the auditors.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+          "product": "tom_uam",
+          "blocked_by": [
+            "uamdep110_alma-audit-feed"
+          ],
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_feature-fpe-item-4",
+          "status": "not-started",
+          "title": "Bulk import",
+          "description": "An administrator imports users from a CSV file.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-1",
+          "status": "not-started",
+          "title": "A mobile app for administrators",
+          "description": "A mobile app for administrators\n\nTarget phase: 2.0\n\nDeferral reason: The web client comes first.",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        },
+        {
+          "ref": "tom_uam/uamcand_deferred-dfscp-defe-2",
+          "status": "not-started",
+          "title": "Offline mode",
+          "description": "Offline mode",
+          "source": "tomspecs:tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+          "product": "tom_uam",
+          "processes": [
+            {
+              "process": "candidate",
+              "owner": "tom_uam",
+              "status": "accepted"
+            }
+          ],
+          "file": "candidates.tom_uam.todo.yaml"
+        }
+      ],
+      "options": {
+        "quest": "tom_uam",
+        "product": "tom_uam",
+        "blueprintSource": "tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml"
+      },
+      "expect": {
+        "plan": {
+          "format": "candidates-sync-plan",
+          "formatVersion": "1.0",
+          "quest": "tom_uam",
+          "product": "tom_uam",
+          "blueprint": "tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml",
+          "idStem": "uamcand",
+          "candidatesGroup": "tom_uam/uamcand_candidates",
+          "releases": [
+            "tom_uam@1.0.0"
+          ],
+          "ensureGroups": [],
+          "create": [],
+          "update": [
+            {
+              "todo": "tom_uam/uamcand_deferred",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST",
+              "item": "DFSCP-DEFE-LST",
+              "fields": {
+                "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-LST"
+              }
+            },
+            {
+              "todo": "tom_uam/uamcand_deferred-dfscp-defe-1",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1",
+              "item": "DFSCP-DEFE-1",
+              "fields": {
+                "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-1"
+              }
+            },
+            {
+              "todo": "tom_uam/uamcand_deferred-dfscp-defe-2",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2",
+              "item": "DFSCP-DEFE-2",
+              "fields": {
+                "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#DFSCP-DEFE-2"
+              }
+            },
+            {
+              "todo": "tom_uam/uamcand_feature-fpe-item-2",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2",
+              "item": "FPE-ITEM-2",
+              "fields": {
+                "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-2"
+              }
+            },
+            {
+              "todo": "tom_uam/uamcand_feature-fpe-item-3",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3",
+              "item": "FPE-ITEM-3",
+              "fields": {
+                "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-3"
+              }
+            },
+            {
+              "todo": "tom_uam/uamcand_feature-fpe-item-4",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4",
+              "item": "FPE-ITEM-4",
+              "fields": {
+                "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#FPE-ITEM-4"
+              }
+            },
+            {
+              "todo": "tom_uam/uamcand_stage-stage-stag-2",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2",
+              "item": "STAGE-STAG-2",
+              "fields": {
+                "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-2"
+              }
+            },
+            {
+              "todo": "tom_uam/uamcand_stage-stage-stag-3",
+              "quest": "tom_uam",
+              "file": "candidates.tom_uam.todo.yaml",
+              "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3",
+              "item": "STAGE-STAG-3",
+              "fields": {
+                "source": "tomspecs:tom_uam/releases/1.2.0/documents/tom_uam.sbp.tomspecs.yaml#STAGE-STAG-3"
+              }
+            }
+          ],
+          "move": [],
+          "cancel": [],
+          "findings": [
+            {
+              "code": "unfiledDependency",
+              "item": "DFSCP-DEFE-2",
+              "detail": "the dependency change tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2 has no generated todo yet"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

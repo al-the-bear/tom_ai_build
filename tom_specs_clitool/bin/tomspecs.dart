@@ -625,6 +625,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecDepUpdate,
   ),
   _tool(
+    'spec-candidates-sync',
+    "Plan the sync of a product's candidates group with the open scope",
+    specCandidatesSyncParser,
+    runSpecCandidatesSync,
+  ),
+  _tool(
     'spec-consolidate',
     "Consolidate what a major's released releases delivered",
     specConsolidateParser,

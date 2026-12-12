@@ -28,7 +28,8 @@ import '../bin/tomspecs.dart';
 /// the change set `spec-change-set`, the merge `spec-merge`, the take-in
 /// `spec-take-in` and the replay `spec-replay` after it, the cross-product
 /// check `spec-sync-check`, the dependency double check `spec-dep-check`
-/// and the dependency update `spec-dep-update`,
+/// and the dependency update `spec-dep-update` with the candidates sync
+/// `spec-candidates-sync`,
 /// the consolidation `spec-consolidate` and the agreed-version writer
 /// `spec-sync-agree`, then
 /// the link commands `md-links` and `md-relink` (a document set's renditions and
@@ -70,6 +71,7 @@ const _tsb7 = [
   'spec-sync-check',
   'spec-dep-check',
   'spec-dep-update',
+  'spec-candidates-sync',
   'spec-consolidate',
   'spec-derivation-check',
   'spec-red-green',

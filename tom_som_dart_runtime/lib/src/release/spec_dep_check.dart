@@ -120,6 +120,17 @@ class SpecDepTodo {
   /// A group's members (`comprised_of`), each `<quest>/<id>`.
   final List<String> members;
 
+  /// Its title and description, as written (the candidates sync compares
+  /// them with the specification).
+  final String? title, description;
+
+  /// Its group kind (`candidates` for a product's candidates group) and the
+  /// product it belongs to, as written.
+  final String? groupKind, product;
+
+  /// The todos blocking it (`blocked_by`), as written.
+  final List<String> blockedBy;
+
   /// Every part.
   const SpecDepTodo({
     required this.ref,
@@ -133,6 +144,11 @@ class SpecDepTodo {
     this.deleted = false,
     this.processes = const [],
     this.members = const [],
+    this.title,
+    this.description,
+    this.groupKind,
+    this.product,
+    this.blockedBy = const [],
   });
 
   /// The quest part of [ref].
@@ -154,6 +170,13 @@ class SpecDepTodo {
         SpecDepTodoProcess.fromJson((p as Map).cast<String, Object?>()),
     ],
     members: [for (final m in (json['members'] as List?) ?? const []) '$m'],
+    title: json['title'] as String?,
+    description: json['description'] as String?,
+    groupKind: json['group_kind'] as String?,
+    product: json['product'] as String?,
+    blockedBy: [
+      for (final b in (json['blocked_by'] as List?) ?? const []) '$b',
+    ],
   );
 }
 

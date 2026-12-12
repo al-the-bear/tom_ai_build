@@ -1,4 +1,4 @@
-# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report`, `:spec-change-set`, `:spec-merge`, `:spec-take-in`, `:spec-replay` and `:spec-dep-update`
+# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report`, `:spec-change-set`, `:spec-merge`, `:spec-take-in`, `:spec-replay`, `:spec-dep-update` and `:spec-candidates-sync`
 
 The release tools work on a product's **release folders**: one folder per
 release, each holding the release's own copy of the specification and its
@@ -20,6 +20,7 @@ dart pub global run tom_specs_clitool:tomspecs :spec-merge <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-take-in <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-replay <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-dep-update <options>
+dart pub global run tom_specs_clitool:tomspecs :spec-candidates-sync <options>
 ```
 
 Inside this repository, `dart run tom_specs_clitool:tomspecs` from the
@@ -44,15 +45,17 @@ paths.
 | `:spec-merge` | `(--base <set> \| --base-ref <ref>:<path>) (--ours <set> \| --ours-ref <ref>:<path>) (--theirs <set> \| --theirs-ref <ref>:<path>) [--repo <dir>] [--out <folder>] [--path <document path>] [--report <file.md>] [--stage-folder <dir>] [--expected-revision <file>=<rev>]... [--dry-run] [--json]` | Merges two versions of a specification against their common base; see [The three-way merge](#the-three-way-merge). |
 | `:spec-take-in` | `--release <folder> --from <folder> --base <folder> [--impact <file>] [--phase <n>] [--releases <dir>] [--report <file.md>] [--date <date>] [--author <id>] [--stage-folder <dir>] [--expected-revision <file>=<rev>]... [--dry-run] [--json]` | Takes another line's released release into a release in work; see [The take-in](#the-take-in). |
 | `:spec-replay` | `--items <folder> --onto <folder> --to <folder> --version <version> [--line <line>] [--select <item>]... [--releases <dir>] [--stage-folder <dir>] [--dry-run] [--json]`, or `--owe --release <folder> --items <folder> [--date <date>] [--stage-folder <dir>] [--dry-run] [--json]` | Sets up another line's released release as a new patch release, or records in a release in work that it owes that replay; see [The replay](#the-replay). |
-
 | `:spec-dep-update` | `--prm <file> --quests-root <dir> --owner-quest <quest> [--blueprint <file>] [--integration <file>] [--prm-set <file>…] [--provider-prm <file>…] [--root <dir>] [--prm-source <path>] [--phase-date <phase>=<date>…] [--gate <id>] (--plan-out <file> \| --applied <file>) [--stage-folder <dir>] [--expected-revision <rev>] [--dry-run] [--json]` | The dependency update: plans what is to be filed, back-syncs the filed todos, checks, writes the planning state into the `PRM` and lists what a person decides; see [The dependency update](#the-dependency-update). |
+| `:spec-candidates-sync` | `--blueprint <file> --quests-root <dir> --quest <quest> --product <product> [--prm <file>…] [--root <dir>] [--blueprint-source <path>] [--plan-out <file>] [--json]` | Plans what keeps a product's candidates group level with the specification's open scope: the deferred features and the features of stages not delivered; see [The candidates sync](#the-candidates-sync). |
+
 Exit codes: `0` done (or a dry run, a fresh history, no history), `2` a
 usage error or a refusal; `:spec-diff` answers `0` when the two versions are
 equal and `1` when they differ, `:spec-impact-set` `1` when the verdicts
 have findings, `:spec-release-report` `1` when a change from the base is in
 no round report, `:spec-change-set` `1` when an operation is refused,
 `:spec-merge` and `:spec-take-in` `1` when conflicts are left,
-`:spec-dep-update` `1` when the double check after the writes has findings. With
+`:spec-dep-update` `1` when the double check after the writes has findings,
+`:spec-candidates-sync` `1` when the plan has findings. With
 `--json` a refusal is printed as `{"refused": {"code": …}}`.
 
 ## Creating a release folder
@@ -1109,3 +1112,98 @@ The decisions are the runtime's `planDependencyUpdate` and
 `applyDependencyUpdate` (`tom_som_dart_runtime`,
 `lib/src/release/spec_dep_update.dart`, with a byte-identical TypeScript
 port); this command reads the files and writes the result.
+
+## The candidates sync
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-candidates-sync \
+  --blueprint tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml \
+  --quests-root _ai/quests --quest tom_uam --product tom_uam \
+  --prm tom_uam/releases/1.0.0/tom_uam.prm.tomspecs.yaml \
+  --plan-out ztmp/candidates_sync_plan.json
+```
+
+A product's candidates group holds what its releases may take
+(`tom_specs_release_cycles.md` §RCY-CAN-GRP). Its source *the
+specification's open scope* is kept level by this command
+(`tom_specs_release_cycles.md` §RCY-CAN-PRO): it reads the release's working copy of the Solution
+Blueprint (`--blueprint`), the product's released release documents
+(`--prm`, repeatable) and every quest's todo files (`--quests-root`, with
+`tom_todo_model`, archived and deleted siblings included), and writes a plan
+the extension applies through its todo writers (`tomAi_syncSpecTodos`). It
+writes nothing else.
+
+### What becomes a candidate
+
+- **Every deferred feature** (`DFSCP`, the scope's deferred items).
+- **Every feature of the stage plan** (`FPE` with a target stage — its
+  `targetStage`, else the stage whose `includedFeatures` names it) whose
+  target stage no released `PRM` delivered (`stagesDelivered`) and that no
+  released `PRM` delivered (its delivery status `Delivered`, or a change item
+  linking it that is `delivered` or recorded delivered). A `PRM` that is not
+  released counts for nothing. A feature in no stage is not a candidate.
+
+They are grouped as DP-part-dependency-sync-3 decided: one group per stage,
+its features as members, and one group for all deferred features, all inside
+the product's candidates group (`group_kind: candidates`). A new candidate
+gets the feature's headline as its title, a description from the feature
+entry (a feature's description; a deferred feature's description, target
+phase and deferral reason), `source: tomspecs:<blueprint>#<feature id>`
+(`<blueprint>` is `--blueprint` relative to `--root`, or
+`--blueprint-source`), `product`, category C and the candidate process
+`candidate@<product>` at `accepted`. New todos go into
+`candidates.<quest>.todo.yaml` under the id stem `<product>cand` (`tom_uam` →
+`uamcand`).
+
+### One way, and what is left alone
+
+- **Specification to todo:** a changed feature updates its candidate's
+  title and description, and a Blueprint of the next release folder its
+  `source`. A feature whose target stage changed moves to that stage's
+  group. Nothing else of a todo is written.
+- **Back from the todo** only what planning wrote: a candidate with a
+  `change_item`, or one inside a group with one (a stage taken with its
+  group), has been taken into a release. It is never touched, moved or put
+  back, and its feature gets no new candidate. A completed candidate is left
+  alone too.
+- **Removed or delivered:** a feature removed from the specification, out of
+  the stage plan, or delivered gets its candidate cancelled with a note
+  (`Cancelled by the candidates sync: …`), never deleted. A group left without
+  an open member is cancelled the same way.
+- **Blocked:** a feature's `dependencyChanges` (`<prm path>#DEP-<n>`) name
+  the dependency changes it waits for. Their generated todos (the todos whose
+  `source` is `tomspecs:<prm path>#DEP-<n>`) that are not completed or
+  cancelled go into the candidate's `blocked_by`, and the candidate is
+  `blocked`; when they are done, the next sync clears `blocked_by` and sets
+  it `not-started` (the blocked-todo mechanism does the same on its own). A
+  dependency change with no generated todo yet is the finding
+  `unfiledDependency`.
+
+A second run on an unchanged specification plans nothing.
+
+### The plan
+
+The plan is JSON `candidates-sync-plan/1.0`, checked against
+`schemas/candidates-sync-plan/1.0/candidates-sync-plan.schema.json`, which
+`tomspecs` bundles:
+
+| List | Each entry |
+| --- | --- |
+| `ensureGroups` | A group to create: `key` (`candidates`, `stage/<stage id>`, `deferred`), `kind`, quest, file, title, description, `source`, and the group it belongs in. The candidates group comes first, made through the candidates write path. |
+| `create` | A candidate: `key`, the feature (`item`), quest, file, title, description, `source`, `product`, `category`, its `group` (a key above or a filed group), `status` (`not-started` or `blocked`), `blocked_by`, `processes`. |
+| `update` | The fields to set on a filed candidate or group (`title`, `description`, `source`, `blocked_by`, `status`), with its quest, file and source. |
+| `move` | A filed candidate or group to move: `from` and `to`. |
+| `cancel` | A todo to cancel with its `note`. |
+| `findings` | `unfiledDependency`, `unknownStage` (a target stage the stage plan does not have), `duplicateCandidate` (a second live candidate of one feature, not kept level). |
+
+`--plan-out` writes the plan; `--json` prints `{blueprint, quest, product,
+written, plan}`; without it a summary line and a line per entry. Exit `0`
+without findings, `1` with findings, `2` on bad usage or a refusal:
+`notBlueprint` (the file holds no Solution Blueprint), `setRefused`,
+`prmInvalid` (a `--prm` without a release document), `planInvalid` (a defect
+of the command).
+
+The decisions are the runtime's `planCandidatesSync`
+(`tom_som_dart_runtime`, `lib/src/release/spec_candidates_sync.dart`, with a
+byte-identical TypeScript port); this command reads the files and prints the
+plan.

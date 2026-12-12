@@ -122,6 +122,7 @@ export 'src/spec_paths.dart';
 export 'src/spec_links_validator.dart'
     hide specExpandPattern, specResolveLinkPlace, specResolvePlaceAt;
 export 'src/spec_place.dart';
+export 'src/release/spec_candidates_sync.dart';
 export 'src/release/spec_change_items.dart';
 export 'src/release/spec_change_marks.dart';
 export 'src/release/spec_change_set.dart';

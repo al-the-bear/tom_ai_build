@@ -840,6 +840,24 @@ export {
   applyDependencyUpdate,
 } from './release/spec_dep_update';
 export type { DepUpdateOptions } from './release/spec_dep_update';
+// the specification's open scope in the candidates group: the plan that
+// keeps a product's candidates group level with the Blueprint's deferred
+// features and open stages (tom_specs_release_cycles.md §RCY-CAN-PRO;
+// tomspecs :spec-candidates-sync)
+export {
+  K_CANDIDATES_SYNC_PLAN_FORMAT,
+  K_CANDIDATES_SYNC_PLAN_VERSION,
+  K_CANDIDATES_SYNC_PLAN_SCHEMA_ID,
+  K_CANDIDATE_FLOW,
+  K_CANDIDATE_FLOW_ACCEPTED,
+  K_CANDIDATE_CATEGORY_FEATURE,
+  K_CANDIDATE_CLOSED_STATUSES,
+  SpecCandidatesSyncPlan,
+  candidatesSyncIdStem,
+  candidatesFileOf,
+  planCandidatesSync,
+} from './release/spec_candidates_sync';
+export type { CandidatesSyncOptions } from './release/spec_candidates_sync';
 // the consolidation of a major: what its released releases delivered, read
 // from their delivery records (tom_specs_release_cycles.md §RCY-PRM-DLV,
 // §RCY-MAJ)

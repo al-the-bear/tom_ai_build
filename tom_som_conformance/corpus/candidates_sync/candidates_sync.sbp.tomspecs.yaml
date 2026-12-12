@@ -1,0 +1,101 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+document:
+  SBP D00SolutionBlueprint:
+    content: |2-
+      The Tom UAM Solution Blueprint, cut down.
+    FPE-ITEM-LST features:
+      FPE-ITEM-1:
+        content:
+          name: |2-
+            Tenant export
+        FEID identity:
+          featureDescription: |2-
+            A tenant administrator exports the tenant.
+        FESTAS stageAssignment:
+          targetStage: |2-
+            STAGE-STAG-1
+      FPE-ITEM-2:
+        content:
+          name: |2-
+            Invoice export
+        FEID identity:
+          featureDescription: |2-
+            An accountant exports the invoices of a month.
+        FESTAS stageAssignment:
+          targetStage: |2-
+            STAGE-STAG-2
+      FPE-ITEM-3:
+        content:
+          name: |2-
+            Audit feed
+        FEID identity:
+          featureDescription: |2-
+            The audit feed streams every change to the auditors.
+        FESTAS stageAssignment:
+          targetStage: |2-
+            STAGE-STAG-2
+        FEDEIN dependencies:
+          dependencyChanges: |2-
+            tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-1
+      FPE-ITEM-4:
+        content:
+          name: |2-
+            Bulk import
+        FEID identity:
+          featureDescription: |2-
+            An administrator imports users from a CSV file.
+        FESTAS stageAssignment:
+          targetStage: |2-
+            STAGE-STAG-3
+      FPE-ITEM-5:
+        content:
+          name: |2-
+            Reporting
+        FEID identity:
+          featureDescription: |2-
+            Monthly usage reports per tenant.
+        FESTAS stageAssignment:
+          targetStage: |2-
+            STAGE-STAG-2
+      FPE-ITEM-6:
+        content:
+          name: |2-
+            Archive
+        FEID identity:
+          featureDescription: |2-
+            Old tenants are archived.
+    STAGE-STAG-LST stages:
+      STAGE-STAG-1:
+        content:
+          name: |2-
+            Foundation
+          includedFeatures: |2-
+            FPE-ITEM-1
+      STAGE-STAG-2:
+        content:
+          name: |2-
+            Exports
+          includedFeatures: |2-
+            FPE-ITEM-2, FPE-ITEM-3, FPE-ITEM-5
+      STAGE-STAG-3:
+        content:
+          name: |2-
+            Imports
+          includedFeatures: |2-
+            FPE-ITEM-4
+    DFSCP-DEFE-LST deferredItems:
+      DFSCP-DEFE-1:
+        content:
+          itemDescription: |2-
+            A mobile app for administrators
+          targetPhase: |2-
+            2.0
+          deferralReason: |2-
+            The web client comes first.
+      DFSCP-DEFE-2:
+        content:
+          itemDescription: |2-
+            Offline mode
+          dependencyChanges: |2-
+            tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml#DEP-2

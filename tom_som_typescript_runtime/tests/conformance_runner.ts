@@ -129,6 +129,10 @@
  *     every case, every provider kind filed and every proposal kind
  *     proposed — with the log `golden/dep_update/typescript.log` equal to
  *     `dart.log` (`UPDATE_DEP_UPDATE=1` rewrites it);
+ *   * the candidates sync (`candidates_sync_cases.json`, `tomspecs
+ *     :spec-candidates-sync`): `planCandidatesSync` — every case — with the
+ *     log `golden/candidates_sync/typescript.log` equal to `dart.log`
+ *     (`UPDATE_CANDIDATES_SYNC=1` rewrites it);
  *   * the consolidation of a major (`consolidate_cases.json`,
  *     `tom_specs_release_cycles.md` §RCY-PRM-DLV, §RCY-MAJ): `consolidate` —
  *     per feature, requirement and stage the release that delivered it, per
@@ -300,6 +304,7 @@ import { runSyncCheckTier } from './sync_check_case_runner';
 import { runConsolidateTier } from './consolidate_case_runner';
 import { runDepCheckTier } from './dep_check_case_runner';
 import { runDepUpdateTier } from './dep_update_case_runner';
+import { runCandidatesSyncTier } from './candidates_sync_case_runner';
 import { runMajorBaselineTier } from './major_baseline_case_runner';
 import { runReleaseViewsTier } from './release_views_case_runner';
 import { runDefectCriteriaTier } from './defect_criteria_case_runner';
@@ -4635,6 +4640,11 @@ export function main(): number {
   // dep_update_cases.json, and the log golden/dep_update/typescript.log,
   // byte-equal to golden/dep_update/dart.log.
   runDepUpdateTier(_check);
+  // The candidates sync (tomspecs :spec-candidates-sync): every case of
+  // candidates_sync_cases.json, and the log
+  // golden/candidates_sync/typescript.log, byte-equal to
+  // golden/candidates_sync/dart.log.
+  runCandidatesSyncTier(_check);
   // The history reset at a major (tom_specs_release_cycles.md §RCY-MAJ):
   // major_baseline_cases.json, and the log golden/major_baseline/typescript.log,
   // byte-equal to golden/major_baseline/dart.log.
