@@ -45,10 +45,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_som_dart_runtime
-      sha256: "639d872bb7f7a9b2c00faa9a571280a7ee668b3f375fdc974bbe149e8ef47843"
+      sha256: "8404d2e5ad434c5a0b44b084dcf7ef6f00bffce96c9c5bbc8924e717bbb5316e"
       url: "https://pub.dev"
     source: hosted
-    version: "1.29.1"
+    version: "1.30.0"
   tom_som_dart_v0:
     dependency: "direct main"
     description:
