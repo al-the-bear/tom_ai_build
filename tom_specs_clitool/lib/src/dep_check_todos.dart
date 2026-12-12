@@ -65,7 +65,7 @@ class DepCheckTodoSource implements TomTodoSource {
 /// with [TomTodoFile.parse]; one that does not parse is answered in
 /// [DepCheckTodos.unreadable] and its todos are left out. A todo is read from
 /// its YAML as written (`status`, `source`, `change_item`, `body`,
-/// `body_type`, `processes`, `comprised_of`); a pointer (`ref`) carries the
+/// `body_type`, `due`, `processes`, `comprised_of`); a pointer (`ref`) carries the
 /// fields of the record [TomTodoResolver] resolves it to, and `deleted` when
 /// that record is deleted. The live entry of an id wins over an archived one,
 /// an archived one over a deleted one.
@@ -144,6 +144,7 @@ SpecDepTodo _snapshot(
     // reads only text bodies of the interface extract's media type.
     body: body == null ? null : (body is String ? body : jsonEncode(body)),
     bodyType: text('body_type'),
+    due: text('due'),
     deleted: deleted,
     processes: [
       for (final e in (f['processes'] as List?) ?? const [])

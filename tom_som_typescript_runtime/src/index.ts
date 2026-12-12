@@ -812,6 +812,29 @@ export {
   checkDependencies,
 } from './release/spec_dep_check';
 export type { SpecDepCheckCodeValue, DepCheckOptions } from './release/spec_dep_check';
+// the dependency update: what is to be filed per provider kind, the
+// back-sync, the planning state written into the PRM and the proposals
+// (tom_specs_release_cycles.md §RCY-DEP-UPD; tomspecs :spec-dep-update)
+export {
+  K_DEP_UPDATE_PLAN_FORMAT,
+  K_DEP_UPDATE_PLAN_VERSION,
+  K_DEP_UPDATE_PLAN_SCHEMA_ID,
+  K_DEP_UPDATE_APPLIED_FORMAT,
+  K_DEP_TRACKING_FLOW,
+  K_DEP_UPDATE_ON_EVENT,
+  K_DEP_ENTRY_STATES,
+  K_DEP_AGREED_STATES,
+  K_DEP_REFUSED_FLOW_STATUSES,
+  K_DEP_NEGOTIATION_OUTCOMES,
+  SpecDepProposalKind,
+  SpecDepUpdateRefusal,
+  SpecDepUpdatePlan,
+  SpecDepUpdateResult,
+  depUpdateIdStem,
+  planDependencyUpdate,
+  applyDependencyUpdate,
+} from './release/spec_dep_update';
+export type { DepUpdateOptions } from './release/spec_dep_update';
 // the consolidation of a major: what its released releases delivered, read
 // from their delivery records (tom_specs_release_cycles.md §RCY-PRM-DLV,
 // §RCY-MAJ)

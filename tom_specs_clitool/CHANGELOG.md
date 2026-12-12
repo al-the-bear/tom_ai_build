@@ -13,6 +13,17 @@
 - The model 1.23.2: the release document's dependency changes are checked
   against `dependency-change` 1.2 (the entries' planning state: state,
   planned availability, the provider's release), bundled beside 1.0 and 1.1.
+- `:spec-dep-update`: the dependency update of a release — plans what is
+  to be filed per provider kind (written with `--plan-out`, JSON
+  `dependency-update-plan/1.0`, whose schema `tomspecs` bundles and checks
+  every plan against), back-syncs the filed todos, runs the double check,
+  writes the entries' planning state into the `PRM` through the staged write
+  (no change marks), and lists the proposals; `--applied` reads the
+  extension's record of what it created. A candidate's provider release is
+  read from `--provider-prm` or the provider's product folder below `--root`.
+  Refused: `embeddedParse` (a YAML error inside the dependency changes),
+  `embeddedSchema`, `revisionConflict`, `appliedInvalid`
+  (`doc/release_tools.md`, The dependency update).
 - The model 1.23.1 (an external interface names its provider), regenerated
   into the nine languages. `:som-generate` raises a runtime's version to the
   model's and never lowers it: a runtime released past the model keeps its

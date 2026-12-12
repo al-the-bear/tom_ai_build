@@ -18,6 +18,22 @@
   bundled beside 1.0 and 1.1): `SpecDependencyChange.state`,
   `plannedAvailability`, `providerRelease` and `providerReleaseStatus`, read
   from the entry's `spec` and carried in `toJson`.
+- The dependency update (`tom_specs_release_cycles.md` §RCY-DEP-UPD):
+  `planDependencyUpdate` plans what is to be filed per provider kind
+  (`create`, `place`), back-syncs the filed todos into the entries
+  (`spec.generated`, `spec.state`, `spec.plannedAvailability`, a candidate's
+  `spec.providerRelease` and `spec.providerReleaseStatus`), runs the double
+  check on the release as written, derives the takeable features and ready
+  stages, and lists the proposals (`SpecDepProposalKind`); it answers a
+  `SpecDepUpdatePlan` (format `dependency-update-plan/1.0`) and the entries,
+  which `SpecDepUpdateResult.writeTo` writes with `setEmbedded`, no change
+  marks. `applyDependencyUpdate` reads the extension's record of what it
+  created into `spec.generated` first; `SpecDepUpdateRefusal` refuses a block
+  that does not read or is no list. `SpecDepTodo.due` carries a todo's `due`.
+  The conformance tier `dep_update_cases.json` holds it to the TypeScript
+  port.
+- `dependencyChangeAvailable` reads the planned availability from
+  `spec.plannedAvailability`, else the entry's `due`.
 - The model 1.23.1: an external interface names its provider (`EIE-IDEN`
   `provider`, `providerOffersAsIs`). The runtime is released past the model
   (a new API needs no model change), so `tomspecs :som-generate` leaves its

@@ -7,6 +7,14 @@
   carry the planning state the dependency update writes;
   `SpecDependencyChange.state`, `plannedAvailability`, `providerRelease` and
   `providerReleaseStatus` read it and carry it in `toJson`.
+- The dependency update, a port of the Dart runtime's
+  (`tom_specs_release_cycles.md` §RCY-DEP-UPD): `planDependencyUpdate`,
+  `applyDependencyUpdate`, `SpecDepUpdatePlan`, `SpecDepUpdateResult`,
+  `SpecDepUpdateRefusal`, `SpecDepProposalKind`; `SpecDepTodo.due`. The
+  conformance tier `dep_update_cases.json` replays the Dart cases with a
+  byte-identical log.
+- `dependencyChangeAvailable` reads the planned availability from
+  `spec.plannedAvailability`, else the entry's `due`.
 
 ## 1.23.1
 

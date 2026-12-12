@@ -34,6 +34,7 @@ import 'impact_set_case_runner.dart';
 import 'change_set_case_runner.dart';
 import 'consolidate_case_runner.dart';
 import 'dep_check_case_runner.dart';
+import 'dep_update_case_runner.dart';
 import 'major_baseline_case_runner.dart';
 import 'release_views_case_runner.dart';
 import 'defect_criteria_case_runner.dart';
@@ -2219,6 +2220,11 @@ void main() {
     corpusDir,
     update || Platform.environment['UPDATE_DEP_CHECK'] == '1',
   );
+  // `UPDATE_DEP_UPDATE=1` rewrites this tier's files alone.
+  _depUpdateGroup(
+    corpusDir,
+    update || Platform.environment['UPDATE_DEP_UPDATE'] == '1',
+  );
   // `UPDATE_MAJOR_BASELINE=1` rewrites this tier's files alone.
   _majorBaselineGroup(
     corpusDir,
@@ -2617,6 +2623,133 @@ void _depCheckGroup(Directory corpusDir, bool update) {
 
     test('the log is golden/dep_check/dart.log', () {
       expect(depCheckLog(onDisk()), golden.readAsStringSync());
+    });
+  });
+}
+
+/// `dep_update_cases.json` (the dependency update, `tomspecs
+/// :spec-dep-update`): the model, the `PRM` and the case file the builder
+/// writes (`UPDATE_CORPUS=1`, or `UPDATE_DEP_UPDATE=1` for this tier alone)
+/// over the dependency-check tier's Blueprint and integration specification,
+/// every case replayed to its `expect`, every provider kind filed and every
+/// proposal kind proposed, no change mark written, and the log equal to
+/// `golden/dep_update/dart.log` (the TypeScript runtime writes
+/// `typescript.log`, which must equal it).
+void _depUpdateGroup(Directory corpusDir, bool update) {
+  group('dep_update_cases.json (the dependency update)', () {
+    final corpus = corpusDir.path;
+    final file = File('$corpus/dep_update_cases.json');
+    final golden = File('$corpus/../golden/dep_update/dart.log');
+    ReleaseCaseContext context() => ReleaseCaseContext(
+      corpus,
+      SpecModel.fromJson(
+        jsonDecode(File('$corpus/$depUpdateMetaFile').readAsStringSync())
+            as Map<String, dynamic>,
+      ),
+    );
+
+    setUpAll(() {
+      if (!update) return;
+      for (final MapEntry(:key, :value) in depUpdateCorpusFiles().entries) {
+        File('$corpus/$key')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(value);
+      }
+      final cases = buildDepUpdateCases(context());
+      file.writeAsStringSync(releaseJsonFile(cases));
+      golden
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          depUpdateLog((cases['cases'] as List).cast<Map<String, dynamic>>()),
+        );
+    });
+
+    List<Map<String, dynamic>> onDisk() =>
+        ((jsonDecode(file.readAsStringSync()) as Map)['cases'] as List)
+            .cast<Map<String, dynamic>>();
+    List<Map> plans() => [
+      for (final c in onDisk())
+        if ((c['expect'] as Map)['plan'] != null)
+          (c['expect'] as Map)['plan'] as Map,
+    ];
+
+    test('the corpus files are the builder\'s', () {
+      for (final MapEntry(:key, :value) in depUpdateCorpusFiles().entries) {
+        expect(File('$corpus/$key').readAsStringSync(), value, reason: key);
+      }
+    });
+
+    test('the case inputs are the builder\'s', () {
+      expect([
+        for (final c in onDisk()) {...c}..remove('expect'),
+      ], jsonDecode(jsonEncode(depUpdateCaseInputs())));
+    });
+
+    test('every case replays to its expect', () {
+      final ctx = context();
+      for (final c in onDisk()) {
+        expect(
+          jsonDecode(jsonEncode(runDepUpdateCase(c, ctx))),
+          c['expect'],
+          reason: '${c['name']}',
+        );
+      }
+    });
+
+    test('every provider kind is filed and every proposal kind proposed', () {
+      final roles = {
+        for (final p in plans())
+          for (final c in (p['create'] as List).cast<Map>()) c['role'],
+      };
+      expect(
+        roles,
+        containsAll([
+          'candidate',
+          'group',
+          'change',
+          'pullRequest',
+          'recheck',
+          'negotiation',
+          'watch',
+          'request',
+        ]),
+      );
+      final places = {
+        for (final p in plans())
+          for (final c in (p['place'] as List).cast<Map>()) c['kind'],
+      };
+      expect(places, {'candidatesGroup', 'questMaster'});
+      final kinds = {
+        for (final p in plans())
+          for (final c in (p['proposals'] as List).cast<Map>()) c['kind'],
+      };
+      expect(kinds, {for (final k in SpecDepProposalKind.values) k.name});
+    });
+
+    test('every derived state is reached and no change mark is written', () {
+      final states = <Object?>{};
+      for (final c in onDisk()) {
+        final e = c['expect'] as Map;
+        final text = '${e['depch'] ?? ''}';
+        expect(text, isNot(contains('{++')), reason: '${c['name']}');
+        expect(text, isNot(contains('{~~')), reason: '${c['name']}');
+        for (final w
+            in ((e['plan'] as Map?)?['prmWrites'] as List? ?? const [])
+                .cast<Map>()) {
+          if (w['field'] == 'spec.state') states.add(w['new']);
+        }
+      }
+      for (final c in onDisk()) {
+        final text = '${(c['expect'] as Map)['depch'] ?? ''}';
+        for (final m in RegExp(r'state: ([a-z-]+)').allMatches(text)) {
+          states.add(m.group(1));
+        }
+      }
+      expect(states, containsAll(kDepEntryStates));
+    });
+
+    test('the log is golden/dep_update/dart.log', () {
+      expect(depUpdateLog(onDisk()), golden.readAsStringSync());
     });
   });
 }

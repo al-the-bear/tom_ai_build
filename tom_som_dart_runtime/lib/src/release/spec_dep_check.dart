@@ -105,6 +105,9 @@ class SpecDepTodo {
   /// The fields the check reads, as written.
   final String? status, source, changeItem, body, bodyType;
 
+  /// Its `due` date, as written (the provider's expected availability).
+  final String? due;
+
   /// The file it was read from (for the reader).
   final String? file;
 
@@ -125,6 +128,7 @@ class SpecDepTodo {
     this.changeItem,
     this.body,
     this.bodyType,
+    this.due,
     this.file,
     this.deleted = false,
     this.processes = const [],
@@ -142,6 +146,7 @@ class SpecDepTodo {
     changeItem: json['change_item'] as String?,
     body: json['body'] as String?,
     bodyType: json['body_type'] as String?,
+    due: json['due'] as String?,
     file: json['file'] as String?,
     deleted: json['deleted'] == true,
     processes: [

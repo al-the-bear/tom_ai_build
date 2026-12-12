@@ -413,14 +413,16 @@ String releaseLineOf(SpecReleasePart release) {
 
 /// Whether the dependency change [d] is available for a release planned for
 /// [plannedRelease]: every todo it filed (`spec.generated`, at least one) is
-/// `completed`, or its `due` date is not later than the planned release
-/// date (both ISO 8601 dates). Otherwise it is still unavailable.
+/// `completed`, or its planned availability (`spec.plannedAvailability`,
+/// which the dependency update writes; else the entry's own `due`) is not
+/// later than the planned release date (both ISO 8601 dates). Otherwise it
+/// is still unavailable.
 bool dependencyChangeAvailable(SpecDependencyChange d, String? plannedRelease) {
   if (d.generated.isNotEmpty &&
       d.generated.every((g) => g.status == 'completed')) {
     return true;
   }
-  final due = _date(d.due);
+  final due = _date(d.plannedAvailability ?? d.due);
   final planned = _date(plannedRelease);
   return due != null && planned != null && due.compareTo(planned) <= 0;
 }

@@ -1,4 +1,4 @@
-# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report`, `:spec-change-set`, `:spec-merge`, `:spec-take-in` and `:spec-replay`
+# The release tools: `tomspecs :spec-release-create`, `:spec-round-end`, `:spec-section-history`, `:spec-diff`, `:spec-impact-set`, `:spec-release-report`, `:spec-change-set`, `:spec-merge`, `:spec-take-in`, `:spec-replay` and `:spec-dep-update`
 
 The release tools work on a product's **release folders**: one folder per
 release, each holding the release's own copy of the specification and its
@@ -18,6 +18,8 @@ dart pub global run tom_specs_clitool:tomspecs :spec-release-report <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-change-set <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-merge <options>
 dart pub global run tom_specs_clitool:tomspecs :spec-take-in <options>
+dart pub global run tom_specs_clitool:tomspecs :spec-replay <options>
+dart pub global run tom_specs_clitool:tomspecs :spec-dep-update <options>
 ```
 
 Inside this repository, `dart run tom_specs_clitool:tomspecs` from the
@@ -43,12 +45,14 @@ paths.
 | `:spec-take-in` | `--release <folder> --from <folder> --base <folder> [--impact <file>] [--phase <n>] [--releases <dir>] [--report <file.md>] [--date <date>] [--author <id>] [--stage-folder <dir>] [--expected-revision <file>=<rev>]... [--dry-run] [--json]` | Takes another line's released release into a release in work; see [The take-in](#the-take-in). |
 | `:spec-replay` | `--items <folder> --onto <folder> --to <folder> --version <version> [--line <line>] [--select <item>]... [--releases <dir>] [--stage-folder <dir>] [--dry-run] [--json]`, or `--owe --release <folder> --items <folder> [--date <date>] [--stage-folder <dir>] [--dry-run] [--json]` | Sets up another line's released release as a new patch release, or records in a release in work that it owes that replay; see [The replay](#the-replay). |
 
+| `:spec-dep-update` | `--prm <file> --quests-root <dir> --owner-quest <quest> [--blueprint <file>] [--integration <file>] [--prm-set <file>…] [--provider-prm <file>…] [--root <dir>] [--prm-source <path>] [--phase-date <phase>=<date>…] [--gate <id>] (--plan-out <file> \| --applied <file>) [--stage-folder <dir>] [--expected-revision <rev>] [--dry-run] [--json]` | The dependency update: plans what is to be filed, back-syncs the filed todos, checks, writes the planning state into the `PRM` and lists what a person decides; see [The dependency update](#the-dependency-update). |
 Exit codes: `0` done (or a dry run, a fresh history, no history), `2` a
 usage error or a refusal; `:spec-diff` answers `0` when the two versions are
 equal and `1` when they differ, `:spec-impact-set` `1` when the verdicts
 have findings, `:spec-release-report` `1` when a change from the base is in
 no round report, `:spec-change-set` `1` when an operation is refused,
-`:spec-merge` and `:spec-take-in` `1` when conflicts are left. With
+`:spec-merge` and `:spec-take-in` `1` when conflicts are left,
+`:spec-dep-update` `1` when the double check after the writes has findings. With
 `--json` a refusal is printed as `{"refused": {"code": …}}`.
 
 ## Creating a release folder
@@ -935,3 +939,156 @@ Refused, exit `2`, nothing written:
 The decisions are the runtime's `replay`, `oweReplay` and `owedReplayStates`
 (`tom_som_dart_runtime`, `lib/src/release/spec_replay.dart`, on
 `createReleaseFolder`); this command reads the folders and writes the result.
+
+## The dependency update
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-dep-update \
+  --prm products/tom_uam/releases/1.1.0/tom_uam.prm.tomspecs.yaml \
+  --quests-root _ai/quests --owner-quest tom_uam \
+  --blueprint products/tom_uam/releases/1.1.0/documents/tom_uam.sbp.tomspecs.yaml \
+  --integration products/tom_uam/releases/1.1.0/documents/tom_uam.iis.tomspecs.yaml \
+  --plan-out ztmp/dep_update.plan.json
+```
+
+The dependency update keeps a release's dependency changes (the `PRM`'s
+`DEPCH`, `tom_specs_release_cycles.md` §RCY-DEP-ENT) level with the todos
+filed for them (§RCY-DEP-BAC, §RCY-DEP-UPD). `tomspecs` writes only the
+`PRM`; everything on the todo side is a **plan** the extension applies through
+its todo writers, which know ids, locks and events. One run:
+
+1. **Files** what is to be filed: every entry not withdrawn and with nothing
+   filed gets its todos in the plan's `create` list, always in the owner's
+   quest (`--owner-quest`), per provider kind (the entry's `spec.form`).
+2. **Back-syncs** every filed todo into its entry: its status, its flow
+   status, its `due` (the provider's expected availability) and, for a
+   candidate, the provider release that took it with that release's status.
+3. **Double-checks** both sides, as `:spec-dep-check` does
+   ([`doc/process_checks.md`](process_checks.md#checking-dependencies-against-the-todos)),
+   on the `PRM` as it is after the writes.
+4. **Writes the planning state** into the entries (dependency change 1.2):
+   `spec.generated`, `spec.state`, `spec.plannedAvailability`,
+   `spec.providerRelease`, `spec.providerReleaseStatus`. The write goes through
+   `setEmbedded` and the staged write; it carries no change mark. The change
+   items' statuses are not written: the `PRM` is their record, and no status
+   of theirs follows from a todo (the release writes `delivered`).
+5. **Proposes the rest** for a person and applies none of it.
+
+### What is filed, per provider kind
+
+| Form (`spec.form`) | Provider kind | `create` (roles) | `place` |
+| --- | --- | --- | --- |
+| `candidate` | Internal, TomSpecs | `candidate`: category A, the interface extract as its body, `due` from the date of its `byContract` phase. | `candidatesGroup`: a reference todo to it in the provider product's candidates group, through its candidates write path. |
+| `change` | Internal, other process | `group`, once per provider and release (`phases`: one per synchronization point with the provider, by position, each member in the first one at or after its `byContract` phase), and per entry a `change` member with its interface body, `due` from its `byImplementation` phase. An entry whose provider has a filed group gets only its member, into that group. | `questMaster`: a reference todo to the group in the partner's quest, delivered as a request to its quest master. |
+| `fork` | Open source | `change` (our fork's change, the body), `pullRequest` (`user_action`, flow `pull-request`), `recheck` (`due` from the `byImplementation` phase with a reminder a week before; without a date a weekly reminder). | — |
+| `negotiation` | External, influenceable | `negotiation` (`user_action`, the proposed interface as its body, flow `negotiation`). | — |
+| `product` | External product | `watch` (a monthly reminder), and `request` (`user_action`, `optional`: the extension asks before creating it). | — |
+
+Every created todo has the plan's `key` (`DEP-<n>/<role>`, a group
+`group/<provider>`), the quest and file it goes into, the id stem of the
+release (`stem`, `uamdep110` for `tom_uam@1.1.0`; the extension generates each
+id from it), `source: tomspecs:<prm>#DEP-<n>`, its processes with the owner's
+tracking flow `tracking@<owner quest>` first, and
+`on_event: [{when: status, action: dependency_update}, {when: flow, action:
+dependency_update}, {when: member_added, action: dependency_update}]`.
+`primary` marks the todo whose state the entry follows.
+
+The interface extract is the section the entry names in `--integration`, as a
+fragment of type `application/vnd.tom.tomspecs.fragment+yaml`: a `fragment:`
+header (source file, section path, model stamp, the commit `git rev-parse`
+reads, the entries referenced) and the section with the entries it references,
+one level deep — the extract `:spec-sync-check` writes. Without
+`--integration` todos are filed without a body.
+
+`--prm-source` is the `PRM` as a `source` names it (default: `--prm` relative
+to `--root`, the folder holding `_ai`). `--phase-date phase<n>=<date>` gives
+our phases their dates; a phase without one files no `due`.
+
+### The entry's state
+
+| State | When |
+| --- | --- |
+| `withdrawn` | The owner cancelled the entry (its status `cancelled`). Every todo filed for it gets the tracking flow `withdrawn` (`update`) and the provider's quest master a message (`messages`). |
+| `to-file` | Nothing is filed. |
+| (kept) | No filed todo is live (one was deleted): the recorded state stays, and a `todoDeleted` proposal asks. |
+| `refused` | A filed todo failed or was cancelled, or its flow is `refused` or `rejected`. |
+| `available` | A candidate's provider release is `released`; for the other forms every filed todo that does the work is completed. |
+| `in-work` | A candidate's provider release is `inWork`; for a change or a fork a filed todo is in progress or completed. |
+| `agreed` | A candidate is taken into a provider release (its `change_item`); for the other forms a flow at `agreed`. |
+| `accepted` | A flow at `accepted`. |
+| `filed` | Otherwise. |
+
+The work todos are an entry's filed todos other than its group; for a form
+other than `change` only the first (the primary). `spec.plannedAvailability`
+is the latest `due` of the live work todos (else what was recorded). A
+candidate's provider release is read from its `change_item`
+(`<product>@<version>#…`); its status from the provider's `PRM`: one given with
+`--provider-prm`, else the `PRM` in `<root>/<specRoot>/releases/<version>/`
+(its `documents/`, or the folder itself), `specRoot` being the provider's
+product folder. A release whose `PRM` is not found keeps the status recorded.
+
+**Derived, never written** (`derived`): a feature is takeable when every
+entry it needs (by `neededBy.features`, or through a change item that links it)
+is `agreed`, `in-work` or `available`; a stage is ready when every feature of
+it (the change items naming it, its `includedFeatures` in the Blueprint) is
+takeable and every entry it needs directly is agreed.
+
+### Proposals
+
+| Kind | From | `concerns` | `options` |
+| --- | --- | --- | --- |
+| `interfaceChanged` | `depBodyDrift` `theirs`, `both` or `unknown`: the provider edited the body. | `text` | `adopt`, `keep` |
+| `negotiationOutcome` | The same on a todo whose negotiation ended `agreed` or `modified`: the agreed interface differs from ours. | `text` | `adopt`, `keep` |
+| `bodyRefresh` | `depBodyDrift` `ours`: our section changed since the body was filed; the refreshed body goes to the provider as a proposal. | `text` | `send`, `keep` |
+| `memberAdded` | `depAddedTodo`: the provider added a member to a filed group. | `todo` | `newEntry`, `addToEntry`, `ignore` |
+| `todoDeleted` | `depRefDeleted`: a filed todo was deleted. It is never refiled on its own. | `todo` | `refile`, `markRefused` |
+
+Each carries both versions side by side (`ours`: the current extract or the
+filed todo; `theirs`: the todo's body or the added todo). `update` sets only
+what the owner holds on a filed todo — its tracking flow, and the `source` of
+an entry that moved here from another `PRM` of the product (it keeps its
+filed todos) — never the provider's title, description or body.
+
+### The plan and the applied record
+
+`--plan-out <file>` writes the plan as JSON: `format`
+`dependency-update-plan`, `formatVersion` `1.0`, `release`, `prm`,
+`ownerQuest`, `idStem`, `create`, `update`, `place`, `proposals`, `messages`,
+`derived`, `prmWrites` (`{entry, field, old, new}`: what this run wrote) and
+`check` (`{outcome, findings}`). Every entry of `create`, `update` and `place`
+names its quest and file. Its JSON Schema,
+`schemas/dependency-update-plan/1.0/dependency-update-plan.schema.json`
+(`$id`
+`https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-update-plan/1.0/dependency-update-plan.schema.json`),
+is bundled with `tomspecs`, and every plan is checked against it before it is
+written.
+
+`--applied <file>` takes the extension's record of what it created
+(`$defs/applied` of the same schema): `{format: dependency-update-applied,
+created: [{key, entry, todo, flow?, flowStatus?, status?}]}`. The created
+todos are written into their entries' `spec.generated` (in plan order, the
+primary first), and the update runs again — back-sync, check, writes — so its
+plan's `create` no longer lists them. Running the command again after a
+proposal is applied re-checks.
+
+### Writing and refusals
+
+The `PRM` and its rendition are written through the staged write
+(`--stage-folder` keeps the staged copy), only when a value changed;
+`--dry-run` writes neither the `PRM` nor the plan. `--json` prints `{release,
+revision, newRevision, written, dryRun, plan}`. Refused, exit `2`, nothing
+written:
+
+| Code | When |
+| --- | --- |
+| `embeddedParse` | The dependency changes do not read as YAML (a block a person edited); the line is named. |
+| `embeddedSchema` | The dependency changes read, but are no list of entries. |
+| `revisionConflict` | The `PRM` moved since it was read (`--expected-revision`), or while the command ran. |
+| `appliedInvalid` | The applied record is of another format, names an entry the `PRM` lacks, or a created todo without its entry or todo. |
+| `planInvalid` | The plan does not meet its schema (a defect of the command). |
+| `setRefused`, `prmInvalid`, `unreadable` | As for the other release commands. |
+
+The decisions are the runtime's `planDependencyUpdate` and
+`applyDependencyUpdate` (`tom_som_dart_runtime`,
+`lib/src/release/spec_dep_update.dart`, with a byte-identical TypeScript
+port); this command reads the files and writes the result.

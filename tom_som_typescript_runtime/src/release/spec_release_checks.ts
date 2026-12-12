@@ -493,8 +493,10 @@ export function releaseLineOf(release: SpecReleasePart): string {
 /**
  * Whether the dependency change `d` is available for a release planned for
  * `plannedRelease`: every todo it filed (`spec.generated`, at least one) is
- * `completed`, or its `due` date is not later than the planned release date
- * (both ISO 8601 dates). Otherwise it is still unavailable.
+ * `completed`, or its planned availability (`spec.plannedAvailability`, which
+ * the dependency update writes; else the entry's own `due`) is not later than
+ * the planned release date (both ISO 8601 dates). Otherwise it is still
+ * unavailable.
  */
 export function dependencyChangeAvailable(
   d: SpecDependencyChange,
@@ -503,7 +505,7 @@ export function dependencyChangeAvailable(
   if (d.generated.length > 0 && d.generated.every((g) => g.status === 'completed')) {
     return true;
   }
-  const due = _date(d.due);
+  const due = _date(d.plannedAvailability ?? d.due);
   const planned = _date(plannedRelease);
   return due !== null && planned !== null && _cmp(due, planned) <= 0;
 }

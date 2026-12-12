@@ -69,6 +69,8 @@ export class SpecDepTodo {
   readonly changeItem: string | null;
   readonly body: string | null;
   readonly bodyType: string | null;
+  /** Its `due` date, as written (the provider's expected availability). */
+  readonly due: string | null;
   readonly file: string | null;
   readonly deleted: boolean;
   readonly processes: readonly SpecDepTodoProcess[];
@@ -81,6 +83,7 @@ export class SpecDepTodo {
     changeItem?: string | null;
     body?: string | null;
     bodyType?: string | null;
+    due?: string | null;
     file?: string | null;
     deleted?: boolean;
     processes?: readonly SpecDepTodoProcess[];
@@ -92,6 +95,7 @@ export class SpecDepTodo {
     this.changeItem = p.changeItem ?? null;
     this.body = p.body ?? null;
     this.bodyType = p.bodyType ?? null;
+    this.due = p.due ?? null;
     this.file = p.file ?? null;
     this.deleted = p.deleted ?? false;
     this.processes = p.processes ?? [];
@@ -114,6 +118,7 @@ export class SpecDepTodo {
       changeItem: (get('change_item') as string | undefined) ?? null,
       body: (get('body') as string | undefined) ?? null,
       bodyType: (get('body_type') as string | undefined) ?? null,
+      due: (get('due') as string | undefined) ?? null,
       file: (get('file') as string | undefined) ?? null,
       deleted: get('deleted') === true,
       processes: list(get('processes')).map((p) =>

@@ -10165,6 +10165,37 @@ String? _depCheckAt(String file, String commit) {
   return _git(top, ['show', '$commit:$rel']);
 }
 
+/// The integration specification at each commit an interface extract of
+/// [todos] was taken at (`git show`), for the side of a body drift; empty
+/// without [integration].
+Map<String, SpecDocument> _depCheckIntegrationAt(
+  String? integration,
+  List<SpecDepTodo> todos,
+) {
+  final at = <String, SpecDocument>{};
+  if (integration == null) return at;
+  for (final t in todos) {
+    final body = t.body;
+    if (body == null || t.bodyType != kDepFragmentMediaType) continue;
+    final m = RegExp(
+      r'^  commit: "?([^"\n]+)"?$',
+      multiLine: true,
+    ).firstMatch(body);
+    final commit = m?.group(1);
+    if (commit == null || commit == 'null' || at.containsKey(commit)) {
+      continue;
+    }
+    final text = _depCheckAt(integration, commit.replaceAll('-dirty', ''));
+    if (text == null) continue;
+    try {
+      at[commit] = _decodeToRead('$integration@$commit', text);
+    } on _Refused {
+      continue;
+    }
+  }
+  return at;
+}
+
 int _depCheck(ArgResults r, StringSink o) {
   final prm = r.option('prm');
   final questsRoot = r.option('quests-root');
@@ -10202,29 +10233,7 @@ int _depCheck(ArgResults r, StringSink o) {
 
   final todos = readDepCheckTodos(DepCheckTodoSource(questsRoot));
 
-  // The integration specification at each commit an extract was taken at.
-  final at = <String, SpecDocument>{};
-  if (integration != null) {
-    for (final t in todos.todos) {
-      final body = t.body;
-      if (body == null || t.bodyType != kDepFragmentMediaType) continue;
-      final m = RegExp(
-        r'^  commit: "?([^"\n]+)"?$',
-        multiLine: true,
-      ).firstMatch(body);
-      final commit = m?.group(1);
-      if (commit == null || commit == 'null' || at.containsKey(commit)) {
-        continue;
-      }
-      final text = _depCheckAt(integration, commit.replaceAll('-dirty', ''));
-      if (text == null) continue;
-      try {
-        at[commit] = _decodeToRead('$integration@$commit', text);
-      } on _Refused {
-        continue;
-      }
-    }
-  }
+  final at = _depCheckIntegrationAt(integration, todos.todos);
 
   final result = checkDependencies(
     release,
@@ -10248,4 +10257,497 @@ int _depCheck(ArgResults r, StringSink o) {
     }
   }
   return result.findings.isEmpty ? 0 : 1;
+}
+
+// ---------------------------------------------------------------------------
+// :spec-dep-update
+// ---------------------------------------------------------------------------
+
+/// `:spec-dep-update` options.
+ArgParser specDepUpdateParser() => ArgParser()
+  ..addOption(
+    'prm',
+    help:
+        "The release's document PRM (*.prm.tomspecs.yaml), the document of "
+        'record the planning state is written into.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'quests-root',
+    help:
+        "The folder holding the quests' todo files (_ai/quests): every "
+        "quest folder's *.todo.yaml, archived and deleted siblings included.",
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'owner-quest',
+    help: "The owning product's quest: every todo is created there.",
+    valueHelp: 'quest',
+  )
+  ..addOption(
+    'blueprint',
+    help:
+        "The release's Solution Blueprint: the features and stages an entry "
+        'is needed by, and the features a stage includes.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'integration',
+    help:
+        'The integration specification (IIS): the interface extract each '
+        'filed todo carries as its body, and the sections a body is '
+        'compared with. Without it nothing is filed with a body and the '
+        'drift is not checked.',
+    valueHelp: 'file',
+  )
+  ..addMultiOption(
+    'prm-set',
+    help:
+        'Another open PRM of the product: a todo named by entries of two '
+        'releases is accepted when both name the same interface. Repeatable.',
+    valueHelp: 'file',
+  )
+  ..addMultiOption(
+    'provider-prm',
+    help:
+        "A TomSpecs provider's release document, read for the status of the "
+        'release that took a candidate. Repeatable; a provider whose product '
+        'folder (its specRoot) is below --root is found without it.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'root',
+    help:
+        'The Tom root a provider\'s product folder and the PRM\'s source '
+        'path are relative to. Default: the folder holding the _ai folder of '
+        '--quests-root.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'prm-source',
+    help:
+        'The PRM as a filed todo\'s source names it '
+        '(tomspecs:<prm-source>#DEP-<n>). Default: --prm relative to --root.',
+    valueHelp: 'path',
+  )
+  ..addMultiOption(
+    'phase-date',
+    help:
+        'The date of one of our phases, phase<n>=YYYY-MM-DD: a filed todo\'s '
+        'due is taken from its entry\'s byContract or byImplementation '
+        'phase. Repeatable.',
+    valueHelp: 'phase=date',
+  )
+  ..addOption(
+    'gate',
+    help:
+        'The gate the check runs before (G3.2, G6.2, GS, GR, ...): the '
+        'dependencies taken items need agreed or available by then.',
+    valueHelp: 'id',
+  )
+  ..addOption(
+    'plan-out',
+    help: 'Write the plan (JSON, dependency-update-plan/1.0) to this file.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'applied',
+    help:
+        "The extension's record of what it created from a plan "
+        '(dependency-update-applied): written into the entries\' generated '
+        'lists, then the update runs again.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'stage-folder',
+    help:
+        'Stage the new PRM and its rendition in this folder (kept); '
+        'default: beside the PRM, removed after the write.',
+    valueHelp: 'dir',
+  )
+  ..addOption(
+    'expected-revision',
+    help: "The PRM's revision when it was read: refused when it moved since.",
+    valueHelp: 'rev',
+  )
+  ..addFlag(
+    'dry-run',
+    help: 'Compute everything, write nothing (neither the PRM nor the plan).',
+    negatable: false,
+  )
+  ..addFlag(
+    'json',
+    help:
+        'Print {release, revision, newRevision, written, dryRun, plan} as '
+        'JSON.',
+    negatable: false,
+  )
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _depUpdateUsage =
+    'spec-dep-update --prm <file> --quests-root <dir> --owner-quest <quest> '
+    '[--blueprint <file>] [--integration <file>] [--prm-set <file>…] '
+    '[--provider-prm <file>…] [--root <dir>] [--prm-source <path>] '
+    '[--phase-date <phase>=<date>…] [--gate <id>] '
+    '(--plan-out <file> | --applied <file>) [--stage-folder <dir>] '
+    '[--expected-revision <rev>] [--dry-run] [--json]';
+
+/// `:spec-dep-update`: the dependency update of a release
+/// (`tom_specs_release_cycles.md` §RCY-DEP-UPD). It plans what is to be
+/// filed per provider kind, back-syncs the filed todos, runs the double
+/// check, writes the planning state into the `PRM` (no change marks) and
+/// lists the proposals for a person; the todo side is the plan the extension
+/// applies. Exit 0 when the check is clean, 1 with findings, 2 a usage error
+/// or a refusal (`embeddedParse`, `revisionConflict`, `appliedInvalid`, ...).
+Future<int> runSpecDepUpdate(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _depUpdateUsage,
+  "Run a release's dependency update: plan what is to be filed, back-sync "
+  'the filed todos, check, write the planning state into the PRM and list '
+  'what a person decides.',
+  specDepUpdateParser(),
+  arguments,
+  out,
+  err,
+  _depUpdate,
+);
+
+int _depUpdate(ArgResults r, StringSink o) {
+  final prmPath = _required(r, 'prm');
+  final questsRoot = _required(r, 'quests-root');
+  final ownerQuest = _required(r, 'owner-quest');
+  if (!Directory(questsRoot).existsSync()) {
+    throw _UsageError('no such folder: $questsRoot');
+  }
+  final planOut = r.option('plan-out');
+  final appliedPath = r.option('applied');
+  if ((planOut == null) == (appliedPath == null)) {
+    throw const _UsageError('give exactly one of --plan-out and --applied');
+  }
+  final dryRun = r.flag('dry-run');
+  final root =
+      r.option('root') ??
+      p.dirname(p.dirname(p.normalize(p.absolute(questsRoot))));
+  final prmSource =
+      r.option('prm-source') ??
+      p.posix.joinAll(
+        p.split(p.relative(p.normalize(p.absolute(prmPath)), from: root)),
+      );
+  final phaseDates = <String, String>{};
+  for (final spec in r.multiOption('phase-date')) {
+    final m = RegExp(
+      r'^(phase[1-9])=([0-9]{4}-[0-9]{2}-[0-9]{2})$',
+    ).firstMatch(spec);
+    if (m == null) {
+      throw _UsageError('--phase-date $spec is not phase<n>=YYYY-MM-DD');
+    }
+    phaseDates[m.group(1)!] = m.group(2)!;
+  }
+
+  // The PRM, read as the document of record it is written back to.
+  final text = _readFile(prmPath);
+  final revision = specDocumentRevision(text);
+  final expected = r.option('expected-revision');
+  if (expected != null && expected != revision) {
+    throw _Refused(
+      {
+        'refused': {
+          'code': 'revisionConflict',
+          'file': prmPath,
+          'expected': expected,
+          'actual': revision,
+        },
+      },
+      '$prmPath moved since it was read (revision $revision, expected '
+      '$expected)',
+    );
+  }
+  final prm = _decodeDepUpdatePrm(prmPath, text);
+  final blueprint = r.option('blueprint');
+  final integration = r.option('integration');
+  final docs = <String, SpecDocument>{
+    p.basename(prmPath): prm.document,
+    if (blueprint != null) p.basename(blueprint): _depCheckDocument(blueprint),
+    if (integration != null)
+      p.basename(integration): _depCheckDocument(integration),
+  };
+  final SpecDocumentSet set;
+  try {
+    set = SpecDocumentSet.fromFragments(somSpecModel, docs);
+  } on SpecDocumentSetError catch (x) {
+    throw _Refused({
+      'refused': {'code': 'setRefused', 'file': prmPath},
+    }, '$prmPath does not form a document set: ${x.message}');
+  }
+  final release = SpecRelease.read(set);
+  if (release == null) {
+    throw _Refused({
+      'refused': {'code': 'prmInvalid', 'file': prmPath},
+    }, '$prmPath holds no release document (PRM)');
+  }
+  final others = [
+    for (final f in r.multiOption('prm-set'))
+      _depCheckRelease([f, ?blueprint], f),
+  ];
+  final todos = readDepCheckTodos(DepCheckTodoSource(questsRoot));
+
+  // The interface extract of every entry, as a filed todo carries it.
+  final bodies = <String, String>{};
+  final iis = integration == null ? null : docs[p.basename(integration)];
+  if (iis != null && integration != null) {
+    final commit = _commitOf(integration);
+    for (final d in release.dependencyChanges) {
+      final path = d.interface;
+      if (path == null || !iis.hasValuesUnder(path)) continue;
+      bodies[d.id] = _fragmentText(
+        iis,
+        path,
+        source: integration,
+        stamp: iis.modelVersion,
+        commit: commit,
+      );
+    }
+  }
+
+  final options = (
+    todos: todos.todos,
+    unreadable: todos.unreadable,
+    others: others,
+    at: _depCheckIntegrationAt(integration, todos.todos),
+  );
+  final providerReleases = _providerReleaseStatuses(
+    release,
+    todos.todos,
+    root,
+    r.multiOption('provider-prm'),
+  );
+
+  final SpecDepUpdateResult result;
+  try {
+    if (appliedPath == null) {
+      result = planDependencyUpdate(
+        release,
+        todos: options.todos,
+        ownerQuest: ownerQuest,
+        prmSource: prmSource,
+        interfaceBodies: bodies,
+        providerReleases: providerReleases,
+        phaseDates: phaseDates,
+        unreadable: options.unreadable,
+        otherReleases: options.others,
+        gate: r.option('gate'),
+        integrationAt: options.at,
+      );
+    } else {
+      final Object? applied;
+      try {
+        applied = jsonDecode(_readFile(appliedPath));
+      } on FormatException catch (x) {
+        throw _Refused({
+          'refused': {'code': 'appliedInvalid', 'file': appliedPath},
+        }, '$appliedPath is no JSON: ${x.message}');
+      }
+      if (applied is! Map) {
+        throw _Refused({
+          'refused': {'code': 'appliedInvalid', 'file': appliedPath},
+        }, '$appliedPath is no applied record');
+      }
+      result = applyDependencyUpdate(
+        release,
+        applied.cast<String, Object?>(),
+        todos: options.todos,
+        ownerQuest: ownerQuest,
+        prmSource: prmSource,
+        interfaceBodies: bodies,
+        providerReleases: providerReleases,
+        phaseDates: phaseDates,
+        unreadable: options.unreadable,
+        otherReleases: options.others,
+        gate: r.option('gate'),
+        integrationAt: options.at,
+      );
+    }
+  } on SpecDepUpdateRefusal catch (x) {
+    throw _Refused({
+      'refused': {'code': x.code, 'file': prmPath},
+    }, '$prmPath: ${x.message}');
+  }
+
+  final plan = result.plan.toJson();
+  final schemaCheck = _checkDepUpdatePlan(plan);
+  if (schemaCheck != null) {
+    throw _Refused({
+      'refused': {'code': 'planInvalid', 'file': prmPath},
+    }, 'the plan does not meet $kDepUpdatePlanSchemaId: $schemaCheck');
+  }
+
+  final written = <String>[];
+  String? newRevision;
+  if (!dryRun) {
+    if (result.changesPrm) {
+      result.writeTo(
+        prm.document,
+        somSpecModel,
+        schemas: tomSpecsSchemaResolver(),
+      );
+      written.addAll(
+        _writePrm(prmPath, text, prm, prm.document, r.option('stage-folder')),
+      );
+      newRevision = specDocumentRevision(File(prmPath).readAsStringSync());
+    }
+    if (planOut != null) {
+      File(planOut)
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          '${const JsonEncoder.withIndent('  ').convert(plan)}\n',
+        );
+      written.add(planOut);
+    }
+  }
+
+  final findings = result.plan.check.findings;
+  if (r.flag('json')) {
+    o.writeln(
+      jsonEncode({
+        'release': release.label,
+        'revision': revision,
+        'newRevision': newRevision,
+        'written': written,
+        'dryRun': dryRun,
+        'plan': plan,
+      }),
+    );
+  } else {
+    final pl = result.plan;
+    o.writeln(
+      'spec-dep-update: ${release.label}, ${todos.todos.length} todos read; '
+      '${pl.create.length} to create, ${pl.update.length} to update, '
+      '${pl.place.length} to place, ${pl.proposals.length} proposal(s), '
+      '${pl.messages.length} message(s), ${pl.prmWrites.length} PRM '
+      'write(s)${dryRun ? ' (dry run, nothing written)' : ''}, '
+      '${findings.length} finding(s)',
+    );
+    for (final w in pl.prmWrites) {
+      o.writeln('  write ${w['entry']} ${w['field']}: ${jsonEncode(w['new'])}');
+    }
+    for (final x in pl.proposals) {
+      o.writeln('  propose ${x['kind']} ${x['entry']} ${x['todo'] ?? ''}');
+    }
+    for (final f in findings) {
+      o.writeln('  $f');
+    }
+  }
+  return findings.isEmpty ? 0 : 1;
+}
+
+/// The release document [prmPath] read from [text]. A file that does not
+/// read because of a YAML error inside its dependency changes (`DEPCH`, a
+/// block a person edited) is refused as `embeddedParse` with the line;
+/// any other is refused as [_decodeText] refuses it.
+SpecYamlContents _decodeDepUpdatePrm(String prmPath, String text) {
+  try {
+    return _decodeText(prmPath, text);
+  } on _Refused {
+    final lines = text.split('\n');
+    final start = lines.indexWhere(
+      (l) => RegExp(r'^\s*DEPCH dependencyChanges:').hasMatch(l),
+    );
+    if (start < 0) rethrow;
+    final indent = lines[start].length - lines[start].trimLeft().length;
+    var end = lines.length;
+    for (var i = start + 1; i < lines.length; i++) {
+      final l = lines[i];
+      if (l.trim().isEmpty) continue;
+      if (l.length - l.trimLeft().length <= indent) {
+        end = i;
+        break;
+      }
+    }
+    // The block alone: when it does not read, it is why the file does not.
+    int? line;
+    try {
+      loadYaml(lines.sublist(start, end).join('\n'));
+    } on YamlException catch (x) {
+      line = start + 1 + (x.span?.start.line ?? 0);
+    }
+    if (line == null) rethrow;
+    throw _Refused(
+      {
+        'refused': {'code': 'embeddedParse', 'file': prmPath, 'line': line},
+      },
+      '$prmPath: the dependency changes do not read as YAML (near line '
+      '$line); nothing is written until a person repairs the block',
+    );
+  }
+}
+
+/// `null` when [plan] meets the bundled schema `dependency-update-plan/1.0`,
+/// else its first error.
+String? _checkDepUpdatePlan(Map<String, Object?> plan) {
+  final resolver = tomSpecsSchemaResolver();
+  final schema = resolver.lookupId(kDepUpdatePlanSchemaId);
+  if (schema == null) return 'the schema is not bundled';
+  final result = SpecJsonSchemaChecker(
+    resolver,
+  ).check(jsonDecode(jsonEncode(plan)), schema, kDepUpdatePlanSchemaId);
+  return result.passed ? null : result.errors.first.toString();
+}
+
+/// The status of every provider release that took a candidate of [release]
+/// (the `change_item` on the candidate, `<product>@<version>#…`), read from
+/// the provider's release document: one given with `--provider-prm`, else
+/// the `PRM` in `<root>/<specRoot>/releases/<version>/` (its `documents/`
+/// or the folder itself).
+Map<String, String> _providerReleaseStatuses(
+  SpecRelease release,
+  List<SpecDepTodo> todos,
+  String root,
+  List<String> providerPrms,
+) {
+  final out = <String, String>{};
+  for (final f in providerPrms) {
+    final pr = _depCheckRelease([f], f);
+    final status = pr.release.status;
+    if (status != null) out[pr.label] = status;
+  }
+  final byRef = {for (final t in todos) t.ref: t};
+  for (final d in release.dependencyChanges) {
+    if (d.form != 'candidate') continue;
+    SpecProvider? provider;
+    for (final pv in release.providers) {
+      if (pv.id == d.provider) provider = pv;
+    }
+    final folder = provider?.specRoot;
+    if (folder == null || folder.isEmpty) continue;
+    for (final g in d.generated) {
+      final ci = byRef[g.todo]?.changeItem;
+      final hash = ci?.indexOf('#') ?? -1;
+      if (ci == null || hash <= 0) continue;
+      final label = ci.substring(0, hash);
+      if (out.containsKey(label)) continue;
+      final version = label.substring(label.indexOf('@') + 1);
+      final dir = p.join(root, folder, 'releases', version);
+      for (final candidate in [p.join(dir, 'documents'), dir]) {
+        final d = Directory(candidate);
+        if (!d.existsSync()) continue;
+        final prms = [
+          for (final f in d.listSync().whereType<File>())
+            if (f.path.endsWith('.prm.tomspecs.yaml')) f.path,
+        ]..sort();
+        if (prms.isEmpty) continue;
+        final pr = _depCheckRelease([prms.first], prms.first);
+        if (pr.release.status != null) out[label] = pr.release.status!;
+        break;
+      }
+    }
+  }
+  return out;
 }

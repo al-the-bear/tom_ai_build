@@ -2970,3 +2970,353 @@ exceptions:
       matched a Dart or TypeScript identifier of the same name by shape, not by
       meaning; the release reader that reads it is ported to the other planes
       with the release tier.
+
+  - token: addToEntry
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: appliedInvalid
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: applyDependencyUpdate
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: beforePhase4
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: beforeRelease
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: bodyRefresh
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: candidatesGroup
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: idStem
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: includedFeatures
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: interfaceBodies
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: interfaceChanged
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: markRefused
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: memberAdded
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: negotiationOutcome
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: newEntry
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: ownerQuest
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: phaseDates
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: planDependencyUpdate
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: prmSource
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: prmWrites
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: providerReleases
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: pullRequest
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: questMaster
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: todoDeleted
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.
+
+  - token: waitingFor
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the dependency update (`tom_specs_release_cycles.md`
+      §RCY-DEP-UPD; `tomspecs :spec-dep-update`): `planDependencyUpdate` and
+      `applyDependencyUpdate` (their options `ownerQuest`, `prmSource`,
+      `interfaceBodies`, `providerReleases`, `phaseDates`; the plan's
+      `prmWrites`, `idStem`, its roles, place kinds, proposal kinds and
+      options, the derived `waitingFor`, the sync positions and a stage's
+      `includedFeatures` it reads, the refusal `appliedInvalid`) exist in the
+      Dart and TypeScript runtimes (08b_rcy2), both replaying
+      `corpus/dep_update_cases.json`; the other planes port it in
+      14_rcy4b_alll-dependency-update-other-seven-runtimes.

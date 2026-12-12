@@ -1781,6 +1781,57 @@ a header, `FORMAT 1`, then per case a `CASE` line, an `F` line per finding
 `tom_som_dart_runtime`) rewrites the model, the integration specification, the
 table and the Dart log.
 
+##### …and the dependency update — Dart and TypeScript
+
+[`corpus/dep_update_cases.json`](corpus/dep_update_cases.json) pins the
+dependency update (`tom_specs_release_cycles.md` §RCY-DEP-BAC, §RCY-DEP-UPD;
+`tomspecs :spec-dep-update`): `planDependencyUpdate` plans what is to be filed
+for a release document's dependency changes, back-syncs the filed todos into
+the entries, runs the double check on the `PRM` as written, writes the
+planning state (`spec.generated`, `spec.state`, `spec.plannedAvailability`,
+`spec.providerRelease`, `spec.providerReleaseStatus`) with `setEmbedded` and
+lists the proposals; `applyDependencyUpdate` reads the extension's record of
+what it created into `spec.generated` first. Its model
+[`corpus/dep_update.meta.json`](corpus/dep_update.meta.json) is the dependency
+check's with a stage carrying the features it includes; its documents are the
+release tier's Blueprint, the dependency check's integration specification and
+[`corpus/dep_update/dep_update.prm.tomspecs.yaml`](corpus/dep_update/dep_update.prm.tomspecs.yaml),
+the release tier's `PRM` with a provider of every kind and two
+synchronization points with the internal partner. The cases: a clean
+baseline; the filing for every provider kind (a candidate with its `due`, a
+group of change todos with its phases, a member into a filed group, a fork
+with and without a date, a negotiation, a watch with its optional request);
+every row of the back-sync (status and flow status, `due`, the provider
+release planned, in work, released and not read, a candidate not yet taken,
+refused, a cancelled todo, a change in work and available, an agreed
+negotiation, a withdrawn entry with its message, an entry moved from another
+`PRM`); the takeable features and ready stages; every proposal kind; the
+applied record and its refusal; and the refusals of a block that is no list
+and one that does not read (stored as written through `rawDepch`, as the
+Markdown reader keeps it). It is replayed by the Dart and TypeScript runtimes
+only, until `14_rcy4_alkt-dependency-double-check-other-seven-runtimes` ports
+it to the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it
+in `partial_suites`.
+
+<!-- markdownlint-disable MD013 -->
+| Inputs | `expect` |
+| ------ | -------- |
+| `documents`, `edits`; `todos` (the snapshot, `due` included); `options`: `ownerQuest`, `prmSource`, `interfaceBodies` (`DEP-<n>` → extract), `providerReleases` (`<product>@<version>` → status), `phaseDates` (`phase<n>` → date), `integrationAt` {commit: {documents, edits}}, `gate`, `applied` (the extension's record), `rawDepch` (the dependency changes stored as this text) | `refused` {code}, or `plan` (`SpecDepUpdatePlan.toJson`, format `dependency-update-plan/1.0`) and `depch` (the dependency changes' text after the write) |
+<!-- markdownlint-enable MD013 -->
+
+Both runners write one log —
+[`golden/dep_update/dart.log`](golden/dep_update/dart.log) and
+`golden/dep_update/typescript.log`, committed — which must be byte-identical:
+a header, `FORMAT 1`, then per case a `CASE` line and either `REFUSED` with
+the code or one line per plan entry (`C` create, `U` update, `P` place, `PR`
+proposal, `M` message, `W` write; JSON, a body by its length), an `F` line per
+finding, the `D`erived part and the dependency changes' text (`T`). Fields are
+separated by a tab, text escaped (`\\`, `\n`, `\t`).
+
+`UPDATE_DEP_UPDATE=1 dart test test/conformance_test.dart` (in
+`tom_som_dart_runtime`) rewrites the model, the `PRM`, the table and the Dart
+log.
+
 ##### …and the history reset at a major — Dart and TypeScript
 
 [`corpus/major_baseline_cases.json`](corpus/major_baseline_cases.json) pins

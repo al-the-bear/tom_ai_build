@@ -17,7 +17,7 @@ package folder does the same.
 ## The checks
 
 | Check | Arguments | What it answers |
-|-------|-----------|-----------------|
+| --- | --- | --- |
 | `:spec-render` | `<doc.tomspecs.yaml> [<rendition.md>]` | Decode, DocSpecs schema and instance tiers; with a second path also writes the markdown rendition. Findings go to stderr, the summaries to stdout. |
 | `:spec-readable` | `<doc.tomspecs.yaml> [<out.readable.md>] [-drop:<names>] [-unmark:<names>] [-appendix:<names>] [--appendix-references] [--heading-divs]` or `--merge-onto <doc.tomspecs.yaml> <edited.readable.md> [--base <file>] [switches] [--write]` | Writes a readable rendition with the chosen kinds dropped, unmarked or moved to an appendix, or merges an edited one back onto the document; see [Readable renditions and the merge back](#readable-renditions-and-the-merge-back); `tom_md_export` turns it into a PDF or an HTML page ([Exporting it as PDF or HTML](#exporting-it-as-pdf-or-html)). |
 | `:spec-import-answers` | `[--dry-run] [--allow-other-edits] [--section <path\|anchor>] [--prm <prm.tomspecs.yaml> --change-items <ids>] [--allow-released] <doc.tomspecs.yaml> <rendition.md>` | Imports the answers typed into the rendition into the YAML, in place and verified, then validates and regenerates the rendition. A rendition that differs in more than answers is refused (exit 2). An answer keeps the label it was written with: `**Answer:**`, or the owner's `**Answer (<time>):**`. With `--section` (a document path, or the anchor of a heading of the rendition) it imports the edits of that section instead: its text, its form fields (typed per the model), list items added, removed or reordered, and headlines, each listed as `EDIT <store> <path>` (an item named `<list>@<section id>`, since items are matched by their id, not their position). An edit anywhere else is refused (exit 2); the YAML keeps its layout wherever its values did not change. The MD Browser's *Edit with the holder* imports this way. |
@@ -37,6 +37,7 @@ package folder does the same.
 | `:spec-sync-agree` | `--release <folder> --partner <folder> --point <id> [--decision <file>] [--date <date>] [--expected-revision <rev>] [--stage-folder <dir>] [--force-released] [--dry-run] [--json]` | Writes the agreed versions of a synchronization point that passes, the point `agreed` or `decided`; see [When a point passes](#when-a-point-passes-spec-sync-agree). |
 | `:spec-consolidate` | `(--releases <folder>… \| --tag <tag>:<folder>…) [--repo <dir>] [--major <n>] [--out <file.md>] [--json]` | What the released releases of a major delivered; see [Consolidating a major](#consolidating-a-major). Exits `1` with findings. |
 | `:spec-dep-check` | `--prm <file> --quests-root <dir> [--blueprint <file>] [--integration <file>] [--prm-set <file>…] [--since <commit>] [--gate <id>] [--json]` | The release document's dependency changes and change items against the todo files, read-only; see [Checking dependencies against the todos](#checking-dependencies-against-the-todos). Exits `1` with findings. |
+| `:spec-dep-update` | `--prm <file> --quests-root <dir> --owner-quest <quest> … (--plan-out <file> \| --applied <file>)` | The dependency update: files, back-syncs, runs this check and writes the planning state into the `PRM`; see [`release_tools.md`, The dependency update](release_tools.md#the-dependency-update). Exits `1` with findings. |
 | `:spec-derivation-check` | `(--release <folder> \| --files <file>…) --backlinks <file> [--tests-map <file>] [--out <file.md>] [--result <file>] [--json]` | Every criterion and example has a mapped test, every mapped id exists, every category F item's clarification its regression test; see [The defect tools](#the-defect-tools). |
 | `:spec-red-green` | `--release <folder> --item <id> --repo <dir> --base-ref <tag> [--release-ref <ref>] [--worktrees <dir>] [--package <path>] [--repeat <n>] [--runner testkit\|command] [--test-command <template>] [--tests <id>…] [--backlinks <file>] [--tests-map <file>] [--dry-run] [--json]` | A defect item's regression tests on the base and on the release, the evidence recorded; see [The defect tools](#the-defect-tools). |
 | `:spec-suite-check` | `(--release <folder> \| --files <file>…) --backlinks <file> --suite <baseline>… [--result <file>] [--json]` | Every test mapped to a clarification is in the suite and passes; see [The defect tools](#the-defect-tools). |
@@ -130,7 +131,7 @@ review annotations; `all` stands for every one of them. Several names are comma-
 (`-drop:trace,comments`), and `--drop=<names>` is the same as `-drop:<names>`.
 
 | Switch | Does |
-|--------|------|
+| --- | --- |
 | `-drop:<names>` | Removes the marked blocks and spans of those kinds, text included. `comments` accepts the inline marks and removes the comment and question blocks. |
 | `-unmark:<names>` | Removes the markers and keeps the text (`(-> C2.1)` reads `(C2.1)`). `comments` cannot be unmarked; `linked` and `derived` are removed as by `-drop:`. |
 | `-appendix:<names>` | Moves the blocks and spans of those kinds into an appendix *Notes* at the end, numbered, under the title of their section. |
@@ -261,7 +262,7 @@ afterwards with `:spec-render`, which the report names.
 **The patterns** are fixed rules of the tool, with no project file:
 
 | Kind | Pattern | Becomes |
-|------|---------|---------|
+| --- | --- | --- |
 | `provenance` (P1) | a paragraph whose whole text is `_Extrapolated — see <target>._`, `<target>` a path or a round reference | `(<~ <target>)` |
 | `trace` (T1) | a parenthesised run of ids, `(FR-12)`, `(FR-07, BQ-405)`, every id of a family in the list below, standing after text in its value | `(-> FR-07, BQ-405)`; runs separated by single spaces become one: `(FR-54) (C16.3)` → `(-> FR-54, C16.3)` |
 | `editorial` (E1) | a paragraph of the document root's own content that opens with `**The provenance notes.**` | the paragraph in a `::: {.editorial}` div |
@@ -656,8 +657,9 @@ release document (`PRM`: its dependency changes `DEPCH` and its change set) and
 in the todo system (the todos a dependency update filed, the todos planned into
 the change set). The double check compares the two and changes nothing
 (`tom_specs_release_cycles.md`, the dependency changes). It runs at release
-planning, before every gate and inside every dependency update, and a finding
-at a gate is a gate finding.
+planning, before every gate and inside every dependency update
+([`release_tools.md`, The dependency update](release_tools.md#the-dependency-update)),
+and a finding at a gate is a gate finding.
 
 The todo files are every quest folder's `*.todo.yaml` under `--quests-root`,
 archived and deleted siblings included (a live record wins over an archived
@@ -671,7 +673,7 @@ parse is a finding, and its todos are left out.
 | `--integration` | The integration specification (`IIS`): the interface sections a filed todo's body (its interface extract) is compared with, and the interfaces that name a provider. Without it `depBodyDrift` and `depMissing` are left out. |
 | `--prm-set <file>…` | The product's other open `PRM`s: one todo named by entries of two releases is accepted when both name the same interface and its body shows no drift. |
 | `--since <commit>` | Entries the `PRM` did not hold at that commit (`git show`) are being written by the running step and are not reported unfiled. |
-| `--gate <id>` | The gate the check runs before. A gate `G<n>.1` stays in phase `n`, `G<n>` and `G<n>.2` lead to phase `n + 1`, `GS`, `GE` and `GR` past every phase. An entry needed by a taken item is due agreed before its `byContract` phase (default 4) and available before its `byImplementation` phase (default 7). Without a gate it is due available, or planned available by its `due` date, by the release's planned release date. |
+| `--gate <id>` | The gate the check runs before. A gate `G<n>.1` stays in phase `n`, `G<n>` and `G<n>.2` lead to phase `n + 1`, `GS`, `GE` and `GR` past every phase. An entry needed by a taken item is due agreed before its `byContract` phase (default 4) and available before its `byImplementation` phase (default 7). Without a gate it is due available, or planned available (its `spec.plannedAvailability`, which the dependency update writes, else its `due` date) by the release's planned release date. |
 
 **Agreed and available** are read from the todos the entry filed: available
 when every one is completed, agreed when available or when a filed todo's flow
@@ -941,7 +943,7 @@ What a check needs that the document does not state as data is the project's,
 kept in its spec root's `checks/` folder and reviewed like code:
 
 | File | Read by | Holds |
-|------|---------|-------|
+| --- | --- | --- |
 | `authorization_cross_check.yaml` | `authorization` (required) | The role model: `platformOnlyKeys`, `roleKeys`, `handlerRoles`, `actorRoles`, `otherActorOperations`, `pendingQuestions` |
 | `coverage_rows.yaml`, `coverage_reasons.yaml` | `coverage` (required) | The rows of the coverage table and the rules classing an empty section |
 | `project_idea_coverage.yaml` | `project-idea-coverage` (optional) | `exclusions`: each Project Idea id not cited, with its `reason` and the `record` that excludes it |
@@ -952,5 +954,5 @@ prefix has one column, and the statuses are `open` (waiting), `answered`,
 `obsolete` and `duplicate`.
 
 The spec root is the nearest folder above the document holding a `checks/`
-folder (up to four levels), else the document folder's parent; `--spec-root
-<dir>` names it.
+folder (up to four levels), else the document folder's parent;
+`--spec-root <dir>` names it.

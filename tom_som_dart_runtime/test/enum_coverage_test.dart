@@ -413,6 +413,22 @@ final List<CorpusGuardedEnum> _guarded = [
     why: 'the consolidation: every finding has a case',
   ),
   CorpusGuardedEnum(
+    enumName: 'SpecDepProposalKind',
+    declared: _wire(SpecDepProposalKind.values),
+    corpusFile: 'dep_update_cases.json',
+    exercised: (c) => {
+      for (final k
+          in ((c as Map<String, dynamic>)['cases'] as List)
+              .cast<Map<String, dynamic>>())
+        for (final p
+            in (((k['expect'] as Map)['plan'] as Map?)?['proposals'] as List? ??
+                    const [])
+                .cast<Map>())
+          p['kind'] as String,
+    },
+    why: 'the dependency update: every proposal kind has a case',
+  ),
+  CorpusGuardedEnum(
     enumName: 'SpecDepCheckCode',
     declared: _wire(SpecDepCheckCode.values),
     corpusFile: 'dep_check_cases.json',
