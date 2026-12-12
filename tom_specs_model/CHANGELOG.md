@@ -1,3 +1,14 @@
+## 1.23.2
+
+- The release document's dependency changes (`DEPCH`) are checked against
+  `schemas/dependency-change/1.2`: an entry's `spec` gains the planning state
+  the dependency update writes: `state` (to-file, filed, accepted, agreed,
+  in-work, available, refused, withdrawn), `plannedAvailability`, and for a
+  candidate a TomSpecs provider took `providerRelease` and
+  `providerReleaseStatus`. The example
+  of `spec.interface` names a real path (`IIS/externalInterfaces/EIE-INTE-LST-4`).
+  1.1 and 1.0 stay published for documents written against them.
+
 ## 1.23.1
 
 - An external interface's identification (`EIE-IDEN`) names its provider:

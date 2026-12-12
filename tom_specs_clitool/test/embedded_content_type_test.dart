@@ -159,7 +159,7 @@ void main() {
         'mediaType': 'application/vnd.tom.tomspecs.dependency-changes+yaml',
         'schema':
             'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/'
-            'schemas/dependency-change/1.1/dependency-change.schema.json',
+            'schemas/dependency-change/1.2/dependency-change.schema.json',
         'shape': 'list',
         'itemKey': 'id',
       });
@@ -184,7 +184,7 @@ void main() {
         'media-type': 'application/vnd.tom.tomspecs.dependency-changes+yaml',
         'schema':
             'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/'
-            'schemas/dependency-change/1.1/dependency-change.schema.json',
+            'schemas/dependency-change/1.2/dependency-change.schema.json',
         'shape': 'list',
         'item-key': 'id',
       });

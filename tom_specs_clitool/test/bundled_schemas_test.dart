@@ -30,7 +30,7 @@ Map<String, Object?> _entry(
   'spec': {
     'provider': 'PRV-PROV-1',
     'form': form,
-    'interface': 'IIS/externalInterfaces/INTE-LST-4',
+    'interface': 'IIS/externalInterfaces/EIE-INTE-LST-4',
     'neededBy': {
       'changeItems': ['CHI-ITEM-1'],
       'stages': ['STAGE-STAG-2'],

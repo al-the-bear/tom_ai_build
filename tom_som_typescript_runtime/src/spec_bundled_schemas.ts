@@ -484,6 +484,165 @@ export const specBundledJsonSchemas: Readonly<Record<string, string>> = {
     "    }\n" +
     "  }\n" +
     "}\n",
+  "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.2/dependency-change.schema.json":
+    "{\n" +
+    "  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n" +
+    "  \"$id\": \"https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.2/dependency-change.schema.json\",\n" +
+    "  \"title\": \"Dependency changes\",\n" +
+    "  \"description\": \"The dependency changes of one release: the YAML of the `PRM`'s section `DEPCH` (media type `application/vnd.tom.tomspecs.dependency-changes+yaml`, item key `id`). Each entry is a todo of the workspace todo schema of item type `dependency-change`: its id `DEP-<n>` is its key in the `PRM`, the specification's fields are under `spec`, and remarks go into `notes`. Owner: tom_specs_model (tom_specs_release_cycles.md, the dependency changes).\",\n" +
+    "  \"type\": \"array\",\n" +
+    "  \"items\": {\n" +
+    "    \"$ref\": \"#/$defs/entry\"\n" +
+    "  },\n" +
+    "  \"$defs\": {\n" +
+    "    \"entry\": {\n" +
+    "      \"description\": \"One dependency change: a todo of the todo schema (every todo key as it defines it, nothing else) with the item type `dependency-change`, a `DEP-<n>` id and the specification's fields under `spec`.\",\n" +
+    "      \"$ref\": \"https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.2/todo.schema.json#/$defs/todo\",\n" +
+    "      \"required\": [\"id\", \"item_types\", \"title\", \"spec\"],\n" +
+    "      \"properties\": {\n" +
+    "        \"id\": {\n" +
+    "          \"type\": \"string\",\n" +
+    "          \"pattern\": \"^DEP-[1-9][0-9]*$\",\n" +
+    "          \"description\": \"The entry's key in the `PRM`, `DEP-<n>`; never reused, even when the entry is dropped.\"\n" +
+    "        },\n" +
+    "        \"item_types\": {\n" +
+    "          \"type\": \"array\",\n" +
+    "          \"contains\": {\n" +
+    "            \"const\": \"dependency-change\"\n" +
+    "          },\n" +
+    "          \"description\": \"Holds `dependency-change`, the item type a `DEP-<n>` id belongs to.\"\n" +
+    "        },\n" +
+    "        \"spec\": {\n" +
+    "          \"$ref\": \"#/$defs/spec\"\n" +
+    "        }\n" +
+    "      }\n" +
+    "    },\n" +
+    "    \"spec\": {\n" +
+    "      \"type\": \"object\",\n" +
+    "      \"description\": \"The specification's fields for a dependency change, under the general todo key `spec`.\",\n" +
+    "      \"required\": [\"provider\", \"form\", \"interface\", \"neededBy\"],\n" +
+    "      \"additionalProperties\": false,\n" +
+    "      \"properties\": {\n" +
+    "        \"provider\": {\n" +
+    "          \"type\": \"string\",\n" +
+    "          \"pattern\": \"^PRV-PROV-[1-9][0-9]*$\",\n" +
+    "          \"description\": \"The provider in the `PRM`'s providers (`PRV-PROV-<n>`); its kind decides the form.\"\n" +
+    "        },\n" +
+    "        \"form\": {\n" +
+    "          \"enum\": [\"change\", \"candidate\", \"negotiation\", \"fork\", \"product\"],\n" +
+    "          \"description\": \"What the entry becomes at the provider: a change todo (internal, other process), a candidate (internal, TomSpecs), a negotiation (external, influenceable), our fork's change (open source), or a constraint (external product).\"\n" +
+    "        },\n" +
+    "        \"interface\": {\n" +
+    "          \"type\": \"string\",\n" +
+    "          \"minLength\": 1,\n" +
+    "          \"description\": \"The document path of the interface in our specification, e.g. `IIS/externalInterfaces/EIE-INTE-LST-4`.\"\n" +
+    "        },\n" +
+    "        \"neededBy\": {\n" +
+    "          \"type\": \"object\",\n" +
+    "          \"additionalProperties\": false,\n" +
+    "          \"minProperties\": 1,\n" +
+    "          \"description\": \"What needs the change, and by when.\",\n" +
+    "          \"properties\": {\n" +
+    "            \"changeItems\": {\n" +
+    "              \"$ref\": \"#/$defs/localChangeItems\"\n" +
+    "            },\n" +
+    "            \"features\": {\n" +
+    "              \"type\": \"array\",\n" +
+    "              \"items\": {\n" +
+    "                \"type\": \"string\",\n" +
+    "                \"pattern\": \"^FPE-[A-Z0-9]+(-[A-Z0-9]+)*$\"\n" +
+    "              },\n" +
+    "              \"description\": \"The Blueprint's features (`FPE-…`).\"\n" +
+    "            },\n" +
+    "            \"stages\": {\n" +
+    "              \"type\": \"array\",\n" +
+    "              \"items\": {\n" +
+    "                \"type\": \"string\",\n" +
+    "                \"pattern\": \"^STAGE-[A-Z0-9]+(-[A-Z0-9]+)*$\"\n" +
+    "              },\n" +
+    "              \"description\": \"The Blueprint's stages (`STAGE-…`).\"\n" +
+    "            },\n" +
+    "            \"byContract\": {\n" +
+    "              \"$ref\": \"#/$defs/phase\",\n" +
+    "              \"description\": \"The phase of ours before which the interface is agreed.\"\n" +
+    "            },\n" +
+    "            \"byImplementation\": {\n" +
+    "              \"$ref\": \"#/$defs/phase\",\n" +
+    "              \"description\": \"The phase of ours before which it is in production at the provider.\"\n" +
+    "            }\n" +
+    "          }\n" +
+    "        },\n" +
+    "        \"changeItems\": {\n" +
+    "          \"type\": \"array\",\n" +
+    "          \"minItems\": 1,\n" +
+    "          \"items\": {\n" +
+    "            \"type\": \"string\",\n" +
+    "            \"pattern\": \"^[a-z][a-z0-9_]*@v?\\\\d[A-Za-z0-9._+-]*#CHI-ITEM-[1-9]\\\\d*$\"\n" +
+    "          },\n" +
+    "          \"description\": \"Why the entry changed in this release: the change items, `<product>@<version>#CHI-ITEM-<n>`, its change marks are attributed to.\"\n" +
+    "        },\n" +
+    "        \"generated\": {\n" +
+    "          \"type\": \"array\",\n" +
+    "          \"description\": \"The todos the dependency update filed for the entry, written by it, never by hand.\",\n" +
+    "          \"items\": {\n" +
+    "            \"type\": \"object\",\n" +
+    "            \"additionalProperties\": false,\n" +
+    "            \"required\": [\"todo\"],\n" +
+    "            \"properties\": {\n" +
+    "              \"todo\": {\n" +
+    "                \"type\": \"string\",\n" +
+    "                \"pattern\": \"^[A-Za-z0-9][A-Za-z0-9_-]*/[^/\\\\s]+$\",\n" +
+    "                \"description\": \"The generated todo, `<quest>/<id>`.\"\n" +
+    "              },\n" +
+    "              \"flow\": {\n" +
+    "                \"type\": \"string\",\n" +
+    "                \"description\": \"The flow it runs in, `<flow>@<quest>`.\"\n" +
+    "              },\n" +
+    "              \"flowStatus\": {\n" +
+    "                \"type\": \"string\",\n" +
+    "                \"description\": \"Its status in that flow.\"\n" +
+    "              },\n" +
+    "              \"status\": {\n" +
+    "                \"type\": \"string\",\n" +
+    "                \"description\": \"Its todo status.\"\n" +
+    "              }\n" +
+    "            }\n" +
+    "          }\n" +
+    "        },\n" +
+    "        \"state\": {\n" +
+    "          \"enum\": [\"to-file\", \"filed\", \"accepted\", \"agreed\", \"in-work\", \"available\", \"refused\", \"withdrawn\"],\n" +
+    "          \"description\": \"The entry's state, derived by the dependency update from the todos it filed (tom_specs_release_cycles.md §RCY-DEP-BAC): to be filed, filed, accepted (taken by the provider), agreed (the interface agreed), in work, available (in production at the provider: released there, or the todo completed for the other kinds), refused, withdrawn. Planning state, written by the update, never a change mark.\"\n" +
+    "        },\n" +
+    "        \"plannedAvailability\": {\n" +
+    "          \"type\": \"string\",\n" +
+    "          \"pattern\": \"^[0-9]{4}-[0-9]{2}-[0-9]{2}$\",\n" +
+    "          \"description\": \"The provider's expected availability, `YYYY-MM-DD`, read from the filed todo's `due`; written by the dependency update.\"\n" +
+    "        },\n" +
+    "        \"providerRelease\": {\n" +
+    "          \"type\": \"string\",\n" +
+    "          \"pattern\": \"^[a-z][a-z0-9_]*@v?\\\\d[A-Za-z0-9._+-]*$\",\n" +
+    "          \"description\": \"For a candidate entry a TomSpecs provider took: the provider's release that took the candidate, `<product>@<version>`, read from the filed candidate's `change_item` (a candidate entry files one candidate); written by the dependency update.\"\n" +
+    "        },\n" +
+    "        \"providerReleaseStatus\": {\n" +
+    "          \"enum\": [\"planned\", \"inWork\", \"released\", \"withdrawn\"],\n" +
+    "          \"description\": \"That release's status in the provider's `PRM` (`ReleaseStatus`); written by the dependency update.\"\n" +
+    "        }\n" +
+    "      }\n" +
+    "    },\n" +
+    "    \"localChangeItems\": {\n" +
+    "      \"type\": \"array\",\n" +
+    "      \"items\": {\n" +
+    "        \"type\": \"string\",\n" +
+    "        \"pattern\": \"^CHI-ITEM-[1-9][0-9]*$\"\n" +
+    "      },\n" +
+    "      \"description\": \"Change items of this release (`CHI-ITEM-<n>`).\"\n" +
+    "    },\n" +
+    "    \"phase\": {\n" +
+    "      \"type\": \"string\",\n" +
+    "      \"pattern\": \"^phase[1-8]$\"\n" +
+    "    }\n" +
+    "  }\n" +
+    "}\n",
   "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.0/todo.schema.json":
     "{\n" +
     "  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n" +

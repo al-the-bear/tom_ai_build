@@ -872,7 +872,7 @@ class SyncPointEntry extends DocSpecsSection {
 /// tom_specs_model, `schemas/dependency-change/`).
 const dependencyChangeSchemaId =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/'
-    'dependency-change/1.1/dependency-change.schema.json';
+    'dependency-change/1.2/dependency-change.schema.json';
 
 /// DEPCH The dependency changes of the release (embedded YAML).
 ///
@@ -880,8 +880,11 @@ const dependencyChangeSchemaId =
 /// each a todo of the todo schema of item type `dependency-change`, its id
 /// `DEP-<n>` the entry's key, the specification's fields under `spec`
 /// (provider, form, interface, needed by, change items, the generated
-/// todos). One entry is addressed `DEPCH#DEP-<n>`. The value is written
-/// canonically through the runtimes' `setEmbedded` (SOM §11.3).
+/// todos) and the planning state the dependency update writes (the entry's
+/// state, its planned availability, and for a candidate a TomSpecs provider
+/// took the provider's release with its status). One entry is addressed
+/// `DEPCH#DEP-<n>`. The value is written canonically through the runtimes'
+/// `setEmbedded` (SOM §11.3).
 @NoArtifact(
   NoArtifactReason.release,
   note: 'what the release needs from its providers, filed as their todos',

@@ -328,7 +328,7 @@
                 "CHI-ITEM-1"
               ]
             },
-            "interface": "IIS/externalInterfaces/INTE-LST-4",
+            "interface": "IIS/externalInterfaces/EIE-INTE-LST-4",
             "form": "candidate",
             "provider": "PRV-PROV-1"
           },
@@ -342,7 +342,7 @@
         }
       ],
       "expect": {
-        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4"
+        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4"
       }
     },
     {
@@ -354,9 +354,9 @@
         "shape": "list",
         "itemKey": "id"
       },
-      "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+      "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
       "expect": {
-        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
         "unchanged": true
       }
     },
@@ -369,9 +369,9 @@
         "shape": "list",
         "itemKey": "id"
       },
-      "text": "- spec:\n    neededBy: {byContract: phase4, changeItems: [CHI-ITEM-1]}\n    interface: IIS/externalInterfaces/INTE-LST-4\n    form: candidate\n    provider: PRV-PROV-1\n  item_types: [dependency-change]\n  status: not-started\n  description: The export endpoint our tenant export calls.\n  title: Tenant export API in tom_core_server\n  id: DEP-1\n- {id: DEP-2, title: Session expiry callback, description: \"The session store calls back on expiry: tom_core gains it.\", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/INTE-LST-7, neededBy: {byImplementation: phase6}}}",
+      "text": "- spec:\n    neededBy: {byContract: phase4, changeItems: [CHI-ITEM-1]}\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    form: candidate\n    provider: PRV-PROV-1\n  item_types: [dependency-change]\n  status: not-started\n  description: The export endpoint our tenant export calls.\n  title: Tenant export API in tom_core_server\n  id: DEP-1\n- {id: DEP-2, title: Session expiry callback, description: \"The session store calls back on expiry: tom_core gains it.\", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/EIE-INTE-LST-7, neededBy: {byImplementation: phase6}}}",
       "expect": {
-        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
         "unchanged": false
       }
     },
@@ -399,9 +399,96 @@
         "itemKey": "id"
       },
       "sectionId": "DEPCH",
-      "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+      "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
       "expect": {
         "findings": []
+      }
+    },
+    {
+      "name": "check-valid-depch-planning-state",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.2/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        flowStatus: accepted\n        status: in-progress\n    state: accepted\n    plannedAvailability: 2027-03-15\n    providerRelease: tom_core@2.3.0\n    providerReleaseStatus: inWork",
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "name": "check-depch-planning-state-invalid",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.2/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      byContract: phase4\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n    state: done\n    plannedAvailability: 2027-3-15\n    providerRelease: tom_core\n    providerReleaseStatus: shipped",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 15,
+            "message": "$[0].spec.state: Value must be one of [\"to-file\",\"filed\",\"accepted\",\"agreed\",\"in-work\",\"available\",\"refused\",\"withdrawn\"]."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 16,
+            "message": "$[0].spec.plannedAvailability: Text must match the pattern \"^[0-9]{4}-[0-9]{2}-[0-9]{2}$\"."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 17,
+            "message": "$[0].spec.providerRelease: Text must match the pattern \"^[a-z][a-z0-9_]*@v?\\\\d[A-Za-z0-9._+-]*$\"."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 18,
+            "message": "$[0].spec.providerReleaseStatus: Value must be one of [\"planned\",\"inWork\",\"released\",\"withdrawn\"]."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-depch11-has-no-planning-state",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.1/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n    generated:\n      - todo: tom_core/cand_algs-tenant-export\n        flow: candidate@tom_core\n        flowStatus: accepted\n        status: in-progress\n    state: accepted\n    plannedAvailability: 2027-03-15\n    providerRelease: tom_core@2.3.0\n    providerReleaseStatus: inWork",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 8,
+            "message": "$[0].spec: Additional property \"state\" is not allowed."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 8,
+            "message": "$[0].spec: Additional property \"plannedAvailability\" is not allowed."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 8,
+            "message": "$[0].spec: Additional property \"providerRelease\" is not allowed."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 8,
+            "message": "$[0].spec: Additional property \"providerReleaseStatus\" is not allowed."
+          }
+        ]
       }
     },
     {
@@ -923,7 +1010,7 @@
         "itemKey": "id"
       },
       "sectionId": "DEPCH",
-      "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+      "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
       "overrideDirs": [
         "embedded_override"
       ],
@@ -956,7 +1043,7 @@
                 "CHI-ITEM-1"
               ]
             },
-            "interface": "IIS/externalInterfaces/INTE-LST-4",
+            "interface": "IIS/externalInterfaces/EIE-INTE-LST-4",
             "form": "candidate",
             "provider": "PRV-PROV-1"
           },
@@ -979,7 +1066,7 @@
           "spec": {
             "provider": "PRV-PROV-2",
             "form": "change",
-            "interface": "IIS/externalInterfaces/INTE-LST-7",
+            "interface": "IIS/externalInterfaces/EIE-INTE-LST-7",
             "neededBy": {
               "byImplementation": "phase6"
             }
@@ -987,14 +1074,14 @@
         }
       ],
       "expect": {
-        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6"
+        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6"
       }
     },
     {
       "name": "set-unchanged",
       "kind": "setEmbedded",
       "path": "EMB/deps/content",
-      "stored": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+      "stored": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
       "value": [
         {
           "id": "DEP-1",
@@ -1007,7 +1094,7 @@
           "spec": {
             "provider": "PRV-PROV-1",
             "form": "candidate",
-            "interface": "IIS/externalInterfaces/INTE-LST-4",
+            "interface": "IIS/externalInterfaces/EIE-INTE-LST-4",
             "neededBy": {
               "changeItems": [
                 "CHI-ITEM-1"
@@ -1027,7 +1114,7 @@
           "spec": {
             "provider": "PRV-PROV-2",
             "form": "change",
-            "interface": "IIS/externalInterfaces/INTE-LST-7",
+            "interface": "IIS/externalInterfaces/EIE-INTE-LST-7",
             "neededBy": {
               "byImplementation": "phase6"
             }
@@ -1035,7 +1122,7 @@
         }
       ],
       "expect": {
-        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6"
+        "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6"
       }
     },
     {
@@ -1199,7 +1286,7 @@
       "name": "entry-found",
       "kind": "entry",
       "path": "EMB/deps/content",
-      "stored": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+      "stored": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
       "key": "DEP-2",
       "expect": {
         "entry": {
@@ -1213,7 +1300,7 @@
           "spec": {
             "provider": "PRV-PROV-2",
             "form": "change",
-            "interface": "IIS/externalInterfaces/INTE-LST-7",
+            "interface": "IIS/externalInterfaces/EIE-INTE-LST-7",
             "neededBy": {
               "byImplementation": "phase6"
             }
@@ -1225,7 +1312,7 @@
       "name": "entry-missing",
       "kind": "entry",
       "path": "EMB/deps/content",
-      "stored": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+      "stored": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
       "key": "DEP-9",
       "expect": {
         "entry": null
@@ -1236,7 +1323,7 @@
       "kind": "validate",
       "content": {
         "EMB/NTS": "Free text, no YAML.",
-        "EMB/deps/content": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+        "EMB/deps/content": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
         "EMB/pairs/content": "- key: P-1\n  kind: pair\n- key: P-1\n  kind: pair",
         "EMB/settings/content": "mode: wrong # was safe\nretries: 3",
         "EMB/count/content": "The count.\n\n```yaml\n1\n```\n\n```yaml\n2\n```",
@@ -1326,16 +1413,16 @@
     {
       "name": "yaml-structure",
       "kind": "yaml",
-      "yaml": "version: 2\ndocument:\n  EMB EmbeddedDemo:\n    NTS notes: |-\n      Some notes.\n    DEPCH deps:\n      content:\n        - {id: DEP-2, title: Session expiry callback, description: \"The session store calls back on expiry: tom_core gains it.\", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/INTE-LST-7, neededBy: {byImplementation: phase6}}}\n    SET settings:\n      content:\n        retries: 3\n        mode: safe\n    CNT count:\n      content: 42\n    PAIRS pairs:\n      headline: The pairs\n      content:\n        - kind: pair\n          key: P-1\n",
+      "yaml": "version: 2\ndocument:\n  EMB EmbeddedDemo:\n    NTS notes: |-\n      Some notes.\n    DEPCH deps:\n      content:\n        - {id: DEP-2, title: Session expiry callback, description: \"The session store calls back on expiry: tom_core gains it.\", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/EIE-INTE-LST-7, neededBy: {byImplementation: phase6}}}\n    SET settings:\n      content:\n        retries: 3\n        mode: safe\n    CNT count:\n      content: 42\n    PAIRS pairs:\n      headline: The pairs\n      content:\n        - kind: pair\n          key: P-1\n",
       "expect": {
         "content": {
           "EMB/NTS": "Some notes.",
           "EMB/count/content": "42",
-          "EMB/deps/content": "- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
+          "EMB/deps/content": "- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6",
           "EMB/pairs/content": "- key: P-1\n  kind: pair",
           "EMB/settings/content": "mode: safe\nretries: 3"
         },
-        "encoded": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  EMB EmbeddedDemo:\n    NTS notes: |2-\n      Some notes.\n    DEPCH deps:\n      content:\n        - id: DEP-2\n          title: Session expiry callback\n          description: \"The session store calls back on expiry: tom_core gains it.\"\n          status: in-progress\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-2\n            form: change\n            interface: IIS/externalInterfaces/INTE-LST-7\n            neededBy:\n              byImplementation: phase6\n    PAIRS pairs:\n      headline: |2-\n        The pairs\n      content:\n        - key: P-1\n          kind: pair\n    SET settings:\n      content:\n        mode: safe\n        retries: 3\n    CNT count:\n      content: 42\n"
+        "encoded": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  EMB EmbeddedDemo:\n    NTS notes: |2-\n      Some notes.\n    DEPCH deps:\n      content:\n        - id: DEP-2\n          title: Session expiry callback\n          description: \"The session store calls back on expiry: tom_core gains it.\"\n          status: in-progress\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-2\n            form: change\n            interface: IIS/externalInterfaces/EIE-INTE-LST-7\n            neededBy:\n              byImplementation: phase6\n    PAIRS pairs:\n      headline: |2-\n        The pairs\n      content:\n        - key: P-1\n          kind: pair\n    SET settings:\n      content:\n        mode: safe\n        retries: 3\n    CNT count:\n      content: 42\n"
       }
     },
     {
@@ -1354,17 +1441,17 @@
     {
       "name": "yaml-markdown-yaml",
       "kind": "yamlMarkdown",
-      "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  EMB EmbeddedDemo:\n    DEPCH deps:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core_server\n          description: The export endpoint our tenant export calls.\n          status: not-started\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: IIS/externalInterfaces/INTE-LST-4\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              byContract: phase4\n        - id: DEP-2\n          title: Session expiry callback\n          description: \"The session store calls back on expiry: tom_core gains it.\"\n          status: in-progress\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-2\n            form: change\n            interface: IIS/externalInterfaces/INTE-LST-7\n            neededBy:\n              byImplementation: phase6\n    SET settings:\n      content:\n        mode: safe\n        note: |-\n          ```dart\n          code in a string\n          ```\n",
+      "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  EMB EmbeddedDemo:\n    DEPCH deps:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core_server\n          description: The export endpoint our tenant export calls.\n          status: not-started\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: IIS/externalInterfaces/EIE-INTE-LST-4\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              byContract: phase4\n        - id: DEP-2\n          title: Session expiry callback\n          description: \"The session store calls back on expiry: tom_core gains it.\"\n          status: in-progress\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-2\n            form: change\n            interface: IIS/externalInterfaces/EIE-INTE-LST-7\n            neededBy:\n              byImplementation: phase6\n    SET settings:\n      content:\n        mode: safe\n        note: |-\n          ```dart\n          code in a string\n          ```\n",
       "expect": {
-        "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> <a id=\"EMB\"></a> Embedded Demo\n\n## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Deps\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6\n```\n\n## <!--[SET]--> <a id=\"SET\"></a> Settings\n\n````yaml\nmode: safe\nnote: |-\n  ```dart\n  code in a string\n  ```\n````\n\n",
-        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  EMB EmbeddedDemo:\n    DEPCH deps:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core_server\n          description: The export endpoint our tenant export calls.\n          status: not-started\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: IIS/externalInterfaces/INTE-LST-4\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              byContract: phase4\n        - id: DEP-2\n          title: Session expiry callback\n          description: \"The session store calls back on expiry: tom_core gains it.\"\n          status: in-progress\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-2\n            form: change\n            interface: IIS/externalInterfaces/INTE-LST-7\n            neededBy:\n              byImplementation: phase6\n    SET settings:\n      content:\n        mode: safe\n        note: |-\n          ```dart\n          code in a string\n          ```\n",
+        "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> <a id=\"EMB\"></a> Embedded Demo\n\n## <!--[DEPCH]--> <a id=\"DEPCH\"></a> Deps\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6\n```\n\n## <!--[SET]--> <a id=\"SET\"></a> Settings\n\n````yaml\nmode: safe\nnote: |-\n  ```dart\n  code in a string\n  ```\n````\n\n",
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  EMB EmbeddedDemo:\n    DEPCH deps:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core_server\n          description: The export endpoint our tenant export calls.\n          status: not-started\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: IIS/externalInterfaces/EIE-INTE-LST-4\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              byContract: phase4\n        - id: DEP-2\n          title: Session expiry callback\n          description: \"The session store calls back on expiry: tom_core gains it.\"\n          status: in-progress\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-2\n            form: change\n            interface: IIS/externalInterfaces/EIE-INTE-LST-7\n            neededBy:\n              byImplementation: phase6\n    SET settings:\n      content:\n        mode: safe\n        note: |-\n          ```dart\n          code in a string\n          ```\n",
         "unchanged": true
       }
     },
     {
       "name": "docspecs-valid",
       "kind": "docspecs",
-      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[DEPCH]--> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6\n```\n\n## <!--[SET]--> Settings\n\n```yaml\nmode: safe\nretries: 3\n```\n\n## <!--[CNT]--> Count\n\n```yaml\n42\n```\n\n## <!--[PLAIN]--> Plain\n\n```yaml\nany: [unchecked\n```\n",
+      "markdown": "<!-- docspec: embedded-demo/1.0 -->\n# <!--[EMB]--> Embedded Demo\n\n## <!--[DEPCH]--> Dependency Changes\n\n```yaml\n- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6\n```\n\n## <!--[SET]--> Settings\n\n```yaml\nmode: safe\nretries: 3\n```\n\n## <!--[CNT]--> Count\n\n```yaml\n42\n```\n\n## <!--[PLAIN]--> Plain\n\n```yaml\nany: [unchecked\n```\n",
       "expect": {
         "violations": []
       }
@@ -1675,7 +1762,7 @@
       "writes": [
         {
           "path": "EMB/deps/content",
-          "text": "- spec:\n    neededBy: {byContract: phase4, changeItems: [CHI-ITEM-1]}\n    interface: IIS/externalInterfaces/INTE-LST-4\n    form: candidate\n    provider: PRV-PROV-1\n  item_types: [dependency-change]\n  status: not-started\n  description: The export endpoint our tenant export calls.\n  title: Tenant export API in tom_core_server\n  id: DEP-1\n- {id: DEP-2, title: Session expiry callback, description: \"The session store calls back on expiry: tom_core gains it.\", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/INTE-LST-7, neededBy: {byImplementation: phase6}}}"
+          "text": "- spec:\n    neededBy: {byContract: phase4, changeItems: [CHI-ITEM-1]}\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    form: candidate\n    provider: PRV-PROV-1\n  item_types: [dependency-change]\n  status: not-started\n  description: The export endpoint our tenant export calls.\n  title: Tenant export API in tom_core_server\n  id: DEP-1\n- {id: DEP-2, title: Session expiry callback, description: \"The session store calls back on expiry: tom_core gains it.\", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/EIE-INTE-LST-7, neededBy: {byImplementation: phase6}}}"
         },
         {
           "path": "EMB/deps/content",
@@ -1717,7 +1804,7 @@
       "expect": {
         "results": [
           {
-            "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/INTE-LST-7\n    neededBy:\n      byImplementation: phase6"
+            "text": "- id: DEP-1\n  title: Tenant export API in tom_core_server\n  description: The export endpoint our tenant export calls.\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      byContract: phase4\n- id: DEP-2\n  title: Session expiry callback\n  description: \"The session store calls back on expiry: tom_core gains it.\"\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-2\n    form: change\n    interface: IIS/externalInterfaces/EIE-INTE-LST-7\n    neededBy:\n      byImplementation: phase6"
           },
           {
             "refused": "embeddedSchema",

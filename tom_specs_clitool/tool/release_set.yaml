@@ -121,13 +121,15 @@ unpublished_drift:
     Since 1.29.0: the dependency double check compares a body with its
     interface through the semantic diff (`specDiff`, inline marks read
     accepted) instead of the section values, and its conformance tier gained
-    the case that pins it (08b_rcy1). 1.29.0 is not published yet; published
-    together with it.
+    the case that pins it (08b_rcy1); it reads the dependency changes'
+    planning state of schema 1.2 and bundles that schema (08b_rcy1b). 1.29.0
+    is not published yet; published together with it.
   tom_specs_clitool: >-
     Since 0.34.0: tool/som_parity_exceptions.yaml acknowledges one more token
     of the dependency double check, `checkDependencies`, which the
-    conformance README's tier names (08b_rcy1). No code change; published
-    with the package's next release.
+    conformance README's tier names (08b_rcy1); the bundled schemas gain
+    `dependency-change` 1.2 and the tests name it (08b_rcy1b). Published with
+    the package's next release, 0.34.0 not being published yet.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}

@@ -33,25 +33,27 @@ CELL	major	dFix	yes
 CELL	major	eCoreIdea	yes
 CELL	major	fDefect	yes
 CASE	1	read	read-base
-RELEASE	{"prm":"release.prm.tomspecs.yaml","blueprint":"release.sbp.tomspecs.yaml","release":{"path":"PRM/release/content","product":"tom_uam","version":"1.1.0","kind":"minor","line":"1.x","releasePath":"full","status":"inWork","base":"1.0.0","plannedStart":"2027-02-01","actualStart":null,"plannedRelease":"2027-04-30","actualRelease":null,"tag":null,"nextReview":null,"takenIn":[{"path":"PRM/release/TAKREL-TAKE-LST-1","id":"TAKREL-TAKE-1","version":"1.0.1","date":"2027-02-20"}],"replays":[{"path":"PRM/release/REPREL-REPL-LST-1","id":"REPREL-REPL-1","version":"1.0.2"}],"owedReplays":[]},"changeSet":"PRM/CHI-ITEM-LST","changeItems":[{"path":"PRM/CHI-ITEM-LST-1","id":"CHI-ITEM-1","title":"Tenant export","category":"cFeature","todo":null,"source":"stage","features":["FPE-ITEM-1"],"requirements":["FRE-REQU-1","SECRQ-REQU-1"],"stages":["STAGE-STAG-2"],"status":"specified","statusReason":null,"replaces":null,"intendedEffect":"A tenant administrator exports the tenant.","exclusions":null,"userVisibleOutcome":null,"defect":null},{"path":"PRM/CHI-ITEM-LST-2","id":"CHI-ITEM-2","title":"Delegations expire in the tenant time zone","category":"fDefect","todo":null,"source":"issue","features":[],"requirements":["FRE-REQU-2"],"stages":[],"status":"realized","statusReason":null,"replaces":null,"intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":{"path":"PRM/CHI-ITEM-LST-2/defectDetail","rootCause":"f3SpecificationImplicit","clarifications":["FACRIT-CRIT-1"],"regressionTests":["UAM-412-1","UAM-412-2"],"escapeNote":"The requirement named no time zone; access reviews too.","evidence":[{"path":"PRM/CHI-ITEM-LST-2/defectDetail/EVIRUN-RUNS-LST-1","id":"EVIRUN-RUNS-1","side":"base","commit":"4f2a9c1","date":null,"result":"fail","record":null},{"path":"PRM/CHI-ITEM-LST-2/defectDetail/EVIRUN-RUNS-LST-2","id":"EVIRUN-RUNS-2","side":"release","commit":"9b07e33","date":null,"result":"pass","record":null}],"sameGapElsewhere":[{"path":"PRM/CHI-ITEM-LST-2/defectDetail/GAPCLO-GAPS-LST-1","id":"GAPCLO-GAPS-1","place":"SBP/requirements/ORRQ-REQU-LST-1","closedBy":"CHI-ITEM-3"}]}},{"path":"PRM/CHI-ITEM-LST-3","id":"CHI-ITEM-3","title":"Review deadlines in the tenant time zone","category":"dFix","todo":null,"source":"team","features":[],"requirements":["ORRQ-REQU-1"],"stages":[],"status":"taken","statusReason":null,"replaces":null,"intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":null},{"path":"PRM/CHI-ITEM-LST-4","id":"CHI-ITEM-4","title":"Group sync for Forge","category":"aRequest","todo":null,"source":"request","features":[],"requirements":[],"stages":[],"status":"moved","statusReason":"Its dependency is not agreed; moved to 1.2.0.","replaces":null,"intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":null},{"path":"PRM/CHI-ITEM-LST-5","id":"CHI-ITEM-5","title":"Signed archives","category":"bInternal","todo":null,"source":"team","features":[],"requirements":["TERQ-REQU-1"],"stages":[],"status":"delivered","statusReason":null,"replaces":null,"intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":null},{"path":"PRM/CHI-ITEM-LST-6","id":"CHI-ITEM-6","title":"Replayed lockout fix","category":"dFix","todo":null,"source":"team","features":[],"requirements":[],"stages":[],"status":"proposed","statusReason":null,"replaces":"1.0.2:CHI-ITEM-1","intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":null}],"providers":[{"path":"PRM/PRV-PROV-LST-1","id":"PRV-PROV-1","name":"Tom Core","kind":"internalTomSpecs","quest":"tom_core","repository":null,"forkOrOrganisation":null,"specRoot":null,"flow":"candidate"}],"dependencyChanges":[{"id":"DEP-1","title":"Tenant export API in tom_core","status":"in-progress","due":"2027-03-15","provider":"PRV-PROV-1","form":"candidate","interface":"SBP/EXTINT-ITEM-LST-1","neededBy":{"changeItems":["CHI-ITEM-1"],"features":["FPE-ITEM-1"],"stages":["STAGE-STAG-2"],"byContract":"phase4","byImplementation":null},"changeItems":["tom_uam@1.1.0#CHI-ITEM-1"],"generated":[{"todo":"tom_core/cand_algs-tenant-export","flow":"candidate@tom_core","flowStatus":null,"status":"completed"}]}],"dependencyChangesError":null,"syncPoints":[{"path":"PRM/SYNPOI-SYNC-LST-1","id":"SYNPOI-SYNC-1","partnerProduct":"PRV-PROV-1","partnerRelease":"2.3.0","position":"beforePhase4","state":"open","agreedDate":null,"decision":null,"sharedSections":["SHSEC-SHAR-1"]}],"impactSet":"impact/impact_set.yaml","deliveryRecord":{"path":"PRM/deliveryRecord","present":true,"stagesDelivered":[],"changeReport":null,"items":[{"path":"PRM/deliveryRecord/DELITE-ITEM-LST-1","id":"DELITE-ITEM-1","changeItem":"CHI-ITEM-5","delivered":true,"released":true,"acceptancePassed":true,"dependenciesInProduction":true,"enabledForUsers":true,"documentationUpdated":true}],"switchedOff":[{"path":"PRM/deliveryRecord/SWOFEA-SWIT-LST-1","id":"SWOFEA-SWIT-1","feature":"FPE-ITEM-2","dependency":"Billing: the invoice export interface"}],"featureStatus":[{"path":"PRM/deliveryRecord/FEDLST-FEAT-LST-1","id":"FEDLST-FEAT-1","feature":"FPE-ITEM-1","status":"InDevelopment"}]}}
-CASE	2	read	read-no-prm
+RELEASE	{"prm":"release.prm.tomspecs.yaml","blueprint":"release.sbp.tomspecs.yaml","release":{"path":"PRM/release/content","product":"tom_uam","version":"1.1.0","kind":"minor","line":"1.x","releasePath":"full","status":"inWork","base":"1.0.0","plannedStart":"2027-02-01","actualStart":null,"plannedRelease":"2027-04-30","actualRelease":null,"tag":null,"nextReview":null,"takenIn":[{"path":"PRM/release/TAKREL-TAKE-LST-1","id":"TAKREL-TAKE-1","version":"1.0.1","date":"2027-02-20"}],"replays":[{"path":"PRM/release/REPREL-REPL-LST-1","id":"REPREL-REPL-1","version":"1.0.2"}],"owedReplays":[]},"changeSet":"PRM/CHI-ITEM-LST","changeItems":[{"path":"PRM/CHI-ITEM-LST-1","id":"CHI-ITEM-1","title":"Tenant export","category":"cFeature","todo":null,"source":"stage","features":["FPE-ITEM-1"],"requirements":["FRE-REQU-1","SECRQ-REQU-1"],"stages":["STAGE-STAG-2"],"status":"specified","statusReason":null,"replaces":null,"intendedEffect":"A tenant administrator exports the tenant.","exclusions":null,"userVisibleOutcome":null,"defect":null},{"path":"PRM/CHI-ITEM-LST-2","id":"CHI-ITEM-2","title":"Delegations expire in the tenant time zone","category":"fDefect","todo":null,"source":"issue","features":[],"requirements":["FRE-REQU-2"],"stages":[],"status":"realized","statusReason":null,"replaces":null,"intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":{"path":"PRM/CHI-ITEM-LST-2/defectDetail","rootCause":"f3SpecificationImplicit","clarifications":["FACRIT-CRIT-1"],"regressionTests":["UAM-412-1","UAM-412-2"],"escapeNote":"The requirement named no time zone; access reviews too.","evidence":[{"path":"PRM/CHI-ITEM-LST-2/defectDetail/EVIRUN-RUNS-LST-1","id":"EVIRUN-RUNS-1","side":"base","commit":"4f2a9c1","date":null,"result":"fail","record":null},{"path":"PRM/CHI-ITEM-LST-2/defectDetail/EVIRUN-RUNS-LST-2","id":"EVIRUN-RUNS-2","side":"release","commit":"9b07e33","date":null,"result":"pass","record":null}],"sameGapElsewhere":[{"path":"PRM/CHI-ITEM-LST-2/defectDetail/GAPCLO-GAPS-LST-1","id":"GAPCLO-GAPS-1","place":"SBP/requirements/ORRQ-REQU-LST-1","closedBy":"CHI-ITEM-3"}]}},{"path":"PRM/CHI-ITEM-LST-3","id":"CHI-ITEM-3","title":"Review deadlines in the tenant time zone","category":"dFix","todo":null,"source":"team","features":[],"requirements":["ORRQ-REQU-1"],"stages":[],"status":"taken","statusReason":null,"replaces":null,"intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":null},{"path":"PRM/CHI-ITEM-LST-4","id":"CHI-ITEM-4","title":"Group sync for Forge","category":"aRequest","todo":null,"source":"request","features":[],"requirements":[],"stages":[],"status":"moved","statusReason":"Its dependency is not agreed; moved to 1.2.0.","replaces":null,"intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":null},{"path":"PRM/CHI-ITEM-LST-5","id":"CHI-ITEM-5","title":"Signed archives","category":"bInternal","todo":null,"source":"team","features":[],"requirements":["TERQ-REQU-1"],"stages":[],"status":"delivered","statusReason":null,"replaces":null,"intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":null},{"path":"PRM/CHI-ITEM-LST-6","id":"CHI-ITEM-6","title":"Replayed lockout fix","category":"dFix","todo":null,"source":"team","features":[],"requirements":[],"stages":[],"status":"proposed","statusReason":null,"replaces":"1.0.2:CHI-ITEM-1","intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":null}],"providers":[{"path":"PRM/PRV-PROV-LST-1","id":"PRV-PROV-1","name":"Tom Core","kind":"internalTomSpecs","quest":"tom_core","repository":null,"forkOrOrganisation":null,"specRoot":null,"flow":"candidate"}],"dependencyChanges":[{"id":"DEP-1","title":"Tenant export API in tom_core","status":"in-progress","due":"2027-03-15","provider":"PRV-PROV-1","form":"candidate","interface":"SBP/EXTINT-ITEM-LST-1","neededBy":{"changeItems":["CHI-ITEM-1"],"features":["FPE-ITEM-1"],"stages":["STAGE-STAG-2"],"byContract":"phase4","byImplementation":null},"state":null,"plannedAvailability":null,"providerRelease":null,"providerReleaseStatus":null,"changeItems":["tom_uam@1.1.0#CHI-ITEM-1"],"generated":[{"todo":"tom_core/cand_algs-tenant-export","flow":"candidate@tom_core","flowStatus":null,"status":"completed"}]}],"dependencyChangesError":null,"syncPoints":[{"path":"PRM/SYNPOI-SYNC-LST-1","id":"SYNPOI-SYNC-1","partnerProduct":"PRV-PROV-1","partnerRelease":"2.3.0","position":"beforePhase4","state":"open","agreedDate":null,"decision":null,"sharedSections":["SHSEC-SHAR-1"]}],"impactSet":"impact/impact_set.yaml","deliveryRecord":{"path":"PRM/deliveryRecord","present":true,"stagesDelivered":[],"changeReport":null,"items":[{"path":"PRM/deliveryRecord/DELITE-ITEM-LST-1","id":"DELITE-ITEM-1","changeItem":"CHI-ITEM-5","delivered":true,"released":true,"acceptancePassed":true,"dependenciesInProduction":true,"enabledForUsers":true,"documentationUpdated":true}],"switchedOff":[{"path":"PRM/deliveryRecord/SWOFEA-SWIT-LST-1","id":"SWOFEA-SWIT-1","feature":"FPE-ITEM-2","dependency":"Billing: the invoice export interface"}],"featureStatus":[{"path":"PRM/deliveryRecord/FEDLST-FEAT-LST-1","id":"FEDLST-FEAT-1","feature":"FPE-ITEM-1","status":"InDevelopment"}]}}
+CASE	2	read	read-planning-state
+RELEASE	{"prm":"release.prm.tomspecs.yaml","blueprint":"release.sbp.tomspecs.yaml","release":{"path":"PRM/release/content","product":"tom_uam","version":"1.1.0","kind":"minor","line":"1.x","releasePath":"full","status":"inWork","base":"1.0.0","plannedStart":"2027-02-01","actualStart":null,"plannedRelease":"2027-04-30","actualRelease":null,"tag":null,"nextReview":null,"takenIn":[{"path":"PRM/release/TAKREL-TAKE-LST-1","id":"TAKREL-TAKE-1","version":"1.0.1","date":"2027-02-20"}],"replays":[{"path":"PRM/release/REPREL-REPL-LST-1","id":"REPREL-REPL-1","version":"1.0.2"}],"owedReplays":[]},"changeSet":"PRM/CHI-ITEM-LST","changeItems":[{"path":"PRM/CHI-ITEM-LST-1","id":"CHI-ITEM-1","title":"Tenant export","category":"cFeature","todo":null,"source":"stage","features":["FPE-ITEM-1"],"requirements":["FRE-REQU-1","SECRQ-REQU-1"],"stages":["STAGE-STAG-2"],"status":"specified","statusReason":null,"replaces":null,"intendedEffect":"A tenant administrator exports the tenant.","exclusions":null,"userVisibleOutcome":null,"defect":null},{"path":"PRM/CHI-ITEM-LST-2","id":"CHI-ITEM-2","title":"Delegations expire in the tenant time zone","category":"fDefect","todo":null,"source":"issue","features":[],"requirements":["FRE-REQU-2"],"stages":[],"status":"realized","statusReason":null,"replaces":null,"intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":{"path":"PRM/CHI-ITEM-LST-2/defectDetail","rootCause":"f3SpecificationImplicit","clarifications":["FACRIT-CRIT-1"],"regressionTests":["UAM-412-1","UAM-412-2"],"escapeNote":"The requirement named no time zone; access reviews too.","evidence":[{"path":"PRM/CHI-ITEM-LST-2/defectDetail/EVIRUN-RUNS-LST-1","id":"EVIRUN-RUNS-1","side":"base","commit":"4f2a9c1","date":null,"result":"fail","record":null},{"path":"PRM/CHI-ITEM-LST-2/defectDetail/EVIRUN-RUNS-LST-2","id":"EVIRUN-RUNS-2","side":"release","commit":"9b07e33","date":null,"result":"pass","record":null}],"sameGapElsewhere":[{"path":"PRM/CHI-ITEM-LST-2/defectDetail/GAPCLO-GAPS-LST-1","id":"GAPCLO-GAPS-1","place":"SBP/requirements/ORRQ-REQU-LST-1","closedBy":"CHI-ITEM-3"}]}},{"path":"PRM/CHI-ITEM-LST-3","id":"CHI-ITEM-3","title":"Review deadlines in the tenant time zone","category":"dFix","todo":null,"source":"team","features":[],"requirements":["ORRQ-REQU-1"],"stages":[],"status":"taken","statusReason":null,"replaces":null,"intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":null},{"path":"PRM/CHI-ITEM-LST-4","id":"CHI-ITEM-4","title":"Group sync for Forge","category":"aRequest","todo":null,"source":"request","features":[],"requirements":[],"stages":[],"status":"moved","statusReason":"Its dependency is not agreed; moved to 1.2.0.","replaces":null,"intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":null},{"path":"PRM/CHI-ITEM-LST-5","id":"CHI-ITEM-5","title":"Signed archives","category":"bInternal","todo":null,"source":"team","features":[],"requirements":["TERQ-REQU-1"],"stages":[],"status":"delivered","statusReason":null,"replaces":null,"intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":null},{"path":"PRM/CHI-ITEM-LST-6","id":"CHI-ITEM-6","title":"Replayed lockout fix","category":"dFix","todo":null,"source":"team","features":[],"requirements":[],"stages":[],"status":"proposed","statusReason":null,"replaces":"1.0.2:CHI-ITEM-1","intendedEffect":null,"exclusions":null,"userVisibleOutcome":null,"defect":null}],"providers":[{"path":"PRM/PRV-PROV-LST-1","id":"PRV-PROV-1","name":"Tom Core","kind":"internalTomSpecs","quest":"tom_core","repository":null,"forkOrOrganisation":null,"specRoot":null,"flow":"candidate"}],"dependencyChanges":[{"id":"DEP-1","title":"Tenant export API in tom_core","status":"in-progress","due":"2027-03-15","provider":"PRV-PROV-1","form":"candidate","interface":"SBP/EXTINT-ITEM-LST-1","neededBy":{"changeItems":["CHI-ITEM-1"],"features":["FPE-ITEM-1"],"stages":["STAGE-STAG-2"],"byContract":"phase4","byImplementation":null},"state":"accepted","plannedAvailability":"2027-03-15","providerRelease":"tom_core@2.3.0","providerReleaseStatus":"inWork","changeItems":["tom_uam@1.1.0#CHI-ITEM-1"],"generated":[{"todo":"tom_core/cand_algs-tenant-export","flow":"candidate@tom_core","flowStatus":null,"status":"completed"}]}],"dependencyChangesError":null,"syncPoints":[{"path":"PRM/SYNPOI-SYNC-LST-1","id":"SYNPOI-SYNC-1","partnerProduct":"PRV-PROV-1","partnerRelease":"2.3.0","position":"beforePhase4","state":"open","agreedDate":null,"decision":null,"sharedSections":["SHSEC-SHAR-1"]}],"impactSet":"impact/impact_set.yaml","deliveryRecord":{"path":"PRM/deliveryRecord","present":true,"stagesDelivered":[],"changeReport":null,"items":[{"path":"PRM/deliveryRecord/DELITE-ITEM-LST-1","id":"DELITE-ITEM-1","changeItem":"CHI-ITEM-5","delivered":true,"released":true,"acceptancePassed":true,"dependenciesInProduction":true,"enabledForUsers":true,"documentationUpdated":true}],"switchedOff":[{"path":"PRM/deliveryRecord/SWOFEA-SWIT-LST-1","id":"SWOFEA-SWIT-1","feature":"FPE-ITEM-2","dependency":"Billing: the invoice export interface"}],"featureStatus":[{"path":"PRM/deliveryRecord/FEDLST-FEAT-LST-1","id":"FEDLST-FEAT-1","feature":"FPE-ITEM-1","status":"InDevelopment"}]}}
+CASE	3	read	read-no-prm
 RELEASE	null
-CASE	3	checks	pass-base
+CASE	4	checks	pass-base
 COUNT	0
-CASE	4	checks	pass-base-at-gate
+CASE	5	checks	pass-base-at-gate
 COUNT	0
-CASE	5	checks	pass-no-prm
+CASE	6	checks	pass-no-prm
 COUNT	0
-CASE	6	checks	ref-feature-requirement-stage
+CASE	7	checks	ref-feature-requirement-stage
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-1/content	features	FPE-ITEM-9	feature FPE-ITEM-9 is declared by no entry of FPE in the set
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-1/content	requirements	TERQ-REQU-7	requirement TERQ-REQU-7 is declared by no entry of FRE, TERQ, SECRQ, ORRQ in the set
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-1/content	stages	STAGE-STAG-3	stage STAGE-STAG-3 is declared by no entry of STAGE in the set
 COUNT	3
-CASE	7	checks	ref-provider-and-shared-section
+CASE	8	checks	ref-provider-and-shared-section
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/SYNPOI-SYNC-LST-1/SYNPOI-SHAR-REF	refs	SHSEC-SHAR-2	shared section SHSEC-SHAR-2 is declared by no entry of SHSEC in the set
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/SYNPOI-SYNC-LST-1/content	partnerProduct	PRV-PROV-5	provider PRV-PROV-5 is no provider of the release
 COUNT	2
-CASE	8	checks	ref-dependency-change
+CASE	9	checks	ref-dependency-change
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/dependencyChanges/content#DEP-1	spec.changeItems	CHI-ITEM-8	the change item CHI-ITEM-8 is no item of the change set
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/dependencyChanges/content#DEP-1	spec.interface	SBP/EXTINT-ITEM-LST-4	the interface SBP/EXTINT-ITEM-LST-4 holds nothing in release.sbp.tomspecs.yaml
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/dependencyChanges/content#DEP-1	spec.neededBy.changeItems	CHI-ITEM-9	the change item CHI-ITEM-9 is no item of the change set
@@ -60,93 +62,93 @@ F	prmReference	finding	release.prm.tomspecs.yaml	PRM/dependencyChanges/content#D
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/dependencyChanges/content#DEP-1	spec.provider	PRV-PROV-2	provider PRV-PROV-2 is no provider of the release
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/dependencyChanges/content#DEP-2	spec.interface	IIS/externalInterfaces/INTE-LST-1	the interface IIS/externalInterfaces/INTE-LST-1 names no document root of the model
 COUNT	7
-CASE	9	checks	ref-replaces
+CASE	10	checks	ref-replaces
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-3/content	replaces	CHI-ITEM-1	replaces "CHI-ITEM-1" is no item of a replayed release, <version>:CHI-ITEM-<n>
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-6/content	replaces	1.0.3:CHI-ITEM-1	replaces 1.0.3:CHI-ITEM-1, but 1.0.3 is no release this release replays
 COUNT	2
-CASE	10	checks	ref-base-format
+CASE	11	checks	ref-base-format
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/release/TAKREL-TAKE-LST-1/content	version	v1.0.1	a release taken in "v1.0.1" is no release version (major.minor.patch)
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/release/content	base	1.0	the base release "1.0" is no release version (major.minor.patch)
 F	prmUnnamedChange	finding	release.prm.tomspecs.yaml	PRM/release/content	takenIn	SBP/requirements/TERQ-REQU-LST-1	the heading change id 1.0.1:CHI-ITEM-4 names release 1.0.1, which is not taken in
 COUNT	3
-CASE	11	checks	ref-base-missing
+CASE	12	checks	ref-base-missing
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/release/content	base	-	a release that is not the initial development names its base release
 COUNT	1
-CASE	12	checks	ref-items-of-the-change-set
+CASE	13	checks	ref-items-of-the-change-set
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDetail/GAPCLO-GAPS-LST-1/content	closedBy	CHI-ITEM-8	the closing item CHI-ITEM-8 is no item of the change set
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/deliveryRecord/DELITE-ITEM-LST-1/content	changeItem	CHI-ITEM-9	the change item CHI-ITEM-9 is no item of the change set
 F	prmDelivery	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-5/content	status	-	CHI-ITEM-5 is delivered, but the delivery record holds no entry for it
 COUNT	3
-CASE	13	checks	ref-delivery-features-and-stages
+CASE	14	checks	ref-delivery-features-and-stages
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/deliveryRecord/FEDLST-FEAT-LST-1/content	feature	FPE-ITEM-5	feature FPE-ITEM-5 is declared by no entry of FPE in the set
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/deliveryRecord/SWOFEA-SWIT-LST-1/content	feature	FPE-ITEM-6	feature FPE-ITEM-6 is declared by no entry of FPE in the set
 F	prmReference	finding	release.prm.tomspecs.yaml	PRM/deliveryRecord/content	stagesDelivered	STAGE-STAG-4	stage STAGE-STAG-4 is declared by no entry of STAGE in the set
 COUNT	3
-CASE	14	checks	ref-no-blueprint
+CASE	15	checks	ref-no-blueprint
 F	prmReference	info	release.prm.tomspecs.yaml	PRM	-	-	the set holds no Solution Blueprint: the references into it (features, requirements, stages, shared sections) are not checked
 F	prmReference	info	release.prm.tomspecs.yaml	PRM/dependencyChanges/content#DEP-1	spec.interface	SBP/EXTINT-ITEM-LST-1	the interface SBP/EXTINT-ITEM-LST-1 is in a SBP document the set does not hold; it is not checked
 F	prmUnchangedItem	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-1	-	-	CHI-ITEM-1 is specified but no heading names it among its change ids
 F	prmUnchangedItem	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2	-	-	CHI-ITEM-2 is realized but no heading names it among its change ids
 F	prmUnchangedItem	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-5	-	-	CHI-ITEM-5 is delivered but no heading names it among its change ids
 COUNT	5
-CASE	15	checks	category-patch
+CASE	16	checks	category-patch
 F	prmCategory	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-1/content	category	cFeature	a patch release takes no cFeature item (CHI-ITEM-1)
 F	prmCategory	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-5/content	category	bInternal	a patch release takes no bInternal item (CHI-ITEM-5)
 COUNT	2
-CASE	16	checks	category-emergency
+CASE	17	checks	category-emergency
 F	prmCategory	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-1/content	category	cFeature	an emergency release takes no cFeature item (CHI-ITEM-1)
 F	prmCategory	info	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/content	category	fDefect	an emergency takes CHI-ITEM-2 (fDefect) only when it is urgent: confirmed by a person in the planning review
 F	prmCategory	info	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-3/content	category	dFix	an emergency takes CHI-ITEM-3 (dFix) only when it is urgent: confirmed by a person in the planning review
 F	prmCategory	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-5/content	category	bInternal	an emergency release takes no bInternal item (CHI-ITEM-5)
 F	prmCategory	info	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-6/content	category	dFix	an emergency takes CHI-ITEM-6 (dFix) only when it is urgent: confirmed by a person in the planning review
 COUNT	5
-CASE	17	checks	category-initial
+CASE	18	checks	category-initial
 F	prmCategory	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-1/content	category	cFeature	the initial development has no change set; CHI-ITEM-1 (cFeature) is not taken
 F	prmCategory	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/content	category	fDefect	the initial development has no change set; CHI-ITEM-2 (fDefect) is not taken
 F	prmCategory	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-3/content	category	dFix	the initial development has no change set; CHI-ITEM-3 (dFix) is not taken
 F	prmCategory	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-5/content	category	bInternal	the initial development has no change set; CHI-ITEM-5 (bInternal) is not taken
 F	prmCategory	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-6/content	category	dFix	the initial development has no change set; CHI-ITEM-6 (dFix) is not taken
 COUNT	5
-CASE	18	checks	category-major
+CASE	19	checks	category-major
 COUNT	0
-CASE	19	checks	category-unknown-kind
+CASE	20	checks	category-unknown-kind
 F	prmCategory	finding	release.prm.tomspecs.yaml	PRM/release/content	kind	hotfix	the kind "hotfix" is no release kind (initial, emergency, patch, minor, major)
 COUNT	1
-CASE	20	checks	category-missing
+CASE	21	checks	category-missing
 F	prmCategory	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-3/content	category	-	CHI-ITEM-3 has no category
 COUNT	1
-CASE	21	checks	blocked-feature
+CASE	22	checks	blocked-feature
 F	prmBlockedFeature	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-1/content	features	PRM/dependencyChanges/content#DEP-1	feature FPE-ITEM-1 of CHI-ITEM-1 needs DEP-1, which is still unavailable for this release
 COUNT	1
-CASE	22	checks	blocked-feature-no-todo-no-due
+CASE	23	checks	blocked-feature-no-todo-no-due
 F	prmBlockedFeature	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-1/content	features	PRM/dependencyChanges/content#DEP-1	feature FPE-ITEM-1 of CHI-ITEM-1 needs DEP-1, which is still unavailable for this release
 COUNT	1
-CASE	23	checks	pass-blocked-feature-due-in-time
+CASE	24	checks	pass-blocked-feature-due-in-time
 COUNT	0
-CASE	24	checks	unnamed-change
+CASE	25	checks	unnamed-change
 F	prmUnnamedChange	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST	-	PRM/content	the heading change id CHI-ITEM-12 names no item of the change set
 F	prmUnnamedChange	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST	-	SBP/FPE-ITEM-LST-2	the heading change id CHI-ITEM-9 names no item of the change set
 F	prmUnnamedChange	finding	release.prm.tomspecs.yaml	PRM/release/content	takenIn	SBP/STAGE-STAG-LST	the heading change id 1.0.5:CHI-ITEM-1 names release 1.0.5, which is not taken in
 COUNT	3
-CASE	25	checks	unchanged-item
+CASE	26	checks	unchanged-item
 F	prmUnchangedItem	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-1	-	-	CHI-ITEM-1 is specified but no heading names it among its change ids
 F	prmUnchangedItem	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2	-	-	CHI-ITEM-2 is realized but no heading names it among its change ids
 COUNT	2
-CASE	26	checks	pass-unchanged-code-only-defect
+CASE	27	checks	pass-unchanged-code-only-defect
 COUNT	0
-CASE	27	checks	pass-changes-malformed-left-to-the-instance-tier
+CASE	28	checks	pass-changes-malformed-left-to-the-instance-tier
 COUNT	0
-CASE	28	checks	defect-incomplete
+CASE	29	checks	defect-incomplete
 F	prmDefectDetail	info	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDetail	escapeNote	-	CHI-ITEM-2 has no escape note yet (a gate requires it)
 F	prmDefectDetail	info	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDetail	evidence	-	CHI-ITEM-2 has no red run on the base (a base run that fails) yet (a gate requires it)
 F	prmDefectDetail	info	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDetail	rootCause	-	CHI-ITEM-2 has no root cause yet (a gate requires it)
 COUNT	3
-CASE	29	checks	defect-incomplete-at-gate
+CASE	30	checks	defect-incomplete-at-gate
 F	prmDefectDetail	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDetail	escapeNote	-	CHI-ITEM-2 has no escape note
 F	prmDefectDetail	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDetail	evidence	-	CHI-ITEM-2 has no red run on the base (a base run that fails)
 F	prmDefectDetail	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDetail	rootCause	-	CHI-ITEM-2 has no root cause
 COUNT	3
-CASE	30	checks	defect-without-detail-at-gate
+CASE	31	checks	defect-without-detail-at-gate
 F	prmDefectDetail	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDetail	clarifications	-	CHI-ITEM-2 has no clarification
 F	prmDefectDetail	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDetail	escapeNote	-	CHI-ITEM-2 has no escape note
 F	prmDefectDetail	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDetail	evidence	-	CHI-ITEM-2 has no green run on the release (a release run that passes)
@@ -154,48 +156,48 @@ F	prmDefectDetail	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDet
 F	prmDefectDetail	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDetail	regressionTests	-	CHI-ITEM-2 has no regression test
 F	prmDefectDetail	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-2/defectDetail	rootCause	-	CHI-ITEM-2 has no root cause
 COUNT	6
-CASE	31	checks	clarification-origin-not-a-defect
+CASE	32	checks	clarification-origin-not-a-defect
 F	prmClarificationOrigin	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST	origin	SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content	the clarification origin 1.1.0:CHI-ITEM-3 names CHI-ITEM-3, which is no category F item
 COUNT	1
-CASE	32	checks	clarification-origin-unknown-item
+CASE	33	checks	clarification-origin-unknown-item
 F	prmClarificationOrigin	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST	origin	SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1/content	the clarification origin 1.1.0:CHI-ITEM-9 names no item of the change set
 COUNT	1
-CASE	33	checks	pass-clarification-origin-of-another-release
+CASE	34	checks	pass-clarification-origin-of-another-release
 COUNT	0
-CASE	34	checks	delivery-condition
+CASE	35	checks	delivery-condition
 F	prmDelivery	finding	release.prm.tomspecs.yaml	PRM/deliveryRecord/DELITE-ITEM-LST-1/content	documentationUpdated	CHI-ITEM-5	CHI-ITEM-5 is recorded delivered, but documentationUpdated is false
 F	prmDelivery	finding	release.prm.tomspecs.yaml	PRM/deliveryRecord/DELITE-ITEM-LST-1/content	enabledForUsers	CHI-ITEM-5	CHI-ITEM-5 is recorded delivered, but enabledForUsers is not recorded
 COUNT	2
-CASE	35	checks	delivery-no-entry
+CASE	36	checks	delivery-no-entry
 F	prmDelivery	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-5/content	status	-	CHI-ITEM-5 is delivered, but the delivery record holds no entry for it
 COUNT	1
-CASE	36	checks	delivery-entry-not-delivered
+CASE	37	checks	delivery-entry-not-delivered
 F	prmDelivery	finding	release.prm.tomspecs.yaml	PRM/CHI-ITEM-LST-5/content	status	PRM/deliveryRecord/DELITE-ITEM-LST-1	CHI-ITEM-5 is delivered, but its delivery record entry says it is not
 COUNT	1
-CASE	37	checks	delivery-released-without-report
+CASE	38	checks	delivery-released-without-report
 F	prmDelivery	finding	release.prm.tomspecs.yaml	PRM/deliveryRecord/content	changeReport	-	the release is released, but its delivery record names no release change report
 COUNT	1
-CASE	38	checks	delivery-released-without-record
+CASE	39	checks	delivery-released-without-record
 F	prmDelivery	finding	release.prm.tomspecs.yaml	PRM/deliveryRecord	-	-	the release is released, but has no delivery record
 F	prmDelivery	finding	release.prm.tomspecs.yaml	PRM/deliveryRecord/content	changeReport	-	the release is released, but its delivery record names no release change report
 COUNT	2
-CASE	39	checks	pass-delivery-released
+CASE	40	checks	pass-delivery-released
 COUNT	0
-CASE	40	line	line
+CASE	41	line	line
 F	prmBase	finding	1.2.0.prm.tomspecs.yaml	PRM/release/content	base	1.1.0.prm.tomspecs.yaml	the base 1.1.0 is inWork, not released
 F	prmLineInWork	finding	1.2.0.prm.tomspecs.yaml	PRM/release/content	status	1.1.0.prm.tomspecs.yaml	line 1.x of tom_uam has 1.1.0.prm.tomspecs.yaml in work already; one release that is not an emergency is in work per line
 F	prmVersion	finding	1.1.0-b.prm.tomspecs.yaml	PRM/release/content	version	1.1.0.prm.tomspecs.yaml	version 1.1.0 of tom_uam is the version of 1.1.0.prm.tomspecs.yaml too
 F	prmBase	finding	1.0.3.prm.tomspecs.yaml	PRM/release/content	base	1.0.7	the base 1.0.7 is no release of tom_uam
 COUNT	4
-CASE	41	line	pass-line
+CASE	42	line	pass-line
 COUNT	0
-CASE	42	set	set-two-prm
+CASE	43	set	set-two-prm
 REFUSED	sameRoot	a.prm.tomspecs.yaml,b.prm.tomspecs.yaml
-CASE	43	set	set-two-prm-fragments
+CASE	44	set	set-two-prm-fragments
 REFUSED	overlap	a.prm.tomspecs.yaml,b.prm.tomspecs.yaml
-CASE	44	set	set-one-prm
+CASE	45	set	set-one-prm
 REFUSED	-
-CASE	45	changes	changes-round-trip
+CASE	46	changes	changes-round-trip
 CHANGES	SBP	CHI-ITEM-1
 CHANGES	SBP/SCOPE	CHI-ITEM-2,1.0.1:CHI-ITEM-4
 CHANGES	SBP/requirements/FRE-REQU-LST	CHI-ITEM-1
@@ -205,7 +207,7 @@ CHANGES	SBP/requirements/TERQ-REQU-LST-1	CHI-ITEM-5,1.0.1:CHI-ITEM-4
 YAML	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    changes:\n      - CHI-ITEM-1\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    SCOPE scopeNote:\n      changes:\n        - CHI-ITEM-2\n        - 1.0.1:CHI-ITEM-4\n      content: |2-\n        Tenant export and the delegation expiry.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        changes:\n          - CHI-ITEM-1\n        FRE-REQU-1:\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n
 MARKDOWN	<!-- docspec: solution-blueprint/1.0 -->\n# <!--[SBP] changes="CHI-ITEM-1"--> <a id="SBP"></a> Solution Blueprint\n\nThe Tom UAM Solution Blueprint, cut down.\n\n## <!--[SCOPE] changes="CHI-ITEM-2,1.0.1:CHI-ITEM-4"--> <a id="SCOPE"></a> Scope Note\n\nTenant export and the delegation expiry.\n\n## <!--[REQS]--> <a id="REQS"></a> Requirements\n\n### <!--[FRE-REQU-LST] changes="CHI-ITEM-1"--> <a id="FRE-REQU-LST"></a> Functional Requirements\n\n#### <!--[FRE-REQU-1] changes="CHI-ITEM-1"--> <a id="FRE-REQU-1"></a> Functional Requirement 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export |\n| Description | A tenant administrator exports the tenant. |\n\n#### <!--[FRE-REQU-2]--> <a id="FRE-REQU-2"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry |\n| Description | A delegation ends at the end of its validity window. |\n\n##### <!--[FACRIT-CRIT-LST]--> <a id="FRE-REQU-2/FACRIT-CRIT-LST"></a> Acceptance Criteria\n\n###### <!--[FACRIT-CRIT-1] changes="CHI-ITEM-2"--> <a id="FRE-REQU-2/FACRIT-CRIT-1"></a> Facet Criterion 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Given | a delegation valid until 2027-03-01 in a tenant in UTC+2 |\n| When | the clock reaches 2027-03-01T00:00+02:00 |\n| Then | the delegate loses access |\n| Origin | 1.1.0:CHI-ITEM-2 |\n\n### <!--[TERQ-REQU-LST]--> <a id="TERQ-REQU-LST"></a> Technical Requirements\n\n#### <!--[TERQ-REQU-1] changes="CHI-ITEM-5,1.0.1:CHI-ITEM-4"--> <a id="TERQ-REQU-1"></a> Technical Requirement 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Signed archives |\n\n### <!--[SECRQ-REQU-LST]--> <a id="SECRQ-REQU-LST"></a> Security Requirements\n\n::: {.records}\n| Id | Statement |\n| --- | --- |\n| <a id="SECRQ-REQU-1"></a>SECRQ-REQU-1 | Export is audited |\n:::\n\n### <!--[ORRQ-REQU-LST]--> <a id="ORRQ-REQU-LST"></a> Organizational Requirements\n\n::: {.records}\n| Id | Statement |\n| --- | --- |\n| <a id="ORRQ-REQU-1"></a>ORRQ-REQU-1 | Review deadlines |\n:::\n\n## <!--[FPE-ITEM-LST]--> <a id="FPE-ITEM-LST"></a> Features\n\n::: {.records}\n| Id | Name |\n| --- | --- |\n| <a id="FPE-ITEM-1"></a>FPE-ITEM-1 | Tenant export |\n| <a id="FPE-ITEM-2"></a>FPE-ITEM-2 | Invoice export |\n:::\n\n## <!--[STAGE-STAG-LST]--> <a id="STAGE-STAG-LST"></a> Stages\n\n::: {.records}\n| Id | Name |\n| --- | --- |\n| <a id="STAGE-STAG-1"></a>STAGE-STAG-1 | Stage 1 |\n| <a id="STAGE-STAG-2"></a>STAGE-STAG-2 | Stage 2 |\n:::\n\n## <!--[SHSEC-SHAR-LST]--> <a id="SHSEC-SHAR-LST"></a> Shared Sections\n\n::: {.records}\n| Id | LocalSection | PartnerProduct | Relation |\n| --- | --- | --- | --- |\n| <a id="SHSEC-SHAR-1"></a>SHSEC-SHAR-1 | SBP/EXTINT-ITEM-LST-1 | tom_core | equal |\n:::\n\n## <!--[EXTINT-ITEM-LST]--> <a id="EXTINT-ITEM-LST"></a> External Interfaces\n\n::: {.records}\n| Id | Name | Provider |\n| --- | --- | --- |\n| <a id="EXTINT-ITEM-1"></a>EXTINT-ITEM-1 | Tenant export API | tom_core |\n:::\n\n
 AGAIN	true
-CASE	46	changes	changes-round-trip-unusual-items
+CASE	47	changes	changes-round-trip-unusual-items
 CHANGES	SBP/FPE-ITEM-LST-1	CHI-ITEM-1,,CI-3
 CHANGES	SBP/requirements/FRE-REQU-LST-1	CHI-ITEM-1
 CHANGES	SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1	CHI-ITEM-2
@@ -213,13 +215,13 @@ CHANGES	SBP/requirements/TERQ-REQU-LST-1	CHI-ITEM-5,1.0.1:CHI-ITEM-4
 YAML	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          changes:\n            - CHI-ITEM-1\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              changes:\n                - CHI-ITEM-2\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          changes:\n            - CHI-ITEM-5\n            - 1.0.1:CHI-ITEM-4\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        changes:\n          - CHI-ITEM-1\n          - ""\n          - CI-3\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n
 MARKDOWN	<!-- docspec: solution-blueprint/1.0 -->\n# <!--[SBP]--> <a id="SBP"></a> Solution Blueprint\n\nThe Tom UAM Solution Blueprint, cut down.\n\n## <!--[REQS]--> <a id="REQS"></a> Requirements\n\n### <!--[FRE-REQU-LST]--> <a id="FRE-REQU-LST"></a> Functional Requirements\n\n#### <!--[FRE-REQU-1] changes="CHI-ITEM-1"--> <a id="FRE-REQU-1"></a> Functional Requirement 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Tenant export |\n| Description | A tenant administrator exports the tenant. |\n\n#### <!--[FRE-REQU-2]--> <a id="FRE-REQU-2"></a> Functional Requirement 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Delegation expiry |\n| Description | A delegation ends at the end of its validity window. |\n\n##### <!--[FACRIT-CRIT-LST]--> <a id="FRE-REQU-2/FACRIT-CRIT-LST"></a> Acceptance Criteria\n\n###### <!--[FACRIT-CRIT-1] changes="CHI-ITEM-2"--> <a id="FRE-REQU-2/FACRIT-CRIT-1"></a> Facet Criterion 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Given | a delegation valid until 2027-03-01 in a tenant in UTC+2 |\n| When | the clock reaches 2027-03-01T00:00+02:00 |\n| Then | the delegate loses access |\n| Origin | 1.1.0:CHI-ITEM-2 |\n\n### <!--[TERQ-REQU-LST]--> <a id="TERQ-REQU-LST"></a> Technical Requirements\n\n#### <!--[TERQ-REQU-1] changes="CHI-ITEM-5,1.0.1:CHI-ITEM-4"--> <a id="TERQ-REQU-1"></a> Technical Requirement 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Statement | Signed archives |\n\n### <!--[SECRQ-REQU-LST]--> <a id="SECRQ-REQU-LST"></a> Security Requirements\n\n::: {.records}\n| Id | Statement |\n| --- | --- |\n| <a id="SECRQ-REQU-1"></a>SECRQ-REQU-1 | Export is audited |\n:::\n\n### <!--[ORRQ-REQU-LST]--> <a id="ORRQ-REQU-LST"></a> Organizational Requirements\n\n::: {.records}\n| Id | Statement |\n| --- | --- |\n| <a id="ORRQ-REQU-1"></a>ORRQ-REQU-1 | Review deadlines |\n:::\n\n## <!--[FPE-ITEM-LST]--> <a id="FPE-ITEM-LST"></a> Features\n\n### <!--[FPE-ITEM-1] changes="CHI-ITEM-1,,CI-3"--> <a id="FPE-ITEM-1"></a> Feature Priority 1\n\n| TomSpecField | Value |\n| --- | --- |\n| Name | Tenant export |\n\n### <!--[FPE-ITEM-2]--> <a id="FPE-ITEM-2"></a> Feature Priority 2\n\n| TomSpecField | Value |\n| --- | --- |\n| Name | Invoice export |\n\n## <!--[STAGE-STAG-LST]--> <a id="STAGE-STAG-LST"></a> Stages\n\n::: {.records}\n| Id | Name |\n| --- | --- |\n| <a id="STAGE-STAG-1"></a>STAGE-STAG-1 | Stage 1 |\n| <a id="STAGE-STAG-2"></a>STAGE-STAG-2 | Stage 2 |\n:::\n\n## <!--[SHSEC-SHAR-LST]--> <a id="SHSEC-SHAR-LST"></a> Shared Sections\n\n::: {.records}\n| Id | LocalSection | PartnerProduct | Relation |\n| --- | --- | --- | --- |\n| <a id="SHSEC-SHAR-1"></a>SHSEC-SHAR-1 | SBP/EXTINT-ITEM-LST-1 | tom_core | equal |\n:::\n\n## <!--[EXTINT-ITEM-LST]--> <a id="EXTINT-ITEM-LST"></a> External Interfaces\n\n::: {.records}\n| Id | Name | Provider |\n| --- | --- | --- |\n| <a id="EXTINT-ITEM-1"></a>EXTINT-ITEM-1 | Tenant export API | tom_core |\n:::\n\n
 AGAIN	true
-CASE	47	parseChanges	changes-parse-quoting
+CASE	48	parseChanges	changes-parse-quoting
 CHANGES	SBP	CHI-ITEM-1,1.4.1:CHI-ITEM-2
 CHANGES	SBP/requirements	CHI-ITEM-3
 CHANGES	SBP/requirements/FRE-REQU-LST	CHI-ITEM-4
 CHANGES	SBP/requirements/FRE-REQU-LST-1	CHI-ITEM-5, CHI-ITEM-6
 YAML	# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    changes:\n      - CHI-ITEM-1\n      - 1.4.1:CHI-ITEM-2\n    REQS requirements:\n      codeSpec: |2-\n        CsReq\n      units: |2-\n        server\n      changes:\n        - CHI-ITEM-3\n      FRE-REQU-LST functionalRequirements:\n        changes:\n          - CHI-ITEM-4\n        FRE-REQU-1:\n          headline: |2-\n            Tenant export\n          changes:\n            - CHI-ITEM-5\n            - " CHI-ITEM-6"\n          content:\n            content: |2-\n              - **title:** Tenant export\n
-CASE	48	validate	changes-validate
+CASE	49	validate	changes-validate
 E	SBP	changesMalformed	heading change ids "CHI-ITEM-1,": item 2 is empty
 E	SBP/FPE-ITEM-LST-1	changesMalformed	heading change ids "CI-3": item 1 ("CI-3") is neither CHI-ITEM-<n> nor <version>:CHI-ITEM-<n>
 E	SBP/FPE-ITEM-LST-2	changesMalformed	heading change ids "1.4:CHI-ITEM-2": item 1 ("1.4:CHI-ITEM-2") is neither CHI-ITEM-<n> nor <version>:CHI-ITEM-<n>

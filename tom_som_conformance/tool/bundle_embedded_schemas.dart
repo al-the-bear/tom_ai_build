@@ -24,6 +24,7 @@ const List<(String, String)> _bundled = [
   ('change-report', '1.0'),
   ('dependency-change', '1.0'),
   ('dependency-change', '1.1'),
+  ('dependency-change', '1.2'),
   ('todo', '1.0'),
   ('todo', '1.1'),
   ('todo', '1.2'),

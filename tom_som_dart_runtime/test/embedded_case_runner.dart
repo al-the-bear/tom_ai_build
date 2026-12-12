@@ -50,6 +50,15 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 /// The bundled `$id` of the dependency changes.
 const depchId =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json';
+
+/// The bundled `$id` of the dependency changes 1.1 (the todo schema 1.2).
+const _depch11Id =
+    'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.1/dependency-change.schema.json';
+
+/// The bundled `$id` of the dependency changes 1.2: the planning state the
+/// dependency update writes (state, planned availability, provider release).
+const _depch12Id =
+    'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.2/dependency-change.schema.json';
 const _todo10 =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.0/todo.schema.json';
 const _todo11 =
@@ -72,6 +81,18 @@ const Map<String, Map<String, Object?>> _contents = {
   'depch': {
     'mediaType': 'application/vnd.tom.tomspecs.dependency-changes+yaml',
     'schema': depchId,
+    'shape': 'list',
+    'itemKey': 'id',
+  },
+  'depch11': {
+    'mediaType': 'application/vnd.tom.tomspecs.dependency-changes+yaml',
+    'schema': _depch11Id,
+    'shape': 'list',
+    'itemKey': 'id',
+  },
+  'depch12': {
+    'mediaType': 'application/vnd.tom.tomspecs.dependency-changes+yaml',
+    'schema': _depch12Id,
     'shape': 'list',
     'itemKey': 'id',
   },
@@ -466,7 +487,7 @@ const _depchCanonical = '''
   spec:
     provider: PRV-PROV-1
     form: candidate
-    interface: IIS/externalInterfaces/INTE-LST-4
+    interface: IIS/externalInterfaces/EIE-INTE-LST-4
     neededBy:
       changeItems:
         - CHI-ITEM-1
@@ -480,15 +501,66 @@ const _depchCanonical = '''
   spec:
     provider: PRV-PROV-2
     form: change
-    interface: IIS/externalInterfaces/INTE-LST-7
+    interface: IIS/externalInterfaces/EIE-INTE-LST-7
     neededBy:
       byImplementation: phase6''';
+
+/// A dependency change carrying the planning state of dependency-change 1.2:
+/// its state, planned availability, and the provider's release that took its
+/// candidate with that release's status, all under `spec`.
+const _depchPlanning = '''
+- id: DEP-1
+  title: Tenant export API in tom_core_server
+  description: The export endpoint our tenant export calls.
+  status: in-progress
+  item_types:
+    - dependency-change
+  spec:
+    provider: PRV-PROV-1
+    form: candidate
+    interface: IIS/externalInterfaces/EIE-INTE-LST-4
+    neededBy:
+      changeItems:
+        - CHI-ITEM-1
+      byContract: phase4
+    generated:
+      - todo: tom_core/cand_algs-tenant-export
+        flow: candidate@tom_core
+        flowStatus: accepted
+        status: in-progress
+    state: accepted
+    plannedAvailability: 2027-03-15
+    providerRelease: tom_core@2.3.0
+    providerReleaseStatus: inWork''';
+
+/// The planning state with values the schema 1.2 refuses: an unknown state,
+/// a date that is no `YYYY-MM-DD`, a release status and a release that are
+/// not of their forms.
+const _depchPlanningInvalid = '''
+- id: DEP-1
+  title: Tenant export API in tom_core_server
+  description: The export endpoint our tenant export calls.
+  status: in-progress
+  item_types:
+    - dependency-change
+  spec:
+    provider: PRV-PROV-1
+    form: candidate
+    interface: IIS/externalInterfaces/EIE-INTE-LST-4
+    neededBy:
+      byContract: phase4
+    generated:
+      - todo: tom_core/cand_algs-tenant-export
+    state: done
+    plannedAvailability: 2027-3-15
+    providerRelease: tom_core
+    providerReleaseStatus: shipped''';
 
 /// The same value in another key order and flow style.
 const _depchMessy = '''
 - spec:
     neededBy: {byContract: phase4, changeItems: [CHI-ITEM-1]}
-    interface: IIS/externalInterfaces/INTE-LST-4
+    interface: IIS/externalInterfaces/EIE-INTE-LST-4
     form: candidate
     provider: PRV-PROV-1
   item_types: [dependency-change]
@@ -496,7 +568,7 @@ const _depchMessy = '''
   description: The export endpoint our tenant export calls.
   title: Tenant export API in tom_core_server
   id: DEP-1
-- {id: DEP-2, title: Session expiry callback, description: "The session store calls back on expiry: tom_core gains it.", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/INTE-LST-7, neededBy: {byImplementation: phase6}}}''';
+- {id: DEP-2, title: Session expiry callback, description: "The session store calls back on expiry: tom_core gains it.", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/EIE-INTE-LST-7, neededBy: {byImplementation: phase6}}}''';
 
 const _pairsValid = '''
 - key: P-1
@@ -641,7 +713,7 @@ List<Map<String, Object?>> embeddedCaseInputs() {
               'byContract': 'phase4',
               'changeItems': ['CHI-ITEM-1'],
             },
-            'interface': 'IIS/externalInterfaces/INTE-LST-4',
+            'interface': 'IIS/externalInterfaces/EIE-INTE-LST-4',
             'form': 'candidate',
             'provider': 'PRV-PROV-1',
           },
@@ -673,6 +745,21 @@ List<Map<String, Object?>> embeddedCaseInputs() {
       'content': _contents['depch'],
       'sectionId': 'DEPCH',
       'text': _depchCanonical,
+    }),
+    c('check-valid-depch-planning-state', 'check', {
+      'content': _contents['depch12'],
+      'sectionId': 'DEPCH',
+      'text': _depchPlanning,
+    }),
+    c('check-depch-planning-state-invalid', 'check', {
+      'content': _contents['depch12'],
+      'sectionId': 'DEPCH',
+      'text': _depchPlanningInvalid,
+    }),
+    c('check-depch11-has-no-planning-state', 'check', {
+      'content': _contents['depch11'],
+      'sectionId': 'DEPCH',
+      'text': _depchPlanning,
     }),
     c('check-valid-pairs', 'check', {
       'content': _contents['pairs'],
@@ -904,7 +991,7 @@ document:
       Some notes.
     DEPCH deps:
       content:
-        - {id: DEP-2, title: Session expiry callback, description: "The session store calls back on expiry: tom_core gains it.", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/INTE-LST-7, neededBy: {byImplementation: phase6}}}
+        - {id: DEP-2, title: Session expiry callback, description: "The session store calls back on expiry: tom_core gains it.", status: in-progress, item_types: [dependency-change], spec: {provider: PRV-PROV-2, form: change, interface: IIS/externalInterfaces/EIE-INTE-LST-7, neededBy: {byImplementation: phase6}}}
     SET settings:
       content:
         retries: 3

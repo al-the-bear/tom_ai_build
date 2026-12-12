@@ -45,10 +45,12 @@ import 'dart:io';
 
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
-/// The `$id` of the dependency changes' schema (bundled with the runtime).
+/// The `$id` of the dependency changes' schema (bundled with the runtime):
+/// the model's, 1.2, which carries the planning state the dependency update
+/// writes.
 const _depchSchema =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/'
-    'dependency-change/1.0/dependency-change.schema.json';
+    'dependency-change/1.2/dependency-change.schema.json';
 
 /// The corpus files of the documents, relative to the corpus folder.
 const releaseSbpFile = 'release/release.sbp.tomspecs.yaml';
@@ -830,6 +832,21 @@ List<Map<String, Object?>> releaseCaseInputs() {
 
     // --- read ----------------------------------------------------------
     c('read-base', 'read', {'documents': _both, 'edits': []}),
+    c('read-planning-state', 'read', {
+      'documents': _both,
+      'edits': [
+        _deps([
+          _dep(
+            spec: {
+              'state': 'accepted',
+              'plannedAvailability': '2027-03-15',
+              'providerRelease': 'tom_core@2.3.0',
+              'providerReleaseStatus': 'inWork',
+            },
+          ),
+        ]),
+      ],
+    }),
     c('read-no-prm', 'read', {
       'documents': [releaseSbpFile],
       'edits': [],

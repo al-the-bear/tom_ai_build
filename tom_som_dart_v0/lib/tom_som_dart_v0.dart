@@ -14863,8 +14863,11 @@ class DependenciesAndIntegrations extends SomNode {
 /// each a todo of the todo schema of item type `dependency-change`, its id
 /// `DEP-<n>` the entry's key, the specification's fields under `spec`
 /// (provider, form, interface, needed by, change items, the generated
-/// todos). One entry is addressed `DEPCH#DEP-<n>`. The value is written
-/// canonically through the runtimes' `setEmbedded` (SOM §11.3).
+/// todos) and the planning state the dependency update writes (the entry's
+/// state, its planned availability, and for a candidate a TomSpecs provider
+/// took the provider's release with its status). One entry is addressed
+/// `DEPCH#DEP-<n>`. The value is written canonically through the runtimes'
+/// `setEmbedded` (SOM §11.3).
 class DependencyChanges extends SomNode {
   /// Names the `DependencyChanges` section at [path] inside [doc].
   ///

@@ -84,7 +84,7 @@ const model = SpecModel.fromJson(
 
 function testBundledSchemas(): void {
   _check('bundled.depch', SpecSchemaResolver.bundledIds.includes(depchId));
-  _eq('bundled.count', SpecSchemaResolver.bundledIds.length, 6);
+  _eq('bundled.count', SpecSchemaResolver.bundledIds.length, 7);
   // The published schemas: the tom_binaries clone beside tom_ai in the agent
   // container. Absent from a checkout without it.
   const published = path.normalize(path.join(_PKG, '..', '..', '..', 'tom_binaries', 'schemas'));

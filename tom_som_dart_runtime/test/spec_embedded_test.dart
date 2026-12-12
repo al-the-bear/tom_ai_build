@@ -38,7 +38,7 @@ void main() {
   group('the bundled schemas', () {
     test('cover the dependency changes and the todo schemas', () {
       expect(SpecSchemaResolver.bundledIds, contains(depchId));
-      expect(SpecSchemaResolver.bundledIds, hasLength(6));
+      expect(SpecSchemaResolver.bundledIds, hasLength(7));
     });
 
     test(

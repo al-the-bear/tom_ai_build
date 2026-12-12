@@ -444,6 +444,373 @@
                 "byContract": "phase4",
                 "byImplementation": null
               },
+              "state": null,
+              "plannedAvailability": null,
+              "providerRelease": null,
+              "providerReleaseStatus": null,
+              "changeItems": [
+                "tom_uam@1.1.0#CHI-ITEM-1"
+              ],
+              "generated": [
+                {
+                  "todo": "tom_core/cand_algs-tenant-export",
+                  "flow": "candidate@tom_core",
+                  "flowStatus": null,
+                  "status": "completed"
+                }
+              ]
+            }
+          ],
+          "dependencyChangesError": null,
+          "syncPoints": [
+            {
+              "path": "PRM/SYNPOI-SYNC-LST-1",
+              "id": "SYNPOI-SYNC-1",
+              "partnerProduct": "PRV-PROV-1",
+              "partnerRelease": "2.3.0",
+              "position": "beforePhase4",
+              "state": "open",
+              "agreedDate": null,
+              "decision": null,
+              "sharedSections": [
+                "SHSEC-SHAR-1"
+              ]
+            }
+          ],
+          "impactSet": "impact/impact_set.yaml",
+          "deliveryRecord": {
+            "path": "PRM/deliveryRecord",
+            "present": true,
+            "stagesDelivered": [],
+            "changeReport": null,
+            "items": [
+              {
+                "path": "PRM/deliveryRecord/DELITE-ITEM-LST-1",
+                "id": "DELITE-ITEM-1",
+                "changeItem": "CHI-ITEM-5",
+                "delivered": true,
+                "released": true,
+                "acceptancePassed": true,
+                "dependenciesInProduction": true,
+                "enabledForUsers": true,
+                "documentationUpdated": true
+              }
+            ],
+            "switchedOff": [
+              {
+                "path": "PRM/deliveryRecord/SWOFEA-SWIT-LST-1",
+                "id": "SWOFEA-SWIT-1",
+                "feature": "FPE-ITEM-2",
+                "dependency": "Billing: the invoice export interface"
+              }
+            ],
+            "featureStatus": [
+              {
+                "path": "PRM/deliveryRecord/FEDLST-FEAT-LST-1",
+                "id": "FEDLST-FEAT-1",
+                "feature": "FPE-ITEM-1",
+                "status": "InDevelopment"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "read-planning-state",
+      "kind": "read",
+      "documents": [
+        "release/release.sbp.tomspecs.yaml",
+        "release/release.prm.tomspecs.yaml"
+      ],
+      "edits": [
+        {
+          "op": "embedded",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/dependencyChanges/content",
+          "value": [
+            {
+              "id": "DEP-1",
+              "title": "Tenant export API in tom_core",
+              "description": "The export endpoint the tenant export calls.",
+              "status": "in-progress",
+              "due": "2027-03-15",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-1",
+                "form": "candidate",
+                "interface": "SBP/EXTINT-ITEM-LST-1",
+                "neededBy": {
+                  "changeItems": [
+                    "CHI-ITEM-1"
+                  ],
+                  "features": [
+                    "FPE-ITEM-1"
+                  ],
+                  "stages": [
+                    "STAGE-STAG-2"
+                  ],
+                  "byContract": "phase4"
+                },
+                "changeItems": [
+                  "tom_uam@1.1.0#CHI-ITEM-1"
+                ],
+                "generated": [
+                  {
+                    "todo": "tom_core/cand_algs-tenant-export",
+                    "flow": "candidate@tom_core",
+                    "status": "completed"
+                  }
+                ],
+                "state": "accepted",
+                "plannedAvailability": "2027-03-15",
+                "providerRelease": "tom_core@2.3.0",
+                "providerReleaseStatus": "inWork"
+              }
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "release": {
+          "prm": "release.prm.tomspecs.yaml",
+          "blueprint": "release.sbp.tomspecs.yaml",
+          "release": {
+            "path": "PRM/release/content",
+            "product": "tom_uam",
+            "version": "1.1.0",
+            "kind": "minor",
+            "line": "1.x",
+            "releasePath": "full",
+            "status": "inWork",
+            "base": "1.0.0",
+            "plannedStart": "2027-02-01",
+            "actualStart": null,
+            "plannedRelease": "2027-04-30",
+            "actualRelease": null,
+            "tag": null,
+            "nextReview": null,
+            "takenIn": [
+              {
+                "path": "PRM/release/TAKREL-TAKE-LST-1",
+                "id": "TAKREL-TAKE-1",
+                "version": "1.0.1",
+                "date": "2027-02-20"
+              }
+            ],
+            "replays": [
+              {
+                "path": "PRM/release/REPREL-REPL-LST-1",
+                "id": "REPREL-REPL-1",
+                "version": "1.0.2"
+              }
+            ],
+            "owedReplays": []
+          },
+          "changeSet": "PRM/CHI-ITEM-LST",
+          "changeItems": [
+            {
+              "path": "PRM/CHI-ITEM-LST-1",
+              "id": "CHI-ITEM-1",
+              "title": "Tenant export",
+              "category": "cFeature",
+              "todo": null,
+              "source": "stage",
+              "features": [
+                "FPE-ITEM-1"
+              ],
+              "requirements": [
+                "FRE-REQU-1",
+                "SECRQ-REQU-1"
+              ],
+              "stages": [
+                "STAGE-STAG-2"
+              ],
+              "status": "specified",
+              "statusReason": null,
+              "replaces": null,
+              "intendedEffect": "A tenant administrator exports the tenant.",
+              "exclusions": null,
+              "userVisibleOutcome": null,
+              "defect": null
+            },
+            {
+              "path": "PRM/CHI-ITEM-LST-2",
+              "id": "CHI-ITEM-2",
+              "title": "Delegations expire in the tenant time zone",
+              "category": "fDefect",
+              "todo": null,
+              "source": "issue",
+              "features": [],
+              "requirements": [
+                "FRE-REQU-2"
+              ],
+              "stages": [],
+              "status": "realized",
+              "statusReason": null,
+              "replaces": null,
+              "intendedEffect": null,
+              "exclusions": null,
+              "userVisibleOutcome": null,
+              "defect": {
+                "path": "PRM/CHI-ITEM-LST-2/defectDetail",
+                "rootCause": "f3SpecificationImplicit",
+                "clarifications": [
+                  "FACRIT-CRIT-1"
+                ],
+                "regressionTests": [
+                  "UAM-412-1",
+                  "UAM-412-2"
+                ],
+                "escapeNote": "The requirement named no time zone; access reviews too.",
+                "evidence": [
+                  {
+                    "path": "PRM/CHI-ITEM-LST-2/defectDetail/EVIRUN-RUNS-LST-1",
+                    "id": "EVIRUN-RUNS-1",
+                    "side": "base",
+                    "commit": "4f2a9c1",
+                    "date": null,
+                    "result": "fail",
+                    "record": null
+                  },
+                  {
+                    "path": "PRM/CHI-ITEM-LST-2/defectDetail/EVIRUN-RUNS-LST-2",
+                    "id": "EVIRUN-RUNS-2",
+                    "side": "release",
+                    "commit": "9b07e33",
+                    "date": null,
+                    "result": "pass",
+                    "record": null
+                  }
+                ],
+                "sameGapElsewhere": [
+                  {
+                    "path": "PRM/CHI-ITEM-LST-2/defectDetail/GAPCLO-GAPS-LST-1",
+                    "id": "GAPCLO-GAPS-1",
+                    "place": "SBP/requirements/ORRQ-REQU-LST-1",
+                    "closedBy": "CHI-ITEM-3"
+                  }
+                ]
+              }
+            },
+            {
+              "path": "PRM/CHI-ITEM-LST-3",
+              "id": "CHI-ITEM-3",
+              "title": "Review deadlines in the tenant time zone",
+              "category": "dFix",
+              "todo": null,
+              "source": "team",
+              "features": [],
+              "requirements": [
+                "ORRQ-REQU-1"
+              ],
+              "stages": [],
+              "status": "taken",
+              "statusReason": null,
+              "replaces": null,
+              "intendedEffect": null,
+              "exclusions": null,
+              "userVisibleOutcome": null,
+              "defect": null
+            },
+            {
+              "path": "PRM/CHI-ITEM-LST-4",
+              "id": "CHI-ITEM-4",
+              "title": "Group sync for Forge",
+              "category": "aRequest",
+              "todo": null,
+              "source": "request",
+              "features": [],
+              "requirements": [],
+              "stages": [],
+              "status": "moved",
+              "statusReason": "Its dependency is not agreed; moved to 1.2.0.",
+              "replaces": null,
+              "intendedEffect": null,
+              "exclusions": null,
+              "userVisibleOutcome": null,
+              "defect": null
+            },
+            {
+              "path": "PRM/CHI-ITEM-LST-5",
+              "id": "CHI-ITEM-5",
+              "title": "Signed archives",
+              "category": "bInternal",
+              "todo": null,
+              "source": "team",
+              "features": [],
+              "requirements": [
+                "TERQ-REQU-1"
+              ],
+              "stages": [],
+              "status": "delivered",
+              "statusReason": null,
+              "replaces": null,
+              "intendedEffect": null,
+              "exclusions": null,
+              "userVisibleOutcome": null,
+              "defect": null
+            },
+            {
+              "path": "PRM/CHI-ITEM-LST-6",
+              "id": "CHI-ITEM-6",
+              "title": "Replayed lockout fix",
+              "category": "dFix",
+              "todo": null,
+              "source": "team",
+              "features": [],
+              "requirements": [],
+              "stages": [],
+              "status": "proposed",
+              "statusReason": null,
+              "replaces": "1.0.2:CHI-ITEM-1",
+              "intendedEffect": null,
+              "exclusions": null,
+              "userVisibleOutcome": null,
+              "defect": null
+            }
+          ],
+          "providers": [
+            {
+              "path": "PRM/PRV-PROV-LST-1",
+              "id": "PRV-PROV-1",
+              "name": "Tom Core",
+              "kind": "internalTomSpecs",
+              "quest": "tom_core",
+              "repository": null,
+              "forkOrOrganisation": null,
+              "specRoot": null,
+              "flow": "candidate"
+            }
+          ],
+          "dependencyChanges": [
+            {
+              "id": "DEP-1",
+              "title": "Tenant export API in tom_core",
+              "status": "in-progress",
+              "due": "2027-03-15",
+              "provider": "PRV-PROV-1",
+              "form": "candidate",
+              "interface": "SBP/EXTINT-ITEM-LST-1",
+              "neededBy": {
+                "changeItems": [
+                  "CHI-ITEM-1"
+                ],
+                "features": [
+                  "FPE-ITEM-1"
+                ],
+                "stages": [
+                  "STAGE-STAG-2"
+                ],
+                "byContract": "phase4",
+                "byImplementation": null
+              },
+              "state": "accepted",
+              "plannedAvailability": "2027-03-15",
+              "providerRelease": "tom_core@2.3.0",
+              "providerReleaseStatus": "inWork",
               "changeItems": [
                 "tom_uam@1.1.0#CHI-ITEM-1"
               ],

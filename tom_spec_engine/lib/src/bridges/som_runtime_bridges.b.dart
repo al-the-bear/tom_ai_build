@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 57 files
-// Generated: 2026-12-11T19:50:35.301310 by tom_d4rt_generator 1.78.0
+// Generated: 2026-12-12T10:19:55.827266 by tom_d4rt_generator 1.78.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -19414,6 +19414,10 @@ BridgedClass _createSpecDependencyChangeBridge() {
             : const <String>[];
         final byContract = D4.getOptionalNamedArg<String?>(named, 'byContract');
         final byImplementation = D4.getOptionalNamedArg<String?>(named, 'byImplementation');
+        final state = D4.getOptionalNamedArg<String?>(named, 'state');
+        final plannedAvailability = D4.getOptionalNamedArg<String?>(named, 'plannedAvailability');
+        final providerRelease = D4.getOptionalNamedArg<String?>(named, 'providerRelease');
+        final providerReleaseStatus = D4.getOptionalNamedArg<String?>(named, 'providerReleaseStatus');
         final changeItems = named.containsKey('changeItems') && named['changeItems'] != null
             ? D4.coerceList<String>(named['changeItems'], 'changeItems')
             : const <String>[];
@@ -19423,7 +19427,7 @@ BridgedClass _createSpecDependencyChangeBridge() {
         final entry = named.containsKey('entry') && named['entry'] != null
             ? D4.coerceMap<String, Object?>(named['entry'], 'entry')
             : const <String, Object?>{};
-        return $tom_som_dart_runtime_11.SpecDependencyChange(path: path, id: id, title: title, status: status, due: due, provider: provider, form: form, interface: interface, neededByChangeItems: neededByChangeItems, neededByFeatures: neededByFeatures, neededByStages: neededByStages, byContract: byContract, byImplementation: byImplementation, changeItems: changeItems, generated: generated, entry: entry);
+        return $tom_som_dart_runtime_11.SpecDependencyChange(path: path, id: id, title: title, status: status, due: due, provider: provider, form: form, interface: interface, neededByChangeItems: neededByChangeItems, neededByFeatures: neededByFeatures, neededByStages: neededByStages, byContract: byContract, byImplementation: byImplementation, state: state, plannedAvailability: plannedAvailability, providerRelease: providerRelease, providerReleaseStatus: providerReleaseStatus, changeItems: changeItems, generated: generated, entry: entry);
       },
     },
     getters: {
@@ -19440,6 +19444,10 @@ BridgedClass _createSpecDependencyChangeBridge() {
       'neededByStages': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_11.SpecDependencyChange>(target, 'SpecDependencyChange').neededByStages,
       'byContract': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_11.SpecDependencyChange>(target, 'SpecDependencyChange').byContract,
       'byImplementation': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_11.SpecDependencyChange>(target, 'SpecDependencyChange').byImplementation,
+      'state': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_11.SpecDependencyChange>(target, 'SpecDependencyChange').state,
+      'plannedAvailability': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_11.SpecDependencyChange>(target, 'SpecDependencyChange').plannedAvailability,
+      'providerRelease': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_11.SpecDependencyChange>(target, 'SpecDependencyChange').providerRelease,
+      'providerReleaseStatus': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_11.SpecDependencyChange>(target, 'SpecDependencyChange').providerReleaseStatus,
       'changeItems': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_11.SpecDependencyChange>(target, 'SpecDependencyChange').changeItems,
       'generated': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_11.SpecDependencyChange>(target, 'SpecDependencyChange').generated,
       'entry': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_11.SpecDependencyChange>(target, 'SpecDependencyChange').entry,
@@ -19452,7 +19460,7 @@ BridgedClass _createSpecDependencyChangeBridge() {
       },
     },
     constructorSignatures: {
-      '': 'const SpecDependencyChange({required String path, required String id, String? title, String? status, String? due, String? provider, String? form, String? interface, List<String> neededByChangeItems = const [], List<String> neededByFeatures = const [], List<String> neededByStages = const [], String? byContract, String? byImplementation, List<String> changeItems = const [], List<SpecGeneratedTodo> generated = const [], Map<String, Object?> entry = const {}})',
+      '': 'const SpecDependencyChange({required String path, required String id, String? title, String? status, String? due, String? provider, String? form, String? interface, List<String> neededByChangeItems = const [], List<String> neededByFeatures = const [], List<String> neededByStages = const [], String? byContract, String? byImplementation, String? state, String? plannedAvailability, String? providerRelease, String? providerReleaseStatus, List<String> changeItems = const [], List<SpecGeneratedTodo> generated = const [], Map<String, Object?> entry = const {}})',
     },
     methodSignatures: {
       'toJson': 'Map<String, Object?> toJson()',
@@ -19471,6 +19479,10 @@ BridgedClass _createSpecDependencyChangeBridge() {
       'neededByStages': 'List<String> get neededByStages',
       'byContract': 'String? get byContract',
       'byImplementation': 'String? get byImplementation',
+      'state': 'String? get state',
+      'plannedAvailability': 'String? get plannedAvailability',
+      'providerRelease': 'String? get providerRelease',
+      'providerReleaseStatus': 'String? get providerReleaseStatus',
       'changeItems': 'List<String> get changeItems',
       'generated': 'List<SpecGeneratedTodo> get generated',
       'entry': 'Map<String, Object?> get entry',

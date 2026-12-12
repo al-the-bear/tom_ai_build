@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.23.2
+
+- The model 1.23.2: the release document's dependency changes are checked
+  against `dependency-change` 1.2 (bundled beside 1.0 and 1.1), whose entries
+  carry the planning state the dependency update writes;
+  `SpecDependencyChange.state`, `plannedAvailability`, `providerRelease` and
+  `providerReleaseStatus` read it and carry it in `toJson`.
+
 ## 1.23.1
 
 - The model 1.23.1: an external interface names its provider (`EIE-IDEN`

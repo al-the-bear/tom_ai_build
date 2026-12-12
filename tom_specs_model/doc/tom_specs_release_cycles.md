@@ -874,6 +874,13 @@ status. From these the entry's state is derived: to be filed, filed, accepted,
 agreed, in work, **available** (in production at the provider), refused,
 withdrawn.
 
+All of it is stored in the entry itself (`dependency-change` 1.2): each filed
+todo's status and process status on its item of `spec.generated`, the state in
+`spec.state`, the expected availability in `spec.plannedAvailability`, and for
+a candidate a TomSpecs provider took (a candidate entry files one candidate)
+the release that took it in `spec.providerRelease`, with that release's status
+in `spec.providerReleaseStatus`.
+
 The **double check** compares both sides and reports:
 
 - a dependency change without its todo after the step that created it, or a
@@ -897,9 +904,12 @@ and then:
 
 - **writes on its own** what is planning status only and changes no statement
   of the specification about the system: the entries' states and expected
-  availability, the provider's release, a feature that becomes takeable, a
-  stage's readiness. These writes are not change marks; the round report lists
-  them apart;
+  availability, and the provider's release, in the fields named above. These
+  writes are not change marks; the round report lists them apart;
+- **derives, never stores**, what follows from them: a feature becomes
+  **takeable** when every dependency change it needs is agreed, and a stage is
+  **ready** when every feature of it is takeable. The update shows them in its
+  plan, and the views show them;
 - **asks a person** about everything else, while the process runs: a changed
   interface, a todo the provider added, an agreed interface that differs from
   ours. It never applies such a change itself. When nobody can answer in time,

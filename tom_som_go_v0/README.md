@@ -32,16 +32,16 @@ Everything generated here is derived from the `tom_specs_model` Dart model and r
 Fetch the facade at a version tag (it pulls in `tom_som_go_runtime`):
 
 ```bash
-go get github.com/al-the-bear/tom_ai_build/tom_som_go_v0@v1.23.1
+go get github.com/al-the-bear/tom_ai_build/tom_som_go_v0@v1.23.2
 ```
 
 or pin it in your `go.mod`:
 
 ```
-require github.com/al-the-bear/tom_ai_build/tom_som_go_v0 v1.23.1
+require github.com/al-the-bear/tom_ai_build/tom_som_go_v0 v1.23.2
 ```
 
-`tom_som_go_v0` and `tom_som_go_runtime` both carry version `1.23.1`, taken from the TomSpecs model version — pin them together. Every other dependency route (git, path, vendored, build-from-source) is in [readme_howtointegrate.md](readme_howtointegrate.md).
+`tom_som_go_v0` and `tom_som_go_runtime` both carry version `1.23.2`, taken from the TomSpecs model version — pin them together. Every other dependency route (git, path, vendored, build-from-source) is in [readme_howtointegrate.md](readme_howtointegrate.md).
 
 ## Features
 
@@ -69,7 +69,7 @@ Each root is a whole TomSpecs document, and the first segment of every path bene
 
 ## Quick start
 
-Add `tom_som_go_v0` to your module (`go get github.com/al-the-bear/tom_ai_build/tom_som_go_v0@v1.23.1`), then:
+Add `tom_som_go_v0` to your module (`go get github.com/al-the-bear/tom_ai_build/tom_som_go_v0@v1.23.2`), then:
 
 ```go
 import (
@@ -246,7 +246,7 @@ The same shape repeats for all nine languages; the corpus at the bottom is share
 
 ## Status
 
-Version **1.23.1**, tracking the TomSpecs model version and matching `tom_som_go_runtime`. Generated surface: 15 document roots, 1297 model classes. Verify the package with:
+Version **1.23.2**, tracking the TomSpecs model version and matching `tom_som_go_runtime`. Generated surface: 15 document roots, 1297 model classes. Verify the package with:
 
 ```bash
 go build ./...

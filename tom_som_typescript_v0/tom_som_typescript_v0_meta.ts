@@ -14292,7 +14292,7 @@ function _mc_D14ProductReleaseManagement(s: Set<string>): SomMetaNode[] {
         typeName: "DependencyChanges",
         serializationOrder: 8,
         docComment: "The changes this release needs from its providers, as todos.",
-        classDocComment: "DEPCH The dependency changes of the release (embedded YAML).\n\nA YAML list, one entry per change this release needs from a provider:\neach a todo of the todo schema of item type `dependency-change`, its id\n`DEP-<n>` the entry's key, the specification's fields under `spec`\n(provider, form, interface, needed by, change items, the generated\ntodos). One entry is addressed `DEPCH#DEP-<n>`. The value is written\ncanonically through the runtimes' `setEmbedded` (SOM §11.3).",
+        classDocComment: "DEPCH The dependency changes of the release (embedded YAML).\n\nA YAML list, one entry per change this release needs from a provider:\neach a todo of the todo schema of item type `dependency-change`, its id\n`DEP-<n>` the entry's key, the specification's fields under `spec`\n(provider, form, interface, needed by, change items, the generated\ntodos) and the planning state the dependency update writes (the entry's\nstate, its planned availability, and for a candidate a TomSpecs provider\ntook the provider's release with its status). One entry is addressed\n`DEPCH#DEP-<n>`. The value is written canonically through the runtimes'\n`setEmbedded` (SOM §11.3).",
         recursive: r,
         children: c})),
      _cx("ImpactSetReference", s, _mc_ImpactSetReference,
@@ -17615,7 +17615,7 @@ function _mc_DependencyChanges(s: Set<string>): SomMetaNode[] {
       kind: SomMetaKind.CONTENT,
       typeName: "String",
       serializationOrder: 0,
-      contentType: new SomContentTypeMeta("Embedded", "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.", { mediaType: "application/vnd.tom.tomspecs.dependency-changes+yaml", schema: "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.1/dependency-change.schema.json", shape: "list", itemKey: "id" }),
+      contentType: new SomContentTypeMeta("Embedded", "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.", { mediaType: "application/vnd.tom.tomspecs.dependency-changes+yaml", schema: "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.2/dependency-change.schema.json", shape: "list", itemKey: "id" }),
       docComment: "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`."}),
   ];
 }

@@ -405,6 +405,16 @@ class SpecDependencyChange {
   /// `spec.neededBy.byContract` and `byImplementation`.
   final String? byContract, byImplementation;
 
+  /// The planning state the dependency update writes (dependency change
+  /// 1.2): `spec.state` (to-file, filed, accepted, agreed, in-work,
+  /// available, refused, withdrawn), `spec.plannedAvailability` (a date),
+  /// and for a candidate a TomSpecs provider took `spec.providerRelease`
+  /// (`<product>@<version>`) with `spec.providerReleaseStatus`.
+  final String? state,
+      plannedAvailability,
+      providerRelease,
+      providerReleaseStatus;
+
   /// `spec.changeItems`: `<product>@<version>#CHI-ITEM-<n>`.
   final List<String> changeItems;
 
@@ -429,6 +439,10 @@ class SpecDependencyChange {
     this.neededByStages = const [],
     this.byContract,
     this.byImplementation,
+    this.state,
+    this.plannedAvailability,
+    this.providerRelease,
+    this.providerReleaseStatus,
     this.changeItems = const [],
     this.generated = const [],
     this.entry = const {},
@@ -453,6 +467,10 @@ class SpecDependencyChange {
       'byContract': byContract,
       'byImplementation': byImplementation,
     },
+    'state': state,
+    'plannedAvailability': plannedAvailability,
+    'providerRelease': providerRelease,
+    'providerReleaseStatus': providerReleaseStatus,
     'changeItems': changeItems,
     'generated': [for (final g in generated) g.toJson()],
   };
@@ -1089,6 +1107,10 @@ class _Reader {
       neededByStages: strs(neededBy['stages']),
       byContract: str(neededBy['byContract']),
       byImplementation: str(neededBy['byImplementation']),
+      state: str(spec['state']),
+      plannedAvailability: str(spec['plannedAvailability']),
+      providerRelease: str(spec['providerRelease']),
+      providerReleaseStatus: str(spec['providerReleaseStatus']),
       changeItems: strs(spec['changeItems']),
       generated: [
         if (spec['generated'] is List)

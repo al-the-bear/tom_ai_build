@@ -2931,3 +2931,42 @@ exceptions:
       exists in the Dart and TypeScript runtimes (08b_rcy1), both replaying
       `corpus/dep_check_cases.json`; the other planes port it in
       14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+
+  - token: plannedAvailability
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a field of a dependency change's planning state in the
+      release document `PRM` (`spec.state`, `spec.plannedAvailability`,
+      `spec.providerRelease`, `spec.providerReleaseStatus`; schema
+      `dependency-change` 1.2), which reached the vocabulary as DOCUMENT
+      CONTENT through the release-checks and embedded-sections corpora
+      (`corpus/release_check_cases.json`, `corpus/embedded_cases.json`). It
+      matched a Dart or TypeScript identifier of the same name by shape, not by
+      meaning; the release reader that reads it is ported to the other planes
+      with the release tier.
+
+  - token: providerRelease
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a field of a dependency change's planning state in the
+      release document `PRM` (`spec.state`, `spec.plannedAvailability`,
+      `spec.providerRelease`, `spec.providerReleaseStatus`; schema
+      `dependency-change` 1.2), which reached the vocabulary as DOCUMENT
+      CONTENT through the release-checks and embedded-sections corpora
+      (`corpus/release_check_cases.json`, `corpus/embedded_cases.json`). It
+      matched a Dart or TypeScript identifier of the same name by shape, not by
+      meaning; the release reader that reads it is ported to the other planes
+      with the release tier.
+
+  - token: providerReleaseStatus
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      Not a capability: a field of a dependency change's planning state in the
+      release document `PRM` (`spec.state`, `spec.plannedAvailability`,
+      `spec.providerRelease`, `spec.providerReleaseStatus`; schema
+      `dependency-change` 1.2), which reached the vocabulary as DOCUMENT
+      CONTENT through the release-checks and embedded-sections corpora
+      (`corpus/release_check_cases.json`, `corpus/embedded_cases.json`). It
+      matched a Dart or TypeScript identifier of the same name by shape, not by
+      meaning; the release reader that reads it is ported to the other planes
+      with the release tier.

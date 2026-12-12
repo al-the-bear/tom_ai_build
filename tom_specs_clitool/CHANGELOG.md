@@ -10,6 +10,9 @@
   error; `--json` answers `{outcome, findings}` (`doc/process_checks.md`,
   Checking dependencies against the todos). New dependency: `tom_todo_model`
   `^7.1.0`, an approved crossing of the release set.
+- The model 1.23.2: the release document's dependency changes are checked
+  against `dependency-change` 1.2 (the entries' planning state: state,
+  planned availability, the provider's release), bundled beside 1.0 and 1.1.
 - The model 1.23.1 (an external interface names its provider), regenerated
   into the nine languages. `:som-generate` raises a runtime's version to the
   model's and never lowers it: a runtime released past the model keeps its

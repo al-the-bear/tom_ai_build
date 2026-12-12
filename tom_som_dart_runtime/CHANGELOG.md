@@ -14,6 +14,10 @@
   `ciTodoNotInSet`, `ciStateMismatch`, `ciTwoTodos`, `todoFileUnreadable`.
   The conformance tier `dep_check_cases.json` holds it to the TypeScript
   port.
+- The dependency changes' planning state (schema `dependency-change` 1.2,
+  bundled beside 1.0 and 1.1): `SpecDependencyChange.state`,
+  `plannedAvailability`, `providerRelease` and `providerReleaseStatus`, read
+  from the entry's `spec` and carried in `toJson`.
 - The model 1.23.1: an external interface names its provider (`EIE-IDEN`
   `provider`, `providerOffersAsIs`). The runtime is released past the model
   (a new API needs no model change), so `tomspecs :som-generate` leaves its

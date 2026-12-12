@@ -510,6 +510,16 @@ export class SpecDependencyChange {
   /** `spec.neededBy.byContract` and `byImplementation`. */
   readonly byContract: string | null;
   readonly byImplementation: string | null;
+  /**
+   * The planning state the dependency update writes (dependency change 1.2):
+   * `spec.state`, `spec.plannedAvailability`, and for a candidate a TomSpecs
+   * provider took `spec.providerRelease` (`<product>@<version>`) with
+   * `spec.providerReleaseStatus`.
+   */
+  readonly state: string | null;
+  readonly plannedAvailability: string | null;
+  readonly providerRelease: string | null;
+  readonly providerReleaseStatus: string | null;
   /** `spec.changeItems`: `<product>@<version>#CHI-ITEM-<n>`. */
   readonly changeItems: readonly string[];
   /** `spec.generated`, in order. */
@@ -531,6 +541,10 @@ export class SpecDependencyChange {
     neededByStages?: readonly string[];
     byContract?: string | null;
     byImplementation?: string | null;
+    state?: string | null;
+    plannedAvailability?: string | null;
+    providerRelease?: string | null;
+    providerReleaseStatus?: string | null;
     changeItems?: readonly string[];
     generated?: readonly SpecGeneratedTodo[];
     entry?: ReadonlyMap<string, unknown>;
@@ -548,6 +562,10 @@ export class SpecDependencyChange {
     this.neededByStages = p.neededByStages ?? [];
     this.byContract = p.byContract ?? null;
     this.byImplementation = p.byImplementation ?? null;
+    this.state = p.state ?? null;
+    this.plannedAvailability = p.plannedAvailability ?? null;
+    this.providerRelease = p.providerRelease ?? null;
+    this.providerReleaseStatus = p.providerReleaseStatus ?? null;
     this.changeItems = p.changeItems ?? [];
     this.generated = p.generated ?? [];
     this.entry = p.entry ?? new Map();
@@ -575,6 +593,10 @@ export class SpecDependencyChange {
         byContract: this.byContract,
         byImplementation: this.byImplementation,
       },
+      state: this.state,
+      plannedAvailability: this.plannedAvailability,
+      providerRelease: this.providerRelease,
+      providerReleaseStatus: this.providerReleaseStatus,
       changeItems: this.changeItems,
       generated: this.generated.map((g) => g.toJson()),
     };
@@ -1280,6 +1302,10 @@ function _dependencyChange(path: string, entry: Map<unknown, unknown>): SpecDepe
     neededByStages: _strs(neededBy.get('stages')),
     byContract: _str(neededBy.get('byContract')),
     byImplementation: _str(neededBy.get('byImplementation')),
+    state: _str(spec.get('state')),
+    plannedAvailability: _str(spec.get('plannedAvailability')),
+    providerRelease: _str(spec.get('providerRelease')),
+    providerReleaseStatus: _str(spec.get('providerReleaseStatus')),
     changeItems: _strs(spec.get('changeItems')),
     generated,
     entry: copy,
