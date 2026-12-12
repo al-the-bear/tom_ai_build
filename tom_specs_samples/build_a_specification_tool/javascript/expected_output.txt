@@ -20,8 +20,8 @@ THE TWO VERSION STAMPS. They answer different questions and a tool
 that checks one for the other will accept a file it cannot read:
   modelVersion      = 1  — WHICH MODEL this snapshot describes
   metaSchemaVersion = 1  — the FILE FORMAT the snapshot itself is written in
-  modelVersionLabel = 1.23.0+56.619ae0f1
-  generatedAt       = 2026-12-09T13:52:35.657436Z
+  modelVersionLabel = 1.23.3+61.148e2a1d
+  generatedAt       = 2026-12-12T16:54:47.879590Z
 
 A tool reads `metaSchemaVersion` to decide whether it can parse the
 file at all, and `modelVersion` to decide whether the documents it
