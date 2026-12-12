@@ -969,7 +969,8 @@ dart run tom_specs_clitool:tomspecs :spec-dep-update \
 
 The dependency update keeps a release's dependency changes (the `PRM`'s
 `DEPCH`, `tom_specs_release_cycles.md` §RCY-DEP-ENT) level with the todos
-filed for them (§RCY-DEP-BAC, §RCY-DEP-UPD). `tomspecs` writes only the
+filed for them (`tom_specs_release_cycles.md` §RCY-DEP-BAC,
+`tom_specs_release_cycles.md` §RCY-DEP-UPD). `tomspecs` writes only the
 `PRM`; everything on the todo side is a **plan** the extension applies through
 its todo writers, which know ids, locks and events. One run:
 

@@ -37,3 +37,5 @@ phase4_codespecs_run          # a tom_specs_samples directory name; `phase4` rea
                               #   as a todo series and the rest as a slug
 heading6                      # the class of a styled-div heading (DocSpecs
                               #   specification, *Styled-div headings*)
+uamdep110                     # the dependency update's example id stem
+                              #   (<product>dep<version digits>)
