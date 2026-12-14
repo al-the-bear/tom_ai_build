@@ -2,9 +2,11 @@
 
 **Quest:** tom_specs
 **Status:** Complete design specification — the single source for the TomSpecs Editor. Model-driven document editing over the generated Dart SOM API (`tom_som_dart_v0` typed facade over `tom_som_dart_runtime`), Claude Code integration through the Anthropic Agent SDK over the VS Code bridge, projection-root semantics with a pure-projection invariant, and a buildkit-driven cross-platform build.
-**Scope:** A full, Tom Forge–based specification editor with Claude Code integration through the Anthropic Agent SDK.
+**Scope:** A full, Tom Forge–based specification editor with Claude Code integration through the Anthropic Agent SDK, whose document editor is a package of its own (`tom_specs_document_editor`, §4.5, §23) that Webwork uses too.
 
 > This document specifies the **TomSpecs Editor**, the specification-authoring app at `tom_ai/modules_forge/tom_specs_editor`. It is a separate application from `tom_ai/ai_build/tom_specs_reviewer`, the object-model structure reviewer, which has its own specification (`tom_specs_reviewer_specification.md`). The editor carries its own **rendering** of the structure tree and review feature, styled to the Forge shell, over the model *readers* and *display semantics* it shares with the reviewer (requirement *Q1*, §4.4).
+>
+> The **document editor** itself is not part of the application: it is the package `tom_specs_document_editor` (DE1), with no Forge shell in it, which this application hosts in its DocSpecs, CodeSpecs and Implementation applications and Webwork hosts in its Documents and Review areas (webwork D39, `wave1b.spec_review.webwork.md` §14). It is the **full TomSpecs editor**: the review notation (DE3), searches (DE6), collapsing (DE7), reading views (DE8) and links (DE9) are the package's, specified in §23, so both hosts get the same editor.
 
 ---
 
@@ -27,6 +29,7 @@ Objectives (with the originating requirement letters):
 11. **`*.tomspecs.yaml`** save (object model + review, two-pass) and **Markdown import/export** with a parse-rejection protocol and per-/multi-/global-document options (*n, o, Q9, Q10*).
 12. **DocSpecs schema generator** from the object model (*Q8*).
 13. **Cross-platform build script** (Linux/Windows/macOS) that builds the app from scratch (*Q6*).
+14. **The document editor as a package of its own**, `tom_specs_document_editor`, free of the Forge shell and running on desktop, web, iOS and Android, shared by this application and Webwork; the **full TomSpecs editor** in it: every review feature on the YAML form, text search and search by section type and model class, collapsing, reading views that look like the MD Browser, and links with back and forward (DE1–DE10, §4.5, §23).
 
 **No JavaScript placeholders** in this editor (*c*). Non-goals phase 1: own history/memory (SDK-owned, *h*); CodeSpecs/Implementation content; `tom_flutter_ui` migration (phase 2, *l*).
 
@@ -108,6 +111,21 @@ the design *is* and the constraint it answers to. A history-phrasing sweep
 | N12 | The connection is the existing **`@MapsTo` / `@DetailedIn`** links. A **null section is null in the SBP target too** (one shared tree — no divergence). This is only ever a question at the root level; the underlying **invariant** is that **a projection root contains no content that is not also in the Solution Blueprint** — this **must be validated** (added to the `tom_specs_model_rules.md` §10.2 validator). |
 | N13 | `tom_core_agentic` (with the provider abstraction + `tom_vscode_scripting_api` dep) is published and consumed by `tom_brain_*`. The abstraction has **exactly one home** — no copy lives under `tom_brain_*`; the HTTP providers re-export it from `tom_core_agentic`, so no `tom_assistant` consumer pins a `tom_brain` provider class. |
 
+### Document editor package, review, search & reading decisions
+
+| # | Decision |
+| --- | --- |
+| DE1 | The document editor is the package **`tom_specs_document_editor`**, in the `tom_forge` repository (`tom_ai/modules_forge/tom_specs_document_editor`), BSD-3. It depends on `tom_som_dart_runtime`, `tom_som_dart_v0`, `tom_spec_engine` (its memory-free `scripting.dart` door), `tom_md_browser_editor` and Flutter, and takes Forge chrome only through `tom_forge_shared_ui`. It does **not** depend on `tom_forge_ui`, `tom_forge_shell`, `tom_forge_agentic`, the terminal or Forge's editors. It builds for desktop, web, iOS and Android (§4.5). |
+| DE2 | Two hosts use the same package: **`tom_specs_editor`**'s DocSpecs, CodeSpecs and Implementation applications, and **Webwork**'s Documents and Review areas (webwork D39, `wave1b.spec_review.webwork.md` §14, D-D39-12). The package names neither host; what a host adds — its shell, panels, agent, undo bridge and saving — is the host's (§4.5). |
+| DE3 | **Every review feature is read and written through `tom_som_dart_runtime` on the YAML form**: questions with options, answers and proposed answers, comments, inline marks with attribution, tracked changes and their decisions through `SpecReviewAnnotations`, team rounds and consolidation through `mergeReviews`. The package parses no review notation of its own, so it and every other runtime user agree on what a document holds (§23.2). |
+| DE4 | **Track changes is on while reviewing and off for authoring**, with a per-document switch, as webwork D-D39-5 decides for the MD Browser component; a tracked edit is written with `SpecReviewAnnotations.setMarked` under the reviewer's member id (§23.2). |
+| DE5 | A **team round** runs on the round folder the runtime defines (SOM §11.9.8): the package shows a returned copy and the merged document, and decides conflicts and marks through the runtime; creating a round and moving copies are the host's (§23.3). |
+| DE6 | **Search** is the runtime's `SpecQueryEngine`: text (substring or pattern, case-insensitive on request) over values and headlines, by **section type** (section id, exact or prefix), by **model class**, and by kind and empty state, combinable. Results are a list the editor steps through; each hit opens and reveals its section (§23.4). |
+| DE7 | **Collapsing** is per section, per level (*collapse to level n*) and whole (all, none). The collapsed state is UI state, kept with the document's other review/UI state (Q10) and restored on open (§23.4). |
+| DE8 | **Reading views** look like the MD Browser: the document rendered as its rendition, the review notation rendered natively by `tom_md_browser_editor`, with options to hide empty sections, the review annotations, and the secondary kinds of `tomspecs :spec-readable` (provenance, trace, editorial, aside) through the runtime's `SpecStripOptions`. A reading view changes what is shown, never the document (§23.5). |
+| DE9 | **Links:** a link to a place inside the specification (a section id, a document path, an anchor of the rendition) opens in the same editor, with **back and forward** as in the MD Browser; a link to an external Markdown document opens in the **MD Browser component** (`tom_md_browser_editor`); any other link goes to the host to open (§23.6). |
+| DE10 | The package offers the **navigation contract of webwork D39** (`wave1b.spec_review.webwork.md` §3) — *reveal* an item, report the *reading position*, report *changed* — so a host computes its outline and review-item list from the document through the runtime, never from the editor's widgets (§23.7). |
+
 ---
 
 ## 3. Source Material (verified facts the design builds on)
@@ -184,6 +202,7 @@ The SOM language API generator emits a **typed Dart facade** over the object mod
 ### 4.1 Project placement & shared code (Q1, Q2)
 
 - **App:** `tom_ai/modules_forge/tom_specs_editor` (new Flutter Forge app).
+- **Document editor:** the package `tom_ai/modules_forge/tom_specs_document_editor` (DE1), hosted by this app and by Webwork (§4.5).
 - **Generic model/provider API + placeholder engine + agent models:** `tom_core_agentic` (extended — see §4.3).
 - **Agent-SDK transport:** `tom_vscode_scripting_api` (existing `AgentSdkClient`/`VSCodeBridgeClient`/`VSCodeBridgeAgentSdkTransport`).
 - **Reusable agent/chat *UI* → new `tom_ai/modules_forge/tom_forge_agentic`** (D1, N7). This project holds **UI only** — chat composer, prompt queue, prompt trail, agent settings, navigation/mutation tool surface, change-log + three-way review — so every agent/chat-enabled Forge tool renders an identical experience. **All non-UI logic (provider API, models, placeholder engine) lives in `tom_core_agentic`.** `tom_specs_editor` depends on both; the spec-specific document/structure modules stay in `tom_specs_editor`.
@@ -205,7 +224,7 @@ The Agent SDK is wired behind a **generic provider abstraction**, not consumed d
 | Module | Type | Responsibility |
 | --- | --- | --- |
 | `SpecsShellModule` | bootstrap | Registers the 3 `ForgeApplication`s; app switching; common layout skeleton. |
-| `SpecDocumentModule` | editor | Model-driven document editor (Col 1); opens `*.tomspecs.yaml`; compact tree; md/d4rt/dart fields; undo/redo; agent change log. |
+| `SpecDocumentModule` | editor | Hosts the `tom_specs_document_editor` package (§4.5) as a `ForgeEditor` (Col 1): opens `*.tomspecs.yaml`; bridges the package's undo to the Forge protocol (§10), its edit actions and the authorization grade; feeds the agent change log. The compact tree, md/d4rt/dart fields, review, search and reading views are the package's. |
 | `SpecStructureModule` | editor/view | Structure browser + structural review, rendered for the Forge shell over the shared readers and display semantics (Q1, §4.4). |
 | `AgentChatModule` | views+service | **From `tom_forge_agentic`.** Chat composer (bottom), queue (Col 2), trail (Col 3); Agent-SDK client; mirrors Anthropic panel. |
 | `AgentToolsModule` | service | **From `tom_forge_agentic`** (host registers spec-specific tools). Navigation + mutation `SdkMcpTool`s; feeds the change log + three-way review. |
@@ -253,6 +272,57 @@ the screen. A new annotation therefore passes three gates — `kRenderedAnnotati
 the fixture, then **both** trees — and a rendering added to one tree alone fails
 the other app's test rather than accumulating unnoticed.
 
+### 4.5 The document editor package (DE1, DE2)
+
+The model-driven document editor is not part of the Forge application. It is
+the package **`tom_specs_document_editor`**, which this application and Webwork
+both host, so the TomSpecs editor a business reviewer meets in Webwork on a
+phone is the one a specification author uses in Forge on the desktop.
+
+| | |
+| --- | --- |
+| Name and place | `tom_specs_document_editor`, `tom_ai/modules_forge/tom_specs_document_editor` (the `tom_forge` repository), BSD-3 |
+| Depends on | `tom_som_dart_runtime` (the document store, the review notation, search, merge, stripping), `tom_som_dart_v0` (typed edits, §13), `tom_spec_engine` through its memory-free `scripting.dart` door, `tom_md_browser_editor` (rendered Markdown and the review notation, §23.5), the bundled `spec_model.json`, Flutter; Forge chrome only through `tom_forge_shared_ui` |
+| Does not depend on | `tom_forge_ui`, `tom_forge_shell`, `tom_forge_agentic`, `tom_core_agentic`, the terminal, Forge's editors, a webview |
+| Runs on | desktop, web, iOS, Android |
+| Hosts | `tom_specs_editor` (DocSpecs, CodeSpecs, Implementation); Webwork's Documents and Review areas |
+
+**Markdown through the MD Browser component.** The package renders labels,
+values and reading views through `tom_md_browser_editor` (§13, §23.5), not
+through `tom_md_editor`: `tom_md_editor` depends on `tom_forge_core` and so
+would bring Forge's shell into the package, and the MD Browser component
+renders the review notation natively, which the reading views need.
+`tom_md_editor` itself is unchanged and stays with the Forge application's
+own file editors (webwork D39, `wave1b.spec_review.webwork.md` §2.1, D-D39-6).
+
+**What the package holds.** The document controller (`SpecDocumentController`,
+with the storage-path fold of §14 and the undo stack of §10), the compact tree
+and its field editors (§13), the root navigator (§14), the YAML codec and the
+Markdown import/export (§15), and the full editor of §23: review, search,
+collapsing, reading views, links and the navigation contract. Its texts come
+from Tom Core's text resources and its interactive elements are declared for
+authorization, as every component's are; while a host sets it read-only, the
+document takes no edit and only its marks stay decidable (webwork D39, `wave1b.spec_review.webwork.md` §15).
+
+**What stays in the Forge application.** The shell module and the three
+`ForgeApplication`s with their layout (§5); the agent: chat, queue, trail,
+tools, change log and three-way review (§7–§11, from `tom_forge_agentic`); the
+connection to the VS Code server (§6); the custom configuration editors and the
+raw-file editor (§12); the structure browser (§4.4); the DocSpecs schema
+generator (§16) and the build (§17). `SpecDocumentModule` wraps the package's
+editor in a `ForgeEditor` and is the only place that knows both: it bridges the
+package's undo stack to the shell's undo protocol (§10), its actions to the
+editor-action protocol, the user's authorization grade to the package's
+read-only switch, and the agent's §8 tools to the package's controller.
+
+**What Webwork adds.** Its own shell and right panel, its saving through the
+file session, and the Review areas' outline and item list computed through the
+runtime (DE10). Webwork has no agent in the document editor in wave 1b1.
+
+**The boundary is the package's API, not a fork.** Nothing of the document
+editor is copied into a host. A feature either belongs to the package — then
+both hosts have it — or to one host's shell around it.
+
 ---
 
 ## 5. Layout (requirement *e*)
@@ -260,7 +330,7 @@ the other app's test rather than accumulating unnoticed.
 DocSpecs app `ApplicationLayout`:
 
 - **Left panel** — compact **icon rail** opening custom editors into the middle area; optional second tab = document/section explorer with the **root navigator** (§14).
-- **Middle panels** (3 splits): **(1) Document** `SpecDocumentEditor`; **(2) Prompt/Todo Queue** `PromptQueueView`; **(3) Prompt Trail** `PromptTrailView`.
+- **Middle panels** (3 splits): **(1) Document** `SpecDocumentEditor` (the `tom_specs_document_editor` package's editor in a `ForgeEditor`, §4.5); **(2) Prompt/Todo Queue** `PromptQueueView`; **(3) Prompt Trail** `PromptTrailView`.
 - **Bottom panel** — **Chat composer** `ChatComposerView` (profile picker, placeholder-aware input, send/queue, streaming output).
 - **Right panel** (optional) — context tools: validation, outline, **agent change log** (§9), navigation-tool call log.
 
@@ -427,13 +497,13 @@ All four data models first-class (§3.4), persisted as YAML in the spec workspac
 
 ## 13. Document Model, Rendering & Compact Tree (requirements *j*, *k*, *l*, *m*, *d*)
 
-The document editor walks the `SpecClass` graph for the active root and renders each `SpecField` by `kind`.
+The document editor walks the `SpecClass` graph for the active root and renders each `SpecField` by `kind`. Everything in this section is the `tom_specs_document_editor` package's (§4.5), so both hosts render a document the same way.
 
 - **Two access layers.** *Structure* comes from the bundled `spec_model.json` (§3.7): the renderer walks the generic `SpecClass`/`SpecField` graph so it can display every kind uniformly without compile-time knowledge of any class. *Typed programmatic access* to the live document — mutation tools (§8), the connect pass (§15.1), validation — uses the **generated `tom_som_dart_v0` facade over `tom_som_dart_runtime`** (§3.8), whose typed classes read/write through the runtime onto the same underlying tree. The two layers agree because both are generated from `tom_specs_model`; the generic graph drives rendering, the typed facade drives correctness-checked edits.
-- **Generic markdown widget (j):** `SpecMarkdown` wraps `MdPreviewPanel`; used for **every** label and content preview.
+- **Generic markdown widget (j):** `SpecMarkdown` renders **every** label and content preview through `tom_md_browser_editor`'s renderer, so a value's review notation and Markdown look as they do in the MD Browser (§23.5).
 - **Inline Flutter-layout fields (k):** layout-typed `content` renders live via `SourceFlutterD4rt().build<Widget>(source, context)`.
 - **In-document Dart editor (l):** code-typed fields embed `SummaryBackedDartCodeEditor` with **pre-generated, embedded summaries covering `tom_d4rt_flutter`** (B1); phase-2 → `tom_flutter_ui` summaries.
-- **Renderer-only md (m):** `tom_md_editor` supplies the renderer; the document is model-driven, screen scaffolding is Flutter (+ d4rt-flutter for dynamic layout).
+- **Renderer-only md (m):** `tom_md_browser_editor` supplies the renderer; the document is model-driven, screen scaffolding is Flutter (+ d4rt-flutter for dynamic layout).
 - **Value editors keep the value as typed.** A text field shows the stored text — notation and review marks included, as plain characters — and the controller's `typeContent` / `typeFormField` store exactly what is typed; how a value is written into a rendition (a form-table row or a `Field:` paragraph) is the renderer's rule on export. Every value editor is **multi-line**, so a line break typed or already stored is kept (a one-line field filters line breaks out of its input on the first keystroke): prose `content` opens three lines high and scrolls past eight; a `scalar` starts one line high and grows with its value.
 - **A form is one grid.** A `form` is edited as one grid (`_formField`): the label in a fixed-width left column (160 logical pixels), the value in the right one, one row per declared form field in model order. Each value cell starts one line high and grows with its value, so a hard-wrapped or multi-paragraph value is edited in its cell.
 
@@ -539,6 +609,7 @@ The build is driven by the **`buildkit`** tool (N8), which can run **all** build
 3. **1c — Chat suite:** composer, queue, trail, profiles, templates, chat variables, placeholder engine, custom editors w/ raw-file buttons (§11–12).
 4. **1d — Document editor:** model-driven rendering, compact tree, md/d4rt-flutter/dart fields, two-pass YAML save, md import/export + rejection protocol, schema generator, build script (§13–17).
 5. **Phase 2:** `tom_flutter_ui` components; populate CodeSpecs & Implementation apps.
+6. **The document editor package (Webwork wave 1b1):** the document editor taken out of the Forge application into `tom_specs_document_editor` (§4.5), then completed as the full TomSpecs editor (§23).
 
 ---
 
@@ -637,6 +708,11 @@ one.
 ### Stage F — Phase 2 `[2]`
 
 25. **`tom_flutter_ui` components + CodeSpecs / Implementation apps.** Swap phase-2 summaries to `tom_flutter_ui`; populate the two currently-empty applications. **Done:** CodeSpecs and Implementation apps render real content.
+
+### Stage G — The document editor package `[6]`
+
+26. **The document editor taken out (DE1, DE2, §4.5).** Create `tom_specs_document_editor` with the document controller, the compact tree and field editors, the root navigator, the YAML codec and the Markdown import/export; `SpecDocumentModule` hosts it in a `ForgeEditor` with the undo, action and authorization bridges. **Done:** the package depends on none of `tom_forge_ui`, `tom_forge_shell`, `tom_forge_agentic` and the terminal; it builds for desktop, web, iOS and Android; `tom_specs_editor`'s three applications behave as before (goldens, flow tests).
+27. **The full TomSpecs editor (DE3–DE10, §23).** Review notation, track changes, team rounds, the searches, collapsing, reading views, links and the navigation contract, in the package. **Done:** every feature of §23 is tested in the package on a `*.tomspecs.yaml` fixture, and the review operations agree with the runtime's conformance cases for review annotations in the YAML form.
 
 ---
 
@@ -742,3 +818,145 @@ follows, for the reason given. *superseded* — the premise no longer holds.
 | `OE-25` | `tom_flutter_ui` covered by the summary bundle without the editor taking a Dart dependency on it. | shipped |
 | `OE-26` | The phase-2 applications carrying the same 4-region layout as DocSpecs, with each surface stating what it is and when it activates. Hosting the *live* DocSpecs surfaces there was rejected: the agent would edit the DocSpecs document from the wrong app. | shipped — CS-16 follows: live per-phase surfaces, once each app owns a document controller |
 | `OE-27` | Test isolation for the config editors under concurrent runs. | closed — stale premise; the file was isolated from the start and shares no path with any other suite |
+| `OE-28` | The host seam of the `tom_specs_document_editor` package (§4.5): the package's editor wrapped in a `ForgeEditor` by `SpecDocumentModule`, with the undo, editor-action and authorization bridges, and the same editor hosted by Webwork. | open — built by the tom_forge quest |
+| `OE-29` | The review notation in the package (§23.2, §23.3): questions, answers, proposed answers, comments, marks, tracked changes and team-round decisions through `SpecReviewAnnotations` and `mergeReviews`. | open — built by the tom_forge quest |
+| `OE-30` | Search, collapsing and the reading views in the package (§23.4, §23.5): `SpecQueryEngine` behind the search, the collapsed set kept as UI state, the reading-view options over `SpecStripOptions`. | open — built by the tom_forge quest |
+| `OE-31` | Links with back and forward, and external Markdown links handed to `tom_md_browser_editor` (§23.6); the navigation contract a host builds its outline and item list on (§23.7). | open — built by the tom_forge quest |
+
+---
+
+## 23. The Full TomSpecs Editor: Review, Search & Reading (DE3–DE10)
+
+Everything in this section belongs to the `tom_specs_document_editor` package
+(§4.5), so the DocSpecs application and Webwork's Documents and Review areas
+offer it alike. It works **directly on the YAML form** of a document
+(`*.tomspecs.yaml`, `*.docspecs.yaml`): there is no rendition file on disk, and
+the review annotations inside a document's values are read and written through
+`tom_som_dart_runtime` (SOM §11.9).
+
+### 23.1 Two modes over one document
+
+The editor has an **authoring** mode, the compact tree of §13 with every value
+editable, and a **review** mode, in which the document is read in a reading view
+(§23.5) and answered, commented and marked in place. Both work on the same
+controller and the same undo stack; switching never reloads. Track changes
+follows the mode (DE4): on in review, off in authoring, with a per-document
+switch that overrides it.
+
+### 23.2 The review notation (DE3, DE4)
+
+Every review element of SOM §11.9 is shown where it stands in its value and is
+written through `SpecReviewAnnotations`:
+
+- **Questions** (`❓ <id> — <topic>`): the options as choices, the
+  recommended one marked; the **answer** written into the question's answer
+  field (choosing an option writes its letter first); the members' individual
+  answers of a merged team round shown above the team answer.
+- **Proposed answers**: shown under their question with their source, and
+  **accepted** (written as the answer) or **discarded**.
+- **Comments** (`⬆️ C-<n> (author, time)`): added after a chosen paragraph,
+  edited and **resolved**; a new comment gets the next free id.
+- **Inline marks** (insertions, deletions, substitutions, highlights and
+  comments, with their attribution tokens): **accepted** or **rejected** one
+  by one or all under a section, and commented, through the runtime's mark
+  decisions.
+- **Tracked changes**: an edit typed in review mode is written with
+  `setMarked` as a marked change against the value there before, attributed to
+  the reviewer's member id. An edit inside another author's mark becomes a
+  mark of its own beside it, never part of the other author's.
+- **Release change marks** in a release in work are shown with their change
+  items and are not decidable here: they end with the round (`tomspecs
+  :spec-round-end`).
+
+A **review-state badge** next to a section's headline counts its open
+questions, comments and marks (D5), and *next* / *previous* step through them.
+A read-only document keeps its marks decidable and takes nothing typed, so
+nothing is tracked.
+
+### 23.3 Team rounds and consolidation (DE5)
+
+A team round is the round folder of SOM §11.9.8 (`round.yaml`, the base, one
+copy per member, `merged/`). The editor opens a member's copy like any
+document, and opens the merged document with its **conflict blocks** and the
+marks' **authors and votes**; it decides a conflict (an alternative, the base,
+or rewritten text) and the marks through the runtime, and applies the
+decisions at the end of a round with the runtime's
+`SpecReviewAnnotations.removeAllAnnotations`. The merge itself is the runtime's `mergeReviews`. Creating a round,
+handing copies to members and taking them back are the host's: Forge's process
+steps and Webwork's Team Review area (webwork D39, `wave1b.spec_review.webwork.md` §10–§12) both write the same
+round folder.
+
+### 23.4 Search and collapsing (DE6, DE7)
+
+**Search** composes the runtime's `SpecQuery` dimensions over the live
+document through `SpecQueryEngine`:
+
+| Search | What it matches |
+| --- | --- |
+| Text | a substring or a text pattern in values and headlines, case-sensitive or not |
+| Section type | a section id, exact (`FPE`, a list item's own `FPE-ITEM-3`) or as a prefix (`FRE-REQU-`) |
+| Model class | the class a node is (`FeaturePriorityEntry`) |
+| Kind and state | content, form, list item and the other node kinds; empty or filled |
+
+The dimensions combine (AND). The hits form a list the editor steps through;
+each hit expands what hides it, scrolls to its section and highlights the
+match. A search over a projection root searches the shared Solution Blueprint
+content once (§14), not once per route.
+
+**Collapsing** works per section (its chevron), per level (*collapse to level
+n*: every section deeper than *n* shows its headline only) and on the whole
+document (*collapse all*, *expand all*). A collapsed section shows its headline,
+its review-state badge and how many filled children it hides. The collapsed set
+is UI state, saved with the document's other review/UI state (Q10) and restored
+when the document is opened again; it never changes the document.
+
+### 23.5 Reading views (DE8)
+
+A **reading view** shows the document as its rendition reads, so it looks
+closely like the same document in the MD Browser: headings with their
+numbering, form tables, lists, Markdown values rendered through
+`tom_md_browser_editor` with mermaid and math, and the review notation rendered
+natively (question blocks with their answer fields, comment paragraphs, marks
+with their authors). Answering, commenting and deciding marks work in the
+reading view; authoring values works in the authoring mode.
+
+The **options** of a reading view choose what is shown, never what is stored:
+
+- **Empty sections** hidden or shown as their chips.
+- **Review annotations** shown, or the document read as if every mark were
+  accepted and every comment and question removed.
+- **Secondary prose** — the kinds `tomspecs :spec-readable` strips
+  (provenance, trace, editorial, aside) — shown, unmarked or hidden, through
+  the runtime's `SpecStripOptions`.
+- **Width** (a reading column or the panel's width) and the **font size**.
+
+The options are remembered per document and per host.
+
+### 23.6 Links and navigation (DE9)
+
+- **A link inside the specification** — a section id, a document path, or an
+  anchor of the rendition — opens in the same editor: the target's root is
+  selected, its section expanded and revealed. Each jump is an entry of the
+  editor's **history**, and **back** and **forward** move through it as in the
+  MD Browser (buttons and the platform's back gesture or keys).
+- **A link to an external Markdown document** (a relative or absolute path to a
+  `*.md` file outside the specification) opens in the **MD Browser
+  component**, `tom_md_browser_editor`, in the host's window or panel for it.
+- **Any other link** (a web address, a file of another kind) is handed to the
+  host, which opens it as it opens links.
+
+### 23.7 What a host gets (DE10)
+
+The package exposes, on its API and naming no host:
+
+- **reveal** an item (a section, a question, a comment, a mark, a conflict
+  block, addressed by its path and the runtime's position in the value);
+- the **reading position** (the section in view), reported as it changes;
+- **changed**, reported after every edit and decision.
+
+A host's outline and review-item list are computed from the document through
+the runtime, so they agree with what the editor shows without reading its
+widgets (webwork D39, `wave1b.spec_review.webwork.md` §3). Quick actions from a host's item list — accept or
+reject a mark, resolve a comment, accept or discard a proposed answer — go
+through the same runtime decisions as in the editor, and the editor reports
+*changed* after them like after any edit.
