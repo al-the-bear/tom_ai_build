@@ -197,6 +197,8 @@ void main() {
     expect(s.state, BundleState.stale);
     expect(s.changedFiles, ['tom_som_dart_runtime/lib/r.dart']);
     expect(s.repack, binaryRepackCommand);
+    // The repack builds the committed HEAD, never the working tree.
+    expect(binaryRepackCommand, 'npm run codespecs:build -- --from-head');
     buildBinary(head);
     expect(status('tomspecs darwin-arm64').state, BundleState.fresh);
     buildBinary(head, dirty: true);

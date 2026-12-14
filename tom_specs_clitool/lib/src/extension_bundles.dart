@@ -17,8 +17,9 @@
 ///   script from five ai_build files. Compared byte for byte with the file at
 ///   HEAD.
 /// * **The `tomspecs` binary** — `bin/<platform>/tomspecs`, compiled by
-///   `npm run codespecs:build`, whose stamp `tomspecs.build.json` records the
-///   ai_build commit (`clitool.head`) and whether its sources were dirty.
+///   `npm run codespecs:build` (`-- --from-head` builds the committed HEAD),
+///   whose stamp `tomspecs.build.json` records the ai_build commit
+///   (`clitool.head`) and whether its sources were dirty.
 ///   Stale when a file it is built from changed between that commit and HEAD:
 ///   the clitool's `lib/**.dart`, `bin/tomspecs.dart`, `pubspec.yaml`,
 ///   `pubspec_overrides.yaml`, and `lib/**.dart` and `pubspec.yaml` of every
@@ -150,7 +151,7 @@ const resourcesRepackCommand =
     'node scripts/build-som-packages.cjs --catalog-only --from-head';
 
 /// The repack command of the `tomspecs` binary.
-const binaryRepackCommand = 'npm run codespecs:build';
+const binaryRepackCommand = 'npm run codespecs:build -- --from-head';
 
 /// Compares the extension at [extension] with ai_build at [aiBuild] (a git
 /// checkout of its own). Throws [StateError] when [aiBuild] has no HEAD.
