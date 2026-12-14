@@ -1328,6 +1328,96 @@ function testReviewMerge(model: SpecModel): void {
   }
 }
 
+// One `review_form_cases.json` case, run like Dart's `_runReviewFormCase`:
+// the ops run once on the document read from the YAML form of `state` and
+// once on the document read from its Markdown rendition; `sameAsMarkdown`
+// says the two gave the same results and renditions equal byte for byte. A
+// team-round case merges copies built in either form.
+function _runReviewFormCase(model: SpecModel, tree: SomMetaTree, c: any): any {
+  const root = model.roots[0];
+  const stateDoc = (): SpecDocument => _documentFromState(JSON.parse(JSON.stringify(c.state)));
+  const yamlOf = (d: SpecDocument): string => yamlEncode(d, tree, _MODEL_VERSION);
+  const renditionOf = (d: SpecDocument): string => new SpecDocumentMarkdown(model, d).exportRoot(root);
+  const fromYaml = (d: SpecDocument): SpecDocument => yamlDecode(yamlOf(d), tree).document;
+  const fromRendition = (d: SpecDocument): SpecDocument => {
+    const r = SpecDocument.fromMarkdown(renditionOf(d), model);
+    if (r.rejections.length > 0) throw new Error('the fixture does not read back from its rendition');
+    return r.document;
+  };
+  const apply = (d: SpecDocument, ops: any[]): unknown[] => {
+    const api = new SpecReviewAnnotations(d, { qualifier: null, clock: () => _CORPUS_NOW });
+    const out: unknown[] = [];
+    for (const op of ops) {
+      if (op.op === 'setContent') {
+        d.setContent(op.path, op.text);
+        out.push(null);
+        continue;
+      }
+      if (op.op === 'setFormField') {
+        d.setFormField(op.path, op.field, op.text);
+        out.push(null);
+        continue;
+      }
+      try {
+        const r = _runAnnotationOp(model, tree, d, api, op, { team: false });
+        out.push(r === undefined ? null : JSON.parse(JSON.stringify(r)));
+      } catch (e) {
+        if (!(e instanceof SpecReviewAnnotationError)) throw e;
+        out.push({ error: true });
+      }
+    }
+    return out;
+  };
+  if (c.copies === undefined) {
+    const y = fromYaml(stateDoc());
+    const m = fromRendition(stateDoc());
+    const ry = apply(y, c.ops);
+    const rm = apply(m, c.ops);
+    const rendition = renditionOf(fromYaml(y));
+    return {
+      results: ry,
+      yaml: yamlOf(y),
+      rendition,
+      sameAsMarkdown: JSON.stringify(ry) === JSON.stringify(rm) && rendition === renditionOf(m),
+    };
+  }
+  const options = { team: c.team, date: '2026-11-07', author: 'alice', model };
+  const merge = (read: (d: SpecDocument) => SpecDocument) => {
+    const base = read(stateDoc());
+    const copies = (c.copies as any[]).map((x) => {
+      const d = read(stateDoc());
+      apply(d, x.ops);
+      // A returned copy arrives as a file in its own form.
+      return { memberId: x.memberId, displayName: x.displayName, role: x.role, document: read(d) };
+    });
+    const r = mergeReviews(base, copies, options as any);
+    return { rendition: renditionOf(r.merged), yaml: yamlOf(r.merged), report: r.report.toJson() };
+  };
+  const y = merge(fromYaml);
+  const m = merge(fromRendition);
+  return {
+    yaml: y.yaml,
+    rendition: y.rendition,
+    report: y.report,
+    sameAsMarkdown: y.rendition === m.rendition && JSON.stringify(y.report) === JSON.stringify(m.report),
+  };
+}
+
+// Review annotations in the YAML form behave as in the Markdown rendition
+// (SOM §11.9, §12): `review_form_cases.json`.
+function testReviewForm(model: SpecModel, tree: SomMetaTree): void {
+  for (const c of _readJson('review_form_cases.json').cases as any[]) {
+    const name = `reviewForm[${c.name}]`;
+    try {
+      const got = JSON.parse(JSON.stringify(_runReviewFormCase(model, tree, c)));
+      _check(`${name} sameAsMarkdown`, got.sameAsMarkdown === true, 'the YAML and Markdown forms differ');
+      _check(name, _deepEqual(got, c.expect), _jsonMismatch(got, c.expect));
+    } catch (e) {
+      _check(name, false, `threw ${String(e)}`);
+    }
+  }
+}
+
 // Accepting and rejecting inline marks (SOM §11.9.3): the text table pins
 // `applyInlineMarksText`, the scripted cases run like `annotation_cases.json`.
 function testInlineMarks(model: SpecModel, tree: SomMetaTree): void {
@@ -4529,6 +4619,7 @@ export function main(): number {
   testStripMergeCases(model);
   testTeamAnnotations(model, tree);
   testReviewMerge(model);
+  testReviewForm(model, tree);
   testInlineMarks(model, tree);
   testChangeMarks(model, tree);
   testAnswers(model);

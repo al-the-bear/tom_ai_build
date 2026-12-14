@@ -32,8 +32,8 @@
 #             replay_cases.json, sync_check_cases.json,
 #             consolidate_cases.json, major_baseline_cases.json,
 #             release_views_cases.json, defect_criteria_cases.json,
-#             dep_check_cases.json, dep_update_cases.json and
-#             candidates_sync_cases.json →
+#             dep_check_cases.json, dep_update_cases.json,
+#             candidates_sync_cases.json and review_form_cases.json →
 #             dart_runtime typescript_runtime).
 #
 # Example — the editor tier's integral-double rule (`2.0`, never `2`), the one
@@ -82,7 +82,10 @@ fi
 #   release_views_cases.json and defect_criteria_cases.json likewise, until
 #   14_rcy3_alfj-round-end-section-history-diff-merge; dep_check_cases.json
 #   and dep_update_cases.json until
-#   14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+#   14_rcy4_alkt-dependency-double-check-other-seven-runtimes;
+#   candidates_sync_cases.json until
+#   14_rcy4c_allu-candidates-sync-other-seven-runtimes; review_form_cases.json
+#   until 14_rcy5_alnr-review-form-cases-other-seven-runtimes.
 partial_suites() {
   case "$(basename "$1")" in
     embedded_cases.json) echo "dart_runtime typescript_runtime" ;;
@@ -107,6 +110,7 @@ partial_suites() {
     dep_check_cases.json) echo "dart_runtime typescript_runtime" ;;
     dep_update_cases.json) echo "dart_runtime typescript_runtime" ;;
     candidates_sync_cases.json) echo "dart_runtime typescript_runtime" ;;
+    review_form_cases.json) echo "dart_runtime typescript_runtime" ;;
     *) echo "" ;;
   esac
 }

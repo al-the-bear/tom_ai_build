@@ -117,6 +117,7 @@ void main() {
   final inlineMarkCases = _inlineMarkCases(model, tree);
   final changeMarkCases = _changeMarkCases(model, tree);
   final answerCases = _answerCases(model);
+  final reviewFormCases = _reviewFormCases(model, tree);
 
   setUpAll(() {
     if (!update) return;
@@ -173,6 +174,7 @@ void main() {
     write('inline_mark_cases.json', '${enc.convert(inlineMarkCases)}\n');
     write('change_mark_cases.json', '${enc.convert(changeMarkCases)}\n');
     write('answer_cases.json', '${enc.convert(answerCases)}\n');
+    write('review_form_cases.json', '${enc.convert(reviewFormCases)}\n');
   });
 
   String read(String name) =>
@@ -1532,6 +1534,27 @@ void main() {
   });
 
   // Read, not generated: these two files are not written by UPDATE_CORPUS.
+  // The review notation in the YAML form behaves as in the Markdown rendition:
+  // every operation, and a team round's merge, gives the same rendition
+  // whichever form it ran on (SOM §11.9, §12).
+  group(
+    'review_form_cases.json (review in the YAML form and the rendition)',
+    () {
+      final table = update
+          ? reviewFormCases
+          : jsonDecode(read('review_form_cases.json')) as Map<String, dynamic>;
+      for (final c in (table['cases'] as List).cast<Map<String, dynamic>>()) {
+        test('review form: ${c['name']}', () {
+          final got =
+              jsonDecode(jsonEncode(_runReviewFormCase(model, tree, c)))
+                  as Map<String, dynamic>;
+          expect(got['sameAsMarkdown'], isTrue, reason: 'YAML and Markdown');
+          expect(got, c['expect']);
+        });
+      }
+    },
+  );
+
   group('team_annotation_cases.json (team reviews, SOM §11.9.8)', () {
     final table =
         jsonDecode(read('team_annotation_cases.json')) as Map<String, dynamic>;
@@ -12370,16 +12393,38 @@ Map<String, Object?> _runAnnotationCase(
 }) {
   final doc = SpecDocument()
     ..loadJson(jsonDecode(jsonEncode(c['state'])) as Map<String, dynamic>);
-  // A fixed clock, so a write's change time (SOM §11.9.10) is the same in
-  // every runtime: the case's `now`, else the corpus default.
-  final now = c['now'] as String? ?? _corpusNow;
+  final results = _applyAnnotationOps(
+    model,
+    tree,
+    doc,
+    (c['ops'] as List).cast<Map<String, dynamic>>(),
+    // A fixed clock, so a write's change time (SOM §11.9.10) is the same in
+    // every runtime: the case's `now`, else the corpus default.
+    now: c['now'] as String? ?? _corpusNow,
+    qualifier: c['qualifier'] as String?,
+    team: team,
+  );
+  return {'results': results, 'state': doc.toJson()};
+}
+
+/// Runs the annotation [ops] in order on [doc]: one result per op, an op that
+/// fails answering `{error: true}` and changing nothing.
+List<Object?> _applyAnnotationOps(
+  SpecModel model,
+  SomMetaTree tree,
+  SpecDocument doc,
+  List<Map<String, dynamic>> ops, {
+  required String now,
+  String? qualifier,
+  bool team = false,
+}) {
   final api = SpecReviewAnnotations(
     doc,
-    qualifier: c['qualifier'] as String?,
+    qualifier: qualifier,
     clock: () => now,
   );
   final results = <Object?>[];
-  for (final op in (c['ops'] as List).cast<Map<String, dynamic>>()) {
+  for (final op in ops) {
     try {
       results.add(switch (op['op'] as String) {
         'list' => [for (final a in api.list()) a.toJson(team: team)],
@@ -12553,7 +12598,7 @@ Map<String, Object?> _runAnnotationCase(
       results.add({'error': true});
     }
   }
-  return {'results': results, 'state': doc.toJson()};
+  return results;
 }
 
 /// The typed reading of the value at `path` / `field`: an enum by its name,
@@ -13477,3 +13522,304 @@ Map<String, Object?> _runAnswerCase(SpecModel model, Map<String, dynamic> c) {
 
 bool _listEquals(Object? a, List<String> b) =>
     a is List && a.length == b.length && a.every(b.contains);
+
+// ---------------------------------------------------------------------------
+// review_form_cases.json — review annotations in the YAML form behave exactly
+// as in the Markdown rendition (SOM §11.9, §12): each case runs its
+// operations once on the document read from its YAML form and once on the
+// document read from its Markdown rendition, and the two renditions of the
+// result must be equal byte for byte; a team round merges YAML copies and
+// Markdown copies of one base the same way.
+// ---------------------------------------------------------------------------
+
+/// The fixture every case starts from: a summary with a question, comments,
+/// marks with and without attribution tokens, and a form with a marked
+/// field.
+const Map<String, Object?> _reviewFormFixture = {
+  'content': {
+    'DEMO/SUM':
+        'Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity'
+        '{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\n'
+        'A {-- very --} long line, {== this ==}{>> unclear <<}'
+        '{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n'
+        '> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for '
+        'kiosks.\n\n'
+        '> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n'
+        '> - (a) kiosk only\n'
+        '> - (b) every device\n'
+        '>\n'
+        '> *Recommendation:* (a).\n'
+        '>\n'
+        '> **Answer:**\n\n'
+        'Last paragraph.',
+    'DEMO/MIX/tail': 'Tail text.',
+  },
+  'forms': {
+    'DEMO/DET': {'owner': 'Bob {++ Smith ++}', 'contact': 'bob@example.com'},
+  },
+};
+
+Map<String, dynamic> _reviewFormCases(SpecModel model, SomMetaTree tree) {
+  Map<String, Object?> one(String name, List<Map<String, Object?>> ops) => {
+    'name': name,
+    'state': _reviewFormFixture,
+    'ops': ops,
+  };
+  final cases = <Map<String, Object?>>[
+    one('a question answered', [
+      {'op': 'setAnswer', 'id': 'BQ-90', 'answer': '(a) only the kiosks'},
+      {'op': 'counts'},
+    ]),
+    one('a comment added', [
+      {
+        'op': 'insertComment',
+        'path': 'DEMO/SUM',
+        'afterParagraph': 0,
+        'text': 'Why 15?',
+        'author': 'Bea',
+      },
+      {'op': 'list'},
+    ]),
+    one('an inline mark accepted', [
+      {'op': 'applyMark', 'path': 'DEMO/SUM', 'index': 0, 'accept': true},
+      {'op': 'listMarks'},
+    ]),
+    one('an inline mark rejected', [
+      {'op': 'applyMark', 'path': 'DEMO/SUM', 'index': 2, 'accept': false},
+      {'op': 'listMarks'},
+    ]),
+    one('a mark in a form field accepted', [
+      {
+        'op': 'applyMark',
+        'path': 'DEMO/DET',
+        'field': 'owner',
+        'index': 0,
+        'accept': true,
+      },
+    ]),
+    one('a commented highlight with its attribution token', [
+      {'op': 'listMarks', 'path': 'DEMO/SUM'},
+      {'op': 'applyMark', 'path': 'DEMO/SUM', 'index': 3, 'accept': true},
+      {'op': 'listMarks', 'path': 'DEMO/SUM'},
+    ]),
+    one('a tracked change written with setMarked', [
+      {
+        'op': 'setMarked',
+        'path': 'DEMO/MIX/tail',
+        'text': 'Tail text, shortened.',
+        'author': 'carol',
+      },
+      {
+        'op': 'setMarked',
+        'path': 'DEMO/DET',
+        'field': 'contact',
+        'text': 'bob.smith@example.com',
+        'author': 'carol',
+      },
+      {'op': 'listMarks'},
+    ]),
+    {
+      'name': 'a team round of two members and a guest',
+      'state': _reviewFormFixture,
+      'team': [
+        {'memberId': 'alice', 'displayName': 'Alice', 'role': 'owner'},
+        {'memberId': 'bob', 'displayName': 'Bob', 'role': 'reviewer'},
+      ],
+      'copies': [
+        {
+          'memberId': 'alice',
+          'displayName': 'Alice',
+          'role': 'owner',
+          'ops': [
+            {
+              'op': 'setContent',
+              'path': 'DEMO/MIX/tail',
+              'text': 'Tail text, shortened.',
+            },
+            {'op': 'setAnswer', 'id': 'BQ-90', 'answer': '(a)'},
+          ],
+        },
+        {
+          'memberId': 'bob',
+          'displayName': 'Bob',
+          'role': 'reviewer',
+          'ops': [
+            {'op': 'setAnswer', 'id': 'BQ-90', 'answer': '(b)'},
+            {
+              'op': 'insertComment',
+              'path': 'DEMO/SUM',
+              'afterParagraph': 0,
+              'text': 'Kiosks need longer.',
+              'author': 'Bob',
+            },
+          ],
+        },
+        {
+          'memberId': 'gus',
+          'displayName': 'Gus',
+          'role': 'guest reviewer',
+          'ops': [
+            {
+              'op': 'setFormField',
+              'path': 'DEMO/DET',
+              'field': 'contact',
+              'text': 'b.smith@example.com',
+            },
+          ],
+        },
+      ],
+    },
+  ];
+  return {
+    'description':
+        'Review annotations in the YAML form behave exactly as in the '
+        'Markdown rendition (SOM §11.9, §12; webwork D39 §14). Each case runs '
+        'its ops once on the document read from the YAML form of `state` and '
+        'once on the document read from its Markdown rendition; `expect` is '
+        'the YAML side: the op results, the YAML form and the rendition of '
+        'the result, and `sameAsMarkdown` (the Markdown side gave the same '
+        'results and a rendition equal byte for byte). A team-round case '
+        'builds each copy by applying its ops to the base in either form, '
+        'merges the copies (the runtime\'s review merge, SOM §11.9.9; the '
+        'demo model, date 2026-11-07, '
+        'author alice) and compares the merged documents\' renditions and '
+        'the merge reports. The clock of every write is '
+        '2026-11-07T14:05+01:00.',
+    'cases': [
+      for (final c in cases)
+        {
+          ...c,
+          'expect': jsonDecode(
+            jsonEncode(
+              _runReviewFormCase(
+                model,
+                tree,
+                jsonDecode(jsonEncode(c)) as Map<String, dynamic>,
+              ),
+            ),
+          ),
+        },
+    ],
+  };
+}
+
+/// Runs one `review_form_cases.json` case on both forms; the expect form.
+Map<String, Object?> _runReviewFormCase(
+  SpecModel model,
+  SomMetaTree tree,
+  Map<String, dynamic> c,
+) {
+  final root = model.roots.first;
+  SpecDocument stateDoc() =>
+      SpecDocument()
+        ..loadJson(jsonDecode(jsonEncode(c['state'])) as Map<String, dynamic>);
+  String yamlOf(SpecDocument d) =>
+      SpecDocumentYaml.encode(document: d, tree: tree, modelVersion: '1.0');
+  String renditionOf(SpecDocument d) =>
+      SpecDocumentMarkdown(model, d).exportRoot(root);
+  SpecDocument fromYaml(SpecDocument d) =>
+      SpecDocumentYaml.decode(yamlOf(d), tree).document;
+  SpecDocument fromRendition(SpecDocument d) {
+    final r = SpecDocument.fromMarkdown(renditionOf(d), model);
+    if (r.rejections.isNotEmpty) {
+      throw StateError('the fixture does not read back from its rendition');
+    }
+    return r.document;
+  }
+
+  List<Object?> apply(SpecDocument d, List ops) {
+    // The edits a reviewer types into a copy, beside the annotation ops.
+    final annotation = <Map<String, dynamic>>[];
+    final out = <Object?>[];
+    void flush() {
+      if (annotation.isEmpty) return;
+      out.addAll(
+        _applyAnnotationOps(model, tree, d, annotation, now: _corpusNow),
+      );
+      annotation.clear();
+    }
+
+    for (final op in ops.cast<Map<String, dynamic>>()) {
+      switch (op['op']) {
+        case 'setContent':
+          flush();
+          d.setContent(op['path'] as String, op['text'] as String);
+          out.add(null);
+        case 'setFormField':
+          flush();
+          d.setFormField(
+            op['path'] as String,
+            op['field'] as String,
+            op['text'] as String,
+          );
+          out.add(null);
+        default:
+          annotation.add(op);
+      }
+    }
+    flush();
+    return out;
+  }
+
+  final copies = c['copies'] as List?;
+  if (copies == null) {
+    final y = fromYaml(stateDoc());
+    final m = fromRendition(stateDoc());
+    final ry = apply(y, c['ops'] as List);
+    final rm = apply(m, c['ops'] as List);
+    final rendition = renditionOf(fromYaml(y));
+    return {
+      'results': ry,
+      'yaml': yamlOf(y),
+      'rendition': rendition,
+      'sameAsMarkdown':
+          jsonEncode(ry) == jsonEncode(rm) && rendition == renditionOf(m),
+    };
+  }
+
+  final options = SpecReviewMergeOptions(
+    team: [
+      for (final t in (c['team'] as List).cast<Map<String, dynamic>>())
+        SpecReviewMember.fromJson(t),
+    ],
+    date: '2026-11-07',
+    author: 'alice',
+    model: model,
+  );
+  ({String rendition, String yaml, Map<String, Object?> report}) merge(
+    SpecDocument Function(SpecDocument) read,
+  ) {
+    final base = read(stateDoc());
+    final reviewed = [
+      for (final x in copies.cast<Map<String, dynamic>>())
+        SpecReviewedCopy(
+          memberId: x['memberId'] as String,
+          displayName: x['displayName'] as String,
+          role: x['role'] as String,
+          document: () {
+            final d = read(stateDoc());
+            apply(d, x['ops'] as List);
+            // A returned copy arrives as a file in its own form.
+            return read(d);
+          }(),
+        ),
+    ];
+    final r = mergeReviews(base, reviewed, options);
+    return (
+      rendition: renditionOf(r.merged),
+      yaml: yamlOf(r.merged),
+      report: r.report.toJson(),
+    );
+  }
+
+  final y = merge(fromYaml);
+  final m = merge(fromRendition);
+  return {
+    'yaml': y.yaml,
+    'rendition': y.rendition,
+    'report': y.report,
+    'sameAsMarkdown':
+        y.rendition == m.rendition &&
+        jsonEncode(y.report) == jsonEncode(m.report),
+  };
+}

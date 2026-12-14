@@ -1896,6 +1896,43 @@ cancel, `F` finding). Fields are separated by a tab.
 `tom_som_dart_runtime`) rewrites the model, the documents, the table and the
 Dart log.
 
+##### …and the review notation in the YAML form — Dart and TypeScript
+
+[`corpus/review_form_cases.json`](corpus/review_form_cases.json) proves that
+review annotations in a document's YAML form behave exactly as in its Markdown
+rendition (SOM §11.9, §12), which a host that reviews `*.tomspecs.yaml`
+directly relies on (the webwork quest's D39,
+`wave1b.spec_review.webwork.md` §14). Each case starts from one
+fixture of the demo model (`model.meta.json`): a summary with a question, a
+comment, marks with and without attribution tokens, and a form field with a
+mark. It runs its operations twice — on the document read from the fixture's
+YAML form and on the document read from its Markdown rendition — and the
+renditions of the two results must be **equal byte for byte**, the operations'
+results equal too. The cases: a question answered; a comment added; an inline
+mark accepted and one rejected; a mark in a form field accepted; a commented
+highlight decided with its attribution token; a tracked change written with
+`setMarked` in a value and in a form field. A **team round** case builds each
+copy (two team members and a guest) by applying the member's edits to the base
+in either form, reads the copy back in that form as a returned file, merges the
+copies with the runtime's review merge (SOM §11.9.9), and compares the merged
+documents' renditions and the merge reports. The demo model has no review team,
+so the guest question is reported and not written into the document, the same
+in both forms.
+
+<!-- markdownlint-disable MD013 -->
+| Inputs | `expect` |
+| ------ | -------- |
+| `state` (the fixture); `ops` (the annotation ops of `annotation_cases.json`, plus `setContent` and `setFormField` for a reviewer's plain edits); a team round: `team` and `copies` [{memberId, displayName, role, ops}] | `results` (the ops' results), or `report` (the merge report); `yaml` (the YAML form of the result); `rendition` (its Markdown rendition); `sameAsMarkdown` (the Markdown side gave the same) |
+<!-- markdownlint-enable MD013 -->
+
+The Dart reference writes the file (`UPDATE_CORPUS=1 dart test
+test/conformance_test.dart` in `tom_som_dart_runtime`); the Dart and
+TypeScript runtimes replay it, each case to its `expect` with `sameAsMarkdown`
+true. The other seven runtimes have every operation it uses and replay it once
+`14_rcy5_alnr-review-form-cases-other-seven-runtimes` adds their case runners;
+[`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in `partial_suites`
+until then.
+
 ##### …and the history reset at a major — Dart and TypeScript
 
 [`corpus/major_baseline_cases.json`](corpus/major_baseline_cases.json) pins
