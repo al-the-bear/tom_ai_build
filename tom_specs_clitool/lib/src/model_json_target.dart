@@ -62,12 +62,13 @@ int? modelMajorOfLabel(String? label) {
 /// slot, so the asset disagreed with its own label about which model it
 /// described and reported a build it had not been generated from.
 enum ModelJsonTarget {
-  /// The spec-authoring app's bundled asset. Refreshed by `tomspecs :editor-build`
-  /// (step 3), so it tracks the same build as the SOM metas and the DocSpecs
-  /// schemas.
+  /// The TomSpecs document editor's bundled asset (the package
+  /// `tom_specs_document_editor`, which the spec-authoring app and Webwork
+  /// host). Refreshed by `tomspecs :editor-build` (step 3), so it tracks the
+  /// same build as the SOM metas and the DocSpecs schemas.
   editor(
     'editor',
-    'tom_ai/modules_forge/tom_specs_editor/assets/spec_model.json',
+    'tom_ai/modules_forge/tom_specs_document_editor/assets/spec_model.json',
   ),
 
   /// The object-model review app's committed snapshot, refreshed periodically.

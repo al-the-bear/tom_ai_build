@@ -187,7 +187,15 @@ Future<void> _mainBuild(List<String> arguments) async {
   // stamps, and naming the target is what stops this build from re-exporting
   // one of them at the other's version.
   _step(3, 'generate spec_model.json (stamped)');
-  final modelJsonOut = p.join(editorDir, 'assets', 'spec_model.json');
+  // The model is bundled by the document editor package beside the app
+  // (`tom_specs_document_editor`, `tom_specs_editor_specification.md` §4.5),
+  // so every host of the editor finds it under the package's asset key.
+  final modelJsonOut = p.join(
+    p.dirname(editorDir),
+    'tom_specs_document_editor',
+    'assets',
+    'spec_model.json',
+  );
   final targetJsonOut = ModelJsonTarget.editor.outputPathIn(container);
   if (p.normalize(modelJsonOut) != targetJsonOut) {
     _fail(
