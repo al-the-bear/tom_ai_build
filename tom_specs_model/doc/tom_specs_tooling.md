@@ -96,11 +96,13 @@ flowchart TB
 | MD Browser | in the extension | Renders documents; answers, comments, marks, Grill me / Explain; Finish review round and gate buttons | today | vscode_extension |
 | Bundled binary | the extension's `bin/<platform>/` | `tomspecs`, compiled from `tom_specs_clitool`: every CLI tool as a command | today | tom_specs, vscode_extension |
 | TomSpecs code stack | `tom_ai/ai_build/` | The model, the nine SOM runtimes, the CLI tools, CodeSpecs, IR Specs, the conformance corpus (§4) | today | tom_specs |
-| `tom_specs_editor` | `tom_ai/modules_forge/tom_specs_editor` | Model-driven authoring of a TomSpecs document; in Webforge an "Open With" choice for `*.tomspecs.yaml` / `*.tomspecs.yaml` | today (authoring) | tom_forge |
+| `tom_specs_editor` | `tom_ai/modules_forge/tom_specs_editor` | Model-driven authoring of a TomSpecs document; in Webforge an "Open With" choice for `*.tomspecs.yaml` | today (authoring) | tom_forge |
+| `tom_specs_document_editor` | `tom_ai/modules_forge/tom_specs_document_editor` | `tom_specs_editor`'s document editor as a package of its own, without the Forge shell: the full TomSpecs editor, with the SOM §11.9 review notation, searches, collapsing and reading views, hosted by `tom_specs_editor` and Webwork on every platform | planned (wave 1b1) | tom_forge |
+| `tom_md_browser_editor` | `tom_ai/modules_forge/tom_md_browser_editor` | The MD Browser as a Dart component (webwork D39's route 2): Markdown with the review notation, decided through the SOM runtime | planned (wave 1b1) | tom_forge |
 | `tom_md_editor` | `tom_ai/modules_forge/tom_md_editor` | Markdown editor with a review engine: marks accepted and rejected, comment blocks, through the SOM runtime | today | tom_forge |
 | Shared AI runtime | planned in `tom_ai/vscode/` | The extension's engine as a runtime of its own; every host attaches to it | planned | ai_runtime |
 | Webforge | `app_webwork/tom_webwork_webforge` | Tom Forge's development shell, one quest application per quest, and Webwork | frame today; quest applications planned | tom_forge, webwork |
-| Webwork | `app_webwork/` | Documents application; the Review area for reviewers of TomSpecs documents | application today; Review area planned | webwork |
+| Webwork | `app_webwork/` | Documents application; the Review and Team Review areas where TomSpecs documents are reviewed and consolidated, also by reviewers without git access | application today; Review areas planned (wave 1b1) | webwork |
 | Runtime remote control | not placed | One view of every runtime on every host, with control | idea | ai_runtime |
 
 ## 3. Today's setup: the VS Code extension carries the process
@@ -229,7 +231,7 @@ sequenceDiagram
   derivation, acceptance against the QAP, release or rollout (§7).
 - **Reviewers without VS Code.** A team review round hands out copies as files
   (`round.yaml` and one copy per member, SOM §11.9.8); the user carries them
-  out and back.
+  out and back. Webwork's Review areas are planned for them (§6.3).
 - **Status across a specification.** The status board of
   `tom_specs_project_flow.md` §PF-ITR-DSQ is `tomspecs :spec-status`
   (`<spec-root>/quality/status.md`, derived each run, never stored); the
@@ -447,22 +449,57 @@ Webforge is Tom Forge with Webwork added, a desktop application:
 Today the quest applications are frames without views; every view is planned
 over the runtime and waits for it.
 
-### 6.3 Webwork
+### 6.3 Webwork's Review: a review host
 
-Webwork is where reviewers of TomSpecs documents review — people who do not
-work in VS Code. The planned **Review area** works over a *set* of documents:
+Webwork is where TomSpecs documents are reviewed and consolidated by people who
+do not work in VS Code — business reviewers among them, who have no git access
+to the repositories the documents live in. The webwork quest's D39
+(`wave1b.spec_review.webwork.md`) specifies two areas, **Review** (the
+reviewer's: the reviews waiting for me, their documents, the outline and the
+review items) and **Team Review** (the coordinator's: review sets, rounds,
+members and their copies, the merged document).
 
-- a shared MD Browser component: the VS Code extension's page, with every VS
-  Code call behind a host interface, so that VS Code, Webwork and others render
-  and decide the same way;
-- **review consolidation** per SOM §11.9.8: send out copies, track returns,
-  merge with authors, votes, individual answers and conflict blocks, decide,
-  apply.
+**Wave 1b1** — what Webwork covers as a review host:
 
-Today Webwork has its own section annotations (not the SOM notation) and, in
-its Markdown view, `tom_md_editor`'s review engine (marks and comments). The
-Review area, the copy exchange and the team definition are planned; standalone
-Webwork has no connection to a quest's process.
+- **Review sets:** a set names the documents reviewed together — files,
+  Webwork documents and sections, TomSpecs documents in YAML or Markdown — with
+  the members and the coordinator.
+- **Rounds** on a reviews folder in the documents' own storage (a local folder
+  or a GitHub repository), one layout shared by the SOM runtime's round
+  operations, the VS Code extension's round tools and Webwork, so a round
+  started in one continues in the other. The earlier round-folder layout of
+  SOM §11.9.8 is read and converted on first use.
+- **Consolidation** per SOM §11.9.8 through `tom_som_dart_runtime`: the
+  returned copies merged with the marks' authors and votes, the members'
+  individual answers and conflict blocks; conflicts decided in the editor; the
+  result applied to the documents.
+- **The MD Browser** for Markdown documents, on two routes that look the same:
+  the extension's page in a webview, and the Dart component
+  `tom_md_browser_editor`, the target on every platform.
+- **TomSpecs documents in YAML** reviewed directly, not through their
+  rendition, in the **full TomSpecs editor** — `tom_specs_document_editor`,
+  `tom_specs_editor`'s document editor taken out of the Forge shell, with the
+  review notation, searches, collapsing and reading views
+  (`tom_specs_editor_specification.md` §4.5, §23).
+- **Copies exchanged as files:** the coordinator exports each member's copy
+  and imports the returned file into the round; a member with access to the
+  storage writes the copy there directly.
+
+**Wave 1b2** adds **copies through messaging** (Webwork's messaging server,
+D40: sent to the members and returned with *Send back*, automatically
+tracked) and *Send by email*, and **the assists** — Grill me, Explain in
+detail, proposed answers — through Webwork's AI on the shared runtime.
+
+**What stays open.** Webwork cannot run the TomSpecs process itself:
+standalone Webwork has no quest integration, so it moves no process step,
+passes no gate and confirms no *Finish review round* for a run. A team review
+started from a `tom_specs` review step (the subprocess
+`team_document_review`) therefore stays the run's: Webwork carries out the
+steps that hand copies out, take them back and merge them, over the same round
+folder, and the run checks, consolidates with the user and hands back. In
+Webforge, a quest process's review documents reach the Review list through
+*Review this*, but the answer still goes back through the quest application.
+Gate decisions by a reviewer remain open (§11).
 
 ### 6.4 `tom_specs_editor`'s place
 
@@ -470,8 +507,15 @@ Webwork has no connection to a quest's process.
 field, its type, its content help and the section it expands, and lets an agent
 edit the model with undo and a change log
 (`tom_specs_editor_specification.md`). In Webforge it is offered through
-"Open With" for TomSpecs documents. It is not the review tool: it does not
-carry the SOM §11.9 review notation, and it runs no process. Its agent is
+"Open With" for TomSpecs documents. Today it does not carry the SOM §11.9
+review notation, and it runs no process.
+
+Its document editor is planned as the package `tom_specs_document_editor`
+(`tom_specs_editor_specification.md` §4.5), outside the Forge shell and on
+every platform, grown into the **full TomSpecs editor** with every review
+feature, searches by text, section type and model class, collapsing, reading
+views and links (`tom_specs_editor_specification.md` §23). `tom_specs_editor`
+and Webwork's Review areas then host the same editor: authoring in Forge, review in either. Its agent is
 planned to move from the VS Code bridge onto the runtime.
 
 ### 6.5 The runtime remote control
@@ -573,7 +617,7 @@ check, refused when the file changed since it was read.
 | TomSpecs documents and renditions | `<spec-root>/…/*.tomspecs.yaml` and `.md` (renamed `*.tomspecs.*` by the reading view) | spec tools, `tom_specs_editor`, the user | every tool |
 | Review annotations | inside the documents (SOM §11.9) | spec tools, MD Browser, `tom_md_editor` | every review surface |
 | Step folders | `<spec-root>/phase<N>_…/<NN_step>/` with `revision.md` (the commit the documents stood at when the step began), `answers.md`, review documents, `consistency.md` — never a copy of the documents | the agent | the user (MD Browser) |
-| Team review rounds | round folder with `round.yaml`, base, a copy per member, `merged/` (SOM §11.9.8) | team-review tools; the members | team-review tools, MD Browser |
+| Team review rounds | round folder with `round.yaml`, base, a copy per member, `merged/` (SOM §11.9.8); Webwork's reviews folder (`review.yaml`, `round-<n>/` with `outbound/`, `returned/`, `consolidated/`), which reads the earlier layout | team-review tools; the members; Webwork's Team Review (planned) | team-review tools, MD Browser; Webwork's Review areas (planned) |
 | Gate checklists, reports, evidence | `<spec-root>/gates/`, `<spec-root>/quality/evidence/gates/` (`tom_specs_gate_checklists.md`) | gate prompts | the user, the next gate, `tomspecs :spec-status` |
 | Status matrix | `<spec-root>/quality/status.md`, derived from the documents, step folders and gate reports | `tomspecs :spec-status` | the user (MD Browser), commit messages (`--summary`) |
 | Process checks data | `<spec-root>/checks/` (`tom_specs_clitool/doc/process_checks.md`) | the project | `tomspecs :spec-*` |
@@ -593,7 +637,7 @@ flowchart LR
   R -->|copy per member| M2["Member B"]
   M1 -->|returned copy| R
   M2 -->|returned copy| R
-  R -->|merge: votes, conflicts, answers| C["consolidate<br/>(MD Browser)"]
+  R -->|merge: votes, conflicts, answers| C["consolidate<br/>(MD Browser or Webwork Team Review)"]
   C -->|decided document + answers| S
 ```
 
@@ -632,14 +676,16 @@ working there; the process no longer depends on it.
 
 ## 11. Open questions
 
-- **Which surface reviewers use, and how copies travel.** Webwork's Review area
-  is planned for desktop, web and phone; the process connection a review round
-  needs exists only in Webforge's desktop quest applications. How review copies
-  go out and come back (shared storage, messaging) is open in the webwork quest.
-- **One review component or several.** The extension's MD Browser, Webforge's
-  planned counterpart, Webwork's planned component and the remote control's
-  planned editor are four plans for one surface; the extracted page with a
-  versioned host protocol could serve all of them.
+- **A review round's process connection outside the quest applications.**
+  Webwork's Review areas (§6.3) carry rounds, copies and consolidation on
+  desktop, web and phone, but they run no process: the steps, gates and
+  *Finish review round* of a `tom_specs` run stay with the run's host.
+- **One review component or several.** Webwork's D39 settles Webwork's side:
+  the extension's page on a webview first, the Dart component
+  `tom_md_browser_editor` as the target, shared with Forge's quest
+  applications and the remote control, and the full TomSpecs editor for
+  TomSpecs YAML. Whether the extension's own MD Browser later moves onto the
+  Dart component is not decided.
 - **Gate decisions by a reviewer who is not the user.** Nothing models who may
   decide a gate, or how a decision reaches a run from outside the host.
 - **A quality dashboard.** The document status board is
