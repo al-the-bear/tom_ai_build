@@ -112,6 +112,14 @@ enum SpecSyncCode {
   /// link's target, a section path's ancestors and every mark, punctuation
   /// and whitespace set aside). Resolved as [sharedValueDiffers].
   sharedValueDiffersInNotation,
+
+  /// Both documents hold a shared text value the Phase 3 document holds, it
+  /// differs in content, and the Blueprint's text says more than the Phase 3
+  /// document's: longer, and not
+  /// contained in it (the rule link rows follow, a leading label up to ` — `
+  /// aside). The Blueprint was likely written after the Phase 3 document, so
+  /// the agent decides; `backfill` never overwrites it.
+  sharedValueBlueprintSaysMore,
 }
 
 /// How a finding of the set is resolved.
@@ -1118,6 +1126,18 @@ class _SetCheck {
     return path;
   }
 
+  /// Whether a value of [spec] is text: a content value or headline (no
+  /// spec), or a form field that is neither a number, a boolean nor an enum.
+  static bool _isText(FormFieldSpec? spec) {
+    if (spec == null) return true;
+    final t = spec.type;
+    return spec.enumValues.isEmpty &&
+        t != 'int' &&
+        t != 'double' &&
+        t != 'num' &&
+        t != 'bool';
+  }
+
   static bool _sameTyped(String a, String b, FormFieldSpec? spec) {
     final t = spec?.type;
     if (t == 'int' || t == 'double' || t == 'num') {
@@ -1801,10 +1821,20 @@ class _SetCheck {
           resolution: SpecSyncResolution.agent,
         );
       } else {
-        final code = _specValueDifference(bValue, dValue);
+        var code = _specValueDifference(bValue, dValue);
+        // Only where backfill would overwrite the Blueprint: a value the
+        // Blueprint holds (heldHere) is the agent's already.
+        if (code == SpecSyncCode.sharedValueDiffers &&
+            !heldHere &&
+            _isText(spec) &&
+            !_coveredBy(bValue, dValue)) {
+          code = SpecSyncCode.sharedValueBlueprintSaysMore;
+        }
         final how = switch (code) {
           SpecSyncCode.sharedValueDiffersInWhitespace => ' in whitespace only',
           SpecSyncCode.sharedValueDiffersInNotation => ' in notation only',
+          SpecSyncCode.sharedValueBlueprintSaysMore =>
+            ', and the text in ${b.name} says more',
           _ => '',
         };
         emit(
@@ -1814,6 +1844,9 @@ class _SetCheck {
           '$what differs$how: "$bValue" in ${b.name}, "$dValue" in ${d.name}'
           '${heldHere ? ' (held in ${b.name})' : ''}',
           heldHere: heldHere,
+          resolution: code == SpecSyncCode.sharedValueBlueprintSaysMore
+              ? SpecSyncResolution.agent
+              : null,
         );
       }
     }

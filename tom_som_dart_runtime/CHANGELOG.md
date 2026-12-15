@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.32.0
+
+- The document set (`tom_specs_model_rules.md` §9.7): a text value the
+  Phase 3 document holds whose Blueprint text says more than the Phase 3
+  document's — longer, and not contained in it, a leading label up to ` — `
+  aside, the link rows' rule — is reported as
+  `SpecSyncCode.sharedValueBlueprintSaysMore` with resolution `agent`, and
+  `backfill` never overwrites it (it is listed under `left`). Numbers,
+  booleans and enums are not text; a value the Blueprint holds (heldHere) is
+  the agent's already. The conformance tiers `document_set_cases.json` and
+  `backfill_cases.json` gain the cases.
+
 ## 1.31.0
 
 - The document set (`tom_specs_model_rules.md` §9.7): a value or an element

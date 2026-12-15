@@ -287,7 +287,8 @@ static void test_helpers(void) {
                                  SPEC_SYNC_CODE_DERIVED_CHANGE_PENDING == 14 &&
                                  SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_WHITESPACE == 15 &&
                                  SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_NOTATION == 16 &&
-                                 SPEC_SYNC_CODE_COUNT == 17,
+                                 SPEC_SYNC_CODE_SHARED_VALUE_BLUEPRINT_SAYS_MORE == 17 &&
+                                 SPEC_SYNC_CODE_COUNT == 18,
         NULL);
   SpecSyncCode code;
   check("helpers.fromName(unknown)", !spec_sync_code_from_name("nope", &code), NULL);

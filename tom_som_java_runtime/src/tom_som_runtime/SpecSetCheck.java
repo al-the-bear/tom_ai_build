@@ -144,6 +144,22 @@ public final class SpecSetCheck {
   }
 
   /** Whether {@code a} and {@code b} are the same value of the field's type. */
+  /**
+   * Whether a value of {@code spec} is text: a content value or headline (no
+   * spec), or a form field that is neither a number, a boolean nor an enum.
+   */
+  static boolean isText(FormFieldSpec spec) {
+    if (spec == null) {
+      return true;
+    }
+    String t = spec.type;
+    return isEmpty(spec.enumValues)
+        && !"int".equals(t)
+        && !"double".equals(t)
+        && !"num".equals(t)
+        && !"bool".equals(t);
+  }
+
   public static boolean sameTyped(String a, String b, FormFieldSpec spec) {
     String t = spec == null || spec.type == null ? "" : spec.type;
     switch (t) {
@@ -1355,17 +1371,30 @@ public final class SpecSetCheck {
               heldHere, fld, null, null, SpecSyncResolution.AGENT);
         } else {
           SpecSyncCode code = valueDifference(bValue, dValue);
+          // Only where backfill would overwrite the Blueprint: a value the
+          // Blueprint holds (heldHere) is the agent's already.
+          if (code == SpecSyncCode.SHARED_VALUE_DIFFERS
+              && !heldHere
+              && isText(spec)
+              && !coveredBy(bValue, dValue)) {
+            code = SpecSyncCode.SHARED_VALUE_BLUEPRINT_SAYS_MORE;
+          }
           String how =
               code == SpecSyncCode.SHARED_VALUE_DIFFERS_IN_WHITESPACE
                   ? " in whitespace only"
-                  : code == SpecSyncCode.SHARED_VALUE_DIFFERS_IN_NOTATION ? " in notation only" : "";
+                  : code == SpecSyncCode.SHARED_VALUE_DIFFERS_IN_NOTATION
+                      ? " in notation only"
+                      : code == SpecSyncCode.SHARED_VALUE_BLUEPRINT_SAYS_MORE
+                          ? ", and the text in " + b.name + " says more"
+                          : "";
           String message =
               what + " differs" + how + ": \"" + bValue + "\" in " + b.name + ", \"" + dValue + "\" in "
                   + d.name;
           if (heldHere) {
             message += " (held in " + b.name + ")";
           }
-          emit(code, k, message, heldHere, fld, null, null, null);
+          emit(code, k, message, heldHere, fld, null, null,
+              code == SpecSyncCode.SHARED_VALUE_BLUEPRINT_SAYS_MORE ? SpecSyncResolution.AGENT : null);
         }
       }
     }

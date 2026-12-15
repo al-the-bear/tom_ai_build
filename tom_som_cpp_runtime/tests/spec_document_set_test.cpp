@@ -194,7 +194,7 @@ void testHelpers() {
   check("helpers.notPending", !som::specSetIsPending("a b"));
   check("helpers.codeOrder",
         som::specSyncCodes().front() == som::SpecSyncCode::SharedValueDiffers &&
-            som::specSyncCodes().back() == som::SpecSyncCode::SharedValueDiffersInNotation &&
+            som::specSyncCodes().back() == som::SpecSyncCode::SharedValueBlueprintSaysMore &&
             som::specSyncCodes().size() == som::kSpecSyncCodeCount);
   check("helpers.fromName(unknown)", !som::specSyncCodeFromName("nope"));
   check("helpers.fromName",

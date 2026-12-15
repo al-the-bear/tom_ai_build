@@ -153,7 +153,11 @@
 ///   notation only — a link for a plain id and trace citations for a
 ///   parenthesised run, the legacy provenance note and a section path for
 ///   their notation (`sharedValueDiffersInNotation`) — and one whose words
-///   differ behind a link (`sharedValueDiffers`), all three `backfill`.
+///   differ behind a link (`sharedValueDiffers`), all three `backfill`; a
+///   text value whose Blueprint text says more than Detail's — longer, and
+///   not contained in it — the agent's (`sharedValueBlueprintSaysMore`),
+///   while the enum status `approved` against `done` stays
+///   `sharedValueDiffers`.
 ///   Correct.
 /// * **elements** — a requirement only in Detail (`sharedElementMissing`,
 ///   the Blueprint side the list it goes in), with Detail's own count and
@@ -257,6 +261,9 @@
 ///   after REQ-EXPORT (its preceding neighbour in Detail), its headline,
 ///   status and description carried and its detailOnly rationale not, the
 ///   derived total moving to 4. Correct.
+/// * **the Blueprint says more** — a text value whose Blueprint text is
+///   longer and not contained in Detail's: left for the agent (`agent`),
+///   nothing written. Correct.
 /// * **only in the Blueprint** — a value only the Blueprint
 ///   fills, a key row only in the Blueprint and an id only the Blueprint names
 ///   in the subset `relatedScreens`: left for the agent (`agent`), nothing
@@ -2801,6 +2808,16 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
         'cleanAfter',
       ], (d) => d['blueprint']!.setFormField('$_rb/REQD', 'description', '')),
       kase(
+        'a text value whose Blueprint text says more is left for the agent, '
+        'never overwritten',
+        ['agent', 'nothing'],
+        (d) => d['blueprint']!.setFormField(
+          '$_rb/REQC',
+          'constraints',
+          'Bounded by REQ-PURGE; an import waits for a running purge.',
+        ),
+      ),
+      kase(
         'a value only the Blueprint fills is left for the agent, never cleared',
         ['agent', 'nothing'],
         (d) => d['detail']!.setFormField('$_det-3/REQD', 'description', ''),
@@ -3763,6 +3780,16 @@ Map<String, Object?> buildDocumentSetCases(Map<String, dynamic> meta) {
             'Bounded by [REQ-PURGE](#REQ-PURGE).\n\n(<~ iterations/notes.md)',
           );
         },
+      ),
+      report(
+        'a text value whose Blueprint text says more than the Phase 3 text '
+        '(longer, and not contained in it): the agent decides',
+        ['sharedValueBlueprintSaysMore', 'agent'],
+        (d) => d['blueprint']!.setFormField(
+          '$_rb/REQC',
+          'constraints',
+          'Bounded by REQ-PURGE; an import waits for a running purge.',
+        ),
       ),
       report(
         'a value whose words differ is content, whatever its notation',

@@ -142,11 +142,17 @@ pub enum SpecSyncCode {
     /// punctuation and whitespace set aside). Resolved as
     /// `sharedValueDiffers`.
     SharedValueDiffersInNotation,
+    /// Both documents hold a shared text value the Phase 3 document holds, it
+    /// differs in content, and the Blueprint's text says more than the Phase 3
+    /// document's: longer, and not contained in it (the rule link rows follow,
+    /// a leading label up to ` — ` aside). The agent decides; `backfill` never
+    /// overwrites it.
+    SharedValueBlueprintSaysMore,
 }
 
 impl SpecSyncCode {
     /// Every code, in declaration order.
-    pub const ALL: [SpecSyncCode; 17] = [
+    pub const ALL: [SpecSyncCode; 18] = [
         SpecSyncCode::SharedValueDiffers,
         SpecSyncCode::SharedValueMissing,
         SpecSyncCode::SharedValueOnlyInBlueprint,
@@ -164,6 +170,7 @@ impl SpecSyncCode {
         SpecSyncCode::DerivedChangePending,
         SpecSyncCode::SharedValueDiffersInWhitespace,
         SpecSyncCode::SharedValueDiffersInNotation,
+        SpecSyncCode::SharedValueBlueprintSaysMore,
     ];
 
     /// The code's name as the corpus writes it (`sharedValueDiffers`, …).
@@ -186,6 +193,7 @@ impl SpecSyncCode {
             SpecSyncCode::DerivedChangePending => "derivedChangePending",
             SpecSyncCode::SharedValueDiffersInWhitespace => "sharedValueDiffersInWhitespace",
             SpecSyncCode::SharedValueDiffersInNotation => "sharedValueDiffersInNotation",
+            SpecSyncCode::SharedValueBlueprintSaysMore => "sharedValueBlueprintSaysMore",
         }
     }
 
@@ -1315,6 +1323,18 @@ pub fn spec_set_is_pending(raw: &str) -> bool {
 }
 
 /// Whether `a` and `b` are the same value of the field's type.
+/// Whether a value of `spec` is text: a content value or headline (no spec),
+/// or a form field that is neither a number, a boolean nor an enum.
+fn spec_set_is_text(spec: Option<&FormFieldSpec>) -> bool {
+    match spec {
+        None => true,
+        Some(s) => {
+            s.enum_values.is_empty()
+                && !matches!(s.type_.as_str(), "int" | "double" | "num" | "bool")
+        }
+    }
+}
+
 pub fn spec_set_same_typed(a: &str, b: &str, spec: Option<&FormFieldSpec>) -> bool {
     match spec.map_or("", |s| s.type_.as_str()) {
         "int" | "double" | "num" => {
@@ -2926,11 +2946,23 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
                     Some(SpecSyncResolution::Agent),
                 )
             } else {
-                let code = spec_value_difference(&b_value, &d_value);
+                let mut code = spec_value_difference(&b_value, &d_value);
+                // Only where backfill would overwrite the Blueprint: a value the
+                // Blueprint holds (heldHere) is the agent's already.
+                if code == SpecSyncCode::SharedValueDiffers
+                    && !held_here
+                    && spec_set_is_text(spec.as_ref())
+                    && !Self::covered_by(&b_value, &d_value)
+                {
+                    code = SpecSyncCode::SharedValueBlueprintSaysMore;
+                }
                 let how = match code {
-                    SpecSyncCode::SharedValueDiffersInWhitespace => " in whitespace only",
-                    SpecSyncCode::SharedValueDiffersInNotation => " in notation only",
-                    _ => "",
+                    SpecSyncCode::SharedValueDiffersInWhitespace => " in whitespace only".to_string(),
+                    SpecSyncCode::SharedValueDiffersInNotation => " in notation only".to_string(),
+                    SpecSyncCode::SharedValueBlueprintSaysMore => {
+                        format!(", and the text in {} says more", b.name)
+                    }
+                    _ => String::new(),
                 };
                 let mut message = format!(
                     "{} differs{}: \"{}\" in {}, \"{}\" in {}",
@@ -2939,7 +2971,12 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
                 if held_here {
                     message.push_str(&format!(" (held in {})", b.name));
                 }
-                (code, message, None)
+                let resolution = if code == SpecSyncCode::SharedValueBlueprintSaysMore {
+                    Some(SpecSyncResolution::Agent)
+                } else {
+                    None
+                };
+                (code, message, resolution)
             };
             self.emit(
                 pair, order, &b, &d, code, k, message, held_here, &fld, None, None, resolution,

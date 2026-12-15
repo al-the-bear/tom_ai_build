@@ -100,10 +100,16 @@ enum class SpecSyncCode {
    * `tom_specs_model_rules.md` §9.7 (a legacy provenance paragraph, a link's
    * target, a section path's ancestors and every mark, punctuation and
    * whitespace set aside). Resolved as `sharedValueDiffers`. */
-  SharedValueDiffersInNotation
+  SharedValueDiffersInNotation,
+  /* Both documents hold a shared text value the Phase 3 document holds, it
+   * differs in content, and the Blueprint's text says more than the Phase 3
+   * document's: longer, and not contained in it (the rule link rows follow, a
+   * leading label up to " — " aside). The agent decides; `backfill` never
+   * overwrites it. */
+  SharedValueBlueprintSaysMore
 };
 
-inline constexpr std::size_t kSpecSyncCodeCount = 17;
+inline constexpr std::size_t kSpecSyncCodeCount = 18;
 
 /* Every code, in declaration order. */
 const std::vector<SpecSyncCode>& specSyncCodes();

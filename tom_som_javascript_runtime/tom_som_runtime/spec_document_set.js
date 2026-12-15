@@ -134,6 +134,14 @@ const SpecSyncCode = {
    * and whitespace set aside). Resolved as `sharedValueDiffers`.
    */
   SHARED_VALUE_DIFFERS_IN_NOTATION: 'sharedValueDiffersInNotation',
+  /**
+   * Both documents hold a shared text value the Phase 3 document holds, it
+   * differs in content, and the Blueprint's text says more than the Phase 3
+   * document's: longer, and not contained in it (the rule link rows follow, a
+   * leading label up to ` — ` aside). The agent decides; `backfill` never
+   * overwrites it.
+   */
+  SHARED_VALUE_BLUEPRINT_SAYS_MORE: 'sharedValueBlueprintSaysMore',
 };
 
 const _CODES = Object.values(SpecSyncCode);
@@ -1289,6 +1297,18 @@ class SpecSetCheck {
     return path;
   }
 
+  /**
+   * Whether a value of `spec` is text: a content value or headline (no spec),
+   * or a form field that is neither a number, a boolean nor an enum.
+   */
+  static isText(spec) {
+    if (spec === null) {
+      return true;
+    }
+    const t = spec.type;
+    return spec.enumValues.length === 0 && t !== 'int' && t !== 'double' && t !== 'num' && t !== 'bool';
+  }
+
   static sameTyped(a, b, spec) {
     const t = spec !== null ? spec.type : null;
     if (t === 'int' || t === 'double' || t === 'num') {
@@ -2041,19 +2061,36 @@ class SpecSetCheck {
           { field, heldHere, resolution: SpecSyncResolution.AGENT },
         );
       } else {
-        const code = specValueDifference(bValue, dValue);
+        let code = specValueDifference(bValue, dValue);
+        // Only where backfill would overwrite the Blueprint: a value the
+        // Blueprint holds (heldHere) is the agent's already.
+        if (
+          code === SpecSyncCode.SHARED_VALUE_DIFFERS &&
+          !heldHere &&
+          SpecSetCheck.isText(spec) &&
+          !SpecSetCheck._coveredBy(bValue, dValue)
+        ) {
+          code = SpecSyncCode.SHARED_VALUE_BLUEPRINT_SAYS_MORE;
+        }
         const how =
           code === SpecSyncCode.SHARED_VALUE_DIFFERS_IN_WHITESPACE
             ? ' in whitespace only'
             : code === SpecSyncCode.SHARED_VALUE_DIFFERS_IN_NOTATION
               ? ' in notation only'
-              : '';
+              : code === SpecSyncCode.SHARED_VALUE_BLUEPRINT_SAYS_MORE
+                ? `, and the text in ${b.name} says more`
+                : '';
         emit(
           code,
           k,
           `${what} differs${how}: "${bValue}" in ${b.name}, "${dValue}" in ${d.name}` +
             `${heldHere ? ` (held in ${b.name})` : ''}`,
-          { field, heldHere },
+          {
+            field,
+            heldHere,
+            resolution:
+              code === SpecSyncCode.SHARED_VALUE_BLUEPRINT_SAYS_MORE ? SpecSyncResolution.AGENT : null,
+          },
         );
       }
     }

@@ -2029,6 +2029,16 @@ annotations are written into the meta like `@CodeSpecKind`
   `` `DAENT-X > DAATT-Y` `` and `[DAATT-Y](#DAATT-Y)` differ in notation only.
   The three codes resolve alike (`backfill` writes the holder's value, an
   `agent` finding where the Blueprint holds the place).
+- **A Blueprint text that says more is the agent's.** Where the Phase 3
+  document holds a text value — a content value, a headline, or a form field
+  that is neither a number, a boolean nor an enum — and it differs in content
+  (not in whitespace or notation only), the set validation reports
+  `sharedValueBlueprintSaysMore` with resolution `agent` when the Blueprint's
+  text says more than the Phase 3 document's: longer, and not contained in it,
+  a leading label up to the first ` — ` aside, as for link rows. The Blueprint
+  was most likely written after the Phase 3 document, so `backfill` never
+  overwrites it; the agent carries the Blueprint's text into the Phase 3
+  document, or keeps the shorter text deliberately.
 - **Under `subset`, elements may be added:** an element only on the other side
   is reported as one that may be added, never carried in; an element only on
   the annotated side is a finding. With `where:` the relation applies to the

@@ -118,6 +118,7 @@ const std::vector<SpecSyncCode>& specSyncCodes() {
       SpecSyncCode::DerivedChangePending,
       SpecSyncCode::SharedValueDiffersInWhitespace,
       SpecSyncCode::SharedValueDiffersInNotation,
+      SpecSyncCode::SharedValueBlueprintSaysMore,
   };
   return all;
 }
@@ -158,6 +159,8 @@ const char* specSyncCodeName(SpecSyncCode code) {
       return "sharedValueDiffersInWhitespace";
     case SpecSyncCode::SharedValueDiffersInNotation:
       return "sharedValueDiffersInNotation";
+    case SpecSyncCode::SharedValueBlueprintSaysMore:
+      return "sharedValueBlueprintSaysMore";
   }
   return "";
 }

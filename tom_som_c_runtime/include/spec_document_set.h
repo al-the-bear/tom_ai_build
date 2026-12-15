@@ -92,10 +92,16 @@ typedef enum {
    * `tom_specs_model_rules.md` §9.7 (a legacy provenance paragraph, a link's
    * target, a section path's ancestors and every mark, punctuation and
    * whitespace set aside). Resolved as `sharedValueDiffers`. */
-  SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_NOTATION
+  SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_NOTATION,
+  /* Both documents hold a shared text value the Phase 3 document holds, it
+   * differs in content, and the Blueprint's text says more than the Phase 3
+   * document's: longer, and not contained in it (the rule link rows follow, a
+   * leading label up to " — " aside). The agent decides; `backfill` never
+   * overwrites it. */
+  SPEC_SYNC_CODE_SHARED_VALUE_BLUEPRINT_SAYS_MORE
 } SpecSyncCode;
 
-#define SPEC_SYNC_CODE_COUNT 17
+#define SPEC_SYNC_CODE_COUNT 18
 
 /* The code's name as the corpus writes it (`sharedValueDiffers`, ...). */
 const char *spec_sync_code_name(SpecSyncCode code);

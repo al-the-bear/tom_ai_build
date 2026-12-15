@@ -116,7 +116,8 @@ unpublished_drift:
   tom_specs_model: >-
     Since 1.24.0: documentation only — tom_specs_model_rules.md §9.7 states
     the document set's rules for content only the Blueprint holds and the
-    whitespace- and notation-only differences (tom_som_dart_runtime 1.31.0).
+    whitespace- and notation-only differences (tom_som_dart_runtime 1.31.0),
+    and a Blueprint text that says more (tom_som_dart_runtime 1.32.0).
     Published with the model's next release.
 
 published_from:

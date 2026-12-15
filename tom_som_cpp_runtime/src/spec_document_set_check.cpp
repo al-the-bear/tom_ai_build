@@ -226,6 +226,15 @@ std::vector<std::string> valueWords(const std::string& value) {
 
 /* How two differing values of a shared place differ: in whitespace only, in
  * notation only (the same words in the same order), or in content. */
+/* Whether a value of `spec` is text: a content value or headline (no spec),
+ * or a form field that is neither a number, a boolean nor an enum. */
+bool valueIsText(const FormFieldSpec* spec) {
+  if (spec == nullptr) return true;
+  const std::string& t = spec->type;
+  return spec->enumValues.empty() && t != "int" && t != "double" && t != "num" &&
+         t != "bool";
+}
+
 SpecSyncCode valueDifference(const std::string& a, const std::string& b) {
   if (valueCollapsedWhitespace(a) == valueCollapsedWhitespace(b)) {
     return SpecSyncCode::SharedValueDiffersInWhitespace;
@@ -1252,11 +1261,19 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
       resolution = SpecSyncResolution::Agent;
     } else {
       code = valueDifference(bValue, dValue);
-      const char* how = code == SpecSyncCode::SharedValueDiffersInWhitespace
-                            ? " in whitespace only"
-                        : code == SpecSyncCode::SharedValueDiffersInNotation
-                            ? " in notation only"
-                            : "";
+      // Only where backfill would overwrite the Blueprint: a value the
+      // Blueprint holds (heldHere) is the agent's already.
+      if (code == SpecSyncCode::SharedValueDiffers && !heldHere && valueIsText(spec) &&
+          !coveredBy(bValue, dValue)) {
+        code = SpecSyncCode::SharedValueBlueprintSaysMore;
+        resolution = SpecSyncResolution::Agent;
+      }
+      const std::string how =
+          code == SpecSyncCode::SharedValueDiffersInWhitespace ? " in whitespace only"
+          : code == SpecSyncCode::SharedValueDiffersInNotation ? " in notation only"
+          : code == SpecSyncCode::SharedValueBlueprintSaysMore
+              ? ", and the text in " + b->name + " says more"
+              : "";
       message = what + " differs" + how + ": \"" + bValue + "\" in " + b->name +
                 ", \"" + dValue + "\" in " + d->name;
       if (heldHere) message += " (held in " + b->name + ")";

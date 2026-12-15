@@ -457,6 +457,16 @@ int spec_set_is_pending(const char *raw) {
   return pending;
 }
 
+/* Whether a value of `spec` is text: a content value or headline (no spec),
+ * or a form field that is neither a number, a boolean nor an enum. */
+static int value_is_text(const FormFieldSpec *spec) {
+  if (spec == NULL) return 1;
+  const char *t = or_empty(spec->type);
+  return spec->enum_values.len == 0 && strcmp(t, "int") != 0 &&
+         strcmp(t, "double") != 0 && strcmp(t, "num") != 0 &&
+         strcmp(t, "bool") != 0;
+}
+
 int spec_set_same_typed(const char *a, const char *b,
                         const FormFieldSpec *spec) {
   const char *type = spec != NULL ? or_empty(spec->type) : "";
@@ -2504,14 +2514,25 @@ static void compare(SpecSetCheck *c, const SpecSyncPair *pair, size_t order,
       resolution = SPEC_SYNC_RESOLUTION_AGENT;
     } else {
       code = value_difference(b_value, d_value);
+      /* Only where backfill would overwrite the Blueprint: a value the
+       * Blueprint holds (heldHere) is the agent's already. */
+      if (code == SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS && !held_here &&
+          value_is_text(spec) && !covered_by(b_value, d_value)) {
+        code = SPEC_SYNC_CODE_SHARED_VALUE_BLUEPRINT_SAYS_MORE;
+        resolution = SPEC_SYNC_RESOLUTION_AGENT;
+      }
+      char *says = code == SPEC_SYNC_CODE_SHARED_VALUE_BLUEPRINT_SAYS_MORE
+                       ? scat(", and the text in ", b->name, " says more", NULL)
+                       : NULL;
       const char *how =
           code == SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_WHITESPACE
               ? " in whitespace only"
               : code == SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_NOTATION
                     ? " in notation only"
-                    : "";
+                    : says != NULL ? says : "";
       char *base = scat(what, " differs", how, ": \"", b_value, "\" in ",
                         b->name, ", \"", d_value, "\" in ", d->name, NULL);
+      free(says);
       message = held_here ? scat(base, " (held in ", b->name, ")", NULL)
                           : som_strdup(base);
       free(base);

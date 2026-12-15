@@ -84,7 +84,15 @@ public enum SpecSyncCode {
    * link's target, a section path's ancestors and every mark, punctuation and
    * whitespace set aside). Resolved as {@code sharedValueDiffers}.
    */
-  SHARED_VALUE_DIFFERS_IN_NOTATION("sharedValueDiffersInNotation");
+  SHARED_VALUE_DIFFERS_IN_NOTATION("sharedValueDiffersInNotation"),
+  /**
+   * Both documents hold a shared text value the Phase 3 document holds, it
+   * differs in content, and the Blueprint's text says more than the Phase 3
+   * document's: longer, and not contained in it (the rule link rows follow, a
+   * leading label up to " — " aside). The agent decides; {@code backfill}
+   * never overwrites it.
+   */
+  SHARED_VALUE_BLUEPRINT_SAYS_MORE("sharedValueBlueprintSaysMore");
 
   public final String value;
 

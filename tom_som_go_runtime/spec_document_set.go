@@ -104,6 +104,12 @@ const (
 	// ancestors and every mark, punctuation and whitespace set aside).
 	// Resolved as SpecSyncCodeSharedValueDiffers.
 	SpecSyncCodeSharedValueDiffersInNotation = "sharedValueDiffersInNotation"
+	// SpecSyncCodeSharedValueBlueprintSaysMore: both documents hold a shared
+	// text value the Phase 3 document holds, it differs in content, and the
+	// Blueprint's text says more than the Phase 3 document's: longer, and not
+	// contained in it (the rule link rows follow, a leading label up to " — "
+	// aside). The agent decides; Backfill never overwrites it.
+	SpecSyncCodeSharedValueBlueprintSaysMore = "sharedValueBlueprintSaysMore"
 )
 
 // SpecSyncCodes is every SpecSyncCode, in declaration order.
@@ -125,6 +131,7 @@ var SpecSyncCodes = []string{
 	SpecSyncCodeDerivedChangePending,
 	SpecSyncCodeSharedValueDiffersInWhitespace,
 	SpecSyncCodeSharedValueDiffersInNotation,
+	SpecSyncCodeSharedValueBlueprintSaysMore,
 }
 
 // SpecSyncCodeIndex is the position of code in the declaration order (-1 when
@@ -1481,6 +1488,17 @@ func (c *SpecSetCheck) pathOn(side *SpecSetSide, key string) string {
 
 // SpecSetSameTyped reports whether a and b are the same value of the field's
 // type.
+// specSetIsText reports whether a value of spec is text: a content value or
+// headline (no spec), or a form field that is neither a number, a boolean nor
+// an enum.
+func specSetIsText(spec *FormFieldSpec) bool {
+	if spec == nil {
+		return true
+	}
+	t := spec.Type
+	return len(spec.EnumValues) == 0 && t != "int" && t != "double" && t != "num" && t != "bool"
+}
+
 func SpecSetSameTyped(a, b string, spec *FormFieldSpec) bool {
 	t := ""
 	if spec != nil {
@@ -2364,18 +2382,27 @@ func (c *SpecSetCheck) compare(pair *SpecSyncPair, order int, b, d *SpecSetSide,
 				SpecSyncResolutionAgent)
 		default:
 			code := specValueDifference(bValue, dValue)
-			how := ""
+			// Only where Backfill would overwrite the Blueprint: a value the
+			// Blueprint holds (heldHere) is the agent's already.
+			if code == SpecSyncCodeSharedValueDiffers && !heldHere && specSetIsText(spec) &&
+				!setCoveredBy(bValue, dValue) {
+				code = SpecSyncCodeSharedValueBlueprintSaysMore
+			}
+			how, resolution := "", ""
 			switch code {
 			case SpecSyncCodeSharedValueDiffersInWhitespace:
 				how = " in whitespace only"
 			case SpecSyncCodeSharedValueDiffersInNotation:
 				how = " in notation only"
+			case SpecSyncCodeSharedValueBlueprintSaysMore:
+				how = ", and the text in " + b.Name + " says more"
+				resolution = SpecSyncResolutionAgent
 			}
 			message := what + " differs" + how + ": \"" + bValue + "\" in " + b.Name + ", \"" + dValue + "\" in " + d.Name
 			if heldHere {
 				message += " (held in " + b.Name + ")"
 			}
-			emit(code, k, message, heldHere, fld, nil, nil, "")
+			emit(code, k, message, heldHere, fld, nil, nil, resolution)
 		}
 	}
 }

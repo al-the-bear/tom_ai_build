@@ -116,6 +116,12 @@ class SpecSyncCode:
     #: punctuation and whitespace set aside). Resolved as
     #: ``sharedValueDiffers``.
     SHARED_VALUE_DIFFERS_IN_NOTATION = "sharedValueDiffersInNotation"
+    #: Both documents hold a shared text value the Phase 3 document holds, it
+    #: differs in content, and the Blueprint's text says more than the Phase 3
+    #: document's: longer, and not contained in it (the rule link rows follow,
+    #: a leading label up to `` — `` aside). The agent decides; ``backfill``
+    #: never overwrites it.
+    SHARED_VALUE_BLUEPRINT_SAYS_MORE = "sharedValueBlueprintSaysMore"
 
     #: Every code, in declaration order.
     ALL = (
@@ -136,6 +142,7 @@ class SpecSyncCode:
         DERIVED_CHANGE_PENDING,
         SHARED_VALUE_DIFFERS_IN_WHITESPACE,
         SHARED_VALUE_DIFFERS_IN_NOTATION,
+        SHARED_VALUE_BLUEPRINT_SAYS_MORE,
     )
 
 
@@ -1202,6 +1209,15 @@ class SpecSetCheck:
         return path
 
     @staticmethod
+    def is_text(spec: Optional[FormFieldSpec]) -> bool:
+        """Whether a value of *spec* is text: a content value or headline (no
+        spec), or a form field that is neither a number, a boolean nor an
+        enum."""
+        if spec is None:
+            return True
+        return len(spec.enum_values) == 0 and spec.type not in ("int", "double", "num", "bool")
+
+    @staticmethod
     def same_typed(a: str, b: str, spec: Optional[FormFieldSpec]) -> bool:
         """Whether *a* and *b* are the same value of the field's type."""
         t = spec.type if spec is not None else None
@@ -1926,11 +1942,22 @@ class SpecSetCheck:
                 )
             else:
                 code = _spec_value_difference(b_value, d_value)
+                # Only where backfill would overwrite the Blueprint: a value the
+                # Blueprint holds (heldHere) is the agent's already.
+                if (
+                    code == SpecSyncCode.SHARED_VALUE_DIFFERS
+                    and not held_here
+                    and SpecSetCheck.is_text(spec)
+                    and not self._covered_by(b_value, d_value)
+                ):
+                    code = SpecSyncCode.SHARED_VALUE_BLUEPRINT_SAYS_MORE
                 how = (
                     " in whitespace only"
                     if code == SpecSyncCode.SHARED_VALUE_DIFFERS_IN_WHITESPACE
                     else " in notation only"
                     if code == SpecSyncCode.SHARED_VALUE_DIFFERS_IN_NOTATION
+                    else f", and the text in {b.name} says more"
+                    if code == SpecSyncCode.SHARED_VALUE_BLUEPRINT_SAYS_MORE
                     else ""
                 )
                 emit(
@@ -1940,6 +1967,9 @@ class SpecSetCheck:
                     + (f" (held in {b.name})" if held_here else ""),
                     held_here,
                     fld=fld,
+                    resolution=SpecSyncResolution.AGENT
+                    if code == SpecSyncCode.SHARED_VALUE_BLUEPRINT_SAYS_MORE
+                    else None,
                 )
 
     @staticmethod
