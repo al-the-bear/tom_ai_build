@@ -112,7 +112,12 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift: {}
+unpublished_drift:
+  tom_specs_model: >-
+    Since 1.24.0: documentation only — tom_specs_model_rules.md §9.7 states
+    the document set's rules for content only the Blueprint holds and the
+    whitespace- and notation-only differences (tom_som_dart_runtime 1.31.0).
+    Published with the model's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
