@@ -112,11 +112,7 @@ workspace_prefixes:
 # `.pubignore`d: it records this workspace's releases, which a consumer of the
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
-unpublished_drift:
-  tom_core_codespecs: >-
-    Since 0.14.3: documentation only — codespecs_mapping.md and the
-    CHANGELOG name the editor's folder tom_ai/modules_forge (tom_forge
-    moreforge1, bb3334ed). Published with the package's next release.
+unpublished_drift: {}
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
