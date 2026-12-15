@@ -53,14 +53,18 @@ class SpecSyncCode:
     SHARED_VALUE_DIFFERS = "sharedValueDiffers"
     #: The Phase 3 document fills a shared place the Blueprint leaves empty.
     SHARED_VALUE_MISSING = "sharedValueMissing"
-    #: The Blueprint fills a shared place the Phase 3 document leaves empty;
-    #: the Phase 3 document emptied it, so ``backfill`` clears it.
+    #: The Blueprint fills a shared place the Phase 3 document leaves empty.
+    #: Nothing tells whether the Phase 3 document emptied it or the Blueprint
+    #: was written after it, so the agent decides; ``backfill`` never clears
+    #: it.
     SHARED_VALUE_ONLY_IN_BLUEPRINT = "sharedValueOnlyInBlueprint"
     #: An element of an ``equal`` list (or an id of an ``equal`` reference
     #: field) is only in the Phase 3 document.
     SHARED_ELEMENT_MISSING = "sharedElementMissing"
     #: An element (or id) is only in the Blueprint, under ``equal`` or
-    #: ``subset``; ``backfill`` removes it.
+    #: ``subset``. Nothing tells whether the Phase 3 document removed it or the
+    #: Blueprint gained it after the Phase 3 document was written, so the
+    #: agent decides; ``backfill`` never removes it.
     SHARED_ELEMENT_ONLY_IN_BLUEPRINT = "sharedElementOnlyInBlueprint"
     #: Under ``subset``, an element (or id) only in the Phase 3 document: it
     #: may be added to the Blueprint, and is not carried in.
@@ -100,6 +104,18 @@ class SpecSyncCode:
     #: a count, a ``@SameAs`` copy): resolved by running ``derive_fields`` on
     #: that document.
     DERIVED_CHANGE_PENDING = "derivedChangePending"
+    #: Both documents hold the shared place, and the values differ in
+    #: whitespace only: equal once every run of whitespace is one space and
+    #: the ends are trimmed (line wrapping). Resolved as
+    #: ``sharedValueDiffers``.
+    SHARED_VALUE_DIFFERS_IN_WHITESPACE = "sharedValueDiffersInWhitespace"
+    #: Both documents hold the shared place, and the values differ in
+    #: notation only: they hold the same words in the same order, read after
+    #: the rules of ``tom_specs_model_rules.md`` §9.7 (a legacy provenance
+    #: paragraph, a link's target, a section path's ancestors and every mark,
+    #: punctuation and whitespace set aside). Resolved as
+    #: ``sharedValueDiffers``.
+    SHARED_VALUE_DIFFERS_IN_NOTATION = "sharedValueDiffersInNotation"
 
     #: Every code, in declaration order.
     ALL = (
@@ -118,6 +134,8 @@ class SpecSyncCode:
         PENDING_REVIEW,
         UNMARKABLE,
         DERIVED_CHANGE_PENDING,
+        SHARED_VALUE_DIFFERS_IN_WHITESPACE,
+        SHARED_VALUE_DIFFERS_IN_NOTATION,
     )
 
 
@@ -1825,9 +1843,10 @@ class SpecSetCheck:
                 emit(
                     SpecSyncCode.SHARED_ELEMENT_ONLY_IN_BLUEPRINT,
                     key,
-                    f"{id_} is only in {b.name}; {d.name} removed it",
+                    f"{id_} is only in {b.name}; {d.name} does not hold it",
                     held_here,
                     b_value=id_,
+                    resolution=SpecSyncResolution.AGENT,
                 )
 
         def beneath_one_sided(key: str) -> bool:
@@ -1880,6 +1899,7 @@ class SpecSetCheck:
                             fld=fld,
                             b_value=x,
                             d_value=None if d_value == "" else d_value,
+                            resolution=SpecSyncResolution.AGENT,
                         )
                 continue
             if b_value == "" and d_value == "":
@@ -1899,15 +1919,24 @@ class SpecSetCheck:
                 emit(
                     SpecSyncCode.SHARED_VALUE_ONLY_IN_BLUEPRINT,
                     k,
-                    f"{what} is filled only in {b.name}; {d.name} emptied it",
+                    f"{what} is filled only in {b.name}; {d.name} leaves it empty",
                     held_here,
                     fld=fld,
+                    resolution=SpecSyncResolution.AGENT,
                 )
             else:
+                code = _spec_value_difference(b_value, d_value)
+                how = (
+                    " in whitespace only"
+                    if code == SpecSyncCode.SHARED_VALUE_DIFFERS_IN_WHITESPACE
+                    else " in notation only"
+                    if code == SpecSyncCode.SHARED_VALUE_DIFFERS_IN_NOTATION
+                    else ""
+                )
                 emit(
-                    SpecSyncCode.SHARED_VALUE_DIFFERS,
+                    code,
                     k,
-                    f'{what} differs: "{b_value}" in {b.name}, "{d_value}" in {d.name}'
+                    f'{what} differs{how}: "{b_value}" in {b.name}, "{d_value}" in {d.name}'
                     + (f" (held in {b.name})" if held_here else ""),
                     held_here,
                     fld=fld,
@@ -2563,6 +2592,151 @@ def rename_id(doc_set: SpecDocumentSet, from_: str, to: str) -> list[SpecRenameC
                     )
                 )
     return changes
+
+
+# ---------------------------------------------------------------------------
+# How two values differ (tom_specs_model_rules.md §9.7)
+# ---------------------------------------------------------------------------
+
+#: The ASCII whitespace the comparison knows: space, tab, line feed, carriage
+#: return, form feed, vertical tab. Every runtime reads the same six.
+_ASCII_SPACE = frozenset(" \t\n\r\f\v")
+
+
+def _collapsed_whitespace(s: str) -> str:
+    """*s* with every run of ASCII whitespace one space and none at either
+    end."""
+    out: list[str] = []
+    pending = False
+    for ch in s:
+        if ch in _ASCII_SPACE:
+            pending = len(out) > 0
+        else:
+            if pending:
+                out.append(" ")
+            pending = False
+            out.append(ch)
+    return "".join(out)
+
+
+def _paragraphs(s: str) -> list[str]:
+    """The paragraphs of *s*: the text between blank lines, a blank line
+    being a line feed, then only spaces, tabs, carriage returns, form feeds
+    and vertical tabs, then a line feed."""
+    out: list[str] = []
+    start = 0
+    i = 0
+    n = len(s)
+    while i < n:
+        if s[i] == "\n":
+            j = i + 1
+            while j < n and s[j] in _ASCII_SPACE and s[j] != "\n":
+                j += 1
+            if j < n and s[j] == "\n":
+                out.append(s[start:i])
+                start = j + 1
+                i = j + 1
+                continue
+        i += 1
+    out.append(s[start:])
+    return out
+
+
+_LEGACY_PROVENANCE_PREFIX = "_Extrapolated \u2014 see "
+_LEGACY_PROVENANCE_SUFFIX = "._"
+
+
+def _link_texts(s: str) -> str:
+    """*s* with every Markdown link ``[text](target)`` replaced by its text."""
+    out: list[str] = []
+    i = 0
+    n = len(s)
+    while i < n:
+        if s[i] == "[":
+            close = s.find("]", i + 1)
+            if close >= 0 and close + 1 < n and s[close + 1] == "(":
+                k = close + 2
+                while k < n and s[k] != ")" and s[k] not in _ASCII_SPACE:
+                    k += 1
+                if k < n and s[k] == ")":
+                    out.append(s[i + 1:close])
+                    i = k + 1
+                    continue
+        out.append(s[i])
+        i += 1
+    return "".join(out)
+
+
+def _section_paths_to_last(s: str) -> str:
+    """*s* with every code span whose content is a section path (two or more
+    non-empty parts without whitespace joined by `` > ``) replaced by the
+    path's last part; any other code span keeps its content."""
+    out: list[str] = []
+    i = 0
+    n = len(s)
+    while i < n:
+        if s[i] == "`":
+            close = s.find("`", i + 1)
+            if close >= 0:
+                inner = s[i + 1:close]
+                parts = inner.split(" > ")
+                is_path = len(parts) >= 2 and all(
+                    p != "" and not any(c in _ASCII_SPACE for c in p) for p in parts
+                )
+                out.append(parts[-1] if is_path else inner)
+                i = close + 1
+                continue
+        out.append(s[i])
+        i += 1
+    return "".join(out)
+
+
+def _is_word_char(ch: str) -> bool:
+    o = ord(ch)
+    return 0x30 <= o <= 0x39 or 0x41 <= o <= 0x5A or 0x61 <= o <= 0x7A or o > 0x7F
+
+
+def _spec_value_words(value: str) -> list[str]:
+    """The words a value holds, in order, as the notation-only comparison
+    reads them (``tom_specs_model_rules.md`` §9.7): the legacy provenance
+    paragraph read as its target, a link as its text, a section path as its
+    last part, and a word a maximal run of ASCII letters and digits and of
+    characters above U+007F."""
+    paragraphs: list[str] = []
+    for p in _paragraphs(value):
+        c = _collapsed_whitespace(p)
+        if (
+            len(c) > len(_LEGACY_PROVENANCE_PREFIX) + len(_LEGACY_PROVENANCE_SUFFIX)
+            and c.startswith(_LEGACY_PROVENANCE_PREFIX)
+            and c.endswith(_LEGACY_PROVENANCE_SUFFIX)
+        ):
+            paragraphs.append(
+                c[len(_LEGACY_PROVENANCE_PREFIX):len(c) - len(_LEGACY_PROVENANCE_SUFFIX)]
+            )
+        else:
+            paragraphs.append(p)
+    text = _section_paths_to_last(_link_texts("\n\n".join(paragraphs)))
+    words: list[str] = []
+    current: list[str] = []
+    for ch in text:
+        if _is_word_char(ch):
+            current.append(ch)
+        elif current:
+            words.append("".join(current))
+            current = []
+    if current:
+        words.append("".join(current))
+    return words
+
+
+def _spec_value_difference(a: str, b: str) -> str:
+    """How two differing values of a shared place differ: in whitespace only,
+    in notation only (the same words in the same order), or in content."""
+    if _collapsed_whitespace(a) == _collapsed_whitespace(b):
+        return SpecSyncCode.SHARED_VALUE_DIFFERS_IN_WHITESPACE
+    if _spec_value_words(a) == _spec_value_words(b):
+        return SpecSyncCode.SHARED_VALUE_DIFFERS_IN_NOTATION
+    return SpecSyncCode.SHARED_VALUE_DIFFERS
 
 
 __all__ = [

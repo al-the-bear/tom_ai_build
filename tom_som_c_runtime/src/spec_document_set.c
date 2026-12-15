@@ -136,7 +136,8 @@ static const char *const k_sync_code_names[SPEC_SYNC_CODE_COUNT] = {
     "sharedLinkRowOnlyInBlueprint", "sharedLinkRowConverse",
     "crossSummaryMismatch", "crossInverseMissing",
     "pendingReview",        "unmarkable",
-    "derivedChangePending"};
+    "derivedChangePending", "sharedValueDiffersInWhitespace",
+    "sharedValueDiffersInNotation"};
 
 const char *spec_sync_code_name(SpecSyncCode code) {
   return (unsigned)code < SPEC_SYNC_CODE_COUNT ? k_sync_code_names[code] : "";

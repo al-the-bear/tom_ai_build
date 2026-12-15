@@ -1993,10 +1993,42 @@ annotations are written into the meta like `@CodeSpecKind`
 **The rules.**
 
 - **Every value both documents hold agrees**, status included.
-- **The holder's value wins, also when it is empty.** Under `@SyncedWith` the
-  other document holds every shared place unless this one names it in
-  `heldHere`; a value or an element the holder emptied or removed was removed
-  deliberately.
+- **The holder's value wins where both documents hold the place.** Under
+  `@SyncedWith` the other document holds every shared place unless this one
+  names it in `heldHere`, and `backfill` writes the holder's value into the
+  Blueprint.
+- **What only the Blueprint holds is the agent's.** A value only the Blueprint
+  fills (`sharedValueOnlyInBlueprint`) and an element or id only the Blueprint
+  holds (`sharedElementOnlyInBlueprint`) have resolution `agent`: nothing in
+  the documents tells whether the Phase 3 document emptied or removed it or
+  the Blueprint gained it after the Phase 3 document was written, so
+  `backfill` never clears or removes it, and the finding's message claims
+  neither. The agent decides, asking the user where the documents do not say.
+- **A difference is classified before it is counted.** Where both documents
+  hold a value and it differs, the set validation reports
+  `sharedValueDiffersInWhitespace` when the two are equal once every run of
+  ASCII whitespace (space, tab, line feed, carriage return, form feed,
+  vertical tab) is one space and the ends are trimmed — line wrapping —;
+  `sharedValueDiffersInNotation` when they hold the same words in the same
+  order; and `sharedValueDiffers` otherwise, so `countsByCode` sizes the
+  content work apart from the notation. The words of a value are read in four
+  steps, the same in every runtime:
+  1. a paragraph (text between blank lines) whose whole text, its whitespace
+     collapsed, is the legacy provenance note `_Extrapolated — see <x>._` is
+     read as `<x>`;
+  2. a Markdown link `[text](target)` is read as its text (the target holds no
+     whitespace);
+  3. a code span holding a section path — two or more non-empty parts without
+     whitespace joined by ` > `, `` `A > B > C` `` — is read as its last part,
+     any other code span as its content;
+  4. a word is a maximal run of ASCII letters and digits and of characters
+     above U+007F; everything else — marks, punctuation, whitespace, the
+     arrows of a citation (`(-> C5.1)`, `(<~ source)`) — only separates words.
+
+  So `(C5.1)` and `(-> C5.1)`, `(FR-51, FR-57)` and `(FR-51) (FR-57)`,
+  `` `DAENT-X > DAATT-Y` `` and `[DAATT-Y](#DAATT-Y)` differ in notation only.
+  The three codes resolve alike (`backfill` writes the holder's value, an
+  `agent` finding where the Blueprint holds the place).
 - **Under `subset`, elements may be added:** an element only on the other side
   is reported as one that may be added, never carried in; an element only on
   the annotated side is a finding. With `where:` the relation applies to the

@@ -285,7 +285,9 @@ static void test_helpers(void) {
   check("helpers.codeIndex", SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS == 0 &&
                                  SPEC_SYNC_CODE_UNMARKABLE == 13 &&
                                  SPEC_SYNC_CODE_DERIVED_CHANGE_PENDING == 14 &&
-                                 SPEC_SYNC_CODE_COUNT == 15,
+                                 SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_WHITESPACE == 15 &&
+                                 SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_NOTATION == 16 &&
+                                 SPEC_SYNC_CODE_COUNT == 17,
         NULL);
   SpecSyncCode code;
   check("helpers.fromName(unknown)", !spec_sync_code_from_name("nope", &code), NULL);

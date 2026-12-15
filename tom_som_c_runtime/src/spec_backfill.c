@@ -331,12 +331,11 @@ static void rename_changes(Backfiller *w, const SomMap *renamed) {
   }
 }
 
-/* The ids to add to and drop from one reference field. */
+/* The ids to add to one reference field. */
 typedef struct {
   char *key; /* "<path>#<field>" */
   char *pair;
   SomStrList add;
-  SomStrList drop;
 } BackfillIds;
 
 /* One element added: its list, id and the Phase 3 order of its list's ids. */
@@ -433,25 +432,11 @@ static void apply_link_rows(Backfiller *w, SpecSetFound *const *found,
 static void apply(Backfiller *w, SpecSetFound *const *found, size_t n) {
   apply_link_rows(w, found, n);
 
-  /* 1. Elements only in the Blueprint go, first. */
-  for (size_t i = 0; i < n; i++) {
-    const SpecSetFound *o = found[i];
-    if (o->finding.code != SPEC_SYNC_CODE_SHARED_ELEMENT_ONLY_IN_BLUEPRINT ||
-        strncmp(o->key, "i:", 2) != 0 || o->b == NULL) {
-      continue;
-    }
-    const char *item_c = som_map_get(&o->b->items, o->key + 2);
-    if (item_c == NULL) continue;
-    char *item = som_strdup(item_c);
-    if (spec_document_remove_list_item(w->doc, item)) {
-      som_map_set(&w->pairs, o->finding.pair, "1");
-      push_change(w, o->finding.pair, SPEC_BACKFILL_CHANGE_ELEMENT_REMOVED, item, "",
-                  som_strdup(spec_sync_place_value_or(&o->finding.blueprint)), NULL);
-    }
-    free(item);
-  }
+  /* Content only the Blueprint holds is the agent's (resolution agent):
+   * nothing tells whether the Phase 3 document removed it or the Blueprint
+   * gained it later, so no run removes or clears it. */
 
-  /* 2. Values, and the ids of reference fields. */
+  /* 1. Values, and the ids of reference fields. */
   BackfillIds *ids = NULL;
   size_t ids_len = 0;
   for (size_t i = 0; i < n; i++) {
@@ -461,16 +446,14 @@ static void apply(Backfiller *w, SpecSetFound *const *found, size_t n) {
     const char *field = or_empty(f->blueprint.field);
     switch (f->code) {
       case SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS:
+      case SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_WHITESPACE:
+      case SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_NOTATION:
       case SPEC_SYNC_CODE_SHARED_VALUE_MISSING: {
         const SpecSetValue *v = o->d != NULL ? spec_set_side_value(o->d, o->key) : NULL;
         write_value(w, f->pair, f->blueprint.path, field, v != NULL ? v->value : "");
         break;
       }
-      case SPEC_SYNC_CODE_SHARED_VALUE_ONLY_IN_BLUEPRINT:
-        write_value(w, f->pair, f->blueprint.path, field, "");
-        break;
-      case SPEC_SYNC_CODE_SHARED_ELEMENT_MISSING:
-      case SPEC_SYNC_CODE_SHARED_ELEMENT_ONLY_IN_BLUEPRINT: {
+      case SPEC_SYNC_CODE_SHARED_ELEMENT_MISSING: {
         char *key = scat(f->blueprint.path, "#", field, NULL);
         BackfillIds *e = NULL;
         for (size_t k = 0; k < ids_len; k++) {
@@ -482,14 +465,10 @@ static void apply(Backfiller *w, SpecSetFound *const *found, size_t n) {
           e->key = som_strdup(key);
           e->pair = som_strdup(f->pair);
           som_strlist_init(&e->add);
-          som_strlist_init(&e->drop);
         }
         free(key);
-        int missing = f->code == SPEC_SYNC_CODE_SHARED_ELEMENT_MISSING;
-        SomStrList *list = missing ? &e->add : &e->drop;
-        const char *x = missing ? spec_sync_place_value_or(&f->detail)
-                                : spec_sync_place_value_or(&f->blueprint);
-        if (!som_strlist_contains(list, x)) som_strlist_push_copy(list, x);
+        const char *x = spec_sync_place_value_or(&f->detail);
+        if (!som_strlist_contains(&e->add, x)) som_strlist_push_copy(&e->add, x);
         break;
       }
       default:
@@ -511,7 +490,7 @@ static void apply(Backfiller *w, SpecSetFound *const *found, size_t n) {
       char *piece = som_strdup_n(s, len);
       char *t = trim_dup(piece);
       free(piece);
-      if (t[0] != '\0' && !som_strlist_contains(&e->drop, t)) {
+      if (t[0] != '\0') {
         som_strlist_push(&now, t);
       } else {
         free(t);
@@ -534,11 +513,10 @@ static void apply(Backfiller *w, SpecSetFound *const *found, size_t n) {
     free(ids[k].key);
     free(ids[k].pair);
     som_strlist_free(&ids[k].add);
-    som_strlist_free(&ids[k].drop);
   }
   free(ids);
 
-  /* 3. Elements only in the Phase 3 document come in, each with every value
+  /* 2. Elements only in the Phase 3 document come in, each with every value
    * the pair shares beneath it, then take their place. */
   Addition *additions = NULL;
   size_t additions_len = 0;

@@ -10,13 +10,19 @@ public enum SpecSyncCode {
   /** The Phase 3 document fills a shared place the Blueprint leaves empty. */
   SHARED_VALUE_MISSING("sharedValueMissing"),
   /**
-   * The Blueprint fills a shared place the Phase 3 document leaves empty; the
-   * Phase 3 document emptied it, so {@code backfill} clears it.
+   * The Blueprint fills a shared place the Phase 3 document leaves empty.
+   * Nothing tells whether the Phase 3 document emptied it or the Blueprint was
+   * written after it, so the agent decides; {@code backfill} never clears it.
    */
   SHARED_VALUE_ONLY_IN_BLUEPRINT("sharedValueOnlyInBlueprint"),
   /** An element of an {@code equal} list (or an id of an {@code equal} reference field) is only in the Phase 3 document. */
   SHARED_ELEMENT_MISSING("sharedElementMissing"),
-  /** An element (or id) is only in the Blueprint, under {@code equal} or {@code subset}; {@code backfill} removes it. */
+  /**
+   * An element (or id) is only in the Blueprint, under {@code equal} or
+   * {@code subset}. Nothing tells whether the Phase 3 document removed it or
+   * the Blueprint gained it after the Phase 3 document was written, so the
+   * agent decides; {@code backfill} never removes it.
+   */
   SHARED_ELEMENT_ONLY_IN_BLUEPRINT("sharedElementOnlyInBlueprint"),
   /**
    * Under {@code subset}, an element (or id) only in the Phase 3 document: it
@@ -64,7 +70,21 @@ public enum SpecSyncCode {
    * {@code @SameAs} copy): resolved by running {@code deriveFields} on that
    * document.
    */
-  DERIVED_CHANGE_PENDING("derivedChangePending");
+  DERIVED_CHANGE_PENDING("derivedChangePending"),
+  /**
+   * Both documents hold the shared place, and the values differ in whitespace
+   * only: equal once every run of whitespace is one space and the ends are
+   * trimmed (line wrapping). Resolved as {@code sharedValueDiffers}.
+   */
+  SHARED_VALUE_DIFFERS_IN_WHITESPACE("sharedValueDiffersInWhitespace"),
+  /**
+   * Both documents hold the shared place, and the values differ in notation
+   * only: they hold the same words in the same order, read after the rules of
+   * {@code tom_specs_model_rules.md} §9.7 (a legacy provenance paragraph, a
+   * link's target, a section path's ancestors and every mark, punctuation and
+   * whitespace set aside). Resolved as {@code sharedValueDiffers}.
+   */
+  SHARED_VALUE_DIFFERS_IN_NOTATION("sharedValueDiffersInNotation");
 
   public final String value;
 

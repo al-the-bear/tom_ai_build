@@ -506,34 +506,17 @@ class _Backfill:
         self._apply_link_rows(found)
 
         doc = self.doc
-        # 1. Elements only in the Blueprint go, first.
-        for o in found:
-            if (
-                o.finding.code != SpecSyncCode.SHARED_ELEMENT_ONLY_IN_BLUEPRINT
-                or not o.key.startswith("i:")
-            ):
-                continue
-            assert o.b is not None
-            item = o.b.items.get(o.key[2:])
-            if item is None or not doc.remove_list_item(item):
-                continue
-            self._pairs.add(o.finding.pair)
-            self.changes.append(
-                SpecBackfillChange(
-                    pair=o.finding.pair,
-                    kind="elementRemoved",
-                    path=item,
-                    old_value=o.finding.blueprint.value or "",
-                )
-            )
+        # Content only the Blueprint holds is the agent's (resolution
+        # ``agent``): nothing tells whether the Phase 3 document removed it or
+        # the Blueprint gained it later, so no run removes or clears it.
 
-        # 2. Values, and the ids of reference fields.
-        ids: dict[str, tuple[str, dict[str, None], dict[str, None]]] = {}
+        # 1. Values, and the ids of reference fields.
+        ids: dict[str, tuple[str, dict[str, None]]] = {}
 
-        def ids_of(key: str, pair: str) -> tuple[str, dict[str, None], dict[str, None]]:
+        def ids_of(key: str, pair: str) -> tuple[str, dict[str, None]]:
             e = ids.get(key)
             if e is None:
-                e = (pair, {}, {})
+                e = (pair, {})
                 ids[key] = e
             return e
 
@@ -542,29 +525,30 @@ class _Backfill:
             if o.key.startswith("i:"):
                 continue
             field = f.blueprint.field
-            if f.code in (SpecSyncCode.SHARED_VALUE_DIFFERS, SpecSyncCode.SHARED_VALUE_MISSING):
+            if f.code in (
+                SpecSyncCode.SHARED_VALUE_DIFFERS,
+                SpecSyncCode.SHARED_VALUE_DIFFERS_IN_WHITESPACE,
+                SpecSyncCode.SHARED_VALUE_DIFFERS_IN_NOTATION,
+                SpecSyncCode.SHARED_VALUE_MISSING,
+            ):
                 assert o.d is not None
                 self._write(f.pair, f.blueprint.path, field, o.d.values[o.key].value)
-            elif f.code == SpecSyncCode.SHARED_VALUE_ONLY_IN_BLUEPRINT:
-                self._write(f.pair, f.blueprint.path, field, "")
             elif f.code == SpecSyncCode.SHARED_ELEMENT_MISSING:
                 ids_of(f"{f.blueprint.path}#{field}", f.pair)[1][f.detail.value or ""] = None
-            elif f.code == SpecSyncCode.SHARED_ELEMENT_ONLY_IN_BLUEPRINT:
-                ids_of(f"{f.blueprint.path}#{field}", f.pair)[2][f.blueprint.value or ""] = None
-        for key, (pair, add, drop) in ids.items():
+        for key, (pair, add) in ids.items():
             hash_ = key.rfind("#")
             p = key[:hash_]
             field = key[hash_ + 1:]
             now: list[str] = []
             for s in self._get(p, field).split(","):
-                if s.strip() != "" and s.strip() not in drop:
+                if s.strip() != "":
                     now.append(s.strip())
             for x in add:
                 if x not in now:
                     now.append(x)
             self._write(pair, p, field, ", ".join(now))
 
-        # 3. Elements only in the Phase 3 document come in, each with every
+        # 2. Elements only in the Phase 3 document come in, each with every
         # value the pair shares beneath it, then take their place.
         added: list[tuple[str, str, list[str]]] = []
         for o in found:

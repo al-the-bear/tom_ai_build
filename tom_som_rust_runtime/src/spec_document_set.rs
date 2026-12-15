@@ -82,14 +82,17 @@ pub enum SpecSyncCode {
     SharedValueDiffers,
     /// The Phase 3 document fills a shared place the Blueprint leaves empty.
     SharedValueMissing,
-    /// The Blueprint fills a shared place the Phase 3 document leaves empty;
-    /// the Phase 3 document emptied it, so `backfill` clears it.
+    /// The Blueprint fills a shared place the Phase 3 document leaves empty.
+    /// Nothing tells whether the Phase 3 document emptied it or the Blueprint
+    /// was written after it, so the agent decides; `backfill` never clears it.
     SharedValueOnlyInBlueprint,
     /// An element of an `equal` list (or an id of an `equal` reference field)
     /// is only in the Phase 3 document.
     SharedElementMissing,
     /// An element (or id) is only in the Blueprint, under `equal` or
-    /// `subset`; `backfill` removes it.
+    /// `subset`. Nothing tells whether the Phase 3 document removed it or the
+    /// Blueprint gained it after the Phase 3 document was written, so the
+    /// agent decides; `backfill` never removes it.
     SharedElementOnlyInBlueprint,
     /// Under `subset`, an element (or id) only in the Phase 3 document: it may
     /// be added to the Blueprint, and is not carried in.
@@ -128,11 +131,22 @@ pub enum SpecSyncCode {
     /// count, a `@SameAs` copy): resolved by running `deriveFields` on that
     /// document.
     DerivedChangePending,
+    /// Both documents hold the shared place, and the values differ in
+    /// whitespace only: equal once every run of whitespace is one space and
+    /// the ends are trimmed (line wrapping). Resolved as `sharedValueDiffers`.
+    SharedValueDiffersInWhitespace,
+    /// Both documents hold the shared place, and the values differ in
+    /// notation only: they hold the same words in the same order, read after
+    /// the rules of `tom_specs_model_rules.md` §9.7 (a legacy provenance
+    /// paragraph, a link's target, a section path's ancestors and every mark,
+    /// punctuation and whitespace set aside). Resolved as
+    /// `sharedValueDiffers`.
+    SharedValueDiffersInNotation,
 }
 
 impl SpecSyncCode {
     /// Every code, in declaration order.
-    pub const ALL: [SpecSyncCode; 15] = [
+    pub const ALL: [SpecSyncCode; 17] = [
         SpecSyncCode::SharedValueDiffers,
         SpecSyncCode::SharedValueMissing,
         SpecSyncCode::SharedValueOnlyInBlueprint,
@@ -148,6 +162,8 @@ impl SpecSyncCode {
         SpecSyncCode::PendingReview,
         SpecSyncCode::Unmarkable,
         SpecSyncCode::DerivedChangePending,
+        SpecSyncCode::SharedValueDiffersInWhitespace,
+        SpecSyncCode::SharedValueDiffersInNotation,
     ];
 
     /// The code's name as the corpus writes it (`sharedValueDiffers`, …).
@@ -168,6 +184,8 @@ impl SpecSyncCode {
             SpecSyncCode::PendingReview => "pendingReview",
             SpecSyncCode::Unmarkable => "unmarkable",
             SpecSyncCode::DerivedChangePending => "derivedChangePending",
+            SpecSyncCode::SharedValueDiffersInWhitespace => "sharedValueDiffersInWhitespace",
+            SpecSyncCode::SharedValueDiffersInNotation => "sharedValueDiffersInNotation",
         }
     }
 
@@ -2771,12 +2789,12 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
                     &d,
                     SpecSyncCode::SharedElementOnlyInBlueprint,
                     &key,
-                    format!("{} is only in {}; {} removed it", id, b.name, d.name),
+                    format!("{} is only in {}; {} does not hold it", id, b.name, d.name),
                     held_here,
                     "",
                     Some(id.clone()),
                     None,
-                    None,
+                    Some(SpecSyncResolution::Agent),
                 );
             }
         }
@@ -2875,7 +2893,7 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
                             &fld,
                             Some(x.clone()),
                             non_empty(&d_value),
-                            None,
+                            Some(SpecSyncResolution::Agent),
                         );
                     }
                 }
@@ -2892,31 +2910,39 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
             } else {
                 format!("form field \"{}\"", fld)
             };
-            let (code, message) = if b_value.is_empty() {
+            let (code, message, resolution) = if b_value.is_empty() {
                 (
                     SpecSyncCode::SharedValueMissing,
                     format!("{} is filled in {} and empty in {}", what, d.name, b.name),
+                    None,
                 )
             } else if d_value.is_empty() {
                 (
                     SpecSyncCode::SharedValueOnlyInBlueprint,
                     format!(
-                        "{} is filled only in {}; {} emptied it",
+                        "{} is filled only in {}; {} leaves it empty",
                         what, b.name, d.name
                     ),
+                    Some(SpecSyncResolution::Agent),
                 )
             } else {
+                let code = spec_value_difference(&b_value, &d_value);
+                let how = match code {
+                    SpecSyncCode::SharedValueDiffersInWhitespace => " in whitespace only",
+                    SpecSyncCode::SharedValueDiffersInNotation => " in notation only",
+                    _ => "",
+                };
                 let mut message = format!(
-                    "{} differs: \"{}\" in {}, \"{}\" in {}",
-                    what, b_value, b.name, d_value, d.name
+                    "{} differs{}: \"{}\" in {}, \"{}\" in {}",
+                    what, how, b_value, b.name, d_value, d.name
                 );
                 if held_here {
                     message.push_str(&format!(" (held in {})", b.name));
                 }
-                (SpecSyncCode::SharedValueDiffers, message)
+                (code, message, None)
             };
             self.emit(
-                pair, order, &b, &d, code, k, message, held_here, &fld, None, None, None,
+                pair, order, &b, &d, code, k, message, held_here, &fld, None, None, resolution,
             );
         }
     }
@@ -3916,4 +3942,173 @@ pub fn rename_id(
         }
     }
     Ok(changes)
+}
+
+// ---------------------------------------------------------------------------
+// How two values differ (tom_specs_model_rules.md §9.7)
+// ---------------------------------------------------------------------------
+
+/// The ASCII whitespace the comparison knows: space, tab, line feed, carriage
+/// return, form feed, vertical tab. Every runtime reads the same six.
+fn is_ascii_space(c: u8) -> bool {
+    matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0C | 0x0B)
+}
+
+/// `s` with every run of ASCII whitespace one space and none at either end.
+fn collapsed_whitespace(s: &str) -> String {
+    let mut out: Vec<u8> = Vec::with_capacity(s.len());
+    let mut pending = false;
+    for &c in s.as_bytes() {
+        if is_ascii_space(c) {
+            pending = !out.is_empty();
+        } else {
+            if pending {
+                out.push(b' ');
+            }
+            pending = false;
+            out.push(c);
+        }
+    }
+    String::from_utf8(out).unwrap_or_default()
+}
+
+/// The paragraphs of `s`: the text between blank lines, a blank line being a
+/// line feed, then only spaces, tabs, carriage returns, form feeds and
+/// vertical tabs, then a line feed.
+fn value_paragraphs(s: &str) -> Vec<String> {
+    let bytes = s.as_bytes();
+    let mut out = Vec::new();
+    let (mut start, mut i) = (0, 0);
+    while i < bytes.len() {
+        if bytes[i] == b'\n' {
+            let mut j = i + 1;
+            while j < bytes.len() && is_ascii_space(bytes[j]) && bytes[j] != b'\n' {
+                j += 1;
+            }
+            if j < bytes.len() && bytes[j] == b'\n' {
+                out.push(s[start..i].to_string());
+                start = j + 1;
+                i = j + 1;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    out.push(s[start..].to_string());
+    out
+}
+
+const LEGACY_PROVENANCE_PREFIX: &str = "_Extrapolated \u{2014} see ";
+const LEGACY_PROVENANCE_SUFFIX: &str = "._";
+
+/// `s` with every Markdown link `[text](target)` replaced by its text.
+fn link_texts(s: &str) -> String {
+    let bytes = s.as_bytes();
+    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'[' {
+            if let Some(rel) = bytes[i + 1..].iter().position(|&c| c == b']') {
+                let close = i + 1 + rel;
+                if close + 1 < bytes.len() && bytes[close + 1] == b'(' {
+                    let mut k = close + 2;
+                    while k < bytes.len() && bytes[k] != b')' && !is_ascii_space(bytes[k]) {
+                        k += 1;
+                    }
+                    if k < bytes.len() && bytes[k] == b')' {
+                        out.extend_from_slice(&bytes[i + 1..close]);
+                        i = k + 1;
+                        continue;
+                    }
+                }
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8(out).unwrap_or_default()
+}
+
+/// `s` with every code span whose content is a section path (two or more
+/// non-empty parts without whitespace joined by ` > `) replaced by the path's
+/// last part; any other code span keeps its content.
+fn section_paths_to_last(s: &str) -> String {
+    let bytes = s.as_bytes();
+    let mut out = String::with_capacity(s.len());
+    let mut i = 0;
+    let mut copied = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'`' {
+            if let Some(rel) = bytes[i + 1..].iter().position(|&c| c == b'`') {
+                let close = i + 1 + rel;
+                out.push_str(&s[copied..i]);
+                let inner = &s[i + 1..close];
+                let parts: Vec<&str> = inner.split(" > ").collect();
+                let is_path = parts.len() >= 2
+                    && parts
+                        .iter()
+                        .all(|p| !p.is_empty() && !p.bytes().any(is_ascii_space));
+                out.push_str(if is_path { parts[parts.len() - 1] } else { inner });
+                i = close + 1;
+                copied = i;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    out.push_str(&s[copied..]);
+    out
+}
+
+/// The words a value holds, in order, as the notation-only comparison reads
+/// them (`tom_specs_model_rules.md` §9.7): the legacy provenance paragraph
+/// read as its target, a link as its text, a section path as its last part,
+/// and a word a maximal run of ASCII letters and digits and of bytes above
+/// 0x7F (the characters above U+007F in UTF-8).
+fn spec_value_words(value: &str) -> Vec<String> {
+    let paragraphs: Vec<String> = value_paragraphs(value)
+        .into_iter()
+        .map(|p| {
+            let c = collapsed_whitespace(&p);
+            if c.len() > LEGACY_PROVENANCE_PREFIX.len() + LEGACY_PROVENANCE_SUFFIX.len()
+                && c.starts_with(LEGACY_PROVENANCE_PREFIX)
+                && c.ends_with(LEGACY_PROVENANCE_SUFFIX)
+            {
+                c[LEGACY_PROVENANCE_PREFIX.len()..c.len() - LEGACY_PROVENANCE_SUFFIX.len()]
+                    .to_string()
+            } else {
+                p
+            }
+        })
+        .collect();
+    let text = section_paths_to_last(&link_texts(&paragraphs.join("\n\n")));
+    let bytes = text.as_bytes();
+    let mut words = Vec::new();
+    let mut start: Option<usize> = None;
+    for i in 0..=bytes.len() {
+        let is_word = i < bytes.len() && {
+            let u = bytes[i];
+            u.is_ascii_alphanumeric() || u > 0x7F
+        };
+        if is_word {
+            if start.is_none() {
+                start = Some(i);
+            }
+        } else if let Some(s0) = start.take() {
+            words.push(text[s0..i].to_string());
+        }
+    }
+    words
+}
+
+/// How two differing values of a shared place differ: in whitespace only, in
+/// notation only (the same words in the same order), or in content.
+fn spec_value_difference(a: &str, b: &str) -> SpecSyncCode {
+    if collapsed_whitespace(a) == collapsed_whitespace(b) {
+        return SpecSyncCode::SharedValueDiffersInWhitespace;
+    }
+    if spec_value_words(a) == spec_value_words(b) {
+        return SpecSyncCode::SharedValueDiffersInNotation;
+    }
+    SpecSyncCode::SharedValueDiffers
 }

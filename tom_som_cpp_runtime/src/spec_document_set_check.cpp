@@ -64,6 +64,176 @@ std::optional<std::string> nonEmpty(const std::string& s) {
   return s;
 }
 
+
+// ---- how two values differ (tom_specs_model_rules.md §9.7) -----------------
+
+/* The ASCII whitespace the comparison knows: space, tab, line feed, carriage
+ * return, form feed, vertical tab. Every runtime reads the same six. */
+bool valueIsAsciiSpace(char c) {
+  return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
+}
+
+/* `s` with every run of ASCII whitespace one space and none at either end. */
+std::string valueCollapsedWhitespace(const std::string& s) {
+  std::string out;
+  bool pending = false;
+  for (char c : s) {
+    if (valueIsAsciiSpace(c)) {
+      pending = !out.empty();
+    } else {
+      if (pending) out.push_back(' ');
+      pending = false;
+      out.push_back(c);
+    }
+  }
+  return out;
+}
+
+/* The paragraphs of `s`: the text between blank lines, a blank line being a
+ * line feed, then only spaces, tabs, carriage returns, form feeds and vertical
+ * tabs, then a line feed. */
+std::vector<std::string> valueParagraphs(const std::string& s) {
+  std::vector<std::string> out;
+  std::size_t start = 0;
+  std::size_t i = 0;
+  while (i < s.size()) {
+    if (s[i] == '\n') {
+      std::size_t j = i + 1;
+      while (j < s.size() && valueIsAsciiSpace(s[j]) && s[j] != '\n') j++;
+      if (j < s.size() && s[j] == '\n') {
+        out.push_back(s.substr(start, i - start));
+        start = j + 1;
+        i = j + 1;
+        continue;
+      }
+    }
+    i++;
+  }
+  out.push_back(s.substr(start));
+  return out;
+}
+
+const std::string kValueLegacyPrefix = "_Extrapolated \xE2\x80\x94 see ";
+const std::string kValueLegacySuffix = "._";
+
+/* `s` with every Markdown link [text](target) replaced by its text. */
+std::string valueLinkTexts(const std::string& s) {
+  std::string out;
+  std::size_t i = 0;
+  while (i < s.size()) {
+    if (s[i] == '[') {
+      const std::size_t close = s.find(']', i + 1);
+      if (close != std::string::npos && close + 1 < s.size() && s[close + 1] == '(') {
+        std::size_t k = close + 2;
+        while (k < s.size() && s[k] != ')' && !valueIsAsciiSpace(s[k])) k++;
+        if (k < s.size() && s[k] == ')') {
+          out += s.substr(i + 1, close - (i + 1));
+          i = k + 1;
+          continue;
+        }
+      }
+    }
+    out.push_back(s[i]);
+    i++;
+  }
+  return out;
+}
+
+/* `inner` split at every " > ", left to right, empty parts kept. */
+std::vector<std::string> valueSplitPath(const std::string& inner) {
+  std::vector<std::string> parts;
+  std::size_t start = 0;
+  for (;;) {
+    const std::size_t at = inner.find(" > ", start);
+    if (at == std::string::npos) {
+      parts.push_back(inner.substr(start));
+      return parts;
+    }
+    parts.push_back(inner.substr(start, at - start));
+    start = at + 3;
+  }
+}
+
+/* `s` with every code span whose content is a section path (two or more
+ * non-empty parts without whitespace joined by " > ") replaced by the path's
+ * last part; any other code span keeps its content. */
+std::string valueSectionPathsToLast(const std::string& s) {
+  std::string out;
+  std::size_t i = 0;
+  while (i < s.size()) {
+    if (s[i] == '`') {
+      const std::size_t close = s.find('`', i + 1);
+      if (close != std::string::npos) {
+        const std::string inner = s.substr(i + 1, close - (i + 1));
+        const std::vector<std::string> parts = valueSplitPath(inner);
+        bool isPath = parts.size() >= 2;
+        for (const std::string& p : parts) {
+          if (p.empty()) isPath = false;
+          for (char c : p) {
+            if (valueIsAsciiSpace(c)) isPath = false;
+          }
+        }
+        out += isPath ? parts.back() : inner;
+        i = close + 1;
+        continue;
+      }
+    }
+    out.push_back(s[i]);
+    i++;
+  }
+  return out;
+}
+
+/* The words a value holds, in order, as the notation-only comparison reads
+ * them (tom_specs_model_rules.md §9.7): the legacy provenance paragraph read as
+ * its target, a link as its text, a section path as its last part, and a word
+ * a maximal run of ASCII letters and digits and of bytes above 0x7F (the
+ * characters above U+007F in UTF-8). */
+std::vector<std::string> valueWords(const std::string& value) {
+  std::string joined;
+  bool first = true;
+  for (const std::string& p : valueParagraphs(value)) {
+    if (!first) joined += "\n\n";
+    first = false;
+    const std::string c = valueCollapsedWhitespace(p);
+    if (c.size() > kValueLegacyPrefix.size() + kValueLegacySuffix.size() &&
+        c.compare(0, kValueLegacyPrefix.size(), kValueLegacyPrefix) == 0 &&
+        c.compare(c.size() - kValueLegacySuffix.size(), kValueLegacySuffix.size(),
+                  kValueLegacySuffix) == 0) {
+      joined += c.substr(kValueLegacyPrefix.size(),
+                         c.size() - kValueLegacyPrefix.size() - kValueLegacySuffix.size());
+    } else {
+      joined += p;
+    }
+  }
+  const std::string text = valueSectionPathsToLast(valueLinkTexts(joined));
+  std::vector<std::string> words;
+  std::string current;
+  for (char ch : text) {
+    const unsigned char u = static_cast<unsigned char>(ch);
+    const bool isWord = (u >= '0' && u <= '9') || (u >= 'A' && u <= 'Z') ||
+                        (u >= 'a' && u <= 'z') || u > 0x7F;
+    if (isWord) {
+      current.push_back(ch);
+    } else if (!current.empty()) {
+      words.push_back(current);
+      current.clear();
+    }
+  }
+  if (!current.empty()) words.push_back(current);
+  return words;
+}
+
+/* How two differing values of a shared place differ: in whitespace only, in
+ * notation only (the same words in the same order), or in content. */
+SpecSyncCode valueDifference(const std::string& a, const std::string& b) {
+  if (valueCollapsedWhitespace(a) == valueCollapsedWhitespace(b)) {
+    return SpecSyncCode::SharedValueDiffersInWhitespace;
+  }
+  if (valueWords(a) == valueWords(b)) return SpecSyncCode::SharedValueDiffersInNotation;
+  return SpecSyncCode::SharedValueDiffers;
+}
+
 }  // namespace
 
 /* ---- SpecSetSide --------------------------------------------------------- */
@@ -1005,8 +1175,8 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
            std::nullopt, id, std::nullopt);
     } else if (relation != "superset") {
       emit(pair, order, b, d, SpecSyncCode::SharedElementOnlyInBlueprint, fkey,
-           id + " is only in " + b->name + "; " + d->name + " removed it", heldHere,
-           "", id, std::nullopt, std::nullopt);
+           id + " is only in " + b->name + "; " + d->name + " does not hold it",
+           heldHere, "", id, std::nullopt, SpecSyncResolution::Agent);
     }
   }
 
@@ -1060,7 +1230,7 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
         for (const std::string& x : sortedMinus(ib, idd)) {
           emit(pair, order, b, d, SpecSyncCode::SharedElementOnlyInBlueprint, k,
                x + " is named only in " + b->name, heldHere, fld, x,
-               nonEmpty(dValue), std::nullopt);
+               nonEmpty(dValue), SpecSyncResolution::Agent);
         }
       }
       continue;
@@ -1071,20 +1241,28 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
         fld.empty() ? std::string("the value") : "form field \"" + fld + "\"";
     SpecSyncCode code;
     std::string message;
+    std::optional<SpecSyncResolution> resolution;
     if (bValue.empty()) {
       code = SpecSyncCode::SharedValueMissing;
       message = what + " is filled in " + d->name + " and empty in " + b->name;
     } else if (dValue.empty()) {
       code = SpecSyncCode::SharedValueOnlyInBlueprint;
-      message = what + " is filled only in " + b->name + "; " + d->name + " emptied it";
+      message =
+          what + " is filled only in " + b->name + "; " + d->name + " leaves it empty";
+      resolution = SpecSyncResolution::Agent;
     } else {
-      code = SpecSyncCode::SharedValueDiffers;
-      message = what + " differs: \"" + bValue + "\" in " + b->name + ", \"" +
-                dValue + "\" in " + d->name;
+      code = valueDifference(bValue, dValue);
+      const char* how = code == SpecSyncCode::SharedValueDiffersInWhitespace
+                            ? " in whitespace only"
+                        : code == SpecSyncCode::SharedValueDiffersInNotation
+                            ? " in notation only"
+                            : "";
+      message = what + " differs" + how + ": \"" + bValue + "\" in " + b->name +
+                ", \"" + dValue + "\" in " + d->name;
       if (heldHere) message += " (held in " + b->name + ")";
     }
     emit(pair, order, b, d, code, k, std::move(message), heldHere, fld, std::nullopt,
-         std::nullopt, std::nullopt);
+         std::nullopt, resolution);
   }
 }
 

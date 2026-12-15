@@ -61,8 +61,9 @@ export const SpecSyncCode = {
   /** The Phase 3 document fills a shared place the Blueprint leaves empty. */
   SHARED_VALUE_MISSING: 'sharedValueMissing',
   /**
-   * The Blueprint fills a shared place the Phase 3 document leaves empty;
-   * the Phase 3 document emptied it, so `backfill` clears it.
+   * The Blueprint fills a shared place the Phase 3 document leaves empty.
+   * Nothing tells whether the Phase 3 document emptied it or the Blueprint
+   * was written after it, so the agent decides; `backfill` never clears it.
    */
   SHARED_VALUE_ONLY_IN_BLUEPRINT: 'sharedValueOnlyInBlueprint',
   /**
@@ -71,8 +72,10 @@ export const SpecSyncCode = {
    */
   SHARED_ELEMENT_MISSING: 'sharedElementMissing',
   /**
-   * An element (or id) is only in the Blueprint, under `equal` or `subset`;
-   * `backfill` removes it.
+   * An element (or id) is only in the Blueprint, under `equal` or `subset`.
+   * Nothing tells whether the Phase 3 document removed it or the Blueprint
+   * gained it after the Phase 3 document was written, so the agent decides;
+   * `backfill` never removes it.
    */
   SHARED_ELEMENT_ONLY_IN_BLUEPRINT: 'sharedElementOnlyInBlueprint',
   /**
@@ -127,6 +130,20 @@ export const SpecSyncCode = {
    * `@SameAs` copy): resolved by running `deriveFields` on that document.
    */
   DERIVED_CHANGE_PENDING: 'derivedChangePending',
+  /**
+   * Both documents hold the shared place, and the values differ in
+   * whitespace only: equal once every run of whitespace is one space and the
+   * ends are trimmed (line wrapping). Resolved as `sharedValueDiffers`.
+   */
+  SHARED_VALUE_DIFFERS_IN_WHITESPACE: 'sharedValueDiffersInWhitespace',
+  /**
+   * Both documents hold the shared place, and the values differ in notation
+   * only: they hold the same words in the same order, read after the rules
+   * of `tom_specs_model_rules.md` §9.7 (a legacy provenance paragraph, a
+   * link's target, a section path's ancestors and every mark, punctuation
+   * and whitespace set aside). Resolved as `sharedValueDiffers`.
+   */
+  SHARED_VALUE_DIFFERS_IN_NOTATION: 'sharedValueDiffersInNotation',
 } as const;
 
 export type SpecSyncCodeValue = (typeof SpecSyncCode)[keyof typeof SpecSyncCode];
@@ -2104,8 +2121,8 @@ export class SpecSetCheck {
         emit(
           SpecSyncCode.SHARED_ELEMENT_ONLY_IN_BLUEPRINT,
           key,
-          `${id} is only in ${b.name}; ${d.name} removed it`,
-          { heldHere, bValue: id },
+          `${id} is only in ${b.name}; ${d.name} does not hold it`,
+          { heldHere, bValue: id, resolution: SpecSyncResolution.AGENT },
         );
       }
     }
@@ -2156,6 +2173,7 @@ export class SpecSetCheck {
               heldHere,
               bValue: x,
               dValue: dValue === '' ? null : dValue,
+              resolution: SpecSyncResolution.AGENT,
             });
           }
         }
@@ -2179,14 +2197,21 @@ export class SpecSetCheck {
         emit(
           SpecSyncCode.SHARED_VALUE_ONLY_IN_BLUEPRINT,
           k,
-          `${what} is filled only in ${b.name}; ${d.name} emptied it`,
-          { field, heldHere },
+          `${what} is filled only in ${b.name}; ${d.name} leaves it empty`,
+          { field, heldHere, resolution: SpecSyncResolution.AGENT },
         );
       } else {
+        const code = specValueDifference(bValue, dValue);
+        const how =
+          code === SpecSyncCode.SHARED_VALUE_DIFFERS_IN_WHITESPACE
+            ? ' in whitespace only'
+            : code === SpecSyncCode.SHARED_VALUE_DIFFERS_IN_NOTATION
+              ? ' in notation only'
+              : '';
         emit(
-          SpecSyncCode.SHARED_VALUE_DIFFERS,
+          code,
           k,
-          `${what} differs: "${bValue}" in ${b.name}, "${dValue}" in ${d.name}` +
+          `${what} differs${how}: "${bValue}" in ${b.name}, "${dValue}" in ${d.name}` +
             `${heldHere ? ` (held in ${b.name})` : ''}`,
           { field, heldHere },
         );
@@ -3033,4 +3058,184 @@ export function renameId(
     }
   }
   return changes;
+}
+
+// ---------------------------------------------------------------------------
+// How two values differ (tom_specs_model_rules.md §9.7)
+// ---------------------------------------------------------------------------
+
+/**
+ * The ASCII whitespace the comparison knows: space, tab, line feed, carriage
+ * return, form feed, vertical tab. Every runtime reads the same six.
+ */
+function isAsciiSpace(c: number): boolean {
+  return c === 0x20 || c === 0x09 || c === 0x0a || c === 0x0d || c === 0x0c || c === 0x0b;
+}
+
+/** `s` with every run of ASCII whitespace one space and none at either end. */
+function collapsedWhitespace(s: string): string {
+  let out = '';
+  let pending = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (isAsciiSpace(c)) {
+      pending = out.length > 0;
+    } else {
+      if (pending) {
+        out += ' ';
+      }
+      pending = false;
+      out += s[i];
+    }
+  }
+  return out;
+}
+
+/**
+ * The paragraphs of `s`: the text between blank lines, a blank line being a
+ * line feed, then only spaces, tabs, carriage returns, form feeds and
+ * vertical tabs, then a line feed.
+ */
+function paragraphsOf(s: string): string[] {
+  const out: string[] = [];
+  let start = 0;
+  let i = 0;
+  while (i < s.length) {
+    if (s.charCodeAt(i) === 0x0a) {
+      let j = i + 1;
+      while (j < s.length && isAsciiSpace(s.charCodeAt(j)) && s.charCodeAt(j) !== 0x0a) {
+        j++;
+      }
+      if (j < s.length && s.charCodeAt(j) === 0x0a) {
+        out.push(s.substring(start, i));
+        start = j + 1;
+        i = j + 1;
+        continue;
+      }
+    }
+    i++;
+  }
+  out.push(s.substring(start));
+  return out;
+}
+
+const LEGACY_PROVENANCE_PREFIX = '_Extrapolated \u2014 see ';
+const LEGACY_PROVENANCE_SUFFIX = '._';
+
+/** `s` with every Markdown link `[text](target)` replaced by its text. */
+function linkTexts(s: string): string {
+  let out = '';
+  let i = 0;
+  while (i < s.length) {
+    if (s.charCodeAt(i) === 0x5b) {
+      const close = s.indexOf(']', i + 1);
+      if (close >= 0 && close + 1 < s.length && s.charCodeAt(close + 1) === 0x28) {
+        let k = close + 2;
+        while (k < s.length && s.charCodeAt(k) !== 0x29 && !isAsciiSpace(s.charCodeAt(k))) {
+          k++;
+        }
+        if (k < s.length && s.charCodeAt(k) === 0x29) {
+          out += s.substring(i + 1, close);
+          i = k + 1;
+          continue;
+        }
+      }
+    }
+    out += s[i];
+    i++;
+  }
+  return out;
+}
+
+/**
+ * `s` with every code span whose content is a section path (two or more
+ * non-empty parts without whitespace joined by ` > `) replaced by the path's
+ * last part; any other code span keeps its content.
+ */
+function sectionPathsToLast(s: string): string {
+  let out = '';
+  let i = 0;
+  while (i < s.length) {
+    if (s.charCodeAt(i) === 0x60) {
+      const close = s.indexOf('`', i + 1);
+      if (close >= 0) {
+        const inner = s.substring(i + 1, close);
+        const parts = inner.split(' > ');
+        const isPath =
+          parts.length >= 2 &&
+          parts.every((p) => {
+            if (p.length === 0) {
+              return false;
+            }
+            for (let q = 0; q < p.length; q++) {
+              if (isAsciiSpace(p.charCodeAt(q))) {
+                return false;
+              }
+            }
+            return true;
+          });
+        out += isPath ? parts[parts.length - 1] : inner;
+        i = close + 1;
+        continue;
+      }
+    }
+    out += s[i];
+    i++;
+  }
+  return out;
+}
+
+/**
+ * The words a value holds, in order, as the notation-only comparison reads
+ * them (`tom_specs_model_rules.md` §9.7): the legacy provenance paragraph
+ * read as its target, a link as its text, a section path as its last part,
+ * and a word a maximal run of ASCII letters and digits and of characters
+ * above U+007F.
+ */
+function specValueWords(value: string): string[] {
+  const paragraphs = paragraphsOf(value).map((p) => {
+    const c = collapsedWhitespace(p);
+    if (
+      c.length > LEGACY_PROVENANCE_PREFIX.length + LEGACY_PROVENANCE_SUFFIX.length &&
+      c.startsWith(LEGACY_PROVENANCE_PREFIX) &&
+      c.endsWith(LEGACY_PROVENANCE_SUFFIX)
+    ) {
+      return c.substring(LEGACY_PROVENANCE_PREFIX.length, c.length - LEGACY_PROVENANCE_SUFFIX.length);
+    }
+    return p;
+  });
+  const text = sectionPathsToLast(linkTexts(paragraphs.join('\n\n')));
+  const words: string[] = [];
+  let current = '';
+  for (let i = 0; i < text.length; i++) {
+    const u = text.charCodeAt(i);
+    const isWord =
+      (u >= 0x30 && u <= 0x39) || (u >= 0x41 && u <= 0x5a) || (u >= 0x61 && u <= 0x7a) || u > 0x7f;
+    if (isWord) {
+      current += text[i];
+    } else if (current.length > 0) {
+      words.push(current);
+      current = '';
+    }
+  }
+  if (current.length > 0) {
+    words.push(current);
+  }
+  return words;
+}
+
+/**
+ * How two differing values of a shared place differ: in whitespace only, in
+ * notation only (the same words in the same order), or in content.
+ */
+function specValueDifference(a: string, b: string): SpecSyncCodeValue {
+  if (collapsedWhitespace(a) === collapsedWhitespace(b)) {
+    return SpecSyncCode.SHARED_VALUE_DIFFERS_IN_WHITESPACE;
+  }
+  const wa = specValueWords(a);
+  const wb = specValueWords(b);
+  if (wa.length === wb.length && wa.every((w, i) => w === wb[i])) {
+    return SpecSyncCode.SHARED_VALUE_DIFFERS_IN_NOTATION;
+  }
+  return SpecSyncCode.SHARED_VALUE_DIFFERS;
 }

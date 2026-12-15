@@ -1276,8 +1276,8 @@ public final class SpecSetCheck {
               heldHere, null, null, id, null);
         } else if (!relation.equals("superset")) {
           emit(SpecSyncCode.SHARED_ELEMENT_ONLY_IN_BLUEPRINT, key,
-              id + " is only in " + b.name + "; " + d.name + " removed it",
-              heldHere, null, id, null, null);
+              id + " is only in " + b.name + "; " + d.name + " does not hold it",
+              heldHere, null, id, null, SpecSyncResolution.AGENT);
         }
       }
       return oneSided;
@@ -1333,7 +1333,8 @@ public final class SpecSetCheck {
           if (!relation.equals("superset")) {
             for (String x : sortedMinus(ib, idd)) {
               emit(SpecSyncCode.SHARED_ELEMENT_ONLY_IN_BLUEPRINT, k,
-                  x + " is named only in " + b.name, heldHere, fld, x, nonEmpty(dValue), null);
+                  x + " is named only in " + b.name, heldHere, fld, x, nonEmpty(dValue),
+                  SpecSyncResolution.AGENT);
             }
           }
           continue;
@@ -1350,15 +1351,21 @@ public final class SpecSetCheck {
               what + " is filled in " + d.name + " and empty in " + b.name, heldHere, fld, null, null, null);
         } else if (dValue.isEmpty()) {
           emit(SpecSyncCode.SHARED_VALUE_ONLY_IN_BLUEPRINT, k,
-              what + " is filled only in " + b.name + "; " + d.name + " emptied it",
-              heldHere, fld, null, null, null);
+              what + " is filled only in " + b.name + "; " + d.name + " leaves it empty",
+              heldHere, fld, null, null, SpecSyncResolution.AGENT);
         } else {
+          SpecSyncCode code = valueDifference(bValue, dValue);
+          String how =
+              code == SpecSyncCode.SHARED_VALUE_DIFFERS_IN_WHITESPACE
+                  ? " in whitespace only"
+                  : code == SpecSyncCode.SHARED_VALUE_DIFFERS_IN_NOTATION ? " in notation only" : "";
           String message =
-              what + " differs: \"" + bValue + "\" in " + b.name + ", \"" + dValue + "\" in " + d.name;
+              what + " differs" + how + ": \"" + bValue + "\" in " + b.name + ", \"" + dValue + "\" in "
+                  + d.name;
           if (heldHere) {
             message += " (held in " + b.name + ")";
           }
-          emit(SpecSyncCode.SHARED_VALUE_DIFFERS, k, message, heldHere, fld, null, null, null);
+          emit(code, k, message, heldHere, fld, null, null, null);
         }
       }
     }
@@ -2017,5 +2024,197 @@ public final class SpecSetCheck {
         }
       }
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // How two values differ (tom_specs_model_rules.md §9.7)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * The ASCII whitespace the comparison knows: space, tab, line feed, carriage
+   * return, form feed, vertical tab. Every runtime reads the same six.
+   */
+  private static boolean isAsciiSpace(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == 0x0B;
+  }
+
+  /** {@code s} with every run of ASCII whitespace one space and none at either end. */
+  static String collapsedWhitespace(String s) {
+    StringBuilder out = new StringBuilder();
+    boolean pending = false;
+    for (int i = 0; i < s.length(); i++) {
+      char c = s.charAt(i);
+      if (isAsciiSpace(c)) {
+        pending = out.length() > 0;
+      } else {
+        if (pending) {
+          out.append(' ');
+        }
+        pending = false;
+        out.append(c);
+      }
+    }
+    return out.toString();
+  }
+
+  /**
+   * The paragraphs of {@code s}: the text between blank lines, a blank line
+   * being a line feed, then only spaces, tabs, carriage returns, form feeds and
+   * vertical tabs, then a line feed.
+   */
+  private static List<String> valueParagraphs(String s) {
+    List<String> out = new ArrayList<>();
+    int start = 0;
+    int i = 0;
+    while (i < s.length()) {
+      if (s.charAt(i) == '\n') {
+        int j = i + 1;
+        while (j < s.length() && isAsciiSpace(s.charAt(j)) && s.charAt(j) != '\n') {
+          j++;
+        }
+        if (j < s.length() && s.charAt(j) == '\n') {
+          out.add(s.substring(start, i));
+          start = j + 1;
+          i = j + 1;
+          continue;
+        }
+      }
+      i++;
+    }
+    out.add(s.substring(start));
+    return out;
+  }
+
+  private static final String LEGACY_PROVENANCE_PREFIX = "_Extrapolated — see ";
+  private static final String LEGACY_PROVENANCE_SUFFIX = "._";
+
+  /** {@code s} with every Markdown link {@code [text](target)} replaced by its text. */
+  private static String linkTexts(String s) {
+    StringBuilder out = new StringBuilder();
+    int i = 0;
+    while (i < s.length()) {
+      if (s.charAt(i) == '[') {
+        int close = s.indexOf(']', i + 1);
+        if (close >= 0 && close + 1 < s.length() && s.charAt(close + 1) == '(') {
+          int k = close + 2;
+          while (k < s.length() && s.charAt(k) != ')' && !isAsciiSpace(s.charAt(k))) {
+            k++;
+          }
+          if (k < s.length() && s.charAt(k) == ')') {
+            out.append(s, i + 1, close);
+            i = k + 1;
+            continue;
+          }
+        }
+      }
+      out.append(s.charAt(i));
+      i++;
+    }
+    return out.toString();
+  }
+
+  /** {@code inner} split at every " > ", left to right, empty parts kept. */
+  private static List<String> splitPath(String inner) {
+    List<String> parts = new ArrayList<>();
+    int start = 0;
+    while (true) {
+      int at = inner.indexOf(" > ", start);
+      if (at < 0) {
+        parts.add(inner.substring(start));
+        return parts;
+      }
+      parts.add(inner.substring(start, at));
+      start = at + 3;
+    }
+  }
+
+  /**
+   * {@code s} with every code span whose content is a section path (two or more
+   * non-empty parts without whitespace joined by " > ") replaced by the path's
+   * last part; any other code span keeps its content.
+   */
+  private static String sectionPathsToLast(String s) {
+    StringBuilder out = new StringBuilder();
+    int i = 0;
+    while (i < s.length()) {
+      if (s.charAt(i) == '`') {
+        int close = s.indexOf('`', i + 1);
+        if (close >= 0) {
+          String inner = s.substring(i + 1, close);
+          List<String> parts = splitPath(inner);
+          boolean isPath = parts.size() >= 2;
+          for (String p : parts) {
+            if (p.isEmpty()) {
+              isPath = false;
+            }
+            for (int q = 0; q < p.length(); q++) {
+              if (isAsciiSpace(p.charAt(q))) {
+                isPath = false;
+              }
+            }
+          }
+          out.append(isPath ? parts.get(parts.size() - 1) : inner);
+          i = close + 1;
+          continue;
+        }
+      }
+      out.append(s.charAt(i));
+      i++;
+    }
+    return out.toString();
+  }
+
+  /**
+   * The words a value holds, in order, as the notation-only comparison reads
+   * them ({@code tom_specs_model_rules.md} §9.7): the legacy provenance
+   * paragraph read as its target, a link as its text, a section path as its
+   * last part, and a word a maximal run of ASCII letters and digits and of
+   * characters above U+007F.
+   */
+  static List<String> valueWords(String value) {
+    List<String> paragraphs = new ArrayList<>();
+    for (String p : valueParagraphs(value)) {
+      String c = collapsedWhitespace(p);
+      if (c.length() > LEGACY_PROVENANCE_PREFIX.length() + LEGACY_PROVENANCE_SUFFIX.length()
+          && c.startsWith(LEGACY_PROVENANCE_PREFIX)
+          && c.endsWith(LEGACY_PROVENANCE_SUFFIX)) {
+        paragraphs.add(
+            c.substring(LEGACY_PROVENANCE_PREFIX.length(), c.length() - LEGACY_PROVENANCE_SUFFIX.length()));
+      } else {
+        paragraphs.add(p);
+      }
+    }
+    String text = sectionPathsToLast(linkTexts(String.join("\n\n", paragraphs)));
+    List<String> words = new ArrayList<>();
+    StringBuilder current = new StringBuilder();
+    for (int i = 0; i < text.length(); i++) {
+      char u = text.charAt(i);
+      boolean isWord =
+          (u >= '0' && u <= '9') || (u >= 'A' && u <= 'Z') || (u >= 'a' && u <= 'z') || u > 0x7F;
+      if (isWord) {
+        current.append(u);
+      } else if (current.length() > 0) {
+        words.add(current.toString());
+        current.setLength(0);
+      }
+    }
+    if (current.length() > 0) {
+      words.add(current.toString());
+    }
+    return words;
+  }
+
+  /**
+   * How two differing values of a shared place differ: in whitespace only, in
+   * notation only (the same words in the same order), or in content.
+   */
+  static SpecSyncCode valueDifference(String a, String b) {
+    if (collapsedWhitespace(a).equals(collapsedWhitespace(b))) {
+      return SpecSyncCode.SHARED_VALUE_DIFFERS_IN_WHITESPACE;
+    }
+    if (valueWords(a).equals(valueWords(b))) {
+      return SpecSyncCode.SHARED_VALUE_DIFFERS_IN_NOTATION;
+    }
+    return SpecSyncCode.SHARED_VALUE_DIFFERS;
   }
 }

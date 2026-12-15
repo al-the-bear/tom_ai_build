@@ -352,11 +352,10 @@ public final class SpecBackfill {
     return best;
   }
 
-  /** The ids to add to and drop from one reference field. */
+  /** The ids to add to one reference field. */
   private static final class Ids {
     final String pair;
     final List<String> add = new ArrayList<>();
-    final List<String> drop = new ArrayList<>();
 
     Ids(String pair) {
       this.pair = pair;
@@ -467,23 +466,11 @@ public final class SpecBackfill {
     void apply(List<SpecSetFound> found) {
       applyLinkRows(found);
 
-      // 1. Elements only in the Blueprint go, first.
-      for (SpecSetFound o : found) {
-        if (o.finding.code != SpecSyncCode.SHARED_ELEMENT_ONLY_IN_BLUEPRINT || !o.key.startsWith("i:")) {
-          continue;
-        }
-        String item = o.b.items.get(o.key.substring(2));
-        if (item == null || !doc.removeListItem(item)) {
-          continue;
-        }
-        pairs.add(o.finding.pair);
-        changes.add(
-            new SpecBackfillChange(
-                o.finding.pair, SpecBackfillChange.ELEMENT_REMOVED, item, null,
-                o.finding.blueprint.valueOr(), ""));
-      }
+      // Content only the Blueprint holds is the agent's (resolution agent):
+      // nothing tells whether the Phase 3 document removed it or the Blueprint
+      // gained it later, so no run removes or clears it.
 
-      // 2. Values, and the ids of reference fields.
+      // 1. Values, and the ids of reference fields.
       Map<String, Ids> ids = new LinkedHashMap<>();
       for (SpecSetFound o : found) {
         SpecSyncFinding f = o.finding;
@@ -494,25 +481,16 @@ public final class SpecBackfill {
         String idKey = f.blueprint.path + "#" + SpecSetCheck.or(field);
         switch (f.code) {
           case SHARED_VALUE_DIFFERS:
+          case SHARED_VALUE_DIFFERS_IN_WHITESPACE:
+          case SHARED_VALUE_DIFFERS_IN_NOTATION:
           case SHARED_VALUE_MISSING:
             write(f.pair, f.blueprint.path, field, o.d.values.get(o.key).value);
-            break;
-          case SHARED_VALUE_ONLY_IN_BLUEPRINT:
-            write(f.pair, f.blueprint.path, field, "");
             break;
           case SHARED_ELEMENT_MISSING:
             {
               Ids e = ids.computeIfAbsent(idKey, k -> new Ids(f.pair));
               if (!e.add.contains(f.detail.valueOr())) {
                 e.add.add(f.detail.valueOr());
-              }
-              break;
-            }
-          case SHARED_ELEMENT_ONLY_IN_BLUEPRINT:
-            {
-              Ids e = ids.computeIfAbsent(idKey, k -> new Ids(f.pair));
-              if (!e.drop.contains(f.blueprint.valueOr())) {
-                e.drop.add(f.blueprint.valueOr());
               }
               break;
             }
@@ -532,7 +510,7 @@ public final class SpecBackfill {
         List<String> now = new ArrayList<>();
         for (String s : SpecSetCheck.getValue(doc, p, field).split(",", -1)) {
           String t = s.strip();
-          if (!t.isEmpty() && !e.drop.contains(t)) {
+          if (!t.isEmpty()) {
             now.add(t);
           }
         }
@@ -544,7 +522,7 @@ public final class SpecBackfill {
         write(e.pair, p, field, String.join(", ", now));
       }
 
-      // 3. Elements only in the Phase 3 document come in, each with every value
+      // 2. Elements only in the Phase 3 document come in, each with every value
       // the pair shares beneath it, then take their place.
       Map<String, List<String[]>> byList = new LinkedHashMap<>(); // list -> [id], with order
       Map<String, List<List<String>>> ordersByList = new LinkedHashMap<>();

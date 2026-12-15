@@ -39,16 +39,19 @@ enum SpecSyncCode {
   /// The Phase 3 document fills a shared place the Blueprint leaves empty.
   sharedValueMissing,
 
-  /// The Blueprint fills a shared place the Phase 3 document leaves empty;
-  /// the Phase 3 document emptied it, so `backfill` clears it.
+  /// The Blueprint fills a shared place the Phase 3 document leaves empty.
+  /// Nothing tells whether the Phase 3 document emptied it or the Blueprint
+  /// was written after it, so the agent decides; `backfill` never clears it.
   sharedValueOnlyInBlueprint,
 
   /// An element of an `equal` list (or an id of an `equal` reference field)
   /// is only in the Phase 3 document.
   sharedElementMissing,
 
-  /// An element (or id) is only in the Blueprint, under `equal` or `subset`;
-  /// `backfill` removes it.
+  /// An element (or id) is only in the Blueprint, under `equal` or `subset`.
+  /// Nothing tells whether the Phase 3 document removed it or the Blueprint
+  /// gained it after the Phase 3 document was written, so the agent decides;
+  /// `backfill` never removes it.
   sharedElementOnlyInBlueprint,
 
   /// Under `subset`, an element (or id) only in the Phase 3 document: it may
@@ -97,6 +100,18 @@ enum SpecSyncCode {
   /// the set (a derived value, an inverse end, an extracted row, a count, a
   /// `@SameAs` copy): resolved by running `deriveFields` on that document.
   derivedChangePending,
+
+  /// Both documents hold the shared place, and the values differ in
+  /// whitespace only: equal once every run of whitespace is one space and the
+  /// ends are trimmed (line wrapping). Resolved as [sharedValueDiffers].
+  sharedValueDiffersInWhitespace,
+
+  /// Both documents hold the shared place, and the values differ in notation
+  /// only: they hold the same words in the same order, read after the rules
+  /// of `tom_specs_model_rules.md` §9.7 (a legacy provenance paragraph, a
+  /// link's target, a section path's ancestors and every mark, punctuation
+  /// and whitespace set aside). Resolved as [sharedValueDiffers].
+  sharedValueDiffersInNotation,
 }
 
 /// How a finding of the set is resolved.
@@ -1710,9 +1725,10 @@ class _SetCheck {
         emit(
           SpecSyncCode.sharedElementOnlyInBlueprint,
           key,
-          '$id is only in ${b.name}; ${d.name} removed it',
+          '$id is only in ${b.name}; ${d.name} does not hold it',
           heldHere: heldHere,
           bValue: id,
+          resolution: SpecSyncResolution.agent,
         );
       }
     }
@@ -1758,6 +1774,7 @@ class _SetCheck {
               heldHere: heldHere,
               bValue: x,
               dValue: dValue.isEmpty ? null : dValue,
+              resolution: SpecSyncResolution.agent,
             );
           }
         }
@@ -1779,15 +1796,22 @@ class _SetCheck {
           SpecSyncCode.sharedValueOnlyInBlueprint,
           k,
           field: field,
-          '$what is filled only in ${b.name}; ${d.name} emptied it',
+          '$what is filled only in ${b.name}; ${d.name} leaves it empty',
           heldHere: heldHere,
+          resolution: SpecSyncResolution.agent,
         );
       } else {
+        final code = _specValueDifference(bValue, dValue);
+        final how = switch (code) {
+          SpecSyncCode.sharedValueDiffersInWhitespace => ' in whitespace only',
+          SpecSyncCode.sharedValueDiffersInNotation => ' in notation only',
+          _ => '',
+        };
         emit(
-          SpecSyncCode.sharedValueDiffers,
+          code,
           k,
           field: field,
-          '$what differs: "$bValue" in ${b.name}, "$dValue" in ${d.name}'
+          '$what differs$how: "$bValue" in ${b.name}, "$dValue" in ${d.name}'
           '${heldHere ? ' (held in ${b.name})' : ''}',
           heldHere: heldHere,
         );
@@ -2557,3 +2581,192 @@ List<SpecRenameChange> renameId(
 List<String> _items(SpecDocument doc) => [
   for (final list in doc.listPaths.toList()..sort()) ...doc.listItems(list),
 ];
+
+// ---------------------------------------------------------------------------
+// How two values differ (tom_specs_model_rules.md §9.7)
+// ---------------------------------------------------------------------------
+
+/// How two differing values of a shared place differ:
+/// [SpecSyncCode.sharedValueDiffersInWhitespace] when they are equal once
+/// every run of whitespace (space, tab, line feed, carriage return, form
+/// feed, vertical tab) is one space and the ends are trimmed;
+/// [SpecSyncCode.sharedValueDiffersInNotation] when they hold the same words
+/// in the same order ([_specValueWords]); else [SpecSyncCode.sharedValueDiffers].
+SpecSyncCode _specValueDifference(String a, String b) {
+  if (_collapsedWhitespace(a) == _collapsedWhitespace(b)) {
+    return SpecSyncCode.sharedValueDiffersInWhitespace;
+  }
+  final wa = _specValueWords(a), wb = _specValueWords(b);
+  if (wa.length == wb.length) {
+    var same = true;
+    for (var i = 0; i < wa.length && same; i++) {
+      same = wa[i] == wb[i];
+    }
+    if (same) return SpecSyncCode.sharedValueDiffersInNotation;
+  }
+  return SpecSyncCode.sharedValueDiffers;
+}
+
+/// The ASCII whitespace the comparison knows: space, tab, line feed,
+/// carriage return, form feed, vertical tab. Every runtime reads the same six,
+/// whatever its language calls whitespace.
+bool _isAsciiSpace(int c) =>
+    c == 0x20 || c == 0x09 || c == 0x0A || c == 0x0D || c == 0x0C || c == 0x0B;
+
+/// [s] with every run of [_isAsciiSpace] one space and none at either end.
+String _collapsedWhitespace(String s) {
+  final out = StringBuffer();
+  var pending = false;
+  for (final c in s.codeUnits) {
+    if (_isAsciiSpace(c)) {
+      pending = out.isNotEmpty;
+    } else {
+      if (pending) out.write(' ');
+      pending = false;
+      out.writeCharCode(c);
+    }
+  }
+  return out.toString();
+}
+
+/// The paragraphs of [s]: the text between blank lines, a blank line being a
+/// line feed, then only spaces, tabs, carriage returns, form feeds and
+/// vertical tabs, then a line feed.
+List<String> _paragraphs(String s) {
+  final out = <String>[];
+  var start = 0, i = 0;
+  while (i < s.length) {
+    if (s.codeUnitAt(i) == 0x0A) {
+      var j = i + 1;
+      while (j < s.length &&
+          _isAsciiSpace(s.codeUnitAt(j)) &&
+          s.codeUnitAt(j) != 0x0A) {
+        j++;
+      }
+      if (j < s.length && s.codeUnitAt(j) == 0x0A) {
+        out.add(s.substring(start, i));
+        start = j + 1;
+        i = j + 1;
+        continue;
+      }
+    }
+    i++;
+  }
+  out.add(s.substring(start));
+  return out;
+}
+
+const String _legacyProvenancePrefix = '_Extrapolated — see ';
+const String _legacyProvenanceSuffix = '._';
+
+/// [s] with every Markdown link `[text](target)` replaced by its text, left
+/// to right: a `[` opens one when the first `]` after it is followed at once
+/// by `(`, then by characters that are neither `)` nor whitespace, then `)`.
+String _linkTexts(String s) {
+  final out = StringBuffer();
+  var i = 0;
+  while (i < s.length) {
+    if (s.codeUnitAt(i) == 0x5B) {
+      final close = s.indexOf(']', i + 1);
+      if (close >= 0 &&
+          close + 1 < s.length &&
+          s.codeUnitAt(close + 1) == 0x28) {
+        var k = close + 2;
+        while (k < s.length &&
+            s.codeUnitAt(k) != 0x29 &&
+            !_isAsciiSpace(s.codeUnitAt(k))) {
+          k++;
+        }
+        if (k < s.length && s.codeUnitAt(k) == 0x29) {
+          out.write(s.substring(i + 1, close));
+          i = k + 1;
+          continue;
+        }
+      }
+    }
+    out.writeCharCode(s.codeUnitAt(i));
+    i++;
+  }
+  return out.toString();
+}
+
+/// [s] with every code span (a backtick, characters that are not one, a
+/// backtick) whose content is a section path replaced by the path's last
+/// part, left to right. A section path is two or more non-empty parts
+/// without whitespace joined by ` > `. Any other code span keeps its content.
+String _sectionPathsToLast(String s) {
+  final out = StringBuffer();
+  var i = 0;
+  while (i < s.length) {
+    if (s.codeUnitAt(i) == 0x60) {
+      final close = s.indexOf('`', i + 1);
+      if (close >= 0) {
+        final inner = s.substring(i + 1, close);
+        final parts = inner.split(' > ');
+        final isPath =
+            parts.length >= 2 &&
+            parts.every((p) => p.isNotEmpty && !p.codeUnits.any(_isAsciiSpace));
+        out.write(isPath ? parts.last : inner);
+        i = close + 1;
+        continue;
+      }
+    }
+    out.writeCharCode(s.codeUnitAt(i));
+    i++;
+  }
+  return out.toString();
+}
+
+/// The words a value holds, in order, as the notation-only comparison reads
+/// them (`tom_specs_model_rules.md` §9.7):
+///
+/// 1. a paragraph whose whole text, its whitespace collapsed, is the legacy
+///    provenance note `_Extrapolated — see <x>._` is read as `<x>`;
+/// 2. a Markdown link `[text](target)` is read as its text;
+/// 3. a code span holding a section path (`` `A > B > C` ``) is read as its
+///    last part, any other code span as its content;
+/// 4. a word is a maximal run of ASCII letters and digits and of characters
+///    above U+007F; everything else (marks, punctuation, whitespace, the
+///    arrows of a citation) separates words.
+///
+/// Characters above U+007F count as word characters so that the rule reads
+/// the same in every encoding a runtime works in (UTF-8, UTF-16, code points).
+List<String> _specValueWords(String value) {
+  final paragraphs = [
+    for (final p in _paragraphs(value))
+      () {
+        final c = _collapsedWhitespace(p);
+        final body =
+            c.length >
+                _legacyProvenancePrefix.length + _legacyProvenanceSuffix.length
+            ? c.substring(
+                _legacyProvenancePrefix.length,
+                c.length - _legacyProvenanceSuffix.length,
+              )
+            : null;
+        return body != null &&
+                c.startsWith(_legacyProvenancePrefix) &&
+                c.endsWith(_legacyProvenanceSuffix)
+            ? body
+            : p;
+      }(),
+  ];
+  final text = _sectionPathsToLast(_linkTexts(paragraphs.join('\n\n')));
+  final words = <String>[];
+  final current = StringBuffer();
+  for (final unit in text.codeUnits) {
+    final isWord =
+        (unit >= 0x30 && unit <= 0x39) ||
+        (unit >= 0x41 && unit <= 0x5A) ||
+        (unit >= 0x61 && unit <= 0x7A) ||
+        unit > 0x7F;
+    if (isWord) {
+      current.writeCharCode(unit);
+    } else if (current.isNotEmpty) {
+      words.add(current.toString());
+      current.clear();
+    }
+  }
+  if (current.isNotEmpty) words.add(current.toString());
+  return words;
+}

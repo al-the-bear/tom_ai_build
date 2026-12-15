@@ -43,14 +43,17 @@ enum class SpecSyncCode {
   SharedValueDiffers = 0,
   /* The Phase 3 document fills a shared place the Blueprint leaves empty. */
   SharedValueMissing,
-  /* The Blueprint fills a shared place the Phase 3 document leaves empty; the
-   * Phase 3 document emptied it, so `backfill` clears it. */
+  /* The Blueprint fills a shared place the Phase 3 document leaves empty.
+   * Nothing tells whether the Phase 3 document emptied it or the Blueprint was
+   * written after it, so the agent decides; `backfill` never clears it. */
   SharedValueOnlyInBlueprint,
   /* An element of an `equal` list (or an id of an `equal` reference field) is
    * only in the Phase 3 document. */
   SharedElementMissing,
-  /* An element (or id) is only in the Blueprint, under `equal` or `subset`;
-   * `backfill` removes it. */
+  /* An element (or id) is only in the Blueprint, under `equal` or `subset`.
+   * Nothing tells whether the Phase 3 document removed it or the Blueprint
+   * gained it after the Phase 3 document was written, so the agent decides;
+   * `backfill` never removes it. */
   SharedElementOnlyInBlueprint,
   /* Under `subset`, an element (or id) only in the Phase 3 document: it may be
    * added to the Blueprint, and is not carried in. */
@@ -87,10 +90,20 @@ enum class SpecSyncCode {
   /* A change a marked dry run of `deriveFields` would write in a document of
    * the set (a derived value, an inverse end, an extracted row, a count, a
    * `@SameAs` copy): resolved by running `deriveFields` on that document. */
-  DerivedChangePending
+  DerivedChangePending,
+  /* Both documents hold the shared place, and the values differ in whitespace
+   * only: equal once every run of whitespace is one space and the ends are
+   * trimmed (line wrapping). Resolved as `sharedValueDiffers`. */
+  SharedValueDiffersInWhitespace,
+  /* Both documents hold the shared place, and the values differ in notation
+   * only: they hold the same words in the same order, read after the rules of
+   * `tom_specs_model_rules.md` §9.7 (a legacy provenance paragraph, a link's
+   * target, a section path's ancestors and every mark, punctuation and
+   * whitespace set aside). Resolved as `sharedValueDiffers`. */
+  SharedValueDiffersInNotation
 };
 
-inline constexpr std::size_t kSpecSyncCodeCount = 15;
+inline constexpr std::size_t kSpecSyncCodeCount = 17;
 
 /* Every code, in declaration order. */
 const std::vector<SpecSyncCode>& specSyncCodes();

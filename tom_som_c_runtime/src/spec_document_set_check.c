@@ -1989,6 +1989,235 @@ static void side_place(const SpecSetCheck *c, const SpecSetSide *s,
 
 /* Emits one finding of a pair; `message`, `b_value`, `d_value` taken (NULL:
  * none); `resolution` < 0 for the default. */
+/* ---- how two values differ (tom_specs_model_rules.md §9.7) ----------------- */
+
+/* The ASCII whitespace the comparison knows: space, tab, line feed, carriage
+ * return, form feed, vertical tab. Every runtime reads the same six. */
+static int value_is_ascii_space(unsigned char c) {
+  return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' ||
+         c == '\v';
+}
+
+/* `s` with every run of ASCII whitespace one space and none at either end
+ * (owned by the caller). */
+static char *value_collapsed_whitespace(const char *s) {
+  SomBuf out;
+  som_buf_init(&out);
+  int pending = 0;
+  int any = 0;
+  for (const unsigned char *p = (const unsigned char *)s; *p != '\0'; p++) {
+    if (value_is_ascii_space(*p)) {
+      pending = any;
+    } else {
+      if (pending) som_buf_putc(&out, ' ');
+      pending = 0;
+      som_buf_putc(&out, (char)*p);
+      any = 1;
+    }
+  }
+  return som_buf_take(&out);
+}
+
+/* The paragraphs of `s`: the text between blank lines, a blank line being a
+ * line feed, then only spaces, tabs, carriage returns, form feeds and vertical
+ * tabs, then a line feed. */
+static void value_paragraphs(const char *s, SomStrList *out) {
+  som_strlist_init(out);
+  size_t n = strlen(s);
+  size_t start = 0;
+  size_t i = 0;
+  while (i < n) {
+    if (s[i] == '\n') {
+      size_t j = i + 1;
+      while (j < n && value_is_ascii_space((unsigned char)s[j]) && s[j] != '\n') {
+        j++;
+      }
+      if (j < n && s[j] == '\n') {
+        SomBuf p;
+        som_buf_init(&p);
+        som_buf_putn(&p, s + start, i - start);
+        som_strlist_push(out, som_buf_take(&p));
+        start = j + 1;
+        i = j + 1;
+        continue;
+      }
+    }
+    i++;
+  }
+  som_strlist_push_copy(out, s + start);
+}
+
+#define VALUE_LEGACY_PREFIX "_Extrapolated \xE2\x80\x94 see "
+#define VALUE_LEGACY_SUFFIX "._"
+
+/* `s` with every Markdown link [text](target) replaced by its text (owned by
+ * the caller). */
+static char *value_link_texts(const char *s) {
+  SomBuf out;
+  som_buf_init(&out);
+  size_t n = strlen(s);
+  size_t i = 0;
+  while (i < n) {
+    if (s[i] == '[') {
+      const char *close_p = strchr(s + i + 1, ']');
+      if (close_p != NULL) {
+        size_t close = (size_t)(close_p - s);
+        if (close + 1 < n && s[close + 1] == '(') {
+          size_t k = close + 2;
+          while (k < n && s[k] != ')' && !value_is_ascii_space((unsigned char)s[k])) {
+            k++;
+          }
+          if (k < n && s[k] == ')') {
+            som_buf_putn(&out, s + i + 1, close - (i + 1));
+            i = k + 1;
+            continue;
+          }
+        }
+      }
+    }
+    som_buf_putc(&out, s[i]);
+    i++;
+  }
+  return som_buf_take(&out);
+}
+
+/* Whether `inner[0, len)` is a section path: two or more non-empty parts
+ * without whitespace joined by " > ". Sets `*last` to the last part's start. */
+static int value_is_section_path(const char *inner, size_t len, size_t *last) {
+  size_t parts = 0;
+  size_t start = 0;
+  size_t i = 0;
+  for (;;) {
+    size_t at = len;
+    for (size_t q = i; q + 3 <= len; q++) {
+      if (inner[q] == ' ' && inner[q + 1] == '>' && inner[q + 2] == ' ') {
+        at = q;
+        break;
+      }
+    }
+    /* The part [start, at). */
+    if (at == start) return 0;
+    for (size_t q = start; q < at; q++) {
+      if (value_is_ascii_space((unsigned char)inner[q])) return 0;
+    }
+    parts++;
+    if (at == len) {
+      *last = start;
+      return parts >= 2;
+    }
+    start = at + 3;
+    i = start;
+  }
+}
+
+/* `s` with every code span whose content is a section path replaced by the
+ * path's last part; any other code span keeps its content (owned by the
+ * caller). */
+static char *value_section_paths_to_last(const char *s) {
+  SomBuf out;
+  som_buf_init(&out);
+  size_t n = strlen(s);
+  size_t i = 0;
+  while (i < n) {
+    if (s[i] == '`') {
+      const char *close_p = strchr(s + i + 1, '`');
+      if (close_p != NULL) {
+        size_t close = (size_t)(close_p - s);
+        const char *inner = s + i + 1;
+        size_t len = close - (i + 1);
+        size_t last = 0;
+        if (value_is_section_path(inner, len, &last)) {
+          som_buf_putn(&out, inner + last, len - last);
+        } else {
+          som_buf_putn(&out, inner, len);
+        }
+        i = close + 1;
+        continue;
+      }
+    }
+    som_buf_putc(&out, s[i]);
+    i++;
+  }
+  return som_buf_take(&out);
+}
+
+/* The words a value holds, in order, as the notation-only comparison reads
+ * them (tom_specs_model_rules.md §9.7): the legacy provenance paragraph read as
+ * its target, a link as its text, a section path as its last part, and a word
+ * a maximal run of ASCII letters and digits and of bytes above 0x7F (the
+ * characters above U+007F in UTF-8). */
+static void value_words(const char *value, SomStrList *words) {
+  SomStrList paragraphs;
+  value_paragraphs(value, &paragraphs);
+  size_t plen = strlen(VALUE_LEGACY_PREFIX);
+  size_t slen = strlen(VALUE_LEGACY_SUFFIX);
+  SomBuf joined;
+  som_buf_init(&joined);
+  for (size_t i = 0; i < paragraphs.len; i++) {
+    if (i > 0) som_buf_puts(&joined, "\n\n");
+    char *c = value_collapsed_whitespace(paragraphs.items[i]);
+    size_t clen = strlen(c);
+    if (clen > plen + slen && strncmp(c, VALUE_LEGACY_PREFIX, plen) == 0 &&
+        strcmp(c + clen - slen, VALUE_LEGACY_SUFFIX) == 0) {
+      som_buf_putn(&joined, c + plen, clen - plen - slen);
+    } else {
+      som_buf_puts(&joined, paragraphs.items[i]);
+    }
+    free(c);
+  }
+  som_strlist_free(&paragraphs);
+  char *raw = som_buf_take(&joined);
+  char *linked = value_link_texts(raw);
+  char *text = value_section_paths_to_last(linked);
+  free(raw);
+  free(linked);
+  som_strlist_init(words);
+  size_t n = strlen(text);
+  size_t start = 0;
+  int in_word = 0;
+  for (size_t i = 0; i <= n; i++) {
+    int is_word = 0;
+    if (i < n) {
+      unsigned char u = (unsigned char)text[i];
+      is_word = (u >= '0' && u <= '9') || (u >= 'A' && u <= 'Z') ||
+                (u >= 'a' && u <= 'z') || u > 0x7F;
+    }
+    if (is_word) {
+      if (!in_word) start = i;
+      in_word = 1;
+    } else if (in_word) {
+      SomBuf w;
+      som_buf_init(&w);
+      som_buf_putn(&w, text + start, i - start);
+      som_strlist_push(words, som_buf_take(&w));
+      in_word = 0;
+    }
+  }
+  free(text);
+}
+
+/* How two differing values of a shared place differ: in whitespace only, in
+ * notation only (the same words in the same order), or in content. */
+static SpecSyncCode value_difference(const char *a, const char *b) {
+  char *ca = value_collapsed_whitespace(a);
+  char *cb = value_collapsed_whitespace(b);
+  int same_space = strcmp(ca, cb) == 0;
+  free(ca);
+  free(cb);
+  if (same_space) return SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_WHITESPACE;
+  SomStrList wa, wb;
+  value_words(a, &wa);
+  value_words(b, &wb);
+  int same = wa.len == wb.len;
+  for (size_t i = 0; same && i < wa.len; i++) {
+    same = strcmp(wa.items[i], wb.items[i]) == 0;
+  }
+  som_strlist_free(&wa);
+  som_strlist_free(&wb);
+  return same ? SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_NOTATION
+              : SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS;
+}
+
 static void emit(SpecSetCheck *c, const SpecSyncPair *pair, size_t order,
                  SpecSetSide *b, SpecSetSide *d, SpecSyncCode code,
                  const char *key, char *message, int held_here,
@@ -2173,8 +2402,10 @@ static void compare(SpecSetCheck *c, const SpecSyncPair *pair, size_t order,
            held_here, "", NULL, som_strdup(id), -1);
     } else if (strcmp(relation, "superset") != 0) {
       emit(c, pair, order, b, d, SPEC_SYNC_CODE_SHARED_ELEMENT_ONLY_IN_BLUEPRINT,
-           key, scat(id, " is only in ", b->name, "; ", d->name, " removed it", NULL),
-           held_here, "", som_strdup(id), NULL, -1);
+           key,
+           scat(id, " is only in ", b->name, "; ", d->name, " does not hold it",
+                NULL),
+           held_here, "", som_strdup(id), NULL, SPEC_SYNC_RESOLUTION_AGENT);
     }
     free(key);
     free(held_path);
@@ -2247,7 +2478,7 @@ static void compare(SpecSetCheck *c, const SpecSyncPair *pair, size_t order,
                SPEC_SYNC_CODE_SHARED_ELEMENT_ONLY_IN_BLUEPRINT, k,
                scat(x, " is named only in ", b->name, NULL), held_here, fld,
                som_strdup(x), d_value[0] != '\0' ? som_strdup(d_value) : NULL,
-               -1);
+               SPEC_SYNC_RESOLUTION_AGENT);
         }
         som_strlist_free(&minus);
       }
@@ -2261,6 +2492,7 @@ static void compare(SpecSetCheck *c, const SpecSyncPair *pair, size_t order,
                                 : scat("form field \"", fld, "\"", NULL);
     SpecSyncCode code;
     char *message;
+    int resolution = -1;
     if (b_value[0] == '\0') {
       code = SPEC_SYNC_CODE_SHARED_VALUE_MISSING;
       message = scat(what, " is filled in ", d->name, " and empty in ", b->name,
@@ -2268,17 +2500,25 @@ static void compare(SpecSetCheck *c, const SpecSyncPair *pair, size_t order,
     } else if (d_value[0] == '\0') {
       code = SPEC_SYNC_CODE_SHARED_VALUE_ONLY_IN_BLUEPRINT;
       message = scat(what, " is filled only in ", b->name, "; ", d->name,
-                     " emptied it", NULL);
+                     " leaves it empty", NULL);
+      resolution = SPEC_SYNC_RESOLUTION_AGENT;
     } else {
-      code = SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS;
-      char *base = scat(what, " differs: \"", b_value, "\" in ", b->name,
-                        ", \"", d_value, "\" in ", d->name, NULL);
+      code = value_difference(b_value, d_value);
+      const char *how =
+          code == SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_WHITESPACE
+              ? " in whitespace only"
+              : code == SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_NOTATION
+                    ? " in notation only"
+                    : "";
+      char *base = scat(what, " differs", how, ": \"", b_value, "\" in ",
+                        b->name, ", \"", d_value, "\" in ", d->name, NULL);
       message = held_here ? scat(base, " (held in ", b->name, ")", NULL)
                           : som_strdup(base);
       free(base);
     }
     free(what);
-    emit(c, pair, order, b, d, code, k, message, held_here, fld, NULL, NULL, -1);
+    emit(c, pair, order, b, d, code, k, message, held_here, fld, NULL, NULL,
+         resolution);
   }
 #undef IS_HELD
   som_map_free(&value_keys);

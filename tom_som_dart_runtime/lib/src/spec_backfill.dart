@@ -528,50 +528,28 @@ class _Backfill {
   void apply(List<_Ordered> found) {
     _applyLinkRows(found);
 
-    // 1. Elements only in the Blueprint go, first.
-    for (final o in found) {
-      if (o.finding.code != SpecSyncCode.sharedElementOnlyInBlueprint ||
-          !o.key.startsWith('i:')) {
-        continue;
-      }
-      final item = o.b!.items[o.key.substring(2)];
-      if (item == null || !doc.removeListItem(item)) continue;
-      _pairs.add(o.finding.pair);
-      changes.add(
-        SpecBackfillChange(
-          pair: o.finding.pair,
-          kind: 'elementRemoved',
-          path: item,
-          oldValue: o.finding.blueprint.value ?? '',
-        ),
-      );
-    }
+    // Content only the Blueprint holds is the agent's (resolution `agent`):
+    // nothing tells whether the Phase 3 document removed it or the Blueprint
+    // gained it later, so no run removes or clears it.
 
-    // 2. Values, and the ids of reference fields.
-    final ids = <String, ({String pair, Set<String> add, Set<String> drop})>{};
+    // 1. Values, and the ids of reference fields.
+    final ids = <String, ({String pair, Set<String> add})>{};
     for (final o in found) {
       final f = o.finding;
       if (o.key.startsWith('i:')) continue;
       final field = f.blueprint.field;
       switch (f.code) {
-        case SpecSyncCode.sharedValueDiffers || SpecSyncCode.sharedValueMissing:
+        case SpecSyncCode.sharedValueDiffers ||
+            SpecSyncCode.sharedValueDiffersInWhitespace ||
+            SpecSyncCode.sharedValueDiffersInNotation ||
+            SpecSyncCode.sharedValueMissing:
           _write(f.pair, f.blueprint.path, field, o.d!.values[o.key]!.value);
-        case SpecSyncCode.sharedValueOnlyInBlueprint:
-          _write(f.pair, f.blueprint.path, field, '');
         case SpecSyncCode.sharedElementMissing:
           final e = ids['${f.blueprint.path}#$field'] ??= (
             pair: f.pair,
             add: {},
-            drop: {},
           );
           e.add.add(f.detail.value!);
-        case SpecSyncCode.sharedElementOnlyInBlueprint:
-          final e = ids['${f.blueprint.path}#$field'] ??= (
-            pair: f.pair,
-            add: {},
-            drop: {},
-          );
-          e.drop.add(f.blueprint.value!);
         default:
           break;
       }
@@ -582,7 +560,7 @@ class _Backfill {
       final field = e.key.substring(hash + 1);
       final now = [
         for (final s in _get(path, field).split(','))
-          if (s.trim().isNotEmpty && !e.value.drop.contains(s.trim())) s.trim(),
+          if (s.trim().isNotEmpty) s.trim(),
       ];
       for (final x in e.value.add) {
         if (!now.contains(x)) now.add(x);
@@ -590,7 +568,7 @@ class _Backfill {
       _write(e.value.pair, path, field, now.join(', '));
     }
 
-    // 3. Elements only in the Phase 3 document come in, each with every value
+    // 2. Elements only in the Phase 3 document come in, each with every value
     // the pair shares beneath it, then take their place.
     final added = <({String list, String id, List<String> order})>[];
     for (final o in found) {

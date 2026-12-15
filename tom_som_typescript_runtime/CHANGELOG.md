@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.24.0
+
+- The model 1.24.0, regenerated with it: the protocol features
+  `saml2ServiceProvider`, `sharedSignals` and `openId4VpVerifier`.
+- The document set (`tom_specs_model_rules.md` §9.7): a value or an element
+  only the Blueprint holds (`sharedValueOnlyInBlueprint`,
+  `sharedElementOnlyInBlueprint`) has resolution `agent`, and its message no
+  longer claims the Phase 3 document emptied or removed it; `backfill` never
+  clears or removes it. A differing value is reported as
+  `sharedValueDiffersInWhitespace` when it differs in line wrapping only, and
+  as `sharedValueDiffersInNotation` when it holds the same words in the same
+  order (the legacy provenance note, a link's target, a section path's
+  ancestors, marks, punctuation and whitespace set aside); both resolve as
+  `sharedValueDiffers`. The conformance tiers `document_set_cases.json` and
+  `backfill_cases.json` hold the cases.
+
 ## 1.23.3
 
 - The model 1.23.3, regenerated with it (no change of the model's classes).

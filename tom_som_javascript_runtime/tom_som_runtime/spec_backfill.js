@@ -556,35 +556,16 @@ class _Backfill {
     this._applyLinkRows(found);
 
     const doc = this.doc;
-    // 1. Elements only in the Blueprint go, first.
-    for (const o of found) {
-      if (
-        o.finding.code !== SpecSyncCode.SHARED_ELEMENT_ONLY_IN_BLUEPRINT ||
-        !o.key.startsWith('i:')
-      ) {
-        continue;
-      }
-      const item = o.b.items.get(o.key.substring(2));
-      if (item === undefined || !doc.removeListItem(item)) {
-        continue;
-      }
-      this._pairs.add(o.finding.pair);
-      this.changes.push(
-        new SpecBackfillChange({
-          pair: o.finding.pair,
-          kind: 'elementRemoved',
-          path: item,
-          oldValue: o.finding.blueprint.value ?? '',
-        }),
-      );
-    }
+    // Content only the Blueprint holds is the agent's (resolution `agent`):
+    // nothing tells whether the Phase 3 document removed it or the Blueprint
+    // gained it later, so no run removes or clears it.
 
-    // 2. Values, and the ids of reference fields.
+    // 1. Values, and the ids of reference fields.
     const ids = new Map();
     const idsOf = (key, pair) => {
       let e = ids.get(key);
       if (e === undefined) {
-        e = { pair, add: new Set(), drop: new Set() };
+        e = { pair, add: new Set() };
         ids.set(key, e);
       }
       return e;
@@ -597,17 +578,13 @@ class _Backfill {
       const field = f.blueprint.field;
       switch (f.code) {
         case SpecSyncCode.SHARED_VALUE_DIFFERS:
+        case SpecSyncCode.SHARED_VALUE_DIFFERS_IN_WHITESPACE:
+        case SpecSyncCode.SHARED_VALUE_DIFFERS_IN_NOTATION:
         case SpecSyncCode.SHARED_VALUE_MISSING:
           this._write(f.pair, f.blueprint.path, field, o.d.values.get(o.key).value);
           break;
-        case SpecSyncCode.SHARED_VALUE_ONLY_IN_BLUEPRINT:
-          this._write(f.pair, f.blueprint.path, field, '');
-          break;
         case SpecSyncCode.SHARED_ELEMENT_MISSING:
           idsOf(`${f.blueprint.path}#${field}`, f.pair).add.add(f.detail.value);
-          break;
-        case SpecSyncCode.SHARED_ELEMENT_ONLY_IN_BLUEPRINT:
-          idsOf(`${f.blueprint.path}#${field}`, f.pair).drop.add(f.blueprint.value);
           break;
         default:
           break;
@@ -619,7 +596,7 @@ class _Backfill {
       const field = key.substring(hash + 1);
       const now = [];
       for (const s of this._get(path, field).split(',')) {
-        if (s.trim() !== '' && !e.drop.has(s.trim())) {
+        if (s.trim() !== '') {
           now.push(s.trim());
         }
       }
@@ -631,7 +608,7 @@ class _Backfill {
       this._write(e.pair, path, field, now.join(', '));
     }
 
-    // 3. Elements only in the Phase 3 document come in, each with every value
+    // 2. Elements only in the Phase 3 document come in, each with every value
     // the pair shares beneath it, then take their place.
     const added = [];
     for (const o of found) {

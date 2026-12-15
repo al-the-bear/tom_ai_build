@@ -142,11 +142,10 @@ std::string bracketId(const std::string& key) {
   return key.size() > from ? key.substr(from, key.size() - 1 - from) : std::string();
 }
 
-/* The ids to add to and drop from one reference field. */
+/* The ids to add to one reference field. */
 struct BackfillIds {
   std::string pair;
   std::vector<std::string> add;
-  std::vector<std::string> drop;
 };
 
 /* The mapping whose `from` is `path` (when `inclusive`) or holds it, the
@@ -238,26 +237,11 @@ class Backfiller {
   void apply(const std::vector<const SpecSetFound*>& found) {
     applyLinkRows(found);
 
-    // 1. Elements only in the Blueprint go, first.
-    for (const SpecSetFound* o : found) {
-      if (o->finding.code != SpecSyncCode::SharedElementOnlyInBlueprint ||
-          !startsWith(o->key, "i:") || o->b == nullptr) {
-        continue;
-      }
-      const std::string* item = o->b->item(o->key.substr(2));
-      if (item == nullptr) continue;
-      const std::string itemPath = *item;
-      if (!doc_.removeListItem(itemPath)) continue;
-      pairs_.insert(o->finding.pair);
-      SpecBackfillChange ch;
-      ch.pair = o->finding.pair;
-      ch.kind = SpecBackfillChangeKind::ElementRemoved;
-      ch.path = itemPath;
-      ch.oldValue = o->finding.blueprint.valueOr();
-      changes.push_back(std::move(ch));
-    }
+    // Content only the Blueprint holds is the agent's (resolution agent):
+    // nothing tells whether the Phase 3 document removed it or the Blueprint
+    // gained it later, so no run removes or clears it.
 
-    // 2. Values, and the ids of reference fields.
+    // 1. Values, and the ids of reference fields.
     std::unordered_map<std::string, BackfillIds> ids;
     std::vector<std::string> idKeys;
     for (const SpecSetFound* o : found) {
@@ -266,26 +250,22 @@ class Backfiller {
       const std::string field = f.blueprint.field;
       switch (f.code) {
         case SpecSyncCode::SharedValueDiffers:
+        case SpecSyncCode::SharedValueDiffersInWhitespace:
+        case SpecSyncCode::SharedValueDiffersInNotation:
         case SpecSyncCode::SharedValueMissing: {
           const SpecSetValue* v = o->d != nullptr ? o->d->value(o->key) : nullptr;
           write(f.pair, f.blueprint.path, field, v != nullptr ? v->value : "");
           break;
         }
-        case SpecSyncCode::SharedValueOnlyInBlueprint:
-          write(f.pair, f.blueprint.path, field, "");
-          break;
-        case SpecSyncCode::SharedElementMissing:
-        case SpecSyncCode::SharedElementOnlyInBlueprint: {
+        case SpecSyncCode::SharedElementMissing: {
           const std::string key = f.blueprint.path + "#" + field;
           if (ids.count(key) == 0) {
             idKeys.push_back(key);
             ids[key].pair = f.pair;
           }
           BackfillIds& e = ids[key];
-          const bool missing = f.code == SpecSyncCode::SharedElementMissing;
-          std::vector<std::string>& list = missing ? e.add : e.drop;
-          const std::string x = missing ? f.detail.valueOr() : f.blueprint.valueOr();
-          if (!contains(list, x)) list.push_back(x);
+          const std::string x = f.detail.valueOr();
+          if (!contains(e.add, x)) e.add.push_back(x);
           break;
         }
         default:
@@ -300,7 +280,7 @@ class Backfiller {
       std::vector<std::string> now;
       for (const std::string& s : splitOn(specSetGetValue(doc_, p, field), ',')) {
         const std::string t = trimmed(s);
-        if (!t.empty() && !contains(e.drop, t)) now.push_back(t);
+        if (!t.empty()) now.push_back(t);
       }
       for (const std::string& x : e.add) {
         if (!contains(now, x)) now.push_back(x);
@@ -308,7 +288,7 @@ class Backfiller {
       write(e.pair, p, field, join(now, ", "));
     }
 
-    // 3. Elements only in the Phase 3 document come in, each with every value
+    // 2. Elements only in the Phase 3 document come in, each with every value
     // the pair shares beneath it, then take their place.
     struct Addition {
       std::string list;

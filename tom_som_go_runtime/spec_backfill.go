@@ -343,11 +343,10 @@ func (w *specBackfill) write(pair, path, field, value string) {
 
 func (w *specBackfill) idOf(item string) string { return specItemID(w.set.Refl, w.doc, item) }
 
-// backfillIDs are the ids to add to and drop from one reference field.
+// backfillIDs are the ids to add to one reference field.
 type backfillIDs struct {
 	pair string
 	add  []string
-	drop []string
 }
 
 func backfillRel(key string) string {
@@ -433,23 +432,11 @@ func (w *specBackfill) apply(found []SpecSetFound) {
 	w.applyLinkRows(found)
 
 	doc := w.doc
-	// 1. Elements only in the Blueprint go, first.
-	for _, o := range found {
-		if o.Finding.Code != SpecSyncCodeSharedElementOnlyInBlueprint || !strings.HasPrefix(o.Key, "i:") {
-			continue
-		}
-		item, ok := o.B.Items[o.Key[2:]]
-		if !ok || !doc.RemoveListItem(item) {
-			continue
-		}
-		w.pairs[o.Finding.Pair] = true
-		w.changes = append(w.changes, SpecBackfillChange{
-			Pair: o.Finding.Pair, Kind: SpecBackfillChangeElementRemoved, Path: item,
-			OldValue: o.Finding.Blueprint.valueOr(),
-		})
-	}
+	// Content only the Blueprint holds is the agent's (resolution `agent`):
+	// nothing tells whether the Phase 3 document removed it or the Blueprint
+	// gained it later, so no run removes or clears it.
 
-	// 2. Values, and the ids of reference fields.
+	// 1. Values, and the ids of reference fields.
 	ids := map[string]*backfillIDs{}
 	var idKeys []string
 	idsOf := func(key, pair string) *backfillIDs {
@@ -474,16 +461,12 @@ func (w *specBackfill) apply(found []SpecSetFound) {
 		}
 		field := f.Blueprint.Field
 		switch f.Code {
-		case SpecSyncCodeSharedValueDiffers, SpecSyncCodeSharedValueMissing:
+		case SpecSyncCodeSharedValueDiffers, SpecSyncCodeSharedValueDiffersInWhitespace,
+			SpecSyncCodeSharedValueDiffersInNotation, SpecSyncCodeSharedValueMissing:
 			w.write(f.Pair, f.Blueprint.Path, field, o.D.Values[o.Key].Value)
-		case SpecSyncCodeSharedValueOnlyInBlueprint:
-			w.write(f.Pair, f.Blueprint.Path, field, "")
 		case SpecSyncCodeSharedElementMissing:
 			e := idsOf(f.Blueprint.Path+"#"+field, f.Pair)
 			e.add = addOnce(e.add, f.Detail.valueOr())
-		case SpecSyncCodeSharedElementOnlyInBlueprint:
-			e := idsOf(f.Blueprint.Path+"#"+field, f.Pair)
-			e.drop = addOnce(e.drop, f.Blueprint.valueOr())
 		}
 	}
 	for _, key := range idKeys {
@@ -492,7 +475,7 @@ func (w *specBackfill) apply(found []SpecSetFound) {
 		p, field := key[:hash], key[hash+1:]
 		now := []string{}
 		for _, s := range strings.Split(specGetValue(doc, p, field), ",") {
-			if t := strings.TrimSpace(s); t != "" && !containsString(e.drop, t) {
+			if t := strings.TrimSpace(s); t != "" {
 				now = append(now, t)
 			}
 		}
@@ -504,7 +487,7 @@ func (w *specBackfill) apply(found []SpecSetFound) {
 		w.write(e.pair, p, field, strings.Join(now, ", "))
 	}
 
-	// 3. Elements only in the Phase 3 document come in, each with every value
+	// 2. Elements only in the Phase 3 document come in, each with every value
 	// the pair shares beneath it, then take their place.
 	type added struct {
 		list  string

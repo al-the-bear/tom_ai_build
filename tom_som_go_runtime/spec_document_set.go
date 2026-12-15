@@ -37,14 +37,17 @@ const (
 	// place the Blueprint leaves empty.
 	SpecSyncCodeSharedValueMissing = "sharedValueMissing"
 	// SpecSyncCodeSharedValueOnlyInBlueprint: the Blueprint fills a shared
-	// place the Phase 3 document leaves empty; the Phase 3 document emptied
-	// it, so Backfill clears it.
+	// place the Phase 3 document leaves empty. Nothing tells whether the
+	// Phase 3 document emptied it or the Blueprint was written after it, so
+	// the agent decides; Backfill never clears it.
 	SpecSyncCodeSharedValueOnlyInBlueprint = "sharedValueOnlyInBlueprint"
 	// SpecSyncCodeSharedElementMissing: an element of an `equal` list (or an
 	// id of an `equal` reference field) is only in the Phase 3 document.
 	SpecSyncCodeSharedElementMissing = "sharedElementMissing"
 	// SpecSyncCodeSharedElementOnlyInBlueprint: an element (or id) is only in
-	// the Blueprint, under `equal` or `subset`; Backfill removes it.
+	// the Blueprint, under `equal` or `subset`. Nothing tells whether the
+	// Phase 3 document removed it or the Blueprint gained it after the Phase 3
+	// document was written, so the agent decides; Backfill never removes it.
 	SpecSyncCodeSharedElementOnlyInBlueprint = "sharedElementOnlyInBlueprint"
 	// SpecSyncCodeSharedElementMayBeAdded: under `subset`, an element (or id)
 	// only in the Phase 3 document: it may be added to the Blueprint, and is
@@ -89,6 +92,18 @@ const (
 	// inverse end, an extracted row, a count, a `@SameAs` copy): resolved by
 	// running DeriveFields on that document.
 	SpecSyncCodeDerivedChangePending = "derivedChangePending"
+	// SpecSyncCodeSharedValueDiffersInWhitespace: both documents hold the
+	// shared place, and the values differ in whitespace only: equal once every
+	// run of whitespace is one space and the ends are trimmed (line wrapping).
+	// Resolved as SpecSyncCodeSharedValueDiffers.
+	SpecSyncCodeSharedValueDiffersInWhitespace = "sharedValueDiffersInWhitespace"
+	// SpecSyncCodeSharedValueDiffersInNotation: both documents hold the shared
+	// place, and the values differ in notation only: they hold the same words
+	// in the same order, read after the rules of tom_specs_model_rules.md §9.7
+	// (a legacy provenance paragraph, a link's target, a section path's
+	// ancestors and every mark, punctuation and whitespace set aside).
+	// Resolved as SpecSyncCodeSharedValueDiffers.
+	SpecSyncCodeSharedValueDiffersInNotation = "sharedValueDiffersInNotation"
 )
 
 // SpecSyncCodes is every SpecSyncCode, in declaration order.
@@ -108,6 +123,8 @@ var SpecSyncCodes = []string{
 	SpecSyncCodePendingReview,
 	SpecSyncCodeUnmarkable,
 	SpecSyncCodeDerivedChangePending,
+	SpecSyncCodeSharedValueDiffersInWhitespace,
+	SpecSyncCodeSharedValueDiffersInNotation,
 }
 
 // SpecSyncCodeIndex is the position of code in the declaration order (-1 when
@@ -2254,8 +2271,8 @@ func (c *SpecSetCheck) compare(pair *SpecSyncPair, order int, b, d *SpecSetSide,
 				heldHere, "", nil, setStrPtr(id), "")
 		case relation != "superset":
 			emit(SpecSyncCodeSharedElementOnlyInBlueprint, key,
-				id+" is only in "+b.Name+"; "+d.Name+" removed it",
-				heldHere, "", setStrPtr(id), nil, "")
+				id+" is only in "+b.Name+"; "+d.Name+" does not hold it",
+				heldHere, "", setStrPtr(id), nil, SpecSyncResolutionAgent)
 		}
 	}
 
@@ -2322,7 +2339,7 @@ func (c *SpecSetCheck) compare(pair *SpecSyncPair, order int, b, d *SpecSetSide,
 			if relation != "superset" {
 				for _, x := range setSortedMinus(ib, idd) {
 					emit(SpecSyncCodeSharedElementOnlyInBlueprint, k, x+" is named only in "+b.Name,
-						heldHere, fld, setStrPtr(x), nonEmpty(dValue), "")
+						heldHere, fld, setStrPtr(x), nonEmpty(dValue), SpecSyncResolutionAgent)
 				}
 			}
 			continue
@@ -2343,13 +2360,22 @@ func (c *SpecSetCheck) compare(pair *SpecSyncPair, order int, b, d *SpecSetSide,
 				what+" is filled in "+d.Name+" and empty in "+b.Name, heldHere, fld, nil, nil, "")
 		case dValue == "":
 			emit(SpecSyncCodeSharedValueOnlyInBlueprint, k,
-				what+" is filled only in "+b.Name+"; "+d.Name+" emptied it", heldHere, fld, nil, nil, "")
+				what+" is filled only in "+b.Name+"; "+d.Name+" leaves it empty", heldHere, fld, nil, nil,
+				SpecSyncResolutionAgent)
 		default:
-			message := what + " differs: \"" + bValue + "\" in " + b.Name + ", \"" + dValue + "\" in " + d.Name
+			code := specValueDifference(bValue, dValue)
+			how := ""
+			switch code {
+			case SpecSyncCodeSharedValueDiffersInWhitespace:
+				how = " in whitespace only"
+			case SpecSyncCodeSharedValueDiffersInNotation:
+				how = " in notation only"
+			}
+			message := what + " differs" + how + ": \"" + bValue + "\" in " + b.Name + ", \"" + dValue + "\" in " + d.Name
 			if heldHere {
 				message += " (held in " + b.Name + ")"
 			}
-			emit(SpecSyncCodeSharedValueDiffers, k, message, heldHere, fld, nil, nil, "")
+			emit(code, k, message, heldHere, fld, nil, nil, "")
 		}
 	}
 }
@@ -3145,4 +3171,188 @@ func RenameID(set *SpecDocumentSet, from, to string) ([]SpecRenameChange, error)
 		}
 	}
 	return changes, nil
+}
+
+// ---------------------------------------------------------------------------
+// How two values differ (tom_specs_model_rules.md §9.7)
+// ---------------------------------------------------------------------------
+
+// isASCIISpace reports the ASCII whitespace the comparison knows: space, tab,
+// line feed, carriage return, form feed, vertical tab. Every runtime reads the
+// same six.
+func isASCIISpace(c byte) bool {
+	return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v'
+}
+
+// collapsedWhitespace is s with every run of ASCII whitespace one space and
+// none at either end.
+func collapsedWhitespace(s string) string {
+	var out strings.Builder
+	pending := false
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if isASCIISpace(c) {
+			pending = out.Len() > 0
+		} else {
+			if pending {
+				out.WriteByte(' ')
+			}
+			pending = false
+			out.WriteByte(c)
+		}
+	}
+	return out.String()
+}
+
+// valueParagraphs is s split at blank lines: a line feed, then only spaces,
+// tabs, carriage returns, form feeds and vertical tabs, then a line feed.
+func valueParagraphs(s string) []string {
+	var out []string
+	start, i := 0, 0
+	for i < len(s) {
+		if s[i] == '\n' {
+			j := i + 1
+			for j < len(s) && isASCIISpace(s[j]) && s[j] != '\n' {
+				j++
+			}
+			if j < len(s) && s[j] == '\n' {
+				out = append(out, s[start:i])
+				start = j + 1
+				i = j + 1
+				continue
+			}
+		}
+		i++
+	}
+	return append(out, s[start:])
+}
+
+const (
+	legacyProvenancePrefix = "_Extrapolated \u2014 see "
+	legacyProvenanceSuffix = "._"
+)
+
+// linkTexts is s with every Markdown link [text](target) replaced by its text.
+func linkTexts(s string) string {
+	var out strings.Builder
+	i := 0
+	for i < len(s) {
+		if s[i] == '[' {
+			if rel := strings.IndexByte(s[i+1:], ']'); rel >= 0 {
+				close := i + 1 + rel
+				if close+1 < len(s) && s[close+1] == '(' {
+					k := close + 2
+					for k < len(s) && s[k] != ')' && !isASCIISpace(s[k]) {
+						k++
+					}
+					if k < len(s) && s[k] == ')' {
+						out.WriteString(s[i+1 : close])
+						i = k + 1
+						continue
+					}
+				}
+			}
+		}
+		out.WriteByte(s[i])
+		i++
+	}
+	return out.String()
+}
+
+// sectionPathsToLast is s with every code span whose content is a section path
+// (two or more non-empty parts without whitespace joined by " > ") replaced by
+// the path's last part; any other code span keeps its content.
+func sectionPathsToLast(s string) string {
+	var out strings.Builder
+	i := 0
+	for i < len(s) {
+		if s[i] == '`' {
+			if rel := strings.IndexByte(s[i+1:], '`'); rel >= 0 {
+				close := i + 1 + rel
+				inner := s[i+1 : close]
+				parts := strings.Split(inner, " > ")
+				isPath := len(parts) >= 2
+				for _, p := range parts {
+					if p == "" {
+						isPath = false
+						break
+					}
+					for q := 0; q < len(p); q++ {
+						if isASCIISpace(p[q]) {
+							isPath = false
+						}
+					}
+				}
+				if isPath {
+					out.WriteString(parts[len(parts)-1])
+				} else {
+					out.WriteString(inner)
+				}
+				i = close + 1
+				continue
+			}
+		}
+		out.WriteByte(s[i])
+		i++
+	}
+	return out.String()
+}
+
+// specValueWords is the words a value holds, in order, as the notation-only
+// comparison reads them (tom_specs_model_rules.md §9.7): the legacy provenance
+// paragraph read as its target, a link as its text, a section path as its last
+// part, and a word a maximal run of ASCII letters and digits and of bytes
+// above 0x7F (the characters above U+007F in UTF-8).
+func specValueWords(value string) []string {
+	paragraphs := valueParagraphs(value)
+	for i, p := range paragraphs {
+		c := collapsedWhitespace(p)
+		if len(c) > len(legacyProvenancePrefix)+len(legacyProvenanceSuffix) &&
+			strings.HasPrefix(c, legacyProvenancePrefix) &&
+			strings.HasSuffix(c, legacyProvenanceSuffix) {
+			paragraphs[i] = c[len(legacyProvenancePrefix) : len(c)-len(legacyProvenanceSuffix)]
+		}
+	}
+	text := sectionPathsToLast(linkTexts(strings.Join(paragraphs, "\n\n")))
+	var words []string
+	start := -1
+	for i := 0; i <= len(text); i++ {
+		isWord := false
+		if i < len(text) {
+			u := text[i]
+			isWord = (u >= '0' && u <= '9') || (u >= 'A' && u <= 'Z') || (u >= 'a' && u <= 'z') || u > 0x7F
+		}
+		if isWord {
+			if start < 0 {
+				start = i
+			}
+		} else if start >= 0 {
+			words = append(words, text[start:i])
+			start = -1
+		}
+	}
+	return words
+}
+
+// specValueDifference is how two differing values of a shared place differ:
+// in whitespace only, in notation only (the same words in the same order), or
+// in content.
+func specValueDifference(a, b string) string {
+	if collapsedWhitespace(a) == collapsedWhitespace(b) {
+		return SpecSyncCodeSharedValueDiffersInWhitespace
+	}
+	wa, wb := specValueWords(a), specValueWords(b)
+	if len(wa) == len(wb) {
+		same := true
+		for i := range wa {
+			if wa[i] != wb[i] {
+				same = false
+				break
+			}
+		}
+		if same {
+			return SpecSyncCodeSharedValueDiffersInNotation
+		}
+	}
+	return SpecSyncCodeSharedValueDiffers
 }

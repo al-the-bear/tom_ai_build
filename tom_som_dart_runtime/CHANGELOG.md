@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.31.0
+
+- The document set (`tom_specs_model_rules.md` §9.7): a value or an element
+  only the Blueprint holds (`SpecSyncCode.sharedValueOnlyInBlueprint`,
+  `sharedElementOnlyInBlueprint`) has resolution `agent`, and its message no
+  longer claims the Phase 3 document emptied or removed it; `backfill` never
+  clears or removes it (it is listed under `left`). Two codes classify a
+  differing value: `SpecSyncCode.sharedValueDiffersInWhitespace` (equal once
+  every run of ASCII whitespace is one space, the ends trimmed) and
+  `SpecSyncCode.sharedValueDiffersInNotation` (the same words in the same
+  order, read after the legacy provenance note, a link's target and a section
+  path's ancestors are set aside); both resolve as `sharedValueDiffers`, so
+  `countsByCode` sizes the content work apart. The conformance tiers
+  `document_set_cases.json` and `backfill_cases.json` gain the cases.
+
 ## 1.30.1
 
 - No code change. The test fixture `test/fixtures/change_marks/change_marks.meta.json`

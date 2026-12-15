@@ -116,6 +116,8 @@ const std::vector<SpecSyncCode>& specSyncCodes() {
       SpecSyncCode::PendingReview,
       SpecSyncCode::Unmarkable,
       SpecSyncCode::DerivedChangePending,
+      SpecSyncCode::SharedValueDiffersInWhitespace,
+      SpecSyncCode::SharedValueDiffersInNotation,
   };
   return all;
 }
@@ -152,6 +154,10 @@ const char* specSyncCodeName(SpecSyncCode code) {
       return "unmarkable";
     case SpecSyncCode::DerivedChangePending:
       return "derivedChangePending";
+    case SpecSyncCode::SharedValueDiffersInWhitespace:
+      return "sharedValueDiffersInWhitespace";
+    case SpecSyncCode::SharedValueDiffersInNotation:
+      return "sharedValueDiffersInNotation";
   }
   return "";
 }

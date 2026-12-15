@@ -581,11 +581,10 @@ struct Backfiller<'w, 'm> {
     pairs: HashSet<String>,
 }
 
-/// The ids to add to and drop from one reference field.
+/// The ids to add to one reference field.
 struct BackfillIds {
     pair: String,
     add: Vec<String>,
-    drop: Vec<String>,
 }
 
 fn backfill_rel(key: &str) -> &str {
@@ -719,31 +718,11 @@ impl Backfiller<'_, '_> {
     fn apply(&mut self, found: &[&SpecSetFound]) {
         self.apply_link_rows(found);
 
-        // 1. Elements only in the Blueprint go, first.
-        for o in found {
-            if o.finding.code != SpecSyncCode::SharedElementOnlyInBlueprint
-                || !o.key.starts_with("i:")
-            {
-                continue;
-            }
-            let item = match o.b.as_ref().and_then(|b| b.items.get(&o.key[2..])) {
-                Some(i) => i.clone(),
-                None => continue,
-            };
-            if !self.doc.remove_list_item(&item) {
-                continue;
-            }
-            self.pairs.insert(o.finding.pair.clone());
-            let mut ch = SpecBackfillChange::new(
-                &o.finding.pair,
-                SpecBackfillChangeKind::ElementRemoved,
-                &item,
-            );
-            ch.old_value = o.finding.blueprint.value_or().to_string();
-            self.changes.push(ch);
-        }
+        // Content only the Blueprint holds is the agent's (resolution `agent`):
+        // nothing tells whether the Phase 3 document removed it or the
+        // Blueprint gained it later, so no run removes or clears it.
 
-        // 2. Values, and the ids of reference fields.
+        // 1. Values, and the ids of reference fields.
         let mut ids: HashMap<String, BackfillIds> = HashMap::new();
         let mut id_keys: Vec<String> = Vec::new();
         for o in found {
@@ -753,7 +732,10 @@ impl Backfiller<'_, '_> {
             }
             let field = f.blueprint.field.clone();
             match f.code {
-                SpecSyncCode::SharedValueDiffers | SpecSyncCode::SharedValueMissing => {
+                SpecSyncCode::SharedValueDiffers
+                | SpecSyncCode::SharedValueDiffersInWhitespace
+                | SpecSyncCode::SharedValueDiffersInNotation
+                | SpecSyncCode::SharedValueMissing => {
                     let value =
                         o.d.as_ref()
                             .and_then(|d| d.values.get(&o.key))
@@ -761,10 +743,7 @@ impl Backfiller<'_, '_> {
                             .unwrap_or_default();
                     self.write(&f.pair, &f.blueprint.path, &field, &value);
                 }
-                SpecSyncCode::SharedValueOnlyInBlueprint => {
-                    self.write(&f.pair, &f.blueprint.path, &field, "");
-                }
-                SpecSyncCode::SharedElementMissing | SpecSyncCode::SharedElementOnlyInBlueprint => {
+                SpecSyncCode::SharedElementMissing => {
                     let key = format!("{}#{}", f.blueprint.path, field);
                     if !ids.contains_key(&key) {
                         id_keys.push(key.clone());
@@ -772,15 +751,10 @@ impl Backfiller<'_, '_> {
                     let e = ids.entry(key).or_insert_with(|| BackfillIds {
                         pair: f.pair.clone(),
                         add: Vec::new(),
-                        drop: Vec::new(),
                     });
-                    let (list, x) = if f.code == SpecSyncCode::SharedElementMissing {
-                        (&mut e.add, f.detail.value_or())
-                    } else {
-                        (&mut e.drop, f.blueprint.value_or())
-                    };
-                    if !list.iter().any(|y| y == x) {
-                        list.push(x.to_string());
+                    let x = f.detail.value_or();
+                    if !e.add.iter().any(|y| y == x) {
+                        e.add.push(x.to_string());
                     }
                 }
                 _ => {}
@@ -793,7 +767,7 @@ impl Backfiller<'_, '_> {
             let mut now: Vec<String> = Vec::new();
             for s in spec_get_value(self.doc, p, field).split(',') {
                 let t = s.trim();
-                if !t.is_empty() && !e.drop.iter().any(|d| d == t) {
+                if !t.is_empty() {
                     now.push(t.to_string());
                 }
             }
@@ -806,7 +780,7 @@ impl Backfiller<'_, '_> {
             self.write(&pair, p, field, &now.join(", "));
         }
 
-        // 3. Elements only in the Phase 3 document come in, each with every
+        // 2. Elements only in the Phase 3 document come in, each with every
         // value the pair shares beneath it, then take their place.
         let mut additions: Vec<(String, String, Vec<String>)> = Vec::new(); // list, id, order
         for o in found {

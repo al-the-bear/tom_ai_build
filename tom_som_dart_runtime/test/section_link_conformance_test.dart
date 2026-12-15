@@ -146,8 +146,15 @@
 /// * **values** — a status differing (`backfill`, held by Detail); the owner,
 ///   which the Blueprint holds (`heldHere`), differing (`agent`, holder
 ///   `blueprint`); a description the Blueprint lacks (`sharedValueMissing`)
-///   and one Detail emptied (`sharedValueOnlyInBlueprint`), each side naming
-///   the field. Correct.
+///   and one only the Blueprint fills (`sharedValueOnlyInBlueprint`, the
+///   agent's: nothing tells whether Detail emptied it or the Blueprint is
+///   newer, and the message claims neither), each side naming the field; a
+///   value rewrapped (`sharedValueDiffersInWhitespace`), two differing in
+///   notation only — a link for a plain id and trace citations for a
+///   parenthesised run, the legacy provenance note and a section path for
+///   their notation (`sharedValueDiffersInNotation`) — and one whose words
+///   differ behind a link (`sharedValueDiffers`), all three `backfill`.
+///   Correct.
 /// * **elements** — a requirement only in Detail (`sharedElementMissing`,
 ///   the Blueprint side the list it goes in), with Detail's own count and
 ///   equal summary moving in its document findings; a key row only in the
@@ -155,7 +162,8 @@
 ///   criterion only in Detail may be added (`info`, the report clean) and a
 ///   legal one, outside the filter, is held to equal; the `subset` reference
 ///   field `relatedScreens` one screen more in Detail (`info`) and one only in
-///   the Blueprint (`sharedElementOnlyInBlueprint`). Correct.
+///   the Blueprint (`sharedElementOnlyInBlueprint`); both elements only in
+///   the Blueprint are the agent's. Correct.
 /// * **across documents** — a screen the Blueprint's `equal` overview leaves
 ///   out, a focus screen the Screens document lacks (`crossSummaryMismatch`),
 ///   and a requirement in Detail naming a screen that does not name it back
@@ -244,13 +252,16 @@
 ///   typed weight and a headline written, the key row repeating the headline
 ///   re-derived (a summary's repeated value is derived, never shared, so the
 ///   second run writes nothing); a description the Blueprint lacked filled;
-///   one Detail emptied cleared, its derived copy following. Correct.
+///   a value differing in notation only written as Detail's. Correct.
 /// * **elements** — REQ-PRESETS, only in Detail, added with its stored id
 ///   after REQ-EXPORT (its preceding neighbour in Detail), its headline,
 ///   status and description carried and its detailOnly rationale not, the
-///   derived total moving to 4; a key row only in the Blueprint removed; an
-///   id only the Blueprint names in the subset `relatedScreens` removed from
-///   it. Correct.
+///   derived total moving to 4. Correct.
+/// * **only in the Blueprint** — a value only the Blueprint
+///   fills, a key row only in the Blueprint and an id only the Blueprint names
+///   in the subset `relatedScreens`: left for the agent (`agent`), nothing
+///   written, because nothing tells whether Detail removed them or the
+///   Blueprint is newer. Correct.
 /// * **left** — the heldHere owner (`heldHere`), the subset criterion and
 ///   screen that may be added (`mayBeAdded`), the link across two documents
 ///   (`agent`): nothing written for any of them. Correct.
@@ -2729,11 +2740,12 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
       ),
       kase(
         'the real model: a write whose YAML reads back as itself — an '
-        'element only in the Blueprint removed from the middle of its list, '
-        'the acceptance criteria\'s copy put in its holder\'s order, every '
-        'list numbered <list>-1 … <list>-n',
+        'element only in the Blueprint, at the head of its list, left for '
+        'the agent while the one only in the RSP comes in, the acceptance '
+        'criteria\'s copy put in its holder\'s order, every list numbered '
+        '<list>-1 … <list>-n',
         [
-          'elementRemoved',
+          'agent',
           'elementAdded',
           'derived',
           'positional',
@@ -2788,11 +2800,28 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
         'idempotent',
         'cleanAfter',
       ], (d) => d['blueprint']!.setFormField('$_rb/REQD', 'description', '')),
-      kase('a value the Phase 3 document emptied is cleared in the Blueprint', [
-        'value',
-        'idempotent',
-        'cleanAfter',
-      ], (d) => d['detail']!.setFormField('$_det-3/REQD', 'description', '')),
+      kase(
+        'a value only the Blueprint fills is left for the agent, never cleared',
+        ['agent', 'nothing'],
+        (d) => d['detail']!.setFormField('$_det-3/REQD', 'description', ''),
+      ),
+      kase(
+        'a value differing in notation only is written as the Phase 3 '
+        "document's",
+        ['value', 'idempotent', 'cleanAfter'],
+        (d) {
+          d['blueprint']!.setFormField(
+            '$_rb/REQC',
+            'constraints',
+            'Bounded by REQ-PURGE (C5.1).',
+          );
+          d['detail']!.setFormField(
+            '$_det-2/REQC',
+            'constraints',
+            'Bounded by [REQ-PURGE](#REQ-PURGE) (-> C5.1).',
+          );
+        },
+      ),
       kase(
         'an element only in the Phase 3 document is added after its nearest '
         'preceding neighbour, with its shared values and its stored id; its '
@@ -2812,8 +2841,8 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
         },
       ),
       kase(
-        'an element only in the Blueprint is removed',
-        ['elementRemoved', 'idempotent', 'cleanAfter'],
+        'an element only in the Blueprint is left for the agent, never removed',
+        ['agent', 'nothing'],
         (d) {
           final k = d['blueprint']!.addListItem(
             '$_req/keyRequirements/KEY-ITEM-LST',
@@ -2827,9 +2856,9 @@ Map<String, Object?> buildBackfillCases(Map<String, dynamic> meta) {
         },
       ),
       kase(
-        'an id only the Blueprint names in a subset reference field is '
-        'removed from it',
-        ['value', 'idempotent', 'cleanAfter'],
+        'an id only the Blueprint names in a subset reference field is left '
+        'for the agent',
+        ['agent', 'nothing'],
         (d) => d['blueprint']!.setFormField(
           '$_ra/REQT',
           'relatedScreens',
@@ -3239,10 +3268,10 @@ const _uamCopy =
 /// (04_sau16): the acceptance criteria's `@SameAs` copy holds its own ids
 /// (`DACEN-ITEM-SUMMARY-*`), so `deriveFields` rewrites it from the holder —
 /// whose order is not the ids' alphabetical order —, and a requirement only
-/// the Blueprint holds sits in the middle of its list, so its removal leaves
-/// a gap. Before positional numbering the result held paths its YAML does
-/// not (`DACEN-ITEM-LST-4` … for a list of three, `FRE-REQU-LST-3` after a
-/// gap) and the copy in id order.
+/// the Blueprint holds sits at the head of its list, which backfill leaves
+/// for the agent while it adds the requirement only the RSP holds. Before
+/// positional numbering the result held paths its YAML does not
+/// (`DACEN-ITEM-LST-4` … for a list of three) and the copy in id order.
 void _uamAcceptanceCopy(Map<String, SpecDocument> d) {
   final bp = d['tom_uam.sbp.tomspecs.yaml']!;
   const criteria = [
@@ -3685,9 +3714,65 @@ Map<String, Object?> buildDocumentSetCases(Map<String, dynamic> meta) {
       report('a value the Blueprint leaves empty', [
         'sharedValueMissing',
       ], (d) => d['blueprint']!.setFormField('$_rb/REQD', 'description', '')),
-      report('a value the Phase 3 document emptied', [
-        'sharedValueOnlyInBlueprint',
-      ], (d) => d['detail']!.setFormField('$_det-3/REQD', 'description', '')),
+      report(
+        'a value only the Blueprint fills: the agent decides, as nothing tells '
+        'whether the Phase 3 document emptied it or the Blueprint is newer',
+        ['sharedValueOnlyInBlueprint', 'agent'],
+        (d) => d['detail']!.setFormField('$_det-3/REQD', 'description', ''),
+      ),
+      report(
+        'a value differing in line wrapping only',
+        ['sharedValueDiffersInWhitespace', 'backfill'],
+        (d) => d['detail']!.setFormField(
+          '$_det-2/REQC',
+          'constraints',
+          'Bounded\n  by   REQ-PURGE.',
+        ),
+      ),
+      report(
+        'a value differing in notation only: a link for a plain id and a '
+        'trace citation for a parenthesised one',
+        ['sharedValueDiffersInNotation', 'backfill'],
+        (d) {
+          d['blueprint']!.setFormField(
+            '$_rb/REQC',
+            'constraints',
+            'Bounded by REQ-PURGE (C5.1, C5.2).',
+          );
+          d['detail']!.setFormField(
+            '$_det-2/REQC',
+            'constraints',
+            'Bounded by [REQ-PURGE](#REQ-PURGE) (-> C5.1) (-> C5.2).',
+          );
+        },
+      ),
+      report(
+        'a value differing in notation only: the legacy provenance note for '
+        'its citation, a section path for a link',
+        ['sharedValueDiffersInNotation', 'backfill'],
+        (d) {
+          d['blueprint']!.setFormField(
+            '$_rb/REQC',
+            'constraints',
+            'Bounded by `REQ-ITEM-LST > REQ-PURGE`.\n\n'
+                '_Extrapolated — see iterations/notes.md._',
+          );
+          d['detail']!.setFormField(
+            '$_det-2/REQC',
+            'constraints',
+            'Bounded by [REQ-PURGE](#REQ-PURGE).\n\n(<~ iterations/notes.md)',
+          );
+        },
+      ),
+      report(
+        'a value whose words differ is content, whatever its notation',
+        ['sharedValueDiffers', 'backfill'],
+        (d) => d['detail']!.setFormField(
+          '$_det-2/REQC',
+          'constraints',
+          'Bounded by [REQ-EXPORT](#REQ-EXPORT).',
+        ),
+      ),
       report(
         'an element only in the Phase 3 document (equal), its counts and '
         'summary moving in its own findings',
@@ -3701,8 +3786,8 @@ Map<String, Object?> buildDocumentSetCases(Map<String, dynamic> meta) {
         },
       ),
       report(
-        'an element only in the Blueprint (equal)',
-        ['sharedElementOnlyInBlueprint'],
+        'an element only in the Blueprint (equal): the agent decides',
+        ['sharedElementOnlyInBlueprint', 'agent'],
         (d) {
           final k = d['blueprint']!.addListItem(
             '$_req/keyRequirements/KEY-ITEM-LST',
@@ -3750,8 +3835,9 @@ Map<String, Object?> buildDocumentSetCases(Map<String, dynamic> meta) {
         ),
       ),
       report(
-        'a subset reference field naming a screen only in the Blueprint',
-        ['sharedElementOnlyInBlueprint'],
+        'a subset reference field naming a screen only in the Blueprint: the '
+        'agent decides',
+        ['sharedElementOnlyInBlueprint', 'agent'],
         (d) => d['blueprint']!.setFormField(
           '$_ra/REQT',
           'relatedScreens',
