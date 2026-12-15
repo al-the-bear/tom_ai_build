@@ -664,6 +664,15 @@ std::optional<std::string> ProtocolFeatureKind::parse(const std::string& token) 
   if (token == saml2IdentityProvider) {
     return token;
   }
+  if (token == saml2ServiceProvider) {
+    return token;
+  }
+  if (token == sharedSignals) {
+    return token;
+  }
+  if (token == openId4VpVerifier) {
+    return token;
+  }
   return std::nullopt;
 }
 

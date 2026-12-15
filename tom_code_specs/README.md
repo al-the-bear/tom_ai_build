@@ -213,13 +213,13 @@ edit, not by a specification inventing a value in passing.
 Beside the enums sits the **protocol-feature hook catalogue**
 ([`codespecs_derivation_contract.md`](../tom_core_codespecs/doc/codespecs_derivation_contract.md)
 §3.4.6). A protocol feature is a `tom_core_server` standard protocol server the
-app enables (SCIM 2.0, an OIDC authorization server, a SAML 2.0 identity provider); the class implementing
+app enables (SCIM 2.0, an OIDC authorization server, a SAML 2.0 identity provider or service provider, the Shared Signals Framework, an OpenID4VP verifier); the class implementing
 one of its hook contracts *is* the `@CsFeatureHook` CodeSpec.
 
 | Symbol | Role |
 |--------|------|
 | `CsFeatureHookSpec` | One hook: its feature, its catalogue name, the `tom_core` contract it implements, whether it is required, whether `tom_core` ships it today |
-| `csFeatureHooks` | Every hook of every feature — the name `@CsFeatureHook(feature, hook)` carries verbatim. The SCIM contracts exist in `tom_core_server`; the OIDC ones are requested and provisional |
+| `csFeatureHooks` | Every hook of every feature — the name `@CsFeatureHook(feature, hook)` carries verbatim. The SCIM contracts exist in `tom_core_server`; every other feature's are requested and provisional |
 | `csFeatureReservedPaths` | The path prefixes the framework serves per feature, which no `@CsOperationBinding` may declare |
 
 Each is **declared here, not imported**: `tom_code_specs` deliberately does not

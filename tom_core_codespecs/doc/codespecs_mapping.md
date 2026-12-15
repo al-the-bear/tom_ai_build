@@ -5236,7 +5236,8 @@ CodeSpecs represents both:
    envelope, 5xx-only transport errors. An operation may have several bindings.
 2. **Framework protocol features** (CE-SU). A **standard protocol server** the
    framework provides — an OAuth 2.0 / OpenID Connect authorization server, a
-   SCIM 2.0 server, a SAML 2.0 identity provider — is enabled by the system, which plugs its domain in through
+   SCIM 2.0 server, a SAML 2.0 identity provider or service provider, the Shared
+   Signals Framework, an OpenID4VP verifier — is enabled by the system, which plugs its domain in through
    the feature's **hooks**. The framework owns the protocol's endpoints, wire
    format and error format; the system writes no protocol endpoint. What the
    system writes is one class per hook, implementing the framework contract.
@@ -5275,9 +5276,12 @@ interface. The binding is what the derivation reads.
   (`codespecs_derivation_contract.md` §2.3 test **b**: the attributes are the substrate constructor's).
 - **Hook:** the framework contract itself. For SCIM 2.0 these are
   `TomScimStore`, `TomScimIdentityDirectory` and the `revoke` callback of
-  `TomScimService` (`tom_core_server`). An OIDC authorization server and a
-  SAML 2.0 identity provider are requested from tom_core, and their contracts
-  do not exist yet.
+  `TomScimService` (`tom_core_server`). An OIDC authorization server, a SAML
+  2.0 identity provider, the Shared Signals Framework and an OpenID4VP verifier
+  are requested from tom_core, and their contracts do not exist yet. The SAML
+  2.0 service provider ships (`TomSamlFlow`, configured as data under
+  `saml.providers` and `saml.tenants`), but without hook contracts: its hooks
+  are requested as well.
 
 **The hook catalogue.** Which hooks a feature has, which it requires and which
 contracts they implement is the closed catalogue `csFeatureHooks` in
@@ -5294,15 +5298,129 @@ its contract today (`available`):
 | `oidcAuthorizationServer` | `subjectAuthentication` | *TomOidcSubjectAuthenticator* (provisional) | yes | no |
 | `oidcAuthorizationServer` | `claimsProvider` | *TomOidcClaimsProvider* (provisional) | yes | no |
 | `oidcAuthorizationServer` | `consentStore` | *TomOidcConsentStore* (provisional) | no | no |
+| `oidcAuthorizationServer` | `issuerResolution` | *TomOidcIssuerResolver* (provisional) | no | no |
+| `oidcAuthorizationServer` | `sessionStore` | *TomOidcSessionStore* (provisional) | no | no |
+| `oidcAuthorizationServer` | `grantPolicy` | *TomOidcGrantPolicy* (provisional) | no | no |
+| `oidcAuthorizationServer` | `serviceAccountCredentials` | *TomOidcServiceAccountRegistry* (provisional) | no | no |
+| `oidcAuthorizationServer` | `deviceAuthorization` | *TomOidcDeviceAuthorization* (provisional) | no | no |
+| `oidcAuthorizationServer` | `agentDelegation` | *TomOidcAgentDelegation* (provisional) | no | no |
+| `oidcAuthorizationServer` | `signalEmission` | *TomOidcSignalEmitter* (provisional) | no | no |
+| `oidcAuthorizationServer` | `callouts` | *TomOidcCallout* (provisional) | no | no |
+| `oidcAuthorizationServer` | `senderConstraint` | *TomOidcSenderConstraintPolicy* (provisional) | no | no |
 | `saml2IdentityProvider` | `serviceProviderRegistry` | *TomSamlServiceProviderRegistry* (provisional) | yes | no |
 | `saml2IdentityProvider` | `signOnDecision` | *TomSamlSignOnDecider* (provisional) | yes | no |
 | `saml2IdentityProvider` | `assertionProvider` | *TomSamlAssertionProvider* (provisional) | yes | no |
 | `saml2IdentityProvider` | `singleLogout` | *TomSamlSingleLogoutHandler* (provisional) | no | no |
 | `saml2IdentityProvider` | `assertionAudit` | *TomSamlAuditSink* (provisional) | no | no |
+| `saml2ServiceProvider` | `identityProviderRegistry` | *TomSamlIdentityProviderRegistry* (provisional) | no | no |
+| `saml2ServiceProvider` | `federatedAccountResolution` | *TomSamlAccountResolver* (provisional) | no | no |
+| `saml2ServiceProvider` | `federatedLogout` | *TomSamlFederatedLogoutHandler* (provisional) | no | no |
+| `sharedSignals` | `signalStreamRegistry` | *TomSsfStreamRegistry* (provisional) | yes | no |
+| `sharedSignals` | `signalStreamAuthorization` | *TomSsfStreamAuthorizer* (provisional) | no | no |
+| `sharedSignals` | `signalEventSource` | *TomSsfEventSource* (provisional) | no | no |
+| `sharedSignals` | `signalEventHandler` | *TomSsfEventHandler* (provisional) | no | no |
+| `openId4VpVerifier` | `presentationPolicy` | *TomOpenId4VpPresentationPolicy* (provisional) | yes | no |
+| `openId4VpVerifier` | `trustedIssuers` | *TomOpenId4VpTrustedIssuers* (provisional) | no | no |
+| `openId4VpVerifier` | `presentationResult` | *TomOpenId4VpResultHandler* (provisional) | yes | no |
 
 The reserved paths are `/scim/v2` (SCIM), `/.well-known/openid-configuration`
-and `/oauth2` (OIDC) and `/saml2` (SAML: metadata, single sign-on, IdP-initiated
-start, single logout).
+and `/oauth2` (OIDC), `/saml2` (SAML identity provider: metadata, single
+sign-on, IdP-initiated start, single logout), `/saml` (SAML service provider:
+the assertion consumer service and this server's metadata, which tom_core
+serves today), `/.well-known/ssf-configuration` and `/ssf` (Shared Signals:
+the transmitter configuration, the stream management API, poll delivery and the
+receiver's push endpoint) and `/openid4vp` (the verifier's request objects and
+its `direct_post` response endpoint).
+
+**The OIDC authorization server's further hooks.** Beside the three required
+hooks and the consent store, the authorization server asks for nine optional
+ones. Each has a framework default or switches a part of the server off when
+the system leaves it out:
+
+- `issuerResolution` — the tenant and its issuer from a request: a path
+  segment, or the host of a tenant's custom domain with the previous issuer
+  accepted during a switchover. Without it the deployment has one issuer.
+- `sessionStore` — the single sign-on session with `auth_time`, refresh-token
+  families, the application sessions under it, and the end of each with its
+  cause. Without it the framework keeps its own sessions.
+- `grantPolicy` — which client may use which grant, and which token may be
+  exchanged for which audience (RFC 8693, with `act` when acting for someone).
+  Without it a client may use the grants its registry entry lists, and no
+  token exchange is allowed.
+- `serviceAccountCredentials` — the client credentials of service accounts
+  and their federated credentials: trusted issuers, audiences, subjects and
+  claim conditions of a workload's token. Without it there is no client
+  credentials grant for service accounts.
+- `deviceAuthorization` — the device authorization grant (RFC 8628): whether
+  it is offered, and the verification page's lookup of a user code and its
+  approval or denial. Without it the grant is not offered.
+- `agentDelegation` — agents acting for a principal: the protected resources a
+  `resource` parameter may name, the delegation a consent creates or extends,
+  and the `act` claim of an agent actor. Without it no agent acts for anyone.
+- `signalEmission` — hands the authorization server's security events (a
+  session or token revoked, a credential changed) to the Shared Signals
+  feature's transmit streams. Without it the server emits none.
+- `callouts` — the sign-in and token callouts: after the second factor and
+  before a token is signed, a hook with a deadline that may refuse with a reason
+  or add a claim. Without it nothing is called out.
+- `senderConstraint` — whether a client or service account must bind its
+  tokens by DPoP (RFC 9449) or mTLS, or push its authorization requests (RFC
+  9126). Without it binding is the client's choice.
+
+**The SAML 2.0 service provider's hooks.** tom_core ships the service provider:
+service-provider-initiated single sign-on over the HTTP-Redirect and HTTP-POST
+bindings, signed responses verified with a wrapping-safe profile, the
+identity provider's metadata read and this server's published, and the login
+completed through the same seam as OIDC. It is configured as data, per
+deployment (`saml.providers`) or per tenant (`saml.tenants`). The three hooks
+let the system supply that data from its own domain instead; none is required,
+because the configuration stays the default:
+
+- `identityProviderRegistry` — the identity providers a tenant federates with:
+  entity id, single sign-on address, certificates, and the source's settings.
+- `federatedAccountResolution` — maps a verified assertion (NameID,
+  attributes, groups, the authentication context) onto the system's account,
+  creating it just in time where the source allows. The default is the
+  configured `usernameAttribute` and `roleMapping`.
+- `federatedLogout` — single logout as service provider: a signed
+  `LogoutRequest` received and answered, the system's own sign-out sent on, the
+  NameID and session index kept per session. Without it the service provider
+  does no single logout.
+
+The identity-provider side and the service-provider side are two features, not
+one with roles: the registries hold different things (service providers against
+identity providers), and an application may enable either alone.
+
+**The Shared Signals Framework's hooks.** One feature covers both roles of SSF
+1.0 (with the CAEP and RISC event types): the framework signs and verifies
+Security Event Tokens (RFC 8417), delivers by push (RFC 8935) and poll (RFC
+8936), and serves the transmitter configuration and the stream management API.
+The system plugs in:
+
+- `signalStreamRegistry` — the streams, transmit and receive, with their
+  configuration and status; the stream management API's calls are dispatched
+  to it. Required.
+- `signalStreamAuthorization` — which caller may manage which transmit stream.
+  Without it only the system's own operations manage streams.
+- `signalEventSource` — the events to transmit, per stream. Implementing it
+  makes the system a transmitter.
+- `signalEventHandler` — acts on a verified event from a receive stream: ends
+  sessions, freezes an account, requires re-authentication. Implementing it
+  makes the system a receiver.
+
+**The OpenID4VP verifier's hooks.** The framework builds and signs the request
+object (a DCQL query and nonce under the `x509_san_dns` client identifier
+scheme), receives the `direct_post` response, verifies SD-JWT VC and ISO/IEC
+18013-5 mdoc presentations, and checks issuers against trusted lists and status
+against token status lists. The system plugs in:
+
+- `presentationPolicy` — which credentials and attributes a verification asks
+  for, per purpose. Required.
+- `trustedIssuers` — narrows or extends the issuers the trusted lists admit.
+  Without it the trusted lists decide alone.
+- `presentationResult` — what the system keeps from a verified presentation
+  (the attributes and a verification record) and which account it applies to.
+  Required.
 
 **The SAML 2.0 identity provider's hooks.** The framework owns the Web Browser
 SSO and Single Logout profiles: the bindings (HTTP-Redirect and HTTP-POST), the
@@ -5332,7 +5450,7 @@ and its mapping rather than a client and scopes, and single logout and audit
 have no OIDC counterpart in the catalogue; so the feature has hooks of its own
 rather than sharing the OIDC ones.
 
-The OIDC and SAML contract names are provisional until tom_core ships them. A hook whose
+Every contract name except SCIM's is provisional until tom_core ships it. A hook whose
 contract is not available cannot be derived: no tom_core class exists to
 implement (pillar 2). Stage B rules such an area insufficient, with the
 missing tom_core contract as its gap line, and it becomes an L0 question
@@ -5361,6 +5479,7 @@ and §3.4.6):
 | OIDC client registry | `PROTF` `oidcAuthorizationServer`, hook `clientRegistry`, member `findClient` calling `client.find` | `@CsFeatureHook(CsProtocolFeature.oidcAuthorizationServer, 'clientRegistry')` on `class UamOidcClientRegistry implements` *TomOidcClientRegistry*. Insufficient at Stage B until tom_core ships the contract |
 | SCIM user mapping | `PROTF` `scim2Server`, hook `scimStore`, member `create` calling `user.create` then `user.assignGroups` | `@CsFeatureHook(CsProtocolFeature.scim2Server, 'scimStore')` on `class UamScimStore implements TomScimStore`, `create` a form-3b body of those two calls |
 | SAML service-provider registry | `PROTF` `saml2IdentityProvider`, hook `serviceProviderRegistry`, member `findServiceProvider` calling `samlServiceProvider.find` | `@CsFeatureHook(CsProtocolFeature.saml2IdentityProvider, 'serviceProviderRegistry')` on `class UamSamlServiceProviderRegistry implements` *TomSamlServiceProviderRegistry*. Insufficient at Stage B until tom_core ships the contract |
+| Shared Signals stream registry | `PROTF` `sharedSignals`, hook `signalStreamRegistry`, member `saveStream` calling `signalStream.save` | `@CsFeatureHook(CsProtocolFeature.sharedSignals, 'signalStreamRegistry')` on `class UamSsfStreamRegistry implements` *TomSsfStreamRegistry*. Insufficient at Stage B until tom_core ships the contract |
 
 ## 6. Completion elements (recap)
 

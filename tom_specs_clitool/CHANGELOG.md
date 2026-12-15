@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.36.0
+
+- Requires `tom_specs_model` and `tom_som_dart_v0` `^1.24.0`: the protocol
+  features `saml2ServiceProvider`, `sharedSignals` and `openId4VpVerifier`.
+  `:codespecs-validate` checks 40 and 41 read their hooks and reserved paths
+  from `tom_code_specs` 0.20.0's catalogue, with the OIDC authorization
+  server's nine optional hooks.
+- `:model-json --target editor` and step 3 of `:editor-build` write the
+  editor's `spec_model.json` into `tom_specs_document_editor`, the package
+  that bundles it for every host.
+- `:gate-extension-bundles` names `npm run codespecs:build -- --from-head` as
+  the `tomspecs` binary's repack.
+
 ## 0.35.0
 
 - `:spec-candidates-sync`: the plan that keeps a product's candidates group

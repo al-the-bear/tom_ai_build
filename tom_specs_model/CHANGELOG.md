@@ -1,3 +1,14 @@
+## 1.24.0
+
+- `ProtocolFeatureKind` gains three values (additive): `saml2ServiceProvider`
+  (a SAML 2.0 service provider, federation with a tenant's identity
+  providers), `sharedSignals` (the Shared Signals Framework, SSF 1.0 with CAEP
+  and RISC, as transmitter and receiver) and `openId4VpVerifier` (an OpenID4VP
+  verifier). Their hooks are in the CodeSpecs hook catalogue
+  (`codespecs_mapping.md` §5.30, `tom_code_specs` 0.20.0).
+- The gate checklist G4.1 (2.1.1) names the six features and their reserved
+  paths in G4-HOOK-1 and G4-PROTO-1.
+
 ## 1.23.3
 
 - The archive ships the package's tests again (1.23.2 was published from a

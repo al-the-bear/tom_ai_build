@@ -189,8 +189,9 @@ class CsServiceUnit {
 ///
 /// A protocol feature is a `tom_core_server` standard protocol server the
 /// application enables — a SCIM 2.0 server, an OIDC authorization server, a SAML
-/// 2.0 identity provider. The
-/// framework owns the protocol: its paths, its wire format, its conformance.
+/// 2.0 identity provider or service provider, a Shared Signals transmitter and
+/// receiver, an OpenID4VP verifier. The framework owns the protocol: its paths,
+/// its wire format, its conformance.
 /// What it cannot own is where the application keeps the data the protocol
 /// speaks about, so it asks for that through hook contracts, and the
 /// application implements them.

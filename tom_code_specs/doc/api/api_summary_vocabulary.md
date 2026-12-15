@@ -378,6 +378,9 @@ A framework protocol feature: a `tom_core_server` standard protocol server an ap
 | `oidcAuthorizationServer` | An OpenID Connect authorization server: the application issues identity and access tokens to third-party clients. |
 | `scim2Server` | A SCIM 2.0 server: identity providers provision and deprovision the application's users and groups. |
 | `saml2IdentityProvider` | A SAML 2.0 identity provider: the application's users sign in to SAML service providers (Web Browser SSO and Single Logout profiles). |
+| `saml2ServiceProvider` | A SAML 2.0 service provider: the application's users sign in through SAML identity providers, such as a tenant's own (federation). |
+| `sharedSignals` | The Shared Signals Framework (SSF 1.0 with the CAEP and RISC event types): the application transmits security events, receives them, or both; the hooks it implements decide which. |
+| `openId4VpVerifier` | An OpenID for Verifiable Presentations (OpenID4VP) verifier: the application requests and verifies credentials a person presents from a digital identity wallet. |
 
 ## Classes
 
@@ -412,5 +415,5 @@ take — `CsFileReference` and `CsGradedAccess` — live in
 
 | Constant | Type | Description |
 |----------|------|-------------|
-| `csFeatureHooks` | `List<CsFeatureHookSpec>` | Every hook of every feature. SCIM: `scimStore` (`TomScimStore`, required), `scimIdentityDirectory` (`TomScimIdentityDirectory`), `scimSessionRevocation` (`TomScimService.revoke`) — all shipped. OIDC: `clientRegistry`, `subjectAuthentication`, `claimsProvider` (required), `consentStore` — requested from `tom_core`, contract names provisional. SAML: `serviceProviderRegistry`, `signOnDecision`, `assertionProvider` (required), `singleLogout`, `assertionAudit` — requested from `tom_core`, contract names provisional. |
-| `csFeatureReservedPaths` | `Map<CsProtocolFeature, List<String>>` | The path prefixes the framework serves per feature (`/scim/v2`; `/.well-known/openid-configuration`, `/oauth2`; `/saml2`), which no `@CsOperationBinding` may declare. |
+| `csFeatureHooks` | `List<CsFeatureHookSpec>` | Every hook of every feature. SCIM: `scimStore` (`TomScimStore`, required), `scimIdentityDirectory` (`TomScimIdentityDirectory`), `scimSessionRevocation` (`TomScimService.revoke`) — all shipped. OIDC: `clientRegistry`, `subjectAuthentication`, `claimsProvider` (required), `consentStore`, `issuerResolution`, `sessionStore`, `grantPolicy`, `serviceAccountCredentials`, `deviceAuthorization`, `agentDelegation`, `signalEmission`, `callouts`, `senderConstraint`. SAML identity provider: `serviceProviderRegistry`, `signOnDecision`, `assertionProvider` (required), `singleLogout`, `assertionAudit`. SAML service provider: `identityProviderRegistry`, `federatedAccountResolution`, `federatedLogout` (none required: it runs from configuration). Shared Signals: `signalStreamRegistry` (required), `signalStreamAuthorization`, `signalEventSource`, `signalEventHandler`. OpenID4VP: `presentationPolicy`, `presentationResult` (required), `trustedIssuers`. All but SCIM's are requested from `tom_core`, contract names provisional. |
+| `csFeatureReservedPaths` | `Map<CsProtocolFeature, List<String>>` | The path prefixes the framework serves per feature (`/scim/v2`; `/.well-known/openid-configuration`, `/oauth2`; `/saml2`; `/saml`; `/.well-known/ssf-configuration`, `/ssf`; `/openid4vp`), which no `@CsOperationBinding` may declare. |

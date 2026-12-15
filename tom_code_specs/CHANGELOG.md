@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.20.0
+
+- `CsProtocolFeature` gains three features: `saml2ServiceProvider` (the SAML
+  2.0 service provider, federation with identity providers), `sharedSignals`
+  (the Shared Signals Framework, transmitter and receiver in one feature) and
+  `openId4VpVerifier` (an OpenID4VP verifier).
+- `csFeatureHooks`: their hooks — `identityProviderRegistry`,
+  `federatedAccountResolution`, `federatedLogout` (none required: tom_core
+  serves the service provider from configuration); `signalStreamRegistry`
+  (required), `signalStreamAuthorization`, `signalEventSource`,
+  `signalEventHandler`; `presentationPolicy`, `presentationResult` (required),
+  `trustedIssuers` — and nine optional hooks of the OIDC authorization server:
+  `issuerResolution`, `sessionStore`, `grantPolicy`,
+  `serviceAccountCredentials`, `deviceAuthorization`, `agentDelegation`,
+  `signalEmission`, `callouts`, `senderConstraint`. All are requested from
+  `tom_core`, so their contract names are provisional (`available: false`).
+- `csFeatureReservedPaths`: `/saml`, `/.well-known/ssf-configuration` and
+  `/ssf`, `/openid4vp`.
+
 ## 0.19.3
 
 - No API change: a doc comment of `CsViewModel` names `tom_flutter_ui` as

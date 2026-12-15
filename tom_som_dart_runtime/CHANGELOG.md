@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.30.1
+
+- No code change. The test fixture `test/fixtures/change_marks/change_marks.meta.json`
+  follows the conformance corpus again: the release document's dependency
+  changes name `schemas/dependency-change/1.2`. Released with the TomSpecs set
+  at model 1.24.0.
+
 ## 1.30.0
 
 - The candidates sync (`tom_specs_release_cycles.md` §RCY-CAN-PRO;

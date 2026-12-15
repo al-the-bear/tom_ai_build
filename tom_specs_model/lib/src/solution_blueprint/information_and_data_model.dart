@@ -85,6 +85,20 @@ enum ProtocolFeatureKind {
   /// A SAML 2.0 identity provider (Web Browser SSO and Single Logout
   /// profiles): the application's users sign in to SAML service providers.
   saml2IdentityProvider,
+
+  /// A SAML 2.0 service provider: the application's users sign in through
+  /// SAML identity providers, such as a tenant's own (federation).
+  saml2ServiceProvider,
+
+  /// The Shared Signals Framework (SSF 1.0 with the CAEP and RISC event
+  /// types): the application transmits security events to registered
+  /// receivers, receives them from a federation source's transmitter, or both.
+  sharedSignals,
+
+  /// An OpenID for Verifiable Presentations (OpenID4VP) verifier: the
+  /// application requests and verifies credentials a person presents from a
+  /// digital identity wallet.
+  openId4VpVerifier,
 }
 
 /// Lifecycle role of a business-object state (`ObjectStateEntry.stateType`).
@@ -6344,7 +6358,7 @@ operation: the operation name carries the intent, and every outcome — success
 or structured error — is returned in the Result envelope (RSLTE). When third
 parties call an operation in a standard HTTP shape, add a **protocol binding**
 to the operation instead; when the system enables a standard protocol server
-the framework provides (OIDC, SCIM, SAML), list it under **protocol features** with
+the framework provides (OIDC, SCIM, SAML, Shared Signals, OpenID4VP), list it under **protocol features** with
 the hooks the system implements.
 
 This registry is for the system's **own** operations. Interfaces to third-party

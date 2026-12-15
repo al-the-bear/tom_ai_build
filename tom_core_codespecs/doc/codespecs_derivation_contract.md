@@ -1997,6 +1997,18 @@ an L0 question instead of emitting the class; §6 check 40 refuses the class if
 a trio carries it anyway, and check 41 refuses any binding the system declares
 under `/saml2`, the framework's SAML endpoints.
 
+**The other features.** The SAML 2.0 service provider, the Shared Signals
+Framework and the OpenID4VP verifier, and the OIDC authorization server's nine
+optional hooks, follow the same rule with their own catalogue entries
+(`codespecs_mapping.md` §5.30): *TomSsfStreamRegistry* (provisional) →
+`UamSsfStreamRegistry`, *TomOpenId4VpResultHandler* (provisional) →
+`UamOpenId4VpResultHandler`, *TomSamlAccountResolver* (provisional) →
+`UamSamlAccountResolver`. Every one of their contracts is provisional, so each
+is an insufficient area at Stage B until tom_core ships it. The service
+provider is the one feature that runs without any hook: tom_core serves it from
+its configuration, so a trio that implements none of its hooks owes check 40
+nothing, and check 41 still refuses a binding under `/saml`.
+
 ### 3.5 Slice 5 — client interaction core
 
 Cites slices 1 and 2 **and never 3 or 4**: the client project depends on shared

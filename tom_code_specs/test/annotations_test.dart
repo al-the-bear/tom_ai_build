@@ -1487,11 +1487,14 @@ void main() {
           spec.hook,
     };
 
-    test('CsProtocolFeature is the closed three', () {
+    test('CsProtocolFeature is the closed six', () {
       expect(CsProtocolFeature.values, [
         CsProtocolFeature.oidcAuthorizationServer,
         CsProtocolFeature.scim2Server,
         CsProtocolFeature.saml2IdentityProvider,
+        CsProtocolFeature.saml2ServiceProvider,
+        CsProtocolFeature.sharedSignals,
+        CsProtocolFeature.openId4VpVerifier,
       ]);
     });
 
@@ -1511,9 +1514,22 @@ void main() {
         'subjectAuthentication',
         'claimsProvider',
       });
+      // The nine further areas are optional: each has a framework default
+      // or switches a part of the server off when it is left out.
       expect(
         hooks(CsProtocolFeature.oidcAuthorizationServer, required: false),
-        {'consentStore'},
+        {
+          'consentStore',
+          'issuerResolution',
+          'sessionStore',
+          'grantPolicy',
+          'serviceAccountCredentials',
+          'deviceAuthorization',
+          'agentDelegation',
+          'signalEmission',
+          'callouts',
+          'senderConstraint',
+        },
       );
     });
 
@@ -1529,6 +1545,53 @@ void main() {
       });
       expect(csFeatureReservedPaths[CsProtocolFeature.saml2IdentityProvider], [
         '/saml2',
+      ]);
+    });
+
+    test('the SAML 2.0 service provider runs from configuration alone', () {
+      // tom_core ships the service provider configured as data; its hooks
+      // replace parts of that configuration, so none is required.
+      expect(
+        hooks(CsProtocolFeature.saml2ServiceProvider, required: true),
+        isEmpty,
+      );
+      expect(hooks(CsProtocolFeature.saml2ServiceProvider, required: false), {
+        'identityProviderRegistry',
+        'federatedAccountResolution',
+        'federatedLogout',
+      });
+      expect(csFeatureReservedPaths[CsProtocolFeature.saml2ServiceProvider], [
+        '/saml',
+      ]);
+    });
+
+    test('Shared Signals requires the stream registry alone', () {
+      // One feature for both roles: the event source makes the application a
+      // transmitter, the event handler a receiver.
+      expect(hooks(CsProtocolFeature.sharedSignals, required: true), {
+        'signalStreamRegistry',
+      });
+      expect(hooks(CsProtocolFeature.sharedSignals, required: false), {
+        'signalStreamAuthorization',
+        'signalEventSource',
+        'signalEventHandler',
+      });
+      expect(csFeatureReservedPaths[CsProtocolFeature.sharedSignals], [
+        '/.well-known/ssf-configuration',
+        '/ssf',
+      ]);
+    });
+
+    test('the OpenID4VP verifier requires the policy and the result', () {
+      expect(hooks(CsProtocolFeature.openId4VpVerifier, required: true), {
+        'presentationPolicy',
+        'presentationResult',
+      });
+      expect(hooks(CsProtocolFeature.openId4VpVerifier, required: false), {
+        'trustedIssuers',
+      });
+      expect(csFeatureReservedPaths[CsProtocolFeature.openId4VpVerifier], [
+        '/openid4vp',
       ]);
     });
 
@@ -1559,9 +1622,34 @@ void main() {
       expect(byHook['assertionProvider']!.contract, 'TomSamlAssertionProvider');
       expect(byHook['singleLogout']!.contract, 'TomSamlSingleLogoutHandler');
       expect(byHook['assertionAudit']!.contract, 'TomSamlAuditSink');
+      const provisional = {
+        'issuerResolution': 'TomOidcIssuerResolver',
+        'sessionStore': 'TomOidcSessionStore',
+        'grantPolicy': 'TomOidcGrantPolicy',
+        'serviceAccountCredentials': 'TomOidcServiceAccountRegistry',
+        'deviceAuthorization': 'TomOidcDeviceAuthorization',
+        'agentDelegation': 'TomOidcAgentDelegation',
+        'signalEmission': 'TomOidcSignalEmitter',
+        'callouts': 'TomOidcCallout',
+        'senderConstraint': 'TomOidcSenderConstraintPolicy',
+        'identityProviderRegistry': 'TomSamlIdentityProviderRegistry',
+        'federatedAccountResolution': 'TomSamlAccountResolver',
+        'federatedLogout': 'TomSamlFederatedLogoutHandler',
+        'signalStreamRegistry': 'TomSsfStreamRegistry',
+        'signalStreamAuthorization': 'TomSsfStreamAuthorizer',
+        'signalEventSource': 'TomSsfEventSource',
+        'signalEventHandler': 'TomSsfEventHandler',
+        'presentationPolicy': 'TomOpenId4VpPresentationPolicy',
+        'trustedIssuers': 'TomOpenId4VpTrustedIssuers',
+        'presentationResult': 'TomOpenId4VpResultHandler',
+      };
+      provisional.forEach((hook, contract) {
+        expect(byHook[hook]?.contract, contract, reason: hook);
+      });
       for (final spec in csFeatureHooks) {
-        // The SCIM contracts ship in tom_core_server; the OIDC and SAML ones
-        // are requested and provisional.
+        // The SCIM contracts ship in tom_core_server; every other feature's
+        // are requested and provisional (the SAML service provider ships, but
+        // not its hook contracts).
         expect(
           spec.available,
           spec.feature == CsProtocolFeature.scim2Server,

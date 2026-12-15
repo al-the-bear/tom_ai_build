@@ -406,6 +406,56 @@ const PENDING_PARITY = new Set([
   'K_CRITERION_LISTS',
   'SpecCriterion',
   'specCriteria',
+  // The dependency double check (release/spec_dep_check.ts) — ported by
+  // 14_rcy4_alkt-dependency-double-check-other-seven-runtimes.
+  'K_DEP_FRAGMENT_MEDIA_TYPE',
+  'K_DEP_AGREED_FLOW_STATUSES',
+  'K_OPEN_TODO_STATUSES',
+  'SpecDepCheckCode',
+  'SpecDepTodoProcess',
+  'SpecDepTodo',
+  'SpecDepCheckFinding',
+  'SpecDepCheckResult',
+  'phaseAfterGate',
+  'checkDependencies',
+  // The dependency update and the round end's planning writes
+  // (release/spec_dep_update.ts, release/spec_round_end.ts) — ported by
+  // 14_rcy4b_alll-dependency-update-other-seven-runtimes.
+  'K_CHANGE_REPORT_PLANNING_DOC_SPEC',
+  'SpecPlanningWrite',
+  'specPlanningWrites',
+  'K_DEP_UPDATE_PLAN_FORMAT',
+  'K_DEP_UPDATE_PLAN_VERSION',
+  'K_DEP_UPDATE_PLAN_SCHEMA_ID',
+  'K_DEP_UPDATE_APPLIED_FORMAT',
+  'K_DEP_TRACKING_FLOW',
+  'K_DEP_CHANGES_MEDIA_TYPE',
+  'K_DEP_PLANNING_PLACES',
+  'K_DEP_UPDATE_ON_EVENT',
+  'K_DEP_ENTRY_STATES',
+  'K_DEP_AGREED_STATES',
+  'K_DEP_REFUSED_FLOW_STATUSES',
+  'K_DEP_NEGOTIATION_OUTCOMES',
+  'SpecDepProposalKind',
+  'SpecDepUpdateRefusal',
+  'SpecDepUpdatePlan',
+  'SpecDepUpdateResult',
+  'depUpdateIdStem',
+  'planDependencyUpdate',
+  'applyDependencyUpdate',
+  // The candidates sync (release/spec_candidates_sync.ts) — ported by
+  // 14_rcy4c_allu-candidates-sync-other-seven-runtimes.
+  'K_CANDIDATES_SYNC_PLAN_FORMAT',
+  'K_CANDIDATES_SYNC_PLAN_VERSION',
+  'K_CANDIDATES_SYNC_PLAN_SCHEMA_ID',
+  'K_CANDIDATE_FLOW',
+  'K_CANDIDATE_FLOW_ACCEPTED',
+  'K_CANDIDATE_CATEGORY_FEATURE',
+  'K_CANDIDATE_CLOSED_STATUSES',
+  'SpecCandidatesSyncPlan',
+  'candidatesSyncIdStem',
+  'candidatesFileOf',
+  'planCandidatesSync',
 ]);
 
 test('no pending-parity name is here already (the exception ends with its port)', () => {

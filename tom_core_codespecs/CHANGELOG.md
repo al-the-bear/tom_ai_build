@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.4
+
+- Documentation: `codespecs_mapping.md` §5.30 and the derivation contract
+  §3.4.6 state the SAML 2.0 service provider, the Shared Signals Framework and
+  the OpenID4VP verifier as framework protocol features with their hooks and
+  reserved paths, and the OIDC authorization server's nine optional hooks
+  (`tom_code_specs` 0.20.0). `codespecs_mapping.md` names the editor's folder
+  `tom_ai/modules_forge`. No code change.
+
 ## 0.14.3
 
 - No code change. `buildkit.yaml` records the project's identity

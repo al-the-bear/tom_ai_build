@@ -553,6 +553,21 @@ enum CsProtocolFeature {
   /// A SAML 2.0 identity provider: the application's users sign in to SAML
   /// service providers (Web Browser SSO and Single Logout profiles).
   saml2IdentityProvider,
+
+  /// A SAML 2.0 service provider: the application's users sign in through SAML
+  /// identity providers, such as a tenant's own (federation).
+  saml2ServiceProvider,
+
+  /// The Shared Signals Framework (SSF 1.0 with the CAEP and RISC event
+  /// types): the application transmits security events to registered
+  /// receivers, receives them from a federation source's transmitter, or both;
+  /// the hooks it implements decide which.
+  sharedSignals,
+
+  /// An OpenID for Verifiable Presentations (OpenID4VP) verifier: the
+  /// application requests and verifies credentials a person presents from a
+  /// digital identity wallet.
+  openId4VpVerifier,
 }
 
 /// One hook a [CsProtocolFeature] asks the application to implement
@@ -606,8 +621,12 @@ class CsFeatureHookSpec {
 /// authorization server with hooks") and do not exist yet, so their contract
 /// names are provisional until `tom_core` ships them and
 /// [CsFeatureHookSpec.available] records which is which. The SAML identity
-/// provider's are requested from `tom_core` too (collected by the Tom UAM
-/// quest for its G3) and are provisional in the same way.
+/// provider's, the Shared Signals Framework's and the OpenID4VP verifier's are
+/// requested from `tom_core` too (collected by the Tom UAM quest for its G3)
+/// and are provisional in the same way. The SAML service provider itself ships
+/// (`TomSamlFlow`, configured as data under `saml.providers`), but without hook
+/// contracts: its three hooks are requested and provisional as well, and an
+/// application implementing none of them runs it from configuration.
 ///
 /// One entry per line, in one fixed form, so a text parser can read the table
 /// without a Dart analyzer.
@@ -620,11 +639,30 @@ const List<CsFeatureHookSpec> csFeatureHooks = [
   CsFeatureHookSpec(CsProtocolFeature.oidcAuthorizationServer, 'subjectAuthentication', contract: 'TomOidcSubjectAuthenticator', required: true, available: false),
   CsFeatureHookSpec(CsProtocolFeature.oidcAuthorizationServer, 'claimsProvider', contract: 'TomOidcClaimsProvider', required: true, available: false),
   CsFeatureHookSpec(CsProtocolFeature.oidcAuthorizationServer, 'consentStore', contract: 'TomOidcConsentStore', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.oidcAuthorizationServer, 'issuerResolution', contract: 'TomOidcIssuerResolver', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.oidcAuthorizationServer, 'sessionStore', contract: 'TomOidcSessionStore', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.oidcAuthorizationServer, 'grantPolicy', contract: 'TomOidcGrantPolicy', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.oidcAuthorizationServer, 'serviceAccountCredentials', contract: 'TomOidcServiceAccountRegistry', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.oidcAuthorizationServer, 'deviceAuthorization', contract: 'TomOidcDeviceAuthorization', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.oidcAuthorizationServer, 'agentDelegation', contract: 'TomOidcAgentDelegation', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.oidcAuthorizationServer, 'signalEmission', contract: 'TomOidcSignalEmitter', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.oidcAuthorizationServer, 'callouts', contract: 'TomOidcCallout', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.oidcAuthorizationServer, 'senderConstraint', contract: 'TomOidcSenderConstraintPolicy', required: false, available: false),
   CsFeatureHookSpec(CsProtocolFeature.saml2IdentityProvider, 'serviceProviderRegistry', contract: 'TomSamlServiceProviderRegistry', required: true, available: false),
   CsFeatureHookSpec(CsProtocolFeature.saml2IdentityProvider, 'signOnDecision', contract: 'TomSamlSignOnDecider', required: true, available: false),
   CsFeatureHookSpec(CsProtocolFeature.saml2IdentityProvider, 'assertionProvider', contract: 'TomSamlAssertionProvider', required: true, available: false),
   CsFeatureHookSpec(CsProtocolFeature.saml2IdentityProvider, 'singleLogout', contract: 'TomSamlSingleLogoutHandler', required: false, available: false),
   CsFeatureHookSpec(CsProtocolFeature.saml2IdentityProvider, 'assertionAudit', contract: 'TomSamlAuditSink', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.saml2ServiceProvider, 'identityProviderRegistry', contract: 'TomSamlIdentityProviderRegistry', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.saml2ServiceProvider, 'federatedAccountResolution', contract: 'TomSamlAccountResolver', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.saml2ServiceProvider, 'federatedLogout', contract: 'TomSamlFederatedLogoutHandler', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.sharedSignals, 'signalStreamRegistry', contract: 'TomSsfStreamRegistry', required: true, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.sharedSignals, 'signalStreamAuthorization', contract: 'TomSsfStreamAuthorizer', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.sharedSignals, 'signalEventSource', contract: 'TomSsfEventSource', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.sharedSignals, 'signalEventHandler', contract: 'TomSsfEventHandler', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.openId4VpVerifier, 'presentationPolicy', contract: 'TomOpenId4VpPresentationPolicy', required: true, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.openId4VpVerifier, 'trustedIssuers', contract: 'TomOpenId4VpTrustedIssuers', required: false, available: false),
+  CsFeatureHookSpec(CsProtocolFeature.openId4VpVerifier, 'presentationResult', contract: 'TomOpenId4VpResultHandler', required: true, available: false),
   // dart format on
 ];
 
@@ -641,4 +679,7 @@ const Map<CsProtocolFeature, List<String>> csFeatureReservedPaths = {
     '/oauth2',
   ],
   CsProtocolFeature.saml2IdentityProvider: ['/saml2'],
+  CsProtocolFeature.saml2ServiceProvider: ['/saml'],
+  CsProtocolFeature.sharedSignals: ['/.well-known/ssf-configuration', '/ssf'],
+  CsProtocolFeature.openId4VpVerifier: ['/openid4vp'],
 };

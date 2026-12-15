@@ -4185,6 +4185,72 @@ const userSavePutBinding = 'PUT /users';
         ],
       );
       expect(catalogue.reservedPaths['saml2IdentityProvider'], ['/saml2']);
+      // The nine further OIDC hook areas, all optional and provisional.
+      expect(
+        catalogue
+            .hooksOf('oidcAuthorizationServer')
+            .where((e) => !e.required)
+            .map((e) => e.hook),
+        [
+          'consentStore',
+          'issuerResolution',
+          'sessionStore',
+          'grantPolicy',
+          'serviceAccountCredentials',
+          'deviceAuthorization',
+          'agentDelegation',
+          'signalEmission',
+          'callouts',
+          'senderConstraint',
+        ],
+      );
+      expect(
+        catalogue
+            .hooksOf('saml2ServiceProvider')
+            .map((e) => (e.hook, e.contract, e.required, e.available)),
+        [
+          (
+            'identityProviderRegistry',
+            'TomSamlIdentityProviderRegistry',
+            false,
+            false,
+          ),
+          (
+            'federatedAccountResolution',
+            'TomSamlAccountResolver',
+            false,
+            false,
+          ),
+          ('federatedLogout', 'TomSamlFederatedLogoutHandler', false, false),
+        ],
+      );
+      expect(
+        catalogue
+            .hooksOf('sharedSignals')
+            .map((e) => (e.hook, e.contract, e.required, e.available)),
+        [
+          ('signalStreamRegistry', 'TomSsfStreamRegistry', true, false),
+          ('signalStreamAuthorization', 'TomSsfStreamAuthorizer', false, false),
+          ('signalEventSource', 'TomSsfEventSource', false, false),
+          ('signalEventHandler', 'TomSsfEventHandler', false, false),
+        ],
+      );
+      expect(
+        catalogue
+            .hooksOf('openId4VpVerifier')
+            .map((e) => (e.hook, e.contract, e.required, e.available)),
+        [
+          ('presentationPolicy', 'TomOpenId4VpPresentationPolicy', true, false),
+          ('trustedIssuers', 'TomOpenId4VpTrustedIssuers', false, false),
+          ('presentationResult', 'TomOpenId4VpResultHandler', true, false),
+        ],
+      );
+      expect(catalogue.reservedPaths['saml2ServiceProvider'], ['/saml']);
+      expect(catalogue.reservedPaths['sharedSignals'], [
+        '/.well-known/ssf-configuration',
+        '/ssf',
+      ]);
+      expect(catalogue.reservedPaths['openId4VpVerifier'], ['/openid4vp']);
     });
 
     test('a source declaring neither table yields no catalogue', () {
@@ -4268,6 +4334,121 @@ const csFeatureReservedPaths = {};
       expect(
         _forCheck(41, input).single.message,
         contains('which lies under /saml2'),
+      );
+    });
+  });
+
+  group('Shared Signals, OpenID4VP and the SAML service provider against the '
+      'real catalogue', () {
+    // codespecs_mapping.md §5.30: their hooks are requested from tom_core, so a
+    // trio implementing one is refused until tom_core ships the contract, and
+    // the framework's endpoints are never re-declared.
+    CsFeatureCatalogue real() => readCsFeatureCatalogue([
+      File(
+        '../tom_code_specs/lib/src/annotations/vocabulary.dart',
+      ).readAsStringSync(),
+    ])!;
+
+    test('check 40: a receiver hook alone owes the stream registry', () {
+      final input = _input(
+        server: {
+          'lib/h.dart': _hook(
+            'signalEventHandler',
+            feature: 'sharedSignals',
+            className: 'UamSsfEventHandler',
+          ),
+        },
+        features: real(),
+      );
+      final messages = _forCheck(40, input).map((v) => v.message).toList();
+      expect(
+        messages,
+        contains(contains('TomSsfEventHandler tom_core does not ship yet')),
+      );
+      expect(
+        messages,
+        contains(contains("not its required hook 'signalStreamRegistry'")),
+      );
+      expect(
+        messages,
+        isNot(contains(contains("required hook 'signalEventSource'"))),
+        reason: 'a receiver need not transmit',
+      );
+    });
+
+    test('check 40: the verifier owes its policy and its result', () {
+      final input = _input(
+        server: {
+          'lib/h.dart': _hook(
+            'trustedIssuers',
+            feature: 'openId4VpVerifier',
+            className: 'UamOpenId4VpTrustedIssuers',
+          ),
+        },
+        features: real(),
+      );
+      final messages = _forCheck(40, input).map((v) => v.message).toList();
+      expect(
+        messages,
+        contains(contains("not its required hook 'presentationPolicy'")),
+      );
+      expect(
+        messages,
+        contains(contains("not its required hook 'presentationResult'")),
+      );
+    });
+
+    test('check 40: the SAML service provider owes no hook', () {
+      final input = _input(
+        server: {
+          'lib/h.dart': _hook(
+            'identityProviderRegistry',
+            feature: 'saml2ServiceProvider',
+            className: 'UamSamlIdentityProviderRegistry',
+          ),
+        },
+        features: real(),
+      );
+      final messages = _forCheck(40, input).map((v) => v.message).toList();
+      expect(
+        messages,
+        contains(
+          contains(
+            'TomSamlIdentityProviderRegistry tom_core does not ship yet',
+          ),
+        ),
+      );
+      expect(messages, isNot(contains(contains('required hook'))));
+    });
+
+    for (final (prefix, feature) in [
+      ('/ssf', 'sharedSignals'),
+      ('/.well-known/ssf-configuration', 'sharedSignals'),
+      ('/openid4vp', 'openId4VpVerifier'),
+      ('/saml', 'saml2ServiceProvider'),
+    ]) {
+      test('check 41: no binding under $prefix ($feature)', () {
+        final input = _input(
+          shared: _userOperations,
+          server: {'lib/b.dart': _binding(versionPrefix: prefix)},
+          features: real(),
+        );
+        expect(
+          _forCheck(41, input).single.message,
+          contains('which lies under $prefix'),
+        );
+      });
+    }
+
+    test('check 41: /saml2 is not under /saml', () {
+      final input = _input(
+        shared: _userOperations,
+        server: {'lib/b.dart': _binding(versionPrefix: '/saml2')},
+        features: real(),
+      );
+      expect(
+        _forCheck(41, input).map((v) => v.message),
+        everyElement(isNot(contains('which lies under /saml —'))),
       );
     });
   });

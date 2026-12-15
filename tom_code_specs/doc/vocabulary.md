@@ -96,7 +96,7 @@ ordinary UI copy — needs neither argument.
 | `CsClientKind` | 3 | `@CsClient(kind:)` | Which kind of client application this is |
 | `CsIdentityAttributePlacement` | 2 | `@CsIdentityAttribute(placement:)` | Where the attribute rides in the token payload |
 | `CsOverridableBy` | 4 | `@CsServerConfig`, `@CsClientConfig`, `@CsUserSetting` `(overridableBy:)` | Which narrower scope may shadow a setting |
-| `CsProtocolFeature` | 2 | `@CsFeatureHook(feature, …)` | Which framework protocol server a hook belongs to |
+| `CsProtocolFeature` | 6 | `@CsFeatureHook(feature, …)` | Which framework protocol server a hook belongs to |
 
 Beside the enums, `vocabulary.dart` carries the **protocol-feature hook
 catalogue** (`codespecs_derivation_contract.md` §3.4.6): `csFeatureHooks` lists
