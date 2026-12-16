@@ -124,7 +124,9 @@ unpublished_drift:
     the document set's rules for content only the Blueprint holds and the
     whitespace- and notation-only differences (tom_som_dart_runtime 1.31.0),
     and a Blueprint text that says more (tom_som_dart_runtime 1.32.0);
-    som_toolchains.md states the conformance driver's formatting checks.
+    som_toolchains.md states the conformance driver's formatting checks;
+    SOM §11.9 states comment threads and that annotations last one review
+    round, and the gate-3 checklists (3.1.0) check that none is left.
     Published with the model's next release.
 
 published_from:
