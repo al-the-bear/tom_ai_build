@@ -2085,6 +2085,23 @@ There are three kinds:
 A team review adds four notations on top of these: attribution tokens,
 individual answers, conflict blocks and `open:` answers (§11.9.8).
 
+**Annotations last one review round.** They are the working state of a review,
+not content, and they leave the document when the round's changes are taken
+in:
+
+- **Accepting every change** (`acceptAllMarks`, `tomAi_specDecideMarks` with
+  `all: "accept"`) removes the comment marks and comment threads (§11.9.3)
+  with the changes. A change comment stays, its quote recording the outcome
+  (`| accepted`), until the annotations are removed.
+- **Removing every annotation** (`removeAllAnnotations`,
+  `tomAi_specRemoveAllAnnotations`) accepts every mark and removes every
+  comment, question and conflict block as well. The tom_specs process does
+  it in the result step of every step plan, so it happens more often than at
+  a gate.
+- **A document that passes gate 3** (G3.1 and G3.2,
+  `tom_specs_project_flow.md` PF-GAT-G3-1, PF-GAT-G3-2) holds none: a final
+  specification has no review annotations.
+
 All three are recognised only outside fenced code blocks and inline code
 spans. Inside code the same characters are literal.
 
@@ -2358,6 +2375,26 @@ the change's delimiters without the braces, in square brackets.
 - It is plain CriticMarkup: no brace is nested, and a tool that knows nothing
   of quotes shows a comment that begins with the change it is about.
 
+**Comment threads.** A comment on a passage and the answers to it form a
+thread, written in comment marks with their attribution tokens (§11.9.8):
+
+- **The thread** is a commented highlight:
+  `{== 30 minutes ==}{>> Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}`.
+- **An answer** is a comment mark directly after the thread, each with its own
+  token, in the order written: `…{@alice …}{>> Per account. <<}{@bob …}`. A
+  comment whose text starts with `[` (a quote) is never an answer: it opens a
+  thread of its own.
+- **Resolved.** The highlight goes, and the comment stays, quoting its passage
+  with `| resolved`, as a change comment records `| accepted`, the answers
+  after it:
+  `30 minutes{>> [== 30 minutes ==| resolved] Per device or per account? <<}{@alice …}{>> Per account. <<}{@bob …}`.
+  `[==` opens no change quote, so the resolved comment is a plain comment mark
+  and reads like any other.
+- Accepting or rejecting all marks removes a thread whole, its answers
+  included; nothing of it is left in the text. Cases:
+  `corpus/inline_mark_cases.json` (`comment thread with an answer`,
+  `resolved comment thread with answers`).
+
 **Writing a change as marks.** An agent that changes a value in a review round
 (`tom_specs_project_flow.md` PF-ITR-REV) writes the change as marks, so the
 next reviewer sees exactly what changed. `markChangeText(old, new)` marks every
@@ -2377,6 +2414,11 @@ exactly `new`, and rejecting every mark gives exactly `old`.
 5. **Leave code unmarked.** A difference inside fenced code is never marked:
    the new text is written unmarked there, and the result says it is not
    exact.
+6. **A value of white space alone.** When one side is white space alone,
+   each line of the other side is one mark, its white space outside:
+   `markChangeText(' ', ' each')` gives `' {++ each ++}'`. A mark alone on its
+   line is a whole line, so taking it away leaves no white space either; a
+   value of white space alone reads as empty, and the result is exact.
 
 Both diffs are a longest common subsequence over exact token text; a tie takes
 the deletion first.

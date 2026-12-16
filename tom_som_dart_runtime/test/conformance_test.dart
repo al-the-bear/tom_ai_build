@@ -12676,6 +12676,20 @@ Map<String, dynamic> _inlineMarkCases(SpecModel model, SomMetaTree tree) {
     'edge space before a bracket': 'see{++ also ++}(below)',
     'no edge space stays joined': 'config.{~~yaml~>json~~}',
     'no edge space in a number': 'version 1.{++5++}',
+    // Comment threads (SOM §11.9.3): a commented highlight with its answers,
+    // and the same thread resolved — the highlight gone, its passage quoted
+    // with `| resolved` in a plain comment. Accepting or rejecting all marks
+    // removes either thread whole.
+    'comment thread with an answer':
+        'Sessions expire after {== 30 minutes ==}'
+        '{>> Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}'
+        '{>> Per account. <<}{@bob 2026-12-14T11:00+01:00} of inactivity.',
+    'resolved comment thread with answers':
+        'Sessions expire after 30 minutes'
+        '{>> [== 30 minutes ==| resolved] Per device or per account? <<}'
+        '{@alice 2026-12-14T10:00+01:00}'
+        '{>> Per account. <<}{@bob 2026-12-14T11:00+01:00}'
+        '{>> Agreed. <<}{@carol 2026-12-14T12:00+01:00} of inactivity.',
   };
   final textCases = [
     for (final e in texts.entries)
@@ -12908,6 +12922,28 @@ Map<String, dynamic> _inlineMarkCases(SpecModel model, SomMetaTree tree) {
       'state': withMalformed,
       'ops': [
         {'op': 'removeAll'},
+        {'op': 'counts'},
+      ],
+    },
+    {
+      // SOM §11.9.3, comment threads: the resolved quote is a plain comment
+      // (`[==` opens no change quote), each answer a comment of its own, and
+      // accepting all removes the thread with its answers.
+      'name': 'a resolved comment thread with answers, then accept all',
+      'state': {
+        'content': {
+          'DEMO/SUM':
+              'Sessions expire after 30 minutes'
+              '{>> [== 30 minutes ==| resolved] Per device or per account? <<}'
+              '{@alice 2026-12-14T10:00+01:00}'
+              '{>> Per account. <<}{@bob 2026-12-14T11:00+01:00}'
+              '{>> Agreed. <<}{@carol 2026-12-14T12:00+01:00} of inactivity.',
+        },
+      },
+      'ops': [
+        {'op': 'listMarks'},
+        {'op': 'acceptAll'},
+        {'op': 'listMarks'},
         {'op': 'counts'},
       ],
     },

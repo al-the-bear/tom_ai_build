@@ -251,6 +251,18 @@
       "text": "version 1.{++5++}",
       "accept": "version 1.5",
       "reject": "version 1."
+    },
+    {
+      "name": "comment thread with an answer",
+      "text": "Sessions expire after {== 30 minutes ==}{>> Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}{>> Per account. <<}{@bob 2026-12-14T11:00+01:00} of inactivity.",
+      "accept": "Sessions expire after 30 minutes of inactivity.",
+      "reject": "Sessions expire after 30 minutes of inactivity."
+    },
+    {
+      "name": "resolved comment thread with answers",
+      "text": "Sessions expire after 30 minutes{>> [== 30 minutes ==| resolved] Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}{>> Per account. <<}{@bob 2026-12-14T11:00+01:00}{>> Agreed. <<}{@carol 2026-12-14T12:00+01:00} of inactivity.",
+      "accept": "Sessions expire after 30 minutes of inactivity.",
+      "reject": "Sessions expire after 30 minutes of inactivity."
     }
   ],
   "changeCommentTextCases": [
@@ -1021,6 +1033,121 @@
               "contact": "bob@example.com",
               "owner": "Bob here"
             }
+          }
+        }
+      }
+    },
+    {
+      "name": "a resolved comment thread with answers, then accept all",
+      "state": {
+        "content": {
+          "DEMO/SUM": "Sessions expire after 30 minutes{>> [== 30 minutes ==| resolved] Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}{>> Per account. <<}{@bob 2026-12-14T11:00+01:00}{>> Agreed. <<}{@carol 2026-12-14T12:00+01:00} of inactivity."
+        }
+      },
+      "ops": [
+        {
+          "op": "listMarks"
+        },
+        {
+          "op": "acceptAll"
+        },
+        {
+          "op": "listMarks"
+        },
+        {
+          "op": "counts"
+        }
+      ],
+      "expect": {
+        "results": [
+          [
+            {
+              "id": "M-1",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "comment",
+              "oldText": "",
+              "newText": "",
+              "comment": "[== 30 minutes ==| resolved] Per device or per account?",
+              "markup": "{>> [== 30 minutes ==| resolved] Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}",
+              "context": "Sessions expire after 30 minutes{>> [== 30 minutes ==| resolved] Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}{>> Per account. <<}{@bob 2026-12-14T11:00+01:00}{>> Agreed. <<}{@carol 2026-12-14T12:00+01:00} of inactivity.",
+              "changedAt": "2026-12-14T10:00+01:00"
+            },
+            {
+              "id": "M-2",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "comment",
+              "oldText": "",
+              "newText": "",
+              "comment": "Per account.",
+              "markup": "{>> Per account. <<}{@bob 2026-12-14T11:00+01:00}",
+              "context": "Sessions expire after 30 minutes{>> [== 30 minutes ==| resolved] Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}{>> Per account. <<}{@bob 2026-12-14T11:00+01:00}{>> Agreed. <<}{@carol 2026-12-14T12:00+01:00} of inactivity.",
+              "changedAt": "2026-12-14T11:00+01:00"
+            },
+            {
+              "id": "M-3",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "comment",
+              "oldText": "",
+              "newText": "",
+              "comment": "Agreed.",
+              "markup": "{>> Agreed. <<}{@carol 2026-12-14T12:00+01:00}",
+              "context": "Sessions expire after 30 minutes{>> [== 30 minutes ==| resolved] Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}{>> Per account. <<}{@bob 2026-12-14T11:00+01:00}{>> Agreed. <<}{@carol 2026-12-14T12:00+01:00} of inactivity.",
+              "changedAt": "2026-12-14T12:00+01:00"
+            }
+          ],
+          {
+            "applied": [
+              {
+                "id": "M-1",
+                "path": "DEMO/SUM",
+                "field": null,
+                "line": 0,
+                "markKind": "comment",
+                "decision": "accept",
+                "markup": "{>> [== 30 minutes ==| resolved] Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}",
+                "result": ""
+              },
+              {
+                "id": "M-2",
+                "path": "DEMO/SUM",
+                "field": null,
+                "line": 0,
+                "markKind": "comment",
+                "decision": "accept",
+                "markup": "{>> Per account. <<}{@bob 2026-12-14T11:00+01:00}",
+                "result": ""
+              },
+              {
+                "id": "M-3",
+                "path": "DEMO/SUM",
+                "field": null,
+                "line": 0,
+                "markKind": "comment",
+                "decision": "accept",
+                "markup": "{>> Agreed. <<}{@carol 2026-12-14T12:00+01:00}",
+                "result": ""
+              }
+            ],
+            "malformed": []
+          },
+          [],
+          {
+            "questions": 0,
+            "openQuestions": 0,
+            "answeredQuestions": 0,
+            "comments": 0,
+            "marks": 0
+          }
+        ],
+        "state": {
+          "content": {
+            "DEMO/SUM": "Sessions expire after 30 minutes of inactivity."
           }
         }
       }

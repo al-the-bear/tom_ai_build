@@ -9,7 +9,7 @@
 formatVersion: 1
 gate: G3.2
 title: Earlier Results Brought Level
-checklistVersion: 3.0.0
+checklistVersion: 3.1.0
 criteria: tom_specs_project_flow.md §PF-GAT-G3-2
 document: SBP and the Phase-3 document set (CLA, TOM, IFM, RSP, ISC, ATS, IIS, SAS, XDS, QAP, DRM, TRP), the Project Idea, and the quest's todos
 items:
@@ -58,6 +58,13 @@ items:
     pass: Every parked todo is completed, or moved to a later phase with the reason.
 
   # ── Change limited to its impact (release) ───────────────────────────────
+  - id: G3-ANNOT-2
+    criterion: No review annotations left
+    inspect: "Neither the Blueprint nor an earlier result Phase 3.2 changed holds a review annotation: comment, question or conflict blocks, or inline marks other than release change marks (SOM §11.9). Annotations last one review round; the result steps remove them."
+    method: tool
+    how: "tomAi_specAnnotations with dir: the specification folder's documents (the counts per document); in a release, the marks it lists are release change marks only (tomAi_specAnnotations per document, marks)."
+    evidence: "The annotation counts per document."
+    pass: "Every document has 0 comments, 0 questions, 0 conflicts, and no mark other than a release change mark."
   - id: G3-CHANGE-2
     criterion: "Change limited to its impact *(release)*"
     inspect: "In a release, every modification this phase made to an earlier result lies within the release's impact set or an accepted amendment, or the phase records no change."

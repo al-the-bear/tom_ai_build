@@ -11,7 +11,7 @@
 formatVersion: 1
 gate: G3.1
 title: Detailed Specifications Complete
-checklistVersion: 3.0.0
+checklistVersion: 3.1.0
 criteria: tom_specs_project_flow.md §PF-GAT-G3-1
 document: CLA, TOM, IFM, RSP, ISC, ATS, IIS, SAS, XDS, QAP, DRM, TRP
 items:
@@ -24,6 +24,15 @@ items:
     evidence: The documents found per root and the documents the parameter excludes.
     pass: Every root not excluded by phase3Documents has a document.
     parameters: [phase3Documents]
+
+  # ── No review annotations left ─────────────────────────────────────────────
+  - id: G3-ANNOT-1
+    criterion: No review annotations left
+    inspect: "No document of the Phase-3 set holds a review annotation: comment, question or conflict blocks, or inline marks other than release change marks (SOM §11.9). Annotations last one review round; the result steps remove them."
+    method: tool
+    how: "tomAi_specAnnotations with dir: the specification folder's documents (the counts per document); in a release, the marks it lists are release change marks only (tomAi_specAnnotations per document, marks)."
+    evidence: "The annotation counts per document."
+    pass: "Every document has 0 comments, 0 questions, 0 conflicts, and no mark other than a release change mark."
 
   # ── All documents schema-valid ─────────────────────────────────────────────
   - id: G3-SCHEMA-1
