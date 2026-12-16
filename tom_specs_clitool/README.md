@@ -654,8 +654,13 @@ question the next one depends on:
    (`tom_som_conformance/tool/run_all_suites.sh`) and this package's `dart
    test` beside it. A member whose own suite fails is not published: its tests
    ship in the archive, and nothing else runs them before a consumer does.
-4. **Publish.** `dart pub publish` in each member, each after the members it
-   depends on.
+4. **Publish.** From the container root,
+   `_bin/publishing/publish_staged.sh <member-dir>...`, the members in
+   dependency order: it publishes each from a staged copy of its committed
+   state, after pub's dry run and the check of the published packages that
+   depend on it. A dry-run warning stops it, except one the member carries on
+   purpose and `_bin/publishing/accepted_warnings.yaml` lists with its reason —
+   for this package the exact `dart_style` pin.
 5. **Record.** Remove the published members from `unpublished_drift:`, and
    record a `published_from:` commit when the publish was made from a later
    commit than the bump, so the drift gate is green again.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.38.0
+
+- The citation gates' scan sets and the scan-set coverage list take in
+  `tom_spec_engine_scripting` (its README, `doc/`, `lib/` and `test/`); the
+  format, API-signature, dartdoc and doc-coverage sets name it.
+- The release procedure publishes through `_bin/publishing/publish_staged.sh`;
+  the exact `dart_style` pin is the clitool's one accepted dry-run warning.
+
 ## 0.37.0
 
 - `:spec-root-migrate` relinks the links out of the moved folders as a second
