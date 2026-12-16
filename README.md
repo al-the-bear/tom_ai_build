@@ -133,6 +133,10 @@ held closed by a shipped dependency-closure gate):
 **Also in this tree, but not part of release 1:** `tom_spec_engine` and
 `tom_specs_reviewer`. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for why.
 
+**Tooling beside the release:** `tom_md_export` exports Markdown carrying the
+reading notation (fenced divs, bracketed spans, citation shapes) to PDF
+through Typst; in TomSpecs its input is a readable rendition. Not published.
+
 ## License
 
 BSD 3-Clause (see [LICENSE](LICENSE)); every release package also carries its
