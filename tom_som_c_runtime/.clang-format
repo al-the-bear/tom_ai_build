@@ -1,0 +1,6 @@
+# The C/C++ runtime style, checked by tom_som_conformance/tool/run_all_suites.sh
+# (clang-format --dry-run -Werror). LLVM, with include order left as written:
+# reordering includes can change what a C translation unit compiles.
+---
+BasedOnStyle: LLVM
+SortIncludes: Never

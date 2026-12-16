@@ -26,7 +26,7 @@ namespace som {
  * neighbours: an author confirms or moves it (`PLACED <value> — check`). */
 struct SpecStripMergePlaced {
   SpecStripPiece piece;
-  long long at = 0;  // the offset in the merged value the piece's text starts at
+  long long at = 0; // the offset in the merged value the piece's text starts at
 
   /* `{at, removed}`. */
   std::string toJson() const;
@@ -39,11 +39,11 @@ struct SpecStripMergePlaced {
 struct SpecStripMergeConflict {
   std::string code;
   std::string message;
-  std::optional<SpecStripValueRef> ref;  // unset when about no one value
-  std::optional<SpecStripPiece> piece;   // unset when about no one piece
-  std::string excerptO;  // the original around it
-  std::string excerptB;  // the stripped text around it
-  std::string excerptE;  // the edited text around it
+  std::optional<SpecStripValueRef> ref; // unset when about no one value
+  std::optional<SpecStripPiece> piece;  // unset when about no one piece
+  std::string excerptO;                 // the original around it
+  std::string excerptB;                 // the stripped text around it
+  std::string excerptE;                 // the edited text around it
 
   /* The conflict about value `value`. */
   SpecStripMergeConflict about(const SpecStripValueRef& value) const;
@@ -55,8 +55,8 @@ struct SpecStripMergeConflict {
 
 /* The result of mergeStrippedValue. */
 struct SpecStripValueMerge {
-  std::optional<std::string> text;  // the merged value; unset on conflicts
-  long long restored = 0;           // how many pieces were put back
+  std::optional<std::string> text; // the merged value; unset on conflicts
+  long long restored = 0;          // how many pieces were put back
   std::vector<SpecStripMergePlaced> placed;
   std::vector<SpecStripMergeConflict> conflicts;
 
@@ -73,15 +73,15 @@ std::string specStripMergeLabel(const SpecStripValueRef& ref);
  * §11.10): `b` is `o` stripped and `pieces` what the strip removed, anchored
  * in `b`. A piece between unchanged neighbours goes back where it was; one at
  * an edit goes after it (placed) or is a conflict. */
-SpecStripValueMerge mergeStrippedValue(const std::string& o,
-                                       const std::string& b,
-                                       const std::string& e,
-                                       const std::vector<SpecStripPiece>& pieces);
+SpecStripValueMerge
+mergeStrippedValue(const std::string& o, const std::string& b,
+                   const std::string& e,
+                   const std::vector<SpecStripPiece>& pieces);
 
 /* One value a document merge changed. */
 struct SpecStripMergedValue {
   SpecStripValueRef ref;
-  std::string text;  // the merged value written into the document of record
+  std::string text; // the merged value written into the document of record
   long long restored = 0;
   std::vector<SpecStripMergePlaced> placed;
 };
@@ -91,7 +91,7 @@ struct SpecStripMergedValue {
  * `strip`. */
 struct SpecStripMergeRefusal {
   std::string code;
-  std::string path;  // "" for the whole document
+  std::string path; // "" for the whole document
   std::string message;
 
   /* `REFUSED <path> — <message>`. */
@@ -102,11 +102,11 @@ struct SpecStripMergeRefusal {
 
 /* The result of SpecStripMerge::merge. */
 struct SpecStripMergeResult {
-  std::optional<SpecDocument> document;  // the merged document; unset when
-                                         // nothing may be written
+  std::optional<SpecDocument> document; // the merged document; unset when
+                                        // nothing may be written
   SpecStripOptions options;
-  bool stale = false;  // whether the merge was three-way from the original
-                       // at the export
+  bool stale = false; // whether the merge was three-way from the original
+                      // at the export
   std::vector<SpecStripMergedValue> merged;
   std::vector<SpecStripMergeConflict> conflicts;
   std::vector<SpecStripMergeRefusal> refusals;
@@ -120,9 +120,9 @@ struct SpecStripMergeResult {
 
 /* What SpecStripMerge::merge takes beyond the original and the edited text. */
 struct SpecStripMergeOptions {
-  const SpecModel* model = nullptr;        // required
-  const DocSpecsSchema* schema = nullptr;  // the schema tier of the checks
-  std::string rootType;                    // default the single populated root
+  const SpecModel* model = nullptr;       // required
+  const DocSpecsSchema* schema = nullptr; // the schema tier of the checks
+  std::string rootType;                   // default the single populated root
   /* Switches given beside the readable header; they must agree with it. */
   std::optional<SpecStripOptions> options;
   /* The revision the original has now; a header naming another is stale. */
@@ -131,7 +131,8 @@ struct SpecStripMergeOptions {
   const SpecDocument* base = nullptr;
   /* The base of a stale original from the header's source (its commit);
    * unset when it cannot be read. */
-  std::function<std::optional<SpecDocument>(const SpecReadableSource&)> loadBase;
+  std::function<std::optional<SpecDocument>(const SpecReadableSource&)>
+      loadBase;
   /* The codec's file stem and document files (SpecMarkdownExportOptions::
    * fileStem / documentFiles), passed to the strip the merge checks with. */
   std::string fileStem;
@@ -140,7 +141,7 @@ struct SpecStripMergeOptions {
 
 /* Merging an edited readable rendition back onto its document (SOM §11.10). */
 class SpecStripMerge {
- public:
+public:
   /* Merges `edited`, a `.readable.md` made from `original` and changed by a
    * reader, back onto `original`: the switches from the readable header (or
    * `options`), a stale original merged three ways from the base, structural
@@ -158,6 +159,6 @@ class SpecStripMerge {
                                                 const std::string& filePath);
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_DOCUMENT_MERGE_HPP
+#endif // SPEC_DOCUMENT_MERGE_HPP

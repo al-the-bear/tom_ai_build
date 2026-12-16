@@ -1,7 +1,8 @@
 /* The reading notation's scanner: one call per text value, returning the
  * value's fenced divs, bracketed spans and citation shapes with their kind,
  * attributes, source ranges and nesting, and the findings the DocSpecs
- * specification lists for the notation and SOM §14 adds for TomSpecs renditions (*Reading Notation*, RN-1 … RN-13).
+ * specification lists for the notation and SOM §14 adds for TomSpecs renditions
+ * (*Reading Notation*, RN-1 … RN-13).
  *
  * The C++ port of `tom_som_dart_runtime`'s `spec_notation.dart` (and its
  * TypeScript port `spec_notation.ts`): the same grammar, the same elements and
@@ -53,7 +54,7 @@ inline constexpr const char* kMarkAcrossNotation = "markAcrossNotation";
 inline constexpr const char* kAnnotationInsideDiv = "annotationInsideDiv";
 inline constexpr const char* kDivInsideAnnotation = "divInsideAnnotation";
 inline constexpr const char* kRejectedBlock = "rejectedBlock";
-}  // namespace NotationFindingCode
+} // namespace NotationFindingCode
 
 /* Every finding code, in declaration order (the order findings at one offset
  * are listed in). */
@@ -78,19 +79,19 @@ struct NotationElement {
   std::string type;                 // "div", "span" or "citation"
   std::optional<std::string> kind;  // the first class; `trace` / `provenance`
                                     // for a citation; unset without a class
-  std::vector<std::string> classes;  // every class, the kind first
-  std::optional<std::string> id;     // the `#id` of the attributes
-  std::vector<std::pair<std::string, std::string>> attributes;  // key="value"
-                                                                // in order
-  std::optional<std::string> shape;  // a citation's arrow: ->, <- or <~
-  long long start = 0;               // the offset of the first character
-  long long end = 0;                 // the offset after the last character
-  long long contentStart = 0;        // the offset of the content
-  long long contentEnd = 0;          // the offset after the content
-  int line = 0;                      // the 1-based line of start
-  int endLine = 0;                   // the 1-based line of the last character
-  bool closed = true;                // false for a div without closing fence
-  std::vector<NotationElement> children;  // nested elements, source order
+  std::vector<std::string> classes; // every class, the kind first
+  std::optional<std::string> id;    // the `#id` of the attributes
+  std::vector<std::pair<std::string, std::string>> attributes; // key="value"
+                                                               // in order
+  std::optional<std::string> shape; // a citation's arrow: ->, <- or <~
+  long long start = 0;              // the offset of the first character
+  long long end = 0;                // the offset after the last character
+  long long contentStart = 0;       // the offset of the content
+  long long contentEnd = 0;         // the offset after the content
+  int line = 0;                     // the 1-based line of start
+  int endLine = 0;                  // the 1-based line of the last character
+  bool closed = true;               // false for a div without closing fence
+  std::vector<NotationElement> children; // nested elements, source order
 
   /* Whether the kind is registered. */
   bool isRegistered() const;
@@ -98,7 +99,7 @@ struct NotationElement {
 
 /* One finding of the scan. */
 struct NotationFinding {
-  std::string code;  // one of the NotationFindingCode values
+  std::string code; // one of the NotationFindingCode values
   long long offset = 0;
   int line = 0;
   std::string message;
@@ -111,9 +112,9 @@ struct NotationFinding {
 
 /* The result of scanNotation. */
 struct NotationScan {
-  std::string text;                       // the scanned text (UTF-8)
-  std::vector<NotationElement> elements;  // not nested in another, in order
-  std::vector<NotationFinding> findings;  // by offset
+  std::string text;                      // the scanned text (UTF-8)
+  std::vector<NotationElement> elements; // not nested in another, in order
+  std::vector<NotationFinding> findings; // by offset
 
   /* Every element, depth-first in source order (borrowed pointers). */
   std::vector<const NotationElement*> all() const;
@@ -133,6 +134,6 @@ struct NotationScan {
  * and an unregistered kind reported (SOM §14). */
 NotationScan scanNotation(const std::string& text, bool tomSpecs = false);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_NOTATION_HPP
+#endif // SPEC_NOTATION_HPP

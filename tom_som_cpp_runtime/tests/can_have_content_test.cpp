@@ -26,7 +26,7 @@ namespace {
 // A content-bearing section: it declares the standard `content` leaf, so the
 // emitter emits the `canHaveContent() const override { return true; }` shape.
 class ContentBearing : public som::SomNode {
- public:
+public:
   ContentBearing(som::SpecDocument& doc, std::string path)
       : som::SomNode(doc, std::move(path)) {}
   bool canHaveContent() const override { return true; }
@@ -43,7 +43,7 @@ class ContentBearing : public som::SomNode {
 // non-section node (a `som::SomList` field view): every *section* class carries
 // `content` per `tom_specs_model_rules.md` §10.2.
 class Leafless : public som::SomNode {
- public:
+public:
   Leafless(som::SpecDocument& doc, std::string path)
       : som::SomNode(doc, std::move(path)) {}
 };
@@ -60,7 +60,7 @@ void check(const char* name, bool cond) {
   }
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   som::SpecDocument doc;

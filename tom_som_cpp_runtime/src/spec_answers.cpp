@@ -15,7 +15,7 @@
 namespace som {
 namespace {
 
-const std::string kEmDashSep = " \xE2\x80\x94 ";  // ` — `
+const std::string kEmDashSep = " \xE2\x80\x94 "; // ` — `
 
 /* Decodes one UTF-8 code point at `i`, advancing it. Malformed bytes decode
  * to themselves, one byte at a time. */
@@ -90,12 +90,16 @@ std::string jsonOpt(const std::optional<std::string>& v) {
 /* `^(#+) <!--\[([^\]]+)\]-->`: the level and the id, or level 0. */
 std::pair<std::size_t, std::string> matchHeading(const std::string& s) {
   std::size_t n = 0;
-  while (n < s.size() && s[n] == '#') n++;
-  if (n == 0 || s.compare(n, 6, " <!--[") != 0) return {0, ""};
+  while (n < s.size() && s[n] == '#')
+    n++;
+  if (n == 0 || s.compare(n, 6, " <!--[") != 0)
+    return {0, ""};
   std::size_t st = n + 6;
   std::size_t p = st;
-  while (p < s.size() && s[p] != ']') p++;
-  if (p == st || s.compare(p, 4, "]-->") != 0) return {0, ""};
+  while (p < s.size() && s[p] != ']')
+    p++;
+  if (p == st || s.compare(p, 4, "]-->") != 0)
+    return {0, ""};
   return {n, s.substr(st, p - st)};
 }
 
@@ -103,18 +107,18 @@ std::string rootSegment(const SpecRoot& r) {
   return r.sectionId.empty() ? r.type : r.sectionId;
 }
 
-}  // namespace
+} // namespace
 
 const char* specAnswerKindName(SpecAnswerKind kind) {
   switch (kind) {
-    case SpecAnswerKind::Answered:
-      return "answered";
-    case SpecAnswerKind::Open:
-      return "open";
-    case SpecAnswerKind::Comment:
-      return "comment";
-    case SpecAnswerKind::Mark:
-      return "mark";
+  case SpecAnswerKind::Answered:
+    return "answered";
+  case SpecAnswerKind::Open:
+    return "open";
+  case SpecAnswerKind::Comment:
+    return "comment";
+  case SpecAnswerKind::Mark:
+    return "mark";
   }
   return "answered";
 }
@@ -155,18 +159,18 @@ SpecAnswerCounts SpecAnswerExtract::counts() const {
   SpecAnswerCounts c;
   for (const auto& e : entries) {
     switch (e.kind) {
-      case SpecAnswerKind::Answered:
-        c.answered++;
-        break;
-      case SpecAnswerKind::Open:
-        c.open++;
-        break;
-      case SpecAnswerKind::Comment:
-        c.comments++;
-        break;
-      case SpecAnswerKind::Mark:
-        c.marks++;
-        break;
+    case SpecAnswerKind::Answered:
+      c.answered++;
+      break;
+    case SpecAnswerKind::Open:
+      c.open++;
+      break;
+    case SpecAnswerKind::Comment:
+      c.comments++;
+      break;
+    case SpecAnswerKind::Mark:
+      c.marks++;
+      break;
     }
   }
   return c;
@@ -177,14 +181,16 @@ std::string SpecAnswerExtract::toJson() const {
                     ",\"qualifier\":" + jsonEncodeStr(qualifier) +
                     ",\"entries\":[";
   for (std::size_t i = 0; i < entries.size(); i++) {
-    if (i > 0) out += ',';
+    if (i > 0)
+      out += ',';
     out += entries[i].toJson();
   }
   out += "],\"counts\":" + counts().toJson() + "}";
   return out;
 }
 
-SpecAnswerExtract extractAnswers(const SpecModel& model, const SpecDocument& doc,
+SpecAnswerExtract extractAnswers(const SpecModel& model,
+                                 const SpecDocument& doc,
                                  const std::string& label,
                                  const std::optional<std::string>& path) {
   if (model.roots.empty()) {
@@ -207,12 +213,15 @@ SpecAnswerExtract extractAnswers(const SpecModel& model, const SpecDocument& doc
   std::vector<std::pair<std::size_t, std::string>> stack;
   for (std::size_t i = 0; i < lines.size(); i++) {
     auto [level, id] = matchHeading(lines[i]);
-    if (level == 0) continue;
-    while (!stack.empty() && stack.back().first >= level) stack.pop_back();
+    if (level == 0)
+      continue;
+    while (!stack.empty() && stack.back().first >= level)
+      stack.pop_back();
     stack.emplace_back(level, id);
     std::string chain;
     for (std::size_t k = 0; k < stack.size(); k++) {
-      if (k > 0) chain += " > ";
+      if (k > 0)
+        chain += " > ";
       chain += stack[k].second;
     }
     chains[i + 1] = chain;
@@ -224,10 +233,10 @@ SpecAnswerExtract extractAnswers(const SpecModel& model, const SpecDocument& doc
     std::size_t best = 0;
     long long bestLen = -1;
     for (const auto& [l, hp] : rendition.headingPaths) {
-      bool match = valuePath == hp ||
-                   (valuePath.size() > hp.size() &&
-                    valuePath.compare(0, hp.size(), hp) == 0 &&
-                    valuePath[hp.size()] == '/');
+      bool match =
+          valuePath == hp || (valuePath.size() > hp.size() &&
+                              valuePath.compare(0, hp.size(), hp) == 0 &&
+                              valuePath[hp.size()] == '/');
       if (match && static_cast<long long>(hp.size()) > bestLen) {
         best = static_cast<std::size_t>(l);
         bestLen = static_cast<long long>(hp.size());
@@ -239,7 +248,8 @@ SpecAnswerExtract extractAnswers(const SpecModel& model, const SpecDocument& doc
   auto chainAt = [&](std::size_t line) -> std::string {
     for (std::size_t l = line; l >= 1; l--) {
       auto it = chains.find(l);
-      if (it != chains.end()) return it->second;
+      if (it != chains.end())
+        return it->second;
     }
     return qualifier;
   };
@@ -248,21 +258,22 @@ SpecAnswerExtract extractAnswers(const SpecModel& model, const SpecDocument& doc
   // The rendition line of an annotation: the first unclaimed line after the
   // value's heading whose trimmed text is the annotation's first line. A form
   // field's first line renders behind its label (`Owner: …`).
-  auto locate = [&](const std::string& valuePath,
-                    const std::optional<std::string>& field,
-                    std::size_t valueLine,
-                    const std::string& firstLine) -> std::size_t {
+  auto locate =
+      [&](const std::string& valuePath, const std::optional<std::string>& field,
+          std::size_t valueLine, const std::string& firstLine) -> std::size_t {
     const std::size_t h = headingLine(valuePath);
     const std::string want = dartTrim(firstLine);
     std::optional<std::string> labelled;
     if (field && !field->empty() && valueLine == 0) {
       std::string f = *field;
-      if (f[0] >= 'a' && f[0] <= 'z') f[0] = static_cast<char>(f[0] - 'a' + 'A');
+      if (f[0] >= 'a' && f[0] <= 'z')
+        f[0] = static_cast<char>(f[0] - 'a' + 'A');
       labelled = dartTrim(f + ": " + want);
     }
     for (std::size_t i = h; i < lines.size(); i++) {
       const std::size_t l = i + 1;
-      if (l <= h || claimed.count(l)) continue;
+      if (l <= h || claimed.count(l))
+        continue;
       const std::string t = dartTrim(lines[i]);
       if (t == want || (labelled && t == *labelled)) {
         claimed.insert(l);
@@ -291,10 +302,12 @@ SpecAnswerExtract extractAnswers(const SpecModel& model, const SpecDocument& doc
     const SpecMarkEntry* m = a.kind == SpecReviewAnnotationKind::Mark
                                  ? &marks.at(markIndex++)
                                  : nullptr;
-    if (!inScope(a.path)) continue;
+    if (!inScope(a.path))
+      continue;
     // A conflict block (SOM §11.9.8) is not an answer, a comment or a mark:
     // the step folder's answers do not list it.
-    if (a.kind == SpecReviewAnnotationKind::Conflict) continue;
+    if (a.kind == SpecReviewAnnotationKind::Conflict)
+      continue;
     const std::string value =
         a.field ? doc.formField(a.path, *a.field) : doc.content(a.path);
     const std::vector<std::string> vlines = splitLines(value);
@@ -303,40 +316,40 @@ SpecAnswerExtract extractAnswers(const SpecModel& model, const SpecDocument& doc
     e.path = a.path;
     e.field = a.field;
     switch (a.kind) {
-      case SpecReviewAnnotationKind::Question: {
-        e.line = locate(a.path, a.field, a.line, first);
-        e.kind = a.open() ? SpecAnswerKind::Open : SpecAnswerKind::Answered;
-        e.id = a.id;
-        e.topic = a.topic;
-        e.combined = a.combined;
-        e.text = a.text;
-        e.answer = a.answer;
-        break;
-      }
-      case SpecReviewAnnotationKind::Comment: {
-        e.line = locate(a.path, a.field, a.line, first);
-        e.kind = SpecAnswerKind::Comment;
-        e.id = a.id;
-        e.text = a.text;
-        e.author = a.author;
-        break;
-      }
-      case SpecReviewAnnotationKind::Mark: {
-        e.line = locate(a.path, a.field, a.line, first);
-        // A line holding several marks is found once; later marks on it
-        // share the line.
-        claimed.erase(e.line);
-        e.kind = SpecAnswerKind::Mark;
-        e.id = m->id;
-        e.text = m->markup;
-        e.markKind = a.markKind;
-        e.oldText = m->oldText;
-        e.newText = m->newText;
-        e.comment = a.comment;
-        break;
-      }
-      case SpecReviewAnnotationKind::Conflict:
-        break;
+    case SpecReviewAnnotationKind::Question: {
+      e.line = locate(a.path, a.field, a.line, first);
+      e.kind = a.open() ? SpecAnswerKind::Open : SpecAnswerKind::Answered;
+      e.id = a.id;
+      e.topic = a.topic;
+      e.combined = a.combined;
+      e.text = a.text;
+      e.answer = a.answer;
+      break;
+    }
+    case SpecReviewAnnotationKind::Comment: {
+      e.line = locate(a.path, a.field, a.line, first);
+      e.kind = SpecAnswerKind::Comment;
+      e.id = a.id;
+      e.text = a.text;
+      e.author = a.author;
+      break;
+    }
+    case SpecReviewAnnotationKind::Mark: {
+      e.line = locate(a.path, a.field, a.line, first);
+      // A line holding several marks is found once; later marks on it
+      // share the line.
+      claimed.erase(e.line);
+      e.kind = SpecAnswerKind::Mark;
+      e.id = m->id;
+      e.text = m->markup;
+      e.markKind = a.markKind;
+      e.oldText = m->oldText;
+      e.newText = m->newText;
+      e.comment = a.comment;
+      break;
+    }
+    case SpecReviewAnnotationKind::Conflict:
+      break;
     }
     e.section = chainAt(e.line);
     entries.push_back(std::move(e));
@@ -360,7 +373,8 @@ namespace {
 std::string item(const std::string& label, const std::string& value) {
   const std::vector<std::string> ls = splitLines(value);
   std::string b = "- **" + label + ":**";
-  if (!ls.front().empty()) b += " " + ls.front();
+  if (!ls.front().empty())
+    b += " " + ls.front();
   for (std::size_t i = 1; i < ls.size(); i++) {
     b += ls[i].empty() ? std::string("\n") : "\n  " + ls[i];
   }
@@ -376,7 +390,8 @@ std::string countLine(const SpecAnswerCounts& c,
   std::string s = countPart(c.answered, "answered question") + ", " +
                   countPart(c.open, "open question") + ", " +
                   countPart(c.comments, "comment");
-  if (o.includeMarks) s += ", " + countPart(c.marks, "inline mark");
+  if (o.includeMarks)
+    s += ", " + countPart(c.marks, "inline mark");
   return s + ".";
 }
 
@@ -386,25 +401,26 @@ std::string orNull(const std::optional<std::string>& v) {
 
 std::string entryHeading(const SpecAnswerExtract& x, const SpecAnswerEntry& e) {
   switch (e.kind) {
-    case SpecAnswerKind::Answered:
-    case SpecAnswerKind::Open:
-      return orNull(e.id) + kEmDashSep + orNull(e.topic);
-    case SpecAnswerKind::Comment:
-      return e.id ? x.qualifier + " " + *e.id
-                  : "Comment without id (line " + std::to_string(e.line) + ")";
-    case SpecAnswerKind::Mark:
-      return orNull(e.id) + kEmDashSep +
-             (e.markKind ? specMarkKindName(*e.markKind) : "null");
+  case SpecAnswerKind::Answered:
+  case SpecAnswerKind::Open:
+    return orNull(e.id) + kEmDashSep + orNull(e.topic);
+  case SpecAnswerKind::Comment:
+    return e.id ? x.qualifier + " " + *e.id
+                : "Comment without id (line " + std::to_string(e.line) + ")";
+  case SpecAnswerKind::Mark:
+    return orNull(e.id) + kEmDashSep +
+           (e.markKind ? specMarkKindName(*e.markKind) : "null");
   }
   return "";
 }
 
-}  // namespace
+} // namespace
 
 std::string renderAnswers(const std::vector<SpecAnswerExtract>& extracts,
                           const SpecAnswerRenderOptions& options) {
   SpecAnswerCounts total;
-  for (const auto& x : extracts) total = total + x.counts();
+  for (const auto& x : extracts)
+    total = total + x.counts();
   std::vector<std::string> out = {"# " + options.title, "",
                                   countLine(total, options)};
   for (const auto& x : extracts) {
@@ -415,7 +431,8 @@ std::string renderAnswers(const std::vector<SpecAnswerExtract>& extracts,
     auto section = [&](const std::string& heading, SpecAnswerKind kind) {
       std::vector<const SpecAnswerEntry*> es;
       for (const auto& e : x.entries) {
-        if (e.kind == kind) es.push_back(&e);
+        if (e.kind == kind)
+          es.push_back(&e);
       }
       out.push_back("");
       out.push_back("### " + heading);
@@ -430,39 +447,45 @@ std::string renderAnswers(const std::vector<SpecAnswerExtract>& extracts,
         out.push_back("");
         out.push_back(item("Section", "`" + e->section + "`"));
         out.push_back(item("Line", std::to_string(e->line)));
-        if (e->field) out.push_back(item("Field", "`" + *e->field + "`"));
+        if (e->field)
+          out.push_back(item("Field", "`" + *e->field + "`"));
         switch (kind) {
-          case SpecAnswerKind::Answered:
-          case SpecAnswerKind::Open:
-            out.push_back(item("Question", e->text));
-            if (kind == SpecAnswerKind::Answered) {
-              out.push_back(item("Answer", e->answer));
-            }
-            break;
-          case SpecAnswerKind::Comment:
-            if (e->author) out.push_back(item("Author", *e->author));
-            out.push_back(item("Comment", e->text));
-            break;
-          case SpecAnswerKind::Mark:
-            out.push_back(item("Markup", "`" + e->text + "`"));
-            out.push_back(item("Old", e->oldText.value_or("")));
-            out.push_back(item("New", e->newText.value_or("")));
-            if (e->comment) out.push_back(item("Note", *e->comment));
-            break;
+        case SpecAnswerKind::Answered:
+        case SpecAnswerKind::Open:
+          out.push_back(item("Question", e->text));
+          if (kind == SpecAnswerKind::Answered) {
+            out.push_back(item("Answer", e->answer));
+          }
+          break;
+        case SpecAnswerKind::Comment:
+          if (e->author)
+            out.push_back(item("Author", *e->author));
+          out.push_back(item("Comment", e->text));
+          break;
+        case SpecAnswerKind::Mark:
+          out.push_back(item("Markup", "`" + e->text + "`"));
+          out.push_back(item("Old", e->oldText.value_or("")));
+          out.push_back(item("New", e->newText.value_or("")));
+          if (e->comment)
+            out.push_back(item("Note", *e->comment));
+          break;
         }
       }
     };
     section("Answered questions", SpecAnswerKind::Answered);
     section("Comments", SpecAnswerKind::Comment);
-    if (options.includeOpen) section("Open questions", SpecAnswerKind::Open);
-    if (options.includeMarks) section("Inline marks", SpecAnswerKind::Mark);
+    if (options.includeOpen)
+      section("Open questions", SpecAnswerKind::Open);
+    if (options.includeMarks)
+      section("Inline marks", SpecAnswerKind::Mark);
   }
   std::string joined;
   for (std::size_t i = 0; i < out.size(); i++) {
-    if (i > 0) joined += '\n';
+    if (i > 0)
+      joined += '\n';
     joined += out[i];
   }
   return joined + "\n";
 }
 
-}  // namespace som
+} // namespace som

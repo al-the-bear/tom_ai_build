@@ -2,11 +2,11 @@
  * machine half of CodeSpecs production (`codespecs_mapping.md` §1.1.1), a
  * faithful port of the Dart `spec_codespecs_extract.dart`.
  *
- * Phase 4 runs in two passes. This surface is the first: for each CodeSpecs area
- * it collects everything in a filled specification document that `@CodeSpecKind`
- * routes to that area, **verbatim and with provenance**, so the second pass — an
- * authoring agent, one prompt per authoring step — writes against a bounded
- * extract rather than against a 652-section document.
+ * Phase 4 runs in two passes. This surface is the first: for each CodeSpecs
+ * area it collects everything in a filled specification document that
+ * `@CodeSpecKind` routes to that area, **verbatim and with provenance**, so the
+ * second pass — an authoring agent, one prompt per authoring step — writes
+ * against a bounded extract rather than against a 652-section document.
  *
  * The boundary between the two passes is a rule, not a preference. This
  * generator may **copy and index**; it may not summarise, rephrase, compose a
@@ -21,8 +21,8 @@
  *   - **Routing is by the three verdicts** (`codespecs_mapping.md` §8.3) — a
  *     class carries `@CodeSpecKind` (feeds code), sits under a `@FollowUpKind`
  *     root (feeds a non-generation process), or carries `@NoArtifact` (feeds
- *     nothing). The trio is exhaustive by construction, so a class carrying none
- *     of them is not "skipped": it is a `CodeSpecsExtractError`, the
+ *     nothing). The trio is exhaustive by construction, so a class carrying
+ * none of them is not "skipped": it is a `CodeSpecsExtractError`, the
  *     `ROUTE-TOTAL` invariant (`tom_specs_model_rules.md` §10.2) failing loudly
  *     at the one place that depends on it.
  *   - **`@CodeSpecKind` is list-valued** (§9.1), and extracts are **not**
@@ -33,12 +33,12 @@
  *     the `@DocSpec`/`DocRef` back-links (§9.3) can be written from the extract
  *     alone.
  *
- * The area catalogue (`CodeSpecsAreaCatalog`) is an **input**, not a table baked
- * into the runtime: it is the machine-readable form of `codespecs_mapping.md`
- * §4.1 (the parts catalogue), §4.4.3 (the emission slices) and §4.4.6 (the
- * authoring steps), authored once and read by all nine runtimes. Carrying it
- * beside the content is what stops an agent having to open the mapping document
- * to find out what `CE-FM` means.
+ * The area catalogue (`CodeSpecsAreaCatalog`) is an **input**, not a table
+ * baked into the runtime: it is the machine-readable form of
+ * `codespecs_mapping.md` §4.1 (the parts catalogue), §4.4.3 (the emission
+ * slices) and §4.4.6 (the authoring steps), authored once and read by all nine
+ * runtimes. Carrying it beside the content is what stops an agent having to
+ * open the mapping document to find out what `CE-FM` means.
  *
  * Error idiom: C has no exceptions, so where the Dart reference throws this
  * fills a caller-owned `CodeSpecsExtractError` whose `failed == 0` state is the
@@ -52,8 +52,8 @@
  * owns it, in `owned_area`) and owns every string it carries — release it with
  * `spec_codespecs_extract_free`, a list of them with
  * `spec_codespecs_extract_list_free`. The catalogue itself owns its whole
- * structure (`spec_codespecs_area_catalog_free`), and every `char *` returned by
- * a renderer is owned by the caller (`free`).
+ * structure (`spec_codespecs_area_catalog_free`), and every `char *` returned
+ * by a renderer is owned by the caller (`free`).
  */
 #ifndef SPEC_CODESPECS_EXTRACT_H
 #define SPEC_CODESPECS_EXTRACT_H
@@ -100,7 +100,8 @@ typedef enum {
    * every named area's extract. */
   CODESPECS_VERDICT_FEEDS_CODE = 0,
   /* `@FollowUpKind(List<FollowUpProcess>)` — the section is delivered by a
-   * non-generation process. The whole subtree is excluded from every extract. */
+   * non-generation process. The whole subtree is excluded from every extract.
+   */
   CODESPECS_VERDICT_FEEDS_PROCESS = 1,
   /* `@NoArtifact(NoArtifactReason)` — the section deliberately produces no
    * downstream artifact. Its own leaves contribute nothing; its children are
@@ -258,8 +259,8 @@ typedef struct {
   char *title;
   /* The §4.4.3 slice the step's code is emitted in. */
   long long slice;
-  /* The "Placed by" cell, verbatim: the catalogue position or edge that puts the
-   * step where it is. */
+  /* The "Placed by" cell, verbatim: the catalogue position or edge that puts
+   * the step where it is. */
   char *placed_by;
   /* The `CE-*` codes of the areas the step authors, in catalogue order — the
    * inverse of `CodeSpecsArea.authoring_steps`. */
@@ -293,7 +294,8 @@ typedef struct {
   long long *authoring_steps;
   size_t authoring_steps_len;
   /* Whether the part is active. A deferred part (§4.3) holds a reserved
-   * `CodeSpecPart` value but has no generated surface, so it gets no extract. */
+   * `CodeSpecPart` value but has no generated surface, so it gets no extract.
+   */
   int active;
 } CodeSpecsArea;
 
@@ -362,9 +364,9 @@ typedef struct {
  *
  * Authored once, read by all nine runtimes. It is an input rather than a baked
  * table because the catalogue is the mapping document's content: a copy per
- * runtime would be nine things to keep current, and the one thing this quest has
- * learned three times is that a vocabulary duplicated nine ways can be wrong in
- * agreement. */
+ * runtime would be nine things to keep current, and the one thing this quest
+ * has learned three times is that a vocabulary duplicated nine ways can be
+ * wrong in agreement. */
 typedef struct {
   /* Where the catalogue was transcribed from, for the extract header. */
   char *source;
@@ -427,10 +429,12 @@ const CodeSpecsArea *
 spec_codespecs_catalog_by_code(const CodeSpecsAreaCatalog *c, const char *code);
 
 /* The area a `@CodeSpecKind` value names, or NULL. Accepts both the bare value
- * (`form`) and the qualified one (`CodeSpecPart.form`), because the meta carries
- * the qualified spelling and callers reach for the bare one. Borrowed. */
+ * (`form`) and the qualified one (`CodeSpecPart.form`), because the meta
+ * carries the qualified spelling and callers reach for the bare one. Borrowed.
+ */
 const CodeSpecsArea *
-spec_codespecs_catalog_by_part(const CodeSpecsAreaCatalog *c, const char *value);
+spec_codespecs_catalog_by_part(const CodeSpecsAreaCatalog *c,
+                               const char *value);
 
 /* The slice numbered `number`, or NULL. Borrowed. */
 const CodeSpecsSlice *
@@ -442,8 +446,8 @@ const CodeSpecsStep *
 spec_codespecs_catalog_step_numbered(const CodeSpecsAreaCatalog *c,
                                      long long number);
 
-/* The steps that author `area`, in the order of its `authoring_steps`. Writes an
- * owned array of **borrowed** step pointers (into the catalogue) to `*out` —
+/* The steps that author `area`, in the order of its `authoring_steps`. Writes
+ * an owned array of **borrowed** step pointers (into the catalogue) to `*out` —
  * release the array with `free`, never the steps — and returns its length.
  * Steps the catalogue does not carry are skipped, so an older catalogue answers
  * 0 with `*out` NULL. */
@@ -456,8 +460,8 @@ size_t spec_codespecs_catalog_steps_for(const CodeSpecsAreaCatalog *c,
  *
  * Derived from the area's slices rather than authored on the area: §4.4.3
  * already fixes one project per slice, so a per-area project column would be a
- * second place for the same fact to be stated — and the areas that would need it
- * are exactly the locus-split ones, where getting it wrong is easiest. */
+ * second place for the same fact to be stated — and the areas that would need
+ * it are exactly the locus-split ones, where getting it wrong is easiest. */
 void spec_codespecs_catalog_projects_for(const CodeSpecsAreaCatalog *c,
                                          const CodeSpecsArea *area,
                                          SomStrList *out);
@@ -465,8 +469,8 @@ void spec_codespecs_catalog_projects_for(const CodeSpecsAreaCatalog *c,
 /* The area codes `area` may cite — every other active area whose emission units
  * sit in a slice `area`'s slices reach, following §4.4.3's edges transitively.
  * Within-slice citation is legal, so an area's own slices are part of the
- * reachable set; the area itself is excluded. Written into `out` (initialised by
- * the callee; free with `som_strlist_free`).
+ * reachable set; the area itself is excluded. Written into `out` (initialised
+ * by the callee; free with `som_strlist_free`).
  *
  * Derived rather than authored: a hand-kept per-area citation list is a second
  * source of truth for something the slice graph already decides. */
@@ -489,7 +493,8 @@ typedef struct {
   CodeSpecsArea *owned_area;
   /* The `codespecs_mapping.md` §4.1/§4.4.3 source the catalogue names. */
   char *catalog_source;
-  /* The section segment of the document root the entries were collected from. */
+  /* The section segment of the document root the entries were collected from.
+   */
   char *document_root;
   /* The area codes this area may cite (§4.4.3), for the agent's prompt. */
   SomStrList citable_parts;
@@ -508,10 +513,10 @@ void spec_codespecs_extract_free(CodeSpecsExtract *x);
 /* The extract's file name stem — `CE-FM.extract`. Owned result. */
 char *spec_codespecs_extract_file_stem(const CodeSpecsExtract *x);
 
-/* The artifact of record (`codespecs_mapping.md` §1.1.1). Scalars are emitted as
- * JSON strings, which are valid YAML 1.2 double-quoted scalars — so one escaping
- * rule, identical in all nine runtimes, covers every value a specification can
- * hold. Owned result. */
+/* The artifact of record (`codespecs_mapping.md` §1.1.1). Scalars are emitted
+ * as JSON strings, which are valid YAML 1.2 double-quoted scalars — so one
+ * escaping rule, identical in all nine runtimes, covers every value a
+ * specification can hold. Owned result. */
 char *spec_codespecs_extract_to_yaml(const CodeSpecsExtract *x);
 
 /* `value` as a JSON string literal that is also a YAML 1.2 double-quoted
@@ -559,8 +564,8 @@ typedef struct {
   char *class_name;
 } CodeSpecsExtractError;
 
-/* Resets `*e` to the no-failure state with all fields NULL (does not free — free
- * first if the struct already owns strings). */
+/* Resets `*e` to the no-failure state with all fields NULL (does not free —
+ * free first if the struct already owns strings). */
 void spec_codespecs_extract_error_init(CodeSpecsExtractError *e);
 /* Frees the owned strings of `*e` and resets it. Safe when it records no
  * failure. */
@@ -583,8 +588,8 @@ char *spec_codespecs_extract_error_string(const CodeSpecsExtractError *e);
  * union every `@Document` root, because there is no way to ask for that; and
  * naming a root the document never populates — the `D13CodeSpecsProjection`
  * mistake, whose `CGP/…` path space misses a blueprint's `SBP/…` values and
- * yields every area silently empty — is a `CodeSpecsExtractError` rather than an
- * empty result. So is the converse: a document whose root *is* a
+ * yields every area silently empty — is a `CodeSpecsExtractError` rather than
+ * an empty result. So is the converse: a document whose root *is* a
  * `@CodeSpecsProjection`, which is never a specification document whatever it
  * holds. */
 typedef struct {
@@ -608,9 +613,9 @@ typedef struct {
  *
  * `root_type` names the specification document's own root, by type name or by
  * section id. NULL or empty, it defaults to the document's single **populated**
- * root — the root under which the document holds any value — falling back to the
- * model's only root when the document is empty, so an unfilled single-root model
- * still reaches the routing walk.
+ * root — the root under which the document holds any value — falling back to
+ * the model's only root when the document is empty, so an unfilled single-root
+ * model still reaches the routing walk.
  *
  * Fails — leaving `root` NULL and filling `*err` when `err` is non-NULL — when
  * the root cannot be resolved to exactly one: an unknown `root_type`, a
@@ -620,12 +625,10 @@ typedef struct {
  * stand-in for the
  * Dart port's constructor throw; check with
  * `spec_codespecs_extract_error_is_ok`. */
-CodeSpecsExtractor
-spec_codespecs_extractor_make(const SpecModel *model,
-                              const SpecDocument *document,
-                              const CodeSpecsAreaCatalog *catalog,
-                              const char *root_type,
-                              CodeSpecsExtractError *err);
+CodeSpecsExtractor spec_codespecs_extractor_make(
+    const SpecModel *model, const SpecDocument *document,
+    const CodeSpecsAreaCatalog *catalog, const char *root_type,
+    CodeSpecsExtractError *err);
 
 /* The verdict of every class node the walk reaches, in document order, written
  * into `out` (initialised by the callee; free with
@@ -641,8 +644,8 @@ void spec_codespecs_extractor_routings(const CodeSpecsExtractor *e,
 /* One extract per active area, in catalogue order, written into `out`
  * (initialised by the callee; free with `spec_codespecs_extract_list_free`).
  *
- * Returns 1 on success. Returns 0 — leaving `out` empty — on the first class the
- * walk reaches that carries none of the three verdicts, filling `*err` when
+ * Returns 1 on success. Returns 0 — leaving `out` empty — on the first class
+ * the walk reaches that carries none of the three verdicts, filling `*err` when
  * `err` is non-NULL. */
 int spec_codespecs_extractor_extract_all(const CodeSpecsExtractor *e,
                                          CodeSpecsExtractList *out,
@@ -651,9 +654,9 @@ int spec_codespecs_extractor_extract_all(const CodeSpecsExtractor *e,
 /* The single extract for `area_code`, written into `*out` (free with
  * `spec_codespecs_extract_free`).
  *
- * Returns 1 on success. Returns 0 when the catalogue holds no such active area —
- * the Dart port's `null` return, with `*err` left recording no failure — or when
- * extraction failed, with `*err` naming the offending node. */
+ * Returns 1 on success. Returns 0 when the catalogue holds no such active area
+ * — the Dart port's `null` return, with `*err` left recording no failure — or
+ * when extraction failed, with `*err` naming the offending node. */
 int spec_codespecs_extractor_extract_for(const CodeSpecsExtractor *e,
                                          const char *area_code,
                                          CodeSpecsExtract *out,

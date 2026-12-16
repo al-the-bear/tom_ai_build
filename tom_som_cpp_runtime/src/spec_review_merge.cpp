@@ -37,7 +37,8 @@ std::string jsonOptStr(const std::optional<std::string>& v) {
 std::string jsonStrs(const std::vector<std::string>& v) {
   std::string b = "[";
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += jsonEncodeStr(v[i]);
   }
   return b + "]";
@@ -48,7 +49,8 @@ template <class T, class F>
 std::string jsonArray(const std::vector<T>& v, F f) {
   std::string b = "[";
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += f(v[i]);
   }
   return b + "]";
@@ -60,7 +62,7 @@ std::string memberJson(const SpecReviewMember& m) {
          ",\"role\":" + jsonEncodeStr(m.role);
 }
 
-}  // namespace
+} // namespace
 
 std::string SpecReviewMergeReport::toJson() const {
   std::string b =
@@ -144,9 +146,11 @@ std::vector<std::string> splitOn(const std::string& s, const std::string& sep) {
 std::string joinOn(const std::vector<std::string>& v, const std::string& sep,
                    std::size_t from = 0, std::size_t to = std::string::npos) {
   std::string out;
-  if (to > v.size()) to = v.size();
+  if (to > v.size())
+    to = v.size();
   for (std::size_t k = from; k < to; k++) {
-    if (k > from) out += sep;
+    if (k > from)
+      out += sep;
     out += v[k];
   }
   return out;
@@ -161,8 +165,10 @@ bool isSpaceByte(char c) {
  * edges in every case it decides on). */
 std::string trimText(const std::string& s) {
   std::size_t a = 0, b = s.size();
-  while (a < b && isSpaceByte(s[a])) a++;
-  while (b > a && isSpaceByte(s[b - 1])) b--;
+  while (a < b && isSpaceByte(s[a]))
+    a++;
+  while (b > a && isSpaceByte(s[b - 1]))
+    b--;
   return s.substr(a, b - a);
 }
 
@@ -209,8 +215,8 @@ struct MergeValue {
 /* What one copy did to one unit (SOM §11.9.9, steps 1–4). */
 struct UnitReading {
   bool changed = false;
-  std::string t;        // the reviewer's text
-  std::string written;  // the change as it is written into the merged document
+  std::string t;       // the reviewer's text
+  std::string written; // the change as it is written into the merged document
   /* The copy's votes, by the index of the base unit's mark: accept (true) or
    * reject. */
   std::map<std::size_t, bool> votes;
@@ -228,7 +234,7 @@ struct ChangeGroup {
 
 /* The state one merge carries from value to value. */
 class MergeContext {
- public:
+public:
   SpecReviewMergeReport report;
   /* Blocks to append to the end of a value, by its key. */
   std::map<std::string, std::vector<std::string>> appends;
@@ -243,7 +249,8 @@ class MergeContext {
                std::set<std::string> comments, std::set<std::string> questions)
       : baseCommentIds(std::move(comments)),
         baseQuestionIds(std::move(questions)) {
-    for (const SpecReviewMember& c : copies) members.push_back(c.memberId);
+    for (const SpecReviewMember& c : copies)
+      members.push_back(c.memberId);
   }
 
   std::string placeholder(char kind) {
@@ -277,7 +284,7 @@ class MergeContext {
                   "\n");
   }
 
- private:
+private:
   std::size_t next_ = 0;
 };
 
@@ -285,10 +292,12 @@ std::vector<ChangeGroup> changeGroups(const Readings& readings,
                                       const std::vector<std::string>& members) {
   std::vector<ChangeGroup> groups;
   for (std::size_t k = 0; k < readings.size(); k++) {
-    if (!readings[k] || !readings[k]->changed) continue;
-    auto g = std::find_if(
-        groups.begin(), groups.end(),
-        [&](const ChangeGroup& x) { return x.text == readings[k]->t; });
+    if (!readings[k] || !readings[k]->changed)
+      continue;
+    auto g =
+        std::find_if(groups.begin(), groups.end(), [&](const ChangeGroup& x) {
+          return x.text == readings[k]->t;
+        });
     if (g == groups.end()) {
       groups.push_back({readings[k]->t, {members[k]}, &*readings[k]});
     } else {
@@ -300,8 +309,8 @@ std::vector<ChangeGroup> changeGroups(const Readings& readings,
 
 /* Aligns two mark lists by their markup (longest common subsequence): index
  * in `a` → index in `b`. */
-std::map<std::size_t, std::size_t> alignMarks(
-    const std::vector<ReviewMark>& a, const std::vector<ReviewMark>& b) {
+std::map<std::size_t, std::size_t>
+alignMarks(const std::vector<ReviewMark>& a, const std::vector<ReviewMark>& b) {
   const std::size_t n = a.size(), m = b.size();
   std::vector<std::vector<std::size_t>> l(n + 1,
                                           std::vector<std::size_t>(m + 1, 0));
@@ -336,21 +345,24 @@ const std::size_t kMaxDecidedMarks = 16;
  * only have been left, and a mark it no longer holds cannot have been, so only
  * the others vary — the same first combination, found without trying the
  * rest. */
-std::optional<std::map<std::size_t, bool>> findVotes(
-    const std::string& b, std::size_t marks, const std::set<std::size_t>& left,
-    const std::string& target) {
+std::optional<std::map<std::size_t, bool>>
+findVotes(const std::string& b, std::size_t marks,
+          const std::set<std::size_t>& left, const std::string& target) {
   std::vector<std::size_t> free;
   for (std::size_t i = 0; i < marks; i++) {
-    if (left.count(i) == 0) free.push_back(i);
+    if (left.count(i) == 0)
+      free.push_back(i);
   }
-  if (free.size() > kMaxDecidedMarks) return std::nullopt;
+  if (free.size() > kMaxDecidedMarks)
+    return std::nullopt;
   for (unsigned long combo = 0; combo < (1UL << free.size()); combo++) {
     std::map<std::size_t, bool> decisions;
     for (std::size_t k = 0; k < free.size(); k++) {
       // Bit set: reject; the first mark is the most significant bit.
       decisions[free[k]] = ((combo >> (free.size() - 1 - k)) & 1UL) == 0;
     }
-    if (decideReviewMarks(b, decisions) == target) return decisions;
+    if (decideReviewMarks(b, decisions) == target)
+      return decisions;
   }
   return std::nullopt;
 }
@@ -366,7 +378,8 @@ UnitReading readAsEdit(const std::string& b, const std::string& c) {
 
 /* What copy unit `c` did to base unit `b` (SOM §11.9.9, steps 1–4). */
 UnitReading readUnit(const std::string& b, const std::string& c) {
-  if (c == b) return {false, b, b, {}};
+  if (c == b)
+    return {false, b, b, {}};
   const std::vector<ReviewMark> baseMarks = reviewMarks(b);
   const std::vector<ReviewMark> copyMarks = reviewMarks(c);
   const std::map<std::size_t, std::size_t> kept =
@@ -374,7 +387,8 @@ UnitReading readUnit(const std::string& b, const std::string& c) {
   // 1. Own marks: the copy's marks that are not the base's.
   std::map<std::size_t, bool> reject, accept;
   for (std::size_t i = 0; i < copyMarks.size(); i++) {
-    if (kept.count(i) > 0) continue;
+    if (kept.count(i) > 0)
+      continue;
     reject[i] = false;
     accept[i] = true;
   }
@@ -382,10 +396,13 @@ UnitReading readUnit(const std::string& b, const std::string& c) {
   // rejected.
   const std::string cPrime = decideReviewMarks(c, reject);
   std::set<std::size_t> left;
-  for (const auto& [copyIndex, baseIndex] : kept) left.insert(baseIndex);
+  for (const auto& [copyIndex, baseIndex] : kept)
+    left.insert(baseIndex);
   const auto votes = findVotes(b, baseMarks.size(), left, cPrime);
-  if (!votes) return readAsEdit(b, c);
-  if (accept.empty()) return {false, b, b, *votes};
+  if (!votes)
+    return readAsEdit(b, c);
+  if (accept.empty())
+    return {false, b, b, *votes};
   // 3. Change: the own marks, carried over to the base text where marks were
   // voted on.
   const std::string ownAccepted = decideReviewMarks(c, accept);
@@ -395,7 +412,8 @@ UnitReading readUnit(const std::string& b, const std::string& c) {
   const std::optional<std::string> t =
       votes->empty() ? std::optional<std::string>(ownAccepted)
                      : review_internal::transplantEdits(cPrime, ownAccepted, b);
-  if (!written || !t) return readAsEdit(b, c);
+  if (!written || !t)
+    return readAsEdit(b, c);
   return {*t != b, *t, *written, *votes};
 }
 
@@ -431,25 +449,30 @@ std::string applyVotes(const std::string& text,
   const std::vector<ReviewMark> marks = reviewMarks(text);
   const std::map<std::size_t, std::size_t> base = alignMarks(marks, baseMarks);
   std::size_t taking = 0;
-  for (const auto& r : readings) taking += r ? 1 : 0;
+  for (const auto& r : readings)
+    taking += r ? 1 : 0;
   std::vector<SpecMergeVotes> votes;
   std::vector<SpecMergeUnanimous> unanimous;
   std::string out = text;
   for (std::size_t k = marks.size(); k-- > 0;) {
     const auto b = base.find(k);
-    if (b == base.end()) continue;
+    if (b == base.end())
+      continue;
     std::vector<SpecMarkVote> cast;
     for (std::size_t i = 0; i < readings.size(); i++) {
-      if (!readings[i]) continue;
+      if (!readings[i])
+        continue;
       const auto d = readings[i]->votes.find(b->second);
       if (d != readings[i]->votes.end())
         cast.push_back({ctx.members[i], d->second});
     }
-    if (cast.empty()) continue;
+    if (cast.empty())
+      continue;
     const ReviewMark& m = marks[k];
-    const bool same = std::all_of(
-        cast.begin(), cast.end(),
-        [&](const SpecMarkVote& x) { return x.accept == cast[0].accept; });
+    const bool same =
+        std::all_of(cast.begin(), cast.end(), [&](const SpecMarkVote& x) {
+          return x.accept == cast[0].accept;
+        });
     if (cast.size() == taking && same) {
       const bool accept = cast[0].accept;
       out = decideReviewMarks(out, {{k, accept}});
@@ -459,15 +482,18 @@ std::string applyVotes(const std::string& text,
                                           accept ? bm.accepted : bm.rejected});
       continue;
     }
-    if (!isChange(m)) continue;
+    if (!isChange(m))
+      continue;
     const std::vector<std::string> authors =
         m.end > m.bodyEnd ? m.authors : std::vector<std::string>{"agent"};
     std::vector<SpecMarkVote> merged;
     for (const SpecMarkVote& x : m.votes) {
-      const bool recast = std::any_of(
-          cast.begin(), cast.end(),
-          [&](const SpecMarkVote& y) { return y.member == x.member; });
-      if (!recast) merged.push_back(x);
+      const bool recast =
+          std::any_of(cast.begin(), cast.end(), [&](const SpecMarkVote& y) {
+            return y.member == x.member;
+          });
+      if (!recast)
+        merged.push_back(x);
     }
     merged.insert(merged.end(), cast.begin(), cast.end());
     out = withAttribution(out, m, authors, merged);
@@ -484,10 +510,11 @@ std::string applyVotes(const std::string& text,
 /* One unit merged: the base text with votes when no copy changed it, the one
  * change attributed to every member who made it, or the base text and a
  * conflict block when the copies changed it differently. */
-std::pair<std::string, std::optional<std::string>> mergeUnit(
-    const std::string& b, const std::vector<std::optional<std::string>>& units,
-    std::optional<std::size_t> paragraph, const MergeValue& v,
-    MergeContext& ctx) {
+std::pair<std::string, std::optional<std::string>>
+mergeUnit(const std::string& b,
+          const std::vector<std::optional<std::string>>& units,
+          std::optional<std::size_t> paragraph, const MergeValue& v,
+          MergeContext& ctx) {
   Readings readings;
   for (const auto& c : units) {
     readings.push_back(c ? std::optional<UnitReading>(readUnit(b, *c))
@@ -499,7 +526,8 @@ std::pair<std::string, std::optional<std::string>> mergeUnit(
   if (groups.size() == 1)
     text = attribute(groups[0].first->written, baseMarks, groups[0].members);
   text = applyVotes(text, baseMarks, readings, v, ctx);
-  if (groups.size() < 2) return {text, std::nullopt};
+  if (groups.size() < 2)
+    return {text, std::nullopt};
   const std::string where = v.path + fieldSuffix(v.field);
   return {text, ctx.conflict("Conflicting changes",
                              paragraph ? where + ", paragraph " +
@@ -530,7 +558,8 @@ std::string mergeTyped(const MergeValue& v, MergeContext& ctx) {
  * form's preamble. */
 std::string mergeField(const MergeValue& v, MergeContext& ctx) {
   auto [text, conflict] = mergeUnit(v.base, v.copies, std::nullopt, v, ctx);
-  if (conflict && v.conflictHome) ctx.append(*v.conflictHome, *conflict);
+  if (conflict && v.conflictHome)
+    ctx.append(*v.conflictHome, *conflict);
   return text;
 }
 
@@ -570,7 +599,8 @@ std::vector<long long> anchors(const std::vector<ReviewPiece>& pieces,
 std::vector<std::string> textsOf(const std::vector<ReviewPiece>& pieces) {
   std::vector<std::string> out;
   for (const ReviewPiece& p : pieces) {
-    if (!p.kind) out.push_back(p.text);
+    if (!p.kind)
+      out.push_back(p.text);
   }
   return out;
 }
@@ -579,7 +609,8 @@ std::vector<std::string> textsOf(const std::vector<ReviewPiece>& pieces) {
  * question as written. */
 std::string newBlock(const ReviewPiece& p, const std::string& member,
                      const MergeValue& v, MergeContext& ctx) {
-  if (p.kind != SpecReviewAnnotationKind::Comment) return p.text;
+  if (p.kind != SpecReviewAnnotationKind::Comment)
+    return p.text;
   const std::string id = ctx.placeholder('C');
   const std::string author = p.author.value_or(member);
   ctx.pendingComments[id] = SpecMergeComment{id, author, v.path, v.field};
@@ -621,14 +652,17 @@ std::string mergeContent(const MergeValue& v, MergeContext& ctx) {
   std::map<long long, std::vector<std::string>> after;
   const std::vector<long long> baseAnchors = anchors(basePieces, whole);
   for (std::size_t k = 0; k < basePieces.size(); k++) {
-    if (basePieces[k].kind) after[baseAnchors[k]].push_back(basePieces[k].text);
+    if (basePieces[k].kind)
+      after[baseAnchors[k]].push_back(basePieces[k].text);
   }
   for (std::size_t i = 0; i < copyPieces.size(); i++) {
-    if (!copyPieces[i]) continue;
+    if (!copyPieces[i])
+      continue;
     const std::vector<ReviewPiece>& ps = *copyPieces[i];
     const std::vector<long long> at = anchors(ps, false);
     for (std::size_t k = 0; k < ps.size(); k++) {
-      if (!ps[k].kind || !isNewBlock(ps[k], ctx)) continue;
+      if (!ps[k].kind || !isNewBlock(ps[k], ctx))
+        continue;
       const long long anchor =
           whole ? static_cast<long long>(baseUnits.size()) - 1 : at[k];
       after[anchor].push_back(newBlock(ps[k], ctx.members[i], v, ctx));
@@ -644,8 +678,10 @@ std::string mergeContent(const MergeValue& v, MergeContext& ctx) {
     auto [text, conflict] =
         mergeUnit(baseUnits[u], units,
                   whole ? std::nullopt : std::optional<std::size_t>(u), v, ctx);
-    if (!text.empty()) out.push_back(text);
-    if (conflict) out.push_back(*conflict);
+    if (!text.empty())
+      out.push_back(text);
+    if (conflict)
+      out.push_back(*conflict);
     const auto& blocks = after[static_cast<long long>(u)];
     out.insert(out.end(), blocks.begin(), blocks.end());
   }
@@ -657,9 +693,12 @@ std::string mergeValue(const MergeValue& v, MergeContext& ctx) {
   const bool unchanged =
       std::all_of(v.copies.begin(), v.copies.end(),
                   [&](const auto& c) { return !c || *c == v.base; });
-  if (unchanged) return v.base;
-  if (v.typed) return mergeTyped(v, ctx);
-  if (v.field) return mergeField(v, ctx);
+  if (unchanged)
+    return v.base;
+  if (v.typed)
+    return mergeTyped(v, ctx);
+  if (v.field)
+    return mergeField(v, ctx);
   return mergeContent(v, ctx);
 }
 
@@ -667,7 +706,7 @@ std::string mergeValue(const MergeValue& v, MergeContext& ctx) {
 
 /* The merged document's values, by key, in merged document order. */
 class MergeTexts {
- public:
+public:
   virtual ~MergeTexts() = default;
   virtual std::vector<std::string> keys() const = 0;
   virtual std::string get(const std::string& key) const = 0;
@@ -684,7 +723,8 @@ std::string appendBlock(const std::string& value, const std::string& block) {
 void applyAppends(MergeTexts& texts, const MergeContext& ctx) {
   for (const auto& [key, blocks] : ctx.appends) {
     std::string value = texts.get(key);
-    for (const std::string& b : blocks) value = appendBlock(value, b);
+    for (const std::string& b : blocks)
+      value = appendBlock(value, b);
     texts.set(key, value);
   }
 }
@@ -695,15 +735,20 @@ long long highestId(const std::vector<std::string>& texts,
   long long high = 0;
   for (const std::string& t : texts) {
     for (const ReviewPiece& p : reviewPieces(t)) {
-      if (p.kind != kind) continue;
+      if (p.kind != kind)
+        continue;
       std::vector<std::string> ids = p.questionIds;
-      if (kind != SpecReviewAnnotationKind::Question && p.id) ids = {*p.id};
+      if (kind != SpecReviewAnnotationKind::Question && p.id)
+        ids = {*p.id};
       for (const std::string& id : ids) {
-        if (!startsWith(id, prefix + "-")) continue;
+        if (!startsWith(id, prefix + "-"))
+          continue;
         const std::string digits = id.substr(prefix.size() + 1);
-        if (digits.empty() || digits[0] < '0' || digits[0] > '9') continue;
+        if (digits.empty() || digits[0] < '0' || digits[0] > '9')
+          continue;
         const long long n = std::strtoll(digits.c_str(), nullptr, 10);
-        if (n > high) high = n;
+        if (n > high)
+          high = n;
       }
     }
   }
@@ -720,7 +765,8 @@ void numberIds(MergeTexts& texts, const std::vector<std::string>& baseTexts,
       highestId(baseTexts, "X", SpecReviewAnnotationKind::Conflict);
   for (const std::string& key : texts.keys()) {
     const std::string value = texts.get(key);
-    if (value.find(kPlaceholderMark) == std::string::npos) continue;
+    if (value.find(kPlaceholderMark) == std::string::npos)
+      continue;
     std::string out;
     std::size_t i = 0;
     while (i < value.size()) {
@@ -753,15 +799,16 @@ void numberIds(MergeTexts& texts, const std::vector<std::string>& baseTexts,
 }
 
 /* The team answers of `texts`' questions, by id, first occurrence winning. */
-std::vector<std::pair<std::string, std::string>> teamAnswers(
-    const std::vector<std::string>& texts) {
+std::vector<std::pair<std::string, std::string>>
+teamAnswers(const std::vector<std::string>& texts) {
   std::vector<std::pair<std::string, std::string>> out;
   for (const std::string& t : texts) {
     for (const auto& answer : review_internal::reviewTeamAnswers(t)) {
       const bool seen = std::any_of(out.begin(), out.end(), [&](const auto& e) {
         return e.first == answer.first;
       });
-      if (!seen) out.push_back(answer);
+      if (!seen)
+        out.push_back(answer);
     }
   }
   return out;
@@ -769,15 +816,16 @@ std::vector<std::pair<std::string, std::string>> teamAnswers(
 
 /* The times of the team answers of `texts`' questions, by id, first
  * occurrence winning (SOM §11.9.10). */
-std::vector<std::pair<std::string, std::optional<std::string>>> teamAnswerTimes(
-    const std::vector<std::string>& texts) {
+std::vector<std::pair<std::string, std::optional<std::string>>>
+teamAnswerTimes(const std::vector<std::string>& texts) {
   std::vector<std::pair<std::string, std::optional<std::string>>> out;
   for (const std::string& t : texts) {
     for (const auto& time : review_internal::reviewTeamAnswerTimes(t)) {
       const bool seen = std::any_of(out.begin(), out.end(), [&](const auto& e) {
         return e.first == time.first;
       });
-      if (!seen) out.push_back(time);
+      if (!seen)
+        out.push_back(time);
     }
   }
   return out;
@@ -813,13 +861,15 @@ void mergeAnswers(MergeTexts& texts, const std::vector<std::string>& baseTexts,
       for (const std::string& key : texts.keys()) {
         const auto written = review_internal::setIndividualAnswerText(
             texts.get(key), id, ctx.members[i], a->second, time);
-        if (!written) continue;
+        if (!written)
+          continue;
         texts.set(key, *written);
         members.push_back(ctx.members[i]);
         break;
       }
     }
-    if (!members.empty()) ctx.report.answers.push_back({id, members});
+    if (!members.empty())
+      ctx.report.answers.push_back({id, members});
   }
 }
 
@@ -831,7 +881,8 @@ std::string guestQuestion(const std::string& id, const SpecReviewMember& g) {
   q.id = id;
   q.topic = "Guest " + g.memberId;
   q.text = "add " + g.memberId + " (" + who + ") to the review team?";
-  q.options = {"(a) yes, from now on", "(b) yes, the next round only", "(c) no"};
+  q.options = {"(a) yes, from now on", "(b) yes, the next round only",
+               "(c) no"};
   q.recommended = "a";
   return joinOn(formatQuestionBlock(q), "\n");
 }
@@ -851,26 +902,29 @@ void addGuests(MergeTexts& texts, const std::vector<std::string>& baseTexts,
                const SpecReviewMergeOptions& options,
                const std::optional<GuestHome>& home, MergeContext& ctx) {
   std::set<std::string> team;
-  for (const SpecReviewMember& m : options.team) team.insert(m.memberId);
+  for (const SpecReviewMember& m : options.team)
+    team.insert(m.memberId);
   long long n = highestId(baseTexts, options.questionPrefix,
                           SpecReviewAnnotationKind::Question);
   for (const SpecReviewMember& c : copies) {
     const bool guest = team.count(c.memberId) == 0;
     ctx.report.reviewers.push_back({c, guest});
-    if (!guest) continue;
+    if (!guest)
+      continue;
     const std::string id = options.questionPrefix + "-" + std::to_string(++n);
     ctx.report.guestQuestions.push_back(
         {id, c.memberId,
          home ? std::optional<std::string>(home->path) : std::nullopt});
-    if (!home) continue;
+    if (!home)
+      continue;
     texts.set(home->key,
               appendBlock(texts.get(home->key), guestQuestion(id, c)));
   }
 }
 
 /* The ids of the comments and questions of `texts`. */
-std::pair<std::set<std::string>, std::set<std::string>> blockIds(
-    const std::vector<std::string>& texts) {
+std::pair<std::set<std::string>, std::set<std::string>>
+blockIds(const std::vector<std::string>& texts) {
   std::set<std::string> comments, questions;
   for (const std::string& t : texts) {
     for (const ReviewPiece& p : reviewPieces(t)) {
@@ -892,7 +946,8 @@ void mergeTexts(const std::vector<MergeValue>& values,
                 const std::optional<GuestHome>& home, MergeContext& ctx) {
   for (std::size_t k = 0; k < values.size(); k++) {
     const std::string merged = mergeValue(values[k], ctx);
-    if (merged != values[k].base) texts.set(valueKeys[k], merged);
+    if (merged != values[k].base)
+      texts.set(valueKeys[k], merged);
   }
   applyAppends(texts, ctx);
   numberIds(texts, baseTexts, ctx);
@@ -913,16 +968,21 @@ struct MarkdownSplit {
 };
 
 /* An ATX heading's level and text (`# Title` → 1, `Title`), or nullopt. */
-std::optional<std::pair<std::size_t, std::string>> atxHeading(
-    const std::string& line) {
+std::optional<std::pair<std::size_t, std::string>>
+atxHeading(const std::string& line) {
   std::size_t level = 0;
-  while (level < line.size() && line[level] == '#') level++;
-  if (level == 0 || level > 6) return std::nullopt;
+  while (level < line.size() && line[level] == '#')
+    level++;
+  if (level == 0 || level > 6)
+    return std::nullopt;
   const std::string rest = line.substr(level);
-  if (!rest.empty() && rest[0] != ' ' && rest[0] != '\t') return std::nullopt;
+  if (!rest.empty() && rest[0] != ' ' && rest[0] != '\t')
+    return std::nullopt;
   std::size_t a = 0, b = rest.size();
-  while (a < b && (rest[a] == ' ' || rest[a] == '\t')) a++;
-  while (b > a && (rest[b - 1] == ' ' || rest[b - 1] == '\t')) b--;
+  while (a < b && (rest[a] == ' ' || rest[a] == '\t'))
+    a++;
+  while (b > a && (rest[b - 1] == ' ' || rest[b - 1] == '\t'))
+    b--;
   return std::make_pair(level, rest.substr(a, b - a));
 }
 
@@ -939,10 +999,12 @@ MarkdownSplit splitMarkdown(const std::string& text) {
       out.bodies.back().push_back(line);
       continue;
     }
-    while (!stack.empty() && stack.back().first >= h->first) stack.pop_back();
+    while (!stack.empty() && stack.back().first >= h->first)
+      stack.pop_back();
     stack.push_back(*h);
     std::vector<std::string> names;
-    for (const auto& s : stack) names.push_back(s.second);
+    for (const auto& s : stack)
+      names.push_back(s.second);
     out.headings.push_back(line);
     out.paths.push_back(joinOn(names, " > "));
     out.bodies.emplace_back();
@@ -959,9 +1021,12 @@ struct BodyParts {
 
 BodyParts bodyParts(const std::vector<std::string>& lines) {
   BodyParts p;
-  while (p.lead < lines.size() && trimText(lines[p.lead]).empty()) p.lead++;
-  if (p.lead == lines.size()) return p;
-  while (trimText(lines[lines.size() - 1 - p.trail]).empty()) p.trail++;
+  while (p.lead < lines.size() && trimText(lines[p.lead]).empty())
+    p.lead++;
+  if (p.lead == lines.size())
+    return p;
+  while (trimText(lines[lines.size() - 1 - p.trail]).empty())
+    p.trail++;
   p.value = joinOn(lines, "\n", p.lead, lines.size() - p.trail);
   return p;
 }
@@ -971,15 +1036,18 @@ std::vector<std::string> bodyLines(const std::vector<std::string>& lines,
                                    const std::string& value,
                                    bool afterHeading) {
   const BodyParts parts = bodyParts(lines);
-  if (value == parts.value) return lines;
+  if (value == parts.value)
+    return lines;
   if (value.empty())
     return std::vector<std::string>(lines.begin(), lines.begin() + parts.lead);
   std::vector<std::string> out;
   const std::vector<std::string> v = splitOn(value, "\n");
   if (parts.value.empty()) {
-    if (afterHeading) out.push_back("");
+    if (afterHeading)
+      out.push_back("");
     out.insert(out.end(), v.begin(), v.end());
-    if (!lines.empty()) out.push_back("");
+    if (!lines.empty())
+      out.push_back("");
     return out;
   }
   out.assign(lines.begin(), lines.begin() + parts.lead);
@@ -990,7 +1058,7 @@ std::vector<std::string> bodyLines(const std::vector<std::string>& lines,
 
 /* The values of a Markdown merge: one per body, keyed by its index. */
 class MarkdownTexts : public MergeTexts {
- public:
+public:
   explicit MarkdownTexts(std::vector<std::string> values)
       : values_(std::move(values)) {}
   std::vector<std::string> keys() const override {
@@ -1007,7 +1075,7 @@ class MarkdownTexts : public MergeTexts {
   }
   const std::vector<std::string>& values() const { return values_; }
 
- private:
+private:
   std::vector<std::string> values_;
 };
 
@@ -1017,7 +1085,7 @@ class MarkdownTexts : public MergeTexts {
  * its position (`DEMO/CARD-LST#CARD-BETA/content`), so the same item has the
  * same name in the base, in every copy and in the merged document. */
 class CanonicalPaths {
- public:
+public:
   CanonicalPaths(const SpecDocument& doc, const SpecReflection& refl)
       : doc_(&doc) {
     for (const std::string& list : doc.listPaths()) {
@@ -1032,7 +1100,8 @@ class CanonicalPaths {
             field ? field->name : list);
       }
     }
-    for (const auto& [item, list] : listOf_) byCanonical_[of(item)] = item;
+    for (const auto& [item, list] : listOf_)
+      byCanonical_[of(item)] = item;
   }
 
   /* The item paths of the list at `list`, in order. */
@@ -1048,12 +1117,14 @@ class CanonicalPaths {
   /* The canonical form of `path`. */
   std::string of(const std::string& path) const {
     const auto memo = memo_.find(path);
-    if (memo != memo_.end()) return memo->second;
+    if (memo != memo_.end())
+      return memo->second;
     const std::vector<std::string> segs = splitOn(path, "/");
     std::string out = path;
     for (std::size_t k = segs.size(); k > 0; k--) {
       const auto list = listOf_.find(joinOn(segs, "/", 0, k));
-      if (list == listOf_.end()) continue;
+      if (list == listOf_.end())
+        continue;
       const std::string rest = joinOn(segs, "/", k);
       out = of(list->second) + "#" + idOf(list->first) +
             (rest.empty() ? "" : "/" + rest);
@@ -1069,15 +1140,17 @@ class CanonicalPaths {
     const std::vector<std::string> segs = splitOn(canonical, "/");
     for (std::size_t k = segs.size(); k > 0; k--) {
       const auto item = byCanonical_.find(joinOn(segs, "/", 0, k));
-      if (item == byCanonical_.end()) continue;
+      if (item == byCanonical_.end())
+        continue;
       const std::string rest = joinOn(segs, "/", k);
       return item->second + (rest.empty() ? "" : "/" + rest);
     }
-    if (canonical.find('#') != std::string::npos) return std::nullopt;
+    if (canonical.find('#') != std::string::npos)
+      return std::nullopt;
     return canonical;
   }
 
- private:
+private:
   const SpecDocument* doc_;
   std::map<std::string, std::string> listOf_;
   std::map<std::string, std::string> ids_;
@@ -1089,11 +1162,16 @@ class CanonicalPaths {
  * and their items. */
 std::vector<std::string> storedPaths(const DocumentJson& json) {
   std::vector<std::string> out;
-  for (const auto& e : json.content) out.push_back(e.first);
-  for (const auto& e : json.forms) out.push_back(e.first);
-  for (const auto& e : json.headlines) out.push_back(e.first);
-  for (const auto& e : json.codeSpecs) out.push_back(e.first);
-  for (const auto& e : json.units) out.push_back(e.first);
+  for (const auto& e : json.content)
+    out.push_back(e.first);
+  for (const auto& e : json.forms)
+    out.push_back(e.first);
+  for (const auto& e : json.headlines)
+    out.push_back(e.first);
+  for (const auto& e : json.codeSpecs)
+    out.push_back(e.first);
+  for (const auto& e : json.units)
+    out.push_back(e.first);
   for (const auto& [list, entry] : json.lists) {
     out.push_back(list);
     out.insert(out.end(), entry.items.begin(), entry.items.end());
@@ -1117,9 +1195,11 @@ const FormFieldSpec* formFieldSpec(const SpecReflection& refl,
                                    const std::string& path,
                                    const std::string& field) {
   const auto res = refl.resolve(path);
-  if (!res || res->field == nullptr) return nullptr;
+  if (!res || res->field == nullptr)
+    return nullptr;
   for (const FormFieldSpec& f : res->field->formFields) {
-    if (f.name == field) return &f;
+    if (f.name == field)
+      return &f;
   }
   return nullptr;
 }
@@ -1134,7 +1214,8 @@ bool isText(const SpecReflection& refl, const std::string& path,
     return spec == nullptr || (spec->type == "String" && !spec->code);
   }
   const auto res = refl.resolve(path);
-  if (!res) return true;
+  if (!res)
+    return true;
   if (res->kind == kSpecNodeKindScalar || res->kind == kSpecNodeKindEnumValue)
     return false;
   return res->kind != kSpecNodeKindListItemScalar ||
@@ -1147,17 +1228,20 @@ std::optional<std::string> firstContentSlot(const SpecReflection& refl,
                                             const std::string& path,
                                             bool deep) {
   const auto res = refl.resolve(path);
-  if (!res) return std::nullopt;
+  if (!res)
+    return std::nullopt;
   if (res->kind == kSpecNodeKindContent || res->kind == kSpecNodeKindForm)
     return path;
-  if (res->targetClass == nullptr) return std::nullopt;
+  if (res->targetClass == nullptr)
+    return std::nullopt;
   for (const SpecField& f : res->targetClass->fields) {
     const std::string child = path + "/" + SpecReflection::fieldSegment(f);
     if (f.kind == kSpecFieldKindContent || f.kind == kSpecFieldKindForm)
       return child;
     if (deep &&
         (f.kind == kSpecFieldKindComplex || f.kind == kSpecFieldKindSection)) {
-      if (auto found = firstContentSlot(refl, child, true)) return found;
+      if (auto found = firstContentSlot(refl, child, true))
+        return found;
     }
   }
   return std::nullopt;
@@ -1170,17 +1254,22 @@ std::optional<std::string> blockHome(const SpecDocument& doc,
                                      const SpecReflection& refl,
                                      const std::string& path, bool ownFirst) {
   if (ownFirst) {
-    for (const std::string& p : doc.contentPaths()) {  // byte-sorted
-      if (under(p, path)) return p;
+    for (const std::string& p : doc.contentPaths()) { // byte-sorted
+      if (under(p, path))
+        return p;
     }
-    if (auto slot = firstContentSlot(refl, path, true)) return slot;
+    if (auto slot = firstContentSlot(refl, path, true))
+      return slot;
   }
   std::string a = specParentPath(path);
   while (!a.empty()) {
-    if (doc.contentOpt(a) != nullptr) return a;
-    if (auto slot = firstContentSlot(refl, a, false)) return slot;
+    if (doc.contentOpt(a) != nullptr)
+      return a;
+    if (auto slot = firstContentSlot(refl, a, false))
+      return slot;
     const std::string parent = specParentPath(a);
-    if (parent == a) break;
+    if (parent == a)
+      break;
     a = parent;
   }
   return std::nullopt;
@@ -1188,8 +1277,8 @@ std::optional<std::string> blockHome(const SpecDocument& doc,
 
 /* One structural change the copies disagree with the base on. */
 struct Structural {
-  std::string node;   // the canonical path of the item (or section) concerned
-  std::string topic;  // `Item removed`, `Item moved` or `Headline changed`
+  std::string node;  // the canonical path of the item (or section) concerned
+  std::string topic; // `Item removed`, `Item moved` or `Headline changed`
   std::string base;
   std::vector<ChangeGroup> groups;
 };
@@ -1241,7 +1330,8 @@ std::set<std::string> moved(const std::vector<std::string>& order,
   }
   std::set<std::string> out;
   for (const std::string& id : ids) {
-    if (stay.count(id) == 0) out.insert(id);
+    if (stay.count(id) == 0)
+      out.insert(id);
   }
   return out;
 }
@@ -1249,7 +1339,8 @@ std::set<std::string> moved(const std::vector<std::string>& order,
 /* Whether a paragraph opens a fenced code block. */
 bool opensFence(const std::string& text) {
   std::size_t i = 0;
-  while (i < text.size() && isSpaceByte(text[i])) i++;
+  while (i < text.size() && isSpaceByte(text[i]))
+    i++;
   return text.compare(i, 3, "```") == 0 || text.compare(i, 3, "~~~") == 0;
 }
 
@@ -1271,7 +1362,8 @@ std::vector<std::string> pathsUnder(const std::vector<std::string>& paths,
                                     const std::string& item) {
   std::vector<std::string> out;
   for (const std::string& p : paths) {
-    if (under(p, item)) out.push_back(p);
+    if (under(p, item))
+      out.push_back(p);
   }
   return out;
 }
@@ -1287,7 +1379,8 @@ void copyItem(const SpecDocument& src, const std::string& from,
     const std::vector<std::string> segs = splitOn(p, "/");
     for (std::size_t k = segs.size(); k > 0; k--) {
       const auto target = movedTo.find(joinOn(segs, "/", 0, k));
-      if (target == movedTo.end()) continue;
+      if (target == movedTo.end())
+        continue;
       const std::string rest = joinOn(segs, "/", k);
       return target->second + (rest.empty() ? "" : "/" + rest);
     }
@@ -1315,9 +1408,9 @@ void copyItem(const SpecDocument& src, const std::string& from,
   for (const std::string& p : pathsUnder(src.formPaths(), from)) {
     for (const std::string& f : src.formFieldNames(p)) {
       const std::string value = src.formField(p, f);
-      dst.setFormField(
-          remap(p), f,
-          isText(refl, p, f) ? asInsertion(value, members) : value);
+      dst.setFormField(remap(p), f,
+                       isText(refl, p, f) ? asInsertion(value, members)
+                                          : value);
     }
   }
   for (const std::string& p : pathsUnder(src.headlinePaths(), from)) {
@@ -1341,21 +1434,28 @@ std::string itemSignature(const SpecDocument& doc, const std::string& item) {
   std::string out;
   auto add = [&](const std::string& s) { out += jsonEncodeStr(s) + ","; };
   for (const auto& [k, v] : json.content) {
-    if (under(k, item)) add("c" + rel(k)), add(v);
+    if (under(k, item))
+      add("c" + rel(k)), add(v);
   }
   for (const auto& [k, fields] : json.forms) {
-    if (!under(k, item)) continue;
+    if (!under(k, item))
+      continue;
     add("f" + rel(k));
-    for (const auto& [f, v] : fields) add(f), add(v);
+    for (const auto& [f, v] : fields)
+      add(f), add(v);
   }
   for (const auto& [k, v] : json.headlines) {
-    if (under(k, item)) add("h" + rel(k)), add(v);
+    if (under(k, item))
+      add("h" + rel(k)), add(v);
   }
   for (const auto& [k, entry] : json.lists) {
-    if (!under(k, item)) continue;
+    if (!under(k, item))
+      continue;
     add("l" + rel(k) + "#" + std::to_string(entry.seq));
-    for (const std::string& i : entry.items) add(rel(i));
-    for (const auto& [i, id] : entry.ids) add(rel(i)), add(id);
+    for (const std::string& i : entry.items)
+      add(rel(i));
+    for (const auto& [i, id] : entry.ids)
+      add(rel(i)), add(id);
   }
   return out;
 }
@@ -1377,7 +1477,7 @@ std::string valueKey(const MergeValue& v) {
 /* A SOM document's values as MergeTexts, in document order (content sorted,
  * then forms and fields sorted). */
 class SomTexts : public MergeTexts {
- public:
+public:
   explicit SomTexts(SpecDocument& doc) : doc_(&doc) {}
   std::vector<std::string> keys() const override {
     std::vector<std::string> out;
@@ -1403,14 +1503,15 @@ class SomTexts : public MergeTexts {
     }
   }
 
- private:
+private:
   SpecDocument* doc_;
 };
 
 /* Every value of `doc`, in document order. */
 std::vector<std::string> somValueTexts(const SpecDocument& doc) {
   std::vector<std::string> out;
-  for (const std::string& p : doc.contentPaths()) out.push_back(doc.content(p));
+  for (const std::string& p : doc.contentPaths())
+    out.push_back(doc.content(p));
   for (const std::string& p : doc.formPaths()) {
     for (const std::string& f : doc.formFieldNames(p))
       out.push_back(doc.formField(p, f));
@@ -1440,13 +1541,16 @@ void headlineChanges(const SpecDocument& base, const CanonicalPaths& baseCanon,
     }
   }
   for (const std::string& node : nodes) {
-    if (underAdded(node, added)) continue;
+    if (underAdded(node, added))
+      continue;
     const auto basePath = baseCanon.pathOf(node);
-    if (!basePath) continue;
+    if (!basePath)
+      continue;
     const std::string was = base.headline(*basePath);
     for (std::size_t i = 0; i < copies.size(); i++) {
       const auto path = copyCanon[i].pathOf(node);
-      if (!path) continue;
+      if (!path)
+        continue;
       const std::string now = copies[i].document.headline(*path);
       if (now != was) {
         addStructural(structural, node, "Headline changed", was, now,
@@ -1460,7 +1564,7 @@ void headlineChanges(const SpecDocument& base, const CanonicalPaths& baseCanon,
 struct Addition {
   std::string id;
   std::size_t copy = 0;
-  std::optional<std::string> anchor;  // the base item it follows in the copy
+  std::optional<std::string> anchor; // the base item it follows in the copy
   std::vector<std::string> members;
   std::string signature;
 };
@@ -1469,10 +1573,11 @@ struct Addition {
  * copy that added them alike); items removed or moved, and changed headlines,
  * become structural conflicts. Returns the canonical paths of the added
  * items. */
-std::set<std::string> mergeStructure(
-    SpecDocument& merged, const SpecDocument& base,
-    const std::vector<SpecReviewedDocument>& copies, const SpecReflection& refl,
-    const SpecModel& model, MergeContext& ctx) {
+std::set<std::string>
+mergeStructure(SpecDocument& merged, const SpecDocument& base,
+               const std::vector<SpecReviewedDocument>& copies,
+               const SpecReflection& refl, const SpecModel& model,
+               MergeContext& ctx) {
   const CanonicalPaths baseCanon(base, refl);
   std::vector<CanonicalPaths> copyCanon;
   for (const SpecReviewedDocument& c : copies)
@@ -1481,34 +1586,40 @@ std::set<std::string> mergeStructure(
   std::vector<Structural> structural;
   std::vector<std::pair<std::string, std::vector<std::string>>> additions;
   std::set<std::string> lists;
-  for (const std::string& l : base.listPaths()) lists.insert(baseCanon.of(l));
+  for (const std::string& l : base.listPaths())
+    lists.insert(baseCanon.of(l));
   for (std::size_t i = 0; i < copies.size(); i++) {
     for (const std::string& l : copies[i].document.listPaths())
       lists.insert(copyCanon[i].of(l));
   }
-  std::vector<std::string> ordered(lists.begin(), lists.end());  // byte-sorted
+  std::vector<std::string> ordered(lists.begin(), lists.end()); // byte-sorted
   std::stable_sort(ordered.begin(), ordered.end(),
                    [](const std::string& a, const std::string& b) {
                      return std::count(a.begin(), a.end(), '#') <
                             std::count(b.begin(), b.end(), '#');
                    });
   for (const std::string& list : ordered) {
-    if (underAdded(list, added)) continue;
+    if (underAdded(list, added))
+      continue;
     const auto basePath = baseCanon.pathOf(list);
-    if (!basePath) continue;
+    if (!basePath)
+      continue;
     std::vector<std::string> baseIds;
     for (const std::string& p : baseCanon.items(*basePath))
       baseIds.push_back(baseCanon.idOf(p));
     std::vector<Addition> groups;
     for (std::size_t i = 0; i < copies.size(); i++) {
       const auto copyPath = copyCanon[i].pathOf(list);
-      if (!copyPath) continue;
+      if (!copyPath)
+        continue;
       const std::vector<std::string> items = copyCanon[i].items(*copyPath);
       std::vector<std::string> ids;
-      for (const std::string& p : items) ids.push_back(copyCanon[i].idOf(p));
+      for (const std::string& p : items)
+        ids.push_back(copyCanon[i].idOf(p));
       const std::string& member = copies[i].member.memberId;
       for (std::size_t k = 0; k < ids.size(); k++) {
-        if (contains(baseIds, ids[k])) continue;
+        if (contains(baseIds, ids[k]))
+          continue;
         const std::string signature =
             itemSignature(copies[i].document, items[k]);
         auto g =
@@ -1535,19 +1646,22 @@ std::set<std::string> mergeStructure(
       }
       std::vector<std::string> keptOrder, keptIds;
       for (const std::string& id : baseIds) {
-        if (contains(ids, id)) keptOrder.push_back(id);
+        if (contains(ids, id))
+          keptOrder.push_back(id);
       }
       for (const std::string& id : ids) {
-        if (contains(baseIds, id)) keptIds.push_back(id);
+        if (contains(baseIds, id))
+          keptIds.push_back(id);
       }
       const std::set<std::string> movedIds = moved(keptOrder, keptIds);
-      for (const std::string& id : keptIds) {  // in the copy's order
-        if (movedIds.count(id) == 0) continue;
-        addStructural(
-            structural, list + "#" + id, "Item moved",
-            "position " + std::to_string(indexOf(baseIds, id) + 1),
-            "moved to position " + std::to_string(indexOf(ids, id) + 1),
-            member);
+      for (const std::string& id : keptIds) { // in the copy's order
+        if (movedIds.count(id) == 0)
+          continue;
+        addStructural(structural, list + "#" + id, "Item moved",
+                      "position " + std::to_string(indexOf(baseIds, id) + 1),
+                      "moved to position " +
+                          std::to_string(indexOf(ids, id) + 1),
+                      member);
       }
     }
     for (const Addition& g : groups) {
@@ -1559,7 +1673,8 @@ std::set<std::string> mergeStructure(
       std::size_t at =
           g.anchor ? static_cast<std::size_t>(indexOf(mergedIds, *g.anchor) + 1)
                    : 0;
-      while (at < mergedIds.size() && !contains(baseIds, mergedIds[at])) at++;
+      while (at < mergedIds.size() && !contains(baseIds, mergedIds[at]))
+        at++;
       std::string item = merged.addListItemWithSectionId(listPath, g.id);
       if (at < mergedIds.size()) {
         item =
@@ -1582,7 +1697,8 @@ std::set<std::string> mergeStructure(
     const auto home = blockHome(merged, refl, node, true);
     const std::string block = ctx.conflict(s.topic, node, s.base, s.groups,
                                            node, std::nullopt, std::nullopt);
-    if (home) ctx.append(contentKey(*home), block);
+    if (home)
+      ctx.append(contentKey(*home), block);
   }
   return added;
 }
@@ -1590,10 +1706,10 @@ std::set<std::string> mergeStructure(
 /* The values to merge: every value of the base and of the copies, items the
  * copies added aside, located in the merged document; in its document order
  * (content first, then form fields, each by path). */
-std::vector<MergeValue> somValues(
-    const SpecDocument& merged, const SpecDocument& base,
-    const std::vector<SpecReviewedDocument>& copies,
-    const std::set<std::string>& added, const SpecReflection& refl) {
+std::vector<MergeValue>
+somValues(const SpecDocument& merged, const SpecDocument& base,
+          const std::vector<SpecReviewedDocument>& copies,
+          const std::set<std::string>& added, const SpecReflection& refl) {
   const CanonicalPaths baseCanon(base, refl);
   std::vector<CanonicalPaths> copyCanon;
   for (const SpecReviewedDocument& c : copies)
@@ -1618,9 +1734,11 @@ std::vector<MergeValue> somValues(
   };
   std::vector<MergeValue> values;
   for (const auto& [isField, node, fieldName] : nodes) {
-    if (underAdded(node, added)) continue;
+    if (underAdded(node, added))
+      continue;
     const auto basePath = baseCanon.pathOf(node);
-    if (!basePath) continue;
+    if (!basePath)
+      continue;
     const std::optional<std::string> field =
         isField ? std::optional<std::string>(fieldName) : std::nullopt;
     MergeValue v;
@@ -1644,15 +1762,16 @@ std::vector<MergeValue> somValues(
     values.push_back(std::move(v));
   }
   // The merged path decides the order: it is the canonical one's position.
-  std::stable_sort(
-      values.begin(), values.end(),
-      [](const MergeValue& a, const MergeValue& b) {
-        const std::string ka = std::string(a.field ? "1" : "0") + '\0' +
-                               a.path + '\0' + a.field.value_or("");
-        const std::string kb = std::string(b.field ? "1" : "0") + '\0' +
-                               b.path + '\0' + b.field.value_or("");
-        return ka < kb;
-      });
+  std::stable_sort(values.begin(), values.end(),
+                   [](const MergeValue& a, const MergeValue& b) {
+                     const std::string ka = std::string(a.field ? "1" : "0") +
+                                            '\0' + a.path + '\0' +
+                                            a.field.value_or("");
+                     const std::string kb = std::string(b.field ? "1" : "0") +
+                                            '\0' + b.path + '\0' +
+                                            b.field.value_or("");
+                     return ka < kb;
+                   });
   return values;
 }
 
@@ -1719,12 +1838,14 @@ void addReviewerRecord(SpecDocument& doc, const SpecModel& model,
   const std::string item = addGeneratedItem(doc, list, field, date);
   const SpecField* form = classField(model.classNamed(field.elementType),
                                      "content", kSpecFieldKindForm);
-  if (form == nullptr) return;
+  if (form == nullptr)
+    return;
   const std::string path = item + "/" + SpecReflection::fieldSegment(*form);
   doc.setFormField(path, "memberId", member.memberId);
   doc.setFormField(path, "displayName", member.displayName);
   doc.setFormField(path, "role", member.role);
-  if (guest) doc.setFormField(path, "guest", "true");
+  if (guest)
+    doc.setFormField(path, "guest", "true");
 }
 
 /* Appends the draft revision entry when the root has a revision history: the
@@ -1738,7 +1859,8 @@ void addRevisionEntry(SpecDocument& merged, const std::string& root,
   const SpecRoot* rootSpec = refl.rootForSegment(root);
   const SpecClass* rootClass =
       rootSpec == nullptr ? nullptr : model.classNamed(rootSpec->type);
-  if (rootClass == nullptr) return;
+  if (rootClass == nullptr)
+    return;
   const SpecField* history = nullptr;
   const SpecField* header = nullptr;
   for (const SpecField& f : rootClass->fields) {
@@ -1746,9 +1868,11 @@ void addRevisionEntry(SpecDocument& merged, const std::string& root,
         f.elementType == kRevisionEntry) {
       history = &f;
     }
-    if (header == nullptr && f.type == kDocumentHeader) header = &f;
+    if (header == nullptr && f.type == kDocumentHeader)
+      header = &f;
   }
-  if (history == nullptr) return;
+  if (history == nullptr)
+    return;
   const auto date = monthDay(options.date);
   const SpecField* headerForm =
       header ? classField(model.classNamed(kDocumentHeader), "content",
@@ -1760,7 +1884,8 @@ void addRevisionEntry(SpecDocument& merged, const std::string& root,
         merged.formFieldOpt(root + "/" + SpecReflection::fieldSegment(*header) +
                                 "/" + SpecReflection::fieldSegment(*headerForm),
                             "version");
-    if (v != nullptr) current = *v;
+    if (v != nullptr)
+      current = *v;
   }
   const std::string version = nextMinor(current);
   const std::string item = addGeneratedItem(
@@ -1775,12 +1900,14 @@ void addRevisionEntry(SpecDocument& merged, const std::string& root,
     merged.setFormField(path, "author", options.author);
   }
   std::set<std::string> team;
-  for (const SpecReviewMember& m : options.team) team.insert(m.memberId);
+  for (const SpecReviewMember& m : options.team)
+    team.insert(m.memberId);
   const std::pair<const char*, const std::vector<SpecReviewMember>*> records[] =
       {{"reviewTeam", &options.team}, {"reviewers", &copies}};
   for (const auto& [name, members] : records) {
     const SpecField* list = classField(entry, name, kSpecFieldKindList);
-    if (list == nullptr) continue;
+    if (list == nullptr)
+      continue;
     const bool reviewers = members == &copies;
     for (const SpecReviewMember& m : *members) {
       addReviewerRecord(merged, model,
@@ -1805,23 +1932,27 @@ std::optional<std::string> rootOf(const SpecDocument& doc,
   } else if (!json.headlines.empty()) {
     any = json.headlines.begin()->first;
   }
-  if (any) return splitOn(*any, "/")[0];
-  if (model.roots.empty()) return std::nullopt;
+  if (any)
+    return splitOn(*any, "/")[0];
+  if (model.roots.empty())
+    return std::nullopt;
   return SpecReflection::rootSegment(model.roots[0]);
 }
 
-std::vector<SpecReviewMember> membersOf(
-    const std::vector<SpecReviewedDocument>& copies) {
+std::vector<SpecReviewMember>
+membersOf(const std::vector<SpecReviewedDocument>& copies) {
   std::vector<SpecReviewMember> out;
-  for (const SpecReviewedDocument& c : copies) out.push_back(c.member);
+  for (const SpecReviewedDocument& c : copies)
+    out.push_back(c.member);
   return out;
 }
 
-}  // namespace
+} // namespace
 
-SpecReviewMergeResult<std::string> mergeReviews(
-    const std::string& base, const std::vector<SpecReviewedMarkdown>& copies,
-    const SpecReviewMergeOptions& options) {
+SpecReviewMergeResult<std::string>
+mergeReviews(const std::string& base,
+             const std::vector<SpecReviewedMarkdown>& copies,
+             const SpecReviewMergeOptions& options) {
   const MarkdownSplit b = splitMarkdown(base);
   std::vector<MarkdownSplit> cs;
   std::vector<SpecReviewMember> members;
@@ -1844,7 +1975,8 @@ SpecReviewMergeResult<std::string> mergeReviews(
   std::vector<std::vector<std::string>> copyTexts;
   for (const MarkdownSplit& c : cs) {
     std::vector<std::string> ts;
-    for (const auto& lines : c.bodies) ts.push_back(bodyParts(lines).value);
+    for (const auto& lines : c.bodies)
+      ts.push_back(bodyParts(lines).value);
     copyTexts.push_back(std::move(ts));
   }
   MarkdownTexts texts(baseTexts);
@@ -1856,7 +1988,8 @@ SpecReviewMergeResult<std::string> mergeReviews(
     MergeValue v;
     v.path = b.paths[k];
     v.base = baseTexts[k];
-    for (const auto& ct : copyTexts) v.copies.push_back(ct[k]);
+    for (const auto& ct : copyTexts)
+      v.copies.push_back(ct[k]);
     values.push_back(std::move(v));
     keys.push_back(std::to_string(k));
   }
@@ -1865,7 +1998,8 @@ SpecReviewMergeResult<std::string> mergeReviews(
              GuestHome{std::to_string(first), b.paths[first]}, ctx);
   std::vector<std::string> lines;
   for (std::size_t k = 0; k < b.bodies.size(); k++) {
-    if (k > 0) lines.push_back(b.headings[k - 1]);
+    if (k > 0)
+      lines.push_back(b.headings[k - 1]);
     for (std::string& l : bodyLines(b.bodies[k], texts.values()[k], k > 0)) {
       lines.push_back(std::move(l));
     }
@@ -1873,10 +2007,10 @@ SpecReviewMergeResult<std::string> mergeReviews(
   return {joinOn(lines, "\n"), std::move(ctx.report)};
 }
 
-SpecReviewMergeResult<SpecDocument> mergeReviews(
-    const SpecModel& model, const SpecDocument& base,
-    const std::vector<SpecReviewedDocument>& copies,
-    const SpecReviewMergeOptions& options) {
+SpecReviewMergeResult<SpecDocument>
+mergeReviews(const SpecModel& model, const SpecDocument& base,
+             const std::vector<SpecReviewedDocument>& copies,
+             const SpecReviewMergeOptions& options) {
   const SpecReflection refl(model);
   checkStructure(base, "the base", refl);
   for (const SpecReviewedDocument& c : copies) {
@@ -1896,7 +2030,8 @@ SpecReviewMergeResult<SpecDocument> mergeReviews(
   const std::vector<MergeValue> values =
       somValues(merged, base, copies, added, refl);
   std::vector<std::string> keys;
-  for (const MergeValue& v : values) keys.push_back(valueKey(v));
+  for (const MergeValue& v : values)
+    keys.push_back(valueKey(v));
   const std::optional<std::string> root = rootOf(base, model);
   std::optional<GuestHome> home;
   if (root) {
@@ -1913,8 +2048,9 @@ SpecReviewMergeResult<SpecDocument> mergeReviews(
   SomTexts texts(merged);
   mergeTexts(values, keys, texts, baseValues, copyValues, members, options,
              home, ctx);
-  if (root) addRevisionEntry(merged, *root, members, options, refl, model, ctx);
+  if (root)
+    addRevisionEntry(merged, *root, members, options, refl, model, ctx);
   return {std::move(merged), std::move(ctx.report)};
 }
 
-}  // namespace som
+} // namespace som

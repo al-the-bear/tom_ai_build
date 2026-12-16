@@ -13,7 +13,8 @@ namespace som {
 const std::string* specStringPairValue(const SpecStringPairs& pairs,
                                        const std::string& key) {
   for (auto it = pairs.rbegin(); it != pairs.rend(); ++it) {
-    if (it->first == key) return &it->second;
+    if (it->first == key)
+      return &it->second;
   }
   return nullptr;
 }
@@ -32,7 +33,8 @@ void specStringPairsPut(SpecStringPairs& pairs, const std::string& key,
 std::string specStringPairsToJson(const SpecStringPairs& pairs) {
   std::string out = "{";
   for (std::size_t i = 0; i < pairs.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += jsonEncodeStr(pairs[i].first) + ":" + jsonEncodeStr(pairs[i].second);
   }
   return out + "}";
@@ -42,36 +44,40 @@ namespace {
 
 /* A JSON value encoded as JSON text (a string quoted). */
 std::string linkJsonEncoded(const JsonRef& v) {
-  if (v == nullptr) return "null";
+  if (v == nullptr)
+    return "null";
   switch (v->type) {
-    case JsonType::Str:
-      return jsonEncodeStr(v->str);
-    case JsonType::Array: {
-      std::string out = "[";
-      for (std::size_t i = 0; i < v->array.size(); i++) {
-        if (i > 0) out += ",";
-        out += linkJsonEncoded(v->array[i]);
-      }
-      return out + "]";
+  case JsonType::Str:
+    return jsonEncodeStr(v->str);
+  case JsonType::Array: {
+    std::string out = "[";
+    for (std::size_t i = 0; i < v->array.size(); i++) {
+      if (i > 0)
+        out += ",";
+      out += linkJsonEncoded(v->array[i]);
     }
-    case JsonType::Object: {
-      std::string out = "{";
-      for (std::size_t i = 0; i < v->object.size(); i++) {
-        if (i > 0) out += ",";
-        out += jsonEncodeStr(v->object[i].first) + ":" +
-               linkJsonEncoded(v->object[i].second);
-      }
-      return out + "}";
+    return out + "]";
+  }
+  case JsonType::Object: {
+    std::string out = "{";
+    for (std::size_t i = 0; i < v->object.size(); i++) {
+      if (i > 0)
+        out += ",";
+      out += jsonEncodeStr(v->object[i].first) + ":" +
+             linkJsonEncoded(v->object[i].second);
     }
-    default:
-      return specLinkJsonText(v);
+    return out + "}";
+  }
+  default:
+    return specLinkJsonText(v);
   }
 }
 
 std::string jsonStrList(const std::vector<std::string>& items) {
   std::string out = "[";
   for (std::size_t i = 0; i < items.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += jsonEncodeStr(items[i]);
   }
   return out + "]";
@@ -79,7 +85,7 @@ std::string jsonStrList(const std::vector<std::string>& items) {
 
 /* One argument object as the readers see it, in source order. */
 class LinkArguments {
- public:
+public:
   explicit LinkArguments(const JsonRef& args) : args_(args) {}
 
   JsonRef get(const std::string& key) const { return jsonGet(args_, key); }
@@ -87,7 +93,8 @@ class LinkArguments {
   /* A string argument with a default when absent (or null). */
   std::string str(const std::string& key, const std::string& fallback) const {
     JsonRef v = get(key);
-    if (v == nullptr || v->type == JsonType::Null) return fallback;
+    if (v == nullptr || v->type == JsonType::Null)
+      return fallback;
     return specLinkJsonText(v);
   }
 
@@ -101,9 +108,11 @@ class LinkArguments {
   std::vector<std::string> stringList(const std::string& key) const {
     std::vector<std::string> out;
     JsonRef v = get(key);
-    if (v == nullptr || v->type != JsonType::Array) return out;
+    if (v == nullptr || v->type != JsonType::Array)
+      return out;
     for (const JsonPtr& e : v->array) {
-      if (e == nullptr || e->type == JsonType::Null) continue;
+      if (e == nullptr || e->type == JsonType::Null)
+        continue;
       out.push_back(specLinkJsonText(e));
     }
     return out;
@@ -115,7 +124,8 @@ class LinkArguments {
   SpecStringPairs stringPairs(const std::string& key) const {
     SpecStringPairs out;
     JsonRef v = get(key);
-    if (v == nullptr || v->type != JsonType::Object) return out;
+    if (v == nullptr || v->type != JsonType::Object)
+      return out;
     for (const auto& m : v->object) {
       specStringPairsPut(out, m.first, specLinkJsonText(m.second));
     }
@@ -126,44 +136,48 @@ class LinkArguments {
   std::vector<JsonRef> objects(const std::string& key) const {
     std::vector<JsonRef> out;
     JsonRef v = get(key);
-    if (v == nullptr || v->type != JsonType::Array) return out;
+    if (v == nullptr || v->type != JsonType::Array)
+      return out;
     for (const JsonPtr& e : v->array) {
-      if (e != nullptr && e->type == JsonType::Object) out.push_back(e);
+      if (e != nullptr && e->type == JsonType::Object)
+        out.push_back(e);
     }
     return out;
   }
 
- private:
+private:
   JsonRef args_;
 };
 
 void addOpt(std::string& out, const char* key,
             const std::optional<std::string>& v) {
-  if (v) out += std::string(",") + jsonEncodeStr(key) + ":" + jsonEncodeStr(*v);
+  if (v)
+    out += std::string(",") + jsonEncodeStr(key) + ":" + jsonEncodeStr(*v);
 }
 
-}  // namespace
+} // namespace
 
 std::string specLinkJsonText(const JsonRef& v) {
-  if (v == nullptr) return "null";
+  if (v == nullptr)
+    return "null";
   switch (v->type) {
-    case JsonType::Null:
-      return "null";
-    case JsonType::Str:
-      return v->str;
-    case JsonType::Bool:
-      return v->boolean ? "true" : "false";
-    case JsonType::Int:
-      return formatI64(v->integer);
-    case JsonType::Float:
-      if (std::isfinite(v->real) && v->real == std::floor(v->real) &&
-          v->real > -1e15 && v->real < 1e15) {
-        return formatI64(static_cast<long long>(v->real));
-      }
-      return somFormatDouble(v->real);
-    case JsonType::Array:
-    case JsonType::Object:
-      return linkJsonEncoded(v);
+  case JsonType::Null:
+    return "null";
+  case JsonType::Str:
+    return v->str;
+  case JsonType::Bool:
+    return v->boolean ? "true" : "false";
+  case JsonType::Int:
+    return formatI64(v->integer);
+  case JsonType::Float:
+    if (std::isfinite(v->real) && v->real == std::floor(v->real) &&
+        v->real > -1e15 && v->real < 1e15) {
+      return formatI64(static_cast<long long>(v->real));
+    }
+    return somFormatDouble(v->real);
+  case JsonType::Array:
+  case JsonType::Object:
+    return linkJsonEncoded(v);
   }
   return "null";
 }
@@ -205,7 +219,8 @@ std::string SpecSync::toJson() const {
                     ",\"heldHere\":" + jsonStrList(heldHere) +
                     ",\"relations\":[";
   for (std::size_t i = 0; i < relations.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += relations[i].toJson();
   }
   out += "]";
@@ -309,58 +324,68 @@ SpecSameAs SpecSameAs::fromArguments(const JsonRef& args) {
 
 std::string SpecSameAs::toJson() const {
   std::string out;
-  if (holder) out += "," + jsonEncodeStr("holder") + ":" + jsonEncodeStr(*holder);
+  if (holder)
+    out += "," + jsonEncodeStr("holder") + ":" + jsonEncodeStr(*holder);
   addOpt(out, "note", note);
-  if (!out.empty()) out[0] = '{';
-  else out = "{";
+  if (!out.empty())
+    out[0] = '{';
+  else
+    out = "{";
   return out + "}";
 }
 
 /* ---- the accessors on classes and fields (spec_model.hpp) --------------- */
 
-std::vector<const SpecAnnotation*> specAnnotationsNamed(
-    const std::vector<SpecAnnotation>& annotations, const std::string& name) {
+std::vector<const SpecAnnotation*>
+specAnnotationsNamed(const std::vector<SpecAnnotation>& annotations,
+                     const std::string& name) {
   std::vector<const SpecAnnotation*> out;
   for (const SpecAnnotation& a : annotations) {
-    if (a.name == name) out.push_back(&a);
+    if (a.name == name)
+      out.push_back(&a);
   }
   return out;
 }
 
-std::optional<SpecSync> specSyncedWith(
-    const std::vector<SpecAnnotation>& annotations) {
+std::optional<SpecSync>
+specSyncedWith(const std::vector<SpecAnnotation>& annotations) {
   const SpecAnnotation* a = specAnnotationNamed(annotations, "SyncedWith");
-  if (a == nullptr) return std::nullopt;
+  if (a == nullptr)
+    return std::nullopt;
   return SpecSync::fromArguments(a->arguments);
 }
 
-std::optional<SpecSummaryOf> specSummaryOf(
-    const std::vector<SpecAnnotation>& annotations) {
+std::optional<SpecSummaryOf>
+specSummaryOf(const std::vector<SpecAnnotation>& annotations) {
   const SpecAnnotation* a = specAnnotationNamed(annotations, "SummaryOf");
-  if (a == nullptr) return std::nullopt;
+  if (a == nullptr)
+    return std::nullopt;
   return SpecSummaryOf::fromArguments(a->arguments);
 }
 
-std::optional<SpecDerivation> specDerivedFrom(
-    const std::vector<SpecAnnotation>& annotations) {
+std::optional<SpecDerivation>
+specDerivedFrom(const std::vector<SpecAnnotation>& annotations) {
   const SpecAnnotation* a = specAnnotationNamed(annotations, "DerivedFrom");
-  if (a == nullptr) return std::nullopt;
+  if (a == nullptr)
+    return std::nullopt;
   return SpecDerivation::fromArguments(a->arguments);
 }
 
-std::vector<SpecExtractsLinks> specExtractsLinks(
-    const std::vector<SpecAnnotation>& annotations) {
+std::vector<SpecExtractsLinks>
+specExtractsLinks(const std::vector<SpecAnnotation>& annotations) {
   std::vector<SpecExtractsLinks> out;
-  for (const SpecAnnotation* a : specAnnotationsNamed(annotations, "ExtractsLinks")) {
+  for (const SpecAnnotation* a :
+       specAnnotationsNamed(annotations, "ExtractsLinks")) {
     out.push_back(SpecExtractsLinks::fromArguments(a->arguments));
   }
   return out;
 }
 
-std::optional<SpecSameAs> specSameAs(
-    const std::vector<SpecAnnotation>& annotations) {
+std::optional<SpecSameAs>
+specSameAs(const std::vector<SpecAnnotation>& annotations) {
   const SpecAnnotation* a = specAnnotationNamed(annotations, "SameAs");
-  if (a == nullptr) return std::nullopt;
+  if (a == nullptr)
+    return std::nullopt;
   return SpecSameAs::fromArguments(a->arguments);
 }
 
@@ -379,8 +404,8 @@ void specFormFieldLinksFromJson(const JsonRef& ff, FormFieldSpec& out) {
   }
 }
 
-std::vector<const SpecAnnotation*> SpecField::annotationsNamed(
-    const std::string& name) const {
+std::vector<const SpecAnnotation*>
+SpecField::annotationsNamed(const std::string& name) const {
   return specAnnotationsNamed(annotations, name);
 }
 std::optional<SpecSync> SpecField::syncedWith() const {
@@ -399,8 +424,8 @@ std::optional<SpecSameAs> SpecField::sameAs() const {
   return specSameAs(annotations);
 }
 
-std::vector<const SpecAnnotation*> SpecClass::annotationsNamed(
-    const std::string& name) const {
+std::vector<const SpecAnnotation*>
+SpecClass::annotationsNamed(const std::string& name) const {
   return specAnnotationsNamed(annotations, name);
 }
 std::optional<SpecSync> SpecClass::syncedWith() const {
@@ -422,4 +447,4 @@ bool SpecClass::isCodeSpecsProjection() const {
   return specHasAnnotation(annotations, "CodeSpecsProjection");
 }
 
-}  // namespace som
+} // namespace som

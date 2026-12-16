@@ -44,25 +44,49 @@ bool scan(const som::SpecDocument& d, const std::string& query) {
            k.rfind(query + "-", 0) == 0;
   };
   const som::DocumentJson j = d.toJson();
-  for (const auto& kv : j.content) if (under(kv.first)) return true;
-  for (const auto& kv : j.forms) if (under(kv.first)) return true;
-  for (const auto& kv : j.lists) if (under(kv.first)) return true;
-  for (const auto& kv : j.headlines) if (under(kv.first)) return true;
-  for (const auto& kv : j.codeSpecs) if (under(kv.first)) return true;
-  for (const auto& kv : j.units) if (under(kv.first)) return true;
+  for (const auto& kv : j.content)
+    if (under(kv.first))
+      return true;
+  for (const auto& kv : j.forms)
+    if (under(kv.first))
+      return true;
+  for (const auto& kv : j.lists)
+    if (under(kv.first))
+      return true;
+  for (const auto& kv : j.headlines)
+    if (under(kv.first))
+      return true;
+  for (const auto& kv : j.codeSpecs)
+    if (under(kv.first))
+      return true;
+  for (const auto& kv : j.units)
+    if (under(kv.first))
+      return true;
   return false;
 }
 
 const std::vector<std::string> kProbes = {
-    "DEMO",         "DEMO/TTL",     "DEMO/TT",           "DEMO/SUM",
-    "DEMO/DET",     "DEMO/items",   "DEMO/items-1",      "DEMO/items-1/label",
-    "DEMO/items-2", "DEMO/items-3", "DEMO/REF-LST",      "DEMO/REF",
-    "DEMO/CARD-LST-1", "OTHER",     "",
+    "DEMO",
+    "DEMO/TTL",
+    "DEMO/TT",
+    "DEMO/SUM",
+    "DEMO/DET",
+    "DEMO/items",
+    "DEMO/items-1",
+    "DEMO/items-1/label",
+    "DEMO/items-2",
+    "DEMO/items-3",
+    "DEMO/REF-LST",
+    "DEMO/REF",
+    "DEMO/CARD-LST-1",
+    "OTHER",
+    "",
 };
 
 void expectAgrees(const som::SpecDocument& d, const std::string& when) {
   for (const std::string& p : kProbes) {
-    check("VI-1 " + when + ": \"" + p + "\"", d.hasValuesUnder(p) == scan(d, p));
+    check("VI-1 " + when + ": \"" + p + "\"",
+          d.hasValuesUnder(p) == scan(d, p));
   }
 }
 
@@ -139,7 +163,7 @@ void testEquivalence() {
   expectAgrees(copy, "copy-assigned");
   som::SpecDocument moved = std::move(copy);
   expectAgrees(moved, "move-constructed");
-  expectAgrees(copy, "moved-from");  // NOLINT(bugprone-use-after-move)
+  expectAgrees(copy, "moved-from"); // NOLINT(bugprone-use-after-move)
   som::SpecDocument other;
   other.setContent("OTHER/Z", "z");
   expectAgrees(other, "other before move-assign");
@@ -170,15 +194,17 @@ void testComplexity() {
   int hits = 0;
   for (int i = 0; i < n; i++) {
     const std::string s = "ROOT/S" + std::to_string(i / 100);
-    if (d.hasValuesUnder(s + "/F" + std::to_string(i))) hits++;
-    if (d.hasValuesUnder(s + "/G" + std::to_string(i))) hits--;
+    if (d.hasValuesUnder(s + "/F" + std::to_string(i)))
+      hits++;
+    if (d.hasValuesUnder(s + "/G" + std::to_string(i)))
+      hits--;
   }
   const auto elapsed = std::chrono::steady_clock::now() - start;
   check("VI-2 hits", hits == n);
   check("VI-2 under 2 s", elapsed < std::chrono::seconds(2));
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   testEquivalence();

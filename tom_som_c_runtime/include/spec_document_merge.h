@@ -39,10 +39,10 @@ typedef struct {
  * `notation`, `annotations`, `changedBothSides`, `notStrippedBack` and
  * `newFinding`. */
 typedef struct {
-  char *code;    /* owned */
-  char *message; /* owned */
+  char *code;             /* owned */
+  char *message;          /* owned */
   SpecStripValueRef *ref; /* owned; the value, NULL for the document */
-  char *removed; /* owned; the piece's text, NULL when about no piece */
+  char *removed;   /* owned; the piece's text, NULL when about no piece */
   char *excerpt_o; /* owned; the original, the stripped and the edited text */
   char *excerpt_b; /* around the place, `«…»` with `⏎` for line breaks; ""   */
   char *excerpt_e; /* when not given                                         */
@@ -102,8 +102,8 @@ typedef struct {
 
 /* The result of spec_strip_merge. */
 typedef struct {
-  SpecDocument *document; /* owned heap document; NULL when nothing may be
-                           * written */
+  SpecDocument *document;   /* owned heap document; NULL when nothing may be
+                             * written */
   SpecStripOptions options; /* the switches the rendition was stripped with */
   int stale; /* whether the merge was three-way from the original at the
               * export */
@@ -145,9 +145,9 @@ typedef struct {
                                     * hand; NULL when none */
   SpecStripLoadBase load_base;     /* NULL: no loader */
   void *load_base_context;
-  const char *file_stem;           /* the codec's file stem
-                                    * (SpecMarkdownExportOptions.file_stem) */
-  const SomMap *document_files;    /* the codec's document files */
+  const char *file_stem;        /* the codec's file stem
+                                 * (SpecMarkdownExportOptions.file_stem) */
+  const SomMap *document_files; /* the codec's document files */
 } SpecStripMergeOptions;
 
 /* Merges `edited`, a `.readable.md` made from `original` and changed by a

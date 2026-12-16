@@ -37,27 +37,30 @@ U16 u16(const std::string& s) { return somUtf16Units(s); }
 
 bool blankU16(const U16& s) {
   for (char16_t c : s) {
-    if (!strip_internal::jsSpace(c)) return false;
+    if (!strip_internal::jsSpace(c))
+      return false;
   }
   return true;
 }
 
 std::string visible(const U16& s) {
-  std::string out = "\xc2\xab";  // «
+  std::string out = "\xc2\xab"; // «
   for (std::size_t i = 0, from = 0; i <= s.size(); i++) {
     if (i == s.size() || s[i] == u'\n') {
       out += toUtf8(s, from, i);
-      if (i < s.size()) out += "\xe2\x8f\x8e";  // ⏎
+      if (i < s.size())
+        out += "\xe2\x8f\x8e"; // ⏎
       from = i + 1;
     }
   }
-  return out + "\xc2\xbb";  // »
+  return out + "\xc2\xbb"; // »
 }
 
 std::string visible(const std::string& s) { return visible(u16(s)); }
 
 std::string excerpt(const U16& s, std::size_t at) {
-  const std::size_t a = std::min(at, s.size()) >= 30 ? std::min(at, s.size()) - 30 : 0;
+  const std::size_t a =
+      std::min(at, s.size()) >= 30 ? std::min(at, s.size()) - 30 : 0;
   const std::size_t z = std::min(s.size(), at + 30);
   return visible(s.substr(a, z > a ? z - a : 0));
 }
@@ -65,20 +68,23 @@ std::string excerpt(const U16& s, std::size_t at) {
 std::size_t firstDifference(const U16& a, const U16& b) {
   const std::size_t n = std::min(a.size(), b.size());
   for (std::size_t i = 0; i < n; i++) {
-    if (a[i] != b[i]) return i;
+    if (a[i] != b[i])
+      return i;
   }
   return n;
 }
 
 std::size_t trailingBreaks(const U16& s) {
   std::size_t n = 0;
-  for (std::size_t i = s.size(); i > 0 && s[i - 1] == u'\n'; i--) n++;
+  for (std::size_t i = s.size(); i > 0 && s[i - 1] == u'\n'; i--)
+    n++;
   return n;
 }
 
 std::size_t leadingBreaks(const U16& s) {
   std::size_t n = 0;
-  while (n < s.size() && s[n] == u'\n') n++;
+  while (n < s.size() && s[n] == u'\n')
+    n++;
   return n;
 }
 
@@ -108,15 +114,14 @@ struct EditMap {
   std::vector<bool> deleted;
 
   EditMap(std::vector<Op> script, std::size_t bLength)
-      : ops(std::move(script)),
-        after(bLength + 1, 0),
-        eBefore(ops.size() + 1, 0),
-        deleted(bLength, false) {
+      : ops(std::move(script)), after(bLength + 1, 0),
+        eBefore(ops.size() + 1, 0), deleted(bLength, false) {
     std::size_t g = 0;
     for (std::size_t i = 0; i < ops.size(); i++) {
       eBefore[i + 1] = eBefore[i] + (ops[i].type == kDel ? 0 : 1);
       if (ops[i].type != kIns) {
-        if (ops[i].type == kDel) deleted[g] = true;
+        if (ops[i].type == kDel)
+          deleted[g] = true;
         g++;
         after[g] = i + 1;
       }
@@ -127,13 +132,17 @@ struct EditMap {
     const std::size_t p = after[g];
     const bool leftEdited = g > 0 && ops[p - 1].type == kDel;
     std::size_t r = p;
-    while (r < ops.size() && ops[r].type == kIns) r++;
+    while (r < ops.size() && ops[r].type == kIns)
+      r++;
     const bool rightEdited = r < ops.size() && ops[r].type == kDel;
-    if (!leftEdited && r == p && !rightEdited) return Gap::unchangedAt(eBefore[p]);
+    if (!leftEdited && r == p && !rightEdited)
+      return Gap::unchangedAt(eBefore[p]);
     std::size_t s = p;
-    while (s > 0 && ops[s - 1].type != kKeep) s--;
+    while (s > 0 && ops[s - 1].type != kKeep)
+      s--;
     std::size_t t = p;
-    while (t < ops.size() && ops[t].type != kKeep) t++;
+    while (t < ops.size() && ops[t].type != kKeep)
+      t++;
     return Gap{leftEdited, rightEdited, eBefore[s], eBefore[t]};
   }
 
@@ -142,7 +151,8 @@ struct EditMap {
     const std::size_t first = after[a + 1] - 1;
     for (std::size_t k = a; k < z; k++) {
       const std::size_t i = after[k + 1] - 1;
-      if (ops[i].type != kKeep || i != first + (k - a)) return -1;
+      if (ops[i].type != kKeep || i != first + (k - a))
+        return -1;
     }
     return (long long)eBefore[first];
   }
@@ -162,7 +172,8 @@ struct LineEditMap {
     eBefore.assign(ops.size() + 1, 0);
     std::size_t k = 0;
     for (std::size_t i = 0; i < ops.size(); i++) {
-      eBefore[i + 1] = eBefore[i] + (ops[i].first == kDel ? 0 : ops[i].second.size());
+      eBefore[i + 1] =
+          eBefore[i] + (ops[i].first == kDel ? 0 : ops[i].second.size());
       if (ops[i].first != kIns) {
         k++;
         after[k] = i + 1;
@@ -174,13 +185,17 @@ struct LineEditMap {
     const std::size_t p = after[k];
     const bool leftEdited = k > 0 && ops[p - 1].first == kDel;
     std::size_t r = p;
-    while (r < ops.size() && ops[r].first == kIns) r++;
+    while (r < ops.size() && ops[r].first == kIns)
+      r++;
     const bool rightEdited = r < ops.size() && ops[r].first == kDel;
-    if (!leftEdited && r == p && !rightEdited) return Gap::unchangedAt(eBefore[p]);
+    if (!leftEdited && r == p && !rightEdited)
+      return Gap::unchangedAt(eBefore[p]);
     std::size_t s = p;
-    while (s > 0 && ops[s - 1].first != kKeep) s--;
+    while (s > 0 && ops[s - 1].first != kKeep)
+      s--;
     std::size_t t = p;
-    while (t < ops.size() && ops[t].first != kKeep) t++;
+    while (t < ops.size() && ops[t].first != kKeep)
+      t++;
     return Gap{leftEdited, rightEdited, eBefore[s], eBefore[t]};
   }
 
@@ -190,23 +205,29 @@ struct LineEditMap {
   std::size_t paragraphPlace(const Gap& gap, std::size_t k) const {
     const std::size_t p = after[k];
     std::size_t s = p;
-    while (s > 0 && ops[s - 1].first != kKeep) s--;
+    while (s > 0 && ops[s - 1].first != kKeep)
+      s--;
     std::size_t before = 0;
     bool blank = true;
     for (std::size_t i = s; i < p; i++) {
-      if (ops[i].first != kDel) continue;
+      if (ops[i].first != kDel)
+        continue;
       const bool isBlank = blankU16(ops[i].second);
-      if (!isBlank && blank) before++;
+      if (!isBlank && blank)
+        before++;
       blank = isBlank;
     }
-    if (before == 0) return gap.start;
+    if (before == 0)
+      return gap.start;
     std::size_t count = 0;
     blank = true;
     for (std::size_t i = s; i < ops.size() && ops[i].first != kKeep; i++) {
-      if (ops[i].first != kIns) continue;
+      if (ops[i].first != kIns)
+        continue;
       const bool isBlank = blankU16(ops[i].second);
       if (!isBlank && blank) {
-        if (count == before) return eBefore[i];
+        if (count == before)
+          return eBefore[i];
         count++;
       }
       blank = isBlank;
@@ -227,9 +248,11 @@ std::vector<Op> slide(const std::vector<Op>& ops, bool leading) {
       continue;
     }
     std::size_t t = s;
-    while (t < out.size() && out[t].type == out[s].type) t++;
+    while (t < out.size() && out[t].type == out[s].type)
+      t++;
     if (t < out.size() && out[t].type != kKeep) {
-      while (t < out.size() && out[t].type != kKeep) t++;
+      while (t < out.size() && out[t].type != kKeep)
+        t++;
       s = t;
       continue;
     }
@@ -259,9 +282,11 @@ std::vector<Op> slide(const std::vector<Op>& ops, bool leading) {
 std::size_t lineIndex(const U16& b, std::size_t g) {
   std::size_t k = 0;
   for (std::size_t i = 0; i < g; i++) {
-    if (b[i] == u'\n') k++;
+    if (b[i] == u'\n')
+      k++;
   }
-  if (g == b.size() && !b.empty() && b.back() != u'\n') k++;
+  if (g == b.size() && !b.empty() && b.back() != u'\n')
+    k++;
   return k;
 }
 
@@ -285,9 +310,11 @@ bool sentenceRemoved(const U16& b, std::size_t g, const EditMap& map) {
   }
   bool any = false;
   for (std::size_t i = s; i < e; i++) {
-    if (strip_internal::jsSpace(b[i])) continue;
+    if (strip_internal::jsSpace(b[i]))
+      continue;
     any = true;
-    if (!map.deleted[i]) return false;
+    if (!map.deleted[i])
+      return false;
   }
   return any;
 }
@@ -300,7 +327,8 @@ std::vector<int> pieceRoles(const U16& o, const std::string& o8,
   std::vector<long long> at(o.size(), -1);
   for (std::size_t i = 0; i < pieces.size(); i++) {
     const std::size_t from = (std::size_t)pieces[i].origin;
-    for (std::size_t k = from; k < from + removed[i].size() && k < o.size(); k++) {
+    for (std::size_t k = from; k < from + removed[i].size() && k < o.size();
+         k++) {
       at[k] = (long long)i;
     }
   }
@@ -308,24 +336,30 @@ std::vector<int> pieceRoles(const U16& o, const std::string& o8,
   std::vector<bool> closer(pieces.size(), false);
   auto first = [&](std::size_t s, std::size_t e) -> long long {
     for (std::size_t k = s; k < e && k < o.size(); k++) {
-      if (!strip_internal::jsSpace(o[k])) return at[k];
+      if (!strip_internal::jsSpace(o[k]))
+        return at[k];
     }
     return -1;
   };
   auto whole = [&](std::size_t start, std::size_t end) {
-    if (!(start < end && start < o.size() && at[start] >= 0)) return false;
+    if (!(start < end && start < o.size() && at[start] >= 0))
+      return false;
     for (std::size_t k = start; k < end; k++) {
-      if (k >= o.size() || at[k] != at[start]) return false;
+      if (k >= o.size() || at[k] != at[start])
+        return false;
     }
     return true;
   };
-  auto pair = [&](std::size_t start, std::size_t openEnd, std::size_t closeStart,
-                  std::size_t end) {
-    if (whole(start, end)) return;
+  auto pair = [&](std::size_t start, std::size_t openEnd,
+                  std::size_t closeStart, std::size_t end) {
+    if (whole(start, end))
+      return;
     const long long po = first(start, openEnd);
     const long long pc = first(closeStart, end);
-    if (po >= 0 && po != pc) opener[(std::size_t)po] = true;
-    if (pc >= 0 && pc != po) closer[(std::size_t)pc] = true;
+    if (po >= 0 && po != pc)
+      opener[(std::size_t)po] = true;
+    if (pc >= 0 && pc != po)
+      closer[(std::size_t)pc] = true;
   };
   std::function<void(const std::vector<NotationElement>&)> walk =
       [&](const std::vector<NotationElement>& list) {
@@ -334,7 +368,8 @@ std::vector<int> pieceRoles(const U16& o, const std::string& o8,
             if (!whole((std::size_t)e.start, (std::size_t)e.end)) {
               const long long po =
                   first((std::size_t)e.start + 1, (std::size_t)e.contentStart);
-              if (po >= 0) opener[(std::size_t)po] = true;
+              if (po >= 0)
+                opener[(std::size_t)po] = true;
             } else {
               continue;
             }
@@ -347,14 +382,15 @@ std::vector<int> pieceRoles(const U16& o, const std::string& o8,
       };
   walk(scanNotation(o8, true).elements);
   for (const auto& m : strip_internal::findMarks(o)) {
-    pair(m.start, m.sep >= 0 ? (std::size_t)m.sep + 2 : m.bodyStart, m.bodyEnd, m.end);
+    pair(m.start, m.sep >= 0 ? (std::size_t)m.sep + 2 : m.bodyStart, m.bodyEnd,
+         m.end);
   }
   std::vector<int> roles;
   for (std::size_t i = 0; i < pieces.size(); i++) {
     roles.push_back(opener[i] && closer[i] ? kRoleBoth
-                    : opener[i]           ? kRoleOpener
-                    : closer[i]           ? kRoleCloser
-                                          : kRoleWhole);
+                    : opener[i]            ? kRoleOpener
+                    : closer[i]            ? kRoleCloser
+                                           : kRoleWhole);
   }
   return roles;
 }
@@ -372,7 +408,9 @@ struct Put {
 std::size_t notationErrors(const std::string& s) {
   std::size_t n = 0;
   for (const auto& f : scanNotation(s, true).findings) {
-    if (f.severity() == "error" && f.code != NotationFindingCode::kRejectedBlock) n++;
+    if (f.severity() == "error" &&
+        f.code != NotationFindingCode::kRejectedBlock)
+      n++;
   }
   return n;
 }
@@ -391,8 +429,10 @@ std::string optionsText(const SpecStripOptions& o) {
   const std::size_t from = std::string("<!-- readable:").size();
   std::string t = s.substr(from, s.size() - 3 - from);
   std::size_t a = 0, b = t.size();
-  while (a < b && (t[a] == ' ' || t[a] == '\t')) a++;
-  while (b > a && (t[b - 1] == ' ' || t[b - 1] == '\t')) b--;
+  while (a < b && (t[a] == ' ' || t[a] == '\t'))
+    a++;
+  while (b > a && (t[b - 1] == ' ' || t[b - 1] == '\t'))
+    b--;
   return t.substr(a, b - a);
 }
 
@@ -419,11 +459,12 @@ std::map<std::string, std::pair<std::vector<std::string>,
                                 std::map<std::string, std::string>>>
 listsUnder(const SpecDocument& doc,
            const std::function<bool(const std::string&)>& inRoot) {
-  std::map<std::string,
-           std::pair<std::vector<std::string>, std::map<std::string, std::string>>>
+  std::map<std::string, std::pair<std::vector<std::string>,
+                                  std::map<std::string, std::string>>>
       out;
   for (const auto& kv : doc.toJson().lists) {
-    if (inRoot(kv.first)) out[kv.first] = {kv.second.items, kv.second.ids};
+    if (inRoot(kv.first))
+      out[kv.first] = {kv.second.items, kv.second.ids};
   }
   return out;
 }
@@ -434,17 +475,18 @@ SpecDocument docCopy(const SpecDocument& d) {
   return c;
 }
 
-}  // namespace
+} // namespace
 
-// ---- results ------------------------------------------------------------------
+// ---- results
+// ------------------------------------------------------------------
 
 std::string SpecStripMergePlaced::toJson() const {
-  return "{\"at\":" + std::to_string(at) + ",\"removed\":" + jsonEncodeStr(piece.removed) +
-         "}";
+  return "{\"at\":" + std::to_string(at) +
+         ",\"removed\":" + jsonEncodeStr(piece.removed) + "}";
 }
 
-SpecStripMergeConflict SpecStripMergeConflict::about(
-    const SpecStripValueRef& value) const {
+SpecStripMergeConflict
+SpecStripMergeConflict::about(const SpecStripValueRef& value) const {
   SpecStripMergeConflict c = *this;
   c.ref = value;
   return c;
@@ -460,36 +502,44 @@ std::vector<std::string> SpecStripMergeConflict::reportLines() const {
     out.push_back("  B: " + excerptB);
     out.push_back("  E: " + excerptE);
   }
-  if (piece.has_value()) out.push_back("  piece: " + visible(piece->removed));
+  if (piece.has_value())
+    out.push_back("  piece: " + visible(piece->removed));
   return out;
 }
 
 std::string SpecStripMergeConflict::toJson() const {
   std::string out = "{\"code\":" + jsonEncodeStr(code);
-  if (ref.has_value()) out += ",\"value\":" + ref->toJson();
-  if (piece.has_value()) out += ",\"removed\":" + jsonEncodeStr(piece->removed);
+  if (ref.has_value())
+    out += ",\"value\":" + ref->toJson();
+  if (piece.has_value())
+    out += ",\"removed\":" + jsonEncodeStr(piece->removed);
   return out + "}";
 }
 
 std::string SpecStripValueMerge::toJson() const {
-  std::string out = "{\"text\":" +
-                    (text.has_value() ? jsonEncodeStr(*text) : std::string("null")) +
-                    ",\"restored\":" + std::to_string(restored) + ",\"placed\":[";
+  std::string out =
+      "{\"text\":" +
+      (text.has_value() ? jsonEncodeStr(*text) : std::string("null")) +
+      ",\"restored\":" + std::to_string(restored) + ",\"placed\":[";
   for (std::size_t i = 0; i < placed.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += placed[i].toJson();
   }
   out += "],\"conflicts\":[";
   for (std::size_t i = 0; i < conflicts.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += conflicts[i].toJson();
   }
   return out + "]}";
 }
 
 std::string specStripMergeLabel(const SpecStripValueRef& ref) {
-  if (ref.headline) return ref.path + " (headline)";
-  if (ref.field.has_value()) return ref.path + " / " + *ref.field;
+  if (ref.headline)
+    return ref.path + " (headline)";
+  if (ref.field.has_value())
+    return ref.path + " / " + *ref.field;
   return ref.path;
 }
 
@@ -499,7 +549,8 @@ std::string SpecStripMergeRefusal::reportLine() const {
 }
 
 std::string SpecStripMergeRefusal::toJson() const {
-  return "{\"code\":" + jsonEncodeStr(code) + ",\"path\":" + jsonEncodeStr(path) + "}";
+  return "{\"code\":" + jsonEncodeStr(code) +
+         ",\"path\":" + jsonEncodeStr(path) + "}";
 }
 
 std::vector<std::string> SpecStripMergeResult::report() const {
@@ -508,21 +559,26 @@ std::vector<std::string> SpecStripMergeResult::report() const {
     out.push_back("MERGED " + specStripMergeLabel(m.ref) + " \xe2\x80\x94 " +
                   std::to_string(m.restored) + " pieces put back");
     for (std::size_t k = 0; k < m.placed.size(); k++) {
-      out.push_back("PLACED " + specStripMergeLabel(m.ref) + " \xe2\x80\x94 check");
+      out.push_back("PLACED " + specStripMergeLabel(m.ref) +
+                    " \xe2\x80\x94 check");
     }
   }
   for (const auto& c : conflicts) {
-    for (const auto& l : c.reportLines()) out.push_back(l);
+    for (const auto& l : c.reportLines())
+      out.push_back(l);
   }
-  for (const auto& r : refusals) out.push_back(r.reportLine());
+  for (const auto& r : refusals)
+    out.push_back(r.reportLine());
   return out;
 }
 
-// ---- one value ------------------------------------------------------------------
+// ---- one value
+// ------------------------------------------------------------------
 
-SpecStripValueMerge mergeStrippedValue(const std::string& o8, const std::string& b8,
-                                       const std::string& e8,
-                                       const std::vector<SpecStripPiece>& pieces) {
+SpecStripValueMerge
+mergeStrippedValue(const std::string& o8, const std::string& b8,
+                   const std::string& e8,
+                   const std::vector<SpecStripPiece>& pieces) {
   SpecStripValueMerge result;
   if (e8 == b8) {
     result.text = o8;
@@ -586,7 +642,8 @@ SpecStripValueMerge mergeStrippedValue(const std::string& o8, const std::string&
         g++;
       }
       if (g == 0 || b[g - 1] == u'\n' || g == b.size()) {
-        if (!lines.has_value()) lines.emplace(b, e);
+        if (!lines.has_value())
+          lines.emplace(b, e);
         const std::size_t k = lineIndex(b, g);
         const Gap gap = lines->gap(k);
         if (gap.unchanged()) {
@@ -594,11 +651,13 @@ SpecStripValueMerge mergeStrippedValue(const std::string& o8, const std::string&
           restored++;
           continue;
         }
-        const std::size_t at = !gap.leftEdited    ? gap.start
-                               : !gap.rightEdited ? gap.end
-                                                  : lines->paragraphPlace(gap, k);
+        const std::size_t at = !gap.leftEdited ? gap.start
+                               : !gap.rightEdited
+                                   ? gap.end
+                                   : lines->paragraphPlace(gap, k);
         if (at > 0 && at < e.size() && e[at - 1] != u'\n') {
-          conflict("unplaceable", "the block has no line boundary to go back to", at);
+          conflict("unplaceable",
+                   "the block has no line boundary to go back to", at);
           continue;
         }
         // The block keeps the distance it had from the text around it in the
@@ -608,13 +667,16 @@ SpecStripValueMerge mergeStrippedValue(const std::string& o8, const std::string&
         const std::size_t coreEnd =
             (std::size_t)p.origin + rem.size() - trailingBreaks(rem);
         auto distance = [](std::size_t breaks, bool edge) -> std::size_t {
-          return edge ? 2 : std::min<std::size_t>(2, std::max<std::size_t>(1, breaks));
+          return edge ? 2
+                      : std::min<std::size_t>(2,
+                                              std::max<std::size_t>(1, breaks));
         };
         Put put{at, i, text};
         put.normalize = true;
         put.before = distance(trailingBreaks(o.substr(0, core)), core == 0);
-        put.after = distance(leadingBreaks(coreEnd < o.size() ? o.substr(coreEnd) : U16()),
-                             coreEnd >= o.size());
+        put.after = distance(
+            leadingBreaks(coreEnd < o.size() ? o.substr(coreEnd) : U16()),
+            coreEnd >= o.size());
         puts.push_back(put);
         restored++;
         continue;
@@ -623,17 +685,21 @@ SpecStripValueMerge mergeStrippedValue(const std::string& o8, const std::string&
       text = removedOf[i];
     }
 
-    const EditMap& m = role == kRoleOpener ? trailing : role == kRoleCloser ? leading : map;
+    const EditMap& m = role == kRoleOpener   ? trailing
+                       : role == kRoleCloser ? leading
+                                             : map;
     const Gap gap = m.gap(g);
     if (gap.unchanged()) {
       puts.push_back(Put{gap.at(), i, text});
       restored++;
       continue;
     }
-    if (blankU16(text)) continue;  // normalised whitespace at an edit
+    if (blankU16(text))
+      continue; // normalised whitespace at an edit
     if (role == kRoleOpener || role == kRoleCloser) {
       if (gap.leftEdited && gap.rightEdited) {
-        conflict("crossesBoundary", "an edit crosses the boundary of an unmarked element",
+        conflict("crossesBoundary",
+                 "an edit crosses the boundary of an unmarked element",
                  gap.start);
         continue;
       }
@@ -645,10 +711,12 @@ SpecStripValueMerge mergeStrippedValue(const std::string& o8, const std::string&
       restored++;
     } else if (role == kRoleBoth) {
       conflict("crossesBoundary",
-               "an edit touches the boundary between two unmarked elements", gap.start);
+               "an edit touches the boundary between two unmarked elements",
+               gap.start);
     } else {
       if (sentenceRemoved(b, g, map)) {
-        conflict("sentenceRemoved", "the edit removed the whole sentence holding the piece",
+        conflict("sentenceRemoved",
+                 "the edit removed the whole sentence holding the piece",
                  gap.start);
         continue;
       }
@@ -681,48 +749,55 @@ SpecStripValueMerge mergeStrippedValue(const std::string& o8, const std::string&
     pos = put.at;
     if (put.normalize) {
       std::size_t a = 0, z = put.text.size();
-      while (a < z && put.text[a] == u'\n') a++;
-      while (z > a && put.text[z - 1] == u'\n') z--;
+      while (a < z && put.text[a] == u'\n')
+        a++;
+      while (z > a && put.text[z - 1] == u'\n')
+        z--;
       const U16 core = put.text.substr(a, z - a);
       if (!out.empty()) {
         const std::size_t have = trailingBreaks(out);
-        if (put.before > have) out.append(put.before - have, u'\n');
+        if (put.before > have)
+          out.append(put.before - have, u'\n');
       }
       if (placedAt.count(put.order) != 0) {
-        placed.push_back(SpecStripMergePlaced{pieces[put.order], (long long)out.size()});
+        placed.push_back(
+            SpecStripMergePlaced{pieces[put.order], (long long)out.size()});
       }
       out += core;
       const U16 right = pos < e.size() ? e.substr(pos) : U16();
       if (!right.empty()) {
         const std::size_t have = leadingBreaks(right);
-        if (put.after > have) out.append(put.after - have, u'\n');
+        if (put.after > have)
+          out.append(put.after - have, u'\n');
       }
     } else {
       if (placedAt.count(put.order) != 0) {
-        placed.push_back(SpecStripMergePlaced{pieces[put.order], (long long)out.size()});
+        placed.push_back(
+            SpecStripMergePlaced{pieces[put.order], (long long)out.size()});
       }
       out += put.text;
     }
     pos += put.replace;
   }
-  if (pos < e.size()) out += e.substr(pos);
+  if (pos < e.size())
+    out += e.substr(pos);
   const std::string merged = toUtf8(out);
 
   if (notationErrors(merged) > notationErrors(e8) + notationErrors(o8)) {
     SpecStripMergeConflict c;
     c.code = "notation";
-    c.message =
-        "the merged value has a notation error neither the original nor the edited text "
-        "has";
+    c.message = "the merged value has a notation error neither the original "
+                "nor the edited text "
+                "has";
     conflicts.push_back(std::move(c));
   }
   if (annotationIssuesText(merged).size() >
       annotationIssuesText(e8).size() + annotationIssuesText(o8).size()) {
     SpecStripMergeConflict c;
     c.code = "annotations";
-    c.message =
-        "the merged value has a malformed review annotation neither the original nor the "
-        "edited text has";
+    c.message = "the merged value has a malformed review annotation neither "
+                "the original nor the "
+                "edited text has";
     conflicts.push_back(std::move(c));
   }
   if (!conflicts.empty()) {
@@ -735,7 +810,8 @@ SpecStripValueMerge mergeStrippedValue(const std::string& o8, const std::string&
   return result;
 }
 
-// ---- a document -------------------------------------------------------------------
+// ---- a document
+// -------------------------------------------------------------------
 
 SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
                                            const std::string& edited,
@@ -757,8 +833,10 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
   }
   SpecStripOptions opts;
   if (extra.options.has_value()) {
-    if (header.has_value() && optionsText(header->options) != optionsText(*extra.options)) {
-      throw SpecStripUsageError("the switches given (" + optionsText(*extra.options) +
+    if (header.has_value() &&
+        optionsText(header->options) != optionsText(*extra.options)) {
+      throw SpecStripUsageError("the switches given (" +
+                                optionsText(*extra.options) +
                                 ") disagree with the readable header (" +
                                 optionsText(header->options) + ")");
     }
@@ -766,8 +844,8 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
   } else if (header.has_value()) {
     opts = header->options;
   } else {
-    throw SpecStripUsageError(
-        "the rendition has no readable header: name the switches it was stripped with");
+    throw SpecStripUsageError("the rendition has no readable header: name the "
+                              "switches it was stripped with");
   }
 
   auto refused = [&opts](std::vector<SpecStripMergeRefusal> r, bool stale) {
@@ -781,18 +859,21 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
   if (!parsed.rejections.empty()) {
     std::vector<SpecStripMergeRefusal> r;
     for (const auto& rej : parsed.rejections) {
-      r.push_back(SpecStripMergeRefusal{
-          "rejected", "", "line " + std::to_string(rej.line) + ": " + rej.message});
+      r.push_back(SpecStripMergeRefusal{"rejected", "",
+                                        "line " + std::to_string(rej.line) +
+                                            ": " + rej.message});
     }
     return refused(std::move(r), false);
   }
 
   const SpecReadableSource* source =
-      header.has_value() && header->source.has_value() ? &*header->source : nullptr;
+      header.has_value() && header->source.has_value() ? &*header->source
+                                                       : nullptr;
   const std::optional<std::string>& currentRevision = extra.currentRevision;
-  const bool stale = extra.base != nullptr ||
-                     (source != nullptr && source->revision.has_value() &&
-                      currentRevision.has_value() && *source->revision != *currentRevision);
+  const bool stale =
+      extra.base != nullptr ||
+      (source != nullptr && source->revision.has_value() &&
+       currentRevision.has_value() && *source->revision != *currentRevision);
   std::optional<SpecDocument> loadedBase;
   const SpecDocument* origin = &original;
   if (stale) {
@@ -804,19 +885,22 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
         loadedBase = extra.loadBase(*source);
       }
       if (!loadedBase.has_value()) {
-        const std::string why = source == nullptr || !source->commit.has_value()
-                                    ? "names no commit"
-                                : source->dirty ? "names a dirty commit"
-                                                : "names a commit that could not be read";
+        const std::string why =
+            source == nullptr || !source->commit.has_value() ? "names no commit"
+            : source->dirty ? "names a dirty commit"
+                            : "names a commit that could not be read";
         const std::string then =
-            source != nullptr && source->revision.has_value() ? *source->revision : "null";
-        return refused({SpecStripMergeRefusal{
-                           "stale", "",
-                           "the original moved since the export (revision " + then +
-                               " then, " + currentRevision.value_or("null") +
-                               " now) and there is no base: the header " + why +
-                               "; give the original as it was at the export"}},
-                       true);
+            source != nullptr && source->revision.has_value()
+                ? *source->revision
+                : "null";
+        return refused(
+            {SpecStripMergeRefusal{
+                "stale", "",
+                "the original moved since the export (revision " + then +
+                    " then, " + currentRevision.value_or("null") +
+                    " now) and there is no base: the header " + why +
+                    "; give the original as it was at the export"}},
+            true);
       }
       origin = &*loadedBase;
     }
@@ -828,15 +912,17 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
   stripExtra.rootType = rootType;
   stripExtra.fileStem = extra.fileStem;
   stripExtra.documentFiles = extra.documentFiles;
-  const SpecStripResult strip = SpecDocumentStrip::strip(*origin, opts, stripExtra);
+  const SpecStripResult strip =
+      SpecDocumentStrip::strip(*origin, opts, stripExtra);
   if (!strip.ok() || !strip.readable.has_value()) {
     std::vector<SpecStripMergeRefusal> r;
     for (const auto& f : strip.findings) {
-      r.push_back(SpecStripMergeRefusal{"strip", f.ref.has_value() ? f.ref->label() : "",
-                                        f.toString()});
+      r.push_back(SpecStripMergeRefusal{
+          "strip", f.ref.has_value() ? f.ref->label() : "", f.toString()});
     }
     if (r.empty()) {
-      r.push_back(SpecStripMergeRefusal{"strip", "", "the base renders no rendition"});
+      r.push_back(
+          SpecStripMergeRefusal{"strip", "", "the base renders no rendition"});
     }
     return refused(std::move(r), stale);
   }
@@ -845,15 +931,17 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
   eDoc.applyMarkdownResult(parsed);
   const std::vector<std::string> roots(parsed.rootPrefixes.begin(),
                                        parsed.rootPrefixes.end());
-  const std::function<bool(const std::string&)> inRoot = [&roots](const std::string& p) {
-    for (const std::string& r : roots) {
-      if (p == r || (p.size() > r.size() && p.compare(0, r.size(), r) == 0 &&
-                     (p[r.size()] == '/' || p[r.size()] == '-'))) {
-        return true;
-      }
-    }
-    return false;
-  };
+  const std::function<bool(const std::string&)> inRoot =
+      [&roots](const std::string& p) {
+        for (const std::string& r : roots) {
+          if (p == r ||
+              (p.size() > r.size() && p.compare(0, r.size(), r) == 0 &&
+               (p[r.size()] == '/' || p[r.size()] == '-'))) {
+            return true;
+          }
+        }
+        return false;
+      };
 
   // Structural edits.
   std::vector<SpecStripMergeRefusal> refusals;
@@ -863,18 +951,22 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
     const std::set<std::string> bSet(bHeadings.begin(), bHeadings.end());
     const std::set<std::string> eSet(eHeadings.begin(), eHeadings.end());
     for (const auto& p : eHeadings) {
-      if (bSet.count(p) == 0) refusals.push_back({"sectionAdded", p, "a section added"});
+      if (bSet.count(p) == 0)
+        refusals.push_back({"sectionAdded", p, "a section added"});
     }
     for (const auto& p : bHeadings) {
-      if (eSet.count(p) == 0) refusals.push_back({"sectionRemoved", p, "a section removed"});
+      if (eSet.count(p) == 0)
+        refusals.push_back({"sectionRemoved", p, "a section removed"});
     }
     if (refusals.empty()) {
       std::vector<std::string> common, want;
       for (const auto& p : eHeadings) {
-        if (bSet.count(p) != 0) common.push_back(p);
+        if (bSet.count(p) != 0)
+          common.push_back(p);
       }
       for (const auto& p : bHeadings) {
-        if (eSet.count(p) != 0) want.push_back(p);
+        if (eSet.count(p) != 0)
+          want.push_back(p);
       }
       for (std::size_t i = 0; i < common.size(); i++) {
         if (common[i] != want[i]) {
@@ -887,13 +979,16 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
   const auto bLists = listsUnder(bDoc, inRoot);
   const auto eLists = listsUnder(eDoc, inRoot);
   std::set<std::string> listKeys;
-  for (const auto& kv : bLists) listKeys.insert(kv.first);
-  for (const auto& kv : eLists) listKeys.insert(kv.first);
+  for (const auto& kv : bLists)
+    listKeys.insert(kv.first);
+  for (const auto& kv : eLists)
+    listKeys.insert(kv.first);
   for (const std::string& l : listKeys) {
     auto bi = bLists.find(l);
     auto ei = eLists.find(l);
     if (bi == bLists.end() || ei == eLists.end() || bi->second != ei->second) {
-      refusals.push_back({"listItems", l, "list items added, removed, moved or renamed"});
+      refusals.push_back(
+          {"listItems", l, "list items added, removed, moved or renamed"});
     }
   }
   for (const char* code : {"codeSpec", "units"}) {
@@ -902,9 +997,12 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
       return isCode ? d.codeSpec(p) : d.units(p);
     };
     std::set<std::string> all;
-    for (const SpecDocument* d : std::array<const SpecDocument*, 2>{&bDoc, &eDoc}) {
-      for (const std::string& p : isCode ? d->codeSpecPaths() : d->unitsPaths()) {
-        if (inRoot(p)) all.insert(p);
+    for (const SpecDocument* d :
+         std::array<const SpecDocument*, 2>{&bDoc, &eDoc}) {
+      for (const std::string& p :
+           isCode ? d->codeSpecPaths() : d->unitsPaths()) {
+        if (inRoot(p))
+          all.insert(p);
       }
     }
     for (const std::string& p : all) {
@@ -914,36 +1012,43 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
     }
   }
   std::map<std::string, SpecStripValueRef> byKey;
-  for (const SpecDocument* d : std::array<const SpecDocument*, 2>{&bDoc, &eDoc}) {
+  for (const SpecDocument* d :
+       std::array<const SpecDocument*, 2>{&bDoc, &eDoc}) {
     for (const SpecStripValueRef& r : strip_internal::valueRefs(*d)) {
-      if (inRoot(r.path)) byKey[refKey(r)] = r;
+      if (inRoot(r.path))
+        byKey[refKey(r)] = r;
     }
   }
   std::vector<SpecStripValueRef> refs;
-  for (const auto& kv : byKey) refs.push_back(kv.second);
+  for (const auto& kv : byKey)
+    refs.push_back(kv.second);
   std::stable_sort(refs.begin(), refs.end(),
                    [](const SpecStripValueRef& x, const SpecStripValueRef& y) {
-                     if (x.path != y.path) return x.path < y.path;
-                     if (x.headline != y.headline) return x.headline;
+                     if (x.path != y.path)
+                       return x.path < y.path;
+                     if (x.headline != y.headline)
+                       return x.headline;
                      return x.field.value_or("") < y.field.value_or("");
                    });
   auto refusedAt = [&refusals](const std::string& path) {
     for (const auto& r : refusals) {
-      if (r.path == path) return true;
+      if (r.path == path)
+        return true;
     }
     return false;
   };
   for (const SpecStripValueRef& ref : refs) {
     if (ref.read(bDoc).empty() && !ref.read(eDoc).empty() &&
         !bDoc.hasValuesUnder(ref.path) && !refusedAt(ref.path)) {
-      refusals.push_back(
-          {"sectionAdded", ref.path, "a value in a section the rendition does not show"});
+      refusals.push_back({"sectionAdded", ref.path,
+                          "a value in a section the rendition does not show"});
     }
   }
 
   // The values.
   std::map<std::string, const std::vector<SpecStripPiece>*> pieces;
-  for (const auto& v : strip.values) pieces[refKey(v.ref)] = &v.pieces;
+  for (const auto& v : strip.values)
+    pieces[refKey(v.ref)] = &v.pieces;
   const std::vector<SpecStripPiece> none;
   SpecStripMergeResult res;
   res.options = opts;
@@ -953,10 +1058,13 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
     const std::string eText = ref.read(eDoc);
     // A wrapped paragraph written in a table cell reads back on one line
     // (SOM §11.4): that alone is no edit.
-    if (bText == eText) continue;
+    if (bText == eText)
+      continue;
     const auto joined = markdownWrappedParagraphJoined(bText);
-    if (joined.has_value() && *joined == eText) continue;
-    if (refusedAt(ref.path)) continue;
+    if (joined.has_value() && *joined == eText)
+      continue;
+    if (refusedAt(ref.path))
+      continue;
     // A value whose section came or went with a refused edit is that edit.
     if (!refusals.empty() &&
         (!bDoc.hasValuesUnder(ref.path) || !eDoc.hasValuesUnder(ref.path))) {
@@ -964,18 +1072,21 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
     }
     const std::string o = ref.read(*origin);
     auto it = pieces.find(refKey(ref));
-    const SpecStripValueMerge r =
-        mergeStrippedValue(o, bText, eText, it != pieces.end() ? *it->second : none);
+    const SpecStripValueMerge r = mergeStrippedValue(
+        o, bText, eText, it != pieces.end() ? *it->second : none);
     const std::string now = ref.read(original);
     if (stale && now != o) {
       // The edit is already in the moved original (the same rendition merged
       // before): nothing to do for this value.
-      if (r.ok() && r.text == now) continue;
-      const U16 b16 = u16(bText), e16 = u16(eText), o16 = u16(o), now16 = u16(now);
+      if (r.ok() && r.text == now)
+        continue;
+      const U16 b16 = u16(bText), e16 = u16(eText), o16 = u16(o),
+                now16 = u16(now);
       const std::size_t at = firstDifference(b16, e16);
       SpecStripMergeConflict c;
       c.code = "changedBothSides";
-      c.message = "the value changed in the original since the export, and in the rendition";
+      c.message = "the value changed in the original since the export, and in "
+                  "the rendition";
       c.ref = ref;
       c.excerptO = excerpt(now16, firstDifference(o16, now16));
       c.excerptB = excerpt(b16, at);
@@ -984,10 +1095,12 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
       continue;
     }
     if (!r.ok()) {
-      for (const auto& c : r.conflicts) res.conflicts.push_back(c.about(ref));
+      for (const auto& c : r.conflicts)
+        res.conflicts.push_back(c.about(ref));
       continue;
     }
-    res.merged.push_back(SpecStripMergedValue{ref, *r.text, r.restored, r.placed});
+    res.merged.push_back(
+        SpecStripMergedValue{ref, *r.text, r.restored, r.placed});
   }
   if (!res.conflicts.empty() || !refusals.empty()) {
     res.refusals = std::move(refusals);
@@ -996,15 +1109,19 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
 
   // Write and verify.
   SpecDocument out = docCopy(original);
-  for (const auto& m : res.merged) m.ref.write(out, m.text);
+  for (const auto& m : res.merged)
+    m.ref.write(out, m.text);
   std::set<std::string> expected;
   for (const auto& m : res.merged) {
-    if (m.text != m.ref.read(original)) expected.insert(refKey(m.ref));
+    if (m.text != m.ref.read(original))
+      expected.insert(refKey(m.ref));
   }
   std::set<std::string> changed;
-  for (const SpecDocument* d : std::array<const SpecDocument*, 2>{&original, &out}) {
+  for (const SpecDocument* d :
+       std::array<const SpecDocument*, 2>{&original, &out}) {
     for (const SpecStripValueRef& r : strip_internal::valueRefs(*d)) {
-      if (r.read(original) != r.read(out)) changed.insert(refKey(r));
+      if (r.read(original) != r.read(out))
+        changed.insert(refKey(r));
     }
   }
   if (changed != expected) {
@@ -1039,18 +1156,22 @@ SpecStripMergeResult SpecStripMerge::merge(const SpecDocument& original,
       res.conflicts.push_back(std::move(c));
     }
   }
-  if (res.conflicts.empty()) res.document = std::move(out);
+  if (res.conflicts.empty())
+    res.document = std::move(out);
   return res;
 }
 
-std::optional<std::string> SpecStripMerge::gitShowFile(const std::string& commit,
-                                                       const std::string& filePath) {
+std::optional<std::string>
+SpecStripMerge::gitShowFile(const std::string& commit,
+                            const std::string& filePath) {
   char* resolved = ::realpath(filePath.c_str(), nullptr);
   std::string file = resolved != nullptr ? std::string(resolved) : filePath;
   std::free(resolved);
   const std::size_t slash = file.rfind('/');
-  const std::string dir = slash == std::string::npos ? "." : file.substr(0, slash);
-  const std::string name = slash == std::string::npos ? file : file.substr(slash + 1);
+  const std::string dir =
+      slash == std::string::npos ? "." : file.substr(0, slash);
+  const std::string name =
+      slash == std::string::npos ? file : file.substr(slash + 1);
   auto quote = [](const std::string& s) {
     std::string q = "'";
     for (char c : s) {
@@ -1062,17 +1183,20 @@ std::optional<std::string> SpecStripMerge::gitShowFile(const std::string& commit
     }
     return q + "'";
   };
-  const std::string cmd = "git -C " + quote(dir) + " show " + quote(commit + ":./" + name) +
-                          " 2>/dev/null";
+  const std::string cmd = "git -C " + quote(dir) + " show " +
+                          quote(commit + ":./" + name) + " 2>/dev/null";
   FILE* pipe = ::popen(cmd.c_str(), "r");
-  if (pipe == nullptr) return std::nullopt;
+  if (pipe == nullptr)
+    return std::nullopt;
   std::string out;
   std::array<char, 65536> buf{};
   std::size_t n;
-  while ((n = std::fread(buf.data(), 1, buf.size(), pipe)) > 0) out.append(buf.data(), n);
+  while ((n = std::fread(buf.data(), 1, buf.size(), pipe)) > 0)
+    out.append(buf.data(), n);
   const int status = ::pclose(pipe);
-  if (status != 0) return std::nullopt;
+  if (status != 0)
+    return std::nullopt;
   return out;
 }
 
-}  // namespace som
+} // namespace som

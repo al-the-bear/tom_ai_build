@@ -44,7 +44,8 @@ bool specIsStandardEmitter(const std::string& id);
 
 /* One generation unit the document declares. */
 struct SpecGenerationUnit {
-  /* The unit's id — what a section's `units` names, usually the package name. */
+  /* The unit's id — what a section's `units` names, usually the package name.
+   */
   std::string unitId;
   /* `client`, `server`, `shared` or `other`, as stored; empty when unset. */
   std::string kind;
@@ -74,8 +75,9 @@ std::vector<SpecGenerationUnit> specGenerationUnits(const SpecModel& model,
 
 /* The units of `units` whose mappings hold `areaCode`, in register order —
  * the default destination of a section routed to that area (SOM §11.2). */
-std::vector<std::string> specDefaultUnits(
-    const std::vector<SpecGenerationUnit>& units, const std::string& areaCode);
+std::vector<std::string>
+specDefaultUnits(const std::vector<SpecGenerationUnit>& units,
+                 const std::string& areaCode);
 
 /* The form field of `cls` that declares a form field named `name`, or null —
  * how the register and validation phase 8 find a unit's, a mapping's or an
@@ -83,6 +85,6 @@ std::vector<std::string> specDefaultUnits(
 const SpecField* specFormDeclaring(const SpecClass& cls,
                                    const std::string& name);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_GENERATION_UNITS_HPP
+#endif // SPEC_GENERATION_UNITS_HPP

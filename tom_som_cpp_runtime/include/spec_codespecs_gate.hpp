@@ -97,7 +97,7 @@ struct CodeSpecsGateReport {
 
 /* Stage A of `codespecs_prompt.md` §4. */
 class CodeSpecsGate {
- public:
+public:
   /* `catalog`'s gate tables drive A4 and A5; A1 does not run without
    * `schema` (null). `rootType` names the document root to walk — type name or
    * section id; empty defaults to the document's single populated root, as the
@@ -113,12 +113,13 @@ class CodeSpecsGate {
    * (CodeSpecsExtractError). */
   CodeSpecsGateReport run() const;
 
- private:
+private:
   CodeSpecsGateCheckResult a1() const;
   CodeSpecsGateCheckResult a2() const;
-  CodeSpecsGateCheckResult a3(
-      std::optional<std::vector<CodeSpecsExtract>>* extracts) const;
-  CodeSpecsGateCheckResult a4(const std::vector<CodeSpecsExtract>& extracts) const;
+  CodeSpecsGateCheckResult
+  a3(std::optional<std::vector<CodeSpecsExtract>>* extracts) const;
+  CodeSpecsGateCheckResult
+  a4(const std::vector<CodeSpecsExtract>& extracts) const;
   CodeSpecsGateCheckResult a5() const;
 
   const SpecModel* model_;
@@ -128,6 +129,6 @@ class CodeSpecsGate {
   std::string rootType_;
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_CODESPECS_GATE_HPP
+#endif // SPEC_CODESPECS_GATE_HPP

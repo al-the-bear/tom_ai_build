@@ -35,7 +35,7 @@ std::string trimmed(const std::string& s);
 std::string listOfItem(const std::string& item);
 bool contains(const std::vector<std::string>& v, const std::string& s);
 
-}  // namespace setdetail
+} // namespace setdetail
 
 /* One value of a subtree, keyed for comparison. */
 struct SpecSetValue {
@@ -90,7 +90,7 @@ struct SpecSetPlaces {
 /* The comparison behind syncReport (and backfill, prefill): one per run, with
  * its caches. */
 class SpecSetCheck {
- public:
+public:
   explicit SpecSetCheck(const SpecDocumentSet& set);
 
   const SpecDocumentSet& set() const { return *set_; }
@@ -150,7 +150,7 @@ class SpecSetCheck {
    * exactly, left for the agent (SpecSyncCode::Unmarkable). */
   void derivedScan(std::size_t order);
 
- private:
+private:
   struct Instance {
     std::string path;
     const SpecClass* cls;
@@ -196,7 +196,8 @@ class SpecSetCheck {
     SpecStringPairs proposed;
   };
 
-  std::vector<LinkRow> linkRows(const std::string& name, const SpecDocument& doc,
+  std::vector<LinkRow> linkRows(const std::string& name,
+                                const SpecDocument& doc,
                                 const std::string& root,
                                 const std::vector<const SpecSyncPair*>& pairs,
                                 bool blueprintSide);
@@ -205,7 +206,8 @@ class SpecSetCheck {
                    const SpecDocument& bp, const std::string& dtName,
                    const std::string& dtRoot);
   /* The path of the list item with section id `id` in `doc`, or unset. */
-  std::optional<std::string> ownerIn(const SpecDocument& doc, const std::string& id);
+  std::optional<std::string> ownerIn(const SpecDocument& doc,
+                                     const std::string& id);
 
   void add(std::size_t order, std::string key, SpecSyncFinding finding,
            SpecSetSidePtr b = nullptr, SpecSetSidePtr d = nullptr);
@@ -217,14 +219,15 @@ class SpecSetCheck {
   SpecSyncPlace sidePlace(const SpecSetSide& s, const std::string& key,
                           const std::string& fld,
                           const std::optional<std::string>& value) const;
-  void emit(const SpecSyncPair& pair, std::size_t order, const SpecSetSidePtr& b,
-            const SpecSetSidePtr& d, SpecSyncCode code, const std::string& key,
-            std::string message, bool heldHere, const std::string& fld,
-            const std::optional<std::string>& bValue,
+  void emit(const SpecSyncPair& pair, std::size_t order,
+            const SpecSetSidePtr& b, const SpecSetSidePtr& d, SpecSyncCode code,
+            const std::string& key, std::string message, bool heldHere,
+            const std::string& fld, const std::optional<std::string>& bValue,
             const std::optional<std::string>& dValue,
             std::optional<SpecSyncResolution> resolution);
   void compare(const SpecSyncPair& pair, std::size_t order, SpecSetSidePtr b,
-               SpecSetSidePtr d, const SpecDocument& bp, const SpecDocument& dt);
+               SpecSetSidePtr d, const SpecDocument& bp,
+               const SpecDocument& dt);
   std::vector<std::string> ownValues(const SpecDocument& doc,
                                      const std::string& row,
                                      const std::string& fld);
@@ -278,7 +281,8 @@ class SpecSetCheck {
   std::unordered_map<std::string, std::string> registryDocs_;
   std::unordered_map<std::string, std::set<std::string>> reach_;
   std::map<const SpecDocument*,
-           std::unordered_map<std::string, std::unordered_map<std::string, std::string>>>
+           std::unordered_map<std::string,
+                              std::unordered_map<std::string, std::string>>>
       entries_;
   std::unordered_map<std::string, std::vector<SpecSameAsBinding>> sameAs_;
 };
@@ -301,9 +305,9 @@ void specSetSetValue(SpecDocument& doc, const std::string& path,
 std::string specSetAddItem(SpecDocument& doc, const std::string& lst,
                            const std::optional<std::string>& id);
 /* A set of pair section ids, unset for every pair. */
-std::optional<std::set<std::string>> specSetPairScope(
-    const std::optional<std::vector<std::string>>& pairs);
+std::optional<std::set<std::string>>
+specSetPairScope(const std::optional<std::vector<std::string>>& pairs);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_DOCUMENT_SET_INTERNAL_HPP
+#endif // SPEC_DOCUMENT_SET_INTERNAL_HPP

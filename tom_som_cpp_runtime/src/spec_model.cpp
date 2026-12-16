@@ -5,10 +5,10 @@
 namespace som {
 
 std::string specParseFieldKind(const std::string& raw) {
-  static const char* known[] = {
-      kSpecFieldKindList,    kSpecFieldKindForm,   kSpecFieldKindSection,
-      kSpecFieldKindContent, kSpecFieldKindEnum,   kSpecFieldKindComplex,
-      kSpecFieldKindScalar};
+  static const char* known[] = {kSpecFieldKindList,    kSpecFieldKindForm,
+                                kSpecFieldKindSection, kSpecFieldKindContent,
+                                kSpecFieldKindEnum,    kSpecFieldKindComplex,
+                                kSpecFieldKindScalar};
   for (const char* k : known) {
     if (raw == k) {
       return k;
@@ -26,8 +26,9 @@ std::string specStripEnumPrefix(const std::string& raw) {
   return dot == std::string::npos ? raw : raw.substr(dot + 1);
 }
 
-const SpecAnnotation* specAnnotationNamed(
-    const std::vector<SpecAnnotation>& annotations, const std::string& name) {
+const SpecAnnotation*
+specAnnotationNamed(const std::vector<SpecAnnotation>& annotations,
+                    const std::string& name) {
   for (const SpecAnnotation& a : annotations) {
     if (a.name == name) {
       return &a;
@@ -69,10 +70,10 @@ KindLink kindLinkFromAnnotation(const SpecAnnotation& a,
   return out;
 }
 
-}  // namespace
+} // namespace
 
-std::optional<KindLink> specCodeSpecKind(
-    const std::vector<SpecAnnotation>& annotations) {
+std::optional<KindLink>
+specCodeSpecKind(const std::vector<SpecAnnotation>& annotations) {
   const SpecAnnotation* a = specAnnotationNamed(annotations, "CodeSpecKind");
   if (a == nullptr) {
     return std::nullopt;
@@ -80,8 +81,8 @@ std::optional<KindLink> specCodeSpecKind(
   return kindLinkFromAnnotation(*a, "kinds");
 }
 
-std::optional<KindLink> specFollowUpKind(
-    const std::vector<SpecAnnotation>& annotations) {
+std::optional<KindLink>
+specFollowUpKind(const std::vector<SpecAnnotation>& annotations) {
   const SpecAnnotation* a = specAnnotationNamed(annotations, "FollowUpKind");
   if (a == nullptr) {
     return std::nullopt;
@@ -89,8 +90,8 @@ std::optional<KindLink> specFollowUpKind(
   return kindLinkFromAnnotation(*a, "processes");
 }
 
-std::optional<NoArtifactLink> specNoArtifact(
-    const std::vector<SpecAnnotation>& annotations) {
+std::optional<NoArtifactLink>
+specNoArtifact(const std::vector<SpecAnnotation>& annotations) {
   const SpecAnnotation* a = specAnnotationNamed(annotations, "NoArtifact");
   if (a == nullptr) {
     return std::nullopt;
@@ -142,7 +143,7 @@ bool versionIsSignedDigits(const std::string& s) {
   return true;
 }
 
-}  // namespace
+} // namespace
 
 std::string somModelVersionString(long long major, const std::string& label) {
   if (!label.empty()) {
@@ -345,10 +346,10 @@ static SpecClass classFromJson(const std::string& name, const JsonRef& cls) {
 
 namespace {
 
-// The length of `month` in `year`, Gregorian. Used to reject a day that does not
-// exist rather than letting it roll into the next month: some SOM runtimes' date
-// types would turn 31 February into 3 March while others reject it outright — so
-// the grammar rejects it everywhere.
+// The length of `month` in `year`, Gregorian. Used to reject a day that does
+// not exist rather than letting it roll into the next month: some SOM runtimes'
+// date types would turn 31 February into 3 March while others reject it
+// outright — so the grammar rejects it everywhere.
 long long daysInMonth(long long year, long long month) {
   static const long long kLengths[] = {31, 28, 31, 30, 31, 30,
                                        31, 31, 30, 31, 30, 31};
@@ -394,7 +395,7 @@ std::string formatWarning(const char* fmt, long long a, long long b) {
   return std::string(buf);
 }
 
-}  // namespace
+} // namespace
 
 std::optional<long long> specParseStampTimestamp(const std::string& raw) {
   std::size_t start = raw.find_first_not_of(" \t\n\r");
@@ -436,7 +437,7 @@ std::optional<long long> specParseStampTimestamp(const std::string& raw) {
       idx++;
     }
     if (idx == fracStart) {
-      return std::nullopt;  // a `.` with no digits is not the grammar
+      return std::nullopt; // a `.` with no digits is not the grammar
     }
   }
 
@@ -477,7 +478,8 @@ bool SpecModelStampCheck::isAged() const {
 }
 
 bool SpecModelStampCheck::classCountDisagrees() const {
-  return declaredClassCount.has_value() && *declaredClassCount != actualClassCount;
+  return declaredClassCount.has_value() &&
+         *declaredClassCount != actualClassCount;
 }
 
 bool SpecModelStampCheck::rootCountDisagrees() const {
@@ -591,4 +593,4 @@ std::unique_ptr<SpecModel> SpecModel::fromJson(const JsonRef& root) {
   return buildFromRoot(root);
 }
 
-}  // namespace som
+} // namespace som

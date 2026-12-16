@@ -25,8 +25,8 @@
  *     still reads as SOM_VALUE_NONE (`enumValueUnknown` reports it).
  *
  * Error idiom: every fallible operation returns 1 on success and 0 on failure,
- * writing an owned message to `*err` when `err` is non-NULL (the caller frees it
- * with `free`) — the `char **err` convention the rest of the runtime uses in
+ * writing an owned message to `*err` when `err` is non-NULL (the caller frees
+ * it with `free`) — the `char **err` convention the rest of the runtime uses in
  * place of Dart's `ArgumentError`.
  *
  * Ownership: an editor borrows its document and model; both must outlive it. It
@@ -42,7 +42,7 @@
 
 /* Generic, typed, meta-validated editing over a `SpecDocument`. */
 typedef struct {
-  SpecDocument *doc;         /* borrowed; the sparse value stores being edited */
+  SpecDocument *doc; /* borrowed; the sparse value stores being edited */
   SpecReflection reflection; /* the value-free meta queries validated against */
 } SpecEditor;
 
@@ -67,8 +67,8 @@ int spec_editor_resolve(const SpecEditor *e, const char *path,
  * domain). The kind follows the model: int/double/num/bool scalars yield the
  * parsed native value, an enum leaf the validated constant name, everything
  * else the raw string. Returns 0 when `path` is dangling, is not a value leaf,
- * or holds text its int/double/num/bool type cannot read (`*out` untouched). The caller releases `*out` with
- * `som_value_free`. */
+ * or holds text its int/double/num/bool type cannot read (`*out` untouched).
+ * The caller releases `*out` with `som_value_free`. */
 int spec_editor_value(const SpecEditor *e, const char *path, SomValue *out,
                       char **err);
 
@@ -93,8 +93,8 @@ int spec_editor_headline(const SpecEditor *e, const char *path,
 
 /* Sets the stored headline at `path`; NULL/empty returns the section to its
  * default title. Returns 0 for a dangling path. */
-int spec_editor_set_headline(SpecEditor *e, const char *path,
-                             const char *value, char **err);
+int spec_editor_set_headline(SpecEditor *e, const char *path, const char *value,
+                             char **err);
 
 /* ---- typed form fields --------------------------------------------------- */
 

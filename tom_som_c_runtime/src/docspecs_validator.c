@@ -180,7 +180,7 @@ struct RxNode {
   size_t cls_len;  /* bytes from '[' to ']' inclusive */
   RxSeq *alts;     /* RX_GROUP: its alternatives */
   size_t alts_len;
-  int min;         /* repetitions: min, max (-1: unbounded) */
+  int min; /* repetitions: min, max (-1: unbounded) */
   int max;
 };
 
@@ -192,13 +192,16 @@ typedef struct {
 static void rx_node_free(RxNode *n);
 
 static void rx_seq_free(RxSeq *s) {
-  for (size_t i = 0; i < s->len; i++) rx_node_free(s->items[i]);
+  for (size_t i = 0; i < s->len; i++)
+    rx_node_free(s->items[i]);
   free(s->items);
 }
 
 static void rx_node_free(RxNode *n) {
-  if (n == NULL) return;
-  for (size_t i = 0; i < n->alts_len; i++) rx_seq_free(&n->alts[i]);
+  if (n == NULL)
+    return;
+  for (size_t i = 0; i < n->alts_len; i++)
+    rx_seq_free(&n->alts[i]);
   free(n->alts);
   free(n);
 }
@@ -211,26 +214,31 @@ static void rx_seq_push(RxSeq *s, RxNode *n) {
   s->items[s->len++] = n;
 }
 
-static RxNode *rx_parse_alternation(const char *p, size_t n, size_t *i, int *ok);
+static RxNode *rx_parse_alternation(const char *p, size_t n, size_t *i,
+                                    int *ok);
 
 /* A `{n}`, `{n,}` or `{n,m}` quantifier at p[*i]; 0 when there is none. */
 static int rx_parse_braces(const char *p, size_t n, size_t *i, int *min,
                            int *max) {
   size_t k = *i + 1;
-  if (k >= n || !(p[k] >= '0' && p[k] <= '9')) return 0;
+  if (k >= n || !(p[k] >= '0' && p[k] <= '9'))
+    return 0;
   int a = 0;
-  while (k < n && p[k] >= '0' && p[k] <= '9') a = a * 10 + (p[k++] - '0');
+  while (k < n && p[k] >= '0' && p[k] <= '9')
+    a = a * 10 + (p[k++] - '0');
   int b = a;
   if (k < n && p[k] == ',') {
     k++;
     if (k < n && p[k] >= '0' && p[k] <= '9') {
       b = 0;
-      while (k < n && p[k] >= '0' && p[k] <= '9') b = b * 10 + (p[k++] - '0');
+      while (k < n && p[k] >= '0' && p[k] <= '9')
+        b = b * 10 + (p[k++] - '0');
     } else {
       b = -1;
     }
   }
-  if (k >= n || p[k] != '}') return 0;
+  if (k >= n || p[k] != '}')
+    return 0;
   *min = a;
   *max = b;
   *i = k + 1;
@@ -256,7 +264,8 @@ static void rx_parse_sequence(const char *p, size_t n, size_t *i, RxSeq *out,
       (*i)++;
     } else if (c == '(') {
       (*i)++;
-      if (*i + 1 < n && p[*i] == '?' && p[*i + 1] == ':') *i += 2;
+      if (*i + 1 < n && p[*i] == '?' && p[*i + 1] == ':')
+        *i += 2;
       RxNode *group = rx_parse_alternation(p, n, i, ok);
       if (*i >= n || p[*i] != ')') {
         *ok = 0;
@@ -269,9 +278,12 @@ static void rx_parse_sequence(const char *p, size_t n, size_t *i, RxSeq *out,
       node = group;
     } else if (c == '[') {
       size_t j = *i + 1;
-      if (j < n && p[j] == '^') j++;
-      if (j < n && p[j] == ']') j++; /* a literal ']' as first member */
-      while (j < n && p[j] != ']') j++;
+      if (j < n && p[j] == '^')
+        j++;
+      if (j < n && p[j] == ']')
+        j++; /* a literal ']' as first member */
+      while (j < n && p[j] != ']')
+        j++;
       if (j >= n) {
         *ok = 0; /* an unterminated class */
         free(node);
@@ -317,7 +329,8 @@ static void rx_parse_sequence(const char *p, size_t n, size_t *i, RxSeq *out,
       } else {
         quantified = 0;
       }
-      if (quantified && *i < n && p[*i] == '?') (*i)++;
+      if (quantified && *i < n && p[*i] == '?')
+        (*i)++;
     }
     rx_seq_push(out, node);
   }
@@ -341,7 +354,8 @@ static RxNode *rx_parse_alternation(const char *p, size_t n, size_t *i,
     seq->len = 0;
     seq->cap = 0;
     rx_parse_sequence(p, n, i, seq, ok);
-    if (!*ok || *i >= n || p[*i] != '|') break;
+    if (!*ok || *i >= n || p[*i] != '|')
+      break;
     (*i)++;
   }
   return group;
@@ -352,7 +366,8 @@ static void rx_compile(Rx *rx, const char *pattern) {
   size_t n = strlen(pattern), i = 0;
   rx->ok = 1;
   rx->root = rx_parse_alternation(pattern, n, &i, &rx->ok);
-  if (rx->ok && i != n) rx->ok = 0; /* an unmatched `)` */
+  if (rx->ok && i != n)
+    rx->ok = 0; /* an unmatched `)` */
 }
 
 static void rx_free(Rx *rx) {
@@ -371,7 +386,8 @@ static size_t rx_char_len(const char *text, size_t pos, size_t tlen) {
  * 0 when it does not match there. */
 static size_t rx_atom_match(const RxNode *a, const char *text, size_t pos,
                             size_t tlen) {
-  if (pos >= tlen) return 0;
+  if (pos >= tlen)
+    return 0;
   char c = text[pos];
   switch (a->kind) {
   case RX_LITERAL:
@@ -393,8 +409,10 @@ static size_t rx_atom_match(const RxNode *a, const char *text, size_t pos,
       in = c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' ||
            c == '\v';
     }
-    if (e >= 'A' && e <= 'Z') in = !in;
-    if (!in) return 0;
+    if (e >= 'A' && e <= 'Z')
+      in = !in;
+    if (!in)
+      return 0;
     return e >= 'A' && e <= 'Z' ? rx_char_len(text, pos, tlen) : 1;
   }
   default:
@@ -423,7 +441,8 @@ static int rx_match_node(const RxNode *node, int count, const RxSeq *seq,
 
 static int rx_continue(const char *text, size_t pos, size_t tlen,
                        const RxCont *k) {
-  if (k == NULL) return 1;
+  if (k == NULL)
+    return 1;
   if (k->rep != NULL) {
     /* an empty repetition ends the loop (no endless zero-width rounds) */
     if (pos == k->start) {
@@ -446,7 +465,8 @@ static int rx_match_node(const RxNode *node, int count, const RxSeq *seq,
     if (node->kind == RX_GROUP) {
       RxCont again = {seq, idx, node, count + 1, pos, k};
       for (size_t a = 0; a < node->alts_len; a++) {
-        if (rx_match_seq(&node->alts[a], 0, text, pos, tlen, &again)) return 1;
+        if (rx_match_seq(&node->alts[a], 0, text, pos, tlen, &again))
+          return 1;
       }
     } else {
       size_t used = rx_atom_match(node, text, pos, tlen);
@@ -464,7 +484,8 @@ static int rx_match_node(const RxNode *node, int count, const RxSeq *seq,
 
 static int rx_match_seq(const RxSeq *seq, size_t idx, const char *text,
                         size_t pos, size_t tlen, const RxCont *k) {
-  if (idx == seq->len) return rx_continue(text, pos, tlen, k);
+  if (idx == seq->len)
+    return rx_continue(text, pos, tlen, k);
   const RxNode *node = seq->items[idx];
   if (node->kind == RX_START) {
     return pos == 0 ? rx_match_seq(seq, idx + 1, text, pos, tlen, k) : 0;
@@ -477,12 +498,15 @@ static int rx_match_seq(const RxSeq *seq, size_t idx, const char *text,
 
 /* Go MatchString: an unanchored search. */
 static int rx_search(const Rx *rx, const char *text) {
-  if (!rx->ok) return 0;
+  if (!rx->ok)
+    return 0;
   size_t tlen = strlen(text);
   RxSeq top = {(RxNode **)&rx->root, 1, 1};
   for (size_t start = 0;; start++) {
-    if (rx_match_seq(&top, 0, text, start, tlen, NULL)) return 1;
-    if (start >= tlen) break;
+    if (rx_match_seq(&top, 0, text, start, tlen, NULL))
+      return 1;
+    if (start >= tlen)
+      break;
   }
   return 0;
 }
@@ -572,8 +596,8 @@ static void section_add_child(DocSpecsSection *parent, DocSpecsSection *child) {
   if (parent->children_len == parent->children_cap) {
     parent->children_cap =
         parent->children_cap == 0 ? 4 : parent->children_cap * 2;
-    parent->children = realloc(parent->children,
-                               parent->children_cap * sizeof(DocSpecsSection *));
+    parent->children = realloc(parent->children, parent->children_cap *
+                                                     sizeof(DocSpecsSection *));
   }
   parent->children[parent->children_len++] = child;
 }
@@ -739,23 +763,31 @@ static int match_headline_comment(const char *s, char **id, char **rest) {
  * is content. Writes the level and the owned text. */
 static int match_styled_div_heading(const char *s, int *level, char **text) {
   static const char open[] = "<div class=\"heading";
-  if (strncmp(s, open, sizeof(open) - 1) != 0) return 0;
+  if (strncmp(s, open, sizeof(open) - 1) != 0)
+    return 0;
   const char *p = s + sizeof(open) - 1;
-  if (!(*p >= '0' && *p <= '9')) return 0;
+  if (!(*p >= '0' && *p <= '9'))
+    return 0;
   long n = 0;
   while (*p >= '0' && *p <= '9') {
     n = n * 10 + (*p - '0');
-    if (n > 100000) return 0;
+    if (n > 100000)
+      return 0;
     p++;
   }
-  if (*p != '"') return 0;
+  if (*p != '"')
+    return 0;
   p++;
-  while (*p != '\0' && *p != '>') p++; /* `[^>]*` */
-  if (*p != '>') return 0;
+  while (*p != '\0' && *p != '>')
+    p++; /* `[^>]*` */
+  if (*p != '>')
+    return 0;
   p++;
   size_t len = strlen(p);
-  if (len < 6 || strcmp(p + len - 6, "</div>") != 0) return 0;
-  if (n < 7) return 0;
+  if (len < 6 || strcmp(p + len - 6, "</div>") != 0)
+    return 0;
+  if (n < 7)
+    return 0;
   char *inner = som_strdup_n(p, len - 6);
   /* `&lt;`, `&gt;`, then `&amp;` */
   SomBuf b;
@@ -796,14 +828,16 @@ static int match_styled_div_heading(const char *s, int *level, char **text) {
  * Anchors): `id` itself, or a qualified form `<A>/…/<id>` without an empty
  * segment. */
 static int own_anchor(const char *anchor, const char *id) {
-  if (strcmp(anchor, id) == 0) return 1;
+  if (strcmp(anchor, id) == 0)
+    return 1;
   size_t al = strlen(anchor), il = strlen(id);
   if (al < il + 1 || anchor[al - il - 1] != '/' ||
       strcmp(anchor + al - il, id) != 0 || anchor[0] == '/') {
     return 0;
   }
   for (size_t k = 0; k + 1 < al; k++) {
-    if (anchor[k] == '/' && anchor[k + 1] == '/') return 0;
+    if (anchor[k] == '/' && anchor[k + 1] == '/')
+      return 0;
   }
   return 1;
 }
@@ -819,7 +853,8 @@ char *docspecs_strip_own_anchor(const char *title, const char *id) {
       free(anchor);
       if (own) {
         const char *r = q + 6;
-        while (is_ascii_ws(*r)) r++;
+        while (is_ascii_ws(*r))
+          r++;
         return som_strdup(r);
       }
     }
@@ -1011,7 +1046,8 @@ DocSpecsDocument *docspecs_parse_document(const char *text) {
   return doc;
 }
 
-static size_t docspecs_count_sections(DocSpecsSection *const *list, size_t len) {
+static size_t docspecs_count_sections(DocSpecsSection *const *list,
+                                      size_t len) {
   size_t n = len;
   for (size_t i = 0; i < len; i++) {
     n += docspecs_count_sections(list[i]->children, list[i]->children_len);
@@ -1023,12 +1059,13 @@ static void docspecs_collect_sections(DocSpecsSection *const *list, size_t len,
                                       const DocSpecsSection **out, size_t *at) {
   for (size_t i = 0; i < len; i++) {
     out[(*at)++] = list[i];
-    docspecs_collect_sections(list[i]->children, list[i]->children_len, out, at);
+    docspecs_collect_sections(list[i]->children, list[i]->children_len, out,
+                              at);
   }
 }
 
-const DocSpecsSection **docspecs_document_all_sections(const DocSpecsDocument *doc,
-                                                       size_t *out_len) {
+const DocSpecsSection **
+docspecs_document_all_sections(const DocSpecsDocument *doc, size_t *out_len) {
   size_t n = docspecs_count_sections(doc->sections, doc->sections_len);
   *out_len = n;
   if (n == 0) {
@@ -1157,7 +1194,8 @@ int docspecs_replace_section_body(const char *text, const char *section_id,
         int heading = match_heading_line(trimmed, &level, &rest);
         free(rest);
         rest = NULL;
-        if (!heading) heading = match_styled_div_heading(trimmed, &level, &rest);
+        if (!heading)
+          heading = match_styled_div_heading(trimmed, &level, &rest);
         free(rest);
         free(trimmed);
         if (heading) {
@@ -1326,8 +1364,8 @@ static void load_section_types(DocSpecsSchema *s, const YamlValue *node) {
     for (size_t ki = 0; ki < raw->as.map.len; ki++) {
       const char *key = raw->as.map.entries[ki].key;
       if (!is_supported_section_type_key(key)) {
-        schema_warn(s, vcat("unsupported key \"", key,
-                            "\" on section-type \"", name, "\" ignored", NULL));
+        schema_warn(s, vcat("unsupported key \"", key, "\" on section-type \"",
+                            name, "\" ignored", NULL));
       }
     }
     /* prefix */
@@ -1357,7 +1395,8 @@ static void load_section_types(DocSpecsSchema *s, const YamlValue *node) {
     DocSpecsSectionType *t = &s->section_types[s->section_types_len++];
     t->name = som_strdup(name);
     t->prefix = prefix;
-    t->pattern_check = pattern_check_from_node(yaml_get(raw, "pattern-check-id"));
+    t->pattern_check =
+        pattern_check_from_node(yaml_get(raw, "pattern-check-id"));
     t->subsection_types = subs;
     t->subsection_types_len = subs_len;
     t->format = yaml_scalar_string(yaml_get(raw, "format"));
@@ -1367,7 +1406,8 @@ static void load_section_types(DocSpecsSchema *s, const YamlValue *node) {
     t->has_max_text_length = has_max;
     t->max_text_length = max_text;
     t->description = yaml_scalar_string(yaml_get(raw, "description"));
-    t->validation_prompt = yaml_scalar_string(yaml_get(raw, "validation-prompt"));
+    t->validation_prompt =
+        yaml_scalar_string(yaml_get(raw, "validation-prompt"));
   }
 }
 
@@ -1402,7 +1442,8 @@ static void load_form_types(DocSpecsSchema *s, const YamlValue *node) {
         f->name = yaml_scalar_string(yaml_get(fm, "fieldname"));
         f->required = dv_is_true(yaml_get(fm, "required"));
         f->description = yaml_scalar_string(yaml_get(fm, "description"));
-        f->pattern_check = pattern_check_from_node(yaml_get(fm, "pattern-check"));
+        f->pattern_check =
+            pattern_check_from_node(yaml_get(fm, "pattern-check"));
       }
     }
     s->form_types = realloc(s->form_types,
@@ -1418,8 +1459,7 @@ static void load_form_types(DocSpecsSchema *s, const YamlValue *node) {
  * message to `*err` when non-NULL) when a section's `position` is not
  * `relative` / `any`; the slots loaded so far stay in `s` for
  * docspecs_schema_free. */
-static int load_document(DocSpecsSchema *s, const YamlValue *node,
-                         char **err) {
+static int load_document(DocSpecsSchema *s, const YamlValue *node, char **err) {
   if (node == NULL || node->type != YAML_MAP) {
     return 1;
   }
@@ -1458,9 +1498,9 @@ static int load_document(DocSpecsSchema *s, const YamlValue *node,
             }
           }
         }
-        s->document_sections = realloc(
-            s->document_sections,
-            (s->document_sections_len + 1) * sizeof(DocSpecsDocumentSection));
+        s->document_sections =
+            realloc(s->document_sections, (s->document_sections_len + 1) *
+                                              sizeof(DocSpecsDocumentSection));
         DocSpecsDocumentSection *ds =
             &s->document_sections[s->document_sections_len++];
         ds->key = som_strdup(s_key);
@@ -1469,7 +1509,8 @@ static int load_document(DocSpecsSchema *s, const YamlValue *node,
         ds->position = position;
       }
     } else if (strcmp(k, "name") != 0 && strcmp(k, "description") != 0) {
-      schema_warn(s, vcat("unsupported document key \"", k, "\" ignored", NULL));
+      schema_warn(s,
+                  vcat("unsupported document key \"", k, "\" ignored", NULL));
     }
   }
   return 1;
@@ -1574,8 +1615,9 @@ void docspecs_schema_free(DocSpecsSchema *s) {
   free(s);
 }
 
-const DocSpecsSectionType *docspecs_schema_section_type_by_name(
-    const DocSpecsSchema *s, const char *name) {
+const DocSpecsSectionType *
+docspecs_schema_section_type_by_name(const DocSpecsSchema *s,
+                                     const char *name) {
   for (size_t i = 0; i < s->section_types_len; i++) {
     if (strcmp(s->section_types[i].name, name) == 0) {
       return &s->section_types[i];
@@ -1594,8 +1636,8 @@ const DocSpecsFormType *docspecs_schema_form_type(const DocSpecsSchema *s,
   return NULL;
 }
 
-const DocSpecsDocumentSection *docspecs_schema_document_section(
-    const DocSpecsSchema *s, const char *key) {
+const DocSpecsDocumentSection *
+docspecs_schema_document_section(const DocSpecsSchema *s, const char *key) {
   for (size_t i = 0; i < s->document_sections_len; i++) {
     if (strcmp(s->document_sections[i].key, key) == 0) {
       return &s->document_sections[i];
@@ -1604,8 +1646,9 @@ const DocSpecsDocumentSection *docspecs_schema_document_section(
   return NULL;
 }
 
-const DocSpecsSubsectionRule *docspecs_section_type_subsection(
-    const DocSpecsSectionType *t, const char *name) {
+const DocSpecsSubsectionRule *
+docspecs_section_type_subsection(const DocSpecsSectionType *t,
+                                 const char *name) {
   for (size_t i = 0; i < t->subsection_types_len; i++) {
     if (strcmp(t->subsection_types[i].name, name) == 0) {
       return &t->subsection_types[i];
@@ -1631,8 +1674,8 @@ char *docspecs_schema_root_section_id(const DocSpecsSchema *s) {
   return som_strdup("");
 }
 
-const DocSpecsSectionType *docspecs_schema_resolve_section_type(
-    const DocSpecsSchema *s, const char *id) {
+const DocSpecsSectionType *
+docspecs_schema_resolve_section_type(const DocSpecsSchema *s, const char *id) {
   char *transformed = docspecs_id_transform(id);
   const DocSpecsSectionType *found = NULL;
   for (size_t i = 0; i < s->section_types_len; i++) {
@@ -1682,8 +1725,8 @@ typedef struct {
  * blanking a table or div never touches the parsed document. */
 typedef struct DvNode DvNode;
 struct DvNode {
-  char *id;    /* owned; "" when none */
-  int line;    /* the heading's line, or the row's / div's of a virtual one */
+  char *id; /* owned; "" when none */
+  int line; /* the heading's line, or the row's / div's of a virtual one */
   SomStrList body; /* the own body lines; a list body / table read is blank */
   const DocSpecsSectionType *type; /* a virtual list item's schema type */
   DvNode **children;
@@ -1734,10 +1777,12 @@ static DvNode *dv_node_of(const DocSpecsSection *s) {
 }
 
 static void dv_node_free(DvNode *n) {
-  if (n == NULL) return;
+  if (n == NULL)
+    return;
   free(n->id);
   som_strlist_free(&n->body);
-  for (size_t i = 0; i < n->children_len; i++) dv_node_free(n->children[i]);
+  for (size_t i = 0; i < n->children_len; i++)
+    dv_node_free(n->children[i]);
   free(n->children);
   for (size_t i = 0; i < n->values_len; i++) {
     free(n->values[i].label);
@@ -1767,20 +1812,23 @@ static char *dv_node_text(const DvNode *n) {
     char *t = trim_space(lines.items[start]);
     int blank = t[0] == '\0';
     free(t);
-    if (!blank) break;
+    if (!blank)
+      break;
     start++;
   }
   while (end > start) {
     char *t = trim_space(lines.items[end - 1]);
     int blank = t[0] == '\0';
     free(t);
-    if (!blank) break;
+    if (!blank)
+      break;
     end--;
   }
   SomBuf b;
   som_buf_init(&b);
   for (size_t i = start; i < end; i++) {
-    if (i > start) som_buf_putc(&b, '\n');
+    if (i > start)
+      som_buf_putc(&b, '\n');
     som_buf_puts(&b, lines.items[i]);
   }
   som_strlist_free(&lines);
@@ -1790,13 +1838,15 @@ static char *dv_node_text(const DvNode *n) {
 /* ---- tables (DocSpecs specification, List Bodies) ------------------------ */
 
 static void dv_skip_ws(const char *s, size_t *i) {
-  while (s[*i] != '\0' && is_ascii_ws(s[*i])) (*i)++;
+  while (s[*i] != '\0' && is_ascii_ws(s[*i]))
+    (*i)++;
 }
 
 static int dv_ci_word(const char *s, size_t *i, const char *word) {
   size_t k = 0;
   while (word[k] != '\0') {
-    if (to_lower_ascii(s[*i + k]) != to_lower_ascii(word[k])) return 0;
+    if (to_lower_ascii(s[*i + k]) != to_lower_ascii(word[k]))
+      return 0;
     k++;
   }
   *i += k;
@@ -1806,22 +1856,28 @@ static int dv_ci_word(const char *s, size_t *i, const char *word) {
 static int dv_header_rest(const char *s, size_t i, int with_section) {
   dv_skip_ws(s, &i);
   if (with_section) {
-    if (!dv_ci_word(s, &i, "Section")) return 0;
+    if (!dv_ci_word(s, &i, "Section"))
+      return 0;
     dv_skip_ws(s, &i);
-    if (s[i] != '|') return 0;
+    if (s[i] != '|')
+      return 0;
     i++;
     dv_skip_ws(s, &i);
   }
-  if (!dv_ci_word(s, &i, "TomSpecField") && !dv_ci_word(s, &i, "DocSpecsField")) {
+  if (!dv_ci_word(s, &i, "TomSpecField") &&
+      !dv_ci_word(s, &i, "DocSpecsField")) {
     return 0;
   }
   dv_skip_ws(s, &i);
-  if (s[i] != '|') return 0;
+  if (s[i] != '|')
+    return 0;
   i++;
   dv_skip_ws(s, &i);
-  if (!dv_ci_word(s, &i, "Value")) return 0;
+  if (!dv_ci_word(s, &i, "Value"))
+    return 0;
   dv_skip_ws(s, &i);
-  if (s[i] == '|') i++;
+  if (s[i] == '|')
+    i++;
   dv_skip_ws(s, &i);
   return s[i] == '\0';
 }
@@ -1831,7 +1887,8 @@ static int dv_header_rest(const char *s, size_t i, int with_section) {
  * `DocSpecsField` as the field column's other name (SOM §11.4, §11.5);
  * writes whether it names a `Section` column. */
 static int dv_layout_header(const char *line, int *is_section) {
-  if (line[0] != '|') return 0;
+  if (line[0] != '|')
+    return 0;
   if (dv_header_rest(line, 1, 1)) {
     *is_section = 1;
     return 1;
@@ -1846,19 +1903,24 @@ static int dv_layout_header(const char *line, int *is_section) {
 /* `^ {0,3}\|`. */
 static int dv_table_line(const char *line) {
   size_t i = 0;
-  while (i < 3 && line[i] == ' ') i++;
+  while (i < 3 && line[i] == ' ')
+    i++;
   return line[i] == '|';
 }
 
 /* `^:?-+:?$`. */
 static int dv_delimiter_cell(const char *c) {
   size_t n = strlen(c), i = 0;
-  if (n > 0 && c[0] == ':') i++;
+  if (n > 0 && c[0] == ':')
+    i++;
   size_t e = n;
-  if (e > i && c[e - 1] == ':') e--;
-  if (e <= i) return 0;
+  if (e > i && c[e - 1] == ':')
+    e--;
+  if (e <= i)
+    return 0;
   for (size_t k = i; k < e; k++) {
-    if (c[k] != '-') return 0;
+    if (c[k] != '-')
+      return 0;
   }
   return 1;
 }
@@ -1869,8 +1931,10 @@ static void dv_row_cells(const char *line, SomStrList *out) {
   som_strlist_init(out);
   char *t = trim_space(line);
   size_t n = strlen(t), a = 0;
-  if (n > 0 && t[0] == '|') a = 1;
-  if (n > a && t[n - 1] == '|' && !(n >= 2 && t[n - 2] == '\\')) n--;
+  if (n > 0 && t[0] == '|')
+    a = 1;
+  if (n > a && t[n - 1] == '|' && !(n >= 2 && t[n - 2] == '\\'))
+    n--;
   SomBuf b;
   som_buf_init(&b);
   for (size_t i = a; i < n; i++) {
@@ -1905,7 +1969,8 @@ typedef struct {
 
 static void dv_table_free(DvTable *t) {
   som_strlist_free(&t->header);
-  for (size_t i = 0; i < t->rows_len; i++) som_strlist_free(&t->rows[i].cells);
+  for (size_t i = 0; i < t->rows_len; i++)
+    som_strlist_free(&t->rows[i].cells);
   free(t->rows);
 }
 
@@ -1917,7 +1982,8 @@ static void dv_read_table(char *const *lines, size_t len, size_t start,
                           int line_base, const char *section_id,
                           DocSpecsViolationList *v, DvTable *out) {
   size_t end = start + 1;
-  while (end < len && dv_table_line(lines[end])) end++;
+  while (end < len && dv_table_line(lines[end]))
+    end++;
   out->end = end;
   out->rows = NULL;
   out->rows_len = 0;
@@ -1929,29 +1995,32 @@ static void dv_read_table(char *const *lines, size_t len, size_t start,
     dv_row_cells(lines[start + 1], &d);
     ok = 1;
     for (size_t i = 0; i < d.len; i++) {
-      if (!dv_delimiter_cell(d.items[i])) ok = 0;
+      if (!dv_delimiter_cell(d.items[i]))
+        ok = 0;
     }
     dlen = d.len;
     som_strlist_free(&d);
   }
   if (!ok || dlen != out->header.len) {
-    dv_push(v, DOCSPECS_RULE_MALFORMED_BLOCK, line_base + (int)start,
-            som_strdup(ok ? "table whose delimiter row does not match its header"
-                          : "table without its delimiter row"),
-            section_id, "");
+    dv_push(
+        v, DOCSPECS_RULE_MALFORMED_BLOCK, line_base + (int)start,
+        som_strdup(ok ? "table whose delimiter row does not match its header"
+                      : "table without its delimiter row"),
+        section_id, "");
     return;
   }
-  if (end > start + 2) out->rows = calloc(end - start - 2, sizeof(DvRow));
+  if (end > start + 2)
+    out->rows = calloc(end - start - 2, sizeof(DvRow));
   for (size_t i = start + 2; i < end; i++) {
     SomStrList cells;
     dv_row_cells(lines[i], &cells);
     if (cells.len != out->header.len) {
       char *got = dv_itoa((long long)cells.len);
       char *want = dv_itoa((long long)out->header.len);
-      dv_push(v, DOCSPECS_RULE_MALFORMED_BLOCK, line_base + (int)i,
-              vcat("table row with ", got, " cells, the header has ", want,
-                   NULL),
-              section_id, "");
+      dv_push(
+          v, DOCSPECS_RULE_MALFORMED_BLOCK, line_base + (int)i,
+          vcat("table row with ", got, " cells, the header has ", want, NULL),
+          section_id, "");
       free(got);
       free(want);
       som_strlist_free(&cells);
@@ -1982,15 +2051,21 @@ static char *dv_replace_all(const char *s, const char *from, const char *to) {
 static int dv_link_at(const char *s, size_t *i, int no_ws, size_t *ta,
                       size_t *tb) {
   size_t k = *i;
-  if (s[k] != '[') return 0;
+  if (s[k] != '[')
+    return 0;
   size_t a = ++k;
-  while (s[k] != '\0' && s[k] != ']') k++;
-  if (s[k] != ']' || k == a) return 0;
+  while (s[k] != '\0' && s[k] != ']')
+    k++;
+  if (s[k] != ']' || k == a)
+    return 0;
   size_t b = k++;
-  if (s[k] != '(') return 0;
+  if (s[k] != '(')
+    return 0;
   k++;
-  while (s[k] != '\0' && s[k] != ')' && !(no_ws && is_ascii_ws(s[k]))) k++;
-  if (s[k] != ')') return 0;
+  while (s[k] != '\0' && s[k] != ')' && !(no_ws && is_ascii_ws(s[k])))
+    k++;
+  if (s[k] != ')')
+    return 0;
   *ta = a;
   *tb = b;
   *i = k + 1;
@@ -2004,14 +2079,17 @@ static char *dv_cell_value(const char *cell) {
   som_buf_init(&b);
   size_t i = 0, ta, tb;
   for (;;) {
-    if (!dv_link_at(text, &i, 0, &ta, &tb)) break;
-    if (b.len > 0) som_buf_puts(&b, ", ");
+    if (!dv_link_at(text, &i, 0, &ta, &tb))
+      break;
+    if (b.len > 0)
+      som_buf_puts(&b, ", ");
     som_buf_putn(&b, text + ta, tb - ta);
     if (text[i] == '\0') {
       free(text);
       return som_buf_take(&b);
     }
-    if (text[i] != ',' || text[i + 1] != ' ') break;
+    if (text[i] != ',' || text[i + 1] != ' ')
+      break;
     i += 2;
   }
   som_buf_free(&b);
@@ -2020,8 +2098,10 @@ static char *dv_cell_value(const char *cell) {
 
 /* The range [a, b) trimmed. Owned. */
 static char *dv_trimmed_range(const char *a, const char *b) {
-  while (a < b && is_ascii_ws(*a)) a++;
-  while (b > a && is_ascii_ws(b[-1])) b--;
+  while (a < b && is_ascii_ws(*a))
+    a++;
+  while (b > a && is_ascii_ws(b[-1]))
+    b--;
   return som_strdup_n(a, (size_t)(b - a));
 }
 
@@ -2048,27 +2128,30 @@ static char *dv_cell_id(const char *raw) {
   size_t pos = 0;
   for (size_t i = 0; cell[i] != '\0';) {
     const char *at = cell + i;
-    const char *q = strncmp(at, "<a id=\"", 7) == 0 ? strchr(at + 7, '"') : NULL;
+    const char *q =
+        strncmp(at, "<a id=\"", 7) == 0 ? strchr(at + 7, '"') : NULL;
     if (q == NULL || strncmp(q, "\"></a>", 6) != 0) {
       i++;
       continue;
     }
     size_t start = i;
     const char *e = q + 6;
-    while (*e != '\0' && is_ascii_ws(*e)) e++;
+    while (*e != '\0' && is_ascii_ws(*e))
+      e++;
     size_t end = (size_t)(e - cell);
     char *id = som_strdup_n(at + 7, (size_t)(q - at - 7));
     /* rest split on separators: the first and the last part */
     const char *rest = cell + end;
     const char *slash = strchr(rest, '/');
-    char *first = dv_trimmed_range(rest, slash != NULL ? slash : rest + strlen(rest));
+    char *first =
+        dv_trimmed_range(rest, slash != NULL ? slash : rest + strlen(rest));
     const char *last_slash = strrchr(rest, '/');
     char *last = dv_trimmed_range(last_slash != NULL ? last_slash + 1 : rest,
                                   rest + strlen(rest));
-    int own = own_anchor(id, first) ||
-              (start == 0 && own_anchor(id, last));
+    int own = own_anchor(id, first) || (start == 0 && own_anchor(id, last));
     som_buf_putn(&out, cell + pos, start - pos);
-    if (!own) som_buf_putn(&out, cell + start, end - start);
+    if (!own)
+      som_buf_putn(&out, cell + start, end - start);
     pos = end;
     i = end;
     free(id);
@@ -2091,9 +2174,11 @@ static const DocSpecsSectionType *dv_type_named(const DocSpecsSchema *s,
 static int dv_allowed(const DocSpecsSchema *schema,
                       const DocSpecsSectionType *parent,
                       const DocSpecsSectionType *t) {
-  if (parent != NULL) return docspecs_section_type_subsection(parent, t->name) != NULL;
+  if (parent != NULL)
+    return docspecs_section_type_subsection(parent, t->name) != NULL;
   for (size_t i = 0; i < schema->document_sections_len; i++) {
-    if (strcmp(schema->document_sections[i].section_type, t->name) == 0) return 1;
+    if (strcmp(schema->document_sections[i].section_type, t->name) == 0)
+      return 1;
   }
   return 0;
 }
@@ -2101,13 +2186,17 @@ static int dv_allowed(const DocSpecsSchema *schema,
 /* The child of `parent` with `id`, else a virtual one created when the id
  * resolves to a type allowed there; NULL otherwise. */
 static DvNode *dv_table_child(const DocSpecsSchema *schema, DvNode *parent,
-                              const char *id, const DocSpecsSectionType *allowed,
-                              int slots, int line) {
+                              const char *id,
+                              const DocSpecsSectionType *allowed, int slots,
+                              int line) {
   for (size_t i = 0; i < parent->children_len; i++) {
-    if (strcmp(parent->children[i]->id, id) == 0) return parent->children[i];
+    if (strcmp(parent->children[i]->id, id) == 0)
+      return parent->children[i];
   }
-  const DocSpecsSectionType *t = docspecs_schema_resolve_section_type(schema, id);
-  if (t == NULL || !dv_allowed(schema, slots ? NULL : allowed, t)) return NULL;
+  const DocSpecsSectionType *t =
+      docspecs_schema_resolve_section_type(schema, id);
+  if (t == NULL || !dv_allowed(schema, slots ? NULL : allowed, t))
+    return NULL;
   DvNode *created = dv_node_virtual(id, line, NULL);
   dv_node_add_child(parent, created);
   return created;
@@ -2128,14 +2217,17 @@ static DvNode *dv_section_table_target(const DocSpecsSchema *schema,
     const char *e = slash != NULL ? slash : q + strlen(q);
     const char *a = q;
     if (parts.len > 0) {
-      while (a < e && is_ascii_ws(*a)) a++;
+      while (a < e && is_ascii_ws(*a))
+        a++;
     }
     const char *b = e;
     if (slash != NULL) {
-      while (b > a && is_ascii_ws(b[-1])) b--;
+      while (b > a && is_ascii_ws(b[-1]))
+        b--;
     }
     som_strlist_push(&parts, som_strdup_n(a, (size_t)(b - a)));
-    if (slash == NULL) break;
+    if (slash == NULL)
+      break;
     q = slash + 1;
   }
   DvNode *result = NULL;
@@ -2150,7 +2242,8 @@ static DvNode *dv_section_table_target(const DocSpecsSchema *schema,
               ? first->type
               : docspecs_schema_resolve_section_type(schema, parts.items[0]);
       if (list_type != NULL) {
-        result = dv_table_child(schema, first, parts.items[1], list_type, 0, line);
+        result =
+            dv_table_child(schema, first, parts.items[1], list_type, 0, line);
       }
     }
   }
@@ -2185,8 +2278,8 @@ static void dv_expand_section_tables(const DocSpecsValidator *val, DvNode *node,
       int line_no = base + (int)row->index;
       char *cell = dv_cell_id(row->cells.items[0]);
       if (cell[0] != '\0') {
-        target = dv_section_table_target(val->schema, node, cell, allowed,
-                                         line_no);
+        target =
+            dv_section_table_target(val->schema, node, cell, allowed, line_no);
         skip = target == NULL;
         if (target == NULL) {
           dv_push(v, DOCSPECS_RULE_UNKNOWN_SECTION, line_no,
@@ -2221,11 +2314,14 @@ static void dv_expand_section_tables(const DocSpecsValidator *val, DvNode *node,
 /* `^:{3,}\s*(?:\{\.(refs|records)\}|(refs|records))\s*$`. */
 static int dv_list_div_open(const char *line, const char **kind) {
   size_t i = 0;
-  while (line[i] == ':') i++;
-  if (i < 3) return 0;
+  while (line[i] == ':')
+    i++;
+  if (i < 3)
+    return 0;
   dv_skip_ws(line, &i);
   int braced = line[i] == '{' && line[i + 1] == '.';
-  if (braced) i += 2;
+  if (braced)
+    i += 2;
   if (strncmp(line + i, "refs", 4) == 0) {
     *kind = "refs";
     i += 4;
@@ -2236,7 +2332,8 @@ static int dv_list_div_open(const char *line, const char **kind) {
     return 0;
   }
   if (braced) {
-    if (line[i] != '}') return 0;
+    if (line[i] != '}')
+      return 0;
     i++;
   }
   dv_skip_ws(line, &i);
@@ -2246,8 +2343,10 @@ static int dv_list_div_open(const char *line, const char **kind) {
 /* `^:{3,}\s*$`. */
 static int dv_div_close(const char *line) {
   size_t i = 0;
-  while (line[i] == ':') i++;
-  if (i < 3) return 0;
+  while (line[i] == ':')
+    i++;
+  if (i < 3)
+    return 0;
   dv_skip_ws(line, &i);
   return line[i] == '\0';
 }
@@ -2255,16 +2354,16 @@ static int dv_div_close(const char *line) {
 /* The form an item of `item_type` holds its values in: the type's own form,
  * else the form of its one subsection type that has one (`*child_type`).
  * With `one_field`, only forms of exactly one field count. */
-static const DocSpecsFormType *dv_item_form(const DocSpecsSchema *schema,
-                                            const DocSpecsSectionType *item_type,
-                                            int one_field,
-                                            const DocSpecsSectionType **child_type) {
+static const DocSpecsFormType *
+dv_item_form(const DocSpecsSchema *schema, const DocSpecsSectionType *item_type,
+             int one_field, const DocSpecsSectionType **child_type) {
   *child_type = NULL;
   const DocSpecsFormType *own =
       item_type->format[0] != '\0'
           ? docspecs_schema_form_type(schema, item_type->format)
           : NULL;
-  if (own != NULL && (!one_field || own->fields_len == 1)) return own;
+  if (own != NULL && (!one_field || own->fields_len == 1))
+    return own;
   const DocSpecsFormType *found = NULL;
   const DocSpecsSectionType *found_sub = NULL;
   size_t count = 0;
@@ -2281,7 +2380,8 @@ static const DocSpecsFormType *dv_item_form(const DocSpecsSchema *schema,
       found_sub = sub;
     }
   }
-  if (count != 1) return NULL;
+  if (count != 1)
+    return NULL;
   *child_type = found_sub;
   return found;
 }
@@ -2294,7 +2394,8 @@ static DvNode *dv_add_item(DvNode *list, const DocSpecsSectionType *item_type,
                            const char *id, int line) {
   DvNode *item = dv_node_virtual(id, line, item_type);
   dv_node_add_child(list, item);
-  if (child_type == NULL) return item;
+  if (child_type == NULL)
+    return item;
   char *cid = upper_ascii(child_type->name);
   DvNode *child = dv_node_virtual(cid, line, child_type);
   free(cid);
@@ -2310,26 +2411,32 @@ static void dv_refs_items(const DocSpecsSchema *schema, DvNode *node,
                           const DocSpecsSectionType *item_type,
                           char *const *inner, size_t inner_len, int at) {
   const DocSpecsSectionType *child_type = NULL;
-  const DocSpecsFormType *form = dv_item_form(schema, item_type, 1, &child_type);
+  const DocSpecsFormType *form =
+      dv_item_form(schema, item_type, 1, &child_type);
   SomBuf joined;
   som_buf_init(&joined);
   for (size_t k = 0; k < inner_len; k++) {
-    if (k > 0) som_buf_putc(&joined, ' ');
+    if (k > 0)
+      som_buf_putc(&joined, ' ');
     som_buf_puts(&joined, inner[k]);
   }
   char *all = som_buf_take(&joined);
   SomStrList ids;
   som_strlist_init(&ids);
   for (size_t i = 0; all[i] != '\0';) {
-    while (all[i] != '\0' && (all[i] == ',' || is_ascii_ws(all[i]))) i++;
+    while (all[i] != '\0' && (all[i] == ',' || is_ascii_ws(all[i])))
+      i++;
     size_t a = i;
-    while (all[i] != '\0' && all[i] != ',' && !is_ascii_ws(all[i])) i++;
-    if (i == a) continue;
+    while (all[i] != '\0' && all[i] != ',' && !is_ascii_ws(all[i]))
+      i++;
+    if (i == a)
+      continue;
     char *token = som_strdup_n(all + a, i - a);
     char *id = NULL;
     for (size_t k = 0; token[k] != '\0' && id == NULL; k++) {
       size_t at_k = k, ta, tb;
-      if (dv_link_at(token, &at_k, 0, &ta, &tb)) id = som_strdup_n(token + ta, tb - ta);
+      if (dv_link_at(token, &at_k, 0, &ta, &tb))
+        id = som_strdup_n(token + ta, tb - ta);
     }
     som_strlist_push(&ids, id != NULL ? id : som_strdup(token));
     free(token);
@@ -2342,8 +2449,8 @@ static void dv_refs_items(const DocSpecsSchema *schema, DvNode *node,
   for (size_t n = 1; n <= ids.len; n++) {
     char *num = dv_itoa((long long)n);
     char *id = vcat(stem, "-", num, NULL);
-    DvNode *holder = dv_add_item(node, item_type, form != NULL ? child_type : NULL,
-                                 id, at);
+    DvNode *holder =
+        dv_add_item(node, item_type, form != NULL ? child_type : NULL, id, at);
     dv_node_add_value(holder, form != NULL ? form->fields[0].name : "",
                       som_strdup(ids.items[n - 1]), at);
     free(id);
@@ -2365,7 +2472,8 @@ static void dv_record_items(const DocSpecsSchema *schema, DvNode *node,
     char *t = trim_space(inner[start]);
     int empty = t[0] == '\0';
     free(t);
-    if (!empty) break;
+    if (!empty)
+      break;
     start++;
   }
   if (start >= inner_len || !dv_table_line(inner[start])) {
@@ -2405,7 +2513,8 @@ static void dv_record_items(const DocSpecsSchema *schema, DvNode *node,
       char *lower = lower_ascii(label);
       for (size_t f = 0; f < form->fields_len && name == NULL; f++) {
         char *fl = lower_ascii(form->fields[f].name);
-        if (strcmp(fl, lower) == 0) name = form->fields[f].name;
+        if (strcmp(fl, lower) == 0)
+          name = form->fields[f].name;
         free(fl);
       }
       free(lower);
@@ -2428,8 +2537,8 @@ static void dv_record_items(const DocSpecsSchema *schema, DvNode *node,
     const DvRow *row = &table.rows[r];
     int line_no = base + (int)row->index;
     char *id = dv_cell_id(row->cells.items[0]);
-    DvNode *holder = dv_add_item(node, item_type, form != NULL ? child_type : NULL,
-                                 id, line_no);
+    DvNode *holder = dv_add_item(node, item_type,
+                                 form != NULL ? child_type : NULL, id, line_no);
     free(id);
     for (size_t c = 0; c < columns.len; c++) {
       char *value = dv_cell_value(row->cells.items[first_column + c]);
@@ -2454,7 +2563,8 @@ static int dv_blank_line(const char *s) {
 }
 
 static size_t dv_skip_blank(char *const *lines, size_t len, size_t i) {
-  while (i < len && dv_blank_line(lines[i])) i++;
+  while (i < len && dv_blank_line(lines[i]))
+    i++;
   return i;
 }
 
@@ -2471,14 +2581,19 @@ static int dv_linked_paragraph(const char *para) {
  * `derived` block; returns its colon count, 0 for none. */
 static size_t dv_derived_open(const char *line) {
   size_t p = 0;
-  while (p < 3 && line[p] == ' ') p++;
+  while (p < 3 && line[p] == ' ')
+    p++;
   size_t colons = 0;
-  while (line[p + colons] == ':') colons++;
-  if (colons < 3) return 0;
+  while (line[p + colons] == ':')
+    colons++;
+  if (colons < 3)
+    return 0;
   p += colons;
-  while (line[p] == ' ' || line[p] == '\t') p++;
+  while (line[p] == ' ' || line[p] == '\t')
+    p++;
   static const char open[] = "{.derived";
-  if (strncmp(line + p, open, sizeof(open) - 1) != 0) return 0;
+  if (strncmp(line + p, open, sizeof(open) - 1) != 0)
+    return 0;
   char ch = line[p + sizeof(open) - 1];
   return ch == '}' || ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' ||
                  ch == '\f' || ch == '\v'
@@ -2490,12 +2605,16 @@ static size_t dv_derived_open(const char *line) {
  * colons. */
 static int dv_fence_close(const char *line, size_t n) {
   size_t p = 0;
-  while (p < 3 && line[p] == ' ') p++;
+  while (p < 3 && line[p] == ' ')
+    p++;
   size_t colons = 0;
-  while (line[p + colons] == ':') colons++;
-  if (colons < n) return 0;
+  while (line[p + colons] == ':')
+    colons++;
+  if (colons < n)
+    return 0;
   for (const char *q = line + p + colons; *q != '\0'; q++) {
-    if (*q != ' ' && *q != '\t') return 0;
+    if (*q != ' ' && *q != '\t')
+      return 0;
   }
   return 1;
 }
@@ -2507,25 +2626,30 @@ static int dv_fence_close(const char *line, size_t n) {
 static size_t dv_generated_lead(char *const *lines, size_t len) {
   size_t i = dv_skip_blank(lines, len, 0);
   size_t end = i;
-  while (end < len && !dv_blank_line(lines[end])) end++;
+  while (end < len && !dv_blank_line(lines[end]))
+    end++;
   if (end > i) {
     SomBuf b;
     som_buf_init(&b);
     for (size_t k = i; k < end; k++) {
-      if (k > i) som_buf_putc(&b, ' ');
+      if (k > i)
+        som_buf_putc(&b, ' ');
       som_buf_puts(&b, lines[k]);
     }
     char *joined = som_buf_take(&b);
     char *para = trim_space(joined);
-    if (dv_linked_paragraph(para)) i = dv_skip_blank(lines, len, end);
+    if (dv_linked_paragraph(para))
+      i = dv_skip_blank(lines, len, end);
     free(para);
     free(joined);
   }
   size_t n = i < len ? dv_derived_open(lines[i]) : 0;
   if (n > 0) {
     size_t k = i + 1;
-    while (k < len && !dv_fence_close(lines[k], n)) k++;
-    if (k < len) i = dv_skip_blank(lines, len, k + 1);
+    while (k < len && !dv_fence_close(lines[k], n))
+      k++;
+    if (k < len)
+      i = dv_skip_blank(lines, len, k + 1);
   }
   return i;
 }
@@ -2548,7 +2672,8 @@ static char *dv_without_generated_text(const char *text) {
   SomBuf b;
   som_buf_init(&b);
   for (size_t k = lead; k < lines.len; k++) {
-    if (k > lead) som_buf_putc(&b, '\n');
+    if (k > lead)
+      som_buf_putc(&b, '\n');
     som_buf_puts(&b, lines.items[k]);
   }
   som_strlist_free(&lines);
@@ -2569,7 +2694,8 @@ static void dv_expand_list_body(const DocSpecsValidator *val, DvNode *node,
   for (size_t i = 0; i < node->body.len; i++) {
     const char *line = node->body.items[i];
     const char *kind = NULL;
-    if (spec_markdown_fence_in_fence(&fence) || !dv_list_div_open(line, &kind)) {
+    if (spec_markdown_fence_in_fence(&fence) ||
+        !dv_list_div_open(line, &kind)) {
       spec_markdown_fence_feed(&fence, line);
       continue;
     }
@@ -2589,9 +2715,11 @@ static void dv_expand_list_body(const DocSpecsValidator *val, DvNode *node,
     size_t lead = dv_generated_lead(node->body.items, node->body.len);
     int beside_text = 0;
     for (size_t k = lead; k < node->body.len; k++) {
-      if (k >= i && k <= close) continue;
+      if (k >= i && k <= close)
+        continue;
       char *t = trim_space(node->body.items[k]);
-      if (t[0] != '\0') beside_text = 1;
+      if (t[0] != '\0')
+        beside_text = 1;
       free(t);
     }
     int has_items = node->children_len > 0;
@@ -2658,13 +2786,11 @@ static const DocSpecsSectionType *resolve_child(const DocSpecsValidator *val,
   return t;
 }
 
-static void validate_section(const DocSpecsValidator *val,
-                             DvNode *section,
+static void validate_section(const DocSpecsValidator *val, DvNode *section,
                              const DocSpecsSectionType *t,
                              DocSpecsViolationList *v);
 
-static void validate_text(const DocSpecsValidator *val,
-                          DvNode *section,
+static void validate_text(const DocSpecsValidator *val, DvNode *section,
                           const DocSpecsSectionType *t,
                           DocSpecsViolationList *v) {
   if (t->format[0] != '\0') {
@@ -2678,8 +2804,8 @@ static void validate_text(const DocSpecsValidator *val,
   free(raw);
   if (t->text_required && text[0] == '\0') {
     dv_push(v, DOCSPECS_RULE_TEXT_REQUIRED, section->line,
-            som_strdup("section requires body text but has none"),
-            section->id, "");
+            som_strdup("section requires body text but has none"), section->id,
+            "");
     free(text);
     return;
   }
@@ -2721,7 +2847,8 @@ typedef struct {
 
 static int dv_occurrence_cmp(const void *pa, const void *pb) {
   const DvOccurrence *a = pa, *b = pb;
-  if (a->line != b->line) return a->line < b->line ? -1 : 1;
+  if (a->line != b->line)
+    return a->line < b->line ? -1 : 1;
   return a->order < b->order ? -1 : (a->order > b->order ? 1 : 0);
 }
 
@@ -2799,7 +2926,8 @@ static void validate_form(const DocSpecsValidator *val, DvNode *section,
         const char *name = NULL;
         for (size_t fi = 0; fi < nf && name == NULL; fi++) {
           char *fn_lower = lower_ascii(form->fields[fi].name);
-          if (strcmp(fn_lower, label_lower) == 0) name = form->fields[fi].name;
+          if (strcmp(fn_lower, label_lower) == 0)
+            name = form->fields[fi].name;
           free(fn_lower);
         }
         free(label_lower);
@@ -2833,7 +2961,8 @@ static void validate_form(const DocSpecsValidator *val, DvNode *section,
 #undef OCC_PUSH
   /* Source order decides which occurrence is the first; values from a
    * parent's section table stand above the section's own body. */
-  if (occ_len > 1) qsort(occ, occ_len, sizeof(DvOccurrence), dv_occurrence_cmp);
+  if (occ_len > 1)
+    qsort(occ, occ_len, sizeof(DvOccurrence), dv_occurrence_cmp);
 
   const char **values = calloc(nf ? nf : 1, sizeof(char *));
   int *field_line = calloc(nf ? nf : 1, sizeof(int));
@@ -2844,7 +2973,8 @@ static void validate_form(const DocSpecsValidator *val, DvNode *section,
     int idx = -1;
     for (size_t fi = 0; fi < nf && idx < 0; fi++) {
       char *fl = lower_ascii(form->fields[fi].name);
-      if (strcmp(fl, lower) == 0) idx = (int)fi;
+      if (strcmp(fl, lower) == 0)
+        idx = (int)fi;
       free(fl);
     }
     free(lower);
@@ -2855,7 +2985,8 @@ static void validate_form(const DocSpecsValidator *val, DvNode *section,
               section->id, "");
       continue;
     }
-    if (!o->from_label && o->value[0] == '\0') continue;
+    if (!o->from_label && o->value[0] == '\0')
+      continue;
     if (given[idx]) {
       dv_push(v, DOCSPECS_RULE_MALFORMED_BLOCK, o->line,
               vcat("field \"", form->fields[idx].name, "\" given twice", NULL),
@@ -2864,7 +2995,8 @@ static void validate_form(const DocSpecsValidator *val, DvNode *section,
     }
     given[idx] = 1;
     field_line[idx] = o->line;
-    if (o->value[0] != '\0') values[idx] = o->value;
+    if (o->value[0] != '\0')
+      values[idx] = o->value;
   }
 
   for (size_t fi = 0; fi < nf; fi++) {
@@ -2902,8 +3034,7 @@ static void validate_form(const DocSpecsValidator *val, DvNode *section,
   free(occ);
 }
 
-static void validate_format(const DocSpecsValidator *val,
-                            DvNode *section,
+static void validate_format(const DocSpecsValidator *val, DvNode *section,
                             const DocSpecsSectionType *t,
                             DocSpecsViolationList *v) {
   const char *format = t->format;
@@ -2983,8 +3114,7 @@ static void count_map_free(CountMap *m) {
   free(m->counts);
 }
 
-static void validate_section(const DocSpecsValidator *val,
-                             DvNode *section,
+static void validate_section(const DocSpecsValidator *val, DvNode *section,
                              const DocSpecsSectionType *t,
                              DocSpecsViolationList *v) {
   const DocSpecsPatternCheck *pc = t->pattern_check;
@@ -3073,8 +3203,7 @@ static long check_order(DvNode *child, const char *type_name,
                         const char *const *order, size_t order_len,
                         long last_index, DocSpecsViolationList *v) {
   long index = -1;
-  for (size_t i = last_index > 0 ? (size_t)last_index : 0; i < order_len;
-       i++) {
+  for (size_t i = last_index > 0 ? (size_t)last_index : 0; i < order_len; i++) {
     if (order[i] != NULL && strcmp(order[i], type_name) == 0) {
       index = (long)i;
       break;
@@ -3102,8 +3231,7 @@ static long check_order(DvNode *child, const char *type_name,
 }
 
 static void validate_document_sections(const DocSpecsValidator *val,
-                                       DvNode *root,
-                                       DocSpecsViolationList *v) {
+                                       DvNode *root, DocSpecsViolationList *v) {
   CountMap counts;
   count_map_init(&counts);
   size_t slots_len = val->schema->document_sections_len;
@@ -3111,8 +3239,9 @@ static void validate_document_sections(const DocSpecsValidator *val,
       slots_len > 0 ? calloc(slots_len, sizeof(const char *)) : NULL;
   for (size_t si = 0; si < slots_len; si++) {
     const DocSpecsDocumentSection *slot = &val->schema->document_sections[si];
-    order[si] =
-        docspecs_document_section_any_position(slot) ? NULL : slot->section_type;
+    order[si] = docspecs_document_section_any_position(slot)
+                    ? NULL
+                    : slot->section_type;
   }
   long last_index = -1;
   /* A section table in the root's body rebuilds root children first. */
@@ -3215,8 +3344,10 @@ static int field_label_line(const char *line, size_t *label_len) {
                    (line[i] >= '0' && line[i] <= '9') || line[i] == '_')) {
     i++;
   }
-  if (i >= n || line[i] != ':') return 0;
-  if (strchr(line + i + 1, '\r') != NULL) return 0;
+  if (i >= n || line[i] != ':')
+    return 0;
+  if (strchr(line + i + 1, '\r') != NULL)
+    return 0;
   *label_len = i;
   return 1;
 }
@@ -3227,16 +3358,21 @@ static int form_has_label(const DocSpecsFormType *form, const char *label,
                           size_t len) {
   for (size_t f = 0; f < form->fields_len; f++) {
     const char *name = form->fields[f].name;
-    if (strlen(name) != len) continue;
+    if (strlen(name) != len)
+      continue;
     size_t k = 0;
     while (k < len) {
       char a = name[k], b = label[k];
-      if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
-      if (b >= 'A' && b <= 'Z') b = (char)(b - 'A' + 'a');
-      if (a != b) break;
+      if (a >= 'A' && a <= 'Z')
+        a = (char)(a - 'A' + 'a');
+      if (b >= 'A' && b <= 'Z')
+        b = (char)(b - 'A' + 'a');
+      if (a != b)
+        break;
       k++;
     }
-    if (k == len) return 1;
+    if (k == len)
+      return 1;
   }
   return 0;
 }
@@ -3249,7 +3385,8 @@ static void scan_notation_value(const DocSpecsValidator *val,
   SomBuf text;
   som_buf_init(&text);
   for (size_t i = first; i < last; i++) {
-    if (i > first) som_buf_putc(&text, '\n');
+    if (i > first)
+      som_buf_putc(&text, '\n');
     som_buf_puts(&text, section->body_lines.items[i]);
   }
   char *value = som_buf_take(&text);
@@ -3267,8 +3404,8 @@ static void scan_notation_value(const DocSpecsValidator *val,
 }
 
 /* The reading notation of every section's own body: one value per section,
- * and in a TomSpecs rendition (SOM §14) one per form field of a form-formatted section
- * (its preamble included). */
+ * and in a TomSpecs rendition (SOM §14) one per form field of a form-formatted
+ * section (its preamble included). */
 static void validate_notation(const DocSpecsValidator *val,
                               const DocSpecsDocument *doc,
                               DocSpecsViolationList *out) {

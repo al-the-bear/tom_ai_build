@@ -13,8 +13,8 @@
  * level, its numbered item sub-headings one level deeper and their item-element
  * children one level deeper again — the container itself carries no body.
  * Id-less members are **transparent**
- * (mirroring the schema generator , SOM §13): a transparent value member's text or
- * form block is the owner's body region, emitted without a heading and bound
+ * (mirroring the schema generator , SOM §13): a transparent value member's text
+ * or form block is the owner's body region, emitted without a heading and bound
  * at its own path; a transparent section/complex member never heads — its
  * id-bearing descendants hoist to the owner's child level (paths keep the
  * transparent segments).
@@ -27,7 +27,8 @@
  *
  * `spec_markdown_parse` does not mutate any document — it returns staged
  * values keyed exactly like `spec_document_to_json` plus a rejection report
- * (SOM §11.7); `spec_document_apply_markdown_result` applies them as a full overwrite.
+ * (SOM §11.7); `spec_document_apply_markdown_result` applies them as a full
+ * overwrite.
  *
  * C conventions (shared with the rest of the runtime): "" = absent strings;
  * owned `char *` results are freed with `free`; `char **err` out-parameters
@@ -39,7 +40,8 @@
 #include "spec_document.h"
 #include "spec_model.h"
 
-/* Why an imported Markdown block was rejected (SOM §11.7 rejection protocol). */
+/* Why an imported Markdown block was rejected (SOM §11.7 rejection protocol).
+ */
 /* The heading's section id does not resolve against the schema tree at its
  * nesting position. */
 #define SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION "unknownSection"
@@ -78,7 +80,7 @@ typedef struct {
  * `spec_document_to_json` so a caller can merge them into a live document as
  * a full overwrite of the covered scope. */
 typedef struct {
-  DocumentJson staged; /* content / forms / lists staged values */
+  DocumentJson staged;               /* content / forms / lists staged values */
   SpecMarkdownRejection *rejections; /* every rejected block, source order */
   size_t rejections_len;
   size_t rejections_cap;
@@ -188,7 +190,7 @@ typedef struct {
  * heading came from, and a section id alone does not (ids repeat across a
  * document). Owns everything; release with `spec_markdown_rendition_free`. */
 typedef struct {
-  char *markdown;                    /* identical to spec_markdown_export_root */
+  char *markdown; /* identical to spec_markdown_export_root */
   SpecMarkdownHeadingPath *headings; /* ascending by line */
   size_t headings_len;
 } SpecMarkdownRendition;
@@ -198,8 +200,8 @@ typedef struct {
  * only when the set holds that document and its rendition the anchor;
  * otherwise its text stays, plain. `spec_render_document_set` fills them. */
 typedef struct {
-  char *root;      /* the root's section id, else its type (owned) */
-  SomMap anchors;  /* anchor -> "" (a set) */
+  char *root;     /* the root's section id, else its type (owned) */
+  SomMap anchors; /* anchor -> "" (a set) */
 } SpecLinkTargetsEntry;
 
 typedef struct {
@@ -214,8 +216,7 @@ void spec_link_targets_init(SpecLinkTargets *t);
 void spec_link_targets_add(SpecLinkTargets *t, const char *root,
                            const char *anchor);
 /* The anchors of `root`, NULL when the set has no such document. */
-const SomMap *spec_link_targets_get(const SpecLinkTargets *t,
-                                    const char *root);
+const SomMap *spec_link_targets_get(const SpecLinkTargets *t, const char *root);
 /* Whether a link into `root` at `anchor` is written: always when `t` is
  * NULL, else only when `t` holds the root (by section id, then type) and
  * its anchors hold `anchor`. */
@@ -234,26 +235,27 @@ void spec_link_targets_free(SpecLinkTargets *t);
  * the default: no divs, no header, no stem, markers and generated parts
  * written. */
 typedef struct {
-  int heading_divs;            /* sections deeper than level 6 as
-                                * `<div class="heading<N>" …>` lines */
-  const char *readable_header; /* written after the docspec line; borrowed,
-                                * NULL for none */
-  const char *file_stem;       /* a link to another document root names
-                                * `<file_stem>.<root id in lower
-                                * case>.tomspecs.md`; NULL / "": no stem */
+  int heading_divs;             /* sections deeper than level 6 as
+                                 * `<div class="heading<N>" …>` lines */
+  const char *readable_header;  /* written after the docspec line; borrowed,
+                                 * NULL for none */
+  const char *file_stem;        /* a link to another document root names
+                                 * `<file_stem>.<root id in lower
+                                 * case>.tomspecs.md`; NULL / "": no stem */
   const SomMap *document_files; /* the rendition file of a document root,
                                  * keyed by its section id or type (wins over
                                  * the stem); borrowed, NULL for none */
-  const SpecLinkTargets *link_targets; /* the anchors of each document of
-                                 * the set (SpecLinkTargets); NULL writes every
-                                 * link the model implies. Borrowed */
-  int no_linked_markers;       /* leaves the `linked` marker after a markable
-                                * heading out (SOM §11.11); the parser removes
-                                * it either way */
-  int no_generated_parts;      /* leaves the generated parts out (SOM
-                                * §11.12); the parser removes them either way,
-                                * and an empty value under a generated block is
-                                * no missing value */
+  const SpecLinkTargets
+      *link_targets;      /* the anchors of each document of
+                           * the set (SpecLinkTargets); NULL writes every
+                           * link the model implies. Borrowed */
+  int no_linked_markers;  /* leaves the `linked` marker after a markable
+                           * heading out (SOM §11.11); the parser removes
+                           * it either way */
+  int no_generated_parts; /* leaves the generated parts out (SOM
+                           * §11.12); the parser removes them either way,
+                           * and an empty value under a generated block is
+                           * no missing value */
 } SpecMarkdownExportOptions;
 
 /* spec_markdown_export_root_with_map with `options` (NULL: none). */
@@ -265,14 +267,13 @@ int spec_markdown_export_root_with_options(
 int spec_markdown_export_root_with_map(const SpecModel *model,
                                        const SpecDocument *document,
                                        const SpecRoot *root,
-                                       SpecMarkdownRendition *out,
-                                       char **err);
+                                       SpecMarkdownRendition *out, char **err);
 
 /* The document path of the section `line` (1-based) belongs to: the path of
  * the heading on that line, else of the nearest heading above it. NULL for a
  * line before the first heading. Borrowed from `r`. */
-const char *spec_markdown_rendition_path_at_line(
-    const SpecMarkdownRendition *r, int line);
+const char *spec_markdown_rendition_path_at_line(const SpecMarkdownRendition *r,
+                                                 int line);
 
 /* Releases a rendition's markdown and heading map (leaves it empty). */
 void spec_markdown_rendition_free(SpecMarkdownRendition *r);
@@ -299,19 +300,17 @@ char *spec_document_to_markdown(const SpecDocument *document,
 int spec_document_to_markdown_with_map(const SpecDocument *document,
                                        const SpecModel *model,
                                        const char *root_type,
-                                       SpecMarkdownRendition *out,
-                                       char **err);
+                                       SpecMarkdownRendition *out, char **err);
 
 /* Parses `text` into staged values + a rejection report, writing `*out`
  * (initialised by the callee; free with spec_markdown_result_free). The
- * parse never mutates a document — `spec_document_apply_markdown_result` applies the result as a full
- * overwrite (SOM §11.7). */
+ * parse never mutates a document — `spec_document_apply_markdown_result`
+ * applies the result as a full overwrite (SOM §11.7). */
 /* The root `spec_document_to_markdown` exports: `root_type` when given, else
  * the document's single populated root; NULL with `*err` otherwise. */
 const SpecRoot *spec_document_root_to_export(const SpecModel *model,
                                              const SpecDocument *document,
-                                             const char *root_type,
-                                             char **err);
+                                             const char *root_type, char **err);
 
 /* ---- the reading view's lines (SOM §11.1, §11.2) ------------------------- */
 
@@ -353,9 +352,9 @@ void spec_markdown_parse(const SpecModel *model, const char *text,
 /* Applies a parsed Markdown import to `doc` as a **full overwrite** of the
  * roots it covers (SOM §11.7): every value under each of
  * `result->root_prefixes` is removed, then the parsed content, forms, lists
- * (seq, items and stored item ids exactly as staged), headlines, codeSpecs and units
- * are written. Other roots are left as they are. Keys are written as-is (this
- * port has no path normalizer).
+ * (seq, items and stored item ids exactly as staged), headlines, codeSpecs and
+ * units are written. Other roots are left as they are. Keys are written as-is
+ * (this port has no path normalizer).
  *
  * A result with rejections is refused unless `allow_rejections` is non-zero.
  * With it, each rejected block is kept rather than dropped: the result's
@@ -369,8 +368,7 @@ void spec_markdown_parse(const SpecModel *model, const char *text,
  * root, which changes nothing). */
 int spec_document_apply_markdown_result(SpecDocument *doc,
                                         const SpecMarkdownResult *result,
-                                        int allow_rejections,
-                                        char **error_out);
+                                        int allow_rejections, char **error_out);
 
 /* The outcome of `spec_document_from_markdown`: a document holding every
  * value the parse accepted, each rejected block kept in it as a `rejected` div

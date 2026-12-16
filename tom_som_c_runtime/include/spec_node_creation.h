@@ -63,7 +63,8 @@ const char *spec_creation_code_name(SpecCreationCode code);
  * is not a rejection) — lets a conformance replay assert that a table exercises
  * the whole set rather than a convenient subset. */
 #define SPEC_CREATION_ALL_CODES_COUNT 5
-extern const SpecCreationCode SPEC_CREATION_ALL_CODES[SPEC_CREATION_ALL_CODES_COUNT];
+extern const SpecCreationCode
+    SPEC_CREATION_ALL_CODES[SPEC_CREATION_ALL_CODES_COUNT];
 
 /* A rejected node-creation attempt. Owns its strings; initialise with
  * `spec_creation_error_init` and release with `spec_creation_error_free`. */

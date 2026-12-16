@@ -29,8 +29,8 @@ typedef enum { MV_NULL, MV_STR, MV_BOOL, MV_INT } MetaValueKind;
 
 typedef struct {
   MetaValueKind kind;
-  const char *str; /* borrowed; MV_STR only */
-  int boolean;     /* MV_BOOL only */
+  const char *str;   /* borrowed; MV_STR only */
+  int boolean;       /* MV_BOOL only */
   long long integer; /* MV_INT only */
 } MetaValue;
 
@@ -68,8 +68,9 @@ static MetaValue content_type_field(const SomContentTypeMeta *ct,
 
 /* The embedded fields of a content type (SOM §11.3): nil content type or an
  * absent argument → MV_NULL, else the string. */
-static MetaValue content_type_opt(const SomContentTypeMeta *ct,
-                                  const char *(*get)(const SomContentTypeMeta *)) {
+static MetaValue
+content_type_opt(const SomContentTypeMeta *ct,
+                 const char *(*get)(const SomContentTypeMeta *)) {
   if (ct == NULL) {
     return mv_null();
   }
@@ -79,7 +80,9 @@ static MetaValue content_type_opt(const SomContentTypeMeta *ct,
 static const char *ct_media_type(const SomContentTypeMeta *ct) {
   return ct->media_type;
 }
-static const char *ct_schema(const SomContentTypeMeta *ct) { return ct->schema; }
+static const char *ct_schema(const SomContentTypeMeta *ct) {
+  return ct->schema;
+}
 static const char *ct_shape(const SomContentTypeMeta *ct) { return ct->shape; }
 static const char *ct_item_key(const SomContentTypeMeta *ct) {
   return ct->item_key;
@@ -97,14 +100,14 @@ static int mv_eq(MetaValue a, MetaValue b) {
     return 0;
   }
   switch (a.kind) {
-    case MV_NULL:
-      return 1;
-    case MV_STR:
-      return strcmp(a.str, b.str) == 0;
-    case MV_BOOL:
-      return a.boolean == b.boolean;
-    default:
-      return 0;
+  case MV_NULL:
+    return 1;
+  case MV_STR:
+    return strcmp(a.str, b.str) == 0;
+  case MV_BOOL:
+    return a.boolean == b.boolean;
+  default:
+    return 0;
   }
 }
 
@@ -112,14 +115,14 @@ static int mv_eq(MetaValue a, MetaValue b) {
  * bool, the decimal for an int. */
 static char *mv_repr(MetaValue v) {
   switch (v.kind) {
-    case MV_NULL:
-      return som_strdup("null");
-    case MV_STR:
-      return som_strdup(v.str);
-    case MV_BOOL:
-      return som_strdup(v.boolean ? "true" : "false");
-    case MV_INT:
-      return som_format_i64(v.integer);
+  case MV_NULL:
+    return som_strdup("null");
+  case MV_STR:
+    return som_strdup(v.str);
+  case MV_BOOL:
+    return som_strdup(v.boolean ? "true" : "false");
+  case MV_INT:
+    return som_format_i64(v.integer);
   }
   return som_strdup("");
 }
@@ -178,61 +181,61 @@ static void json_write(SomBuf *b, const SomJson *v) {
     return;
   }
   switch (v->type) {
-    case SOM_JSON_NULL:
-      som_buf_puts(b, "null");
-      break;
-    case SOM_JSON_BOOL:
-      som_buf_puts(b, v->as.boolean ? "true" : "false");
-      break;
-    case SOM_JSON_INT:
-      som_buf_puti(b, v->as.integer);
-      break;
-    case SOM_JSON_FLOAT: {
-      /* Integral floats render without a decimal point (Go json.Marshal of a
-       * float64 whole number emits no fraction, e.g. 3, not 3.0). */
-      double r = v->as.real;
-      long long as_int = (long long)r;
-      if ((double)as_int == r) {
-        som_buf_puti(b, as_int);
-      } else {
-        char tmp[64];
-        int n = snprintf(tmp, sizeof(tmp), "%g", r);
-        if (n > 0) {
-          som_buf_putn(b, tmp, (size_t)n);
-        }
+  case SOM_JSON_NULL:
+    som_buf_puts(b, "null");
+    break;
+  case SOM_JSON_BOOL:
+    som_buf_puts(b, v->as.boolean ? "true" : "false");
+    break;
+  case SOM_JSON_INT:
+    som_buf_puti(b, v->as.integer);
+    break;
+  case SOM_JSON_FLOAT: {
+    /* Integral floats render without a decimal point (Go json.Marshal of a
+     * float64 whole number emits no fraction, e.g. 3, not 3.0). */
+    double r = v->as.real;
+    long long as_int = (long long)r;
+    if ((double)as_int == r) {
+      som_buf_puti(b, as_int);
+    } else {
+      char tmp[64];
+      int n = snprintf(tmp, sizeof(tmp), "%g", r);
+      if (n > 0) {
+        som_buf_putn(b, tmp, (size_t)n);
       }
-      break;
     }
-    case SOM_JSON_STR: {
-      char *lit = som_json_encode_str(v->as.str);
-      som_buf_puts(b, lit);
-      free(lit);
-      break;
+    break;
+  }
+  case SOM_JSON_STR: {
+    char *lit = som_json_encode_str(v->as.str);
+    som_buf_puts(b, lit);
+    free(lit);
+    break;
+  }
+  case SOM_JSON_ARRAY:
+    som_buf_putc(b, '[');
+    for (size_t i = 0; i < v->as.array.len; i++) {
+      if (i > 0) {
+        som_buf_putc(b, ',');
+      }
+      json_write(b, v->as.array.items[i]);
     }
-    case SOM_JSON_ARRAY:
-      som_buf_putc(b, '[');
-      for (size_t i = 0; i < v->as.array.len; i++) {
-        if (i > 0) {
-          som_buf_putc(b, ',');
-        }
-        json_write(b, v->as.array.items[i]);
+    som_buf_putc(b, ']');
+    break;
+  case SOM_JSON_OBJECT:
+    som_buf_putc(b, '{');
+    for (size_t i = 0; i < v->as.object.len; i++) {
+      if (i > 0) {
+        som_buf_putc(b, ',');
       }
-      som_buf_putc(b, ']');
-      break;
-    case SOM_JSON_OBJECT:
-      som_buf_putc(b, '{');
-      for (size_t i = 0; i < v->as.object.len; i++) {
-        if (i > 0) {
-          som_buf_putc(b, ',');
-        }
-        char *k = som_json_encode_str(v->as.object.members[i].key);
-        som_buf_puts(b, k);
-        free(k);
-        som_buf_putc(b, ':');
-        json_write(b, v->as.object.members[i].value);
-      }
-      som_buf_putc(b, '}');
-      break;
+      char *k = som_json_encode_str(v->as.object.members[i].key);
+      som_buf_puts(b, k);
+      free(k);
+      som_buf_putc(b, ':');
+      json_write(b, v->as.object.members[i].value);
+    }
+    som_buf_putc(b, '}');
+    break;
   }
 }
 
@@ -365,14 +368,14 @@ static int json_value_eq(const SomJson *a, const SomJson *b) {
     return 0;
   }
   switch (a->type) {
-    case SOM_JSON_NULL:
-      return 1;
-    case SOM_JSON_BOOL:
-      return a->as.boolean == b->as.boolean;
-    case SOM_JSON_STR:
-      return strcmp(a->as.str, b->as.str) == 0;
-    default:
-      return 0;
+  case SOM_JSON_NULL:
+    return 1;
+  case SOM_JSON_BOOL:
+    return a->as.boolean == b->as.boolean;
+  case SOM_JSON_STR:
+    return strcmp(a->as.str, b->as.str) == 0;
+  default:
+    return 0;
   }
 }
 
@@ -381,7 +384,8 @@ static int json_value_eq(const SomJson *a, const SomJson *b) {
 /* Returns 1 when `s` is the empty "no difference" marker. */
 static int is_no_diff(const char *s) { return s[0] == '\0'; }
 
-/* diff(field, va, vb): "" when equal, else `at: field differs — repr != repr`. */
+/* diff(field, va, vb): "" when equal, else `at: field differs — repr != repr`.
+ */
 static char *diff_field(const char *at, const char *field, MetaValue va,
                         MetaValue vb) {
   if (mv_eq(va, vb)) {
@@ -511,8 +515,10 @@ static char *meta_extra_diff(const char *at, const SomMetaExtra *a,
   if (a_len != b_len) {
     const char **an = malloc(a_len * sizeof(char *));
     const char **bn = malloc(b_len * sizeof(char *));
-    for (size_t i = 0; i < a_len; i++) an[i] = a[i].annotation;
-    for (size_t i = 0; i < b_len; i++) bn[i] = b[i].annotation;
+    for (size_t i = 0; i < a_len; i++)
+      an[i] = a[i].annotation;
+    for (size_t i = 0; i < b_len; i++)
+      bn[i] = b[i].annotation;
     char *ra = json_repr_names(an, a_len);
     char *rb = json_repr_names(bn, b_len);
     free(an);
@@ -562,11 +568,12 @@ static char *diff_at(const SomMetaNode *a, const SomMetaNode *b,
 
 /* Runs one field check, freeing an "" result and returning NULL to continue, or
  * returning the owned non-empty diff to stop. */
-#define CHECK(expr)                    \
-  do {                                 \
-    char *d = (expr);                  \
-    if (!is_no_diff(d)) return d;      \
-    free(d);                           \
+#define CHECK(expr)                                                            \
+  do {                                                                         \
+    char *d = (expr);                                                          \
+    if (!is_no_diff(d))                                                        \
+      return d;                                                                \
+    free(d);                                                                   \
   } while (0)
 
 static char *diff_at(const SomMetaNode *a, const SomMetaNode *b,
@@ -580,13 +587,11 @@ static char *diff_at(const SomMetaNode *a, const SomMetaNode *b,
   CHECK(diff_field(at, "sectionIdPattern", mv_str(a->section_id_pattern),
                    mv_str(b->section_id_pattern)));
   CHECK(diff_field(at, "kind", mv_str(a->kind), mv_str(b->kind)));
-  CHECK(diff_field(at, "typeName", mv_str(a->type_name),
-                   mv_str(b->type_name)));
-  CHECK(diff_field(at, "serializationOrder",
-                   opt_int_repr(a->has_serialization_order,
-                                a->serialization_order),
-                   opt_int_repr(b->has_serialization_order,
-                                b->serialization_order)));
+  CHECK(diff_field(at, "typeName", mv_str(a->type_name), mv_str(b->type_name)));
+  CHECK(diff_field(
+      at, "serializationOrder",
+      opt_int_repr(a->has_serialization_order, a->serialization_order),
+      opt_int_repr(b->has_serialization_order, b->serialization_order)));
   CHECK(diff_field(at, "min", opt_int_repr(a->has_min, a->min),
                    opt_int_repr(b->has_min, b->min)));
   CHECK(diff_field(at, "unused", mv_bool(a->unused), mv_bool(b->unused)));
@@ -680,7 +685,9 @@ static char *diff_at(const SomMetaNode *a, const SomMetaNode *b,
     return som_buf_take(&buf);
   }
   if (a_elem) {
-    char *child_at = concat3_at(at, "/", "\xC2\xA7" "element");
+    char *child_at = concat3_at(at, "/",
+                                "\xC2\xA7"
+                                "element");
     char *d = diff_at(a->element_node, b->element_node, child_at);
     free(child_at);
     return d;

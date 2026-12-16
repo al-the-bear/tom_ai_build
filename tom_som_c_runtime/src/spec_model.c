@@ -20,7 +20,8 @@ const char *spec_parse_field_kind(const char *raw) {
   return SPEC_FIELD_KIND_SCALAR;
 }
 
-const SomJson *spec_annotation_argument(const SpecAnnotation *ann, const char *key) {
+const SomJson *spec_annotation_argument(const SpecAnnotation *ann,
+                                        const char *key) {
   return som_json_get(ann->arguments, key);
 }
 
@@ -81,7 +82,8 @@ static char *note_argument(const SpecAnnotation *ann) {
 /* Reads a `SpecKindLink` out of the annotation named `name`, taking the code
  * list from the argument named `list_argument` — `kinds` for `@CodeSpecKind`,
  * `processes` for `@FollowUpKind`. The two annotations differ in that one name
- * only, which is exactly why they are read here rather than at each call site. */
+ * only, which is exactly why they are read here rather than at each call site.
+ */
 static int read_kind_link(const SpecAnnotationList *l, const char *name,
                           const char *list_argument, SpecKindLink *out) {
   const SpecAnnotation *ann = spec_annotations_named(l, name);
@@ -129,7 +131,8 @@ int spec_field_is_expandable(const SpecField *f) {
          strcmp(f->kind, SPEC_FIELD_KIND_COMPLEX) == 0;
 }
 
-const SpecField *spec_class_field_named(const SpecClass *cls, const char *name) {
+const SpecField *spec_class_field_named(const SpecClass *cls,
+                                        const char *name) {
   for (size_t i = 0; i < cls->fields_len; i++) {
     if (strcmp(cls->fields[i].name, name) == 0) {
       return &cls->fields[i];
@@ -305,7 +308,8 @@ static void field_from_json(const SomJson *f, SpecField *out) {
   out->annotations = annotations_from_json(som_json_get(f, "annotations"));
 }
 
-static void class_from_json(const char *name, const SomJson *cls, SpecClass *out) {
+static void class_from_json(const char *name, const SomJson *cls,
+                            SpecClass *out) {
   memset(out, 0, sizeof(*out));
   const char *cname = som_json_str_or(cls, "name");
   out->name = som_strdup(cname[0] != '\0' ? cname : name);
@@ -330,10 +334,10 @@ static void class_from_json(const char *name, const SomJson *cls, SpecClass *out
 
 /* ---- generation stamp ---------------------------------------------------- */
 
-/* The length of `month` in `year`, Gregorian. Used to reject a day that does not
- * exist rather than letting it roll into the next month: some SOM runtimes' date
- * types would turn 31 February into 3 March while others reject it outright — so
- * the grammar rejects it everywhere. */
+/* The length of `month` in `year`, Gregorian. Used to reject a day that does
+ * not exist rather than letting it roll into the next month: some SOM runtimes'
+ * date types would turn 31 February into 3 March while others reject it
+ * outright — so the grammar rejects it everywhere. */
 static long long days_in_month(long long year, long long month) {
   static const long long lengths[] = {31, 28, 31, 30, 31, 30,
                                       31, 31, 30, 31, 30, 31};
@@ -359,7 +363,8 @@ static long long epoch_day(long long year, long long month, long long day) {
 
 static int is_digit(char c) { return c >= '0' && c <= '9'; }
 
-/* Reads `count` decimal digits at `at`, or returns 0 when any is not a digit. */
+/* Reads `count` decimal digits at `at`, or returns 0 when any is not a digit.
+ */
 static int digits_at(const char *b, size_t len, size_t at, size_t count,
                      long long *out) {
   if (at + count > len) {
@@ -404,7 +409,8 @@ int spec_parse_stamp_timestamp(const char *raw, long long *out) {
   long long year, month, day, hour, minute, second;
   if (!digits_at(b, len, 0, 4, &year) || !digits_at(b, len, 5, 2, &month) ||
       !digits_at(b, len, 8, 2, &day) || !digits_at(b, len, 11, 2, &hour) ||
-      !digits_at(b, len, 14, 2, &minute) || !digits_at(b, len, 17, 2, &second)) {
+      !digits_at(b, len, 14, 2, &minute) ||
+      !digits_at(b, len, 17, 2, &second)) {
     return 0;
   }
   if (month < 1 || month > 12 || day < 1 || day > days_in_month(year, month)) {
@@ -585,9 +591,8 @@ static void populate_model(SpecModel *m, const SomJson *root) {
   /* Generation stamp — every key optional. An absent count stays absent rather
    * than defaulting to zero: reading absent as 0 would make every pre-stamp
    * snapshot look like it had been edited down to nothing. */
-  m->has_generated_at =
-      spec_parse_stamp_timestamp(som_json_str_or(root, "generatedAt"),
-                                 &m->generated_at);
+  m->has_generated_at = spec_parse_stamp_timestamp(
+      som_json_str_or(root, "generatedAt"), &m->generated_at);
   m->has_meta_schema_version = som_json_as_i64(
       som_json_get(root, "metaSchemaVersion"), &m->meta_schema_version);
   m->has_class_count =

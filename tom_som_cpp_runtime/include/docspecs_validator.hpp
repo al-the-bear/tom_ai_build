@@ -6,8 +6,8 @@
  *
  *  1. DocSpecsDocument — a schema-free structural parse of a DocSpecs markdown
  *     document into a heading tree (fence-aware, never fails).
- *  2. DocSpecsSchema — loader for `*.docspecs-schema.yaml` files with SOM §14-style
- *     warnings for unsupported keys (never fails on extra keys).
+ *  2. DocSpecsSchema — loader for `*.docspecs-schema.yaml` files with SOM
+ * §14-style warnings for unsupported keys (never fails on extra keys).
  *  3. DocSpecsValidator — never-fail-fast validation of a parsed document
  *     against a schema, emitting DocSpecsViolations whose messages are
  *     golden-identical to the reference implementations.
@@ -18,8 +18,8 @@
  * C++ conventions (shared with the rest of the runtime): "" stands in for the
  * other ports' null strings; optional ints use std::optional; owned trees use
  * value semantics / std::unique_ptr; the one throwing entry point
- * (docspecsSchemaFromYamlText's "must be a YAML map") reports via a `std::string*
- * err` out-param and a false return.
+ * (docspecsSchemaFromYamlText's "must be a YAML map") reports via a
+ * `std::string* err` out-param and a false return.
  */
 #ifndef DOCSPECS_VALIDATOR_HPP
 #define DOCSPECS_VALIDATOR_HPP
@@ -41,7 +41,8 @@ namespace som {
 inline constexpr const char* kDocSpecsRuleUnknownSection = "unknownSection";
 inline constexpr const char* kDocSpecsRuleMissingRequiredSection =
     "missingRequiredSection";
-inline constexpr const char* kDocSpecsRuleIdPatternMismatch = "idPatternMismatch";
+inline constexpr const char* kDocSpecsRuleIdPatternMismatch =
+    "idPatternMismatch";
 inline constexpr const char* kDocSpecsRuleTooFewItems = "tooFewItems";
 inline constexpr const char* kDocSpecsRuleTooManyItems = "tooManyItems";
 inline constexpr const char* kDocSpecsRuleMissingRequiredField =
@@ -57,7 +58,8 @@ inline constexpr const char* kDocSpecsRuleSectionOutOfOrder =
 inline constexpr const char* kDocSpecsRuleDuplicateIdPath = "duplicateIdPath";
 /* The reading notation's findings (DocSpecs specification, RN-10), reported by
  * scanNotation per value: a section's own body, and in a TomSpecs rendition
- * each form field's value apart (SOM §14). The names are NotationFindingCode's. */
+ * each form field's value apart (SOM §14). The names are NotationFindingCode's.
+ */
 inline constexpr const char* kDocSpecsRuleUnclosedDiv = "unclosedDiv";
 inline constexpr const char* kDocSpecsRuleStrayClosingFence =
     "strayClosingFence";
@@ -86,41 +88,29 @@ inline constexpr const char* kDocSpecsRuleUnknownField = "unknownField";
  * against the rules the shared corpus exercises, so a rule added here without a
  * corpus case fails the suite instead of going unnoticed. */
 inline constexpr const char* kDocSpecsAllRules[] = {
-    kDocSpecsRuleUnknownSection,
-    kDocSpecsRuleMissingRequiredSection,
-    kDocSpecsRuleIdPatternMismatch,
-    kDocSpecsRuleTooFewItems,
-    kDocSpecsRuleTooManyItems,
-    kDocSpecsRuleMissingRequiredField,
-    kDocSpecsRuleFieldPatternMismatch,
-    kDocSpecsRuleTextRequired,
-    kDocSpecsRuleTextLengthOut,
-    kDocSpecsRuleFormatMismatch,
-    kDocSpecsRuleMalformedHeading,
-    kDocSpecsRuleSectionOutOfOrder,
-    kDocSpecsRuleDuplicateIdPath,
-    kDocSpecsRuleUnclosedDiv,
-    kDocSpecsRuleStrayClosingFence,
-    kDocSpecsRuleUnclosedSpan,
-    kDocSpecsRuleDivWithoutKind,
-    kDocSpecsRuleUnknownKind,
-    kDocSpecsRuleMarkAcrossNotation,
-    kDocSpecsRuleAnnotationInsideDiv,
-    kDocSpecsRuleDivInsideAnnotation,
-    kDocSpecsRuleRejectedBlock,
-    kDocSpecsRuleMalformedBlock,
-    kDocSpecsRuleUnknownField,
+    kDocSpecsRuleUnknownSection,       kDocSpecsRuleMissingRequiredSection,
+    kDocSpecsRuleIdPatternMismatch,    kDocSpecsRuleTooFewItems,
+    kDocSpecsRuleTooManyItems,         kDocSpecsRuleMissingRequiredField,
+    kDocSpecsRuleFieldPatternMismatch, kDocSpecsRuleTextRequired,
+    kDocSpecsRuleTextLengthOut,        kDocSpecsRuleFormatMismatch,
+    kDocSpecsRuleMalformedHeading,     kDocSpecsRuleSectionOutOfOrder,
+    kDocSpecsRuleDuplicateIdPath,      kDocSpecsRuleUnclosedDiv,
+    kDocSpecsRuleStrayClosingFence,    kDocSpecsRuleUnclosedSpan,
+    kDocSpecsRuleDivWithoutKind,       kDocSpecsRuleUnknownKind,
+    kDocSpecsRuleMarkAcrossNotation,   kDocSpecsRuleAnnotationInsideDiv,
+    kDocSpecsRuleDivInsideAnnotation,  kDocSpecsRuleRejectedBlock,
+    kDocSpecsRuleMalformedBlock,       kDocSpecsRuleUnknownField,
 };
 
 /* ---- violation ----------------------------------------------------------- */
 
 /* One validation finding. `sectionId` / `path` are "" when absent. */
 struct DocSpecsViolation {
-  std::string rule;       // one of the rule literals
+  std::string rule; // one of the rule literals
   int line = 0;
   std::string message;
-  std::string sectionId;  // "" when none
-  std::string path;       // "" when none; validateSpecDocument fills it
+  std::string sectionId; // "" when none
+  std::string path;      // "" when none; validateSpecDocument fills it
 
   /* Renders as `line N: rule [section] (path) — message` (the bracket / paren
    * parts are omitted when empty; the dash is U+2014). */
@@ -131,11 +121,11 @@ struct DocSpecsViolation {
 
 /* One heading-delimited section of a schema-free parse. */
 struct DocSpecsSection {
-  std::string id;     // the headline-comment id, "" for a malformed heading
+  std::string id; // the headline-comment id, "" for a malformed heading
   std::string title;
   int level = 0;
   int line = 0;
-  std::vector<std::string> bodyLines;  // raw body lines between headings
+  std::vector<std::string> bodyLines; // raw body lines between headings
   std::vector<std::unique_ptr<DocSpecsSection>> children;
 
   /* The 1-based line number of the first body line. */
@@ -147,9 +137,9 @@ struct DocSpecsSection {
 
 /* A schema-free structural parse of a DocSpecs markdown document. */
 struct DocSpecsDocument {
-  std::string declaredSchema;  // the `<!-- docspec: … -->` id, "" absent
-  std::vector<std::unique_ptr<DocSpecsSection>> sections;  // top-level (root)
-  std::vector<DocSpecsViolation> violations;  // structural findings from parse
+  std::string declaredSchema; // the `<!-- docspec: … -->` id, "" absent
+  std::vector<std::unique_ptr<DocSpecsSection>> sections; // top-level (root)
+  std::vector<DocSpecsViolation> violations; // structural findings from parse
 
   /* Every section of the tree, depth-first (each section before its
    * children), at every level. Borrowed pointers into `sections`. */
@@ -184,18 +174,20 @@ std::string docspecsIdTransform(const std::string& id);
 
 /* ---- schema -------------------------------------------------------------- */
 
-/* A regex pattern check with an optional custom error message ("" when none). */
+/* A regex pattern check with an optional custom error message ("" when none).
+ */
 struct DocSpecsPatternCheck {
   std::string pattern;
-  std::string errorMessage;  // "" when none
+  std::string errorMessage; // "" when none
 
   /* Reports whether `value` matches the (hand-rolled) pattern. */
   bool matches(const std::string& value) const;
 };
 
-/* Occurrence bounds for one subsection type. `hasMax == false` means infinite. */
+/* Occurrence bounds for one subsection type. `hasMax == false` means infinite.
+ */
 struct DocSpecsSubsectionRule {
-  std::string name;  // the subsection-type key
+  std::string name; // the subsection-type key
   int minCount = 0;
   bool hasMax = false;
   int maxCount = 0;
@@ -206,8 +198,8 @@ struct DocSpecsSectionType {
   std::string name;
   std::string prefix;
   std::optional<DocSpecsPatternCheck> patternCheck;
-  std::vector<DocSpecsSubsectionRule> subsectionTypes;  // file order
-  std::string format;  // "" when none
+  std::vector<DocSpecsSubsectionRule> subsectionTypes; // file order
+  std::string format;                                  // "" when none
   bool textRequired = false;
   bool hasMinTextLength = false;
   int minTextLength = 0;
@@ -224,7 +216,7 @@ struct DocSpecsSectionType {
 struct DocSpecsFormField {
   std::string name;
   bool required = false;
-  std::string description;  // "" when none
+  std::string description; // "" when none
   std::optional<DocSpecsPatternCheck> patternCheck;
 };
 
@@ -239,10 +231,10 @@ struct DocSpecsFormType {
  * order of `document: sections:`) or `any` (anywhere among the root's
  * children; the order check leaves it out). */
 struct DocSpecsDocumentSection {
-  std::string key;          // the slot key
+  std::string key; // the slot key
   std::string sectionType;
   bool optional = false;
-  std::string position = "relative";  // one of kDocSpecsPositions
+  std::string position = "relative"; // one of kDocSpecsPositions
 
   /* Whether the section may stand anywhere among the root's children. */
   bool anyPosition() const { return position == "any"; }
@@ -253,11 +245,11 @@ inline constexpr const char* kDocSpecsPositions[] = {"relative", "any"};
 
 /* A loaded `*.docspecs-schema.yaml` schema. */
 struct DocSpecsSchema {
-  std::string titleFormat;  // "" when absent
-  std::vector<DocSpecsSectionType> sectionTypes;      // file order
+  std::string titleFormat;                       // "" when absent
+  std::vector<DocSpecsSectionType> sectionTypes; // file order
   std::vector<DocSpecsFormType> formTypes;
-  std::vector<DocSpecsDocumentSection> documentSections;  // file order
-  std::vector<std::string> warnings;  // SOM §14 warnings for unsupported keys
+  std::vector<DocSpecsDocumentSection> documentSections; // file order
+  std::vector<std::string> warnings; // SOM §14 warnings for unsupported keys
 
   /* Returns the section type named `name`, or nullptr. */
   const DocSpecsSectionType* sectionTypeByName(const std::string& name) const;
@@ -275,8 +267,8 @@ struct DocSpecsSchema {
 /* Loads a schema from YAML text. Unknown keys warn; a non-map root, or a
  * document section whose `position` is neither `relative` nor `any`, returns
  * std::nullopt (writing a message to `*err` when non-null). */
-std::optional<DocSpecsSchema> docspecsSchemaFromYamlText(const std::string& text,
-                                                         std::string* err);
+std::optional<DocSpecsSchema>
+docspecsSchemaFromYamlText(const std::string& text, std::string* err);
 
 /* `title` without the section's own anchor (*Section Anchors*): a leading
  * `<a id="ID"></a>` whose id is `id` or a qualified `<A>/…/<id>`, with the
@@ -288,12 +280,12 @@ std::string docspecsStripOwnAnchor(const std::string& title,
 
 /* A never-fail-fast validator of a parsed document against a schema. */
 class DocSpecsValidator {
- public:
+public:
   /* Binds a schema to the validator (borrowed; must outlive the validator).
    * `tomSpecs` says the documents are TomSpecs renditions: the reading
-   * notation is then scanned value by value as SOM §14 states (a form field's value apart from
-   * the next), and a div without a class and an unregistered kind are
-   * reported too. */
+   * notation is then scanned value by value as SOM §14 states (a form field's
+   * value apart from the next), and a div without a class and an unregistered
+   * kind are reported too. */
   explicit DocSpecsValidator(const DocSpecsSchema& schema,
                              bool tomSpecs = false)
       : schema_(&schema), tomSpecs_(tomSpecs) {}
@@ -310,7 +302,7 @@ class DocSpecsValidator {
   void validate(const DocSpecsDocument& doc,
                 std::vector<DocSpecsViolation>& out) const;
 
- private:
+private:
   const DocSpecsSchema* schema_;
   bool tomSpecs_ = false;
 };
@@ -322,6 +314,6 @@ class DocSpecsValidator {
 SpecMarkdownResult docspecsBindMarkdown(const SpecModel& model,
                                         const std::string& text);
 
-}  // namespace som
+} // namespace som
 
-#endif  // DOCSPECS_VALIDATOR_HPP
+#endif // DOCSPECS_VALIDATOR_HPP

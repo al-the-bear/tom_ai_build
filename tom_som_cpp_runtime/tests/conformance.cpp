@@ -99,7 +99,7 @@ static som::JsonPtr read_json(const std::string& name) {
 /* ---- Checker ------------------------------------------------------------ */
 
 class Checker {
- public:
+public:
   std::size_t passed = 0;
   std::vector<std::string> failed;
 
@@ -121,7 +121,8 @@ class Checker {
       for (const std::string& f : failed) {
         std::fprintf(stderr, "  - %s\n", f.c_str());
       }
-      std::fprintf(stderr, "FAIL: %zu/%zu checks failed\n", failed.size(), total);
+      std::fprintf(stderr, "FAIL: %zu/%zu checks failed\n", failed.size(),
+                   total);
       return 1;
     }
     std::printf("OK: %zu checks passed\n", total);
@@ -131,7 +132,8 @@ class Checker {
 
 /* ---- helpers ------------------------------------------------------------ */
 
-static std::string byte_diff(const std::string& label, const std::string& actual,
+static std::string byte_diff(const std::string& label,
+                             const std::string& actual,
                              const std::string& expected) {
   if (actual == expected) {
     return "";
@@ -139,20 +141,25 @@ static std::string byte_diff(const std::string& label, const std::string& actual
   std::size_t ai = 0, ei = 0, line = 1;
   while (true) {
     std::size_t as = ai, es = ei;
-    while (ai < actual.size() && actual[ai] != '\n') ai++;
-    while (ei < expected.size() && expected[ei] != '\n') ei++;
+    while (ai < actual.size() && actual[ai] != '\n')
+      ai++;
+    while (ei < expected.size() && expected[ei] != '\n')
+      ei++;
     std::size_t alen = ai - as, elen = ei - es;
     if (alen != elen || actual.compare(as, alen, expected, es, elen) != 0) {
       std::string got = actual.substr(as, alen);
       std::string want = expected.substr(es, elen);
-      return label + ": first diff at line " + std::to_string(line) + ": got \"" +
-             got + "\" want \"" + want + "\"";
+      return label + ": first diff at line " + std::to_string(line) +
+             ": got \"" + got + "\" want \"" + want + "\"";
     }
     bool aEnd = ai >= actual.size();
     bool eEnd = ei >= expected.size();
-    if (aEnd && eEnd) break;
-    if (ai < actual.size() && actual[ai] == '\n') ai++;
-    if (ei < expected.size() && expected[ei] == '\n') ei++;
+    if (aEnd && eEnd)
+      break;
+    if (ai < actual.size() && actual[ai] == '\n')
+      ai++;
+    if (ei < expected.size() && expected[ei] == '\n')
+      ei++;
     line++;
   }
   return label + ": differ (len got " + std::to_string(actual.size()) +
@@ -187,16 +194,18 @@ static void test_model_meta(Checker& c, const som::SpecModel& model) {
   const som::SpecClass* demo = model.classNamed("Demo");
   c.check("model.Demo.found", demo != nullptr, "");
   if (demo != nullptr) {
-    const char* want[] = {"title", "summary",  "priority", "count",
-                          "ratio", "score",    "details",  "items",
-                          "refs",  "cards",    "meta",     "control",
-                          "notes", "mixed",    "registry", "deliverables"};
+    const char* want[] = {"title", "summary", "priority", "count",
+                          "ratio", "score",   "details",  "items",
+                          "refs",  "cards",   "meta",     "control",
+                          "notes", "mixed",   "registry", "deliverables"};
     bool ok = demo->fields.size() == 16;
     std::string names;
     for (std::size_t i = 0; i < demo->fields.size(); i++) {
-      if (i > 0) names.push_back(',');
+      if (i > 0)
+        names.push_back(',');
       names += demo->fields[i].name;
-      if (ok && i < 16 && demo->fields[i].name != want[i]) ok = false;
+      if (ok && i < 16 && demo->fields[i].name != want[i])
+        ok = false;
     }
     c.check("model.Demo.fields", ok, names);
   }
@@ -217,9 +226,8 @@ static void test_stamp(Checker& c, const som::SpecModel& model) {
   c.check("stamp.meta.generatedAt", model.generatedAt == 1784534400LL, "");
   c.check("stamp.meta.metaSchemaVersion", model.metaSchemaVersion == 1, "");
   c.check("stamp.meta.classCount",
-          model.classCount ==
-              std::optional<long long>(
-                  static_cast<long long>(model.classesSize())),
+          model.classCount == std::optional<long long>(
+                                  static_cast<long long>(model.classesSize())),
           "");
   c.check("stamp.meta.rootCount",
           model.rootCount == std::optional<long long>(
@@ -245,9 +253,11 @@ static void test_stamp(Checker& c, const som::SpecModel& model) {
     const std::string prefix = "stamp[" + name + "].";
 
     c.check(prefix + "generatedAt",
-            loaded->generatedAt == opt_i64(want, "generatedAtEpochSeconds"), "");
+            loaded->generatedAt == opt_i64(want, "generatedAtEpochSeconds"),
+            "");
     c.check(prefix + "metaSchemaVersion",
-            loaded->metaSchemaVersion == opt_i64(want, "metaSchemaVersion"), "");
+            loaded->metaSchemaVersion == opt_i64(want, "metaSchemaVersion"),
+            "");
     c.check(prefix + "classCount",
             loaded->classCount == opt_i64(want, "classCount"), "");
     c.check(prefix + "rootCount",
@@ -256,14 +266,12 @@ static void test_stamp(Checker& c, const som::SpecModel& model) {
             loaded->containerRoot == som::jsonStrOr(want, "containerRoot"),
             loaded->containerRoot);
     c.check(prefix + "actualClassCount",
-            std::optional<long long>(
-                static_cast<long long>(loaded->classesSize())) ==
-                opt_i64(want, "actualClassCount"),
+            std::optional<long long>(static_cast<long long>(
+                loaded->classesSize())) == opt_i64(want, "actualClassCount"),
             "");
     c.check(prefix + "actualRootCount",
-            std::optional<long long>(
-                static_cast<long long>(loaded->roots.size())) ==
-                opt_i64(want, "actualRootCount"),
+            std::optional<long long>(static_cast<long long>(
+                loaded->roots.size())) == opt_i64(want, "actualRootCount"),
             "");
 
     som::JsonRef wc = som::jsonGet(kase, "check");
@@ -293,7 +301,8 @@ static void test_stamp(Checker& c, const som::SpecModel& model) {
     }
     std::string joined;
     for (std::size_t w = 0; w < gotWarnings.size(); w++) {
-      if (w > 0) joined += " | ";
+      if (w > 0)
+        joined += " | ";
       joined += gotWarnings[w];
     }
     c.check(prefix + "warnings", gotWarnings == wantWarnings, joined);
@@ -303,25 +312,27 @@ static void test_stamp(Checker& c, const som::SpecModel& model) {
 /* Maps a corpus token — spelled as the Dart constant name — to the C++ port's
  * own spelling (which happens to coincide, the enum being lowerCamel). */
 static som::SomEditability editability_token(const std::string& token) {
-  if (token == "editable") return som::SomEditability::editable;
+  if (token == "editable")
+    return som::SomEditability::editable;
   if (token == "readOnlyCrossMajor") {
     return som::SomEditability::readOnlyCrossMajor;
   }
   if (token == "rejectedNewerMinor") {
     return som::SomEditability::rejectedNewerMinor;
   }
-  if (token == "invalidVersion") return som::SomEditability::invalidVersion;
+  if (token == "invalidVersion")
+    return som::SomEditability::invalidVersion;
   std::fprintf(stderr, "unknown editability token: %s\n", token.c_str());
   std::exit(2);
 }
 
-/* The SOM §4.2/§21 version check. The classifier and the check are one rule seen
- * twice — `rejects` is just "the classification is not editable" — so asserting
- * both is what makes a port that classifies right and refuses wrong fail. The
- * message is pinned because `invalidVersion` is one outcome with two causes, and
- * the message is where they separate. The corpus spells "no stamp" and "no
- * refusal" as JSON null; `jsonStrOr` maps both to "" — for the stamp that is
- * exactly the CS4-D2 sentinel this port's signature uses. */
+/* The SOM §4.2/§21 version check. The classifier and the check are one rule
+ * seen twice — `rejects` is just "the classification is not editable" — so
+ * asserting both is what makes a port that classifies right and refuses wrong
+ * fail. The message is pinned because `invalidVersion` is one outcome with two
+ * causes, and the message is where they separate. The corpus spells "no stamp"
+ * and "no refusal" as JSON null; `jsonStrOr` maps both to "" — for the stamp
+ * that is exactly the CS4-D2 sentinel this port's signature uses. */
 static void test_editability(Checker& c) {
   som::JsonPtr table = read_json("editability_cases.json");
   som::JsonRef cases = som::jsonGet(table, "cases");
@@ -333,7 +344,8 @@ static void test_editability(Checker& c) {
     std::string documentVersion = som::jsonStrOr(kase, "documentVersion");
     const std::string prefix = "editability[" + name + "].";
 
-    som::SomEditability want = editability_token(som::jsonStrOr(kase, "editability"));
+    som::SomEditability want =
+        editability_token(som::jsonStrOr(kase, "editability"));
     c.check(prefix + "classification",
             som::somEditabilityFor(generated, documentVersion) == want, "");
 
@@ -347,7 +359,8 @@ static void test_editability(Checker& c) {
             !raised.empty() == som::jsonBoolOr(kase, "rejects"), raised);
     c.check(prefix + "message", raised == som::jsonStrOr(kase, "message"),
             raised);
-    // A JSON null ("may not be written") reads as "" here, nullopt from the port.
+    // A JSON null ("may not be written") reads as "" here, nullopt from the
+    // port.
     std::optional<std::string> stamp =
         som::somWriteStamp(generated, documentVersion, false);
     c.check(prefix + "writeStamp",
@@ -386,7 +399,8 @@ static void test_yaml_encode(Checker& c, const som::SomMetaTree& tree) {
           byte_diff("yaml.encode", *actual, expected));
 }
 
-static void test_yaml_decode_round_trip(Checker& c, const som::SomMetaTree& tree) {
+static void test_yaml_decode_round_trip(Checker& c,
+                                        const som::SomMetaTree& tree) {
   std::string expected = read_corpus("expected.tomspecs.yaml");
   som::SpecYamlContents contents;
   std::string err;
@@ -408,12 +422,13 @@ static void test_yaml_decode_round_trip(Checker& c, const som::SomMetaTree& tree
     c.check("yaml.decode.memory", got == want, "got " + got + " want " + want);
   }
 
-  std::string stamp =
-      contents.modelVersion.empty() ? std::string(MODEL_VERSION) : contents.modelVersion;
+  std::string stamp = contents.modelVersion.empty() ? std::string(MODEL_VERSION)
+                                                    : contents.modelVersion;
   std::string err2;
   auto actual = som::encodeYaml(contents.document, tree, stamp, &err2);
   if (!actual.has_value()) {
-    c.check("yaml.decode.reencode", false, err2.empty() ? "(no message)" : err2);
+    c.check("yaml.decode.reencode", false,
+            err2.empty() ? "(no message)" : err2);
     return;
   }
   c.check("yaml.decode.reencode", *actual == expected,
@@ -433,36 +448,40 @@ static std::string typed_review(const som::Json& v) {
     return "{\"type\":\"" + type + "\",\"value\":" + value + "}";
   };
   switch (v.type) {
-    case som::JsonType::Null:
-      return "{\"type\":\"null\"}";
-    case som::JsonType::Bool:
-      return tagged("bool", v.boolean ? "true" : "false");
-    case som::JsonType::Int:
-      return tagged("int", som::jsonEncodeStr(std::to_string(v.integer)));
-    case som::JsonType::Float:
-      return tagged("float", som::jsonEncodeStr(som::specYamlFormatYamlFloat(v.real)));
-    case som::JsonType::Str:
-      return tagged("string", som::jsonEncodeStr(v.str));
-    case som::JsonType::Array: {
-      std::string out = "[";
-      for (std::size_t i = 0; i < v.array.size(); i++) {
-        if (i > 0) out += ",";
-        out += typed_review(*v.array[i]);
-      }
-      return tagged("list", out + "]");
+  case som::JsonType::Null:
+    return "{\"type\":\"null\"}";
+  case som::JsonType::Bool:
+    return tagged("bool", v.boolean ? "true" : "false");
+  case som::JsonType::Int:
+    return tagged("int", som::jsonEncodeStr(std::to_string(v.integer)));
+  case som::JsonType::Float:
+    return tagged("float",
+                  som::jsonEncodeStr(som::specYamlFormatYamlFloat(v.real)));
+  case som::JsonType::Str:
+    return tagged("string", som::jsonEncodeStr(v.str));
+  case som::JsonType::Array: {
+    std::string out = "[";
+    for (std::size_t i = 0; i < v.array.size(); i++) {
+      if (i > 0)
+        out += ",";
+      out += typed_review(*v.array[i]);
     }
-    case som::JsonType::Object: {
-      auto members = v.object;
-      std::stable_sort(members.begin(), members.end(),
-                       [](const auto& a, const auto& b) { return a.first < b.first; });
-      std::string out = "[";
-      for (std::size_t i = 0; i < members.size(); i++) {
-        if (i > 0) out += ",";
-        out += "[" + som::jsonEncodeStr(members[i].first) + "," +
-               typed_review(*members[i].second) + "]";
-      }
-      return tagged("map", out + "]");
+    return tagged("list", out + "]");
+  }
+  case som::JsonType::Object: {
+    auto members = v.object;
+    std::stable_sort(
+        members.begin(), members.end(),
+        [](const auto& a, const auto& b) { return a.first < b.first; });
+    std::string out = "[";
+    for (std::size_t i = 0; i < members.size(); i++) {
+      if (i > 0)
+        out += ",";
+      out += "[" + som::jsonEncodeStr(members[i].first) + "," +
+             typed_review(*members[i].second) + "]";
     }
+    return tagged("map", out + "]");
+  }
   }
   return "{\"type\":\"null\"}";
 }
@@ -488,9 +507,9 @@ static void test_yaml_review(Checker& c, const som::SpecModel& model,
     som::JsonRef expect = som::jsonGet(kase, "expect");
     if (op == "roundTrip") {
       std::string err2;
-      auto actual = som::encodeYaml(contents.document, tree,
-                                    contents.modelVersion, &err2,
-                                    contents.review.get());
+      auto actual =
+          som::encodeYaml(contents.document, tree, contents.modelVersion, &err2,
+                          contents.review.get());
       if (!actual.has_value()) {
         c.check(name, false, err2.empty() ? "(no message)" : err2);
         continue;
@@ -525,9 +544,10 @@ static void test_yaml_review(Checker& c, const som::SpecModel& model,
     } else if (op == "typedReview") {
       // The typed reading a host gets (specYamlTypedReview), in the corpus's
       // tagged form.
-      std::string got = contents.review != nullptr
-                            ? typed_review(*som::specYamlTypedReview(*contents.review))
-                            : std::string("{\"type\":\"null\"}");
+      std::string got =
+          contents.review != nullptr
+              ? typed_review(*som::specYamlTypedReview(*contents.review))
+              : std::string("{\"type\":\"null\"}");
       std::string g = json_text_canon(got);
       std::string w = json_canon(expect);
       c.check(name, g == w, "got " + g + " want " + w);
@@ -555,7 +575,8 @@ static void test_markdown_export(Checker& c, const som::SpecModel& model) {
 static std::string rej_str(const som::SpecMarkdownResult& r) {
   std::string b;
   for (std::size_t i = 0; i < r.rejections.size(); i++) {
-    if (i > 0) b += "; ";
+    if (i > 0)
+      b += "; ";
     b += r.rejections[i].display();
   }
   return b;
@@ -582,7 +603,8 @@ static void test_markdown_round_trip(Checker& c, const som::SpecModel& model) {
 /* Markdown/YAML convergence: parsing either golden (`expected.tables.md`, the
  * reading view's tables, and `expected.tomspecs.md`, the `Field:` lines) and
  * applying it must reproduce `state.json` (the YAML-route memory) exactly. */
-static void test_markdown_memory_landing(Checker& c, const som::SpecModel& model) {
+static void test_markdown_memory_landing(Checker& c,
+                                         const som::SpecModel& model) {
   som::JsonPtr sj = read_json("state.json");
   som::DocumentJson canonical = som::documentJsonFromJson(sj);
   std::string want = som::documentJsonToCanonicalJson(canonical);
@@ -605,9 +627,10 @@ static void test_markdown_memory_landing(Checker& c, const som::SpecModel& model
  * asserts both halves together — the full `(line, reason, anchor, message)`
  * report *and* the document that still landed. A port that drops an unplaceable
  * block fails the first; one that reports it and abandons the rest of the parse
- * fails the second. The corpus spells "no anchor" as JSON null; `jsonStrOr` maps
- * that to "", which is exactly this port's no-anchor sentinel. */
-static void test_markdown_import_rejections(Checker& c, const som::SpecModel& model) {
+ * fails the second. The corpus spells "no anchor" as JSON null; `jsonStrOr`
+ * maps that to "", which is exactly this port's no-anchor sentinel. */
+static void test_markdown_import_rejections(Checker& c,
+                                            const som::SpecModel& model) {
   som::JsonPtr table = read_json("markdown_import_cases.json");
   som::JsonRef cases = som::jsonGet(table, "cases");
   std::size_t n = som::jsonArrayLen(cases);
@@ -669,7 +692,8 @@ static void test_markdown_import_rejections(Checker& c, const som::SpecModel& mo
                   {"units", &result.document().units}};
     for (const auto& [key, gotMap] : maps) {
       som::JsonRef wantMap = som::jsonGet(kase, key);
-      if (!wantMap) continue;
+      if (!wantMap)
+        continue;
       bool same = wantMap->type == som::JsonType::Object &&
                   wantMap->object.size() == gotMap->size();
       for (std::size_t k = 0; same && k < wantMap->object.size(); k++) {
@@ -680,7 +704,8 @@ static void test_markdown_import_rejections(Checker& c, const som::SpecModel& mo
       }
       std::string rendered = "{";
       for (const auto& [k, v] : *gotMap) {
-        if (rendered.size() > 1) rendered += ",";
+        if (rendered.size() > 1)
+          rendered += ",";
         rendered += som::jsonEncodeStr(k) + ":" + som::jsonEncodeStr(v);
       }
       rendered += "}";
@@ -721,8 +746,8 @@ static void test_markdown_apply(Checker& c, const som::SpecModel& model) {
       rejectionCount = imported.rejections().size();
       landed = imported.document.toJson();
     } else {
-      som::SpecDocument document = doc_from_state(
-          som::documentJsonFromJson(som::jsonGet(kase, "base")));
+      som::SpecDocument document =
+          doc_from_state(som::documentJsonFromJson(som::jsonGet(kase, "base")));
       som::SpecMarkdownResult parsed = som::markdownParse(model, markdown);
       rejectionCount = parsed.rejections.size();
       try {
@@ -740,15 +765,18 @@ static void test_markdown_apply(Checker& c, const som::SpecModel& model) {
           bool first = true;
           for (const auto& v :
                som::validateSpecDocument(model, document, *schema, "Demo")) {
-            if (v.rule != som::kDocSpecsRuleRejectedBlock) continue;
-            if (!first) got += ",";
+            if (v.rule != som::kDocSpecsRuleRejectedBlock)
+              continue;
+            if (!first)
+              got += ",";
             first = false;
             got += "{\"line\":" + std::to_string(v.line) +
                    ",\"path\":" + som::jsonEncodeStr(v.path) + "}";
           }
         }
         got += "]";
-        som::JsonRef want = som::jsonGet(som::jsonGet(kase, "expect"), "rejectedBlocks");
+        som::JsonRef want =
+            som::jsonGet(som::jsonGet(kase, "expect"), "rejectedBlocks");
         std::string perr;
         som::JsonPtr gotJson = som::jsonParse(got, &perr);
         c.check(tag + ".rejectedBlocks",
@@ -789,7 +817,8 @@ static void test_reflection(Checker& c, const som::SpecModel& model) {
       continue;
     }
     if (!ok) {
-      c.check("reflect[" + path + "].some", false, "expected resolution, got nil");
+      c.check("reflect[" + path + "].some", false,
+              "expected resolution, got nil");
       continue;
     }
 
@@ -807,8 +836,8 @@ static void test_reflection(Checker& c, const som::SpecModel& model) {
         res->targetClass != nullptr ? res->targetClass->name : "";
     const std::string* want_target =
         som::jsonAsStr(som::jsonGet(cc, "targetClass"));
-    bool target_eq = (want_target == nullptr) ? target.empty()
-                                              : (target == *want_target);
+    bool target_eq =
+        (want_target == nullptr) ? target.empty() : (target == *want_target);
     c.check("reflect[" + path + "].target", target_eq, target);
 
     c.check("reflect[" + path + "].leaf",
@@ -822,13 +851,15 @@ static void test_validation(Checker& c, const som::SpecModel& model) {
   for (std::size_t i = 0; i < n; i++) {
     som::JsonRef cc = som::jsonArrayAt(cases, i);
     std::string name = som::jsonStrOr(cc, "name");
-    som::DocumentJson state = som::documentJsonFromJson(som::jsonGet(cc, "state"));
+    som::DocumentJson state =
+        som::documentJsonFromJson(som::jsonGet(cc, "state"));
     som::SpecDocument doc = doc_from_state(state);
     auto errs = som::validateDocument(model, doc);
 
     std::string got_s;
     for (std::size_t e = 0; e < errs.size(); e++) {
-      if (e > 0) got_s.push_back('|');
+      if (e > 0)
+        got_s.push_back('|');
       got_s += errs[e].path;
       got_s.push_back(':');
       got_s += errs[e].code;
@@ -839,7 +870,8 @@ static void test_validation(Checker& c, const som::SpecModel& model) {
     std::size_t wlen = som::jsonArrayLen(warr);
     for (std::size_t e = 0; e < wlen; e++) {
       som::JsonRef we = som::jsonArrayAt(warr, e);
-      if (e > 0) want_s.push_back('|');
+      if (e > 0)
+        want_s.push_back('|');
       want_s += som::jsonStrOr(we, "path");
       want_s.push_back(':');
       want_s += som::jsonStrOr(we, "code");
@@ -892,16 +924,19 @@ static void test_operations(Checker& c) {
           doc.listItems(som::jsonStrOr(op, "listPath"));
       std::string got_s;
       for (std::size_t k = 0; k < got.size(); k++) {
-        if (k > 0) got_s.push_back(',');
+        if (k > 0)
+          got_s.push_back(',');
         got_s += got[k];
       }
       som::JsonRef arr = som::jsonGet(op, "expect");
       std::string want_s;
       std::size_t alen = som::jsonArrayLen(arr);
       for (std::size_t k = 0; k < alen; k++) {
-        if (k > 0) want_s.push_back(',');
+        if (k > 0)
+          want_s.push_back(',');
         const std::string* s = som::jsonAsStr(som::jsonArrayAt(arr, k));
-        if (s != nullptr) want_s += *s;
+        if (s != nullptr)
+          want_s += *s;
       }
       c.check(tag, got_s == want_s, got_s);
     } else if (op_name == "listItemCount") {
@@ -914,7 +949,8 @@ static void test_operations(Checker& c) {
       c.check(tag, doc.hasValuesUnder(som::jsonStrOr(op, "prefix")) == exp, "");
     } else if (op_name == "removeListItem") {
       bool exp = som::jsonBoolOr(op, "expect");
-      c.check(tag, doc.removeListItem(som::jsonStrOr(op, "itemPath")) == exp, "");
+      c.check(tag, doc.removeListItem(som::jsonStrOr(op, "itemPath")) == exp,
+              "");
     } else if (op_name == "setHeadline") {
       doc.setHeadline(som::jsonStrOr(op, "path"), som::jsonStrOr(op, "value"));
     } else if (op_name == "headline") {
@@ -948,16 +984,16 @@ static som::SomValue json_value(const som::JsonRef& v) {
     return som::SomValue::null();
   }
   switch (v->type) {
-    case som::JsonType::Bool:
-      return som::SomValue::ofBool(v->boolean);
-    case som::JsonType::Int:
-      return som::SomValue::ofInt(v->integer);
-    case som::JsonType::Float:
-      return som::SomValue::ofDouble(v->real);
-    case som::JsonType::Str:
-      return som::SomValue::ofString(v->str);
-    default:
-      return som::SomValue::null();
+  case som::JsonType::Bool:
+    return som::SomValue::ofBool(v->boolean);
+  case som::JsonType::Int:
+    return som::SomValue::ofInt(v->integer);
+  case som::JsonType::Float:
+    return som::SomValue::ofDouble(v->real);
+  case som::JsonType::Str:
+    return som::SomValue::ofString(v->str);
+  default:
+    return som::SomValue::null();
   }
 }
 
@@ -980,8 +1016,8 @@ static void expect_throws(Checker& c, const std::string& tag, Fn fn) {
  * value/form-field round-trips through the shared boundary helpers, enum domain
  * validation, and structural create/clear ops.
  *
- * The corpus script is stateful and ordered: one document, each step building on
- * the last, so every language replays the identical sequence. */
+ * The corpus script is stateful and ordered: one document, each step building
+ * on the last, so every language replays the identical sequence. */
 static void test_editor(Checker& c, const som::SpecModel& model) {
   som::SpecDocument doc;
   som::SpecEditor ed(doc, model);
@@ -1132,7 +1168,8 @@ static std::vector<std::string> json_str_list(const som::JsonRef& arr) {
 static std::string join(const std::vector<std::string>& v) {
   std::string s;
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) s.push_back(',');
+    if (i > 0)
+      s.push_back(',');
     s += v[i];
   }
   return s;
@@ -1165,7 +1202,8 @@ static void test_section_id(Checker& c) {
     std::string pattern = som::jsonStrOr(tc, "pattern");
     long long month = som::jsonAsI64(som::jsonGet(tc, "month")).value_or(0);
     long long day = som::jsonAsI64(som::jsonGet(tc, "day")).value_or(0);
-    std::vector<std::string> existing = json_str_list(som::jsonGet(tc, "existing"));
+    std::vector<std::string> existing =
+        json_str_list(som::jsonGet(tc, "existing"));
     std::string expect = som::jsonStrOr(tc, "expect");
     std::string got =
         som::specGenerateListItemSectionId(pattern, month, day, existing);
@@ -1206,7 +1244,8 @@ static void test_section_id(Checker& c) {
       c.check(tag, got == exp, join(got));
     } else if (op == "removeListItem") {
       bool exp = som::jsonBoolOr(s, "expect");
-      c.check(tag, doc.removeListItem(som::jsonStrOr(s, "itemPath")) == exp, "");
+      c.check(tag, doc.removeListItem(som::jsonStrOr(s, "itemPath")) == exp,
+              "");
     } else if (op == "override") {
       bool okv = true;
       try {
@@ -1260,24 +1299,25 @@ static void test_section_id(Checker& c) {
       std::string p;
       if (op == "add") {
         p = sectionId != nullptr ? list.addWithId(*sectionId)
-            : month.has_value() ? list.addOn(*month, day.value_or(0))
-                                : list.add();
+            : month.has_value()  ? list.addOn(*month, day.value_or(0))
+                                 : list.add();
       } else {
         std::string content = som::jsonStrOr(s, "content");
-        p = sectionId != nullptr
-                ? list.addContentWithId(content, *sectionId)
+        p = sectionId != nullptr ? list.addContentWithId(content, *sectionId)
             : month.has_value()
                 ? list.addContentOn(content, *month, day.value_or(0))
                 : list.addContent(content);
       }
       const std::string* leaf = listDoc.contentOpt(som::joinPath(p, "content"));
-      got += "\"path\":" + som::jsonEncodeStr(p) + ",\"content\":" +
-             (leaf == nullptr ? std::string("null") : som::jsonEncodeStr(*leaf));
+      got +=
+          "\"path\":" + som::jsonEncodeStr(p) + ",\"content\":" +
+          (leaf == nullptr ? std::string("null") : som::jsonEncodeStr(*leaf));
     } catch (const som::SomSectionIdError& e) {
       got += "\"error\":" +
              som::jsonEncodeStr(e.isCollision() ? "collision" : e.what());
     }
-    got += ",\"sectionIds\":" + json_str_array(listDoc.listItemSectionIds(listPath)) +
+    got += ",\"sectionIds\":" +
+           json_str_array(listDoc.listItemSectionIds(listPath)) +
            ",\"items\":" + json_str_array(listDoc.listItems(listPath)) + "}";
     std::string gotCanon = json_text_canon(got);
     std::string wantCanon = json_canon(som::jsonGet(s, "expect"));
@@ -1323,8 +1363,8 @@ static void test_serialization_order(Checker& c) {
  * JSON null, which is exactly this port's absent-section-id value. */
 static void test_docspecs(Checker& c) {
   std::string err;
-  auto schema =
-      som::docspecsSchemaFromYamlText(read_corpus("docspecs_schema.yaml"), &err);
+  auto schema = som::docspecsSchemaFromYamlText(
+      read_corpus("docspecs_schema.yaml"), &err);
   if (!schema.has_value()) {
     std::fprintf(stderr, "docspecs schema: %s\n", err.c_str());
     std::exit(2);
@@ -1354,7 +1394,8 @@ static void test_docspecs(Checker& c) {
     // mismatch is as visible as a value mismatch.
     std::string got_s;
     for (std::size_t k = 0; k < violations.size(); k++) {
-      if (k > 0) got_s.push_back('/');
+      if (k > 0)
+        got_s.push_back('/');
       got_s += violations[k].rule + "|" + violations[k].sectionId + "|" +
                std::to_string(violations[k].line);
     }
@@ -1367,7 +1408,8 @@ static void test_docspecs(Checker& c) {
       std::string rule = som::jsonStrOr(wv, "rule");
       covered.insert(rule);
       long long line = som::jsonAsI64(som::jsonGet(wv, "line")).value_or(-1);
-      if (k > 0) want_s.push_back('/');
+      if (k > 0)
+        want_s.push_back('/');
       want_s += rule + "|" + som::jsonStrOr(wv, "sectionId") + "|" +
                 std::to_string(line);
     }
@@ -1377,7 +1419,8 @@ static void test_docspecs(Checker& c) {
 
   std::vector<std::string> uncovered;
   for (const char* rule : som::kDocSpecsAllRules) {
-    if (covered.count(rule) == 0) uncovered.emplace_back(rule);
+    if (covered.count(rule) == 0)
+      uncovered.emplace_back(rule);
   }
   c.check("docspecs.ruleCoverage", uncovered.empty(),
           "uncovered: " + join(uncovered));
@@ -1406,7 +1449,8 @@ static std::string strip_unstrip(const std::string& stripped,
   for (const auto& p : r.pieces) {
     out += t.substr(at, static_cast<std::size_t>(p.anchor) - at);
     out += som::somUtf16Units(p.removed);
-    at = static_cast<std::size_t>(p.anchor) + som::somUtf16Units(p.inserted).size();
+    at = static_cast<std::size_t>(p.anchor) +
+         som::somUtf16Units(p.inserted).size();
   }
   out += t.substr(std::min(at, t.size()));
   // Back to UTF-8 through the JSON codec's encoder and decoder.
@@ -1426,9 +1470,10 @@ static std::string strip_unstrip(const std::string& stripped,
 static std::string strip_header_json(const std::string& line) {
   const std::optional<som::SpecReadableHeader> h =
       som::SpecReadableHeader::parse(line);
-  if (!h.has_value()) return "null";
+  if (!h.has_value())
+    return "null";
   std::string b = h->options.toJson();
-  b.pop_back();  // without the closing brace
+  b.pop_back(); // without the closing brace
   auto str = [](const std::optional<std::string>& v) {
     return v.has_value() ? som::jsonEncodeStr(*v) : std::string("null");
   };
@@ -1507,7 +1552,8 @@ static void test_strip(Checker& c, const som::SpecModel& model) {
       const std::string again = strip_header_json(format);
       som::JsonPtr againJson = som::jsonParse(again, &perr);
       c.check(tag + ".inverse",
-              againJson != nullptr && som::jsonStrOr(againJson, "format") == format,
+              againJson != nullptr &&
+                  som::jsonStrOr(againJson, "format") == format,
               again);
     }
   }
@@ -1516,7 +1562,8 @@ static void test_strip(Checker& c, const som::SpecModel& model) {
   // schema, unless the case says `model: false`.
   std::string serr;
   const std::optional<som::DocSpecsSchema> schema =
-      som::docspecsSchemaFromYamlText(read_corpus("docspecs_schema.yaml"), &serr);
+      som::docspecsSchemaFromYamlText(read_corpus("docspecs_schema.yaml"),
+                                      &serr);
   if (!schema.has_value()) {
     std::fprintf(stderr, "docspecs schema: %s\n", serr.c_str());
     std::exit(2);
@@ -1554,7 +1601,8 @@ static void test_strip(Checker& c, const som::SpecModel& model) {
     som::SpecDocumentStripOptions extra;
     extra.model = withModel ? &model : nullptr;
     extra.schema = withModel ? &*schema : nullptr;
-    if (const std::string* rt = som::jsonAsStr(som::jsonGet(kase, "rootType"))) {
+    if (const std::string* rt =
+            som::jsonAsStr(som::jsonGet(kase, "rootType"))) {
       extra.rootType = *rt;
     }
     extra.source = sj ? &src : nullptr;
@@ -1567,14 +1615,14 @@ static void test_strip(Checker& c, const som::SpecModel& model) {
       continue;
     }
     som::JsonRef wantJson = som::jsonGet(kase, "expect");
-    static const char* const keys[] = {"kept",     "removedItems",  "appendix",
-                                       "dropped",  "unmarked",      "appended",
-                                       "marksDropped", "readableHeader",
-                                       "readable", "findings"};
+    static const char* const keys[] = {
+        "kept",     "removedItems", "appendix",       "dropped",  "unmarked",
+        "appended", "marksDropped", "readableHeader", "readable", "findings"};
     for (const char* key : keys) {
       const std::string got = json_canon(som::jsonGet(gotJson, key));
       const std::string want = json_canon(som::jsonGet(wantJson, key));
-      c.check(tag + "." + key, got == want, byte_diff(tag + "." + key, got, want));
+      c.check(tag + "." + key, got == want,
+              byte_diff(tag + "." + key, got, want));
     }
     const std::string g = som::documentJsonToCanonicalJson(
         som::documentJsonFromJson(som::jsonGet(gotJson, "document")));
@@ -1583,7 +1631,8 @@ static void test_strip(Checker& c, const som::SpecModel& model) {
     c.check(tag + ".document", g == w, "got " + g + " want " + w);
     // The readable rendition reads back with its header (SOM §11.1).
     if (r.readable.has_value()) {
-      const som::SpecMarkdownResult parsed = som::markdownParse(model, *r.readable);
+      const som::SpecMarkdownResult parsed =
+          som::markdownParse(model, *r.readable);
       c.check(tag + ".readsBackHeader",
               parsed.readableHeader.has_value() &&
                   *parsed.readableHeader == r.readableHeader,
@@ -1592,7 +1641,8 @@ static void test_strip(Checker& c, const som::SpecModel& model) {
     // stripped() is the strip with `drop: [comments]` alone.
     if (!withModel && o.drop == std::set<std::string>{"comments"} &&
         o.unmark.empty() && o.appendix.empty()) {
-      const som::SpecDocument plain = som::SpecReviewAnnotations(doc).stripped();
+      const som::SpecDocument plain =
+          som::SpecReviewAnnotations(doc).stripped();
       const std::string pc = som::documentJsonToCanonicalJson(plain.toJson());
       c.check(tag + ".stripped()", pc == w, pc);
     }
@@ -1610,15 +1660,19 @@ static std::string strip_merge_apply_edits(const std::string& text,
     som::JsonRef e = som::jsonArrayAt(edits, i);
     const std::string* find = som::jsonAsStr(som::jsonArrayAt(e, 0));
     const std::string* replace = som::jsonAsStr(som::jsonArrayAt(e, 1));
-    if (find == nullptr || replace == nullptr) throw std::runtime_error("bad edit");
+    if (find == nullptr || replace == nullptr)
+      throw std::runtime_error("bad edit");
     if (find->empty()) {
-      if (!out.empty()) throw std::runtime_error("an empty find needs an empty text");
+      if (!out.empty())
+        throw std::runtime_error("an empty find needs an empty text");
       out = *replace;
       continue;
     }
     const std::size_t at = out.find(*find);
-    if (at == std::string::npos || out.find(*find, at + 1) != std::string::npos) {
-      throw std::runtime_error("the edit \"" + *find + "\" does not occur exactly once");
+    if (at == std::string::npos ||
+        out.find(*find, at + 1) != std::string::npos) {
+      throw std::runtime_error("the edit \"" + *find +
+                               "\" does not occur exactly once");
     }
     out = out.substr(0, at) + *replace + out.substr(at + find->size());
   }
@@ -1629,7 +1683,8 @@ static void test_strip_merge(Checker& c, const som::SpecModel& model) {
   som::JsonPtr table = read_json("strip_merge_cases.json");
   std::string serr;
   const std::optional<som::DocSpecsSchema> schema =
-      som::docspecsSchemaFromYamlText(read_corpus("docspecs_schema.yaml"), &serr);
+      som::docspecsSchemaFromYamlText(read_corpus("docspecs_schema.yaml"),
+                                      &serr);
   if (!schema.has_value()) {
     std::fprintf(stderr, "docspecs schema: %s\n", serr.c_str());
     std::exit(2);
@@ -1639,12 +1694,14 @@ static void test_strip_merge(Checker& c, const som::SpecModel& model) {
           std::to_string(som::jsonArrayLen(values)));
   for (std::size_t i = 0; i < som::jsonArrayLen(values); i++) {
     som::JsonRef kase = som::jsonArrayAt(values, i);
-    const std::string tag = "stripMerge.value[" + som::jsonStrOr(kase, "name") + "]";
+    const std::string tag =
+        "stripMerge.value[" + som::jsonStrOr(kase, "name") + "]";
     try {
       const std::string original = som::jsonStrOr(kase, "original");
       const som::SpecStripTextResult s =
           som::stripNotationText(original, strip_case_options(kase));
-      const std::string e = strip_merge_apply_edits(s.text, som::jsonGet(kase, "edits"));
+      const std::string e =
+          strip_merge_apply_edits(s.text, som::jsonGet(kase, "edits"));
       const std::string got = json_text_canon(
           som::mergeStrippedValue(original, s.text, e, s.pieces).toJson());
       const std::string want = json_canon(som::jsonGet(kase, "expect"));
@@ -1661,14 +1718,16 @@ static void test_strip_merge(Checker& c, const som::SpecModel& model) {
           std::to_string(som::jsonArrayLen(docs)));
   for (std::size_t i = 0; i < som::jsonArrayLen(docs); i++) {
     som::JsonRef kase = som::jsonArrayAt(docs, i);
-    const std::string tag = "stripMerge.document[" + som::jsonStrOr(kase, "name") + "]";
+    const std::string tag =
+        "stripMerge.document[" + som::jsonStrOr(kase, "name") + "]";
     try {
       const som::SpecDocument state = doc(som::jsonGet(kase, "state"));
       som::SpecReadableSource src;
       som::JsonRef sj = som::jsonGet(kase, "source");
       if (sj) {
         src.file = som::jsonStrOr(sj, "file");
-        if (const std::string* r = som::jsonAsStr(som::jsonGet(sj, "revision"))) {
+        if (const std::string* r =
+                som::jsonAsStr(som::jsonGet(sj, "revision"))) {
           src.revision = *r;
         }
         if (const std::string* r = som::jsonAsStr(som::jsonGet(sj, "commit"))) {
@@ -1682,37 +1741,43 @@ static void test_strip_merge(Checker& c, const som::SpecModel& model) {
       sx.source = sj ? &src : nullptr;
       const som::SpecStripResult stripped =
           som::SpecDocumentStrip::strip(state, strip_case_options(kase), sx);
-      const std::string edited = strip_merge_apply_edits(stripped.readable.value_or(""),
-                                                         som::jsonGet(kase, "edits"));
+      const std::string edited = strip_merge_apply_edits(
+          stripped.readable.value_or(""), som::jsonGet(kase, "edits"));
       som::JsonRef commits = som::jsonGet(kase, "commits");
       std::optional<som::SpecDocument> current, base;
-      if (som::JsonRef cj = som::jsonGet(kase, "current")) current = doc(cj);
-      if (som::JsonRef bj = som::jsonGet(kase, "base")) base = doc(bj);
+      if (som::JsonRef cj = som::jsonGet(kase, "current"))
+        current = doc(cj);
+      if (som::JsonRef bj = som::jsonGet(kase, "base"))
+        base = doc(bj);
       som::SpecStripMergeOptions mx;
       mx.model = &model;
       mx.schema = &*schema;
       if (som::JsonRef oj = som::jsonGet(kase, "options")) {
         mx.options = strip_case_options(oj);
       }
-      if (const std::string* r = som::jsonAsStr(som::jsonGet(kase, "currentRevision"))) {
+      if (const std::string* r =
+              som::jsonAsStr(som::jsonGet(kase, "currentRevision"))) {
         mx.currentRevision = *r;
       }
       mx.base = base.has_value() ? &*base : nullptr;
       mx.loadBase = [&](const som::SpecReadableSource& source)
           -> std::optional<som::SpecDocument> {
-        if (!source.commit.has_value() || !commits) return std::nullopt;
+        if (!source.commit.has_value() || !commits)
+          return std::nullopt;
         som::JsonRef j = som::jsonGet(commits, *source.commit);
-        if (!j) return std::nullopt;
+        if (!j)
+          return std::nullopt;
         return doc(j);
       };
       std::string got;
       try {
-        const som::SpecStripMergeResult r =
-            som::SpecStripMerge::merge(current.has_value() ? *current : state, edited, mx);
+        const som::SpecStripMergeResult r = som::SpecStripMerge::merge(
+            current.has_value() ? *current : state, edited, mx);
         std::string report = "[";
         const std::vector<std::string> lines = r.report();
         for (std::size_t k = 0; k < lines.size(); k++) {
-          if (k > 0) report += ",";
+          if (k > 0)
+            report += ",";
           report += som::jsonEncodeStr(lines[k]);
         }
         report += "]";
@@ -1733,9 +1798,11 @@ static void test_strip_merge(Checker& c, const som::SpecModel& model) {
       std::string detail = got;
       if (same) {
         for (const char* key : {"exitCode", "stale", "report", "error"}) {
-          if (json_canon(som::jsonGet(gotJson, key)) != json_canon(som::jsonGet(want, key))) {
+          if (json_canon(som::jsonGet(gotJson, key)) !=
+              json_canon(som::jsonGet(want, key))) {
             same = false;
-            detail = std::string(key) + ": " + json_canon(som::jsonGet(gotJson, key)) +
+            detail = std::string(key) + ": " +
+                     json_canon(som::jsonGet(gotJson, key)) +
                      " != " + json_canon(som::jsonGet(want, key));
           }
         }
@@ -1744,8 +1811,10 @@ static void test_strip_merge(Checker& c, const som::SpecModel& model) {
         const bool gNull = !gd || gd->type == som::JsonType::Null;
         const bool wNull = !wd || wd->type == som::JsonType::Null;
         if (gNull != wNull ||
-            (!gNull && som::documentJsonToCanonicalJson(som::documentJsonFromJson(gd)) !=
-                           som::documentJsonToCanonicalJson(som::documentJsonFromJson(wd)))) {
+            (!gNull &&
+             som::documentJsonToCanonicalJson(som::documentJsonFromJson(gd)) !=
+                 som::documentJsonToCanonicalJson(
+                     som::documentJsonFromJson(wd)))) {
           same = false;
           detail = "document: " + json_canon(gd) + " != " + json_canon(wd);
         }
@@ -1771,8 +1840,8 @@ static void test_notation(Checker& c) {
   for (std::size_t i = 0; i < n; i++) {
     som::JsonRef kase = som::jsonArrayAt(cases, i);
     const std::string name = som::jsonStrOr(kase, "name");
-    som::NotationScan scan = som::scanNotation(som::jsonStrOr(kase, "text"),
-                                               som::jsonBoolOr(kase, "tomSpecs"));
+    som::NotationScan scan = som::scanNotation(
+        som::jsonStrOr(kase, "text"), som::jsonBoolOr(kase, "tomSpecs"));
     const std::pair<const char*, std::string> parts[] = {
         {"elements", scan.elementsJson()}, {"findings", scan.findingsJson()}};
     for (const auto& part : parts) {
@@ -1786,8 +1855,8 @@ static void test_notation(Checker& c) {
   }
 
   std::string err;
-  auto schema =
-      som::docspecsSchemaFromYamlText(read_corpus("docspecs_schema.yaml"), &err);
+  auto schema = som::docspecsSchemaFromYamlText(
+      read_corpus("docspecs_schema.yaml"), &err);
   if (!schema.has_value()) {
     std::fprintf(stderr, "docspecs schema: %s\n", err.c_str());
     std::exit(2);
@@ -1798,12 +1867,14 @@ static void test_notation(Checker& c) {
   for (std::size_t i = 0; i < vn; i++) {
     som::JsonRef kase = som::jsonArrayAt(vcases, i);
     const std::string name = som::jsonStrOr(kase, "name");
-    som::DocSpecsValidator validator(*schema, som::jsonBoolOr(kase, "tomSpecs"));
+    som::DocSpecsValidator validator(*schema,
+                                     som::jsonBoolOr(kase, "tomSpecs"));
     std::vector<som::DocSpecsViolation> violations;
     validator.validateMarkdown(som::jsonStrOr(kase, "markdown"), violations);
     std::string got_s;
     for (std::size_t k = 0; k < violations.size(); k++) {
-      if (k > 0) got_s.push_back('/');
+      if (k > 0)
+        got_s.push_back('/');
       got_s += violations[k].rule + "|" + violations[k].sectionId + "|" +
                std::to_string(violations[k].line);
     }
@@ -1814,7 +1885,8 @@ static void test_notation(Checker& c) {
       std::string rule = som::jsonStrOr(wv, "rule");
       seen.insert(rule);
       long long line = som::jsonAsI64(som::jsonGet(wv, "line")).value_or(-1);
-      if (k > 0) want_s.push_back('/');
+      if (k > 0)
+        want_s.push_back('/');
       want_s += rule + "|" + som::jsonStrOr(wv, "sectionId") + "|" +
                 std::to_string(line);
     }
@@ -1823,7 +1895,8 @@ static void test_notation(Checker& c) {
   }
   std::vector<std::string> missing;
   for (const char* code : som::kNotationFindingCodes) {
-    if (seen.count(code) == 0) missing.emplace_back(code);
+    if (seen.count(code) == 0)
+      missing.emplace_back(code);
   }
   c.check("notation.validatorCases report every notation rule", missing.empty(),
           join(missing));
@@ -1896,7 +1969,8 @@ static void test_docspecs_path(Checker& c, const som::SpecModel& model) {
     try {
       som::SpecMarkdownRendition r = doc.toMarkdownWithMap(model, rootType);
       for (const auto& e : r.headingPaths) {
-        if (!got_s.empty()) got_s.push_back('/');
+        if (!got_s.empty())
+          got_s.push_back('/');
         got_s += std::to_string(e.first) + "=" + e.second;
       }
     } catch (const std::exception& e) {
@@ -1911,7 +1985,8 @@ static void test_docspecs_path(Checker& c, const som::SpecModel& model) {
       }
     }
     for (const auto& e : want) {
-      if (!want_s.empty()) want_s.push_back('/');
+      if (!want_s.empty())
+        want_s.push_back('/');
       want_s += std::to_string(e.first) + "=" + e.second;
     }
     c.check("docspecsPath[" + name + "].headingPaths", got_s == want_s,
@@ -1924,7 +1999,8 @@ static void test_docspecs_path(Checker& c, const som::SpecModel& model) {
       std::vector<som::DocSpecsViolation> vs =
           som::validateSpecDocument(model, doc, *schema, rootType);
       for (std::size_t k = 0; k < vs.size(); k++) {
-        if (k > 0) got_s.push_back('/');
+        if (k > 0)
+          got_s.push_back('/');
         got_s += vs[k].rule + "|" + std::to_string(vs[k].line) + "|" +
                  vs[k].sectionId + "|" + vs[k].path;
       }
@@ -1936,7 +2012,8 @@ static void test_docspecs_path(Checker& c, const som::SpecModel& model) {
     for (std::size_t k = 0; k < wn; k++) {
       som::JsonRef wv = som::jsonArrayAt(warr, k);
       long long line = som::jsonAsI64(som::jsonGet(wv, "line")).value_or(-1);
-      if (k > 0) want_s.push_back('/');
+      if (k > 0)
+        want_s.push_back('/');
       want_s += som::jsonStrOr(wv, "rule") + "|" + std::to_string(line) + "|" +
                 som::jsonStrOr(wv, "sectionId") + "|" +
                 som::jsonStrOr(wv, "path");
@@ -1972,7 +2049,8 @@ static std::string json_opt_text(const som::JsonRef& v) {
 static std::string spans_text(const std::vector<som::SpecMatchSpan>& spans) {
   std::string s;
   for (std::size_t i = 0; i < spans.size(); i++) {
-    if (i > 0) s.push_back(',');
+    if (i > 0)
+      s.push_back(',');
     s += std::to_string(spans[i].start) + "-" + std::to_string(spans[i].end);
   }
   return s;
@@ -1984,11 +2062,12 @@ static std::string json_spans_text(const som::JsonRef& arr) {
   std::size_t n = som::jsonArrayLen(arr);
   for (std::size_t i = 0; i < n; i++) {
     som::JsonRef pair = som::jsonArrayAt(arr, i);
-    if (i > 0) s.push_back(',');
-    s += std::to_string(
-             som::jsonAsI64(som::jsonArrayAt(pair, 0)).value_or(-1)) +
-         "-" +
-         std::to_string(som::jsonAsI64(som::jsonArrayAt(pair, 1)).value_or(-1));
+    if (i > 0)
+      s.push_back(',');
+    s +=
+        std::to_string(som::jsonAsI64(som::jsonArrayAt(pair, 0)).value_or(-1)) +
+        "-" +
+        std::to_string(som::jsonAsI64(som::jsonArrayAt(pair, 1)).value_or(-1));
   }
   return s;
 }
@@ -2006,8 +2085,8 @@ static void test_text_pattern(Checker& c) {
     std::string source = som::jsonStrOr(k, "pattern");
     bool regex = som::jsonBoolOr(k, "regex");
     bool caseInsensitive = som::jsonBoolOr(k, "caseInsensitive");
-    std::string tag = "pattern[" + std::to_string(i) + "] " +
-                      som::jsonEncodeStr(source);
+    std::string tag =
+        "pattern[" + std::to_string(i) + "] " + som::jsonEncodeStr(source);
 
     if (som::jsonBoolOr(k, "error")) {
       rejectionCases++;
@@ -2022,7 +2101,8 @@ static void test_text_pattern(Checker& c) {
     }
 
     matchCases++;
-    if (!regex) literalCases++;
+    if (!regex)
+      literalCases++;
     som::SomTextPattern pattern =
         regex ? som::SomTextPattern::compile(source, caseInsensitive)
               : som::SomTextPattern::literal(source, caseInsensitive);
@@ -2035,8 +2115,7 @@ static void test_text_pattern(Checker& c) {
 
   // A table of only-matches (or only-rejections) would leave half the contract
   // unexercised while still reporting green.
-  c.check("pattern.hasMatchCases", matchCases > 0,
-          std::to_string(matchCases));
+  c.check("pattern.hasMatchCases", matchCases > 0, std::to_string(matchCases));
   c.check("pattern.hasRejectionCases", rejectionCases > 0,
           std::to_string(rejectionCases));
   c.check("pattern.hasLiteralCases", literalCases > 0,
@@ -2051,7 +2130,8 @@ static som::SpecQuery query_from_json(const som::JsonRef& q) {
   som::SpecQuery out;
   auto str = [&](const char* key) -> std::optional<std::string> {
     const std::string* s = som::jsonAsStr(som::jsonGet(q, key));
-    if (s == nullptr) return std::nullopt;
+    if (s == nullptr)
+      return std::nullopt;
     return *s;
   };
   out.text = str("text");
@@ -2063,7 +2143,8 @@ static som::SpecQuery query_from_json(const som::JsonRef& q) {
     std::size_t n = som::jsonArrayLen(kinds);
     for (std::size_t i = 0; i < n; i++) {
       const std::string* s = som::jsonAsStr(som::jsonArrayAt(kinds, i));
-      if (s != nullptr) set.insert(*s);
+      if (s != nullptr)
+        set.insert(*s);
     }
     out.kinds = set;
   }
@@ -2237,12 +2318,13 @@ static std::string render_want_step_cases(const som::JsonRef& want) {
     for (std::size_t k = 0; k < codesList.size(); k++) {
       codes += (k > 0 ? "," : "") + codesList[k];
     }
-    out += "step " +
-           std::to_string(som::jsonAsI64(som::jsonGet(s, "number")).value_or(0)) +
-           " slice " +
-           std::to_string(som::jsonAsI64(som::jsonGet(s, "slice")).value_or(0)) +
-           " | " + som::jsonStrOr(s, "title") + " | " +
-           som::jsonStrOr(s, "placedBy") + " | " + codes + "\n";
+    out +=
+        "step " +
+        std::to_string(som::jsonAsI64(som::jsonGet(s, "number")).value_or(0)) +
+        " slice " +
+        std::to_string(som::jsonAsI64(som::jsonGet(s, "slice")).value_or(0)) +
+        " | " + som::jsonStrOr(s, "title") + " | " +
+        som::jsonStrOr(s, "placedBy") + " | " + codes + "\n";
   }
   som::JsonRef legacy = som::jsonGet(want, "legacy");
   som::JsonRef byArea[2] = {som::jsonGet(want, "stepsByArea"),
@@ -2264,8 +2346,9 @@ static std::string render_want_step_cases(const som::JsonRef& want) {
       out += (k == 0 ? "area " : "legacy area ") + member.first + ":";
       som::JsonRef numbers = member.second;
       for (std::size_t i = 0; i < som::jsonArrayLen(numbers); i++) {
-        out += " " + std::to_string(
-                         som::jsonAsI64(som::jsonArrayAt(numbers, i)).value_or(0));
+        out +=
+            " " + std::to_string(
+                      som::jsonAsI64(som::jsonArrayAt(numbers, i)).value_or(0));
       }
       out += "\n";
     }
@@ -2303,8 +2386,8 @@ static void test_codespecs_steps(Checker& c, const som::JsonRef& table) {
 
 /* The Phase-4 CodeSpecs specification-extract generator
  * (`codespecs_mapping.md` §1.1.1): the routing diagnostic, the per-area extract
- * goldens (including the YAML and Markdown artifacts byte for byte), and the two
- * guards that keep the generator a copier rather than an author. */
+ * goldens (including the YAML and Markdown artifacts byte for byte), and the
+ * two guards that keep the generator a copier rather than an author. */
 static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
   som::SpecDocument doc = fresh_document();
   som::JsonPtr table = read_json("codespecs_extract_cases.json");
@@ -2325,8 +2408,8 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
   for (std::size_t i = 0; i < rlimit; i++) {
     som::JsonRef w = som::jsonArrayAt(wantRoutings, i);
     const som::CodeSpecsRouting& r = gotRoutings[i];
-    std::string tag = "codeSpecsExtract.routings[" + std::to_string(i) + "] " +
-                      r.path;
+    std::string tag =
+        "codeSpecsExtract.routings[" + std::to_string(i) + "] " + r.path;
     c.check(tag + ".path", r.path == som::jsonStrOr(w, "path"),
             r.path + " != " + som::jsonStrOr(w, "path"));
     c.check(tag + ".className", r.className == som::jsonStrOr(w, "className"),
@@ -2341,8 +2424,8 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
     c.check(tag + ".note",
             opt_text(r.note) == json_opt_text(som::jsonGet(w, "note")),
             opt_text(r.note));
-    c.check(tag + ".declaredAt", r.declaredAt == som::jsonStrOr(w, "declaredAt"),
-            r.declaredAt);
+    c.check(tag + ".declaredAt",
+            r.declaredAt == som::jsonStrOr(w, "declaredAt"), r.declaredAt);
   }
 
   // 2. The extracts reproduce the committed goldens byte for byte.
@@ -2387,7 +2470,8 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
       som::JsonRef we = som::jsonArrayAt(wantEntries, j);
       const som::CodeSpecsExtractEntry& e = x.entries[j];
       std::string etag = tag + ".entries[" + std::to_string(j) + "]";
-      c.check(etag + ".sectionId", e.sectionId == som::jsonStrOr(we, "sectionId"),
+      c.check(etag + ".sectionId",
+              e.sectionId == som::jsonStrOr(we, "sectionId"),
               e.sectionId + " != " + som::jsonStrOr(we, "sectionId"));
       c.check(etag + ".headline",
               opt_text(e.headline) ==
@@ -2399,10 +2483,10 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
               opt_text(e.instanceId));
       c.check(etag + ".path", e.path == som::jsonStrOr(we, "path"),
               e.path + " != " + som::jsonStrOr(we, "path"));
-      c.check(etag + ".className", e.className == som::jsonStrOr(we, "className"),
-              e.className);
-      c.check(etag + ".fieldName", e.fieldName == som::jsonStrOr(we, "fieldName"),
-              e.fieldName);
+      c.check(etag + ".className",
+              e.className == som::jsonStrOr(we, "className"), e.className);
+      c.check(etag + ".fieldName",
+              e.fieldName == som::jsonStrOr(we, "fieldName"), e.fieldName);
       c.check(etag + ".formField",
               opt_text(e.formField) ==
                   json_opt_text(som::jsonGet(we, "formField")),
@@ -2443,7 +2527,8 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
   if (content != nullptr && content->type == som::JsonType::Object) {
     for (const auto& member : content->object) {
       const std::string* s = som::jsonAsStr(member.second);
-      if (s != nullptr) stored.insert(*s);
+      if (s != nullptr)
+        stored.insert(*s);
     }
   }
   som::JsonRef forms = som::jsonGet(state, "forms");
@@ -2455,7 +2540,8 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
       }
       for (const auto& field : section.second->object) {
         const std::string* s = som::jsonAsStr(field.second);
-        if (s != nullptr) stored.insert(*s);
+        if (s != nullptr)
+          stored.insert(*s);
       }
     }
   }
@@ -2463,8 +2549,8 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
           std::to_string(stored.size()));
 
   // 4. A @FollowUpKind subtree contributes to no extract. `Control` is
-  // populated, and populated distinctively, so its absence cannot be an accident
-  // of an empty section; `alice` is a @NoArtifact section's own leaf.
+  // populated, and populated distinctively, so its absence cannot be an
+  // accident of an empty section; `alice` is a @NoArtifact section's own leaf.
   static const char* kUnroutable[] = {"Controlled summary", "ctrl-owner",
                                       "alice"};
   std::set<std::string> emitted;
@@ -2487,16 +2573,18 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
             emitted.count(value) == 0, value);
   }
 
-  // 5. The error cases: a section routed nowhere is a hard failure of extraction
-  // and a reported `unrouted` verdict of the diagnostic. Each case carries its
-  // own model and (empty) state rather than mutating the shared fixture —
-  // `model.meta.json` is a VALID model by construction (§10.2 ROUTE-TOTAL holds
-  // over it) and a port should not have to break it to run this case.
+  // 5. The error cases: a section routed nowhere is a hard failure of
+  // extraction and a reported `unrouted` verdict of the diagnostic. Each case
+  // carries its own model and (empty) state rather than mutating the shared
+  // fixture — `model.meta.json` is a VALID model by construction (§10.2
+  // ROUTE-TOTAL holds over it) and a port should not have to break it to run
+  // this case.
   som::JsonRef errorCases = som::jsonGet(table, "errorCases");
   std::size_t cn = som::jsonArrayLen(errorCases);
   for (std::size_t i = 0; i < cn; i++) {
     som::JsonRef k = som::jsonArrayAt(errorCases, i);
-    std::string tag = "codeSpecsExtract.error[" + som::jsonStrOr(k, "name") + "]";
+    std::string tag =
+        "codeSpecsExtract.error[" + som::jsonStrOr(k, "name") + "]";
     auto errModel = som::SpecModel::fromJson(som::jsonGet(k, "model"));
     if (errModel == nullptr) {
       c.check(tag + ".model", false, "model did not load");
@@ -2513,13 +2601,14 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
       errExtractor.extractAll();
       c.check(tag, false, "did not throw");
     } catch (const som::CodeSpecsExtractError& e) {
-      c.check(tag + ".path", e.path() == wantPath, e.path() + " != " + wantPath);
+      c.check(tag + ".path", e.path() == wantPath,
+              e.path() + " != " + wantPath);
       c.check(tag + ".className",
               e.className() == som::jsonStrOr(want, "className"),
               e.className());
       std::string contains = som::jsonStrOr(want, "messageContains");
-      c.check(tag + ".message",
-              e.message().find(contains) != std::string::npos, e.message());
+      c.check(tag + ".message", e.message().find(contains) != std::string::npos,
+              e.message());
     }
 
     // The diagnostic reports the same node instead of failing over it.
@@ -2529,7 +2618,8 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
         verdicts.emplace_back(som::codeSpecsRoutingVerdictName(r.verdict));
       }
     }
-    std::vector<std::string> wantVerdicts{som::jsonStrOr(want, "routingVerdict")};
+    std::vector<std::string> wantVerdicts{
+        som::jsonStrOr(want, "routingVerdict")};
     c.check(tag + ".routingVerdict", verdicts == wantVerdicts, join(verdicts));
   }
 
@@ -2554,14 +2644,15 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
     }
   }
 
-  // 6. Root scoping (`codespecs_prompt.md` §5): the walk starts at ONE root. The
-  // models here carry two, because over a single-root model "walks the named
-  // root" and "walks every root" give the same answer.
+  // 6. Root scoping (`codespecs_prompt.md` §5): the walk starts at ONE root.
+  // The models here carry two, because over a single-root model "walks the
+  // named root" and "walks every root" give the same answer.
   som::JsonRef rootCases = som::jsonGet(table, "rootCases");
   std::size_t rcn = som::jsonArrayLen(rootCases);
   for (std::size_t i = 0; i < rcn; i++) {
     som::JsonRef k = som::jsonArrayAt(rootCases, i);
-    std::string tag = "codeSpecsExtract.root[" + som::jsonStrOr(k, "name") + "]";
+    std::string tag =
+        "codeSpecsExtract.root[" + som::jsonStrOr(k, "name") + "]";
     auto rootModel = som::SpecModel::fromJson(som::jsonGet(k, "model"));
     if (rootModel == nullptr) {
       c.check(tag + ".model", false, "model did not load");
@@ -2597,7 +2688,8 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
     }
     c.check(tag + ".bound", x.has_value(),
             raised.has_value() ? raised->message() : std::string());
-    if (!x.has_value()) continue;
+    if (!x.has_value())
+      continue;
     c.check(tag + ".root", x->root().type == som::jsonStrOr(want, "root"),
             x->root().type);
     /* `routings` and `extractAll` walk the same resolved root, so the verdict
@@ -2642,40 +2734,44 @@ static void test_codespecs_extract(Checker& c, const som::SpecModel& model) {
 /* ---- CodeSpecs records: reading extracts and the gate record ------------- */
 
 /* Compact JSON text of a corpus value, keys in source order — the form the
- * summaries below are rendered in, so one string comparison checks a summary. */
+ * summaries below are rendered in, so one string comparison checks a summary.
+ */
 static std::string json_text(const som::JsonRef& v) {
-  if (v == nullptr) return "null";
+  if (v == nullptr)
+    return "null";
   switch (v->type) {
-    case som::JsonType::Null:
-      return "null";
-    case som::JsonType::Bool:
-      return v->boolean ? "true" : "false";
-    case som::JsonType::Int:
-      return std::to_string(v->integer);
-    case som::JsonType::Float: {
-      char num[64];
-      std::snprintf(num, sizeof(num), "%.17g", v->real);
-      return num;
+  case som::JsonType::Null:
+    return "null";
+  case som::JsonType::Bool:
+    return v->boolean ? "true" : "false";
+  case som::JsonType::Int:
+    return std::to_string(v->integer);
+  case som::JsonType::Float: {
+    char num[64];
+    std::snprintf(num, sizeof(num), "%.17g", v->real);
+    return num;
+  }
+  case som::JsonType::Str:
+    return som::jsonEncodeStr(v->str);
+  case som::JsonType::Array: {
+    std::string b = "[";
+    for (std::size_t i = 0; i < v->array.size(); i++) {
+      if (i > 0)
+        b += ",";
+      b += json_text(v->array[i]);
     }
-    case som::JsonType::Str:
-      return som::jsonEncodeStr(v->str);
-    case som::JsonType::Array: {
-      std::string b = "[";
-      for (std::size_t i = 0; i < v->array.size(); i++) {
-        if (i > 0) b += ",";
-        b += json_text(v->array[i]);
-      }
-      return b + "]";
+    return b + "]";
+  }
+  case som::JsonType::Object: {
+    std::string b = "{";
+    for (std::size_t i = 0; i < v->object.size(); i++) {
+      if (i > 0)
+        b += ",";
+      b += som::jsonEncodeStr(v->object[i].first) + ":" +
+           json_text(v->object[i].second);
     }
-    case som::JsonType::Object: {
-      std::string b = "{";
-      for (std::size_t i = 0; i < v->object.size(); i++) {
-        if (i > 0) b += ",";
-        b += som::jsonEncodeStr(v->object[i].first) + ":" +
-             json_text(v->object[i].second);
-      }
-      return b + "}";
-    }
+    return b + "}";
+  }
   }
   return "null";
 }
@@ -2687,7 +2783,8 @@ static std::string sum_str(const std::optional<std::string>& s) {
 static std::string sum_list(const std::vector<std::optional<std::string>>& l) {
   std::string b = "[";
   for (std::size_t i = 0; i < l.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += sum_str(l[i]);
   }
   return b + "]";
@@ -2725,7 +2822,8 @@ static std::string gate_summary(const som::CodeSpecsGateRecord& g) {
   std::string b = "{\"verdicts\":[";
   for (std::size_t i = 0; i < g.verdicts().size(); i++) {
     const som::CodeSpecsGateEntry& e = g.verdicts()[i];
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += "{\"area\":" + sum_str(e.area) + ",\"verdict\":" +
          sum_str(std::string(som::codeSpecsGateVerdictWord(e.verdict))) +
          ",\"resolution\":" + sum_str(e.resolution) +
@@ -2735,7 +2833,8 @@ static std::string gate_summary(const som::CodeSpecsGateRecord& g) {
       b += ",\"gaps\":[";
       for (std::size_t k = 0; k < e.gaps.size(); k++) {
         const som::CodeSpecsGateGap& g = e.gaps[k];
-        if (k > 0) b += ",";
+        if (k > 0)
+          b += ",";
         b += "{\"sectionId\":" + sum_str(g.sectionId) +
              ",\"required\":" + sum_str(g.required) +
              ",\"carrier\":" + sum_str(g.carrier) + "}";
@@ -2750,13 +2849,16 @@ static std::string gate_summary(const som::CodeSpecsGateRecord& g) {
 /* The Dart `_scopeSummary`. */
 static std::string scope_summary(const som::CodeSpecsExtractSet& s) {
   std::vector<std::string> inScope;
-  for (const som::CodeSpecsExtract& x : s.extracts()) inScope.push_back(x.area.code);
+  for (const som::CodeSpecsExtract& x : s.extracts())
+    inScope.push_back(x.area.code);
   std::string b = "{\"inScope\":" + sum_list(inScope) +
-                  ",\"sources\":" + sum_list(s.sources()) + ",\"hasGate\":" +
-                  (s.gate().has_value() ? "true" : "false") + ",\"excluded\":[";
+                  ",\"sources\":" + sum_list(s.sources()) +
+                  ",\"hasGate\":" + (s.gate().has_value() ? "true" : "false") +
+                  ",\"excluded\":[";
   for (std::size_t i = 0; i < s.excluded().size(); i++) {
     const som::CodeSpecsExcludedArea& e = s.excluded()[i];
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += "{\"area\":" + sum_str(e.area) + ",\"verdict\":" +
          sum_str(std::string(som::codeSpecsGateVerdictWord(e.verdict))) +
          ",\"descoped\":" + (e.descoped ? "true" : "false") +
@@ -2823,17 +2925,21 @@ static std::string gate_report_text(const som::CodeSpecsGateReport& r) {
   b += ",\"results\":[";
   for (std::size_t i = 0; i < r.results.size(); i++) {
     const som::CodeSpecsGateCheckResult& res = r.results[i];
-    if (i > 0) b += ",";
-    b += "{\"check\":" + sum_str(std::string(som::codeSpecsGateCheckLabel(res.check)));
+    if (i > 0)
+      b += ",";
+    b += "{\"check\":" +
+         sum_str(std::string(som::codeSpecsGateCheckLabel(res.check)));
     b += ",\"ran\":";
     b += res.ran ? "true" : "false";
     b += ",\"notRunReason\":" + sum_str(res.notRunReason);
     b += ",\"findings\":[";
     for (std::size_t k = 0; k < res.findings.size(); k++) {
       const som::CodeSpecsGateFinding& f = res.findings[k];
-      if (k > 0) b += ",";
-      b += "{\"code\":" + sum_str(f.code) + ",\"location\":" +
-           sum_str(f.location) + ",\"message\":" + sum_str(f.message) + "}";
+      if (k > 0)
+        b += ",";
+      b += "{\"code\":" + sum_str(f.code) +
+           ",\"location\":" + sum_str(f.location) +
+           ",\"message\":" + sum_str(f.message) + "}";
     }
     b += "]}";
   }
@@ -2844,18 +2950,22 @@ static std::string gate_report_text(const som::CodeSpecsGateReport& r) {
 /* One gate case, like the Dart `_runGateCase`. A case key that is PRESENT
  * overrides the table default — `schema: null` means no schema, `gate: null` a
  * catalogue without gate tables. */
-static std::string run_gate_case(const som::JsonRef& table, const som::JsonRef& cc,
+static std::string run_gate_case(const som::JsonRef& table,
+                                 const som::JsonRef& cc,
                                  const som::JsonRef& meta) {
   // The catalogue JSON: `catalog` plus `gate` unless that is null. A shallow
   // copy, so the shared table is never written to.
   som::JsonRef gate = som::jsonGet(cc, "gate") != nullptr
                           ? som::jsonGet(cc, "gate")
                           : som::jsonGet(table, "gate");
-  auto catalogJson = std::make_shared<som::Json>(*som::jsonGet(table, "catalog"));
+  auto catalogJson =
+      std::make_shared<som::Json>(*som::jsonGet(table, "catalog"));
   if (gate != nullptr && gate->type != som::JsonType::Null) {
-    catalogJson->object.emplace_back("gate", std::const_pointer_cast<som::Json>(gate));
+    catalogJson->object.emplace_back("gate",
+                                     std::const_pointer_cast<som::Json>(gate));
   }
-  som::CodeSpecsAreaCatalog catalog = som::CodeSpecsAreaCatalog::fromJson(catalogJson);
+  som::CodeSpecsAreaCatalog catalog =
+      som::CodeSpecsAreaCatalog::fromJson(catalogJson);
 
   som::JsonRef schemaYaml = som::jsonGet(cc, "schema") != nullptr
                                 ? som::jsonGet(cc, "schema")
@@ -2864,7 +2974,8 @@ static std::string run_gate_case(const som::JsonRef& table, const som::JsonRef& 
   if (som::jsonAsStr(schemaYaml) != nullptr) {
     std::string err;
     schema = som::docspecsSchemaFromYamlText(*som::jsonAsStr(schemaYaml), &err);
-    if (!schema.has_value()) return "schema did not parse: " + err;
+    if (!schema.has_value())
+      return "schema did not parse: " + err;
   }
   som::JsonRef modelJson = som::jsonGet(cc, "model");
   std::unique_ptr<som::SpecModel> model =
@@ -2899,13 +3010,13 @@ static void test_codespecs_gate(Checker& c) {
 static void test_codespecs_records(Checker& c) {
   som::JsonPtr table = read_json("codespecs_record_cases.json");
   som::JsonPtr extractTable = read_json("codespecs_extract_cases.json");
-  som::CodeSpecsAreaCatalog catalog =
-      som::CodeSpecsAreaCatalog::fromJson(som::jsonGet(extractTable, "catalog"));
+  som::CodeSpecsAreaCatalog catalog = som::CodeSpecsAreaCatalog::fromJson(
+      som::jsonGet(extractTable, "catalog"));
 
   // 1. Extract reads: the summary, and the byte-stable round trip.
   som::JsonRef reads = som::jsonGet(table, "extractReads");
-  c.check("codespecsRecords.extractReads.nonEmpty", som::jsonArrayLen(reads) > 0,
-          "");
+  c.check("codespecsRecords.extractReads.nonEmpty",
+          som::jsonArrayLen(reads) > 0, "");
   for (std::size_t i = 0; i < som::jsonArrayLen(reads); i++) {
     som::JsonRef k = som::jsonArrayAt(reads, i);
     std::string yaml = som::jsonStrOr(k, "yaml");
@@ -3005,7 +3116,8 @@ static void test_codespecs_records(Checker& c) {
         som::jsonStrOr(k, "messageContains"), [&] {
           som::CodeSpecsGateRecord g =
               som::CodeSpecsGateRecord::fromYaml(som::jsonStrOr(k, "yaml"));
-          if (som::jsonBoolOr(k, "againstCatalog")) g.checkAgainst(catalog);
+          if (som::jsonBoolOr(k, "againstCatalog"))
+            g.checkAgainst(catalog);
         });
   }
 
@@ -3013,7 +3125,8 @@ static void test_codespecs_records(Checker& c) {
   som::JsonRef scopes = som::jsonGet(table, "scopeCases");
   for (std::size_t i = 0; i < som::jsonArrayLen(scopes); i++) {
     som::JsonRef k = som::jsonArrayAt(scopes, i);
-    std::string tag = "codespecsRecords.scope[" + som::jsonStrOr(k, "name") + "]";
+    std::string tag =
+        "codespecsRecords.scope[" + som::jsonStrOr(k, "name") + "]";
     std::vector<std::pair<std::string, std::string>> files;
     som::JsonRef list = som::jsonGet(k, "files");
     for (std::size_t f = 0; f < som::jsonArrayLen(list); f++) {
@@ -3023,7 +3136,8 @@ static void test_codespecs_records(Checker& c) {
       files.emplace_back(name ? *name : "", text ? *text : "");
     }
     som::JsonRef want = som::jsonGet(k, "expect");
-    if (const std::string* wantError = som::jsonAsStr(som::jsonGet(want, "error"))) {
+    if (const std::string* wantError =
+            som::jsonAsStr(som::jsonGet(want, "error"))) {
       std::string got = check_record_error(c, tag, *wantError, [&] {
         som::CodeSpecsExtractSet::fromFiles(files);
       });
@@ -3048,13 +3162,15 @@ static void test_codespecs_records(Checker& c) {
     std::vector<std::pair<std::string, std::string>> files;
     for (std::size_t f = 0; f < som::jsonArrayLen(reads); f++) {
       som::JsonRef k = som::jsonArrayAt(reads, f);
-      files.emplace_back(som::jsonStrOr(k, "source"), som::jsonStrOr(k, "yaml"));
+      files.emplace_back(som::jsonStrOr(k, "source"),
+                         som::jsonStrOr(k, "yaml"));
     }
     som::CodeSpecsExtractSet set = som::CodeSpecsExtractSet::fromFiles(files);
     std::size_t total = 0, bySection = 0, byPath = 0;
     for (const som::CodeSpecsExtract& x : set.extracts()) {
       for (const som::CodeSpecsExtractEntry& e : x.entries) {
-        for (const som::CodeSpecsExtractEntry* h : set.entriesForSection(e.sectionId)) {
+        for (const som::CodeSpecsExtractEntry* h :
+             set.entriesForSection(e.sectionId)) {
           bySection += h == &e;
         }
         for (const som::CodeSpecsExtractEntry* h : set.entriesAtPath(e.path)) {
@@ -3106,8 +3222,7 @@ static void test_cursor(Checker& c, const som::SpecModel& model) {
           got.push_back(m.path);
         }
       }
-      std::vector<std::string> want =
-          json_str_list(som::jsonGet(s, "expect"));
+      std::vector<std::string> want = json_str_list(som::jsonGet(s, "expect"));
       c.check(tag, got == want, join(got) + " != " + join(want));
     } else if (op == "next") {
       std::optional<som::SpecQueryMatch> m =
@@ -3122,8 +3237,7 @@ static void test_cursor(Checker& c, const som::SpecModel& model) {
           got.push_back(m.path);
         }
       }
-      std::vector<std::string> want =
-          json_str_list(som::jsonGet(s, "expect"));
+      std::vector<std::string> want = json_str_list(som::jsonGet(s, "expect"));
       c.check(tag, got == want, join(got) + " != " + join(want));
     } else if (op == "removeListItem") {
       std::string itemPath = som::jsonStrOr(s, "itemPath");
@@ -3134,10 +3248,11 @@ static void test_cursor(Checker& c, const som::SpecModel& model) {
   }
 }
 
-/* llm_and_d4rt_tools.md §5: the stateless rule check. Every probe runs against a
- * *freshly built* document, so an accepted add in one case cannot change the
- * verdict of the next. A rejection is asserted on its code and the pair it names
- * — not on the message text, which is prose and not part of the contract. */
+/* llm_and_d4rt_tools.md §5: the stateless rule check. Every probe runs against
+ * a *freshly built* document, so an accepted add in one case cannot change the
+ * verdict of the next. A rejection is asserted on its code and the pair it
+ * names — not on the message text, which is prose and not part of the contract.
+ */
 static void test_node_creation_cases(Checker& c, const som::SpecModel& model) {
   som::JsonPtr cases = read_json("node_creation_cases.json");
   std::size_t n = som::jsonArrayLen(cases);
@@ -3152,7 +3267,8 @@ static void test_node_creation_cases(Checker& c, const som::SpecModel& model) {
         som::jsonStrOr(k, "childSegment"), som::jsonStrOr(k, "itemId"));
 
     bool accepted = som::jsonBoolOr(k, "accepted");
-    c.check("nodeCreation[" + name + "].accepted", !error.has_value() == accepted,
+    c.check("nodeCreation[" + name + "].accepted",
+            !error.has_value() == accepted,
             error.has_value() ? error->what() : "accepted");
     if (accepted || !error.has_value()) {
       continue;
@@ -3161,8 +3277,8 @@ static void test_node_creation_cases(Checker& c, const som::SpecModel& model) {
     coveredCodes.insert(wantCode);
     c.check("nodeCreation[" + name + "].code",
             som::specCreationCodeName(error->code()) == wantCode,
-            std::string(som::specCreationCodeName(error->code())) + " != " +
-                wantCode);
+            std::string(som::specCreationCodeName(error->code())) +
+                " != " + wantCode);
     c.check("nodeCreation[" + name + "].parentPath",
             error->parentPath() == som::jsonStrOr(k, "parentPath"),
             error->parentPath());
@@ -3195,11 +3311,10 @@ static void test_node_creation_script(Checker& c, const som::SpecModel& model) {
     std::string tag = "nodeScript[" + std::to_string(i) + "]." + op;
 
     if (op == "add") {
-      std::string path = creator.add(som::jsonStrOr(s, "parentPath"),
-                                     som::jsonStrOr(s, "childSegment"),
-                                     som::jsonStrOr(s, "itemId"),
-                                     som::jsonAsI64(som::jsonGet(s, "month")),
-                                     som::jsonAsI64(som::jsonGet(s, "day")));
+      std::string path = creator.add(
+          som::jsonStrOr(s, "parentPath"), som::jsonStrOr(s, "childSegment"),
+          som::jsonStrOr(s, "itemId"), som::jsonAsI64(som::jsonGet(s, "month")),
+          som::jsonAsI64(som::jsonGet(s, "day")));
       std::string wantPath = som::jsonStrOr(s, "expectPath");
       c.check(tag + ".path", path == wantPath, path + " != " + wantPath);
       std::string gotId = doc.itemSectionId(path);
@@ -3216,8 +3331,8 @@ static void test_node_creation_script(Checker& c, const som::SpecModel& model) {
         c.check(tag, false, "did not throw");
       } catch (const som::SpecCreationError& e) {
         c.check(tag, som::specCreationCodeName(e.code()) == wantCode,
-                std::string(som::specCreationCodeName(e.code())) + " != " +
-                    wantCode);
+                std::string(som::specCreationCodeName(e.code())) +
+                    " != " + wantCode);
       }
     } else if (op == "finalState") {
       std::string got = som::documentJsonToCanonicalJson(doc.toJson());
@@ -3267,7 +3382,8 @@ static void test_assembly(Checker& c) {
     } else if (!result.document) {
       c.check(label + ".document", false, "expected a document, got none");
     } else {
-      std::string got = som::documentJsonToCanonicalJson(result.document->toJson());
+      std::string got =
+          som::documentJsonToCanonicalJson(result.document->toJson());
       std::string want =
           som::documentJsonToCanonicalJson(som::documentJsonFromJson(wantDoc));
       c.check(label + ".document", got == want,
@@ -3309,7 +3425,8 @@ static void test_assembly(Checker& c) {
 
 /* Path pairs as a map, for comparing with a corpus object as a map
  * (order-insensitive, like the Dart reference's map equality). */
-static std::map<std::string, std::string> pairs_map(const som::SpecPathPairs& p) {
+static std::map<std::string, std::string>
+pairs_map(const som::SpecPathPairs& p) {
   return std::map<std::string, std::string>(p.begin(), p.end());
 }
 
@@ -3457,19 +3574,24 @@ static std::string json_canon(const som::JsonRef& v) {
   if (v != nullptr && v->type == som::JsonType::Array) {
     std::string b = "[";
     for (std::size_t i = 0; i < v->array.size(); i++) {
-      if (i > 0) b += ",";
+      if (i > 0)
+        b += ",";
       b += json_canon(v->array[i]);
     }
     return b + "]";
   }
-  if (v == nullptr || v->type != som::JsonType::Object) return json_text(v);
+  if (v == nullptr || v->type != som::JsonType::Object)
+    return json_text(v);
   std::vector<std::pair<std::string, som::JsonPtr>> members = v->object;
-  std::stable_sort(members.begin(), members.end(),
-                   [](const auto& a, const auto& b) { return a.first < b.first; });
+  std::stable_sort(
+      members.begin(), members.end(),
+      [](const auto& a, const auto& b) { return a.first < b.first; });
   std::string b = "{";
   for (std::size_t i = 0; i < members.size(); i++) {
-    if (i > 0) b += ",";
-    b += som::jsonEncodeStr(members[i].first) + ":" + json_canon(members[i].second);
+    if (i > 0)
+      b += ",";
+    b += som::jsonEncodeStr(members[i].first) + ":" +
+         json_canon(members[i].second);
   }
   return b + "}";
 }
@@ -3534,18 +3656,22 @@ static std::string run_annotation_op(const som::SpecModel& model,
       std::string b = "[";
       const auto all = api.list();
       for (std::size_t i = 0; i < all.size(); i++) {
-        if (i > 0) b += ",";
+        if (i > 0)
+          b += ",";
         b += all[i].toJson(team);
       }
       return json_text_canon(b + "]");
     }
-    if (name == "counts") return json_text_canon(api.counts().toJson(team));
-    if (name == "nextId") return som::jsonEncodeStr(api.nextCommentId(floor));
+    if (name == "counts")
+      return json_text_canon(api.counts().toJson(team));
+    if (name == "nextId")
+      return som::jsonEncodeStr(api.nextCommentId(floor));
     if (name == "assignIds") {
       std::string b = "[";
       const auto ids = api.assignCommentIds(floor);
       for (std::size_t i = 0; i < ids.size(); i++) {
-        if (i > 0) b += ",";
+        if (i > 0)
+          b += ",";
         b += som::jsonEncodeStr(ids[i]);
       }
       return b + "]";
@@ -3592,13 +3718,15 @@ static std::string run_annotation_op(const som::SpecModel& model,
                     som::jsonAsBool(som::jsonGet(op, "accept")).value_or(true));
       return "null";
     }
-    if (name == "revision") return som::jsonEncodeStr(api.revision());
+    if (name == "revision")
+      return som::jsonEncodeStr(api.revision());
     if (name == "paragraphs") {
       std::string b = "[";
       const auto paras =
           api.paragraphs(som::jsonStrOr(op, "path"), json_opt_str(op, "field"));
       for (std::size_t i = 0; i < paras.size(); i++) {
-        if (i > 0) b += ",";
+        if (i > 0)
+          b += ",";
         b += paras[i].toJson();
       }
       return json_text_canon(b + "]");
@@ -3607,7 +3735,8 @@ static std::string run_annotation_op(const som::SpecModel& model,
       std::string b = "[";
       const auto marks = api.listMarks(json_opt_str(op, "path"));
       for (std::size_t i = 0; i < marks.size(); i++) {
-        if (i > 0) b += ",";
+        if (i > 0)
+          b += ",";
         b += marks[i].toJson(team);
       }
       return json_text_canon(b + "]");
@@ -3628,7 +3757,8 @@ static std::string run_annotation_op(const som::SpecModel& model,
         }
       }
       std::string rev = som::jsonStrOr(op, "revision");
-      if (rev == "@current") rev = api.revision();
+      if (rev == "@current")
+        rev = api.revision();
       return json_text_canon(api.decideMarks(decisions, rev).toJson(team));
     }
     if (name == "acceptAll") {
@@ -3644,7 +3774,8 @@ static std::string run_annotation_op(const som::SpecModel& model,
     }
     if (name == "commentChange" || name == "editMarkComment") {
       std::optional<std::string> rev = json_opt_str(op, "revision");
-      if (rev && *rev == "@current") rev = api.revision();
+      if (rev && *rev == "@current")
+        rev = api.revision();
       if (name == "commentChange") {
         return som::jsonEncodeStr(api.commentChange(
             som::jsonStrOr(op, "id"), som::jsonStrOr(op, "text"),
@@ -3655,27 +3786,28 @@ static std::string run_annotation_op(const som::SpecModel& model,
       return "null";
     }
     if (name == "setMarked") {
-      return json_text_canon(api.setMarked(som::jsonStrOr(op, "path"),
-                                           json_opt_str(op, "field"),
-                                           som::jsonStrOr(op, "text"),
-                                           json_opt_str(op, "author"),
-                                           json_opt_str(op, "at"))
-                                 .toJson());
+      return json_text_canon(
+          api.setMarked(som::jsonStrOr(op, "path"), json_opt_str(op, "field"),
+                        som::jsonStrOr(op, "text"), json_opt_str(op, "author"),
+                        json_opt_str(op, "at"))
+              .toJson());
     }
     if (name == "markAgainst") {
-      return json_text_canon(api.markAgainst(som::jsonStrOr(op, "path"),
-                                             json_opt_str(op, "field"),
-                                             som::jsonStrOr(op, "earlier"),
-                                             json_opt_str(op, "author"),
-                                             json_opt_str(op, "at"))
-                                 .toJson());
+      return json_text_canon(
+          api.markAgainst(som::jsonStrOr(op, "path"), json_opt_str(op, "field"),
+                          som::jsonStrOr(op, "earlier"),
+                          json_opt_str(op, "author"), json_opt_str(op, "at"))
+              .toJson());
     }
     // The instance tier's findings as `{path, code}`: a marked typed value is
     // read as its old value (SOM §11.9.3).
-    if (name == "validate") return json_text_canon(lk_validate_pairs(model, api.doc()));
+    if (name == "validate")
+      return json_text_canon(lk_validate_pairs(model, api.doc()));
     // The typed reading of one value, as the typed accessors read it.
-    if (name == "typedRead") return json_text_canon(lk_typed_read(model, api.doc(), op));
-    if (name == "strip") return doc_canonical(api.stripped());
+    if (name == "typedRead")
+      return json_text_canon(lk_typed_read(model, api.doc(), op));
+    if (name == "strip")
+      return doc_canonical(api.stripped());
     if (name == "roundTrip") {
       const std::string before = doc_canonical(api.doc());
       bool yamlOk = false;
@@ -3689,12 +3821,13 @@ static std::string run_annotation_op(const som::SpecModel& model,
       }
       const std::string md =
           som::markdownExportRoot(model, api.doc(), model.roots[0]);
-      som::SpecMarkdownImport imported = som::SpecDocument::fromMarkdown(md, model);
+      som::SpecMarkdownImport imported =
+          som::SpecDocument::fromMarkdown(md, model);
       const bool mdOk = imported.rejections().empty() &&
                         doc_canonical(imported.document) == before;
-      return json_text_canon(std::string("{\"yaml\":") +
-                             (yamlOk ? "true" : "false") + ",\"markdown\":" +
-                             (mdOk ? "true" : "false") + "}");
+      return json_text_canon(
+          std::string("{\"yaml\":") + (yamlOk ? "true" : "false") +
+          ",\"markdown\":" + (mdOk ? "true" : "false") + "}");
     }
   } catch (const som::SpecReviewAnnotationError&) {
     return json_text_canon("{\"error\":true}");
@@ -3770,7 +3903,8 @@ static std::string json_opt_value(const std::optional<std::string>& v) {
 static std::string json_str_array(const std::vector<std::string>& v) {
   std::string b = "[";
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += som::jsonEncodeStr(v[i]);
   }
   return b + "]";
@@ -3799,20 +3933,22 @@ static void test_generation_units(Checker& c, const som::SpecModel& model) {
     som::JsonRef kase = som::jsonArrayAt(cases, i);
     const std::string label =
         "generationUnits[" + som::jsonStrOr(kase, "name") + "]";
-    som::SpecDocument doc = doc_from_state(
-        som::documentJsonFromJson(som::jsonGet(kase, "state")));
+    som::SpecDocument doc =
+        doc_from_state(som::documentJsonFromJson(som::jsonGet(kase, "state")));
     const std::vector<som::SpecGenerationUnit> units =
         som::specGenerationUnits(model, doc);
 
     std::string got = "{\"units\":[";
     for (std::size_t u = 0; u < units.size(); u++) {
       const som::SpecGenerationUnit& unit = units[u];
-      if (u > 0) got += ",";
+      if (u > 0)
+        got += ",";
       got += "{\"unitId\":" + som::jsonEncodeStr(unit.unitId) +
              ",\"kind\":" + som::jsonEncodeStr(unit.kind) +
              ",\"path\":" + som::jsonEncodeStr(unit.path) + ",\"mappings\":[";
       for (std::size_t m = 0; m < unit.mappings.size(); m++) {
-        if (m > 0) got += ",";
+        if (m > 0)
+          got += ",";
         got += "{\"area\":" + som::jsonEncodeStr(unit.mappings[m].area) +
                ",\"mapping\":" + som::jsonEncodeStr(unit.mappings[m].mapping) +
                "}";
@@ -3821,10 +3957,12 @@ static void test_generation_units(Checker& c, const som::SpecModel& model) {
     }
     got += "],\"mappingFor\":{";
     for (std::size_t u = 0; u < units.size(); u++) {
-      if (u > 0) got += ",";
+      if (u > 0)
+        got += ",";
       got += som::jsonEncodeStr(units[u].unitId) + ":{";
       for (std::size_t a = 0; a < areas.size(); a++) {
-        if (a > 0) got += ",";
+        if (a > 0)
+          got += ",";
         got += som::jsonEncodeStr(areas[a]) + ":" +
                json_opt_value(units[u].mappingFor(areas[a]));
       }
@@ -3832,7 +3970,8 @@ static void test_generation_units(Checker& c, const som::SpecModel& model) {
     }
     got += "},\"defaultUnits\":{";
     for (std::size_t a = 0; a < areas.size(); a++) {
-      if (a > 0) got += ",";
+      if (a > 0)
+        got += ",";
       got += som::jsonEncodeStr(areas[a]) + ":" +
              json_str_array(som::specDefaultUnits(units, areas[a]));
     }
@@ -3840,12 +3979,13 @@ static void test_generation_units(Checker& c, const som::SpecModel& model) {
     const std::vector<std::string> sections =
         json_str_list(som::jsonGet(kase, "sections"));
     for (std::size_t s = 0; s < sections.size(); s++) {
-      if (s > 0) got += ",";
+      if (s > 0)
+        got += ",";
       const std::string* stored = doc.unitsOpt(sections[s]);
-      got += som::jsonEncodeStr(sections[s]) + ":" +
-             json_opt_value(stored != nullptr
-                                ? std::optional<std::string>(*stored)
-                                : std::nullopt);
+      got +=
+          som::jsonEncodeStr(sections[s]) + ":" +
+          json_opt_value(stored != nullptr ? std::optional<std::string>(*stored)
+                                           : std::nullopt);
     }
     got += "}}";
 
@@ -3858,9 +3998,10 @@ static void test_generation_units(Checker& c, const som::SpecModel& model) {
 /* ---- impact walk (spec_impact_walk) ------------------------------------ */
 
 /* A case's `tests` / `code`: null, or a list of {path, present}. */
-static std::optional<std::vector<som::SpecImpactFolder>> impact_folders(
-    const som::JsonRef& v) {
-  if (v == nullptr || v->type != som::JsonType::Array) return std::nullopt;
+static std::optional<std::vector<som::SpecImpactFolder>>
+impact_folders(const som::JsonRef& v) {
+  if (v == nullptr || v->type != som::JsonType::Array)
+    return std::nullopt;
   std::vector<som::SpecImpactFolder> out;
   for (std::size_t i = 0; i < som::jsonArrayLen(v); i++) {
     som::JsonRef f = som::jsonArrayAt(v, i);
@@ -3919,7 +4060,8 @@ static void test_impact_walk(Checker& c) {
 
     std::string walkJson = "[";
     for (std::size_t w = 0; w < walk.size(); w++) {
-      if (w > 0) walkJson += ",";
+      if (w > 0)
+        walkJson += ",";
       walkJson += walk[w].toJson();
     }
     walkJson += "]";
@@ -3966,14 +4108,16 @@ static void test_team_annotations(Checker& c, const som::SpecModel& model,
     std::string got;
     for (const som::SpecValidationError& e :
          som::validateDocument(model, doc)) {
-      if (!got.empty()) got += '|';
+      if (!got.empty())
+        got += '|';
       got += e.path + ":" + e.code;
     }
     std::string want;
     som::JsonRef warr = som::jsonGet(cc, "errors");
     for (std::size_t e = 0; e < som::jsonArrayLen(warr); e++) {
       som::JsonRef we = som::jsonArrayAt(warr, e);
-      if (!want.empty()) want += '|';
+      if (!want.empty())
+        want += '|';
       want += som::jsonStrOr(we, "path") + ":" + som::jsonStrOr(we, "code");
     }
     c.check("teamValidate[" + som::jsonStrOr(cc, "name") + "]", got == want,
@@ -4049,7 +4193,8 @@ static void test_review_merge(Checker& c, const som::SpecModel& demo) {
   std::string err;
   auto real = som::SpecModel::fromJsonStr(ss.str(), &err);
   c.check("reviewMerge.somModel", real != nullptr, meta + ": " + err);
-  if (real == nullptr) return;
+  if (real == nullptr)
+    return;
   som::JsonPtr table = read_json("review_merge_cases.json");
   som::JsonRef cases = som::jsonGet(table, "cases");
   c.check("reviewMerge.cases", som::jsonArrayLen(cases) > 0,
@@ -4140,8 +4285,8 @@ static void test_change_marks(Checker& c, const som::SpecModel& model,
   for (std::size_t i = 0; i < n; i++) {
     som::JsonRef t = som::jsonArrayAt(texts, i);
     const std::string name = som::jsonStrOr(t, "name");
-    const som::SpecMarkedChange r = som::markChangeText(
-        som::jsonStrOr(t, "old"), som::jsonStrOr(t, "new"));
+    const som::SpecMarkedChange r =
+        som::markChangeText(som::jsonStrOr(t, "old"), som::jsonStrOr(t, "new"));
     const std::string tag = "changeMarks.text[" + name + "]";
     const std::string want = som::jsonStrOr(t, "marked");
     c.check(tag + ".marked", r.text == want,
@@ -4192,7 +4337,8 @@ static void test_answers(Checker& c, const som::SpecModel& model) {
     som::JsonRef expect = som::jsonGet(kase, "expect");
     std::string gotJson = "[";
     for (std::size_t k = 0; k < extracts.size(); k++) {
-      if (k > 0) gotJson += ',';
+      if (k > 0)
+        gotJson += ',';
       gotJson += extracts[k].toJson();
     }
     gotJson += ']';
@@ -4208,7 +4354,8 @@ static void test_answers(Checker& c, const som::SpecModel& model) {
     if (auto b = som::jsonAsBool(som::jsonGet(kase, "includeMarks"))) {
       o.includeMarks = *b;
     }
-    if (auto t = json_opt_str(kase, "title")) o.title = *t;
+    if (auto t = json_opt_str(kase, "title"))
+      o.title = *t;
     const std::string md = som::renderAnswers(extracts, o);
     const std::string wantMd = som::jsonStrOr(expect, "markdown");
     c.check(label + ".markdown", md == wantMd,
@@ -4246,20 +4393,21 @@ static void test_typed_values(Checker& c) {
                         som::jsonGet(kase, "int"));
 
     std::optional<double> dv = som::somParseDouble(input);
-    check_typed_reading(c, tag + ".double",
-                        dv ? std::optional<std::string>(som::somFormatDouble(dv))
-                           : std::nullopt,
-                        som::jsonGet(kase, "double"));
+    check_typed_reading(
+        c, tag + ".double",
+        dv ? std::optional<std::string>(som::somFormatDouble(dv))
+           : std::nullopt,
+        som::jsonGet(kase, "double"));
 
     /* A case without a `num` key carries no num expectation. */
     som::JsonRef wantNum = som::jsonGet(kase, "num");
     if (wantNum != nullptr) {
       som::SomValue nv = som::somParseNum(input);
-      check_typed_reading(c, tag + ".num",
-                          nv.isNull() ? std::nullopt
-                                      : std::optional<std::string>(
-                                            som::somFormatNum(nv)),
-                          wantNum);
+      check_typed_reading(
+          c, tag + ".num",
+          nv.isNull() ? std::nullopt
+                      : std::optional<std::string>(som::somFormatNum(nv)),
+          wantNum);
     }
 
     som::JsonRef readable = som::jsonGet(kase, "readable");

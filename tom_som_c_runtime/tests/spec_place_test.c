@@ -21,7 +21,8 @@ static int g_failures = 0;
 
 static void check(const char *name, int cond, const char *detail) {
   ++g_checks;
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   fprintf(stderr, "FAIL %s%s%s\n", name, detail != NULL ? ": " : "",
           detail != NULL ? detail : "");
@@ -64,7 +65,8 @@ static void test_place_grammar(void) {
   check("place.parse", ok, NULL);
   if (ok) {
     check("place.parts",
-          p.scoped && p.prefix.len == 2 && strcmp(p.prefix.items[0], "FRE") == 0 &&
+          p.scoped && p.prefix.len == 2 &&
+              strcmp(p.prefix.items[0], "FRE") == 0 &&
               strcmp(p.prefix.items[1], "REQDEP") == 0 &&
               strcmp(p.section_id, "RQDEP") == 0 && p.slot != NULL &&
               strcmp(p.slot, "description") == 0 &&
@@ -80,16 +82,18 @@ static void test_place_grammar(void) {
     check("place.headline", 0, "did not parse");
   }
   if (spec_place_try_parse("FRE-REQU-LST", &p)) {
-    check_json("place.bareJson", spec_place_to_json(&p),
-               "{\"scoped\":false,\"prefix\":[],\"sectionId\":\"FRE-REQU-LST\"}");
+    check_json(
+        "place.bareJson", spec_place_to_json(&p),
+        "{\"scoped\":false,\"prefix\":[],\"sectionId\":\"FRE-REQU-LST\"}");
     spec_place_free(&p);
   }
-  static const char *const bad[] = {"", "./", "-X", "FRE.", "FRE.a-b",
-                                    "FRE/.x", "FRE..x"};
+  static const char *const bad[] = {"",        "./",     "-X",    "FRE.",
+                                    "FRE.a-b", "FRE/.x", "FRE..x"};
   for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); i++) {
     int parsed = spec_place_try_parse(bad[i], &p);
     check("place.bad", !parsed, bad[i]);
-    if (parsed) spec_place_free(&p);
+    if (parsed)
+      spec_place_free(&p);
   }
   ok = spec_place_parse("a b", &p, &err);
   check("place.malformed",
@@ -97,7 +101,8 @@ static void test_place_grammar(void) {
             strcmp(err.problem, SPEC_PLACE_PROBLEM_MALFORMED) == 0 &&
             strcmp(err.text, "a b") == 0,
         NULL);
-  if (ok) spec_place_free(&p);
+  if (ok)
+    spec_place_free(&p);
   spec_place_error_free(&err);
 }
 
@@ -107,16 +112,19 @@ static void test_filter_grammar(void) {
   spec_place_error_init(&err);
   int ok = spec_place_filter_parse("./FRE.priority=must|should", &f, &err);
   check("filter.parse", ok, NULL);
-  if (!ok) return;
+  if (!ok)
+    return;
   check("filter.parts",
         f.scoped && strcmp(f.field, "priority") == 0 && f.values.len == 2 &&
             strcmp(f.values.items[0], "must") == 0 &&
             strcmp(f.values.items[1], "should") == 0,
         NULL);
   const char *stored[2] = {"could", " should "};
-  check("filter.matchesTrimmed", spec_place_filter_matches(&f, stored, 2), NULL);
-  check("filter.noMatch", !spec_place_filter_matches(&f, stored, 1) &&
-                              !spec_place_filter_matches(&f, NULL, 0),
+  check("filter.matchesTrimmed", spec_place_filter_matches(&f, stored, 2),
+        NULL);
+  check("filter.noMatch",
+        !spec_place_filter_matches(&f, stored, 1) &&
+            !spec_place_filter_matches(&f, NULL, 0),
         NULL);
   SpecPlaceFilter every;
   spec_place_filter_try_parse("FRE", &every);
@@ -124,18 +132,19 @@ static void test_filter_grammar(void) {
   SpecPlace a, b;
   spec_place_filter_place(&every, &a);
   spec_place_filter_place(&f, &b);
-  check("filter.place", strcmp(a.text, "FRE") == 0 && strcmp(b.text, "./FRE") == 0,
-        NULL);
+  check("filter.place",
+        strcmp(a.text, "FRE") == 0 && strcmp(b.text, "./FRE") == 0, NULL);
   spec_place_free(&a);
   spec_place_free(&b);
   spec_place_filter_free(&every);
   spec_place_filter_free(&f);
-  static const char *const bad[] = {"FRE.priority", "FRE.priority=",
-                                    "FRE.priority=a||b", "FRE.9x=a", ".x=a"};
+  static const char *const bad[] = {
+      "FRE.priority", "FRE.priority=", "FRE.priority=a||b", "FRE.9x=a", ".x=a"};
   for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); i++) {
     int parsed = spec_place_filter_try_parse(bad[i], &f);
     check("filter.bad", !parsed, bad[i]);
-    if (parsed) spec_place_filter_free(&f);
+    if (parsed)
+      spec_place_filter_free(&f);
   }
   spec_place_error_free(&err);
 }
@@ -144,7 +153,8 @@ static void test_filter_grammar(void) {
 static const char *problem_of(const SpecReflection *refl, const char *place,
                               const char *anchor) {
   SpecPlace p;
-  if (!spec_place_try_parse(place, &p)) return SPEC_PLACE_PROBLEM_MALFORMED;
+  if (!spec_place_try_parse(place, &p))
+    return SPEC_PLACE_PROBLEM_MALFORMED;
   SpecPlaceResolution r;
   SpecPlaceError err;
   spec_place_error_init(&err);
@@ -174,7 +184,8 @@ static void test_resolution(const SpecModel *model) {
             strcmp(spec_place_resolution_field(&r), "description") == 0 &&
             strcmp(r.path, "BLU/requirements/REQ-ITEM-LST-1/REQD") == 0,
         NULL);
-  if (ok) spec_place_resolution_free(&r);
+  if (ok)
+    spec_place_resolution_free(&r);
   spec_place_free(&p);
   static const char *const cases[][3] = {
       {"REQD", "BLU/nowhere", SPEC_PLACE_PROBLEM_ANCHOR_UNRESOLVED},
@@ -198,7 +209,8 @@ static void test_resolution(const SpecModel *model) {
         !ok && err.text != NULL && strcmp(err.text, "NOPE.x=1") == 0 &&
             strcmp(err.problem, SPEC_PLACE_PROBLEM_UNRESOLVED) == 0,
         NULL);
-  if (ok) spec_place_resolution_free(&r);
+  if (ok)
+    spec_place_resolution_free(&r);
   spec_place_filter_free(&f);
   spec_place_error_free(&err);
 }
@@ -213,7 +225,8 @@ static void test_positions_and_same_as(const SpecModel *model) {
         NULL);
   int items = 0;
   for (size_t i = 0; i < positions.len; i++) {
-    if (strstr(positions.items[i].path, "-*") != NULL) items = 1;
+    if (strstr(positions.items[i].path, "-*") != NULL)
+      items = 1;
   }
   check("positions.items", items, NULL);
   spec_section_position_list_free(&positions);
@@ -222,8 +235,8 @@ static void test_positions_and_same_as(const SpecModel *model) {
   spec_section_position_list_free(&positions);
   SpecSameAsBindingList bindings;
   spec_same_as_bindings(&refl, "Blueprint", &bindings);
-  check("sameAs.holder", bindings.len == 1 && bindings.items[0].holder_path != NULL,
-        NULL);
+  check("sameAs.holder",
+        bindings.len == 1 && bindings.items[0].holder_path != NULL, NULL);
   spec_same_as_binding_list_free(&bindings);
   spec_same_as_bindings(&refl, "Nope", &bindings);
   check("sameAs.unknownRoot", bindings.len == 0, NULL);
@@ -307,11 +320,13 @@ static void test_reader_keeps_meta_order(void) {
   SpecSummaryOf s;
   int ok = spec_annotations_summary_of(&list, &s);
   check("order.repeats",
-        ok && s.repeats.len == 3 && strcmp(s.repeats.items[0].key, "Z.a") == 0 &&
+        ok && s.repeats.len == 3 &&
+            strcmp(s.repeats.items[0].key, "Z.a") == 0 &&
             strcmp(s.repeats.items[1].key, "A.b") == 0 &&
             strcmp(s.repeats.items[2].key, "M.c") == 0,
         NULL);
-  if (ok) spec_summary_of_free(&s);
+  if (ok)
+    spec_summary_of_free(&s);
   som_json_free(a);
 }
 
@@ -326,7 +341,8 @@ static void test_model_accessors(const SpecModel *model) {
   SpecSync sync;
   int has = spec_annotations_synced_with(&blu->annotations, &sync);
   check("accessors.noSync", !has, NULL);
-  if (has) spec_sync_free(&sync);
+  if (has)
+    spec_sync_free(&sync);
   check("accessors.notProjection", !spec_class_is_code_specs_projection(blu),
         NULL);
 }

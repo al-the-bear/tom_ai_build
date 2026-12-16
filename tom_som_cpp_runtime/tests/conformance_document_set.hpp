@@ -3,31 +3,36 @@
  * set, its report and the global rename (`document_set_cases.json`),
  * deriveFields (`derive_cases.json`), prefill and backfill
  * (`prefill_cases.json`, `backfill_cases.json`). A port of the C runner's
- * conformance_document_set.h (the Rust runner's conformance_document_set/mod.rs,
- * the Go runner's conformance_document_set_test.go).
+ * conformance_document_set.h (the Rust runner's
+ * conformance_document_set/mod.rs, the Go runner's
+ * conformance_document_set_test.go).
  *
  * Uses the helpers of conformance.cpp and conformance_links.hpp (Checker,
  * read_json, json_canon, json_text, doc_from_state, lk_finding_pairs). */
 
-/* ---- reading the tables --------------------------------------------------- */
+/* ---- reading the tables ---------------------------------------------------
+ */
 
 /* The real model (11 MB), loaded once across the tables. */
 static const som::SpecModel& ds_real_model() {
-  static std::unique_ptr<som::SpecModel> model =
-      som::SpecModel::fromJson(read_json("../../tom_som_dart_v0/meta/spec_model.meta.json"));
+  static std::unique_ptr<som::SpecModel> model = som::SpecModel::fromJson(
+      read_json("../../tom_som_dart_v0/meta/spec_model.meta.json"));
   return *model;
 }
 
 /* The fixture model a table names (`links.meta.json` by default). */
-static std::unique_ptr<som::SpecModel> ds_table_model(const som::JsonRef& table) {
+static std::unique_ptr<som::SpecModel>
+ds_table_model(const som::JsonRef& table) {
   std::string name = som::jsonStrOr(table, "model");
-  if (name.empty()) name = "links.meta.json";
+  if (name.empty())
+    name = "links.meta.json";
   return som::SpecModel::fromJson(read_json(name));
 }
 
 /* A model given inline as JSON, or null. */
 static std::unique_ptr<som::SpecModel> ds_model_from(const som::JsonRef& v) {
-  if (v == nullptr || v->type != som::JsonType::Object) return nullptr;
+  if (v == nullptr || v->type != som::JsonType::Object)
+    return nullptr;
   return som::SpecModel::fromJson(v);
 }
 
@@ -36,8 +41,10 @@ static std::unique_ptr<som::SpecModel> ds_model_from(const som::JsonRef& v) {
 static const som::SpecModel& ds_model_of(const som::SpecModel& fixture,
                                          const som::SpecModel* inlineModel,
                                          const som::JsonRef& cc) {
-  if (inlineModel != nullptr) return *inlineModel;
-  if (som::jsonStrOr(cc, "model") == "som") return ds_real_model();
+  if (inlineModel != nullptr)
+    return *inlineModel;
+  if (som::jsonStrOr(cc, "model") == "som")
+    return ds_real_model();
   return fixture;
 }
 
@@ -47,21 +54,25 @@ static som::SpecDocument ds_state_document(const som::JsonRef& state) {
 }
 
 /* The documents of a case, `[[name, state], ...]`. */
-static std::vector<som::SpecNamedDocument> ds_documents(const som::JsonRef& entries) {
+static std::vector<som::SpecNamedDocument>
+ds_documents(const som::JsonRef& entries) {
   std::vector<som::SpecNamedDocument> out;
   for (std::size_t i = 0; i < som::jsonArrayLen(entries); i++) {
     const som::JsonRef pair = som::jsonArrayAt(entries, i);
     const std::string* name = som::jsonAsStr(som::jsonArrayAt(pair, 0));
-    if (name == nullptr) continue;
+    if (name == nullptr)
+      continue;
     out.emplace_back(*name, ds_state_document(som::jsonArrayAt(pair, 1)));
   }
   return out;
 }
 
 /* The case's `pairs` list, unset when it has none. */
-static std::optional<std::vector<std::string>> ds_case_pairs(const som::JsonRef& cc) {
+static std::optional<std::vector<std::string>>
+ds_case_pairs(const som::JsonRef& cc) {
   const som::JsonRef p = som::jsonGet(cc, "pairs");
-  if (p == nullptr || p->type != som::JsonType::Array) return std::nullopt;
+  if (p == nullptr || p->type != som::JsonType::Array)
+    return std::nullopt;
   std::vector<std::string> out;
   for (std::size_t i = 0; i < som::jsonArrayLen(p); i++) {
     const som::JsonRef x = som::jsonArrayAt(p, i);
@@ -75,7 +86,8 @@ static std::vector<std::string> ds_intent(const som::JsonRef& cc) {
   std::vector<std::string> out;
   const som::JsonRef v = som::jsonGet(cc, "intent");
   for (std::size_t i = 0; i < som::jsonArrayLen(v); i++) {
-    if (const std::string* s = som::jsonAsStr(som::jsonArrayAt(v, i))) out.push_back(*s);
+    if (const std::string* s = som::jsonAsStr(som::jsonArrayAt(v, i)))
+      out.push_back(*s);
   }
   return out;
 }
@@ -95,14 +107,16 @@ static bool ds_is_true(const som::JsonRef& v) {
 static std::string ds_strs(const std::vector<std::string>& v) {
   std::string b = "[";
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += som::jsonEncodeStr(v[i]);
   }
   return b + "]";
 }
 
 /* Where `got` first differs from `want`, for a failure's detail. */
-static std::string ds_first_difference(const som::JsonRef& got, const som::JsonRef& want,
+static std::string ds_first_difference(const som::JsonRef& got,
+                                       const som::JsonRef& want,
                                        const std::string& at) {
   const bool gObj = got != nullptr && got->type == som::JsonType::Object;
   const bool wObj = want != nullptr && want->type == som::JsonType::Object;
@@ -111,9 +125,11 @@ static std::string ds_first_difference(const som::JsonRef& got, const som::JsonR
       const som::JsonRef g = som::jsonGet(got, kv.first);
       bool present = false;
       for (const auto& gk : got->object) {
-        if (gk.first == kv.first) present = true;
+        if (gk.first == kv.first)
+          present = true;
       }
-      if (!present) return at + "." + kv.first + " missing";
+      if (!present)
+        return at + "." + kv.first + " missing";
       if (!ds_json_eq(g, kv.second)) {
         return ds_first_difference(g, kv.second, at + "." + kv.first);
       }
@@ -121,9 +137,11 @@ static std::string ds_first_difference(const som::JsonRef& got, const som::JsonR
     for (const auto& gk : got->object) {
       bool present = false;
       for (const auto& kv : want->object) {
-        if (gk.first == kv.first) present = true;
+        if (gk.first == kv.first)
+          present = true;
       }
-      if (!present) return at + "." + gk.first + " unexpected";
+      if (!present)
+        return at + "." + gk.first + " unexpected";
     }
     return at + " differs";
   }
@@ -160,7 +178,8 @@ static void ds_check_case(Checker& c, const std::string& name, Fn run,
     c.check(name, false, "unparsable output: " + err);
     return;
   }
-  const som::JsonRef want = expect != nullptr ? expect : som::jsonParse("null", &err);
+  const som::JsonRef want =
+      expect != nullptr ? expect : som::jsonParse("null", &err);
   if (ds_json_eq(got, want)) {
     c.check(name, true, "");
   } else {
@@ -168,23 +187,28 @@ static void ds_check_case(Checker& c, const std::string& name, Fn run,
   }
 }
 
-/* ---- the set -------------------------------------------------------------- */
+/* ---- the set --------------------------------------------------------------
+ */
 
 static std::string ds_construction_case(const som::SpecModel& model,
                                         const som::JsonRef& cc) {
-  std::vector<som::SpecNamedDocument> docs = ds_documents(som::jsonGet(cc, "documents"));
+  std::vector<som::SpecNamedDocument> docs =
+      ds_documents(som::jsonGet(cc, "documents"));
   try {
     const som::SpecDocumentSet s =
         som::jsonBoolOr(cc, "fragments")
             ? som::SpecDocumentSet::fromFragments(model, std::move(docs))
             : som::SpecDocumentSet(model, std::move(docs));
-    std::string b = "{\"blueprintRoot\":" +
-                    (s.blueprintRoot().empty() ? std::string("null")
-                                               : som::jsonEncodeStr(s.blueprintRoot()));
-    b += ",\"names\":" + ds_strs(s.names()) + ",\"roots\":" + ds_strs(s.roots()) +
+    std::string b =
+        "{\"blueprintRoot\":" + (s.blueprintRoot().empty()
+                                     ? std::string("null")
+                                     : som::jsonEncodeStr(s.blueprintRoot()));
+    b += ",\"names\":" + ds_strs(s.names()) +
+         ",\"roots\":" + ds_strs(s.roots()) +
          ",\"missingRoots\":" + ds_strs(s.missingRoots()) + ",\"pairs\":[";
     for (std::size_t i = 0; i < s.pairs().size(); i++) {
-      if (i > 0) b += ",";
+      if (i > 0)
+        b += ",";
       b += s.pairs()[i].toJson();
     }
     return b + "]}";
@@ -193,27 +217,33 @@ static std::string ds_construction_case(const som::SpecModel& model,
   }
 }
 
-static std::string ds_report_case(const som::SpecModel& model, const som::JsonRef& cc) {
-  const som::SpecDocumentSet s(model, ds_documents(som::jsonGet(cc, "documents")));
+static std::string ds_report_case(const som::SpecModel& model,
+                                  const som::JsonRef& cc) {
+  const som::SpecDocumentSet s(model,
+                               ds_documents(som::jsonGet(cc, "documents")));
   return som::syncReport(s, ds_case_pairs(cc)).toJson();
 }
 
-static std::string ds_rename_case(const som::SpecModel& model, const som::JsonRef& cc) {
+static std::string ds_rename_case(const som::SpecModel& model,
+                                  const som::JsonRef& cc) {
   som::SpecDocumentSet s(model, ds_documents(som::jsonGet(cc, "documents")));
   std::vector<som::SpecRenameChange> changes;
   try {
-    changes = som::renameId(s, som::jsonStrOr(cc, "from"), som::jsonStrOr(cc, "to"));
+    changes =
+        som::renameId(s, som::jsonStrOr(cc, "from"), som::jsonStrOr(cc, "to"));
   } catch (const som::SpecRenameError& e) {
     return "{\"refused\":" + ds_strs(e.documents) + "}";
   }
   const som::SpecSyncReport after = som::syncReport(s);
   std::size_t n = 0;
   for (const som::SpecSyncFinding& f : after.findings) {
-    if (!f.isInfo()) n++;
+    if (!f.isInfo())
+      n++;
   }
   std::string b = "{\"changes\":[";
   for (std::size_t i = 0; i < changes.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += changes[i].toJson();
   }
   return b + "],\"cleanAfter\":" + (after.clean() ? "true" : "false") +
@@ -224,35 +254,44 @@ static std::string ds_rename_case(const som::SpecModel& model, const som::JsonRe
  * `_setTokens`). */
 static std::set<std::string> ds_set_tokens(const som::JsonRef& e) {
   std::set<std::string> out;
-  if (e == nullptr) return out;
+  if (e == nullptr)
+    return out;
   const som::JsonRef refused = som::jsonGet(e, "refused");
   if (refused != nullptr && refused->type == som::JsonType::Object) {
     out.insert(som::jsonStrOr(refused, "refusal"));
   }
-  if (refused != nullptr && refused->type == som::JsonType::Array) out.insert("refused");
+  if (refused != nullptr && refused->type == som::JsonType::Array)
+    out.insert("refused");
   const som::JsonRef pairs = som::jsonGet(e, "pairs");
-  if (pairs != nullptr && pairs->type != som::JsonType::Null && refused == nullptr) {
+  if (pairs != nullptr && pairs->type != som::JsonType::Null &&
+      refused == nullptr) {
     out.insert("built");
-    if (ds_len(som::jsonGet(e, "missingRoots")) > 0) out.insert("missingRoots");
+    if (ds_len(som::jsonGet(e, "missingRoots")) > 0)
+      out.insert("missingRoots");
   }
   const som::JsonRef findings = som::jsonGet(e, "findings");
   if (findings != nullptr && findings->type == som::JsonType::Array) {
-    if (ds_is_true(som::jsonGet(e, "clean"))) out.insert("clean");
-    if (ds_len(som::jsonGet(e, "notStarted")) > 0) out.insert("notStarted");
-    if (ds_len(som::jsonGet(e, "notStartedPairs")) > 0) out.insert("notStartedPairs");
+    if (ds_is_true(som::jsonGet(e, "clean")))
+      out.insert("clean");
+    if (ds_len(som::jsonGet(e, "notStarted")) > 0)
+      out.insert("notStarted");
+    if (ds_len(som::jsonGet(e, "notStartedPairs")) > 0)
+      out.insert("notStartedPairs");
     for (const som::JsonPtr& f : findings->array) {
       out.insert(som::jsonStrOr(f, "code"));
       out.insert(som::jsonStrOr(f, "resolution"));
     }
     const som::JsonRef docs = som::jsonGet(e, "documentFindings");
     for (std::size_t i = 0; i < ds_len(docs); i++) {
-      const som::JsonRef errors = som::jsonArrayAt(som::jsonArrayAt(docs, i), 1);
+      const som::JsonRef errors =
+          som::jsonArrayAt(som::jsonArrayAt(docs, i), 1);
       for (std::size_t k = 0; k < ds_len(errors); k++) {
         out.insert(som::jsonStrOr(som::jsonArrayAt(errors, k), "code"));
       }
     }
   }
-  if (ds_len(som::jsonGet(e, "changes")) > 0) out.insert("renamed");
+  if (ds_len(som::jsonGet(e, "changes")) > 0)
+    out.insert("renamed");
   return out;
 }
 
@@ -280,12 +319,15 @@ static void test_document_set(Checker& c) {
       ds_check_case(
           c, name,
           [&]() {
-            if (g == 0) return ds_construction_case(model, cc);
-            if (g == 1) return ds_report_case(model, cc);
+            if (g == 0)
+              return ds_construction_case(model, cc);
+            if (g == 1)
+              return ds_report_case(model, cc);
             return ds_rename_case(model, cc);
           },
           som::jsonGet(cc, "expect"));
-      const std::set<std::string> shown = ds_set_tokens(som::jsonGet(cc, "expect"));
+      const std::set<std::string> shown =
+          ds_set_tokens(som::jsonGet(cc, "expect"));
       for (const std::string& token : ds_intent(cc)) {
         c.check("set." + group + ".intent[" + caseName + ": " + token + "]",
                 shown.count(token) != 0, "");
@@ -296,7 +338,8 @@ static void test_document_set(Checker& c) {
   // DSC4: the real model pairs every synced class.
   try {
     const som::SpecDocumentSet real(ds_real_model());
-    c.check("set.DSC4.blueprintRoot", real.blueprintRoot() == "D00SolutionBlueprint",
+    c.check("set.DSC4.blueprintRoot",
+            real.blueprintRoot() == "D00SolutionBlueprint",
             real.blueprintRoot());
     c.check("set.DSC4.pairs", real.pairs().size() == 133,
             std::to_string(real.pairs().size()));
@@ -306,9 +349,11 @@ static void test_document_set(Checker& c) {
   }
 }
 
-/* ---- deriveFields --------------------------------------------------------- */
+/* ---- deriveFields ---------------------------------------------------------
+ */
 
-static std::string ds_derive_case(const som::SpecModel& model, const som::JsonRef& cc) {
+static std::string ds_derive_case(const som::SpecModel& model,
+                                  const som::JsonRef& cc) {
   som::SpecDocument doc = ds_state_document(som::jsonGet(cc, "state"));
   som::SpecDeriveOptions options;
   options.marked = som::jsonAsBool(som::jsonGet(cc, "marked")).value_or(true);
@@ -337,7 +382,8 @@ static std::string ds_derive_case(const som::SpecModel& model, const som::JsonRe
   // read it (the same document unless it is a dry run).
   const std::string firstJson = first.toJson(doc);
   const som::SpecDocument& written = second.written(doc);
-  const std::vector<som::SpecValidationError> after = som::validateDocument(model, written);
+  const std::vector<som::SpecValidationError> after =
+      som::validateDocument(model, written);
   return "{\"first\":" + firstJson + ",\"second\":" + second.toJson(doc) +
          ",\"findingsAfter\":" + lk_finding_pairs(after) +
          ",\"given\":" + som::specDocumentStoresJson(doc) + "}";
@@ -349,20 +395,24 @@ static std::optional<bool> ds_derive_intent_holds(const std::string& token,
                                                   const som::JsonRef& cc) {
   const som::JsonRef e = som::jsonGet(cc, "expect");
   const som::JsonRef first = som::jsonGet(e, "first");
-  if (e == nullptr || first == nullptr) return std::nullopt;
+  if (e == nullptr || first == nullptr)
+    return std::nullopt;
   const som::JsonRef changes = som::jsonGet(first, "changes");
   auto unresolved = [&](const std::string& code) {
     const som::JsonRef u = som::jsonGet(first, "unresolved");
     for (std::size_t i = 0; i < ds_len(u); i++) {
-      if (som::jsonStrOr(som::jsonArrayAt(u, i), "code") == code) return true;
+      if (som::jsonStrOr(som::jsonArrayAt(u, i), "code") == code)
+        return true;
     }
     return false;
   };
-  if (token == "nothing") return ds_len(changes) == 0;
+  if (token == "nothing")
+    return ds_len(changes) == 0;
   if (token == "step1" || token == "step2" || token == "step3") {
     const long long want = token[4] - '0';
     for (std::size_t i = 0; i < ds_len(changes); i++) {
-      if (som::jsonAsI64(som::jsonGet(som::jsonArrayAt(changes, i), "step")) == want) {
+      if (som::jsonAsI64(som::jsonGet(som::jsonArrayAt(changes, i), "step")) ==
+          want) {
         return true;
       }
     }
@@ -370,7 +420,8 @@ static std::optional<bool> ds_derive_intent_holds(const std::string& token,
   }
   if (token == "rowAdded" || token == "rowRemoved") {
     for (std::size_t i = 0; i < ds_len(changes); i++) {
-      if (som::jsonStrOr(som::jsonArrayAt(changes, i), "kind") == token) return true;
+      if (som::jsonStrOr(som::jsonArrayAt(changes, i), "kind") == token)
+        return true;
     }
     return false;
   }
@@ -383,12 +434,15 @@ static std::optional<bool> ds_derive_intent_holds(const std::string& token,
     }
     return false;
   }
-  if (token == "clean") return ds_len(som::jsonGet(e, "findingsAfter")) == 0;
+  if (token == "clean")
+    return ds_len(som::jsonGet(e, "findingsAfter")) == 0;
   if (token == "idempotent") {
     const som::JsonRef second = som::jsonGet(e, "second");
-    if (second == nullptr) return std::nullopt;
+    if (second == nullptr)
+      return std::nullopt;
     return ds_len(som::jsonGet(second, "changes")) == 0 &&
-           ds_json_eq(som::jsonGet(second, "document"), som::jsonGet(first, "document"));
+           ds_json_eq(som::jsonGet(second, "document"),
+                      som::jsonGet(first, "document"));
   }
   if (token == "unchanged") {
     return ds_json_eq(som::jsonGet(e, "given"), som::jsonGet(cc, "state"));
@@ -396,7 +450,8 @@ static std::optional<bool> ds_derive_intent_holds(const std::string& token,
   if (token == "inverseMissing") {
     const som::JsonRef after = som::jsonGet(e, "findingsAfter");
     for (std::size_t i = 0; i < ds_len(after); i++) {
-      if (som::jsonStrOr(som::jsonArrayAt(after, i), "code") == "inverseMissing") {
+      if (som::jsonStrOr(som::jsonArrayAt(after, i), "code") ==
+          "inverseMissing") {
         return true;
       }
     }
@@ -405,18 +460,21 @@ static std::optional<bool> ds_derive_intent_holds(const std::string& token,
   if (token == "storedIds") {
     // Every row the run added stores an id no position can mean (not
     // `<prefix><number>`).
-    const som::JsonRef lists = som::jsonGet(som::jsonGet(first, "document"), "lists");
+    const som::JsonRef lists =
+        som::jsonGet(som::jsonGet(first, "document"), "lists");
     static const std::regex kPositional(R"(-[0-9]+$)");
     bool any = false;
     for (std::size_t i = 0; i < ds_len(changes); i++) {
       const som::JsonRef x = som::jsonArrayAt(changes, i);
-      if (som::jsonStrOr(x, "kind") != "rowAdded") continue;
+      if (som::jsonStrOr(x, "kind") != "rowAdded")
+        continue;
       any = true;
       const std::string path = som::jsonStrOr(x, "path");
       const std::string list = path.substr(0, path.rfind('-'));
       const std::string* id = som::jsonAsStr(
           som::jsonGet(som::jsonGet(som::jsonGet(lists, list), "ids"), path));
-      if (id == nullptr || std::regex_search(*id, kPositional)) return false;
+      if (id == nullptr || std::regex_search(*id, kPositional))
+        return false;
     }
     return any;
   }
@@ -427,7 +485,8 @@ static std::optional<bool> ds_derive_intent_holds(const std::string& token,
   if (token == "sameAsMismatch") {
     const som::JsonRef after = som::jsonGet(e, "findingsAfter");
     for (std::size_t i = 0; i < ds_len(after); i++) {
-      if (som::jsonStrOr(som::jsonArrayAt(after, i), "code") == "sameAsMismatch") {
+      if (som::jsonStrOr(som::jsonArrayAt(after, i), "code") ==
+          "sameAsMismatch") {
         return true;
       }
     }
@@ -436,13 +495,15 @@ static std::optional<bool> ds_derive_intent_holds(const std::string& token,
   if (token == "inScope") {
     const som::JsonRef scope = som::jsonGet(cc, "scope");
     for (std::size_t i = 0; i < ds_len(changes); i++) {
-      const std::string p = som::jsonStrOr(som::jsonArrayAt(changes, i), "path");
+      const std::string p =
+          som::jsonStrOr(som::jsonArrayAt(changes, i), "path");
       bool in = false;
       for (std::size_t k = 0; k < ds_len(scope) && !in; k++) {
         const std::string* sp = som::jsonAsStr(som::jsonArrayAt(scope, k));
         in = sp != nullptr && (p == *sp || p.rfind(*sp + "/", 0) == 0);
       }
-      if (!in) return false;
+      if (!in)
+        return false;
     }
     return true;
   }
@@ -450,7 +511,8 @@ static std::optional<bool> ds_derive_intent_holds(const std::string& token,
     // No new value with a run of four 0s or 9s inside a decimal fraction
     // (`\d\.\d*(0000|9999)\d`).
     static const std::regex kImprecise(R"(\d\.\d*(0000|9999)\d)");
-    if (ds_len(changes) == 0) return false;
+    if (ds_len(changes) == 0)
+      return false;
     for (std::size_t i = 0; i < ds_len(changes); i++) {
       if (std::regex_search(som::jsonStrOr(som::jsonArrayAt(changes, i), "new"),
                             kImprecise)) {
@@ -484,9 +546,11 @@ static void test_derive_fields(Checker& c) {
   }
 }
 
-/* ---- prefill and backfill ------------------------------------------------- */
+/* ---- prefill and backfill -------------------------------------------------
+ */
 
-static std::string ds_prefill_case(const som::SpecModel& model, const som::JsonRef& cc) {
+static std::string ds_prefill_case(const som::SpecModel& model,
+                                   const som::JsonRef& cc) {
   som::SpecDocumentSet s(model, ds_documents(som::jsonGet(cc, "documents")));
   som::SpecPrefillOptions options;
   options.name = som::jsonStrOr(cc, "name_");
@@ -513,24 +577,32 @@ static std::optional<bool> ds_prefill_intent_holds(const std::string& token,
   const som::JsonRef e = som::jsonGet(cc, "expect");
   const som::JsonRef first = som::jsonGet(e, "first");
   const som::JsonRef second = som::jsonGet(e, "second");
-  if (e == nullptr || first == nullptr || second == nullptr) return std::nullopt;
-  if (token == "created") return ds_is_true(som::jsonGet(first, "created"));
-  if (token == "filled") return ds_len(som::jsonGet(first, "filledPairs")) > 0;
-  if (token == "skipped") return ds_len(som::jsonGet(first, "skippedPairs")) > 0;
+  if (e == nullptr || first == nullptr || second == nullptr)
+    return std::nullopt;
+  if (token == "created")
+    return ds_is_true(som::jsonGet(first, "created"));
+  if (token == "filled")
+    return ds_len(som::jsonGet(first, "filledPairs")) > 0;
+  if (token == "skipped")
+    return ds_len(som::jsonGet(first, "skippedPairs")) > 0;
   if (token == "derived") {
     return ds_len(som::jsonGet(som::jsonGet(first, "derived"), "changes")) > 0;
   }
   if (token == "idempotent") {
     return ds_len(som::jsonGet(second, "filledPairs")) == 0 &&
-           ds_len(som::jsonGet(som::jsonGet(second, "derived"), "changes")) == 0 &&
-           ds_json_eq(som::jsonGet(second, "document"), som::jsonGet(first, "document"));
+           ds_len(som::jsonGet(som::jsonGet(second, "derived"), "changes")) ==
+               0 &&
+           ds_json_eq(som::jsonGet(second, "document"),
+                      som::jsonGet(first, "document"));
   }
   if (token == "agrees") {
     const som::JsonRef counts =
         som::jsonGet(som::jsonGet(e, "reportAfter"), "countsByCode");
     for (std::size_t i = 0; i < ds_len(counts); i++) {
-      const std::string* k = som::jsonAsStr(som::jsonArrayAt(som::jsonArrayAt(counts, i), 0));
-      if (k != nullptr && k->rfind("shared", 0) == 0) return false;
+      const std::string* k =
+          som::jsonAsStr(som::jsonArrayAt(som::jsonArrayAt(counts, i), 0));
+      if (k != nullptr && k->rfind("shared", 0) == 0)
+        return false;
     }
     return true;
   }
@@ -541,7 +613,8 @@ static std::optional<bool> ds_prefill_intent_holds(const std::string& token,
   return std::nullopt;
 }
 
-static std::string ds_backfill_case(const som::SpecModel& model, const som::JsonRef& cc) {
+static std::string ds_backfill_case(const som::SpecModel& model,
+                                    const som::JsonRef& cc) {
   som::SpecDocumentSet s(model, ds_documents(som::jsonGet(cc, "documents")));
   som::SpecBackfillOptions options;
   options.pairs = ds_case_pairs(cc);
@@ -562,16 +635,19 @@ static std::string ds_backfill_case(const som::SpecModel& model, const som::Json
   std::string given = "[";
   const std::vector<std::string> names = s.names();
   for (std::size_t i = 0; i < names.size(); i++) {
-    if (i > 0) given += ",";
+    if (i > 0)
+      given += ",";
     const som::SpecDocument* d = s.get(names[i]);
-    given += "[" + som::jsonEncodeStr(names[i]) + "," +
-             (d != nullptr ? som::specDocumentStoresJson(*d) : std::string("null")) + "]";
+    given +=
+        "[" + som::jsonEncodeStr(names[i]) + "," +
+        (d != nullptr ? som::specDocumentStoresJson(*d) : std::string("null")) +
+        "]";
   }
   given += "]";
   return "{\"first\":" + first + ",\"second\":" + second +
          ",\"reportAfter\":{\"countsByCode\":" + after.countsByCodeJson() +
-         ",\"clean\":" + (after.clean() ? "true" : "false") + "},\"given\":" + given +
-         "}";
+         ",\"clean\":" + (after.clean() ? "true" : "false") +
+         "},\"given\":" + given + "}";
 }
 
 static const char* const kDsUamHolder =
@@ -600,16 +676,20 @@ static som::JsonRef ds_given_blueprint(const som::JsonRef& e) {
  * YAML reading back as itself. */
 static bool ds_blueprint_positional(const som::JsonRef& e) {
   const som::JsonRef bp = ds_given_blueprint(e);
-  if (bp == nullptr) return false;
+  if (bp == nullptr)
+    return false;
   const som::JsonRef lists = som::jsonGet(bp, "lists");
   if (lists != nullptr && lists->type == som::JsonType::Object) {
     for (const auto& kv : lists->object) {
       const som::JsonRef items = som::jsonGet(kv.second, "items");
-      const std::optional<long long> seq = som::jsonAsI64(som::jsonGet(kv.second, "seq"));
-      if (!seq || *seq != static_cast<long long>(ds_len(items))) return false;
+      const std::optional<long long> seq =
+          som::jsonAsI64(som::jsonGet(kv.second, "seq"));
+      if (!seq || *seq != static_cast<long long>(ds_len(items)))
+        return false;
       for (std::size_t i = 0; i < ds_len(items); i++) {
         const std::string* item = som::jsonAsStr(som::jsonArrayAt(items, i));
-        if (item == nullptr || *item != kv.first + "-" + std::to_string(i + 1)) return false;
+        if (item == nullptr || *item != kv.first + "-" + std::to_string(i + 1))
+          return false;
       }
     }
   }
@@ -617,30 +697,38 @@ static bool ds_blueprint_positional(const som::JsonRef& e) {
   std::string err;
   const std::unique_ptr<som::SomMetaTree> tree =
       som::somBuildMetaTree(ds_real_model(), "D00SolutionBlueprint", &err);
-  if (tree == nullptr) return false;
-  const std::optional<std::string> yaml = som::encodeYaml(doc, *tree, "1.0", &err);
-  if (!yaml) return false;
+  if (tree == nullptr)
+    return false;
+  const std::optional<std::string> yaml =
+      som::encodeYaml(doc, *tree, "1.0", &err);
+  if (!yaml)
+    return false;
   som::SpecYamlContents again;
-  if (!som::decodeYaml(*yaml, *tree, &again, &err)) return false;
-  return som::specDocumentStoresJson(again.document) == som::specDocumentStoresJson(doc);
+  if (!som::decodeYaml(*yaml, *tree, &again, &err))
+    return false;
+  return som::specDocumentStoresJson(again.document) ==
+         som::specDocumentStoresJson(doc);
 }
 
 /* The acceptance criteria's copy holds its holder's ids, in its order (the
  * Dart test's `_copyInHolderOrder`). */
 static bool ds_copy_in_holder_order(const som::JsonRef& e) {
   const som::JsonRef bp = ds_given_blueprint(e);
-  if (bp == nullptr) return false;
+  if (bp == nullptr)
+    return false;
   const som::JsonRef lists = som::jsonGet(bp, "lists");
   auto ids = [&](const std::string& list) {
     std::vector<std::string> out;
     const som::JsonRef spec = som::jsonGet(lists, list);
-    if (spec == nullptr) return out;
+    if (spec == nullptr)
+      return out;
     const som::JsonRef stored = som::jsonGet(spec, "ids");
     const som::JsonRef items = som::jsonGet(spec, "items");
     for (std::size_t i = 0; i < ds_len(items); i++) {
       const std::string* item = som::jsonAsStr(som::jsonArrayAt(items, i));
-      const std::string* id =
-          item != nullptr ? som::jsonAsStr(som::jsonGet(stored, *item)) : nullptr;
+      const std::string* id = item != nullptr
+                                  ? som::jsonAsStr(som::jsonGet(stored, *item))
+                                  : nullptr;
       out.push_back(id != nullptr ? *id : std::string("null"));
     }
     return out;
@@ -651,7 +739,8 @@ static bool ds_copy_in_holder_order(const som::JsonRef& e) {
 
 /* The document of a backfill case's `expect.given` whose name holds `part`,
  * or null. */
-static som::JsonRef ds_given_named(const som::JsonRef& e, const std::string& part) {
+static som::JsonRef ds_given_named(const som::JsonRef& e,
+                                   const std::string& part) {
   const som::JsonRef given = som::jsonGet(e, "given");
   for (std::size_t i = 0; i < ds_len(given); i++) {
     const som::JsonRef g = som::jsonArrayAt(given, i);
@@ -664,7 +753,8 @@ static som::JsonRef ds_given_named(const som::JsonRef& e, const std::string& par
 }
 
 /* A form field of a document's stores JSON, "" when unset. */
-static std::string ds_store_form(const som::JsonRef& doc, const std::string& path,
+static std::string ds_store_form(const som::JsonRef& doc,
+                                 const std::string& path,
                                  const std::string& field) {
   const std::string* v = som::jsonAsStr(
       som::jsonGet(som::jsonGet(som::jsonGet(doc, "forms"), path), field));
@@ -676,21 +766,23 @@ static std::optional<bool> ds_backfill_intent_holds(const std::string& token,
   const som::JsonRef e = som::jsonGet(cc, "expect");
   const som::JsonRef first = som::jsonGet(e, "first");
   const som::JsonRef second = som::jsonGet(e, "second");
-  if (e == nullptr || first == nullptr || second == nullptr) return std::nullopt;
+  if (e == nullptr || first == nullptr || second == nullptr)
+    return std::nullopt;
   const som::JsonRef changes = som::jsonGet(first, "changes");
   const som::JsonRef left = som::jsonGet(first, "left");
   auto anyIn = [](const som::JsonRef& list, const std::string& key,
                   const std::string& want) {
     for (std::size_t i = 0; i < ds_len(list); i++) {
-      if (som::jsonStrOr(som::jsonArrayAt(list, i), key) == want) return true;
+      if (som::jsonStrOr(som::jsonArrayAt(list, i), key) == want)
+        return true;
     }
     return false;
   };
   if (token == "nothing") {
     return som::jsonGet(first, "refused") == nullptr && ds_len(changes) == 0;
   }
-  if (token == "value" || token == "elementAdded" || token == "elementRemoved" ||
-      token == "revision" || token == "derived") {
+  if (token == "value" || token == "elementAdded" ||
+      token == "elementRemoved" || token == "revision" || token == "derived") {
     return anyIn(changes, "kind", token);
   }
   if (token == "heldHere" || token == "mayBeAdded" || token == "agent") {
@@ -701,7 +793,8 @@ static std::optional<bool> ds_backfill_intent_holds(const std::string& token,
     return r != nullptr && som::jsonStrOr(r, "code") == "setHasMarks" &&
            ds_len(som::jsonGet(r, "places")) > 0;
   }
-  if (token == "idempotent") return ds_len(som::jsonGet(second, "changes")) == 0;
+  if (token == "idempotent")
+    return ds_len(som::jsonGet(second, "changes")) == 0;
   if (token == "unchanged") {
     return ds_json_eq(som::jsonGet(e, "given"), som::jsonGet(cc, "documents"));
   }
@@ -710,15 +803,18 @@ static std::optional<bool> ds_backfill_intent_holds(const std::string& token,
   }
   if (token == "within") {
     const som::JsonRef within = som::jsonGet(cc, "within");
-    if (ds_len(changes) == 0) return false;
+    if (ds_len(changes) == 0)
+      return false;
     for (std::size_t i = 0; i < ds_len(changes); i++) {
-      const std::string p = som::jsonStrOr(som::jsonArrayAt(changes, i), "path");
+      const std::string p =
+          som::jsonStrOr(som::jsonArrayAt(changes, i), "path");
       bool in = false;
       for (std::size_t k = 0; k < ds_len(within) && !in; k++) {
         const std::string* w = som::jsonAsStr(som::jsonArrayAt(within, k));
         in = w != nullptr && p.rfind(*w, 0) == 0;
       }
-      if (!in) return false;
+      if (!in)
+        return false;
     }
     return true;
   }
@@ -729,20 +825,25 @@ static std::optional<bool> ds_backfill_intent_holds(const std::string& token,
     const som::JsonRef items = som::jsonGet(
         som::jsonGet(som::jsonGet(bp, "lists"), "BLU/RVENT-REVS-LST"), "items");
     const std::size_t n = ds_len(items);
-    if (n == 0) return false;
+    if (n == 0)
+      return false;
     const std::string* a = som::jsonAsStr(som::jsonArrayAt(items, 0));
     const std::string* z = som::jsonAsStr(som::jsonArrayAt(items, n - 1));
-    if (a == nullptr || z == nullptr) return false;
+    if (a == nullptr || z == nullptr)
+      return false;
     return ds_store_form(bp, *a + "/content", "author") ==
            ds_store_form(bp, *z + "/content", "author");
   }
   if (token == "unbackedKept") {
     const som::JsonRef bp = ds_given_named(e, "blueprint");
-    return ds_store_form(bp, "BLU/requirements/REQ-ITEM-LST-1/REQC", "conflictsWith")
+    return ds_store_form(bp, "BLU/requirements/REQ-ITEM-LST-1/REQC",
+                         "conflictsWith")
                .find("REQ-IMPORT") != std::string::npos;
   }
-  if (token == "positional") return ds_blueprint_positional(e);
-  if (token == "copyInHolderOrder") return ds_copy_in_holder_order(e);
+  if (token == "positional")
+    return ds_blueprint_positional(e);
+  if (token == "copyInHolderOrder")
+    return ds_copy_in_holder_order(e);
   return std::nullopt;
 }
 
@@ -764,12 +865,14 @@ static void test_prefill_backfill(Checker& c) {
       ds_check_case(
           c, label + "[" + name + "]",
           [&]() {
-            return g == 0 ? ds_prefill_case(model, cc) : ds_backfill_case(model, cc);
+            return g == 0 ? ds_prefill_case(model, cc)
+                          : ds_backfill_case(model, cc);
           },
           som::jsonGet(cc, "expect"));
       for (const std::string& token : ds_intent(cc)) {
-        const std::optional<bool> h = g == 0 ? ds_prefill_intent_holds(token, cc)
-                                             : ds_backfill_intent_holds(token, cc);
+        const std::optional<bool> h = g == 0
+                                          ? ds_prefill_intent_holds(token, cc)
+                                          : ds_backfill_intent_holds(token, cc);
         c.check(label + ".intent[" + name + ": " + token + "]", h == true,
                 ds_intent_detail(h.has_value()));
       }

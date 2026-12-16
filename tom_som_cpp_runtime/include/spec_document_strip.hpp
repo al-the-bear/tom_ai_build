@@ -36,17 +36,21 @@ namespace som {
 
 /* The kind names a strip takes, in report and header order. */
 inline constexpr const char* specStripKindNames[] = {
-    "provenance", "trace", "editorial", "aside", "linked", "derived", "comments",
+    "provenance", "trace",   "editorial", "aside",
+    "linked",     "derived", "comments",
 };
 
 /* The notation kinds a strip can drop, unmark or move to the appendix. */
 inline constexpr const char* specStripNotationKinds[] = {
-    "provenance", "trace", "editorial", "aside",
+    "provenance",
+    "trace",
+    "editorial",
+    "aside",
 };
 
 /* A strip asked for something it cannot do; the message says which. */
 class SpecStripUsageError : public std::runtime_error {
- public:
+public:
   using std::runtime_error::runtime_error;
 };
 
@@ -55,8 +59,8 @@ struct SpecStripOptions {
   std::set<std::string> drop;      // the kinds removed with their content
   std::set<std::string> unmark;    // the kinds whose markers go
   std::set<std::string> appendix;  // the kinds moved into the appendix *Notes*
-  bool appendixReferences = false;  // each moved element leaves a link `[n]`
-  bool headingDivs = false;  // sections deeper than level 6 are styled divs
+  bool appendixReferences = false; // each moved element leaves a link `[n]`
+  bool headingDivs = false; // sections deeper than level 6 are styled divs
 
   /* Whether the rendition leaves the `linked` markers out (SOM §11.11). */
   bool writesNoLinkedMarkers() const {
@@ -93,8 +97,8 @@ struct SpecStripOptions {
 /* The source a readable rendition was made from, for its header. */
 struct SpecReadableSource {
   std::string file;
-  std::optional<std::string> revision;  // unset when not known
-  std::optional<std::string> commit;    // unset when not known
+  std::optional<std::string> revision; // unset when not known
+  std::optional<std::string> commit;   // unset when not known
   bool dirty = false;
 };
 
@@ -104,7 +108,7 @@ struct SpecReadableSource {
  * do not apply are left out; format and parse are inverse. */
 struct SpecReadableHeader {
   SpecStripOptions options;
-  std::optional<SpecReadableSource> source;  // unset when the header names none
+  std::optional<SpecReadableSource> source; // unset when the header names none
 
   /* The header line for `options` and `source` (nullptr: none). */
   static std::string format(const SpecStripOptions& options,
@@ -118,7 +122,7 @@ struct SpecReadableHeader {
  * field's value. */
 struct SpecStripValueRef {
   std::string path;
-  std::optional<std::string> field;  // set for a form field
+  std::optional<std::string> field; // set for a form field
   bool headline = false;
 
   /* The value in `doc` ("" when unset). */
@@ -133,11 +137,11 @@ struct SpecStripValueRef {
 
 /* One piece a strip removed from a value, anchored in the stripped text. */
 struct SpecStripPiece {
-  long long anchor = 0;  // the offset in the stripped text it stands at
-  long long origin = 0;  // the offset in the original text it starts at
-  std::string removed;   // the original text the piece removed
-  std::string inserted;  // the text the stripped value holds in its place
-  std::vector<std::string> labels;  // what removed it, sorted
+  long long anchor = 0; // the offset in the stripped text it stands at
+  long long origin = 0; // the offset in the original text it starts at
+  std::string removed;  // the original text the piece removed
+  std::string inserted; // the text the stripped value holds in its place
+  std::vector<std::string> labels; // what removed it, sorted
 
   std::string toJson() const;
 };
@@ -178,7 +182,8 @@ struct SpecStripTextResult {
 SpecStripTextResult stripNotationText(const std::string& value,
                                       const SpecStripOptions& options);
 
-/* ---- the strip of a document ---------------------------------------------- */
+/* ---- the strip of a document ----------------------------------------------
+ */
 
 /* One value a strip changed, with what went. */
 struct SpecStrippedValue {
@@ -196,9 +201,9 @@ struct SpecStripKept {
 
 /* A reason a stripped document is not valid. */
 struct SpecStripFinding {
-  std::string kind;  // `notation`, `instance`, `schema` or `parse`
+  std::string kind; // `notation`, `instance`, `schema` or `parse`
   std::string message;
-  std::optional<SpecStripValueRef> ref;  // unset when about no one value
+  std::optional<SpecStripValueRef> ref; // unset when about no one value
 
   /* `<kind>: [<ref>: ]<message>`. */
   std::string toString() const;
@@ -206,18 +211,18 @@ struct SpecStripFinding {
 
 /* The result of SpecDocumentStrip::strip. */
 struct SpecStripResult {
-  SpecDocument document;  // the stripped copy
+  SpecDocument document; // the stripped copy
   std::vector<SpecStrippedValue> values;
   std::vector<SpecStripKept> kept;
-  std::vector<std::string> removedItems;  // list items left empty and removed
-  std::vector<SpecAppendixEntry> appendix;  // numbered through the rendition
+  std::vector<std::string> removedItems;   // list items left empty and removed
+  std::vector<SpecAppendixEntry> appendix; // numbered through the rendition
   // kind -> count, in the order the kinds were first counted
   std::vector<std::pair<std::string, long long>> dropped;
   std::vector<std::pair<std::string, long long>> unmarked;
   std::vector<std::pair<std::string, long long>> appended;
   long long marksDropped = 0;
   std::string readableHeader;
-  std::optional<std::string> readable;  // the rendition; unset without a model
+  std::optional<std::string> readable; // the rendition; unset without a model
   std::vector<SpecStripFinding> findings;
 
   /* Whether the stripped document is valid and may be written. */
@@ -233,10 +238,10 @@ struct SpecStripResult {
 
 /* What SpecDocumentStrip::strip takes beyond the switches. */
 struct SpecDocumentStripOptions {
-  const SpecModel* model = nullptr;        // the emptying rule, the rendition
-  const DocSpecsSchema* schema = nullptr;  // the schema tier of both checks
-  std::string rootType;  // the root rendered; default the single populated one
-  const SpecReadableSource* source = nullptr;  // named in the readable header
+  const SpecModel* model = nullptr;       // the emptying rule, the rendition
+  const DocSpecsSchema* schema = nullptr; // the schema tier of both checks
+  std::string rootType; // the root rendered; default the single populated one
+  const SpecReadableSource* source = nullptr; // named in the readable header
   /* The codec's file stem and document files: the files a link to another
    * document root names (SpecMarkdownExportOptions::fileStem /
    * documentFiles), for every rendition made. */
@@ -248,7 +253,7 @@ struct SpecDocumentStripOptions {
 
 /* The strip of a whole document (SOM §11.10). */
 class SpecDocumentStrip {
- public:
+public:
   /* Strips every value of `document` — content, form-field values and stored
    * headlines — into a copy. Given a model it also applies the emptying rule
    * (a value whose strip would add an instance or schema finding is stripped
@@ -260,6 +265,6 @@ class SpecDocumentStrip {
                                const SpecDocumentStripOptions& extra = {});
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_DOCUMENT_STRIP_HPP
+#endif // SPEC_DOCUMENT_STRIP_HPP

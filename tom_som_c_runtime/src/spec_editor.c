@@ -80,8 +80,7 @@ static int resolve_form(const SpecEditor *e, const char *path,
  * (borrowed), or NULL when the path or the field name does not name one. */
 static const FormFieldSpec *resolve_form_field(const SpecEditor *e,
                                                const char *path,
-                                               const char *field,
-                                               char **err) {
+                                               const char *field, char **err) {
   SpecResolution r;
   if (!resolve_form(e, path, &r, err)) {
     return NULL;
@@ -97,7 +96,8 @@ static const FormFieldSpec *resolve_form_field(const SpecEditor *e,
   if (found == NULL) {
     set_err(err, "\"%s\" is not a form field of %s", field, path);
   }
-  spec_resolution_free(&r); /* the spec is borrowed from the model, not from r */
+  spec_resolution_free(
+      &r); /* the spec is borrowed from the model, not from r */
   return found;
 }
 
@@ -268,9 +268,8 @@ int spec_editor_value(const SpecEditor *e, const char *path, SomValue *out,
     *out = som_value_none();
   } else if (strcmp(r.kind, SPEC_NODE_KIND_ENUM_VALUE) == 0) {
     char *name = NULL;
-    *out = som_parse_enum_name(raw, r.field != NULL ? &r.field->enum_values
-                                                    : NULL,
-                               &name)
+    *out = som_parse_enum_name(
+               raw, r.field != NULL ? &r.field->enum_values : NULL, &name)
                ? som_value_str(name)
                : som_value_none();
     free(name);
@@ -319,8 +318,8 @@ int spec_editor_headline(const SpecEditor *e, const char *path,
   return 1;
 }
 
-int spec_editor_set_headline(SpecEditor *e, const char *path,
-                             const char *value, char **err) {
+int spec_editor_set_headline(SpecEditor *e, const char *path, const char *value,
+                             char **err) {
   SpecResolution r;
   if (!spec_editor_resolve(e, path, &r, err)) {
     return 0;
@@ -426,15 +425,17 @@ int spec_editor_add_list_item(SpecEditor *e, const char *list_path,
   spec_resolution_free(&r);
 
   char *generated = NULL;
-  const char *id = (section_id != NULL && section_id[0] != '\0') ? section_id
-                                                                 : NULL;
+  const char *id =
+      (section_id != NULL && section_id[0] != '\0') ? section_id : NULL;
   if (id == NULL && pattern != NULL) {
     long long m = month, d = day;
     if (m <= 0 || d <= 0) {
       long long today_m = 0, today_d = 0;
       spec_today_month_day(&today_m, &today_d);
-      if (m <= 0) m = today_m;
-      if (d <= 0) d = today_d;
+      if (m <= 0)
+        m = today_m;
+      if (d <= 0)
+        d = today_d;
     }
     SomStrList existing;
     spec_document_list_item_section_ids(e->doc, list_path, &existing);
@@ -447,8 +448,8 @@ int spec_editor_add_list_item(SpecEditor *e, const char *list_path,
   if (id == NULL) {
     item_path = spec_document_add_list_item(e->doc, list_path);
   } else {
-    item_path =
-        spec_document_add_list_item_with_section_id(e->doc, list_path, id, id_err);
+    item_path = spec_document_add_list_item_with_section_id(e->doc, list_path,
+                                                            id, id_err);
   }
   if (item_path == NULL) {
     set_err(err, "section id \"%s\" is already used within %s", id, list_path);

@@ -64,19 +64,31 @@ U16 asciiUnits(const std::string& s) { return somUtf16Units(s); }
 /* JavaScript's `\s` / what `trim()` removes. */
 bool jsSpace(char16_t c) {
   switch (c) {
-    case 0x09: case 0x0A: case 0x0B: case 0x0C: case 0x0D: case 0x20:
-    case 0xA0: case 0x1680: case 0x2028: case 0x2029: case 0x202F:
-    case 0x205F: case 0x3000: case 0xFEFF:
-      return true;
-    default:
-      return c >= 0x2000 && c <= 0x200A;
+  case 0x09:
+  case 0x0A:
+  case 0x0B:
+  case 0x0C:
+  case 0x0D:
+  case 0x20:
+  case 0xA0:
+  case 0x1680:
+  case 0x2028:
+  case 0x2029:
+  case 0x202F:
+  case 0x205F:
+  case 0x3000:
+  case 0xFEFF:
+    return true;
+  default:
+    return c >= 0x2000 && c <= 0x200A;
   }
 }
 
 /* `s.substring(from, to).trim() !== ''`. */
 bool hasText(const U16& s, std::size_t from, std::size_t to) {
   for (std::size_t i = from; i < to && i < s.size(); i++) {
-    if (!jsSpace(s[i])) return true;
+    if (!jsSpace(s[i]))
+      return true;
   }
   return false;
 }
@@ -96,7 +108,8 @@ void countKind(std::vector<std::pair<std::string, long long>>& m,
 
 bool contains(const char* const* list, std::size_t n, const std::string& k) {
   for (std::size_t i = 0; i < n; i++) {
-    if (k == list[i]) return true;
+    if (k == list[i])
+      return true;
   }
   return false;
 }
@@ -109,7 +122,8 @@ std::vector<Op> compose(const std::vector<Op>& s1, const std::vector<Op>& s2) {
   std::vector<Op> out;
   std::size_t j = 0;
   auto flushInserts = [&]() {
-    while (j < s2.size() && s2[j].type == kIns) out.push_back(s2[j++]);
+    while (j < s2.size() && s2[j].type == kIns)
+      out.push_back(s2[j++]);
   };
   for (const Op& a : s1) {
     if (a.type == kDel) {
@@ -141,7 +155,8 @@ std::vector<U16> lines(const U16& s) {
 }
 
 int tokenKind(char16_t c) {
-  if (c == 0x20 || c == 0x09 || c == 0x0a || c == 0x0d) return 2;
+  if (c == 0x20 || c == 0x09 || c == 0x0a || c == 0x0d)
+    return 2;
   if ((c >= 0x30 && c <= 0x39) || (c >= 0x41 && c <= 0x5a) ||
       (c >= 0x61 && c <= 0x7a) || c == 0x5f || c >= 0x80) {
     return 1;
@@ -156,7 +171,8 @@ std::vector<U16> tokens(const U16& s) {
     int k = tokenKind(s[i]);
     std::size_t j = i + 1;
     if (k != 0) {
-      while (j < s.size() && tokenKind(s[j]) == k) j++;
+      while (j < s.size() && tokenKind(s[j]) == k)
+        j++;
     }
     out.push_back(s.substr(i, j - i));
     i = j;
@@ -170,7 +186,8 @@ std::vector<std::pair<int, U16>> myers(const std::vector<U16>& a,
   const long long m = (long long)b.size();
   const long long max = n + m;
   std::vector<std::pair<int, U16>> rev;
-  if (max == 0) return rev;
+  if (max == 0)
+    return rev;
   const long long cap = 2000;
   const long long off = max + 1;
   std::vector<long long> v(2 * max + 3, 0);
@@ -179,7 +196,8 @@ std::vector<std::pair<int, U16>> myers(const std::vector<U16>& a,
   for (long long d = 0; d <= max && d <= cap; d++) {
     if (d > 0) {
       std::vector<long long> snap(2 * d - 1);
-      for (long long k = -(d - 1); k <= d - 1; k++) snap[k + d - 1] = v[k + off];
+      for (long long k = -(d - 1); k <= d - 1; k++)
+        snap[k + d - 1] = v[k + off];
       trace.push_back(std::move(snap));
     }
     for (long long k = -d; k <= d; k += 2) {
@@ -197,11 +215,14 @@ std::vector<std::pair<int, U16>> myers(const std::vector<U16>& a,
         break;
       }
     }
-    if (found >= 0) break;
+    if (found >= 0)
+      break;
   }
   if (found < 0) {
-    for (const auto& t : a) rev.emplace_back(kDel, t);
-    for (const auto& t : b) rev.emplace_back(kIns, t);
+    for (const auto& t : a)
+      rev.emplace_back(kDel, t);
+    for (const auto& t : b)
+      rev.emplace_back(kIns, t);
     return rev;
   }
   long long x = n;
@@ -247,7 +268,8 @@ std::vector<Op> diff(const U16& a, const U16& b, const std::string& label) {
   U16 deleted;
   U16 inserted;
   auto flush = [&]() {
-    if (deleted.empty() && inserted.empty()) return;
+    if (deleted.empty() && inserted.empty())
+      return;
     for (const auto& e : myers(tokens(deleted), tokens(inserted))) {
       chars(e.first, e.second);
     }
@@ -281,7 +303,8 @@ std::vector<MarkAt> findMarks(const U16& t) {
     const bool inFence = fence.inFence();
     fence.feed(toUtf8(line));
     if (inFence || fence.inFence()) {
-      for (std::size_t i = s; i < s + line.size(); i++) code[i] = true;
+      for (std::size_t i = s; i < s + line.size(); i++)
+        code[i] = true;
     } else {
       std::size_t i = 0;
       while (i < line.size()) {
@@ -290,7 +313,8 @@ std::vector<MarkAt> findMarks(const U16& t) {
           continue;
         }
         std::size_t j = i;
-        while (j < line.size() && line[j] == u'`') j++;
+        while (j < line.size() && line[j] == u'`')
+          j++;
         const U16 ticks = line.substr(i, j - i);
         std::size_t close = line.find(ticks, j);
         if (close == U16::npos) {
@@ -304,7 +328,8 @@ std::vector<MarkAt> findMarks(const U16& t) {
       }
     }
     s += line.size() + 1;
-    if (nl == U16::npos) break;
+    if (nl == U16::npos)
+      break;
     from = nl + 1;
   }
   static const std::pair<U16, U16> kMarks[] = {
@@ -317,7 +342,8 @@ std::vector<MarkAt> findMarks(const U16& t) {
     const U16 opener = t.substr(i, 3);
     const U16* closer = nullptr;
     for (const auto& mk : kMarks) {
-      if (mk.first == opener) closer = &mk.second;
+      if (mk.first == opener)
+        closer = &mk.second;
     }
     if (closer == nullptr || code[i]) {
       i++;
@@ -328,7 +354,8 @@ std::vector<MarkAt> findMarks(const U16& t) {
     for (std::size_t p = t.find(u'\n', i); p != U16::npos;
          p = t.find(u'\n', p + 1)) {
       std::size_t q = p + 1;
-      while (q < t.size() && space(t[q])) q++;
+      while (q < t.size() && space(t[q]))
+        q++;
       if (q < t.size() && t[q] == u'\n') {
         limit = p;
         break;
@@ -354,7 +381,8 @@ std::vector<MarkAt> findMarks(const U16& t) {
   return out;
 }
 
-// ---- one value's strip -------------------------------------------------------
+// ---- one value's strip
+// -------------------------------------------------------
 
 struct Insert {
   std::string label;
@@ -369,7 +397,7 @@ struct Entry {
 
 /* The strip of one value, planned once and finished for any numbering. */
 class Plan {
- public:
+public:
   Plan(const std::string& value, const SpecStripOptions& options)
       : options_(options), o8_(value), o_(somUtf16Units(value)) {
     for (const auto& f : scanNotation(value, true).findings) {
@@ -402,24 +430,31 @@ class Plan {
     del_.assign(t_.size(), std::string());
     blockDel_.assign(t_.size(), false);
     process(scanNotation(t8, true).elements);
-    if (options.drop.count("comments") == 0) marks();
+    if (options.drop.count("comments") == 0)
+      marks();
     bool any = false;
     for (const auto& d : del_) {
-      if (!d.empty()) any = true;
+      if (!d.empty())
+        any = true;
     }
-    if (any) normalise();
+    if (any)
+      normalise();
   }
 
   /* Finishes the plan, numbering appendix entry `k` as `(*numbers)[k]`
    * (nullptr: `k + 1`). */
-  SpecStripTextResult finish(const std::vector<long long>* numbers = nullptr) const;
+  SpecStripTextResult
+  finish(const std::vector<long long>* numbers = nullptr) const;
 
   /* Whether the plan changes its value (`_Plan.changes`). */
   bool changes() const {
-    if (!findings_.empty()) return false;
-    if (hasScript1_ || !ins_.empty()) return true;
+    if (!findings_.empty())
+      return false;
+    if (hasScript1_ || !ins_.empty())
+      return true;
     for (const auto& d : del_) {
-      if (!d.empty()) return true;
+      if (!d.empty())
+        return true;
     }
     return false;
   }
@@ -428,14 +463,14 @@ class Plan {
   /* The error findings the value is refused for. */
   const std::vector<NotationFinding>& findings() const { return findings_; }
 
- private:
+private:
   SpecStripOptions options_;
   std::string o8_;
   U16 o_;
   U16 t_;
   std::vector<Op> script1_;
   bool hasScript1_ = false;
-  std::vector<std::string> del_;  // "" = kept
+  std::vector<std::string> del_; // "" = kept
   std::vector<bool> blockDel_;
   std::map<std::size_t, std::vector<Insert>> ins_;
   std::vector<std::pair<std::string, long long>> dropped_;
@@ -453,8 +488,10 @@ class Plan {
   void mark(std::size_t s, std::size_t e, const std::string& label,
             bool block = false) {
     for (std::size_t i = s; i < e && i < t_.size(); i++) {
-      if (del_[i].empty()) del_[i] = label;
-      if (block) blockDel_[i] = true;
+      if (del_[i].empty())
+        del_[i] = label;
+      if (block)
+        blockDel_[i] = true;
     }
   }
 
@@ -472,9 +509,9 @@ class Plan {
         countKind(dropped_, k);
         continue;
       }
-      const bool secondary =
-          e.isRegistered() && e.kind.has_value() &&
-          contains(specStripNotationKinds, std::size(specStripNotationKinds), k);
+      const bool secondary = e.isRegistered() && e.kind.has_value() &&
+                             contains(specStripNotationKinds,
+                                      std::size(specStripNotationKinds), k);
       if (!secondary) {
         process(e.children);
         continue;
@@ -490,10 +527,11 @@ class Plan {
           content = t_.substr(e.start, e.end - e.start);
         } else {
           content = t_.substr(e.contentStart, e.contentEnd - e.contentStart);
-          while (!content.empty() && content.back() == u'\n') content.pop_back();
+          while (!content.empty() && content.back() == u'\n')
+            content.pop_back();
         }
-        entries_.push_back(
-            Entry{k, stripNotationText(toUtf8(content), options_.inEntry()).text});
+        entries_.push_back(Entry{
+            k, stripNotationText(toUtf8(content), options_.inEntry()).text});
         remove(e, k + ":appendix", (long long)entries_.size() - 1);
         countKind(appended_, k);
         continue;
@@ -513,7 +551,8 @@ class Plan {
     const std::size_t en = (std::size_t)e.end;
     if (e.type == "div") {
       mark(s, en, label, true);
-      if (reference) insert(s, Insert{label, std::nullopt, entry});
+      if (reference)
+        insert(s, Insert{label, std::nullopt, entry});
       return;
     }
     if (s > 0 && space(t_[s - 1]) && del_[s - 1].empty()) {
@@ -523,7 +562,8 @@ class Plan {
       del_[en] = label;
     }
     mark(s, en, label);
-    if (reference) insert(s, Insert{label, std::nullopt, entry});
+    if (reference)
+      insert(s, Insert{label, std::nullopt, entry});
   }
 
   void unmark(const NotationElement& e, const std::string& label) {
@@ -596,14 +636,16 @@ class Plan {
 
   bool allDeleted(std::size_t s, std::size_t e) const {
     for (std::size_t i = s; i < e; i++) {
-      if (del_[i].empty()) return false;
+      if (del_[i].empty())
+        return false;
     }
     return true;
   }
 
   bool survives(std::size_t s, std::size_t e) const {
     for (std::size_t i = s; i < e; i++) {
-      if (del_[i].empty() && !jsSpace(t_[i])) return true;
+      if (del_[i].empty() && !jsSpace(t_[i]))
+        return true;
     }
     return false;
   }
@@ -612,12 +654,15 @@ class Plan {
     const U16& t = t_;
     std::vector<std::size_t> starts{0};
     for (std::size_t i = 0; i < t.size(); i++) {
-      if (t[i] == u'\n') starts.push_back(i + 1);
+      if (t[i] == u'\n')
+        starts.push_back(i + 1);
     }
     for (std::size_t l = 0; l < starts.size(); l++) {
       const std::size_t s = starts[l];
-      const std::size_t e = l + 1 < starts.size() ? starts[l + 1] - 1 : t.size();
-      if (!hasText(t, s, e)) continue;
+      const std::size_t e =
+          l + 1 < starts.size() ? starts[l + 1] - 1 : t.size();
+      if (!hasText(t, s, e))
+        continue;
       bool touched = false;
       bool surv = false;
       bool allBlock = true;
@@ -627,17 +672,22 @@ class Plan {
         } else if (!jsSpace(t[i])) {
           surv = true;
         }
-        if (!blockDel_[i]) allBlock = false;
+        if (!blockDel_[i])
+          allBlock = false;
       }
       for (std::size_t i = s; i <= e; i++) {
-        if (ins_.count(i) != 0) surv = true;
+        if (ins_.count(i) != 0)
+          surv = true;
       }
-      if (!touched || surv || allBlock) continue;
+      if (!touched || surv || allBlock)
+        continue;
       mark(s, e, "whitespace");
       if (e < t.size()) {
-        if (del_[e].empty()) del_[e] = "whitespace";
+        if (del_[e].empty())
+          del_[e] = "whitespace";
       } else if (s > 0) {
-        if (del_[s - 1].empty()) del_[s - 1] = "whitespace";
+        if (del_[s - 1].empty())
+          del_[s - 1] = "whitespace";
       }
     }
     // Blank-line runs, read on the text as it now stands.
@@ -648,7 +698,8 @@ class Plan {
       if (it != ins_.end()) {
         for (const Insert& x : it->second) {
           const U16 s = x.text.has_value() ? *x.text : U16(u"x");
-          for (std::size_t k = 0; k < s.size(); k++) kept.push_back(-1);
+          for (std::size_t k = 0; k < s.size(); k++)
+            kept.push_back(-1);
           b += s;
         }
       }
@@ -659,18 +710,21 @@ class Plan {
     }
     auto solid = [](char16_t c) { return !jsSpace(c); };
     std::size_t firstSolid = 0;
-    while (firstSolid < b.size() && !solid(b[firstSolid])) firstSolid++;
+    while (firstSolid < b.size() && !solid(b[firstSolid]))
+      firstSolid++;
     auto wipe = [&](long long idx) {
       if (idx >= 0 && del_[(std::size_t)idx].empty()) {
         del_[(std::size_t)idx] = "whitespace";
       }
     };
     if (firstSolid == b.size()) {
-      for (long long i : kept) wipe(i);
+      for (long long i : kept)
+        wipe(i);
       return;
     }
     std::size_t lastSolid = b.size() - 1;
-    while (!solid(b[lastSolid])) lastSolid--;
+    while (!solid(b[lastSolid]))
+      lastSolid--;
     // `b.lastIndexOf('\n', firstSolid)`
     long long lead = -1;
     for (long long k = (long long)firstSolid; k >= 0; k--) {
@@ -679,10 +733,12 @@ class Plan {
         break;
       }
     }
-    for (long long k = 0; k <= lead; k++) wipe(kept[(std::size_t)k]);
+    for (long long k = 0; k <= lead; k++)
+      wipe(kept[(std::size_t)k]);
     std::size_t trail = b.find(u'\n', lastSolid);
     if (trail != U16::npos) {
-      for (std::size_t k = trail; k < b.size(); k++) wipe(kept[k]);
+      for (std::size_t k = trail; k < b.size(); k++)
+        wipe(kept[k]);
     }
     std::size_t k = firstSolid;
     while (k < lastSolid) {
@@ -691,25 +747,30 @@ class Plan {
         continue;
       }
       const std::size_t runStart = k;
-      while (!solid(b[k])) k++;
+      while (!solid(b[k]))
+        k++;
       const std::size_t runEnd = k;
       std::vector<std::size_t> breaks;
       for (std::size_t j = runStart; j < runEnd; j++) {
-        if (b[j] == u'\n') breaks.push_back(j);
+        if (b[j] == u'\n')
+          breaks.push_back(j);
       }
-      if (breaks.size() <= 2) continue;
+      if (breaks.size() <= 2)
+        continue;
       const long long from = kept[runStart - 1];
       const long long to = kept[runEnd];
       bool atRemoval = false;
       if (from >= 0 && to >= 0) {
         for (long long i = from + 1; i < to; i++) {
           const std::string& d = del_[(std::size_t)i];
-          if (!d.empty() && d != "whitespace") atRemoval = true;
+          if (!d.empty() && d != "whitespace")
+            atRemoval = true;
         }
       } else {
         atRemoval = true;
       }
-      if (!atRemoval) continue;
+      if (!atRemoval)
+        continue;
       for (std::size_t j = breaks.front() + 1; j + 1 <= breaks.back(); j++) {
         wipe(kept[j]);
       }
@@ -729,17 +790,19 @@ SpecStripTextResult Plan::finish(const std::vector<long long>* numbers) const {
     return numbers != nullptr ? (*numbers)[(std::size_t)entry] : entry + 1;
   };
   auto insertText = [&](const Insert& x) -> U16 {
-    if (x.text.has_value()) return *x.text;
+    if (x.text.has_value())
+      return *x.text;
     const std::string n = std::to_string(number(x.entry));
-    return asciiUnits("<a id=\"note-" + n + "-ref\"></a>[\\[" + n + "\\]](#note-" +
-                      n + ")");
+    return asciiUnits("<a id=\"note-" + n + "-ref\"></a>[\\[" + n +
+                      "\\]](#note-" + n + ")");
   };
   std::vector<Op> script2;
   for (std::size_t i = 0; i <= t.size(); i++) {
     auto it = ins_.find(i);
     if (it != ins_.end()) {
       for (const Insert& x : it->second) {
-        for (char16_t ch : insertText(x)) script2.push_back(Op{kIns, ch, x.label});
+        for (char16_t ch : insertText(x))
+          script2.push_back(Op{kIns, ch, x.label});
       }
     }
     if (i < t.size()) {
@@ -747,7 +810,8 @@ SpecStripTextResult Plan::finish(const std::vector<long long>* numbers) const {
                                         : Op{kDel, t[i], del_[i]});
     }
   }
-  const std::vector<Op> ops = hasScript1_ ? compose(script1_, script2) : script2;
+  const std::vector<Op> ops =
+      hasScript1_ ? compose(script1_, script2) : script2;
   U16 out;
   long long oPos = 0;
   long long bPos = 0;
@@ -768,7 +832,8 @@ SpecStripTextResult Plan::finish(const std::vector<long long>* numbers) const {
     std::set<std::string> labels;
     while (i < ops.size() && ops[i].type != kKeep) {
       const Op& op = ops[i];
-      if (!op.label.empty()) labels.insert(op.label);
+      if (!op.label.empty())
+        labels.insert(op.label);
       if (op.type == kDel) {
         removed.push_back(op.ch);
         oPos++;
@@ -790,9 +855,9 @@ SpecStripTextResult Plan::finish(const std::vector<long long>* numbers) const {
   r.appended = appended_;
   r.marksDropped = marksDropped_;
   for (std::size_t k = 0; k < entries_.size(); k++) {
-    r.appendix.push_back(
-        SpecAppendixEntry{number((long long)k), entries_[k].kind, entries_[k].text,
-                          std::nullopt});
+    r.appendix.push_back(SpecAppendixEntry{number((long long)k),
+                                           entries_[k].kind, entries_[k].text,
+                                           std::nullopt});
   }
   return r;
 }
@@ -800,58 +865,69 @@ SpecStripTextResult Plan::finish(const std::vector<long long>* numbers) const {
 std::string kindsJson(const std::vector<std::string>& kinds) {
   std::string out = "[";
   for (std::size_t i = 0; i < kinds.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += jsonEncodeStr(kinds[i]);
   }
   return out + "]";
 }
 
-std::string countsJson(const std::vector<std::pair<std::string, long long>>& m) {
+std::string
+countsJson(const std::vector<std::pair<std::string, long long>>& m) {
   std::string out = "{";
   for (std::size_t i = 0; i < m.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += jsonEncodeStr(m[i].first) + ":" + std::to_string(m[i].second);
   }
   return out + "}";
 }
 
-}  // namespace strip_internal
+} // namespace strip_internal
 
 using namespace strip_internal;
 
-// ---- options -----------------------------------------------------------------
+// ---- options
+// -----------------------------------------------------------------
 
-SpecStripOptions SpecStripOptions::fromNames(
-    const std::vector<std::string>& drop, const std::vector<std::string>& unmark,
-    const std::vector<std::string>& appendix, bool appendixReferences,
-    bool headingDivs) {
+SpecStripOptions
+SpecStripOptions::fromNames(const std::vector<std::string>& drop,
+                            const std::vector<std::string>& unmark,
+                            const std::vector<std::string>& appendix,
+                            bool appendixReferences, bool headingDivs) {
   auto names = [](const std::vector<std::string>& list) {
     std::vector<std::string> out;
     for (const auto& item : list) {
       std::size_t from = 0;
       for (;;) {
         std::size_t comma = item.find(',', from);
-        std::string n = item.substr(
-            from, comma == std::string::npos ? std::string::npos : comma - from);
+        std::string n =
+            item.substr(from, comma == std::string::npos ? std::string::npos
+                                                         : comma - from);
         // `n.trim()`
         std::size_t a = 0, b = n.size();
         while (a < b && (n[a] == ' ' || n[a] == '\t' || n[a] == '\n' ||
                          n[a] == '\r' || n[a] == '\f' || n[a] == '\v')) {
           a++;
         }
-        while (b > a && (n[b - 1] == ' ' || n[b - 1] == '\t' || n[b - 1] == '\n' ||
-                         n[b - 1] == '\r' || n[b - 1] == '\f' || n[b - 1] == '\v')) {
+        while (b > a &&
+               (n[b - 1] == ' ' || n[b - 1] == '\t' || n[b - 1] == '\n' ||
+                n[b - 1] == '\r' || n[b - 1] == '\f' || n[b - 1] == '\v')) {
           b--;
         }
-        if (b > a) out.push_back(n.substr(a, b - a));
-        if (comma == std::string::npos) break;
+        if (b > a)
+          out.push_back(n.substr(a, b - a));
+        if (comma == std::string::npos)
+          break;
         from = comma + 1;
       }
     }
     return out;
   };
   const std::pair<const char*, std::vector<std::string>> lists[] = {
-      {"drop", names(drop)}, {"unmark", names(unmark)}, {"appendix", names(appendix)}};
+      {"drop", names(drop)},
+      {"unmark", names(unmark)},
+      {"appendix", names(appendix)}};
   std::vector<std::string> known(std::begin(specStripKindNames),
                                  std::end(specStripKindNames));
   known.push_back("all");
@@ -863,7 +939,8 @@ SpecStripOptions SpecStripOptions::fromNames(
       if (!has(known, n)) {
         std::string list;
         for (std::size_t i = 0; i < known.size(); i++) {
-          if (i > 0) list += ", ";
+          if (i > 0)
+            list += ", ";
           list += known[i];
         }
         throw SpecStripUsageError("unknown kind name \"" + n + "\" in " +
@@ -892,15 +969,16 @@ SpecStripOptions SpecStripOptions::fromNames(
   }
   for (const char* k : {"linked", "derived"}) {
     if (has(lists[2].second, k)) {
-      throw SpecStripUsageError(std::string(k) +
-                                " cannot be moved to the appendix: the renderer "
-                                "writes it from the document; drop it or leave it");
+      throw SpecStripUsageError(
+          std::string(k) + " cannot be moved to the appendix: the renderer "
+                           "writes it from the document; drop it or leave it");
     }
   }
   std::set<std::string> explicitNames;
   for (const auto& l : lists) {
     for (const auto& n : l.second) {
-      if (n != "all") explicitNames.insert(n);
+      if (n != "all")
+        explicitNames.insert(n);
     }
   }
   auto expand = [&](std::size_t list, const std::vector<std::string>& all) {
@@ -908,7 +986,8 @@ SpecStripOptions SpecStripOptions::fromNames(
     for (const auto& n : lists[list].second) {
       if (n == "all") {
         for (const auto& k : all) {
-          if (explicitNames.count(k) == 0) out.insert(k);
+          if (explicitNames.count(k) == 0)
+            out.insert(k);
         }
       } else {
         out.insert(n);
@@ -921,7 +1000,8 @@ SpecStripOptions SpecStripOptions::fromNames(
   SpecStripOptions o;
   o.appendix = expand(2, notation);
   if (appendixReferences && o.appendix.empty()) {
-    throw SpecStripUsageError("appendix references need an appendix: name its kinds");
+    throw SpecStripUsageError(
+        "appendix references need an appendix: name its kinds");
   }
   o.drop = expand(0, std::vector<std::string>(std::begin(specStripKindNames),
                                               std::end(specStripKindNames)));
@@ -936,11 +1016,13 @@ SpecStripOptions SpecStripOptions::fromNames(
 
 SpecStripOptions SpecStripOptions::keeping() const {
   SpecStripOptions o;
-  if (drop.count("comments") != 0) o.drop.insert("comments");
+  if (drop.count("comments") != 0)
+    o.drop.insert("comments");
   o.unmark = unmark;
   o.unmark.insert(appendix.begin(), appendix.end());
   for (const auto& k : drop) {
-    if (k != "comments") o.unmark.insert(k);
+    if (k != "comments")
+      o.unmark.insert(k);
   }
   o.headingDivs = headingDivs;
   return o;
@@ -955,11 +1037,12 @@ SpecStripOptions SpecStripOptions::inEntry() const {
   return o;
 }
 
-std::vector<std::string> SpecStripOptions::ordered(
-    const std::set<std::string>& names) {
+std::vector<std::string>
+SpecStripOptions::ordered(const std::set<std::string>& names) {
   std::vector<std::string> out;
   for (const char* k : specStripKindNames) {
-    if (names.count(k) != 0) out.push_back(k);
+    if (names.count(k) != 0)
+      out.push_back(k);
   }
   return out;
 }
@@ -972,7 +1055,8 @@ std::string SpecStripOptions::toJson() const {
          ",\"headingDivs\":" + (headingDivs ? "true" : "false") + "}";
 }
 
-// ---- results -------------------------------------------------------------------
+// ---- results
+// -------------------------------------------------------------------
 
 std::string SpecStripPiece::toJson() const {
   return "{\"anchor\":" + std::to_string(anchor) +
@@ -984,7 +1068,8 @@ std::string SpecStripPiece::toJson() const {
 
 std::string SpecAppendixEntry::toJson() const {
   return "{\"number\":" + std::to_string(number) +
-         ",\"kind\":" + jsonEncodeStr(kind) + ",\"text\":" + jsonEncodeStr(text) +
+         ",\"kind\":" + jsonEncodeStr(kind) +
+         ",\"text\":" + jsonEncodeStr(text) +
          (value.has_value() ? ",\"value\":" + value->toJson() : std::string()) +
          "}";
 }
@@ -997,17 +1082,20 @@ std::string SpecStripTextResult::toJson() const {
                     ",\"marksDropped\":" + std::to_string(marksDropped) +
                     ",\"appendix\":[";
   for (std::size_t i = 0; i < appendix.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += appendix[i].toJson();
   }
   out += "],\"pieces\":[";
   for (std::size_t i = 0; i < pieces.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += pieces[i].toJson();
   }
   out += "],\"refused\":[";
   for (std::size_t i = 0; i < findings.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += jsonEncodeStr(findings[i].code);
   }
   return out + "]}";
@@ -1018,7 +1106,7 @@ SpecStripTextResult stripNotationText(const std::string& value,
   return Plan(value, options).finish();
 }
 
-}  // namespace som
+} // namespace som
 
 // ============================================================================
 // The readable header (SOM §11.1) and value references
@@ -1035,55 +1123,68 @@ bool jsWs(char c) {
 
 std::string trimJs(const std::string& s) {
   std::size_t a = 0, b = s.size();
-  while (a < b && jsWs(s[a])) a++;
-  while (b > a && jsWs(s[b - 1])) b--;
+  while (a < b && jsWs(s[a]))
+    a++;
+  while (b > a && jsWs(s[b - 1]))
+    b--;
   return s.substr(a, b - a);
 }
 
 std::string joinedKinds(const std::set<std::string>& set) {
   std::string out;
   for (const std::string& k : SpecStripOptions::ordered(set)) {
-    if (!out.empty()) out += ",";
+    if (!out.empty())
+      out += ",";
     out += k;
   }
   return out;
 }
 
-}  // namespace strip_internal
+} // namespace strip_internal
 
 std::string SpecReadableHeader::format(const SpecStripOptions& o,
                                        const SpecReadableSource* source) {
   std::vector<std::string> parts;
-  if (!o.drop.empty()) parts.push_back("drop=" + joinedKinds(o.drop));
-  if (!o.unmark.empty()) parts.push_back("unmark=" + joinedKinds(o.unmark));
-  if (!o.appendix.empty()) parts.push_back("appendix=" + joinedKinds(o.appendix));
-  if (o.appendixReferences) parts.push_back("appendix-references");
-  if (o.headingDivs) parts.push_back("headings=divs");
+  if (!o.drop.empty())
+    parts.push_back("drop=" + joinedKinds(o.drop));
+  if (!o.unmark.empty())
+    parts.push_back("unmark=" + joinedKinds(o.unmark));
+  if (!o.appendix.empty())
+    parts.push_back("appendix=" + joinedKinds(o.appendix));
+  if (o.appendixReferences)
+    parts.push_back("appendix-references");
+  if (o.headingDivs)
+    parts.push_back("headings=divs");
   if (source != nullptr) {
     std::string of = "of=" + source->file;
-    if (source->revision.has_value()) of += "@" + *source->revision;
+    if (source->revision.has_value())
+      of += "@" + *source->revision;
     parts.push_back(of);
     if (source->commit.has_value()) {
       parts.push_back("commit=" + *source->commit +
                       (source->dirty ? "+dirty" : ""));
     }
   }
-  if (parts.empty()) return "<!-- readable: -->";
+  if (parts.empty())
+    return "<!-- readable: -->";
   std::string out = "<!-- readable: ";
   for (std::size_t i = 0; i < parts.size(); i++) {
-    if (i > 0) out += "; ";
+    if (i > 0)
+      out += "; ";
     out += parts[i];
   }
   return out + " -->";
 }
 
-std::optional<SpecReadableHeader> SpecReadableHeader::parse(
-    const std::string& line) {
+std::optional<SpecReadableHeader>
+SpecReadableHeader::parse(const std::string& line) {
   const std::string t = trimJs(line);
   // `^<!--\s*readable:(.*)-->$`
-  if (t.compare(0, 4, "<!--") != 0) return std::nullopt;
+  if (t.compare(0, 4, "<!--") != 0)
+    return std::nullopt;
   std::size_t p = 4;
-  while (p < t.size() && jsWs(t[p])) p++;
+  while (p < t.size() && jsWs(t[p]))
+    p++;
   const std::size_t n = t.size();
   if (t.compare(p, 9, "readable:") != 0 || n < 3 ||
       t.compare(n - 3, 3, "-->") != 0 || p + 9 > n - 3) {
@@ -1096,10 +1197,12 @@ std::optional<SpecReadableHeader> SpecReadableHeader::parse(
   std::size_t start = 0;
   while (start <= body.size()) {
     std::size_t end = body.find(';', start);
-    if (end == std::string::npos) end = body.size();
+    if (end == std::string::npos)
+      end = body.size();
     const std::string part = trimJs(body.substr(start, end - start));
     start = end + 1;
-    if (part.empty()) continue;
+    if (part.empty())
+      continue;
     const std::size_t eq = part.find('=');
     const std::string key = eq == std::string::npos ? part : part.substr(0, eq);
     const std::string value =
@@ -1131,7 +1234,8 @@ std::optional<SpecReadableHeader> SpecReadableHeader::parse(
       return std::nullopt;
     }
   }
-  if (!file.has_value() && commit.has_value()) return std::nullopt;
+  if (!file.has_value() && commit.has_value())
+    return std::nullopt;
   SpecReadableHeader h;
   try {
     h.options =
@@ -1146,8 +1250,10 @@ std::optional<SpecReadableHeader> SpecReadableHeader::parse(
 }
 
 std::string SpecStripValueRef::read(const SpecDocument& doc) const {
-  if (headline) return doc.headline(path);
-  if (field.has_value()) return doc.formField(path, *field);
+  if (headline)
+    return doc.headline(path);
+  if (field.has_value())
+    return doc.formField(path, *field);
   return doc.content(path);
 }
 
@@ -1163,15 +1269,19 @@ void SpecStripValueRef::write(SpecDocument& doc,
 }
 
 std::string SpecStripValueRef::label() const {
-  if (headline) return path + " (headline)";
-  if (field.has_value()) return path + "/" + *field;
+  if (headline)
+    return path + " (headline)";
+  if (field.has_value())
+    return path + "/" + *field;
   return path;
 }
 
 std::string SpecStripValueRef::toJson() const {
   std::string out = "{\"path\":" + jsonEncodeStr(path);
-  if (field.has_value()) out += ",\"field\":" + jsonEncodeStr(*field);
-  if (headline) out += ",\"headline\":true";
+  if (field.has_value())
+    out += ",\"field\":" + jsonEncodeStr(*field);
+  if (headline)
+    out += ",\"headline\":true";
   return out + "}";
 }
 
@@ -1195,14 +1305,15 @@ SpecDocument docCopy(const SpecDocument& d) {
 
 bool blank(const std::string& s) {
   for (char c : s) {
-    if (!jsWs(c)) return false;
+    if (!jsWs(c))
+      return false;
   }
   return true;
 }
 
 bool startsWithSep(const std::string& s, const std::string& prefix, char sep) {
-  return s.size() > prefix.size() &&
-         s.compare(0, prefix.size(), prefix) == 0 && s[prefix.size()] == sep;
+  return s.size() > prefix.size() && s.compare(0, prefix.size(), prefix) == 0 &&
+         s[prefix.size()] == sep;
 }
 
 /* Whether a finding at `findingPath` concerns `path`. */
@@ -1239,12 +1350,13 @@ KeyPaths tierFindings(const SpecModel& model, const DocSpecsSchema* schema,
   for (const SpecValidationError& e : validateDocument(model, doc)) {
     out.set("instance " + e.code + " " + e.path + ": " + e.message, e.path);
   }
-  if (schema == nullptr) return out;
+  if (schema == nullptr)
+    return out;
   std::vector<DocSpecsViolation> vl;
   try {
     vl = validateSpecDocument(model, doc, *schema, rootType);
   } catch (const std::exception&) {
-    return out;  // No single root to render: the schema tier cannot judge it.
+    return out; // No single root to render: the schema tier cannot judge it.
   }
   for (const DocSpecsViolation& v : vl) {
     out.set("schema " + v.rule + " " + v.sectionId + ": " + v.message, v.path);
@@ -1258,16 +1370,17 @@ struct Strip {
   SpecDocument copy;
   const SpecStripOptions* options = nullptr;
   std::vector<SpecStripValueRef> refs;
-  std::vector<std::string> originals;           // per ref
-  std::vector<std::unique_ptr<Plan>> plans;     // per ref, set where planned
-  std::vector<std::vector<long long>> numbers;  // per planned ref
+  std::vector<std::string> originals;          // per ref
+  std::vector<std::unique_ptr<Plan>> plans;    // per ref, set where planned
+  std::vector<std::vector<long long>> numbers; // per planned ref
 
   void setNumbers(std::size_t i) {
     numbers[i].assign(plans[i]->entryCount(), 0);
   }
   void apply() {
     for (std::size_t i = 0; i < refs.size(); i++) {
-      if (plans[i] == nullptr) continue;
+      if (plans[i] == nullptr)
+        continue;
       refs[i].write(copy, plans[i]->finish(&numbers[i]).text);
     }
   }
@@ -1277,27 +1390,32 @@ struct Strip {
     std::vector<std::string> items;
     for (const std::string& list : copy.listPaths()) {
       for (const std::string& it : copy.listItems(list)) {
-        if (!listHas(items, it)) items.push_back(it);
+        if (!listHas(items, it))
+          items.push_back(it);
       }
     }
     std::vector<std::string> out;
     for (std::size_t r = 0; r < refs.size(); r++) {
-      if (plans[r] == nullptr) continue;
+      if (plans[r] == nullptr)
+        continue;
       const std::string& p = refs[r].path;
-      if (listHas(items, p) && !listHas(out, p)) out.push_back(p);
+      if (listHas(items, p) && !listHas(out, p))
+        out.push_back(p);
       for (std::size_t i = 0; i < p.size(); i++) {
-        if (p[i] != '/') continue;
+        if (p[i] != '/')
+          continue;
         const std::string pre = p.substr(0, i);
-        if (listHas(items, pre) && !listHas(out, pre)) out.push_back(pre);
+        if (listHas(items, pre) && !listHas(out, pre))
+          out.push_back(pre);
       }
     }
     std::sort(out.begin(), out.end());
     return out;
   }
 
-  std::vector<std::string> emptiedItems(
-      const std::vector<std::string>& candidates,
-      const std::vector<std::string>& keep) const {
+  std::vector<std::string>
+  emptiedItems(const std::vector<std::string>& candidates,
+               const std::vector<std::string>& keep) const {
     std::vector<std::string> out;
     for (const std::string& item : candidates) {
       if (!listHas(keep, item) && document->hasValuesUnder(item) &&
@@ -1321,13 +1439,15 @@ struct Strip {
     const std::vector<std::string> candidates = itemsAbove();
     const SpecStripOptions keeping = options->keeping();
     for (int round = 0; round < 8; round++) {
-      const std::vector<std::string> items = emptiedItems(candidates, keepItems);
+      const std::vector<std::string> items =
+          emptiedItems(candidates, keepItems);
       KeyPaths now;
       if (items.empty()) {
         now = tierFindings(model, schema, rootType, copy);
       } else {
         SpecDocument scratch = docCopy(copy);
-        for (const std::string& it : items) scratch.removeListItem(it);
+        for (const std::string& it : items)
+          scratch.removeListItem(it);
         now = tierFindings(model, schema, rootType, scratch);
       }
       KeyPaths added;
@@ -1337,7 +1457,8 @@ struct Strip {
           added.paths.push_back(now.paths[i]);
         }
       }
-      if (added.keys.empty()) break;
+      if (added.keys.empty())
+        break;
       std::vector<std::size_t> emptied;
       for (std::size_t i = 0; i < refs.size(); i++) {
         if (plans[i] != nullptr && !keptRefs[i] && blank(refs[i].read(copy))) {
@@ -1356,7 +1477,8 @@ struct Strip {
         }
         for (std::size_t index : emptied) {
           const SpecStripValueRef& ref = refs[index];
-          if (keptRefs[index] || !concerns(findingPath, ref.path)) continue;
+          if (keptRefs[index] || !concerns(findingPath, ref.path))
+            continue;
           keptRefs[index] = true;
           kept.push_back(SpecStripKept{ref, key});
           auto k = std::make_unique<Plan>(originals[index], keeping);
@@ -1372,7 +1494,8 @@ struct Strip {
           changed = true;
         }
       }
-      if (!changed) break;
+      if (!changed)
+        break;
     }
     for (const std::string& it : emptiedItems(candidates, keepItems)) {
       copy.removeListItem(it);
@@ -1396,7 +1519,8 @@ struct Headings {
       const std::size_t nl = r.markdown.find('\n', pos);
       text.push_back(r.markdown.substr(
           pos, nl == std::string::npos ? std::string::npos : nl - pos));
-      if (nl == std::string::npos) break;
+      if (nl == std::string::npos)
+        break;
       pos = nl + 1;
     }
     for (const auto& kv : r.headingPaths) {
@@ -1439,7 +1563,8 @@ std::string withAppendix(const std::string& markdown,
                          const std::vector<SpecAppendixEntry>& entries,
                          const Headings& titles, bool references) {
   std::size_t len = markdown.size();
-  while (len > 0 && markdown[len - 1] == '\n') len--;
+  while (len > 0 && markdown[len - 1] == '\n')
+    len--;
   std::string b = markdown.substr(0, len);
   b += "\n\n";
   b += kSpecMarkdownAppendixMarker;
@@ -1459,7 +1584,8 @@ std::string withAppendix(const std::string& markdown,
     std::string text;
     std::size_t from = 0;
     for (;;) {
-      if (from < e.text.size() && e.text[from] == '#') text += '\\';
+      if (from < e.text.size() && e.text[from] == '#')
+        text += '\\';
       const std::size_t nl = e.text.find('\n', from);
       if (nl == std::string::npos) {
         text += e.text.substr(from);
@@ -1489,7 +1615,8 @@ void pushFinding(SpecStripResult& out, const std::string& kind,
   SpecStripFinding f;
   f.kind = kind;
   f.message = message;
-  if (ref != nullptr) f.ref = *ref;
+  if (ref != nullptr)
+    f.ref = *ref;
   out.findings.push_back(std::move(f));
 }
 
@@ -1500,18 +1627,23 @@ void compareReadBack(const std::string& what, const std::string& prefix,
                      const std::map<std::string, std::string>& got,
                      SpecStripResult& out) {
   std::set<std::string> keys;
-  for (const auto& kv : want) keys.insert(kv.first);
-  for (const auto& kv : got) keys.insert(kv.first);
+  for (const auto& kv : want)
+    keys.insert(kv.first);
+  for (const auto& kv : got)
+    keys.insert(kv.first);
   for (const std::string& k : keys) {
-    if (!inRoot(prefix, k)) continue;
+    if (!inRoot(prefix, k))
+      continue;
     auto w = want.find(k);
     auto g = got.find(k);
     if (w != want.end() && g != got.end()) {
-      if (w->second == g->second) continue;
+      if (w->second == g->second)
+        continue;
       // A wrapped paragraph written in a table cell reads back on one line
       // (SOM §11.4).
       const auto joined = markdownWrappedParagraphJoined(w->second);
-      if (joined.has_value() && *joined == g->second) continue;
+      if (joined.has_value() && *joined == g->second)
+        continue;
     }
     pushFinding(out, "parse",
                 what + " at " + k + " reads back as " +
@@ -1537,7 +1669,8 @@ void checkOutput(const SpecModel& model, const DocSpecsSchema* schema,
   const std::string prefix =
       !root.sectionId.empty() ? root.sectionId : root.type;
   std::map<std::string, std::string> want;
-  for (const std::string& p : copy.contentPaths()) want[p] = copy.content(p);
+  for (const std::string& p : copy.contentPaths())
+    want[p] = copy.content(p);
   compareReadBack("content", prefix, want, parsed.staged.content, out);
   want.clear();
   for (const std::string& p : copy.formPaths()) {
@@ -1555,14 +1688,17 @@ void checkOutput(const SpecModel& model, const DocSpecsSchema* schema,
 
   const KeyPaths after = tierFindings(model, schema, rootType, copy);
   for (const std::string& key : after.keys) {
-    if (before.find(key) >= 0) continue;
+    if (before.find(key) >= 0)
+      continue;
     pushFinding(out, key.compare(0, 6, "schema") == 0 ? "schema" : "instance",
                 key);
   }
-  if (schema == nullptr) return;
+  if (schema == nullptr)
+    return;
   std::string original;
   try {
-    original = markdownExportRootWithOptions(model, document, root, codec).markdown;
+    original =
+        markdownExportRootWithOptions(model, document, root, codec).markdown;
   } catch (const std::exception&) {
     return;
   }
@@ -1574,7 +1710,8 @@ void checkOutput(const SpecModel& model, const DocSpecsSchema* schema,
     return v.rule + " " + v.sectionId + ": " + v.message;
   };
   std::set<std::string> hadKeys;
-  for (const auto& v : had) hadKeys.insert(key(v));
+  for (const auto& v : had)
+    hadKeys.insert(key(v));
   for (const auto& v : now) {
     const std::string k = key(v);
     if (hadKeys.count(k) == 0) {
@@ -1612,11 +1749,12 @@ struct EntryAt {
   int line;
 };
 
-}  // namespace strip_internal
+} // namespace strip_internal
 
-SpecStripResult SpecDocumentStrip::strip(const SpecDocument& document,
-                                         const SpecStripOptions& options,
-                                         const SpecDocumentStripOptions& extra) {
+SpecStripResult
+SpecDocumentStrip::strip(const SpecDocument& document,
+                         const SpecStripOptions& options,
+                         const SpecDocumentStripOptions& extra) {
   SpecStripResult out;
   const SpecModel* model = extra.model;
   const DocSpecsSchema* schema = extra.schema;
@@ -1636,7 +1774,8 @@ SpecStripResult SpecDocumentStrip::strip(const SpecDocument& document,
   s.numbers.assign(s.refs.size(), std::vector<long long>());
   for (std::size_t i = 0; i < s.refs.size(); i++) {
     const std::string text = s.refs[i].read(document);
-    if (text.empty()) continue;
+    if (text.empty())
+      continue;
     s.originals[i] = text;
     auto plan = std::make_unique<Plan>(text, options);
     if (!plan->findings().empty()) {
@@ -1648,15 +1787,18 @@ SpecStripResult SpecDocumentStrip::strip(const SpecDocument& document,
       }
       continue;
     }
-    if (plan->changes()) s.plans[i] = std::move(plan);
+    if (plan->changes())
+      s.plans[i] = std::move(plan);
   }
 
   s.copy = docCopy(document);
   long long next = 1;
   for (std::size_t i = 0; i < s.refs.size(); i++) {
-    if (s.plans[i] == nullptr) continue;
+    if (s.plans[i] == nullptr)
+      continue;
     s.setNumbers(i);
-    for (long long& n : s.numbers[i]) n = next++;
+    for (long long& n : s.numbers[i])
+      n = next++;
   }
   s.apply();
   KeyPaths base;
@@ -1668,7 +1810,8 @@ SpecStripResult SpecDocumentStrip::strip(const SpecDocument& document,
   // The appendix, numbered through the rendition.
   std::vector<EntryAt> entries;
   for (std::size_t i = 0; i < s.refs.size(); i++) {
-    if (s.plans[i] == nullptr) continue;
+    if (s.plans[i] == nullptr)
+      continue;
     for (std::size_t k = 0; k < s.plans[i]->entryCount(); k++) {
       entries.push_back(EntryAt{i, k, 0});
     }
@@ -1692,8 +1835,10 @@ SpecStripResult SpecDocumentStrip::strip(const SpecDocument& document,
       }
       std::stable_sort(entries.begin(), entries.end(),
                        [](const EntryAt& x, const EntryAt& y) {
-                         if (x.line != y.line) return x.line < y.line;
-                         if (x.index != y.index) return x.index < y.index;
+                         if (x.line != y.line)
+                           return x.line < y.line;
+                         if (x.index != y.index)
+                           return x.index < y.index;
                          return x.entry < y.entry;
                        });
     } catch (const std::exception& e) {
@@ -1706,7 +1851,8 @@ SpecStripResult SpecDocumentStrip::strip(const SpecDocument& document,
   s.apply();
 
   for (std::size_t i = 0; i < s.refs.size(); i++) {
-    if (s.plans[i] == nullptr) continue;
+    if (s.plans[i] == nullptr)
+      continue;
     SpecStripTextResult r = s.plans[i]->finish(&s.numbers[i]);
     out.values.push_back(
         SpecStrippedValue{s.refs[i], s.originals[i], r.text, r.pieces});
@@ -1757,14 +1903,16 @@ std::vector<std::string> SpecStripResult::report() const {
   std::vector<std::string> out;
   auto get = [](const Counts& m, const std::string& k) {
     for (const auto& kv : m) {
-      if (kv.first == k) return kv.second;
+      if (kv.first == k)
+        return kv.second;
     }
     return 0LL;
   };
   for (const char* k : specStripKindNames) {
     const long long d = get(dropped, k), u = get(unmarked, k),
                     a = get(appended, k);
-    if (d + u + a <= 0) continue;
+    if (d + u + a <= 0)
+      continue;
     out.push_back(std::string(k) + ": " + std::to_string(d) + " dropped, " +
                   std::to_string(u) + " unmarked, " + std::to_string(a) +
                   " moved");
@@ -1781,37 +1929,41 @@ std::vector<std::string> SpecStripResult::report() const {
 }
 
 std::string SpecStripResult::toJson() const {
-  std::string out = "{\"document\":" +
-                    documentJsonToCanonicalJson(document.toJson()) +
-                    ",\"kept\":[";
+  std::string out =
+      "{\"document\":" + documentJsonToCanonicalJson(document.toJson()) +
+      ",\"kept\":[";
   for (std::size_t i = 0; i < kept.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += kept[i].ref.toJson();
   }
   out += "],\"removedItems\":[";
   for (std::size_t i = 0; i < removedItems.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += jsonEncodeStr(removedItems[i]);
   }
   out += "],\"appendix\":[";
   for (std::size_t i = 0; i < appendix.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += appendix[i].toJson();
   }
-  out += "],\"dropped\":" + countsJson(dropped) +
-         ",\"unmarked\":" + countsJson(unmarked) +
-         ",\"appended\":" + countsJson(appended) +
-         ",\"marksDropped\":" + std::to_string(marksDropped) +
-         ",\"readableHeader\":" + jsonEncodeStr(readableHeader) +
-         ",\"readable\":" +
-         (readable.has_value() ? jsonEncodeStr(*readable)
-                               : std::string("null")) +
-         ",\"findings\":[";
+  out +=
+      "],\"dropped\":" + countsJson(dropped) +
+      ",\"unmarked\":" + countsJson(unmarked) +
+      ",\"appended\":" + countsJson(appended) +
+      ",\"marksDropped\":" + std::to_string(marksDropped) +
+      ",\"readableHeader\":" + jsonEncodeStr(readableHeader) +
+      ",\"readable\":" +
+      (readable.has_value() ? jsonEncodeStr(*readable) : std::string("null")) +
+      ",\"findings\":[";
   for (std::size_t i = 0; i < findings.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += jsonEncodeStr(findings[i].kind);
   }
   return out + "]}";
 }
 
-}  // namespace som
+} // namespace som

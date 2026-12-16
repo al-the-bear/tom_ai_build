@@ -193,6 +193,6 @@ struct SpecSameAs {
   std::string toJson() const;
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_MODEL_LINKS_HPP
+#endif // SPEC_MODEL_LINKS_HPP

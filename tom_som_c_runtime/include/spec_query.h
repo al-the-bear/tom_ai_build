@@ -18,11 +18,11 @@
  *   - **state** — empty / non-empty (the structural "empty = no value" test).
  *
  * `spec_query_engine_query` returns a `SpecQueryCursor` the caller iterates
- * lazily (next / take / count). The cursor captures the **structural** candidate
- * set when it is created, then **re-validates each path against the live
- * document on every step** — so a result whose list-item ancestor was removed
- * after the cursor was made is silently skipped (stable against concurrent
- * edits).
+ * lazily (next / take / count). The cursor captures the **structural**
+ * candidate set when it is created, then **re-validates each path against the
+ * live document on every step** — so a result whose list-item ancestor was
+ * removed after the cursor was made is silently skipped (stable against
+ * concurrent edits).
  *
  * ## "Unset" versus "set to the zero value"
  *
@@ -74,15 +74,15 @@ const char *spec_state_filter_name(SpecStateFilter s);
  * Optional strings are `""` when absent, the package-wide stand-in for the
  * other ports' `null`. */
 typedef struct {
-  char *path;                   /* the globally-unique section-id path */
-  const char *kind;             /* static SPEC_NODE_KIND_* literal */
-  char *class_id;               /* the class the node *is*; "" for leaves/lists */
-  char *section_id;             /* field/class/root `@SectionId`; "" when none */
-  char *maps_to;                /* `@MapsTo` on the node's class; "" when none */
-  char *detailed_in;            /* `@DetailedIn` on the class; "" when none */
-  char *headline;               /* stored headline else doc comment; "" if none */
+  char *path;        /* the globally-unique section-id path */
+  const char *kind;  /* static SPEC_NODE_KIND_* literal */
+  char *class_id;    /* the class the node *is*; "" for leaves/lists */
+  char *section_id;  /* field/class/root `@SectionId`; "" when none */
+  char *maps_to;     /* `@MapsTo` on the node's class; "" when none */
+  char *detailed_in; /* `@DetailedIn` on the class; "" when none */
+  char *headline;    /* stored headline else doc comment; "" if none */
   SomStrList searchable_strings; /* stored values, then the headline */
-  int has_value;                /* the `state` facet (empty vs non-empty) */
+  int has_value;                 /* the `state` facet (empty vs non-empty) */
 } SpecNodeProjection;
 
 void spec_node_projection_free(SpecNodeProjection *p);
@@ -101,12 +101,13 @@ void spec_node_projection_list_free(SpecNodeProjectionList *l);
 /* One node matched by a `SpecQuery` (the cursor record). */
 typedef struct {
   char *path;
-  const char *kind;         /* static SPEC_NODE_KIND_* literal */
-  char *class_id;           /* "" for value leaves and list containers */
-  char *headline;           /* "" when neither stored nor documented */
-  char *snippet;            /* the value/headline the pattern hit; "" when the
-                             * query carried no `text` dimension */
-  SpecMatchSpanList spans;  /* spans within `snippet`; empty for non-text queries */
+  const char *kind; /* static SPEC_NODE_KIND_* literal */
+  char *class_id;   /* "" for value leaves and list containers */
+  char *headline;   /* "" when neither stored nor documented */
+  char *snippet;    /* the value/headline the pattern hit; "" when the
+                     * query carried no `text` dimension */
+  SpecMatchSpanList
+      spans; /* spans within `snippet`; empty for non-text queries */
 } SpecQueryMatch;
 
 void spec_query_match_free(SpecQueryMatch *m);
@@ -162,7 +163,8 @@ void spec_query_init(SpecQuery *q);
 
 /* ---- engine + cursor ----------------------------------------------------- */
 
-/* Runs queries over a (model, document) pair, producing cursors. Borrows both. */
+/* Runs queries over a (model, document) pair, producing cursors. Borrows both.
+ */
 typedef struct {
   const SpecModel *model;
   const SpecDocument *document;
@@ -185,7 +187,7 @@ typedef struct {
   SpecQuery query;               /* copied; its strings stay borrowed */
   SomTextPattern pattern;        /* owned; valid only when `has_pattern` */
   int has_pattern;
-  SomStrList candidate_paths;    /* owned */
+  SomStrList candidate_paths; /* owned */
   size_t position;
 } SpecQueryCursor;
 

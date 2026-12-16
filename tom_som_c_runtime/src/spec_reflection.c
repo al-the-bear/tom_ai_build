@@ -47,7 +47,8 @@ SpecReflection spec_reflection_make(const SpecModel *model) {
   return r;
 }
 
-const SpecRoot *spec_reflection_roots(const SpecReflection *r, size_t *out_len) {
+const SpecRoot *spec_reflection_roots(const SpecReflection *r,
+                                      size_t *out_len) {
   *out_len = r->model->roots_len;
   return r->model->roots_len == 0 ? NULL : r->model->roots;
 }
@@ -87,8 +88,9 @@ const SpecAnnotation *spec_reflection_field_annotations(const SpecReflection *r,
                                                         const char *field_name,
                                                         size_t *out_len) {
   const SpecClass *cls = spec_reflection_class_named(r, class_name);
-  const SpecField *f =
-      cls == NULL || field_name == NULL ? NULL : spec_class_field_named(cls, field_name);
+  const SpecField *f = cls == NULL || field_name == NULL
+                           ? NULL
+                           : spec_class_field_named(cls, field_name);
   *out_len = f == NULL ? 0 : f->annotations.len;
   return *out_len == 0 ? NULL : f->annotations.items;
 }

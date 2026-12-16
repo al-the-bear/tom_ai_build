@@ -19,13 +19,15 @@ char *spec_list_renamed_path(const SomMap *renamed, const char *path) {
   for (size_t i = 0; renamed != NULL && i < renamed->len; i++) {
     const char *old = renamed->entries[i].key;
     size_t n = strlen(old);
-    if (strncmp(path, old, n) != 0 || (path[n] != '\0' && path[n] != '/')) continue;
+    if (strncmp(path, old, n) != 0 || (path[n] != '\0' && path[n] != '/'))
+      continue;
     if (best == NULL || n > best_len) {
       best = &renamed->entries[i];
       best_len = n;
     }
   }
-  if (best == NULL) return som_strdup(path);
+  if (best == NULL)
+    return som_strdup(path);
   SomBuf b;
   som_buf_init(&b);
   som_buf_puts(&b, best->val);
@@ -36,10 +38,13 @@ char *spec_list_renamed_path(const SomMap *renamed, const char *path) {
 /* `key` after one step's `map` (item path -> new item path): itself, or the
  * item it lies beneath (one of its prefixes ending at a '/') renamed. Owned. */
 static char *rename_key(const char *key, const SomMap *map) {
-  if (map->len == 0) return som_strdup(key);
+  if (map->len == 0)
+    return som_strdup(key);
   const char *hit = som_map_get(map, key);
-  if (hit != NULL) return som_strdup(hit);
-  for (const char *at = strchr(key, '/'); at != NULL && at > key; at = strchr(at + 1, '/')) {
+  if (hit != NULL)
+    return som_strdup(hit);
+  for (const char *at = strchr(key, '/'); at != NULL && at > key;
+       at = strchr(at + 1, '/')) {
     char *prefix = som_strdup_n(key, (size_t)(at - key));
     const char *to = som_map_get(map, prefix);
     free(prefix);
@@ -68,7 +73,8 @@ static void rename_store(SomMap *store, const SomMap *map) {
 
 static size_t segments(const char *path) {
   size_t n = 1;
-  for (const char *p = path; *p; p++) n += *p == '/';
+  for (const char *p = path; *p; p++)
+    n += *p == '/';
   return n;
 }
 
@@ -78,7 +84,8 @@ static int deeper_first(const void *a, const void *b) {
   const char *x = *(const char *const *)a;
   const char *y = *(const char *const *)b;
   size_t sx = segments(x), sy = segments(y);
-  if (sx != sy) return sx > sy ? -1 : 1;
+  if (sx != sy)
+    return sx > sy ? -1 : 1;
   return strcmp(x, y);
 }
 
@@ -86,7 +93,8 @@ static int deeper_first(const void *a, const void *b) {
 static const SomStrList *order_of(const SomStrList *order_lists,
                                   const SomStrList *orders, const char *list) {
   for (size_t i = 0; order_lists != NULL && i < order_lists->len; i++) {
-    if (strcmp(order_lists->items[i], list) == 0) return &orders[i];
+    if (strcmp(order_lists->items[i], list) == 0)
+      return &orders[i];
   }
   return NULL;
 }
@@ -107,14 +115,16 @@ static int positional(const DocListEntry *e, const SomStrList *order) {
   const SomStrList *items = &e->items;
   if (order != NULL) {
     for (size_t i = 0; i < order->len; i++) {
-      if (i >= items->len || strcmp(order->items[i], items->items[i]) != 0) return 0;
+      if (i >= items->len || strcmp(order->items[i], items->items[i]) != 0)
+        return 0;
     }
   }
   for (size_t i = 0; i < items->len; i++) {
     char *want = item_at(e->key, i + 1);
     int same = strcmp(items->items[i], want) == 0;
     free(want);
-    if (!same) return 0;
+    if (!same)
+      return 0;
   }
   return e->seq == (long long)items->len;
 }
@@ -137,7 +147,8 @@ void spec_list_renumber(const SpecModel *model, SpecDocument *doc,
   som_strlist_init(&before);
   for (size_t i = 0; i < j.lists_len; i++) {
     const DocListEntry *e = &j.lists[i];
-    for (size_t k = 0; k < e->items.len; k++) som_strlist_push_copy(&before, e->items.items[k]);
+    for (size_t k = 0; k < e->items.len; k++)
+      som_strlist_push_copy(&before, e->items.items[k]);
     if (!positional(e, order_of(order_lists, orders, e->key))) {
       keys[n_keys++] = som_strdup(e->key);
     }
@@ -156,10 +167,12 @@ void spec_list_renumber(const SpecModel *model, SpecDocument *doc,
   som_map_init(&pins);
   for (size_t l = 0; order_lists != NULL && l < order_lists->len; l++) {
     const SomStrList *order = &orders[l];
-    const SomStrList *items = spec_document_list_items(doc, order_lists->items[l]);
+    const SomStrList *items =
+        spec_document_list_items(doc, order_lists->items[l]);
     for (size_t i = 0; i < order->len; i++) {
       const char *item = order->items[i];
-      if (spec_document_item_section_id(doc, item) != NULL) continue;
+      if (spec_document_item_section_id(doc, item) != NULL)
+        continue;
       long pos = -1;
       for (size_t k = 0; items != NULL && k < items->len; k++) {
         if (strcmp(items->items[k], item) == 0) {
@@ -189,13 +202,15 @@ void spec_list_renumber(const SpecModel *model, SpecDocument *doc,
     som_map_init(&map);
     for (size_t i = 0; i < order.len; i++) {
       char *to = item_at(list, i + 1);
-      if (strcmp(order.items[i], to) != 0) som_map_set(&map, order.items[i], to);
+      if (strcmp(order.items[i], to) != 0)
+        som_map_set(&map, order.items[i], to);
       free(to);
     }
     SomMap stored_ids;
     som_map_init(&stored_ids);
     for (size_t k = 0; k < spec->ids.len; k++) {
-      som_map_set(&stored_ids, spec->ids.entries[k].key, spec->ids.entries[k].val);
+      som_map_set(&stored_ids, spec->ids.entries[k].key,
+                  spec->ids.entries[k].val);
     }
     for (size_t i = 0; i < order.len; i++) {
       const char *pin = som_map_get(&pins, order.items[i]);
@@ -232,7 +247,8 @@ void spec_list_renumber(const SpecModel *model, SpecDocument *doc,
         for (size_t o = 0; o < order.len; o++) {
           char *rk = rename_key(order.items[o], &map);
           const char *id = som_map_get(&stored_ids, order.items[o]);
-          if (id != NULL) som_map_set(&e->ids, rk, id);
+          if (id != NULL)
+            som_map_set(&e->ids, rk, id);
           som_strlist_push(&e->items, rk);
         }
       } else {
@@ -247,8 +263,8 @@ void spec_list_renumber(const SpecModel *model, SpecDocument *doc,
       }
     }
     /* The renamed forms and lists replace the old ones; the maps move over. */
-    SomMap content = j.content, headlines = j.headlines, code_specs = j.code_specs,
-           units = j.units;
+    SomMap content = j.content, headlines = j.headlines,
+           code_specs = j.code_specs, units = j.units;
     som_map_init(&j.content);
     som_map_init(&j.headlines);
     som_map_init(&j.code_specs);
@@ -282,13 +298,16 @@ void spec_list_renumber(const SpecModel *model, SpecDocument *doc,
       free(now);
       now = next;
     }
-    if (strcmp(now, before.items[i]) != 0) som_map_set(renamed, before.items[i], now);
+    if (strcmp(now, before.items[i]) != 0)
+      som_map_set(renamed, before.items[i], now);
     free(now);
   }
 
-  for (size_t s = 0; s < n_steps; s++) som_map_free(&steps[s]);
+  for (size_t s = 0; s < n_steps; s++)
+    som_map_free(&steps[s]);
   free(steps);
-  for (size_t i = 0; i < n_keys; i++) free(keys[i]);
+  for (size_t i = 0; i < n_keys; i++)
+    free(keys[i]);
   free(keys);
   som_map_free(&pins);
   som_strlist_free(&before);

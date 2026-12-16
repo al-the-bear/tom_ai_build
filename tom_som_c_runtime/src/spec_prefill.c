@@ -40,14 +40,16 @@ static void jstr(SomBuf *b, const char *s) {
 static void jstrs(SomBuf *b, const SomStrList *l) {
   som_buf_putc(b, '[');
   for (size_t i = 0; i < l->len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     jstr(b, l->items[i]);
   }
   som_buf_putc(b, ']');
 }
 
 const char *spec_prefill_error_code_name(SpecPrefillErrorCode code) {
-  return code == SPEC_PREFILL_ERROR_UNKNOWN_ROOT ? "unknownRoot" : "noBlueprint";
+  return code == SPEC_PREFILL_ERROR_UNKNOWN_ROOT ? "unknownRoot"
+                                                 : "noBlueprint";
 }
 
 void spec_prefill_error_init(SpecPrefillError *e) {
@@ -61,8 +63,8 @@ void spec_prefill_error_free(SpecPrefillError *e) {
 }
 
 char *spec_prefill_error_display(const SpecPrefillError *e) {
-  return scat("SpecPrefillError(", spec_prefill_error_code_name(e->code), "): ",
-              or_empty(e->message), NULL);
+  return scat("SpecPrefillError(", spec_prefill_error_code_name(e->code),
+              "): ", or_empty(e->message), NULL);
 }
 
 void spec_prefill_result_free(SpecPrefillResult *r) {
@@ -88,7 +90,8 @@ char *spec_prefill_result_to_json(const SpecPrefillResult *r) {
   jstrs(&b, &r->skipped_pairs);
   som_buf_puts(&b, ",\"derived\":{\"changes\":[");
   for (size_t i = 0; i < r->derived.changes_len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     char *c = spec_derive_change_to_json(&r->derived.changes[i]);
     som_buf_puts(&b, c);
     free(c);
@@ -146,7 +149,8 @@ static char *anchor_in(SpecSetCheck *c, SpecDocument *doc, const char *pattern,
       const SomStrList *items = spec_document_list_items(doc, lst);
       for (size_t i = 0; items != NULL && i < items->len && hit == NULL; i++) {
         char *item_id = spec_set_check_item_id(c, doc, items->items[i]);
-        if (strcmp(item_id, id) == 0) hit = som_strdup(items->items[i]);
+        if (strcmp(item_id, id) == 0)
+          hit = som_strdup(items->items[i]);
         free(item_id);
       }
       free(cur);
@@ -163,7 +167,8 @@ static char *anchor_in(SpecSetCheck *c, SpecDocument *doc, const char *pattern,
       cur = next;
     }
     free(seg);
-    if (slash == NULL) break;
+    if (slash == NULL)
+      break;
     s = slash + 1;
   }
   som_strlist_free(&want);
@@ -178,7 +183,8 @@ static char *map_into(const SomStrList *from, const SomStrList *to,
   size_t best_len = 0;
   for (size_t i = 0; i < from->len; i++) {
     const char *f = from->items[i];
-    if (strcmp(bp_path, f) != 0 && !beneath_path(bp_path, f)) continue;
+    if (strcmp(bp_path, f) != 0 && !beneath_path(bp_path, f))
+      continue;
     size_t n = strlen(f);
     if (best < 0 || n >= best_len) {
       best = (long)i;
@@ -207,7 +213,8 @@ static int copy_side(SpecSetCheck *c, const SpecDocument *bp,
   som_map_init(&item_paths);
   for (size_t k = 0; k < side->item_keys.len; k++) {
     const char *item = som_map_get(&side->items, side->item_keys.items[k]);
-    if (item == NULL) continue;
+    if (item == NULL)
+      continue;
     som_map_set(&item_paths, item, "1");
     if (strcmp(item, side->anchor) != 0) {
       const char *dash = strrchr(item, '-');
@@ -231,11 +238,13 @@ static int copy_side(SpecSetCheck *c, const SpecDocument *bp,
   }
   for (size_t l = 0; l < lists.len; l++) {
     char *target = map_into(&from, &to, lists.items[l]);
-    if (target == NULL) continue;
+    if (target == NULL)
+      continue;
     const SomStrList *items = spec_document_list_items(bp, lists.items[l]);
     for (size_t i = 0; items != NULL && i < items->len; i++) {
       const char *item = items->items[i];
-      if (som_map_get(&item_paths, item) == NULL) continue;
+      if (som_map_get(&item_paths, item) == NULL)
+        continue;
       char *id = spec_set_check_item_id(c, bp, item);
       char *new_item = spec_set_add_item(doc, target, id);
       som_strlist_push_copy(&from, item);
@@ -247,9 +256,11 @@ static int copy_side(SpecSetCheck *c, const SpecDocument *bp,
   }
   for (size_t i = 0; i < side->values_len; i++) {
     const SpecSetValue *v = &side->values[i];
-    if (v->value[0] == '\0') continue;
+    if (v->value[0] == '\0')
+      continue;
     char *p = map_into(&from, &to, v->path);
-    if (p == NULL) continue;
+    if (p == NULL)
+      continue;
     spec_set_set_value(doc, p, v->field, v->value);
     free(p);
     wrote = 1;
@@ -270,7 +281,8 @@ int spec_prefill(SpecDocumentSet *set, const char *root_type,
   som_strlist_init(&out->skipped_pairs);
   SpecPrefillOptions none;
   memset(&none, 0, sizeof(none));
-  if (options == NULL) options = &none;
+  if (options == NULL)
+    options = &none;
   const char *bp_root = set->blueprint_root;
   const char *bp_name_c = spec_document_set_name_of(set, bp_root);
   if (bp_name_c == NULL || bp_root[0] == '\0') {
@@ -293,15 +305,15 @@ int spec_prefill(SpecDocumentSet *set, const char *root_type,
     if (err != NULL) {
       spec_prefill_error_free(err);
       err->code = SPEC_PREFILL_ERROR_UNKNOWN_ROOT;
-      err->message = scat(or_empty(root_type), " names no Phase 3 root of the model",
-                          NULL);
+      err->message = scat(or_empty(root_type),
+                          " names no Phase 3 root of the model", NULL);
     }
     return 0;
   }
   char *bp_name = som_strdup(bp_name_c);
   const char *existing_c = spec_document_set_name_of(set, root->type);
   char *existing = existing_c != NULL ? som_strdup(existing_c) : NULL;
-  char *doc_name = existing != NULL           ? som_strdup(existing)
+  char *doc_name = existing != NULL          ? som_strdup(existing)
                    : has_text(options->name) ? som_strdup(options->name)
                                              : som_strdup(root->type);
   SpecDocument *doc = &out->document;
@@ -316,16 +328,20 @@ int spec_prefill(SpecDocumentSet *set, const char *root_type,
     spec_set_check_init(&c, set);
     for (size_t pi = 0; pi < set->pairs_len; pi++) {
       const SpecSyncPair *pair = &set->pairs[pi];
-      if (strcmp(pair->detail_root, root->type) != 0) continue;
-      if (!spec_set_in_scope(options->pairs, pair->section_id)) continue;
+      if (strcmp(pair->detail_root, root->type) != 0)
+        continue;
+      if (!spec_set_in_scope(options->pairs, pair->section_id))
+        continue;
       /* Nested pairs are filled on their own (when they are this root's). */
       SomStrList nested;
       som_strlist_init(&nested);
       for (size_t oi = 0; oi < set->pairs_len; oi++) {
-        if (oi == pi) continue;
+        if (oi == pi)
+          continue;
         SomStrList ex;
         spec_expand_pattern(bp, set->pairs[oi].blueprint_anchor, &ex);
-        for (size_t k = 0; k < ex.len; k++) som_strlist_push_copy(&nested, ex.items[k]);
+        for (size_t k = 0; k < ex.len; k++)
+          som_strlist_push_copy(&nested, ex.items[k]);
         som_strlist_free(&ex);
       }
       int wrote = 0, held = 0;
@@ -347,11 +363,11 @@ int spec_prefill(SpecDocumentSet *set, const char *root_type,
         SomStrList beneath;
         som_strlist_init(&beneath);
         for (size_t k = 0; k < nested.len; k++) {
-          if (beneath_path(nested.items[k], ba)) som_strlist_push_copy(&beneath, nested.items[k]);
+          if (beneath_path(nested.items[k], ba))
+            som_strlist_push_copy(&beneath, nested.items[k]);
         }
-        SpecSetSide *side =
-            spec_set_check_collect(&c, bp_name, bp, bp_root, ba, pair, &beneath,
-                                   1);
+        SpecSetSide *side = spec_set_check_collect(&c, bp_name, bp, bp_root, ba,
+                                                   pair, &beneath, 1);
         if (copy_side(&c, bp, side, doc, da)) {
           wrote = 1;
         } else {
@@ -367,14 +383,17 @@ int spec_prefill(SpecDocumentSet *set, const char *root_type,
       }
       som_strlist_free(&anchors);
       som_strlist_free(&nested);
-      if (wrote) som_strlist_push_copy(&out->filled_pairs, pair->section_id);
-      if (held && !wrote) som_strlist_push_copy(&out->skipped_pairs, pair->section_id);
+      if (wrote)
+        som_strlist_push_copy(&out->filled_pairs, pair->section_id);
+      if (held && !wrote)
+        som_strlist_push_copy(&out->skipped_pairs, pair->section_id);
     }
     spec_set_check_free(&c);
   }
 
-  out->created = existing == NULL &&
-                 spec_document_has_values_under(doc, spec_reflection_root_segment(root));
+  out->created =
+      existing == NULL &&
+      spec_document_has_values_under(doc, spec_reflection_root_segment(root));
   if (out->created) {
     SpecDocumentSetError serr;
     spec_document_set_error_init(&serr);
@@ -392,7 +411,8 @@ int spec_prefill(SpecDocumentSet *set, const char *root_type,
   memset(&plain, 0, sizeof(plain));
   plain.at = options != NULL ? options->date : NULL;
   spec_derive_fields(set->model, doc, &plain, &out->derived);
-  if (existing != NULL || out->created) spec_document_set_replace(set, doc_name, doc);
+  if (existing != NULL || out->created)
+    spec_document_set_replace(set, doc_name, doc);
   validate_document(set->model, doc, &out->findings);
   out->name = doc_name;
   free(existing);

@@ -173,7 +173,7 @@ const char* specDocumentSetRefusalName(SpecDocumentSetRefusal r);
 
 /* A document set that cannot be built, with the documents it names. */
 class SpecDocumentSetError : public std::exception {
- public:
+public:
   SpecDocumentSetError(SpecDocumentSetRefusal refusal,
                        std::vector<std::string> documents, std::string message,
                        std::string className = "");
@@ -193,13 +193,13 @@ class SpecDocumentSetError : public std::exception {
   /* `SpecDocumentSetError(<refusal>): <message>`. */
   const char* what() const noexcept override { return what_.c_str(); }
 
- private:
+private:
   std::string what_;
 };
 
 /* Why SpecDocumentSet::load cannot load its files. */
 class SpecDocumentSetLoadError : public std::exception {
- public:
+public:
   enum class Kind {
     /* A file cannot be read. */
     Read,
@@ -224,7 +224,7 @@ class SpecDocumentSetLoadError : public std::exception {
 
   const char* what() const noexcept override { return what_.c_str(); }
 
- private:
+private:
   std::string what_;
 };
 
@@ -258,7 +258,7 @@ using SpecNamedDocument = std::pair<std::string, SpecDocument>;
 
 /* A project's specification documents, one per root, read side by side. */
 class SpecDocumentSet {
- public:
+public:
   /* A set of `documents`, each named by the file name the tools use. Each
    * document populates exactly one root; two documents of one root, a
    * document with no populated root or with two, and the CodeSpecs projection
@@ -269,9 +269,11 @@ class SpecDocumentSet {
 
   /* A set from documents and fragments: those of one root are fragments of
    * one document, assembled in the order given (overlaps refused), the
-   * document named by its first fragment's name. Throws SpecDocumentSetError. */
-  static SpecDocumentSet fromFragments(const SpecModel& model,
-                                       std::vector<SpecNamedDocument> fragments);
+   * document named by its first fragment's name. Throws SpecDocumentSetError.
+   */
+  static SpecDocumentSet
+  fromFragments(const SpecModel& model,
+                std::vector<SpecNamedDocument> fragments);
 
   /* Loads YAML or SOM Markdown files; files of one root are fragments and are
    * assembled first (refusing overlaps). Each document is named by its first
@@ -316,7 +318,7 @@ class SpecDocumentSet {
    * none of that name. */
   std::string rootOf(const std::string& name) const;
 
- private:
+private:
   std::optional<std::string> typeOf(const std::string& rootType) const;
   bool hasRoot(const std::string& type) const;
 
@@ -403,8 +405,8 @@ struct SpecSyncReport {
   std::vector<std::pair<SpecSyncCode, std::size_t>> countsByCode() const;
   /* The findings per resolution, in resolution order (resolutions without
    * findings left out). */
-  std::vector<std::pair<SpecSyncResolution, std::size_t>> countsByResolution()
-      const;
+  std::vector<std::pair<SpecSyncResolution, std::size_t>>
+  countsByResolution() const;
   /* Whether there is no finding other than `info`. */
   bool clean() const;
   /* countsByCode as the canonical `[[code, count], ...]` form. */
@@ -417,9 +419,9 @@ struct SpecSyncReport {
 
 /* The validation of `set`, with counts; `pairs` (set) keeps the findings of
  * those pairs (by section id) only. Writes nothing. */
-SpecSyncReport syncReport(
-    const SpecDocumentSet& set,
-    const std::optional<std::vector<std::string>>& pairs = std::nullopt);
+SpecSyncReport
+syncReport(const SpecDocumentSet& set,
+           const std::optional<std::vector<std::string>>& pairs = std::nullopt);
 
 /* ---- the comparison helpers --------------------------------------------- */
 
@@ -438,7 +440,7 @@ std::string specSetStripKind(const std::string& key);
 
 /* Why renameId refuses. */
 class SpecRenameError : public std::exception {
- public:
+public:
   SpecRenameError(std::vector<std::string> documents, std::string message);
 
   /* The documents already holding the new id. */
@@ -448,7 +450,7 @@ class SpecRenameError : public std::exception {
   /* `SpecRenameError: <message>`. */
   const char* what() const noexcept override { return what_.c_str(); }
 
- private:
+private:
   std::string what_;
 };
 
@@ -473,16 +475,17 @@ struct SpecRenameChange {
  * (no letter, digit or hyphen on either side). Throws SpecRenameError,
  * nothing changed, when an element of any document already carries `to`.
  * Returns the changes, in document and path order. */
-std::vector<SpecRenameChange> renameId(SpecDocumentSet& set, const std::string& from,
-                                       const std::string& to);
+std::vector<SpecRenameChange>
+renameId(SpecDocumentSet& set, const std::string& from, const std::string& to);
 
 /* ---- small shared writers ----------------------------------------------- */
 
 /* `errors` as `[{path, code, message}]`. */
-std::string specValidationErrorsJson(const std::vector<SpecValidationError>& errors);
+std::string
+specValidationErrorsJson(const std::vector<SpecValidationError>& errors);
 /* The document's stores as canonical JSON (the shape the corpus compares). */
 std::string specDocumentStoresJson(const SpecDocument& doc);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_DOCUMENT_SET_HPP
+#endif // SPEC_DOCUMENT_SET_HPP

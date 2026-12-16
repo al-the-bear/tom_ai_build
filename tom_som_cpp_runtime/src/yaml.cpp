@@ -11,8 +11,12 @@ namespace som {
 
 /* ---- value constructors ------------------------------------------------- */
 
-static YamlPtr yamlNewMap() { return std::make_shared<YamlValue>(YamlType::Map); }
-static YamlPtr yamlNewSeq() { return std::make_shared<YamlValue>(YamlType::Seq); }
+static YamlPtr yamlNewMap() {
+  return std::make_shared<YamlValue>(YamlType::Map);
+}
+static YamlPtr yamlNewSeq() {
+  return std::make_shared<YamlValue>(YamlType::Seq);
+}
 
 static YamlPtr yamlNewStr(std::string s) {
   auto v = std::make_shared<YamlValue>(YamlType::Str);
@@ -163,7 +167,7 @@ static bool lineIsBlankOrComment(const std::string& line) {
 namespace {
 
 class YamlReader {
- public:
+public:
   std::vector<std::string> lines;
   std::size_t idx = 0;
 
@@ -212,17 +216,19 @@ YamlPtr parseMapping(YamlReader& r, std::size_t indent) {
     const std::string& line = r.lines[static_cast<std::size_t>(i)];
     std::size_t curIndent = yamlLeading(line);
     if (curIndent != indent) {
-      break;  // dedent -> belongs to the parent.
+      break; // dedent -> belongs to the parent.
     }
     r.idx = static_cast<std::size_t>(i) + 1;
     std::string content = line.substr(indent);
     long colon = findColon(content);
     if (colon < 0) {
-      continue;  // not a mapping entry — tolerate and skip.
+      continue; // not a mapping entry — tolerate and skip.
     }
-    std::string keyPart = trimStr(content.substr(0, static_cast<std::size_t>(colon)));
+    std::string keyPart =
+        trimStr(content.substr(0, static_cast<std::size_t>(colon)));
     std::string key = parseQuoted(keyPart, true);
-    std::string rest = trimStr(content.substr(static_cast<std::size_t>(colon) + 1));
+    std::string rest =
+        trimStr(content.substr(static_cast<std::size_t>(colon) + 1));
     YamlPtr value;
     if (rest.empty()) {
       value = parseNestedAfterKey(r, indent);
@@ -334,7 +340,7 @@ YamlPtr parseFlowScalar(const std::string& s) {
 std::string parseBlockScalar(YamlReader& r, const std::string& header,
                              std::size_t keyIndent) {
   std::size_t hlen = header.size();
-  std::size_t p = 1;  // skip the leading '|' (or '>').
+  std::size_t p = 1; // skip the leading '|' (or '>').
   std::size_t digitsStart = p;
   while (p < hlen && header[p] >= '0' && header[p] <= '9') {
     p++;
@@ -405,7 +411,7 @@ std::string parseBlockScalar(YamlReader& r, const std::string& header,
 
   // chomping
   if (chomp == '+') {
-    return joined;  // keep
+    return joined; // keep
   }
   std::size_t end = joined.size();
   while (end > 0 && joined[end - 1] == '\n') {
@@ -434,7 +440,7 @@ void splitLines(const std::string& text, std::vector<std::string>& out) {
   }
 }
 
-}  // namespace
+} // namespace
 
 /* ---- entry points ------------------------------------------------------- */
 
@@ -456,4 +462,4 @@ YamlPtr yamlParseMap(const std::string& text) {
   return yamlNewMap();
 }
 
-}  // namespace som
+} // namespace som

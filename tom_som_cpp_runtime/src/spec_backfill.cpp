@@ -23,21 +23,22 @@ namespace som {
 using namespace setdetail;
 
 const char* specBackfillErrorCodeName(SpecBackfillErrorCode code) {
-  return code == SpecBackfillErrorCode::NoBlueprint ? "noBlueprint" : "setHasMarks";
+  return code == SpecBackfillErrorCode::NoBlueprint ? "noBlueprint"
+                                                    : "setHasMarks";
 }
 
 const char* specBackfillChangeKindName(SpecBackfillChangeKind kind) {
   switch (kind) {
-    case SpecBackfillChangeKind::Value:
-      return "value";
-    case SpecBackfillChangeKind::ElementAdded:
-      return "elementAdded";
-    case SpecBackfillChangeKind::ElementRemoved:
-      return "elementRemoved";
-    case SpecBackfillChangeKind::Revision:
-      return "revision";
-    case SpecBackfillChangeKind::Derived:
-      return "derived";
+  case SpecBackfillChangeKind::Value:
+    return "value";
+  case SpecBackfillChangeKind::ElementAdded:
+    return "elementAdded";
+  case SpecBackfillChangeKind::ElementRemoved:
+    return "elementRemoved";
+  case SpecBackfillChangeKind::Revision:
+    return "revision";
+  case SpecBackfillChangeKind::Derived:
+    return "derived";
   }
   return "";
 }
@@ -52,9 +53,11 @@ SpecBackfillError::SpecBackfillError(SpecBackfillErrorCode code_,
 
 std::string SpecBackfillError::toJson() const {
   std::string b = std::string("{\"code\":") +
-                  jsonEncodeStr(specBackfillErrorCodeName(code)) + ",\"places\":[";
+                  jsonEncodeStr(specBackfillErrorCodeName(code)) +
+                  ",\"places\":[";
   for (std::size_t i = 0; i < places.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += places[i].toJson();
   }
   return b + "]}";
@@ -63,38 +66,42 @@ std::string SpecBackfillError::toJson() const {
 std::string SpecBackfillChange::toJson() const {
   std::string b = "{\"pair\":" + jsonEncodeStr(pair) + ",\"kind\":" +
                   jsonEncodeStr(specBackfillChangeKindName(kind)) +
-                  ",\"path\":" + jsonEncodeStr(path) + ",\"old\":" +
-                  jsonEncodeStr(oldValue) + ",\"new\":" + jsonEncodeStr(newValue);
-  if (!field.empty()) b += ",\"field\":" + jsonEncodeStr(field);
+                  ",\"path\":" + jsonEncodeStr(path) +
+                  ",\"old\":" + jsonEncodeStr(oldValue) +
+                  ",\"new\":" + jsonEncodeStr(newValue);
+  if (!field.empty())
+    b += ",\"field\":" + jsonEncodeStr(field);
   return b + "}";
 }
 
 std::string SpecBackfillLeft::reasonName() const {
   switch (reason) {
-    case SpecBackfillLeftReason::HeldHere:
-      return "heldHere";
-    case SpecBackfillLeftReason::MayBeAdded:
-      return "mayBeAdded";
-    case SpecBackfillLeftReason::Resolution:
-      break;
+  case SpecBackfillLeftReason::HeldHere:
+    return "heldHere";
+  case SpecBackfillLeftReason::MayBeAdded:
+    return "mayBeAdded";
+  case SpecBackfillLeftReason::Resolution:
+    break;
   }
   return specSyncResolutionName(finding.resolution);
 }
 
 std::string SpecBackfillLeft::toJson() const {
-  return "{\"finding\":" + finding.toJson() + ",\"reason\":" +
-         jsonEncodeStr(reasonName()) + "}";
+  return "{\"finding\":" + finding.toJson() +
+         ",\"reason\":" + jsonEncodeStr(reasonName()) + "}";
 }
 
 std::string SpecBackfillResult::toJson() const {
   std::string b = "{\"changes\":[";
   for (std::size_t i = 0; i < changes.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += changes[i].toJson();
   }
   b += "],\"left\":[";
   for (std::size_t i = 0; i < left.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += left[i].toJson();
   }
   b += "],\"blueprint\":" + specDocumentStoresJson(blueprint) + "}";
@@ -104,16 +111,21 @@ std::string SpecBackfillResult::toJson() const {
 std::string specBackfillBump(const std::string& v) {
   auto digit = [](char c) { return c >= '0' && c <= '9'; };
   std::size_t end = v.size();
-  while (end > 0 && !digit(v[end - 1])) end--;
-  if (end == 0) return v.empty() ? "1" : v + ".1";
+  while (end > 0 && !digit(v[end - 1]))
+    end--;
+  if (end == 0)
+    return v.empty() ? "1" : v + ".1";
   std::size_t start = end;
-  while (start > 0 && digit(v[start - 1])) start--;
+  while (start > 0 && digit(v[start - 1]))
+    start--;
   const std::string digits = v.substr(start, end - start);
-  if (digits.size() > 20) return v + ".1";
+  if (digits.size() > 20)
+    return v + ".1";
   errno = 0;
   char* stop = nullptr;
   const unsigned long long n = std::strtoull(digits.c_str(), &stop, 10);
-  if (errno != 0) return v + ".1";
+  if (errno != 0)
+    return v + ".1";
   return v.substr(0, start) + std::to_string(n + 1) + v.substr(end);
 }
 
@@ -139,7 +151,8 @@ std::string backfillRel(const std::string& key) {
 std::string bracketId(const std::string& key) {
   const std::size_t b = key.rfind('[');
   const std::size_t from = b == std::string::npos ? 0 : b + 1;
-  return key.size() > from ? key.substr(from, key.size() - 1 - from) : std::string();
+  return key.size() > from ? key.substr(from, key.size() - 1 - from)
+                           : std::string();
 }
 
 /* The ids to add to one reference field. */
@@ -150,21 +163,22 @@ struct BackfillIds {
 
 /* The mapping whose `from` is `path` (when `inclusive`) or holds it, the
  * longest; null when none. */
-const std::pair<std::string, std::string>* bestMapping(
-    const std::vector<std::pair<std::string, std::string>>& mapped,
-    const std::string& path, bool inclusive) {
+const std::pair<std::string, std::string>*
+bestMapping(const std::vector<std::pair<std::string, std::string>>& mapped,
+            const std::string& path, bool inclusive) {
   const std::pair<std::string, std::string>* best = nullptr;
   for (const auto& m : mapped) {
     const bool hit = (inclusive && path == m.first) ||
-                     (path.size() > m.first.size() && startsWith(path, m.first) &&
-                      path[m.first.size()] == '/');
-    if (hit && (best == nullptr || m.first.size() >= best->first.size())) best = &m;
+                     (path.size() > m.first.size() &&
+                      startsWith(path, m.first) && path[m.first.size()] == '/');
+    if (hit && (best == nullptr || m.first.size() >= best->first.size()))
+      best = &m;
   }
   return best;
 }
 
 class Backfiller {
- public:
+public:
   Backfiller(const SpecDocumentSet& set, SpecDocument& doc, std::string name)
       : set_(set), refl_(set.model()), doc_(doc), name_(std::move(name)) {}
 
@@ -182,7 +196,8 @@ class Backfiller {
           f.code != SpecSyncCode::SharedLinkRowOnlyInBlueprint) {
         continue;
       }
-      if (!doc_.removeListItem(f.blueprint.path)) continue;
+      if (!doc_.removeListItem(f.blueprint.path))
+        continue;
       pairs_.insert(f.pair);
       SpecBackfillChange ch;
       ch.pair = f.pair;
@@ -193,15 +208,18 @@ class Backfiller {
     }
     for (const SpecSetFound* o : found) {
       const SpecSyncFinding& f = o->finding;
-      if (f.code != SpecSyncCode::SharedLinkRowDiffers) continue;
+      if (f.code != SpecSyncCode::SharedLinkRowDiffers)
+        continue;
       write(f.pair, f.blueprint.path, f.blueprint.field, f.detail.valueOr());
     }
     for (const SpecSetFound* o : found) {
       const SpecSyncFinding& f = o->finding;
-      if (f.code != SpecSyncCode::SharedLinkRowMissing) continue;
+      if (f.code != SpecSyncCode::SharedLinkRowMissing)
+        continue;
       const SpecDocument* source =
           f.detail.document ? set_.get(*f.detail.document) : nullptr;
-      if (source == nullptr) continue;
+      if (source == nullptr)
+        continue;
       const std::string row = f.detail.path;
       const std::string item = doc_.addListItem(f.blueprint.path);
       pairs_.insert(f.pair);
@@ -215,21 +233,27 @@ class Backfiller {
         return p == row || startsWith(p, row + "/");
       };
       for (const std::string& p : source->formPaths()) {
-        if (!under(p)) continue;
+        if (!under(p))
+          continue;
         for (const std::string& field : source->formFieldNames(p)) {
           const std::string v = source->formField(p, field);
-          if (!v.empty()) doc_.setFormField(item + p.substr(row.size()), field, v);
+          if (!v.empty())
+            doc_.setFormField(item + p.substr(row.size()), field, v);
         }
       }
       for (const std::string& p : source->contentPaths()) {
-        if (!under(p)) continue;
+        if (!under(p))
+          continue;
         const std::string v = source->content(p);
-        if (!v.empty()) doc_.setContent(item + p.substr(row.size()), v);
+        if (!v.empty())
+          doc_.setContent(item + p.substr(row.size()), v);
       }
       for (const std::string& p : source->headlinePaths()) {
-        if (!under(p)) continue;
+        if (!under(p))
+          continue;
         const std::string v = source->headline(p);
-        if (!v.empty()) doc_.setHeadline(item + p.substr(row.size()), v);
+        if (!v.empty())
+          doc_.setHeadline(item + p.substr(row.size()), v);
       }
     }
   }
@@ -246,30 +270,32 @@ class Backfiller {
     std::vector<std::string> idKeys;
     for (const SpecSetFound* o : found) {
       const SpecSyncFinding& f = o->finding;
-      if (startsWith(o->key, "i:")) continue;
+      if (startsWith(o->key, "i:"))
+        continue;
       const std::string field = f.blueprint.field;
       switch (f.code) {
-        case SpecSyncCode::SharedValueDiffers:
-        case SpecSyncCode::SharedValueDiffersInWhitespace:
-        case SpecSyncCode::SharedValueDiffersInNotation:
-        case SpecSyncCode::SharedValueMissing: {
-          const SpecSetValue* v = o->d != nullptr ? o->d->value(o->key) : nullptr;
-          write(f.pair, f.blueprint.path, field, v != nullptr ? v->value : "");
-          break;
+      case SpecSyncCode::SharedValueDiffers:
+      case SpecSyncCode::SharedValueDiffersInWhitespace:
+      case SpecSyncCode::SharedValueDiffersInNotation:
+      case SpecSyncCode::SharedValueMissing: {
+        const SpecSetValue* v = o->d != nullptr ? o->d->value(o->key) : nullptr;
+        write(f.pair, f.blueprint.path, field, v != nullptr ? v->value : "");
+        break;
+      }
+      case SpecSyncCode::SharedElementMissing: {
+        const std::string key = f.blueprint.path + "#" + field;
+        if (ids.count(key) == 0) {
+          idKeys.push_back(key);
+          ids[key].pair = f.pair;
         }
-        case SpecSyncCode::SharedElementMissing: {
-          const std::string key = f.blueprint.path + "#" + field;
-          if (ids.count(key) == 0) {
-            idKeys.push_back(key);
-            ids[key].pair = f.pair;
-          }
-          BackfillIds& e = ids[key];
-          const std::string x = f.detail.valueOr();
-          if (!contains(e.add, x)) e.add.push_back(x);
-          break;
-        }
-        default:
-          break;
+        BackfillIds& e = ids[key];
+        const std::string x = f.detail.valueOr();
+        if (!contains(e.add, x))
+          e.add.push_back(x);
+        break;
+      }
+      default:
+        break;
       }
     }
     for (const std::string& key : idKeys) {
@@ -278,12 +304,15 @@ class Backfiller {
       const std::string p = key.substr(0, hash);
       const std::string field = key.substr(hash + 1);
       std::vector<std::string> now;
-      for (const std::string& s : splitOn(specSetGetValue(doc_, p, field), ',')) {
+      for (const std::string& s :
+           splitOn(specSetGetValue(doc_, p, field), ',')) {
         const std::string t = trimmed(s);
-        if (!t.empty()) now.push_back(t);
+        if (!t.empty())
+          now.push_back(t);
       }
       for (const std::string& x : e.add) {
-        if (!contains(now, x)) now.push_back(x);
+        if (!contains(now, x))
+          now.push_back(x);
       }
       write(e.pair, p, field, join(now, ", "));
     }
@@ -316,11 +345,13 @@ class Backfiller {
       ch.newValue = id;
       changes.push_back(std::move(ch));
       // Nested elements first (shortest key first), then the values.
-      std::vector<std::pair<std::string, std::string>> mapped = {{detailItem, item}};
+      std::vector<std::pair<std::string, std::string>> mapped = {
+          {detailItem, item}};
       const std::string relPrefix = rel + "/";
       std::vector<std::string> nested;
       for (const std::string& k : d.itemKeys) {
-        if (startsWith(k, relPrefix)) nested.push_back(k);
+        if (startsWith(k, relPrefix))
+          nested.push_back(k);
       }
       std::stable_sort(nested.begin(), nested.end(),
                        [](const std::string& a, const std::string& b) {
@@ -329,28 +360,33 @@ class Backfiller {
       for (const std::string& k : nested) {
         const std::string dPath = *d.item(k);
         const auto* parent = bestMapping(mapped, dPath, false);
-        if (parent == nullptr) continue;
+        if (parent == nullptr)
+          continue;
         const std::string parentFrom = parent->first;
         const std::string parentTo = parent->second;
         const std::string seg = dPath.substr(parentFrom.size() + 1);
-        const std::string newItem =
-            specSetAddItem(doc_, parentTo + "/" + listOfItem(seg), bracketId(k));
+        const std::string newItem = specSetAddItem(
+            doc_, parentTo + "/" + listOfItem(seg), bracketId(k));
         mapped.emplace_back(dPath, newItem);
       }
       for (const auto& kv : d.values) {
         const std::string r = backfillRel(kv.first);
-        if (r != rel && !startsWith(r, relPrefix)) continue;
+        if (r != rel && !startsWith(r, relPrefix))
+          continue;
         const SpecSetValue& v = kv.second;
         const auto* m = bestMapping(mapped, v.path, true);
-        if (m == nullptr || v.value.empty()) continue;
-        specSetSetValue(doc_, m->second + v.path.substr(m->first.size()), v.field,
-                        v.value);
+        if (m == nullptr || v.value.empty())
+          continue;
+        specSetSetValue(doc_, m->second + v.path.substr(m->first.size()),
+                        v.field, v.value);
       }
       // The detail list's order, by id.
       std::vector<std::string> order;
       if (o->finding.detail.document) {
-        if (const SpecDocument* detailDoc = set_.get(*o->finding.detail.document)) {
-          for (const std::string& it : detailDoc->listItems(listOfItem(detailItem))) {
+        if (const SpecDocument* detailDoc =
+                set_.get(*o->finding.detail.document)) {
+          for (const std::string& it :
+               detailDoc->listItems(listOfItem(detailItem))) {
             order.push_back(specSetEffectiveItemId(refl_, *detailDoc, it));
           }
         }
@@ -363,18 +399,21 @@ class Backfiller {
     std::unordered_map<std::string, std::vector<const Addition*>> byList;
     std::vector<std::string> listOrder;
     for (const Addition& a : additions) {
-      if (byList.count(a.list) == 0) listOrder.push_back(a.list);
+      if (byList.count(a.list) == 0)
+        listOrder.push_back(a.list);
       byList[a.list].push_back(&a);
     }
     std::map<std::string, std::vector<std::string>> orders;
     for (const std::string& lst : listOrder) {
       const std::vector<const Addition*>& entries = byList[lst];
       std::unordered_set<std::string> newIds;
-      for (const Addition* a : entries) newIds.insert(a->id);
+      for (const Addition* a : entries)
+        newIds.insert(a->id);
       const std::vector<std::string> items = doc_.listItems(lst);
       std::vector<std::string> orderNow;
       for (const std::string& i : items) {
-        if (newIds.count(idOf(i)) == 0) orderNow.push_back(i);
+        if (newIds.count(idOf(i)) == 0)
+          orderNow.push_back(i);
       }
       for (const Addition* a : entries) {
         std::string item;
@@ -402,9 +441,11 @@ class Backfiller {
               break;
             }
           }
-          if (found) break;
+          if (found)
+            break;
         }
-        orderNow.insert(orderNow.begin() + static_cast<std::ptrdiff_t>(at), item);
+        orderNow.insert(orderNow.begin() + static_cast<std::ptrdiff_t>(at),
+                        item);
       }
       orders[lst] = std::move(orderNow);
     }
@@ -415,8 +456,10 @@ class Backfiller {
 
   /* `changes` carried through `renamed` (old item path -> new). */
   void renameChanges(const std::map<std::string, std::string>& renamed) {
-    if (renamed.empty()) return;
-    for (SpecBackfillChange& c : changes) c.path = specRenamedPath(renamed, c.path);
+    if (renamed.empty())
+      return;
+    for (SpecBackfillChange& c : changes)
+      c.path = specRenamedPath(renamed, c.path);
   }
 
   /* One entry in the Blueprint's revision history naming the pairs: the
@@ -428,23 +471,29 @@ class Backfiller {
     std::string lst;
     for (const SpecSectionPosition& p :
          specSectionPositions(refl_, set_.blueprintRoot())) {
-      if (!p.isMember || p.member == nullptr || p.member->kind != kSpecFieldKindList) {
+      if (!p.isMember || p.member == nullptr ||
+          p.member->kind != kSpecFieldKindList) {
         continue;
       }
-      if (p.path.find("-*") != std::string::npos) continue;
+      if (p.path.find("-*") != std::string::npos)
+        continue;
       const SpecClass* el = refl_.classNamed(p.member->elementType);
-      if (el == nullptr || el->sectionId != "RVENT") continue;
+      if (el == nullptr || el->sectionId != "RVENT")
+        continue;
       lst = p.path;
       break;
     }
-    if (lst.empty()) return;
+    if (lst.empty())
+      return;
     const std::vector<std::string> items = doc_.listItems(lst);
     const std::string last =
-        items.empty() ? std::string() : doc_.formField(items.back() + "/content", "version");
+        items.empty() ? std::string()
+                      : doc_.formField(items.back() + "/content", "version");
     const std::string version = specBackfillBump(last);
     const std::string lastAuthor =
-        items.empty() ? std::string()
-                      : trimmed(doc_.formField(items.back() + "/content", "author"));
+        items.empty()
+            ? std::string()
+            : trimmed(doc_.formField(items.back() + "/content", "author"));
     const std::string item = doc_.addListItem(lst);
     std::vector<std::string> names;
     for (const SpecSyncPair& p : set_.pairs()) {
@@ -454,7 +503,8 @@ class Backfiller {
     }
     std::vector<std::string> others;
     for (const std::string& n : set_.names()) {
-      if (n != name_) others.push_back(n);
+      if (n != name_)
+        others.push_back(n);
     }
     const std::string summary =
         "Backfilled from " + join(others, ", ") + ": " + join(names, ", ");
@@ -470,11 +520,12 @@ class Backfiller {
     changes.push_back(std::move(ch));
   }
 
- private:
-  void write(const std::string& pair, const std::string& path, const std::string& field,
-             const std::string& value) {
+private:
+  void write(const std::string& pair, const std::string& path,
+             const std::string& field, const std::string& value) {
     const std::string old = specSetGetValue(doc_, path, field);
-    if (trimmed(old) == trimmed(value)) return;
+    if (trimmed(old) == trimmed(value))
+      return;
     specSetSetValue(doc_, path, field, value);
     pairs_.insert(pair);
     SpecBackfillChange ch;
@@ -500,16 +551,18 @@ class Backfiller {
 
 /* The Blueprint paths a run over `pairs` and `path` may write: the selected
  * pairs' Blueprint anchors, cut to `path`; unset: everywhere. */
-std::optional<std::vector<std::string>> backfillScope(
-    const SpecDocumentSet& set, const std::set<std::string>* pairs,
-    const std::string& path) {
+std::optional<std::vector<std::string>>
+backfillScope(const SpecDocumentSet& set, const std::set<std::string>* pairs,
+              const std::string& path) {
   if (pairs == nullptr) {
-    if (path.empty()) return std::nullopt;
+    if (path.empty())
+      return std::nullopt;
     return std::vector<std::string>{path};
   }
   std::vector<std::string> out;
   for (const SpecSyncPair& p : set.pairs()) {
-    if (pairs->count(p.sectionId) == 0) continue;
+    if (pairs->count(p.sectionId) == 0)
+      continue;
     if (path.empty() || underPath(p.blueprintAnchor, path)) {
       out.push_back(p.blueprintAnchor);
     } else if (underPath(path, p.blueprintAnchor)) {
@@ -519,7 +572,7 @@ std::optional<std::vector<std::string>> backfillScope(
   return out;
 }
 
-}  // namespace
+} // namespace
 
 /* `set` with each Phase 3 document replaced by a derived copy (deriveFields,
  * plain) whose `inverseOf` ends are also completed across the set: an end
@@ -543,7 +596,8 @@ static SpecDocumentSet derivedPhase3(const SpecDocumentSet& set,
     SpecDeriveOptions plain;
     plain.at = day;
     for (const std::string& n : names) {
-      if (n != bpName) deriveFields(set.model(), *derived.getMut(n), plain);
+      if (n != bpName)
+        deriveFields(set.model(), *derived.getMut(n), plain);
     }
   };
   derive();
@@ -557,13 +611,15 @@ static SpecDocumentSet derivedPhase3(const SpecDocumentSet& set,
     bool added = false;
     for (const SpecSetFound& o : check.out) {
       const SpecSyncFinding& f = o.finding;
-      if (f.code != SpecSyncCode::CrossInverseMissing) continue;
+      if (f.code != SpecSyncCode::CrossInverseMissing)
+        continue;
       const SpecSyncPlace& d = f.detail;
       if (!d.document || *d.document == bpName || d.field.empty() || !d.value) {
         continue;
       }
       SpecDocument* doc = derived.getMut(*d.document);
-      if (doc == nullptr) continue;
+      if (doc == nullptr)
+        continue;
       // Written where the end resolves to its form field, as inside one
       // document; an end whose entry holds no such place is the agent's.
       const FormFieldSpec* spec = nullptr;
@@ -576,28 +632,36 @@ static SpecDocumentSet derivedPhase3(const SpecDocumentSet& set,
           }
         }
       }
-      if (spec == nullptr) continue;
-      std::vector<std::string> ids = specLinkIds(doc->formField(d.path, d.field));
-      if (std::find(ids.begin(), ids.end(), *d.value) != ids.end()) continue;
+      if (spec == nullptr)
+        continue;
+      std::vector<std::string> ids =
+          specLinkIds(doc->formField(d.path, d.field));
+      if (std::find(ids.begin(), ids.end(), *d.value) != ids.end())
+        continue;
       // A single-reference end already naming another id is not written: a
       // second id would break it.
-      if (!ids.empty() && !spec->multiple) continue;
+      if (!ids.empty() && !spec->multiple)
+        continue;
       ids.push_back(*d.value);
       std::string joined;
       for (std::size_t i = 0; i < ids.size(); i++) {
-        if (i > 0) joined += ", ";
+        if (i > 0)
+          joined += ", ";
         joined += ids[i];
       }
       doc->setFormField(d.path, d.field, joined);
       added = true;
     }
-    if (!added) return derived;
+    if (!added)
+      return derived;
     derive();
   }
 }
 
-SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& options) {
-  const std::optional<std::set<std::string>> scope = specSetPairScope(options.pairs);
+SpecBackfillResult backfill(SpecDocumentSet& set,
+                            const SpecBackfillOptions& options) {
+  const std::optional<std::set<std::string>> scope =
+      specSetPairScope(options.pairs);
   const std::optional<std::string> bpName = set.nameOf(set.blueprintRoot());
   if (!bpName) {
     throw SpecBackfillError(SpecBackfillErrorCode::NoBlueprint, {},
@@ -609,18 +673,21 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
   std::vector<SpecSyncPlace> marked;
   for (const std::string& name : set.names()) {
     const SpecDocument* doc = set.get(name);
-    if (doc == nullptr) continue;
+    if (doc == nullptr)
+      continue;
     const std::string rootType = set.rootOf(name);
     std::string root;
     for (const SpecRoot& r : refl.roots()) {
-      if (r.type == rootType) root = SpecReflection::rootSegment(r);
+      if (r.type == rootType)
+        root = SpecReflection::rootSegment(r);
     }
     std::unordered_set<std::string> seen;
     // list() reads only; the annotations API takes a writable document.
     const SpecReviewAnnotations api(const_cast<SpecDocument&>(*doc));
     for (const SpecReviewAnnotation& a : api.list()) {
       const std::string field = a.field ? *a.field : std::string();
-      if (!seen.insert(a.path + "#" + field).second) continue;
+      if (!seen.insert(a.path + "#" + field).second)
+        continue;
       SpecSyncPlace p;
       p.document = name;
       p.root = root;
@@ -634,7 +701,8 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
     throw SpecBackfillError(
         SpecBackfillErrorCode::SetHasMarks, std::move(marked),
         "the set holds " + n +
-            " value(s) with inline marks or annotation blocks; backfill carries the "
+            " value(s) with inline marks or annotation blocks; backfill "
+            "carries the "
             "end state of an accepted review, so decide them first");
   }
 
@@ -653,7 +721,8 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
     SpecSetCheck c(derived);
     std::size_t index = 0;
     for (const SpecSyncPair& p : derived.pairs()) {
-      if (!scope || scope->count(p.sectionId) != 0) c.comparePair(p, index);
+      if (!scope || scope->count(p.sectionId) != 0)
+        c.comparePair(p, index);
       index++;
     }
     c.compareLinkRows(scope ? &*scope : nullptr, index++);
@@ -662,7 +731,8 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
     {
       SpecSetCheck cross(set);
       cross.crossChecks(scope ? &*scope : nullptr, index);
-      for (SpecSetFound& o : cross.out) c.out.push_back(std::move(o));
+      for (SpecSetFound& o : cross.out)
+        c.out.push_back(std::move(o));
     }
     c.sortOutByCode();
 
@@ -678,7 +748,8 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
     std::vector<const SpecSetFound*> apply;
     for (const SpecSetFound& o : c.out) {
       const SpecSyncFinding& f = o.finding;
-      if (!inScope(f)) continue;
+      if (!inScope(f))
+        continue;
       if (f.resolution == SpecSyncResolution::Backfill) {
         apply.push_back(&o);
         continue;
@@ -722,9 +793,10 @@ SpecBackfillResult backfill(SpecDocumentSet& set, const SpecBackfillOptions& opt
     }
     result.changes = std::move(w.changes);
   }
-  if (!options.dryRun) set.replace(*bpName, target);
+  if (!options.dryRun)
+    set.replace(*bpName, target);
   result.blueprint = std::move(target);
   return result;
 }
 
-}  // namespace som
+} // namespace som

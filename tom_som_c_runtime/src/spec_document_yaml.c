@@ -88,7 +88,8 @@ char *spec_yaml_node_key(const SomMetaNode *node) {
   return vcat(id, " ", name, NULL);
 }
 
-/* plainKeyPattern: ^[A-Za-z0-9_][A-Za-z0-9_. -]*[A-Za-z0-9_.\-]$|^[A-Za-z0-9_]$ */
+/* plainKeyPattern: ^[A-Za-z0-9_][A-Za-z0-9_. -]*[A-Za-z0-9_.\-]$|^[A-Za-z0-9_]$
+ */
 static int key_first(char c) {
   return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
          (c >= '0' && c <= '9') || c == '_';
@@ -213,9 +214,9 @@ static char *scalar_repr(const char *value) {
 /* Whether `value` is a YAML 1.1 boolean word that YAML 1.2 treats as a plain
  * string. */
 static int is_yaml11_bool(const char *value) {
-  static const char *const words[] = {
-      "y",  "Y",  "yes", "Yes", "YES", "n",   "N",  "no",
-      "No", "NO", "on",  "On",  "ON",  "off", "Off", "OFF"};
+  static const char *const words[] = {"y",  "Y",   "yes", "Yes", "YES", "n",
+                                      "N",  "no",  "No",  "NO",  "on",  "On",
+                                      "ON", "off", "Off", "OFF"};
   for (size_t i = 0; i < sizeof(words) / sizeof(words[0]); i++) {
     if (strcmp(value, words[i]) == 0) {
       return 1;
@@ -359,8 +360,8 @@ static int rule_one_of(const char *s, const char *const *words) {
 
 /* ^(~|null|Null|NULL)$ and ^(true|True|TRUE|false|False|FALSE)$ */
 static int rule_core_null_or_bool(const char *v) {
-  static const char *const words[] = {"~",    "null",  "Null",  "NULL",
-                                      "true", "True",  "TRUE",  "false",
+  static const char *const words[] = {"~",     "null",  "Null", "NULL",
+                                      "true",  "True",  "TRUE", "false",
                                       "False", "FALSE", NULL};
   return rule_one_of(v, words);
 }
@@ -561,8 +562,8 @@ void spec_yaml_write_scalar(SomBuf *out, size_t key_indent, const char *key,
 /* writeHeader: the file header comment + `version:` line, and the optional
  * `modelVersion:` stamp when non-empty. */
 void spec_yaml_write_header(SomBuf *out, const char *model_version) {
-  som_buf_puts(out,
-               "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\n");
+  som_buf_puts(
+      out, "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\n");
   som_buf_puts(out, "version: ");
   som_buf_puti(out, SPEC_YAML_FORMAT_VERSION);
   som_buf_putc(out, '\n');
@@ -575,7 +576,8 @@ void spec_yaml_write_header(SomBuf *out, const char *model_version) {
   }
 }
 
-/* ---- encode --------------------------------------------------------------- */
+/* ---- encode ---------------------------------------------------------------
+ */
 
 static int is_numeric_or_bool(const char *type_name) {
   return strcmp(type_name, "int") == 0 || strcmp(type_name, "double") == 0 ||
@@ -587,12 +589,13 @@ static int is_numeric_or_bool(const char *type_name) {
  * structured error (nothing is silently dropped). */
 typedef struct {
   const SpecDocument *doc;
-  SomMap content;         /* snapshot copy, consumed as the walk places values */
-  SomStrList form_paths;  /* remaining unconsumed form paths */
-  SomStrList list_paths;  /* remaining unconsumed list paths */
-  SomMap headlines;       /* snapshot of stored headlines (YRD3), consumed */
-  SomMap code_specs;      /* snapshot of stored codeSpecs (codespecs_mapping.md §9.2), consumed */
-  SomMap units;           /* snapshot of stored units (SOM §11.2), consumed */
+  SomMap content;        /* snapshot copy, consumed as the walk places values */
+  SomStrList form_paths; /* remaining unconsumed form paths */
+  SomStrList list_paths; /* remaining unconsumed list paths */
+  SomMap headlines;      /* snapshot of stored headlines (YRD3), consumed */
+  SomMap code_specs;     /* snapshot of stored codeSpecs (codespecs_mapping.md
+                            §9.2), consumed */
+  SomMap units;          /* snapshot of stored units (SOM §11.2), consumed */
 } YamlEncoder;
 
 static void encoder_init(YamlEncoder *e, const SpecDocument *doc) {
@@ -739,15 +742,12 @@ static int encoder_mapping_body(YamlEncoder *e, const SomMetaNode *node,
  * is at every call site); the
  * content entry is omitted when
  * has_value is 0; `text` selects the text vs value path for content. */
-static void encoder_write_scalar_with_meta(SomBuf *b, size_t indent,
-                                           const char *key,
-                                           const char *headline,
-                                           int has_headline,
-                                           const char *code_spec,
-                                           int has_code_spec,
-                                           const char *units, int has_units,
-                                           const char *value, int has_value,
-                                           int text) {
+static void
+encoder_write_scalar_with_meta(SomBuf *b, size_t indent, const char *key,
+                               const char *headline, int has_headline,
+                               const char *code_spec, int has_code_spec,
+                               const char *units, int has_units,
+                               const char *value, int has_value, int text) {
   char *pk = spec_yaml_plain_key(key);
   put_pad(b, indent);
   som_buf_puts(b, pk);
@@ -807,7 +807,7 @@ static int encoder_write_form(YamlEncoder *e, SomBuf *b, size_t indent,
       som_strlist_free(&names);
       free(headline);
       free(code_spec);
-    free(units);
+      free(units);
       free(content);
       return 0;
     }
@@ -1051,7 +1051,8 @@ static int encoder_mapping_body(YamlEncoder *e, const SomMetaNode *node,
     free(own_headline);
   }
 
-  /* The node's own stored codeSpec — the literal `codeSpec` key (codespecs_mapping.md §9.2). */
+  /* The node's own stored codeSpec — the literal `codeSpec` key
+   * (codespecs_mapping.md §9.2). */
   char *own_code_spec = NULL;
   if (encoder_take_code_spec(e, path, &own_code_spec)) {
     for (size_t i = 0; i < node->children_len; i++) {
@@ -1105,9 +1106,8 @@ static int encoder_mapping_body(YamlEncoder *e, const SomMetaNode *node,
       free(ck);
       if (clash) {
         char *name = som_meta_node_debug_name(node);
-        set_err(err, vcat("cannot emit body text at `", path,
-                          "`: a child of ", name,
-                          " also serializes as key `content`", NULL));
+        set_err(err, vcat("cannot emit body text at `", path, "`: a child of ",
+                          name, " also serializes as key `content`", NULL));
         free(name);
         free(own);
         som_buf_free(&b);
@@ -1133,8 +1133,8 @@ static int encoder_mapping_body(YamlEncoder *e, const SomMetaNode *node,
       char *u = NULL;
       int has_u = encoder_take_units(e, child_path, &u);
       if (has_h || has_cs || has_u) {
-        encoder_write_scalar_with_meta(&b, indent, key, h, has_h, cs, has_cs,
-                                       u, has_u, has_v ? v : "", has_v, 1);
+        encoder_write_scalar_with_meta(&b, indent, key, h, has_h, cs, has_cs, u,
+                                       has_u, has_v ? v : "", has_v, 1);
       } else if (has_v) {
         encoder_write_text(&b, indent, key, v);
       }
@@ -1153,8 +1153,8 @@ static int encoder_mapping_body(YamlEncoder *e, const SomMetaNode *node,
       char *u = NULL;
       int has_u = encoder_take_units(e, child_path, &u);
       if (has_h || has_cs || has_u) {
-        encoder_write_scalar_with_meta(&b, indent, key, h, has_h, cs, has_cs,
-                                       u, has_u, has_v ? v : "", has_v, 0);
+        encoder_write_scalar_with_meta(&b, indent, key, h, has_h, cs, has_cs, u,
+                                       has_u, has_v ? v : "", has_v, 0);
       } else if (has_v) {
         encoder_write_value(&b, indent, key, v);
       }
@@ -1195,12 +1195,12 @@ static int encoder_assert_nothing_left(YamlEncoder *e, char **err) {
   SomStrList leftovers;
   som_strlist_init(&leftovers);
   for (size_t i = 0; i < e->content.len; i++) {
-    som_strlist_push(&leftovers,
-                     vcat("content at `", e->content.entries[i].key, "`", NULL));
+    som_strlist_push(
+        &leftovers, vcat("content at `", e->content.entries[i].key, "`", NULL));
   }
   for (size_t i = 0; i < e->form_paths.len; i++) {
-    som_strlist_push(
-        &leftovers, vcat("form values at `", e->form_paths.items[i], "`", NULL));
+    som_strlist_push(&leftovers, vcat("form values at `",
+                                      e->form_paths.items[i], "`", NULL));
   }
   for (size_t i = 0; i < e->list_paths.len; i++) {
     som_strlist_push(
@@ -1224,8 +1224,8 @@ static int encoder_assert_nothing_left(YamlEncoder *e, char **err) {
   }
   /* sortStrings (ascending). */
   for (size_t i = 1; i < leftovers.len; i++) {
-    for (size_t j = i; j > 0 && strcmp(leftovers.items[j], leftovers.items[j - 1]) < 0;
-         j--) {
+    for (size_t j = i;
+         j > 0 && strcmp(leftovers.items[j], leftovers.items[j - 1]) < 0; j--) {
       char *tmp = leftovers.items[j];
       leftovers.items[j] = leftovers.items[j - 1];
       leftovers.items[j - 1] = tmp;
@@ -1254,8 +1254,8 @@ char *encode_yaml_with_review(const SpecDocument *document,
   YamlEncoder e;
   encoder_init(&e, document);
   char *body = NULL;
-  if (!encoder_mapping_body(&e, tree->root,
-                            som_meta_node_segment(tree->root), 4, &body, err)) {
+  if (!encoder_mapping_body(&e, tree->root, som_meta_node_segment(tree->root),
+                            4, &body, err)) {
     encoder_free(&e);
     som_buf_free(&out);
     return NULL;
@@ -1289,7 +1289,8 @@ char *encode_yaml_with_review(const SpecDocument *document,
   return som_buf_take(&out);
 }
 
-/* ---- decode --------------------------------------------------------------- */
+/* ---- decode ---------------------------------------------------------------
+ */
 
 /* Deep-clones a parsed YAML value (the `review:` pass is returned owned). */
 static YamlValue *clone_yaml(const YamlValue *v);
@@ -1657,10 +1658,12 @@ static int decoder_load_scalar_with_meta(YamlDecoder *d, const char *path,
       spec_document_set_content(d->doc, path, s);
       free(s);
     } else {
-      set_err(err, vcat("scalar node `", key, "` at `", path,
-                        "` may only hold `headline`/`codeSpec`/`units`/`content` keys "
-                        "when written as a mapping, found `",
-                        name, "`", NULL));
+      set_err(
+          err,
+          vcat("scalar node `", key, "` at `", path,
+               "` may only hold `headline`/`codeSpec`/`units`/`content` keys "
+               "when written as a mapping, found `",
+               name, "`", NULL));
       return 0;
     }
   }
@@ -1688,7 +1691,8 @@ static int decoder_load_list(YamlDecoder *d, const SomMetaNode *node,
       continue;
     }
     if (strcmp(key, "codeSpec") == 0) {
-      /* The list container's own stored codeSpec (codespecs_mapping.md §9.2), not an item. */
+      /* The list container's own stored codeSpec (codespecs_mapping.md §9.2),
+       * not an item. */
       char *where = vcat(path, " (codeSpec)", NULL);
       char *v = NULL;
       int ok = decoder_scalar_of(value, where, &v, err);
@@ -1723,14 +1727,14 @@ static int decoder_load_list(YamlDecoder *d, const SomMetaNode *node,
     } else {
       SpecSectionIdError id_err;
       spec_section_id_error_init(&id_err);
-      item_path =
-          spec_document_add_list_item_with_section_id(d->doc, path, key, &id_err);
+      item_path = spec_document_add_list_item_with_section_id(d->doc, path, key,
+                                                              &id_err);
       if (item_path == NULL) {
         /* Byte-match the Go *SpecSectionIDCollision Error() string. */
-        set_err(err, vcat("SpecSectionIdCollision: section id \"", key,
-                          "\" is already used in list \"", path,
-                          "\"; section ids within a list must be unique.",
-                          NULL));
+        set_err(err,
+                vcat("SpecSectionIdCollision: section id \"", key,
+                     "\" is already used in list \"", path,
+                     "\"; section ids within a list must be unique.", NULL));
         spec_section_id_error_free(&id_err);
         return 0;
       }
@@ -1764,9 +1768,9 @@ static int decoder_load_list(YamlDecoder *d, const SomMetaNode *node,
       continue;
     }
     if (value->type != YAML_MAP) {
-      set_err(err, vcat("list item `", key, "` at `", path,
-                        "` must hold a mapping (use `{}` for an empty item)",
-                        NULL));
+      set_err(err,
+              vcat("list item `", key, "` at `", path,
+                   "` must hold a mapping (use `{}` for an empty item)", NULL));
       free(item_path);
       return 0;
     }
@@ -1816,8 +1820,8 @@ static int decoder_load_child(YamlDecoder *d, const SomMetaNode *child,
           /* The form section's own stored headline (YRD3). */
           char *where = vcat(path, " (headline)", NULL);
           char *hv = NULL;
-          int ok = decoder_scalar_of(value->as.map.entries[i].value, where,
-                                     &hv, err);
+          int ok = decoder_scalar_of(value->as.map.entries[i].value, where, &hv,
+                                     err);
           free(where);
           if (!ok) {
             return 0;
@@ -1827,11 +1831,12 @@ static int decoder_load_child(YamlDecoder *d, const SomMetaNode *child,
           continue;
         }
         if (strcmp(name, "codeSpec") == 0) {
-          /* The form section's own stored codeSpec (codespecs_mapping.md §9.2). */
+          /* The form section's own stored codeSpec (codespecs_mapping.md §9.2).
+           */
           char *where = vcat(path, " (codeSpec)", NULL);
           char *cv = NULL;
-          int ok = decoder_scalar_of(value->as.map.entries[i].value, where,
-                                     &cv, err);
+          int ok = decoder_scalar_of(value->as.map.entries[i].value, where, &cv,
+                                     err);
           free(where);
           if (!ok) {
             return 0;
@@ -1844,8 +1849,8 @@ static int decoder_load_child(YamlDecoder *d, const SomMetaNode *child,
           /* The own stored generation units (SOM §11.2). */
           char *where = vcat(path, " (units)", NULL);
           char *cv = NULL;
-          int ok = decoder_scalar_of(value->as.map.entries[i].value, where,
-                                     &cv, err);
+          int ok = decoder_scalar_of(value->as.map.entries[i].value, where, &cv,
+                                     err);
           free(where);
           if (!ok) {
             return 0;
@@ -1859,8 +1864,8 @@ static int decoder_load_child(YamlDecoder *d, const SomMetaNode *child,
            * field literally named `content` wins — it is resolved above. */
           char *where = vcat(path, "/content", NULL);
           char *pv = NULL;
-          int ok = decoder_scalar_of(value->as.map.entries[i].value, where,
-                                     &pv, err);
+          int ok = decoder_scalar_of(value->as.map.entries[i].value, where, &pv,
+                                     err);
           free(where);
           if (!ok) {
             return 0;
@@ -1875,7 +1880,8 @@ static int decoder_load_child(YamlDecoder *d, const SomMetaNode *child,
       }
       char *where = vcat(path, ".", name, NULL);
       char *v = NULL;
-      int ok = decoder_scalar_of(value->as.map.entries[i].value, where, &v, err);
+      int ok =
+          decoder_scalar_of(value->as.map.entries[i].value, where, &v, err);
       free(where);
       if (!ok) {
         return 0;
@@ -1971,9 +1977,9 @@ static int decoder_load_mapping(YamlDecoder *d, const SomMetaNode *node,
     }
     char *name = som_meta_node_debug_name(node);
     char *expected = decoder_expected_keys(node);
-    set_err(err, vcat("key `", key, "` under `", path,
-                      "` matches no member of ", name, " (expected one of: ",
-                      expected, ")", NULL));
+    set_err(err,
+            vcat("key `", key, "` under `", path, "` matches no member of ",
+                 name, " (expected one of: ", expected, ")", NULL));
     free(expected);
     free(name);
     return 0;
@@ -1994,8 +2000,10 @@ int decode_yaml(const char *yaml_text, const SomMetaTree *tree,
   }
   if (root == NULL || root->type != YAML_MAP) {
     yaml_value_free(root);
-    set_err(err, som_strdup(
-                     "not a *.tomspecs.yaml mapping (expected version/document keys)"));
+    set_err(
+        err,
+        som_strdup(
+            "not a *.tomspecs.yaml mapping (expected version/document keys)"));
     return 0;
   }
 
@@ -2049,8 +2057,8 @@ int decode_yaml(const char *yaml_text, const SomMetaTree *tree,
       SomStrList found;
       som_strlist_init(&found);
       for (size_t i = 0; i < doc_pass->as.map.len; i++) {
-        som_strlist_push(
-            &found, vcat("`", doc_pass->as.map.entries[i].key, "`", NULL));
+        som_strlist_push(&found,
+                         vcat("`", doc_pass->as.map.entries[i].key, "`", NULL));
       }
       char *joined = som_strlist_join(&found, ", ");
       som_strlist_free(&found);
@@ -2069,8 +2077,8 @@ int decode_yaml(const char *yaml_text, const SomMetaTree *tree,
     }
     free(root_key);
     YamlDecoder d = {&document, tree};
-    if (!decoder_load_mapping(&d, tree->root,
-                              som_meta_node_segment(tree->root), body, err)) {
+    if (!decoder_load_mapping(&d, tree->root, som_meta_node_segment(tree->root),
+                              body, err)) {
       goto fail;
     }
   }
@@ -2089,7 +2097,8 @@ fail:
   return 0;
 }
 
-/* ---- review pass ---------------------------------------------------------- */
+/* ---- review pass ----------------------------------------------------------
+ */
 
 static int cmp_cstr(const void *a, const void *b) {
   return strcmp(*(const char *const *)a, *(const char *const *)b);
@@ -2343,8 +2352,8 @@ YamlValue *spec_yaml_rekey_review(const YamlValue *review,
     }
     if (out->as.map.len == out->as.map.cap) {
       out->as.map.cap = out->as.map.cap ? out->as.map.cap * 2 : 4;
-      out->as.map.entries = realloc(out->as.map.entries,
-                                    out->as.map.cap * sizeof(YamlMapEntry));
+      out->as.map.entries =
+          realloc(out->as.map.entries, out->as.map.cap * sizeof(YamlMapEntry));
     }
     out->as.map.entries[out->as.map.len].key = key;
     out->as.map.entries[out->as.map.len].value = value;

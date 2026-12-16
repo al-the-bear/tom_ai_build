@@ -20,29 +20,32 @@ using namespace setdetail;
 
 const char* specDeriveChangeKindName(SpecDeriveChangeKind kind) {
   switch (kind) {
-    case SpecDeriveChangeKind::Value:
-      return "value";
-    case SpecDeriveChangeKind::RowAdded:
-      return "rowAdded";
-    case SpecDeriveChangeKind::RowRemoved:
-      return "rowRemoved";
+  case SpecDeriveChangeKind::Value:
+    return "value";
+  case SpecDeriveChangeKind::RowAdded:
+    return "rowAdded";
+  case SpecDeriveChangeKind::RowRemoved:
+    return "rowRemoved";
   }
   return "";
 }
 
 std::string SpecDeriveChange::toJson() const {
-  std::string b = "{\"step\":" + std::to_string(step) + ",\"kind\":" +
-                  jsonEncodeStr(specDeriveChangeKindName(kind)) +
-                  ",\"path\":" + jsonEncodeStr(path) + ",\"old\":" +
-                  jsonEncodeStr(oldValue) + ",\"new\":" + jsonEncodeStr(newValue);
-  if (!field.empty()) b += ",\"field\":" + jsonEncodeStr(field);
+  std::string b = "{\"step\":" + std::to_string(step) +
+                  ",\"kind\":" + jsonEncodeStr(specDeriveChangeKindName(kind)) +
+                  ",\"path\":" + jsonEncodeStr(path) +
+                  ",\"old\":" + jsonEncodeStr(oldValue) +
+                  ",\"new\":" + jsonEncodeStr(newValue);
+  if (!field.empty())
+    b += ",\"field\":" + jsonEncodeStr(field);
   return b + "}";
 }
 
 std::string SpecDeriveResult::toJson(const SpecDocument& given) const {
   std::string b = "{\"changes\":[";
   for (std::size_t i = 0; i < changes.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += changes[i].toJson();
   }
   b += "],\"unresolved\":" + specValidationErrorsJson(unresolved) +
@@ -53,7 +56,7 @@ std::string SpecDeriveResult::toJson(const SpecDocument& given) const {
 namespace {
 
 class Deriver {
- public:
+public:
   Deriver(const SpecModel& model, const SpecDeriveOptions& options)
       : model_(model), refl_(model), options_(options) {
     if (options.baseline != nullptr && !options.proposeUnbackedRows) {
@@ -73,17 +76,20 @@ class Deriver {
     std::vector<SpecValidationError> last;
     {
       SpecLinkValidator v(model_, doc, marked, options_.proposeUnbackedRows);
-      if (baselineValues_) v.baselineValues = &*baselineValues_;
+      if (baselineValues_)
+        v.baselineValues = &*baselineValues_;
       v.run();
       const std::vector<SpecLinkFix> fixes = v.fixes;
       for (const SpecLinkFix& f : fixes) {
         if (f.step == 1 && f.kind == kSpecLinkFixRemoveRow) {
-          if (!inScope(f.path)) continue;
+          if (!inScope(f.path))
+            continue;
           removeRow(doc, 1, f.path, f.empty);
         }
       }
       for (const SpecLinkFix& f : fixes) {
-        if (f.step == 1 && f.kind != kSpecLinkFixRemoveRow) apply(doc, f, v);
+        if (f.step == 1 && f.kind != kSpecLinkFixRemoveRow)
+          apply(doc, f, v);
       }
       last = v.errors;
     }
@@ -94,13 +100,16 @@ class Deriver {
     for (int round = 0; round < 4; round++) {
       const std::size_t before = changes.size();
       SpecLinkValidator v(model_, doc, marked, options_.proposeUnbackedRows);
-      if (baselineValues_) v.baselineValues = &*baselineValues_;
+      if (baselineValues_)
+        v.baselineValues = &*baselineValues_;
       v.run();
       const std::vector<SpecLinkFix> fixes = v.fixes;
       for (const SpecLinkFix& f : fixes) {
-        if (f.step == 1 && f.kind != kSpecLinkFixRemoveRow) apply(doc, f, v);
+        if (f.step == 1 && f.kind != kSpecLinkFixRemoveRow)
+          apply(doc, f, v);
       }
-      if (changes.size() == before) break;
+      if (changes.size() == before)
+        break;
     }
 
     // Step 2: derived values and lists, then (reading them) the repeats and
@@ -109,36 +118,43 @@ class Deriver {
       const std::size_t before = changes.size();
       {
         SpecLinkValidator v(model_, doc, marked, options_.proposeUnbackedRows);
-        if (baselineValues_) v.baselineValues = &*baselineValues_;
+        if (baselineValues_)
+          v.baselineValues = &*baselineValues_;
         v.run();
         const std::vector<SpecLinkFix> fixes = v.fixes;
         for (const SpecLinkFix& f : fixes) {
-          if (f.step == 2 && f.kind != kSpecLinkFixCopy) apply(doc, f, v);
+          if (f.step == 2 && f.kind != kSpecLinkFixCopy)
+            apply(doc, f, v);
         }
       }
       {
         SpecLinkValidator v(model_, doc, marked, options_.proposeUnbackedRows);
-        if (baselineValues_) v.baselineValues = &*baselineValues_;
+        if (baselineValues_)
+          v.baselineValues = &*baselineValues_;
         v.run();
         last = v.errors;
         const std::vector<SpecLinkFix> fixes = v.fixes;
         for (const SpecLinkFix& f : fixes) {
-          if (f.kind == kSpecLinkFixCopy) apply(doc, f, v);
+          if (f.kind == kSpecLinkFixCopy)
+            apply(doc, f, v);
         }
       }
-      if (changes.size() == before) break;
+      if (changes.size() == before)
+        break;
     }
     for (const SpecValidationError& e : last) {
       if (e.code == kSpecValidationCodeDerivedLookupMiss ||
           (!options_.proposeUnbackedRows &&
-           e.code == kSpecValidationCodeDerivedValueUnbacked && inScope(e.path))) {
+           e.code == kSpecValidationCodeDerivedValueUnbacked &&
+           inScope(e.path))) {
         addUnresolved(e);
       }
     }
 
     // Step 3: counts, products, ranks.
     for (const SpecDerivedNumber& n : specDerivedNumbers(model_, doc, marked)) {
-      if (!inScope(n.path)) continue;
+      if (!inScope(n.path))
+        continue;
       write(doc, 3, n.path, n.field, n.value);
     }
   }
@@ -150,7 +166,8 @@ class Deriver {
     std::map<std::string, std::vector<std::string>> orders;
     auto isItem = [&](const std::string& path) {
       const std::size_t dash = path.rfind('-');
-      if (dash == std::string::npos || dash == 0) return false;
+      if (dash == std::string::npos || dash == 0)
+        return false;
       return contains(doc.listItems(path.substr(0, dash)), path);
     };
     SpecLinkValidator v(model_, doc, options_.marked);
@@ -159,10 +176,12 @@ class Deriver {
       const std::string& copy = pair.first;
       const std::string& holder = pair.second;
       // A copy's list -> its holder's list, matching items by id on the way.
-      auto holderOf = [&](const std::string& copyList) -> std::optional<std::string> {
+      auto holderOf =
+          [&](const std::string& copyList) -> std::optional<std::string> {
         std::string c = copy;
         std::string h = holder;
-        for (const std::string& seg : splitOn(copyList.substr(copy.size() + 1), '/')) {
+        for (const std::string& seg :
+             splitOn(copyList.substr(copy.size() + 1), '/')) {
           c += "/" + seg;
           if (!isItem(c)) {
             h += "/" + seg;
@@ -177,15 +196,18 @@ class Deriver {
               break;
             }
           }
-          if (!match) return std::nullopt;
+          if (!match)
+            return std::nullopt;
           h = *match;
         }
         return h;
       };
       for (const std::string& list : doc.listPaths()) {
-        if (!startsWith(list, copy + "/")) continue;
+        if (!startsWith(list, copy + "/"))
+          continue;
         const std::optional<std::string> theirs = holderOf(list);
-        if (!theirs) continue;
+        if (!theirs)
+          continue;
         std::map<std::string, std::size_t> rank;
         const std::vector<std::string> holderItems = doc.listItems(*theirs);
         for (std::size_t i = 0; i < holderItems.size(); i++) {
@@ -203,28 +225,33 @@ class Deriver {
                            return a.first < b.first;
                          });
         std::vector<std::string> order;
-        for (const auto& r : ranked) order.push_back(r.second);
-        if (order != items) orders[list] = std::move(order);
+        for (const auto& r : ranked)
+          order.push_back(r.second);
+        if (order != items)
+          orders[list] = std::move(order);
       }
     }
-    if (changes.empty() && orders.empty()) return {};
+    if (changes.empty() && orders.empty())
+      return {};
     return specRenumberLists(model_, doc, orders);
   }
 
- private:
+private:
   void addUnresolved(const SpecValidationError& e) {
-    if (unresolvedKeys_.insert(e.code + " " + e.path + " " + e.message).second) {
+    if (unresolvedKeys_.insert(e.code + " " + e.path + " " + e.message)
+            .second) {
       unresolved.push_back(e);
     }
   }
 
-  void pushRow(long long step, SpecDeriveChangeKind kind, const std::string& path,
-               std::size_t at) {
+  void pushRow(long long step, SpecDeriveChangeKind kind,
+               const std::string& path, std::size_t at) {
     SpecDeriveChange c;
     c.step = step;
     c.kind = kind;
     c.path = path;
-    changes.insert(changes.begin() + static_cast<std::ptrdiff_t>(at), std::move(c));
+    changes.insert(changes.begin() + static_cast<std::ptrdiff_t>(at),
+                   std::move(c));
   }
 
   /* Writes `value` at `path` / `field`: plainly, or marked against the value
@@ -234,27 +261,32 @@ class Deriver {
              const std::string& field, const std::string& value) {
     const std::string current = specSetGetValue(doc, path, field);
     if (!options_.marked) {
-      if (trimmed(current) == trimmed(value)) return;
+      if (trimmed(current) == trimmed(value))
+        return;
       specSetSetValue(doc, path, field, value);
     } else {
-      if (trimmed(applyInlineMarksText(current, true)) == trimmed(value)) return;
+      if (trimmed(applyInlineMarksText(current, true)) == trimmed(value))
+        return;
       const std::string original = applyInlineMarksText(current, false);
       if (!markChangeText(original, value).exact) {
-        const std::string what =
-            field.empty() ? std::string("the content") : "form field \"" + field + "\"";
-        addUnresolved({path, kSpecValidationCodeUnmarkable,
-                       what + " would become \"" + value +
-                           "\", a change that cannot be marked exactly; it is left "
-                           "for the agent"});
+        const std::string what = field.empty() ? std::string("the content")
+                                               : "form field \"" + field + "\"";
+        addUnresolved(
+            {path, kSpecValidationCodeUnmarkable,
+             what + " would become \"" + value +
+                 "\", a change that cannot be marked exactly; it is left "
+                 "for the agent"});
         return;
       }
       SpecReviewAnnotations ra(doc);
-      ra.setMarked(path, field.empty() ? std::nullopt : std::optional<std::string>(field),
-                   value,
-                   options_.author.empty() ? std::nullopt
-                                           : std::optional<std::string>(options_.author),
-                   options_.at.empty() ? std::nullopt
-                                       : std::optional<std::string>(options_.at));
+      ra.setMarked(
+          path,
+          field.empty() ? std::nullopt : std::optional<std::string>(field),
+          value,
+          options_.author.empty() ? std::nullopt
+                                  : std::optional<std::string>(options_.author),
+          options_.at.empty() ? std::nullopt
+                              : std::optional<std::string>(options_.at));
     }
     const std::string now = specSetGetValue(doc, path, field);
     if (now != current) {
@@ -276,7 +308,8 @@ class Deriver {
    * which no position can mean — an anonymous item would take the positional
    * id `<prefix><position>`, which a sibling may store already and which a
    * later insert moves; unset for a list without a section-id pattern. */
-  std::optional<std::string> newRowId(const SpecDocument& doc, const std::string& lst) {
+  std::optional<std::string> newRowId(const SpecDocument& doc,
+                                      const std::string& lst) {
     const std::optional<SpecResolution> r = refl_.resolve(lst);
     if (!r || r->field == nullptr || r->field->sectionIdPattern.empty()) {
       return std::nullopt;
@@ -291,12 +324,14 @@ class Deriver {
     if (dated) {
       const long long m = (at[5] - '0') * 10 + (at[6] - '0');
       const long long d = (at[8] - '0') * 10 + (at[9] - '0');
-      if (m >= 1 && m <= 12 && d >= 1 && d <= 31) md = {m, d};
+      if (m >= 1 && m <= 12 && d >= 1 && d <= 31)
+        md = {m, d};
     }
     std::vector<std::string> ids;
-    for (const std::string& i : doc.listItems(lst)) ids.push_back(specItemId(refl_, doc, i));
-    return specGenerateListItemSectionId(r->field->sectionIdPattern, md.first, md.second,
-                                         ids);
+    for (const std::string& i : doc.listItems(lst))
+      ids.push_back(specItemId(refl_, doc, i));
+    return specGenerateListItemSectionId(r->field->sectionIdPattern, md.first,
+                                         md.second, ids);
   }
 
   /* The required fields of a row it added that no source gives: listed in
@@ -306,17 +341,22 @@ class Deriver {
     std::vector<std::string> forms = doc.formPaths();
     std::sort(forms.begin(), forms.end());
     for (const std::string& form : forms) {
-      if (!startsWith(form, item + "/")) continue;
+      if (!startsWith(form, item + "/"))
+        continue;
       const std::optional<SpecResolution> r = refl_.resolve(form);
-      if (!r || r->field == nullptr) continue;
+      if (!r || r->field == nullptr)
+        continue;
       for (const FormFieldSpec& ff : r->field->formFields) {
-        if (!ff.required) continue;
-        if (!trimmed(doc.formField(form, ff.name)).empty()) continue;
-        addUnresolved(SpecValidationError{
-            form, kSpecValidationCodeMissingRequiredField,
-            "form field \"" + ff.name +
-                "\" is required, but no source gives it for the row deriveFields "
-                "added: fill it"});
+        if (!ff.required)
+          continue;
+        if (!trimmed(doc.formField(form, ff.name)).empty())
+          continue;
+        addUnresolved(
+            SpecValidationError{form, kSpecValidationCodeMissingRequiredField,
+                                "form field \"" + ff.name +
+                                    "\" is required, but no source gives it "
+                                    "for the row deriveFields "
+                                    "added: fill it"});
       }
     }
   }
@@ -327,16 +367,20 @@ class Deriver {
     pushRow(step, SpecDeriveChangeKind::RowAdded, item, changes.size());
     for (const SpecStringPair& kv : values) {
       const std::size_t h = kv.first.find('#');
-      const std::string rel = h == std::string::npos ? kv.first : kv.first.substr(0, h);
-      const std::string field = h == std::string::npos ? "" : kv.first.substr(h + 1);
+      const std::string rel =
+          h == std::string::npos ? kv.first : kv.first.substr(0, h);
+      const std::string field =
+          h == std::string::npos ? "" : kv.first.substr(h + 1);
       write(doc, step, item + "/" + rel, field, kv.second);
     }
     reportRequiredGaps(doc, item);
   }
 
-  void removeRow(SpecDocument& doc, long long step, const std::string& row, bool empty) {
+  void removeRow(SpecDocument& doc, long long step, const std::string& row,
+                 bool empty) {
     if (!options_.marked || empty) {
-      if (!doc.removeListItem(row)) return;
+      if (!doc.removeListItem(row))
+        return;
       pushRow(step, SpecDeriveChangeKind::RowRemoved, row, changes.size());
       return;
     }
@@ -344,11 +388,14 @@ class Deriver {
     // accepted, the empty row goes with the next run.
     const std::size_t before = changes.size();
     for (const std::string& p : doc.contentPaths()) {
-      if (underPath(p, row)) write(doc, step, p, "", "");
+      if (underPath(p, row))
+        write(doc, step, p, "", "");
     }
     for (const std::string& p : doc.formPaths()) {
-      if (!underPath(p, row)) continue;
-      for (const std::string& f : doc.formFieldNames(p)) write(doc, step, p, f, "");
+      if (!underPath(p, row))
+        continue;
+      for (const std::string& f : doc.formFieldNames(p))
+        write(doc, step, p, f, "");
     }
     if (changes.size() > before) {
       pushRow(step, SpecDeriveChangeKind::RowRemoved, row, before);
@@ -358,27 +405,32 @@ class Deriver {
   /* Whether `path` is at or below one of the scope's paths (no scope: every
    * path). */
   bool inScope(const std::string& path) const {
-    if (!options_.scope) return true;
+    if (!options_.scope)
+      return true;
     for (const std::string& s : *options_.scope) {
-      if (path == s || startsWith(path, s + "/")) return true;
+      if (path == s || startsWith(path, s + "/"))
+        return true;
     }
     return false;
   }
 
   void apply(SpecDocument& doc, const SpecLinkFix& f, SpecLinkValidator& v) {
-    if (!inScope(f.path)) return;
+    if (!inScope(f.path))
+      return;
     if (f.kind == kSpecLinkFixSet) {
       write(doc, f.step, f.path, f.field, f.value);
     } else if (f.kind == kSpecLinkFixAppend) {
       std::vector<std::string> ids = specLinkIds(v.formValue(f.path, f.field));
-      if (contains(ids, f.value)) return;
+      if (contains(ids, f.value))
+        return;
       ids.push_back(f.value);
       write(doc, f.step, f.path, f.field, join(ids, ", "));
     } else if (f.kind == kSpecLinkFixAddRow) {
       SpecStringPairs values;
       for (const std::string& k : f.orderedValueKeys()) {
         auto it = f.values.find(k);
-        values.emplace_back(k, it == f.values.end() ? std::string() : it->second);
+        values.emplace_back(k,
+                            it == f.values.end() ? std::string() : it->second);
       }
       addRow(doc, f.step, f.path, values);
     } else if (f.kind == kSpecLinkFixRemoveRow) {
@@ -392,7 +444,8 @@ class Deriver {
 
   /* Makes the list hold one element per wanted tuple: elements matching no
    * tuple removed, tuples matching no element added. */
-  void applyList(SpecDocument& doc, const SpecLinkFix& f, SpecLinkValidator& v) {
+  void applyList(SpecDocument& doc, const SpecLinkFix& f,
+                 SpecLinkValidator& v) {
     const std::vector<std::string> places = f.orderedTupleKeys();
     auto key = [&](const std::map<std::string, std::string>& t) {
       std::vector<std::string> parts;
@@ -402,21 +455,25 @@ class Deriver {
       }
       return join(parts, " | ");
     };
-    auto removeFirst = [](std::vector<std::string>& list, const std::string& k) {
+    auto removeFirst = [](std::vector<std::string>& list,
+                          const std::string& k) {
       auto it = std::find(list.begin(), list.end(), k);
-      if (it == list.end()) return false;
+      if (it == list.end())
+        return false;
       list.erase(it);
       return true;
     };
     std::vector<std::string> wanted;
-    for (const auto& t : f.tuples) wanted.push_back(key(t));
+    for (const auto& t : f.tuples)
+      wanted.push_back(key(t));
     std::vector<std::string> keep;
     const std::string probe = f.path + "-0";
     const std::vector<std::string> elements = doc.listItems(f.path);
     std::vector<std::string> elementKeys;
     for (const std::string& el : elements) {
       std::map<std::string, std::string> t;
-      for (const std::string& p : places) t[p] = v.placeValue(p, el);
+      for (const std::string& p : places)
+        t[p] = v.placeValue(p, el);
       elementKeys.push_back(key(t));
     }
     // The target place of each tuple place, relative to a new row; unset when
@@ -440,10 +497,12 @@ class Deriver {
       }
     }
     for (const auto& t : f.tuples) {
-      if (removeFirst(keep, key(t))) continue;
+      if (removeFirst(keep, key(t)))
+        continue;
       SpecStringPairs values;
       for (std::size_t p = 0; p < places.size(); p++) {
-        if (!rels[p]) continue;
+        if (!rels[p])
+          continue;
         auto it = t.find(places[p]);
         specStringPairsPut(values, *rels[p],
                            it == t.end() ? std::string() : it->second);
@@ -457,7 +516,8 @@ class Deriver {
   std::string copyItemId(SpecLinkValidator& v, const SpecDocument& doc,
                          const std::string& item) {
     auto it = v.itemIds.find(item);
-    if (it != v.itemIds.end()) return it->second;
+    if (it != v.itemIds.end())
+      return it->second;
     std::string id = specSetEffectiveItemId(refl_, doc, item);
     v.itemIds[item] = id;
     return id;
@@ -466,10 +526,11 @@ class Deriver {
   /* The path `rel` stands for in the copy at `copyPath`; `create` adds the
    * elements it names that are missing. Unset when it is not there. */
   std::optional<std::string> pathIn(SpecLinkValidator& v, SpecDocument& doc,
-                                    const std::string& copyPath, const std::string& rel,
-                                    bool create) {
+                                    const std::string& copyPath,
+                                    const std::string& rel, bool create) {
     std::string cur = copyPath;
-    if (rel.empty()) return cur;
+    if (rel.empty())
+      return cur;
     for (const std::string& seg : splitOn(rel, '/')) {
       const std::size_t bracket = seg.find('[');
       if (bracket == std::string::npos) {
@@ -500,27 +561,30 @@ class Deriver {
 
   /* A value key split into its relative path and field; false for an item key
    * or a malformed one. */
-  static bool splitKey(const std::string& key, std::string& rel, std::string& field) {
-    if (key.size() < 2) return false;
+  static bool splitKey(const std::string& key, std::string& rel,
+                       std::string& field) {
+    if (key.size() < 2)
+      return false;
     const std::string body = key.substr(2);
     switch (key[0]) {
-      case 'f': {
-        const std::size_t hash = body.find('#');
-        if (hash == std::string::npos) return false;
-        rel = body.substr(0, hash);
-        field = body.substr(hash + 1);
-        return true;
-      }
-      case 'c':
-        rel = body;
-        field = "";
-        return true;
-      case 'h':
-        rel = body;
-        field = kSpecHeadlineField;
-        return true;
-      default:
+    case 'f': {
+      const std::size_t hash = body.find('#');
+      if (hash == std::string::npos)
         return false;
+      rel = body.substr(0, hash);
+      field = body.substr(hash + 1);
+      return true;
+    }
+    case 'c':
+      rel = body;
+      field = "";
+      return true;
+    case 'h':
+      rel = body;
+      field = kSpecHeadlineField;
+      return true;
+    default:
+      return false;
     }
   }
 
@@ -539,10 +603,13 @@ class Deriver {
         pathIn(v, doc, copyPath, kv.first.substr(2), true);
         continue;
       }
-      if (mine.count(kv.first) != 0) continue;
+      if (mine.count(kv.first) != 0)
+        continue;
       std::string rel, field;
-      if (!splitKey(kv.first, rel, field)) continue;
-      if (const std::optional<std::string> path = pathIn(v, doc, copyPath, rel, true)) {
+      if (!splitKey(kv.first, rel, field))
+        continue;
+      if (const std::optional<std::string> path =
+              pathIn(v, doc, copyPath, rel, true)) {
         write(doc, 2, *path, field, kv.second.value);
       }
     }
@@ -564,23 +631,27 @@ SpecDeriveResult finish(Deriver& d, SpecDocument& doc) {
   r.changes = std::move(d.changes);
   r.unresolved = std::move(d.unresolved);
   if (!r.renamed.empty()) {
-    for (SpecDeriveChange& c : r.changes) c.path = specRenamedPath(r.renamed, c.path);
-    for (SpecValidationError& e : r.unresolved) e.path = specRenamedPath(r.renamed, e.path);
+    for (SpecDeriveChange& c : r.changes)
+      c.path = specRenamedPath(r.renamed, c.path);
+    for (SpecValidationError& e : r.unresolved)
+      e.path = specRenamedPath(r.renamed, e.path);
   }
   return r;
 }
 
-}  // namespace
+} // namespace
 
 SpecDeriveResult deriveFields(const SpecModel& model, SpecDocument& doc,
                               const SpecDeriveOptions& options) {
-  if (options.dryRun) return deriveFieldsDryRun(model, doc, options);
+  if (options.dryRun)
+    return deriveFieldsDryRun(model, doc, options);
   Deriver d(model, options);
   d.run(doc);
   return finish(d, doc);
 }
 
-SpecDeriveResult deriveFieldsDryRun(const SpecModel& model, const SpecDocument& doc,
+SpecDeriveResult deriveFieldsDryRun(const SpecModel& model,
+                                    const SpecDocument& doc,
                                     const SpecDeriveOptions& options) {
   SpecDocument target;
   target.loadJson(doc.toJson());
@@ -591,4 +662,4 @@ SpecDeriveResult deriveFieldsDryRun(const SpecModel& model, const SpecDocument& 
   return r;
 }
 
-}  // namespace som
+} // namespace som

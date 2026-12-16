@@ -30,7 +30,7 @@ namespace som {
 
 /* A member of a review team (SOM §11.9.8). */
 struct SpecReviewMember {
-  std::string memberId;  // lowercase letters, digits and `_`
+  std::string memberId; // lowercase letters, digits and `_`
   std::string displayName;
   std::string role;
 };
@@ -63,13 +63,13 @@ struct SpecReviewMergeOptions {
 
 /* Thrown when a copy's structure does not fit the base; nothing is merged. */
 class SpecReviewMergeError : public std::exception {
- public:
+public:
   explicit SpecReviewMergeError(std::string message)
       : message_(std::move(message)) {}
   const std::string& message() const { return message_; }
   const char* what() const noexcept override { return message_.c_str(); }
 
- private:
+private:
   std::string message_;
 };
 
@@ -94,7 +94,7 @@ struct SpecMergeConflict {
 struct SpecMergeVotes {
   std::string path;
   std::optional<std::string> field;
-  std::string markup;  // the mark as merged, its token carrying the votes
+  std::string markup; // the mark as merged, its token carrying the votes
   std::vector<SpecMarkVote> votes;
 };
 
@@ -102,8 +102,8 @@ struct SpecMergeVotes {
 struct SpecMergeUnanimous {
   std::string path;
   std::optional<std::string> field;
-  std::string markup;  // the mark as the base wrote it
-  bool accept = true;  // the decision: accept, or reject
+  std::string markup; // the mark as the base wrote it
+  bool accept = true; // the decision: accept, or reject
   std::string result;
 };
 
@@ -158,8 +158,7 @@ struct SpecReviewMergeReport {
 };
 
 /* The merged document and its report. */
-template <class D>
-struct SpecReviewMergeResult {
+template <class D> struct SpecReviewMergeResult {
   D merged;
   SpecReviewMergeReport report;
 };
@@ -168,18 +167,19 @@ struct SpecReviewMergeResult {
  * the paths of `model`. Neither the base nor a copy is written. A copy whose
  * structure does not fit the base — a path `model` does not resolve — is
  * refused with SpecReviewMergeError. */
-SpecReviewMergeResult<SpecDocument> mergeReviews(
-    const SpecModel& model, const SpecDocument& base,
-    const std::vector<SpecReviewedDocument>& copies,
-    const SpecReviewMergeOptions& options);
+SpecReviewMergeResult<SpecDocument>
+mergeReviews(const SpecModel& model, const SpecDocument& base,
+             const std::vector<SpecReviewedDocument>& copies,
+             const SpecReviewMergeOptions& options);
 
 /* Merges the reviewed `copies` of the plain annotated Markdown file `base` by
  * heading path. A copy whose heading sequence differs from the base's is
  * refused with SpecReviewMergeError. */
-SpecReviewMergeResult<std::string> mergeReviews(
-    const std::string& base, const std::vector<SpecReviewedMarkdown>& copies,
-    const SpecReviewMergeOptions& options);
+SpecReviewMergeResult<std::string>
+mergeReviews(const std::string& base,
+             const std::vector<SpecReviewedMarkdown>& copies,
+             const SpecReviewMergeOptions& options);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_REVIEW_MERGE_HPP
+#endif // SPEC_REVIEW_MERGE_HPP

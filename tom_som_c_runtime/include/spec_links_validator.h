@@ -62,7 +62,8 @@ void spec_link_ids(const char *value, SomStrList *out);
  * Borrowed. */
 const char *spec_link_field_of(const SpecPlaceResolution *r);
 
-/* ---- SpecLinkFix ----------------------------------------------------------- */
+/* ---- SpecLinkFix -----------------------------------------------------------
+ */
 
 /* The kinds of SpecLinkFix (static literals). */
 #define SPEC_LINK_FIX_SET "set"
@@ -87,10 +88,11 @@ typedef struct {
   char *path;
   char *field; /* NULL: content (or unused) */
   char *value;
-  SpecStringPairs values; /* addRow: in written order */
+  SpecStringPairs values;  /* addRow: in written order */
   SpecStringPairs *tuples; /* list: one per wanted element */
   size_t tuples_len;
-  SomStrList tuple_keys; /* list: the target places, in the derivation's order */
+  SomStrList
+      tuple_keys; /* list: the target places, in the derivation's order */
   char *holder;
   int empty;
 } SpecLinkFix;
@@ -105,7 +107,8 @@ typedef struct {
   size_t cap;
 } SpecLinkFixes;
 
-/* ---- SpecLinkValidator ------------------------------------------------------ */
+/* ---- SpecLinkValidator ------------------------------------------------------
+ */
 
 typedef struct SpecLinkValidatorCache SpecLinkValidatorCache;
 
@@ -135,8 +138,8 @@ typedef struct {
   const SomMap *baseline_values;
   /* Every derived value this check computed (`path#field` -> value). */
   SomMap derived_values;
-  const SpecModel *model;   /* borrowed */
-  const SpecDocument *doc;  /* borrowed */
+  const SpecModel *model;  /* borrowed */
+  const SpecDocument *doc; /* borrowed */
   SpecReflection refl;
   SpecLinkValidatorCache *cache; /* owned, private */
 } SpecLinkValidator;
@@ -153,8 +156,7 @@ void spec_link_validator_report(SpecLinkValidator *v, const char *code,
 /* The value readers (each owned; "" when there is none). */
 char *spec_link_validator_form_value(SpecLinkValidator *v, const char *path,
                                      const char *field);
-char *spec_link_validator_content_value(SpecLinkValidator *v,
-                                        const char *path);
+char *spec_link_validator_content_value(SpecLinkValidator *v, const char *path);
 char *spec_link_validator_headline_value(SpecLinkValidator *v,
                                          const char *path);
 /* The effective section id of the list item at `item_path`. Owned. */
@@ -163,8 +165,7 @@ char *spec_link_validator_item_id(SpecLinkValidator *v, const char *item_path);
 int spec_link_validator_is_item(SpecLinkValidator *v, const char *path);
 /* The value a resolved place holds at its concrete `path`. Owned. */
 char *spec_link_validator_value(SpecLinkValidator *v,
-                                const SpecPlaceResolution *r,
-                                const char *path);
+                                const SpecPlaceResolution *r, const char *path);
 /* The value of `place` resolved under the concrete `anchor`. Owned. */
 char *spec_link_validator_place_value(SpecLinkValidator *v, const char *place,
                                       const char *anchor);

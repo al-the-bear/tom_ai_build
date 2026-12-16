@@ -2,9 +2,10 @@
  * idiomatic C++ (C++17, RAII).
  *
  * A faithful, value-free port of `tom_som_c_runtime` (which itself ports the
- * Dart reference): the path-keyed document model, its JSON/YAML/Markdown codecs,
- * reflection over the class graph, validation, and the typed-facade support used
- * by a generated `tom_som_cpp_v0`. Depends only on the C++ standard library.
+ * Dart reference): the path-keyed document model, its JSON/YAML/Markdown
+ * codecs, reflection over the class graph, validation, and the typed-facade
+ * support used by a generated `tom_som_cpp_v0`. Depends only on the C++
+ * standard library.
  *
  * Include this single header to use the whole runtime; the per-module headers
  * may also be included directly.
@@ -56,4 +57,4 @@
 #include "spec_codespecs_gate.hpp"
 #include "som_facade.hpp"
 
-#endif  // TOM_SOM_CPP_RUNTIME_HPP
+#endif // TOM_SOM_CPP_RUNTIME_HPP

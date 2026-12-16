@@ -91,7 +91,8 @@ char *som_value_debug(const SomValue *v);
  *
  * A typed value marked as a change (`{~~ 30 ~> 15 ~~}`) is the old value until
  * the change is accepted: the parsers below, the validator and every typed
- * read see that value, never the markup. Owned result; NULL for a NULL `raw`. */
+ * read see that value, never the markup. Owned result; NULL for a NULL `raw`.
+ */
 char *som_typed_reading(const char *raw);
 
 /* Whether a form field holds a typed value: an enum (`enum_values` not empty),
@@ -110,14 +111,15 @@ int som_parse_int(const char *raw, long long *out);
 char *som_format_int(long long value);
 
 /* Parses a stored string as `double` (whitespace trimmed, a decimal or
- * exponent literal; NaN, Infinity, hex and a literal overflowing to infinity are
- * refused). Returns 1 and writes
+ * exponent literal; NaN, Infinity, hex and a literal overflowing to infinity
+ * are refused). Returns 1 and writes
  * `*out` on success; 0 when absent/empty/unparsable. */
 int som_parse_double(const char *raw, double *out);
 
 /* Formats a `double` for the store, shortest round-trip and **always with a
- * fraction or an exponent** (`2.0`, never `2`; `1000.0`; `1e+21`) so an integral double is distinguishable
- * from an int in the language-neutral store. Owned result. */
+ * fraction or an exponent** (`2.0`, never `2`; `1000.0`; `1e+21`) so an
+ * integral double is distinguishable from an int in the language-neutral store.
+ * Owned result. */
 char *som_format_double(double value);
 
 /* Parses a stored string as `num` — SOM_VALUE_INT for an integral literal,

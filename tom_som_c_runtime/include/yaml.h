@@ -66,10 +66,10 @@ struct YamlValue {
       size_t len;
       size_t cap;
     } seq;
-    char *str;          /* YAML_STR (owned) */
-    long long integer;  /* YAML_INT */
-    int boolean;        /* YAML_BOOL */
-    double real;        /* YAML_FLOAT */
+    char *str;         /* YAML_STR (owned) */
+    long long integer; /* YAML_INT */
+    int boolean;       /* YAML_BOOL */
+    double real;       /* YAML_FLOAT */
   } as;
 };
 

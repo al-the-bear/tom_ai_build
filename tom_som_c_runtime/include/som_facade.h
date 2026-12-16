@@ -4,15 +4,15 @@
  *
  * The generated structs are a thin editing facade over the generic
  * `SpecDocument`: every typed accessor reads or writes the path-keyed memory
- * representation directly, so a mutation through the typed surface is immediately
- * visible through the generic path and vice-versa.
+ * representation directly, so a mutation through the typed surface is
+ * immediately visible through the generic path and vice-versa.
  *
- * C has no `Rc<RefCell<…>>`: the one document is shared by **borrowed pointer**.
- * Every facade node holds a `SpecDocument *` it does not own plus the
- * globally-unique section path it lives at (owned). The document must outlive
- * every facade bound to it. There are no generics: `SomList` is path-based and
- * the generated typed accessors construct their element facades from the item
- * paths it yields.
+ * C has no `Rc<RefCell<…>>`: the one document is shared by **borrowed
+ * pointer**. Every facade node holds a `SpecDocument *` it does not own plus
+ * the globally-unique section path it lives at (owned). The document must
+ * outlive every facade bound to it. There are no generics: `SomList` is
+ * path-based and the generated typed accessors construct their element facades
+ * from the item paths it yields.
  */
 #ifndef SOM_FACADE_H
 #define SOM_FACADE_H
@@ -35,7 +35,8 @@ const char *som_node_path(const SomNode *n);
 SpecDocument *som_node_doc(const SomNode *n);
 
 /* Returns this node's list-item section id (owned; "" for non-list nodes, whose
- * id is the fixed `@SectionId` already embedded in the path). AA1 criterion 1. */
+ * id is the fixed `@SectionId` already embedded in the path). AA1 criterion 1.
+ */
 char *som_node_section_id(const SomNode *n);
 /* Returns 1 iff this section holds no value at its path or nested beneath it
  * (delegates to `spec_document_has_values_under`) (SOM §21). */
@@ -58,8 +59,8 @@ int som_node_is_empty(const SomNode *n);
  * marks a `content` member the model expects to stay empty
  * (`tom_specs_model_rules.md` §5.6): those types still emit 1, because the slot
  * is declared and writable and prose is possible even where it is not expected.
- * A consumer wanting "is prose expected here?" reads the content node's `unused`
- * flag in the metadata instead. */
+ * A consumer wanting "is prose expected here?" reads the content node's
+ * `unused` flag in the metadata instead. */
 /* Overrides this list item's section id (AA1 criterion 5): an arbitrary suffix,
  * validated unique within the owning list. An empty id is a no-op. On collision
  * or a non-live node writes `*err` and returns 0; returns 1 on success. `err`
@@ -126,8 +127,9 @@ void som_list_item_paths(const SomList *l, SomStrList *out);
  * without an id are skipped), written into `out` (init by callee). */
 void som_list_section_ids(const SomList *l, SomStrList *out);
 /* Appends a new item and returns its stable path (owned). When the list carries
- * a pattern, the item is assigned a section id generated from that pattern using
- * today's date (AA1 criteria 3–4); a pattern-less list appends without an id. */
+ * a pattern, the item is assigned a section id generated from that pattern
+ * using today's date (AA1 criteria 3–4); a pattern-less list appends without an
+ * id. */
 char *som_list_add(SomList *l);
 /* Appends a new item whose generated section id uses the given `(month, day)`
  * for the two-letter-date component. For a pattern-less list the date is
@@ -205,10 +207,11 @@ typedef enum {
   SOM_EDITABILITY_INVALID_VERSION
 } SomEditability;
 
-/* Classifies a document's editability under the SOM §4.2 rules without reporting an
- * error (SOM §21). `generated` is the object model's own major.minor version;
- * `document_version` is the document's recorded authoring stamp (NULL or "" for
- * a brand-new, never-stamped document — the C empty-string sentinel, CS4-D2).
+/* Classifies a document's editability under the SOM §4.2 rules without
+ * reporting an error (SOM §21). `generated` is the object model's own
+ * major.minor version; `document_version` is the document's recorded authoring
+ * stamp (NULL or "" for a brand-new, never-stamped document — the C
+ * empty-string sentinel, CS4-D2).
  *
  * This is the single definition of the version rules; `check_som_model_version`
  * switches on the value returned here, so the two never diverge. */

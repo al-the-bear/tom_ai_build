@@ -3,8 +3,8 @@
  * `tom_som_go_runtime/tests/docspecs_validator_test.go` (itself a port of the
  * TypeScript / Python / Dart reference suite): the generic schema-free parse,
  * schema loading (with warnings for unsupported features), the structured
- * violation list, and the acceptance criterion — the markdown-codec-emitted Solution
- * Blueprint sample validates cleanly against the generated
+ * violation list, and the acceptance criterion — the markdown-codec-emitted
+ * Solution Blueprint sample validates cleanly against the generated
  * `solution-blueprint` schema.
  *
  * Check names byte-match the Go suite. Exit status is the number of failed
@@ -37,7 +37,8 @@ static int g_failures = 0;
 /* mdCheck — the Go harness helper. `detail` may be NULL. */
 static void mdCheck(const char *name, int cond, const char *detail) {
   ++g_checks;
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   if (detail != NULL && detail[0] != '\0')
     fprintf(stderr, "FAIL %s: %s\n", name, detail);
@@ -57,7 +58,8 @@ static void fatal(const char *what, char *err) {
 static char *str_replace_first(const char *src, const char *old,
                                const char *rep) {
   const char *at = strstr(src, old);
-  if (at == NULL) return som_strdup(src);
+  if (at == NULL)
+    return som_strdup(src);
   size_t pre = (size_t)(at - src);
   size_t oldn = strlen(old);
   size_t repn = strlen(rep);
@@ -110,7 +112,8 @@ static char *read_file(const char *path) {
 
 /* ---- fixtures ------------------------------------------------------------ */
 
-/* Fixture schema (hand-written in the exact schema-generator output shape , SOM §13). */
+/* Fixture schema (hand-written in the exact schema-generator output shape , SOM
+ * §13). */
 static const char *dvSchemaYaml =
     "title-format: \"# <!--[D00]--> Demo Document\"\n"
     "section-types:\n"
@@ -161,30 +164,29 @@ static const char *dvSchemaYaml =
     "      section-type: diag\n"
     "      optional: true\n";
 
-static const char *dvValidDoc =
-    "<!-- docspec: demo-document/1.0 -->\n"
-    "# <!--[D00]--> Demo Document\n"
-    "\n"
-    "Intro text.\n"
-    "\n"
-    "## <!--[D00-OVR]--> Overview\n"
-    "\n"
-    "Some overview text.\n"
-    "\n"
-    "## <!--[D00-HDR]--> Header\n"
-    "\n"
-    "Author: Alice\n"
-    "Reviewer: Bob\n"
-    "\n"
-    "## <!--[GOALS]--> Goals\n"
-    "\n"
-    "### <!--[GOAL-ITEM-1]--> Goal 1\n"
-    "\n"
-    "First goal.\n"
-    "\n"
-    "### <!--[GOAL-ITEM-2]--> Goal 2\n"
-    "\n"
-    "Second goal.\n";
+static const char *dvValidDoc = "<!-- docspec: demo-document/1.0 -->\n"
+                                "# <!--[D00]--> Demo Document\n"
+                                "\n"
+                                "Intro text.\n"
+                                "\n"
+                                "## <!--[D00-OVR]--> Overview\n"
+                                "\n"
+                                "Some overview text.\n"
+                                "\n"
+                                "## <!--[D00-HDR]--> Header\n"
+                                "\n"
+                                "Author: Alice\n"
+                                "Reviewer: Bob\n"
+                                "\n"
+                                "## <!--[GOALS]--> Goals\n"
+                                "\n"
+                                "### <!--[GOAL-ITEM-1]--> Goal 1\n"
+                                "\n"
+                                "First goal.\n"
+                                "\n"
+                                "### <!--[GOAL-ITEM-2]--> Goal 2\n"
+                                "\n"
+                                "Second goal.\n";
 
 /* ---- shared derived helpers ---------------------------------------------- */
 
@@ -210,7 +212,8 @@ static char *dvDetail(const DocSpecsViolationList *v) {
   SomBuf b;
   som_buf_init(&b);
   for (size_t i = 0; i < v->len; ++i) {
-    if (i > 0) som_buf_puts(&b, "; ");
+    if (i > 0)
+      som_buf_puts(&b, "; ");
     char *s = docspecs_violation_string(&v->items[i]);
     som_buf_puts(&b, s);
     free(s);
@@ -223,7 +226,8 @@ static char *dvChildIDs(const DocSpecsSection *s) {
   SomBuf b;
   som_buf_init(&b);
   for (size_t i = 0; i < s->children_len; ++i) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_puts(&b, s->children[i]->id);
   }
   return som_buf_take(&b);
@@ -236,7 +240,8 @@ static char *itoa_owned(long long v) { return som_format_i64(v); }
 
 static void TestDocspecsParseTree(void) {
   DocSpecsDocument *doc = docspecs_parse_document(dvValidDoc);
-  mdCheck("parse.declaredSchema", str_eq(doc->declared_schema, "demo-document/1.0"),
+  mdCheck("parse.declaredSchema",
+          str_eq(doc->declared_schema, "demo-document/1.0"),
           doc->declared_schema);
   char *det = dvDetail(&doc->violations);
   mdCheck("parse.noViolations", doc->violations.len == 0, det);
@@ -246,7 +251,8 @@ static void TestDocspecsParseTree(void) {
   free(n);
   const DocSpecsSection *root = doc->sections[0];
   mdCheck("parse.root.id", str_eq(root->id, "D00"), root->id);
-  mdCheck("parse.root.title", str_eq(root->title, "Demo Document"), root->title);
+  mdCheck("parse.root.title", str_eq(root->title, "Demo Document"),
+          root->title);
   char *lvl = itoa_owned((long long)root->level);
   mdCheck("parse.root.level", root->level == 1, lvl);
   free(lvl);
@@ -258,7 +264,8 @@ static void TestDocspecsParseTree(void) {
   free(cids);
   const DocSpecsSection *goals = root->children[root->children_len - 1];
   char *gids = dvChildIDs(goals);
-  mdCheck("parse.goals.children", str_eq(gids, "GOAL-ITEM-1,GOAL-ITEM-2"), gids);
+  mdCheck("parse.goals.children", str_eq(gids, "GOAL-ITEM-1,GOAL-ITEM-2"),
+          gids);
   free(gids);
   char *g1 = docspecs_section_text(goals->children[0]);
   mdCheck("parse.goal1.text", str_eq(g1, "First goal."), g1);
@@ -267,12 +274,12 @@ static void TestDocspecsParseTree(void) {
 }
 
 static void TestDocspecsParseFenceShield(void) {
-  DocSpecsDocument *doc = docspecs_parse_document(
-      "# <!--[D00]--> Demo Document\n"
-      "\n"
-      "```md\n"
-      "## <!--[NOT-A-SECTION]--> shielded\n"
-      "```\n");
+  DocSpecsDocument *doc =
+      docspecs_parse_document("# <!--[D00]--> Demo Document\n"
+                              "\n"
+                              "```md\n"
+                              "## <!--[NOT-A-SECTION]--> shielded\n"
+                              "```\n");
   mdCheck("parse.fence.noChildren", doc->sections[0]->children_len == 0, NULL);
   char *txt = docspecs_section_text(doc->sections[0]);
   mdCheck("parse.fence.bodyKept", contains(txt, "NOT-A-SECTION"), NULL);
@@ -281,10 +288,10 @@ static void TestDocspecsParseFenceShield(void) {
 }
 
 static void TestDocspecsParseMalformedHeading(void) {
-  DocSpecsDocument *doc = docspecs_parse_document(
-      "# <!--[D00]--> Demo Document\n"
-      "\n"
-      "## Plain Heading\n");
+  DocSpecsDocument *doc =
+      docspecs_parse_document("# <!--[D00]--> Demo Document\n"
+                              "\n"
+                              "## Plain Heading\n");
   char *det = dvDetail(&doc->violations);
   mdCheck("parse.malformed.count", doc->violations.len == 1, det);
   free(det);
@@ -320,7 +327,8 @@ static void TestDocspecsSchemaLoading(void) {
     mdCheck("schema.goalItem.pattern",
             goalItem->pattern_check != NULL &&
                 str_eq(goalItem->pattern_check->pattern, "^GOAL-ITEM-[0-9]+$"),
-            goalItem->pattern_check ? goalItem->pattern_check->pattern : "<nil>");
+            goalItem->pattern_check ? goalItem->pattern_check->pattern
+                                    : "<nil>");
   }
   const DocSpecsSectionType *goals =
       docspecs_schema_section_type_by_name(schema, "goals");
@@ -333,11 +341,13 @@ static void TestDocspecsSchemaLoading(void) {
       docspecs_section_type_subsection(goals, "gsum");
   mdCheck("schema.gsum.max1",
           gsumSub != NULL && gsumSub->has_max && gsumSub->max_count == 1, NULL);
-  const DocSpecsFormType *form = docspecs_schema_form_type(schema, "header-form");
+  const DocSpecsFormType *form =
+      docspecs_schema_form_type(schema, "header-form");
   SomBuf fb;
   som_buf_init(&fb);
   for (size_t i = 0; form != NULL && i < form->fields_len; ++i) {
-    if (i > 0) som_buf_putc(&fb, ',');
+    if (i > 0)
+      som_buf_putc(&fb, ',');
     som_buf_puts(&fb, form->fields[i].name);
   }
   char *fieldNames = som_buf_take(&fb);
@@ -345,7 +355,8 @@ static void TestDocspecsSchemaLoading(void) {
           fieldNames);
   free(fieldNames);
   mdCheck("schema.form.authorRequired",
-          form != NULL && form->fields_len > 0 && form->fields[0].required, NULL);
+          form != NULL && form->fields_len > 0 && form->fields[0].required,
+          NULL);
   const DocSpecsDocumentSection *ovr =
       docspecs_schema_document_section(schema, "d00-ovr");
   mdCheck("schema.doc.ovrRequired", ovr != NULL && !ovr->optional, NULL);
@@ -379,21 +390,20 @@ static void TestDocspecsSchemaResolution(void) {
 static void TestDocspecsSchemaWarnings(void) {
   DocSpecsSchema *schema = NULL;
   char *err = NULL;
-  if (!docspecs_schema_from_yaml_text(
-          "title-format: \"# <!--[D00]--> Demo\"\n"
-          "generators:\n"
-          "  something: true\n"
-          "section-types:\n"
-          "  d00-ovr:\n"
-          "    prefix: D00_OVR\n"
-          "    database-schema:\n"
-          "      table: t\n"
-          "document:\n"
-          "  sections:\n"
-          "    d00-ovr:\n"
-          "      section-type: d00-ovr\n"
-          "  custom-tag: x\n",
-          &schema, &err))
+  if (!docspecs_schema_from_yaml_text("title-format: \"# <!--[D00]--> Demo\"\n"
+                                      "generators:\n"
+                                      "  something: true\n"
+                                      "section-types:\n"
+                                      "  d00-ovr:\n"
+                                      "    prefix: D00_OVR\n"
+                                      "    database-schema:\n"
+                                      "      table: t\n"
+                                      "document:\n"
+                                      "  sections:\n"
+                                      "    d00-ovr:\n"
+                                      "      section-type: d00-ovr\n"
+                                      "  custom-tag: x\n",
+                                      &schema, &err))
     fatal("DocSpecsSchemaFromYamlText", err);
   char *warnj = som_strlist_join(&schema->warnings, "; ");
   char *cnt = itoa_owned((long long)schema->warnings.len);
@@ -401,10 +411,12 @@ static void TestDocspecsSchemaWarnings(void) {
   free(cnt);
   char *joined = som_strlist_join(&schema->warnings, "\n");
   mdCheck("warnings.generators", contains(joined, "generators"), joined);
-  mdCheck("warnings.databaseSchema", contains(joined, "database-schema"), joined);
+  mdCheck("warnings.databaseSchema", contains(joined, "database-schema"),
+          joined);
   mdCheck("warnings.customTag", contains(joined, "custom-tag"), joined);
   mdCheck("warnings.stillLoads",
-          docspecs_schema_section_type_by_name(schema, "d00-ovr") != NULL, NULL);
+          docspecs_schema_section_type_by_name(schema, "d00-ovr") != NULL,
+          NULL);
   free(warnj);
   free(joined);
   docspecs_schema_free(schema);
@@ -424,7 +436,8 @@ static void TestDocspecsValidateValid(void) {
 
 static void TestDocspecsValidateMissingRequiredSection(void) {
   char *md = str_replace_first(
-      dvValidDoc, "## <!--[D00-OVR]--> Overview\n\nSome overview text.\n\n", "");
+      dvValidDoc, "## <!--[D00-OVR]--> Overview\n\nSome overview text.\n\n",
+      "");
   DocSpecsViolationList v;
   docspecs_violation_list_init(&v);
   dvValidate(md, &v);
@@ -434,12 +447,13 @@ static void TestDocspecsValidateMissingRequiredSection(void) {
   if (v.len > 0) {
     char *vs = docspecs_violation_string(&v.items[0]);
     mdCheck("validate.missingSection.rule",
-            str_eq(v.items[0].rule, DOCSPECS_RULE_MISSING_REQUIRED_SECTION), vs);
+            str_eq(v.items[0].rule, DOCSPECS_RULE_MISSING_REQUIRED_SECTION),
+            vs);
     free(vs);
-    mdCheck("validate.missingSection.id", str_eq(v.items[0].section_id, "d00-ovr"),
-            v.items[0].section_id);
-    mdCheck("validate.missingSection.msg", contains(v.items[0].message, "d00-ovr"),
-            v.items[0].message);
+    mdCheck("validate.missingSection.id",
+            str_eq(v.items[0].section_id, "d00-ovr"), v.items[0].section_id);
+    mdCheck("validate.missingSection.msg",
+            contains(v.items[0].message, "d00-ovr"), v.items[0].message);
   }
   docspecs_violation_list_free(&v);
   free(md);
@@ -458,7 +472,8 @@ static void TestDocspecsValidateIdPatternMismatch(void) {
     mdCheck("validate.idPattern.rule",
             str_eq(v.items[0].rule, DOCSPECS_RULE_ID_PATTERN_MISMATCH), vs);
     free(vs);
-    mdCheck("validate.idPattern.id", str_eq(v.items[0].section_id, "GOAL-ITEM-B"),
+    mdCheck("validate.idPattern.id",
+            str_eq(v.items[0].section_id, "GOAL-ITEM-B"),
             v.items[0].section_id);
     mdCheck("validate.idPattern.msg",
             str_eq(v.items[0].message,
@@ -528,8 +543,8 @@ static void TestDocspecsValidateMissingRequiredField(void) {
     mdCheck("validate.missingField.rule",
             str_eq(v.items[0].rule, DOCSPECS_RULE_MISSING_REQUIRED_FIELD), vs);
     free(vs);
-    mdCheck("validate.missingField.id", str_eq(v.items[0].section_id, "D00-HDR"),
-            v.items[0].section_id);
+    mdCheck("validate.missingField.id",
+            str_eq(v.items[0].section_id, "D00-HDR"), v.items[0].section_id);
     mdCheck("validate.missingField.msg", contains(v.items[0].message, "author"),
             v.items[0].message);
   }
@@ -575,18 +590,17 @@ static void TestDocspecsValidateTextRequired(void) {
     mdCheck("validate.textRequired.rule",
             str_eq(v.items[0].rule, DOCSPECS_RULE_TEXT_REQUIRED), vs);
     free(vs);
-    mdCheck("validate.textRequired.id", str_eq(v.items[0].section_id, "D00-OVR"),
-            v.items[0].section_id);
+    mdCheck("validate.textRequired.id",
+            str_eq(v.items[0].section_id, "D00-OVR"), v.items[0].section_id);
   }
   docspecs_violation_list_free(&v);
   free(md);
 }
 
 static void TestDocspecsValidateTooManyItems(void) {
-  char *md = cat2(dvValidDoc,
-                  "\n"
-                  "### <!--[GSUM]--> Summary\n\nOne.\n\n"
-                  "### <!--[GSUM-2]--> Summary\n\nTwo.\n");
+  char *md = cat2(dvValidDoc, "\n"
+                              "### <!--[GSUM]--> Summary\n\nOne.\n\n"
+                              "### <!--[GSUM-2]--> Summary\n\nTwo.\n");
   DocSpecsViolationList v;
   docspecs_violation_list_init(&v);
   dvValidate(md, &v);
@@ -641,7 +655,8 @@ static void TestDocspecsValidateRootMismatch(void) {
   dvValidate(md, &v);
   int found = 0;
   for (size_t i = 0; i < v.len; ++i)
-    if (str_eq(v.items[i].rule, DOCSPECS_RULE_FORMAT_MISMATCH)) found = 1;
+    if (str_eq(v.items[i].rule, DOCSPECS_RULE_FORMAT_MISMATCH))
+      found = 1;
   char *det = dvDetail(&v);
   mdCheck("validate.rootMismatch.rule", found, det);
   free(det);
@@ -668,8 +683,10 @@ static void TestDocspecsValidateNeverFailFast(void) {
   for (size_t i = 0; i < v.len; ++i) {
     int seen = 0;
     for (size_t j = 0; j < got_len; ++j)
-      if (str_eq(got[j], v.items[i].rule)) seen = 1;
-    if (!seen && got_len < 16) got[got_len++] = v.items[i].rule;
+      if (str_eq(got[j], v.items[i].rule))
+        seen = 1;
+    if (!seen && got_len < 16)
+      got[got_len++] = v.items[i].rule;
   }
   qsort((void *)got, got_len, sizeof(got[0]), cmp_str);
   const char *want[] = {DOCSPECS_RULE_MISSING_REQUIRED_FIELD,
@@ -679,16 +696,19 @@ static void TestDocspecsValidateNeverFailFast(void) {
   qsort((void *)want, want_len, sizeof(want[0]), cmp_str);
   int equal = got_len == want_len;
   for (size_t i = 0; equal && i < got_len; ++i)
-    if (!str_eq(got[i], want[i])) equal = 0;
+    if (!str_eq(got[i], want[i]))
+      equal = 0;
   SomBuf b;
   som_buf_init(&b);
   for (size_t i = 0; i < got_len; ++i) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_puts(&b, got[i]);
   }
   som_buf_puts(&b, " != ");
   for (size_t i = 0; i < want_len; ++i) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_puts(&b, want[i]);
   }
   char *detail = som_buf_take(&b);
@@ -698,14 +718,16 @@ static void TestDocspecsValidateNeverFailFast(void) {
   free(md);
 }
 
-/* --- BindDocspecsMarkdown -------------------------------------------------- */
+/* --- BindDocspecsMarkdown --------------------------------------------------
+ */
 
 static void TestDocspecsBindDocspecsMarkdown(void) {
   char *modelText =
       read_file(DV_SIBLINGS "/tom_som_conformance/corpus/model.meta.json");
   char *err = NULL;
   SpecModel *model = spec_model_from_json_str(modelText, &err);
-  if (model == NULL) fatal("SpecModelFromJSON", err);
+  if (model == NULL)
+    fatal("SpecModelFromJSON", err);
   char *mdText =
       read_file(DV_SIBLINGS "/tom_som_conformance/corpus/expected.tomspecs.md");
   SpecMarkdownResult result;
@@ -715,7 +737,8 @@ static void TestDocspecsBindDocspecsMarkdown(void) {
     SomBuf b;
     som_buf_init(&b);
     for (size_t i = 0; i < result.rejections_len; ++i) {
-      if (i > 0) som_buf_putc(&b, '\n');
+      if (i > 0)
+        som_buf_putc(&b, '\n');
       char *d = spec_markdown_rejection_display(&result.rejections[i]);
       som_buf_puts(&b, d);
       free(d);
@@ -734,30 +757,34 @@ static void TestDocspecsBindDocspecsMarkdown(void) {
   free(mdText);
 }
 
-/* --- acceptance: emitted sample vs generated schema ------------------------ */
+/* --- acceptance: emitted sample vs generated schema ------------------------
+ */
 
 static void TestDocspecsDr7Acceptance(void) {
   char *metaText =
       read_file(DV_SIBLINGS "/tom_som_dart_v0/meta/spec_model.meta.json");
   char *err = NULL;
   SpecModel *model = spec_model_from_json_str(metaText, &err);
-  if (model == NULL) fatal("SpecModelFromJSON", err);
+  if (model == NULL)
+    fatal("SpecModelFromJSON", err);
 
   SomMetaTree *tree = som_build_meta_tree(model, "D00SolutionBlueprint", &err);
-  if (tree == NULL) fatal("BuildSomMetaTree", err);
+  if (tree == NULL)
+    fatal("BuildSomMetaTree", err);
 
-  const char *samplePath =
-      DV_SIBLINGS
+  const char *samplePath = DV_SIBLINGS
       "/tom_som_dart_v0/documents/meridian_order_management.tomspecs.yaml";
   SpecDocument *document = spec_document_from_file(samplePath, tree, &err);
-  if (document == NULL) fatal("FromFile", err);
+  if (document == NULL)
+    fatal("FromFile", err);
 
   char *md = spec_document_to_markdown(document, model, "", &err);
-  if (md == NULL) fatal("ToMarkdown", err);
+  if (md == NULL)
+    fatal("ToMarkdown", err);
 
-  char *schemaText = read_file(
-      DV_SIBLINGS "/tom_som_dart_v0/schemas/solution-blueprint/"
-                  "solution-blueprint.1.0.docspecs-schema.yaml");
+  char *schemaText =
+      read_file(DV_SIBLINGS "/tom_som_dart_v0/schemas/solution-blueprint/"
+                            "solution-blueprint.1.0.docspecs-schema.yaml");
   DocSpecsSchema *schema = NULL;
   if (!docspecs_schema_from_yaml_text(schemaText, &schema, &err))
     fatal("DocSpecsSchemaFromYamlText", err);
@@ -805,7 +832,8 @@ static DocSpecsSchema *dvSchemaFrom(const char *yaml) {
 }
 
 static void TestDocspecsValidateSectionOutOfOrder(void) {
-  const char *overview = "## <!--[D00-OVR]--> Overview\n\nSome overview text.\n";
+  const char *overview =
+      "## <!--[D00-OVR]--> Overview\n\nSome overview text.\n";
   char *ovr_blank = cat2(overview, "\n");
   char *without = str_replace_first(dvValidDoc, ovr_blank, "");
   char *tail = cat2("\n", overview);
@@ -832,11 +860,11 @@ static void TestDocspecsValidateSectionOutOfOrder(void) {
 }
 
 static void TestDocspecsValidatePositionAny(void) {
-  char *types = str_replace_first(dvSchemaYaml, "form-types:",
-                                  "  note:\n    prefix: NOTE\nform-types:");
-  char *yaml = cat2(types,
-                    "    note:\n      section-type: note\n      optional: true\n"
-                    "      position: any\n");
+  char *types = str_replace_first(
+      dvSchemaYaml, "form-types:", "  note:\n    prefix: NOTE\nform-types:");
+  char *yaml =
+      cat2(types, "    note:\n      section-type: note\n      optional: true\n"
+                  "      position: any\n");
   DocSpecsSchema *schema = dvSchemaFrom(yaml);
   const DocSpecsDocumentSection *note =
       docspecs_schema_document_section(schema, "note");
@@ -846,7 +874,8 @@ static void TestDocspecsValidatePositionAny(void) {
   const DocSpecsDocumentSection *goals =
       docspecs_schema_document_section(schema, "goals");
   mdCheck("order.any.goalsRelative",
-          goals != NULL && str_eq(goals->position, DOCSPECS_POSITION_RELATIVE) &&
+          goals != NULL &&
+              str_eq(goals->position, DOCSPECS_POSITION_RELATIVE) &&
               !docspecs_document_section_any_position(goals),
           goals != NULL ? goals->position : "(no slot)");
   char *front = str_replace_first(
@@ -884,7 +913,8 @@ static void TestDocspecsSchemaRefusesUnknownPosition(void) {
 }
 
 static void TestDocspecsValidateDuplicateIdPath(void) {
-  char *md = cat2(dvValidDoc, "\n### <!--[GOAL-ITEM-2]--> Goal 2 again\n\nThird.\n");
+  char *md =
+      cat2(dvValidDoc, "\n### <!--[GOAL-ITEM-2]--> Goal 2 again\n\nThird.\n");
   DocSpecsViolationList v;
   docspecs_violation_list_init(&v);
   dvValidate(md, &v);
@@ -911,12 +941,13 @@ static void TestDocspecsValidateSameIdUnderTwoParents(void) {
       dvSchemaYaml, "form-types:",
       "  note:\n    prefix: NOTE\n    subsection-types:\n      gsum:\n"
       "        max-count: 1\nform-types:");
-  char *yaml =
-      cat2(types, "    note:\n      section-type: note\n      optional: true\n");
+  char *yaml = cat2(
+      types, "    note:\n      section-type: note\n      optional: true\n");
   DocSpecsSchema *schema = dvSchemaFrom(yaml);
-  char *md = cat2(dvValidDoc,
-                  "\n### <!--[GSUM]--> Summary\n\nOne.\n"
-                  "\n## <!--[NOTE-1]--> Note\n\n### <!--[GSUM]--> Summary\n\nTwo.\n");
+  char *md =
+      cat2(dvValidDoc,
+           "\n### <!--[GSUM]--> Summary\n\nOne.\n"
+           "\n## <!--[NOTE-1]--> Note\n\n### <!--[GSUM]--> Summary\n\nTwo.\n");
   DocSpecsValidator val = docspecs_validator_new(schema);
   DocSpecsViolationList v;
   docspecs_violation_list_init(&v);
@@ -966,7 +997,8 @@ static void TestDocspecsPatternSubset(void) {
     snprintf(name, sizeof(name), "pattern %s ~ %s", cases[i].pattern,
              cases[i].value);
     mdCheck(name,
-            docspecs_pattern_check_matches(&pc, cases[i].value) == cases[i].want,
+            docspecs_pattern_check_matches(&pc, cases[i].value) ==
+                cases[i].want,
             "");
   }
 }

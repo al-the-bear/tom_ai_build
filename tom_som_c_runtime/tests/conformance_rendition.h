@@ -13,7 +13,8 @@
  * conformance_document_set.h (check, read_json, json_canon, put_json_str,
  * doc_from_state, ds_*). */
 
-/* ---- rendering ------------------------------------------------------------------- */
+/* ---- rendering
+ * ------------------------------------------------------------------- */
 
 /* `doc` rendered as its root's rendition: the first root of `model` it holds
  * a value under. Owned; NULL with `*err` (owned) on failure. */
@@ -24,7 +25,8 @@ static char *rn_rendition_of(const SpecModel *model, const SpecDocument *doc,
   for (size_t i = 0; i < model->roots_len && root == NULL; i++) {
     const SpecRoot *r = &model->roots[i];
     const char *seg = r->section_id[0] != '\0' ? r->section_id : r->type;
-    if (spec_document_has_values_under(doc, seg)) root = r;
+    if (spec_document_has_values_under(doc, seg))
+      root = r;
   }
   if (root == NULL) {
     *err = som_strdup("no root holds a value");
@@ -37,7 +39,8 @@ static char *rn_rendition_of(const SpecModel *model, const SpecDocument *doc,
   o.no_generated_parts = !generated;
   SpecMarkdownRendition r;
   if (!spec_markdown_export_root_with_options(model, doc, root, &o, &r, err)) {
-    if (*err == NULL) *err = som_strdup("the document does not render");
+    if (*err == NULL)
+      *err = som_strdup("the document does not render");
     return NULL;
   }
   char *md = r.markdown;
@@ -79,10 +82,12 @@ static char *rn_without_markers(const char *markdown) {
   for (size_t i = 0; i < lines.len; i++) {
     const char *l = lines.items[i];
     if (rn_is_marker_line(l, strlen(l))) {
-      if (i + 1 < lines.len && lines.items[i + 1][0] == '\0') i++;
+      if (i + 1 < lines.len && lines.items[i + 1][0] == '\0')
+        i++;
       continue;
     }
-    if (!first) som_buf_putc(&b, '\n');
+    if (!first)
+      som_buf_putc(&b, '\n');
     som_buf_puts(&b, l);
     first = 0;
   }
@@ -122,7 +127,8 @@ static char *rn_rendition_case(const SpecModel *model, const SomJson *cc,
   const SomJson *gp = som_json_get(cc, "generatedParts");
   int markers = !(lm != NULL && lm->type == SOM_JSON_BOOL && !lm->as.boolean);
   int generated = !(gp != NULL && gp->type == SOM_JSON_BOOL && !gp->as.boolean);
-  char *markdown = rn_rendition_of(model, &doc, "links", markers, generated, err);
+  char *markdown =
+      rn_rendition_of(model, &doc, "links", markers, generated, err);
   if (markdown == NULL) {
     spec_document_free(&doc);
     return NULL;
@@ -166,7 +172,8 @@ static char *rn_rendition_case(const SpecModel *model, const SomJson *cc,
   }
   som_buf_puts(&out, ",\"rejections\":[");
   for (size_t i = 0; i < imp.result.rejections_len; i++) {
-    if (i > 0) som_buf_putc(&out, ',');
+    if (i > 0)
+      som_buf_putc(&out, ',');
     put_json_str(&out, imp.result.rejections[i].reason);
   }
   char *a = rn_doc_canon(imp.document);
@@ -175,8 +182,8 @@ static char *rn_rendition_case(const SpecModel *model, const SomJson *cc,
   som_buf_puts(&out, strcmp(a, b2) == 0 ? "true" : "false");
   free(a);
   free(b2);
-  char *reemit = rn_rendition_of(model, imp.document, "links", markers,
-                                 generated, err);
+  char *reemit =
+      rn_rendition_of(model, imp.document, "links", markers, generated, err);
   spec_markdown_import_free(&imp);
   free(given);
   spec_document_free(&doc);
@@ -193,7 +200,8 @@ static char *rn_rendition_case(const SpecModel *model, const SomJson *cc,
   return som_buf_take(&out);
 }
 
-/* ---- the intent matchers ----------------------------------------------------------- */
+/* ---- the intent matchers
+ * ----------------------------------------------------------- */
 
 /* `\[Also in \[[^\]]+\]\([^)]+\), held <where>`. */
 static int rn_has_also_in(const char *md, const char *held) {
@@ -203,11 +211,14 @@ static int rn_has_also_in(const char *md, const char *held) {
   for (const char *p = strstr(md, start); p != NULL; p = strstr(p + 1, start)) {
     const char *rest = p + sizeof(start) - 1;
     const char *j = strchr(rest, ']');
-    if (j == NULL || j == rest || strncmp(j, "](", 2) != 0) continue;
+    if (j == NULL || j == rest || strncmp(j, "](", 2) != 0)
+      continue;
     const char *after = j + 2;
     const char *k = strchr(after, ')');
-    if (k == NULL || k == after) continue;
-    if (strncmp(k, want, strlen(want)) == 0) return 1;
+    if (k == NULL || k == after)
+      continue;
+    if (strncmp(k, want, strlen(want)) == 0)
+      return 1;
   }
   return 0;
 }
@@ -220,7 +231,8 @@ static int rn_is_word(char ch) {
 /* `\w+, \w+` at the start of `s`. */
 static int rn_two_words(const char *s) {
   size_t a = 0;
-  while (rn_is_word(s[a])) a++;
+  while (rn_is_word(s[a]))
+    a++;
   return a > 0 && s[a] == ',' && s[a + 1] == ' ' && rn_is_word(s[a + 2]);
 }
 
@@ -231,14 +243,18 @@ static int rn_has_derived_two_fields(const char *md) {
     const char *p = s + sizeof(start) - 1;
     while (*p == '[') {
       const char *j = strchr(p + 1, ']');
-      if (j == NULL || j == p + 1 || strncmp(j, "](", 2) != 0) break;
+      if (j == NULL || j == p + 1 || strncmp(j, "](", 2) != 0)
+        break;
       const char *k = strchr(j + 2, ')');
-      if (k == NULL || k == j + 2) break;
+      if (k == NULL || k == j + 2)
+        break;
       p = k + 1;
-      if (strncmp(p, ": ", 2) == 0 && rn_two_words(p + 2)) return 1;
+      if (strncmp(p, ": ", 2) == 0 && rn_two_words(p + 2))
+        return 1;
       if (*p == ',') {
         p++;
-        if (strncmp(p, ": ", 2) == 0 && rn_two_words(p + 2)) return 1;
+        if (strncmp(p, ": ", 2) == 0 && rn_two_words(p + 2))
+          return 1;
       }
     }
   }
@@ -255,14 +271,16 @@ static int rn_has_qualified_three(const char *md) {
   for (size_t i = 0; i < lines.len && !found; i++) {
     const char *l = lines.items[i];
     size_t h = 0;
-    while (l[h] == '#') h++;
+    while (l[h] == '#')
+      h++;
     found = h > 0 && strncmp(l + h, want, sizeof(want) - 1) == 0;
   }
   som_strlist_free(&lines);
   return found;
 }
 
-/* `(?m)^## <!--\[REQCOV\]--> <a id="REQCOV"></a> [^\n]*\n\n(\[[^\n]*\]\{\.linked\}\n\n)?::: \{\.derived `. */
+/* `(?m)^## <!--\[REQCOV\]--> <a id="REQCOV"></a>
+ * [^\n]*\n\n(\[[^\n]*\]\{\.linked\}\n\n)?::: \{\.derived `. */
 static int rn_has_generated_first(const char *md) {
   static const char head[] = "## <!--[REQCOV]--> <a id=\"REQCOV\"></a> ";
   static const char derived[] = "::: {.derived ";
@@ -270,8 +288,10 @@ static int rn_has_generated_first(const char *md) {
   rn_lines(md, &l);
   int found = 0;
   for (size_t i = 0; i < l.len && !found; i++) {
-    if (strncmp(l.items[i], head, sizeof(head) - 1) != 0) continue;
-    if (i + 1 >= l.len || l.items[i + 1][0] != '\0') continue;
+    if (strncmp(l.items[i], head, sizeof(head) - 1) != 0)
+      continue;
+    if (i + 1 >= l.len || l.items[i + 1][0] != '\0')
+      continue;
     if (i + 2 < l.len &&
         strncmp(l.items[i + 2], derived, sizeof(derived) - 1) == 0) {
       found = 1;
@@ -297,26 +317,35 @@ static int rn_intent_holds(const char *token, const SomJson *cc) {
   int reemit = rm != NULL && rm->type == SOM_JSON_BOOL && rm->as.boolean;
   const char *given = som_json_as_str(som_json_get(e, "given"));
   int edited = given != NULL;
-  if (given == NULL) given = "";
+  if (given == NULL)
+    given = "";
 #define HAS(x) (strstr(md, (x)) != NULL)
-  if (strcmp(token, "alsoInHeldThere") == 0) return rn_has_also_in(md, "there");
-  if (strcmp(token, "alsoInHeldHere") == 0) return rn_has_also_in(md, "here");
-  if (strcmp(token, "heldException") == 0) return HAS(" except REQ.owner");
+  if (strcmp(token, "alsoInHeldThere") == 0)
+    return rn_has_also_in(md, "there");
+  if (strcmp(token, "alsoInHeldHere") == 0)
+    return rn_has_also_in(md, "here");
+  if (strcmp(token, "heldException") == 0)
+    return HAS(" except REQ.owner");
   if (strcmp(token, "summaryOf") == 0) {
     return HAS("held there except REQ.owner; Summary of "
                "[REQ-EXPORT](#REQ-EXPORT)]{.linked}");
   }
-  if (strcmp(token, "summarisedIn") == 0) return HAS("Summarised in [KEY-1](#KEY-1)");
-  if (strcmp(token, "derivedTwoFields") == 0) return rn_has_derived_two_fields(md);
+  if (strcmp(token, "summarisedIn") == 0)
+    return HAS("Summarised in [KEY-1](#KEY-1)");
+  if (strcmp(token, "derivedTwoFields") == 0)
+    return rn_has_derived_two_fields(md);
   if (strcmp(token, "extractedFrom") == 0) {
     return HAS("[Extracted from [REQD](#REQ-EXPORT/REQD)]{.linked}");
   }
   if (strcmp(token, "copyOf") == 0) {
     return HAS("[Copy of [CRIT](#CRIT), edit it there]{.linked}");
   }
-  if (strcmp(token, "copiedTo") == 0) return HAS("Copied to [CRIT](#CSUM/CRIT)");
-  if (strcmp(token, "copyAnchors") == 0) return HAS("<a id=\"CSUM/CRIT/CRIT-SPEED\"></a>");
-  if (strcmp(token, "qualifiedThree") == 0) return rn_has_qualified_three(md);
+  if (strcmp(token, "copiedTo") == 0)
+    return HAS("Copied to [CRIT](#CSUM/CRIT)");
+  if (strcmp(token, "copyAnchors") == 0)
+    return HAS("<a id=\"CSUM/CRIT/CRIT-SPEED\"></a>");
+  if (strcmp(token, "qualifiedThree") == 0)
+    return rn_has_qualified_three(md);
   if (strcmp(token, "markerRestored") == 0) {
     return edited && strstr(given, "{.linked}") == NULL && parsed && reemit;
   }
@@ -353,9 +382,11 @@ static int rn_intent_holds(const char *token, const SomJson *cc) {
   if (strcmp(token, "generatedRelationships") == 0) {
     return HAS("| Requirement | Dependency | Related requirement |");
   }
-  if (strcmp(token, "generatedFirst") == 0) return rn_has_generated_first(md);
+  if (strcmp(token, "generatedFirst") == 0)
+    return rn_has_generated_first(md);
   if (strcmp(token, "generatedOverview") == 0) {
-    return HAS("<!--[RO-TRAC]-->") && HAS("| Requirement | Use cases | Screens |");
+    return HAS("<!--[RO-TRAC]-->") &&
+           HAS("| Requirement | Use cases | Screens |");
   }
   if (strcmp(token, "generatedUseCases") == 0) {
     return HAS("| [INEN-INTE-UC-02](#INEN-INTE-UC-02) |  | "
@@ -365,7 +396,8 @@ static int rn_intent_holds(const char *token, const SomJson *cc) {
     return edited && strstr(given, "| Requirement | Covered |\n") != NULL &&
            parsed && reemit;
   }
-  if (strcmp(token, "noGenerated") == 0) return !HAS("{.derived");
+  if (strcmp(token, "noGenerated") == 0)
+    return !HAS("{.derived");
   if (strcmp(token, "emptyGenerated") == 0) {
     return HAS("::: {.derived}\n:::\n\n::: {.derived}\nTraced by hand.\n:::");
   }
@@ -376,7 +408,8 @@ static int rn_intent_holds(const char *token, const SomJson *cc) {
   if (strcmp(token, "noMarkers") == 0) {
     return !HAS("{.linked}") && HAS("<a id=\"REQ-EXPORT/REQD\"></a>");
   }
-  if (strcmp(token, "roundTrip") == 0) return !edited && parsed && reemit;
+  if (strcmp(token, "roundTrip") == 0)
+    return !edited && parsed && reemit;
   if (strcmp(token, "clean") == 0) {
     const SomJson *r = som_json_get(e, "rejections");
     return r != NULL && r->type == SOM_JSON_ARRAY && som_json_array_len(r) == 0;
@@ -385,7 +418,8 @@ static int rn_intent_holds(const char *token, const SomJson *cc) {
   return -1;
 }
 
-/* ---- the tables ------------------------------------------------------------------- */
+/* ---- the tables
+ * ------------------------------------------------------------------- */
 
 /* The sorted keys of a JSON object, joined by ','. Owned. */
 static char *rn_sorted_keys(const SomJson *v) {
@@ -468,25 +502,28 @@ static void test_link_rendition(Checker *c) {
     const SomJson *intent = som_json_get(cc, "intent");
     for (size_t k = 0; k < som_json_array_len(intent); k++) {
       const char *token = som_json_as_str(som_json_array_at(intent, k));
-      if (token == NULL) continue;
+      if (token == NULL)
+        continue;
       int holds = rn_intent_holds(token, cc);
       snprintf(tag, sizeof(tag), "links.rendition.intent[%s: %s]", name, token);
       check(c, tag, holds == 1, ds_intent_detail(holds));
     }
-    if (inline_model != NULL) spec_model_free(inline_model);
+    if (inline_model != NULL)
+      spec_model_free(inline_model);
   }
   spec_model_free(fixture);
   som_json_free(table);
 }
 
-/* ---- the set renditions (`set_rendition_cases.json`) ----------------------------- */
+/* ---- the set renditions (`set_rendition_cases.json`)
+ * ----------------------------- */
 
 /* A link of a set rendition: the rendition it is in, its target file and
  * anchor (all borrowed / owned as noted). */
 typedef struct {
-  const char *from;  /* borrowed */
-  char *file;        /* owned */
-  char *anchor;      /* owned */
+  const char *from; /* borrowed */
+  char *file;       /* owned */
+  char *anchor;     /* owned */
 } SrLink;
 
 typedef struct {
@@ -507,14 +544,16 @@ static void sr_foreign_links(const char *from, const char *md, SrLinks *out) {
   while ((p = strstr(p, "](")) != NULL) {
     const char *f = p + 2;
     const char *q = f;
-    while (*q != '\0' && *q != ')' && *q != '#' && !sr_is_space(*q)) q++;
+    while (*q != '\0' && *q != ')' && *q != '#' && !sr_is_space(*q))
+      q++;
     if (q == f || *q != '#') {
       p++;
       continue;
     }
     const char *a = q + 1;
     const char *e = a;
-    while (*e != '\0' && *e != ')' && !sr_is_space(*e)) e++;
+    while (*e != '\0' && *e != ')' && !sr_is_space(*e))
+      e++;
     if (e == a || *e != ')') {
       p++;
       continue;
@@ -543,12 +582,14 @@ static void sr_links_free(SrLinks *l) {
  * unknown token): Dart's `_setRenditionIntentHolds`. */
 static int sr_intent_holds(const char *token, const SomJson *cc) {
   const SomJson *r = som_json_get(som_json_get(cc, "expect"), "renditions");
-  if (r == NULL || r->type != SOM_JSON_OBJECT) return 0;
+  if (r == NULL || r->type != SOM_JSON_OBJECT)
+    return 0;
   size_t n = r->as.object.len;
   SrLinks links = {NULL, 0, 0};
   for (size_t i = 0; i < n; i++) {
     const char *md = som_json_as_str(r->as.object.members[i].value);
-    if (md != NULL) sr_foreign_links(r->as.object.members[i].key, md, &links);
+    if (md != NULL)
+      sr_foreign_links(r->as.object.members[i].key, md, &links);
   }
   int holds = 0;
   if (strcmp(token, "namedFiles") == 0) {
@@ -601,7 +642,8 @@ static void test_set_rendition(Checker *c) {
     const SpecModel *model = ds_model_of(fixture, inline_model, cc);
     const SomJson *ms = som_json_get(cc, "members");
     size_t n = som_json_array_len(ms);
-    SpecDocument *docs = (SpecDocument *)calloc(n ? n : 1, sizeof(SpecDocument));
+    SpecDocument *docs =
+        (SpecDocument *)calloc(n ? n : 1, sizeof(SpecDocument));
     SpecSetRenditionMember *members = (SpecSetRenditionMember *)calloc(
         n ? n : 1, sizeof(SpecSetRenditionMember));
     int built = 1;
@@ -616,9 +658,11 @@ static void test_set_rendition(Checker *c) {
       for (size_t r = 0; r < model->roots_len && root == NULL; r++) {
         const SpecRoot *x = &model->roots[r];
         const char *key = x->section_id[0] != '\0' ? x->section_id : x->type;
-        if (root_id != NULL && strcmp(key, root_id) == 0) root = x;
+        if (root_id != NULL && strcmp(key, root_id) == 0)
+          root = x;
       }
-      if (root == NULL) built = 0;
+      if (root == NULL)
+        built = 0;
       members[k].file = som_json_as_str(som_json_array_at(m, 0));
       members[k].document = &docs[k];
       members[k].root = root;
@@ -657,19 +701,22 @@ static void test_set_rendition(Checker *c) {
       }
       som_map_free(&got);
     }
-    for (size_t k = 0; k < n; k++) spec_document_free(&docs[k]);
+    for (size_t k = 0; k < n; k++)
+      spec_document_free(&docs[k]);
     free(docs);
     free(members);
     const SomJson *intent = som_json_get(cc, "intent");
     for (size_t k = 0; k < som_json_array_len(intent); k++) {
       const char *token = som_json_as_str(som_json_array_at(intent, k));
-      if (token == NULL) continue;
+      if (token == NULL)
+        continue;
       int holds = sr_intent_holds(token, cc);
       snprintf(tag, sizeof(tag), "links.setRendition.intent[%s: %s]", name,
                token);
       check(c, tag, holds == 1, ds_intent_detail(holds));
     }
-    if (inline_model != NULL) spec_model_free(inline_model);
+    if (inline_model != NULL)
+      spec_model_free(inline_model);
   }
   spec_model_free(fixture);
   som_json_free(table);
@@ -680,12 +727,14 @@ static char *rn_read_file(const char *rel) {
   char path[4608];
   snprintf(path, sizeof(path), "%s/%s", g_corpus_dir, rel);
   FILE *f = fopen(path, "rb");
-  if (f == NULL) return NULL;
+  if (f == NULL)
+    return NULL;
   SomBuf b;
   som_buf_init(&b);
   char chunk[8192];
   size_t n;
-  while ((n = fread(chunk, 1, sizeof(chunk), f)) > 0) som_buf_putn(&b, chunk, n);
+  while ((n = fread(chunk, 1, sizeof(chunk), f)) > 0)
+    som_buf_putn(&b, chunk, n);
   fclose(f);
   return som_buf_take(&b);
 }
@@ -697,7 +746,8 @@ static char *rn_findings(const SpecModel *model, const SpecDocument *doc,
                          const DocSpecsSchema *schema, int navigation,
                          char **md_out, char **err) {
   char *md = rn_rendition_of(model, doc, "", navigation, navigation, err);
-  if (md == NULL) return NULL;
+  if (md == NULL)
+    return NULL;
   DocSpecsValidator val = docspecs_validator_new_with(schema, 1);
   DocSpecsViolationList found;
   docspecs_violation_list_init(&found);
@@ -779,8 +829,9 @@ static void test_rendition_schema_tier(Checker *c) {
     char *err = NULL;
     char *md = NULL;
     char *with = rn_findings(model, docs[d], schema, 1, &md, &err);
-    char *without = with != NULL ? rn_findings(model, docs[d], schema, 0, NULL, &err)
-                                 : NULL;
+    char *without = with != NULL
+                        ? rn_findings(model, docs[d], schema, 0, NULL, &err)
+                        : NULL;
     if (with == NULL || without == NULL) {
       char detail[1024];
       snprintf(detail, sizeof(detail), "threw %s", err != NULL ? err : "");

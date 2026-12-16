@@ -20,9 +20,11 @@ const char *const
 };
 
 int spec_notation_kind_registered(const char *kind) {
-  if (kind == NULL) return 0;
+  if (kind == NULL)
+    return 0;
   for (size_t i = 0; i < SPEC_REGISTERED_NOTATION_KINDS_COUNT; i++) {
-    if (strcmp(kind, SPEC_REGISTERED_NOTATION_KINDS[i]) == 0) return 1;
+    if (strcmp(kind, SPEC_REGISTERED_NOTATION_KINDS[i]) == 0)
+      return 1;
   }
   return 0;
 }
@@ -40,9 +42,9 @@ const char *spec_notation_element_type_name(SpecNotationElementType t) {
 }
 
 static const char *const kCodeNames[SPEC_NOTATION_FINDING_CODE_COUNT] = {
-    "unclosedDiv",          "strayClosingFence",   "unclosedSpan",
-    "divWithoutKind",       "unknownKind",         "markAcrossNotation",
-    "annotationInsideDiv",  "divInsideAnnotation", "rejectedBlock",
+    "unclosedDiv",         "strayClosingFence",   "unclosedSpan",
+    "divWithoutKind",      "unknownKind",         "markAcrossNotation",
+    "annotationInsideDiv", "divInsideAnnotation", "rejectedBlock",
 };
 
 const char *spec_notation_finding_code_name(SpecNotationFindingCode code) {
@@ -60,7 +62,8 @@ int spec_notation_element_registered(const SpecNotationElement *e) {
   return e != NULL && spec_notation_kind_registered(e->kind);
 }
 
-/* ---- characters ----------------------------------------------------------- */
+/* ---- characters -----------------------------------------------------------
+ */
 
 /* The byte length of the JavaScript `\s` character at s[i] (i < n), else 0. */
 static size_t ws_len(const char *s, size_t i, size_t n) {
@@ -69,18 +72,20 @@ static size_t ws_len(const char *s, size_t i, size_t n) {
       c == '\r') {
     return 1;
   }
-  if (c == 0xC2 && i + 1 < n && (unsigned char)s[i + 1] == 0xA0) return 2;
+  if (c == 0xC2 && i + 1 < n && (unsigned char)s[i + 1] == 0xA0)
+    return 2;
   if (c == 0xE1 && i + 2 < n && (unsigned char)s[i + 1] == 0x9A &&
       (unsigned char)s[i + 2] == 0x80) {
     return 3; /* U+1680 */
   }
   if (c == 0xE2 && i + 2 < n) {
     unsigned char c1 = (unsigned char)s[i + 1], c2 = (unsigned char)s[i + 2];
-    if (c1 == 0x80 && ((c2 >= 0x80 && c2 <= 0x8A) || c2 == 0xA8 ||
-                       c2 == 0xA9 || c2 == 0xAF)) {
+    if (c1 == 0x80 && ((c2 >= 0x80 && c2 <= 0x8A) || c2 == 0xA8 || c2 == 0xA9 ||
+                       c2 == 0xAF)) {
       return 3; /* U+2000–200A, U+2028, U+2029, U+202F */
     }
-    if (c1 == 0x81 && c2 == 0x9F) return 3; /* U+205F */
+    if (c1 == 0x81 && c2 == 0x9F)
+      return 3; /* U+205F */
   }
   if (c == 0xE3 && i + 2 < n && (unsigned char)s[i + 1] == 0x80 &&
       (unsigned char)s[i + 2] == 0x80) {
@@ -98,7 +103,8 @@ static int blank(const char *s, size_t a, size_t b) {
   size_t i = a;
   while (i < b) {
     size_t w = ws_len(s, i, b);
-    if (w == 0) return 0;
+    if (w == 0)
+      return 0;
     i += w;
   }
   return 1;
@@ -109,7 +115,8 @@ static int blank(const char *s, size_t a, size_t b) {
 static int dot_all(const char *s, size_t a, size_t b) {
   for (size_t i = a; i < b; i++) {
     unsigned char c = (unsigned char)s[i];
-    if (c == '\r' || c == '\n') return 0;
+    if (c == '\r' || c == '\n')
+      return 0;
     if (c == 0xE2 && i + 2 < b && (unsigned char)s[i + 1] == 0x80 &&
         ((unsigned char)s[i + 2] == 0xA8 || (unsigned char)s[i + 2] == 0xA9)) {
       return 0;
@@ -129,12 +136,14 @@ static int starts_with(const char *s, size_t i, size_t n, const char *p) {
   return i + m <= n && memcmp(s + i, p, m) == 0;
 }
 
-/* ---- line patterns -------------------------------------------------------- */
+/* ---- line patterns --------------------------------------------------------
+ */
 
 /* Up to three leading spaces (` {0,3}`): the index after them. */
 static size_t indent3(const char *l, size_t n) {
   size_t i = 0;
-  while (i < n && i < 3 && l[i] == ' ') i++;
+  while (i < n && i < 3 && l[i] == ' ')
+    i++;
   return i;
 }
 
@@ -149,15 +158,21 @@ static int match_div_open(const char *l, size_t n, int *braced, size_t *a,
     i++;
     colons++;
   }
-  if (colons < 3) return 0;
-  while (i < n && (l[i] == ' ' || l[i] == '\t')) i++;
+  if (colons < 3)
+    return 0;
+  while (i < n && (l[i] == ' ' || l[i] == '\t'))
+    i++;
   if (i < n && l[i] == '{') {
     size_t e = n;
-    while (e > i && (l[e - 1] == ' ' || l[e - 1] == '\t')) e--;
+    while (e > i && (l[e - 1] == ' ' || l[e - 1] == '\t'))
+      e--;
     if (e >= i + 2 && l[e - 1] == '}' && dot_all(l, i + 1, e - 1)) {
-      if (braced) *braced = 1;
-      if (a) *a = i + 1;
-      if (b) *b = e - 1;
+      if (braced)
+        *braced = 1;
+      if (a)
+        *a = i + 1;
+      if (b)
+        *b = e - 1;
       return 1;
     }
     return 0;
@@ -169,11 +184,16 @@ static int match_div_open(const char *l, size_t n, int *braced, size_t *a,
       w++;
     }
     size_t t = w;
-    while (t < n && (l[t] == ' ' || l[t] == '\t')) t++;
-    if (t != n) return 0;
-    if (braced) *braced = 0;
-    if (a) *a = i;
-    if (b) *b = w;
+    while (t < n && (l[t] == ' ' || l[t] == '\t'))
+      t++;
+    if (t != n)
+      return 0;
+    if (braced)
+      *braced = 0;
+    if (a)
+      *a = i;
+    if (b)
+      *b = w;
     return 1;
   }
   return 0;
@@ -187,8 +207,10 @@ static int match_div_close(const char *l, size_t n) {
     i++;
     colons++;
   }
-  if (colons < 3) return 0;
-  while (i < n && (l[i] == ' ' || l[i] == '\t')) i++;
+  if (colons < 3)
+    return 0;
+  while (i < n && (l[i] == ' ' || l[i] == '\t'))
+    i++;
   return i == n;
 }
 
@@ -197,12 +219,16 @@ static int match_div_close(const char *l, size_t n) {
 static int match_code_fence_open(const char *l, size_t n, size_t *run_at,
                                  size_t *run_len, size_t *rest_at) {
   size_t i = indent3(l, n);
-  if (i >= n || (l[i] != '`' && l[i] != '~')) return 0;
+  if (i >= n || (l[i] != '`' && l[i] != '~'))
+    return 0;
   char ch = l[i];
   size_t r = i;
-  while (r < n && l[r] == ch) r++;
-  if (r - i < 3) return 0;
-  if (!dot_all(l, r, n)) return 0;
+  while (r < n && l[r] == ch)
+    r++;
+  if (r - i < 3)
+    return 0;
+  if (!dot_all(l, r, n))
+    return 0;
   *run_at = i;
   *run_len = r - i;
   *rest_at = r;
@@ -218,7 +244,8 @@ static int match_quote_line(const char *l, size_t n) {
 /* `^ {0,3}> ?(?:⬆|\*\*❓|⚖)`. */
 static int match_annotation_start(const char *l, size_t n) {
   size_t i = indent3(l, n);
-  if (i >= n || l[i] != '>') return 0;
+  if (i >= n || l[i] != '>')
+    return 0;
   i++;
   for (int pass = 0; pass < 2; pass++) {
     size_t j = i;
@@ -238,10 +265,12 @@ static int match_annotation_start(const char *l, size_t n) {
   return 0;
 }
 
-/* `^ {0,3}>[ \t]?( {0,3}:{3,}[ \t]*(?:\{.*\}|[A-Za-z][A-Za-z0-9_-]*)[ \t]*)$`. */
+/* `^ {0,3}>[ \t]?( {0,3}:{3,}[ \t]*(?:\{.*\}|[A-Za-z][A-Za-z0-9_-]*)[ \t]*)$`.
+ */
 static int match_quoted_div_open(const char *l, size_t n) {
   size_t i = indent3(l, n);
-  if (i >= n || l[i] != '>') return 0;
+  if (i >= n || l[i] != '>')
+    return 0;
   i++;
   if (i < n && (l[i] == ' ' || l[i] == '\t') &&
       match_div_open(l + i + 1, n - i - 1, NULL, NULL, NULL)) {
@@ -250,7 +279,8 @@ static int match_quoted_div_open(const char *l, size_t n) {
   return match_div_open(l + i, n - i, NULL, NULL, NULL);
 }
 
-/* ---- attributes ----------------------------------------------------------- */
+/* ---- attributes -----------------------------------------------------------
+ */
 
 typedef struct {
   SomStrList classes;
@@ -268,7 +298,8 @@ static void attributes_init(Attributes *a) {
 
 /* `[^\s.#}="']`. */
 static size_t token_char(const char *s, size_t i, size_t n) {
-  if (ws_len(s, i, n) > 0) return 0;
+  if (ws_len(s, i, n) > 0)
+    return 0;
   char c = s[i];
   if (c == '.' || c == '#' || c == '}' || c == '=' || c == '"' || c == '\'') {
     return 0;
@@ -299,7 +330,8 @@ static void parse_attributes(const char *s, size_t a, size_t b,
     char c = s[p];
     if (c == '.' || c == '#') {
       size_t q = p + 1;
-      while (q < b && token_char(s, q, b)) q++;
+      while (q < b && token_char(s, q, b))
+        q++;
       if (q > p + 1) {
         if (c == '.') {
           som_strlist_push(&out->classes, som_strdup_n(s + p + 1, q - p - 1));
@@ -323,16 +355,17 @@ static void parse_attributes(const char *s, size_t a, size_t b,
         size_t e = v; /* the value's end, v when none matches */
         if (v < b && (s[v] == '"' || s[v] == '\'')) {
           const char *close = memchr(s + v + 1, s[v], b - v - 1);
-          if (close != NULL) e = (size_t)(close - s) + 1;
+          if (close != NULL)
+            e = (size_t)(close - s) + 1;
         }
         if (e == v) {
-          while (e < b && ws_len(s, e, b) == 0 && s[e] != '}') e++;
+          while (e < b && ws_len(s, e, b) == 0 && s[e] != '}')
+            e++;
         }
         if (e > v) {
           size_t va = v, vb = e;
-          if (vb - va >= 2 &&
-              ((s[va] == '"' && s[vb - 1] == '"') ||
-               (s[va] == '\'' && s[vb - 1] == '\''))) {
+          if (vb - va >= 2 && ((s[va] == '"' && s[vb - 1] == '"') ||
+                               (s[va] == '\'' && s[vb - 1] == '\''))) {
             va++;
             vb--;
           }
@@ -349,7 +382,8 @@ static void parse_attributes(const char *s, size_t a, size_t b,
   }
 }
 
-/* ---- the scanner ---------------------------------------------------------- */
+/* ---- the scanner ----------------------------------------------------------
+ */
 
 typedef struct {
   size_t start;
@@ -388,8 +422,8 @@ static void find(Scanner *sc, SpecNotationFindingCode code, size_t offset,
                  char *message) {
   if (sc->findings_len == sc->findings_cap) {
     sc->findings_cap = sc->findings_cap ? sc->findings_cap * 2 : 8;
-    sc->findings = realloc(sc->findings,
-                           sc->findings_cap * sizeof(SpecNotationFinding));
+    sc->findings =
+        realloc(sc->findings, sc->findings_cap * sizeof(SpecNotationFinding));
   }
   SpecNotationFinding *f = &sc->findings[sc->findings_len++];
   f->code = code;
@@ -402,19 +436,17 @@ static void find(Scanner *sc, SpecNotationFindingCode code, size_t offset,
 static void add_element(Scanner *sc, SpecNotationElement *e) {
   if (sc->elements_len == sc->elements_cap) {
     sc->elements_cap = sc->elements_cap ? sc->elements_cap * 2 : 8;
-    sc->elements = realloc(sc->elements,
-                           sc->elements_cap * sizeof(SpecNotationElement *));
+    sc->elements =
+        realloc(sc->elements, sc->elements_cap * sizeof(SpecNotationElement *));
   }
   sc->elements[sc->elements_len++] = e;
 }
 
 /* A new element, taking the attributes' strings. */
-static SpecNotationElement *new_element(SpecNotationElementType type,
-                                        Attributes *a, char *shape,
-                                        size_t start, size_t end,
-                                        size_t content_start,
-                                        size_t content_end, int line,
-                                        int end_line, int closed) {
+static SpecNotationElement *
+new_element(SpecNotationElementType type, Attributes *a, char *shape,
+            size_t start, size_t end, size_t content_start, size_t content_end,
+            int line, int end_line, int closed) {
   SpecNotationElement *e = calloc(1, sizeof(SpecNotationElement));
   e->type = type;
   e->classes = a->classes;
@@ -437,9 +469,8 @@ static void add_div(Scanner *sc, OpenDiv *d, size_t end, size_t content_end,
                     int closed) {
   size_t content_start =
       d->content_start > content_end ? content_end : d->content_start;
-  add_element(sc, new_element(SPEC_NOTATION_DIV, &d->attributes, NULL,
-                              d->start, end, content_start, content_end,
-                              d->line,
+  add_element(sc, new_element(SPEC_NOTATION_DIV, &d->attributes, NULL, d->start,
+                              end, content_start, content_end, d->line,
                               line_of(sc, end > d->start ? end - 1 : d->start),
                               closed));
 }
@@ -459,9 +490,10 @@ static void blocks(Scanner *sc) {
   int has_region = 0;
   size_t region_start = 0, region_end = 0;
 
-#define END_REGION()                                                          \
+#define END_REGION()                                                           \
   do {                                                                         \
-    if (has_region) inline_region(sc, region_start, region_end);               \
+    if (has_region)                                                            \
+      inline_region(sc, region_start, region_end);                             \
     has_region = 0;                                                            \
   } while (0)
 
@@ -476,7 +508,8 @@ static void blocks(Scanner *sc) {
       size_t t = 0, units = 0;
       for (;;) {
         size_t w = t < len ? ws_len(line, t, len) : 0;
-        if (w == 0) break;
+        if (w == 0)
+          break;
         t += w;
         units++;
       }
@@ -495,7 +528,8 @@ static void blocks(Scanner *sc) {
           }
           k += w;
         }
-        if (rest_blank) in_fence = 0;
+        if (rest_blank)
+          in_fence = 0;
       }
       continue;
     }
@@ -588,14 +622,13 @@ static void blocks(Scanner *sc) {
 
 /* --- inline --- */
 
-static const char *const kMarkOpeners[5] = {"{++", "{--", "{~~", "{==",
-                                            "{>>"};
-static const char *const kMarkClosers[5] = {"++}", "--}", "~~}", "==}",
-                                            "<<}"};
+static const char *const kMarkOpeners[5] = {"{++", "{--", "{~~", "{==", "{>>"};
+static const char *const kMarkClosers[5] = {"++}", "--}", "~~}", "==}", "<<}"};
 
 static int mark_opener_at(const char *s, size_t i, size_t n) {
   for (int k = 0; k < 5; k++) {
-    if (starts_with(s, i, n, kMarkOpeners[k])) return k;
+    if (starts_with(s, i, n, kMarkOpeners[k]))
+      return k;
   }
   return -1;
 }
@@ -610,8 +643,10 @@ static long closing_backticks(const char *s, size_t from, size_t end,
   while (i < end) {
     if (s[i] == '`') {
       size_t m = 0;
-      while (i + m < end && s[i + m] == '`') m++;
-      if (m == n) return (long)i;
+      while (i + m < end && s[i + m] == '`')
+        m++;
+      if (m == n)
+        return (long)i;
       i += m;
     } else {
       i++;
@@ -625,7 +660,8 @@ static long closing_brace(const char *s, size_t from, size_t end) {
   for (size_t i = from; i < end; i++) {
     char c = s[i];
     if (quote != 0) {
-      if (c == quote) quote = 0;
+      if (c == quote)
+        quote = 0;
     } else if (c == '"' || c == '\'') {
       quote = c;
     } else if (c == '}') {
@@ -650,7 +686,8 @@ static long closing_parenthesis(const char *s, size_t from, size_t end,
     if (c == '(') {
       depth++;
     } else if (c == ')') {
-      if (depth == 0) return (long)i;
+      if (depth == 0)
+        return (long)i;
       depth--;
     }
     i++;
@@ -674,7 +711,8 @@ static void inline_region(Scanner *sc, size_t start, size_t end) {
     }
     if (c == '`') {
       size_t k = 0;
-      while (i + k < end && text[i + k] == '`') k++;
+      while (i + k < end && text[i + k] == '`')
+        k++;
       long close = closing_backticks(text, i + k, end, k);
       if (close >= 0) {
         literal[i] = (size_t)close + k;
@@ -737,10 +775,10 @@ static void inline_region(Scanner *sc, size_t start, size_t end) {
         } else {
           Attributes a;
           parse_attributes(text, i + 2, (size_t)close, &a);
-          SpecNotationElement *span = new_element(
-              SPEC_NOTATION_SPAN, &a, NULL, open_at, (size_t)close + 1,
-              open_at + 1, i, line_of(sc, open_at), line_of(sc, (size_t)close),
-              1);
+          SpecNotationElement *span =
+              new_element(SPEC_NOTATION_SPAN, &a, NULL, open_at,
+                          (size_t)close + 1, open_at + 1, i,
+                          line_of(sc, open_at), line_of(sc, (size_t)close), 1);
           if (spans_len == spans_cap) {
             spans_cap = spans_cap ? spans_cap * 2 : 8;
             spans = realloc(spans, spans_cap * sizeof(*spans));
@@ -813,13 +851,15 @@ static void kind_findings(Scanner *sc) {
   size_t count = sc->elements_len;
   for (size_t k = 0; k < count; k++) {
     const SpecNotationElement *e = sc->elements[k];
-    if (e->type == SPEC_NOTATION_CITATION) continue;
+    if (e->type == SPEC_NOTATION_CITATION)
+      continue;
     if (e->type == SPEC_NOTATION_DIV && e->kind != NULL &&
         strcmp(e->kind, "rejected") == 0) {
       find(sc, SPEC_NOTATION_REJECTED_BLOCK, e->start,
            som_strdup("a rejected block waits for its resolution"));
     }
-    if (!sc->tom_specs) continue;
+    if (!sc->tom_specs)
+      continue;
     if (e->kind == NULL) {
       if (e->type == SPEC_NOTATION_DIV) {
         find(sc, SPEC_NOTATION_DIV_WITHOUT_KIND, e->start,
@@ -845,9 +885,12 @@ typedef struct {
 
 static int element_cmp(const void *pa, const void *pb) {
   const ElementSlot *a = pa, *b = pb;
-  if (a->e->start != b->e->start) return a->e->start < b->e->start ? -1 : 1;
-  if (a->e->end != b->e->end) return a->e->end > b->e->end ? -1 : 1;
-  if (a->e->type != b->e->type) return (int)a->e->type - (int)b->e->type;
+  if (a->e->start != b->e->start)
+    return a->e->start < b->e->start ? -1 : 1;
+  if (a->e->end != b->e->end)
+    return a->e->end > b->e->end ? -1 : 1;
+  if (a->e->type != b->e->type)
+    return (int)a->e->type - (int)b->e->type;
   return a->index < b->index ? -1 : (a->index > b->index ? 1 : 0);
 }
 
@@ -858,27 +901,30 @@ typedef struct {
 
 static int finding_cmp(const void *pa, const void *pb) {
   const FindingSlot *a = pa, *b = pb;
-  if (a->f.offset != b->f.offset) return a->f.offset < b->f.offset ? -1 : 1;
-  if (a->f.code != b->f.code) return (int)a->f.code - (int)b->f.code;
+  if (a->f.offset != b->f.offset)
+    return a->f.offset < b->f.offset ? -1 : 1;
+  if (a->f.code != b->f.code)
+    return (int)a->f.code - (int)b->f.code;
   return a->index < b->index ? -1 : (a->index > b->index ? 1 : 0);
 }
 
 static void push_child(SpecNotationElement *parent, SpecNotationElement *e) {
   if (parent->children_len == parent->children_cap) {
     parent->children_cap = parent->children_cap ? parent->children_cap * 2 : 4;
-    parent->children =
-        realloc(parent->children,
-                parent->children_cap * sizeof(SpecNotationElement *));
+    parent->children = realloc(
+        parent->children, parent->children_cap * sizeof(SpecNotationElement *));
   }
   parent->children[parent->children_len++] = e;
 }
 
-/* ---- public --------------------------------------------------------------- */
+/* ---- public ---------------------------------------------------------------
+ */
 
 void spec_scan_notation(const char *text, int tom_specs,
                         SpecNotationScan *out) {
   memset(out, 0, sizeof(*out));
-  if (text == NULL) text = "";
+  if (text == NULL)
+    text = "";
   Scanner sc;
   memset(&sc, 0, sizeof(sc));
   sc.text = text;
@@ -887,7 +933,8 @@ void spec_scan_notation(const char *text, int tom_specs,
 
   size_t lines = 1;
   for (size_t i = 0; i < sc.n; i++) {
-    if (text[i] == '\n') lines++;
+    if (text[i] == '\n')
+      lines++;
   }
   sc.line_starts = malloc(lines * sizeof(size_t));
   sc.line_lens = malloc(lines * sizeof(size_t));
@@ -905,13 +952,15 @@ void spec_scan_notation(const char *text, int tom_specs,
   blocks(&sc);
   kind_findings(&sc);
 
-  /* UTF-16 offsets: units[i] is the count of UTF-16 code units before byte i. */
+  /* UTF-16 offsets: units[i] is the count of UTF-16 code units before byte i.
+   */
   size_t *units = malloc((sc.n + 1) * sizeof(size_t));
   size_t u = 0;
   for (size_t i = 0; i < sc.n; i++) {
     units[i] = u;
     unsigned char c = (unsigned char)text[i];
-    if ((c & 0xC0) == 0x80) continue; /* continuation byte */
+    if ((c & 0xC0) == 0x80)
+      continue; /* continuation byte */
     u += c >= 0xF0 ? 2 : 1;
   }
   units[sc.n] = u;
@@ -962,7 +1011,8 @@ void spec_scan_notation(const char *text, int tom_specs,
     qsort(fs, sc.findings_len, sizeof(FindingSlot), finding_cmp);
   }
   out->findings = sc.findings; /* reuse the storage, now in order */
-  for (size_t k = 0; k < sc.findings_len; k++) out->findings[k] = fs[k].f;
+  for (size_t k = 0; k < sc.findings_len; k++)
+    out->findings[k] = fs[k].f;
   out->findings_len = sc.findings_len;
   free(fs);
 
@@ -974,8 +1024,10 @@ void spec_scan_notation(const char *text, int tom_specs,
 }
 
 static void element_free(SpecNotationElement *e) {
-  if (e == NULL) return;
-  for (size_t i = 0; i < e->children_len; i++) element_free(e->children[i]);
+  if (e == NULL)
+    return;
+  for (size_t i = 0; i < e->children_len; i++)
+    element_free(e->children[i]);
   free(e->children);
   free(e->kind);
   som_strlist_free(&e->classes);
@@ -987,7 +1039,8 @@ static void element_free(SpecNotationElement *e) {
 }
 
 void spec_notation_scan_free(SpecNotationScan *scan) {
-  if (scan == NULL) return;
+  if (scan == NULL)
+    return;
   for (size_t i = 0; i < scan->elements_len; i++) {
     element_free(scan->elements[i]);
   }
@@ -1002,7 +1055,8 @@ void spec_notation_scan_free(SpecNotationScan *scan) {
 
 int spec_notation_scan_has_errors(const SpecNotationScan *scan) {
   for (size_t i = 0; i < scan->findings_len; i++) {
-    if (scan->findings[i].code != SPEC_NOTATION_UNKNOWN_KIND) return 1;
+    if (scan->findings[i].code != SPEC_NOTATION_UNKNOWN_KIND)
+      return 1;
   }
   return 0;
 }
@@ -1031,13 +1085,15 @@ const SpecNotationElement **spec_notation_scan_all(const SpecNotationScan *scan,
       (const SpecNotationElement *const *)scan->elements;
   size_t total = count_all(roots, scan->elements_len);
   *out_len = 0;
-  if (total == 0) return NULL;
+  if (total == 0)
+    return NULL;
   const SpecNotationElement **out = malloc(total * sizeof(*out));
   collect(roots, scan->elements_len, out, out_len);
   return out;
 }
 
-/* ---- JSON ----------------------------------------------------------------- */
+/* ---- JSON -----------------------------------------------------------------
+ */
 
 static void put_str(SomBuf *b, const char *s) {
   if (s == NULL) {
@@ -1063,14 +1119,16 @@ static void element_json(SomBuf *b, const SpecNotationElement *e,
   put_str(b, e->kind);
   som_buf_puts(b, ",\"classes\":[");
   for (size_t i = 0; i < e->classes.len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     put_str(b, e->classes.items[i]);
   }
   som_buf_puts(b, "],\"id\":");
   put_str(b, e->id);
   som_buf_puts(b, ",\"attributes\":{");
   for (size_t i = 0; i < e->attr_keys.len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     put_str(b, e->attr_keys.items[i]);
     som_buf_putc(b, ':');
     put_str(b, e->attr_values.items[i]);
@@ -1092,7 +1150,8 @@ static void element_json(SomBuf *b, const SpecNotationElement *e,
   put_range(b, text, e->content_start, e->content_end);
   som_buf_puts(b, ",\"children\":[");
   for (size_t i = 0; i < e->children_len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     element_json(b, e->children[i], text);
   }
   som_buf_puts(b, "]}");
@@ -1128,7 +1187,8 @@ char *spec_notation_scan_elements_json(const SpecNotationScan *scan) {
   som_buf_init(&b);
   som_buf_putc(&b, '[');
   for (size_t i = 0; i < scan->elements_len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     element_json(&b, scan->elements[i], scan->text);
   }
   som_buf_putc(&b, ']');
@@ -1140,7 +1200,8 @@ char *spec_notation_scan_findings_json(const SpecNotationScan *scan) {
   som_buf_init(&b);
   som_buf_putc(&b, '[');
   for (size_t i = 0; i < scan->findings_len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     finding_json(&b, &scan->findings[i]);
   }
   som_buf_putc(&b, ']');

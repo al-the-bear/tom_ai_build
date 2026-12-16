@@ -31,26 +31,27 @@
 
 static int g_failures = 0;
 
-#define CHECK(cond, msg)                                                    \
-  do {                                                                      \
-    if (!(cond)) {                                                          \
-      fprintf(stderr, "FAIL: %s (%s:%d)\n", (msg), __FILE__, __LINE__);     \
-      g_failures++;                                                         \
-    }                                                                       \
+#define CHECK(cond, msg)                                                       \
+  do {                                                                         \
+    if (!(cond)) {                                                             \
+      fprintf(stderr, "FAIL: %s (%s:%d)\n", (msg), __FILE__, __LINE__);        \
+      g_failures++;                                                            \
+    }                                                                          \
   } while (0)
 
-#define CHECK_STR(got, want, msg)                                           \
-  do {                                                                      \
-    const char *g_ = (got);                                                 \
-    const char *w_ = (want);                                                \
-    if (g_ == NULL || strcmp(g_, w_) != 0) {                                \
-      fprintf(stderr, "FAIL: %s: got \"%s\" want \"%s\" (%s:%d)\n", (msg),  \
-              g_ != NULL ? g_ : "(null)", w_, __FILE__, __LINE__);          \
-      g_failures++;                                                         \
-    }                                                                       \
+#define CHECK_STR(got, want, msg)                                              \
+  do {                                                                         \
+    const char *g_ = (got);                                                    \
+    const char *w_ = (want);                                                   \
+    if (g_ == NULL || strcmp(g_, w_) != 0) {                                   \
+      fprintf(stderr, "FAIL: %s: got \"%s\" want \"%s\" (%s:%d)\n", (msg),     \
+              g_ != NULL ? g_ : "(null)", w_, __FILE__, __LINE__);             \
+      g_failures++;                                                            \
+    }                                                                          \
   } while (0)
 
-/* (a) add_content appends + sets the nested content leaf, readable generically. */
+/* (a) add_content appends + sets the nested content leaf, readable generically.
+ */
 static void test_add_content_sets_leaf(void) {
   SpecDocument doc;
   spec_document_init(&doc);
@@ -66,7 +67,8 @@ static void test_add_content_sets_leaf(void) {
   CHECK_STR(som_list_item_path_at(&list, 0), item,
             "returned handle equals the appended item path");
 
-  /* The content lands at the nested <item>/content leaf, visible generically. */
+  /* The content lands at the nested <item>/content leaf, visible generically.
+   */
   char leaf[256];
   snprintf(leaf, sizeof(leaf), "%s/content", item);
   CHECK_STR(spec_document_content(&doc, leaf), "hello world",
@@ -122,7 +124,8 @@ static void test_add_content_on_date_override(void) {
   spec_document_free(&doc);
 }
 
-/* (d) contents yields every item's content in order; (e) "" for a missing leaf. */
+/* (d) contents yields every item's content in order; (e) "" for a missing leaf.
+ */
 static void test_contents_ordered_and_missing(void) {
   SpecDocument doc;
   spec_document_init(&doc);
@@ -161,8 +164,8 @@ static void test_add_content_with_id(void) {
   char *item = NULL;
   SpecSectionIdError err;
   spec_section_id_error_init(&err);
-  int ok = som_list_add_content_with_id(&list, "alpha", "TASK-ALPHA", &item,
-                                        &err);
+  int ok =
+      som_list_add_content_with_id(&list, "alpha", "TASK-ALPHA", &item, &err);
   CHECK(ok == 1, "explicit id add succeeds");
   CHECK(err.kind == SPEC_SECTION_ID_OK, "no error on success");
   CHECK_STR(item, "tasks-1", "first item path");

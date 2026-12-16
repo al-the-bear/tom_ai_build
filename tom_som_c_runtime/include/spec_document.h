@@ -1,5 +1,5 @@
-/* spec_document — a sparse, live instance of a TomSpecs document, a faithful port
- * of the Rust `spec_document.rs`.
+/* spec_document — a sparse, live instance of a TomSpecs document, a faithful
+ * port of the Rust `spec_document.rs`.
  *
  * The structure is defined by the SpecModel class graph; this holds only the
  * values actually set, keyed by the globally-unique section-ID path. Nothing is
@@ -13,7 +13,8 @@
  *
  * List item paths are `<listPath>-<seq>` where seq is a per-list monotonic
  * counter that never reuses a number. Every store is kept byte-sorted by key so
- * iteration order matches the Rust BTreeMap (the byte-stable codecs rely on it).
+ * iteration order matches the Rust BTreeMap (the byte-stable codecs rely on
+ * it).
  *
  * Ownership: a document owns its whole store contents; free with
  * `spec_document_free`. A `DocumentJson` likewise owns its contents
@@ -50,9 +51,11 @@ typedef struct {
   DocListEntry *lists;
   size_t lists_len;
   size_t lists_cap;
-  SomMap headlines; /* path → stored headline (YRD3) */
-  SomMap code_specs; /* path → stored codeSpec, comma-joined code locations (codespecs_mapping.md §9.2) */
-  SomMap units;      /* path → stored generation units, comma-joined unit ids (SOM §11.2) */
+  SomMap headlines;  /* path → stored headline (YRD3) */
+  SomMap code_specs; /* path → stored codeSpec, comma-joined code locations
+                        (codespecs_mapping.md §9.2) */
+  SomMap units; /* path → stored generation units, comma-joined unit ids (SOM
+                   §11.2) */
 } DocumentJson;
 
 void document_json_init(DocumentJson *d);
@@ -90,22 +93,24 @@ typedef struct {
   DocListItems *list_items;
   size_t list_items_len;
   size_t list_items_cap;
-  SomMap list_seq;         /* list path → decimal seq counter */
-  SomMap item_section_id;  /* item path → assigned section id (criteria 3–6) */
-  SomMap headline;         /* path → stored headline (YRD3), sparse */
-  SomMap code_spec;        /* path → stored codeSpec (codespecs_mapping.md §9.2), sparse like headline;
-                            * the comma-joined list of CodeSpecs code locations */
-  SomMap units;            /* path → stored generation units (SOM §11.2), sparse like
-                            * code_spec: the comma-joined list of generation-unit ids
-                            * that take the section and its subtree; unset means the
-                            * default (every unit with a mapping for its area) */
-  char *model_version;     /* owned; the authoring object-model version
-                            * (major.minor) this document was loaded from, "" for
-                            * a brand-new / unstamped document. Retained by
-                            * `spec_document_from_yaml` so a consumer need not
-                            * thread `decoded.model_version` to the typed facade
-                            * by hand; the generated `<root>_load_yaml` /
-                            * `<root>_load_file` functions apply it automatically. */
+  SomMap list_seq;        /* list path → decimal seq counter */
+  SomMap item_section_id; /* item path → assigned section id (criteria 3–6) */
+  SomMap headline;        /* path → stored headline (YRD3), sparse */
+  SomMap code_spec;       /* path → stored codeSpec (codespecs_mapping.md §9.2),
+                           * sparse like headline; the comma-joined list of CodeSpecs
+                           * code locations */
+  SomMap units; /* path → stored generation units (SOM §11.2), sparse like
+                 * code_spec: the comma-joined list of generation-unit ids
+                 * that take the section and its subtree; unset means the
+                 * default (every unit with a mapping for its area) */
+  char
+      *model_version;          /* owned; the authoring object-model version
+                                * (major.minor) this document was loaded from, "" for
+                                * a brand-new / unstamped document. Retained by
+                                * `spec_document_from_yaml` so a consumer need not
+                                * thread `decoded.model_version` to the typed facade
+                                * by hand; the generated `<root>_load_yaml` /
+                                * `<root>_load_file` functions apply it automatically. */
   SpecValueIndex *value_index; /* owned cache, NULL until the first
                                 * `spec_document_has_values_under`; every key
                                 * of the five value stores plus every prefix of
@@ -123,16 +128,17 @@ void spec_document_free(SpecDocument *d);
  * (SOM §21). Returns an owned heap document (free with `spec_document_free` +
  * `free`); on a format error returns NULL and, when `err` is non-NULL, writes
  * an owned message. */
-SpecDocument *spec_document_from_yaml(const char *yaml,
-                                      const SomMetaTree *tree, char **err);
+SpecDocument *spec_document_from_yaml(const char *yaml, const SomMetaTree *tree,
+                                      char **err);
 /* Loads a `*.tomspecs.yaml` document from the file at `path` — the file
  * companion to `spec_document_from_yaml` the generated `<root>_load_file`
  * functions delegate to. Returns NULL (writing `*err`) when the file cannot
  * be read or fails to decode. */
-SpecDocument *spec_document_from_file(const char *path,
-                                      const SomMetaTree *tree, char **err);
+SpecDocument *spec_document_from_file(const char *path, const SomMetaTree *tree,
+                                      char **err);
 
-/* content: returns the value at `path` or NULL; set with empty value to clear. */
+/* content: returns the value at `path` or NULL; set with empty value to clear.
+ */
 const char *spec_document_content(const SpecDocument *d, const char *path);
 void spec_document_set_content(SpecDocument *d, const char *path,
                                const char *value);
@@ -168,14 +174,15 @@ const char *spec_document_item_section_id(const SpecDocument *d,
                                           const char *item_path);
 /* Overrides the section id of the live list item at `item_path`. Assigning the
  * current id is a no-op. On collision writes `*err` (COLLISION) and returns 0;
- * if `item_path` is not a live item writes `*err` (NOT_LIVE_ITEM) and returns 0.
- * Returns 1 on success. `err` may be NULL. */
+ * if `item_path` is not a live item writes `*err` (NOT_LIVE_ITEM) and returns
+ * 0. Returns 1 on success. `err` may be NULL. */
 int spec_document_set_item_section_id(SpecDocument *d, const char *item_path,
                                       const char *id, SpecSectionIdError *err);
 /* Writes the section ids currently assigned within `list_path` in item order
  * (items without an id are skipped) into `out` (initialised by callee). */
 void spec_document_list_item_section_ids(const SpecDocument *d,
-                                         const char *list_path, SomStrList *out);
+                                         const char *list_path,
+                                         SomStrList *out);
 
 /* headlines (YRD3): the stored per-section headline at `path`, or NULL when
  * unset. Set with an empty value to clear. */
@@ -186,9 +193,10 @@ void spec_document_set_headline(SpecDocument *d, const char *path,
  * (initialised by callee). */
 void spec_document_headline_paths(const SpecDocument *d, SomStrList *out);
 
-/* codeSpec (codespecs_mapping.md §9.2): the stored per-section forward DocSpecs→CodeSpecs link at
- * `path` (the comma-joined list of code locations), or NULL when unset. Set
- * with an empty value to clear. Sparse like the headline. */
+/* codeSpec (codespecs_mapping.md §9.2): the stored per-section forward
+ * DocSpecs→CodeSpecs link at `path` (the comma-joined list of code locations),
+ * or NULL when unset. Set with an empty value to clear. Sparse like the
+ * headline. */
 const char *spec_document_code_spec(const SpecDocument *d, const char *path);
 void spec_document_set_code_spec(SpecDocument *d, const char *path,
                                  const char *value);
@@ -207,16 +215,16 @@ void spec_document_set_units(SpecDocument *d, const char *path,
 void spec_document_units_paths(const SpecDocument *d, SomStrList *out);
 
 int spec_document_is_empty(const SpecDocument *d);
-/* Returns 1 iff a key of the content, form, list, headline, codeSpec or units store
- * equals `prefix` or continues it after a '/' or a '-'. Answered by one lookup
- * in a prefix index built on the first call and dropped by every mutator, so
- * a caller asking once per model node stays linear. */
+/* Returns 1 iff a key of the content, form, list, headline, codeSpec or units
+ * store equals `prefix` or continues it after a '/' or a '-'. Answered by one
+ * lookup in a prefix index built on the first call and dropped by every
+ * mutator, so a caller asking once per model node stays linear. */
 int spec_document_has_values_under(const SpecDocument *d, const char *prefix);
 
 /* Removes every value at `prefix` and beneath it — content, form entries, list
  * items (with their nested values, assigned section ids and sequence counters),
- * stored headlines, stored codeSpecs and stored units — returning the subtree to the
- * untouched "empty = no value" state (D4).
+ * stored headlines, stored codeSpecs and stored units — returning the subtree
+ * to the untouched "empty = no value" state (D4).
  *
  * "Beneath" is the same containment `spec_document_has_values_under` tests:
  * `key == prefix`, or `key` starts with `prefix/` (a nested member) or
@@ -276,11 +284,11 @@ const char *spec_list_move_error_name(SpecListMoveErrorKind kind);
  * them — the order `spec_rekey_path` matches old paths in. Owns everything;
  * release with `spec_list_item_move_free`. */
 typedef struct {
-  char *path;               /* the moved item's path after the move, owned */
-  SomStrList renamed_from;  /* every item path the move changed (old) … */
-  SomStrList renamed_to;    /* … and its new path, index for index */
-  SomStrList pinned_paths;  /* items (by new path) that were anonymous … */
-  SomStrList pinned_ids;    /* … and now store the id they had by position */
+  char *path;              /* the moved item's path after the move, owned */
+  SomStrList renamed_from; /* every item path the move changed (old) … */
+  SomStrList renamed_to;   /* … and its new path, index for index */
+  SomStrList pinned_paths; /* items (by new path) that were anonymous … */
+  SomStrList pinned_ids;   /* … and now store the id they had by position */
 } SpecListItemMove;
 
 void spec_list_item_move_init(SpecListItemMove *m);
@@ -293,8 +301,8 @@ void spec_list_item_move_free(SpecListItemMove *m);
  * A path is a position, the section id is the identity. Every affected list
  * is renumbered to `<list>-1 … <list>-n` in its new order (its seq becomes n;
  * a list left empty is dropped), and every value under each item — content,
- * forms, nested lists, headline, codeSpec, units, stored id — travels with it. An
- * anonymous item whose positional id (`spec_effective_list_item_section_id`)
+ * forms, nested lists, headline, codeSpec, units, stored id — travels with it.
+ * An anonymous item whose positional id (`spec_effective_list_item_section_id`)
  * would change has its old id stored, so its identity survives the
  * renumbering; the moved item itself is not pinned when it crosses lists (it
  * takes the destination's positional id). A caller holding anything else

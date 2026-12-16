@@ -42,8 +42,9 @@ std::string typedValue(const std::string& raw, const FormFieldSpec& spec) {
   return raw;
 }
 
-const SpecAnnotation* annotationNamed(
-    const std::vector<SpecAnnotation>& annotations, const std::string& name) {
+const SpecAnnotation*
+annotationNamed(const std::vector<SpecAnnotation>& annotations,
+                const std::string& name) {
   for (const SpecAnnotation& a : annotations) {
     if (a.name == name) {
       return &a;
@@ -77,18 +78,22 @@ std::set<std::string> documentSectionPaths(const SpecDocument& doc) {
       from = slash + 1;
     }
   };
-  for (const std::string& p : doc.contentPaths()) addPrefixes(p);
-  for (const std::string& p : doc.formPaths()) addPrefixes(p);
-  for (const std::string& p : doc.listPaths()) addPrefixes(p);
-  for (const std::string& p : doc.headlinePaths()) addPrefixes(p);
+  for (const std::string& p : doc.contentPaths())
+    addPrefixes(p);
+  for (const std::string& p : doc.formPaths())
+    addPrefixes(p);
+  for (const std::string& p : doc.listPaths())
+    addPrefixes(p);
+  for (const std::string& p : doc.headlinePaths())
+    addPrefixes(p);
   return paths;
 }
 
 /* Instance-tier `@OneOf`/`@Case` check (csmb6): for every `@OneOf` container
    instance present in `doc`, verify the populated case subsections match the
    chosen discriminator value. */
-std::vector<SpecValidationError> validateOneOfInstances(
-    const SpecReflection& refl, const SpecDocument& doc) {
+std::vector<SpecValidationError>
+validateOneOfInstances(const SpecReflection& refl, const SpecDocument& doc) {
   std::vector<SpecValidationError> errors;
 
   for (const std::string& path : documentSectionPaths(doc)) {
@@ -125,13 +130,13 @@ std::vector<SpecValidationError> validateOneOfInstances(
       }
     }
     if (formHolder == nullptr) {
-      continue;  // static tier flagged the mismatch
+      continue; // static tier flagged the mismatch
     }
     // The discriminator is an enum: under review it reads as its old value.
     std::string chosen = somTypedReading(doc.formField(
         path + "/" + SpecReflection::fieldSegment(*formHolder), discriminator));
     if (chosen.empty()) {
-      continue;  // no case chosen yet
+      continue; // no case chosen yet
     }
 
     // Inspect each case-bound subsection: present + not-selected → mismatch.
@@ -148,7 +153,7 @@ std::vector<SpecValidationError> validateOneOfInstances(
         }
       }
       if (caseConstants.empty()) {
-        continue;  // common subsection — always allowed
+        continue; // common subsection — always allowed
       }
       std::string childPath = path + "/" + SpecReflection::fieldSegment(f);
       if (!doc.hasValuesUnder(childPath)) {
@@ -159,21 +164,23 @@ std::vector<SpecValidationError> validateOneOfInstances(
       } else {
         std::string cases;
         for (const std::string& c : caseConstants) {
-          if (!cases.empty()) cases += ", ";
+          if (!cases.empty())
+            cases += ", ";
           cases += c;
         }
         errors.push_back({childPath, kSpecValidationCodeOneOfCaseMismatch,
                           "subsection \"" + f.name +
                               "\" is present but the chosen " + discriminator +
-                              "=\"" + chosen + "\" does not select it (cases: " +
-                              cases + ")"});
+                              "=\"" + chosen +
+                              "\" does not select it (cases: " + cases + ")"});
       }
     }
     if (presentForChosen.size() > 1) {
       std::sort(presentForChosen.begin(), presentForChosen.end());
       std::string joined;
       for (const std::string& n : presentForChosen) {
-        if (!joined.empty()) joined += ", ";
+        if (!joined.empty())
+          joined += ", ";
         joined += n;
       }
       errors.push_back({path, kSpecValidationCodeOneOfCaseMismatch,
@@ -194,9 +201,9 @@ struct FormInstance {
   const SpecField* field;
 };
 
-/* The section id part of a registry key written `<SECTIONID>.<slot>`. A key with
-   no dot is malformed — the static tier reports it — and is treated whole here
-   so it simply fails to match any section id. */
+/* The section id part of a registry key written `<SECTIONID>.<slot>`. A key
+   with no dot is malformed — the static tier reports it — and is treated whole
+   here so it simply fails to match any section id. */
 std::string registrySectionId(const std::string& target) {
   std::size_t dot = target.find('.');
   return dot == std::string::npos || dot == 0 ? target : target.substr(0, dot);
@@ -219,10 +226,14 @@ std::set<std::string> registryScope(const SpecReflection& refl,
       rootTypes.insert(root->type);
     }
   };
-  for (const std::string& p : doc.contentPaths()) addRootOf(p);
-  for (const std::string& p : doc.formPaths()) addRootOf(p);
-  for (const std::string& p : doc.listPaths()) addRootOf(p);
-  for (const std::string& p : doc.headlinePaths()) addRootOf(p);
+  for (const std::string& p : doc.contentPaths())
+    addRootOf(p);
+  for (const std::string& p : doc.formPaths())
+    addRootOf(p);
+  for (const std::string& p : doc.listPaths())
+    addRootOf(p);
+  for (const std::string& p : doc.headlinePaths())
+    addRootOf(p);
 
   std::set<std::string> ids;
   for (const std::string& type : rootTypes) {
@@ -272,8 +283,9 @@ std::vector<FormInstance> resolvedForms(const SpecReflection& refl,
    reference. An empty value is not a dangling reference — it means "not filled
    in yet", the schema-completeness concern this validator leaves to its
    caller. */
-std::vector<SpecValidationError> validateReferenceInstances(
-    const SpecReflection& refl, const SpecDocument& doc) {
+std::vector<SpecValidationError>
+validateReferenceInstances(const SpecReflection& refl,
+                           const SpecDocument& doc) {
   std::vector<SpecValidationError> errors;
   const std::set<std::string> scope = registryScope(refl, doc);
 
@@ -287,7 +299,8 @@ std::vector<SpecValidationError> validateReferenceInstances(
       continue;
     }
     for (const FormFieldSpec& ff : form.field->formFields) {
-      std::string value = trimmed(typedValue(doc.formField(form.path, ff.name), ff));
+      std::string value =
+          trimmed(typedValue(doc.formField(form.path, ff.name), ff));
       if (value.empty()) {
         continue;
       }
@@ -332,7 +345,8 @@ std::vector<SpecValidationError> validateReferenceInstances(
       if (ff.refersTo.empty()) {
         continue;
       }
-      std::string value = trimmed(typedValue(doc.formField(form.path, ff.name), ff));
+      std::string value =
+          trimmed(typedValue(doc.formField(form.path, ff.name), ff));
       if (value.empty()) {
         continue;
       }
@@ -347,14 +361,17 @@ std::vector<SpecValidationError> validateReferenceInstances(
           std::string id = trimmed(comma == std::string::npos
                                        ? value.substr(mfrom)
                                        : value.substr(mfrom, comma - mfrom));
-          if (!id.empty()) ids.push_back(id);
-          if (comma == std::string::npos) break;
+          if (!id.empty())
+            ids.push_back(id);
+          if (comma == std::string::npos)
+            break;
           mfrom = comma + 1;
         }
         if (ids.size() > 1) {
           std::string joined;
           for (const std::string& id : ids) {
-            if (!joined.empty()) joined += ", ";
+            if (!joined.empty())
+              joined += ", ";
             joined += id;
           }
           errors.push_back({form.path, kSpecValidationCodeMultipleReferences,
@@ -400,7 +417,8 @@ std::vector<SpecValidationError> validateReferenceInstances(
           if (!resolves) {
             std::string targets;
             for (const std::string& t : ff.refersTo) {
-              if (!targets.empty()) targets += ", ";
+              if (!targets.empty())
+                targets += ", ";
               targets += t;
             }
             errors.push_back(
@@ -428,8 +446,9 @@ using ValuesByItem =
 /* Every `countOf` target read as a SpecPlaceFilter; unset when one is no
    filter or names entries the document's root cannot reach (`scope`), which
    makes the count undecidable. */
-std::optional<std::vector<SpecPlaceFilter>> countFilters(
-    const std::vector<std::string>& countOf, const std::set<std::string>& scope) {
+std::optional<std::vector<SpecPlaceFilter>>
+countFilters(const std::vector<std::string>& countOf,
+             const std::set<std::string>& scope) {
   std::vector<SpecPlaceFilter> out;
   for (const std::string& t : countOf) {
     std::optional<SpecPlaceFilter> f = SpecPlaceFilter::tryParseCount(t);
@@ -442,19 +461,21 @@ std::optional<std::vector<SpecPlaceFilter>> countFilters(
 }
 
 /* The entries one `countOf` filter selects beneath `owner` (a `./` filter),
-   beneath its parent (a `../` filter) or in the whole document. `X.f=a|b` counts the entries whose `f` holds one
-   of the alternatives. */
+   beneath its parent (a `../` filter) or in the whole document. `X.f=a|b`
+   counts the entries whose `f` holds one of the alternatives. */
 long long countFilterEntries(const SpecPlaceFilter& target,
                              const std::string& owner,
                              const EntriesById& entriesById,
                              const ValuesByItem& valuesByItem) {
   auto it = entriesById.find(target.sectionId);
-  if (it == entriesById.end()) return 0;
+  if (it == entriesById.end())
+    return 0;
   const std::optional<std::string> within = target.within(owner);
   const std::string prefix = within.value_or(std::string()) + "/";
   long long n = 0;
   for (const std::string& item : it->second) {
-    if (within && item.rfind(prefix, 0) != 0) continue;
+    if (within && item.rfind(prefix, 0) != 0)
+      continue;
     if (!target.field.empty()) {
       std::vector<std::string> stored;
       auto byItem = valuesByItem.find(item);
@@ -464,7 +485,8 @@ long long countFilterEntries(const SpecPlaceFilter& target,
           stored.assign(byField->second.begin(), byField->second.end());
         }
       }
-      if (!target.matches(stored)) continue;
+      if (!target.matches(stored))
+        continue;
     }
     n++;
   }
@@ -473,9 +495,8 @@ long long countFilterEntries(const SpecPlaceFilter& target,
 
 /* Whether `s` is a non-empty run of ASCII digits (`^[0-9]+$`). */
 bool allDigits(const std::string& s) {
-  return !s.empty() && std::all_of(s.begin(), s.end(), [](char c) {
-    return c >= '0' && c <= '9';
-  });
+  return !s.empty() && std::all_of(s.begin(), s.end(),
+                                   [](char c) { return c >= '0' && c <= '9'; });
 }
 
 /* Whether the digit string `digits` names the number `n`. Compared as decimal
@@ -499,8 +520,8 @@ bool digitsEqual(const std::string& digits, long long n) {
    reference check, a target whose section id the document's root cannot reach
    makes the field undecidable here, so it is skipped rather than reported, and
    an empty value is completeness, not a count. */
-std::vector<SpecValidationError> validateCountInstances(
-    const SpecReflection& refl, const SpecDocument& doc) {
+std::vector<SpecValidationError>
+validateCountInstances(const SpecReflection& refl, const SpecDocument& doc) {
   const std::vector<FormInstance> forms = resolvedForms(refl, doc);
   bool any = std::any_of(forms.begin(), forms.end(), [](const FormInstance& f) {
     return std::any_of(
@@ -575,15 +596,16 @@ std::vector<SpecValidationError> validateCountInstances(
         counted += countFilterEntries(t, owner, entriesById, valuesByItem);
       }
       for (const std::string& t : ff.countOf) {
-        if (!targets.empty()) targets += " + ";
+        if (!targets.empty())
+          targets += " + ";
         targets += t;
       }
       if (!allDigits(stated)) {
-        errors.push_back(
-            {form.path, kSpecValidationCodeCountMismatch,
-             "form field \"" + ff.name + "\" states \"" + stated +
-                 "\", which is not a whole number — it counts " + targets +
-                 ", of which the document holds " + std::to_string(counted)});
+        errors.push_back({form.path, kSpecValidationCodeCountMismatch,
+                          "form field \"" + ff.name + "\" states \"" + stated +
+                              "\", which is not a whole number — it counts " +
+                              targets + ", of which the document holds " +
+                              std::to_string(counted)});
       } else if (!digitsEqual(stated, counted)) {
         errors.push_back({form.path, kSpecValidationCodeCountMismatch,
                           "form field \"" + ff.name + "\" states " + stated +
@@ -599,35 +621,43 @@ std::vector<SpecValidationError> validateCountInstances(
 /* Whether `s` reads as `^-?[0-9]+(\.[0-9]+)?$`. */
 bool isNumberText(const std::string& s) {
   std::size_t i = 0;
-  if (i < s.size() && s[i] == '-') i++;
+  if (i < s.size() && s[i] == '-')
+    i++;
   std::size_t start = i;
-  while (i < s.size() && s[i] >= '0' && s[i] <= '9') i++;
-  if (i == start) return false;
+  while (i < s.size() && s[i] >= '0' && s[i] <= '9')
+    i++;
+  if (i == start)
+    return false;
   if (i < s.size() && s[i] == '.') {
     i++;
     std::size_t frac = i;
-    while (i < s.size() && s[i] >= '0' && s[i] <= '9') i++;
-    if (i == frac) return false;
+    while (i < s.size() && s[i] >= '0' && s[i] <= '9')
+      i++;
+    if (i == frac)
+      return false;
   }
   return i == s.size();
 }
 
 double pow10Int(int exponent) {
   double v = 1.0;
-  for (int i = 0; i < (exponent < 0 ? -exponent : exponent); i++) v *= 10.0;
+  for (int i = 0; i < (exponent < 0 ? -exponent : exponent); i++)
+    v *= 10.0;
   return exponent < 0 ? 1.0 / v : v;
 }
 
 /* `v` as a whole number when it is one, else the shortest text that reads
    back as the same double. */
 std::string formatNumber(double v) {
-  if (v > -9e18 && v < 9e18 && static_cast<double>(static_cast<long long>(v)) == v) {
+  if (v > -9e18 && v < 9e18 &&
+      static_cast<double>(static_cast<long long>(v)) == v) {
     return std::to_string(static_cast<long long>(v));
   }
   char buf[64];
   for (int prec = 1; prec <= 17; prec++) {
     std::snprintf(buf, sizeof(buf), "%.*g", prec, v);
-    if (std::strtod(buf, nullptr) == v) return buf;
+    if (std::strtod(buf, nullptr) == v)
+      return buf;
   }
   std::snprintf(buf, sizeof(buf), "%.17g", v);
   return buf;
@@ -655,8 +685,8 @@ std::string formatNumber(double v) {
 
    The phase's findings, products and ranks together, are stable-sorted by
    form path. */
-std::vector<SpecValidationError> validateDerivedValues(
-    const SpecReflection& refl, const SpecDocument& doc) {
+std::vector<SpecValidationError>
+validateDerivedValues(const SpecReflection& refl, const SpecDocument& doc) {
   const std::vector<FormInstance> forms = resolvedForms(refl, doc);
   bool any = std::any_of(forms.begin(), forms.end(), [](const FormInstance& f) {
     return std::any_of(f.field->formFields.begin(), f.field->formFields.end(),
@@ -672,14 +702,18 @@ std::vector<SpecValidationError> validateDerivedValues(
   // unreadable.
   auto numberOf = [&](const std::string& formPath,
                       const FormFieldSpec& spec) -> std::optional<double> {
-    const std::string v = trimmed(typedValue(doc.formField(formPath, spec.name), spec));
-    if (v.empty()) return std::nullopt;
+    const std::string v =
+        trimmed(typedValue(doc.formField(formPath, spec.name), spec));
+    if (v.empty())
+      return std::nullopt;
     if (!spec.enumValues.empty()) {
       auto it = std::find(spec.enumValues.begin(), spec.enumValues.end(), v);
-      if (it == spec.enumValues.end()) return std::nullopt;
+      if (it == spec.enumValues.end())
+        return std::nullopt;
       return static_cast<double>(it - spec.enumValues.begin() + 1);
     }
-    if (!isNumberText(v)) return std::nullopt;
+    if (!isNumberText(v))
+      return std::nullopt;
     return std::strtod(v.c_str(), nullptr);
   };
 
@@ -692,7 +726,8 @@ std::vector<SpecValidationError> validateDerivedValues(
       return nullptr;
     }
     for (const FormFieldSpec& ff : res->field->formFields) {
-      if (ff.name == name) return &ff;
+      if (ff.name == name)
+        return &ff;
     }
     return nullptr;
   };
@@ -735,16 +770,17 @@ std::vector<SpecValidationError> validateDerivedValues(
           }
           std::string operands;
           for (const std::string& operand : ff.productOf) {
-            if (!operands.empty()) operands += " \xC3\x97 ";
+            if (!operands.empty())
+              operands += " \xC3\x97 ";
             operands += operand;
           }
           if (!isNumberText(stated)) {
-            errors.push_back({form.path, kSpecValidationCodeDerivedValueMismatch,
-                              "form field \"" + ff.name + "\" states \"" +
-                                  stated +
-                                  "\", which is not a number \xE2\x80\x94 it is "
-                                  "the product " +
-                                  operands});
+            errors.push_back(
+                {form.path, kSpecValidationCodeDerivedValueMismatch,
+                 "form field \"" + ff.name + "\" states \"" + stated +
+                     "\", which is not a number \xE2\x80\x94 it is "
+                     "the product " +
+                     operands});
           } else if (product.has_value()) {
             const std::size_t sdot = stated.find('.');
             const int decimals =
@@ -753,12 +789,14 @@ std::vector<SpecValidationError> validateDerivedValues(
                     : static_cast<int>(stated.size() - sdot - 1);
             const double tolerance = 0.5 * pow10Int(-decimals) + 1e-9;
             double diff = std::strtod(stated.c_str(), nullptr) - *product;
-            if (diff < 0) diff = -diff;
+            if (diff < 0)
+              diff = -diff;
             if (diff > tolerance) {
-              errors.push_back(
-                  {form.path, kSpecValidationCodeDerivedValueMismatch,
-                   "form field \"" + ff.name + "\" states " + stated + ", but " +
-                       operands + " gives " + formatNumber(*product)});
+              errors.push_back({form.path,
+                                kSpecValidationCodeDerivedValueMismatch,
+                                "form field \"" + ff.name + "\" states " +
+                                    stated + ", but " + operands + " gives " +
+                                    formatNumber(*product)});
             }
           }
         }
@@ -767,12 +805,14 @@ std::vector<SpecValidationError> validateDerivedValues(
         const std::string stated =
             trimmed(typedValue(doc.formField(form.path, ff.name), ff));
         const FormFieldSpec* scoreSpec = specAt(form.path, *ff.rankOf);
-        std::optional<double> score =
-            scoreSpec == nullptr ? std::nullopt : numberOf(form.path, *scoreSpec);
+        std::optional<double> score = scoreSpec == nullptr
+                                          ? std::nullopt
+                                          : numberOf(form.path, *scoreSpec);
         if (!stated.empty() && score.has_value()) {
           const std::string key = (form.cls != nullptr ? form.cls->name : "") +
                                   "#" + form.field->name + "#" + ff.name;
-          if (ranked.find(key) == ranked.end()) groupKeys.push_back(key);
+          if (ranked.find(key) == ranked.end())
+            groupKeys.push_back(key);
           ranked[key].push_back({form.path, ff.name, stated, *score});
         }
       }
@@ -785,7 +825,8 @@ std::vector<SpecValidationError> validateDerivedValues(
     std::vector<std::optional<long long>> rankAt(group.size());
     std::map<long long, int> seen;
     for (std::size_t i = 0; i < group.size(); i++) {
-      if (!allDigits(group[i].stated)) continue;
+      if (!allDigits(group[i].stated))
+        continue;
       // A rank too long for any integer type is out of 1..n anyway.
       long long r = group[i].stated.size() > 18
                         ? n + 1
@@ -826,10 +867,11 @@ std::vector<SpecValidationError> validateDerivedValues(
 
   // Like every phase's group, the findings are ordered by path; the sort is
   // stable, so a path's own findings keep the order they were found in.
-  std::stable_sort(errors.begin(), errors.end(),
-                   [](const SpecValidationError& a, const SpecValidationError& b) {
-                     return a.path < b.path;
-                   });
+  std::stable_sort(
+      errors.begin(), errors.end(),
+      [](const SpecValidationError& a, const SpecValidationError& b) {
+        return a.path < b.path;
+      });
   return errors;
 }
 
@@ -840,9 +882,11 @@ std::vector<std::string> splitUnits(const std::string& units) {
   std::size_t start = 0;
   while (start <= units.size()) {
     std::size_t comma = units.find(',', start);
-    if (comma == std::string::npos) comma = units.size();
+    if (comma == std::string::npos)
+      comma = units.size();
     const std::string id = trimmed(units.substr(start, comma - start));
-    if (!id.empty()) out.push_back(id);
+    if (!id.empty())
+      out.push_back(id);
     start = comma + 1;
   }
   return out;
@@ -850,9 +894,11 @@ std::vector<std::string> splitUnits(const std::string& units) {
 
 /* `CE-` followed by one or more capital letters — the area-code shape. */
 bool isUnitAreaCode(const std::string& area) {
-  if (area.size() < 4 || area.compare(0, 3, "CE-") != 0) return false;
+  if (area.size() < 4 || area.compare(0, 3, "CE-") != 0)
+    return false;
   for (std::size_t i = 3; i < area.size(); i++) {
-    if (area[i] < 'A' || area[i] > 'Z') return false;
+    if (area[i] < 'A' || area[i] > 'Z')
+      return false;
   }
   return true;
 }
@@ -873,24 +919,31 @@ bool routesToCodeSpecs(const SpecReflection& refl, const SpecResolution& res) {
   const SpecModel& model = refl.model();
   auto routes = [&](const std::string& name) {
     const SpecClass* cls = model.classNamed(name);
-    if (cls == nullptr) return false;
-    if (specCodeSpecKind(cls->annotations).has_value()) return true;
+    if (cls == nullptr)
+      return false;
+    if (specCodeSpecKind(cls->annotations).has_value())
+      return true;
     for (const SpecField& f : cls->fields) {
-      if (specCodeSpecKind(f.annotations).has_value()) return true;
+      if (specCodeSpecKind(f.annotations).has_value())
+        return true;
     }
     return false;
   };
   auto reachRoutes = [&](const std::string& type) {
     for (const std::string& name : refl.reachableClassNames(type)) {
-      if (routes(name)) return true;
+      if (routes(name))
+        return true;
     }
     return false;
   };
 
-  if (res.targetClass != nullptr) return reachRoutes(res.targetClass->name);
+  if (res.targetClass != nullptr)
+    return reachRoutes(res.targetClass->name);
   const SpecField* field = res.field;
-  if (field == nullptr) return false;
-  if (specCodeSpecKind(field->annotations).has_value()) return true;
+  if (field == nullptr)
+    return false;
+  if (specCodeSpecKind(field->annotations).has_value())
+    return true;
   const std::size_t slash = res.path.rfind('/');
   if (slash != std::string::npos && slash > 0) {
     std::optional<SpecResolution> parent =
@@ -919,17 +972,18 @@ bool routesToCodeSpecs(const SpecReflection& refl, const SpecResolution& res) {
    Findings, all at the list item's path for the register and at the section's
    path for `units`: `duplicateUnitId`, `unitBuildsNothing`,
    `unitAreaMalformed`, `unitEmitterUnknown`, then per section carrying
-   `units` one `unknownUnit` per undeclared id (in the order written) and `unitsUnrouted`. The group is
-   sorted by path, stably, like every phase's. */
-std::vector<SpecValidationError> validateGenerationUnits(
-    const SpecReflection& refl, const SpecDocument& doc) {
+   `units` one `unknownUnit` per undeclared id (in the order written) and
+   `unitsUnrouted`. The group is sorted by path, stably, like every phase's. */
+std::vector<SpecValidationError>
+validateGenerationUnits(const SpecReflection& refl, const SpecDocument& doc) {
   std::vector<SpecValidationError> errors;
   std::set<std::string> declared;
   for (const std::string& listPath : doc.listPaths()) {
     for (const std::string& item : doc.listItems(listPath)) {
       std::optional<SpecResolution> res = refl.resolve(item);
       const SpecClass* cls = res.has_value() ? res->targetClass : nullptr;
-      if (cls == nullptr) continue;
+      if (cls == nullptr)
+        continue;
       std::optional<NoArtifactLink> noArtifact =
           specNoArtifact(cls->annotations);
       if (!noArtifact.has_value() || noArtifact->reason != "generation") {
@@ -945,12 +999,11 @@ std::vector<SpecValidationError> validateGenerationUnits(
         if (!doc.formFieldNames(formPath).empty()) {
           const std::string id = value("unitId");
           if (!id.empty() && !declared.insert(id).second) {
-            errors.push_back({item, kSpecValidationCodeDuplicateUnitId,
-                              "generation unit \"" + id +
-                                  "\" is declared twice"});
+            errors.push_back(
+                {item, kSpecValidationCodeDuplicateUnitId,
+                 "generation unit \"" + id + "\" is declared twice"});
           }
-          if (value("deploymentTarget").empty() &&
-              value("component").empty()) {
+          if (value("deploymentTarget").empty() && value("component").empty()) {
             errors.push_back({item, kSpecValidationCodeUnitBuildsNothing,
                               "generation unit \"" + id +
                                   "\" builds neither a deploymentTarget "
@@ -977,7 +1030,8 @@ std::vector<SpecValidationError> validateGenerationUnits(
         if (!emitter.empty() && !specIsStandardEmitter(emitter)) {
           std::string known;
           for (const char* e : kSpecStandardEmitters) {
-            if (!known.empty()) known += ", ";
+            if (!known.empty())
+              known += ", ";
             known += e;
           }
           errors.push_back({item, kSpecValidationCodeUnitEmitterUnknown,
@@ -991,9 +1045,9 @@ std::vector<SpecValidationError> validateGenerationUnits(
   for (const std::string& path : doc.unitsPaths()) {
     for (const std::string& id : splitUnits(doc.units(path))) {
       if (declared.count(id) == 0) {
-        errors.push_back({path, kSpecValidationCodeUnknownUnit,
-                          "units names \"" + id +
-                              "\", which no generation unit declares"});
+        errors.push_back(
+            {path, kSpecValidationCodeUnknownUnit,
+             "units names \"" + id + "\", which no generation unit declares"});
       }
     }
     std::optional<SpecResolution> res = refl.resolve(path);
@@ -1004,14 +1058,15 @@ std::vector<SpecValidationError> validateGenerationUnits(
     }
   }
 
-  std::stable_sort(errors.begin(), errors.end(),
-                   [](const SpecValidationError& a, const SpecValidationError& b) {
-                     return a.path < b.path;
-                   });
+  std::stable_sort(
+      errors.begin(), errors.end(),
+      [](const SpecValidationError& a, const SpecValidationError& b) {
+        return a.path < b.path;
+      });
   return errors;
 }
 
-}  // namespace
+} // namespace
 
 std::vector<SpecValidationError> validateDocument(const SpecModel& model,
                                                   const SpecDocument& doc) {
@@ -1225,7 +1280,8 @@ std::vector<SpecValidationError> validateDocument(const SpecModel& model,
 int specValidationCodeIndex(const std::string& code) {
   int i = 0;
   for (const char* c : kSpecValidationAllCodes) {
-    if (code == c) return i;
+    if (code == c)
+      return i;
     i++;
   }
   return -1;
@@ -1241,8 +1297,10 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
   auto read = [&](const std::string& path,
                   const std::string& name) -> std::optional<std::string> {
     const std::string* raw = doc.formFieldOpt(path, name);
-    if (raw == nullptr) return std::nullopt;
-    if (raw->find('{') == std::string::npos) return trimmed(*raw);
+    if (raw == nullptr)
+      return std::nullopt;
+    if (raw->find('{') == std::string::npos)
+      return trimmed(*raw);
     return trimmed(applyInlineMarksText(*raw, readProposed));
   };
 
@@ -1266,26 +1324,32 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
   ValuesByItem valuesByItem;
   for (const std::string& path : doc.formPaths()) {
     const std::size_t slash = path.rfind('/');
-    if (slash == std::string::npos || slash == 0) continue;
+    if (slash == std::string::npos || slash == 0)
+      continue;
     auto res = refl.resolve(path);
-    if (!res.has_value() || res->field == nullptr) continue;
+    if (!res.has_value() || res->field == nullptr)
+      continue;
     for (const FormFieldSpec& ff : res->field->formFields) {
       const std::string v = read(path, ff.name).value_or("");
-      if (v.empty()) continue;
+      if (v.empty())
+        continue;
       valuesByItem[path.substr(0, slash)][ff.name].insert(v);
     }
   }
   auto ownerOf = [](const std::string& formPath) {
     const std::size_t slash = formPath.rfind('/');
-    return slash == std::string::npos ? std::string() : formPath.substr(0, slash);
+    return slash == std::string::npos ? std::string()
+                                      : formPath.substr(0, slash);
   };
   for (const FormInstance& form : forms) {
     const std::string owner = ownerOf(form.path);
     for (const FormFieldSpec& ff : form.field->formFields) {
-      if (ff.countOf.empty()) continue;
+      if (ff.countOf.empty())
+        continue;
       const std::optional<std::vector<SpecPlaceFilter>> targets =
           countFilters(ff.countOf, scope);
-      if (!targets) continue;
+      if (!targets)
+        continue;
       long long counted = 0;
       for (const SpecPlaceFilter& t : *targets) {
         counted += countFilterEntries(t, owner, entriesById, valuesByItem);
@@ -1308,22 +1372,27 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
       return nullptr;
     }
     for (const FormFieldSpec& ff : res->field->formFields) {
-      if (ff.name == name) return &ff;
+      if (ff.name == name)
+        return &ff;
     }
     return nullptr;
   };
   auto numberOf = [&](const std::string& path,
                       const FormFieldSpec& spec) -> std::optional<double> {
     auto derived = products.find(path + "#" + spec.name);
-    if (derived != products.end()) return derived->second;
+    if (derived != products.end())
+      return derived->second;
     const std::string v = read(path, spec.name).value_or("");
-    if (v.empty()) return std::nullopt;
+    if (v.empty())
+      return std::nullopt;
     if (!spec.enumValues.empty()) {
       auto it = std::find(spec.enumValues.begin(), spec.enumValues.end(), v);
-      if (it == spec.enumValues.end()) return std::nullopt;
+      if (it == spec.enumValues.end())
+        return std::nullopt;
       return static_cast<double>(it - spec.enumValues.begin() + 1);
     }
-    if (!isNumberText(v)) return std::nullopt;
+    if (!isNumberText(v))
+      return std::nullopt;
     return std::strtod(v.c_str(), nullptr);
   };
 
@@ -1332,15 +1401,19 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
   auto fractionDigitsOf = [&](const std::string& path,
                               const FormFieldSpec& spec) -> int {
     auto derived = productDigits.find(path + "#" + spec.name);
-    if (derived != productDigits.end()) return derived->second;
-    if (!spec.enumValues.empty()) return 0;
+    if (derived != productDigits.end())
+      return derived->second;
+    if (!spec.enumValues.empty())
+      return 0;
     const std::string v = read(path, spec.name).value_or("");
     const std::size_t dot = v.find('.');
-    if (dot == std::string::npos) return 0;
+    if (dot == std::string::npos)
+      return 0;
     int n = 0;
     for (std::size_t i = dot + 1; i < v.size(); i++) {
       const unsigned char c = static_cast<unsigned char>(v[i]);
-      if ((c & 0xC0) != 0x80) n += c >= 0xF0 ? 2 : 1;
+      if ((c & 0xC0) != 0x80)
+        n += c >= 0xF0 ? 2 : 1;
     }
     return n;
   };
@@ -1348,7 +1421,8 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
   for (const FormInstance& form : forms) {
     const std::string owner = ownerOf(form.path);
     for (const FormFieldSpec& ff : form.field->formFields) {
-      if (ff.productOf.empty()) continue;
+      if (ff.productOf.empty())
+        continue;
       std::optional<double> product = 1.0;
       int digits = 0;
       for (const std::string& operand : ff.productOf) {
@@ -1368,8 +1442,10 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
         *product *= *n;
         digits += fractionDigitsOf(path, *spec);
       }
-      if (!product) continue;
-      if (digits > 15) digits = 15;
+      if (!product)
+        continue;
+      if (digits > 15)
+        digits = 15;
       {
         char fixed[512];
         std::snprintf(fixed, sizeof(fixed), "%.*f", digits, *product);
@@ -1401,18 +1477,21 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
   std::map<std::string, std::vector<RankEntry>> groups;
   for (const FormInstance& form : forms) {
     for (const FormFieldSpec& ff : form.field->formFields) {
-      if (!ff.rankOf) continue;
+      if (!ff.rankOf)
+        continue;
       const FormFieldSpec* scoreSpec = specAt(form.path, *ff.rankOf);
       const std::optional<double> score =
           scoreSpec == nullptr ? std::nullopt : numberOf(form.path, *scoreSpec);
-      if (!score) continue;
+      if (!score)
+        continue;
       // The rank it holds, when it is a whole number (`^[+-]?[0-9]+$`).
       const std::string hadText = read(form.path, ff.name).value_or("");
       const std::optional<long long> had =
           hadText.empty() ? std::nullopt : parseI64(hadText);
-      const std::string key = (form.cls != nullptr ? form.cls->name : "") + "#" +
-                              form.field->name + "#" + ff.name;
-      if (groups.find(key) == groups.end()) groupKeys.push_back(key);
+      const std::string key = (form.cls != nullptr ? form.cls->name : "") +
+                              "#" + form.field->name + "#" + ff.name;
+      if (groups.find(key) == groups.end())
+        groupKeys.push_back(key);
       groups[key].push_back({form.path, ff.name, *score, had});
     }
   }
@@ -1423,8 +1502,10 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
     auto hadKey = [](const RankEntry& e) { return e.had.value_or(1LL << 30); };
     std::stable_sort(group.begin(), group.end(),
                      [&](const RankEntry& a, const RankEntry& b) {
-                       if (a.score != b.score) return a.score > b.score;
-                       if (hadKey(a) != hadKey(b)) return hadKey(a) < hadKey(b);
+                       if (a.score != b.score)
+                         return a.score > b.score;
+                       if (hadKey(a) != hadKey(b))
+                         return hadKey(a) < hadKey(b);
                        return a.path < b.path;
                      });
     for (std::size_t i = 0; i < group.size(); i++) {
@@ -1434,4 +1515,4 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
   return out;
 }
 
-}  // namespace som
+} // namespace som

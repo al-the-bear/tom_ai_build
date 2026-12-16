@@ -2,9 +2,9 @@
  * (`llm_and_d4rt_tools.md` §6, `som_multiplatform_spec_model.md` §15), an
  * idiomatic-C++ port of the Dart `spec_query` library.
  *
- * This is the **grep-like** facility the downstream D4rt scripting layer and the
- * editor's search tools reuse. It is **embedding-free** — exact substring or
- * SomTextPattern match plus structural filters — so it is always current and
+ * This is the **grep-like** facility the downstream D4rt scripting layer and
+ * the editor's search tools reuse. It is **embedding-free** — exact substring
+ * or SomTextPattern match plus structural filters — so it is always current and
  * needs no model calls.
  *
  * A SpecQuery composes (AND-combined) over five dimensions:
@@ -36,9 +36,10 @@
  *
  * ## Ownership
  *
- * A SpecQueryEngine *borrows* its model and document — both must outlive it, and
- * the document is read through the borrow on every cursor step (that is what
- * makes the cursor see edits). A SpecQueryCursor in turn borrows its engine.
+ * A SpecQueryEngine *borrows* its model and document — both must outlive it,
+ * and the document is read through the borrow on every cursor step (that is
+ * what makes the cursor see edits). A SpecQueryCursor in turn borrows its
+ * engine.
  */
 #ifndef SPEC_QUERY_HPP
 #define SPEC_QUERY_HPP
@@ -168,7 +169,7 @@ class SpecQueryCursor;
  * SpecQueryCursors. Both are borrowed — they must outlive the engine, and the
  * engine must outlive every cursor it hands out. */
 class SpecQueryEngine {
- public:
+public:
   SpecQueryEngine(const SpecModel& model, const SpecDocument& document)
       : model_(&model), document_(&document), reflection_(model) {}
 
@@ -180,18 +181,18 @@ class SpecQueryEngine {
    * are re-checked as the cursor advances.
    *
    * Throws SomPatternError when `q.regex` is set and `q.text` is not in the
-   * portable subset. The pattern is compiled **here**, not on first use, for two
-   * reasons: a malformed pattern is the caller's mistake and should surface at
-   * the call that made it, and a cursor that happens to visit no candidate would
-   * otherwise swallow the error entirely. */
+   * portable subset. The pattern is compiled **here**, not on first use, for
+   * two reasons: a malformed pattern is the caller's mistake and should surface
+   * at the call that made it, and a cursor that happens to visit no candidate
+   * would otherwise swallow the error entirely. */
   SpecQueryCursor query(const SpecQuery& q) const;
 
   // --- flat node projection (tier-1 index source) --------------------------
 
   /* Projects every indexable node of the live document (the
    * llm_and_d4rt_tools.md §6 structural closure) as a flat SpecNodeProjection,
-   * in document order. Reuses the same walk and value extraction the query uses,
-   * so the index built from these projections and the live
+   * in document order. Reuses the same walk and value extraction the query
+   * uses, so the index built from these projections and the live
    * llm_and_d4rt_tools.md §6 search agree on what a node is and what text it
    * carries. Pure object-model traversal — no model (LLM) calls. */
   std::vector<SpecNodeProjection> projectNodes() const;
@@ -206,7 +207,7 @@ class SpecQueryEngine {
    * each list container, each *existing* list item, and every declared leaf. */
   std::vector<std::string> enumeratePaths() const;
 
- private:
+private:
   friend class SpecQueryCursor;
 
   void walk(const std::string& path, const SpecClass* cls,
@@ -228,8 +229,8 @@ class SpecQueryEngine {
   /* The strings a `text` query searches at `resolution`: stored values first
    * (content leaf, scalar list item, every form field), then the node's
    * headline. */
-  std::vector<std::string> searchableStrings(
-      const SpecResolution& resolution) const;
+  std::vector<std::string>
+  searchableStrings(const SpecResolution& resolution) const;
 
   /* Whether `path` still exists in the live document: every `-<seq>` list-item
    * segment must still be present in its parent list. Model-fixed segments
@@ -241,11 +242,11 @@ class SpecQueryEngine {
   /* The headline a node actually shows: the document's **stored** headline when
    * the author set one, otherwise the model's doc comment.
    *
-   * The stored value comes first because it is the one a reader sees and the one
-   * an author would search for. Consulting only the doc comment made renamed
-   * sections unfindable — `setHeadline("DEMO/SUM", "Executive Summary")` stored
-   * text that no query could reach and that never entered the search index built
-   * from projectNodes. */
+   * The stored value comes first because it is the one a reader sees and the
+   * one an author would search for. Consulting only the doc comment made
+   * renamed sections unfindable — `setHeadline("DEMO/SUM", "Executive
+   * Summary")` stored text that no query could reach and that never entered the
+   * search index built from projectNodes. */
   std::optional<std::string> headlineOf(const SpecResolution& r) const;
 
   const SpecModel* model_;
@@ -271,9 +272,10 @@ bool specGlobMatches(const std::string& glob, const std::string& path);
  * newly-mismatching results. It is forward-only: `next` / `take` consume
  * matches; `count` peeks the remaining matches without consuming. */
 class SpecQueryCursor {
- public:
+public:
   /* The next matching node, or std::nullopt when the cursor is exhausted. Skips
-   * candidates whose path went stale or no longer satisfies the live filters. */
+   * candidates whose path went stale or no longer satisfies the live filters.
+   */
   std::optional<SpecQueryMatch> next();
 
   /* Up to `n` further matches (fewer when the cursor is exhausted first). */
@@ -287,14 +289,13 @@ class SpecQueryCursor {
    * count reflects the document as it is *now*. */
   long long count() const;
 
- private:
+private:
   friend class SpecQueryEngine;
 
   SpecQueryCursor(const SpecQueryEngine& engine, SpecQuery query,
                   std::optional<SomTextPattern> pattern,
                   std::vector<std::string> candidatePaths)
-      : engine_(&engine),
-        query_(std::move(query)),
+      : engine_(&engine), query_(std::move(query)),
         pattern_(std::move(pattern)),
         candidatePaths_(std::move(candidatePaths)) {}
 
@@ -307,6 +308,6 @@ class SpecQueryCursor {
   std::size_t position_ = 0;
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_QUERY_HPP
+#endif // SPEC_QUERY_HPP

@@ -51,7 +51,8 @@
 
 namespace som {
 
-/* Why an imported Markdown block was rejected (SOM §11.7 rejection protocol). */
+/* Why an imported Markdown block was rejected (SOM §11.7 rejection protocol).
+ */
 /* The heading's section id does not resolve against the schema tree at its
  * nesting position. */
 inline constexpr const char* kSpecMarkdownRejectUnknownSection =
@@ -83,22 +84,22 @@ inline constexpr const char* kSpecMarkdownRejectMalformedBlock =
  * id, "" when none), the reason, and a human-readable message. */
 struct SpecMarkdownRejection {
   std::size_t line = 0;
-  std::string reason;   // one of the reject literals
+  std::string reason; // one of the reject literals
   std::string message;
-  std::string anchor;   // "" when none
+  std::string anchor; // "" when none
 
   /* Renders as `line N: reason (anchor) — message` (anchor part omitted when
    * empty; the dash is U+2014). */
   std::string display() const;
 };
 
-/* The outcome of parsing a Markdown document (SOM §11.7): the staged values plus
- * every rejected block. The values are keyed exactly like DocumentJson so a
- * caller can merge them into a live document as a full overwrite. */
+/* The outcome of parsing a Markdown document (SOM §11.7): the staged values
+ * plus every rejected block. The values are keyed exactly like DocumentJson so
+ * a caller can merge them into a live document as a full overwrite. */
 struct SpecMarkdownResult {
-  DocumentJson staged;  // content/forms/lists staged values
+  DocumentJson staged; // content/forms/lists staged values
   std::vector<SpecMarkdownRejection> rejections;
-  std::set<std::string> rootPrefixes;  // byte-sorted set of root segments seen
+  std::set<std::string> rootPrefixes; // byte-sorted set of root segments seen
   /* The rejected blocks kept for review (SOM §11.7, DocSpecs RN-11): for every
    * path whose text a rejected block stood in, the value with each such block
    * written as a `rejected` div at its place. An apply that accepts
@@ -144,15 +145,15 @@ struct SpecMarkdownImport {
  * Public so other markdown-processing modules (the DocSpecs validator's generic
  * parser) share exactly the same fence semantics as this codec. */
 class SpecMarkdownFenceTracker {
- public:
+public:
   /* Reports whether the tracker is currently inside a fence. */
   bool inFence() const { return ch_ != 0; }
   /* Advances the state machine by one line (`line` has no trailing '\n'). */
   void feed(const std::string& line);
 
- private:
-  char ch_ = 0;         // the fence character, 0 when outside a fence
-  std::size_t size_ = 0;  // the opening run length
+private:
+  char ch_ = 0;          // the fence character, 0 when outside a fence
+  std::size_t size_ = 0; // the opening run length
 };
 
 /* ---- naming helpers (SOM §11.2 / §11.5) ---------------------------------- */
@@ -277,13 +278,15 @@ std::string documentToMarkdown(const SpecDocument& document,
 
 /* documentToMarkdown, plus the heading map (markdownExportRootWithMap). Same
  * root selection and failures. */
-SpecMarkdownRendition documentToMarkdownWithMap(const SpecDocument& document,
-                                                const SpecModel& model,
-                                                const std::string& rootType = "");
+SpecMarkdownRendition
+documentToMarkdownWithMap(const SpecDocument& document, const SpecModel& model,
+                          const std::string& rootType = "");
 
 /* Parses `text` into staged values + a rejection report. The parse never
- * mutates a document — `SpecDocument::applyMarkdownResult` applies the result as a full overwrite. */
-SpecMarkdownResult markdownParse(const SpecModel& model, const std::string& text);
+ * mutates a document — `SpecDocument::applyMarkdownResult` applies the result
+ * as a full overwrite. */
+SpecMarkdownResult markdownParse(const SpecModel& model,
+                                 const std::string& text);
 
 /* ---- the reading view's lines (SOM §11.1, §11.2) ------------------------- */
 
@@ -317,8 +320,8 @@ std::string markdownHeadingTitle(const std::string& line);
 
 /* `value` on one line when it is one paragraph wrapped over several lines,
  * as a table cell reads it back (SOM §11.4); empty otherwise. */
-std::optional<std::string> markdownWrappedParagraphJoined(
-    const std::string& value);
+std::optional<std::string>
+markdownWrappedParagraphJoined(const std::string& value);
 
 /* ---- reading-view layout lines (SOM §11.4, §11.5) ------------------------ */
 /* The line grammar the parser and the DocSpecs validator share. */
@@ -343,6 +346,6 @@ bool markdownListDivOpen(const std::string& line, std::string* kind);
 /* `^:{3,}\s*$`: a closing fence. */
 bool markdownDivCloseLine(const std::string& line);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_DOCUMENT_MARKDOWN_HPP
+#endif // SPEC_DOCUMENT_MARKDOWN_HPP

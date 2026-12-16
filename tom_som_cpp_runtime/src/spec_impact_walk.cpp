@@ -20,7 +20,8 @@ namespace {
 std::string jsonStrArray(const std::vector<std::string>& v) {
   std::string b = "[";
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += jsonEncodeStr(v[i]);
   }
   return b + "]";
@@ -29,7 +30,8 @@ std::string jsonStrArray(const std::vector<std::string>& v) {
 std::string jsonIntArray(const std::vector<int>& v) {
   std::string b = "[";
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += std::to_string(v[i]);
   }
   return b + "]";
@@ -38,10 +40,12 @@ std::string jsonIntArray(const std::vector<int>& v) {
 const char* jsonBool(bool b) { return b ? "true" : "false"; }
 
 std::string jsonFolders(const std::optional<std::vector<SpecImpactFolder>>& f) {
-  if (!f.has_value()) return "null";
+  if (!f.has_value())
+    return "null";
   std::string b = "[";
   for (std::size_t i = 0; i < f->size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += "{\"path\":" + jsonEncodeStr((*f)[i].path) +
          ",\"present\":" + jsonBool((*f)[i].present) + "}";
   }
@@ -50,35 +54,39 @@ std::string jsonFolders(const std::optional<std::vector<SpecImpactFolder>>& f) {
 
 /* Walks one root over one document. */
 class ImpactWalker {
- public:
+public:
   ImpactWalker(const SpecModel& model, const SpecDocument& doc)
       : model_(model), doc_(doc) {
     for (const std::string& path : doc.contentPaths()) {
-      if (doc.contentOpt(path) != nullptr) count(path);
+      if (doc.contentOpt(path) != nullptr)
+        count(path);
     }
     for (const std::string& path : doc.formPaths()) {
       for (const std::string& field : doc.formFieldNames(path)) {
-        if (doc.formFieldOpt(path, field) != nullptr) count(path);
+        if (doc.formFieldOpt(path, field) != nullptr)
+          count(path);
       }
     }
   }
 
   std::vector<SpecImpactRow> walkRoot(const SpecRoot& root) {
     const SpecClass* cls = model_.classNamed(root.type);
-    if (cls == nullptr) return std::move(rows_);
+    if (cls == nullptr)
+      return std::move(rows_);
     const std::string segment = SpecReflection::rootSegment(root);
     classNode(kSpecImpactRowKindRoot, segment, segment, *cls, 0, {cls->name},
               std::nullopt);
     return std::move(rows_);
   }
 
- private:
+private:
   /* Adds one value at `path` to the path and each of its prefixes ending
    * before `/` or `-`. */
   void count(const std::string& path) {
     counts_[path]++;
     for (std::size_t i = path.size(); i-- > 1;) {
-      if (path[i] == '/' || path[i] == '-') counts_[path.substr(0, i)]++;
+      if (path[i] == '/' || path[i] == '-')
+        counts_[path.substr(0, i)]++;
     }
   }
 
@@ -160,7 +168,8 @@ class ImpactWalker {
     push(kSpecImpactRowKindList, path, chain,
          element != nullptr ? element->name : std::string(), depth,
          static_cast<long long>(items.size()), routing);
-    if (element == nullptr || ancestors.count(element->name) > 0) return;
+    if (element == nullptr || ancestors.count(element->name) > 0)
+      return;
     std::set<std::string> next = ancestors;
     next.insert(element->name);
     if (items.empty()) {
@@ -170,9 +179,9 @@ class ImpactWalker {
     }
     for (const std::string& itemPath : items) {
       const std::string* stored = doc_.itemSectionIdOpt(itemPath);
-      const std::string id =
-          stored != nullptr ? *stored
-                            : itemPath.substr(itemPath.rfind('/') + 1);
+      const std::string id = stored != nullptr
+                                 ? *stored
+                                 : itemPath.substr(itemPath.rfind('/') + 1);
       classNode(kSpecImpactRowKindItem, itemPath, chain + " > " + id, *element,
                 depth + 1, next, process);
     }
@@ -180,7 +189,8 @@ class ImpactWalker {
 
   const SpecClass* enter(const std::string& type,
                          const std::set<std::string>& ancestors) const {
-    if (type.empty() || ancestors.count(type) > 0) return nullptr;
+    if (type.empty() || ancestors.count(type) > 0)
+      return nullptr;
     return model_.classNamed(type);
   }
 
@@ -198,7 +208,8 @@ std::vector<std::string> normalised(const std::vector<std::string>& listing) {
   out.reserve(listing.size());
   for (std::string p : listing) {
     std::replace(p.begin(), p.end(), '\\', '/');
-    if (p.compare(0, 2, "./") == 0) p.erase(0, 2);
+    if (p.compare(0, 2, "./") == 0)
+      p.erase(0, 2);
     out.push_back(std::move(p));
   }
   return out;
@@ -212,16 +223,19 @@ std::string cell(const std::string& text) {
   std::string out;
   out.reserve(text.size());
   for (char ch : text) {
-    if (ch == '|') out += '\\';
+    if (ch == '|')
+      out += '\\';
     out += ch;
   }
   return out;
 }
 
-std::string joinWith(const std::vector<std::string>& v, const std::string& sep) {
+std::string joinWith(const std::vector<std::string>& v,
+                     const std::string& sep) {
   std::string s;
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) s += sep;
+    if (i > 0)
+      s += sep;
     s += v[i];
   }
   return s;
@@ -229,24 +243,27 @@ std::string joinWith(const std::vector<std::string>& v, const std::string& sep) 
 
 std::string joinInts(const std::vector<int>& v) {
   std::vector<std::string> s;
-  for (int i : v) s.push_back(std::to_string(i));
+  for (int i : v)
+    s.push_back(std::to_string(i));
   return joinWith(s, ", ");
 }
 
 std::string orNone(const std::string& s) { return s.empty() ? "none" : s; }
 
 std::string folders(const std::optional<std::vector<SpecImpactFolder>>& f) {
-  if (!f.has_value()) return "not given";
-  if (f->empty()) return "none";
+  if (!f.has_value())
+    return "not given";
+  if (f->empty())
+    return "none";
   std::vector<std::string> parts;
   for (const SpecImpactFolder& x : *f) {
-    parts.push_back("`" + x.path + "` (" +
-                    (x.present ? "present" : "absent") + ")");
+    parts.push_back("`" + x.path + "` (" + (x.present ? "present" : "absent") +
+                    ")");
   }
   return joinWith(parts, ", ");
 }
 
-}  // namespace
+} // namespace
 
 std::string SpecImpactRow::toJson() const {
   return "{\"path\":" + jsonEncodeStr(path) +
@@ -267,19 +284,20 @@ std::string SpecImpactRootWalk::toJson() const {
                   ",\"sectionId\":" + jsonEncodeStr(sectionId) +
                   ",\"present\":" + jsonBool(present) + ",\"rows\":[";
   for (std::size_t i = 0; i < rows.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += rows[i].toJson();
   }
   return b + "]}";
 }
 
-std::vector<SpecImpactRootWalk> specImpactWalk(
-    const SpecModel& model,
-    const std::map<std::string, SpecDocument>& documents) {
+std::vector<SpecImpactRootWalk>
+specImpactWalk(const SpecModel& model,
+               const std::map<std::string, SpecDocument>& documents) {
   for (const auto& kv : documents) {
-    bool known = std::any_of(
-        model.roots.begin(), model.roots.end(),
-        [&](const SpecRoot& r) { return r.type == kv.first; });
+    bool known =
+        std::any_of(model.roots.begin(), model.roots.end(),
+                    [&](const SpecRoot& r) { return r.type == kv.first; });
     if (!known) {
       throw std::invalid_argument(
           "spec_impact_walk: the model has no document root " + kv.first);
@@ -304,7 +322,8 @@ std::vector<SpecImpactRootWalk> specImpactWalk(
 std::string SpecImpactLevel::toJson() const {
   std::string docs = "[";
   for (std::size_t i = 0; i < documents.size(); i++) {
-    if (i > 0) docs += ",";
+    if (i > 0)
+      docs += ",";
     docs += "{\"type\":" + jsonEncodeStr(documents[i].type) +
             ",\"sectionId\":" + jsonEncodeStr(documents[i].sectionId) +
             ",\"present\":" + jsonBool(documents[i].present) + "}";
@@ -320,11 +339,12 @@ std::string SpecImpactLevel::toJson() const {
          ",\"phasesLeftOut\":" + jsonIntArray(phasesLeftOut) + "}";
 }
 
-SpecImpactLevel specImpactLevel(
-    const SpecModel& model, const std::vector<SpecImpactRootWalk>& walk,
-    const std::vector<std::string>& listing,
-    const std::optional<std::vector<SpecImpactFolder>>& tests,
-    const std::optional<std::vector<SpecImpactFolder>>& code) {
+SpecImpactLevel
+specImpactLevel(const SpecModel& model,
+                const std::vector<SpecImpactRootWalk>& walk,
+                const std::vector<std::string>& listing,
+                const std::optional<std::vector<SpecImpactFolder>>& tests,
+                const std::optional<std::vector<SpecImpactFolder>>& code) {
   static const std::regex kProjectIdea("phase1_[^/]*/[^/]+\\.md");
   static const std::regex kExtract(
       "generated-doc/codespecs_extracts/CE-[^/]+\\.extract\\.yaml");
@@ -338,12 +358,15 @@ SpecImpactLevel specImpactLevel(
     level.documents.push_back({w.type, w.sectionId, w.present});
   }
   for (const std::string& f : files) {
-    if (matches(f, kProjectIdea)) level.projectIdea = true;
-    if (matches(f, kExtract)) level.extracts++;
+    if (matches(f, kProjectIdea))
+      level.projectIdea = true;
+    if (matches(f, kExtract))
+      level.extracts++;
     if (f == "generated-doc/codespecs_extracts/gate.verdicts.yaml") {
       level.gateRecord = true;
     }
-    if (matches(f, kIr)) level.ir++;
+    if (matches(f, kIr))
+      level.ir++;
     if (matches(f, kGateChecklist) || matches(f, kGateReport)) {
       level.gates.push_back(f);
     }
@@ -354,10 +377,12 @@ SpecImpactLevel specImpactLevel(
 
   auto present = [&](bool (*test)(const SpecModel&, const SpecRoot&)) {
     for (const SpecImpactRootWalk& w : walk) {
-      if (!w.present) continue;
+      if (!w.present)
+        continue;
       for (const SpecRoot& r : model.roots) {
         if (r.type == w.type) {
-          if (test(model, r)) return true;
+          if (test(model, r))
+            return true;
           break;
         }
       }
@@ -370,7 +395,8 @@ SpecImpactLevel specImpactLevel(
                        [](const SpecImpactFolder& x) { return x.present; });
   };
   std::vector<int>& reached = level.phasesReached;
-  if (level.projectIdea) reached.push_back(1);
+  if (level.projectIdea)
+    reached.push_back(1);
   if (present([](const SpecModel&, const SpecRoot& r) {
         return r.sectionId == "SBP";
       })) {
@@ -381,9 +407,12 @@ SpecImpactLevel specImpactLevel(
       })) {
     reached.push_back(3);
   }
-  if (level.extracts > 0 || level.ir > 0) reached.push_back(4);
-  if (anyPresent(tests)) reached.push_back(5);
-  if (anyPresent(code)) reached.push_back(6);
+  if (level.extracts > 0 || level.ir > 0)
+    reached.push_back(4);
+  if (anyPresent(tests))
+    reached.push_back(5);
+  if (anyPresent(code))
+    reached.push_back(6);
   for (int p = 1; p <= 6; p++) {
     if (std::find(reached.begin(), reached.end(), p) == reached.end()) {
       level.phasesLeftOut.push_back(p);
@@ -392,15 +421,16 @@ SpecImpactLevel specImpactLevel(
   return level;
 }
 
-std::vector<std::string> specImpactDocumentFiles(
-    const std::vector<std::string>& listing) {
+std::vector<std::string>
+specImpactDocumentFiles(const std::vector<std::string>& listing) {
   static const std::regex kDocuments("documents/[^/]+\\.tomspecs\\.yaml");
   static const std::regex kDocument("phase[^/]*/[^/]+\\.tomspecs\\.yaml");
   const std::vector<std::string> files = normalised(listing);
   auto matching = [&files](const std::regex& re) {
     std::vector<std::string> out;
     for (const std::string& f : files) {
-      if (matches(f, re)) out.push_back(f);
+      if (matches(f, re))
+        out.push_back(f);
     }
     std::sort(out.begin(), out.end());
     return out;
@@ -421,7 +451,8 @@ std::string specImpactWalkMarkdown(const std::vector<SpecImpactRootWalk>& walk,
   for (const SpecImpactRootWalk& root : walk) {
     std::size_t filled = 0;
     for (const SpecImpactRow& r : root.rows) {
-      if (r.filled) filled++;
+      if (r.filled)
+        filled++;
     }
     out.push_back("## " + root.sectionId + " — " + root.type +
                   (root.present ? "" : " (absent)"));
@@ -429,8 +460,8 @@ std::string specImpactWalkMarkdown(const std::vector<SpecImpactRootWalk>& walk,
     out.push_back(std::to_string(root.rows.size()) + " rows, " +
                   std::to_string(filled) + " holding values.");
     out.push_back("");
-    out.push_back(
-        "| Section-id chain | Path | Kind | Class | Values | Items | Routing |");
+    out.push_back("| Section-id chain | Path | Kind | Class | Values | Items | "
+                  "Routing |");
     out.push_back("| --- | --- | --- | --- | --- | --- | --- |");
     for (const SpecImpactRow& r : root.rows) {
       const std::string routing =
@@ -453,7 +484,8 @@ std::string specImpactWalkMarkdown(const std::vector<SpecImpactRootWalk>& walk,
       (d.present ? presentIds : absentIds).push_back(d.sectionId);
     }
     std::vector<std::string> gates;
-    for (const std::string& g : level->gates) gates.push_back("`" + g + "`");
+    for (const std::string& g : level->gates)
+      gates.push_back("`" + g + "`");
     out.push_back("## Level");
     out.push_back("");
     out.push_back("- Documents present: " + orNone(joinWith(presentIds, ", ")));
@@ -465,13 +497,13 @@ std::string specImpactWalkMarkdown(const std::vector<SpecImpactRootWalk>& walk,
     out.push_back("- Gates: " + orNone(joinWith(gates, ", ")));
     out.push_back("- Tests: " + folders(level->tests));
     out.push_back("- Code: " + folders(level->code));
-    out.push_back("- Phases reached: " + orNone(joinInts(level->phasesReached)) +
-                  "; left out by a change: " +
-                  orNone(joinInts(level->phasesLeftOut)) +
-                  " (Phases 7–8 are not visible on disk)");
+    out.push_back(
+        "- Phases reached: " + orNone(joinInts(level->phasesReached)) +
+        "; left out by a change: " + orNone(joinInts(level->phasesLeftOut)) +
+        " (Phases 7–8 are not visible on disk)");
     out.push_back("");
   }
   return joinWith(out, "\n");
 }
 
-}  // namespace som
+} // namespace som

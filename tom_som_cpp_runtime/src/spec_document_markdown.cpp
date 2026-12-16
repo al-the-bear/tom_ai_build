@@ -161,7 +161,7 @@ bool matchHeadlineComment(const std::string& s, std::string* id,
   std::size_t p = 5;
   std::size_t close = s.find(']', p);
   if (close == std::string::npos || close == p) {
-    return false;  // [^\]]+ requires at least one char
+    return false; // [^\]]+ requires at least one char
   }
   // `([^>]*)-->` — the region runs from after `]` up to a `-->` that contains
   // no `>` before it.
@@ -307,9 +307,9 @@ bool matchFieldLabel(const std::string& s, std::string* label,
     return false;
   }
   std::size_t nameEnd = i;
-  i++;  // past ':'
+  i++; // past ':'
   if (i < s.size() && s[i] == ' ') {
-    i++;  // optional single space
+    i++; // optional single space
   }
   *label = s.substr(0, nameEnd);
   *value = s.substr(i);
@@ -354,7 +354,8 @@ bool matchLayoutHeaderRest(const std::string& s, std::size_t p,
       p = q;
     }
   }
-  if (!matchWordCi(s, &p, "TomSpecField") && !matchWordCi(s, &p, "DocSpecsField")) {
+  if (!matchWordCi(s, &p, "TomSpecField") &&
+      !matchWordCi(s, &p, "DocSpecsField")) {
     return false;
   }
   skipWs(s, &p);
@@ -608,16 +609,19 @@ std::string stripBlankLines(const std::string& joined) {
   return joined.substr(start, end - start);
 }
 
-}  // namespace
+} // namespace
 
 /* ---- the reading view's lines (SOM §11.1, §11.2) ------------------------- */
 
 bool markdownIsReadableComment(const std::string& line) {
   // `^<!--\s*readable:.*-->$`
-  if (line.compare(0, 4, "<!--") != 0) return false;
+  if (line.compare(0, 4, "<!--") != 0)
+    return false;
   std::size_t p = 4;
-  while (p < line.size() && isWs(line[p])) p++;
-  if (line.compare(p, 9, "readable:") != 0) return false;
+  while (p < line.size() && isWs(line[p]))
+    p++;
+  if (line.compare(p, 9, "readable:") != 0)
+    return false;
   const std::size_t n = line.size();
   return n >= 3 && p + 9 <= n - 3 && line.compare(n - 3, 3, "-->") == 0;
 }
@@ -627,26 +631,30 @@ bool markdownHeadingDiv(const std::string& line, int* level,
   // `^<div class="heading([0-9]+)"[^>]*>(.*)<\/div>$`, level 7 or more.
   static const std::string open = "<div class=\"heading";
   static const std::string close = "</div>";
-  if (line.compare(0, open.size(), open) != 0) return false;
+  if (line.compare(0, open.size(), open) != 0)
+    return false;
   std::size_t p = open.size();
   const std::size_t digits = p;
   long long n = 0;
   while (p < line.size() && line[p] >= '0' && line[p] <= '9') {
-    if (n < 100000) n = n * 10 + (line[p] - '0');
+    if (n < 100000)
+      n = n * 10 + (line[p] - '0');
     p++;
   }
-  if (p == digits || p >= line.size() || line[p] != '"') return false;
+  if (p == digits || p >= line.size() || line[p] != '"')
+    return false;
   const std::size_t gt = line.find('>', p + 1);
   if (gt == std::string::npos || line.size() < close.size() ||
       gt + 1 > line.size() - close.size() ||
       line.compare(line.size() - close.size(), close.size(), close) != 0) {
     return false;
   }
-  if (n < 7) return false;
-  if (level != nullptr) *level = (int)n;
+  if (n < 7)
+    return false;
+  if (level != nullptr)
+    *level = (int)n;
   if (inner != nullptr) {
-    std::string text =
-        line.substr(gt + 1, line.size() - close.size() - gt - 1);
+    std::string text = line.substr(gt + 1, line.size() - close.size() - gt - 1);
     text = replaceAllStr(text, "&lt;", "<");
     text = replaceAllStr(text, "&gt;", ">");
     *inner = replaceAllStr(text, "&amp;", "&");
@@ -656,7 +664,8 @@ bool markdownHeadingDiv(const std::string& line, int* level,
 
 bool markdownEscapableDiv(const std::string& line) {
   std::size_t k = 0;
-  while (k < line.size() && line[k] == '\\') k++;
+  while (k < line.size() && line[k] == '\\')
+    k++;
   return markdownHeadingDiv(stripTrailingWs(line.substr(k)), nullptr, nullptr);
 }
 
@@ -712,7 +721,7 @@ void SpecMarkdownFenceTracker::feed(const std::string& line) {
 }
 
 /* ======================================================================== */
-/* Naming helpers (SOM §11.2 / §11.5)                                          */
+/* Naming helpers (SOM §11.2 / §11.5) */
 /* ======================================================================== */
 
 std::string titleCase(const std::string& name) {
@@ -822,17 +831,17 @@ bool isTransparentSection(MdCodec& c, const SomMetaNode& n) {
     return false;
   }
   // classSectionId, not classNamed(n.className): see headingIdOf. A wrapper
-  // section (TextSection, ...) has neither id, so it is transparent (SOM §11.6).
+  // section (TextSection, ...) has neither id, so it is transparent (SOM
+  // §11.6).
   (void)c;
   return n.classSectionId.empty();
 }
 
 bool isTransparentValue(const SomMetaNode& n) {
-  return n.sectionId.empty() &&
-         (kindEq(n.kind, kSomMetaKindContent) ||
-          kindEq(n.kind, kSomMetaKindScalar) ||
-          kindEq(n.kind, kSomMetaKindEnumValue) ||
-          kindEq(n.kind, kSomMetaKindForm));
+  return n.sectionId.empty() && (kindEq(n.kind, kSomMetaKindContent) ||
+                                 kindEq(n.kind, kSomMetaKindScalar) ||
+                                 kindEq(n.kind, kSomMetaKindEnumValue) ||
+                                 kindEq(n.kind, kSomMetaKindForm));
 }
 
 bool isValueLeaf(const char* kind) {
@@ -841,8 +850,8 @@ bool isValueLeaf(const char* kind) {
          kindEq(kind, kSomMetaKindEnumValue);
 }
 
-void bodySlotsCollect(MdCodec& c, const SomMetaNode& n, const std::string& prefix,
-                      std::vector<NodeRel>& out) {
+void bodySlotsCollect(MdCodec& c, const SomMetaNode& n,
+                      const std::string& prefix, std::vector<NodeRel>& out) {
   for (const auto& childPtr : n.children) {
     const SomMetaNode* child = childPtr.get();
     if (child->recursive) {
@@ -914,14 +923,15 @@ std::vector<NodeRel> effectiveChildren(MdCodec& c, const SomMetaNode& node) {
  * `@SameAs` copy, an anchor is the ids from the scope's start joined by `/`;
  * elsewhere it is the id itself. `section` is the id of the nearest heading
  * above that is no list container. */
-std::pair<std::string, std::optional<std::vector<std::string>>> qualifyAnchor(
-    const std::optional<std::vector<std::string>>& scope,
-    const std::optional<std::string>& section, const std::string& id,
-    AnchorKind kind) {
+std::pair<std::string, std::optional<std::vector<std::string>>>
+qualifyAnchor(const std::optional<std::vector<std::string>>& scope,
+              const std::optional<std::string>& section, const std::string& id,
+              AnchorKind kind) {
   auto join = [](const std::vector<std::string>& parts) {
     std::string out;
     for (std::size_t i = 0; i < parts.size(); i++) {
-      if (i > 0) out += "/";
+      if (i > 0)
+        out += "/";
       out += parts[i];
     }
     return out;
@@ -932,23 +942,24 @@ std::pair<std::string, std::optional<std::vector<std::string>>> qualifyAnchor(
   };
   const std::string joined = scope.has_value() ? join(withId(*scope)) : id;
   switch (kind) {
-    case AnchorKind::kContainer:
-      return {joined, scope};
-    case AnchorKind::kItem:
-      return {joined, withId(scope.value_or(std::vector<std::string>{}))};
-    case AnchorKind::kCopy: {
-      std::vector<std::string> sc =
-          scope.has_value()
-              ? *scope
-              : (section.has_value() ? std::vector<std::string>{*section}
-                                     : std::vector<std::string>{});
-      sc.push_back(id);
-      return {join(sc), sc};
-    }
-    case AnchorKind::kPlain:
-      break;
+  case AnchorKind::kContainer:
+    return {joined, scope};
+  case AnchorKind::kItem:
+    return {joined, withId(scope.value_or(std::vector<std::string>{}))};
+  case AnchorKind::kCopy: {
+    std::vector<std::string> sc =
+        scope.has_value()
+            ? *scope
+            : (section.has_value() ? std::vector<std::string>{*section}
+                                   : std::vector<std::string>{});
+    sc.push_back(id);
+    return {join(sc), sc};
   }
-  if (!scope.has_value()) return {joined, std::nullopt};
+  case AnchorKind::kPlain:
+    break;
+  }
+  if (!scope.has_value())
+    return {joined, std::nullopt};
   return {joined, withId(*scope)};
 }
 
@@ -997,16 +1008,23 @@ std::vector<std::string> keysUnder(const std::vector<std::string>& sorted,
 }
 
 /* The document's keys of one kind, sorted, cached for the current export. */
-const std::vector<std::string>& sortedKeys(MdCodec& c, const std::string& kind) {
+const std::vector<std::string>& sortedKeys(MdCodec& c,
+                                           const std::string& kind) {
   auto it = c.sortedKeys.find(kind);
-  if (it != c.sortedKeys.end()) return it->second;
+  if (it != c.sortedKeys.end())
+    return it->second;
   const SpecDocument& d = *c.document();
   std::vector<std::string> keys;
-  if (kind == "content") keys = d.contentPaths();
-  else if (kind == "lists") keys = d.listPaths();
-  else if (kind == "units") keys = d.unitsPaths();
-  else if (kind == "forms") keys = d.formPaths();
-  else if (kind == "headlines") keys = d.headlinePaths();
+  if (kind == "content")
+    keys = d.contentPaths();
+  else if (kind == "lists")
+    keys = d.listPaths();
+  else if (kind == "units")
+    keys = d.unitsPaths();
+  else if (kind == "forms")
+    keys = d.formPaths();
+  else if (kind == "headlines")
+    keys = d.headlinePaths();
   std::sort(keys.begin(), keys.end());
   return c.sortedKeys[kind] = std::move(keys);
 }
@@ -1019,13 +1037,17 @@ bool hasKeysAt(const SpecDocument& d, const std::string& path) {
 bool isIdShape(const std::string& s) {
   auto up = [](char ch) { return ch >= 'A' && ch <= 'Z'; };
   auto upDigit = [&up](char ch) { return up(ch) || (ch >= '0' && ch <= '9'); };
-  if (s.empty() || !up(s[0])) return false;
+  if (s.empty() || !up(s[0]))
+    return false;
   std::size_t i = 1;
-  while (i < s.size() && upDigit(s[i])) i++;
-  while (i < s.size()) {
-    if (s[i] != '-' || i + 1 >= s.size() || !upDigit(s[i + 1])) return false;
+  while (i < s.size() && upDigit(s[i]))
     i++;
-    while (i < s.size() && upDigit(s[i])) i++;
+  while (i < s.size()) {
+    if (s[i] != '-' || i + 1 >= s.size() || !upDigit(s[i + 1]))
+      return false;
+    i++;
+    while (i < s.size() && upDigit(s[i]))
+      i++;
   }
   return true;
 }
@@ -1034,8 +1056,10 @@ bool isIdShape(const std::string& s) {
  * a block (a list item, a block quote, a fence or a fenced div). */
 bool isBlockStart(const std::string& v) {
   std::size_t i = 0;
-  while (i < v.size() && isWs(v[i])) i++;
-  if (i >= v.size()) return false;
+  while (i < v.size() && isWs(v[i]))
+    i++;
+  if (i >= v.size())
+    return false;
   char ch = v[i];
   if ((ch == '-' || ch == '*' || ch == '+') && i + 1 < v.size() &&
       isWs(v[i + 1])) {
@@ -1043,7 +1067,8 @@ bool isBlockStart(const std::string& v) {
   }
   if (isDigit(ch)) {
     std::size_t k = i;
-    while (k < v.size() && isDigit(v[k])) k++;
+    while (k < v.size() && isDigit(v[k]))
+      k++;
     if (k < v.size() && (v[k] == '.' || v[k] == ')') && k + 1 < v.size() &&
         isWs(v[k + 1])) {
       return true;
@@ -1057,12 +1082,17 @@ bool isBlockStart(const std::string& v) {
  * its own or would make the line above one (a table row, an ATX heading, a
  * setext underline or thematic break, an HTML block). */
 bool isWrappedLineBlock(const std::string& l) {
-  if (l.empty()) return false;
-  if (l[0] == '|' || l[0] == '<') return true;
+  if (l.empty())
+    return false;
+  if (l[0] == '|' || l[0] == '<')
+    return true;
   std::size_t h = 0;
-  while (h < l.size() && l[h] == '#') h++;
-  if (h >= 1 && h <= 6 && (h == l.size() || isWs(l[h]))) return true;
-  if (l.find_first_not_of('=') == std::string::npos) return true;
+  while (h < l.size() && l[h] == '#')
+    h++;
+  if (h >= 1 && h <= 6 && (h == l.size() || isWs(l[h])))
+    return true;
+  if (l.find_first_not_of('=') == std::string::npos)
+    return true;
   int marks = 0;
   bool ok = l[0] == '-' || l[0] == '*' || l[0] == '_';
   for (char ch : l) {
@@ -1082,7 +1112,8 @@ bool isWrappedLineBlock(const std::string& l) {
  * breaks become spaces (SOM §11.4 rule 13). Unset for any other value, a
  * one-line value among them. */
 std::optional<std::string> wrappedParagraphJoined(const std::string& value) {
-  if (value.find('\n') == std::string::npos) return std::nullopt;
+  if (value.find('\n') == std::string::npos)
+    return std::nullopt;
   std::vector<std::string> lines = splitLines(value);
   std::string out;
   for (std::size_t i = 0; i < lines.size(); i++) {
@@ -1091,7 +1122,8 @@ std::optional<std::string> wrappedParagraphJoined(const std::string& value) {
         isWrappedLineBlock(l)) {
       return std::nullopt;
     }
-    if (i > 0) out += ' ';
+    if (i > 0)
+      out += ' ';
     out += l;
   }
   return out;
@@ -1103,7 +1135,8 @@ std::optional<std::string> wrappedParagraphJoined(const std::string& value) {
  * keeps every line break), is a block of Markdown, holds a backslash directly
  * before `|`, or holds `<!--`. There is no length limit. */
 bool isCellValue(const SomFormFieldMeta& f, const std::string& value) {
-  if (f.multiParagraph) return false;
+  if (f.multiParagraph)
+    return false;
   if (value.find("\\|") != std::string::npos ||
       value.find("<!--") != std::string::npos) {
     return false;
@@ -1121,30 +1154,38 @@ std::string encodeCodeSpan(const std::string& value);
 /* The table cell for `value`: a `code: true` value as its inline code span,
  * every `|` written `\|`. */
 std::string cellText(const SomFormFieldMeta& f, std::string value) {
-  if (auto joined = wrappedParagraphJoined(value)) value = *joined;
-  std::string text = f.code && isInlineCode(value) ? encodeCodeSpan(value) : value;
+  if (auto joined = wrappedParagraphJoined(value))
+    value = *joined;
+  std::string text =
+      f.code && isInlineCode(value) ? encodeCodeSpan(value) : value;
   return replaceAllStr(text, "|", "\\|");
 }
 
 /* The class names the meta tree of `root` reaches. */
 const std::set<std::string>& reachedBy(MdCodec& c, const SpecRoot& root) {
   auto it = c.reach.find(root.type);
-  if (it != c.reach.end()) return it->second;
+  if (it != c.reach.end())
+    return it->second;
   std::set<std::string> found;
   std::function<void(const SomMetaNode&)> walk = [&](const SomMetaNode& n) {
     found.insert(n.className);
-    if (n.recursive) return;
-    for (const auto& ch : n.children) walk(*ch);
-    if (n.elementNode != nullptr) walk(*n.elementNode);
+    if (n.recursive)
+      return;
+    for (const auto& ch : n.children)
+      walk(*ch);
+    if (n.elementNode != nullptr)
+      walk(*n.elementNode);
   };
   std::string err;
-  if (SomMetaTree* tree = c.treeFor(root.type, &err)) walk(*tree->root());
+  if (SomMetaTree* tree = c.treeFor(root.type, &err))
+    walk(*tree->root());
   return c.reach[root.type] = std::move(found);
 }
 
 std::string classBySectionId(MdCodec& c, const std::string& sectionId) {
   for (const SpecClass* cls : c.model().classesInOrder()) {
-    if (cls->sectionId == sectionId) return cls->name;
+    if (cls->sectionId == sectionId)
+      return cls->name;
   }
   return "";
 }
@@ -1156,8 +1197,10 @@ std::string classBySectionId(MdCodec& c, const std::string& sectionId) {
 std::string fileOfRoot(MdCodec& c, const SpecRoot& root) {
   std::string id = !root.sectionId.empty() ? root.sectionId : root.type;
   auto mapped = c.documentFiles.find(id);
-  if (mapped == c.documentFiles.end()) mapped = c.documentFiles.find(root.type);
-  if (mapped != c.documentFiles.end()) return mapped->second;
+  if (mapped == c.documentFiles.end())
+    mapped = c.documentFiles.find(root.type);
+  if (mapped != c.documentFiles.end())
+    return mapped->second;
   const std::string name = lowerDup(id) + ".tomspecs.md";
   return c.fileStem.empty() ? name : c.fileStem + "." + name;
 }
@@ -1167,10 +1210,12 @@ std::string fileOfRoot(MdCodec& c, const SpecRoot& root) {
  * rendition the anchor. */
 bool hasTarget(const MdCodec& c, const SpecRoot& root,
                const std::string& anchor) {
-  if (c.linkTargets == nullptr) return true;
-  auto it = c.linkTargets->find(!root.sectionId.empty() ? root.sectionId
-                                                        : root.type);
-  if (it == c.linkTargets->end()) it = c.linkTargets->find(root.type);
+  if (c.linkTargets == nullptr)
+    return true;
+  auto it =
+      c.linkTargets->find(!root.sectionId.empty() ? root.sectionId : root.type);
+  if (it == c.linkTargets->end())
+    it = c.linkTargets->find(root.type);
   return it != c.linkTargets->end() && it->second.count(anchor) != 0;
 }
 
@@ -1178,7 +1223,8 @@ bool hasTarget(const MdCodec& c, const SpecRoot& root,
  * current one that reaches the class, the most specific (fewest classes)
  * first; the CodeSpecs projection is never a target. */
 const SpecRoot* rootFor(MdCodec& c, const std::string& className) {
-  if (className.empty()) return nullptr;
+  if (className.empty())
+    return nullptr;
   const std::string currentType =
       c.currentRoot != nullptr ? c.currentRoot->type : std::string();
   std::vector<const SpecRoot*> candidates;
@@ -1188,7 +1234,8 @@ const SpecRoot* rootFor(MdCodec& c, const std::string& className) {
       candidates.push_back(&r);
     }
   }
-  if (candidates.empty()) return nullptr;
+  if (candidates.empty())
+    return nullptr;
   std::stable_sort(candidates.begin(), candidates.end(),
                    [&c](const SpecRoot* a, const SpecRoot* b) {
                      return reachedBy(c, *a).size() < reachedBy(c, *b).size();
@@ -1209,7 +1256,8 @@ std::optional<std::string> linkFor(MdCodec& c, const SomFormFieldMeta& f,
       classIds.push_back(t.substr(0, t.size() - kSuffix.size()));
     }
   }
-  if (classIds.empty()) return std::nullopt;
+  if (classIds.empty())
+    return std::nullopt;
   for (const auto& classId : classIds) {
     const std::string className = classBySectionId(c, classId);
     if (!className.empty() && c.currentRoot != nullptr &&
@@ -1219,10 +1267,12 @@ std::optional<std::string> linkFor(MdCodec& c, const SomFormFieldMeta& f,
   }
   const SpecRoot* target = rootFor(c, classBySectionId(c, classIds.front()));
   if (target == nullptr) {
-    if (c.currentRoot != nullptr && !hasTarget(c, *c.currentRoot, id)) return id;
+    if (c.currentRoot != nullptr && !hasTarget(c, *c.currentRoot, id))
+      return id;
     return "[" + id + "](#" + id + ")";
   }
-  if (!hasTarget(c, *target, id)) return id;
+  if (!hasTarget(c, *target, id))
+    return id;
   return "[" + id + "](" + fileOfRoot(c, *target) + "#" + id + ")";
 }
 
@@ -1230,25 +1280,32 @@ std::optional<std::string> linkFor(MdCodec& c, const SomFormFieldMeta& f,
  * as a link to its section (reading view, DI-14). */
 std::string linkedCellText(MdCodec& c, const SomFormFieldMeta& f,
                            std::string value) {
-  if (f.refersTo.empty() || f.code) return cellText(f, value);
-  if (auto joined = wrappedParagraphJoined(value)) value = *joined;
+  if (f.refersTo.empty() || f.code)
+    return cellText(f, value);
+  if (auto joined = wrappedParagraphJoined(value))
+    value = *joined;
   std::vector<std::string> ids;
   {
     std::size_t from = 0;
     for (;;) {
       std::size_t comma = value.find(',', from);
-      ids.push_back(trimSpace(value.substr(
-          from, comma == std::string::npos ? std::string::npos : comma - from)));
-      if (comma == std::string::npos) break;
+      ids.push_back(trimSpace(value.substr(from, comma == std::string::npos
+                                                     ? std::string::npos
+                                                     : comma - from)));
+      if (comma == std::string::npos)
+        break;
       from = comma + 1;
     }
   }
   std::string out;
   for (std::size_t i = 0; i < ids.size(); i++) {
-    if (!isIdShape(ids[i])) return cellText(f, value);
+    if (!isIdShape(ids[i]))
+      return cellText(f, value);
     std::optional<std::string> link = linkFor(c, f, ids[i]);
-    if (!link.has_value()) return cellText(f, value);
-    if (i > 0) out += ", ";
+    if (!link.has_value())
+      return cellText(f, value);
+    if (i > 0)
+      out += ", ";
     out += *link;
   }
   return out;
@@ -1292,8 +1349,7 @@ std::string mdItemStemOf(const SomMetaNode& node) {
     return !element->headline.empty() ? element->headline
                                       : itemTitleStem(element->className);
   }
-  return titleCase(!node.memberName.empty() ? node.memberName
-                                            : node.segment());
+  return titleCase(!node.memberName.empty() ? node.memberName : node.segment());
 }
 
 /* headingTitle resolves the heading title for a node at `path`: the document's
@@ -1308,21 +1364,19 @@ std::string headingTitle(MdCodec& c, const std::string& path,
 }
 
 /* Emits `#… <!--[ID]--> Title`, recording `path` (the document path the
- * heading renders) when the codec keeps a heading map. When `codeSpec` is non-empty it is emitted as a
- * `codeSpec="…"` key inside the same headline comment (codespecs_mapping.md
- * §9.2): `## <!--[ID] codeSpec="A,B"--> Title`. Byte-identical to the id-only
- * form when
- * `codeSpec` is empty. When `units` is non-empty it follows as a second key,
- * `units="…"`, after `codeSpec` (SOM §11.2). */
+ * heading renders) when the codec keeps a heading map. When `codeSpec` is
+ * non-empty it is emitted as a `codeSpec="…"` key inside the same headline
+ * comment (codespecs_mapping.md §9.2): `## <!--[ID] codeSpec="A,B"--> Title`.
+ * Byte-identical to the id-only form when `codeSpec` is empty. When `units` is
+ * non-empty it follows as a second key, `units="…"`, after `codeSpec` (SOM
+ * §11.2). */
 /* The `linked` marker follows the heading (SOM §11.11), then a generated
  * table opening its section (SOM §11.12). `sectionTable`: the heading's
  * children are written as a section table. */
 void mdWriteHeading(MdCodec& c, std::string& b, int depth,
                     const std::string& id, const std::string& title,
-                    const std::string& path,
-                    const std::string& codeSpec = "",
-                    const std::string& units = "",
-                    bool sectionTable = false) {
+                    const std::string& path, const std::string& codeSpec = "",
+                    const std::string& units = "", bool sectionTable = false) {
   if (c.headingPaths != nullptr) {
     c.headingPaths->push_back(path);
   }
@@ -1372,11 +1426,13 @@ void mdWriteHeading(MdCodec& c, std::string& b, int depth,
   b.push_back('\n');
   b.push_back('\n');
   if (c.nav != nullptr && c.linkedMarkers) {
-    const std::vector<std::string> entries = c.nav->entries(c, path, sectionTable);
+    const std::vector<std::string> entries =
+        c.nav->entries(c, path, sectionTable);
     if (!entries.empty()) {
       b.push_back('[');
       for (std::size_t i = 0; i < entries.size(); i++) {
-        if (i > 0) b += "; ";
+        if (i > 0)
+          b += "; ";
         b += entries[i];
       }
       b += "]{.linked}\n\n";
@@ -1431,7 +1487,8 @@ std::string encodeCodeSpan(const std::string& value) {
   }
   std::string fence(longest + 1, '`');
   auto padChar = [](char c) { return c == '`' || c == ' '; };
-  bool pad = !value.empty() && (padChar(value.front()) || padChar(value.back()));
+  bool pad =
+      !value.empty() && (padChar(value.front()) || padChar(value.back()));
   std::string p = pad ? " " : "";
   return fence + p + value + p + fence;
 }
@@ -1455,7 +1512,7 @@ std::string prepareValue(const std::string& value, const std::string& path) {
       b.push_back('\\');
       b += line;
     } else if (matchHeaderShaped(line, 0)) {
-      b.push_back(' ');  // DI-2: a value line is never a layout table.
+      b.push_back(' '); // DI-2: a value line is never a layout table.
       b += line;
     } else {
       b += line;
@@ -1493,7 +1550,8 @@ void writeBody(std::string& b, const std::string& value,
  * The emit walk is meta-driven — it iterates the model's declared fields — so a
  * stored field the model does not know is invisible to it and cannot be dropped
  * *loudly*. Seeing it at all needs this deliberate reverse check: store keys
- * minus meta keys, which is the check the yaml codec already has (SOM §12.8). */
+ * minus meta keys, which is the check the yaml codec already has (SOM §12.8).
+ */
 std::vector<std::string> undeclaredFormFields(const SpecDocument& doc,
                                               const SomMetaNode& node,
                                               const std::string& path) {
@@ -1516,11 +1574,11 @@ std::vector<std::string> undeclaredFormFields(const SpecDocument& doc,
 /* Throws when the form at `path` holds a field the model does not declare
  * (SOM §9, "Form-field order" — md refuses, matching yaml).
  *
- * Emitting it is impossible: the DocSpecs markdown grammar has no spelling for a
- * field outside the model, and omitting it would lose a stored value in a file
- * that looks complete. On import a partial document is normal and the codec
- * reports-and-skips (SOM §11.7); on export the document is complete and a lossy
- * rendering is a trap, so the codec refuses instead. */
+ * Emitting it is impossible: the DocSpecs markdown grammar has no spelling for
+ * a field outside the model, and omitting it would lose a stored value in a
+ * file that looks complete. On import a partial document is normal and the
+ * codec reports-and-skips (SOM §11.7); on export the document is complete and a
+ * lossy rendering is a trap, so the codec refuses instead. */
 void checkFormDeclared(const SpecDocument& doc, const SomMetaNode& node,
                        const std::string& path) {
   std::vector<std::string> undeclared = undeclaredFormFields(doc, node, path);
@@ -1538,8 +1596,8 @@ void checkFormDeclared(const SpecDocument& doc, const SomMetaNode& node,
  *
  * An undeclared stored field counts too — not because it can be emitted, but so
  * the section is still *visited* and `writeForm` refuses. Without it a form
- * holding nothing but undeclared fields would vanish unseen, which is the silent
- * drop this check exists to prevent. */
+ * holding nothing but undeclared fields would vanish unseen, which is the
+ * silent drop this check exists to prevent. */
 bool formHasValues(const SpecDocument& doc, const SomMetaNode& node,
                    const std::string& path) {
   if (doc.hasContent(path)) {
@@ -1622,7 +1680,8 @@ void writeForm(MdCodec& c, std::string& b, const SpecDocument& doc,
     }
   }
   for (std::size_t i = 0; i < groups.size(); i++) {
-    if (i > 0) b.push_back('\n');
+    if (i > 0)
+      b.push_back('\n');
     for (const auto& line : groups[i]) {
       b += line;
       b.push_back('\n');
@@ -1729,8 +1788,9 @@ void writeSectionBody(MdCodec& c, std::string& b, const SomMetaNode& node,
       }
     }
     const bool needsMarker =
-        hasPreamble ? (written || slot.rel != defRel)
-                    : (collides && (written || formSlots.front().rel != slot.rel));
+        hasPreamble
+            ? (written || slot.rel != defRel)
+            : (collides && (written || formSlots.front().rel != slot.rel));
     if (needsMarker) {
       marker(slot.rel);
     }
@@ -1747,23 +1807,32 @@ bool isFormOnlyItem(MdCodec& c, const SomMetaNode& form,
                     const std::string& itemPath, const std::string& formPath,
                     bool allowHeadline) {
   const SpecDocument& doc = *c.document();
-  if (!keysUnder(sortedKeys(c, "content"), itemPath).empty()) return false;
-  if (!keysUnder(sortedKeys(c, "lists"), itemPath).empty()) return false;
-  if (!keysUnder(sortedKeys(c, "units"), itemPath).empty()) return false;
+  if (!keysUnder(sortedKeys(c, "content"), itemPath).empty())
+    return false;
+  if (!keysUnder(sortedKeys(c, "lists"), itemPath).empty())
+    return false;
+  if (!keysUnder(sortedKeys(c, "units"), itemPath).empty())
+    return false;
   for (const auto& k : keysUnder(sortedKeys(c, "forms"), itemPath)) {
-    if (k != formPath) return false;
+    if (k != formPath)
+      return false;
   }
   for (const auto& h : keysUnder(sortedKeys(c, "headlines"), itemPath)) {
-    if (!allowHeadline || h != itemPath) return false;
+    if (!allowHeadline || h != itemPath)
+      return false;
   }
-  if (hasKeysAt(doc, itemPath) || hasKeysAt(doc, formPath)) return false;
-  if (!undeclaredFormFields(doc, form, formPath).empty()) return false;
+  if (hasKeysAt(doc, itemPath) || hasKeysAt(doc, formPath))
+    return false;
+  if (!undeclaredFormFields(doc, form, formPath).empty())
+    return false;
   bool any = false;
   if (form.form.has_value()) {
     for (const auto& f : form.form->fields) {
       const std::string* value = doc.formFieldOpt(formPath, f.name);
-      if (value == nullptr) continue;
-      if (!isCellValue(f, *value)) return false;
+      if (value == nullptr)
+        continue;
+      if (!isCellValue(f, *value))
+        return false;
       any = true;
     }
   }
@@ -1777,7 +1846,8 @@ bool writeReferenceLine(MdCodec& c, std::string& b, const SomMetaNode& node,
                         const std::vector<std::string>& items,
                         const std::string& pattern) {
   const SomMetaNode* element = node.elementNode.get();
-  if (element == nullptr || element->recursive) return false;
+  if (element == nullptr || element->recursive)
+    return false;
   const NodeRel* ref = nullptr;
   std::vector<NodeRel> eff = effectiveChildren(c, *element);
   for (const auto& nr : eff) {
@@ -1788,14 +1858,16 @@ bool writeReferenceLine(MdCodec& c, std::string& b, const SomMetaNode& node,
     }
     bool isRef = false;
     for (const auto& e : ch.extra) {
-      if (e.annotation == "Reference") isRef = true;
+      if (e.annotation == "Reference")
+        isRef = true;
     }
     if (isRef) {
       ref = &nr;
       break;
     }
   }
-  if (ref == nullptr) return false;
+  if (ref == nullptr)
+    return false;
   const SomFormFieldMeta& field = ref->node->form->fields[0];
   const SpecDocument& doc = *c.document();
   const std::string member =
@@ -1807,7 +1879,8 @@ bool writeReferenceLine(MdCodec& c, std::string& b, const SomMetaNode& node,
     const std::string* stored = doc.itemSectionIdOpt(itemPath);
     const std::string positional =
         effectiveListItemSectionId(nullptr, pattern, (long long)i + 1, member);
-    if (stored != nullptr && *stored != positional) return false;
+    if (stored != nullptr && *stored != positional)
+      return false;
     if (!keysUnder(sortedKeys(c, "content"), itemPath).empty() ||
         !keysUnder(sortedKeys(c, "lists"), itemPath).empty() ||
         !keysUnder(sortedKeys(c, "units"), itemPath).empty() ||
@@ -1816,18 +1889,22 @@ bool writeReferenceLine(MdCodec& c, std::string& b, const SomMetaNode& node,
       return false;
     }
     for (const auto& k : keysUnder(sortedKeys(c, "forms"), itemPath)) {
-      if (k != refPath) return false;
+      if (k != refPath)
+        return false;
     }
     std::vector<std::string> names = doc.formFieldNames(refPath);
-    if (names.size() != 1 || names[0] != field.name) return false;
+    if (names.size() != 1 || names[0] != field.name)
+      return false;
     const std::string* raw = doc.formFieldOpt(refPath, field.name);
     const std::string id = trimSpace(raw != nullptr ? *raw : std::string());
-    if (!isIdShape(id)) return false;
+    if (!isIdShape(id))
+      return false;
     links.push_back(linkFor(c, field, id).value_or(id));
   }
   b += "::: {.refs}\n";
   for (std::size_t i = 0; i < links.size(); i++) {
-    if (i > 0) b += ", ";
+    if (i > 0)
+      b += ", ";
     b += links[i];
   }
   b += "\n:::\n\n";
@@ -1842,9 +1919,11 @@ bool writeRecordTable(MdCodec& c, std::string& b, const SomMetaNode& node,
                       const std::vector<std::string>& items,
                       const std::string& pattern) {
   const SomMetaNode* element = node.elementNode.get();
-  if (element == nullptr || element->recursive) return false;
+  if (element == nullptr || element->recursive)
+    return false;
   NodeRel slot{nullptr, ""};
-  if (!itemFormOf(c, *element, &slot)) return false;
+  if (!itemFormOf(c, *element, &slot))
+    return false;
   const SomMetaNode& form = *slot.node;
   for (const auto& itemPath : items) {
     if (!isFormOnlyItem(c, form, itemPath, specPathJoin(itemPath, slot.rel),
@@ -1867,11 +1946,14 @@ bool writeRecordTable(MdCodec& c, std::string& b, const SomMetaNode& node,
   }
   bool withTitle = false;
   for (const auto& itemPath : items) {
-    if (doc.headlineOpt(itemPath) != nullptr) withTitle = true;
+    if (doc.headlineOpt(itemPath) != nullptr)
+      withTitle = true;
   }
   std::vector<std::string> header{"Id"};
-  if (withTitle) header.push_back("Title");
-  for (const auto* f : columns) header.push_back(formLabel(f->name));
+  if (withTitle)
+    header.push_back("Title");
+  for (const auto* f : columns)
+    header.push_back(formLabel(f->name));
   auto row = [&b](const std::vector<std::string>& cells) {
     b += "|";
     for (const auto& cell : cells) {
@@ -1897,9 +1979,10 @@ bool writeRecordTable(MdCodec& c, std::string& b, const SomMetaNode& node,
           c, itemPath,
           dash == std::string::npos ? itemPath : itemPath.substr(0, dash), id);
     }
-    std::vector<std::string> cells{
-        idCell.has_value() ? *idCell
-                           : "<a id=\"" + anchorOf(c, itemPath) + "\"></a>" + id};
+    std::vector<std::string> cells{idCell.has_value()
+                                       ? *idCell
+                                       : "<a id=\"" + anchorOf(c, itemPath) +
+                                             "\"></a>" + id};
     if (withTitle) {
       cells.push_back(replaceAllStr(
           replaceAllStr(doc.headline(itemPath), "\n", "<br>"), "|", "\\|"));
@@ -1928,37 +2011,44 @@ bool writeSectionTable(MdCodec& c, std::string& b, const SomMetaNode& node,
   auto addRows = [&](const std::string& sectionCell, const SomMetaNode& form,
                      const std::string& formPath) {
     bool first = true;
-    if (!form.form.has_value()) return;
+    if (!form.form.has_value())
+      return;
     for (const auto& f : form.form->fields) {
       const std::string* value = doc.formFieldOpt(formPath, f.name);
-      if (value == nullptr) continue;
+      if (value == nullptr)
+        continue;
       rows.push_back("| " + (first ? sectionCell : std::string()) + " | " +
-                     formLabel(f.name) + " | " +
-                     linkedCellText(c, f, *value) + " |");
+                     formLabel(f.name) + " | " + linkedCellText(c, f, *value) +
+                     " |");
       first = false;
     }
   };
   for (const auto& nr : effectiveChildren(c, node)) {
     const SomMetaNode& child = *nr.node;
     const std::string childPath = specPathJoin(path, nr.rel);
-    if (!doc.hasValuesUnder(childPath)) continue;
+    if (!doc.hasValuesUnder(childPath))
+      continue;
     children++;
     const std::string childId = headingIdOf(c, child);
     if (kindEq(child.kind, kSomMetaKindForm)) {
-      if (!isFormOnlyItem(c, child, childPath, childPath, false)) return false;
+      if (!isFormOnlyItem(c, child, childPath, childPath, false))
+        return false;
       addRows("<a id=\"" + anchorOf(c, childPath) + "\"></a>" + childId, child,
               childPath);
     } else if (kindEq(child.kind, kSomMetaKindList)) {
       const SomMetaNode* element = child.elementNode.get();
-      if (element == nullptr || element->recursive) return false;
+      if (element == nullptr || element->recursive)
+        return false;
       if (doc.headlineOpt(childPath) != nullptr || hasKeysAt(doc, childPath)) {
         return false;
       }
       NodeRel slot{nullptr, ""};
-      if (!itemFormOf(c, *element, &slot)) return false;
+      if (!itemFormOf(c, *element, &slot))
+        return false;
       std::vector<std::string> items = doc.listItems(childPath);
       std::string pattern = child.sectionIdPattern;
-      if (pattern.empty()) pattern = element->sectionIdPattern;
+      if (pattern.empty())
+        pattern = element->sectionIdPattern;
       const std::string member =
           !child.memberName.empty() ? child.memberName : child.segment();
       for (std::size_t i = 0; i < items.size(); i++) {
@@ -1977,7 +2067,8 @@ bool writeSectionTable(MdCodec& c, std::string& b, const SomMetaNode& node,
       return false;
     }
   }
-  if (children == 0 || rows.empty()) return false;
+  if (children == 0 || rows.empty())
+    return false;
   b += "| Section | TomSpecField | Value |\n| --- | --- | --- |\n";
   for (const auto& r : rows) {
     b += r;
@@ -1987,11 +2078,12 @@ bool writeSectionTable(MdCodec& c, std::string& b, const SomMetaNode& node,
   return true;
 }
 
-// Emits list `node` as its `-LST` container heading (SOM §11.2/§11.5) at `depth`,
-// wrapping the numbered item headings one level deeper and their item-element
-// children one level deeper again. The container is a real section — the id the
-// generated schema keys its container type by — but carries no content of its own
-// (schema content min/max-text-length 0). Item identity is purely positional.
+// Emits list `node` as its `-LST` container heading (SOM §11.2/§11.5) at
+// `depth`, wrapping the numbered item headings one level deeper and their
+// item-element children one level deeper again. The container is a real section
+// — the id the generated schema keys its container type by — but carries no
+// content of its own (schema content min/max-text-length 0). Item identity is
+// purely positional.
 void writeListItems(MdCodec& c, std::string& b, const SomMetaNode& node,
                     const std::string& listPath, int depth) {
   const SpecDocument& doc = *c.document();
@@ -2001,19 +2093,20 @@ void writeListItems(MdCodec& c, std::string& b, const SomMetaNode& node,
   if (n == 0 && !mdForced(c, listPath)) {
     return;
   }
-  if (items == nullptr) items = &kNoItems;
+  if (items == nullptr)
+    items = &kNoItems;
   // The container heading: its id is the list's `-LST` @SectionId (else the
   // member segment for a pattern-less list); its title is the member name.
   mdWriteHeading(c, b, depth, headingIdOf(c, node),
                  headingTitle(c, listPath, node), listPath,
                  doc.codeSpec(listPath), doc.units(listPath));
   // Item heading stem. Complex lists derive it from the element class name
-  // (SOM §11.5, `Entry` dropped). A scalar list (shape 6) has no element class —
-  // its element typeName is literally `String`, which would render "String 1",
-  // "String 2". Derive the stem from the list FIELD instead (its member name,
-  // Title-Cased like the container heading) so a populated scalar list gets
-  // meaningful per-item headings (YRC5). An element-class @Headline default
-  // wins over both derivations (YRD4).
+  // (SOM §11.5, `Entry` dropped). A scalar list (shape 6) has no element class
+  // — its element typeName is literally `String`, which would render "String
+  // 1", "String 2". Derive the stem from the list FIELD instead (its member
+  // name, Title-Cased like the container heading) so a populated scalar list
+  // gets meaningful per-item headings (YRC5). An element-class @Headline
+  // default wins over both derivations (YRD4).
   const SomMetaNode* element = node.elementNode.get();
   std::string stem = mdItemStemOf(node);
   std::string pattern = node.sectionIdPattern;
@@ -2057,8 +2150,7 @@ void writeListItems(MdCodec& c, std::string& b, const SomMetaNode& node,
       writeBody(b, present ? v : std::string(), itemPath);
     } else {
       writeSectionBody(c, b, *element, itemPath);
-      if (!element->recursive &&
-          !writeSectionTable(c, b, *element, itemPath)) {
+      if (!element->recursive && !writeSectionTable(c, b, *element, itemPath)) {
         // Item-element children go one level deeper again.
         writeChildren(c, b, *element, itemPath, depth + 2);
       }
@@ -2129,7 +2221,8 @@ std::string exportRootImpl(MdCodec& c, const SpecRoot& root) {
   c.currentTree = tree;
   c.gen.reset();
   c.nav = std::make_unique<mdi::MdNav>(c.model(), root, *tree);
-  if (c.generatedParts) c.gen = std::make_unique<mdi::MdGen>(*c.nav);
+  if (c.generatedParts)
+    c.gen = std::make_unique<mdi::MdGen>(*c.nav);
   // The export's state goes whether the walk ends or throws.
   struct Reset {
     MdCodec& c;
@@ -2143,8 +2236,8 @@ std::string exportRootImpl(MdCodec& c, const SpecRoot& root) {
   c.sortedKeys.clear();
   std::string b;
   std::string kebab = kebabCase(root.title);
-  std::string version =
-      somModelVersionString(c.model().modelVersion, c.model().modelVersionLabel);
+  std::string version = somModelVersionString(c.model().modelVersion,
+                                              c.model().modelVersionLabel);
   b += "<!-- docspec: ";
   b += kebab;
   b.push_back('/');
@@ -2162,14 +2255,13 @@ std::string exportRootImpl(MdCodec& c, const SpecRoot& root) {
     rootTitle = !node->headline.empty() ? node->headline : root.title;
   }
   mdWriteHeading(c, b, 1, rootSeg, rootTitle, rootSeg,
-                 c.document()->codeSpec(rootSeg),
-                 c.document()->units(rootSeg));
+                 c.document()->codeSpec(rootSeg), c.document()->units(rootSeg));
   writeSectionBody(c, b, *node, rootSeg);
   writeChildren(c, b, *node, rootSeg, 2);
   return mdi::resolveLinkedPlaceholders(mdi::resolveDerivedPlaceholders(b));
 }
 
-}  // namespace
+} // namespace
 
 std::string markdownExportRoot(const SpecModel& model,
                                const SpecDocument& document,
@@ -2189,17 +2281,21 @@ bool isEmittedHeading(const std::string& line) {
   while (i < line.size() && line[i] == '#') {
     i++;
   }
-  if (i > 0) return line.compare(i, 6, " <!--[") == 0;
+  if (i > 0)
+    return line.compare(i, 6, " <!--[") == 0;
   static const std::string open = "<div class=\"heading";
-  if (line.compare(0, open.size(), open) != 0) return false;
+  if (line.compare(0, open.size(), open) != 0)
+    return false;
   std::size_t d = open.size();
-  while (d < line.size() && line[d] >= '0' && line[d] <= '9') d++;
-  if (d == open.size() || d >= line.size() || line[d] != '"') return false;
+  while (d < line.size() && line[d] >= '0' && line[d] <= '9')
+    d++;
+  if (d == open.size() || d >= line.size() || line[d] != '"')
+    return false;
   d = line.find('>', d + 1);
   return d != std::string::npos && line.compare(d, 6, "><!--[") == 0;
 }
 
-}  // namespace
+} // namespace
 
 SpecMarkdownRendition markdownExportRootWithMap(const SpecModel& model,
                                                 const SpecDocument& document,
@@ -2218,7 +2314,8 @@ SpecMarkdownRendition markdownExportRootWithOptions(
   c.readableHeader = options.readableHeader;
   c.fileStem = options.fileStem;
   c.documentFiles = options.documentFiles;
-  if (options.linkTargets.has_value()) c.linkTargets = &*options.linkTargets;
+  if (options.linkTargets.has_value())
+    c.linkTargets = &*options.linkTargets;
   c.linkedMarkers = options.linkedMarkers;
   c.generatedParts = options.generatedParts;
   SpecMarkdownRendition r;
@@ -2275,7 +2372,7 @@ std::string SpecMarkdownRejection::display() const {
     b += anchor;
     b.push_back(')');
   }
-  b += " \xE2\x80\x94 ";  // U+2014 em-dash
+  b += " \xE2\x80\x94 "; // U+2014 em-dash
   b += message;
   return b;
 }
@@ -2289,8 +2386,8 @@ namespace {
 /* mdListState: per-list bookkeeping while parsing. */
 struct MdListState {
   std::string listPath;
-  std::vector<std::string> items;                        // insertion order
-  std::vector<std::pair<std::string, std::string>> ids;  // item path → stored id
+  std::vector<std::string> items;                       // insertion order
+  std::vector<std::pair<std::string, std::string>> ids; // item path → stored id
   long long maxN = 0;
 };
 
@@ -2299,27 +2396,36 @@ struct MdListState {
  * `[ \t]*$` (an opening div fence), or nothing (a closing fence). */
 bool keptFenceLine(const std::string& line, bool opening) {
   std::size_t i = 0;
-  while (i < line.size() && line[i] == ' ') i++;
-  if (i > 3) return false;
+  while (i < line.size() && line[i] == ' ')
+    i++;
+  if (i > 3)
+    return false;
   std::size_t colons = i;
-  while (i < line.size() && line[i] == ':') i++;
-  if (i - colons < 3) return false;
-  while (i < line.size() && (line[i] == ' ' || line[i] == '\t')) i++;
-  if (!opening) return i == line.size();
-  if (i >= line.size()) return false;
+  while (i < line.size() && line[i] == ':')
+    i++;
+  if (i - colons < 3)
+    return false;
+  while (i < line.size() && (line[i] == ' ' || line[i] == '\t'))
+    i++;
+  if (!opening)
+    return i == line.size();
+  if (i >= line.size())
+    return false;
   if (line[i] == '{') {
     std::size_t end = line.size();
-    while (end > i + 1 && (line[end - 1] == ' ' || line[end - 1] == '\t')) end--;
+    while (end > i + 1 && (line[end - 1] == ' ' || line[end - 1] == '\t'))
+      end--;
     return end > i + 1 && line[end - 1] == '}';
   }
-  if (!isAlpha(line[i])) return false;
+  if (!isAlpha(line[i]))
+    return false;
   i++;
-  while (i < line.size() &&
-         (isAlpha(line[i]) || isDigit(line[i]) || line[i] == '_' ||
-          line[i] == '-')) {
+  while (i < line.size() && (isAlpha(line[i]) || isDigit(line[i]) ||
+                             line[i] == '_' || line[i] == '-')) {
     i++;
   }
-  while (i < line.size() && (line[i] == ' ' || line[i] == '\t')) i++;
+  while (i < line.size() && (line[i] == ' ' || line[i] == '\t'))
+    i++;
   return i == line.size();
 }
 
@@ -2328,10 +2434,10 @@ bool keptFenceLine(const std::string& line, bool opening) {
  * div records for a resolution. */
 struct KeptBlock {
   SpecMarkdownRejection rejection;
-  std::vector<std::string> lines;   // the source lines of the block
-  std::optional<std::string> field;    // the field given twice / near-missed
-  std::optional<std::string> section;  // the child a near-miss cell names
-  std::optional<std::string> kept;     // the form holding the kept value
+  std::vector<std::string> lines;     // the source lines of the block
+  std::optional<std::string> field;   // the field given twice / near-missed
+  std::optional<std::string> section; // the child a near-miss cell names
+  std::optional<std::string> kept;    // the form holding the kept value
 
   /* The block as a `rejected` div: `reason`, `line`, then `field` / `section`
    * / `kept` where they apply, then `label` (the report's message, its double
@@ -2344,7 +2450,8 @@ struct KeptBlock {
     while (!inner.empty() && trimSpace(inner.front()).empty()) {
       inner.erase(inner.begin());
     }
-    while (!inner.empty() && trimSpace(inner.back()).empty()) inner.pop_back();
+    while (!inner.empty() && trimSpace(inner.back()).empty())
+      inner.pop_back();
     SpecMarkdownFenceTracker fence;
     std::vector<std::size_t> open;
     std::set<std::size_t> unpaired;
@@ -2363,27 +2470,35 @@ struct KeptBlock {
       }
       fence.feed(line);
     }
-    for (std::size_t k : open) unpaired.insert(k);
+    for (std::size_t k : open)
+      unpaired.insert(k);
     std::size_t longest = 0;
     for (std::size_t k = 0; k < inner.size(); k++) {
       std::string& line = inner[k];
       std::size_t sp = 0;
-      while (sp < line.size() && sp < 3 && line[sp] == ' ') sp++;
+      while (sp < line.size() && sp < 3 && line[sp] == ' ')
+        sp++;
       if (unpaired.count(k) != 0) {
-        if (sp < line.size() && line[sp] == ':') line.insert(sp, "\\");
+        if (sp < line.size() && line[sp] == ':')
+          line.insert(sp, "\\");
         continue;
       }
       std::size_t run = 0;
-      while (sp + run < line.size() && line[sp + run] == ':') run++;
-      if (run >= 3 && run > longest) longest = run;
+      while (sp + run < line.size() && line[sp + run] == ':')
+        run++;
+      if (run >= 3 && run > longest)
+        longest = run;
     }
     const std::string colons(longest >= 3 ? longest + 1 : 3, ':');
     auto q = [](const std::string& v) { return replaceAllStr(v, "\"", "'"); };
     std::string attributes = "reason=\"" + rejection.reason + "\" line=\"" +
                              formatI64((long long)rejection.line) + "\"";
-    if (field.has_value()) attributes += " field=\"" + q(*field) + "\"";
-    if (section.has_value()) attributes += " section=\"" + q(*section) + "\"";
-    if (kept.has_value()) attributes += " kept=\"" + q(*kept) + "\"";
+    if (field.has_value())
+      attributes += " field=\"" + q(*field) + "\"";
+    if (section.has_value())
+      attributes += " section=\"" + q(*section) + "\"";
+    if (kept.has_value())
+      attributes += " kept=\"" + q(*kept) + "\"";
     attributes += " label=\"" + q(rejection.message) + "\"";
     std::vector<std::string> out;
     out.push_back(colons + " {.rejected " + attributes + "}");
@@ -2397,8 +2512,8 @@ using KeptRef = std::shared_ptr<KeptBlock>;
 
 struct MdFrame {
   int level = 0;
-  const SomMetaNode* node = nullptr;  // nullptr for ignored / unresolvable
-  std::string path;                   // "" when ignored
+  const SomMetaNode* node = nullptr; // nullptr for ignored / unresolvable
+  std::string path;                  // "" when ignored
   std::size_t line = 0;
   bool ignored = false;
   std::vector<std::string> body;
@@ -2448,17 +2563,17 @@ struct MdTable {
 };
 
 class MdParser {
- public:
+public:
   explicit MdParser(MdCodec& codec) : codec_(codec) {}
 
   void run(const std::string& text, SpecMarkdownResult& out);
 
- private:
+private:
   MdCodec& codec_;
   DocumentJson staged_;
   std::vector<SpecMarkdownRejection> rejections_;
   std::set<std::string> rootPrefixes_;
-  std::vector<MdListState> lists_;  // first-seen order
+  std::vector<MdListState> lists_; // first-seen order
   std::vector<MdFrame> stack_;
   int currentFormIdx_ = 0;
   // The fields given so far per form path, for the given-twice rule.
@@ -2468,9 +2583,9 @@ class MdParser {
   std::map<std::string, std::string> keptContent_;
   /* The readable header a stripped rendition carries (SOM §11.1). */
   std::optional<std::string> readableHeader_;
-  std::vector<std::string> lines_;  // the source lines
-  std::vector<KeptRef> pending_;    // blocks reported and not yet placed
-  std::vector<KeptRef> orphans_;    // text before the root heading
+  std::vector<std::string> lines_; // the source lines
+  std::vector<KeptRef> pending_;   // blocks reported and not yet placed
+  std::vector<KeptRef> orphans_;   // text before the root heading
   // The navigation of each root parsed, for its markable places.
   std::map<std::string, std::unique_ptr<mdi::MdNav>> navs_;
 
@@ -2502,9 +2617,10 @@ class MdParser {
   std::vector<KeptRef> takePending() {
     std::vector<KeptRef> out = std::move(pending_);
     pending_.clear();
-    std::stable_sort(out.begin(), out.end(), [](const KeptRef& a, const KeptRef& b) {
-      return a->rejection.line < b->rejection.line;
-    });
+    std::stable_sort(out.begin(), out.end(),
+                     [](const KeptRef& a, const KeptRef& b) {
+                       return a->rejection.line < b->rejection.line;
+                     });
     return out;
   }
 
@@ -2550,8 +2666,7 @@ class MdParser {
                           std::vector<SomFormFieldMeta>* fields);
   void finalizeListBody(MdFrame& frame, const SomMetaNode& listNode);
   void stageReferenceLine(const MdFrame& frame, const SomMetaNode& listNode,
-                          const std::vector<std::string>& inner,
-                          std::size_t at,
+                          const std::vector<std::string>& inner, std::size_t at,
                           const std::vector<std::string>& divLines);
   void stageRecordTable(const MdFrame& frame, const SomMetaNode& listNode,
                         const std::vector<std::string>& inner, std::size_t at,
@@ -2639,7 +2754,7 @@ std::string restoreValue(const std::vector<std::string>& body) {
          (!line.empty() && line[0] == '\\' && markdownEscapableDiv(line)))) {
       b.append(line, 1, std::string::npos);
     } else if (!fence.inFence() && matchHeaderShaped(line, 1)) {
-      b.append(line, 1, std::string::npos);  // DI-2: the emitter's escape space
+      b.append(line, 1, std::string::npos); // DI-2: the emitter's escape space
     } else {
       b += line;
     }
@@ -2659,14 +2774,18 @@ std::vector<std::string> mergeKept(
   bool blankDue = false;
   for (std::size_t k = 0; k <= part.size(); k++) {
     for (const auto& in : ins) {
-      if (in.first != k) continue;
-      if (!out.empty() && !trimSpace(out.back()).empty()) out.push_back("");
+      if (in.first != k)
+        continue;
+      if (!out.empty() && !trimSpace(out.back()).empty())
+        out.push_back("");
       out.insert(out.end(), in.second.begin(), in.second.end());
       blankDue = true;
     }
-    if (k == part.size() || replaced.count(k) != 0) continue;
+    if (k == part.size() || replaced.count(k) != 0)
+      continue;
     const std::string& line = part[k];
-    if (blankDue && !trimSpace(line).empty()) out.push_back("");
+    if (blankDue && !trimSpace(line).empty())
+      out.push_back("");
     blankDue = false;
     out.push_back(line);
   }
@@ -2677,7 +2796,8 @@ std::vector<std::string> mergeKept(
  * substitution. */
 bool oneEdit(const std::string& a, const std::string& b) {
   const std::size_t al = a.size(), bl = b.size();
-  if ((al > bl ? al - bl : bl - al) > 1) return false;
+  if ((al > bl ? al - bl : bl - al) > 1)
+    return false;
   std::size_t i = 0, j = 0;
   int edits = 0;
   while (i < al && j < bl) {
@@ -2686,7 +2806,8 @@ bool oneEdit(const std::string& a, const std::string& b) {
       j++;
       continue;
     }
-    if (++edits > 1) return false;
+    if (++edits > 1)
+      return false;
     if (al > bl) {
       i++;
     } else if (bl > al) {
@@ -2706,7 +2827,8 @@ std::optional<std::string> nearMiss(const std::string& label,
   auto norm = [](const std::string& v) {
     std::string out;
     for (char ch : lowerDup(v)) {
-      if (!isWs(ch) && ch != '_' && ch != '-') out.push_back(ch);
+      if (!isWs(ch) && ch != '_' && ch != '-')
+        out.push_back(ch);
     }
     return out;
   };
@@ -2717,7 +2839,8 @@ std::optional<std::string> nearMiss(const std::string& label,
       hits.insert(n);
     }
   }
-  if (hits.size() != 1) return std::nullopt;
+  if (hits.size() != 1)
+    return std::nullopt;
   return *hits.begin();
 }
 
@@ -2725,14 +2848,16 @@ std::optional<std::string> nearMiss(const std::string& label,
  * the frame (an index into `parts`) and the divs written into it, by
  * position. */
 class Keeper {
- public:
-  Keeper(const MdFrame& frame, const std::vector<std::vector<std::string>>& parts)
+public:
+  Keeper(const MdFrame& frame,
+         const std::vector<std::vector<std::string>>& parts)
       : parts_(parts) {
     for (const auto& m : frame.kept) {
       marks_.emplace_back(std::get<0>(m), std::get<1>(m));
     }
-    std::stable_sort(marks_.begin(), marks_.end(),
-                     [](const auto& a, const auto& b) { return a.first < b.first; });
+    std::stable_sort(
+        marks_.begin(), marks_.end(),
+        [](const auto& a, const auto& b) { return a.first < b.first; });
   }
 
   /* Writes `b` into part `into` at its current end. */
@@ -2751,26 +2876,31 @@ class Keeper {
 
   /* The value of the parts `ids` with the kept divs written in, joined as the
    * parts are; unset when no part holds one. */
-  std::optional<std::string> keptValue(const std::vector<std::size_t>& ids) const {
+  std::optional<std::string>
+  keptValue(const std::vector<std::size_t>& ids) const {
     bool any = false;
     for (std::size_t id : ids) {
-      if (inserts_.count(id) != 0) any = true;
+      if (inserts_.count(id) != 0)
+        any = true;
     }
-    if (!any) return std::nullopt;
+    if (!any)
+      return std::nullopt;
     std::string out;
     for (std::size_t id : ids) {
       auto it = inserts_.find(id);
       std::string v = restoreValue(it == inserts_.end()
                                        ? parts_[id]
                                        : mergeKept(parts_[id], it->second));
-      if (v.empty()) continue;
-      if (!out.empty()) out += "\n\n";
+      if (v.empty())
+        continue;
+      if (!out.empty())
+        out += "\n\n";
       out += v;
     }
     return out;
   }
 
- private:
+private:
   const std::vector<std::vector<std::string>>& parts_;
   std::vector<std::pair<std::size_t, KeptRef>> marks_;
   std::size_t next_ = 0;
@@ -2829,7 +2959,8 @@ std::string cellValue(const std::string& cell, const SomFormFieldMeta& f) {
   if (!f.refersTo.empty() && !f.code && matchLinkCell(text, &texts)) {
     std::string out;
     for (std::size_t i = 0; i < texts.size(); i++) {
-      if (i > 0) out += ", ";
+      if (i > 0)
+        out += ", ";
       out += texts[i];
     }
     return out;
@@ -2863,7 +2994,8 @@ std::string cellId(const std::string& cell) {
           break;
         }
       }
-      if (clean) return id.substr(1, close - 1);
+      if (clean)
+        return id.substr(1, close - 1);
     }
   }
   return id;
@@ -2977,7 +3109,8 @@ void MdParser::finalizeForm(MdFrame& frame, const SomMetaNode& node,
           stageRow(path, declared, row.second[0], row.second[1],
                    bodyLine(frame, row.first));
         }
-        for (const auto& b : takePending()) keeper.keep(last(), *b);
+        for (const auto& b : takePending())
+          keeper.keep(last(), *b);
         i = table.end - 1;
         continue;
       }
@@ -3014,15 +3147,19 @@ void MdParser::finalizeForm(MdFrame& frame, const SomMetaNode& node,
   keeper.drain(at, last());
   {
     std::vector<std::size_t> ids;
-    for (std::size_t k = 0; k < preambleParts.size(); k++) ids.push_back(k);
+    for (std::size_t k = 0; k < preambleParts.size(); k++)
+      ids.push_back(k);
     std::optional<std::string> kept = keeper.keptValue(ids);
-    if (kept.has_value() && !kept->empty()) keptContent_[path] = *kept;
+    if (kept.has_value() && !kept->empty())
+      keptContent_[path] = *kept;
   }
   std::string preamble;
   for (const auto& part : preambleParts) {
     std::string v = restoreValue(part);
-    if (v.empty()) continue;
-    if (!preamble.empty()) preamble += "\n\n";
+    if (v.empty())
+      continue;
+    if (!preamble.empty())
+      preamble += "\n\n";
     preamble += v;
   }
   if (!preamble.empty()) {
@@ -3153,7 +3290,8 @@ void MdParser::finalizeBodySlots(MdFrame& frame,
   std::vector<std::string> allFieldNames;
   for (const auto& fsl : forms) {
     if (fsl.node->form.has_value()) {
-      for (const auto& f : fsl.node->form->fields) allFieldNames.push_back(f.name);
+      for (const auto& f : fsl.node->form->fields)
+        allFieldNames.push_back(f.name);
     }
   }
 
@@ -3217,7 +3355,8 @@ void MdParser::finalizeBodySlots(MdFrame& frame,
                    row.second[0], row.second[1], bodyLine(frame, row.first));
         }
         // What the table rejected is kept where the table stood.
-        for (const auto& b : takePending()) keeper.keep(cur, *b);
+        for (const auto& b : takePending())
+          keeper.keep(cur, *b);
         i = table.end - 1;
         continue;
       }
@@ -3232,8 +3371,8 @@ void MdParser::finalizeBodySlots(MdFrame& frame,
           currentField = &found->name;
           currentCode = found->code;
           currentFormPath = specPathJoin(frame.path, forms[foundIdx].rel);
-          discard = givenTwice(currentFormPath, *currentField,
-                               bodyLine(frame, i));
+          discard =
+              givenTwice(currentFormPath, *currentField, bodyLine(frame, i));
           if (discard && !pending_.empty()) {
             discarded = pending_.back();
             pending_.pop_back();
@@ -3277,7 +3416,8 @@ void MdParser::finalizeBodySlots(MdFrame& frame,
       stagedSetContent(e.first, value);
     }
     std::optional<std::string> kept = keeper.keptValue(e.second);
-    if (kept.has_value() && !kept->empty()) keptContent_[e.first] = *kept;
+    if (kept.has_value() && !kept->empty())
+      keptContent_[e.first] = *kept;
   }
 }
 
@@ -3285,10 +3425,10 @@ void MdParser::finalizeBodySlots(MdFrame& frame,
 
 /* Reads the table whose header is `lines[start]`; a broken delimiter row or a
  * row of another cell count is a malformedBlock. */
-MdTable MdParser::readTable(
-    const std::vector<std::string>& lines, std::size_t start,
-    const std::function<std::size_t(std::size_t)>& lineOf,
-    const std::string& anchor) {
+MdTable
+MdParser::readTable(const std::vector<std::string>& lines, std::size_t start,
+                    const std::function<std::size_t(std::size_t)>& lineOf,
+                    const std::string& anchor) {
   MdTable t;
   t.end = start + 1;
   while (t.end < lines.size() && matchTableLine(lines[t.end])) {
@@ -3308,11 +3448,12 @@ MdTable MdParser::readTable(
     }
   }
   if (!isDelimiter || delimiter.size() != t.header.size()) {
-    reject(lineOf(start), kSpecMarkdownRejectMalformedBlock,
-           !isDelimiter ? "table without its delimiter row"
-                        : "table whose delimiter row does not match its header",
-           anchor,
-           std::vector<std::string>(lines.begin() + start, lines.begin() + t.end));
+    reject(
+        lineOf(start), kSpecMarkdownRejectMalformedBlock,
+        !isDelimiter ? "table without its delimiter row"
+                     : "table whose delimiter row does not match its header",
+        anchor,
+        std::vector<std::string>(lines.begin() + start, lines.begin() + t.end));
     return t;
   }
   for (std::size_t i = start + 2; i < t.end; i++) {
@@ -3361,15 +3502,18 @@ void MdParser::stageRow(const std::string& formPath,
   }
   if (f == nullptr) {
     std::vector<std::string> names;
-    for (const auto& x : fields) names.push_back(x.name);
+    for (const auto& x : fields)
+      names.push_back(x.name);
     reject(line, kSpecMarkdownRejectUnknownField,
            "row \"" + label + "\" names no field of this form", formPath,
            std::nullopt, nearMiss(label, names));
     return;
   }
   std::string value = cellValue(cell, *f);
-  if (value.empty()) return;
-  if (givenTwice(formPath, f->name, line)) return;
+  if (value.empty())
+    return;
+  if (givenTwice(formPath, f->name, line))
+    return;
   stagedSetForm(formPath, f->name, value);
 }
 
@@ -3399,7 +3543,8 @@ void MdParser::extractSectionTables(MdFrame& frame, const SomMetaNode& node) {
       const std::size_t lineNo = bodyLine(frame, row.first);
       const std::string section = cellId(cells[0]);
       if (section.empty() && skip) {
-        if (skipped != nullptr) skipped->lines.push_back(body[row.first]);
+        if (skipped != nullptr)
+          skipped->lines.push_back(body[row.first]);
         continue;
       }
       if (!section.empty()) {
@@ -3420,7 +3565,8 @@ void MdParser::extractSectionTables(MdFrame& frame, const SomMetaNode& node) {
                std::vector<std::string>{body[row.first]});
         continue;
       }
-      if (skip) continue;
+      if (skip)
+        continue;
       stageRow(formPath, fields, cells[1], cells[2], lineNo);
     }
     for (std::size_t k = i; k < table.end; k++) {
@@ -3440,7 +3586,8 @@ const NodeRel* itemForm(MdCodec& c, const SomMetaNode& element,
   const NodeRel* form = nullptr;
   for (const auto& s : *slots) {
     if (kindEq(s.node->kind, kSomMetaKindForm)) {
-      if (form != nullptr) return nullptr;
+      if (form != nullptr)
+        return nullptr;
       form = &s;
     }
   }
@@ -3482,7 +3629,8 @@ bool MdParser::sectionTableTarget(const MdFrame& frame, const SomMetaNode& node,
       std::vector<NodeRel> slots;
       const NodeRel* form =
           element != nullptr ? itemForm(codec_, *element, &slots) : nullptr;
-      if (form == nullptr) return false;
+      if (form == nullptr)
+        return false;
       long long n = 0;
       std::string storedId;
       bool hasN = false;
@@ -3563,7 +3711,8 @@ void MdParser::finalizeListBody(MdFrame& frame, const SomMetaNode& listNode) {
                  (hasItems ? "item headings" : "other text") +
                  " in a list container",
              frame.path, divLines);
-      for (std::size_t k = i; k <= close; k++) body[k].clear();
+      for (std::size_t k = i; k <= close; k++)
+        body[k].clear();
       markPending(frame, close + 1);
       return;
     }
@@ -3573,7 +3722,8 @@ void MdParser::finalizeListBody(MdFrame& frame, const SomMetaNode& listNode) {
     } else {
       stageRecordTable(frame, listNode, inner, i, divLines);
     }
-    for (std::size_t k = i; k <= close; k++) body[k].clear();
+    for (std::size_t k = i; k <= close; k++)
+      body[k].clear();
     // What the div rejected is kept after it.
     markPending(frame, close + 1);
     return;
@@ -3589,7 +3739,8 @@ bool referenceField(MdCodec& c, const SomMetaNode& element, std::string* rel,
       return false;
     }
     for (const auto& e : n.extra) {
-      if (e.annotation == "Reference") return true;
+      if (e.annotation == "Reference")
+        return true;
     }
     return false;
   };
@@ -3630,12 +3781,14 @@ void MdParser::stageReferenceLine(const MdFrame& frame,
   {
     std::string joined;
     for (std::size_t k = 0; k < inner.size(); k++) {
-      if (k > 0) joined.push_back(' ');
+      if (k > 0)
+        joined.push_back(' ');
       joined += inner[k];
     }
     std::string b;
     auto take = [&]() {
-      if (b.empty()) return;
+      if (b.empty())
+        return;
       std::string text;
       ids.push_back(findLinkText(b, &text) ? text : b);
       b.clear();
@@ -3667,9 +3820,9 @@ void MdParser::stageReferenceLine(const MdFrame& frame,
     std::string storedId;
     bool hasN = false;
     itemIdentity(listNode, positional, &number, &storedId, &hasN);
-    const std::string itemPath = openItem(0, frame.path, listNode, number,
-                                          storedId, hasN, "", "", "",
-                                          frame.line, false);
+    const std::string itemPath =
+        openItem(0, frame.path, listNode, number, storedId, hasN, "", "", "",
+                 frame.line, false);
     const std::string formPath =
         rel == "." ? itemPath : specPathJoin(itemPath, rel);
     stagedSetForm(formPath, field->name, ids[n - 1]);
@@ -3727,7 +3880,8 @@ void MdParser::stageRecordTable(const MdFrame& frame,
     if (f == nullptr) {
       // The table is skipped whole, so the whole div is kept.
       std::vector<std::string> names;
-      for (const auto& x : fields) names.push_back(x.name);
+      for (const auto& x : fields)
+        names.push_back(x.name);
       reject(lineOf(start), kSpecMarkdownRejectUnknownField,
              "records column \"" + header[h] + "\" names no field of the items",
              frame.path, divLines, nearMiss(header[h], names));
@@ -3743,18 +3897,19 @@ void MdParser::stageRecordTable(const MdFrame& frame,
     bool hasN = false;
     itemIdentity(listNode, cellId(cells[0]), &n, &storedId, &hasN);
     const std::string title =
-        withTitle ? replaceAllStr(replaceAllStr(cells[1], "\\|", "|"), "<br>",
-                                  "\n")
-                  : std::string();
+        withTitle
+            ? replaceAllStr(replaceAllStr(cells[1], "\\|", "|"), "<br>", "\n")
+            : std::string();
     // openItem stages a title that differs from the `<stem> <n>` default.
-    const std::string itemPath = openItem(0, frame.path, listNode, n, storedId,
-                                          hasN, title, "", "",
-                                          lineOf(row.first), false);
+    const std::string itemPath =
+        openItem(0, frame.path, listNode, n, storedId, hasN, title, "", "",
+                 lineOf(row.first), false);
     const std::string formPath = specPathJoin(itemPath, form->rel);
     for (std::size_t c = 0; c < columns.size(); c++) {
       std::string value =
           cellValue(cells[(withTitle ? 2 : 1) + c], *columns[c]);
-      if (value.empty()) continue;
+      if (value.empty())
+        continue;
       stagedSetForm(formPath, columns[c]->name, value);
     }
   }
@@ -3779,7 +3934,8 @@ void MdParser::keepIgnored(MdFrame& frame) {
     }
   }
   blocks.insert(blocks.end(), frame.deferred.begin(), frame.deferred.end());
-  if (stack_.empty() || blocks.empty()) return;
+  if (stack_.empty() || blocks.empty())
+    return;
   MdFrame& parent = stack_.back();
   if (parent.ignored) {
     parent.deferred.insert(parent.deferred.end(), blocks.begin(), blocks.end());
@@ -3812,14 +3968,18 @@ std::optional<std::string> MdParser::nearSection(const SomMetaNode& node,
   auto ids = [&](const char* kind) {
     std::vector<std::string> out;
     for (const auto& c : children) {
-      if (kindEq(c.node->kind, kind)) out.push_back(headingIdOf(codec_, *c.node));
+      if (kindEq(c.node->kind, kind))
+        out.push_back(headingIdOf(codec_, *c.node));
     }
     return out;
   };
-  if (parts.size() == 1) return nearMiss(section, ids(kSomMetaKindForm));
-  if (parts.size() != 2) return std::nullopt;
+  if (parts.size() == 1)
+    return nearMiss(section, ids(kSomMetaKindForm));
+  if (parts.size() != 2)
+    return std::nullopt;
   std::optional<std::string> list = nearMiss(parts[0], ids(kSomMetaKindList));
-  if (!list.has_value()) return std::nullopt;
+  if (!list.has_value())
+    return std::nullopt;
   return *list + " / " + parts[1];
 }
 
@@ -3834,12 +3994,15 @@ mdi::MdNav* MdParser::navFor(const std::string& path) {
       break;
     }
   }
-  if (root == nullptr) return nullptr;
+  if (root == nullptr)
+    return nullptr;
   auto it = navs_.find(root->type);
-  if (it != navs_.end()) return it->second.get();
+  if (it != navs_.end())
+    return it->second.get();
   std::string err;
   SomMetaTree* tree = codec_.treeFor(root->type, &err);
-  if (tree == nullptr) return nullptr;
+  if (tree == nullptr)
+    return nullptr;
   auto nav = std::make_unique<mdi::MdNav>(codec_.model(), *root, *tree);
   mdi::MdNav* raw = nav.get();
   navs_.emplace(root->type, std::move(nav));
@@ -3851,20 +4014,27 @@ mdi::MdNav* MdParser::navFor(const std::string& path) {
  * not removed, so the body indices kept blocks refer to hold. */
 void MdParser::stripLinkedMarker(MdFrame& frame) {
   mdi::MdNav* nav = navFor(frame.path);
-  if (nav == nullptr || !nav->markable(codec_, frame.path)) return;
+  if (nav == nullptr || !nav->markable(codec_, frame.path))
+    return;
   std::vector<std::string>& body = frame.body;
   std::size_t k = 0;
-  while (k < body.size() && trimSpace(body[k]).empty()) k++;
+  while (k < body.size() && trimSpace(body[k]).empty())
+    k++;
   std::size_t end = k;
-  while (end < body.size() && !trimSpace(body[end]).empty()) end++;
-  if (end == k) return;
+  while (end < body.size() && !trimSpace(body[end]).empty())
+    end++;
+  if (end == k)
+    return;
   std::string para;
   for (std::size_t i = k; i < end; i++) {
-    if (i > k) para.push_back('\n');
+    if (i > k)
+      para.push_back('\n');
     para += body[i];
   }
-  if (!mdi::isLinkedParagraph(para)) return;
-  for (std::size_t i = k; i < end; i++) body[i].clear();
+  if (!mdi::isLinkedParagraph(para))
+    return;
+  for (std::size_t i = k; i < end; i++)
+    body[i].clear();
 }
 
 /* Removes a generated part (SOM §11.12): the first block of a generated
@@ -3872,15 +4042,21 @@ void MdParser::stripLinkedMarker(MdFrame& frame) {
  * blanked, as the marker's are. */
 void MdParser::stripGenerated(MdFrame& frame) {
   mdi::MdNav* nav = navFor(frame.path);
-  if (nav == nullptr || !mdi::isGeneratedPlace(*nav, codec_, frame.path)) return;
+  if (nav == nullptr || !mdi::isGeneratedPlace(*nav, codec_, frame.path))
+    return;
   std::vector<std::string>& body = frame.body;
   std::size_t k = 0;
-  while (k < body.size() && trimSpace(body[k]).empty()) k++;
-  if (k >= body.size() || !mdi::opensDerived(body[k])) return;
+  while (k < body.size() && trimSpace(body[k]).empty())
+    k++;
+  if (k >= body.size() || !mdi::opensDerived(body[k]))
+    return;
   std::size_t end = k + 1;
-  while (end < body.size() && !mdi::closesDerived(body[k], body[end])) end++;
-  if (end >= body.size()) return;  // unclosed: the value's, reported there
-  for (std::size_t i = k + 1; i <= end; i++) body[i].clear();
+  while (end < body.size() && !mdi::closesDerived(body[k], body[end]))
+    end++;
+  if (end >= body.size())
+    return; // unclosed: the value's, reported there
+  for (std::size_t i = k + 1; i <= end; i++)
+    body[i].clear();
   body[k].clear();
   frame.generated = true;
 }
@@ -3925,7 +4101,8 @@ void MdParser::finalizeFrame(MdFrame& frame) {
         // has no place for a block: its parent takes them, after its own text
         // (RN-11); the lines they replace leave this frame's text.
         std::string own = restoreValue(mergeKept(frame.body, {}, replaced));
-        if (own != value) keptContent_[frame.path] = own;
+        if (own != value)
+          keptContent_[frame.path] = own;
         for (const auto& m : frame.kept) {
           parent->kept.emplace_back(parent->body.size(), std::get<1>(m),
                                     parent->body.size());
@@ -3936,7 +4113,8 @@ void MdParser::finalizeFrame(MdFrame& frame) {
           ins.emplace_back(std::get<0>(m), std::get<1>(m)->div());
         }
         std::string kept = restoreValue(mergeKept(frame.body, ins, replaced));
-        if (!kept.empty()) keptContent_[frame.path] = kept;
+        if (!kept.empty())
+          keptContent_[frame.path] = kept;
       }
     }
     if (!value.empty()) {
@@ -4126,9 +4304,10 @@ void MdParser::openHeading(int level, const std::string& rest,
     return;
   }
 
-  std::string parentPath = stack_.back().path;  // stable across pushes
+  std::string parentPath = stack_.back().path; // stable across pushes
 
-  // 1. Under a `-LST` container frame (SOM §11.2), every child heading is one of
+  // 1. Under a `-LST` container frame (SOM §11.2), every child heading is one
+  // of
   //    that list's items — resolved positionally, not by the schema tree.
   if (kindEq(pNode->kind, kSomMetaKindList)) {
     auto q = qualifyAnchor(stack_.back().anchorScope,
@@ -4153,8 +4332,9 @@ void MdParser::openHeading(int level, const std::string& rest,
       const bool container = kindEq(en->kind, kSomMetaKindList);
       auto q = qualifyAnchor(
           stack_.back().anchorScope, stack_.back().anchorSection, id,
-          container ? AnchorKind::kContainer
-                    : (isCopyNode(*en) ? AnchorKind::kCopy : AnchorKind::kPlain));
+          container
+              ? AnchorKind::kContainer
+              : (isCopyNode(*en) ? AnchorKind::kCopy : AnchorKind::kPlain));
       std::optional<std::string> parentSection = stack_.back().anchorSection;
       const std::string title = titleWithoutAnchor(rawTitle, id, q.first);
       // SOM §11.7: stage the heading text as a stored headline ONLY when it
@@ -4178,7 +4358,8 @@ void MdParser::openHeading(int level, const std::string& rest,
       f.line = line;
       f.ignored = false;
       f.anchorScope = q.second;
-      f.anchorSection = container ? parentSection : std::optional<std::string>(id);
+      f.anchorSection =
+          container ? parentSection : std::optional<std::string>(id);
       stack_.push_back(std::move(f));
       handled = true;
       break;
@@ -4213,9 +4394,8 @@ void MdParser::openRoot(int level, const std::string& id,
       // SOM §11.7: stage a non-default root heading text — "non-default"
       // relative to the effective default (YRD4: `@Headline` default, else
       // the `@Document` title).
-      const std::string& rootDefault = !tree->root()->headline.empty()
-                                           ? tree->root()->headline
-                                           : root.title;
+      const std::string& rootDefault =
+          !tree->root()->headline.empty() ? tree->root()->headline : root.title;
       if (!title.empty() && title != rootDefault) {
         staged_.headlines[seg] = title;
       }
@@ -4237,7 +4417,8 @@ void MdParser::openRoot(int level, const std::string& id,
       f.ignored = false;
       f.anchorSection = seg;
       // Text before the root heading is kept at the start of its text.
-      for (auto& b : orphans_) f.kept.emplace_back(0, b, 0);
+      for (auto& b : orphans_)
+        f.kept.emplace_back(0, b, 0);
       orphans_.clear();
       stack_.push_back(std::move(f));
       return;
@@ -4281,15 +4462,16 @@ void MdParser::run(const std::string& text, SpecMarkdownResult& out) {
 
     if (!fence.inFence()) {
       if (stack_.empty() && isDocspecComment(trimmed)) {
-        continue;  // SOM §11.1 header
+        continue; // SOM §11.1 header
       }
       if (stack_.empty() && !readableHeader_.has_value() &&
           markdownIsReadableComment(trimmed)) {
-        readableHeader_ = trimmed;  // SOM §11.1 readable header — skipped.
+        readableHeader_ = trimmed; // SOM §11.1 readable header — skipped.
         continue;
       }
-      if (readableHeader_.has_value() && trimmed == kSpecMarkdownAppendixMarker) {
-        break;  // A stripped rendition's appendix is not the document.
+      if (readableHeader_.has_value() &&
+          trimmed == kSpecMarkdownAppendixMarker) {
+        break; // A stripped rendition's appendix is not the document.
       }
       int level = 0;
       std::string rest;
@@ -4330,7 +4512,7 @@ void MdParser::run(const std::string& text, SpecMarkdownResult& out) {
   out.readableHeader = readableHeader_;
 }
 
-}  // namespace
+} // namespace
 
 SpecMarkdownResult markdownParse(const SpecModel& model,
                                  const std::string& text) {
@@ -4369,8 +4551,8 @@ const SpecRoot* singlePopulatedRoot(const SpecModel& model,
         "document has no populated root to export; pass root_type to choose "
         "one";
   } else {
-    std::string b = "document has " + formatI64((long long)count) +
-                    " populated roots (";
+    std::string b =
+        "document has " + formatI64((long long)count) + " populated roots (";
     bool first = true;
     for (const auto& r : model.roots) {
       std::string seg = !r.sectionId.empty() ? r.sectionId : r.type;
@@ -4388,7 +4570,7 @@ const SpecRoot* singlePopulatedRoot(const SpecModel& model,
   return nullptr;
 }
 
-}  // namespace
+} // namespace
 
 std::string documentToMarkdown(const SpecDocument& document,
                                const SpecModel& model,
@@ -4423,15 +4605,17 @@ SpecMarkdownRendition documentToMarkdownWithMap(const SpecDocument& document,
 const SpecRoot& documentRootToExport(const SpecModel& model,
                                      const SpecDocument& document,
                                      const std::string& rootType) {
-  if (!rootType.empty()) return model.rootByType(rootType);
+  if (!rootType.empty())
+    return model.rootByType(rootType);
   std::string errMsg;
   const SpecRoot* root = singlePopulatedRoot(model, document, &errMsg);
-  if (root == nullptr) throw std::runtime_error(errMsg);
+  if (root == nullptr)
+    throw std::runtime_error(errMsg);
   return *root;
 }
 
-std::optional<std::string> markdownWrappedParagraphJoined(
-    const std::string& value) {
+std::optional<std::string>
+markdownWrappedParagraphJoined(const std::string& value) {
   return wrappedParagraphJoined(value);
 }
 
@@ -4462,7 +4646,8 @@ bool markdownDelimiterCell(const std::string& cell) {
 std::vector<std::string> markdownTableRowCells(const std::string& line) {
   return rowCells(line);
 }
-bool markdownLinkCell(const std::string& text, std::vector<std::string>* texts) {
+bool markdownLinkCell(const std::string& text,
+                      std::vector<std::string>* texts) {
   return matchLinkCell(text, texts);
 }
 bool markdownFirstLinkText(const std::string& s, std::string* text) {
@@ -4488,8 +4673,10 @@ MdCodec::MdCodec(const SpecModel& model, const SpecDocument* document)
 MdCodec::~MdCodec() = default;
 
 const SpecDocument& MdCodec::doc() {
-  if (document_ != nullptr) return *document_;
-  if (empty_ == nullptr) empty_ = std::make_unique<SpecDocument>();
+  if (document_ != nullptr)
+    return *document_;
+  if (empty_ == nullptr)
+    empty_ = std::make_unique<SpecDocument>();
   return *empty_;
 }
 
@@ -4527,16 +4714,18 @@ bool mdIsTransparentSection(MdCodec& c, const SomMetaNode& n) {
   return isTransparentSection(c, n);
 }
 
-bool mdIsTransparentValue(const SomMetaNode& n) { return isTransparentValue(n); }
+bool mdIsTransparentValue(const SomMetaNode& n) {
+  return isTransparentValue(n);
+}
 
 bool mdIsCopyNode(const MdCodec& c, const SomMetaNode& n) {
   return isCopyNodeOf(c.model(), n);
 }
 
-std::pair<std::string, std::optional<std::vector<std::string>>> mdQualifyAnchor(
-    const std::optional<std::vector<std::string>>& scope,
-    const std::optional<std::string>& section, const std::string& id,
-    AnchorKind kind) {
+std::pair<std::string, std::optional<std::vector<std::string>>>
+mdQualifyAnchor(const std::optional<std::vector<std::string>>& scope,
+                const std::optional<std::string>& section,
+                const std::string& id, AnchorKind kind) {
   return qualifyAnchor(scope, section, id, kind);
 }
 
@@ -4562,6 +4751,6 @@ bool mdHasTarget(const MdCodec& c, const SpecRoot& root,
   return hasTarget(c, root, anchor);
 }
 
-}  // namespace mdi
+} // namespace mdi
 
-}  // namespace som
+} // namespace som

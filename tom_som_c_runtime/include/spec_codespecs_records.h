@@ -6,19 +6,19 @@
  * The extractor (`CodeSpecsExtractor`) writes `<CE-CODE>.extract.yaml`; this
  * module is the other half, so a consumer that did not run the extractor — a
  * validator, an editor tool, an agent asking which areas are in scope — reads
- * the files with the same rules everywhere instead of re-deriving the shape. The
- * gate record has a writer here too, because it is otherwise written by hand and
- * only checked when something reads it.
+ * the files with the same rules everywhere instead of re-deriving the shape.
+ * The gate record has a writer here too, because it is otherwise written by
+ * hand and only checked when something reads it.
  *
  * Both readers **refuse** an unknown `formatVersion`: a later format that moved
  * a key would otherwise read as an extract with no entries, or a scope with no
  * verdicts, and a check with no input passes.
  *
- * YAML is read with the runtime's own `yaml` reader (the docspecs load path). It
- * is a reader for the constrained subset the writers emit, so two things are
+ * YAML is read with the runtime's own `yaml` reader (the docspecs load path).
+ * It is a reader for the constrained subset the writers emit, so two things are
  * handled here rather than by it: a non-empty flow list (`["a", "b"]`,
- * `[5, 6]`) — which the extract writer emits as JSON, so it is decoded as JSON —
- * and YAML's typing of plain scalars (`null` / `~` read as null, `true` /
+ * `[5, 6]`) — which the extract writer emits as JSON, so it is decoded as JSON
+ * — and YAML's typing of plain scalars (`null` / `~` read as null, `true` /
  * `false` and plain floats as non-strings). A key written with no value at all
  * (`key:`) reads as null, as YAML says.
  *
@@ -62,7 +62,8 @@
  * initialise with `spec_codespecs_record_error_init`, release with
  * `spec_codespecs_record_error_free`. */
 typedef struct {
-  /* 0 when the read succeeded — the C stand-in for "no exception was thrown". */
+  /* 0 when the read succeeded — the C stand-in for "no exception was thrown".
+   */
   int failed;
   /* What is wrong, naming the file it was read from. NULL when not failed. */
   char *message;
@@ -91,7 +92,8 @@ char *spec_codespecs_record_error_string(const CodeSpecsRecordError *e);
  * the entries. `area.part` loses a leading `CodeSpecPart.` prefix.
  *
  * The extract owns its area (`owned_area`, which `area` points at). For any
- * extract the extractor wrote, reading it and writing it again is byte-identical.
+ * extract the extractor wrote, reading it and writing it again is
+ * byte-identical.
  *
  * Returns 1 on success. Returns 0 — leaving `*out` zeroed — with `*err` filled
  * on a malformed file. Release `*out` with `spec_codespecs_extract_free`. */
@@ -117,8 +119,8 @@ typedef enum {
  * `sufficient`, `not applicable`, `insufficient`. A static literal. */
 const char *spec_codespecs_gate_verdict_word(CodeSpecsGateVerdict v);
 
-/* Writes the verdict for `word` to `*out` and returns 1, or returns 0 for a word
- * §6.2 does not know (the Dart `parse` returning null). */
+/* Writes the verdict for `word` to `*out` and returns 1, or returns 0 for a
+ * word §6.2 does not know (the Dart `parse` returning null). */
 int spec_codespecs_gate_verdict_parse(const char *word,
                                       CodeSpecsGateVerdict *out);
 
@@ -190,9 +192,10 @@ int spec_codespecs_gate_record_make(const CodeSpecsGateEntry *verdicts,
                                     CodeSpecsRecordError *err);
 
 /* Parses `gate.verdicts.yaml` into `*out`. `source` names the file in errors
- * (NULL: SPEC_CODESPECS_GATE_RECORD_FILE). Rejects an unknown key at gate and at
- * entry level and a `formatVersion` other than SPEC_CODESPECS_GATE_RECORD_FORMAT.
- * Returns 0 — `*out` empty — with `*err` filled on failure. */
+ * (NULL: SPEC_CODESPECS_GATE_RECORD_FILE). Rejects an unknown key at gate and
+ * at entry level and a `formatVersion` other than
+ * SPEC_CODESPECS_GATE_RECORD_FORMAT. Returns 0 — `*out` empty — with `*err`
+ * filled on failure. */
 int spec_codespecs_gate_record_from_yaml(const char *text, const char *source,
                                          CodeSpecsGateRecord *out,
                                          CodeSpecsRecordError *err);
@@ -206,13 +209,12 @@ const CodeSpecsGateEntry *
 spec_codespecs_gate_record_verdict_for(const CodeSpecsGateRecord *r,
                                        const char *area);
 
-/* Returns 0 with `*err` filled when an area is not an active area of `catalog` —
- * a verdict for an area that does not exist scopes nothing. `source` names the
- * record (NULL: SPEC_CODESPECS_GATE_RECORD_FILE). */
-int spec_codespecs_gate_record_check_against(const CodeSpecsGateRecord *r,
-                                             const CodeSpecsAreaCatalog *catalog,
-                                             const char *source,
-                                             CodeSpecsRecordError *err);
+/* Returns 0 with `*err` filled when an area is not an active area of `catalog`
+ * — a verdict for an area that does not exist scopes nothing. `source` names
+ * the record (NULL: SPEC_CODESPECS_GATE_RECORD_FILE). */
+int spec_codespecs_gate_record_check_against(
+    const CodeSpecsGateRecord *r, const CodeSpecsAreaCatalog *catalog,
+    const char *source, CodeSpecsRecordError *err);
 
 /* A copy of `r` with `entry` recorded — replacing the area's earlier verdict in
  * place, or appended when the area had none — written into `*out` and checked.
@@ -223,8 +225,8 @@ int spec_codespecs_gate_record_with_verdict(const CodeSpecsGateRecord *r,
                                             CodeSpecsGateRecord *out,
                                             CodeSpecsRecordError *err);
 
-/* The record as `gate.verdicts.yaml`. Byte-stable: the same record always writes
- * the same text, and reading it back writes it again unchanged. `area`,
+/* The record as `gate.verdicts.yaml`. Byte-stable: the same record always
+ * writes the same text, and reading it back writes it again unchanged. `area`,
  * `verdict` and `resolution` are written plain, a note and every gap field as
  * double-quoted scalars (`spec_codespecs_yaml_string`). Owned result. */
 char *spec_codespecs_gate_record_to_yaml(const CodeSpecsGateRecord *r);
@@ -250,7 +252,8 @@ typedef struct {
 } CodeSpecsExcludedArea;
 
 /* One input file of `spec_codespecs_extract_set_from_files`: its name (a path;
- * the basename decides whether it is the gate record) and its text. Borrowed. */
+ * the basename decides whether it is the gate record) and its text. Borrowed.
+ */
 typedef struct {
   const char *name;
   const char *text;
@@ -294,9 +297,9 @@ int spec_codespecs_extract_set_from_files(const CodeSpecsRecordFile *files,
                                           CodeSpecsRecordError *err);
 
 /* Reads a directory of extracts — `<CE-CODE>.extract.yaml` plus an optional
- * `gate.verdicts.yaml`; other files (the `.extract.md` views) are ignored. Files
- * are read in name order (byte order), so the set is the same on every file
- * system. A missing directory or an unreadable file is an error. */
+ * `gate.verdicts.yaml`; other files (the `.extract.md` views) are ignored.
+ * Files are read in name order (byte order), so the set is the same on every
+ * file system. A missing directory or an unreadable file is an error. */
 int spec_codespecs_extract_set_from_directory(const char *path,
                                               CodeSpecsExtractSet *out,
                                               CodeSpecsRecordError *err);
@@ -310,7 +313,8 @@ spec_codespecs_extract_set_by_area(const CodeSpecsExtractSet *s,
                                    const char *area);
 
 /* Every in-scope entry routed from `section_id` — the back-link token a
- * `DocRef` names — across every area, in extract order. Writes an owned array of
+ * `DocRef` names — across every area, in extract order. Writes an owned array
+ * of
  * **borrowed** entry pointers to `*out` (release the array with `free`, never
  * the entries) and returns its length; `*out` is NULL when there are none. */
 size_t spec_codespecs_extract_set_entries_for_section(
@@ -319,8 +323,9 @@ size_t spec_codespecs_extract_set_entries_for_section(
 
 /* Every in-scope entry read from document `path`, in extract order. Same
  * ownership as `spec_codespecs_extract_set_entries_for_section`. */
-size_t spec_codespecs_extract_set_entries_at_path(
-    const CodeSpecsExtractSet *s, const char *path,
-    const CodeSpecsExtractEntry ***out);
+size_t
+spec_codespecs_extract_set_entries_at_path(const CodeSpecsExtractSet *s,
+                                           const char *path,
+                                           const CodeSpecsExtractEntry ***out);
 
 #endif /* SPEC_CODESPECS_RECORDS_H */

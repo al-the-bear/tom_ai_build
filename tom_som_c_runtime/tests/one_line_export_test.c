@@ -4,14 +4,15 @@
  * spec_model_test.dart and `SpecDocument.toMarkdown (one-line export,
  * SOM §21)` in spec_document_markdown_test.dart).
  *
- * FEATURE 1 — `spec_model_root_by_type`: returns the root whose type matches, or
- * NULL (setting an owned `err` message that names the missing and available
- * types) on no match — the C null-return + `char **err` convention mirroring the
- * Dart `ArgumentError`.
+ * FEATURE 1 — `spec_model_root_by_type`: returns the root whose type matches,
+ * or NULL (setting an owned `err` message that names the missing and available
+ * types) on no match — the C null-return + `char **err` convention mirroring
+ * the Dart `ArgumentError`.
  *
- * FEATURE 2 — `spec_document_to_markdown`: exports a root by name, or defaults to
- * the single *populated* root; NULL + owned `err` when the default is ambiguous
- * (zero or more than one populated root), mirroring the Dart `StateError`.
+ * FEATURE 2 — `spec_document_to_markdown`: exports a root by name, or defaults
+ * to the single *populated* root; NULL + owned `err` when the default is
+ * ambiguous (zero or more than one populated root), mirroring the Dart
+ * `StateError`.
  *
  * Standalone: links the runtime static lib, exit 0 == all green.
  */
@@ -25,12 +26,12 @@
 
 static int g_failures = 0;
 
-#define CHECK(cond, msg)                                                    \
-  do {                                                                      \
-    if (!(cond)) {                                                          \
-      fprintf(stderr, "FAIL: %s (%s:%d)\n", (msg), __FILE__, __LINE__);     \
-      g_failures++;                                                         \
-    }                                                                       \
+#define CHECK(cond, msg)                                                       \
+  do {                                                                         \
+    if (!(cond)) {                                                             \
+      fprintf(stderr, "FAIL: %s (%s:%d)\n", (msg), __FILE__, __LINE__);        \
+      g_failures++;                                                            \
+    }                                                                          \
   } while (0)
 
 /* A two-root model with no fields, mirroring the Dart `twoRootModel()`. */
@@ -53,7 +54,8 @@ static SpecModel *two_root_model(void) {
 static void test_root_by_type_matches(void) {
   SpecModel *m = two_root_model();
   CHECK(m != NULL, "model parsed");
-  if (m == NULL) return;
+  if (m == NULL)
+    return;
 
   char *err = NULL;
   const SpecRoot *alpha = spec_model_root_by_type(m, "Alpha", &err);
@@ -72,7 +74,8 @@ static void test_root_by_type_matches(void) {
 /* FEATURE 1: NULL + a message naming the missing and available types. */
 static void test_root_by_type_missing(void) {
   SpecModel *m = two_root_model();
-  if (m == NULL) return;
+  if (m == NULL)
+    return;
 
   char *err = NULL;
   const SpecRoot *gamma = spec_model_root_by_type(m, "Gamma", &err);
@@ -114,7 +117,8 @@ static SpecModel *demo_model(void) {
 static void test_to_markdown_explicit_and_default(void) {
   SpecModel *m = demo_model();
   CHECK(m != NULL, "demo model parsed");
-  if (m == NULL) return;
+  if (m == NULL)
+    return;
 
   SpecDocument doc;
   spec_document_init(&doc);
@@ -148,7 +152,8 @@ static void test_to_markdown_explicit_and_default(void) {
 /* FEATURE 2: an empty document has no populated root → NULL + a message. */
 static void test_to_markdown_no_populated_root(void) {
   SpecModel *m = demo_model();
-  if (m == NULL) return;
+  if (m == NULL)
+    return;
 
   SpecDocument doc;
   spec_document_init(&doc);
@@ -175,7 +180,8 @@ static void test_to_markdown_ambiguous_roots(void) {
       "{\"type\":\"Beta\",\"title\":\"Beta Doc\",\"sectionId\":\"B00\"}"
       "],\"classes\":{"
       "\"Alpha\":{\"name\":\"Alpha\",\"sectionId\":\"A00\",\"fields\":["
-      "{\"name\":\"overview\",\"kind\":\"content\",\"sectionId\":\"A00-OVR\"}]},"
+      "{\"name\":\"overview\",\"kind\":\"content\",\"sectionId\":\"A00-OVR\"}]}"
+      ","
       "\"Beta\":{\"name\":\"Beta\",\"sectionId\":\"B00\",\"fields\":["
       "{\"name\":\"overview\",\"kind\":\"content\",\"sectionId\":\"B00-OVR\"}]}"
       "}}";

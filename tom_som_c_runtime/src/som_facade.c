@@ -34,12 +34,13 @@ int som_node_is_empty(const SomNode *n) {
 
 /* NOTE (SOM §21): the `can_have_content` structural predicate ("does this
  * section TYPE declare the standard `content` text leaf?") has no base helper
- * here. Unlike `som_node_is_empty` / `som_editability_for`, it is a compile-time
- * property of each generated type, not a runtime computation over the document,
- * and C has no inheritance to carry a shared default — so (following the
- * `editability_for` and `is_empty` per-type C emission precedent) the
- * generated `tom_som_c_v0` emits a `<type>_can_have_content` accessor returning
- * the literal answer for every generated section type. See som_facade.h. */
+ * here. Unlike `som_node_is_empty` / `som_editability_for`, it is a
+ * compile-time property of each generated type, not a runtime computation over
+ * the document, and C has no inheritance to carry a shared default — so
+ * (following the `editability_for` and `is_empty` per-type C emission
+ * precedent) the generated `tom_som_c_v0` emits a `<type>_can_have_content`
+ * accessor returning the literal answer for every generated section type. See
+ * som_facade.h. */
 
 int som_node_set_section_id(const SomNode *n, const char *id,
                             SpecSectionIdError *err) {
@@ -144,10 +145,12 @@ void som_list_section_ids(const SomList *l, SomStrList *out) {
 /* Generates a section id from the pattern using `(month, day)` and appends an
  * item carrying it. The generated id is unique by construction, so the store's
  * uniqueness guard never fires. Returns the item's stable path (owned). */
-static char *som_list_add_generated(SomList *l, long long month, long long day) {
+static char *som_list_add_generated(SomList *l, long long month,
+                                    long long day) {
   SomStrList existing;
   spec_document_list_item_section_ids(l->doc, l->list_path, &existing);
-  char *id = spec_generate_list_item_section_id(l->pattern, month, day, &existing);
+  char *id =
+      spec_generate_list_item_section_id(l->pattern, month, day, &existing);
   som_strlist_free(&existing);
   char *item_path = spec_document_add_list_item_with_section_id(
       l->doc, l->list_path, id, NULL);
@@ -174,11 +177,10 @@ char *som_list_add_on(SomList *l, long long month, long long day) {
 int som_list_add_with_id(SomList *l, const char *section_id,
                          char **out_item_path, SpecSectionIdError *err) {
   /* A pattern-less list ignores the id and appends plainly (as TS `add`). */
-  char *item_path =
-      l->pattern[0] == '\0'
-          ? spec_document_add_list_item(l->doc, l->list_path)
-          : spec_document_add_list_item_with_section_id(l->doc, l->list_path,
-                                                        section_id, err);
+  char *item_path = l->pattern[0] == '\0'
+                        ? spec_document_add_list_item(l->doc, l->list_path)
+                        : spec_document_add_list_item_with_section_id(
+                              l->doc, l->list_path, section_id, err);
   if (item_path == NULL) {
     return 0;
   }
@@ -202,7 +204,8 @@ static char *content_leaf_path(const char *item_path) {
 /* Shared body for the add-content variants: `item_path` is an owned path just
  * returned by an add; writes `content` to its nested `<item>/content` leaf and
  * returns the same (owned) item path. */
-static char *set_content_leaf(SomList *l, char *item_path, const char *content) {
+static char *set_content_leaf(SomList *l, char *item_path,
+                              const char *content) {
   char *leaf = content_leaf_path(item_path);
   spec_document_set_content(l->doc, leaf, content);
   free(leaf);
@@ -359,45 +362,44 @@ const char *som_write_stamp(const char *generated, const char *document_version,
 int check_som_model_version(const char *generated, const char *document_version,
                             char **err_message) {
   switch (som_editability_for(generated, document_version)) {
-    case SOM_EDITABILITY_EDITABLE:
-      return 0;
-    case SOM_EDITABILITY_INVALID_VERSION: {
-      /* Distinguish an unparseable generated version from an unparseable
-       * document stamp, matching the original messages. */
-      SomVersion gen = (generated == NULL) ? (SomVersion){0, 0, 0}
-                                           : try_parse_som_version(generated);
-      if (!gen.ok) {
-        if (err_message != NULL) {
-          *err_message =
-              fmt_msg("\"%s\" is not a valid major.minor version",
-                      generated != NULL ? generated : "");
-        }
-      } else if (err_message != NULL) {
-        *err_message = fmt_msg(
-            "document model version \"%s\" is not a valid major.minor",
-            document_version);
-      }
-      return 1;
-    }
-    case SOM_EDITABILITY_READ_ONLY_CROSS_MAJOR: {
-      SomVersion gen = try_parse_som_version(generated);
-      SomVersion docv = try_parse_som_version(document_version);
+  case SOM_EDITABILITY_EDITABLE:
+    return 0;
+  case SOM_EDITABILITY_INVALID_VERSION: {
+    /* Distinguish an unparseable generated version from an unparseable
+     * document stamp, matching the original messages. */
+    SomVersion gen = (generated == NULL) ? (SomVersion){0, 0, 0}
+                                         : try_parse_som_version(generated);
+    if (!gen.ok) {
       if (err_message != NULL) {
-        *err_message = fmt_msg(
-            "document major version %lld differs from the object model major "
-            "version %lld; cross-major documents are read-only",
-            docv.major, gen.major);
+        *err_message = fmt_msg("\"%s\" is not a valid major.minor version",
+                               generated != NULL ? generated : "");
       }
-      return 1;
+    } else if (err_message != NULL) {
+      *err_message =
+          fmt_msg("document model version \"%s\" is not a valid major.minor",
+                  document_version);
     }
-    case SOM_EDITABILITY_REJECTED_NEWER_MINOR:
-      if (err_message != NULL) {
-        *err_message = fmt_msg(
-            "document model version %s is newer than the object model version "
-            "%s; an older object model cannot edit a newer document",
-            document_version, generated);
-      }
-      return 1;
+    return 1;
+  }
+  case SOM_EDITABILITY_READ_ONLY_CROSS_MAJOR: {
+    SomVersion gen = try_parse_som_version(generated);
+    SomVersion docv = try_parse_som_version(document_version);
+    if (err_message != NULL) {
+      *err_message = fmt_msg(
+          "document major version %lld differs from the object model major "
+          "version %lld; cross-major documents are read-only",
+          docv.major, gen.major);
+    }
+    return 1;
+  }
+  case SOM_EDITABILITY_REJECTED_NEWER_MINOR:
+    if (err_message != NULL) {
+      *err_message = fmt_msg(
+          "document model version %s is newer than the object model version "
+          "%s; an older object model cannot edit a newer document",
+          document_version, generated);
+    }
+    return 1;
   }
   return 0;
 }

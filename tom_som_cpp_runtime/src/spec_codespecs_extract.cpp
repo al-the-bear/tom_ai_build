@@ -50,9 +50,9 @@ std::vector<long long> intList(const JsonRef& raw) {
  *
  * The Dart original walks Unicode code points (`value.runes`); here the string
  * holds UTF-8 bytes. The two agree byte for byte because every escaped case is
- * ASCII (`"`, `\`, and the C0 controls) and a UTF-8 continuation or lead byte is
- * always >= 0x80, so no byte of a multi-byte code point can match an escape or
- * fall into the `< 0x20` branch — every one of them is copied through
+ * ASCII (`"`, `\`, and the C0 controls) and a UTF-8 continuation or lead byte
+ * is always >= 0x80, so no byte of a multi-byte code point can match an escape
+ * or fall into the `< 0x20` branch — every one of them is copied through
  * untouched, which is exactly what writeCharCode does for the whole code
  * point. */
 std::string yamlString(const std::string& value) {
@@ -60,37 +60,37 @@ std::string yamlString(const std::string& value) {
   for (char raw : value) {
     unsigned char c = static_cast<unsigned char>(raw);
     switch (c) {
-      case 0x22:
-        b += "\\\"";
-        break;
-      case 0x5C:
-        b += "\\\\";
-        break;
-      case 0x08:
-        b += "\\b";
-        break;
-      case 0x0C:
-        b += "\\f";
-        break;
-      case 0x0A:
-        b += "\\n";
-        break;
-      case 0x0D:
-        b += "\\r";
-        break;
-      case 0x09:
-        b += "\\t";
-        break;
-      default:
-        if (c < 0x20) {
-          static const char kHex[] = "0123456789abcdef";
-          b += "\\u00";
-          b += kHex[(c >> 4) & 0xF];
-          b += kHex[c & 0xF];
-        } else {
-          b += static_cast<char>(c);
-        }
-        break;
+    case 0x22:
+      b += "\\\"";
+      break;
+    case 0x5C:
+      b += "\\\\";
+      break;
+    case 0x08:
+      b += "\\b";
+      break;
+    case 0x0C:
+      b += "\\f";
+      break;
+    case 0x0A:
+      b += "\\n";
+      break;
+    case 0x0D:
+      b += "\\r";
+      break;
+    case 0x09:
+      b += "\\t";
+      break;
+    default:
+      if (c < 0x20) {
+        static const char kHex[] = "0123456789abcdef";
+        b += "\\u00";
+        b += kHex[(c >> 4) & 0xF];
+        b += kHex[c & 0xF];
+      } else {
+        b += static_cast<char>(c);
+      }
+      break;
     }
   }
   b += "\"";
@@ -125,9 +125,10 @@ std::string yamlIntList(const std::vector<long long>& values) {
   return out;
 }
 
-/* A markdown table cell: newlines folded to a space (a cell cannot hold one) and
- * `|` escaped. Applied only to catalogue prose, never to a stored value — values
- * go into fenced blocks, where they stay verbatim. */
+/* A markdown table cell: newlines folded to a space (a cell cannot hold one)
+ * and
+ * `|` escaped. Applied only to catalogue prose, never to a stored value —
+ * values go into fenced blocks, where they stay verbatim. */
 std::string mdCell(const std::string& value) {
   std::string out;
   out.reserve(value.size());
@@ -171,7 +172,8 @@ std::string mdIntList(const std::vector<long long>& values) {
   return out;
 }
 
-/* The shortest backtick fence that cannot be closed by `value`'s own content. */
+/* The shortest backtick fence that cannot be closed by `value`'s own content.
+ */
 std::string fenceFor(const std::string& value) {
   std::size_t longest = 0;
   std::size_t run = 0;
@@ -189,22 +191,22 @@ std::string fenceFor(const std::string& value) {
   return std::string(width, '`');
 }
 
-}  // namespace
+} // namespace
 
 /* ---- routing ------------------------------------------------------------ */
 
 const char* codeSpecsRoutingVerdictName(CodeSpecsRoutingVerdict verdict) {
   switch (verdict) {
-    case CodeSpecsRoutingVerdict::FeedsCode:
-      return "feedsCode";
-    case CodeSpecsRoutingVerdict::FeedsProcess:
-      return "feedsProcess";
-    case CodeSpecsRoutingVerdict::FeedsNothing:
-      return "feedsNothing";
-    case CodeSpecsRoutingVerdict::DocumentRoot:
-      return "documentRoot";
-    case CodeSpecsRoutingVerdict::Unrouted:
-      return "unrouted";
+  case CodeSpecsRoutingVerdict::FeedsCode:
+    return "feedsCode";
+  case CodeSpecsRoutingVerdict::FeedsProcess:
+    return "feedsProcess";
+  case CodeSpecsRoutingVerdict::FeedsNothing:
+    return "feedsNothing";
+  case CodeSpecsRoutingVerdict::DocumentRoot:
+    return "documentRoot";
+  case CodeSpecsRoutingVerdict::Unrouted:
+    return "unrouted";
   }
   return "unrouted";
 }
@@ -259,27 +261,28 @@ std::string describeValue(const JsonRef& v) {
     return "absent";
   }
   switch (v->type) {
-    case JsonType::Bool:
-      return "bool " + yamlString(v->boolean ? "true" : "false");
-    case JsonType::Int:
-      return "int " + yamlString(std::to_string(v->integer));
-    case JsonType::Float: {
-      char num[64];
-      std::snprintf(num, sizeof(num), "%g", v->real);
-      return "double " + yamlString(num);
-    }
-    case JsonType::Str:
-      return "String " + yamlString(v->str);
-    case JsonType::Array:
-      return "List";
-    default:
-      return "Map";
+  case JsonType::Bool:
+    return "bool " + yamlString(v->boolean ? "true" : "false");
+  case JsonType::Int:
+    return "int " + yamlString(std::to_string(v->integer));
+  case JsonType::Float: {
+    char num[64];
+    std::snprintf(num, sizeof(num), "%g", v->real);
+    return "double " + yamlString(num);
+  }
+  case JsonType::Str:
+    return "String " + yamlString(v->str);
+  case JsonType::Array:
+    return "List";
+  default:
+    return "Map";
   }
 }
 
 /* The required numeric `j[key]` — any JSON number, a fractional one truncated
  * (the Dart `num.toInt`). A string such as `"2"` is not a number. Throws
- * `std::invalid_argument` naming the row by `label`. The Dart `_requiredInt`. */
+ * `std::invalid_argument` naming the row by `label`. The Dart `_requiredInt`.
+ */
 long long requiredInt(const JsonRef& j, const std::string& key,
                       const std::string& label) {
   JsonRef v = jsonGet(j, key);
@@ -308,7 +311,7 @@ std::string requiredString(const JsonRef& j, const std::string& key,
                               describeValue(v) + ")");
 }
 
-}  // namespace
+} // namespace
 
 CodeSpecsSlice CodeSpecsSlice::fromJson(const JsonRef& j) {
   CodeSpecsSlice out;
@@ -357,7 +360,8 @@ namespace {
 
 /* `j[key]` as a string, unset when absent / null / not a string — the ports'
  * `as String?`. */
-std::optional<std::string> jsonOptStr(const JsonRef& j, const std::string& key) {
+std::optional<std::string> jsonOptStr(const JsonRef& j,
+                                      const std::string& key) {
   const std::string* s = jsonAsStr(jsonGet(j, key));
   return s != nullptr ? std::optional<std::string>(*s) : std::nullopt;
 }
@@ -368,7 +372,7 @@ JsonRef jsonOptObject(const JsonRef& j, const std::string& key) {
   return v != nullptr && v->type == JsonType::Object ? v : nullptr;
 }
 
-}  // namespace
+} // namespace
 
 CodeSpecsFieldRef CodeSpecsFieldRef::fromJson(const JsonRef& j) {
   CodeSpecsFieldRef out;
@@ -383,7 +387,8 @@ std::string CodeSpecsFieldRef::source() const {
                                : className + "." + member;
 }
 
-CodeSpecsRequiredArgument CodeSpecsRequiredArgument::fromJson(const JsonRef& j) {
+CodeSpecsRequiredArgument
+CodeSpecsRequiredArgument::fromJson(const JsonRef& j) {
   CodeSpecsRequiredArgument out;
   out.area = jsonStrOr(j, "area");
   out.marker = jsonStrOr(j, "marker");
@@ -440,7 +445,8 @@ CodeSpecsAreaCatalog CodeSpecsAreaCatalog::fromJson(const JsonRef& j) {
   JsonRef carriers = jsonGet(gate, "carriers");
   std::size_t cn = jsonArrayLen(carriers);
   for (std::size_t i = 0; i < cn; i++) {
-    out.carriers.push_back(CodeSpecsCarrier::fromJson(jsonArrayAt(carriers, i)));
+    out.carriers.push_back(
+        CodeSpecsCarrier::fromJson(jsonArrayAt(carriers, i)));
   }
   return out;
 }
@@ -455,7 +461,8 @@ std::vector<CodeSpecsArea> CodeSpecsAreaCatalog::activeAreas() const {
   return out;
 }
 
-const CodeSpecsArea* CodeSpecsAreaCatalog::byCode(const std::string& code) const {
+const CodeSpecsArea*
+CodeSpecsAreaCatalog::byCode(const std::string& code) const {
   for (const CodeSpecsArea& a : areas) {
     if (a.code == code) {
       return &a;
@@ -464,14 +471,13 @@ const CodeSpecsArea* CodeSpecsAreaCatalog::byCode(const std::string& code) const
   return nullptr;
 }
 
-const CodeSpecsArea* CodeSpecsAreaCatalog::byPart(
-    const std::string& value) const {
+const CodeSpecsArea*
+CodeSpecsAreaCatalog::byPart(const std::string& value) const {
   static const std::string kPrefix = "CodeSpecPart.";
-  std::string bare =
-      (value.size() >= kPrefix.size() &&
-       value.compare(0, kPrefix.size(), kPrefix) == 0)
-          ? value.substr(kPrefix.size())
-          : value;
+  std::string bare = (value.size() >= kPrefix.size() &&
+                      value.compare(0, kPrefix.size(), kPrefix) == 0)
+                         ? value.substr(kPrefix.size())
+                         : value;
   for (const CodeSpecsArea& a : areas) {
     if (a.part == bare) {
       return &a;
@@ -480,8 +486,8 @@ const CodeSpecsArea* CodeSpecsAreaCatalog::byPart(
   return nullptr;
 }
 
-const CodeSpecsSlice* CodeSpecsAreaCatalog::sliceNumbered(
-    long long number) const {
+const CodeSpecsSlice*
+CodeSpecsAreaCatalog::sliceNumbered(long long number) const {
   for (const CodeSpecsSlice& s : slices) {
     if (s.number == number) {
       return &s;
@@ -490,7 +496,8 @@ const CodeSpecsSlice* CodeSpecsAreaCatalog::sliceNumbered(
   return nullptr;
 }
 
-const CodeSpecsStep* CodeSpecsAreaCatalog::stepNumbered(long long number) const {
+const CodeSpecsStep*
+CodeSpecsAreaCatalog::stepNumbered(long long number) const {
   for (const CodeSpecsStep& s : steps) {
     if (s.number == number) {
       return &s;
@@ -499,8 +506,8 @@ const CodeSpecsStep* CodeSpecsAreaCatalog::stepNumbered(long long number) const 
   return nullptr;
 }
 
-std::vector<const CodeSpecsStep*> CodeSpecsAreaCatalog::stepsFor(
-    const CodeSpecsArea& area) const {
+std::vector<const CodeSpecsStep*>
+CodeSpecsAreaCatalog::stepsFor(const CodeSpecsArea& area) const {
   std::vector<const CodeSpecsStep*> out;
   for (long long n : area.authoringSteps) {
     if (const CodeSpecsStep* step = stepNumbered(n)) {
@@ -510,8 +517,8 @@ std::vector<const CodeSpecsStep*> CodeSpecsAreaCatalog::stepsFor(
   return out;
 }
 
-std::vector<std::string> CodeSpecsAreaCatalog::projectsFor(
-    const CodeSpecsArea& area) const {
+std::vector<std::string>
+CodeSpecsAreaCatalog::projectsFor(const CodeSpecsArea& area) const {
   std::vector<std::string> out;
   for (long long n : area.slices) {
     const CodeSpecsSlice* slice = sliceNumbered(n);
@@ -524,8 +531,8 @@ std::vector<std::string> CodeSpecsAreaCatalog::projectsFor(
   return out;
 }
 
-std::vector<std::string> CodeSpecsAreaCatalog::citableAreaCodes(
-    const CodeSpecsArea& area) const {
+std::vector<std::string>
+CodeSpecsAreaCatalog::citableAreaCodes(const CodeSpecsArea& area) const {
   std::set<long long> reachable;
   std::vector<long long> stack(area.slices);
   while (!stack.empty()) {
@@ -615,10 +622,9 @@ std::string CodeSpecsExtract::toMarkdown() const {
   std::string b;
   writeln(b, "# " + area.code + " — " + area.canonicalId);
   writeln(b, "");
-  writeln(b,
-          "Generated by `spec_codespecs_extract` from the specification "
-          "document rooted at `" +
-              documentRoot + "`.");
+  writeln(b, "Generated by `spec_codespecs_extract` from the specification "
+             "document rooted at `" +
+                 documentRoot + "`.");
   writeln(b, "`" + area.code +
                  ".extract.yaml` beside this file is the artifact of record; "
                  "this is a view of it.");
@@ -667,7 +673,8 @@ std::string CodeSpecsExtract::toMarkdown() const {
     if (!e.units.empty()) {
       std::string line = "- units: ";
       for (std::size_t i = 0; i < e.units.size(); i++) {
-        if (i > 0) line += ", ";
+        if (i > 0)
+          line += ", ";
         line += "`" + e.units[i] + "`";
       }
       writeln(b, line);
@@ -690,8 +697,7 @@ std::string CodeSpecsExtract::toMarkdown() const {
 CodeSpecsExtractError::CodeSpecsExtractError(std::string message,
                                              std::string path,
                                              std::string className)
-    : message_(std::move(message)),
-      path_(std::move(path)),
+    : message_(std::move(message)), path_(std::move(path)),
       className_(std::move(className)) {
   rendered_ = "CodeSpecsExtractError: " + message_ + " (" + path_ + ", " +
               className_ + ")";
@@ -709,7 +715,8 @@ const std::string& codeSpecsRootSegment(const SpecRoot& r) {
 std::string joinTypes(const std::vector<const SpecRoot*>& roots) {
   std::string out;
   for (const SpecRoot* r : roots) {
-    if (!out.empty()) out += ", ";
+    if (!out.empty())
+      out += ", ";
     out += r->type;
   }
   return out;
@@ -723,14 +730,17 @@ const SpecRoot* resolveCodeSpecsRoot(const SpecModel& model,
   std::vector<const SpecRoot*> populated;
   for (const SpecRoot& r : model.roots) {
     all.push_back(&r);
-    if (document.hasValuesUnder(codeSpecsRootSegment(r))) populated.push_back(&r);
+    if (document.hasValuesUnder(codeSpecsRootSegment(r)))
+      populated.push_back(&r);
   }
   if (!rootType.empty()) {
     for (const SpecRoot& r : model.roots) {
-      if (r.type != rootType && codeSpecsRootSegment(r) != rootType) continue;
+      if (r.type != rootType && codeSpecsRootSegment(r) != rootType)
+        continue;
       bool isPopulated = false;
       for (const SpecRoot* p : populated) {
-        if (p == &r) isPopulated = true;
+        if (p == &r)
+          isPopulated = true;
       }
       if (!populated.empty() && !isPopulated) {
         throw CodeSpecsExtractError(
@@ -747,9 +757,11 @@ const SpecRoot* resolveCodeSpecsRoot(const SpecModel& model,
                                     ")",
                                 std::string(), rootType);
   }
-  if (populated.size() == 1) return populated.front();
+  if (populated.size() == 1)
+    return populated.front();
   if (populated.empty()) {
-    if (model.roots.size() == 1) return &model.roots.front();
+    if (model.roots.size() == 1)
+      return &model.roots.front();
     throw CodeSpecsExtractError(
         "document has no populated root to extract from; pass rootType to "
         "choose one (have: " +
@@ -771,7 +783,8 @@ const SpecRoot* resolveCodeSpecsRoot(const SpecModel& model,
  * next projection is refused too. */
 const SpecRoot* refuseCodeSpecsProjection(const SpecModel& model,
                                           const SpecRoot* root) {
-  if (!model.isGenerationInput(*root)) return root;
+  if (!model.isGenerationInput(*root))
+    return root;
   throw CodeSpecsExtractError(
       "root \"" + root->type +
           "\" is a generation projection (@CodeSpecsProjection), not a "
@@ -780,15 +793,13 @@ const SpecRoot* refuseCodeSpecsProjection(const SpecModel& model,
       codeSpecsRootSegment(*root), root->type);
 }
 
-}  // namespace
+} // namespace
 
 CodeSpecsExtractor::CodeSpecsExtractor(const SpecModel& model,
                                        const SpecDocument& document,
                                        CodeSpecsAreaCatalog catalog,
                                        const std::string& rootType)
-    : model_(&model),
-      document_(&document),
-      catalog_(std::move(catalog)),
+    : model_(&model), document_(&document), catalog_(std::move(catalog)),
       root_(refuseCodeSpecsProjection(
           model, resolveCodeSpecsRoot(model, document, rootType))),
       units_(specGenerationUnits(model, document)) {}
@@ -821,8 +832,8 @@ std::vector<CodeSpecsExtract> CodeSpecsExtractor::extractAll() const {
   return out;
 }
 
-std::optional<CodeSpecsExtract> CodeSpecsExtractor::extractFor(
-    const std::string& areaCode) const {
+std::optional<CodeSpecsExtract>
+CodeSpecsExtractor::extractFor(const std::string& areaCode) const {
   for (CodeSpecsExtract& e : extractAll()) {
     if (e.area.code == areaCode) {
       return std::move(e);
@@ -856,21 +867,21 @@ void CodeSpecsExtractor::walk(
   }
 
   switch (routing.verdict) {
-    case CodeSpecsRoutingVerdict::FeedsProcess:
-      return;  // the whole subtree is delivered by a non-generation process
-    case CodeSpecsRoutingVerdict::Unrouted:
-      if (strict) {
-        throw CodeSpecsExtractError(
-            "section carries none of the three routing verdicts "
-            "(@CodeSpecKind / @FollowUpKind / @NoArtifact) — "
-            "tom_specs_model_rules.md §10.2 ROUTE-TOTAL",
-            path, cls->name);
-      }
-      break;
-    case CodeSpecsRoutingVerdict::FeedsCode:
-    case CodeSpecsRoutingVerdict::FeedsNothing:
-    case CodeSpecsRoutingVerdict::DocumentRoot:
-      break;
+  case CodeSpecsRoutingVerdict::FeedsProcess:
+    return; // the whole subtree is delivered by a non-generation process
+  case CodeSpecsRoutingVerdict::Unrouted:
+    if (strict) {
+      throw CodeSpecsExtractError(
+          "section carries none of the three routing verdicts "
+          "(@CodeSpecKind / @FollowUpKind / @NoArtifact) — "
+          "tom_specs_model_rules.md §10.2 ROUTE-TOTAL",
+          path, cls->name);
+    }
+    break;
+  case CodeSpecsRoutingVerdict::FeedsCode:
+  case CodeSpecsRoutingVerdict::FeedsNothing:
+  case CodeSpecsRoutingVerdict::DocumentRoot:
+    break;
   }
 
   const CodeSpecsRouting* classRouting =
@@ -966,14 +977,15 @@ void CodeSpecsExtractor::walk(
   }
 }
 
-void CodeSpecsExtractor::emitValue(
-    std::vector<CodeSpecsExtractEntry>* entries, const CodeSpecsRouting* routing,
-    const SpecClass& cls, const SpecField& field, const std::string& path,
-    const std::optional<std::string>& formField,
-    const std::optional<std::string>& headline,
-    const std::optional<std::string>& instanceId,
-    const std::optional<std::string>& units,
-    const std::string& value) const {
+void CodeSpecsExtractor::emitValue(std::vector<CodeSpecsExtractEntry>* entries,
+                                   const CodeSpecsRouting* routing,
+                                   const SpecClass& cls, const SpecField& field,
+                                   const std::string& path,
+                                   const std::optional<std::string>& formField,
+                                   const std::optional<std::string>& headline,
+                                   const std::optional<std::string>& instanceId,
+                                   const std::optional<std::string>& units,
+                                   const std::string& value) const {
   if (entries == nullptr || routing == nullptr) {
     return;
   }
@@ -990,7 +1002,8 @@ void CodeSpecsExtractor::emitValue(
     std::size_t start = 0;
     while (start <= units->size()) {
       std::size_t comma = units->find(',', start);
-      if (comma == std::string::npos) comma = units->size();
+      if (comma == std::string::npos)
+        comma = units->size();
       std::string id = units->substr(start, comma - start);
       const std::size_t b = id.find_first_not_of(" \t\r\n");
       if (b != std::string::npos) {
@@ -1093,9 +1106,10 @@ CodeSpecsRouting CodeSpecsExtractor::verdictOf(const SpecClass& cls,
   return codeSpecsClassRouting(cls, path);
 }
 
-std::optional<CodeSpecsRouting> CodeSpecsExtractor::fieldRouting(
-    const SpecClass& cls, const SpecField& field) const {
+std::optional<CodeSpecsRouting>
+CodeSpecsExtractor::fieldRouting(const SpecClass& cls,
+                                 const SpecField& field) const {
   return codeSpecsFieldRouting(cls, field);
 }
 
-}  // namespace som
+} // namespace som

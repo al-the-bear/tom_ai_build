@@ -91,7 +91,8 @@ bool contains(const std::vector<std::string>& v, const std::string& s) {
 /* The generated table opening a heading with section id `id`, or null. */
 const MdGen::Table* tableAt(const std::string& id) {
   for (const MdGen::Table& t : generatedTables()) {
-    if (contains(t.at, id)) return &t;
+    if (contains(t.at, id))
+      return &t;
   }
   return nullptr;
 }
@@ -102,15 +103,18 @@ std::string trimmed(const std::string& s) {
            ch == '\v';
   };
   std::size_t a = 0, b = s.size();
-  while (a < b && ws(s[a])) a++;
-  while (b > a && ws(s[b - 1])) b--;
+  while (a < b && ws(s[a]))
+    a++;
+  while (b > a && ws(s[b - 1]))
+    b--;
   return s.substr(a, b - a);
 }
 
 std::string escapePipes(const std::string& s) {
   std::string out;
   for (char ch : s) {
-    if (ch == '|') out += '\\';
+    if (ch == '|')
+      out += '\\';
     out += ch;
   }
   return out;
@@ -118,7 +122,8 @@ std::string escapePipes(const std::string& s) {
 
 std::string row(const std::vector<std::string>& cells) {
   std::string out = "|";
-  for (const std::string& c : cells) out += " " + c + " |";
+  for (const std::string& c : cells)
+    out += " " + c + " |";
   return out;
 }
 
@@ -126,17 +131,24 @@ std::string row(const std::vector<std::string>& cells) {
  * (`^ {0,3}:{3,}[ \t]*\{\.derived[\s}]`), 0 when it opens none. */
 std::size_t derivedFence(const std::string& line) {
   std::size_t indent = 0;
-  while (indent < line.size() && line[indent] == ' ') indent++;
-  if (indent > 3) return 0;
+  while (indent < line.size() && line[indent] == ' ')
+    indent++;
+  if (indent > 3)
+    return 0;
   std::size_t p = indent;
-  while (p < line.size() && line[p] == ':') p++;
+  while (p < line.size() && line[p] == ':')
+    p++;
   const std::size_t colons = p - indent;
-  if (colons < 3) return 0;
-  while (p < line.size() && (line[p] == ' ' || line[p] == '\t')) p++;
+  if (colons < 3)
+    return 0;
+  while (p < line.size() && (line[p] == ' ' || line[p] == '\t'))
+    p++;
   static const std::string kOpen = "{.derived";
-  if (line.compare(p, kOpen.size(), kOpen) != 0) return 0;
+  if (line.compare(p, kOpen.size(), kOpen) != 0)
+    return 0;
   p += kOpen.size();
-  if (p >= line.size()) return 0;
+  if (p >= line.size())
+    return 0;
   const char ch = line[p];
   return ch == '}' || ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' ||
                  ch == '\f' || ch == '\v'
@@ -146,27 +158,32 @@ std::size_t derivedFence(const std::string& line) {
 
 bool isBlank(const std::string& s) { return trimmed(s).empty(); }
 
-}  // namespace
+} // namespace
 
 bool isGeneratedPlace(MdNav& nav, MdCodec& c, const std::string& path) {
   const SomMetaNode* node = nav.tree().byPath(path);
-  if (node == nullptr) return false;
-  if (nav.walk(c, path)->headingPath != path) return false;
+  if (node == nullptr)
+    return false;
+  if (nav.walk(c, path)->headingPath != path)
+    return false;
   return tableAt(mdHeadingIdOf(c, *node)) != nullptr;
 }
 
 /* The blocks of this document, by heading path: only the places whose table
  * has rows. */
 const std::map<std::string, std::string>& MdGen::blocks(MdCodec& c) {
-  if (blocks_.has_value()) return *blocks_;
+  if (blocks_.has_value())
+    return *blocks_;
   std::map<std::string, std::string> out;
   for (const SomMetaNode* n : nav_->tree().allNodes()) {
     const std::string path = n->hasPath ? n->path : std::string();
-    if (path.empty() || mdIsTransparentSection(c, *n) || mdIsTransparentValue(*n)) {
+    if (path.empty() || mdIsTransparentSection(c, *n) ||
+        mdIsTransparentValue(*n)) {
       continue;
     }
     const Table* table = tableAt(mdHeadingIdOf(c, *n));
-    if (table == nullptr) continue;
+    if (table == nullptr)
+      continue;
     if (std::optional<std::string> block = tableBlock(c, *table)) {
       out[path] = std::move(*block);
     }
@@ -184,8 +201,9 @@ const std::string* MdGen::block(MdCodec& c, const std::string& path) {
 bool MdGen::forces(MdCodec& c, const std::string& path) {
   for (const auto& kv : blocks(c)) {
     const std::string& p = kv.first;
-    if (p == path || (p.size() > path.size() && p.compare(0, path.size(), path) == 0 &&
-                      p[path.size()] == '/')) {
+    if (p == path ||
+        (p.size() > path.size() && p.compare(0, path.size(), path) == 0 &&
+         p[path.size()] == '/')) {
       return true;
     }
   }
@@ -202,12 +220,14 @@ const std::vector<std::string>& MdGen::items(MdCodec& c) {
   return *items_;
 }
 
-void MdGen::collectItems(MdCodec& c, const SomMetaNode& node, const std::string& path,
+void MdGen::collectItems(MdCodec& c, const SomMetaNode& node,
+                         const std::string& path,
                          std::vector<std::string>& out) {
   const SpecDocument& doc = c.doc();
   for (const NodeRel& child : mdEffectiveChildren(c, node)) {
     const std::string p = path + "/" + child.rel;
-    if (!doc.hasValuesUnder(p)) continue;
+    if (!doc.hasValuesUnder(p))
+      continue;
     const std::string kind = child.node->kind;
     if (kind == kSomMetaKindList) {
       for (const std::string& item : doc.listItems(p)) {
@@ -227,7 +247,8 @@ void MdGen::collectItems(MdCodec& c, const SomMetaNode& node, const std::string&
  * resolve. */
 std::string MdGen::classId(const std::string& item) const {
   const std::optional<SpecResolution> r = nav_->refl().resolve(item);
-  if (!r.has_value() || r->targetClass == nullptr) return "";
+  if (!r.has_value() || r->targetClass == nullptr)
+    return "";
   return r->targetClass->sectionId;
 }
 
@@ -238,18 +259,21 @@ std::optional<std::string> MdGen::tableBlock(MdCodec& c, const Table& table) {
   std::vector<std::vector<std::string>> rows;
   for (const std::string& item : items(c)) {
     const std::string cls = classId(item);
-    if (cls.empty() || !contains(table.rows, cls)) continue;
+    if (cls.empty() || !contains(table.rows, cls))
+      continue;
     std::vector<std::string> cells;
     for (const GenColumn& col : table.columns) {
       if (col.place[0] == '\0') {
         cells.push_back(idCell(c, rowOwner(item, table)));
         continue;
       }
-      const std::optional<SpecPlaceResolution> r = specResolvePlaceAt(refl, col.place, item);
+      const std::optional<SpecPlaceResolution> r =
+          specResolvePlaceAt(refl, col.place, item);
       const std::string fld = r.has_value() ? r->field() : std::string();
       std::string value;
       if (r.has_value() && !fld.empty()) {
-        if (const std::string* v = doc.formFieldOpt(r->path, fld)) value = trimmed(*v);
+        if (const std::string* v = doc.formFieldOpt(r->path, fld))
+          value = trimmed(*v);
       }
       if (col.covered) {
         cells.push_back(value.empty() ? "no" : "yes");
@@ -259,7 +283,8 @@ std::optional<std::string> MdGen::tableBlock(MdCodec& c, const Table& table) {
         cells.push_back("");
         continue;
       }
-      const SomMetaNode* formNode = r.has_value() ? nav_->tree().byPath(r->path) : nullptr;
+      const SomMetaNode* formNode =
+          r.has_value() ? nav_->tree().byPath(r->path) : nullptr;
       const SomFormFieldMeta* meta =
           formNode != nullptr && formNode->form.has_value()
               ? formNode->form->fieldNamed(fld)
@@ -269,13 +294,17 @@ std::optional<std::string> MdGen::tableBlock(MdCodec& c, const Table& table) {
     }
     rows.push_back(std::move(cells));
   }
-  if (rows.empty()) return std::nullopt;
+  if (rows.empty())
+    return std::nullopt;
   std::vector<std::string> headers;
-  for (const GenColumn& col : table.columns) headers.push_back(col.header);
-  std::string out = std::string("::: {.derived label=\"") + table.label + "\"}\n";
+  for (const GenColumn& col : table.columns)
+    headers.push_back(col.header);
+  std::string out =
+      std::string("::: {.derived label=\"") + table.label + "\"}\n";
   out += row(headers) + "\n";
   out += row(std::vector<std::string>(headers.size(), "---")) + "\n";
-  for (const auto& r : rows) out += row(r) + "\n";
+  for (const auto& r : rows)
+    out += row(r) + "\n";
   out += ":::";
   return out;
 }
@@ -283,14 +312,16 @@ std::optional<std::string> MdGen::tableBlock(MdCodec& c, const Table& table) {
 /* The element a row names: itself, or its nearest owner of the table's owner
  * classes ("": none). */
 std::string MdGen::rowOwner(const std::string& item, const Table& table) const {
-  if (table.owner.empty()) return item;
+  if (table.owner.empty())
+    return item;
   std::string p = item;
   for (std::size_t slash = p.rfind('/'); slash != std::string::npos;
        slash = p.rfind('/')) {
     p = p.substr(0, slash);
     if (nav_->itemListPath(p).has_value()) {
       const std::string id = classId(p);
-      if (!id.empty() && contains(table.owner, id)) return p;
+      if (!id.empty() && contains(table.owner, id))
+        return p;
     }
   }
   return "";
@@ -298,7 +329,8 @@ std::string MdGen::rowOwner(const std::string& item, const Table& table) const {
 
 /* A link to the element at `item` by its id and anchor. */
 std::string MdGen::idCell(MdCodec& c, const std::string& item) {
-  if (item.empty()) return "";
+  if (item.empty())
+    return "";
   const std::shared_ptr<const MdWalk> w = nav_->walk(c, item);
   return "[" + w->headingId + "](#" + w->anchor + ")";
 }
@@ -307,34 +339,43 @@ bool opensDerived(const std::string& line) { return derivedFence(line) > 0; }
 
 bool closesDerived(const std::string& open, const std::string& line) {
   const std::size_t n = derivedFence(open);
-  if (n == 0) return false;
+  if (n == 0)
+    return false;
   std::size_t indent = 0;
-  while (indent < line.size() && line[indent] == ' ') indent++;
-  if (indent > 3) return false;
+  while (indent < line.size() && line[indent] == ' ')
+    indent++;
+  if (indent > 3)
+    return false;
   std::size_t p = indent;
-  while (p < line.size() && line[p] == ':') p++;
-  if (p - indent < n) return false;
+  while (p < line.size() && line[p] == ':')
+    p++;
+  if (p - indent < n)
+    return false;
   for (; p < line.size(); p++) {
-    if (line[p] != ' ' && line[p] != '\t') return false;
+    if (line[p] != ' ' && line[p] != '\t')
+      return false;
   }
   return true;
 }
 
 std::string resolveDerivedPlaceholders(const std::string& markdown) {
-  if (markdown.find(kDerivedPlaceholder) == std::string::npos) return markdown;
+  if (markdown.find(kDerivedPlaceholder) == std::string::npos)
+    return markdown;
   std::vector<std::string> lines;
   std::size_t from = 0;
   for (;;) {
     const std::size_t nl = markdown.find('\n', from);
-    lines.push_back(markdown.substr(from, nl == std::string::npos ? std::string::npos
-                                                                  : nl - from));
-    if (nl == std::string::npos) break;
+    lines.push_back(markdown.substr(
+        from, nl == std::string::npos ? std::string::npos : nl - from));
+    if (nl == std::string::npos)
+      break;
     from = nl + 1;
   }
   std::string out;
   bool first = true;
   auto put = [&out, &first](const std::string& l) {
-    if (!first) out += '\n';
+    if (!first)
+      out += '\n';
     out += l;
     first = false;
   };
@@ -346,17 +387,18 @@ std::string resolveDerivedPlaceholders(const std::string& markdown) {
       continue;
     }
     std::size_t k = i + 1;
-    while (k < lines.size() && isBlank(lines[k])) k++;
+    while (k < lines.size() && isBlank(lines[k]))
+      k++;
     if (k < lines.size() && opensDerived(lines[k])) {
       put("::: {.derived}");
       put(":::");
       i++;
     } else {
-      i += 2;  // the blank line after the placeholder goes with it
+      i += 2; // the blank line after the placeholder goes with it
     }
   }
   return out;
 }
 
-}  // namespace mdi
-}  // namespace som
+} // namespace mdi
+} // namespace som

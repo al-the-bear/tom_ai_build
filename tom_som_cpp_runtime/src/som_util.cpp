@@ -37,4 +37,4 @@ bool isAllDigits(const std::string& s) {
 
 std::string formatI64(long long v) { return std::to_string(v); }
 
-}  // namespace som
+} // namespace som

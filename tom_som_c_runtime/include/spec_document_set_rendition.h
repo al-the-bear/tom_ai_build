@@ -22,7 +22,7 @@
  * the documents of a set lie in one folder), the document, and the root it
  * populates. All borrowed. */
 typedef struct {
-  const char *file;             /* e.g. `tom_uam.rsp.tomspecs.md` */
+  const char *file; /* e.g. `tom_uam.rsp.tomspecs.md` */
   const SpecDocument *document;
   const SpecRoot *root;
 } SpecSetRenditionMember;

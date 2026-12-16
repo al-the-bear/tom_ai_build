@@ -106,7 +106,8 @@ static void set_add(SomStrList *l, const char *s) {
   }
 }
 
-/* Returns a fresh owned copy of `s` with leading/trailing whitespace removed. */
+/* Returns a fresh owned copy of `s` with leading/trailing whitespace removed.
+ */
 static char *trim_dup(const char *s) {
   while (*s != '\0' && isspace((unsigned char)*s)) {
     s++;
@@ -123,7 +124,8 @@ static char *trim_dup(const char *s) {
    marks reads as its old value (SOM §11.9.3); any other value as stored.
    Owned; NULL for a NULL `raw`. */
 static char *typed_value(const char *raw, const FormFieldSpec *spec) {
-  if (raw == NULL) return NULL;
+  if (raw == NULL)
+    return NULL;
   if (som_is_typed_field(spec->type, &spec->enum_values) ||
       spec->refers_to.len > 0) {
     return som_typed_reading(raw);
@@ -391,9 +393,9 @@ typedef struct {
   const SpecField *field;
 } FormInstance;
 
-/* The section id part of a registry key written `<SECTIONID>.<slot>`. A key with
-   no dot is malformed — the static tier reports it — and is treated whole here
-   so it simply fails to match any section id. Owned result. */
+/* The section id part of a registry key written `<SECTIONID>.<slot>`. A key
+   with no dot is malformed — the static tier reports it — and is treated whole
+   here so it simply fails to match any section id. Owned result. */
 static char *registry_section_id(const char *target) {
   const char *dot = strchr(target, '.');
   if (dot == NULL || dot == target) {
@@ -422,8 +424,9 @@ static void registry_scope(const SpecReflection *refl, const SpecDocument *doc,
     for (size_t i = 0; i < groups[g].len; i++) {
       const char *path = groups[g].items[i];
       const char *slash = strchr(path, '/');
-      char *segment = slash == NULL ? som_strdup(path)
-                                    : som_strdup_n(path, (size_t)(slash - path));
+      char *segment = slash == NULL
+                          ? som_strdup(path)
+                          : som_strdup_n(path, (size_t)(slash - path));
       const SpecRoot *root = spec_reflection_root_for_segment(refl, segment);
       free(segment);
       if (root != NULL) {
@@ -437,8 +440,10 @@ static void registry_scope(const SpecReflection *refl, const SpecDocument *doc,
     SomStrList names;
     spec_reflection_reachable_class_names(refl, root_types.items[i], &names);
     for (size_t j = 0; j < names.len; j++) {
-      const SpecClass *cls = spec_model_class_named(refl->model, names.items[j]);
-      if (cls != NULL && cls->section_id != NULL && cls->section_id[0] != '\0') {
+      const SpecClass *cls =
+          spec_model_class_named(refl->model, names.items[j]);
+      if (cls != NULL && cls->section_id != NULL &&
+          cls->section_id[0] != '\0') {
         set_add(out, cls->section_id);
       }
     }
@@ -449,8 +454,8 @@ static void registry_scope(const SpecReflection *refl, const SpecDocument *doc,
 
 /* Every form instance in `doc` with its field and the class it sits on, in path
    order — the shape both the reference and the count check sweep. A form
-   resolution names the form *field*, not a class — the section id a registry key
-   is written against belongs to the class the form sits on, so the owner is
+   resolution names the form *field*, not a class — the section id a registry
+   key is written against belongs to the class the form sits on, so the owner is
    resolved from the parent path. `*out` is owned; release with
    `form_instances_free`. */
 static void resolved_forms(const SpecReflection *refl, const SpecDocument *doc,
@@ -458,9 +463,8 @@ static void resolved_forms(const SpecReflection *refl, const SpecDocument *doc,
   SomStrList form_paths;
   spec_document_form_paths(doc, &form_paths);
   strlist_sort(&form_paths);
-  FormInstance *forms =
-      (FormInstance *)calloc(form_paths.len ? form_paths.len : 1,
-                             sizeof(FormInstance));
+  FormInstance *forms = (FormInstance *)calloc(
+      form_paths.len ? form_paths.len : 1, sizeof(FormInstance));
   size_t forms_len = 0;
   for (size_t i = 0; i < form_paths.len; i++) {
     const char *path = form_paths.items[i];
@@ -468,7 +472,8 @@ static void resolved_forms(const SpecReflection *refl, const SpecDocument *doc,
     if (!spec_reflection_resolve(refl, path, &res)) {
       continue;
     }
-    int usable = res.field != NULL && strcmp(res.kind, SPEC_NODE_KIND_FORM) == 0;
+    int usable =
+        res.field != NULL && strcmp(res.kind, SPEC_NODE_KIND_FORM) == 0;
     const SpecField *field = res.field;
     spec_resolution_free(&res);
     if (!usable) {
@@ -535,8 +540,8 @@ static void validate_reference_instances(const SpecReflection *refl,
     }
     for (size_t j = 0; j < forms[i].field->form_fields_len; j++) {
       const FormFieldSpec *ff = &forms[i].field->form_fields[j];
-      char *raw =
-          typed_value(spec_document_form_field(doc, forms[i].path, ff->name), ff);
+      char *raw = typed_value(
+          spec_document_form_field(doc, forms[i].path, ff->name), ff);
       if (raw == NULL) {
         continue;
       }
@@ -618,8 +623,8 @@ static void validate_reference_instances(const SpecReflection *refl,
       if (ff->refers_to.len == 0) {
         continue;
       }
-      char *raw =
-          typed_value(spec_document_form_field(doc, forms[i].path, ff->name), ff);
+      char *raw = typed_value(
+          spec_document_form_field(doc, forms[i].path, ff->name), ff);
       if (raw == NULL) {
         continue;
       }
@@ -826,8 +831,10 @@ static long long count_target(const SpecReflection *refl,
   long long n = 0;
   char *within = spec_place_filter_within(target, owner);
   for (size_t i = 0; i < entries_len; i++) {
-    if (strcmp(entries[i].section_id, target->section_id) != 0) continue;
-    if (within != NULL && !item_in_scope(entries[i].item_path, within)) continue;
+    if (strcmp(entries[i].section_id, target->section_id) != 0)
+      continue;
+    if (within != NULL && !item_in_scope(entries[i].item_path, within))
+      continue;
     if (target->field != NULL &&
         !item_holds(refl, doc, form_paths, entries[i].item_path, target,
                     marks_mode)) {
@@ -855,7 +862,8 @@ static int count_filters(const SomStrList *count_of, const SomStrList *scope,
       free(rid);
     }
     if (!ok) {
-      for (size_t k = 0; k <= t; k++) spec_place_filter_free(&filters[k]);
+      for (size_t k = 0; k <= t; k++)
+        spec_place_filter_free(&filters[k]);
       free(filters);
       *out = NULL;
       return 0;
@@ -866,8 +874,10 @@ static int count_filters(const SomStrList *count_of, const SomStrList *scope,
 }
 
 static void count_filters_free(SpecPlaceFilter *filters, size_t n) {
-  if (filters == NULL) return;
-  for (size_t i = 0; i < n; i++) spec_place_filter_free(&filters[i]);
+  if (filters == NULL)
+    return;
+  for (size_t i = 0; i < n; i++)
+    spec_place_filter_free(&filters[i]);
   free(filters);
 }
 
@@ -940,7 +950,8 @@ static void validate_count_instances(const SpecReflection *refl,
   spec_document_list_paths(doc, &list_paths);
   strlist_sort(&list_paths);
   for (size_t i = 0; i < list_paths.len; i++) {
-    const SomStrList *items = spec_document_list_items(doc, list_paths.items[i]);
+    const SomStrList *items =
+        spec_document_list_items(doc, list_paths.items[i]);
     if (items == NULL) {
       continue;
     }
@@ -951,13 +962,14 @@ static void validate_count_instances(const SpecReflection *refl,
         cls = ires.target_class;
         spec_resolution_free(&ires);
       }
-      if (cls == NULL || cls->section_id == NULL || cls->section_id[0] == '\0') {
+      if (cls == NULL || cls->section_id == NULL ||
+          cls->section_id[0] == '\0') {
         continue;
       }
       if (entries_len == entries_cap) {
         entries_cap = entries_cap ? entries_cap * 2 : 8;
-        entries = (CountEntry *)realloc(entries,
-                                        entries_cap * sizeof(CountEntry));
+        entries =
+            (CountEntry *)realloc(entries, entries_cap * sizeof(CountEntry));
       }
       entries[entries_len].section_id = cls->section_id;
       entries[entries_len].item_path = items->items[j];
@@ -974,8 +986,8 @@ static void validate_count_instances(const SpecReflection *refl,
       if (ff->count_of.len == 0) {
         continue;
       }
-      char *raw =
-          typed_value(spec_document_form_field(doc, forms[i].path, ff->name), ff);
+      char *raw = typed_value(
+          spec_document_form_field(doc, forms[i].path, ff->name), ff);
       if (raw == NULL) {
         continue;
       }
@@ -1012,7 +1024,8 @@ static void validate_count_instances(const SpecReflection *refl,
         som_buf_puts(&mb, ff->name);
         som_buf_puts(&mb, "\" states \"");
         som_buf_puts(&mb, stated);
-        som_buf_puts(&mb, "\", which is not a whole number \xE2\x80\x94 it counts ");
+        som_buf_puts(&mb,
+                     "\", which is not a whole number \xE2\x80\x94 it counts ");
         som_buf_puts(&mb, targets);
         som_buf_puts(&mb, ", of which the document holds ");
         som_buf_puti(&mb, counted);
@@ -1130,7 +1143,8 @@ static const FormFieldSpec *form_field_spec_at(const SpecReflection *refl,
    unreadable (undecidable). */
 static int number_of(const SpecDocument *doc, const char *path,
                      const FormFieldSpec *spec, double *out) {
-  char *raw = typed_value(spec_document_form_field(doc, path, spec->name), spec);
+  char *raw =
+      typed_value(spec_document_form_field(doc, path, spec->name), spec);
   if (raw == NULL) {
     return 0;
   }
@@ -1228,7 +1242,8 @@ static void validate_derived_values(const SpecReflection *refl,
     for (size_t j = 0; j < forms[i].field->form_fields_len; j++) {
       const FormFieldSpec *ff = &forms[i].field->form_fields[j];
       if (ff->product_of.len > 0) {
-        char *raw = typed_value(spec_document_form_field(doc, path, ff->name), ff);
+        char *raw =
+            typed_value(spec_document_form_field(doc, path, ff->name), ff);
         char *stated = raw == NULL ? NULL : trim_dup(raw);
         free(raw);
         if (stated != NULL && stated[0] != '\0') {
@@ -1268,7 +1283,9 @@ static void validate_derived_values(const SpecReflection *refl,
             som_buf_puts(&mb, ff->name);
             som_buf_puts(&mb, "\" states \"");
             som_buf_puts(&mb, stated);
-            som_buf_puts(&mb, "\", which is not a number \xE2\x80\x94 it is the product ");
+            som_buf_puts(
+                &mb,
+                "\", which is not a number \xE2\x80\x94 it is the product ");
             som_buf_puts(&mb, operands);
             free(operands);
             errors_push(out, path, SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH,
@@ -1303,10 +1320,12 @@ static void validate_derived_values(const SpecReflection *refl,
         free(stated);
       }
       if (ff->rank_of != NULL) {
-        char *raw = typed_value(spec_document_form_field(doc, path, ff->name), ff);
+        char *raw =
+            typed_value(spec_document_form_field(doc, path, ff->name), ff);
         char *stated = raw == NULL ? NULL : trim_dup(raw);
         free(raw);
-        const FormFieldSpec *sspec = form_field_spec_at(refl, path, ff->rank_of);
+        const FormFieldSpec *sspec =
+            form_field_spec_at(refl, path, ff->rank_of);
         double score = 0.0;
         if (stated != NULL && stated[0] != '\0' && sspec != NULL &&
             number_of(doc, path, sspec, &score)) {
@@ -1328,8 +1347,8 @@ static void validate_derived_values(const SpecReflection *refl,
           if (g == NULL) {
             if (groups_len == groups_cap) {
               groups_cap = groups_cap ? groups_cap * 2 : 4;
-              groups = (RankGroup *)realloc(groups,
-                                            groups_cap * sizeof(RankGroup));
+              groups =
+                  (RankGroup *)realloc(groups, groups_cap * sizeof(RankGroup));
             }
             g = &groups[groups_len++];
             g->key = key;
@@ -1341,8 +1360,8 @@ static void validate_derived_values(const SpecReflection *refl,
           }
           if (g->len == g->cap) {
             g->cap = g->cap ? g->cap * 2 : 4;
-            g->items = (RankEntry *)realloc(g->items,
-                                            g->cap * sizeof(RankEntry));
+            g->items =
+                (RankEntry *)realloc(g->items, g->cap * sizeof(RankEntry));
           }
           RankEntry *e = &g->items[g->len++];
           e->path = path;
@@ -1552,10 +1571,9 @@ static int routes_to_code_specs(const SpecReflection *refl,
     SpecResolution owner;
     int owner_routes = 0;
     if (spec_reflection_resolve(refl, parent, &owner)) {
-      owner_routes =
-          owner.target_class != NULL &&
-          spec_annotations_have(&owner.target_class->annotations,
-                                "CodeSpecKind");
+      owner_routes = owner.target_class != NULL &&
+                     spec_annotations_have(&owner.target_class->annotations,
+                                           "CodeSpecKind");
       spec_resolution_free(&owner);
     }
     free(parent);
@@ -1593,8 +1611,8 @@ static char *quoted_message(const char *before, const char *value,
    Findings, at the list item's path for the register and at the section's
    path for `units`: `duplicateUnitId`, `unitBuildsNothing`,
    `unitAreaMalformed`, `unitEmitterUnknown`, then per section carrying
-   `units` one `unknownUnit` per undeclared id (in the order written) and `unitsUnrouted`. The group is
-   sorted by path, stably, like every phase's. */
+   `units` one `unknownUnit` per undeclared id (in the order written) and
+   `unitsUnrouted`. The group is sorted by path, stably, like every phase's. */
 static void validate_generation_units(const SpecReflection *refl,
                                       const SpecDocument *doc,
                                       SpecValidationErrors *out) {
@@ -1627,7 +1645,8 @@ static void validate_generation_units(const SpecReflection *refl,
         SomStrList names;
         spec_document_form_field_names(doc, form_path, &names);
         if (names.len > 0) {
-          const char *raw_id = spec_document_form_field(doc, form_path, "unitId");
+          const char *raw_id =
+              spec_document_form_field(doc, form_path, "unitId");
           char *id = trim_dup(raw_id != NULL ? raw_id : "");
           if (id[0] != '\0') {
             if (som_strlist_contains(&declared, id)) {
@@ -1643,7 +1662,8 @@ static void validate_generation_units(const SpecReflection *refl,
           const char *raw_component =
               spec_document_form_field(doc, form_path, "component");
           char *target = trim_dup(raw_target != NULL ? raw_target : "");
-          char *component = trim_dup(raw_component != NULL ? raw_component : "");
+          char *component =
+              trim_dup(raw_component != NULL ? raw_component : "");
           if (target[0] == '\0' && component[0] == '\0') {
             errors_push(out, item, SPEC_VALIDATION_CODE_UNIT_BUILDS_NOTHING,
                         quoted_message("generation unit \"", id,
@@ -1665,9 +1685,10 @@ static void validate_generation_units(const SpecReflection *refl,
         const char *raw_area = spec_document_form_field(doc, form_path, "area");
         char *area = trim_dup(raw_area != NULL ? raw_area : "");
         if (area[0] != '\0' && !is_unit_area_code(area)) {
-          errors_push(out, item, SPEC_VALIDATION_CODE_UNIT_AREA_MALFORMED,
-                      quoted_message("mapping area \"", area,
-                                     "\" is not an area code (CE-\xe2\x80\xa6)"));
+          errors_push(
+              out, item, SPEC_VALIDATION_CODE_UNIT_AREA_MALFORMED,
+              quoted_message("mapping area \"", area,
+                             "\" is not an area code (CE-\xe2\x80\xa6)"));
         }
         free(area);
         free(form_path);
@@ -1770,13 +1791,13 @@ void validate_document(const SpecModel *model, const SpecDocument *doc,
     /* A wrapper section (TextSection, ...) is the other: its class is not
      * exported, so it resolves to no class and its text is stored at its own
      * path, the way the YAML codec writes it. */
-    int is_wrapper_section =
-        strcmp(res.kind, SPEC_NODE_KIND_SECTION) == 0 && res.target_class == NULL;
+    int is_wrapper_section = strcmp(res.kind, SPEC_NODE_KIND_SECTION) == 0 &&
+                             res.target_class == NULL;
     if (!spec_resolution_is_value_leaf(&res) &&
         strcmp(res.kind, SPEC_NODE_KIND_FORM) != 0 && !is_wrapper_section) {
-      errors_push(out, path, SPEC_VALIDATION_CODE_KIND_MISMATCH,
-                  fmt_kind("expected a value leaf but path resolves to ",
-                           res.kind));
+      errors_push(
+          out, path, SPEC_VALIDATION_CODE_KIND_MISMATCH,
+          fmt_kind("expected a value leaf but path resolves to ", res.kind));
     } else if (strcmp(res.kind, SPEC_NODE_KIND_SCALAR) == 0) {
       const char *type = res.field != NULL ? res.field->type : NULL;
       const char *value = spec_document_content(doc, path);
@@ -1809,9 +1830,9 @@ void validate_document(const SpecModel *model, const SpecDocument *doc,
       continue;
     }
     if (res.field == NULL || strcmp(res.kind, SPEC_NODE_KIND_FORM) != 0) {
-      errors_push(out, path, SPEC_VALIDATION_CODE_KIND_MISMATCH,
-                  fmt_kind("expected a form section but path resolves to ",
-                           res.kind));
+      errors_push(
+          out, path, SPEC_VALIDATION_CODE_KIND_MISMATCH,
+          fmt_kind("expected a form section but path resolves to ", res.kind));
       spec_resolution_free(&res);
       continue;
     }
@@ -1838,8 +1859,8 @@ void validate_document(const SpecModel *model, const SpecDocument *doc,
         continue;
       }
       if (spec->enum_values.len == 0) {
-        char *text =
-            typed_value(spec_document_form_field(doc, path, names.items[j]), spec);
+        char *text = typed_value(
+            spec_document_form_field(doc, path, names.items[j]), spec);
         /* A stated count (`countOf`) is checked by countMismatch, a derived
            value (`productOf` / `rankOf`) by derivedValueMismatch, which already
            report text that is no number; one finding is enough. */
@@ -1862,8 +1883,8 @@ void validate_document(const SpecModel *model, const SpecDocument *doc,
         free(text);
         continue;
       }
-      char *value =
-          typed_value(spec_document_form_field(doc, path, names.items[j]), spec);
+      char *value = typed_value(
+          spec_document_form_field(doc, path, names.items[j]), spec);
       /* Absence is not a bad value. */
       if (value == NULL || value[0] == '\0') {
         free(value);
@@ -1920,7 +1941,8 @@ void validate_document(const SpecModel *model, const SpecDocument *doc,
       if (!ff->required) {
         continue;
       }
-      char *raw = typed_value(spec_document_form_field(doc, path, ff->name), ff);
+      char *raw =
+          typed_value(spec_document_form_field(doc, path, ff->name), ff);
       int empty = 1;
       if (raw != NULL) {
         char *t = trim_dup(raw);
@@ -2091,8 +2113,10 @@ void spec_derived_numbers_free(SpecDerivedNumbers *n) {
 static char *derived_read(const SpecDocument *doc, const char *path,
                           const char *name, int read_proposed) {
   const char *raw = spec_document_form_field(doc, path, name);
-  if (raw == NULL) return NULL;
-  if (strchr(raw, '{') == NULL) return trim_dup(raw);
+  if (raw == NULL)
+    return NULL;
+  if (strchr(raw, '{') == NULL)
+    return trim_dup(raw);
   char *applied = spec_apply_inline_marks_text(raw, read_proposed);
   char *out = trim_dup(applied);
   free(applied);
@@ -2166,7 +2190,8 @@ static int derived_fraction_digits(const SpecDocument *doc,
     }
   }
   free(key);
-  if (spec->enum_values.len > 0) return 0;
+  if (spec->enum_values.len > 0)
+    return 0;
   char *v = derived_read(doc, path, spec->name, read_proposed);
   int digits = 0;
   if (v != NULL) {
@@ -2174,7 +2199,8 @@ static int derived_fraction_digits(const SpecDocument *doc,
     if (dot != NULL) {
       /* The characters after it, as a Dart string's length counts them. */
       for (const unsigned char *u = (const unsigned char *)dot + 1; *u; u++) {
-        if ((*u & 0xC0) != 0x80) digits += *u >= 0xF0 ? 2 : 1;
+        if ((*u & 0xC0) != 0x80)
+          digits += *u >= 0xF0 ? 2 : 1;
       }
     }
   }
@@ -2184,7 +2210,8 @@ static int derived_fraction_digits(const SpecDocument *doc,
 
 /* Whether `s` is `^[+-]?[0-9]+$`. */
 static int is_int_text(const char *s) {
-  if (*s == '+' || *s == '-') s++;
+  if (*s == '+' || *s == '-')
+    s++;
   return all_digits(s);
 }
 
@@ -2209,8 +2236,10 @@ static long long had_key(const DerivedRank *e) {
 /* Highest score first; equal scores keep the order their ranks give (the rule
    leaves it open), then path order. */
 static int derived_rank_before(const DerivedRank *a, const DerivedRank *b) {
-  if (a->score != b->score) return a->score > b->score;
-  if (had_key(a) != had_key(b)) return had_key(a) < had_key(b);
+  if (a->score != b->score)
+    return a->score > b->score;
+  if (had_key(a) != had_key(b))
+    return had_key(a) < had_key(b);
   return strcmp(a->path, b->path) < 0;
 }
 
@@ -2233,8 +2262,10 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
   spec_document_list_paths(doc, &list_paths);
   strlist_sort(&list_paths);
   for (size_t i = 0; i < list_paths.len; i++) {
-    const SomStrList *items = spec_document_list_items(doc, list_paths.items[i]);
-    if (items == NULL) continue;
+    const SomStrList *items =
+        spec_document_list_items(doc, list_paths.items[i]);
+    if (items == NULL)
+      continue;
     for (size_t j = 0; j < items->len; j++) {
       const SpecClass *cls = NULL;
       SpecResolution ires;
@@ -2242,13 +2273,14 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
         cls = ires.target_class;
         spec_resolution_free(&ires);
       }
-      if (cls == NULL || cls->section_id == NULL || cls->section_id[0] == '\0') {
+      if (cls == NULL || cls->section_id == NULL ||
+          cls->section_id[0] == '\0') {
         continue;
       }
       if (entries_len == entries_cap) {
         entries_cap = entries_cap ? entries_cap * 2 : 8;
-        entries = (CountEntry *)realloc(entries,
-                                        entries_cap * sizeof(CountEntry));
+        entries =
+            (CountEntry *)realloc(entries, entries_cap * sizeof(CountEntry));
       }
       entries[entries_len].section_id = cls->section_id;
       entries[entries_len].item_path = items->items[j];
@@ -2262,9 +2294,11 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
     char *owner = som_strdup_n(forms[i].path, (size_t)(slash - forms[i].path));
     for (size_t j = 0; j < forms[i].field->form_fields_len; j++) {
       const FormFieldSpec *ff = &forms[i].field->form_fields[j];
-      if (ff->count_of.len == 0) continue;
+      if (ff->count_of.len == 0)
+        continue;
       SpecPlaceFilter *filters = NULL;
-      if (!count_filters(&ff->count_of, &scope, &filters)) continue;
+      if (!count_filters(&ff->count_of, &scope, &filters))
+        continue;
       long long counted = 0;
       for (size_t t = 0; t < ff->count_of.len; t++) {
         counted += count_target(&refl, doc, &form_paths, entries, entries_len,
@@ -2290,7 +2324,8 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
     char *owner = som_strdup_n(forms[i].path, (size_t)(slash - forms[i].path));
     for (size_t j = 0; j < forms[i].field->form_fields_len; j++) {
       const FormFieldSpec *ff = &forms[i].field->form_fields[j];
-      if (ff->product_of.len == 0) continue;
+      if (ff->product_of.len == 0)
+        continue;
       double product = 1.0;
       int digits = 0;
       int decidable = 1;
@@ -2323,18 +2358,20 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
         }
         free(opath);
       }
-      if (!decidable) continue;
+      if (!decidable)
+        continue;
       /* A product of decimals is written exactly: rounded to the sum of its
          operands' fraction digits (0.7 x 3 = 2.1, never 2.0999999999999996). */
-      if (digits > 15) digits = 15;
+      if (digits > 15)
+        digits = 15;
       {
         char fixed[512];
         snprintf(fixed, sizeof(fixed), "%.*f", digits, product);
         product = strtod(fixed, NULL);
       }
       som_strlist_push(&products.keys, product_key(forms[i].path, ff->name));
-      products.values = (double *)realloc(
-          products.values, products.keys.len * sizeof(double));
+      products.values = (double *)realloc(products.values,
+                                          products.keys.len * sizeof(double));
       products.values[products.keys.len - 1] = product;
       products.digits =
           (int *)realloc(products.digits, products.keys.len * sizeof(int));
@@ -2365,7 +2402,8 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
   for (size_t i = 0; i < forms_len; i++) {
     for (size_t j = 0; j < forms[i].field->form_fields_len; j++) {
       const FormFieldSpec *ff = &forms[i].field->form_fields[j];
-      if (ff->rank_of == NULL) continue;
+      if (ff->rank_of == NULL)
+        continue;
       const FormFieldSpec *sspec =
           form_field_spec_at(&refl, forms[i].path, ff->rank_of);
       double score = 0.0;
@@ -2398,7 +2436,8 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
       char *key = som_buf_take(&kb);
       DerivedRankGroup *g = NULL;
       for (size_t k = 0; k < groups_len; k++) {
-        if (strcmp(groups[k].key, key) == 0) g = &groups[k];
+        if (strcmp(groups[k].key, key) == 0)
+          g = &groups[k];
       }
       if (g == NULL) {
         if (groups_len == groups_cap) {
@@ -2414,8 +2453,8 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
       }
       if (g->len == g->cap) {
         g->cap = g->cap ? g->cap * 2 : 4;
-        g->items = (DerivedRank *)realloc(g->items,
-                                          g->cap * sizeof(DerivedRank));
+        g->items =
+            (DerivedRank *)realloc(g->items, g->cap * sizeof(DerivedRank));
       }
       g->items[g->len++] = e;
     }

@@ -6,19 +6,19 @@
  * The extractor (CodeSpecsExtractor) writes `<CE-CODE>.extract.yaml`; this
  * module is the other half, so a consumer that did not run the extractor — a
  * validator, an editor tool, an agent asking which areas are in scope — reads
- * the files with the same rules everywhere instead of re-deriving the shape. The
- * gate record has a writer here too, because it is otherwise written by hand and
- * only checked when something reads it.
+ * the files with the same rules everywhere instead of re-deriving the shape.
+ * The gate record has a writer here too, because it is otherwise written by
+ * hand and only checked when something reads it.
  *
  * Both readers **refuse** an unknown `formatVersion`: a later format that moved
  * a key would otherwise read as an extract with no entries, or a scope with no
  * verdicts, and a check with no input passes.
  *
- * YAML is read with the runtime's own `yaml` reader (the docspecs load path). It
- * is a reader for the constrained subset the writers emit, so two things are
+ * YAML is read with the runtime's own `yaml` reader (the docspecs load path).
+ * It is a reader for the constrained subset the writers emit, so two things are
  * handled here rather than by it: a non-empty flow list (`["a", "b"]`,
- * `[5, 6]`) — which the extract writer emits as JSON, so it is decoded as JSON —
- * and YAML's typing of plain scalars (`null` / `~` read as null, `true` /
+ * `[5, 6]`) — which the extract writer emits as JSON, so it is decoded as JSON
+ * — and YAML's typing of plain scalars (`null` / `~` read as null, `true` /
  * `false` and plain floats as non-strings). A key written with no value at all
  * (`key:`) reads as null, as YAML says.
  *
@@ -56,7 +56,7 @@ inline constexpr const char* kCodeSpecsGateDescoped = "descoped";
 
 /* A malformed or unreadable extract file or gate record. */
 class CodeSpecsRecordError : public std::exception {
- public:
+public:
   explicit CodeSpecsRecordError(std::string message);
 
   /* What is wrong, naming the file it was read from. */
@@ -65,7 +65,7 @@ class CodeSpecsRecordError : public std::exception {
   /* Renders as `CodeSpecsRecordError: <message>`. */
   const char* what() const noexcept override { return rendered_.c_str(); }
 
- private:
+private:
   std::string message_;
   std::string rendered_;
 };
@@ -80,11 +80,12 @@ class CodeSpecsRecordError : public std::exception {
  * `instanceId`, `formField`, `routingNote` as unset). A key present with the
  * wrong type is an error, and so is a `document.entryCount` that disagrees with
  * the entries. `area.part` loses a leading `CodeSpecPart.` prefix. For any
- * extract the extractor wrote, reading it and writing it again is byte-identical.
+ * extract the extractor wrote, reading it and writing it again is
+ * byte-identical.
  */
-CodeSpecsExtract parseCodeSpecsExtractYaml(const std::string& text,
-                                           const std::string& source =
-                                               std::string());
+CodeSpecsExtract
+parseCodeSpecsExtractYaml(const std::string& text,
+                          const std::string& source = std::string());
 
 /* One of `codespecs_prompt.md` §6.2's three per-area verdicts. */
 enum class CodeSpecsGateVerdict {
@@ -103,8 +104,8 @@ enum class CodeSpecsGateVerdict {
 const char* codeSpecsGateVerdictWord(CodeSpecsGateVerdict verdict);
 
 /* The verdict for `word`, or unset for a word §6.2 does not know. */
-std::optional<CodeSpecsGateVerdict> parseCodeSpecsGateVerdict(
-    const std::string& word);
+std::optional<CodeSpecsGateVerdict>
+parseCodeSpecsGateVerdict(const std::string& word);
 
 /* One gap line of an insufficient area (`codespecs_prompt.md` §6.3): a missing
  * input, and the section field that should have carried it.
@@ -156,19 +157,19 @@ struct CodeSpecsGateEntry {
  * that exists is a record of the checked shape, whether it was read or built to
  * be written. */
 class CodeSpecsGateRecord {
- public:
+public:
   /* Creates and checks a record; throws CodeSpecsRecordError on a shape §6.3
    * does not allow. `source` names it in errors. */
-  explicit CodeSpecsGateRecord(std::vector<CodeSpecsGateEntry> verdicts,
-                               const std::string& source =
-                                   kCodeSpecsGateRecordFile);
+  explicit CodeSpecsGateRecord(
+      std::vector<CodeSpecsGateEntry> verdicts,
+      const std::string& source = kCodeSpecsGateRecordFile);
 
   /* Parses `gate.verdicts.yaml`. `source` names the file in errors. Rejects an
    * unknown key at gate and at entry level and a `formatVersion` other than
    * kCodeSpecsGateRecordFormat. */
-  static CodeSpecsGateRecord fromYaml(const std::string& text,
-                                      const std::string& source =
-                                          kCodeSpecsGateRecordFile);
+  static CodeSpecsGateRecord
+  fromYaml(const std::string& text,
+           const std::string& source = kCodeSpecsGateRecordFile);
 
   /* The verdicts, in the order they were recorded. */
   const std::vector<CodeSpecsGateEntry>& verdicts() const { return verdicts_; }
@@ -192,7 +193,7 @@ class CodeSpecsGateRecord {
    * gap field as double-quoted scalars (codeSpecsYamlString). */
   std::string toYaml() const;
 
- private:
+private:
   void check(const std::string& source) const;
 
   std::vector<CodeSpecsGateEntry> verdicts_;
@@ -217,7 +218,7 @@ struct CodeSpecsExcludedArea {
 
 /* Every extract one run produced, read back and scoped by its gate record. */
 class CodeSpecsExtractSet {
- public:
+public:
   /* Reads `files` — (file name, text) pairs, in the order given — into a
    * scoped set.
    *
@@ -234,8 +235,8 @@ class CodeSpecsExtractSet {
    *     run may not have continued past it (`codespecs_prompt.md` §6.2).
    *
    * Two extracts for one area, or two gate records, are errors. */
-  static CodeSpecsExtractSet fromFiles(
-      const std::vector<std::pair<std::string, std::string>>& files);
+  static CodeSpecsExtractSet
+  fromFiles(const std::vector<std::pair<std::string, std::string>>& files);
 
   /* Reads a directory of extracts — `<CE-CODE>.extract.yaml` plus an optional
    * `gate.verdicts.yaml`; other files (the `.extract.md` views) are ignored.
@@ -264,15 +265,15 @@ class CodeSpecsExtractSet {
 
   /* Every in-scope entry routed from `sectionId` — the back-link token a
    * `DocRef` names — across every area, in extract order. Borrowed. */
-  std::vector<const CodeSpecsExtractEntry*> entriesForSection(
-      const std::string& sectionId) const;
+  std::vector<const CodeSpecsExtractEntry*>
+  entriesForSection(const std::string& sectionId) const;
 
   /* Every in-scope entry read from document `path`, in extract order.
    * Borrowed. */
-  std::vector<const CodeSpecsExtractEntry*> entriesAtPath(
-      const std::string& path) const;
+  std::vector<const CodeSpecsExtractEntry*>
+  entriesAtPath(const std::string& path) const;
 
- private:
+private:
   CodeSpecsExtractSet() = default;
 
   std::vector<CodeSpecsExtract> extracts_;
@@ -281,6 +282,6 @@ class CodeSpecsExtractSet {
   std::optional<CodeSpecsGateRecord> gate_;
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_CODESPECS_RECORDS_HPP
+#endif // SPEC_CODESPECS_RECORDS_HPP

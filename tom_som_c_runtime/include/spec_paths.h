@@ -1,10 +1,11 @@
-/* spec_paths — the section-path grammar shared by the in-memory document and the
- * meta-model traversal, a faithful port of the Rust `spec_paths.rs`.
+/* spec_paths — the section-path grammar shared by the in-memory document and
+ * the meta-model traversal, a faithful port of the Rust `spec_paths.rs`.
  *
  * A path is the globally-unique address of a node in a concrete document:
  *   - the root is the document root's section segment;
  *   - a child field appends `/<segment>`;
- *   - a complex/section field collapses into its target class (no extra segment);
+ *   - a complex/section field collapses into its target class (no extra
+ * segment);
  *   - a list item appends `-<seq>` to the list field's path (no `/`).
  */
 #ifndef SPEC_PATHS_H
@@ -33,6 +34,7 @@ char *spec_list_item_path(const char *list_path, long long seq);
  * tail is all digits (and the dash is neither first nor last char). Returns 1
  * on success, writing an owned `*base` and `*seq`; 0 otherwise. A hyphenated
  * @SectionId such as `CUOPME-OPER-LST` is never mis-read as a list item. */
-int spec_split_list_item_segment(const char *segment, char **base, long long *seq);
+int spec_split_list_item_segment(const char *segment, char **base,
+                                 long long *seq);
 
 #endif /* SPEC_PATHS_H */

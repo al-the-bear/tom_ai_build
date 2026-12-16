@@ -56,10 +56,10 @@ namespace som {
  * write that clears). Numeric comparison across Int/Double follows Dart's
  * `num` equality (`2 == 2.0`); every other kind compares only with its own. */
 class SomValue {
- public:
+public:
   enum class Kind { Null, Int, Double, Bool, Str };
 
-  SomValue() = default;  // the "no value" case
+  SomValue() = default; // the "no value" case
 
   static SomValue null() { return SomValue(); }
   static SomValue ofInt(long long v);
@@ -79,7 +79,9 @@ class SomValue {
   long long intValue() const { return integer_; }
   double doubleValue() const { return real_; }
   /* The value widened to double; valid for Int and Double. */
-  double numValue() const { return isInt() ? static_cast<double>(integer_) : real_; }
+  double numValue() const {
+    return isInt() ? static_cast<double>(integer_) : real_;
+  }
   bool boolValue() const { return boolean_; }
   const std::string& stringValue() const { return str_; }
 
@@ -90,7 +92,7 @@ class SomValue {
    * number, `true`/`false`, or the quoted string. */
   std::string debug() const;
 
- private:
+private:
   Kind kind_ = Kind::Null;
   long long integer_ = 0;
   double real_ = 0.0;
@@ -133,8 +135,8 @@ std::optional<double> somParseDouble(const std::string& raw);
  *
  * The rendering is the shortest text that reads back as the same double, and it
  * always carries a decimal point or an exponent — an integral `2` stores as
- * `2.0`, never `2`, `1e3` as `1000.0`, because the store is language-neutral and the same value
- * must serialize identically in every runtime. */
+ * `2.0`, never `2`, `1e3` as `1000.0`, because the store is language-neutral
+ * and the same value must serialize identically in every runtime. */
 std::string somFormatDouble(const std::optional<double>& value);
 
 /* Parses a stored string as `num`: an integral literal yields an Int, anything
@@ -155,8 +157,9 @@ std::string somFormatBool(const std::optional<bool>& value);
  * `enumValues` domain). Returns no value when absent or outside the domain — a
  * stale/foreign name reads as unset rather than throwing, the same forgiveness
  * the other parsers extend to malformed numbers. */
-std::optional<std::string> somParseEnumName(const std::string& raw,
-                                            const std::vector<std::string>& values);
+std::optional<std::string>
+somParseEnumName(const std::string& raw,
+                 const std::vector<std::string>& values);
 
 /* Validates an enum constant `name` against `values` before storing.
  *
@@ -183,6 +186,6 @@ std::string somScalarBase(const std::string& typeName);
  * read as unset. */
 bool somTypedTextReadable(const std::string& typeName, const std::string& raw);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_TYPED_VALUES_HPP
+#endif // SPEC_TYPED_VALUES_HPP

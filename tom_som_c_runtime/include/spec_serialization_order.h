@@ -10,9 +10,9 @@
  * each field crossed on the way down (plus the numeric sequence for a list
  * item), mirroring the walk `spec_reflection_resolve` performs. Comparing those
  * tuples lexicographically reproduces a depth-first, member-order traversal.
- * Form fields (sub-keys, not path segments) are ordered by their position in the
- * owning `@Form`'s field list. Unannotated members sort after annotated ones
- * (fallback ordinal), then by path/name, so ordering is always total.
+ * Form fields (sub-keys, not path segments) are ordered by their position in
+ * the owning `@Form`'s field list. Unannotated members sort after annotated
+ * ones (fallback ordinal), then by path/name, so ordering is always total.
  */
 #ifndef SPEC_SERIALIZATION_ORDER_H
 #define SPEC_SERIALIZATION_ORDER_H
@@ -39,8 +39,8 @@ SpecSerializationOrder spec_serialization_order_make(const SpecModel *model);
  * Returns a newly allocated array of `*out_len` entries, which the caller
  * frees with free(); NULL (and `*out_len` 0) for an empty tuple. */
 long long *spec_serialization_order_order_key(const SpecSerializationOrder *o,
-                                                const char *path,
-                                                size_t *out_len);
+                                              const char *path,
+                                              size_t *out_len);
 
 /* Orders `paths` by their member-order tuple (lexicographically), breaking ties
  * by the path string. Writes the ordered copy into `out` (init by callee). */

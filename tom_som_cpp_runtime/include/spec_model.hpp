@@ -1,5 +1,5 @@
-/* spec_model — in-memory representation of the exported TomSpecs class graph, an
- * idiomatic-C++ port of the C `spec_model` module.
+/* spec_model — in-memory representation of the exported TomSpecs class graph,
+ * an idiomatic-C++ port of the C `spec_model` module.
  *
  * The model is a class graph, not an expanded tree: each class appears once and
  * field elementType/type references are followed on demand by a traversal.
@@ -43,7 +43,7 @@ std::string somModelVersionString(long long major, const std::string& label);
 
 struct SpecAnnotation {
   std::string name;
-  JsonRef arguments;  // borrowed object node into the model source (or null)
+  JsonRef arguments; // borrowed object node into the model source (or null)
 
   /* Returns the argument value for `key`, or null. */
   JsonRef argument(const std::string& key) const;
@@ -62,10 +62,11 @@ struct SpecAnnotation {
  * accessor produced it.
  *
  * Obtaining a link at all means the annotation is present — which is why the
- * accessors return std::optional. That matters: a node with no link has not been
- * classified yet, whereas a link with an empty `kinds` is a recorded decision
- * that the section belongs to no member of that taxonomy. The two are different
- * statements, so they are different values rather than one empty vector. */
+ * accessors return std::optional. That matters: a node with no link has not
+ * been classified yet, whereas a link with an empty `kinds` is a recorded
+ * decision that the section belongs to no member of that taxonomy. The two are
+ * different statements, so they are different values rather than one empty
+ * vector. */
 struct KindLink {
   /* The enum code names with their type prefix stripped — `validation`, not
    * `CodeSpecPart.validation`; `doc`, not `FollowUpProcess.doc`.
@@ -113,8 +114,9 @@ std::string specStripEnumPrefix(const std::string& raw);
  * annotations. */
 
 /* Returns the annotation named `name`, or null when absent. */
-const SpecAnnotation* specAnnotationNamed(
-    const std::vector<SpecAnnotation>& annotations, const std::string& name);
+const SpecAnnotation*
+specAnnotationNamed(const std::vector<SpecAnnotation>& annotations,
+                    const std::string& name);
 
 /* Whether the annotation named `name` is present. For markers that carry no
  * arguments, presence *is* the whole statement. */
@@ -124,43 +126,45 @@ bool specHasAnnotation(const std::vector<SpecAnnotation>& annotations,
 /* The `@CodeSpecKind` link, unset when the node carries no such annotation.
  * Its list argument is named `kinds`. See KindLink for why absent and empty
  * differ. */
-std::optional<KindLink> specCodeSpecKind(
-    const std::vector<SpecAnnotation>& annotations);
+std::optional<KindLink>
+specCodeSpecKind(const std::vector<SpecAnnotation>& annotations);
 
 /* The `@FollowUpKind` link, unset when the node carries no such annotation —
  * which downstream process(es) this subtree feeds instead of becoming CodeSpecs
- * code (`codespecs_mapping.md` §8.3). Its list argument is named `processes`. */
-std::optional<KindLink> specFollowUpKind(
-    const std::vector<SpecAnnotation>& annotations);
+ * code (`codespecs_mapping.md` §8.3). Its list argument is named `processes`.
+ */
+std::optional<KindLink>
+specFollowUpKind(const std::vector<SpecAnnotation>& annotations);
 
 /* The `@NoArtifact` verdict, unset when the node carries no such annotation —
  * the recorded decision that the section produces nothing downstream
  * (`codespecs_mapping.md` §8.3). Its single argument is named `reason`. */
-std::optional<NoArtifactLink> specNoArtifact(
-    const std::vector<SpecAnnotation>& annotations);
+std::optional<NoArtifactLink>
+specNoArtifact(const std::vector<SpecAnnotation>& annotations);
 
 /* ---- the link readers over an annotation vector (§9.7) -------------------
  * The shared behaviour of SpecField and SpecClass, like the kind links above;
  * each reads the annotation's arguments in source order. */
 
 /* Every annotation named `name`, in source order. */
-std::vector<const SpecAnnotation*> specAnnotationsNamed(
-    const std::vector<SpecAnnotation>& annotations, const std::string& name);
+std::vector<const SpecAnnotation*>
+specAnnotationsNamed(const std::vector<SpecAnnotation>& annotations,
+                     const std::string& name);
 /* `@SyncedWith`, unset when absent. */
-std::optional<SpecSync> specSyncedWith(
-    const std::vector<SpecAnnotation>& annotations);
+std::optional<SpecSync>
+specSyncedWith(const std::vector<SpecAnnotation>& annotations);
 /* `@SummaryOf`, unset when absent. */
-std::optional<SpecSummaryOf> specSummaryOf(
-    const std::vector<SpecAnnotation>& annotations);
+std::optional<SpecSummaryOf>
+specSummaryOf(const std::vector<SpecAnnotation>& annotations);
 /* `@DerivedFrom`, unset when absent. */
-std::optional<SpecDerivation> specDerivedFrom(
-    const std::vector<SpecAnnotation>& annotations);
+std::optional<SpecDerivation>
+specDerivedFrom(const std::vector<SpecAnnotation>& annotations);
 /* Every `@ExtractsLinks`, in source order (the annotation is repeatable). */
-std::vector<SpecExtractsLinks> specExtractsLinks(
-    const std::vector<SpecAnnotation>& annotations);
+std::vector<SpecExtractsLinks>
+specExtractsLinks(const std::vector<SpecAnnotation>& annotations);
 /* `@SameAs`, unset when absent. */
-std::optional<SpecSameAs> specSameAs(
-    const std::vector<SpecAnnotation>& annotations);
+std::optional<SpecSameAs>
+specSameAs(const std::vector<SpecAnnotation>& annotations);
 
 struct FormFieldSpec;
 
@@ -172,7 +176,7 @@ void specFormFieldLinksFromJson(const JsonRef& ff, FormFieldSpec& out);
 struct FormFieldSpec {
   std::string name;
   std::string label;
-  std::string type;  // defaults to "String"
+  std::string type; // defaults to "String"
   std::string hint;
   bool required = false;
   // Enum constant names when `type` is a model enum; empty for non-enum field
@@ -229,7 +233,7 @@ struct SpecField {
   std::string kind;
   std::string doc;
   std::string help;
-  std::string headline;  // @Headline(text) default headline (YRD4), "" none
+  std::string headline; // @Headline(text) default headline (YRD4), "" none
   std::string sectionId;
   std::string sectionIdPattern;
   std::string elementType;
@@ -256,13 +260,14 @@ struct SpecField {
   /* Every annotation named `name` on this field, in source order — empty when
    * absent. Some annotations are repeatable (`@ExtractsLinks`, `@Case`);
    * reading only the first would drop the rest. */
-  std::vector<const SpecAnnotation*> annotationsNamed(
-      const std::string& name) const;
+  std::vector<const SpecAnnotation*>
+  annotationsNamed(const std::string& name) const;
   /* The `@SyncedWith` sync, unset when this field carries none. */
   std::optional<SpecSync> syncedWith() const;
   /* The `@SummaryOf` link of this member, unset when it carries none. */
   std::optional<SpecSummaryOf> summaryOf() const;
-  /* The `@DerivedFrom` derivation of this member, unset when it carries none. */
+  /* The `@DerivedFrom` derivation of this member, unset when it carries none.
+   */
   std::optional<SpecDerivation> derivedFrom() const;
   /* Every `@ExtractsLinks` of this member, in source order; empty when it
    * carries none. */
@@ -276,7 +281,7 @@ struct SpecClass {
   std::string sectionId;
   std::string doc;
   std::string help;
-  std::string headline;  // class-level @Headline(text) default (YRD4), "" none
+  std::string headline; // class-level @Headline(text) default (YRD4), "" none
   std::string mapsTo;
   std::string detailedIn;
   std::vector<SpecField> fields;
@@ -287,8 +292,8 @@ struct SpecClass {
 
   /* The link readers, as on SpecField. A class's `syncedWith()` unset means
    * "not declared yet" for a `@DetailedIn` class, not "nothing shared". */
-  std::vector<const SpecAnnotation*> annotationsNamed(
-      const std::string& name) const;
+  std::vector<const SpecAnnotation*>
+  annotationsNamed(const std::string& name) const;
   std::optional<SpecSync> syncedWith() const;
   std::optional<SpecSummaryOf> summaryOf() const;
   std::optional<SpecDerivation> derivedFrom() const;
@@ -345,7 +350,8 @@ struct SpecModelStampCheck {
   long long actualRootCount = 0;
 
   /* Whether the snapshot is older than `maxAgeSeconds`. Always false when it
-   * carries no `generatedAt` — an unknown age is not evidence of a stale one. */
+   * carries no `generatedAt` — an unknown age is not evidence of a stale one.
+   */
   bool isAged() const;
   /* Whether the declared and actual class counts differ. An absent declaration
    * is not a disagreement: older snapshots predate the stamp keys, and reading
@@ -365,7 +371,7 @@ struct SpecModelStampCheck {
 };
 
 class SpecModel {
- public:
+public:
   std::vector<SpecRoot> roots;
   long long modelVersion = 0;
   std::string modelVersionLabel;
@@ -392,8 +398,9 @@ class SpecModel {
    * `model.classes`). The pointers borrow from this model. */
   std::vector<const SpecClass*> classesInOrder() const;
 
-  /* The DocSpecs `major.minor` of this model (TS `SpecModel.modelVersionString`):
-   * somModelVersionString(modelVersion, modelVersionLabel). */
+  /* The DocSpecs `major.minor` of this model (TS
+   * `SpecModel.modelVersionString`): somModelVersionString(modelVersion,
+   * modelVersionLabel). */
   std::string modelVersionString() const {
     return somModelVersionString(modelVersion, modelVersionLabel);
   }
@@ -429,10 +436,11 @@ class SpecModel {
 
   /* Builds a model from an already-parsed meta-data JSON node. The node is
    * retained (annotation arguments borrow from it) via shared ownership, so it
-   * stays alive for the model's lifetime. Mirrors the C `spec_model_from_json`. */
+   * stays alive for the model's lifetime. Mirrors the C `spec_model_from_json`.
+   */
   static std::unique_ptr<SpecModel> fromJson(const JsonRef& root);
 
- private:
+private:
   // Shared builder for both fromJsonStr and fromJson: fills the model from an
   // already-parsed root node and retains it (annotations borrow from it).
   static std::unique_ptr<SpecModel> buildFromRoot(const JsonRef& root);
@@ -441,9 +449,9 @@ class SpecModel {
   std::map<std::string, SpecClass> classesByName_;
   // the class names in the meta-data's order (classesInOrder)
   std::vector<std::string> classOrder_;
-  JsonRef source_;  // owned parsed tree; annotations borrow from it
+  JsonRef source_; // owned parsed tree; annotations borrow from it
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_MODEL_HPP
+#endif // SPEC_MODEL_HPP

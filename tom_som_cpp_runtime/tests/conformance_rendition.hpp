@@ -13,7 +13,8 @@
  * conformance_document_set.hpp (Checker, read_json, read_corpus, json_canon,
  * json_text, doc_from_state, ds_*). */
 
-/* ---- rendering ------------------------------------------------------------ */
+/* ---- rendering ------------------------------------------------------------
+ */
 
 /* `doc` rendered as its root's rendition: the first root of `model` it holds
  * a value under. Throws when no root holds one or the export does. */
@@ -28,7 +29,8 @@ static std::string rn_rendition_of(const som::SpecModel& model,
       break;
     }
   }
-  if (root == nullptr) throw std::runtime_error("no root holds a value");
+  if (root == nullptr)
+    throw std::runtime_error("no root holds a value");
   som::SpecMarkdownExportOptions o;
   o.fileStem = fileStem;
   o.linkedMarkers = markers;
@@ -50,7 +52,8 @@ static std::vector<std::string> rn_lines(const std::string& text) {
     const std::size_t nl = text.find('\n', from);
     out.push_back(text.substr(from, nl == std::string::npos ? std::string::npos
                                                             : nl - from));
-    if (nl == std::string::npos) return out;
+    if (nl == std::string::npos)
+      return out;
     from = nl + 1;
   }
 }
@@ -62,10 +65,12 @@ static std::string rn_without_markers(const std::string& markdown) {
   bool first = true;
   for (std::size_t i = 0; i < lines.size(); i++) {
     if (rn_is_marker_line(lines[i])) {
-      if (i + 1 < lines.size() && lines[i + 1].empty()) i++;
+      if (i + 1 < lines.size() && lines[i + 1].empty())
+        i++;
       continue;
     }
-    if (!first) out += '\n';
+    if (!first)
+      out += '\n';
     out += lines[i];
     first = false;
   }
@@ -88,27 +93,34 @@ static std::string rn_rendition_case(const som::SpecModel& model,
       !(lm != nullptr && lm->type == som::JsonType::Bool && !lm->boolean);
   const bool generated =
       !(gp != nullptr && gp->type == som::JsonType::Bool && !gp->boolean);
-  const std::string markdown = rn_rendition_of(model, doc, "links", markers, generated);
+  const std::string markdown =
+      rn_rendition_of(model, doc, "links", markers, generated);
   std::string given = markdown;
-  if (som::jsonBoolOr(cc, "dropMarkers")) given = rn_without_markers(given);
+  if (som::jsonBoolOr(cc, "dropMarkers"))
+    given = rn_without_markers(given);
   const som::JsonRef edits = som::jsonGet(cc, "edits");
   for (std::size_t i = 0; i < som::jsonArrayLen(edits); i++) {
     const som::JsonRef pair = som::jsonArrayAt(edits, i);
     const std::string* from = som::jsonAsStr(som::jsonArrayAt(pair, 0));
     const std::string* to = som::jsonAsStr(som::jsonArrayAt(pair, 1));
-    const std::size_t at = from != nullptr ? given.find(*from) : std::string::npos;
+    const std::size_t at =
+        from != nullptr ? given.find(*from) : std::string::npos;
     if (from == nullptr || to == nullptr || at == std::string::npos) {
-      throw std::runtime_error(som::jsonStrOr(cc, "name") + ": the rendition has no " +
-                               som::jsonEncodeStr(from != nullptr ? *from : ""));
+      throw std::runtime_error(
+          som::jsonStrOr(cc, "name") + ": the rendition has no " +
+          som::jsonEncodeStr(from != nullptr ? *from : ""));
     }
     given = given.substr(0, at) + *to + given.substr(at + from->size());
   }
-  const som::SpecMarkdownImport imp = som::SpecDocument::fromMarkdown(given, model);
+  const som::SpecMarkdownImport imp =
+      som::SpecDocument::fromMarkdown(given, model);
   std::string out = "{\"markdown\":" + som::jsonEncodeStr(markdown);
-  if (given != markdown) out += ",\"given\":" + som::jsonEncodeStr(given);
+  if (given != markdown)
+    out += ",\"given\":" + som::jsonEncodeStr(given);
   out += ",\"rejections\":[";
   for (std::size_t i = 0; i < imp.result.rejections.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += som::jsonEncodeStr(imp.result.rejections[i].reason);
   }
   out += "],\"parseMatches\":";
@@ -120,7 +132,8 @@ static std::string rn_rendition_case(const som::SpecModel& model,
   return out + "}";
 }
 
-/* ---- the intent matchers -------------------------------------------------- */
+/* ---- the intent matchers --------------------------------------------------
+ */
 
 /* `\[Also in \[[^\]]+\]\([^)]+\), held <where>`. */
 static bool rn_has_also_in(const std::string& md, const std::string& held) {
@@ -130,11 +143,14 @@ static bool rn_has_also_in(const std::string& md, const std::string& held) {
        p = md.find(kStart, p + 1)) {
     const std::size_t rest = p + kStart.size();
     const std::size_t j = md.find(']', rest);
-    if (j == std::string::npos || j == rest || md.compare(j, 2, "](") != 0) continue;
+    if (j == std::string::npos || j == rest || md.compare(j, 2, "](") != 0)
+      continue;
     const std::size_t after = j + 2;
     const std::size_t k = md.find(')', after);
-    if (k == std::string::npos || k == after) continue;
-    if (md.compare(k, want.size(), want) == 0) return true;
+    if (k == std::string::npos || k == after)
+      continue;
+    if (md.compare(k, want.size(), want) == 0)
+      return true;
   }
   return false;
 }
@@ -147,7 +163,8 @@ static bool rn_is_word(char ch) {
 /* `\w+, \w+` at `s[at..]`. */
 static bool rn_two_words(const std::string& s, std::size_t at) {
   std::size_t a = at;
-  while (a < s.size() && rn_is_word(s[a])) a++;
+  while (a < s.size() && rn_is_word(s[a]))
+    a++;
   return a > at && a + 2 < s.size() && s[a] == ',' && s[a + 1] == ' ' &&
          rn_is_word(s[a + 2]);
 }
@@ -160,14 +177,18 @@ static bool rn_has_derived_two_fields(const std::string& md) {
     std::size_t p = s + kStart.size();
     while (p < md.size() && md[p] == '[') {
       const std::size_t j = md.find(']', p + 1);
-      if (j == std::string::npos || j == p + 1 || md.compare(j, 2, "](") != 0) break;
+      if (j == std::string::npos || j == p + 1 || md.compare(j, 2, "](") != 0)
+        break;
       const std::size_t k = md.find(')', j + 2);
-      if (k == std::string::npos || k == j + 2) break;
+      if (k == std::string::npos || k == j + 2)
+        break;
       p = k + 1;
-      if (md.compare(p, 2, ": ") == 0 && rn_two_words(md, p + 2)) return true;
+      if (md.compare(p, 2, ": ") == 0 && rn_two_words(md, p + 2))
+        return true;
       if (p < md.size() && md[p] == ',') {
         p++;
-        if (md.compare(p, 2, ": ") == 0 && rn_two_words(md, p + 2)) return true;
+        if (md.compare(p, 2, ": ") == 0 && rn_two_words(md, p + 2))
+          return true;
       }
     }
   }
@@ -180,21 +201,27 @@ static bool rn_has_qualified_three(const std::string& md) {
       " <!--[LNK-REF]--> <a id=\"REQ-EXPORT/LNK-1/LNK-REF\"></a> ";
   for (const std::string& l : rn_lines(md)) {
     std::size_t h = 0;
-    while (h < l.size() && l[h] == '#') h++;
-    if (h > 0 && l.compare(h, kWant.size(), kWant) == 0) return true;
+    while (h < l.size() && l[h] == '#')
+      h++;
+    if (h > 0 && l.compare(h, kWant.size(), kWant) == 0)
+      return true;
   }
   return false;
 }
 
-/* `(?m)^## <!--\[REQCOV\]--> <a id="REQCOV"></a> [^\n]*\n\n(\[[^\n]*\]\{\.linked\}\n\n)?::: \{\.derived `. */
+/* `(?m)^## <!--\[REQCOV\]--> <a id="REQCOV"></a>
+ * [^\n]*\n\n(\[[^\n]*\]\{\.linked\}\n\n)?::: \{\.derived `. */
 static bool rn_has_generated_first(const std::string& md) {
   static const std::string kHead = "## <!--[REQCOV]--> <a id=\"REQCOV\"></a> ";
   static const std::string kDerived = "::: {.derived ";
   const std::vector<std::string> l = rn_lines(md);
   for (std::size_t i = 0; i < l.size(); i++) {
-    if (l[i].compare(0, kHead.size(), kHead) != 0) continue;
-    if (i + 1 >= l.size() || !l[i + 1].empty()) continue;
-    if (i + 2 < l.size() && l[i + 2].compare(0, kDerived.size(), kDerived) == 0) {
+    if (l[i].compare(0, kHead.size(), kHead) != 0)
+      continue;
+    if (i + 1 >= l.size() || !l[i + 1].empty())
+      continue;
+    if (i + 2 < l.size() &&
+        l[i + 2].compare(0, kDerived.size(), kDerived) == 0) {
       return true;
     }
     if (i + 4 < l.size() && rn_is_marker_line(l[i + 2]) && l[i + 3].empty() &&
@@ -216,32 +243,47 @@ static std::optional<bool> rn_intent_holds(const std::string& token,
   const std::string* givenPtr = som::jsonAsStr(som::jsonGet(e, "given"));
   const bool edited = givenPtr != nullptr;
   const std::string given = givenPtr != nullptr ? *givenPtr : std::string();
-  auto has = [&md](const std::string& x) { return md.find(x) != std::string::npos; };
-  if (token == "alsoInHeldThere") return rn_has_also_in(md, "there");
-  if (token == "alsoInHeldHere") return rn_has_also_in(md, "here");
-  if (token == "heldException") return has(" except REQ.owner");
+  auto has = [&md](const std::string& x) {
+    return md.find(x) != std::string::npos;
+  };
+  if (token == "alsoInHeldThere")
+    return rn_has_also_in(md, "there");
+  if (token == "alsoInHeldHere")
+    return rn_has_also_in(md, "here");
+  if (token == "heldException")
+    return has(" except REQ.owner");
   if (token == "summaryOf") {
     return has("held there except REQ.owner; Summary of "
                "[REQ-EXPORT](#REQ-EXPORT)]{.linked}");
   }
-  if (token == "summarisedIn") return has("Summarised in [KEY-1](#KEY-1)");
-  if (token == "derivedTwoFields") return rn_has_derived_two_fields(md);
+  if (token == "summarisedIn")
+    return has("Summarised in [KEY-1](#KEY-1)");
+  if (token == "derivedTwoFields")
+    return rn_has_derived_two_fields(md);
   if (token == "extractedFrom") {
     return has("[Extracted from [REQD](#REQ-EXPORT/REQD)]{.linked}");
   }
-  if (token == "copyOf") return has("[Copy of [CRIT](#CRIT), edit it there]{.linked}");
-  if (token == "copiedTo") return has("Copied to [CRIT](#CSUM/CRIT)");
-  if (token == "copyAnchors") return has("<a id=\"CSUM/CRIT/CRIT-SPEED\"></a>");
-  if (token == "qualifiedThree") return rn_has_qualified_three(md);
+  if (token == "copyOf")
+    return has("[Copy of [CRIT](#CRIT), edit it there]{.linked}");
+  if (token == "copiedTo")
+    return has("Copied to [CRIT](#CSUM/CRIT)");
+  if (token == "copyAnchors")
+    return has("<a id=\"CSUM/CRIT/CRIT-SPEED\"></a>");
+  if (token == "qualifiedThree")
+    return rn_has_qualified_three(md);
   if (token == "markerRestored") {
-    return edited && given.find("{.linked}") == std::string::npos && parsed && reemit;
+    return edited && given.find("{.linked}") == std::string::npos && parsed &&
+           reemit;
   }
   if (token == "handEditDiscarded") {
-    return edited && given.find("Copy of [X]") != std::string::npos && parsed && reemit;
+    return edited && given.find("Copy of [X]") != std::string::npos && parsed &&
+           reemit;
   }
-  if (token == "emptyMarker") return has("[]{.linked}\n\n[To be chosen") && parsed;
+  if (token == "emptyMarker")
+    return has("[]{.linked}\n\n[To be chosen") && parsed;
   if (token == "spanKept") {
-    return json_text(som::jsonGet(cc, "state")).find("{.linked}") != std::string::npos &&
+    return json_text(som::jsonGet(cc, "state")).find("{.linked}") !=
+               std::string::npos &&
            parsed;
   }
   if (token == "dangling") {
@@ -262,19 +304,23 @@ static std::optional<bool> rn_intent_holds(const std::string& token,
   if (token == "generatedRelationships") {
     return has("| Requirement | Dependency | Related requirement |");
   }
-  if (token == "generatedFirst") return rn_has_generated_first(md);
+  if (token == "generatedFirst")
+    return rn_has_generated_first(md);
   if (token == "generatedOverview") {
-    return has("<!--[RO-TRAC]-->") && has("| Requirement | Use cases | Screens |");
+    return has("<!--[RO-TRAC]-->") &&
+           has("| Requirement | Use cases | Screens |");
   }
   if (token == "generatedUseCases") {
     return has("| [INEN-INTE-UC-02](#INEN-INTE-UC-02) |  | "
                "[FRE-REQU-TENANT-FEATURES](");
   }
   if (token == "generatedEditDiscarded") {
-    return edited && given.find("| Requirement | Covered |\n") != std::string::npos &&
+    return edited &&
+           given.find("| Requirement | Covered |\n") != std::string::npos &&
            parsed && reemit;
   }
-  if (token == "noGenerated") return !has("{.derived");
+  if (token == "noGenerated")
+    return !has("{.derived");
   if (token == "emptyGenerated") {
     return has("::: {.derived}\n:::\n\n::: {.derived}\nTraced by hand.\n:::");
   }
@@ -285,7 +331,8 @@ static std::optional<bool> rn_intent_holds(const std::string& token,
   if (token == "noMarkers") {
     return !has("{.linked}") && has("<a id=\"REQ-EXPORT/REQD\"></a>");
   }
-  if (token == "roundTrip") return !edited && parsed && reemit;
+  if (token == "roundTrip")
+    return !edited && parsed && reemit;
   if (token == "clean") {
     const som::JsonRef r = som::jsonGet(e, "rejections");
     return r != nullptr && r->type == som::JsonType::Array && r->array.empty();
@@ -293,18 +340,21 @@ static std::optional<bool> rn_intent_holds(const std::string& token,
   return std::nullopt;
 }
 
-/* ---- the tables ----------------------------------------------------------- */
+/* ---- the tables -----------------------------------------------------------
+ */
 
 /* The sorted keys of a JSON object, joined by ','. */
 static std::string rn_sorted_keys(const som::JsonRef& v) {
   std::vector<std::string> keys;
   if (v != nullptr && v->type == som::JsonType::Object) {
-    for (const auto& kv : v->object) keys.push_back(kv.first);
+    for (const auto& kv : v->object)
+      keys.push_back(kv.first);
   }
   std::sort(keys.begin(), keys.end());
   std::string out;
   for (std::size_t i = 0; i < keys.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += keys[i];
   }
   return out;
@@ -330,7 +380,8 @@ static void test_link_rendition(Checker& c) {
     try {
       gotText = rn_rendition_case(model, cc);
     } catch (const std::exception& ex) {
-      c.check("links.rendition[" + name + "]", false, std::string("threw ") + ex.what());
+      c.check("links.rendition[" + name + "]", false,
+              std::string("threw ") + ex.what());
       threw = true;
     }
     if (!threw) {
@@ -344,8 +395,10 @@ static void test_link_rendition(Checker& c) {
                         (g != nullptr && w != nullptr && ds_json_eq(g, w));
         c.check("links.rendition[" + name + "]." + key, ok,
                 ok ? std::string()
-                   : "got " + (g != nullptr ? json_text(g) : std::string("null")) +
-                         " want " + (w != nullptr ? json_text(w) : std::string("null")));
+                   : "got " +
+                         (g != nullptr ? json_text(g) : std::string("null")) +
+                         " want " +
+                         (w != nullptr ? json_text(w) : std::string("null")));
       }
       const std::string gk = rn_sorted_keys(got);
       const std::string ek = rn_sorted_keys(expect);
@@ -359,7 +412,8 @@ static void test_link_rendition(Checker& c) {
   }
 }
 
-/* ---- the set renditions (`set_rendition_cases.json`) ----------------------------- */
+/* ---- the set renditions (`set_rendition_cases.json`)
+ * ----------------------------- */
 
 /* A link of a set rendition: the rendition it is in, its target file and
  * anchor. */
@@ -382,14 +436,16 @@ static void sr_foreign_links(const std::string& from, const std::string& md,
   while ((p = md.find("](", p)) != std::string::npos) {
     const std::size_t f = p + 2;
     std::size_t q = f;
-    while (q < md.size() && md[q] != ')' && md[q] != '#' && !sr_is_space(md[q])) q++;
+    while (q < md.size() && md[q] != ')' && md[q] != '#' && !sr_is_space(md[q]))
+      q++;
     if (q == f || q >= md.size() || md[q] != '#') {
       p++;
       continue;
     }
     const std::size_t a = q + 1;
     std::size_t e = a;
-    while (e < md.size() && md[e] != ')' && !sr_is_space(md[e])) e++;
+    while (e < md.size() && md[e] != ')' && !sr_is_space(md[e]))
+      e++;
     if (e == a || e >= md.size() || md[e] != ')') {
       p++;
       continue;
@@ -413,11 +469,14 @@ static std::optional<bool> sr_intent_holds(const std::string& token,
     }
   }
   std::vector<SrLink> links;
-  for (const auto& e : renditions) sr_foreign_links(e.first, e.second, links);
+  for (const auto& e : renditions)
+    sr_foreign_links(e.first, e.second, links);
   if (token == "namedFiles") {
-    if (links.empty()) return false;
+    if (links.empty())
+      return false;
     for (const SrLink& l : links) {
-      if (renditions.count(l.file) == 0) return false;
+      if (renditions.count(l.file) == 0)
+        return false;
     }
     return true;
   }
@@ -433,7 +492,8 @@ static std::optional<bool> sr_intent_holds(const std::string& token,
   }
   if (token == "crossLinks") {
     for (const SrLink& l : links) {
-      if (l.from != l.file) return true;
+      if (l.from != l.file)
+        return true;
     }
     return false;
   }
@@ -443,7 +503,8 @@ static std::optional<bool> sr_intent_holds(const std::string& token,
            it->second.find("DET REQ-PURGE") != std::string::npos &&
            it->second.find("[DET REQ-PURGE]") == std::string::npos;
   }
-  if (token == "noForeignLinks") return links.empty();
+  if (token == "noForeignLinks")
+    return links.empty();
   return std::nullopt;
 }
 
@@ -493,9 +554,10 @@ static void test_set_rendition(Checker& c) {
             som::renderSpecDocumentSet(model, members);
         const som::JsonRef want =
             som::jsonGet(som::jsonGet(cc, "expect"), "renditions");
-        const std::size_t wn = want != nullptr && want->type == som::JsonType::Object
-                                   ? want->object.size()
-                                   : 0;
+        const std::size_t wn =
+            want != nullptr && want->type == som::JsonType::Object
+                ? want->object.size()
+                : 0;
         c.check(tag + ".files", got.size() == wn,
                 std::to_string(got.size()) + " renditions, " +
                     std::to_string(wn) + " expected");
@@ -503,7 +565,8 @@ static void test_set_rendition(Checker& c) {
           const std::string& file = want->object[k].first;
           const std::string* w = som::jsonAsStr(want->object[k].second);
           auto g = got.find(file);
-          c.check(tag + "." + file, g != got.end() && w != nullptr && g->second == *w,
+          c.check(tag + "." + file,
+                  g != got.end() && w != nullptr && g->second == *w,
                   g == got.end() ? "not rendered" : "rendition differs");
         }
       } catch (const std::exception& ex) {
@@ -520,22 +583,27 @@ static void test_set_rendition(Checker& c) {
 
 /* The schema-tier findings of `doc`'s rendition, `rule section` each, sorted
  * and joined by '\n'; `*mdOut` takes the rendition when non-null. */
-static std::string rn_findings(const som::SpecModel& model, const som::SpecDocument& doc,
-                               const som::DocSpecsSchema& schema, bool navigation,
-                               std::string* mdOut) {
-  const std::string md = rn_rendition_of(model, doc, "", navigation, navigation);
+static std::string rn_findings(const som::SpecModel& model,
+                               const som::SpecDocument& doc,
+                               const som::DocSpecsSchema& schema,
+                               bool navigation, std::string* mdOut) {
+  const std::string md =
+      rn_rendition_of(model, doc, "", navigation, navigation);
   const som::DocSpecsValidator val(schema, true);
   std::vector<som::DocSpecsViolation> found;
   val.validateMarkdown(md, found);
   std::vector<std::string> keys;
-  for (const som::DocSpecsViolation& v : found) keys.push_back(v.rule + " " + v.sectionId);
+  for (const som::DocSpecsViolation& v : found)
+    keys.push_back(v.rule + " " + v.sectionId);
   std::sort(keys.begin(), keys.end());
   std::string out;
   for (std::size_t i = 0; i < keys.size(); i++) {
-    if (i > 0) out += "\n";
+    if (i > 0)
+      out += "\n";
     out += keys[i];
   }
-  if (mdOut != nullptr) *mdOut = md;
+  if (mdOut != nullptr)
+    *mdOut = md;
   return out;
 }
 
@@ -546,34 +614,42 @@ static void test_rendition_schema_tier(Checker& c) {
   const som::JsonPtr table = read_json("uam_requirements_cut.json");
   const som::SpecDocument rsp =
       doc_from_state(som::documentJsonFromJson(som::jsonGet(table, "rsp")));
-  const som::SpecDocument sbp =
-      doc_from_state(som::documentJsonFromJson(som::jsonGet(table, "blueprint")));
+  const som::SpecDocument sbp = doc_from_state(
+      som::documentJsonFromJson(som::jsonGet(table, "blueprint")));
   som::SpecDocument isc;
   const std::string item = isc.addListItemWithSectionId(
       "ISC/interactionCatalog/INEN-INTE-LST", "INEN-INTE-UC-01");
-  isc.setFormField(item + "/INTR", "relatedRequirements", "FRE-REQU-TENANT-LIFECYCLE");
+  isc.setFormField(item + "/INTR", "relatedRequirements",
+                   "FRE-REQU-TENANT-LIFECYCLE");
   const som::SpecModel& model = ds_real_model();
   const som::SpecDocument* docs[3] = {&rsp, &sbp, &isc};
   static const char* const kIds[3] = {"requirements-specification",
-                                      "solution-blueprint", "interaction-scenarios"};
+                                      "solution-blueprint",
+                                      "interaction-scenarios"};
   for (int d = 0; d < 3; d++) {
-    const std::string tag = std::string("links.rendition.schemaTier[") + kIds[d] + "]";
+    const std::string tag =
+        std::string("links.rendition.schemaTier[") + kIds[d] + "]";
     try {
-      const std::string rel = std::string("../../tom_som_dart_v0/schemas/") + kIds[d] +
-                              "/" + kIds[d] + ".1.0.docspecs-schema.yaml";
+      const std::string rel = std::string("../../tom_som_dart_v0/schemas/") +
+                              kIds[d] + "/" + kIds[d] +
+                              ".1.0.docspecs-schema.yaml";
       std::ifstream f(g_corpus_dir + "/" + rel, std::ios::binary);
-      if (!f) throw std::runtime_error("cannot read the schema");
+      if (!f)
+        throw std::runtime_error("cannot read the schema");
       std::ostringstream ss;
       ss << f.rdbuf();
       std::string serr;
       const std::optional<som::DocSpecsSchema> schema =
           som::docspecsSchemaFromYamlText(ss.str(), &serr);
-      if (!schema.has_value()) throw std::runtime_error(serr);
+      if (!schema.has_value())
+        throw std::runtime_error(serr);
       std::string md;
       const std::string with = rn_findings(model, *docs[d], *schema, true, &md);
-      const std::string without = rn_findings(model, *docs[d], *schema, false, nullptr);
+      const std::string without =
+          rn_findings(model, *docs[d], *schema, false, nullptr);
       c.check(tag + ".derived", md.find("{.derived") != std::string::npos, "");
-      c.check(tag, with == without, "got [" + with + "] want [" + without + "]");
+      c.check(tag, with == without,
+              "got [" + with + "] want [" + without + "]");
     } catch (const std::exception& ex) {
       c.check(tag, false, std::string("threw ") + ex.what());
     }

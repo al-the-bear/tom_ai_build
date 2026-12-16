@@ -9,8 +9,8 @@
  * language's regex engine would make that contract unkeepable twice over:
  *
  *   - **Two runtimes have no regex to delegate to.** `tom_som_rust_runtime` is
- *     std-only by charter and *this* runtime is dependency-free; both would need
- *     a hand-rolled matcher regardless. Native-regex-elsewhere therefore does
+ *     std-only by charter and *this* runtime is dependency-free; both would
+ * need a hand-rolled matcher regardless. Native-regex-elsewhere therefore does
  *     not remove the work, it only makes there be *two* implementations of the
  *     same semantics instead of one.
  *   - **The engines disagree where it matters.** Go's `regexp` is RE2
@@ -38,8 +38,8 @@
  * two different ways, and the line between them is whether a literal reading is
  * plausible: `(`, `)`, `|`, `{`, `}` are ordinary literals (text genuinely
  * contains parentheses), while `\` + an ASCII letter or digit is a compile
- * error — that is exactly where `\d` `\w` `\s` `\b` `\n` `\1` live, and none has
- * a literal reading anyone wants.
+ * error — that is exactly where `\d` `\w` `\s` `\b` `\n` `\1` live, and none
+ * has a literal reading anyone wants.
  *
  * Anchors bind to the whole text, never to a line.
  *
@@ -59,9 +59,9 @@
  *
  * Error idiom: `spec_text_pattern_compile` returns 1 on success and 0 on a
  * malformed pattern, filling the caller-owned `SomPatternError` (released with
- * `som_pattern_error_free`) — the typed-error counterpart of `SpecSectionIdError`
- * rather than a bare `char **err`, because a caller has to surface the offending
- * pattern alongside the reason.
+ * `som_pattern_error_free`) — the typed-error counterpart of
+ * `SpecSectionIdError` rather than a bare `char **err`, because a caller has to
+ * surface the offending pattern alongside the reason.
  *
  * Ownership: a compiled pattern owns its terms; release it with
  * `spec_text_pattern_free`. A `SpecMatchSpanList` owns its array; release it
@@ -128,9 +128,9 @@ void spec_text_pattern_literal(SomTextPattern *out, const char *text,
                                int case_insensitive);
 
 /* Compiles `source` against the subset grammar. Returns 1 on success (fills
- * `*out`, free with `spec_text_pattern_free`); returns 0 when `source` is not in
- * the grammar — an unterminated or reversed character class, a trailing `\`, a
- * class shorthand escape, or a quantifier with nothing to quantify — filling
+ * `*out`, free with `spec_text_pattern_free`); returns 0 when `source` is not
+ * in the grammar — an unterminated or reversed character class, a trailing `\`,
+ * a class shorthand escape, or a quantifier with nothing to quantify — filling
  * `*err` when `err` is non-NULL and leaving `*out` untouched. */
 int spec_text_pattern_compile(SomTextPattern *out, const char *source,
                               int case_insensitive, SomPatternError *err);

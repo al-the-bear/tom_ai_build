@@ -1,8 +1,8 @@
 /* spec_notation — the reading notation's scanner: one call per text value,
  * returning the value's fenced divs, bracketed spans and citation shapes with
  * their kind, attributes, source ranges and nesting, and the findings the
- * DocSpecs specification lists for the notation and SOM §14 adds for TomSpecs renditions (*Reading Notation*, RN-1 …
- * RN-13).
+ * DocSpecs specification lists for the notation and SOM §14 adds for TomSpecs
+ * renditions (*Reading Notation*, RN-1 … RN-13).
  *
  * The C port of `tom_som_dart_runtime`'s `spec_notation.dart` (and the
  * TypeScript `spec_notation.ts`): the same grammar, the same elements and
@@ -77,26 +77,26 @@ const char *spec_notation_severity(SpecNotationFindingCode code);
 typedef struct SpecNotationElement SpecNotationElement;
 struct SpecNotationElement {
   SpecNotationElementType type;
-  char *kind;            /* owned; the first class (`trace` / `provenance` for
-                          * a citation); NULL without a class */
-  SomStrList classes;    /* every class, the kind first */
-  char *id;              /* owned; the `#id` of the attributes (not a section
-                          * id); NULL when none */
-  SomStrList attr_keys;  /* the `key="value"` pairs, in their order */
+  char *kind;           /* owned; the first class (`trace` / `provenance` for
+                         * a citation); NULL without a class */
+  SomStrList classes;   /* every class, the kind first */
+  char *id;             /* owned; the `#id` of the attributes (not a section
+                         * id); NULL when none */
+  SomStrList attr_keys; /* the `key="value"` pairs, in their order */
   SomStrList attr_values;
-  char *shape;           /* owned; a citation's arrow `->`, `<-` or `<~`;
-                          * NULL otherwise */
-  size_t start;          /* byte offset of the first character */
-  size_t end;            /* byte offset after the last character */
-  size_t content_start;  /* byte offset of the content */
-  size_t content_end;    /* byte offset after the content */
-  size_t start_utf16;    /* the four offsets above in UTF-16 code units */
+  char *shape;          /* owned; a citation's arrow `->`, `<-` or `<~`;
+                         * NULL otherwise */
+  size_t start;         /* byte offset of the first character */
+  size_t end;           /* byte offset after the last character */
+  size_t content_start; /* byte offset of the content */
+  size_t content_end;   /* byte offset after the content */
+  size_t start_utf16;   /* the four offsets above in UTF-16 code units */
   size_t end_utf16;
   size_t content_start_utf16;
   size_t content_end_utf16;
-  int line;              /* 1-based line of start */
-  int end_line;          /* 1-based line of the last character */
-  int closed;            /* 0 for a div without a closing fence */
+  int line;                       /* 1-based line of start */
+  int end_line;                   /* 1-based line of the last character */
+  int closed;                     /* 0 for a div without a closing fence */
   SpecNotationElement **children; /* owned; nested elements, source order */
   size_t children_len;
   size_t children_cap;
@@ -116,11 +116,11 @@ typedef struct {
 
 /* The result of spec_scan_notation. */
 typedef struct {
-  char *text;                      /* owned copy of the scanned text */
-  SpecNotationElement **elements;  /* owned; elements not nested in another,
-                                    * in source order */
+  char *text;                     /* owned copy of the scanned text */
+  SpecNotationElement **elements; /* owned; elements not nested in another,
+                                   * in source order */
   size_t elements_len;
-  SpecNotationFinding *findings;   /* owned; by offset, then code order */
+  SpecNotationFinding *findings; /* owned; by offset, then code order */
   size_t findings_len;
 } SpecNotationScan;
 
@@ -128,8 +128,7 @@ typedef struct {
  * belongs to a TomSpecs rendition: only then are a div without a class and an
  * unregistered kind reported (SOM §14). Writes `*out` (free with
  * spec_notation_scan_free). */
-void spec_scan_notation(const char *text, int tom_specs,
-                        SpecNotationScan *out);
+void spec_scan_notation(const char *text, int tom_specs, SpecNotationScan *out);
 
 void spec_notation_scan_free(SpecNotationScan *scan);
 

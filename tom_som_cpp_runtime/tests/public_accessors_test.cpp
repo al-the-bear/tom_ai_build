@@ -75,7 +75,8 @@ void testSomScalar() {
   checkEq("SomScalar unset", item.value(), "");
   item.setValue("alpha");
   checkEq("SomScalar value", item.value(), "alpha");
-  checkEq("SomScalar writes the item path", doc.content("DEMO/tags-0"), "alpha");
+  checkEq("SomScalar writes the item path", doc.content("DEMO/tags-0"),
+          "alpha");
   item.setValue("");
   check("SomScalar clears", doc.contentOpt("DEMO/tags-0") == nullptr);
 }
@@ -95,9 +96,9 @@ void testReflection() {
   check("classNamed unknown", r.classNamed("Nope") == nullptr);
 
   const std::vector<std::string> wantFields = {
-      "title", "summary", "priority", "count", "ratio",   "score",
-      "details", "items", "refs",     "cards", "meta",    "control",
-      "notes", "mixed",   "registry", "deliverables"};
+      "title",   "summary", "priority", "count",       "ratio", "score",
+      "details", "items",   "refs",     "cards",       "meta",  "control",
+      "notes",   "mixed",   "registry", "deliverables"};
   const std::vector<som::SpecField>& fields = r.fieldsOf("Demo");
   bool ok = fields.size() == wantFields.size();
   for (std::size_t i = 0; ok && i < fields.size(); i++) {
@@ -191,12 +192,13 @@ void testTypedReview() {
       "\"DEMO/TTL\":\n  a: true\n  b: 3.0\n  c: 0x1F\n  d: ~\n  e: keep\n"
       "  f: |2-\n    true\n  g: 1e400\n  h: [1, \"x\"]\n");
   som::JsonPtr typed = som::specYamlTypedReview(*parsed);
-  check("typed review is a map", typed->type == som::JsonType::Object &&
-                                     typed->object.size() == 1);
+  check("typed review is a map",
+        typed->type == som::JsonType::Object && typed->object.size() == 1);
   const som::Json& e = *typed->object[0].second;
   auto at = [&e](const std::string& k) -> const som::Json& {
     for (const auto& kv : e.object) {
-      if (kv.first == k) return *kv.second;
+      if (kv.first == k)
+        return *kv.second;
     }
     static const som::Json none(som::JsonType::Null);
     return none;
@@ -205,11 +207,14 @@ void testTypedReview() {
   check("whole float stays float", at("b").type == som::JsonType::Float);
   check("hex int", at("c").type == som::JsonType::Int && at("c").integer == 31);
   check("tilde null", at("d").type == som::JsonType::Null);
-  check("plain string", at("e").type == som::JsonType::Str && at("e").str == "keep");
-  check("block stays a string", at("f").type == som::JsonType::Str && at("f").str == "true");
+  check("plain string",
+        at("e").type == som::JsonType::Str && at("e").str == "keep");
+  check("block stays a string",
+        at("f").type == som::JsonType::Str && at("f").str == "true");
   check("overflow is an infinite float",
         at("g").type == som::JsonType::Float && std::isinf(at("g").real));
-  check("flow list", at("h").type == som::JsonType::Array && at("h").array.size() == 2);
+  check("flow list",
+        at("h").type == som::JsonType::Array && at("h").array.size() == 2);
 
   checkEq("reviewScalar float", som::specYamlReviewScalar(at("b")), "3.0");
   checkEq("reviewScalar inf", som::specYamlReviewScalar(at("g")), ".inf");
@@ -218,7 +223,8 @@ void testTypedReview() {
   checkEq("reviewScalar null", som::specYamlReviewScalar(at("d")), "null");
   checkEq("reviewScalar list", som::specYamlReviewScalar(at("h")), "[1,\"x\"]");
   checkEq("formatYamlFloat", som::specYamlFormatYamlFloat(1e21), "1e+21");
-  checkEq("formatYamlFloat nan", som::specYamlFormatYamlFloat(std::nan("")), ".nan");
+  checkEq("formatYamlFloat nan", som::specYamlFormatYamlFloat(std::nan("")),
+          ".nan");
 
   // Writing the typed pass back gives what writing the parsed pass gives.
   std::string fromParsed;
@@ -231,7 +237,7 @@ void testTypedReview() {
   checkEq("empty typed pass", empty, "review: {}\n");
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   testSomScalar();

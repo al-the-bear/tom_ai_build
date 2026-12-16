@@ -18,13 +18,13 @@
 #include "spec_reflection.h"
 #include "spec_section_id.h"
 
-#define PUSH(arr, len, cap, val)                      \
-  do {                                                \
-    if ((len) == (cap)) {                             \
-      (cap) = (cap) ? (cap) * 2 : 4;                  \
-      (arr) = realloc((arr), (cap) * sizeof(*(arr))); \
-    }                                                 \
-    (arr)[(len)++] = (val);                           \
+#define PUSH(arr, len, cap, val)                                               \
+  do {                                                                         \
+    if ((len) == (cap)) {                                                      \
+      (cap) = (cap) ? (cap) * 2 : 4;                                           \
+      (arr) = realloc((arr), (cap) * sizeof(*(arr)));                          \
+    }                                                                          \
+    (arr)[(len)++] = (val);                                                    \
   } while (0)
 
 /* Ids the merge writes before it can number them: `\x01<kind><n>\x01`,
@@ -72,14 +72,17 @@ static int is_space_byte(char c) {
 /* `s` trimmed of ASCII whitespace. Owned. */
 static char *trim_text(const char *s) {
   size_t a = 0, b = strlen(s);
-  while (a < b && is_space_byte(s[a])) a++;
-  while (b > a && is_space_byte(s[b - 1])) b--;
+  while (a < b && is_space_byte(s[a]))
+    a++;
+  while (b > a && is_space_byte(s[b - 1]))
+    b--;
   return som_strdup_n(s + a, b - a);
 }
 
 static int is_blank_text(const char *s) {
   for (; *s; s++) {
-    if (!is_space_byte(*s)) return 0;
+    if (!is_space_byte(*s))
+      return 0;
   }
   return 1;
 }
@@ -104,9 +107,11 @@ static char *join_range(const SomStrList *l, const char *sep, size_t from,
                         size_t to) {
   SomBuf b;
   som_buf_init(&b);
-  if (to > l->len) to = l->len;
+  if (to > l->len)
+    to = l->len;
   for (size_t k = from; k < to; k++) {
-    if (k > from) som_buf_puts(&b, sep);
+    if (k > from)
+      som_buf_puts(&b, sep);
     som_buf_puts(&b, l->items[k]);
   }
   return som_buf_take(&b);
@@ -114,7 +119,8 @@ static char *join_range(const SomStrList *l, const char *sep, size_t from,
 
 static long long index_of(const SomStrList *l, const char *s) {
   for (size_t i = 0; i < l->len; i++) {
-    if (strcmp(l->items[i], s) == 0) return (long long)i;
+    if (strcmp(l->items[i], s) == 0)
+      return (long long)i;
   }
   return -1;
 }
@@ -132,14 +138,16 @@ static void push_json_str(SomBuf *b, const char *s) {
 static void push_json_list(SomBuf *b, const SomStrList *l) {
   som_buf_putc(b, '[');
   for (size_t i = 0; i < l->len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     push_json_str(b, l->items[i]);
   }
   som_buf_putc(b, ']');
 }
 
 static void votes_free(SpecMarkVote *v, size_t len) {
-  for (size_t i = 0; i < len; i++) free(v[i].member);
+  for (size_t i = 0; i < len; i++)
+    free(v[i].member);
   free(v);
 }
 
@@ -373,7 +381,8 @@ static void merge_value_free(MergeValue *v) {
   free(v->path);
   free(v->field);
   free(v->base);
-  for (size_t i = 0; i < v->copies_len; i++) free(v->copies[i]);
+  for (size_t i = 0; i < v->copies_len; i++)
+    free(v->copies[i]);
   free(v->copies);
   free(v->conflict_home);
 }
@@ -397,7 +406,8 @@ static void reading_free(UnitReading *r) {
 
 static size_t votes_cast(const UnitReading *r) {
   size_t n = 0;
-  for (size_t i = 0; i < r->votes_len; i++) n += r->votes[i] >= 0;
+  for (size_t i = 0; i < r->votes_len; i++)
+    n += r->votes[i] >= 0;
   return n;
 }
 
@@ -544,7 +554,8 @@ static void groups_of(const UnitReading *readings, size_t n,
                       const MergeContext *ctx, ChangeGroups *out) {
   memset(out, 0, sizeof(*out));
   for (size_t k = 0; k < n; k++) {
-    if (!readings[k].present || !readings[k].changed) continue;
+    if (!readings[k].present || !readings[k].changed)
+      continue;
     groups_add(out, readings[k].t, member_at(ctx, k), k);
   }
 }
@@ -563,7 +574,8 @@ static size_t *align_marks(const SpecReviewMarks *a, const SpecReviewMarks *b) {
     }
   }
   size_t *out = malloc((n ? n : 1) * sizeof(size_t));
-  for (size_t i = 0; i < n; i++) out[i] = SIZE_MAX;
+  for (size_t i = 0; i < n; i++)
+    out[i] = SIZE_MAX;
   size_t i = 0, j = 0;
   while (i < n && j < m) {
     if (strcmp(a->items[i].markup, b->items[j].markup) == 0) {
@@ -589,14 +601,16 @@ static int *find_votes(const char *b, size_t count, const unsigned char *left,
   size_t *free_marks = malloc((count ? count : 1) * sizeof(size_t));
   size_t nf = 0;
   for (size_t i = 0; i < count; i++) {
-    if (!left[i]) free_marks[nf++] = i;
+    if (!left[i])
+      free_marks[nf++] = i;
   }
   int *decisions = NULL;
   if (nf <= MAX_DECIDED_MARKS) {
     decisions = malloc((count ? count : 1) * sizeof(int));
     int found = 0;
     for (unsigned long combo = 0; !found && combo < (1UL << nf); combo++) {
-      for (size_t i = 0; i < count; i++) decisions[i] = -1;
+      for (size_t i = 0; i < count; i++)
+        decisions[i] = -1;
       for (size_t k = 0; k < nf; k++) {
         /* Bit set: reject; the first mark is the most significant bit. */
         decisions[free_marks[k]] = ((combo >> (nf - 1 - k)) & 1UL) == 0;
@@ -641,7 +655,8 @@ static UnitReading unchanged_reading(const char *b, int *votes, size_t len) {
 
 /* What copy unit `c` did to base unit `b` (SOM §11.9.9, steps 1–4). */
 static UnitReading read_unit(const char *b, const char *c) {
-  if (strcmp(c, b) == 0) return unchanged_reading(b, NULL, 0);
+  if (strcmp(c, b) == 0)
+    return unchanged_reading(b, NULL, 0);
   SpecReviewMarks base_marks, copy_marks;
   spec_review_marks(b, &base_marks);
   spec_review_marks(c, &copy_marks);
@@ -657,7 +672,8 @@ static UnitReading read_unit(const char *b, const char *c) {
     reject[i] = is_own ? 0 : -1;
     accept[i] = is_own ? 1 : -1;
     own += is_own;
-    if (!is_own) left[kept[i]] = 1;
+    if (!is_own)
+      left[kept[i]] = 1;
   }
   /* 2. Votes: the decisions on the base marks that give c with its own marks
    * rejected. */
@@ -716,7 +732,8 @@ static char *attribute(const char *written, const SpecReviewMarks *base_marks,
   size_t *base = align_marks(&marks, base_marks);
   char *out = som_strdup(written);
   for (size_t k = marks.len; k-- > 0;) {
-    if (base[k] != SIZE_MAX) continue;
+    if (base[k] != SIZE_MAX)
+      continue;
     char *next = spec_review_with_attribution(out, &marks.items[k], members,
                                               marks.items[k].votes,
                                               marks.items[k].votes_len);
@@ -744,19 +761,23 @@ static char *apply_votes(const char *text, const SpecReviewMarks *base_marks,
   spec_review_marks(text, &marks);
   size_t *base = align_marks(&marks, base_marks);
   size_t taking = 0;
-  for (size_t i = 0; i < n; i++) taking += readings[i].present;
+  for (size_t i = 0; i < n; i++)
+    taking += readings[i].present;
   SpecReviewMergeReport *rep = ctx->report;
   size_t votes_at = rep->votes_len, unanimous_at = rep->unanimous_len;
   char *out = som_strdup(text);
   for (size_t k = marks.len; k-- > 0;) {
     size_t b = base[k];
-    if (b == SIZE_MAX) continue;
+    if (b == SIZE_MAX)
+      continue;
     SpecMarkVote *cast = malloc((n ? n : 1) * sizeof(SpecMarkVote));
     size_t cast_len = 0;
     for (size_t i = 0; i < n; i++) {
-      if (!readings[i].present || b >= readings[i].votes_len) continue;
+      if (!readings[i].present || b >= readings[i].votes_len)
+        continue;
       int d = readings[i].votes[b];
-      if (d < 0) continue;
+      if (d < 0)
+        continue;
       cast[cast_len].member = som_strdup(member_at(ctx, i));
       cast[cast_len++].accept = d;
     }
@@ -801,11 +822,13 @@ static char *apply_votes(const char *text, const SpecReviewMarks *base_marks,
       for (size_t j = 0; j < cast_len; j++) {
         recast = recast || strcmp(cast[j].member, m->votes[i].member) == 0;
       }
-      if (recast) continue;
+      if (recast)
+        continue;
       merged[merged_len].member = som_strdup(m->votes[i].member);
       merged[merged_len++].accept = m->votes[i].accept;
     }
-    for (size_t j = 0; j < cast_len; j++) merged[merged_len++] = cast[j];
+    for (size_t j = 0; j < cast_len; j++)
+      merged[merged_len++] = cast[j];
     free(cast);
     char *next =
         spec_review_with_attribution(out, m, authors, merged, merged_len);
@@ -850,7 +873,8 @@ static char *merge_unit(const char *b, char *const *units, size_t n,
                         MergeContext *ctx, char **conflict) {
   UnitReading *readings = calloc(n ? n : 1, sizeof(UnitReading));
   for (size_t i = 0; i < n; i++) {
-    if (units[i] != NULL) readings[i] = read_unit(b, units[i]);
+    if (units[i] != NULL)
+      readings[i] = read_unit(b, units[i]);
   }
   ChangeGroups groups;
   groups_of(readings, n, ctx, &groups);
@@ -875,7 +899,8 @@ static char *merge_unit(const char *b, char *const *units, size_t n,
   }
   spec_review_marks_free(&base_marks);
   groups_free(&groups);
-  for (size_t i = 0; i < n; i++) reading_free(&readings[i]);
+  for (size_t i = 0; i < n; i++)
+    reading_free(&readings[i]);
   free(readings);
   return voted;
 }
@@ -923,7 +948,8 @@ static int is_new_block(const SpecReviewPiece *p, const MergeContext *ctx) {
            !som_strlist_contains(&ctx->base_comment_ids, p->id);
   }
   if (p->kind == SPEC_REVIEW_ANNOTATION_QUESTION) {
-    if (p->question_ids.len == 0) return 0;
+    if (p->question_ids.len == 0)
+      return 0;
     for (size_t i = 0; i < p->question_ids.len; i++) {
       if (som_strlist_contains(&ctx->base_question_ids,
                                p->question_ids.items[i])) {
@@ -940,8 +966,10 @@ static int is_new_block(const SpecReviewPiece *p, const MergeContext *ctx) {
  * text follows the one unit. */
 static long long anchor_of(const SpecReviewPieces *ps, size_t k, int whole) {
   long long texts = -1;
-  for (size_t i = 0; i < k; i++) texts += ps->items[i].is_text;
-  if (ps->items[k].is_text) return texts + 1;
+  for (size_t i = 0; i < k; i++)
+    texts += ps->items[i].is_text;
+  if (ps->items[k].is_text)
+    return texts + 1;
   return whole && texts > 0 ? 0 : texts;
 }
 
@@ -949,7 +977,8 @@ static long long anchor_of(const SpecReviewPieces *ps, size_t k, int whole) {
 static void texts_of(const SpecReviewPieces *ps, SomStrList *out) {
   som_strlist_init(out);
   for (size_t i = 0; i < ps->len; i++) {
-    if (ps->items[i].is_text) som_strlist_push_copy(out, ps->items[i].text);
+    if (ps->items[i].is_text)
+      som_strlist_push_copy(out, ps->items[i].text);
   }
 }
 
@@ -957,7 +986,8 @@ static void texts_of(const SpecReviewPieces *ps, SomStrList *out) {
  * their one join. */
 static void units_of(const SpecReviewPieces *ps, int whole, SomStrList *out) {
   texts_of(ps, out);
-  if (!whole) return;
+  if (!whole)
+    return;
   char *joined = som_strlist_join(out, "\n\n");
   som_strlist_free(out);
   som_strlist_init(out);
@@ -968,7 +998,8 @@ static void units_of(const SpecReviewPieces *ps, int whole, SomStrList *out) {
  * question as written. Owned. */
 static char *new_block(const SpecReviewPiece *p, const char *member,
                        const MergeValue *v, MergeContext *ctx) {
-  if (p->kind != SPEC_REVIEW_ANNOTATION_COMMENT) return som_strdup(p->text);
+  if (p->kind != SPEC_REVIEW_ANNOTATION_COMMENT)
+    return som_strdup(p->text);
   char *id = ctx_placeholder(ctx, 'C');
   const char *author = p->author != NULL ? p->author : member;
   SpecMergeComment entry = {som_strdup(id), som_strdup(author),
@@ -976,8 +1007,7 @@ static char *new_block(const SpecReviewPiece *p, const char *member,
   PUSH(ctx->pending_comments, ctx->pending_comments_len,
        ctx->pending_comments_cap, entry);
   SomStrList lines;
-  spec_format_comment_block(id, p->comment_text, author, p->changed_at,
-                            &lines);
+  spec_format_comment_block(id, p->comment_text, author, p->changed_at, &lines);
   char *block = som_strlist_join(&lines, "\n");
   som_strlist_free(&lines);
   free(id);
@@ -1000,13 +1030,15 @@ static char *merge_content(const MergeValue *v, MergeContext *ctx) {
   spec_review_pieces(v->base, &base_pieces);
   SpecReviewPieces *copy_pieces = calloc(n ? n : 1, sizeof(SpecReviewPieces));
   for (size_t i = 0; i < n; i++) {
-    if (v->copies[i] != NULL) spec_review_pieces(v->copies[i], &copy_pieces[i]);
+    if (v->copies[i] != NULL)
+      spec_review_pieces(v->copies[i], &copy_pieces[i]);
   }
   SomStrList base_texts;
   texts_of(&base_pieces, &base_texts);
   int whole = 0;
   for (size_t i = 0; i < n; i++) {
-    if (v->copies[i] == NULL) continue;
+    if (v->copies[i] == NULL)
+      continue;
     SomStrList t;
     texts_of(&copy_pieces[i], &t);
     whole = whole || t.len != base_texts.len;
@@ -1017,7 +1049,8 @@ static char *merge_content(const MergeValue *v, MergeContext *ctx) {
   units_of(&base_pieces, whole, &base_units);
   SomStrList *copy_units = calloc(n ? n : 1, sizeof(SomStrList));
   for (size_t i = 0; i < n; i++) {
-    if (v->copies[i] != NULL) units_of(&copy_pieces[i], whole, &copy_units[i]);
+    if (v->copies[i] != NULL)
+      units_of(&copy_pieces[i], whole, &copy_units[i]);
   }
 
   /* Blocks by anchor: the base's first, then each copy's new ones in round
@@ -1025,16 +1058,19 @@ static char *merge_content(const MergeValue *v, MergeContext *ctx) {
   PlacedBlock *placed = NULL;
   size_t placed_len = 0, placed_cap = 0;
   for (size_t k = 0; k < base_pieces.len; k++) {
-    if (base_pieces.items[k].is_text) continue;
+    if (base_pieces.items[k].is_text)
+      continue;
     PlacedBlock pb = {anchor_of(&base_pieces, k, whole),
                       som_strdup(base_pieces.items[k].text)};
     PUSH(placed, placed_len, placed_cap, pb);
   }
   for (size_t i = 0; i < n; i++) {
-    if (v->copies[i] == NULL) continue;
+    if (v->copies[i] == NULL)
+      continue;
     const SpecReviewPieces *ps = &copy_pieces[i];
     for (size_t k = 0; k < ps->len; k++) {
-      if (ps->items[k].is_text || !is_new_block(&ps->items[k], ctx)) continue;
+      if (ps->items[k].is_text || !is_new_block(&ps->items[k], ctx))
+        continue;
       long long anchor =
           whole ? (long long)base_units.len - 1 : anchor_of(ps, k, 0);
       PlacedBlock pb = {anchor,
@@ -1046,7 +1082,8 @@ static char *merge_content(const MergeValue *v, MergeContext *ctx) {
   SomStrList out;
   som_strlist_init(&out);
   for (size_t k = 0; k < placed_len; k++) {
-    if (placed[k].anchor == -1) som_strlist_push_copy(&out, placed[k].text);
+    if (placed[k].anchor == -1)
+      som_strlist_push_copy(&out, placed[k].text);
   }
   char **units = calloc(n ? n : 1, sizeof(char *));
   for (size_t u = 0; u < base_units.len; u++) {
@@ -1061,7 +1098,8 @@ static char *merge_content(const MergeValue *v, MergeContext *ctx) {
     } else {
       free(text);
     }
-    if (conflict != NULL) som_strlist_push(&out, conflict);
+    if (conflict != NULL)
+      som_strlist_push(&out, conflict);
     for (size_t k = 0; k < placed_len; k++) {
       if (placed[k].anchor == (long long)u)
         som_strlist_push_copy(&out, placed[k].text);
@@ -1070,10 +1108,12 @@ static char *merge_content(const MergeValue *v, MergeContext *ctx) {
   free(units);
   char *joined = som_strlist_join(&out, "\n\n");
   som_strlist_free(&out);
-  for (size_t k = 0; k < placed_len; k++) free(placed[k].text);
+  for (size_t k = 0; k < placed_len; k++)
+    free(placed[k].text);
   free(placed);
   for (size_t i = 0; i < n; i++) {
-    if (v->copies[i] == NULL) continue;
+    if (v->copies[i] == NULL)
+      continue;
     som_strlist_free(&copy_units[i]);
     spec_review_pieces_free(&copy_pieces[i]);
   }
@@ -1091,9 +1131,12 @@ static char *merge_value(const MergeValue *v, MergeContext *ctx) {
     unchanged = unchanged &&
                 (v->copies[i] == NULL || strcmp(v->copies[i], v->base) == 0);
   }
-  if (unchanged) return som_strdup(v->base);
-  if (v->typed) return merge_typed(v, ctx);
-  if (v->field != NULL) return merge_field(v, ctx);
+  if (unchanged)
+    return som_strdup(v->base);
+  if (v->typed)
+    return merge_typed(v, ctx);
+  if (v->field != NULL)
+    return merge_field(v, ctx);
   return merge_content(v, ctx);
 }
 
@@ -1139,7 +1182,8 @@ static long long highest_id(const SomStrList *texts, const char *prefix,
     spec_review_pieces(texts->items[t], &ps);
     for (size_t i = 0; i < ps.len; i++) {
       const SpecReviewPiece *p = &ps.items[i];
-      if (p->is_text || p->kind != kind) continue;
+      if (p->is_text || p->kind != kind)
+        continue;
       size_t count = kind == SPEC_REVIEW_ANNOTATION_QUESTION
                          ? p->question_ids.len
                          : p->id != NULL;
@@ -1147,10 +1191,13 @@ static long long highest_id(const SomStrList *texts, const char *prefix,
         const char *id = kind == SPEC_REVIEW_ANNOTATION_QUESTION
                              ? p->question_ids.items[q]
                              : p->id;
-        if (strncmp(id, prefix, pl) != 0 || id[pl] != '-') continue;
-        if (id[pl + 1] < '0' || id[pl + 1] > '9') continue;
+        if (strncmp(id, prefix, pl) != 0 || id[pl] != '-')
+          continue;
+        if (id[pl + 1] < '0' || id[pl + 1] > '9')
+          continue;
         long long n = strtoll(id + pl + 1, NULL, 10);
-        if (n > high) high = n;
+        if (n > high)
+          high = n;
       }
     }
     spec_review_pieces_free(&ps);
@@ -1162,14 +1209,16 @@ static long long highest_id(const SomStrList *texts, const char *prefix,
 static long long find_pending_conflict(const MergeContext *ctx,
                                        const char *ph) {
   for (size_t i = 0; i < ctx->pending_conflicts_len; i++) {
-    if (strcmp(ctx->pending_conflicts[i].id, ph) == 0) return (long long)i;
+    if (strcmp(ctx->pending_conflicts[i].id, ph) == 0)
+      return (long long)i;
   }
   return -1;
 }
 
 static long long find_pending_comment(const MergeContext *ctx, const char *ph) {
   for (size_t i = 0; i < ctx->pending_comments_len; i++) {
-    if (strcmp(ctx->pending_comments[i].id, ph) == 0) return (long long)i;
+    if (strcmp(ctx->pending_comments[i].id, ph) == 0)
+      return (long long)i;
   }
   return -1;
 }
@@ -1247,7 +1296,8 @@ static void team_answers(const SomStrList *texts, SomStrList *ids,
     SomStrList vi, va;
     spec_review_team_answers(texts->items[t], &vi, &va);
     for (size_t k = 0; k < vi.len; k++) {
-      if (som_strlist_contains(ids, vi.items[k])) continue;
+      if (som_strlist_contains(ids, vi.items[k]))
+        continue;
       som_strlist_push_copy(ids, vi.items[k]);
       som_strlist_push_copy(answers, va.items[k]);
     }
@@ -1270,7 +1320,8 @@ static void team_answer_times(const SomStrList *texts, SomStrList *ids,
     char **vt;
     spec_review_team_answer_times(texts->items[t], &vi, &vt);
     for (size_t k = 0; k < vi.len; k++) {
-      if (som_strlist_contains(ids, vi.items[k])) continue;
+      if (som_strlist_contains(ids, vi.items[k]))
+        continue;
       if (ids->len == cap) {
         cap = cap ? cap * 2 : 4;
         *times = realloc(*times, cap * sizeof(char *));
@@ -1305,9 +1356,11 @@ static void merge_answers(MergeTexts *texts, const SomStrList *base_texts,
     som_strlist_init(&members);
     for (size_t i = 0; i < n; i++) {
       long long at = index_of(&copy_ids[i], id);
-      if (at < 0) continue;
+      if (at < 0)
+        continue;
       const char *a = copy_answers[i].items[at];
-      if (strcmp(a, base_answers.items[q]) == 0 || a[0] == '\0') continue;
+      if (strcmp(a, base_answers.items[q]) == 0 || a[0] == '\0')
+        continue;
       long long ti = index_of(&time_ids[i], id);
       const char *time = ti < 0 ? NULL : copy_times[i][ti];
       SomStrList keys;
@@ -1317,7 +1370,8 @@ static void merge_answers(MergeTexts *texts, const SomStrList *base_texts,
         char *written = spec_review_set_individual_answer_text(
             value, id, member_at(ctx, i), a, time);
         free(value);
-        if (written == NULL) continue;
+        if (written == NULL)
+          continue;
         texts->set(texts, keys.items[k], written);
         free(written);
         som_strlist_push_copy(&members, member_at(ctx, i));
@@ -1354,8 +1408,8 @@ static char *guest_question(const char *id, const SpecReviewMember *g) {
                               : fmt("%s, %s", g->display_name, role);
   char *topic = fmt("Guest %s", g->member_id);
   char *text = fmt("add %s (%s) to the review team?", g->member_id, who);
-  const char *const options[3] = {"(a) yes, from now on", "(b) yes, the next round only",
-                                  "(c) no"};
+  const char *const options[3] = {"(a) yes, from now on",
+                                  "(b) yes, the next round only", "(c) no"};
   SpecQuestionDraft q;
   memset(&q, 0, sizeof(q));
   q.id = id;
@@ -1395,7 +1449,8 @@ static void add_guests(MergeTexts *texts, const SomStrList *base_texts,
                            som_strdup(c->display_name),
                            som_strdup(c->role ? c->role : ""), guest};
     PUSH(rep->reviewers, rep->reviewers_len, rep->reviewers_cap, r);
-    if (!guest) continue;
+    if (!guest)
+      continue;
     char *id = fmt("%s-%lld", prefix, ++n);
     SpecMergeGuestQuestion g = {som_strdup(id), som_strdup(c->member_id),
                                 dup_or_null(home_key ? home_path : NULL)};
@@ -1485,7 +1540,8 @@ typedef struct {
 static void markdown_split_free(MarkdownSplit *m) {
   som_strlist_free(&m->headings);
   som_strlist_free(&m->paths);
-  for (size_t i = 0; i < m->bodies_len; i++) som_strlist_free(&m->bodies[i]);
+  for (size_t i = 0; i < m->bodies_len; i++)
+    som_strlist_free(&m->bodies[i]);
   free(m->bodies);
 }
 
@@ -1498,13 +1554,18 @@ static void markdown_new_body(MarkdownSplit *m) {
 /* An ATX heading's level (0: not a heading) and its text (owned). */
 static size_t atx_heading(const char *line, char **text) {
   size_t level = 0;
-  while (line[level] == '#') level++;
-  if (level == 0 || level > 6) return 0;
+  while (line[level] == '#')
+    level++;
+  if (level == 0 || level > 6)
+    return 0;
   const char *rest = line + level;
-  if (rest[0] != '\0' && rest[0] != ' ' && rest[0] != '\t') return 0;
+  if (rest[0] != '\0' && rest[0] != ' ' && rest[0] != '\t')
+    return 0;
   size_t a = 0, b = strlen(rest);
-  while (a < b && (rest[a] == ' ' || rest[a] == '\t')) a++;
-  while (b > a && (rest[b - 1] == ' ' || rest[b - 1] == '\t')) b--;
+  while (a < b && (rest[a] == ' ' || rest[a] == '\t'))
+    a++;
+  while (b > a && (rest[b - 1] == ' ' || rest[b - 1] == '\t'))
+    b--;
   *text = som_strdup_n(rest + a, b - a);
   return level;
 }
@@ -1555,9 +1616,12 @@ static void split_markdown(const char *text, MarkdownSplit *out) {
 static char *body_parts(const SomStrList *lines, size_t *lead, size_t *trail) {
   *lead = 0;
   *trail = 0;
-  while (*lead < lines->len && is_blank_text(lines->items[*lead])) (*lead)++;
-  if (*lead == lines->len) return som_strdup("");
-  while (is_blank_text(lines->items[lines->len - 1 - *trail])) (*trail)++;
+  while (*lead < lines->len && is_blank_text(lines->items[*lead]))
+    (*lead)++;
+  if (*lead == lines->len)
+    return som_strdup("");
+  while (is_blank_text(lines->items[lines->len - 1 - *trail]))
+    (*trail)++;
   return join_range(lines, "\n", *lead, lines->len - *trail);
 }
 
@@ -1577,13 +1641,17 @@ static void body_lines(const SomStrList *lines, const char *value,
     SomStrList v;
     split_on(value, '\n', &v);
     if (current[0] == '\0') {
-      if (after_heading) som_strlist_push_copy(out, "");
-      for (size_t k = 0; k < v.len; k++) som_strlist_push_copy(out, v.items[k]);
-      if (lines->len > 0) som_strlist_push_copy(out, "");
+      if (after_heading)
+        som_strlist_push_copy(out, "");
+      for (size_t k = 0; k < v.len; k++)
+        som_strlist_push_copy(out, v.items[k]);
+      if (lines->len > 0)
+        som_strlist_push_copy(out, "");
     } else {
       for (size_t k = 0; k < lead; k++)
         som_strlist_push_copy(out, lines->items[k]);
-      for (size_t k = 0; k < v.len; k++) som_strlist_push_copy(out, v.items[k]);
+      for (size_t k = 0; k < v.len; k++)
+        som_strlist_push_copy(out, v.items[k]);
       for (size_t k = lines->len - trail; k < lines->len; k++) {
         som_strlist_push_copy(out, lines->items[k]);
       }
@@ -1597,7 +1665,8 @@ static void body_lines(const SomStrList *lines, const char *value,
 static void md_keys(const MergeTexts *t, SomStrList *out) {
   const SomStrList *values = t->self;
   som_strlist_init(out);
-  for (size_t k = 0; k < values->len; k++) som_strlist_push(out, fmt("%zu", k));
+  for (size_t k = 0; k < values->len; k++)
+    som_strlist_push(out, fmt("%zu", k));
 }
 
 static char *md_get(const MergeTexts *t, const char *key) {
@@ -1616,7 +1685,8 @@ static void md_set(MergeTexts *t, const char *key, const char *value) {
 static SpecReviewMember *markdown_members(const SpecReviewedMarkdown *copies,
                                           size_t n) {
   SpecReviewMember *out = malloc((n ? n : 1) * sizeof(*out));
-  for (size_t i = 0; i < n; i++) out[i] = copies[i].member;
+  for (size_t i = 0; i < n; i++)
+    out[i] = copies[i].member;
   return out;
 }
 
@@ -1644,7 +1714,8 @@ char *spec_review_merge_markdown(const char *base,
     if (!same) {
       set_error(err, fmt("the copy of %s has other headings than the base",
                          copies[i].member.member_id));
-      for (size_t j = 0; j <= i; j++) markdown_split_free(&cs[j]);
+      for (size_t j = 0; j <= i; j++)
+        markdown_split_free(&cs[j]);
       free(cs);
       markdown_split_free(&b);
       return NULL;
@@ -1693,12 +1764,14 @@ char *spec_review_merge_markdown(const char *base,
   SomStrList lines;
   som_strlist_init(&lines);
   for (size_t k = 0; k < b.bodies_len; k++) {
-    if (k > 0) som_strlist_push_copy(&lines, b.headings.items[k - 1]);
+    if (k > 0)
+      som_strlist_push_copy(&lines, b.headings.items[k - 1]);
     body_lines(&b.bodies[k], merged.items[k], k > 0, &lines);
   }
   char *out = som_strlist_join(&lines, "\n");
   som_strlist_free(&lines);
-  for (size_t k = 0; k < base_texts.len; k++) merge_value_free(&values[k]);
+  for (size_t k = 0; k < base_texts.len; k++)
+    merge_value_free(&values[k]);
   free(values);
   som_strlist_free(&keys);
   ctx_free(&ctx);
@@ -1780,7 +1853,8 @@ static const char *canonical_id(const CanonicalPaths *cp, const char *item) {
 /* The canonical form of `path`. Owned. */
 static char *canonical_of(CanonicalPaths *cp, const char *path) {
   const char *memo = som_map_get(&cp->memo, path);
-  if (memo != NULL) return som_strdup(memo);
+  if (memo != NULL)
+    return som_strdup(memo);
   SomStrList segs;
   split_on(path, '/', &segs);
   char *out = NULL;
@@ -1799,7 +1873,8 @@ static char *canonical_of(CanonicalPaths *cp, const char *path) {
     free(prefix);
   }
   som_strlist_free(&segs);
-  if (out == NULL) out = som_strdup(path);
+  if (out == NULL)
+    out = som_strdup(path);
   som_map_set(&cp->memo, path, out);
   return out;
 }
@@ -1824,7 +1899,8 @@ static char *canonical_path_of(const CanonicalPaths *cp,
     free(prefix);
   }
   som_strlist_free(&segs);
-  if (!found && strchr(canonical, '#') == NULL) out = som_strdup(canonical);
+  if (!found && strchr(canonical, '#') == NULL)
+    out = som_strdup(canonical);
   return out;
 }
 
@@ -1885,10 +1961,13 @@ static const SpecField *resolve_field(const SpecReflection *refl,
                                       const char *path, const char **kind,
                                       const SpecClass **target) {
   SpecResolution res;
-  if (!spec_reflection_resolve(refl, path, &res)) return NULL;
+  if (!spec_reflection_resolve(refl, path, &res))
+    return NULL;
   const SpecField *f = res.field;
-  if (kind != NULL) *kind = res.kind;
-  if (target != NULL) *target = res.target_class;
+  if (kind != NULL)
+    *kind = res.kind;
+  if (target != NULL)
+    *target = res.target_class;
   spec_resolution_free(&res);
   return f;
 }
@@ -1899,7 +1978,8 @@ static const FormFieldSpec *form_field_spec(const SpecReflection *refl,
                                             const char *field) {
   const SpecField *f = resolve_field(refl, path, NULL, NULL);
   for (size_t i = 0; f != NULL && i < f->form_fields_len; i++) {
-    if (strcmp(f->form_fields[i].name, field) == 0) return &f->form_fields[i];
+    if (strcmp(f->form_fields[i].name, field) == 0)
+      return &f->form_fields[i];
   }
   return NULL;
 }
@@ -1914,7 +1994,8 @@ static int is_text_value(const SpecReflection *refl, const char *path,
     return spec == NULL || (strcmp(spec->type, "String") == 0 && !spec->code);
   }
   SpecResolution res;
-  if (!spec_reflection_resolve(refl, path, &res)) return 1;
+  if (!spec_reflection_resolve(refl, path, &res))
+    return 1;
   int text;
   if (strcmp(res.kind, SPEC_NODE_KIND_SCALAR) == 0 ||
       strcmp(res.kind, SPEC_NODE_KIND_ENUM_VALUE) == 0) {
@@ -1933,12 +2014,14 @@ static int is_text_value(const SpecReflection *refl, const char *path,
 static char *first_content_slot(const SpecReflection *refl, const char *path,
                                 int deep) {
   SpecResolution res;
-  if (!spec_reflection_resolve(refl, path, &res)) return NULL;
+  if (!spec_reflection_resolve(refl, path, &res))
+    return NULL;
   int here = strcmp(res.kind, SPEC_NODE_KIND_CONTENT) == 0 ||
              strcmp(res.kind, SPEC_NODE_KIND_FORM) == 0;
   const SpecClass *cls = res.target_class;
   spec_resolution_free(&res);
-  if (here) return som_strdup(path);
+  if (here)
+    return som_strdup(path);
   for (size_t i = 0; cls != NULL && i < cls->fields_len; i++) {
     const SpecField *f = &cls->fields[i];
     char *child = fmt("%s/%s", path, spec_reflection_field_segment(f));
@@ -1977,9 +2060,11 @@ static char *block_home(const SpecDocument *doc, const SpecReflection *refl,
     }
     char *home = dup_or_null(best);
     som_strlist_free(&contents);
-    if (home != NULL) return home;
+    if (home != NULL)
+      return home;
     home = first_content_slot(refl, path, 1);
-    if (home != NULL) return home;
+    if (home != NULL)
+      return home;
   }
   char *a = spec_parent_path(path);
   char *home = NULL;
@@ -1989,7 +2074,8 @@ static char *block_home(const SpecDocument *doc, const SpecReflection *refl,
       break;
     }
     home = first_content_slot(refl, a, 0);
-    if (home != NULL) break;
+    if (home != NULL)
+      break;
     char *parent = spec_parent_path(a);
     if (strcmp(parent, a) == 0) {
       free(parent);
@@ -2080,7 +2166,8 @@ static unsigned char *moved_flags(const SomStrList *order,
 
 /* Whether a paragraph opens a fenced code block. */
 static int opens_fence(const char *text) {
-  while (is_space_byte(*text)) text++;
+  while (is_space_byte(*text))
+    text++;
   return starts_with(text, "```") || starts_with(text, "~~~");
 }
 
@@ -2130,7 +2217,8 @@ static char *remap_path(const SomMap *moved, const char *p) {
 
 static size_t slashes(const char *s) {
   size_t n = 0;
-  for (; *s; s++) n += *s == '/';
+  for (; *s; s++)
+    n += *s == '/';
   return n;
 }
 
@@ -2146,7 +2234,8 @@ static void copy_item(const SpecDocument *src, const char *from,
   spec_document_list_paths(src, &all);
   som_strlist_init(&lists);
   for (size_t i = 0; i < all.len; i++) {
-    if (under(all.items[i], from)) som_strlist_push_copy(&lists, all.items[i]);
+    if (under(all.items[i], from))
+      som_strlist_push_copy(&lists, all.items[i]);
   }
   som_strlist_free(&all);
   /* By depth, stably. */
@@ -2167,7 +2256,8 @@ static void copy_item(const SpecDocument *src, const char *from,
       char *target = remap_path(&moved, lists.items[l]);
       char *item = spec_document_add_list_item_with_section_id(
           dst, target, canonical_id(&canonical, items->items[k]), NULL);
-      if (item != NULL) som_map_set(&moved, items->items[k], item);
+      if (item != NULL)
+        som_map_set(&moved, items->items[k], item);
       free(item);
       free(target);
     }
@@ -2177,7 +2267,8 @@ static void copy_item(const SpecDocument *src, const char *from,
   SomStrList paths;
   spec_document_content_paths(src, &paths);
   for (size_t i = 0; i < paths.len; i++) {
-    if (!under(paths.items[i], from)) continue;
+    if (!under(paths.items[i], from))
+      continue;
     const char *value = spec_document_content(src, paths.items[i]);
     char *target = remap_path(&moved, paths.items[i]);
     char *text = is_text_value(refl, paths.items[i], NULL)
@@ -2190,7 +2281,8 @@ static void copy_item(const SpecDocument *src, const char *from,
   som_strlist_free(&paths);
   spec_document_form_paths(src, &paths);
   for (size_t i = 0; i < paths.len; i++) {
-    if (!under(paths.items[i], from)) continue;
+    if (!under(paths.items[i], from))
+      continue;
     SomStrList fields;
     spec_document_form_field_names(src, paths.items[i], &fields);
     char *target = remap_path(&moved, paths.items[i]);
@@ -2209,7 +2301,8 @@ static void copy_item(const SpecDocument *src, const char *from,
   som_strlist_free(&paths);
   spec_document_headline_paths(src, &paths);
   for (size_t i = 0; i < paths.len; i++) {
-    if (!under(paths.items[i], from)) continue;
+    if (!under(paths.items[i], from))
+      continue;
     char *target = remap_path(&moved, paths.items[i]);
     spec_document_set_headline(dst, target,
                                spec_document_headline(src, paths.items[i]));
@@ -2218,7 +2311,8 @@ static void copy_item(const SpecDocument *src, const char *from,
   som_strlist_free(&paths);
   spec_document_code_spec_paths(src, &paths);
   for (size_t i = 0; i < paths.len; i++) {
-    if (!under(paths.items[i], from)) continue;
+    if (!under(paths.items[i], from))
+      continue;
     char *target = remap_path(&moved, paths.items[i]);
     spec_document_set_code_spec(dst, target,
                                 spec_document_code_spec(src, paths.items[i]));
@@ -2227,7 +2321,8 @@ static void copy_item(const SpecDocument *src, const char *from,
   som_strlist_free(&paths);
   spec_document_units_paths(src, &paths);
   for (size_t i = 0; i < paths.len; i++) {
-    if (!under(paths.items[i], from)) continue;
+    if (!under(paths.items[i], from))
+      continue;
     char *target = remap_path(&moved, paths.items[i]);
     spec_document_set_units(dst, target,
                             spec_document_units(src, paths.items[i]));
@@ -2246,21 +2341,23 @@ static char *item_signature(const SpecDocument *doc, const char *item) {
   SomBuf b;
   som_buf_init(&b);
 #define REL(p) (strncmp((p), item, il) == 0 ? (p) + il : (p))
-#define ADD(s)              \
-  do {                      \
-    push_json_str(&b, (s)); \
-    som_buf_putc(&b, ',');  \
+#define ADD(s)                                                                 \
+  do {                                                                         \
+    push_json_str(&b, (s));                                                    \
+    som_buf_putc(&b, ',');                                                     \
   } while (0)
   for (size_t i = 0; i < json.content.len; i++) {
     const char *k = json.content.entries[i].key;
-    if (!under(k, item)) continue;
+    if (!under(k, item))
+      continue;
     som_buf_putc(&b, 'c');
     ADD(REL(k));
     ADD(json.content.entries[i].val);
   }
   for (size_t i = 0; i < json.forms_len; i++) {
     const char *k = json.forms[i].key;
-    if (!under(k, item)) continue;
+    if (!under(k, item))
+      continue;
     som_buf_putc(&b, 'f');
     ADD(REL(k));
     for (size_t f = 0; f < json.forms[i].fields.len; f++) {
@@ -2270,18 +2367,21 @@ static char *item_signature(const SpecDocument *doc, const char *item) {
   }
   for (size_t i = 0; i < json.headlines.len; i++) {
     const char *k = json.headlines.entries[i].key;
-    if (!under(k, item)) continue;
+    if (!under(k, item))
+      continue;
     som_buf_putc(&b, 'h');
     ADD(REL(k));
     ADD(json.headlines.entries[i].val);
   }
   for (size_t i = 0; i < json.lists_len; i++) {
     const DocListEntry *e = &json.lists[i];
-    if (!under(e->key, item)) continue;
+    if (!under(e->key, item))
+      continue;
     som_buf_putc(&b, 'l');
     ADD(REL(e->key));
     som_buf_puti(&b, e->seq);
-    for (size_t k = 0; k < e->items.len; k++) ADD(REL(e->items.items[k]));
+    for (size_t k = 0; k < e->items.len; k++)
+      ADD(REL(e->items.items[k]));
     for (size_t k = 0; k < e->ids.len; k++) {
       ADD(REL(e->ids.entries[k].key));
       ADD(e->ids.entries[k].val);
@@ -2391,7 +2491,8 @@ static void som_value_texts(const SpecDocument *doc, SomStrList *out) {
 /* Whether `node` lies under one of the `added` items. */
 static int under_added(const char *node, const SomStrList *added) {
   for (size_t i = 0; i < added->len; i++) {
-    if (under(node, added->items[i])) return 1;
+    if (under(node, added->items[i]))
+      return 1;
   }
   return 0;
 }
@@ -2430,16 +2531,21 @@ static void headline_changes(const SpecDocument *base,
   cmp_sort(&nodes);
   for (size_t k = 0; k < nodes.len; k++) {
     const char *node = nodes.items[k];
-    if (under_added(node, added)) continue;
+    if (under_added(node, added))
+      continue;
     char *base_path = canonical_path_of(base_canon, node);
-    if (base_path == NULL) continue;
+    if (base_path == NULL)
+      continue;
     const char *was = spec_document_headline(base, base_path);
-    if (was == NULL) was = "";
+    if (was == NULL)
+      was = "";
     for (size_t i = 0; i < n; i++) {
       char *path = canonical_path_of(&copy_canon[i], node);
-      if (path == NULL) continue;
+      if (path == NULL)
+        continue;
       const char *now = spec_document_headline(copies[i].document, path);
-      if (now == NULL) now = "";
+      if (now == NULL)
+        now = "";
       if (strcmp(now, was) != 0) {
         add_structural(structural, node, "Headline changed", was, now,
                        copies[i].member.member_id);
@@ -2508,12 +2614,16 @@ static void merge_structure(SpecDocument *merged, const SpecDocument *base,
     char *x = lists.items[i];
     size_t j = i;
     size_t hx = 0;
-    for (const char *s = x; *s; s++) hx += *s == '#';
+    for (const char *s = x; *s; s++)
+      hx += *s == '#';
     for (;;) {
-      if (j == 0) break;
+      if (j == 0)
+        break;
       size_t hy = 0;
-      for (const char *s = lists.items[j - 1]; *s; s++) hy += *s == '#';
-      if (hy <= hx) break;
+      for (const char *s = lists.items[j - 1]; *s; s++)
+        hy += *s == '#';
+      if (hy <= hx)
+        break;
       lists.items[j] = lists.items[j - 1];
       j--;
     }
@@ -2521,27 +2631,32 @@ static void merge_structure(SpecDocument *merged, const SpecDocument *base,
   }
   for (size_t li = 0; li < lists.len; li++) {
     const char *list = lists.items[li];
-    if (under_added(list, added)) continue;
+    if (under_added(list, added))
+      continue;
     char *base_path = canonical_path_of(&base_canon, list);
-    if (base_path == NULL) continue;
+    if (base_path == NULL)
+      continue;
     SomStrList base_ids;
     canonical_item_ids(&base_canon, base_path, &base_ids);
     Addition *groups = NULL;
     size_t groups_len = 0, groups_cap = 0;
     for (size_t i = 0; i < n; i++) {
       char *copy_path = canonical_path_of(&copy_canon[i], list);
-      if (copy_path == NULL) continue;
+      if (copy_path == NULL)
+        continue;
       const SomStrList *items =
           spec_document_list_items(copies[i].document, copy_path);
       SomStrList ids;
       canonical_item_ids(&copy_canon[i], copy_path, &ids);
       const char *member = copies[i].member.member_id;
       for (size_t k = 0; k < ids.len; k++) {
-        if (som_strlist_contains(&base_ids, ids.items[k])) continue;
+        if (som_strlist_contains(&base_ids, ids.items[k]))
+          continue;
         char *signature = item_signature(copies[i].document, items->items[k]);
         Addition *g = NULL;
         for (size_t x = 0; x < groups_len && g == NULL; x++) {
-          if (strcmp(groups[x].id, ids.items[k]) == 0) g = &groups[x];
+          if (strcmp(groups[x].id, ids.items[k]) == 0)
+            g = &groups[x];
         }
         if (g == NULL) {
           Addition a;
@@ -2565,7 +2680,8 @@ static void merge_structure(SpecDocument *merged, const SpecDocument *base,
         free(signature);
       }
       for (size_t k = 0; k < base_ids.len; k++) {
-        if (som_strlist_contains(&ids, base_ids.items[k])) continue;
+        if (som_strlist_contains(&ids, base_ids.items[k]))
+          continue;
         char *node = fmt("%s#%s", list, base_ids.items[k]);
         add_structural(&structural, node, "Item removed", "kept", "removed",
                        member);
@@ -2584,7 +2700,8 @@ static void merge_structure(SpecDocument *merged, const SpecDocument *base,
       }
       unsigned char *moved = moved_flags(&kept_order, &kept_ids);
       for (size_t k = 0; k < kept_ids.len; k++) {
-        if (!moved[k]) continue;
+        if (!moved[k])
+          continue;
         const char *id = kept_ids.items[k];
         char *node = fmt("%s#%s", list, id);
         char *was = fmt("position %lld", index_of(&base_ids, id) + 1);
@@ -2682,7 +2799,8 @@ static void merge_structure(SpecDocument *merged, const SpecDocument *base,
   som_strlist_free(&addition_nodes);
   structurals_free(&structural);
   som_strlist_free(&lists);
-  for (size_t i = 0; i < n; i++) canonical_free(&copy_canon[i]);
+  for (size_t i = 0; i < n; i++)
+    canonical_free(&copy_canon[i]);
   free(copy_canon);
   canonical_free(&base_canon);
 }
@@ -2695,9 +2813,11 @@ typedef struct {
 } ValueNode;
 
 static int value_node_cmp(const ValueNode *a, const ValueNode *b) {
-  if (a->is_field != b->is_field) return a->is_field - b->is_field;
+  if (a->is_field != b->is_field)
+    return a->is_field - b->is_field;
   int c = strcmp(a->node, b->node);
-  if (c != 0) return c;
+  if (c != 0)
+    return c;
   return strcmp(a->field ? a->field : "", b->field ? b->field : "");
 }
 
@@ -2768,9 +2888,11 @@ static void som_values(const SpecDocument *merged, const SpecDocument *base,
   size_t len = 0, cap = 0;
   for (size_t k = 0; k < nodes.len; k++) {
     const ValueNode *nd = &nodes.items[k];
-    if (under_added(nd->node, added)) continue;
+    if (under_added(nd->node, added))
+      continue;
     char *base_path = canonical_path_of(&base_canon, nd->node);
-    if (base_path == NULL) continue;
+    if (base_path == NULL)
+      continue;
     MergeValue v;
     memset(&v, 0, sizeof(v));
     v.path = canonical_path_of(&merged_canon, nd->node);
@@ -2790,7 +2912,8 @@ static void som_values(const SpecDocument *merged, const SpecDocument *base,
       v.conflict_home = content_key(v.path);
     } else if (!text) {
       char *home = block_home(merged, refl, v.path, 0);
-      if (home != NULL) v.conflict_home = content_key(home);
+      if (home != NULL)
+        v.conflict_home = content_key(home);
       free(home);
     }
     free(base_path);
@@ -2803,9 +2926,12 @@ static void som_values(const SpecDocument *merged, const SpecDocument *base,
     while (j > 0) {
       const MergeValue *y = &values[j - 1];
       int c = (y->field != NULL) - (x.field != NULL);
-      if (c == 0) c = strcmp(y->path, x.path);
-      if (c == 0) c = strcmp(y->field ? y->field : "", x.field ? x.field : "");
-      if (c <= 0) break;
+      if (c == 0)
+        c = strcmp(y->path, x.path);
+      if (c == 0)
+        c = strcmp(y->field ? y->field : "", x.field ? x.field : "");
+      if (c <= 0)
+        break;
       values[j] = values[j - 1];
       j--;
     }
@@ -2816,7 +2942,8 @@ static void som_values(const SpecDocument *merged, const SpecDocument *base,
     free(nodes.items[k].field);
   }
   free(nodes.items);
-  for (size_t i = 0; i < n; i++) canonical_free(&copy_canon[i]);
+  for (size_t i = 0; i < n; i++)
+    canonical_free(&copy_canon[i]);
   free(copy_canon);
   canonical_free(&merged_canon);
   canonical_free(&base_canon);
@@ -2837,9 +2964,11 @@ static const SpecField *class_field(const SpecClass *cls, const char *name,
 #define DOCUMENT_HEADER "DocumentHeader"
 
 static int all_digits_n(const char *s, size_t n) {
-  if (n == 0) return 0;
+  if (n == 0)
+    return 0;
   for (size_t i = 0; i < n; i++) {
-    if (s[i] < '0' || s[i] > '9') return 0;
+    if (s[i] < '0' || s[i] > '9')
+      return 0;
   }
   return 1;
 }
@@ -2909,7 +3038,8 @@ static void add_reviewer_record(SpecDocument *doc, const SpecModel *model,
                                  member->display_name);
     spec_document_set_form_field(doc, path, "role",
                                  member->role ? member->role : "");
-    if (guest) spec_document_set_form_field(doc, path, "guest", "true");
+    if (guest)
+      spec_document_set_form_field(doc, path, "guest", "true");
     free(path);
   }
   free(item);
@@ -2928,7 +3058,8 @@ static int add_revision_entry(SpecDocument *merged, const char *root,
   const SpecRoot *root_spec = spec_reflection_root_for_segment(refl, root);
   const SpecClass *root_class =
       root_spec == NULL ? NULL : spec_model_class_named(model, root_spec->type);
-  if (root_class == NULL) return 1;
+  if (root_class == NULL)
+    return 1;
   const SpecField *history = NULL, *header = NULL;
   for (size_t i = 0; i < root_class->fields_len; i++) {
     const SpecField *f = &root_class->fields[i];
@@ -2942,7 +3073,8 @@ static int add_revision_entry(SpecDocument *merged, const char *root,
       header = f;
     }
   }
-  if (history == NULL) return 1;
+  if (history == NULL)
+    return 1;
   long long month, day;
   if (!month_day(options->date, &month, &day)) {
     set_error(err, fmt("options.date \"%s\" is not an ISO 8601 date",
@@ -2977,7 +3109,8 @@ static int add_revision_entry(SpecDocument *merged, const char *root,
   const char *names[2] = {"reviewTeam", "reviewers"};
   for (int r = 0; r < 2; r++) {
     const SpecField *rl = class_field(entry, names[r], SPEC_FIELD_KIND_LIST);
-    if (rl == NULL) continue;
+    if (rl == NULL)
+      continue;
     const SpecReviewMember *members = r == 0 ? options->team : copies;
     size_t count = r == 0 ? options->team_len : n;
     char *path = fmt("%s/%s", item, spec_reflection_field_segment(rl));
@@ -3028,12 +3161,14 @@ int spec_review_merge_documents(
   spec_document_init(merged);
   spec_review_merge_report_init(report);
   SpecReflection refl = spec_reflection_make(model);
-  if (!check_structure(base, "the base", &refl, err)) return 0;
+  if (!check_structure(base, "the base", &refl, err))
+    return 0;
   for (size_t i = 0; i < copies_len; i++) {
     char *what = fmt("the copy of %s", copies[i].member.member_id);
     int ok = check_structure(copies[i].document, what, &refl, err);
     free(what);
-    if (!ok) return 0;
+    if (!ok)
+      return 0;
   }
   SomStrList base_values;
   som_value_texts(base, &base_values);
@@ -3084,11 +3219,13 @@ int spec_review_merge_documents(
   free(home_path);
   free(root);
   som_strlist_free(&keys);
-  for (size_t k = 0; k < values_len; k++) merge_value_free(&values[k]);
+  for (size_t k = 0; k < values_len; k++)
+    merge_value_free(&values[k]);
   free(values);
   som_strlist_free(&added);
   ctx_free(&ctx);
-  for (size_t i = 0; i < copies_len; i++) som_strlist_free(&copy_values[i]);
+  for (size_t i = 0; i < copies_len; i++)
+    som_strlist_free(&copy_values[i]);
   free(copy_values);
   free(members);
   som_strlist_free(&base_values);

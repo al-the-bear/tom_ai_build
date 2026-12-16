@@ -10,22 +10,23 @@
 #include "spec_paths.h"
 #include "spec_reflection.h"
 
-/* ---- rows ------------------------------------------------------------------ */
+/* ---- rows ------------------------------------------------------------------
+ */
 
 const char *spec_impact_row_kind_name(SpecImpactRowKind kind) {
   switch (kind) {
-    case SPEC_IMPACT_ROW_ROOT:
-      return "root";
-    case SPEC_IMPACT_ROW_COMPLEX:
-      return "complex";
-    case SPEC_IMPACT_ROW_SECTION:
-      return "section";
-    case SPEC_IMPACT_ROW_LIST:
-      return "list";
-    case SPEC_IMPACT_ROW_ITEM:
-      return "item";
-    case SPEC_IMPACT_ROW_TEMPLATE:
-      return "template";
+  case SPEC_IMPACT_ROW_ROOT:
+    return "root";
+  case SPEC_IMPACT_ROW_COMPLEX:
+    return "complex";
+  case SPEC_IMPACT_ROW_SECTION:
+    return "section";
+  case SPEC_IMPACT_ROW_LIST:
+    return "list";
+  case SPEC_IMPACT_ROW_ITEM:
+    return "item";
+  case SPEC_IMPACT_ROW_TEMPLATE:
+    return "template";
   }
   return "";
 }
@@ -59,7 +60,8 @@ void spec_impact_walk_free(SpecImpactWalk *w) {
   w->roots_len = 0;
 }
 
-/* ---- the walker ------------------------------------------------------------ */
+/* ---- the walker ------------------------------------------------------------
+ */
 
 typedef struct {
   const SpecModel *model;
@@ -115,14 +117,14 @@ static void walker_init(ImpactWalker *w, const SpecModel *model,
 }
 
 static void push_row(ImpactWalker *w, SpecImpactRowKind kind, const char *path,
-                     const char *chain, const char *class_name,
-                     long long depth, int has_items, long long items,
+                     const char *chain, const char *class_name, long long depth,
+                     int has_items, long long items,
                      const CodeSpecsRouting *routing) {
   SpecImpactRootWalk *o = w->out;
   if (o->rows_len == o->rows_cap) {
     o->rows_cap = o->rows_cap ? o->rows_cap * 2 : 16;
-    o->rows = (SpecImpactRow *)realloc(o->rows,
-                                       o->rows_cap * sizeof(SpecImpactRow));
+    o->rows =
+        (SpecImpactRow *)realloc(o->rows, o->rows_cap * sizeof(SpecImpactRow));
   }
   int template_path = strchr(path, '*') != NULL;
   SpecImpactRow *r = &o->rows[o->rows_len++];
@@ -158,8 +160,8 @@ static void class_node(ImpactWalker *w, SpecImpactRowKind kind,
 
 static void list_node(ImpactWalker *w, const SpecClass *owner,
                       const SpecField *field, const char *path,
-                      const char *chain, long long depth,
-                      SomStrList *ancestors, const CodeSpecsRouting *process) {
+                      const char *chain, long long depth, SomStrList *ancestors,
+                      const CodeSpecsRouting *process) {
   int template_path = strchr(path, '*') != NULL;
   const SomStrList *stored =
       template_path ? NULL : spec_document_list_items(w->doc, path);
@@ -249,8 +251,7 @@ static void class_node(ImpactWalker *w, SpecImpactRowKind kind,
                    strcmp(field->kind, SPEC_FIELD_KIND_COMPLEX) == 0
                        ? SPEC_IMPACT_ROW_COMPLEX
                        : SPEC_IMPACT_ROW_SECTION,
-                   field_path, field_chain, child, depth + 1, ancestors,
-                   below);
+                   field_path, field_chain, child, depth + 1, ancestors, below);
         som_strlist_remove_at(ancestors, ancestors->len - 1);
       }
     } else if (strcmp(field->kind, SPEC_FIELD_KIND_LIST) == 0) {
@@ -338,7 +339,8 @@ int spec_impact_walk(const SpecModel *model, const char *const *types,
   return 1;
 }
 
-/* ---- JSON ------------------------------------------------------------------ */
+/* ---- JSON ------------------------------------------------------------------
+ */
 
 static void json_str(SomBuf *b, const char *s) {
   char *q = som_json_encode_str(s);
@@ -357,7 +359,9 @@ static void json_strlist(SomBuf *b, const SomStrList *l) {
   som_buf_putc(b, ']');
 }
 
-static void json_bool(SomBuf *b, int v) { som_buf_puts(b, v ? "true" : "false"); }
+static void json_bool(SomBuf *b, int v) {
+  som_buf_puts(b, v ? "true" : "false");
+}
 
 char *spec_impact_walk_to_json(const SpecImpactWalk *w) {
   SomBuf b;
@@ -416,7 +420,8 @@ char *spec_impact_walk_to_json(const SpecImpactWalk *w) {
   return out;
 }
 
-/* ---- folders --------------------------------------------------------------- */
+/* ---- folders ---------------------------------------------------------------
+ */
 
 void spec_impact_folder_list_init(SpecImpactFolderList *l) {
   l->items = NULL;
@@ -465,7 +470,8 @@ static int any_present(const SpecImpactFolderList *l) {
   return 0;
 }
 
-/* ---- the listing's patterns, matched by hand ------------------------------ */
+/* ---- the listing's patterns, matched by hand ------------------------------
+ */
 
 /* A listing entry as `/`-separated and without a leading `./`. Owned. */
 static char *normalise_entry(const char *p) {
@@ -542,7 +548,8 @@ static void sort_strlist(SomStrList *l) {
   }
 }
 
-/* ---- the level ------------------------------------------------------------- */
+/* ---- the level -------------------------------------------------------------
+ */
 
 void spec_impact_level_free(SpecImpactLevel *l) {
   if (l == NULL) {
@@ -749,7 +756,8 @@ void spec_impact_document_files(const SomStrList *listing, SomStrList *out) {
   sort_strlist(out);
 }
 
-/* ---- the Markdown table ---------------------------------------------------- */
+/* ---- the Markdown table ----------------------------------------------------
+ */
 
 /* `text` with every `|` escaped as `\|`. */
 static void cell(SomBuf *b, const char *text) {
@@ -920,9 +928,8 @@ char *spec_impact_walk_markdown(const SpecImpactWalk *walk,
     md_phases(&b, level->phases_reached, level->phases_reached_len);
     som_buf_puts(&b, "; left out by a change: ");
     md_phases(&b, level->phases_left_out, level->phases_left_out_len);
-    som_buf_puts(&b,
-                 " (Phases 7\xE2\x80\x93"
-                 "8 are not visible on disk)\n\n");
+    som_buf_puts(&b, " (Phases 7\xE2\x80\x93"
+                     "8 are not visible on disk)\n\n");
   }
   /* The TS joins its lines with "\n": the output ends without the final
    * newline of the last (empty) line. */

@@ -37,7 +37,7 @@ using YamlPtr = std::shared_ptr<YamlValue>;
 using YamlRef = std::shared_ptr<const YamlValue>;
 
 class YamlValue {
- public:
+public:
   YamlType type;
   // Map entries kept in insertion order (vector of pairs, mirroring the
   // Go/Rust YamlMap): the hierarchical codec relies on source order.
@@ -89,6 +89,6 @@ std::optional<long long> yamlAsInt(const YamlRef& v);
  * or "" for non-scalars. */
 std::string yamlScalarString(const YamlRef& v);
 
-}  // namespace som
+} // namespace som
 
-#endif  // YAML_HPP
+#endif // YAML_HPP

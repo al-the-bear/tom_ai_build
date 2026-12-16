@@ -16,7 +16,8 @@ static int g_failures = 0;
 
 static void check(const char *name, int cond, const char *detail) {
   ++g_checks;
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   if (detail != NULL && detail[0] != '\0')
     fprintf(stderr, "FAIL %s: %s\n", name, detail);
@@ -98,8 +99,8 @@ static void test_order_key(void) {
   check_key(&o, "DEMO/nope", NULL, 0);
   check_key(&o, "DEMO", NULL, 0);
   check_key(&o, "NOPE/x", NULL, 0);
-  check(
-      "fallback", fb == 1073741824LL, "SPEC_SERIALIZATION_UNORDERED_FALLBACK");
+  check("fallback", fb == 1073741824LL,
+        "SPEC_SERIALIZATION_UNORDERED_FALLBACK");
   spec_model_free(m);
 }
 
@@ -142,8 +143,8 @@ static void test_yaml_and_markdown_helpers(void) {
   check_str("code_spec_of",
             spec_markdown_code_spec_of("sectionId=\"X\" codeSpec=\" a,b \""),
             "a,b");
-  check_str("code_spec_of absent", spec_markdown_code_spec_of("sectionId=\"X\""),
-            "");
+  check_str("code_spec_of absent",
+            spec_markdown_code_spec_of("sectionId=\"X\""), "");
   check_str("units_of", spec_markdown_units_of("units='server,web'"),
             "server,web");
   check_str("units_of inside a codeSpec value",
@@ -173,23 +174,26 @@ static void test_all_sections(void) {
 }
 
 static void test_reflection(void) {
-  char *json = read_file(SIBLINGS "/tom_som_conformance/corpus/model.meta.json");
+  char *json =
+      read_file(SIBLINGS "/tom_som_conformance/corpus/model.meta.json");
   SpecModel *m = model_from(json);
   free(json);
   SpecReflection r = spec_reflection_make(m);
   size_t n = 0;
 
   const SpecRoot *roots = spec_reflection_roots(&r, &n);
-  check("roots", n == 2 && strcmp(roots[0].type, "Demo") == 0 &&
-                     strcmp(roots[1].type, "Sidecar") == 0,
+  check("roots",
+        n == 2 && strcmp(roots[0].type, "Demo") == 0 &&
+            strcmp(roots[1].type, "Sidecar") == 0,
         "Demo, Sidecar");
 
   /* The model's order, not sorted: Demo, Registry, ..., Meta, RegistryRef. */
   const SpecClass *const *classes = spec_reflection_classes(&r, &n);
-  check("classes", n == 20 && strcmp(classes[0]->name, "Demo") == 0 &&
-                       strcmp(classes[1]->name, "Registry") == 0 &&
-                       strcmp(classes[9]->name, "Sidecar") == 0 &&
-                       strcmp(classes[n - 1]->name, "RegistryRef") == 0,
+  check("classes",
+        n == 20 && strcmp(classes[0]->name, "Demo") == 0 &&
+            strcmp(classes[1]->name, "Registry") == 0 &&
+            strcmp(classes[9]->name, "Sidecar") == 0 &&
+            strcmp(classes[n - 1]->name, "RegistryRef") == 0,
         "20 classes in the model's order");
 
   check("class_named", spec_reflection_class_named(&r, "Demo") != NULL, "");
@@ -197,10 +201,10 @@ static void test_reflection(void) {
         "");
   check("class_named NULL", spec_reflection_class_named(&r, NULL) == NULL, "");
 
-  const char *want_fields[] = {"title",    "summary",  "priority", "count",
-                               "ratio",    "score",    "details",  "items",
-                               "refs",     "cards",    "meta",     "control",
-                               "notes",    "mixed",    "registry", "deliverables"};
+  const char *want_fields[] = {"title", "summary", "priority", "count",
+                               "ratio", "score",   "details",  "items",
+                               "refs",  "cards",   "meta",     "control",
+                               "notes", "mixed",   "registry", "deliverables"};
   const SpecField *fields = spec_reflection_fields_of(&r, "Demo", &n);
   int ok = n == 16 && fields != NULL;
   for (size_t i = 0; ok && i < n; i++) {

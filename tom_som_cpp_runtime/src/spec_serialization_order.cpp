@@ -15,7 +15,8 @@ long long orderOf(const SpecField& field) {
                                      : kSpecSerializationUnorderedFallback;
 }
 
-/* Returns the field of `cls` whose section segment equals `segment`, or null. */
+/* Returns the field of `cls` whose section segment equals `segment`, or null.
+ */
 const SpecField* matchField(const SpecClass& cls, const std::string& segment) {
   for (const SpecField& f : cls.fields) {
     if (SpecReflection::fieldSegment(f) == segment) {
@@ -29,7 +30,8 @@ const SpecField* matchField(const SpecClass& cls, const std::string& segment) {
  * `@SerializationOrder` or the fallback), plus a trailing entry for a list
  * item's numeric sequence. A path that does not resolve yields an empty tuple
  * (so it sorts by its string form only). */
-std::vector<long long> orderKeyOf(const SpecModel& model, const std::string& path) {
+std::vector<long long> orderKeyOf(const SpecModel& model,
+                                  const std::string& path) {
   std::vector<long long> key;
 
   std::vector<std::string> segs = specPathSegments(path);
@@ -60,7 +62,7 @@ std::vector<long long> orderKeyOf(const SpecModel& model, const std::string& pat
         i++;
         continue;
       }
-      break;  // list container / leaf / form terminates the descent
+      break; // list container / leaf / form terminates the descent
     }
 
     /* A list item segment: `<base>-<seq>`. */
@@ -80,7 +82,7 @@ std::vector<long long> orderKeyOf(const SpecModel& model, const std::string& pat
       i++;
       continue;
     }
-    break;  // scalar list item is a leaf
+    break; // scalar list item is a leaf
   }
 
   return key;
@@ -106,10 +108,10 @@ bool pathKeyLess(const PathKey& a, const PathKey& b) {
   return a.path < b.path;
 }
 
-}  // namespace
+} // namespace
 
-std::vector<long long> SpecSerializationOrder::orderKey(
-    const std::string& path) const {
+std::vector<long long>
+SpecSerializationOrder::orderKey(const std::string& path) const {
   return orderKeyOf(*model_, path);
 }
 
@@ -175,4 +177,4 @@ std::vector<std::string> SpecSerializationOrder::orderFormFields(
   return out;
 }
 
-}  // namespace som
+} // namespace som

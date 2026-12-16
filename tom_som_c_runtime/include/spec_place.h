@@ -78,7 +78,8 @@ typedef struct {
 void spec_place_error_init(SpecPlaceError *e);
 void spec_place_error_free(SpecPlaceError *e);
 
-/* ---- SpecPlace -------------------------------------------------------------- */
+/* ---- SpecPlace --------------------------------------------------------------
+ */
 
 /* A place as written: `./` scope, `/` segments, section id and slot. */
 typedef struct {
@@ -138,22 +139,23 @@ int spec_place_resolve(const SpecPlace *place, const SpecReflection *refl,
                        const char *anchor, SpecPlaceResolution *out,
                        SpecPlaceError *err);
 
-/* ---- SpecPlaceFilter -------------------------------------------------------- */
+/* ---- SpecPlaceFilter --------------------------------------------------------
+ */
 
 /* An entry filter: `<SECTIONID>`, `./<SECTIONID>` or
  * `<SECTIONID>.<field>=<value>[|<value>...]`, optionally `./`-scoped; a
  * `countOf` target may also be `../`-scoped
- * (`spec_place_filter_try_parse_count`). It selects the entries (list elements of the class with that section id) one
- * of whose own forms holds one of `values` in `field`; without a field every
- * entry. */
+ * (`spec_place_filter_try_parse_count`). It selects the entries (list elements
+ * of the class with that section id) one of whose own forms holds one of
+ * `values` in `field`; without a field every entry. */
 typedef struct {
-  char *text;       /* the text it was parsed from */
-  int scoped;       /* written `./...` */
-  int parent;       /* written `../...` (a `countOf` target only): the entries
-                       beneath the parent of the section holding the form — a
-                       summary section beside the list it counts */
-  char *section_id; /* the section id of the entries */
-  char *field;      /* the form field compared, NULL for every entry */
+  char *text;        /* the text it was parsed from */
+  int scoped;        /* written `./...` */
+  int parent;        /* written `../...` (a `countOf` target only): the entries
+                        beneath the parent of the section holding the form — a
+                        summary section beside the list it counts */
+  char *section_id;  /* the section id of the entries */
+  char *field;       /* the form field compared, NULL for every entry */
   SomStrList values; /* the values accepted, in written order */
 } SpecPlaceFilter;
 
@@ -192,11 +194,11 @@ char *spec_place_filter_to_json(const SpecPlaceFilter *f);
 
 /* A `@SameAs` copy at one position of a document root, with its holder. */
 typedef struct {
-  char *root;            /* the root type the positions are in */
+  char *root;             /* the root type the positions are in */
   const char *class_name; /* the class both positions hold (borrowed) */
-  char *copy_path;       /* the copy's document path (items `<list>-*`) */
+  char *copy_path;        /* the copy's document path (items `<list>-*`) */
   SomStrList copy_section_ids;
-  char *holder_path;     /* NULL when `problem` is set */
+  char *holder_path; /* NULL when `problem` is set */
   SomStrList holder_section_ids;
   /* Why no single holder was found: `unresolved` or `ambiguous` (static);
    * NULL when `holder_path` is set. */

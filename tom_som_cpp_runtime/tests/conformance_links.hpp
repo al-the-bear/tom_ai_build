@@ -12,7 +12,8 @@
  * Uses the helpers of conformance.cpp (Checker, read_json, json_canon,
  * json_text_canon, byte_diff, doc_from_state, g_corpus_dir). */
 
-/* ---- typed reads (the `typedRead` op) ------------------------------------- */
+/* ---- typed reads (the `typedRead` op) -------------------------------------
+ */
 
 /* The typed reading of the value at `path` / `field`: an enum by its name,
  * `int`, `double`, `num` and `bool` as numbers and booleans, null when the
@@ -28,7 +29,8 @@ static std::string lk_typed_read(const som::SpecModel& model,
   const som::FormFieldSpec* spec = nullptr;
   if (field != nullptr && res && res->field != nullptr) {
     for (const som::FormFieldSpec& ff : res->field->formFields) {
-      if (ff.name == *field) spec = &ff;
+      if (ff.name == *field)
+        spec = &ff;
     }
   }
   const std::string* raw =
@@ -64,15 +66,18 @@ static std::string lk_typed_read(const som::SpecModel& model,
     const std::optional<bool> v = som::somParseBool(text);
     return v ? (*v ? "true" : "false") : "null";
   }
-  if (raw == nullptr) return "null";
+  if (raw == nullptr)
+    return "null";
   return som::jsonEncodeStr(som::somTypedReading(*raw));
 }
 
 /* The findings as `[{path, code}]`. JSON text. */
-static std::string lk_finding_pairs(const std::vector<som::SpecValidationError>& errs) {
+static std::string
+lk_finding_pairs(const std::vector<som::SpecValidationError>& errs) {
   std::string b = "[";
   for (std::size_t i = 0; i < errs.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += "{\"path\":" + som::jsonEncodeStr(errs[i].path) +
          ",\"code\":" + som::jsonEncodeStr(errs[i].code) + "}";
   }
@@ -101,8 +106,10 @@ static std::string lk_read_back(const som::SpecModel& model) {
   bool first = true;
   for (const som::SpecClass* cls : classes) {
     const std::optional<som::SpecSync> sync = cls->syncedWith();
-    if (!sync) continue;
-    if (!first) b += ",";
+    if (!sync)
+      continue;
+    if (!first)
+      b += ",";
     first = false;
     b += "{\"class\":" + som::jsonEncodeStr(cls->name) +
          ",\"syncedWith\":" + sync->toJson() + "}";
@@ -116,23 +123,30 @@ static std::string lk_read_back(const som::SpecModel& model) {
       const auto derived = f.derivedFrom();
       const auto extracts = f.extractsLinks();
       const auto sameAs = f.sameAs();
-      if (!sync && !summary && !derived && extracts.empty() && !sameAs) continue;
-      if (!first) b += ",";
+      if (!sync && !summary && !derived && extracts.empty() && !sameAs)
+        continue;
+      if (!first)
+        b += ",";
       first = false;
       b += "{\"class\":" + som::jsonEncodeStr(cls->name) +
            ",\"field\":" + som::jsonEncodeStr(f.name);
-      if (sync) b += ",\"syncedWith\":" + sync->toJson();
-      if (summary) b += ",\"summaryOf\":" + summary->toJson();
-      if (derived) b += ",\"derivedFrom\":" + derived->toJson();
+      if (sync)
+        b += ",\"syncedWith\":" + sync->toJson();
+      if (summary)
+        b += ",\"summaryOf\":" + summary->toJson();
+      if (derived)
+        b += ",\"derivedFrom\":" + derived->toJson();
       if (!extracts.empty()) {
         b += ",\"extractsLinks\":[";
         for (std::size_t e = 0; e < extracts.size(); e++) {
-          if (e > 0) b += ",";
+          if (e > 0)
+            b += ",";
           b += extracts[e].toJson();
         }
         b += "]";
       }
-      if (sameAs) b += ",\"sameAs\":" + sameAs->toJson();
+      if (sameAs)
+        b += ",\"sameAs\":" + sameAs->toJson();
       b += "}";
     }
   }
@@ -141,15 +155,20 @@ static std::string lk_read_back(const som::SpecModel& model) {
   for (const som::SpecClass* cls : classes) {
     for (const som::SpecField& f : cls->fields) {
       for (const som::FormFieldSpec& ff : f.formFields) {
-        if (!ff.derivedFrom && !ff.inverseOf && !ff.summaryOf) continue;
-        if (!first) b += ",";
+        if (!ff.derivedFrom && !ff.inverseOf && !ff.summaryOf)
+          continue;
+        if (!first)
+          b += ",";
         first = false;
         b += "{\"class\":" + som::jsonEncodeStr(cls->name) +
              ",\"field\":" + som::jsonEncodeStr(f.name) +
              ",\"formField\":" + som::jsonEncodeStr(ff.name);
-        if (ff.derivedFrom) b += ",\"derivedFrom\":" + ff.derivedFrom->toJson();
-        if (ff.inverseOf) b += ",\"inverseOf\":" + ff.inverseOf->toJson();
-        if (ff.summaryOf) b += ",\"summaryOf\":" + ff.summaryOf->toJson();
+        if (ff.derivedFrom)
+          b += ",\"derivedFrom\":" + ff.derivedFrom->toJson();
+        if (ff.inverseOf)
+          b += ",\"inverseOf\":" + ff.inverseOf->toJson();
+        if (ff.summaryOf)
+          b += ",\"summaryOf\":" + ff.summaryOf->toJson();
         b += "}";
       }
     }
@@ -158,8 +177,10 @@ static std::string lk_read_back(const som::SpecModel& model) {
   first = true;
   const som::SpecReflection refl(model);
   for (const som::SpecRoot& root : model.roots) {
-    for (const som::SpecSameAsBinding& bind : som::specSameAsBindings(refl, root.type)) {
-      if (!first) b += ",";
+    for (const som::SpecSameAsBinding& bind :
+         som::specSameAsBindings(refl, root.type)) {
+      if (!first)
+        b += ",";
       first = false;
       b += bind.toJson();
     }
@@ -177,7 +198,8 @@ static bool lk_has(const som::JsonRef& e, const std::string& key,
                    const std::string& member) {
   som::JsonRef l = som::jsonGet(e, key);
   for (std::size_t i = 0; i < som::jsonArrayLen(l); i++) {
-    if (som::jsonGet(som::jsonArrayAt(l, i), member) != nullptr) return true;
+    if (som::jsonGet(som::jsonArrayAt(l, i), member) != nullptr)
+      return true;
   }
   return false;
 }
@@ -189,48 +211,60 @@ static std::optional<bool> lk_reader_intent(const std::string& token,
   auto anyRow = [&](const std::string& key, auto pred) {
     som::JsonRef l = som::jsonGet(e, key);
     for (std::size_t i = 0; i < som::jsonArrayLen(l); i++) {
-      if (pred(som::jsonArrayAt(l, i))) return true;
+      if (pred(som::jsonArrayAt(l, i)))
+        return true;
     }
     return false;
   };
-  if (token == "syncedWith") return lk_len(e, "classes") > 0;
+  if (token == "syncedWith")
+    return lk_len(e, "classes") > 0;
   if (token == "syncRelationWhere") {
     return anyRow("classes", [](const som::JsonRef& m) {
-      som::JsonRef rels = som::jsonGet(som::jsonGet(m, "syncedWith"), "relations");
+      som::JsonRef rels =
+          som::jsonGet(som::jsonGet(m, "syncedWith"), "relations");
       for (std::size_t k = 0; k < som::jsonArrayLen(rels); k++) {
-        if (som::jsonGet(som::jsonArrayAt(rels, k), "where") != nullptr) return true;
+        if (som::jsonGet(som::jsonArrayAt(rels, k), "where") != nullptr)
+          return true;
       }
       return false;
     });
   }
-  if (token == "summaryOf") return lk_has(e, "fields", "summaryOf");
+  if (token == "summaryOf")
+    return lk_has(e, "fields", "summaryOf");
   if (token == "summaryOfDocument") {
     return anyRow("fields", [](const som::JsonRef& m) {
       som::JsonRef s = som::jsonGet(m, "summaryOf");
       return s != nullptr && som::jsonGet(s, "document") != nullptr;
     });
   }
-  if (token == "derivedFrom") return lk_has(e, "fields", "derivedFrom");
+  if (token == "derivedFrom")
+    return lk_has(e, "fields", "derivedFrom");
   if (token == "extractsLinksRepeated") {
     return anyRow("fields", [](const som::JsonRef& m) {
       return lk_len(m, "extractsLinks") > 1;
     });
   }
-  if (token == "sameAs") return lk_has(e, "fields", "sameAs");
-  if (token == "formDerivedFrom") return lk_has(e, "formFields", "derivedFrom");
-  if (token == "formInverseOf") return lk_has(e, "formFields", "inverseOf");
+  if (token == "sameAs")
+    return lk_has(e, "fields", "sameAs");
+  if (token == "formDerivedFrom")
+    return lk_has(e, "formFields", "derivedFrom");
+  if (token == "formInverseOf")
+    return lk_has(e, "formFields", "inverseOf");
   if (token == "formSymmetric") {
     return anyRow("formFields", [](const som::JsonRef& m) {
       som::JsonRef fs = som::jsonGet(som::jsonGet(m, "inverseOf"), "fields");
       for (std::size_t k = 0; k < som::jsonArrayLen(fs); k++) {
         const std::string* s = som::jsonAsStr(som::jsonArrayAt(fs, k));
-        if (s != nullptr && *s == "@self") return true;
+        if (s != nullptr && *s == "@self")
+          return true;
       }
       return false;
     });
   }
-  if (token == "formSummaryOf") return lk_has(e, "formFields", "summaryOf");
-  if (token == "sameAsHolder") return lk_has(e, "sameAsBindings", "holder");
+  if (token == "formSummaryOf")
+    return lk_has(e, "formFields", "summaryOf");
+  if (token == "sameAsHolder")
+    return lk_has(e, "sameAsBindings", "holder");
   if (token == "loadsUnchanged") {
     const long long count =
         som::jsonAsI64(som::jsonGet(e, "classCount")).value_or(0);
@@ -244,22 +278,27 @@ static std::optional<bool> lk_reader_intent(const std::string& token,
  * `matches` / `noMatch` (the Dart test's `_tokens`). */
 static void lk_tokens(const som::JsonRef& v, const std::string& key,
                       std::set<std::string>& out) {
-  if (v == nullptr) return;
+  if (v == nullptr)
+    return;
   switch (v->type) {
-    case som::JsonType::Array:
-      for (const som::JsonPtr& x : v->array) lk_tokens(x, "", out);
-      break;
-    case som::JsonType::Object:
-      for (const auto& m : v->object) lk_tokens(m.second, m.first, out);
-      break;
-    case som::JsonType::Bool:
-      if (key == "matches") out.insert(v->boolean ? "matches" : "noMatch");
-      break;
-    case som::JsonType::Str:
-      if (key == "kind" || key == "problem") out.insert(v->str);
-      break;
-    default:
-      break;
+  case som::JsonType::Array:
+    for (const som::JsonPtr& x : v->array)
+      lk_tokens(x, "", out);
+    break;
+  case som::JsonType::Object:
+    for (const auto& m : v->object)
+      lk_tokens(m.second, m.first, out);
+    break;
+  case som::JsonType::Bool:
+    if (key == "matches")
+      out.insert(v->boolean ? "matches" : "noMatch");
+    break;
+  case som::JsonType::Str:
+    if (key == "kind" || key == "problem")
+      out.insert(v->str);
+    break;
+  default:
+    break;
   }
 }
 
@@ -275,10 +314,12 @@ static std::optional<std::string> lk_place_case(const som::SpecReflection& refl,
            som::jsonEncodeStr(som::kSpecPlaceProblemMalformed) + "}";
   }
   const std::string* anchor = som::jsonAsStr(som::jsonGet(cc, "anchor"));
-  if (anchor == nullptr) return "{\"parsed\":" + place->toJson() + "}";
+  if (anchor == nullptr)
+    return "{\"parsed\":" + place->toJson() + "}";
   try {
     const som::SpecPlaceResolution r = place->resolve(refl, *anchor);
-    return "{\"parsed\":" + place->toJson() + ",\"resolved\":" + r.toJson() + "}";
+    return "{\"parsed\":" + place->toJson() + ",\"resolved\":" + r.toJson() +
+           "}";
   } catch (const som::SpecPlaceError& e) {
     if (!e.isPlaceProblem()) {
       *error = e.what();
@@ -291,15 +332,16 @@ static std::optional<std::string> lk_place_case(const som::SpecReflection& refl,
 
 /* A stored value of a filter case as text (a non-string as its JSON). */
 static std::string lk_stored_text(const som::JsonRef& v) {
-  if (v != nullptr && v->type == som::JsonType::Str) return v->str;
+  if (v != nullptr && v->type == som::JsonType::Str)
+    return v->str;
   return som::specLinkJsonText(v);
 }
 
 /* One filter case: the text parsed, resolved under `anchor` when given, and
  * matched against `stored` when given. */
-static std::optional<std::string> lk_filter_case(const som::SpecReflection& refl,
-                                                 const som::JsonRef& cc,
-                                                 std::string* error) {
+static std::optional<std::string>
+lk_filter_case(const som::SpecReflection& refl, const som::JsonRef& cc,
+               std::string* error) {
   const std::optional<som::SpecPlaceFilter> f =
       som::SpecPlaceFilter::tryParse(som::jsonStrOr(cc, "text"));
   if (!f) {
@@ -310,8 +352,10 @@ static std::optional<std::string> lk_filter_case(const som::SpecReflection& refl
   som::JsonRef stored = som::jsonGet(cc, "stored");
   if (stored != nullptr && stored->type == som::JsonType::Array) {
     std::vector<std::string> values;
-    for (const som::JsonPtr& v : stored->array) values.push_back(lk_stored_text(v));
-    out += std::string(",\"matches\":") + (f->matches(values) ? "true" : "false");
+    for (const som::JsonPtr& v : stored->array)
+      values.push_back(lk_stored_text(v));
+    out +=
+        std::string(",\"matches\":") + (f->matches(values) ? "true" : "false");
   }
   if (const std::string* anchor = som::jsonAsStr(som::jsonGet(cc, "anchor"))) {
     try {
@@ -346,7 +390,8 @@ static std::vector<std::string> lk_count_paths(const som::SpecModel& model,
   d.setFormField(base + "/REQS-SUM", "settled", settled);
   std::vector<std::string> out;
   for (const som::SpecValidationError& e : som::validateDocument(model, d)) {
-    if (e.code == som::kSpecValidationCodeCountMismatch) out.push_back(e.path);
+    if (e.code == som::kSpecValidationCodeCountMismatch)
+      out.push_back(e.path);
   }
   return out;
 }
@@ -390,17 +435,19 @@ static void test_link_readers(Checker& c) {
   som::JsonRef textCases = som::jsonGet(table, "textCases");
   for (const char* kind : {"place", "filter"}) {
     const std::string k = kind;
-    som::JsonRef all = som::jsonGet(textCases, k == "place" ? "places" : "filters");
-    c.check("links." + k + ".cases", som::jsonArrayLen(all) > 0, "no " + k + " cases");
+    som::JsonRef all =
+        som::jsonGet(textCases, k == "place" ? "places" : "filters");
+    c.check("links." + k + ".cases", som::jsonArrayLen(all) > 0,
+            "no " + k + " cases");
     for (std::size_t i = 0; i < som::jsonArrayLen(all); i++) {
       som::JsonRef cc = som::jsonArrayAt(all, i);
       const std::string caseName = som::jsonStrOr(cc, "name");
       const std::string name = "links." + k + "[" + caseName + "]";
       som::JsonRef want = som::jsonGet(cc, "expect");
       std::string error;
-      const std::optional<std::string> got = k == "place"
-                                                 ? lk_place_case(refl, cc, &error)
-                                                 : lk_filter_case(refl, cc, &error);
+      const std::optional<std::string> got =
+          k == "place" ? lk_place_case(refl, cc, &error)
+                       : lk_filter_case(refl, cc, &error);
       if (got) {
         const std::string g = json_text_canon(*got);
         const std::string w = json_canon(want);
@@ -440,7 +487,8 @@ static void test_link_readers(Checker& c) {
                   "CRITE.kind=functional|quality",
           "");
   const som::SpecClass* blueprint = model->classNamed("Blueprint");
-  c.check("links.LR1.none", blueprint != nullptr && !blueprint->syncedWith(), "");
+  c.check("links.LR1.none", blueprint != nullptr && !blueprint->syncedWith(),
+          "");
 
   // LR2: member links and the repeated @ExtractsLinks.
   const som::SpecClass* req = model->classNamed("Requirement");
@@ -450,11 +498,13 @@ static void test_link_readers(Checker& c) {
     const som::SpecField* abstractField = req->fieldNamed("abstract");
     const som::SpecField* prereq = req->fieldNamed("prerequisites");
     std::vector<som::SpecExtractsLinks> extracts;
-    if (links != nullptr) extracts = links->extractsLinks();
+    if (links != nullptr)
+      extracts = links->extractsLinks();
     std::vector<std::string> modes;
-    for (const auto& e : extracts) modes.push_back(e.mode);
-    c.check("links.LR2.modes", modes == std::vector<std::string>{"generate", "warn"},
-            join(modes));
+    for (const auto& e : extracts)
+      modes.push_back(e.mode);
+    c.check("links.LR2.modes",
+            modes == std::vector<std::string>{"generate", "warn"}, join(modes));
     c.check("links.LR2.set",
             !extracts.empty() &&
                 extracts[0].set ==
@@ -466,7 +516,8 @@ static void test_link_readers(Checker& c) {
     const std::optional<som::SpecDerivation> map =
         prereq != nullptr ? prereq->derivedFrom() : std::nullopt;
     c.check("links.LR2.map",
-            map && map->map == som::SpecStringPairs{{"PRE.ref", "LNK-REF.ref"}}, "");
+            map && map->map == som::SpecStringPairs{{"PRE.ref", "LNK-REF.ref"}},
+            "");
     c.check("links.LR2.noSummary", links != nullptr && !links->summaryOf(), "");
   }
 
@@ -475,23 +526,29 @@ static void test_link_readers(Checker& c) {
                 const std::string& name) -> const som::FormFieldSpec* {
     const som::SpecClass* k = model->classNamed(cls);
     const som::SpecField* f = k != nullptr ? k->fieldNamed(field) : nullptr;
-    if (f == nullptr) return nullptr;
+    if (f == nullptr)
+      return nullptr;
     for (const som::FormFieldSpec& x : f->formFields) {
-      if (x.name == name) return &x;
+      if (x.name == name)
+        return &x;
     }
     return nullptr;
   };
-  const som::FormFieldSpec* conflicts = ff("Requirement", "constraints", "conflictsWith");
+  const som::FormFieldSpec* conflicts =
+      ff("Requirement", "constraints", "conflictsWith");
   c.check("links.LR3.where",
           conflicts != nullptr && conflicts->derivedFrom &&
-              conflicts->derivedFrom->where.value_or("") == "LNK.linkType=conflict",
+              conflicts->derivedFrom->where.value_or("") ==
+                  "LNK.linkType=conflict",
           "");
   const som::FormFieldSpec* ref = ff("Link", "ref", "ref");
   c.check("links.LR3.symmetric",
           ref != nullptr && ref->inverseOf && ref->inverseOf->symmetric(), "");
-  const som::FormFieldSpec* screens = ff("Requirement", "trace", "relatedScreens");
+  const som::FormFieldSpec* screens =
+      ff("Requirement", "trace", "relatedScreens");
   c.check("links.LR3.notSymmetric",
-          screens != nullptr && screens->inverseOf && !screens->inverseOf->symmetric(),
+          screens != nullptr && screens->inverseOf &&
+              !screens->inverseOf->symmetric(),
           "");
   const som::FormFieldSpec* focus = ff("Blueprint", "focus", "focusScreens");
   c.check("links.LR3.summaryDocument",
@@ -511,16 +568,20 @@ static void test_link_readers(Checker& c) {
     c.check("links.LR4.model", real != nullptr, path + ": " + err);
     if (real != nullptr) {
       const som::SpecReflection realRefl(*real);
-      for (const char* root : {"D00SolutionBlueprint", "D10QualityAcceptancePlan"}) {
+      for (const char* root :
+           {"D00SolutionBlueprint", "D10QualityAcceptancePlan"}) {
         const auto bindings = som::specSameAsBindings(realRefl, root);
         const std::string tail = "/detailedCriteria";
-        const bool ok =
-            bindings.size() == 1 && bindings[0].className == "AcceptanceCriteriaList" &&
-            bindings[0].problem.empty() && bindings[0].copyPath.size() >= tail.size() &&
-            bindings[0].copyPath.compare(bindings[0].copyPath.size() - tail.size(),
-                                         tail.size(), tail) == 0;
+        const bool ok = bindings.size() == 1 &&
+                        bindings[0].className == "AcceptanceCriteriaList" &&
+                        bindings[0].problem.empty() &&
+                        bindings[0].copyPath.size() >= tail.size() &&
+                        bindings[0].copyPath.compare(
+                            bindings[0].copyPath.size() - tail.size(),
+                            tail.size(), tail) == 0;
         std::string detail;
-        for (const auto& b : bindings) detail += b.toJson();
+        for (const auto& b : bindings)
+          detail += b.toJson();
         c.check(std::string("links.LR4[") + root + "]", ok, detail);
       }
     }
@@ -541,15 +602,16 @@ static void test_link_readers(Checker& c) {
 
 /* ---- the link checks of one document ------------------------------------- */
 
-static std::vector<std::pair<std::string, std::string>> lk_pairs(
-    const std::vector<som::SpecValidationError>& errs) {
+static std::vector<std::pair<std::string, std::string>>
+lk_pairs(const std::vector<som::SpecValidationError>& errs) {
   std::vector<std::pair<std::string, std::string>> out;
-  for (const auto& e : errs) out.emplace_back(e.path, e.code);
+  for (const auto& e : errs)
+    out.emplace_back(e.path, e.code);
   return out;
 }
 
-static std::vector<std::pair<std::string, std::string>> lk_want_pairs(
-    const som::JsonRef& v) {
+static std::vector<std::pair<std::string, std::string>>
+lk_want_pairs(const som::JsonRef& v) {
   std::vector<std::pair<std::string, std::string>> out;
   for (std::size_t i = 0; i < som::jsonArrayLen(v); i++) {
     som::JsonRef e = som::jsonArrayAt(v, i);
@@ -558,11 +620,12 @@ static std::vector<std::pair<std::string, std::string>> lk_want_pairs(
   return out;
 }
 
-static std::string lk_pairs_text(
-    const std::vector<std::pair<std::string, std::string>>& pairs) {
+static std::string
+lk_pairs_text(const std::vector<std::pair<std::string, std::string>>& pairs) {
   std::string out = "[";
   for (std::size_t i = 0; i < pairs.size(); i++) {
-    if (i > 0) out += ", ";
+    if (i > 0)
+      out += ", ";
     out += pairs[i].first + " " + pairs[i].second;
   }
   return out + "]";
@@ -571,7 +634,8 @@ static std::string lk_pairs_text(
 static void test_link_validation(Checker& c) {
   som::JsonPtr table = read_json("link_validation_cases.json");
   std::string metaName = som::jsonStrOr(table, "model");
-  if (metaName.empty()) metaName = "links.meta.json";
+  if (metaName.empty())
+    metaName = "links.meta.json";
   std::unique_ptr<som::SpecModel> model = lk_model_from(read_json(metaName));
   som::JsonRef all = som::jsonGet(table, "cases");
   c.check("links.validate.cases", som::jsonArrayLen(all) > 0,
@@ -583,7 +647,8 @@ static void test_link_validation(Checker& c) {
     const std::string name = "links.validate[" + caseName + "]";
     const auto want = lk_want_pairs(som::jsonGet(cc, "errors"));
     const auto wantDocument = lk_want_pairs(som::jsonGet(cc, "documentErrors"));
-    for (const auto& p : want) provoked.insert(p.second);
+    for (const auto& p : want)
+      provoked.insert(p.second);
     const som::SpecDocument d =
         doc_from_state(som::documentJsonFromJson(som::jsonGet(cc, "state")));
     const auto got = lk_pairs(som::validateLinks(*model, d));
@@ -591,7 +656,8 @@ static void test_link_validation(Checker& c) {
             "got " + lk_pairs_text(got) + " want " + lk_pairs_text(want));
     const auto document = lk_pairs(som::validateDocument(*model, d));
     c.check(name + ".documentErrors", document == wantDocument,
-            "got " + lk_pairs_text(document) + " want " + lk_pairs_text(wantDocument));
+            "got " + lk_pairs_text(document) + " want " +
+                lk_pairs_text(wantDocument));
     // The tables agree: validateDocument is the instance tier's phases 1 to 8,
     // then validateLinks' findings (phases 9 and 10), then the review
     // annotations.
@@ -603,33 +669,36 @@ static void test_link_validation(Checker& c) {
     agreed.insert(agreed.end(), want.begin(), want.end());
     agreed.insert(agreed.end(), annotations.begin(), annotations.end());
     c.check(name + ".agree", fits && agreed == wantDocument,
-            "got " + lk_pairs_text(agreed) + " want " + lk_pairs_text(wantDocument));
+            "got " + lk_pairs_text(agreed) + " want " +
+                lk_pairs_text(wantDocument));
     std::set<std::string> codes;
-    for (const auto& p : want) codes.insert(p.second);
-    for (const auto& p : wantDocument) codes.insert(p.second);
+    for (const auto& p : want)
+      codes.insert(p.second);
+    for (const auto& p : wantDocument)
+      codes.insert(p.second);
     som::JsonRef intent = som::jsonGet(cc, "intent");
     for (std::size_t t = 0; t < som::jsonArrayLen(intent); t++) {
       const std::string* token = som::jsonAsStr(som::jsonArrayAt(intent, t));
       const std::string tok = token != nullptr ? *token : "";
       const bool holds = tok == "clean" ? codes.empty() : codes.count(tok) != 0;
-      c.check("links.validate.intent[" + caseName + ": " + tok + "]", holds, "");
+      c.check("links.validate.intent[" + caseName + ": " + tok + "]", holds,
+              "");
     }
   }
-  for (const char* code :
-       {som::kSpecValidationCodeDerivedValueMismatch,
-        som::kSpecValidationCodeDerivedLookupMiss,
-        som::kSpecValidationCodeDerivedValueUnbacked,
-        som::kSpecValidationCodeDerivedItemMissing,
-        som::kSpecValidationCodeDerivedItemUnbacked,
-        som::kSpecValidationCodeDuplicateLinkRow,
-        som::kSpecValidationCodeInverseMissing,
-        som::kSpecValidationCodeExtractedLinkMissing,
-        som::kSpecValidationCodeExtractedLinkStale,
-        som::kSpecValidationCodeSummaryNotInDetail,
-        som::kSpecValidationCodeDetailNotInSummary,
-        som::kSpecValidationCodeSummaryDuplicate,
-        som::kSpecValidationCodeSameAsMismatch,
-        som::kSpecValidationCodeLinkValuePending}) {
+  for (const char* code : {som::kSpecValidationCodeDerivedValueMismatch,
+                           som::kSpecValidationCodeDerivedLookupMiss,
+                           som::kSpecValidationCodeDerivedValueUnbacked,
+                           som::kSpecValidationCodeDerivedItemMissing,
+                           som::kSpecValidationCodeDerivedItemUnbacked,
+                           som::kSpecValidationCodeDuplicateLinkRow,
+                           som::kSpecValidationCodeInverseMissing,
+                           som::kSpecValidationCodeExtractedLinkMissing,
+                           som::kSpecValidationCodeExtractedLinkStale,
+                           som::kSpecValidationCodeSummaryNotInDetail,
+                           som::kSpecValidationCodeDetailNotInSummary,
+                           som::kSpecValidationCodeSummaryDuplicate,
+                           som::kSpecValidationCodeSameAsMismatch,
+                           som::kSpecValidationCodeLinkValuePending}) {
     c.check(std::string("links.validate.provoked[") + code + "]",
             provoked.count(code) != 0, "");
   }

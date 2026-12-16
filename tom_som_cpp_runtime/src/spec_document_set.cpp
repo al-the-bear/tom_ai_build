@@ -52,7 +52,8 @@ std::vector<std::string> splitOn(const std::string& s, char sep) {
 std::string join(const std::vector<std::string>& v, const std::string& sep) {
   std::string out;
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) out += sep;
+    if (i > 0)
+      out += sep;
     out += v[i];
   }
   return out;
@@ -64,8 +65,10 @@ std::string trimmed(const std::string& s) {
            c == '\f';
   };
   std::size_t b = 0, e = s.size();
-  while (b < e && space(s[b])) b++;
-  while (e > b && space(s[e - 1])) e--;
+  while (b < e && space(s[b]))
+    b++;
+  while (e > b && space(s[e - 1]))
+    e--;
   return s.substr(b, e - b);
 }
 
@@ -78,7 +81,7 @@ bool contains(const std::vector<std::string>& v, const std::string& s) {
   return std::find(v.begin(), v.end(), s) != v.end();
 }
 
-}  // namespace setdetail
+} // namespace setdetail
 
 using namespace setdetail;
 
@@ -89,13 +92,14 @@ std::string jstr(const std::string& s) { return jsonEncodeStr(s); }
 std::string jstrs(const std::vector<std::string>& items) {
   std::string b = "[";
   for (std::size_t i = 0; i < items.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += jstr(items[i]);
   }
   return b + "]";
 }
 
-}  // namespace
+} // namespace
 
 /* ---- the vocabulary ------------------------------------------------------ */
 
@@ -125,49 +129,50 @@ const std::vector<SpecSyncCode>& specSyncCodes() {
 
 const char* specSyncCodeName(SpecSyncCode code) {
   switch (code) {
-    case SpecSyncCode::SharedValueDiffers:
-      return "sharedValueDiffers";
-    case SpecSyncCode::SharedValueMissing:
-      return "sharedValueMissing";
-    case SpecSyncCode::SharedValueOnlyInBlueprint:
-      return "sharedValueOnlyInBlueprint";
-    case SpecSyncCode::SharedElementMissing:
-      return "sharedElementMissing";
-    case SpecSyncCode::SharedElementOnlyInBlueprint:
-      return "sharedElementOnlyInBlueprint";
-    case SpecSyncCode::SharedElementMayBeAdded:
-      return "sharedElementMayBeAdded";
-    case SpecSyncCode::SharedLinkRowDiffers:
-      return "sharedLinkRowDiffers";
-    case SpecSyncCode::SharedLinkRowMissing:
-      return "sharedLinkRowMissing";
-    case SpecSyncCode::SharedLinkRowOnlyInBlueprint:
-      return "sharedLinkRowOnlyInBlueprint";
-    case SpecSyncCode::SharedLinkRowConverse:
-      return "sharedLinkRowConverse";
-    case SpecSyncCode::CrossSummaryMismatch:
-      return "crossSummaryMismatch";
-    case SpecSyncCode::CrossInverseMissing:
-      return "crossInverseMissing";
-    case SpecSyncCode::PendingReview:
-      return "pendingReview";
-    case SpecSyncCode::Unmarkable:
-      return "unmarkable";
-    case SpecSyncCode::DerivedChangePending:
-      return "derivedChangePending";
-    case SpecSyncCode::SharedValueDiffersInWhitespace:
-      return "sharedValueDiffersInWhitespace";
-    case SpecSyncCode::SharedValueDiffersInNotation:
-      return "sharedValueDiffersInNotation";
-    case SpecSyncCode::SharedValueBlueprintSaysMore:
-      return "sharedValueBlueprintSaysMore";
+  case SpecSyncCode::SharedValueDiffers:
+    return "sharedValueDiffers";
+  case SpecSyncCode::SharedValueMissing:
+    return "sharedValueMissing";
+  case SpecSyncCode::SharedValueOnlyInBlueprint:
+    return "sharedValueOnlyInBlueprint";
+  case SpecSyncCode::SharedElementMissing:
+    return "sharedElementMissing";
+  case SpecSyncCode::SharedElementOnlyInBlueprint:
+    return "sharedElementOnlyInBlueprint";
+  case SpecSyncCode::SharedElementMayBeAdded:
+    return "sharedElementMayBeAdded";
+  case SpecSyncCode::SharedLinkRowDiffers:
+    return "sharedLinkRowDiffers";
+  case SpecSyncCode::SharedLinkRowMissing:
+    return "sharedLinkRowMissing";
+  case SpecSyncCode::SharedLinkRowOnlyInBlueprint:
+    return "sharedLinkRowOnlyInBlueprint";
+  case SpecSyncCode::SharedLinkRowConverse:
+    return "sharedLinkRowConverse";
+  case SpecSyncCode::CrossSummaryMismatch:
+    return "crossSummaryMismatch";
+  case SpecSyncCode::CrossInverseMissing:
+    return "crossInverseMissing";
+  case SpecSyncCode::PendingReview:
+    return "pendingReview";
+  case SpecSyncCode::Unmarkable:
+    return "unmarkable";
+  case SpecSyncCode::DerivedChangePending:
+    return "derivedChangePending";
+  case SpecSyncCode::SharedValueDiffersInWhitespace:
+    return "sharedValueDiffersInWhitespace";
+  case SpecSyncCode::SharedValueDiffersInNotation:
+    return "sharedValueDiffersInNotation";
+  case SpecSyncCode::SharedValueBlueprintSaysMore:
+    return "sharedValueBlueprintSaysMore";
   }
   return "";
 }
 
 std::optional<SpecSyncCode> specSyncCodeFromName(const std::string& name) {
   for (SpecSyncCode c : specSyncCodes()) {
-    if (name == specSyncCodeName(c)) return c;
+    if (name == specSyncCodeName(c))
+      return c;
   }
   return std::nullopt;
 }
@@ -181,14 +186,14 @@ const std::vector<SpecSyncResolution>& specSyncResolutions() {
 
 const char* specSyncResolutionName(SpecSyncResolution r) {
   switch (r) {
-    case SpecSyncResolution::Backfill:
-      return "backfill";
-    case SpecSyncResolution::DeriveFields:
-      return "deriveFields";
-    case SpecSyncResolution::Agent:
-      return "agent";
-    case SpecSyncResolution::Info:
-      return "info";
+  case SpecSyncResolution::Backfill:
+    return "backfill";
+  case SpecSyncResolution::DeriveFields:
+    return "deriveFields";
+  case SpecSyncResolution::Agent:
+    return "agent";
+  case SpecSyncResolution::Info:
+    return "info";
   }
   return "";
 }
@@ -199,18 +204,18 @@ const char* specSyncHolderName(SpecSyncHolder h) {
 
 const char* specDocumentSetRefusalName(SpecDocumentSetRefusal r) {
   switch (r) {
-    case SpecDocumentSetRefusal::SameRoot:
-      return "sameRoot";
-    case SpecDocumentSetRefusal::NoRoot:
-      return "noRoot";
-    case SpecDocumentSetRefusal::TwoRoots:
-      return "twoRoots";
-    case SpecDocumentSetRefusal::Projection:
-      return "projection";
-    case SpecDocumentSetRefusal::Overlap:
-      return "overlap";
-    case SpecDocumentSetRefusal::Unpairable:
-      return "unpairable";
+  case SpecDocumentSetRefusal::SameRoot:
+    return "sameRoot";
+  case SpecDocumentSetRefusal::NoRoot:
+    return "noRoot";
+  case SpecDocumentSetRefusal::TwoRoots:
+    return "twoRoots";
+  case SpecDocumentSetRefusal::Projection:
+    return "projection";
+  case SpecDocumentSetRefusal::Overlap:
+    return "overlap";
+  case SpecDocumentSetRefusal::Unpairable:
+    return "unpairable";
   }
   return "";
 }
@@ -219,10 +224,8 @@ SpecDocumentSetError::SpecDocumentSetError(SpecDocumentSetRefusal refusal_,
                                            std::vector<std::string> documents_,
                                            std::string message_,
                                            std::string className_)
-    : refusal(refusal_),
-      documents(std::move(documents_)),
-      message(std::move(message_)),
-      className(std::move(className_)) {
+    : refusal(refusal_), documents(std::move(documents_)),
+      message(std::move(message_)), className(std::move(className_)) {
   what_ = std::string("SpecDocumentSetError(") +
           specDocumentSetRefusalName(refusal) + "): " + message;
 }
@@ -230,15 +233,17 @@ SpecDocumentSetError::SpecDocumentSetError(SpecDocumentSetRefusal refusal_,
 std::string SpecDocumentSetError::toJson() const {
   std::string b = "{\"refusal\":" + jstr(specDocumentSetRefusalName(refusal)) +
                   ",\"documents\":" + jstrs(documents);
-  if (!className.empty()) b += ",\"className\":" + jstr(className);
+  if (!className.empty())
+    b += ",\"className\":" + jstr(className);
   return b + "}";
 }
 
-SpecDocumentSetLoadError::SpecDocumentSetLoadError(Kind kind_, std::string file_,
+SpecDocumentSetLoadError::SpecDocumentSetLoadError(Kind kind_,
+                                                   std::string file_,
                                                    std::string message_)
     : kind(kind_), file(std::move(file_)), message(std::move(message_)) {
-  what_ = (kind == Kind::Read ? "cannot read " : "cannot decode ") + file + ": " +
-          message;
+  what_ = (kind == Kind::Read ? "cannot read " : "cannot decode ") + file +
+          ": " + message;
 }
 
 SpecDocumentSetLoadError::SpecDocumentSetLoadError(SpecDocumentSetError set_)
@@ -248,14 +253,15 @@ SpecDocumentSetLoadError::SpecDocumentSetLoadError(SpecDocumentSetError set_)
 
 std::string SpecSyncPair::toJson() const {
   return "{\"pair\":" + jstr(sectionId) + ",\"className\":" + jstr(className) +
-         ",\"blueprint\":" + jstr(blueprintAnchor) + ",\"detail\":" +
-         jstr(detailAnchor) + ",\"detailRoot\":" + jstr(detailRoot) + "}";
+         ",\"blueprint\":" + jstr(blueprintAnchor) +
+         ",\"detail\":" + jstr(detailAnchor) +
+         ",\"detailRoot\":" + jstr(detailRoot) + "}";
 }
 
 bool SpecSyncPair::operator==(const SpecSyncPair& o) const {
   return className == o.className && sectionId == o.sectionId &&
-         blueprintAnchor == o.blueprintAnchor && detailAnchor == o.detailAnchor &&
-         detailRoot == o.detailRoot;
+         blueprintAnchor == o.blueprintAnchor &&
+         detailAnchor == o.detailAnchor && detailRoot == o.detailRoot;
 }
 
 /* ---- the anchor pairs ---------------------------------------------------- */
@@ -267,7 +273,8 @@ std::vector<std::string> populatedRoots(const SpecReflection& refl,
                                         const SpecDocument& doc) {
   std::unordered_set<std::string> segs;
   for (const std::vector<std::string>& paths :
-       {doc.contentPaths(), doc.formPaths(), doc.listPaths(), doc.headlinePaths()}) {
+       {doc.contentPaths(), doc.formPaths(), doc.listPaths(),
+        doc.headlinePaths()}) {
     for (const std::string& p : paths) {
       const std::size_t slash = p.find('/');
       segs.insert(slash == std::string::npos ? p : p.substr(0, slash));
@@ -275,7 +282,8 @@ std::vector<std::string> populatedRoots(const SpecReflection& refl,
   }
   std::vector<std::string> out;
   for (const SpecRoot& r : refl.roots()) {
-    if (segs.count(SpecReflection::rootSegment(r)) != 0) out.push_back(r.type);
+    if (segs.count(SpecReflection::rootSegment(r)) != 0)
+      out.push_back(r.type);
   }
   return out;
 }
@@ -284,14 +292,18 @@ std::string computeBlueprintRoot(const SpecReflection& refl) {
   std::vector<std::string> targets;
   for (const SpecRoot& r : refl.roots()) {
     const SpecClass* cls = refl.classNamed(r.type);
-    if (cls == nullptr) continue;
+    if (cls == nullptr)
+      continue;
     const SpecAnnotation* d = specAnnotationNamed(cls->annotations, "Document");
-    if (d == nullptr) continue;
+    if (d == nullptr)
+      continue;
     const JsonRef based = d->argument("basedOn");
-    if (based == nullptr || based->type != JsonType::Array) continue;
+    if (based == nullptr || based->type != JsonType::Array)
+      continue;
     for (const JsonPtr& e : based->array) {
       const std::string t = specLinkJsonText(e);
-      if (!contains(targets, t)) targets.push_back(t);
+      if (!contains(targets, t))
+        targets.push_back(t);
     }
   }
   return targets.size() == 1 ? targets[0] : std::string();
@@ -301,7 +313,8 @@ std::string computeBlueprintRoot(const SpecReflection& refl) {
  * `@SameAs` copies (kept equal to their holder, never paired) left out. */
 std::vector<SpecSectionPosition> pairablePositions(const SpecReflection& refl,
                                                    const std::string& root) {
-  const std::vector<SpecSectionPosition> every = specSectionPositions(refl, root);
+  const std::vector<SpecSectionPosition> every =
+      specSectionPositions(refl, root);
   std::vector<std::string> copies;
   for (const SpecSectionPosition& p : every) {
     if (!p.isMember && p.member != nullptr && p.member->sameAs()) {
@@ -310,12 +323,15 @@ std::vector<SpecSectionPosition> pairablePositions(const SpecReflection& refl,
   }
   std::vector<SpecSectionPosition> out;
   for (const SpecSectionPosition& p : every) {
-    if (p.isMember) continue;
+    if (p.isMember)
+      continue;
     bool inCopy = false;
     for (const std::string& c : copies) {
-      if (underPath(p.path, c)) inCopy = true;
+      if (underPath(p.path, c))
+        inCopy = true;
     }
-    if (!inCopy) out.push_back(p);
+    if (!inCopy)
+      out.push_back(p);
   }
   return out;
 }
@@ -323,15 +339,17 @@ std::vector<SpecSectionPosition> pairablePositions(const SpecReflection& refl,
 std::vector<SpecSyncPair> computePairs(const SpecReflection& refl,
                                        const std::string& bp) {
   std::vector<SpecSyncPair> out;
-  if (bp.empty()) return out;
+  if (bp.empty())
+    return out;
   std::unordered_map<std::string, std::vector<SpecSectionPosition>> positions;
   positions[bp] = pairablePositions(refl, bp);
 
-  std::unordered_map<std::string, std::string> candidates;  // class -> target
+  std::unordered_map<std::string, std::string> candidates; // class -> target
   std::vector<std::string> candidateOrder;
   for (const SpecSectionPosition& p : positions[bp]) {
     const SpecClass* cls = refl.classNamed(p.className);
-    if (cls == nullptr) continue;
+    if (cls == nullptr)
+      continue;
     const std::optional<SpecSync> sync = cls->syncedWith();
     const std::string target = sync ? sync->document : cls->detailedIn;
     if (target.empty() || target == bp || refl.classNamed(target) == nullptr) {
@@ -349,27 +367,30 @@ std::vector<SpecSyncPair> computePairs(const SpecReflection& refl,
   }
 
   auto unpairable = [](const std::string& className) {
-    return SpecDocumentSetError(
-        SpecDocumentSetRefusal::Unpairable, {},
-        "the positions of " + className +
-            " in the Blueprint and its document cannot be paired (SHARED-ANCHOR)",
-        className);
+    return SpecDocumentSetError(SpecDocumentSetRefusal::Unpairable, {},
+                                "the positions of " + className +
+                                    " in the Blueprint and its document cannot "
+                                    "be paired (SHARED-ANCHOR)",
+                                className);
   };
 
   // Paired by the path below the nearest enclosing anchor.
   auto key = [&](const SpecSectionPosition& p, const std::string& root) {
     const SpecSectionPosition* outer = nullptr;
     for (const SpecSectionPosition& q : positions[root]) {
-      if (q.path == p.path || !startsWith(p.path, q.path + "/")) continue;
-      if (candidates.count(q.className) == 0) continue;
-      if (outer == nullptr || q.path.size() > outer->path.size()) outer = &q;
+      if (q.path == p.path || !startsWith(p.path, q.path + "/"))
+        continue;
+      if (candidates.count(q.className) == 0)
+        continue;
+      if (outer == nullptr || q.path.size() > outer->path.size())
+        outer = &q;
     }
     std::vector<std::string> ids;
     std::string outerName;
     if (outer != nullptr) {
       ids.assign(p.sectionIds.begin() +
-                     static_cast<std::ptrdiff_t>(
-                         std::min(outer->sectionIds.size(), p.sectionIds.size())),
+                     static_cast<std::ptrdiff_t>(std::min(
+                         outer->sectionIds.size(), p.sectionIds.size())),
                  p.sectionIds.end());
       outerName = outer->className;
     } else {
@@ -382,13 +403,17 @@ std::vector<SpecSyncPair> computePairs(const SpecReflection& refl,
     const std::string target = candidates[className];
     std::vector<const SpecSectionPosition*> mine, theirs;
     for (const SpecSectionPosition& p : positions[bp]) {
-      if (p.className == className) mine.push_back(&p);
+      if (p.className == className)
+        mine.push_back(&p);
     }
     for (const SpecSectionPosition& p : positions[target]) {
-      if (p.className == className) theirs.push_back(&p);
+      if (p.className == className)
+        theirs.push_back(&p);
     }
-    if (theirs.empty()) continue;
-    std::vector<std::pair<const SpecSectionPosition*, const SpecSectionPosition*>>
+    if (theirs.empty())
+      continue;
+    std::vector<
+        std::pair<const SpecSectionPosition*, const SpecSectionPosition*>>
         matched;
     if (mine.size() == 1 && theirs.size() == 1) {
       matched.emplace_back(mine[0], theirs[0]);
@@ -396,17 +421,20 @@ std::vector<SpecSyncPair> computePairs(const SpecReflection& refl,
       std::unordered_map<std::string, const SpecSectionPosition*> byKey;
       for (const SpecSectionPosition* p : theirs) {
         const std::string k = key(*p, target);
-        if (byKey.count(k) != 0) throw unpairable(className);
+        if (byKey.count(k) != 0)
+          throw unpairable(className);
         byKey[k] = p;
       }
       for (const SpecSectionPosition* p : mine) {
         const std::string k = key(*p, bp);
         auto it = byKey.find(k);
-        if (it == byKey.end()) throw unpairable(className);
+        if (it == byKey.end())
+          throw unpairable(className);
         matched.emplace_back(p, it->second);
         byKey.erase(it);
       }
-      if (!byKey.empty()) throw unpairable(className);
+      if (!byKey.empty())
+        throw unpairable(className);
     }
     const SpecClass* cls = refl.classNamed(className);
     const std::string sectionId =
@@ -427,7 +455,7 @@ std::vector<SpecSyncPair> computePairs(const SpecReflection& refl,
   return out;
 }
 
-}  // namespace
+} // namespace
 
 /* ---- the set ------------------------------------------------------------- */
 
@@ -437,11 +465,13 @@ SpecDocumentSet::SpecDocumentSet(const SpecModel& model,
   const SpecReflection refl(model);
   blueprintRoot_ = computeBlueprintRoot(refl);
   pairs_ = computePairs(refl, blueprintRoot_);
-  for (SpecNamedDocument& d : documents) put(d.first, std::move(d.second));
+  for (SpecNamedDocument& d : documents)
+    put(d.first, std::move(d.second));
 }
 
-SpecDocumentSet SpecDocumentSet::fromFragments(
-    const SpecModel& model, std::vector<SpecNamedDocument> fragments) {
+SpecDocumentSet
+SpecDocumentSet::fromFragments(const SpecModel& model,
+                               std::vector<SpecNamedDocument> fragments) {
   const SpecReflection refl(model);
   std::unordered_map<std::string, SpecAssemblyFragments> byRoot;
   std::vector<std::string> rootOrder;
@@ -450,11 +480,14 @@ SpecDocumentSet SpecDocumentSet::fromFragments(
     if (roots.size() != 1) {
       const bool none = roots.empty();
       throw SpecDocumentSetError(
-          none ? SpecDocumentSetRefusal::NoRoot : SpecDocumentSetRefusal::TwoRoots,
+          none ? SpecDocumentSetRefusal::NoRoot
+               : SpecDocumentSetRefusal::TwoRoots,
           {f.first},
-          f.first + " populates " + (none ? std::string("no root") : join(roots, " and ")));
+          f.first + " populates " +
+              (none ? std::string("no root") : join(roots, " and ")));
     }
-    if (byRoot.count(roots[0]) == 0) rootOrder.push_back(roots[0]);
+    if (byRoot.count(roots[0]) == 0)
+      rootOrder.push_back(roots[0]);
     byRoot[roots[0]].emplace_back(f.first, std::move(f.second));
   }
   std::vector<SpecNamedDocument> documents;
@@ -465,11 +498,13 @@ SpecDocumentSet SpecDocumentSet::fromFragments(
       continue;
     }
     std::vector<std::string> names;
-    for (const auto& g : group) names.push_back(g.first);
+    for (const auto& g : group)
+      names.push_back(g.first);
     SpecDocumentAssembly assembly = assembleSpecDocuments(group);
     if (!assembly.document || !assembly.overlaps.empty()) {
       throw SpecDocumentSetError(SpecDocumentSetRefusal::Overlap, names,
-                                 "the fragments " + join(names, ", ") + " overlap");
+                                 "the fragments " + join(names, ", ") +
+                                     " overlap");
     }
     documents.emplace_back(names[0], std::move(*assembly.document));
   }
@@ -497,7 +532,8 @@ SpecDocumentSet SpecDocumentSet::load(const SpecModel& model,
     const bool markdown =
         file.size() >= 3 && file.compare(file.size() - 3, 3, ".md") == 0;
     if (markdown) {
-      fragments.emplace_back(name, SpecDocument::fromMarkdown(text, model).document);
+      fragments.emplace_back(name,
+                             SpecDocument::fromMarkdown(text, model).document);
       continue;
     }
     // The root key `<SECTIONID> <Type>:` names the tree to decode with.
@@ -506,8 +542,8 @@ SpecDocumentSet SpecDocumentSet::load(const SpecModel& model,
       const std::string key = r.sectionId + " " + r.type + ":";
       for (const std::string& line : splitOn(text, '\n')) {
         std::size_t b = 0;
-        while (b < line.size() && (line[b] == ' ' || line[b] == '\t' ||
-                                   line[b] == '\r')) {
+        while (b < line.size() &&
+               (line[b] == ' ' || line[b] == '\t' || line[b] == '\r')) {
           b++;
         }
         if (line.compare(b, key.size(), key) == 0) {
@@ -515,18 +551,21 @@ SpecDocumentSet SpecDocumentSet::load(const SpecModel& model,
           break;
         }
       }
-      if (root != nullptr) break;
+      if (root != nullptr)
+        break;
     }
     if (root == nullptr) {
-      throw SpecDocumentSetLoadError(SpecDocumentSetError(
-          SpecDocumentSetRefusal::NoRoot, {name}, name + " names no root of the model"));
+      throw SpecDocumentSetLoadError(
+          SpecDocumentSetError(SpecDocumentSetRefusal::NoRoot, {name},
+                               name + " names no root of the model"));
     }
     if (trees.count(root->type) == 0) {
       std::string err;
-      std::unique_ptr<SomMetaTree> tree = somBuildMetaTree(model, root->type, &err);
+      std::unique_ptr<SomMetaTree> tree =
+          somBuildMetaTree(model, root->type, &err);
       if (tree == nullptr) {
-        throw SpecDocumentSetLoadError(SpecDocumentSetLoadError::Kind::Decode, file,
-                                       err);
+        throw SpecDocumentSetLoadError(SpecDocumentSetLoadError::Kind::Decode,
+                                       file, err);
       }
       trees[root->type] = std::move(tree);
     }
@@ -534,8 +573,8 @@ SpecDocumentSet SpecDocumentSet::load(const SpecModel& model,
     std::optional<SpecDocument> doc =
         SpecDocument::fromYaml(text, *trees[root->type], &err);
     if (!doc) {
-      throw SpecDocumentSetLoadError(SpecDocumentSetLoadError::Kind::Decode, file,
-                                     err);
+      throw SpecDocumentSetLoadError(SpecDocumentSetLoadError::Kind::Decode,
+                                     file, err);
     }
     fragments.emplace_back(name, std::move(*doc));
   }
@@ -547,36 +586,45 @@ SpecDocumentSet SpecDocumentSet::load(const SpecModel& model,
 }
 
 const SpecDocument* SpecDocumentSet::blueprint() const {
-  if (blueprintRoot_.empty()) return nullptr;
+  if (blueprintRoot_.empty())
+    return nullptr;
   return document(blueprintRoot_);
 }
 
-const SpecDocument* SpecDocumentSet::document(const std::string& rootType) const {
+const SpecDocument*
+SpecDocumentSet::document(const std::string& rootType) const {
   const std::optional<std::string> n = nameOf(rootType);
   return n ? get(*n) : nullptr;
 }
 
-std::optional<std::string> SpecDocumentSet::typeOf(const std::string& rootType) const {
-  if (rootType.empty()) return std::nullopt;
+std::optional<std::string>
+SpecDocumentSet::typeOf(const std::string& rootType) const {
+  if (rootType.empty())
+    return std::nullopt;
   for (const SpecRoot& r : model_->roots) {
-    if (r.type == rootType || r.sectionId == rootType) return r.type;
+    if (r.type == rootType || r.sectionId == rootType)
+      return r.type;
   }
   return std::nullopt;
 }
 
-std::optional<std::string> SpecDocumentSet::nameOf(const std::string& rootType) const {
+std::optional<std::string>
+SpecDocumentSet::nameOf(const std::string& rootType) const {
   const std::optional<std::string> t = typeOf(rootType);
-  if (!t) return std::nullopt;
+  if (!t)
+    return std::nullopt;
   for (const std::string& n : order_) {
     auto it = rootOf_.find(n);
-    if (it != rootOf_.end() && it->second == *t) return n;
+    if (it != rootOf_.end() && it->second == *t)
+      return n;
   }
   return std::nullopt;
 }
 
 bool SpecDocumentSet::hasRoot(const std::string& type) const {
   for (const auto& kv : rootOf_) {
-    if (kv.second == type) return true;
+    if (kv.second == type)
+      return true;
   }
   return false;
 }
@@ -584,7 +632,8 @@ bool SpecDocumentSet::hasRoot(const std::string& type) const {
 std::vector<std::string> SpecDocumentSet::roots() const {
   std::vector<std::string> out;
   for (const SpecRoot& r : model_->roots) {
-    if (hasRoot(r.type)) out.push_back(r.type);
+    if (hasRoot(r.type))
+      out.push_back(r.type);
   }
   return out;
 }
@@ -592,7 +641,8 @@ std::vector<std::string> SpecDocumentSet::roots() const {
 std::vector<std::string> SpecDocumentSet::names() const {
   std::vector<std::string> out;
   for (const std::string& r : roots()) {
-    if (const std::optional<std::string> n = nameOf(r)) out.push_back(*n);
+    if (const std::optional<std::string> n = nameOf(r))
+      out.push_back(*n);
   }
   return out;
 }
@@ -602,9 +652,11 @@ std::vector<std::string> SpecDocumentSet::missingRoots() const {
   for (const SpecRoot& r : model_->roots) {
     bool named = false;
     for (const SpecSyncPair& p : pairs_) {
-      if (p.detailRoot == r.type) named = true;
+      if (p.detailRoot == r.type)
+        named = true;
     }
-    if (named && !hasRoot(r.type)) out.push_back(r.type);
+    if (named && !hasRoot(r.type))
+      out.push_back(r.type);
   }
   return out;
 }
@@ -630,18 +682,21 @@ void SpecDocumentSet::put(const std::string& name, SpecDocument document) {
   for (const std::string& other : order_) {
     auto it = rootOf_.find(other);
     if (it != rootOf_.end() && it->second == root && other != name) {
-      throw SpecDocumentSetError(SpecDocumentSetRefusal::SameRoot, {other, name},
-                                 other + " and " + name + " both populate " + root);
+      throw SpecDocumentSetError(
+          SpecDocumentSetRefusal::SameRoot, {other, name},
+          other + " and " + name + " both populate " + root);
     }
   }
-  if (documents_.count(name) == 0) order_.push_back(name);
+  if (documents_.count(name) == 0)
+    order_.push_back(name);
   documents_[name] = std::move(document);
   rootOf_[name] = root;
 }
 
 void SpecDocumentSet::replace(const std::string& name, SpecDocument document) {
   auto it = documents_.find(name);
-  if (it != documents_.end()) it->second = std::move(document);
+  if (it != documents_.end())
+    it->second = std::move(document);
 }
 
 const SpecDocument* SpecDocumentSet::get(const std::string& name) const {
@@ -664,8 +719,10 @@ std::string SpecDocumentSet::rootOf(const std::string& name) const {
 std::string SpecSyncPlace::toJson() const {
   std::string b = "{\"root\":" + jstr(root) + ",\"path\":" + jstr(path) +
                   ",\"document\":" + (document ? jstr(*document) : "null");
-  if (!field.empty()) b += ",\"field\":" + jstr(field);
-  if (value) b += ",\"value\":" + jstr(*value);
+  if (!field.empty())
+    b += ",\"field\":" + jstr(field);
+  if (value)
+    b += ",\"value\":" + jstr(*value);
   b += std::string(",\"pendingMarks\":") + (pendingMarks ? "true" : "false");
   return b + "}";
 }
@@ -678,20 +735,24 @@ bool SpecSyncPlace::operator==(const SpecSyncPlace& o) const {
 std::string SpecSyncFinding::toJson() const {
   return std::string("{\"code\":") + jstr(specSyncCodeName(code)) +
          ",\"pair\":" + jstr(pair) + ",\"blueprint\":" + blueprint.toJson() +
-         ",\"detail\":" + detail.toJson() + ",\"holder\":" +
-         jstr(specSyncHolderName(holder)) + ",\"resolution\":" +
-         jstr(specSyncResolutionName(resolution)) + ",\"message\":" +
-         jstr(message) + ",\"info\":" + (isInfo() ? "true" : "false") + "}";
+         ",\"detail\":" + detail.toJson() +
+         ",\"holder\":" + jstr(specSyncHolderName(holder)) +
+         ",\"resolution\":" + jstr(specSyncResolutionName(resolution)) +
+         ",\"message\":" + jstr(message) +
+         ",\"info\":" + (isInfo() ? "true" : "false") + "}";
 }
 
-std::vector<std::pair<SpecSyncCode, std::size_t>> SpecSyncReport::countsByCode() const {
+std::vector<std::pair<SpecSyncCode, std::size_t>>
+SpecSyncReport::countsByCode() const {
   std::vector<std::pair<SpecSyncCode, std::size_t>> out;
   for (SpecSyncCode c : specSyncCodes()) {
     std::size_t n = 0;
     for (const SpecSyncFinding& f : findings) {
-      if (f.code == c) n++;
+      if (f.code == c)
+        n++;
     }
-    if (n > 0) out.emplace_back(c, n);
+    if (n > 0)
+      out.emplace_back(c, n);
   }
   return out;
 }
@@ -702,16 +763,19 @@ SpecSyncReport::countsByResolution() const {
   for (SpecSyncResolution r : specSyncResolutions()) {
     std::size_t n = 0;
     for (const SpecSyncFinding& f : findings) {
-      if (f.resolution == r) n++;
+      if (f.resolution == r)
+        n++;
     }
-    if (n > 0) out.emplace_back(r, n);
+    if (n > 0)
+      out.emplace_back(r, n);
   }
   return out;
 }
 
 bool SpecSyncReport::clean() const {
   for (const SpecSyncFinding& f : findings) {
-    if (!f.isInfo()) return false;
+    if (!f.isInfo())
+      return false;
   }
   return true;
 }
@@ -720,9 +784,11 @@ std::string SpecSyncReport::countsByCodeJson() const {
   std::string b = "[";
   bool first = true;
   for (const auto& c : countsByCode()) {
-    if (!first) b += ",";
+    if (!first)
+      b += ",";
     first = false;
-    b += "[" + jstr(specSyncCodeName(c.first)) + "," + std::to_string(c.second) + "]";
+    b += "[" + jstr(specSyncCodeName(c.first)) + "," +
+         std::to_string(c.second) + "]";
   }
   return b + "]";
 }
@@ -731,7 +797,8 @@ std::string SpecSyncReport::countsByResolutionJson() const {
   std::string b = "[";
   bool first = true;
   for (const auto& r : countsByResolution()) {
-    if (!first) b += ",";
+    if (!first)
+      b += ",";
     first = false;
     b += "[" + jstr(specSyncResolutionName(r.first)) + "," +
          std::to_string(r.second) + "]";
@@ -742,12 +809,14 @@ std::string SpecSyncReport::countsByResolutionJson() const {
 std::string SpecSyncReport::toJson() const {
   std::string b = "{\"findings\":[";
   for (std::size_t i = 0; i < findings.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += findings[i].toJson();
   }
   b += "],\"documentFindings\":[";
   for (std::size_t i = 0; i < documentFindings.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += "[" + jstr(documentFindings[i].name) + "," +
          specValidationErrorsJson(documentFindings[i].errors) + "]";
   }
@@ -759,19 +828,22 @@ std::string SpecSyncReport::toJson() const {
   return b;
 }
 
-std::optional<std::set<std::string>> specSetPairScope(
-    const std::optional<std::vector<std::string>>& pairs) {
-  if (!pairs) return std::nullopt;
+std::optional<std::set<std::string>>
+specSetPairScope(const std::optional<std::vector<std::string>>& pairs) {
+  if (!pairs)
+    return std::nullopt;
   return std::set<std::string>(pairs->begin(), pairs->end());
 }
 
-SpecSyncReport syncReport(const SpecDocumentSet& set,
-                          const std::optional<std::vector<std::string>>& pairs) {
+SpecSyncReport
+syncReport(const SpecDocumentSet& set,
+           const std::optional<std::vector<std::string>>& pairs) {
   const std::optional<std::set<std::string>> scope = specSetPairScope(pairs);
   SpecSetCheck c(set);
   std::size_t index = 0;
   for (const SpecSyncPair& p : set.pairs()) {
-    if (!scope || scope->count(p.sectionId) != 0) c.comparePair(p, index);
+    if (!scope || scope->count(p.sectionId) != 0)
+      c.comparePair(p, index);
     index++;
   }
   c.compareLinkRows(scope ? &*scope : nullptr, index++);
@@ -789,7 +861,8 @@ SpecSyncReport syncReport(const SpecDocumentSet& set,
     f.errors = validateDocument(set.model(), doc);
     r.documentFindings.push_back(std::move(f));
   }
-  for (SpecSetFound& o : c.out) r.findings.push_back(std::move(o.finding));
+  for (SpecSetFound& o : c.out)
+    r.findings.push_back(std::move(o.finding));
   r.notStarted = set.missingRoots();
   r.notStartedPairs = std::move(c.notStartedPairs);
   return r;
@@ -804,27 +877,36 @@ bool setIsFloatText(const std::string& t) {
   std::size_t i = 0;
   const std::size_t n = t.size();
   auto digit = [](char c) { return c >= '0' && c <= '9'; };
-  if (i < n && (t[i] == '+' || t[i] == '-')) i++;
+  if (i < n && (t[i] == '+' || t[i] == '-'))
+    i++;
   const std::size_t intStart = i;
-  while (i < n && digit(t[i])) i++;
+  while (i < n && digit(t[i]))
+    i++;
   if (i > intStart) {
     if (i < n && t[i] == '.') {
       i++;
-      while (i < n && digit(t[i])) i++;
+      while (i < n && digit(t[i]))
+        i++;
     }
   } else {
-    if (i >= n || t[i] != '.') return false;
+    if (i >= n || t[i] != '.')
+      return false;
     i++;
     const std::size_t fracStart = i;
-    while (i < n && digit(t[i])) i++;
-    if (i == fracStart) return false;
+    while (i < n && digit(t[i]))
+      i++;
+    if (i == fracStart)
+      return false;
   }
   if (i < n && (t[i] == 'e' || t[i] == 'E')) {
     i++;
-    if (i < n && (t[i] == '+' || t[i] == '-')) i++;
+    if (i < n && (t[i] == '+' || t[i] == '-'))
+      i++;
     const std::size_t expStart = i;
-    while (i < n && digit(t[i])) i++;
-    if (i == expStart) return false;
+    while (i < n && digit(t[i]))
+      i++;
+    if (i == expStart)
+      return false;
   }
   return i == n;
 }
@@ -846,17 +928,21 @@ std::optional<double> setNumTryParse(const std::string& text) {
     bool hex = true;
     for (std::size_t i = 2; i < body.size(); i++) {
       const char c = body[i];
-      if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) {
+      if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') ||
+            (c >= 'A' && c <= 'F'))) {
         hex = false;
       }
     }
     if (hex) {
-      if (body.size() - 2 > 16) return std::nullopt;
-      const double n = static_cast<double>(std::strtoull(body.c_str() + 2, nullptr, 16));
+      if (body.size() - 2 > 16)
+        return std::nullopt;
+      const double n =
+          static_cast<double>(std::strtoull(body.c_str() + 2, nullptr, 16));
       return neg ? -n : n;
     }
   }
-  if (body == "NaN") return std::numeric_limits<double>::quiet_NaN();
+  if (body == "NaN")
+    return std::numeric_limits<double>::quiet_NaN();
   if (body == "Infinity") {
     return neg ? -std::numeric_limits<double>::infinity()
                : std::numeric_limits<double>::infinity();
@@ -867,12 +953,13 @@ std::optional<double> setNumTryParse(const std::string& text) {
 std::string lower(const std::string& s) {
   std::string out = s;
   for (char& c : out) {
-    if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    if (c >= 'A' && c <= 'Z')
+      c = static_cast<char>(c - 'A' + 'a');
   }
   return out;
 }
 
-}  // namespace
+} // namespace
 
 std::string specSetReviewed(const std::string& raw) {
   return trimmed(applyInlineMarksText(raw, false));
@@ -888,7 +975,8 @@ bool specSetSameTyped(const std::string& a, const std::string& b,
   if (type == "int" || type == "double" || type == "num") {
     const std::optional<double> x = setNumTryParse(a);
     const std::optional<double> y = setNumTryParse(b);
-    if (x && y) return *x == *y;
+    if (x && y)
+      return *x == *y;
   } else if (type == "bool") {
     return lower(a) == lower(b);
   }
@@ -904,7 +992,8 @@ std::string specSetStripKind(const std::string& key) {
 std::string specSetEffectiveItemId(const SpecReflection& refl,
                                    const SpecDocument& doc,
                                    const std::string& itemPath) {
-  if (const std::string* stored = doc.itemSectionIdOpt(itemPath)) return *stored;
+  if (const std::string* stored = doc.itemSectionIdOpt(itemPath))
+    return *stored;
   const std::string lst = listOfItem(itemPath);
   std::string pattern;
   const std::size_t slash = lst.rfind('/');
@@ -927,8 +1016,10 @@ std::string specSetEffectiveItemId(const SpecReflection& refl,
 
 std::string specSetGetValue(const SpecDocument& doc, const std::string& path,
                             const std::string& field) {
-  if (field == kSpecHeadlineField) return doc.headline(path);
-  if (field.empty()) return doc.content(path);
+  if (field == kSpecHeadlineField)
+    return doc.headline(path);
+  if (field.empty())
+    return doc.content(path);
   return doc.formField(path, field);
 }
 
@@ -945,7 +1036,8 @@ void specSetSetValue(SpecDocument& doc, const std::string& path,
 
 std::string specSetAddItem(SpecDocument& doc, const std::string& lst,
                            const std::optional<std::string>& id) {
-  if (!id) return doc.addListItem(lst);
+  if (!id)
+    return doc.addListItem(lst);
   return doc.addListItemWithSectionId(lst, *id);
 }
 
@@ -958,10 +1050,11 @@ SpecRenameError::SpecRenameError(std::vector<std::string> documents_,
 }
 
 std::string SpecRenameChange::toJson() const {
-  std::string b = "{\"document\":" + jstr(document) + ",\"path\":" + jstr(path) +
-                  ",\"kind\":" + jstr(kind) + ",\"old\":" + jstr(oldValue) +
-                  ",\"new\":" + jstr(newValue);
-  if (!field.empty()) b += ",\"field\":" + jstr(field);
+  std::string b = "{\"document\":" + jstr(document) +
+                  ",\"path\":" + jstr(path) + ",\"kind\":" + jstr(kind) +
+                  ",\"old\":" + jstr(oldValue) + ",\"new\":" + jstr(newValue);
+  if (!field.empty())
+    b += ",\"field\":" + jstr(field);
   return b + "}";
 }
 
@@ -970,7 +1063,8 @@ namespace {
 std::vector<std::string> allItems(const SpecDocument& doc) {
   std::vector<std::string> out;
   for (const std::string& lst : doc.listPaths()) {
-    for (const std::string& item : doc.listItems(lst)) out.push_back(item);
+    for (const std::string& item : doc.listItems(lst))
+      out.push_back(item);
   }
   return out;
 }
@@ -983,9 +1077,11 @@ bool idByte(char c) {
 
 /* Every whole-token occurrence of `from` in `v` replaced with `to` (no letter,
  * digit or hyphen on either side); unset when there is none. */
-std::optional<std::string> replaceToken(const std::string& v, const std::string& from,
+std::optional<std::string> replaceToken(const std::string& v,
+                                        const std::string& from,
                                         const std::string& to) {
-  if (from.empty()) return std::nullopt;
+  if (from.empty())
+    return std::nullopt;
   std::string out;
   out.reserve(v.size());
   bool found = false;
@@ -1001,14 +1097,15 @@ std::optional<std::string> replaceToken(const std::string& v, const std::string&
     out.push_back(v[i]);
     i++;
   }
-  if (!found) return std::nullopt;
+  if (!found)
+    return std::nullopt;
   return out;
 }
 
-}  // namespace
+} // namespace
 
-std::vector<SpecRenameChange> renameId(SpecDocumentSet& set, const std::string& from,
-                                       const std::string& to) {
+std::vector<SpecRenameChange>
+renameId(SpecDocumentSet& set, const std::string& from, const std::string& to) {
   const SpecReflection refl(set.model());
   const std::vector<std::string> names = set.names();
   // The effective ids, read before anything changes.
@@ -1022,18 +1119,22 @@ std::vector<SpecRenameChange> renameId(SpecDocumentSet& set, const std::string& 
       holds = holds || id == to;
       ids[{name, item}] = id;
     }
-    if (holds) holders.push_back(name);
+    if (holds)
+      holders.push_back(name);
   }
   if (!holders.empty()) {
-    throw SpecRenameError(holders, to + " is already an id in " + join(holders, ", "));
+    throw SpecRenameError(holders,
+                          to + " is already an id in " + join(holders, ", "));
   }
   std::vector<SpecRenameChange> changes;
   for (const std::string& name : names) {
     SpecDocument* doc = set.getMut(name);
-    if (doc == nullptr) continue;
+    if (doc == nullptr)
+      continue;
     for (const std::string& item : allItems(*doc)) {
       auto it = ids.find({name, item});
-      if (it == ids.end() || it->second != from) continue;
+      if (it == ids.end() || it->second != from)
+        continue;
       try {
         doc->setItemSectionId(item, to);
       } catch (const SomSectionIdError&) {
@@ -1063,11 +1164,14 @@ std::vector<SpecRenameChange> renameId(SpecDocumentSet& set, const std::string& 
 
 /* ---- small shared writers ------------------------------------------------ */
 
-std::string specValidationErrorsJson(const std::vector<SpecValidationError>& errors) {
+std::string
+specValidationErrorsJson(const std::vector<SpecValidationError>& errors) {
   std::string b = "[";
   for (std::size_t i = 0; i < errors.size(); i++) {
-    if (i > 0) b += ",";
-    b += "{\"path\":" + jstr(errors[i].path) + ",\"code\":" + jstr(errors[i].code) +
+    if (i > 0)
+      b += ",";
+    b += "{\"path\":" + jstr(errors[i].path) +
+         ",\"code\":" + jstr(errors[i].code) +
          ",\"message\":" + jstr(errors[i].message) + "}";
   }
   return b + "]";
@@ -1077,4 +1181,4 @@ std::string specDocumentStoresJson(const SpecDocument& doc) {
   return documentJsonToCanonicalJson(doc.toJson());
 }
 
-}  // namespace som
+} // namespace som

@@ -17,7 +17,8 @@
 #include "spec_review_annotations.h"
 #include "spec_section_id.h"
 
-/* ---- small string helpers ---------------------------------------------------- */
+/* ---- small string helpers
+ * ---------------------------------------------------- */
 
 /* Concatenates the NULL-terminated argument strings. Owned. */
 static char *scat(const char *first, ...) {
@@ -33,7 +34,8 @@ static char *scat(const char *first, ...) {
 }
 
 static int str_eq(const char *a, const char *b) {
-  if (a == NULL || b == NULL) return a == b;
+  if (a == NULL || b == NULL)
+    return a == b;
   return strcmp(a, b) == 0;
 }
 
@@ -68,7 +70,8 @@ static char *before_first(const char *s, char c) {
   return at == NULL ? som_strdup(s) : som_strdup_n(s, (size_t)(at - s));
 }
 
-/* ---- JSON writers ------------------------------------------------------------ */
+/* ---- JSON writers
+ * ------------------------------------------------------------ */
 
 static void jstr(SomBuf *b, const char *s) {
   char *q = som_json_encode_str(s != NULL ? s : "");
@@ -77,7 +80,8 @@ static void jstr(SomBuf *b, const char *s) {
 }
 
 static void jkey(SomBuf *b, int *first, const char *key) {
-  if (!*first) som_buf_putc(b, ',');
+  if (!*first)
+    som_buf_putc(b, ',');
   *first = 0;
   jstr(b, key);
   som_buf_putc(b, ':');
@@ -86,7 +90,8 @@ static void jkey(SomBuf *b, int *first, const char *key) {
 static void jstrs(SomBuf *b, const SomStrList *l) {
   som_buf_putc(b, '[');
   for (size_t i = 0; i < l->len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     jstr(b, l->items[i]);
   }
   som_buf_putc(b, ']');
@@ -97,7 +102,8 @@ char *spec_validation_errors_json(const SpecValidationErrors *errors) {
   som_buf_init(&b);
   som_buf_putc(&b, '[');
   for (size_t i = 0; i < errors->len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_puts(&b, "{\"path\":");
     jstr(&b, errors->items[i].path);
     som_buf_puts(&b, ",\"code\":");
@@ -126,18 +132,28 @@ void spec_document_copy(SpecDocument *dst, const SpecDocument *src) {
   document_json_free(&j);
 }
 
-/* ---- the vocabulary ------------------------------------------------------------ */
+/* ---- the vocabulary
+ * ------------------------------------------------------------ */
 
 static const char *const k_sync_code_names[SPEC_SYNC_CODE_COUNT] = {
-    "sharedValueDiffers",   "sharedValueMissing",
-    "sharedValueOnlyInBlueprint", "sharedElementMissing",
-    "sharedElementOnlyInBlueprint", "sharedElementMayBeAdded",
-    "sharedLinkRowDiffers", "sharedLinkRowMissing",
-    "sharedLinkRowOnlyInBlueprint", "sharedLinkRowConverse",
-    "crossSummaryMismatch", "crossInverseMissing",
-    "pendingReview",        "unmarkable",
-    "derivedChangePending", "sharedValueDiffersInWhitespace",
-    "sharedValueDiffersInNotation", "sharedValueBlueprintSaysMore"};
+    "sharedValueDiffers",
+    "sharedValueMissing",
+    "sharedValueOnlyInBlueprint",
+    "sharedElementMissing",
+    "sharedElementOnlyInBlueprint",
+    "sharedElementMayBeAdded",
+    "sharedLinkRowDiffers",
+    "sharedLinkRowMissing",
+    "sharedLinkRowOnlyInBlueprint",
+    "sharedLinkRowConverse",
+    "crossSummaryMismatch",
+    "crossInverseMissing",
+    "pendingReview",
+    "unmarkable",
+    "derivedChangePending",
+    "sharedValueDiffersInWhitespace",
+    "sharedValueDiffersInNotation",
+    "sharedValueBlueprintSaysMore"};
 
 const char *spec_sync_code_name(SpecSyncCode code) {
   return (unsigned)code < SPEC_SYNC_CODE_COUNT ? k_sync_code_names[code] : "";
@@ -155,14 +171,14 @@ int spec_sync_code_from_name(const char *name, SpecSyncCode *out) {
 
 const char *spec_sync_resolution_name(SpecSyncResolution r) {
   switch (r) {
-    case SPEC_SYNC_RESOLUTION_BACKFILL:
-      return "backfill";
-    case SPEC_SYNC_RESOLUTION_DERIVE_FIELDS:
-      return "deriveFields";
-    case SPEC_SYNC_RESOLUTION_AGENT:
-      return "agent";
-    case SPEC_SYNC_RESOLUTION_INFO:
-      return "info";
+  case SPEC_SYNC_RESOLUTION_BACKFILL:
+    return "backfill";
+  case SPEC_SYNC_RESOLUTION_DERIVE_FIELDS:
+    return "deriveFields";
+  case SPEC_SYNC_RESOLUTION_AGENT:
+    return "agent";
+  case SPEC_SYNC_RESOLUTION_INFO:
+    return "info";
   }
   return "";
 }
@@ -173,18 +189,18 @@ const char *spec_sync_holder_name(SpecSyncHolder h) {
 
 const char *spec_document_set_refusal_name(SpecDocumentSetRefusal r) {
   switch (r) {
-    case SPEC_DOCUMENT_SET_REFUSAL_SAME_ROOT:
-      return "sameRoot";
-    case SPEC_DOCUMENT_SET_REFUSAL_NO_ROOT:
-      return "noRoot";
-    case SPEC_DOCUMENT_SET_REFUSAL_TWO_ROOTS:
-      return "twoRoots";
-    case SPEC_DOCUMENT_SET_REFUSAL_PROJECTION:
-      return "projection";
-    case SPEC_DOCUMENT_SET_REFUSAL_OVERLAP:
-      return "overlap";
-    case SPEC_DOCUMENT_SET_REFUSAL_UNPAIRABLE:
-      return "unpairable";
+  case SPEC_DOCUMENT_SET_REFUSAL_SAME_ROOT:
+    return "sameRoot";
+  case SPEC_DOCUMENT_SET_REFUSAL_NO_ROOT:
+    return "noRoot";
+  case SPEC_DOCUMENT_SET_REFUSAL_TWO_ROOTS:
+    return "twoRoots";
+  case SPEC_DOCUMENT_SET_REFUSAL_PROJECTION:
+    return "projection";
+  case SPEC_DOCUMENT_SET_REFUSAL_OVERLAP:
+    return "overlap";
+  case SPEC_DOCUMENT_SET_REFUSAL_UNPAIRABLE:
+    return "unpairable";
   }
   return "";
 }
@@ -221,7 +237,8 @@ char *spec_document_set_error_to_json(const SpecDocumentSetError *e) {
 }
 
 char *spec_document_set_error_display(const SpecDocumentSetError *e) {
-  return scat("SpecDocumentSetError(", spec_document_set_refusal_name(e->refusal),
+  return scat("SpecDocumentSetError(",
+              spec_document_set_refusal_name(e->refusal),
               "): ", or_empty(e->message), NULL);
 }
 
@@ -235,8 +252,10 @@ static void refuse(SpecDocumentSetError *err, SpecDocumentSetRefusal refusal,
   }
   spec_document_set_error_free(err);
   err->refusal = refusal;
-  if (a != NULL) som_strlist_push_copy(&err->documents, a);
-  if (b != NULL) som_strlist_push_copy(&err->documents, b);
+  if (a != NULL)
+    som_strlist_push_copy(&err->documents, a);
+  if (b != NULL)
+    som_strlist_push_copy(&err->documents, b);
   err->message = message;
 }
 
@@ -260,7 +279,8 @@ void spec_sync_pair_free(SpecSyncPair *p) {
   free(p->blueprint_anchor);
   free(p->detail_anchor);
   free(p->detail_root);
-  if (p->has_sync) spec_sync_free(&p->sync);
+  if (p->has_sync)
+    spec_sync_free(&p->sync);
   memset(p, 0, sizeof(*p));
 }
 
@@ -283,7 +303,8 @@ char *spec_sync_pair_to_json(const SpecSyncPair *p) {
   return som_buf_take(&b);
 }
 
-/* ---- the anchor pairs ------------------------------------------------------------ */
+/* ---- the anchor pairs
+ * ------------------------------------------------------------ */
 
 /* The roots `doc` holds a value under, in model order. */
 static void set_populated_roots(const SpecReflection *refl,
@@ -292,10 +313,14 @@ static void set_populated_roots(const SpecReflection *refl,
   som_map_init(&segs);
   for (int k = 0; k < 4; k++) {
     SomStrList paths;
-    if (k == 0) spec_document_content_paths(doc, &paths);
-    if (k == 1) spec_document_form_paths(doc, &paths);
-    if (k == 2) spec_document_list_paths(doc, &paths);
-    if (k == 3) spec_document_headline_paths(doc, &paths);
+    if (k == 0)
+      spec_document_content_paths(doc, &paths);
+    if (k == 1)
+      spec_document_form_paths(doc, &paths);
+    if (k == 2)
+      spec_document_list_paths(doc, &paths);
+    if (k == 3)
+      spec_document_headline_paths(doc, &paths);
     for (size_t i = 0; i < paths.len; i++) {
       char *seg = before_first(paths.items[i], '/');
       set_add(&segs, seg);
@@ -319,11 +344,14 @@ static char *compute_blueprint_root(const SpecReflection *refl) {
   for (size_t i = 0; i < refl->model->roots_len; i++) {
     const SpecClass *cls =
         spec_reflection_class_named(refl, refl->model->roots[i].type);
-    if (cls == NULL) continue;
-    const SpecAnnotation *doc = spec_annotations_named(&cls->annotations, "Document");
+    if (cls == NULL)
+      continue;
+    const SpecAnnotation *doc =
+        spec_annotations_named(&cls->annotations, "Document");
     const SomJson *based =
         doc != NULL ? spec_annotation_argument(doc, "basedOn") : NULL;
-    if (based == NULL || based->type != SOM_JSON_ARRAY) continue;
+    if (based == NULL || based->type != SOM_JSON_ARRAY)
+      continue;
     for (size_t k = 0; k < based->as.array.len; k++) {
       char *t = spec_link_json_text(based->as.array.items[k]);
       if (!som_strlist_contains(&targets, t)) {
@@ -372,15 +400,18 @@ static void pairable_positions(const SpecReflection *refl, const char *root,
       som_strlist_push_copy(&copies, p->path);
     }
   }
-  out->idx = (size_t *)malloc((out->all.len ? out->all.len : 1) * sizeof(size_t));
+  out->idx =
+      (size_t *)malloc((out->all.len ? out->all.len : 1) * sizeof(size_t));
   for (size_t i = 0; i < out->all.len; i++) {
     const SpecSectionPosition *p = &out->all.items[i];
-    if (p->is_member) continue;
+    if (p->is_member)
+      continue;
     int copy = 0;
     for (size_t c = 0; c < copies.len && !copy; c++) {
       copy = under_path(p->path, copies.items[c]);
     }
-    if (!copy) out->idx[out->len++] = i;
+    if (!copy)
+      out->idx[out->len++] = i;
   }
   som_strlist_free(&copies);
 }
@@ -392,7 +423,8 @@ typedef struct {
 
 static PosSet *pos_sets_get(PosSets *s, const char *root) {
   for (size_t i = 0; i < s->len; i++) {
-    if (strcmp(s->items[i].root, root) == 0) return &s->items[i];
+    if (strcmp(s->items[i].root, root) == 0)
+      return &s->items[i];
   }
   return NULL;
 }
@@ -407,8 +439,10 @@ static char *pair_key(const PosSet *ps, const SpecSectionPosition *p,
     if (strcmp(q->path, p->path) == 0 || !beneath_path(p->path, q->path)) {
       continue;
     }
-    if (!set_has(candidates, q->class_name)) continue;
-    if (outer == NULL || strlen(q->path) > strlen(outer->path)) outer = q;
+    if (!set_has(candidates, q->class_name))
+      continue;
+    if (outer == NULL || strlen(q->path) > strlen(outer->path))
+      outer = q;
   }
   size_t from = outer != NULL ? outer->section_ids.len : 0;
   SomBuf b;
@@ -416,22 +450,24 @@ static char *pair_key(const PosSet *ps, const SpecSectionPosition *p,
   som_buf_puts(&b, outer != NULL ? outer->class_name : "");
   som_buf_putc(&b, '/');
   for (size_t i = from; i < p->section_ids.len; i++) {
-    if (i > from) som_buf_putc(&b, '/');
+    if (i > from)
+      som_buf_putc(&b, '/');
     som_buf_puts(&b, p->section_ids.items[i]);
   }
   return som_buf_take(&b);
 }
 
 static void pairs_push(SpecDocumentSet *set, const SpecSyncPair *p) {
-  set->pairs = (SpecSyncPair *)realloc(set->pairs,
-                                       (set->pairs_len + 1) * sizeof(SpecSyncPair));
+  set->pairs = (SpecSyncPair *)realloc(set->pairs, (set->pairs_len + 1) *
+                                                       sizeof(SpecSyncPair));
   set->pairs[set->pairs_len++] = *p;
 }
 
 static int compute_pairs(const SpecReflection *refl, SpecDocumentSet *set,
                          SpecDocumentSetError *err) {
   const char *bp = set->blueprint_root;
-  if (bp[0] == '\0') return 1;
+  if (bp[0] == '\0')
+    return 1;
   PosSets positions = {NULL, 0};
   positions.items = (PosSet *)calloc(1, sizeof(PosSet));
   pairable_positions(refl, bp, &positions.items[0]);
@@ -445,7 +481,8 @@ static int compute_pairs(const SpecReflection *refl, SpecDocumentSet *set,
   for (size_t i = 0; i < bps->len; i++) {
     const SpecSectionPosition *p = pos_at(bps, i);
     const SpecClass *cls = spec_reflection_class_named(refl, p->class_name);
-    if (cls == NULL) continue;
+    if (cls == NULL)
+      continue;
     char *target;
     SpecSync sync;
     if (spec_annotations_synced_with(&cls->annotations, &sync)) {
@@ -467,7 +504,8 @@ static int compute_pairs(const SpecReflection *refl, SpecDocumentSet *set,
   }
   for (size_t i = 0; i < candidates.len; i++) {
     const char *target = candidates.entries[i].val;
-    if (pos_sets_get(&positions, target) != NULL) continue;
+    if (pos_sets_get(&positions, target) != NULL)
+      continue;
     positions.items = (PosSet *)realloc(positions.items,
                                         (positions.len + 1) * sizeof(PosSet));
     pairable_positions(refl, target, &positions.items[positions.len++]);
@@ -531,7 +569,8 @@ static int compute_pairs(const SpecReflection *refl, SpecDocumentSet *set,
         }
         free(k);
       }
-      if (!unpairable && by_key.len > 0) unpairable = 1;
+      if (!unpairable && by_key.len > 0)
+        unpairable = 1;
       som_map_free(&by_key);
     }
     if (unpairable) {
@@ -547,10 +586,10 @@ static int compute_pairs(const SpecReflection *refl, SpecDocumentSet *set,
       ok = 0;
     } else {
       const SpecClass *cls = spec_reflection_class_named(refl, class_name);
-      const char *sid = cls != NULL && cls->section_id != NULL &&
-                                cls->section_id[0] != '\0'
-                            ? cls->section_id
-                            : class_name;
+      const char *sid =
+          cls != NULL && cls->section_id != NULL && cls->section_id[0] != '\0'
+              ? cls->section_id
+              : class_name;
       for (size_t i = 0; i < n_matched; i++) {
         SpecSyncPair p;
         memset(&p, 0, sizeof(p));
@@ -568,14 +607,16 @@ static int compute_pairs(const SpecReflection *refl, SpecDocumentSet *set,
     free(mine);
     free(theirs);
   }
-  for (size_t i = 0; i < positions.len; i++) pos_set_free(&positions.items[i]);
+  for (size_t i = 0; i < positions.len; i++)
+    pos_set_free(&positions.items[i]);
   free(positions.items);
   som_map_free(&candidates);
   som_strlist_free(&candidate_order);
   return ok;
 }
 
-/* ---- the set ---------------------------------------------------------------------- */
+/* ---- the set
+ * ---------------------------------------------------------------------- */
 
 static void set_init_empty(SpecDocumentSet *set, const SpecModel *model) {
   memset(set, 0, sizeof(*set));
@@ -597,7 +638,8 @@ void spec_document_set_free(SpecDocumentSet *set) {
     free(set->entries[i].document);
   }
   free(set->entries);
-  for (size_t i = 0; i < set->pairs_len; i++) spec_sync_pair_free(&set->pairs[i]);
+  for (size_t i = 0; i < set->pairs_len; i++)
+    spec_sync_pair_free(&set->pairs[i]);
   free(set->pairs);
   free(set->blueprint_root);
   memset(set, 0, sizeof(*set));
@@ -606,7 +648,8 @@ void spec_document_set_free(SpecDocumentSet *set) {
 static SpecDocumentSetEntry *entry_named(const SpecDocumentSet *set,
                                          const char *name) {
   for (size_t i = 0; i < set->entries_len; i++) {
-    if (strcmp(set->entries[i].name, name) == 0) return &set->entries[i];
+    if (strcmp(set->entries[i].name, name) == 0)
+      return &set->entries[i];
   }
   return NULL;
 }
@@ -676,7 +719,8 @@ int spec_document_set_put(SpecDocumentSet *set, const char *name,
 void spec_document_set_replace(SpecDocumentSet *set, const char *name,
                                const SpecDocument *document) {
   SpecDocumentSetEntry *e = entry_named(set, name);
-  if (e == NULL || e->document == document) return;
+  if (e == NULL || e->document == document)
+    return;
   SpecDocument copy;
   spec_document_copy(&copy, document);
   spec_document_free(e->document);
@@ -750,7 +794,8 @@ int spec_document_set_from_fragments(const SpecModel *model,
     SpecAssemblyFragment *group = (SpecAssemblyFragment *)malloc(
         (len ? len : 1) * sizeof(SpecAssemblyFragment));
     for (size_t i = 0; i < len; i++) {
-      if (strcmp(root_of.items[i], root_order.items[r]) != 0) continue;
+      if (strcmp(root_of.items[i], root_order.items[r]) != 0)
+        continue;
       group[n_group].name = fragments[i].name;
       group[n_group].document = fragments[i].document;
       n_group++;
@@ -774,7 +819,8 @@ int spec_document_set_from_fragments(const SpecModel *model,
           som_buf_puts(&b, "the fragments ");
           for (size_t g = 0; g < n_group; g++) {
             som_strlist_push_copy(&err->documents, group[g].name);
-            if (g > 0) som_buf_puts(&b, ", ");
+            if (g > 0)
+              som_buf_puts(&b, ", ");
             som_buf_puts(&b, group[g].name);
           }
           som_buf_puts(&b, " overlap");
@@ -812,7 +858,8 @@ static char *read_text_file(const char *path, char **why) {
   som_buf_init(&b);
   char chunk[8192];
   size_t n;
-  while ((n = fread(chunk, 1, sizeof(chunk), f)) > 0) som_buf_putn(&b, chunk, n);
+  while ((n = fread(chunk, 1, sizeof(chunk), f)) > 0)
+    som_buf_putn(&b, chunk, n);
   int failed = ferror(f);
   fclose(f);
   if (failed) {
@@ -830,10 +877,13 @@ static int some_line_starts_with(const char *text, const char *key) {
   size_t n = strlen(key);
   while (*p != '\0') {
     const char *q = p;
-    while (*q == ' ' || *q == '\t' || *q == '\r' || *q == '\f' || *q == '\v') q++;
-    if (strncmp(q, key, n) == 0) return 1;
+    while (*q == ' ' || *q == '\t' || *q == '\r' || *q == '\f' || *q == '\v')
+      q++;
+    if (strncmp(q, key, n) == 0)
+      return 1;
     const char *nl = strchr(p, '\n');
-    if (nl == NULL) break;
+    if (nl == NULL)
+      break;
     p = nl + 1;
   }
   return 0;
@@ -845,8 +895,8 @@ int spec_document_set_load(const SpecModel *model, const char *const *files,
   int built = 0; /* from_fragments filled `out` */
   SomStrList tree_roots;
   som_strlist_init(&tree_roots);
-  SomMetaTree **trees =
-      (SomMetaTree **)calloc(model->roots_len ? model->roots_len : 1, sizeof(void *));
+  SomMetaTree **trees = (SomMetaTree **)calloc(
+      model->roots_len ? model->roots_len : 1, sizeof(void *));
   SpecDocument **docs = (SpecDocument **)calloc(len ? len : 1, sizeof(void *));
   SomStrList names;
   som_strlist_init(&names);
@@ -869,7 +919,8 @@ int spec_document_set_load(const SpecModel *model, const char *const *files,
     }
     char *normalized = som_strdup(file);
     for (char *c = normalized; *c != '\0'; c++) {
-      if (*c == '\\') *c = '/';
+      if (*c == '\\')
+        *c = '/';
     }
     const char *slash = strrchr(normalized, '/');
     char *name = som_strdup(slash != NULL ? slash + 1 : normalized);
@@ -886,7 +937,8 @@ int spec_document_set_load(const SpecModel *model, const char *const *files,
       for (size_t r = 0; r < model->roots_len && root == NULL; r++) {
         char *key = scat(model->roots[r].section_id, " ", model->roots[r].type,
                          ":", NULL);
-        if (some_line_starts_with(text, key)) root = &model->roots[r];
+        if (some_line_starts_with(text, key))
+          root = &model->roots[r];
         free(key);
       }
       if (root == NULL) {
@@ -900,7 +952,8 @@ int spec_document_set_load(const SpecModel *model, const char *const *files,
         ok = 0;
       } else {
         size_t t = 0;
-        while (t < tree_roots.len && strcmp(tree_roots.items[t], root->type) != 0) {
+        while (t < tree_roots.len &&
+               strcmp(tree_roots.items[t], root->type) != 0) {
           t++;
         }
         if (t == tree_roots.len) {
@@ -929,7 +982,8 @@ int spec_document_set_load(const SpecModel *model, const char *const *files,
               spec_document_set_load_error_free(err);
               err->kind = SPEC_DOCUMENT_SET_LOAD_DECODE;
               err->file = som_strdup(file);
-              err->message = derr != NULL ? derr : som_strdup("does not decode");
+              err->message =
+                  derr != NULL ? derr : som_strdup("does not decode");
             } else {
               free(derr);
             }
@@ -976,16 +1030,19 @@ int spec_document_set_load(const SpecModel *model, const char *const *files,
   }
   free(docs);
   som_strlist_free(&names);
-  for (size_t t = 0; t < tree_roots.len; t++) som_meta_tree_free(trees[t]);
+  for (size_t t = 0; t < tree_roots.len; t++)
+    som_meta_tree_free(trees[t]);
   free(trees);
   som_strlist_free(&tree_roots);
-  if (!built) set_refused(out, model);
+  if (!built)
+    set_refused(out, model);
   return ok;
 }
 
 /* The root type `root_type` (a type name or a section id) names, or NULL. */
 static const char *type_of(const SpecDocumentSet *set, const char *root_type) {
-  if (root_type == NULL || root_type[0] == '\0') return NULL;
+  if (root_type == NULL || root_type[0] == '\0')
+    return NULL;
   for (size_t i = 0; i < set->model->roots_len; i++) {
     const SpecRoot *r = &set->model->roots[i];
     if (str_eq(r->type, root_type) || str_eq(r->section_id, root_type)) {
@@ -997,7 +1054,8 @@ static const char *type_of(const SpecDocumentSet *set, const char *root_type) {
 
 static int has_root(const SpecDocumentSet *set, const char *t) {
   for (size_t i = 0; i < set->entries_len; i++) {
-    if (strcmp(set->entries[i].root, t) == 0) return 1;
+    if (strcmp(set->entries[i].root, t) == 0)
+      return 1;
   }
   return 0;
 }
@@ -1005,9 +1063,11 @@ static int has_root(const SpecDocumentSet *set, const char *t) {
 const char *spec_document_set_name_of(const SpecDocumentSet *set,
                                       const char *root_type) {
   const char *t = type_of(set, root_type);
-  if (t == NULL) return NULL;
+  if (t == NULL)
+    return NULL;
   for (size_t i = 0; i < set->entries_len; i++) {
-    if (strcmp(set->entries[i].root, t) == 0) return set->entries[i].name;
+    if (strcmp(set->entries[i].root, t) == 0)
+      return set->entries[i].name;
   }
   return NULL;
 }
@@ -1019,7 +1079,8 @@ const SpecDocument *spec_document_set_document(const SpecDocumentSet *set,
 }
 
 const SpecDocument *spec_document_set_blueprint(const SpecDocumentSet *set) {
-  if (set->blueprint_root == NULL || set->blueprint_root[0] == '\0') return NULL;
+  if (set->blueprint_root == NULL || set->blueprint_root[0] == '\0')
+    return NULL;
   return spec_document_set_document(set, set->blueprint_root);
 }
 
@@ -1038,7 +1099,8 @@ void spec_document_set_names(const SpecDocumentSet *set, SomStrList *out) {
   som_strlist_init(out);
   for (size_t i = 0; i < roots.len; i++) {
     const char *n = spec_document_set_name_of(set, roots.items[i]);
-    if (n != NULL) som_strlist_push_copy(out, n);
+    if (n != NULL)
+      som_strlist_push_copy(out, n);
   }
   som_strlist_free(&roots);
 }
@@ -1052,7 +1114,8 @@ void spec_document_set_missing_roots(const SpecDocumentSet *set,
     for (size_t p = 0; p < set->pairs_len && !paired; p++) {
       paired = strcmp(set->pairs[p].detail_root, t) == 0;
     }
-    if (paired && !has_root(set, t)) som_strlist_push_copy(out, t);
+    if (paired && !has_root(set, t))
+      som_strlist_push_copy(out, t);
   }
 }
 
@@ -1073,4 +1136,3 @@ const char *spec_document_set_root_of(const SpecDocumentSet *set,
   const SpecDocumentSetEntry *e = name != NULL ? entry_named(set, name) : NULL;
   return e != NULL ? e->root : "";
 }
-

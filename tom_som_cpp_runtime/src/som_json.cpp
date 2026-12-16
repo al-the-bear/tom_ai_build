@@ -82,36 +82,36 @@ std::string jsonEncodeStr(const std::string& s) {
   b.push_back('"');
   for (unsigned char c : s) {
     switch (c) {
-      case '"':
-        b += "\\\"";
-        break;
-      case '\\':
-        b += "\\\\";
-        break;
-      case '\b':
-        b += "\\b";
-        break;
-      case '\f':
-        b += "\\f";
-        break;
-      case '\n':
-        b += "\\n";
-        break;
-      case '\r':
-        b += "\\r";
-        break;
-      case '\t':
-        b += "\\t";
-        break;
-      default:
-        if (c < 0x20) {
-          b += "\\u00";
-          b.push_back(HEX[(c >> 4) & 0xf]);
-          b.push_back(HEX[c & 0xf]);
-        } else {
-          b.push_back(static_cast<char>(c));
-        }
-        break;
+    case '"':
+      b += "\\\"";
+      break;
+    case '\\':
+      b += "\\\\";
+      break;
+    case '\b':
+      b += "\\b";
+      break;
+    case '\f':
+      b += "\\f";
+      break;
+    case '\n':
+      b += "\\n";
+      break;
+    case '\r':
+      b += "\\r";
+      break;
+    case '\t':
+      b += "\\t";
+      break;
+    default:
+      if (c < 0x20) {
+        b += "\\u00";
+        b.push_back(HEX[(c >> 4) & 0xf]);
+        b.push_back(HEX[c & 0xf]);
+      } else {
+        b.push_back(static_cast<char>(c));
+      }
+      break;
     }
   }
   b.push_back('"');
@@ -212,7 +212,7 @@ bool hex4(Parser& p, unsigned int* out) {
 }
 
 bool parseString(Parser& p, std::string* out) {
-  p.idx++;  // opening '"'
+  p.idx++; // opening '"'
   std::string b;
   for (;;) {
     if (p.idx >= p.s.size()) {
@@ -230,62 +230,62 @@ bool parseString(Parser& p, std::string* out) {
       }
       char esc = p.s[p.idx++];
       switch (esc) {
-        case '"':
-          b.push_back('"');
-          break;
-        case '\\':
-          b.push_back('\\');
-          break;
-        case '/':
-          b.push_back('/');
-          break;
-        case 'b':
-          b.push_back('\b');
-          break;
-        case 'f':
-          b.push_back('\f');
-          break;
-        case 'n':
-          b.push_back('\n');
-          break;
-        case 'r':
-          b.push_back('\r');
-          break;
-        case 't':
-          b.push_back('\t');
-          break;
-        case 'u': {
-          unsigned int cp;
-          if (!hex4(p, &cp)) {
-            return false;
-          }
-          if (cp >= 0xD800 && cp <= 0xDBFF) {
-            if (p.peek() == '\\' && p.idx + 1 < p.s.size() &&
-                p.s[p.idx + 1] == 'u') {
-              p.idx += 2;
-              unsigned int low;
-              if (!hex4(p, &low)) {
-                return false;
-              }
-              if (low >= 0xDC00 && low <= 0xDFFF) {
-                unsigned int combined =
-                    0x10000 + ((cp - 0xD800) << 10) + (low - 0xDC00);
-                utf8Append(b, combined);
-              } else {
-                utf8Append(b, 0xFFFD);
-                utf8Append(b, low);
-              }
+      case '"':
+        b.push_back('"');
+        break;
+      case '\\':
+        b.push_back('\\');
+        break;
+      case '/':
+        b.push_back('/');
+        break;
+      case 'b':
+        b.push_back('\b');
+        break;
+      case 'f':
+        b.push_back('\f');
+        break;
+      case 'n':
+        b.push_back('\n');
+        break;
+      case 'r':
+        b.push_back('\r');
+        break;
+      case 't':
+        b.push_back('\t');
+        break;
+      case 'u': {
+        unsigned int cp;
+        if (!hex4(p, &cp)) {
+          return false;
+        }
+        if (cp >= 0xD800 && cp <= 0xDBFF) {
+          if (p.peek() == '\\' && p.idx + 1 < p.s.size() &&
+              p.s[p.idx + 1] == 'u') {
+            p.idx += 2;
+            unsigned int low;
+            if (!hex4(p, &low)) {
+              return false;
+            }
+            if (low >= 0xDC00 && low <= 0xDFFF) {
+              unsigned int combined =
+                  0x10000 + ((cp - 0xD800) << 10) + (low - 0xDC00);
+              utf8Append(b, combined);
             } else {
               utf8Append(b, 0xFFFD);
+              utf8Append(b, low);
             }
           } else {
-            utf8Append(b, cp);
+            utf8Append(b, 0xFFFD);
           }
-          break;
+        } else {
+          utf8Append(b, cp);
         }
-        default:
-          p.fail("invalid escape");
-          return false;
+        break;
+      }
+      default:
+        p.fail("invalid escape");
+        return false;
       }
     } else {
       b.push_back(c);
@@ -298,7 +298,7 @@ bool parseString(Parser& p, std::string* out) {
 JsonPtr parseValue(Parser& p);
 
 JsonPtr parseObject(Parser& p) {
-  p.idx++;  // '{'
+  p.idx++; // '{'
   auto v = std::make_shared<Json>(JsonType::Object);
   p.skipWs();
   if (p.peek() == '}') {
@@ -342,7 +342,7 @@ JsonPtr parseObject(Parser& p) {
 }
 
 JsonPtr parseArray(Parser& p) {
-  p.idx++;  // '['
+  p.idx++; // '['
   auto v = std::make_shared<Json>(JsonType::Array);
   p.skipWs();
   if (p.peek() == ']') {
@@ -408,50 +408,50 @@ JsonPtr parseValue(Parser& p) {
   p.skipWs();
   int c = p.peek();
   switch (c) {
-    case '{':
-      return parseObject(p);
-    case '[':
-      return parseArray(p);
-    case '"': {
-      std::string s;
-      if (!parseString(p, &s)) {
-        return nullptr;
-      }
-      auto v = std::make_shared<Json>(JsonType::Str);
-      v->str = std::move(s);
+  case '{':
+    return parseObject(p);
+  case '[':
+    return parseArray(p);
+  case '"': {
+    std::string s;
+    if (!parseString(p, &s)) {
+      return nullptr;
+    }
+    auto v = std::make_shared<Json>(JsonType::Str);
+    v->str = std::move(s);
+    return v;
+  }
+  case 't':
+  case 'f': {
+    if (p.matches("true")) {
+      auto v = std::make_shared<Json>(JsonType::Bool);
+      v->boolean = true;
       return v;
     }
-    case 't':
-    case 'f': {
-      if (p.matches("true")) {
-        auto v = std::make_shared<Json>(JsonType::Bool);
-        v->boolean = true;
-        return v;
-      }
-      if (p.matches("false")) {
-        auto v = std::make_shared<Json>(JsonType::Bool);
-        v->boolean = false;
-        return v;
-      }
-      p.fail("invalid literal");
-      return nullptr;
+    if (p.matches("false")) {
+      auto v = std::make_shared<Json>(JsonType::Bool);
+      v->boolean = false;
+      return v;
     }
-    case 'n':
-      if (p.matches("null")) {
-        return std::make_shared<Json>(JsonType::Null);
-      }
-      p.fail("invalid literal");
-      return nullptr;
-    default:
-      if (c == '-' || (c >= '0' && c <= '9')) {
-        return parseNumber(p);
-      }
-      p.fail("unexpected token");
-      return nullptr;
+    p.fail("invalid literal");
+    return nullptr;
+  }
+  case 'n':
+    if (p.matches("null")) {
+      return std::make_shared<Json>(JsonType::Null);
+    }
+    p.fail("invalid literal");
+    return nullptr;
+  default:
+    if (c == '-' || (c >= '0' && c <= '9')) {
+      return parseNumber(p);
+    }
+    p.fail("unexpected token");
+    return nullptr;
   }
 }
 
-}  // namespace
+} // namespace
 
 JsonPtr jsonParse(const std::string& text, std::string* err) {
   Parser p(text);
@@ -476,4 +476,4 @@ JsonPtr jsonParse(const std::string& text, std::string* err) {
   return v;
 }
 
-}  // namespace som
+} // namespace som

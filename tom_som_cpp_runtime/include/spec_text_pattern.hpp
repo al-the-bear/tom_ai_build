@@ -4,13 +4,13 @@
  *
  * ## Why this exists rather than std::regex
  *
- * The query surface reports `matchSpans` — offsets into the matched string — and
- * those spans are part of the nine-language contract. Delegating to each
+ * The query surface reports `matchSpans` — offsets into the matched string —
+ * and those spans are part of the nine-language contract. Delegating to each
  * language's regex engine would make that contract unkeepable twice over:
  *
  *   - **Two runtimes have no regex to delegate to.** `tom_som_rust_runtime` is
- *     std-only by charter and `tom_som_c_runtime` is dependency-free; both would
- *     need a hand-rolled matcher regardless. Native-regex-elsewhere therefore
+ *     std-only by charter and `tom_som_c_runtime` is dependency-free; both
+ * would need a hand-rolled matcher regardless. Native-regex-elsewhere therefore
  *     does not remove the work, it only makes there be *two* implementations of
  *     the same semantics instead of one.
  *   - **The engines disagree where it matters.** Go's `regexp` is RE2
@@ -31,47 +31,48 @@
  *                | '^'                       start-of-text anchor
  *                | '$'                       end-of-text anchor
  *                | '[' '^'? item* ']'        character class
- *                | '\' PUNCT                 the literal PUNCT (non-alphanumeric)
- *                | CHAR                      itself
- *     item      := CHAR | CHAR '-' CHAR      a member or an inclusive range
+ *                | '\' PUNCT                 the literal PUNCT
+ * (non-alphanumeric) | CHAR                      itself item      := CHAR |
+ * CHAR '-' CHAR      a member or an inclusive range
  *
  * Deliberately **absent**: alternation, groups, backreferences, lazy
  * quantifiers, and the `\d`/`\w`/`\s` shorthands. Each is either a source of
  * cross-engine disagreement or needs machinery (capture state, Unicode class
  * tables) that nine hand-written ports should not each be carrying.
  *
- * Absent constructs are handled two different ways, and the line between them is
- * whether a literal reading is plausible:
+ * Absent constructs are handled two different ways, and the line between them
+ * is whether a literal reading is plausible:
  *
- *   - `(`, `)`, `|`, `{`, `}` are **ordinary literals**. Text genuinely contains
- *     parentheses, so a pattern matching them must stay writable.
+ *   - `(`, `)`, `|`, `{`, `}` are **ordinary literals**. Text genuinely
+ * contains parentheses, so a pattern matching them must stay writable.
  *   - `\` + an ASCII letter or digit is **a compile error**. That is precisely
  *     where `\d` `\w` `\s` `\b` `\n` `\1` live, and none has a literal reading
  *     anyone wants — treating `slip\w+` as "slip then one or more `w`" would
  *     match nothing while reporting no error.
  *
- * Anchors bind to the whole text, never to a line: the values being searched are
- * section values, and a multiline mode would be a second dialect to agree on.
+ * Anchors bind to the whole text, never to a line: the values being searched
+ * are section values, and a multiline mode would be a second dialect to agree
+ * on.
  *
  * ## Matching semantics
  *
  * Greedy backtracking, leftmost match wins. allMatches scans start offsets left
- * to right; a match of length `L > 0` resumes the scan at its end, an empty match
- * advances one character — the same non-overlapping rule Dart's
+ * to right; a match of length `L > 0` resumes the scan at its end, an empty
+ * match advances one character — the same non-overlapping rule Dart's
  * `RegExp.allMatches` uses, stated here so the other eight do not have to infer
  * it.
  *
  * Case-insensitive matching folds **ASCII only** (`A`–`Z` <-> `a`–`z`). Full
- * Unicode case folding differs between the nine languages' standard libraries and
- * would reintroduce exactly the divergence this module removes.
+ * Unicode case folding differs between the nine languages' standard libraries
+ * and would reintroduce exactly the divergence this module removes.
  *
  * ## Offsets are UTF-16 code units, not bytes
  *
- * The normative Dart matches over `String.codeUnits`, so every committed span in
- * the shared corpus is a UTF-16 offset. A C++ port that indexed the UTF-8
+ * The normative Dart matches over `String.codeUnits`, so every committed span
+ * in the shared corpus is a UTF-16 offset. A C++ port that indexed the UTF-8
  * `std::string` would report different spans for any value holding a non-ASCII
- * character (the fixture holds `spec §1.2`). Every entry point therefore decodes
- * its input with somUtf16Units and matches over that.
+ * character (the fixture holds `spec §1.2`). Every entry point therefore
+ * decodes its input with somUtf16Units and matches over that.
  */
 #ifndef SPEC_TEXT_PATTERN_HPP
 #define SPEC_TEXT_PATTERN_HPP
@@ -83,16 +84,16 @@
 namespace som {
 
 /* Decodes UTF-8 `text` into the UTF-16 code-unit sequence the span contract is
- * defined over (Dart's `String.codeUnits`). Astral characters become a surrogate
- * pair; malformed or truncated byte sequences become U+FFFD, one per offending
- * byte, so the decode never fails and never loses position. */
+ * defined over (Dart's `String.codeUnits`). Astral characters become a
+ * surrogate pair; malformed or truncated byte sequences become U+FFFD, one per
+ * offending byte, so the decode never fails and never loses position. */
 std::u16string somUtf16Units(const std::string& text);
 
-/* A `[start, end)` half-open span within a matched string — the UTF-16 offsets a
- * pattern hit, surfaced on SpecQueryMatch::matchSpans. */
+/* A `[start, end)` half-open span within a matched string — the UTF-16 offsets
+ * a pattern hit, surfaced on SpecQueryMatch::matchSpans. */
 struct SpecMatchSpan {
-  long long start = 0;  // inclusive start offset into the matched string
-  long long end = 0;    // exclusive end offset into the matched string
+  long long start = 0; // inclusive start offset into the matched string
+  long long end = 0;   // exclusive end offset into the matched string
 
   SpecMatchSpan() = default;
   SpecMatchSpan(long long s, long long e) : start(s), end(e) {}
@@ -100,7 +101,9 @@ struct SpecMatchSpan {
   bool operator==(const SpecMatchSpan& other) const {
     return start == other.start && end == other.end;
   }
-  bool operator!=(const SpecMatchSpan& other) const { return !(*this == other); }
+  bool operator!=(const SpecMatchSpan& other) const {
+    return !(*this == other);
+  }
 
   /* Renders as `SpecMatchSpan(start, end)`. */
   std::string display() const;
@@ -112,7 +115,7 @@ struct SpecMatchSpan {
  * that mistyped a pattern learns that instead of reading an empty result as
  * "no hits". */
 class SomPatternError : public std::exception {
- public:
+public:
   SomPatternError(std::string pattern, std::string message);
 
   /* The offending pattern source. */
@@ -122,18 +125,18 @@ class SomPatternError : public std::exception {
   /* Renders as `SomPatternError("pattern"): message`. */
   const char* what() const noexcept override { return rendered_.c_str(); }
 
- private:
+private:
   std::string pattern_;
   std::string message_;
   std::string rendered_;
 };
 
-/* A compiled pattern over the portable subset described above. Compile once with
- * SomTextPattern::compile (or SomTextPattern::literal for a plain substring) and
- * match with allMatches. Copyable and movable — a query cursor keeps one by
- * value for its whole lifetime. */
+/* A compiled pattern over the portable subset described above. Compile once
+ * with SomTextPattern::compile (or SomTextPattern::literal for a plain
+ * substring) and match with allMatches. Copyable and movable — a query cursor
+ * keeps one by value for its whole lifetime. */
 class SomTextPattern {
- public:
+public:
   /* A pattern matching `text` as a plain, uninterpreted substring — every
    * character is a literal, including `.` `*` `[` and the rest. */
   static SomTextPattern literal(const std::string& text,
@@ -156,7 +159,7 @@ class SomTextPattern {
   /* Whether this pattern folds case (ASCII only). */
   bool caseInsensitive() const { return caseInsensitive_; }
 
- private:
+private:
   /* What a single term matches. */
   enum class AtomKind { Literal, Any, StartAnchor, EndAnchor, CharClass };
   /* How many times a term's atom may repeat. */
@@ -171,9 +174,9 @@ class SomTextPattern {
   /* One compiled atom plus its quantifier. */
   struct Term {
     AtomKind kind = AtomKind::Literal;
-    char16_t literal = 0;        // the code unit for AtomKind::Literal
-    std::vector<Range> ranges;   // the ranges for AtomKind::CharClass
-    bool negated = false;        // whether a CharClass is negated (`[^…]`)
+    char16_t literal = 0;      // the code unit for AtomKind::Literal
+    std::vector<Range> ranges; // the ranges for AtomKind::CharClass
+    bool negated = false;      // whether a CharClass is negated (`[^…]`)
     Repeat repeat = Repeat::One;
 
     /* Whether an anchor can carry a quantifier — it cannot; `^*` is meaningless
@@ -201,6 +204,6 @@ class SomTextPattern {
   bool caseInsensitive_ = false;
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_TEXT_PATTERN_HPP
+#endif // SPEC_TEXT_PATTERN_HPP

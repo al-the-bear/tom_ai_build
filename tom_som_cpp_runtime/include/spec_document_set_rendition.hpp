@@ -58,6 +58,6 @@ std::map<std::string, std::string> renderSpecDocumentSet(
     bool linkedMarkers = true, bool generatedParts = true,
     bool headingDivs = false);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_DOCUMENT_SET_RENDITION_HPP
+#endif // SPEC_DOCUMENT_SET_RENDITION_HPP

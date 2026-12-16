@@ -7,12 +7,13 @@
  *
  * The C port's err-out accessors are throwing accessors here, so the three
  * negative wiring checks assert exceptions instead of NULL-out:
- *   - wiring.noDocumentRejected → SomMetaTree::create throws std::invalid_argument
- *   - wiring.loose.path/parent  → nodePath()/nodeParent() throw std::logic_error
- * The C `wiring.oneTreeRule` check cannot be expressed under unique_ptr
- * ownership (a tree owns its root; you cannot hand an already-owned root to a
- * second create) and is therefore dropped. Every other check name byte-matches
- * the C/Go suite.
+ *   - wiring.noDocumentRejected → SomMetaTree::create throws
+ * std::invalid_argument
+ *   - wiring.loose.path/parent  → nodePath()/nodeParent() throw
+ * std::logic_error The C `wiring.oneTreeRule` check cannot be expressed under
+ * unique_ptr ownership (a tree owns its root; you cannot hand an already-owned
+ * root to a second create) and is therefore dropped. Every other check name
+ * byte-matches the C/Go suite.
  */
 #include <cstdio>
 #include <memory>
@@ -45,8 +46,8 @@ void check(const char* name, bool cond, const std::string& detail = "") {
 som::JsonRef g_maxArgs;
 
 std::unique_ptr<som::SomMetaNode> mk(const char* cls, const char* member,
-                                    const char* sid, const char* kind,
-                                    const char* type) {
+                                     const char* sid, const char* kind,
+                                     const char* type) {
   auto n = std::make_unique<som::SomMetaNode>();
   n->className = cls;
   n->memberName = member;
@@ -60,7 +61,8 @@ std::unique_ptr<som::SomMetaNode> fixtureRisk(const char* member) {
   using namespace som;
   auto n = mk("Risk", member, "RISK", kSomMetaKindComplex, "Risk");
   n->classDocComment = "A programme risk.";
-  n->addChild(mk("Risk", "probability", "", kSomMetaKindEnumValue, "Probability"));
+  n->addChild(
+      mk("Risk", "probability", "", kSomMetaKindEnumValue, "Probability"));
   return n;
 }
 
@@ -106,8 +108,8 @@ std::unique_ptr<som::SomMetaTree> metaFixtureTree() {
   insc->mapsTo = "CurrentLandscape";
   insc->detailedIn = "D01RequirementsSpecification";
   {
-    auto summary = mk("IntroductionAndScope", "summary", "", kSomMetaKindContent,
-                      "String");
+    auto summary = mk("IntroductionAndScope", "summary", "",
+                      kSomMetaKindContent, "String");
     summary->hasMin = true;
     summary->min = 1;
     summary->hasSerializationOrder = true;
@@ -144,9 +146,12 @@ std::unique_ptr<som::SomMetaTree> metaFixtureTree() {
     doco->hasSerializationOrder = true;
     doco->serializationOrder = 2;
     SomFormMeta form;
-    form.fields.push_back({"version", "String", "Version", true, "e.g. 1.0", 1, {}, {}, false});
-    form.fields.push_back({"approvedBy", "String", "", false, "", 2, {}, {}, false});
-    form.fields.push_back({"reviewCount", "int", "", false, "", 3, {}, {}, false});
+    form.fields.push_back(
+        {"version", "String", "Version", true, "e.g. 1.0", 1, {}, {}, false});
+    form.fields.push_back(
+        {"approvedBy", "String", "", false, "", 2, {}, {}, false});
+    form.fields.push_back(
+        {"reviewCount", "int", "", false, "", 3, {}, {}, false});
     doco->form = std::move(form);
     root->addChild(std::move(doco));
   }
@@ -158,7 +163,8 @@ std::unique_ptr<som::SomMetaTree> metaFixtureTree() {
   {
     auto phase =
         mk("PhaseTwo", "phaseTwo", "PHASE-2", kSomMetaKindSection, "PhaseTwo");
-    phase->addChild(mk("PhaseTwo", "outline", "", kSomMetaKindContent, "String"));
+    phase->addChild(
+        mk("PhaseTwo", "outline", "", kSomMetaKindContent, "String"));
     root->addChild(std::move(phase));
   }
 
@@ -195,7 +201,8 @@ void metaTestWiring() {
         tree->root()->nodePath());
   check("wiring.root.segment", tree->root()->segment() == "DEMO");
   check("wiring.root.parent", tree->root()->nodeParent() == nullptr);
-  check("wiring.root.doc.name", tree->root()->document->name == "Demo Document");
+  check("wiring.root.doc.name",
+        tree->root()->document->name == "Demo Document");
   check("wiring.root.doc.basedOn",
         tree->root()->document->basedOn.size() == 1 &&
             tree->root()->document->basedOn[0] == "D00SolutionBlueprint");
@@ -204,15 +211,13 @@ void metaTestWiring() {
   check("wiring.insc.path", insc->nodePath() == "DEMO/INSC", insc->nodePath());
   check("wiring.summary.path",
         insc->childByMember("summary")->nodePath() == "DEMO/INSC/summary");
-  SomMetaNode* entries =
-      insc->childByMember("goals")->childByMember("entries");
+  SomMetaNode* entries = insc->childByMember("goals")->childByMember("entries");
   check("wiring.entries.path",
         entries->nodePath() == "DEMO/INSC/GOAL/GOAL-ITEM-LST",
         entries->nodePath());
 
   check("wiring.entries.parent", entries->nodeParent()->segment() == "GOAL");
-  check("wiring.element.parent",
-        entries->elementNode->nodeParent() == entries);
+  check("wiring.element.parent", entries->elementNode->nodeParent() == entries);
   check("wiring.element.child.parent",
         entries->elementNode->children[0]->nodeParent() ==
             entries->elementNode.get());
@@ -230,7 +235,8 @@ void metaTestWiring() {
     long goalEntry = -1, taskNote = -1, fallback = -1, goalsEntries = -1;
     for (std::size_t i = 0; i < nodes.size(); ++i) {
       std::string name = nodes[i]->debugName();
-      if (name == "GoalEntry" && goalEntry < 0) goalEntry = static_cast<long>(i);
+      if (name == "GoalEntry" && goalEntry < 0)
+        goalEntry = static_cast<long>(i);
       if (name == "TaskEntry.note" && taskNote < 0)
         taskNote = static_cast<long>(i);
       if (name == "Risk.fallbackRisk" && fallback < 0)
@@ -284,29 +290,31 @@ void metaTestMetadataSlots() {
   auto tree = metaFixtureTree();
 
   SomMetaNode* insc = tree->byId("INSC");
-  check("slots.insc.help", insc->contentHelp == "Describe why the system exists.");
+  check("slots.insc.help",
+        insc->contentHelp == "Describe why the system exists.");
   check("slots.insc.comment", insc->comment == "Keep this short.");
   check("slots.insc.mapsTo", insc->mapsTo == "CurrentLandscape");
-  check("slots.insc.detailedIn", insc->detailedIn == "D01RequirementsSpecification");
+  check("slots.insc.detailedIn",
+        insc->detailedIn == "D01RequirementsSpecification");
   check("slots.insc.order",
         insc->hasSerializationOrder && insc->serializationOrder == 1);
 
   SomMetaNode* summary = tree->byPath("DEMO/INSC/summary");
-  check("slots.summary.kind", std::string(summary->kind) == kSomMetaKindContent);
+  check("slots.summary.kind",
+        std::string(summary->kind) == kSomMetaKindContent);
   check("slots.summary.min", summary->hasMin && summary->min == 1);
-  check("slots.summary.ct.type",
-        summary->contentType.has_value() &&
-            summary->contentType->type == "diagram");
+  check("slots.summary.ct.type", summary->contentType.has_value() &&
+                                     summary->contentType->type == "diagram");
   check("slots.summary.ct.desc",
         summary->contentType.has_value() &&
             summary->contentType->description == "A mermaid context diagram.");
   check("slots.summary.doc", summary->docComment == "What the system covers.");
 
   const SomFormMeta& form = *tree->byId("DOCO")->form;
-  check("slots.form.fields",
-        form.fields.size() == 3 && form.fields[0].name == "version" &&
-            form.fields[1].name == "approvedBy" &&
-            form.fields[2].name == "reviewCount");
+  check("slots.form.fields", form.fields.size() == 3 &&
+                                 form.fields[0].name == "version" &&
+                                 form.fields[1].name == "approvedBy" &&
+                                 form.fields[2].name == "reviewCount");
   const SomFormFieldMeta* version = form.fieldNamed("version");
   check("slots.form.version.required", version != nullptr && version->required);
   check("slots.form.version.hint",
@@ -327,10 +335,10 @@ void metaTestMetadataSlots() {
     auto count = entries->extra.size() == 1
                      ? jsonAsI64(jsonGet(entries->extra[0].args, "count"))
                      : std::nullopt;
-    check("slots.entries.extra",
-          entries->extra.size() == 1 && entries->extra[0].annotation == "Max" &&
-              entries->extra[0].args != nullptr && count.has_value() &&
-              *count == 4);
+    check("slots.entries.extra", entries->extra.size() == 1 &&
+                                     entries->extra[0].annotation == "Max" &&
+                                     entries->extra[0].args != nullptr &&
+                                     count.has_value() && *count == 4);
   }
 
   check("slots.old.unused", tree->byId("OLD")->unused);
@@ -352,9 +360,9 @@ void metaTestById() {
   check("byId.risk.first", tree->byId("RISK")->memberName == "primaryRisk");
   {
     std::vector<SomMetaNode*> risks = tree->allById("RISK");
-    check("byId.risk.all",
-          risks.size() == 2 && risks[0]->memberName == "primaryRisk" &&
-              risks[1]->memberName == "fallbackRisk");
+    check("byId.risk.all", risks.size() == 2 &&
+                               risks[0]->memberName == "primaryRisk" &&
+                               risks[1]->memberName == "fallbackRisk");
   }
 
   SomMetaNode* element = tree->byId("GOAL-ITEM-3");
@@ -364,7 +372,8 @@ void metaTestById() {
         element == tree->byId("GOAL-ITEM-LST")->elementNode.get());
   {
     SomMetaNode* task = tree->byId("GOAL-TASK-12");
-    check("byId.nestedPattern", task != nullptr && task->className == "TaskEntry");
+    check("byId.nestedPattern",
+          task != nullptr && task->className == "TaskEntry");
   }
 
   check("byId.nope", tree->byId("NOPE") == nullptr);
@@ -398,15 +407,14 @@ void metaTestByPath() {
   {
     SomMetaNode* task =
         tree->byPath("DEMO/INSC/GOAL/GOAL-ITEM-LST-1/subTasks-3/note");
-    check("byPath.nested",
-          task != nullptr && task->className == "TaskEntry" &&
-              std::string(task->kind) == kSomMetaKindContent);
+    check("byPath.nested", task != nullptr && task->className == "TaskEntry" &&
+                               std::string(task->kind) == kSomMetaKindContent);
   }
 
   SomMetaNode* phase = tree->byPath("DEMO/PHASE-2");
-  check("byPath.phase",
-        phase != nullptr && std::string(phase->kind) == kSomMetaKindSection &&
-            phase->memberName == "phaseTwo");
+  check("byPath.phase", phase != nullptr &&
+                            std::string(phase->kind) == kSomMetaKindSection &&
+                            phase->memberName == "phaseTwo");
   check("byPath.phase.outline",
         std::string(tree->byPath("DEMO/PHASE-2/outline")->kind) ==
             kSomMetaKindContent);
@@ -414,7 +422,8 @@ void metaTestByPath() {
   check("byPath.scalarItem",
         tree->byPath("DEMO/tags-4") == tree->byPath("DEMO/tags") &&
             tree->byPath("DEMO/tags") != nullptr);
-  check("byPath.scalarItem.deeper", tree->byPath("DEMO/tags-4/deeper") == nullptr);
+  check("byPath.scalarItem.deeper",
+        tree->byPath("DEMO/tags-4/deeper") == nullptr);
 
   check("byPath.recursive", tree->byPath("DEMO/related")->recursive);
   check("byPath.recursive.past", tree->byPath("DEMO/related/INSC") == nullptr);
@@ -427,12 +436,10 @@ void metaTestByPath() {
         tree->byPath("DEMO/INSC/GOAL/GOAL-ITEM-LST-2/missing") == nullptr);
 
   check("agree.insc", tree->byId("INSC") == tree->byPath("DEMO/INSC"));
-  check("agree.list",
-        tree->byId("GOAL-ITEM-LST") ==
-            tree->byPath("DEMO/INSC/GOAL/GOAL-ITEM-LST"));
-  check("agree.item",
-        tree->byId("GOAL-ITEM-1") ==
-            tree->byPath("DEMO/INSC/GOAL/GOAL-ITEM-LST-1"));
+  check("agree.list", tree->byId("GOAL-ITEM-LST") ==
+                          tree->byPath("DEMO/INSC/GOAL/GOAL-ITEM-LST"));
+  check("agree.item", tree->byId("GOAL-ITEM-1") ==
+                          tree->byPath("DEMO/INSC/GOAL/GOAL-ITEM-LST-1"));
 }
 
 void metaTestItemPath() {
@@ -477,7 +484,7 @@ void metaTestItemPath() {
   }
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   std::string err;

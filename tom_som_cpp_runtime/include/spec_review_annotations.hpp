@@ -40,10 +40,10 @@ namespace som {
 /* The kinds of annotation (SOM §11.9): the three of §11.9.1–11.9.3 and the
  * conflict block a team review adds (§11.9.8). */
 enum class SpecReviewAnnotationKind {
-  Comment,   // a reviewer's comment block, `> ⬆️ **C-12** (Alexis): …`
-  Question,  // one question of a question block, `> **❓ BQ-81 — topic:** …`
-  Mark,      // a CriticMarkup inline mark
-  Conflict,  // a conflict block, `> ⚖️ **X-3 — Conflicting changes:** …`
+  Comment,  // a reviewer's comment block, `> ⬆️ **C-12** (Alexis): …`
+  Question, // one question of a question block, `> **❓ BQ-81 — topic:** …`
+  Mark,     // a CriticMarkup inline mark
+  Conflict, // a conflict block, `> ⚖️ **X-3 — Conflicting changes:** …`
 };
 
 /* The kind's wire name: `"comment"`, `"question"`, `"mark"`, `"conflict"`. */
@@ -51,11 +51,11 @@ const char* specReviewAnnotationKindName(SpecReviewAnnotationKind kind);
 
 /* The five CriticMarkup inline marks (SOM §11.9.3). */
 enum class SpecMarkKind {
-  Comment,       // `{>> comment <<}`
-  Highlight,     // `{== text ==}`, optionally followed by `{>> comment <<}`
-  Insertion,     // `{++ added ++}`
-  Deletion,      // `{-- removed --}`
-  Substitution,  // `{~~ old ~> new ~~}`
+  Comment,      // `{>> comment <<}`
+  Highlight,    // `{== text ==}`, optionally followed by `{>> comment <<}`
+  Insertion,    // `{++ added ++}`
+  Deletion,     // `{-- removed --}`
+  Substitution, // `{~~ old ~> new ~~}`
 };
 
 /* The mark kind's wire name: `"comment"`, `"highlight"`, `"insertion"`,
@@ -66,10 +66,10 @@ const char* specMarkKindName(SpecMarkKind kind);
  * lines, where a blank line inside fenced code does not end the run. Its
  * `index` is what `afterParagraph` of the inserts takes. */
 struct SpecParagraph {
-  std::size_t index = 0;      // the 0-based position among the value's paragraphs
-  std::size_t startLine = 0;  // the 0-based first line within the value
-  std::size_t endLine = 0;    // the 0-based last line within the value (inclusive)
-  std::string text;           // the paragraph's lines, verbatim, joined with `\n`
+  std::size_t index = 0; // the 0-based position among the value's paragraphs
+  std::size_t startLine = 0; // the 0-based first line within the value
+  std::size_t endLine = 0; // the 0-based last line within the value (inclusive)
+  std::string text;        // the paragraph's lines, verbatim, joined with `\n`
   /* `comment`, `question` or `conflict` when the paragraph opens with an
    * annotation block of that kind, else nullopt. */
   std::optional<std::string> annotation;
@@ -81,9 +81,10 @@ struct SpecParagraph {
 /* One option of a question (SOM §11.9.2): `- (a) text`, or `- **(b)** text`
  * for the recommended one. */
 struct SpecQuestionOption {
-  std::string letter;  // the lowercase letter
-  std::string text;    // the option's text, continuation lines joined with one space
-  bool bold = false;   // whether the option is written bold — the recommended one
+  std::string letter; // the lowercase letter
+  std::string
+      text; // the option's text, continuation lines joined with one space
+  bool bold = false; // whether the option is written bold — the recommended one
 
   /* `{letter, text, bold}`. */
   std::string toJson() const;
@@ -100,8 +101,8 @@ struct SpecQuestionOption {
 /* One reviewer's vote on a mark someone else proposed (SOM §11.9.8): `+id`
  * accepts, `-id` rejects. */
 struct SpecMarkVote {
-  std::string member;  // the voter's member id
-  bool accept = true;  // `+id` (true) or `-id` (false)
+  std::string member; // the voter's member id
+  bool accept = true; // `+id` (true) or `-id` (false)
 
   /* `{member, vote}`, `vote` being `accept` or `reject`. */
   std::string toJson() const;
@@ -110,8 +111,8 @@ struct SpecMarkVote {
 /* One line of individual answers, `**Answer (alice, bob):** (a)`. */
 struct SpecIndividualAnswer {
   std::vector<std::string>
-      members;         // who gave this answer, in the order written
-  std::string answer;  // the answer, trimmed
+      members;        // who gave this answer, in the order written
+  std::string answer; // the answer, trimmed
   /* When the answer was last written (SOM §11.9.10), or nullopt. */
   std::optional<std::string> changedAt;
 
@@ -124,10 +125,10 @@ struct SpecIndividualAnswer {
 
 /* One lettered alternative of a conflict block, `- (a) **alice:** text`. */
 struct SpecConflictAlternative {
-  std::string letter;                // the lowercase letter
-  std::vector<std::string> members;  // who made this change
+  std::string letter;               // the lowercase letter
+  std::vector<std::string> members; // who made this change
   std::string
-      text;  // the alternative's text; its continuation lines kept as lines
+      text; // the alternative's text; its continuation lines kept as lines
 
   /* `{letter, members, text}`. */
   std::string toJson() const;
@@ -247,15 +248,15 @@ struct SpecReviewAnnotation {
 
 /* The counts a report needs (SOM §11.9). */
 struct SpecReviewAnnotationCounts {
-  std::size_t questions = 0;          // every question
-  std::size_t openQuestions = 0;      // questions without an answer
-  std::size_t answeredQuestions = 0;  // questions with an answer
-  std::size_t comments = 0;           // comment blocks
-  std::size_t marks = 0;              // inline marks
+  std::size_t questions = 0;         // every question
+  std::size_t openQuestions = 0;     // questions without an answer
+  std::size_t answeredQuestions = 0; // questions with an answer
+  std::size_t comments = 0;          // comment blocks
+  std::size_t marks = 0;             // inline marks
   /* Questions whose team answer begins `open:` (also counted as answered). */
   std::size_t unresolvedQuestions = 0;
-  std::size_t conflicts = 0;      // conflict blocks
-  std::size_t openConflicts = 0;  // conflict blocks without a decision
+  std::size_t conflicts = 0;     // conflict blocks
+  std::size_t openConflicts = 0; // conflict blocks without a decision
 
   /* `{questions, openQuestions, answeredQuestions, comments, marks}`; `team`
    * adds `unresolvedQuestions`, `conflicts` and `openConflicts`. */
@@ -264,14 +265,14 @@ struct SpecReviewAnnotationCounts {
 
 /* A question to insert (SOM §11.9.2). */
 struct SpecQuestionDraft {
-  std::string id;     // the question id (`BQ-90`)
-  std::string topic;  // the topic
-  std::string text;   // the question text; may span lines
+  std::string id;    // the question id (`BQ-90`)
+  std::string topic; // the topic
+  std::string text;  // the question text; may span lines
   /* Option lines, written as `- <option>` (e.g. `(a) lower only`). */
   std::vector<std::string> options;
-  std::string recommendation;  // empty for none
-  std::string assumption;      // empty for none
-  bool starred = false;        // whether the question carries `★`
+  std::string recommendation; // empty for none
+  std::string assumption;     // empty for none
+  bool starred = false;       // whether the question carries `★`
   /* The recommended option's letter; that option is written bold. */
   std::optional<std::string> recommended;
 };
@@ -279,13 +280,13 @@ struct SpecQuestionDraft {
 /* Thrown when an operation names an annotation, value or paragraph that does
  * not exist. Nothing has changed when it is thrown. */
 class SpecReviewAnnotationError : public std::exception {
- public:
+public:
   explicit SpecReviewAnnotationError(std::string message)
       : message_(std::move(message)) {}
   const std::string& message() const { return message_; }
   const char* what() const noexcept override { return message_.c_str(); }
 
- private:
+private:
   std::string message_;
 };
 
@@ -293,25 +294,26 @@ class SpecReviewAnnotationError : public std::exception {
 
 /* What to do with one inline mark. */
 enum class SpecMarkDecision {
-  Accept,  // take the change: an insertion's text, nothing for a deletion,
-           // a substitution's new text
-  Reject,  // undo the change: nothing for an insertion, a deletion's text,
-           // a substitution's old text
-  Leave,   // keep the mark as written
+  Accept, // take the change: an insertion's text, nothing for a deletion,
+          // a substitution's new text
+  Reject, // undo the change: nothing for an insertion, a deletion's text,
+          // a substitution's old text
+  Leave,  // keep the mark as written
 };
 
 /* The decision's wire name: `"accept"`, `"reject"`, `"leave"`. */
 const char* specMarkDecisionName(SpecMarkDecision d);
 
 /* The decision named `name`; nullopt when unknown. */
-std::optional<SpecMarkDecision> specMarkDecisionFromName(const std::string& name);
+std::optional<SpecMarkDecision>
+specMarkDecisionFromName(const std::string& name);
 
 /* The quote a change comment opens with (SOM §11.9.3): the change it is
  * about, as written in the quote. */
 struct SpecQuotedChange {
-  SpecMarkKind kind = SpecMarkKind::Insertion;  // a change kind
-  std::string oldText;  // the text before the change ("" for an insertion)
-  std::string newText;  // the text after the change ("" for a deletion)
+  SpecMarkKind kind = SpecMarkKind::Insertion; // a change kind
+  std::string oldText; // the text before the change ("" for an insertion)
+  std::string newText; // the text after the change ("" for a deletion)
   /* `accepted`, `rejected`, or nullopt while the change is open. */
   std::optional<std::string> outcome;
 
@@ -325,14 +327,14 @@ struct SpecMarkEntry {
    * document order. Stable for one `SpecReviewAnnotations::revision()`. */
   std::string id;
   std::string path;
-  std::optional<std::string> field;  // nullopt for content
-  std::size_t line = 0;  // 0-based line within the value where it opens
+  std::optional<std::string> field; // nullopt for content
+  std::size_t line = 0; // 0-based line within the value where it opens
   SpecMarkKind markKind = SpecMarkKind::Comment;
-  std::string oldText;  // the text after rejecting the mark
-  std::string newText;  // the text after accepting the mark
-  std::optional<std::string> comment;  // a comment mark's comment
-  std::string markup;   // the mark as written, its attribution token included
-  std::string context;  // the paragraph holding the mark, verbatim
+  std::string oldText;                // the text after rejecting the mark
+  std::string newText;                // the text after accepting the mark
+  std::optional<std::string> comment; // a comment mark's comment
+  std::string markup;  // the mark as written, its attribution token included
+  std::string context; // the paragraph holding the mark, verbatim
   /* The authors its attribution token names (SOM §11.9.8); empty without one.
    */
   std::vector<std::string> authors;
@@ -357,14 +359,14 @@ struct SpecMarkEntry {
 
 /* What was done to one mark. */
 struct SpecMarkOutcome {
-  std::string id;  // the mark's id at the revision the operation ran on
+  std::string id; // the mark's id at the revision the operation ran on
   std::string path;
   std::optional<std::string> field;
   std::size_t line = 0;
   SpecMarkKind markKind = SpecMarkKind::Comment;
-  SpecMarkDecision decision = SpecMarkDecision::Accept;  // accept or reject
-  std::string markup;  // the mark as written
-  std::string result;  // the text that replaced it
+  SpecMarkDecision decision = SpecMarkDecision::Accept; // accept or reject
+  std::string markup;                                   // the mark as written
+  std::string result; // the text that replaced it
 
   std::string toJson() const;
 };
@@ -374,28 +376,28 @@ struct SpecMarkIssue {
   std::string path;
   std::optional<std::string> field;
   std::size_t line = 0;
-  std::string issue;  // `unclosed`, `nested` or `noArrow`
+  std::string issue; // `unclosed`, `nested` or `noArrow`
 
   std::string toJson() const;
 };
 
 /* What `removeAllAnnotations` did with one conflict block (SOM §11.9.8). */
 struct SpecConflictOutcome {
-  std::string id;  // the conflict id, `X-<n>`
+  std::string id; // the conflict id, `X-<n>`
   std::string path;
-  std::optional<std::string> field;  // nullopt for content
+  std::optional<std::string> field; // nullopt for content
   std::size_t line =
-      0;  // the 0-based line within the value where the block opened
-  std::string decision;  // the decision as written
-  std::string result;    // the text the decision chose
+      0; // the 0-based line within the value where the block opened
+  std::string decision; // the decision as written
+  std::string result;   // the text the decision chose
 
   std::string toJson() const;
 };
 
 /* The report of a mark operation, for the decision log. */
 struct SpecMarkReport {
-  std::vector<SpecMarkOutcome> applied;  // what was done, in document order
-  std::vector<SpecMarkIssue> malformed;  // malformed marks in scope
+  std::vector<SpecMarkOutcome> applied; // what was done, in document order
+  std::vector<SpecMarkIssue> malformed; // malformed marks in scope
   /* The conflicts `removeAllAnnotations` applied, in document order; nullopt
    * for the mark operations, which do not touch conflicts. */
   std::optional<std::vector<SpecConflictOutcome>> conflicts;
@@ -455,25 +457,25 @@ SpecMarkedChange markChangeText(const std::string& oldValue,
 /* The lines of a comment block (`author` nullopt or empty for none); the
  * header's parentheses hold the author and `changedAt` (SOM §11.9.10),
  * either alone, or are left out when there is neither. */
-std::vector<std::string> formatCommentBlock(
-    const std::string& id, const std::string& text,
-    const std::optional<std::string>& author = std::nullopt,
-    const std::optional<std::string>& changedAt = std::nullopt);
+std::vector<std::string>
+formatCommentBlock(const std::string& id, const std::string& text,
+                   const std::optional<std::string>& author = std::nullopt,
+                   const std::optional<std::string>& changedAt = std::nullopt);
 
 /* The lines of a question block; `changedAt` is written after the id (SOM
  * §11.9.10). */
-std::vector<std::string> formatQuestionBlock(
-    const SpecQuestionDraft& q,
-    const std::optional<std::string>& changedAt = std::nullopt);
+std::vector<std::string>
+formatQuestionBlock(const SpecQuestionDraft& q,
+                    const std::optional<std::string>& changedAt = std::nullopt);
 
 /* The lines of a conflict block (SOM §11.9.8): the header, the `(base)` line,
  * one lettered alternative per entry naming its members, and an empty
  * `**Decision:**`. A text's further lines are indented under it, so a reader
  * gets them back with their line breaks. */
-std::vector<std::string> formatConflictBlock(
-    const std::string& id, const std::string& topic, const std::string& text,
-    const std::string& base,
-    const std::vector<SpecConflictAlternative>& alternatives);
+std::vector<std::string>
+formatConflictBlock(const std::string& id, const std::string& topic,
+                    const std::string& text, const std::string& base,
+                    const std::vector<SpecConflictAlternative>& alternatives);
 
 /* `value` without any comment block, question block or inline mark (every
  * mark accepted). Plain quotes and code stay. */
@@ -490,15 +492,15 @@ std::size_t countAnnotationsText(const std::string& value);
 /* The instance-tier findings on annotations (SOM §11.9.5) of `doc`, ordered by
  * path: `annotationMalformed`, `annotationMisplaced`, `duplicateAnnotationId`.
  * The group `validateDocument` reports last. */
-std::vector<SpecValidationError> validateReviewAnnotations(
-    const SpecDocument& doc);
+std::vector<SpecValidationError>
+validateReviewAnnotations(const SpecDocument& doc);
 
 /* ---- document level ----------------------------------------------------- */
 
 /* The annotations of a document, and the operations that edit them. Borrows
  * the document, which must outlive it. */
 class SpecReviewAnnotations {
- public:
+public:
   /* The clock the write operations take a change time from when no `at` is
    * passed (SOM §11.9.10): returns the time as a change time. */
   using Clock = std::function<std::string()>;
@@ -510,7 +512,8 @@ class SpecReviewAnnotations {
   explicit SpecReviewAnnotations(
       SpecDocument& doc, std::optional<std::string> qualifier = std::nullopt,
       Clock clock = nullptr)
-      : doc_(&doc), qualifier_(std::move(qualifier)), clock_(std::move(clock)) {}
+      : doc_(&doc), qualifier_(std::move(qualifier)), clock_(std::move(clock)) {
+  }
 
   SpecDocument& doc() const { return *doc_; }
   const std::optional<std::string>& qualifier() const { return qualifier_; }
@@ -533,21 +536,22 @@ class SpecReviewAnnotations {
   /* The paragraphs of the value at `path` / `field`, in order — the units
    * `afterParagraph` of `insertComment` and `insertQuestion` counts. Throws
    * `SpecReviewAnnotationError` when the document holds no such value. */
-  std::vector<SpecParagraph> paragraphs(
-      const std::string& path,
-      const std::optional<std::string>& field = std::nullopt) const;
+  std::vector<SpecParagraph>
+  paragraphs(const std::string& path,
+             const std::optional<std::string>& field = std::nullopt) const;
 
   /* Inserts a comment block after paragraph `afterParagraph` (0-based; -1: at
    * the start) of the value at `path` / `field`, and returns its id — `id`
    * when given, else the next free one. The header records the change time
    * `at` (normalized), else the clock's (SOM §11.9.10); an invalid `at` is
    * refused before anything is written. */
-  std::string insertComment(const std::string& path,
-                            const std::optional<std::string>& field,
-                            long long afterParagraph, const std::string& text,
-                            const std::optional<std::string>& author = std::nullopt,
-                            const std::optional<std::string>& id = std::nullopt,
-                            const std::optional<std::string>& at = std::nullopt);
+  std::string
+  insertComment(const std::string& path,
+                const std::optional<std::string>& field,
+                long long afterParagraph, const std::string& text,
+                const std::optional<std::string>& author = std::nullopt,
+                const std::optional<std::string>& id = std::nullopt,
+                const std::optional<std::string>& at = std::nullopt);
 
   /* Inserts a question block after paragraph `afterParagraph` (0-based; -1:
    * at the start) of the value at `path` / `field`; its header carries the
@@ -566,10 +570,11 @@ class SpecReviewAnnotations {
 
   /* Writes `answer` as the question's team answer, `**Answer (<time>):**`
    * with the time `at`, else the clock's (SOM §11.9.10); empty reopens it as
-   * `**Answer:**`. With `author`, writes that member's individual answer instead, grouped and
-   * placed by the rules of SOM §11.9.8 (empty: only takes the member out); an
-   * author that is not a member id is refused. A non-empty individual answer
-   * records the change time `at`, else the clock's (SOM §11.9.10). */
+   * `**Answer:**`. With `author`, writes that member's individual answer
+   * instead, grouped and placed by the rules of SOM §11.9.8 (empty: only takes
+   * the member out); an author that is not a member id is refused. A non-empty
+   * individual answer records the change time `at`, else the clock's (SOM
+   * §11.9.10). */
   void setAnswer(const std::string& questionId, const std::string& answer,
                  const std::optional<std::string>& author = std::nullopt,
                  const std::optional<std::string>& at = std::nullopt);
@@ -598,26 +603,26 @@ class SpecReviewAnnotations {
 
   /* Every inline mark of the document, or of the subtree at `path`, in
    * document order. */
-  std::vector<SpecMarkEntry> listMarks(
-      const std::optional<std::string>& path = std::nullopt) const;
+  std::vector<SpecMarkEntry>
+  listMarks(const std::optional<std::string>& path = std::nullopt) const;
 
   /* Applies one decision per named mark in one write. Throws
    * `SpecReviewAnnotationError` — nothing changes — when the document is no
    * longer at `revision`, or when a decision names a mark that does not
    * exist. Marks not named, and marks decided `Leave`, stay. */
-  SpecMarkReport decideMarks(
-      const std::map<std::string, SpecMarkDecision>& decisions,
-      const std::string& revision);
+  SpecMarkReport
+  decideMarks(const std::map<std::string, SpecMarkDecision>& decisions,
+              const std::string& revision);
 
   /* Accepts every inline mark under `path` (nullopt: the whole document),
    * except change comments, which stay (SOM §11.9.3). */
-  SpecMarkReport acceptAllMarks(
-      const std::optional<std::string>& path = std::nullopt);
+  SpecMarkReport
+  acceptAllMarks(const std::optional<std::string>& path = std::nullopt);
 
   /* Rejects every inline mark under `path` (nullopt: the whole document),
    * except change comments, which stay (SOM §11.9.3). */
-  SpecMarkReport rejectAllMarks(
-      const std::optional<std::string>& path = std::nullopt);
+  SpecMarkReport
+  rejectAllMarks(const std::optional<std::string>& path = std::nullopt);
 
   /* Writes a change comment (SOM §11.9.3) directly after the change mark
    * `markId`, its quote written from the mark and `text` after it, with an
@@ -628,11 +633,11 @@ class SpecReviewAnnotations {
    * change or already has an attached comment, a change its quote cannot
    * hold, a `text` that is empty or holds a mark delimiter or a blank line,
    * an `author` that is not a member id, and an invalid `at`. */
-  std::string commentChange(
-      const std::string& markId, const std::string& text,
-      const std::optional<std::string>& author = std::nullopt,
-      const std::optional<std::string>& revision = std::nullopt,
-      const std::optional<std::string>& at = std::nullopt);
+  std::string
+  commentChange(const std::string& markId, const std::string& text,
+                const std::optional<std::string>& author = std::nullopt,
+                const std::optional<std::string>& revision = std::nullopt,
+                const std::optional<std::string>& at = std::nullopt);
 
   /* Replaces the comment of the comment mark, change comment or commented
    * highlight `markId` with `text` (SOM §11.9.3). A change comment keeps its
@@ -642,10 +647,10 @@ class SpecReviewAnnotations {
    * stale `revision` (when given), a mark that holds no comment, a `text`
    * that is empty or holds a mark delimiter or a blank line, and an invalid
    * `at`. */
-  void editMarkComment(
-      const std::string& markId, const std::string& text,
-      const std::optional<std::string>& revision = std::nullopt,
-      const std::optional<std::string>& at = std::nullopt);
+  void
+  editMarkComment(const std::string& markId, const std::string& text,
+                  const std::optional<std::string>& revision = std::nullopt,
+                  const std::optional<std::string>& at = std::nullopt);
 
   /* Removes every annotation and writes the result back: every inline mark
    * accepted (change comments included, so they go too), every conflict's
@@ -667,20 +672,20 @@ class SpecReviewAnnotations {
    * had before the write, else `{@author T}` (`T` the change time `at`, else
    * the clock's). An `author` that is not a member id and an invalid `at`
    * are refused — `SpecReviewAnnotationError`, nothing changes. */
-  SpecMarkedChange setMarked(const std::string& path,
-                             const std::optional<std::string>& field,
-                             const std::string& text,
-                             const std::optional<std::string>& author = std::nullopt,
-                             const std::optional<std::string>& at = std::nullopt);
+  SpecMarkedChange
+  setMarked(const std::string& path, const std::optional<std::string>& field,
+            const std::string& text,
+            const std::optional<std::string>& author = std::nullopt,
+            const std::optional<std::string>& at = std::nullopt);
 
   /* Marks the value at `path` / `field` as a change against `earlier`, an
    * earlier version of it, and writes the result; its change marks get
    * attribution tokens as `setMarked` writes them. */
-  SpecMarkedChange markAgainst(const std::string& path,
-                               const std::optional<std::string>& field,
-                               const std::string& earlier,
-                               const std::optional<std::string>& author = std::nullopt,
-                               const std::optional<std::string>& at = std::nullopt);
+  SpecMarkedChange
+  markAgainst(const std::string& path, const std::optional<std::string>& field,
+              const std::string& earlier,
+              const std::optional<std::string>& author = std::nullopt,
+              const std::optional<std::string>& at = std::nullopt);
 
   /* A copy of the document without any annotation, for reading. The document
    * itself is unchanged. */
@@ -690,13 +695,12 @@ class SpecReviewAnnotations {
    * (= `validateReviewAnnotations(doc())`). */
   std::vector<SpecValidationError> validate() const;
 
- private:
+private:
   /* Applies `decide(id, quoted)` — `quoted`: the mark is a change comment —
    * to every mark under `under`, one write per value. */
-  SpecMarkReport applyMarks(
-      const std::function<std::optional<SpecMarkDecision>(const std::string&,
-                                                          bool)>& decide,
-      const std::optional<std::string>& under);
+  SpecMarkReport applyMarks(const std::function<std::optional<SpecMarkDecision>(
+                                const std::string&, bool)>& decide,
+                            const std::optional<std::string>& under);
 
   /* The change time a write records: `at` normalized, else the clock's,
    * else the system time (SOM §11.9.10). */
@@ -727,14 +731,14 @@ namespace review_internal {
 struct ReviewPiece {
   /* nullopt for a text paragraph, else the kind of the block it opens with. */
   std::optional<SpecReviewAnnotationKind> kind;
-  std::string text;  // the paragraph's lines, verbatim
+  std::string text; // the paragraph's lines, verbatim
   /* A comment's id (nullopt without one), a conflict's id (nullopt when
    * malformed). */
   std::optional<std::string> id;
-  std::optional<std::string> author;     // a comment's author
-  std::string commentText;               // a comment's text
-  std::optional<std::string> changedAt;  // a comment's change time (§11.9.10)
-  std::vector<std::string> questionIds;  // a question block's question ids
+  std::optional<std::string> author;    // a comment's author
+  std::string commentText;              // a comment's text
+  std::optional<std::string> changedAt; // a comment's change time (§11.9.10)
+  std::vector<std::string> questionIds; // a question block's question ids
 };
 
 /* The paragraphs of `value` (SOM §11.9.1), each classified. */
@@ -744,15 +748,15 @@ std::vector<ReviewPiece> reviewPieces(const std::string& value);
  * byte offsets into the value. */
 struct ReviewMark {
   std::size_t start = 0;
-  std::size_t end = 0;      // after the attribution token when there is one
-  std::size_t bodyEnd = 0;  // right after the mark itself
+  std::size_t end = 0;     // after the attribution token when there is one
+  std::size_t bodyEnd = 0; // right after the mark itself
   SpecMarkKind kind = SpecMarkKind::Comment;
-  std::string markup;  // the mark as written, its token included
+  std::string markup; // the mark as written, its token included
   std::vector<std::string> authors;
   std::vector<SpecMarkVote> votes;
-  std::optional<std::string> changedAt;  // its token's change time (§11.9.10)
-  std::string accepted;  // the text accepting it leaves
-  std::string rejected;  // the text rejecting it leaves
+  std::optional<std::string> changedAt; // its token's change time (§11.9.10)
+  std::string accepted;                 // the text accepting it leaves
+  std::string rejected;                 // the text rejecting it leaves
 };
 
 /* The inline marks of `value`, in order (marks in code are not marks). */
@@ -779,8 +783,8 @@ std::string withAttribution(const std::string& value, const ReviewMark& m,
 
 /* The team answer of every question of `value`, by id, in order (the first
  * of a repeated id wins). */
-std::vector<std::pair<std::string, std::string>> reviewTeamAnswers(
-    const std::string& value);
+std::vector<std::pair<std::string, std::string>>
+reviewTeamAnswers(const std::string& value);
 
 /* The time of every question's team answer in `value` (SOM §11.9.10), by id,
  * in order (the first of a repeated id wins); nullopt for an answer written
@@ -805,8 +809,8 @@ std::optional<std::string> transplantEdits(const std::string& x,
                                            const std::string& y,
                                            const std::string& b);
 
-}  // namespace review_internal
+} // namespace review_internal
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_REVIEW_ANNOTATIONS_HPP
+#endif // SPEC_REVIEW_ANNOTATIONS_HPP

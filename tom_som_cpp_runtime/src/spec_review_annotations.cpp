@@ -23,13 +23,13 @@
 namespace som {
 namespace {
 
-const std::string kArrow = "\xE2\xAC\x86";  // U+2B06
-const std::string kVs16 = "\xEF\xB8\x8F";   // U+FE0F
-const std::string kQuestionOpen = "**\xE2\x9D\x93";  // `**❓`
+const std::string kArrow = "\xE2\xAC\x86";          // U+2B06
+const std::string kVs16 = "\xEF\xB8\x8F";           // U+FE0F
+const std::string kQuestionOpen = "**\xE2\x9D\x93"; // `**❓`
 const std::string kCombinedOpener =
     kQuestionOpen + " Open questions on these fields**";
 const std::string kAnswerLabel = "**Answer:**";
-const std::string kEmDashSep = " \xE2\x80\x94 ";  // ` — `
+const std::string kEmDashSep = " \xE2\x80\x94 "; // ` — `
 const std::string kStar = "\xE2\x98\x85";        // U+2605
 const std::string kScales = "\xE2\x9A\x96";      // U+2696, a conflict block
 const std::string kDecisionLabel = "**Decision:**";
@@ -47,7 +47,8 @@ bool startsWith(const std::string& s, const std::string& p,
 /* Strips spaces and tabs from the left. */
 std::string lstrip(const std::string& s) {
   std::size_t i = 0;
-  while (i < s.size() && (s[i] == ' ' || s[i] == '\t')) i++;
+  while (i < s.size() && (s[i] == ' ' || s[i] == '\t'))
+    i++;
   return s.substr(i);
 }
 
@@ -59,7 +60,8 @@ unsigned long nextCp(const std::string& s, std::size_t& i, std::size_t end) {
   std::size_t n = 1;
   std::size_t left = end - i;
   auto b = [&](std::size_t k) {
-    return static_cast<unsigned long>(static_cast<unsigned char>(s[i + k]) & 0x3F);
+    return static_cast<unsigned long>(static_cast<unsigned char>(s[i + k]) &
+                                      0x3F);
   };
   if (c0 >= 0xF0 && left >= 4) {
     c = ((c & 0x07UL) << 18) | (b(1) << 12) | (b(2) << 6) | b(3);
@@ -98,7 +100,8 @@ std::pair<std::size_t, std::size_t> trimBounds(const std::string& s) {
       last = i;
     }
   }
-  return any ? std::make_pair(first, last) : std::make_pair<std::size_t, std::size_t>(0, 0);
+  return any ? std::make_pair(first, last)
+             : std::make_pair<std::size_t, std::size_t>(0, 0);
 }
 
 std::string trim(const std::string& s) {
@@ -106,7 +109,9 @@ std::string trim(const std::string& s) {
   return s.substr(b, e - b);
 }
 
-std::string trimRight(const std::string& s) { return s.substr(0, trimBounds(s).second); }
+std::string trimRight(const std::string& s) {
+  return s.substr(0, trimBounds(s).second);
+}
 
 bool isBlank(const std::string& s) {
   auto [b, e] = trimBounds(s);
@@ -120,10 +125,14 @@ bool isBlank(const std::string& s) {
  * Coptic, fullwidth Latin, circled letters, Roman numerals); a code point
  * outside the BMP is a surrogate pair in Dart and never cased there. */
 bool isCased(unsigned long c) {
-  if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) return true;
-  if (c < 0x80) return false;
-  if (c == 0xB5) return true;
-  if (c >= 0xC0 && c <= 0xFF) return c != 0xD7 && c != 0xF7;
+  if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))
+    return true;
+  if (c < 0x80)
+    return false;
+  if (c == 0xB5)
+    return true;
+  if (c >= 0xC0 && c <= 0xFF)
+    return c != 0xD7 && c != 0xF7;
   if (c >= 0x100 && c <= 0x24F) {
     return !(c == 0x138 || c == 0x18D || c == 0x1AA || c == 0x1AB ||
              c == 0x1BA || c == 0x1BB || c == 0x1BE ||
@@ -136,28 +145,41 @@ bool isCased(unsigned long c) {
   if (c >= 0x388 && c <= 0x3FF) {
     return !(c == 0x38B || c == 0x38D || c == 0x3A2 || c == 0x3F6);
   }
-  if ((c >= 0x400 && c <= 0x481) || (c >= 0x48A && c <= 0x52F)) return true;
-  if ((c >= 0x531 && c <= 0x556) || (c >= 0x561 && c <= 0x587)) return true;
-  if ((c >= 0x10A0 && c <= 0x10C5) || (c >= 0x10D0 && c <= 0x10FA)) return true;
-  if ((c >= 0x13A0 && c <= 0x13F5) || (c >= 0x13F8 && c <= 0x13FD)) return true;
-  if (c >= 0x1E00 && c <= 0x1FFC) return true;
-  if (c >= 0x2160 && c <= 0x217F) return true;
-  if (c >= 0x24B6 && c <= 0x24E9) return true;
-  if (c >= 0x2C00 && c <= 0x2CF3) return true;
-  if ((c >= 0xA640 && c <= 0xA69B) || (c >= 0xA722 && c <= 0xA7FF)) return true;
-  if ((c >= 0xFF21 && c <= 0xFF3A) || (c >= 0xFF41 && c <= 0xFF5A)) return true;
+  if ((c >= 0x400 && c <= 0x481) || (c >= 0x48A && c <= 0x52F))
+    return true;
+  if ((c >= 0x531 && c <= 0x556) || (c >= 0x561 && c <= 0x587))
+    return true;
+  if ((c >= 0x10A0 && c <= 0x10C5) || (c >= 0x10D0 && c <= 0x10FA))
+    return true;
+  if ((c >= 0x13A0 && c <= 0x13F5) || (c >= 0x13F8 && c <= 0x13FD))
+    return true;
+  if (c >= 0x1E00 && c <= 0x1FFC)
+    return true;
+  if (c >= 0x2160 && c <= 0x217F)
+    return true;
+  if (c >= 0x24B6 && c <= 0x24E9)
+    return true;
+  if (c >= 0x2C00 && c <= 0x2CF3)
+    return true;
+  if ((c >= 0xA640 && c <= 0xA69B) || (c >= 0xA722 && c <= 0xA7FF))
+    return true;
+  if ((c >= 0xFF21 && c <= 0xFF3A) || (c >= 0xFF41 && c <= 0xFF5A))
+    return true;
   return false;
 }
 
 bool isWordCp(unsigned long c, std::size_t bytes) {
-  if (c >= '0' && c <= '9') return true;
-  if (bytes == 4) return false;
+  if (c >= '0' && c <= '9')
+    return true;
+  if (bytes == 4)
+    return false;
   return isCased(c);
 }
 
 /* Whether the first character of `s` is a word character. */
 bool wordCharFirst(const std::string& s) {
-  if (s.empty()) return false;
+  if (s.empty())
+    return false;
   std::size_t i = 0;
   unsigned long c = nextCp(s, i, s.size());
   return isWordCp(c, i);
@@ -165,7 +187,8 @@ bool wordCharFirst(const std::string& s) {
 
 /* Whether the last character of `s` is a word character. */
 bool wordCharLast(const std::string& s) {
-  if (s.empty()) return false;
+  if (s.empty())
+    return false;
   std::size_t len = s.size();
   std::size_t i = len - 1;
   while (i > 0 && (static_cast<unsigned char>(s[i]) & 0xC0) == 0x80 &&
@@ -198,7 +221,8 @@ std::vector<std::string> splitLines(const std::string& v) {
 std::string joinLines(const std::vector<std::string>& lines) {
   std::string out;
   for (std::size_t k = 0; k < lines.size(); k++) {
-    if (k > 0) out += '\n';
+    if (k > 0)
+      out += '\n';
     out += lines[k];
   }
   return out;
@@ -223,26 +247,26 @@ struct Block {
   std::size_t start = 0;
   std::size_t end = 0;
   SpecReviewAnnotationKind kind = SpecReviewAnnotationKind::Comment;
-  std::size_t comment = 0;  // index into comments, for a comment block
-  std::size_t qFirst = 0;   // questions of a question block
+  std::size_t comment = 0; // index into comments, for a comment block
+  std::size_t qFirst = 0;  // questions of a question block
   std::size_t qLen = 0;
   bool combined = false;
-  std::size_t conflict = 0;  // index into conflicts, for a conflict block
+  std::size_t conflict = 0; // index into conflicts, for a conflict block
 };
 
 /* One `**Answer (<ids>):**` entry of a question (SOM §11.9.8). */
 struct IndividualAnswer {
-  std::size_t line = 0;  // value line of the `**Answer (…):**` line
-  std::size_t end = 0;   // last value line of the entry with text (inclusive)
+  std::size_t line = 0; // value line of the `**Answer (…):**` line
+  std::size_t end = 0;  // last value line of the entry with text (inclusive)
   std::vector<std::string> members;
   std::string answer;
-  std::optional<std::string> changedAt;  // its change time (SOM §11.9.10)
+  std::optional<std::string> changedAt; // its change time (SOM §11.9.10)
 };
 
 struct Question {
-  std::size_t header = 0;     // value line of the header
-  std::size_t regionEnd = 0;  // last value line of the region (inclusive)
-  std::optional<std::size_t> answerLine;  // value line of `**Answer:**`
+  std::size_t header = 0;    // value line of the header
+  std::size_t regionEnd = 0; // last value line of the region (inclusive)
+  std::optional<std::size_t> answerLine; // value line of `**Answer:**`
   std::string id;
   std::string topic;
   bool starred = false;
@@ -251,8 +275,8 @@ struct Question {
   std::vector<SpecQuestionOption> options;
   std::optional<std::string> recommended;
   std::vector<IndividualAnswer> answers;
-  std::optional<std::string> changedAt;  // the time in the header (§11.9.10)
-  std::optional<std::string> answerChangedAt;  // the team answer's time
+  std::optional<std::string> changedAt; // the time in the header (§11.9.10)
+  std::optional<std::string> answerChangedAt; // the team answer's time
 };
 
 /* One parsed conflict block (SOM §11.9.8). */
@@ -275,11 +299,11 @@ struct Comment {
   std::string text;
   std::string context;
   std::string headerPrefix;  // the first line up to where the text starts
-  std::size_t markerEnd = 0;  // where an id is inserted into the first line
+  std::size_t markerEnd = 0; // where an id is inserted into the first line
   /* The first line up to where the author's parentheses (or the text)
    * start. */
   std::string beforeAuthor;
-  std::optional<std::string> changedAt;  // its change time (SOM §11.9.10)
+  std::optional<std::string> changedAt; // its change time (SOM §11.9.10)
 };
 
 /* One parsed mark; start/end are byte offsets into the value (never
@@ -315,7 +339,8 @@ struct Mark {
 /* Whether `raw`, a mark's text as written between its delimiters, begins
  * (`leading`) or ends with whitespace. */
 bool wsEdge(const std::string& raw, bool leading) {
-  if (raw.empty()) return false;
+  if (raw.empty())
+    return false;
   const char c = leading ? raw.front() : raw.back();
   return c == ' ' || c == '\t' || c == '\n';
 }
@@ -326,21 +351,21 @@ struct Quote {
   SpecMarkKind kind = SpecMarkKind::Insertion;
   std::string oldText;
   std::string newText;
-  std::optional<std::string> outcome;  // `accepted`, `rejected`, or open
-  std::size_t delimEnd = 0;  // right after the quote's closing delimiter
-  std::size_t end = 0;       // right after the quote's `]`
-  std::string comment;       // the text after the quote, trimmed
+  std::optional<std::string> outcome; // `accepted`, `rejected`, or open
+  std::size_t delimEnd = 0; // right after the quote's closing delimiter
+  std::size_t end = 0;      // right after the quote's `]`
+  std::string comment;      // the text after the quote, trimmed
 };
 
 struct Parsed {
   std::vector<std::string> lines;
-  std::vector<bool> code;  // per line: inside a fenced block (fence lines too)
+  std::vector<bool> code; // per line: inside a fenced block (fence lines too)
   std::vector<Block> blocks;
   std::vector<Comment> comments;
   std::vector<Question> questions;
   std::vector<Conflict> conflicts;
   std::vector<Mark> marks;
-  std::vector<Quote> quotes;  // the change comments' quotes (Mark::quote)
+  std::vector<Quote> quotes; // the change comments' quotes (Mark::quote)
   std::vector<std::string> malformed;
   /* Malformed inline marks as (value line, issue code): `unclosed`,
    * `nested`, `noArrow`. */
@@ -358,7 +383,8 @@ std::vector<bool> codeLines(const std::vector<std::string>& lines) {
       char c = t.empty() ? '\0' : t[0];
       if (c == '`' || c == '~') {
         std::size_t n = 0;
-        while (n < t.size() && t[n] == c) n++;
+        while (n < t.size() && t[n] == c)
+          n++;
         if (n >= 3) {
           fence = c;
           fenceLen = n;
@@ -368,8 +394,10 @@ std::vector<bool> codeLines(const std::vector<std::string>& lines) {
     } else {
       code[i] = true;
       std::size_t n = 0;
-      while (n < t.size() && t[n] == fence) n++;
-      if (n >= fenceLen && isBlank(t.substr(n))) fence = 0;
+      while (n < t.size() && t[n] == fence)
+        n++;
+      if (n >= fenceLen && isBlank(t.substr(n)))
+        fence = 0;
     }
   }
   return code;
@@ -384,14 +412,17 @@ bool isQuoteLine(const std::string& line) {
 std::string innerOf(const std::string& line) {
   const std::string t = lstrip(line);
   std::string s = t.empty() ? t : t.substr(1);
-  if (!s.empty() && s[0] == ' ') s = s.substr(1);
+  if (!s.empty() && s[0] == ' ')
+    s = s.substr(1);
   return s;
 }
 
 std::string contextOf(const Parsed& p, std::size_t blockStart) {
   long long k = static_cast<long long>(blockStart) - 1;
-  while (k >= 0 && (isBlank(p.lines[k]) || isQuoteLine(p.lines[k]))) k--;
-  if (k < 0) return "";
+  while (k >= 0 && (isBlank(p.lines[k]) || isQuoteLine(p.lines[k])))
+    k--;
+  if (k < 0)
+    return "";
   long long end = k;
   while (k - 1 >= 0 && !isBlank(p.lines[k - 1]) && !isQuoteLine(p.lines[k - 1]))
     k--;
@@ -399,9 +430,11 @@ std::string contextOf(const Parsed& p, std::size_t blockStart) {
 }
 
 bool isCommentNumber(const std::string& n) {
-  if (n.empty() || n[0] < '1' || n[0] > '9') return false;
+  if (n.empty() || n[0] < '1' || n[0] > '9')
+    return false;
   for (char c : n) {
-    if (c < '0' || c > '9') return false;
+    if (c < '0' || c > '9')
+      return false;
   }
   return true;
 }
@@ -409,10 +442,11 @@ bool isCommentNumber(const std::string& n) {
 /* The start of an individual answer line, `**Answer (alice, bob):**`: the
  * text between the brackets and the length of the label; nullopt for any
  * other line. */
-std::optional<std::pair<std::string, std::size_t>> individualAnswerLabel(
-    const std::string& line) {
+std::optional<std::pair<std::string, std::size_t>>
+individualAnswerLabel(const std::string& line) {
   const std::string open = "**Answer (";
-  if (!startsWith(line, open)) return std::nullopt;
+  if (!startsWith(line, open))
+    return std::nullopt;
   const std::size_t close = line.find(')', open.size());
   if (close == std::string::npos || line.compare(close, 4, "):**") != 0) {
     return std::nullopt;
@@ -425,17 +459,21 @@ std::optional<std::pair<std::string, std::size_t>> individualAnswerLabel(
  * nullopt when `line` is no such line. */
 std::optional<std::string> teamAnswerTime(const std::string& line) {
   const auto label = individualAnswerLabel(line);
-  if (!label) return std::nullopt;
+  if (!label)
+    return std::nullopt;
   std::string t = trim(label->first);
-  if (!isReviewTime(t)) return std::nullopt;
+  if (!isReviewTime(t))
+    return std::nullopt;
   return t;
 }
 
 /* The length of a team answer's label on `line` (`**Answer:**` or
  * `**Answer (<time>):**`), or nullopt when `line` does not start with one. */
 std::optional<std::size_t> teamAnswerLabelLength(const std::string& line) {
-  if (startsWith(line, kAnswerLabel)) return kAnswerLabel.size();
-  if (!teamAnswerTime(line)) return std::nullopt;
+  if (startsWith(line, kAnswerLabel))
+    return kAnswerLabel.size();
+  if (!teamAnswerTime(line))
+    return std::nullopt;
   return individualAnswerLabel(line)->second;
 }
 
@@ -447,7 +485,8 @@ std::vector<std::string> splitTrimmed(const std::string& s, char sep) {
     const std::size_t at = s.find(sep, from);
     out.push_back(trim(s.substr(
         from, at == std::string::npos ? std::string::npos : at - from)));
-    if (at == std::string::npos) return out;
+    if (at == std::string::npos)
+      return out;
     from = at + 1;
   }
 }
@@ -458,9 +497,10 @@ std::vector<std::string> splitOn(const std::string& s, char sep) {
   std::size_t from = 0;
   while (true) {
     const std::size_t at = s.find(sep, from);
-    out.push_back(
-        s.substr(from, at == std::string::npos ? std::string::npos : at - from));
-    if (at == std::string::npos) return out;
+    out.push_back(s.substr(from, at == std::string::npos ? std::string::npos
+                                                         : at - from));
+    if (at == std::string::npos)
+      return out;
     from = at + 1;
   }
 }
@@ -481,7 +521,8 @@ void parseComment(Parsed& p, std::size_t bi) {
   const Block b = p.blocks[bi];
   const std::string& raw0 = p.lines[b.start];
   std::string rest = innerOf(raw0).substr(kArrow.size());
-  if (startsWith(rest, kVs16)) rest = rest.substr(kVs16.size());
+  if (startsWith(rest, kVs16))
+    rest = rest.substr(kVs16.size());
   const std::size_t markerEnd = raw0.size() - rest.size();
   rest = lstrip(rest);
   std::optional<std::string> id;
@@ -514,14 +555,17 @@ void parseComment(Parsed& p, std::size_t bi) {
       } else {
         std::string a;
         for (std::size_t i = 0; i < parts.size(); i++) {
-          if (i > 0) a += ',';
+          if (i > 0)
+            a += ',';
           a += parts[i];
         }
         a = trim(a);
-        if (!a.empty()) author = a;
+        if (!a.empty())
+          author = a;
       }
       rest = rest.substr(close + 1);
-      if (startsWith(rest, ":")) rest = rest.substr(1);
+      if (startsWith(rest, ":"))
+        rest = rest.substr(1);
       rest = lstrip(rest);
     }
   } else if (startsWith(rest, ":")) {
@@ -557,15 +601,19 @@ void parseComment(Parsed& p, std::size_t bi) {
 
 bool isQuestionId(const std::string& s) {
   std::size_t i = 0;
-  if (i >= s.size() || !(s[i] >= 'A' && s[i] <= 'Z')) return false;
+  if (i >= s.size() || !(s[i] >= 'A' && s[i] <= 'Z'))
+    return false;
   i++;
   while (i < s.size() &&
          ((s[i] >= 'A' && s[i] <= 'Z') || (s[i] >= '0' && s[i] <= '9')))
     i++;
-  if (i >= s.size() || s[i] != '-') return false;
+  if (i >= s.size() || s[i] != '-')
+    return false;
   i++;
-  if (i >= s.size() || !(s[i] >= '0' && s[i] <= '9')) return false;
-  while (i < s.size() && s[i] >= '0' && s[i] <= '9') i++;
+  if (i >= s.size() || !(s[i] >= '0' && s[i] <= '9'))
+    return false;
+  while (i < s.size() && s[i] >= '0' && s[i] <= '9')
+    i++;
   return i == s.size();
 }
 
@@ -575,7 +623,7 @@ struct Header {
   std::string topic;
   bool starred = false;
   std::string rest;
-  std::optional<std::string> changedAt;  // the header's time (§11.9.10)
+  std::optional<std::string> changedAt; // the header's time (§11.9.10)
 };
 
 /* Parses a question header's remainder after `**❓ `; nullopt when
@@ -584,7 +632,8 @@ struct Header {
 std::optional<Header> parseHeader(const std::string& inner) {
   const std::string h = inner.substr(kQuestionOpen.size() + 1);
   std::size_t sep = h.find(kEmDashSep);
-  if (sep == std::string::npos || sep == 0) return std::nullopt;
+  if (sep == std::string::npos || sep == 0)
+    return std::nullopt;
   Header out;
   out.id = h.substr(0, sep);
   const std::size_t open = out.id.find(" (");
@@ -596,21 +645,25 @@ std::optional<Header> parseHeader(const std::string& inner) {
       return std::nullopt;
     }
     std::string time = tail.substr(2, tail.size() - 3);
-    if (!isReviewTime(time)) return std::nullopt;
+    if (!isReviewTime(time))
+      return std::nullopt;
     out.changedAt = std::move(time);
     out.id = out.id.substr(0, open);
   }
-  if (!isQuestionId(out.id)) return std::nullopt;
+  if (!isQuestionId(out.id))
+    return std::nullopt;
   std::string t = h.substr(sep + kEmDashSep.size());
   if (startsWith(t, kStar + " ")) {
     out.starred = true;
     t = t.substr(kStar.size() + 1);
   }
   std::size_t close = t.find(":**");
-  if (close == std::string::npos) return std::nullopt;
+  if (close == std::string::npos)
+    return std::nullopt;
   out.topic = t.substr(0, close);
   std::string rest = t.substr(close + 3);
-  if (startsWith(rest, " ")) rest = rest.substr(1);
+  if (startsWith(rest, " "))
+    rest = rest.substr(1);
   out.rest = rest;
   return out;
 }
@@ -628,7 +681,8 @@ std::optional<std::string> leadingLetter(const std::string& s) {
     }
   }
   std::string t = s.substr(i);
-  if (startsWith(t, "**")) t = t.substr(2);
+  if (startsWith(t, "**"))
+    t = t.substr(2);
   if (t.size() >= 3 && t[0] == '(' && isLetter(t[1]) && t[2] == ')') {
     return t.substr(1, 1);
   }
@@ -649,7 +703,8 @@ std::string trimLeft(const std::string& s) {
  * none). */
 std::optional<std::string> decisionLetterOf(const std::string& decision) {
   const std::string t = trimLeft(decision);
-  if (startsWith(t, "(base)") || startsWith(t, "**(base)**")) return "base";
+  if (startsWith(t, "(base)") || startsWith(t, "**(base)**"))
+    return "base";
   return isUnresolvedAnswer(t) ? std::nullopt : leadingLetter(t);
 }
 
@@ -657,7 +712,8 @@ std::optional<std::string> decisionLetterOf(const std::string& decision) {
 bool saysRecommended(const std::string& s) {
   std::string l = s;
   for (char& c : l) {
-    if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    if (c >= 'A' && c <= 'Z')
+      c = static_cast<char>(c - 'A' + 'a');
   }
   return l.find("recommended") != std::string::npos;
 }
@@ -674,7 +730,8 @@ parseOptions(const std::vector<std::string>& in, long long from, long long to) {
   std::string text;
   bool bold = false;
   auto close = [&]() {
-    if (letter) options.push_back({*letter, trim(text), bold});
+    if (letter)
+      options.push_back({*letter, trim(text), bold});
     letter.reset();
   };
   for (long long k = from; k <= to; k++) {
@@ -705,18 +762,22 @@ parseOptions(const std::vector<std::string>& in, long long from, long long to) {
   }
   close();
   for (const SpecQuestionOption& o : options) {
-    if (o.bold) return {options, o.letter};
+    if (o.bold)
+      return {options, o.letter};
   }
   for (const SpecQuestionOption& o : options) {
-    if (saysRecommended(o.text)) return {options, o.letter};
+    if (saysRecommended(o.text))
+      return {options, o.letter};
   }
   const std::string label = "*Recommendation:*";
   for (long long k = from; k <= to; k++) {
     const std::string& l = in[static_cast<std::size_t>(k)];
     const std::size_t i = l.find(label);
-    if (i == std::string::npos) continue;
+    if (i == std::string::npos)
+      continue;
     std::optional<std::string> x = leadingLetter(l.substr(i + label.size()));
-    if (x) return {options, x};
+    if (x)
+      return {options, x};
   }
   return {options, std::nullopt};
 }
@@ -724,12 +785,15 @@ parseOptions(const std::vector<std::string>& in, long long from, long long to) {
 void parseQuestions(Parsed& p, std::size_t bi) {
   Block& b = p.blocks[bi];
   std::vector<std::string> in;
-  for (std::size_t k = b.start; k <= b.end; k++) in.push_back(innerOf(p.lines[k]));
+  for (std::size_t k = b.start; k <= b.end; k++)
+    in.push_back(innerOf(p.lines[k]));
   b.combined = startsWith(in[0], kCombinedOpener);
   std::vector<Header> headers;
   for (std::size_t k = 0; k < in.size(); k++) {
-    if (!startsWith(in[k], kQuestionOpen + " ")) continue;
-    if (startsWith(in[k], kCombinedOpener)) continue;
+    if (!startsWith(in[k], kQuestionOpen + " "))
+      continue;
+    if (startsWith(in[k], kCombinedOpener))
+      continue;
     std::optional<Header> h = parseHeader(in[k]);
     if (!h) {
       p.malformed.push_back("line " + std::to_string(b.start + k) +
@@ -760,7 +824,8 @@ void parseQuestions(Parsed& p, std::size_t bi) {
     // An answer runs to the next `**Answer` line or the end of the region.
     auto answerEnd = [&](std::size_t m) {
       for (std::size_t x : answerLines) {
-        if (x > m) return x - 1;
+        if (x > m)
+          return x - 1;
       }
       return regionEnd;
     };
@@ -778,18 +843,20 @@ void parseQuestions(Parsed& p, std::size_t bi) {
         parseOptions(in, static_cast<long long>(k) + 1, textEnd);
     qq.options = std::move(options);
     qq.recommended = std::move(recommended);
-    qq.text = trim(joinFrom(h.rest, in, static_cast<long long>(k) + 1, textEnd));
+    qq.text =
+        trim(joinFrom(h.rest, in, static_cast<long long>(k) + 1, textEnd));
     std::optional<std::size_t> answer;
     std::set<std::string> answered;
     for (std::size_t m : answerLines) {
       if (teamAnswerLabelLength(in[m])) {
-        if (!answer) answer = m;
+        if (!answer)
+          answer = m;
         continue;
       }
       const auto label = individualAnswerLabel(in[m]);
       IndividualAnswer entry;
-      entry.members = splitTime(splitTrimmed(label->first, ','),
-                                entry.changedAt);
+      entry.members =
+          splitTime(splitTrimmed(label->first, ','), entry.changedAt);
       for (const std::string& member : entry.members) {
         if (!answered.insert(member).second) {
           p.malformed.push_back("line " + std::to_string(b.start + m) + ": " +
@@ -800,7 +867,8 @@ void parseQuestions(Parsed& p, std::size_t bi) {
         }
       }
       std::size_t end = answerEnd(m);
-      while (end > m && isBlank(in[end])) end--;
+      while (end > m && isBlank(in[end]))
+        end--;
       entry.line = b.start + m;
       entry.end = b.start + end;
       entry.answer = answerText(m, label->second);
@@ -813,7 +881,8 @@ void parseQuestions(Parsed& p, std::size_t bi) {
     qq.changedAt = h.changedAt;
     qq.header = b.start + k;
     qq.regionEnd = b.start + regionEnd;
-    if (answer) qq.answerLine = b.start + *answer;
+    if (answer)
+      qq.answerLine = b.start + *answer;
     qq.id = h.id;
     qq.topic = h.topic;
     qq.starred = h.starred;
@@ -825,16 +894,19 @@ void parseQuestions(Parsed& p, std::size_t bi) {
  * any other line. */
 std::optional<std::string> conflictBaseLine(const std::string& l) {
   const std::string head = "- (base)";
-  if (!startsWith(l, head)) return std::nullopt;
-  if (l.size() == head.size()) return std::string();
-  if (l[head.size()] != ' ') return std::nullopt;
+  if (!startsWith(l, head))
+    return std::nullopt;
+  if (l.size() == head.size())
+    return std::string();
+  if (l[head.size()] != ' ')
+    return std::nullopt;
   return l.substr(head.size() + 1);
 }
 
 /* `- (a) **alice, bob:** …`: a lettered alternative of a conflict block. */
 struct AlternativeLine {
   std::string letter;
-  std::string members;  // the text between `**` and `:**`, empty without one
+  std::string members; // the text between `**` and `:**`, empty without one
   std::string text;
 };
 
@@ -859,7 +931,8 @@ std::optional<AlternativeLine> conflictAlternativeLine(const std::string& l) {
       }
     }
   }
-  if (!r.empty() && r[0] != ' ') return std::nullopt;
+  if (!r.empty() && r[0] != ' ')
+    return std::nullopt;
   out.text = r.empty() ? r : r.substr(1);
   return out;
 }
@@ -868,17 +941,23 @@ std::optional<AlternativeLine> conflictAlternativeLine(const std::string& l) {
  * text; nullopt when malformed. The topic is the shortest that a `:**` ends
  * at the end of the line or before a space. */
 std::optional<std::array<std::string, 3>> conflictHeader(const std::string& h) {
-  if (!startsWith(h, "**X-")) return std::nullopt;
+  if (!startsWith(h, "**X-"))
+    return std::nullopt;
   std::size_t i = 4;
-  if (i >= h.size() || h[i] < '1' || h[i] > '9') return std::nullopt;
-  while (i < h.size() && h[i] >= '0' && h[i] <= '9') i++;
-  if (!startsWith(h, kEmDashSep, i)) return std::nullopt;
+  if (i >= h.size() || h[i] < '1' || h[i] > '9')
+    return std::nullopt;
+  while (i < h.size() && h[i] >= '0' && h[i] <= '9')
+    i++;
+  if (!startsWith(h, kEmDashSep, i))
+    return std::nullopt;
   const std::string id = h.substr(2, i - 2);
   const std::size_t topicStart = i + kEmDashSep.size();
   for (std::size_t q = topicStart + 1; q + 3 <= h.size(); q++) {
-    if (h.compare(q, 3, ":**") != 0) continue;
+    if (h.compare(q, 3, ":**") != 0)
+      continue;
     const std::string after = h.substr(q + 3);
-    if (!after.empty() && after[0] != ' ') continue;
+    if (!after.empty() && after[0] != ' ')
+      continue;
     return std::array<std::string, 3>{
         id, h.substr(topicStart, q - topicStart),
         trim(after.empty() ? after : after.substr(1))};
@@ -896,7 +975,8 @@ void parseConflict(Parsed& p, std::size_t bi) {
   for (std::size_t k = b.start; k <= b.end; k++)
     in.push_back(innerOf(p.lines[k]));
   std::string rest = in[0].substr(kScales.size());
-  if (startsWith(rest, kVs16)) rest = rest.substr(kVs16.size());
+  if (startsWith(rest, kVs16))
+    rest = rest.substr(kVs16.size());
   const auto header = conflictHeader(trimLeft(rest));
   Conflict c;
   c.block = bi;
@@ -923,7 +1003,8 @@ void parseConflict(Parsed& p, std::size_t bi) {
   std::vector<std::string> members;
   std::vector<std::string> lines;
   auto close = [&]() {
-    if (!open) return;
+    if (!open)
+      return;
     const std::string text = trim(joinLines(lines));
     if (!letter) {
       c.base = text;
@@ -946,7 +1027,8 @@ void parseConflict(Parsed& p, std::size_t bi) {
       letter = alt->letter;
       members.clear();
       for (const std::string& m : splitTrimmed(alt->members, ',')) {
-        if (!m.empty()) members.push_back(m);
+        if (!m.empty())
+          members.push_back(m);
       }
       lines = {alt->text};
     } else if (open && startsWith(l, " ")) {
@@ -979,7 +1061,8 @@ void parseConflict(Parsed& p, std::size_t bi) {
 
 bool containsOpener(const std::string& s) {
   for (const char* o : kOpeners) {
-    if (s.find(o) != std::string::npos) return true;
+    if (s.find(o) != std::string::npos)
+      return true;
   }
   return false;
 }
@@ -991,7 +1074,8 @@ std::size_t paragraphEnd(const std::string& text, std::size_t from) {
   while (i != std::string::npos) {
     std::size_t next = text.find('\n', i + 1);
     std::size_t le = next == std::string::npos ? text.size() : next;
-    if (isBlank(text.substr(i + 1, le - i - 1))) return i;
+    if (isBlank(text.substr(i + 1, le - i - 1)))
+      return i;
     i = next;
   }
   return text.size();
@@ -1009,13 +1093,15 @@ std::vector<std::string> splitWords(const std::string& s) {
     const std::size_t st = i;
     const unsigned long c = nextCp(s, i, s.size());
     if (isJsSpace(c)) {
-      if (!word.empty()) out.push_back(word);
+      if (!word.empty())
+        out.push_back(word);
       word.clear();
     } else {
       word += s.substr(st, i - st);
     }
   }
-  if (!word.empty()) out.push_back(word);
+  if (!word.empty())
+    out.push_back(word);
   return out;
 }
 
@@ -1034,19 +1120,23 @@ std::optional<std::string> readToken(const std::string& inside, Mark& m) {
   std::string joined;
   for (std::size_t i = 0; i < inside.size();) {
     joined += inside[i];
-    if (inside[i++] != ',') continue;
+    if (inside[i++] != ',')
+      continue;
     std::size_t j = i;
     bool any = false;
     while (j < inside.size()) {
       std::size_t q = j;
-      if (!isJsSpace(nextCp(inside, q, inside.size()))) break;
+      if (!isJsSpace(nextCp(inside, q, inside.size())))
+        break;
       j = q;
       any = true;
     }
-    if (any) i = j;
+    if (any)
+      i = j;
   }
   std::vector<std::string> words = splitWords(joined);
-  if (words.empty()) return std::string("is empty");
+  if (words.empty())
+    return std::string("is empty");
   // A trailing change time (SOM §11.9.10) is read off first; the rest are
   // the authors and votes, and a time-only token is valid.
   if (isReviewTime(words.back())) {
@@ -1067,7 +1157,8 @@ std::optional<std::string> readToken(const std::string& inside, Mark& m) {
       const std::size_t at = words[0].find(',', from);
       authors.push_back(words[0].substr(
           from, at == std::string::npos ? std::string::npos : at - from));
-      if (at == std::string::npos) break;
+      if (at == std::string::npos)
+        break;
       from = at + 1;
     }
     k = 1;
@@ -1080,7 +1171,8 @@ std::optional<std::string> readToken(const std::string& inside, Mark& m) {
   }
   std::set<std::string> seen;
   std::vector<std::string> ids = authors;
-  for (const SpecMarkVote& v : votes) ids.push_back(v.member);
+  for (const SpecMarkVote& v : votes)
+    ids.push_back(v.member);
   for (const std::string& id : ids) {
     if (!isReviewMemberId(id))
       return "names \"" + id + "\", which is not a member id";
@@ -1136,7 +1228,8 @@ QuoteRead readQuote(const std::string& s, std::size_t at, Quote& q) {
   std::size_t a = 0;
   while (a < s.size() && std::string(" \t\r\n").find(s[a]) != std::string::npos)
     a++;
-  if (a + 3 > s.size() || s[a] != '[') return QuoteRead::None;
+  if (a + 3 > s.size() || s[a] != '[')
+    return QuoteRead::None;
   const std::string d = s.substr(a + 1, 2);
   SpecMarkKind kind;
   if (d == "++") {
@@ -1151,18 +1244,22 @@ QuoteRead readQuote(const std::string& s, std::size_t at, Quote& q) {
   std::size_t j = s.find(d, a + 3);
   while (j != std::string::npos) {
     std::size_t t = j + 2;
-    while (t < s.size() && isBlankChar(s[t])) t++;
+    while (t < s.size() && isBlankChar(s[t]))
+      t++;
     std::optional<std::string> outcome;
     std::size_t close = std::string::npos;
     if (t < s.size() && s[t] == ']') {
       close = t;
     } else if (t < s.size() && s[t] == '|') {
       t++;
-      while (t < s.size() && isBlankChar(s[t])) t++;
+      while (t < s.size() && isBlankChar(s[t]))
+        t++;
       for (const char* w : {"accepted", "rejected"}) {
-        if (!startsWith(s, w, t)) continue;
+        if (!startsWith(s, w, t))
+          continue;
         std::size_t u = t + std::string(w).size();
-        while (u < s.size() && isBlankChar(s[u])) u++;
+        while (u < s.size() && isBlankChar(s[u]))
+          u++;
         if (u < s.size() && s[u] == ']') {
           outcome = w;
           close = u;
@@ -1175,18 +1272,19 @@ QuoteRead readQuote(const std::string& s, std::size_t at, Quote& q) {
       q = Quote();
       q.kind = kind;
       switch (kind) {
-        case SpecMarkKind::Insertion:
-          q.newText = trim(body);
-          break;
-        case SpecMarkKind::Deletion:
-          q.oldText = trim(body);
-          break;
-        default: {
-          const std::size_t arrow = body.find("~>");
-          if (arrow == std::string::npos) return QuoteRead::NoArrow;
-          q.oldText = trim(body.substr(0, arrow));
-          q.newText = trim(body.substr(arrow + 2));
-        }
+      case SpecMarkKind::Insertion:
+        q.newText = trim(body);
+        break;
+      case SpecMarkKind::Deletion:
+        q.oldText = trim(body);
+        break;
+      default: {
+        const std::size_t arrow = body.find("~>");
+        if (arrow == std::string::npos)
+          return QuoteRead::NoArrow;
+        q.oldText = trim(body.substr(0, arrow));
+        q.newText = trim(body.substr(arrow + 2));
+      }
       }
       q.outcome = outcome;
       q.delimEnd = at + j + 2;
@@ -1205,11 +1303,14 @@ std::string markReplacement(const Mark& m, bool accept);
  * kind and texts it quotes (SOM §11.9.3). */
 void attachChangeComments(Parsed& p) {
   for (std::size_t k = 1; k < p.marks.size(); k++) {
-    if (!p.marks[k].quote) continue;
+    if (!p.marks[k].quote)
+      continue;
     const Quote& q = p.quotes[*p.marks[k].quote];
     Mark& c = p.marks[k - 1];
-    if (q.outcome || !isChangeMark(c.kind)) continue;
-    if (c.end != p.marks[k].start || c.kind != q.kind) continue;
+    if (q.outcome || !isChangeMark(c.kind))
+      continue;
+    if (c.end != p.marks[k].start || c.kind != q.kind)
+      continue;
     if (markReplacement(c, false) != q.oldText ||
         markReplacement(c, true) != q.newText) {
       continue;
@@ -1224,7 +1325,8 @@ void scanSegment(Parsed& p, const std::string& seg, std::size_t base,
   auto lineOf = [&](std::size_t offset) {
     std::size_t lo = 0;
     for (std::size_t k = 0; k < lineStart.size(); k++) {
-      if (lineStart[k] <= offset) lo = k;
+      if (lineStart[k] <= offset)
+        lo = k;
     }
     return lo;
   };
@@ -1233,14 +1335,16 @@ void scanSegment(Parsed& p, const std::string& seg, std::size_t base,
     char c = seg[i];
     if (c == '`') {
       std::size_t n = 0;
-      while (i + n < seg.size() && seg[i + n] == '`') n++;
+      while (i + n < seg.size() && seg[i + n] == '`')
+        n++;
       // Find the next run of exactly n backticks.
       std::size_t j = i + n;
       std::optional<std::size_t> closeAt;
       while (j < seg.size()) {
         if (seg[j] == '`') {
           std::size_t m = 0;
-          while (j + m < seg.size() && seg[j + m] == '`') m++;
+          while (j + m < seg.size() && seg[j + m] == '`')
+            m++;
           if (m == n) {
             closeAt = j;
             break;
@@ -1305,85 +1409,86 @@ void scanSegment(Parsed& p, const std::string& seg, std::size_t base,
     m.start = base + i;
     m.line = line;
     switch (oi) {
-      case 0: {
-        m.kind = SpecMarkKind::Comment;
-        m.comment = trim(inner);
-        Quote q;
-        switch (readQuote(inner, base + i + 3, q)) {
-          case QuoteRead::Quote:
-            m.quote = p.quotes.size();
-            p.quotes.push_back(std::move(q));
-            break;
-          case QuoteRead::Unclosed:
-            p.malformed.push_back(
-                "line " + std::to_string(line) +
-                ": the quote of a change comment is not closed; it is read "
-                "as a plain comment (SOM \xC2\xA7"
-                "11.9.3)");
-            break;
-          case QuoteRead::NoArrow:
-            p.malformed.push_back(
-                "line " + std::to_string(line) +
-                ": the quote of a change comment has no \"~>\"; it is read "
-                "as a plain comment (SOM \xC2\xA7"
-                "11.9.3)");
-            break;
-          case QuoteRead::None:
-            break;
-        }
+    case 0: {
+      m.kind = SpecMarkKind::Comment;
+      m.comment = trim(inner);
+      Quote q;
+      switch (readQuote(inner, base + i + 3, q)) {
+      case QuoteRead::Quote:
+        m.quote = p.quotes.size();
+        p.quotes.push_back(std::move(q));
+        break;
+      case QuoteRead::Unclosed:
+        p.malformed.push_back(
+            "line " + std::to_string(line) +
+            ": the quote of a change comment is not closed; it is read "
+            "as a plain comment (SOM \xC2\xA7"
+            "11.9.3)");
+        break;
+      case QuoteRead::NoArrow:
+        p.malformed.push_back(
+            "line " + std::to_string(line) +
+            ": the quote of a change comment has no \"~>\"; it is read "
+            "as a plain comment (SOM \xC2\xA7"
+            "11.9.3)");
+        break;
+      case QuoteRead::None:
         break;
       }
-      case 1:
-        m.kind = SpecMarkKind::Highlight;
-        m.text = trim(inner);
-        if (startsWith(seg, "{>>", end)) {
-          std::size_t c2 = seg.find("<<}", end + 3);
-          if (c2 != std::string::npos && c2 <= paragraphEnd(seg, end)) {
-            const std::string ci = seg.substr(end + 3, c2 - end - 3);
-            if (!containsOpener(ci)) {
-              m.comment = trim(ci);
-              end = c2 + 3;
-            }
+      break;
+    }
+    case 1:
+      m.kind = SpecMarkKind::Highlight;
+      m.text = trim(inner);
+      if (startsWith(seg, "{>>", end)) {
+        std::size_t c2 = seg.find("<<}", end + 3);
+        if (c2 != std::string::npos && c2 <= paragraphEnd(seg, end)) {
+          const std::string ci = seg.substr(end + 3, c2 - end - 3);
+          if (!containsOpener(ci)) {
+            m.comment = trim(ci);
+            end = c2 + 3;
           }
         }
-        break;
-      case 2:
-        m.kind = SpecMarkKind::Insertion;
-        m.text = trim(inner);
-        m.textLead = wsEdge(inner, true);
-        m.textTrail = wsEdge(inner, false);
-        break;
-      case 3:
-        m.kind = SpecMarkKind::Deletion;
-        m.text = trim(inner);
-        m.textLead = wsEdge(inner, true);
-        m.textTrail = wsEdge(inner, false);
-        break;
-      default: {
-        std::size_t arrow = inner.find("~>");
-        if (arrow == std::string::npos) {
-          p.malformed.push_back("line " + std::to_string(line) +
-                                ": a substitution has no \"~>\" (SOM \xC2\xA7"
-                                "11.9.3)");
-          p.markIssues.emplace_back(line, "noArrow");
-          i = end;
-          continue;
-        }
-        m.kind = SpecMarkKind::Substitution;
-        const std::string oldRaw = inner.substr(0, arrow);
-        const std::string newRaw = inner.substr(arrow + 2);
-        m.text = trim(oldRaw);
-        m.newText = trim(newRaw);
-        m.textLead = wsEdge(oldRaw, true);
-        m.textTrail = wsEdge(oldRaw, false);
-        m.newLead = wsEdge(newRaw, true);
-        m.newTrail = wsEdge(newRaw, false);
-        break;
       }
+      break;
+    case 2:
+      m.kind = SpecMarkKind::Insertion;
+      m.text = trim(inner);
+      m.textLead = wsEdge(inner, true);
+      m.textTrail = wsEdge(inner, false);
+      break;
+    case 3:
+      m.kind = SpecMarkKind::Deletion;
+      m.text = trim(inner);
+      m.textLead = wsEdge(inner, true);
+      m.textTrail = wsEdge(inner, false);
+      break;
+    default: {
+      std::size_t arrow = inner.find("~>");
+      if (arrow == std::string::npos) {
+        p.malformed.push_back("line " + std::to_string(line) +
+                              ": a substitution has no \"~>\" (SOM \xC2\xA7"
+                              "11.9.3)");
+        p.markIssues.emplace_back(line, "noArrow");
+        i = end;
+        continue;
+      }
+      m.kind = SpecMarkKind::Substitution;
+      const std::string oldRaw = inner.substr(0, arrow);
+      const std::string newRaw = inner.substr(arrow + 2);
+      m.text = trim(oldRaw);
+      m.newText = trim(newRaw);
+      m.textLead = wsEdge(oldRaw, true);
+      m.textTrail = wsEdge(oldRaw, false);
+      m.newLead = wsEdge(newRaw, true);
+      m.newTrail = wsEdge(newRaw, false);
+      break;
+    }
     }
     m.end = base + end;
     m.bodyEnd = m.end;
-    if (startsWith(seg, "{@", end)) end = attachToken(p, seg, end, base, m);
+    if (startsWith(seg, "{@", end))
+      end = attachToken(p, seg, end, base, m);
     p.marks.push_back(std::move(m));
     i = end;
   }
@@ -1405,7 +1510,8 @@ void parseMarks(Parsed& p) {
     }
     // A run of non-code lines is scanned as one segment.
     std::size_t segStartLine = k;
-    while (k < p.lines.size() && !p.code[k]) k++;
+    while (k < p.lines.size() && !p.code[k])
+      k++;
     std::size_t segStart = lineStart[segStartLine];
     std::size_t segEnd = lineStart[k - 1] + p.lines[k - 1].size();
     scanSegment(p, value.substr(segStart, segEnd - segStart), segStart,
@@ -1426,7 +1532,8 @@ Parsed parse(const std::string& value) {
       continue;
     }
     std::size_t s = i;
-    while (i + 1 < n && !p.code[i + 1] && isQuoteLine(p.lines[i + 1])) i++;
+    while (i + 1 < n && !p.code[i + 1] && isQuoteLine(p.lines[i + 1]))
+      i++;
     std::size_t e = i;
     const std::string first = innerOf(p.lines[s]);
     if (startsWith(first, kArrow)) {
@@ -1485,7 +1592,8 @@ void annotationsOf(const Parsed& p, const std::string& path,
       const Comment& c = p.comments[b.comment];
       SpecReviewAnnotation a = base(SpecReviewAnnotationKind::Comment, b.start);
       a.id = c.id;
-      if (qualifier && c.id) a.qualifiedId = *qualifier + " " + *c.id;
+      if (qualifier && c.id)
+        a.qualifiedId = *qualifier + " " + *c.id;
       a.author = c.author;
       a.text = c.text;
       a.context = c.context;
@@ -1493,11 +1601,13 @@ void annotationsOf(const Parsed& p, const std::string& path,
       o.push_back({b.start, 0, seq++, std::move(a)});
     } else if (b.kind == SpecReviewAnnotationKind::Conflict) {
       const Conflict& c = p.conflicts[b.conflict];
-      if (!c.id) continue;
+      if (!c.id)
+        continue;
       SpecReviewAnnotation a =
           base(SpecReviewAnnotationKind::Conflict, b.start);
       a.id = c.id;
-      if (qualifier) a.qualifiedId = *qualifier + " " + *c.id;
+      if (qualifier)
+        a.qualifiedId = *qualifier + " " + *c.id;
       a.topic = c.topic;
       a.text = c.text;
       a.base = c.base.value_or("");
@@ -1538,17 +1648,21 @@ void annotationsOf(const Parsed& p, const std::string& path,
     o.push_back({m.line, 1, seq++, std::move(a)});
   }
   std::sort(o.begin(), o.end(), [](const Ordered& x, const Ordered& y) {
-    if (x.line != y.line) return x.line < y.line;
-    if (x.rank != y.rank) return x.rank < y.rank;
+    if (x.line != y.line)
+      return x.line < y.line;
+    if (x.rank != y.rank)
+      return x.rank < y.rank;
     return x.seq < y.seq;
   });
-  for (Ordered& e : o) out.push_back(std::move(e.a));
+  for (Ordered& e : o)
+    out.push_back(std::move(e.a));
 }
 
 /* The last line of every paragraph of a value, blank-separated and
  * fence-aware (a blank line inside a fenced block does not split). */
-std::vector<std::pair<std::size_t, std::size_t>> paragraphRanges(
-    const std::vector<std::string>& lines, const std::vector<bool>& code) {
+std::vector<std::pair<std::size_t, std::size_t>>
+paragraphRanges(const std::vector<std::string>& lines,
+                const std::vector<bool>& code) {
   std::vector<std::pair<std::size_t, std::size_t>> out;
   std::size_t k = 0;
   while (k < lines.size()) {
@@ -1557,7 +1671,8 @@ std::vector<std::pair<std::size_t, std::size_t>> paragraphRanges(
       continue;
     }
     const std::size_t s = k;
-    while (k + 1 < lines.size() && !(isBlank(lines[k + 1]) && !code[k + 1])) k++;
+    while (k + 1 < lines.size() && !(isBlank(lines[k + 1]) && !code[k + 1]))
+      k++;
     out.emplace_back(s, k);
     k++;
   }
@@ -1567,7 +1682,8 @@ std::vector<std::pair<std::size_t, std::size_t>> paragraphRanges(
 std::vector<std::size_t> paragraphEnds(const std::vector<std::string>& lines,
                                        const std::vector<bool>& code) {
   std::vector<std::size_t> out;
-  for (const auto& r : paragraphRanges(lines, code)) out.push_back(r.second);
+  for (const auto& r : paragraphRanges(lines, code))
+    out.push_back(r.second);
   return out;
 }
 
@@ -1575,21 +1691,25 @@ std::vector<std::size_t> paragraphEnds(const std::vector<std::string>& lines,
  * on each side. */
 std::string insertAfterLine(const std::string& value, long long end,
                             const std::vector<std::string>& block) {
-  if (value.empty()) return joinLines(block);
+  if (value.empty())
+    return joinLines(block);
   const std::vector<std::string> lines = splitLines(value);
   const std::size_t rest = static_cast<std::size_t>(end + 1);
   std::vector<std::string> out(lines.begin(), lines.begin() + rest);
-  if (rest > 0) out.push_back("");
+  if (rest > 0)
+    out.push_back("");
   out.insert(out.end(), block.begin(), block.end());
   if (rest < lines.size()) {
-    if (!isBlank(lines[rest])) out.push_back("");
+    if (!isBlank(lines[rest]))
+      out.push_back("");
     out.insert(out.end(), lines.begin() + rest, lines.end());
   }
   return joinLines(out);
 }
 
 /* Removes value lines [s, e] and one adjacent blank line. */
-std::string removeLines(const std::string& value, std::size_t s, std::size_t e) {
+std::string removeLines(const std::string& value, std::size_t s,
+                        std::size_t e) {
   std::vector<std::string> lines = splitLines(value);
   std::size_t from = s, to = e;
   if (to + 1 < lines.size() && isBlank(lines[to + 1])) {
@@ -1616,13 +1736,15 @@ bool isSp(char c) { return c == ' ' || c == '\t'; }
 
 std::string trimEndSpaces(const std::string& s) {
   std::size_t k = s.size();
-  while (k > 0 && isSp(s[k - 1])) k--;
+  while (k > 0 && isSp(s[k - 1]))
+    k--;
   return s.substr(0, k);
 }
 
 std::string trimStartSpaces(const std::string& s) {
   std::size_t k = 0;
-  while (k < s.size() && isSp(s[k])) k++;
+  while (k < s.size() && isSp(s[k]))
+    k++;
   return s.substr(k);
 }
 
@@ -1634,17 +1756,19 @@ const std::string kClosingPunctuation = ".,;:!?)]}";
  * the leading and the trailing one. */
 std::pair<bool, bool> keptEdges(const Mark& m, bool accept) {
   switch (m.kind) {
-    case SpecMarkKind::Insertion:
-      if (accept) return {m.textLead, m.textTrail};
-      break;
-    case SpecMarkKind::Deletion:
-      if (!accept) return {m.textLead, m.textTrail};
-      break;
-    case SpecMarkKind::Substitution:
-      return accept ? std::make_pair(m.newLead, m.newTrail)
-                    : std::make_pair(m.textLead, m.textTrail);
-    default:
-      break;
+  case SpecMarkKind::Insertion:
+    if (accept)
+      return {m.textLead, m.textTrail};
+    break;
+  case SpecMarkKind::Deletion:
+    if (!accept)
+      return {m.textLead, m.textTrail};
+    break;
+  case SpecMarkKind::Substitution:
+    return accept ? std::make_pair(m.newLead, m.newTrail)
+                  : std::make_pair(m.textLead, m.textTrail);
+  default:
+    break;
   }
   return {false, false};
 }
@@ -1682,7 +1806,8 @@ std::string replaceMark(const std::string& value, const Mark& m,
         after = after.substr(1);
       }
       if (after.empty()) {
-        while (!before.empty() && before.back() == '\n') before.pop_back();
+        while (!before.empty() && before.back() == '\n')
+          before.pop_back();
       }
       return before + after;
     }
@@ -1710,10 +1835,9 @@ std::string replaceMark(const std::string& value, const Mark& m,
        kClosingPunctuation.find(before.back()) != std::string::npos)) {
     replacement = " " + replacement;
   }
-  if (!after.empty() &&
-      ((wordCharLast(replacement) && wordCharFirst(after)) ||
-       (trail &&
-        (wordCharFirst(after) || after[0] == '(' || after[0] == '[')))) {
+  if (!after.empty() && ((wordCharLast(replacement) && wordCharFirst(after)) ||
+                         (trail && (wordCharFirst(after) || after[0] == '(' ||
+                                    after[0] == '[')))) {
     replacement += " ";
   }
   return before + replacement + after;
@@ -1721,16 +1845,16 @@ std::string replaceMark(const std::string& value, const Mark& m,
 
 std::string markReplacement(const Mark& m, bool accept) {
   switch (m.kind) {
-    case SpecMarkKind::Insertion:
-      return accept ? m.text : "";
-    case SpecMarkKind::Deletion:
-      return accept ? "" : m.text;
-    case SpecMarkKind::Substitution:
-      return accept ? *m.newText : m.text;
-    case SpecMarkKind::Highlight:
-      return m.text;
-    case SpecMarkKind::Comment:
-      return "";
+  case SpecMarkKind::Insertion:
+    return accept ? m.text : "";
+  case SpecMarkKind::Deletion:
+    return accept ? "" : m.text;
+  case SpecMarkKind::Substitution:
+    return accept ? *m.newText : m.text;
+  case SpecMarkKind::Highlight:
+    return m.text;
+  case SpecMarkKind::Comment:
+    return "";
   }
   return "";
 }
@@ -1780,7 +1904,8 @@ bool isHeadlineField(const std::optional<std::string>& field) {
 
 std::string getValue(const SpecDocument& doc, const std::string& path,
                      const std::optional<std::string>& field) {
-  if (isHeadlineField(field)) return doc.headline(path);
+  if (isHeadlineField(field))
+    return doc.headline(path);
   return field ? doc.formField(path, *field) : doc.content(path);
 }
 
@@ -1813,7 +1938,7 @@ std::string jsonStrOrNull(const std::optional<std::string>& v) {
 struct Found {
   Value value;
   Parsed parsed;
-  std::size_t index = 0;  // comment or question index in `parsed`
+  std::size_t index = 0; // comment or question index in `parsed`
   std::size_t block = 0;
 };
 
@@ -1835,7 +1960,8 @@ Found findQuestion(const SpecDocument& doc, const std::string& id) {
     Parsed p = parse(v.text);
     for (std::size_t bi = 0; bi < p.blocks.size(); bi++) {
       const Block& b = p.blocks[bi];
-      if (b.kind != SpecReviewAnnotationKind::Question) continue;
+      if (b.kind != SpecReviewAnnotationKind::Question)
+        continue;
       for (std::size_t qi = 0; qi < b.qLen; qi++) {
         if (p.questions[b.qFirst + qi].id == id) {
           std::size_t index = b.qFirst + qi;
@@ -1848,15 +1974,18 @@ Found findQuestion(const SpecDocument& doc, const std::string& id) {
 }
 
 /* The last line of paragraph `afterParagraph` (-1 for -1). */
-long long paragraphLastLine(const std::string& value, long long afterParagraph) {
-  if (afterParagraph < 0) return -1;
+long long paragraphLastLine(const std::string& value,
+                            long long afterParagraph) {
+  if (afterParagraph < 0)
+    return -1;
   const std::vector<std::string> lines = splitLines(value);
   const std::vector<std::size_t> ends = paragraphEnds(lines, codeLines(lines));
   if (value.empty() ||
       static_cast<unsigned long long>(afterParagraph) >= ends.size()) {
     throw SpecReviewAnnotationError(
         "the value has " + std::to_string(value.empty() ? 0 : ends.size()) +
-        " paragraph(s); there is no paragraph " + std::to_string(afterParagraph));
+        " paragraph(s); there is no paragraph " +
+        std::to_string(afterParagraph));
   }
   return static_cast<long long>(ends[static_cast<std::size_t>(afterParagraph)]);
 }
@@ -1876,15 +2005,18 @@ std::string clampedSub(const std::string& s, std::size_t from,
 bool isCommentedAnswer(const std::string& answer,
                        const std::vector<SpecQuestionOption>& options) {
   const std::optional<std::string> letter = leadingLetter(answer);
-  if (!letter) return true;
+  if (!letter)
+    return true;
   const std::string t = trimLeft(answer);
   const bool bold = startsWith(t, "**(") && clampedSub(t, 4, 3) == ")**";
   const std::string rest = trim(clampedSub(t, bold                  ? 7
                                               : startsWith(t, "**") ? 5
                                                                     : 3));
-  if (rest.empty()) return false;
+  if (rest.empty())
+    return false;
   for (const SpecQuestionOption& o : options) {
-    if (o.letter == *letter) return rest != o.text;
+    if (o.letter == *letter)
+      return rest != o.text;
   }
   return true;
 }
@@ -1896,13 +2028,16 @@ std::vector<std::string> individualAnswerLines(
   const std::vector<std::string> a = splitLines(answer);
   std::string names;
   for (std::size_t i = 0; i < members.size(); i++) {
-    if (i > 0) names += ", ";
+    if (i > 0)
+      names += ", ";
     names += members[i];
   }
-  if (changedAt) names += (members.empty() ? "" : ", ") + *changedAt;
+  if (changedAt)
+    names += (members.empty() ? "" : ", ") + *changedAt;
   std::vector<std::string> out{
       trimRight("> **Answer (" + names + "):** " + a[0])};
-  for (std::string& l : quoted(a, 1)) out.push_back(std::move(l));
+  for (std::string& l : quoted(a, 1))
+    out.push_back(std::move(l));
   return out;
 }
 
@@ -1922,7 +2057,7 @@ std::string setIndividualAnswer(
   struct Entry {
     std::vector<std::string> members;
     std::string answer;
-    std::optional<std::vector<std::string>> lines;  // nullopt: rewrite it
+    std::optional<std::vector<std::string>> lines; // nullopt: rewrite it
     std::optional<std::string> changedAt;
   };
   std::vector<Entry> kept;
@@ -1936,7 +2071,8 @@ std::string setIndividualAnswer(
       e.members.erase(at);
       e.lines.reset();
     }
-    if (!e.members.empty()) kept.push_back(std::move(e));
+    if (!e.members.empty())
+      kept.push_back(std::move(e));
   }
   const std::string text = trim(answer);
   if (!text.empty()) {
@@ -1980,7 +2116,8 @@ std::string setIndividualAnswer(
       lines.insert(lines.begin() + *q.answerLine, run.begin(), run.end());
     } else {
       std::size_t last = q.regionEnd;
-      while (last > q.header && isBlank(innerOf(lines[last]))) last--;
+      while (last > q.header && isBlank(innerOf(lines[last])))
+        last--;
       run.insert(run.begin(), ">");
       lines.insert(lines.begin() + last + 1, run.begin(), run.end());
     }
@@ -1999,10 +2136,12 @@ bool isStructuralTopic(const std::string& topic) {
  * rewritten text. */
 std::string chosenText(const Conflict& c) {
   const std::optional<std::string> letter = decisionLetterOf(c.decision);
-  if (letter && *letter == "base") return c.base.value_or("");
+  if (letter && *letter == "base")
+    return c.base.value_or("");
   if (letter) {
     for (const SpecConflictAlternative& a : c.alternatives) {
-      if (a.letter == *letter) return a.text;
+      if (a.letter == *letter)
+        return a.text;
     }
   }
   return c.decision;
@@ -2011,7 +2150,8 @@ std::string chosenText(const Conflict& c) {
 /* Whether a paragraph starting at `start` opens an annotation block. */
 bool opensBlock(const Parsed& p, std::size_t start) {
   for (const Block& b : p.blocks) {
-    if (b.start == start) return true;
+    if (b.start == start)
+      return true;
   }
   return false;
 }
@@ -2035,7 +2175,8 @@ std::string replaceParagraphBefore(const std::string& value,
   const Parsed p = parse(value);
   std::optional<std::pair<std::size_t, std::size_t>> last;
   for (const auto& r : paragraphRanges(p.lines, p.code)) {
-    if (r.second < blockStart && !opensBlock(p, r.first)) last = r;
+    if (r.second < blockStart && !opensBlock(p, r.first))
+      last = r;
   }
   if (!last) {
     return insertAfterLine(value, static_cast<long long>(blockStart) - 1,
@@ -2051,10 +2192,12 @@ std::string replaceTextRun(const std::string& value, std::size_t blockStart,
   const Parsed p = parse(value);
   std::vector<std::pair<std::size_t, std::size_t>> paras;
   for (const auto& r : paragraphRanges(p.lines, p.code)) {
-    if (r.second < blockStart) paras.push_back(r);
+    if (r.second < blockStart)
+      paras.push_back(r);
   }
   std::size_t k = paras.size();
-  while (k > 0 && !opensBlock(p, paras[k - 1].first)) k--;
+  while (k > 0 && !opensBlock(p, paras[k - 1].first))
+    k--;
   if (k == paras.size()) {
     return insertAfterLine(value, static_cast<long long>(blockStart) - 1,
                            splitLines(text));
@@ -2066,7 +2209,8 @@ std::string replaceTextRun(const std::string& value, std::size_t blockStart,
  * `<path> <field>`; the two runs into `a` and `b`. */
 bool splitPathField(const std::string& s, std::string& a, std::string& b) {
   const std::vector<std::string> words = splitWords(s);
-  if (words.size() != 2 || s != words[0] + " " + words[1]) return false;
+  if (words.size() != 2 || s != words[0] + " " + words[1])
+    return false;
   a = words[0];
   b = words[1];
   return true;
@@ -2083,26 +2227,28 @@ bool looksLikePath(const std::string& s) {
   return slash != std::string::npos && slash + 1 < s.size();
 }
 
-}  // namespace
+} // namespace
 
-/* ---- names, JSON ---------------------------------------------------------- */
+/* ---- names, JSON ----------------------------------------------------------
+ */
 
 const char* specReviewAnnotationKindName(SpecReviewAnnotationKind kind) {
   switch (kind) {
-    case SpecReviewAnnotationKind::Comment:
-      return "comment";
-    case SpecReviewAnnotationKind::Question:
-      return "question";
-    case SpecReviewAnnotationKind::Mark:
-      return "mark";
-    case SpecReviewAnnotationKind::Conflict:
-      return "conflict";
+  case SpecReviewAnnotationKind::Comment:
+    return "comment";
+  case SpecReviewAnnotationKind::Question:
+    return "question";
+  case SpecReviewAnnotationKind::Mark:
+    return "mark";
+  case SpecReviewAnnotationKind::Conflict:
+    return "conflict";
   }
   return "";
 }
 
 bool isReviewMemberId(const std::string& s) {
-  if (s.empty()) return false;
+  if (s.empty())
+    return false;
   for (char c : s) {
     if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')) {
       return false;
@@ -2118,23 +2264,26 @@ bool isDigit(char c) { return c >= '0' && c <= '9'; }
 /* Whether `s` holds `YYYY-MM-DDTHH:MM` at `at`. */
 bool isMinutesAt(const std::string& s, std::size_t at) {
   static const char kShape[] = "dddd-dd-ddTdd:dd";
-  if (s.size() < at + 16) return false;
+  if (s.size() < at + 16)
+    return false;
   for (std::size_t i = 0; i < 16; i++) {
     const char c = s[at + i];
-    if (kShape[i] == 'd' ? !isDigit(c) : c != kShape[i]) return false;
+    if (kShape[i] == 'd' ? !isDigit(c) : c != kShape[i])
+      return false;
   }
   return true;
 }
 
 /* Whether `s` from `at` to its end is `Z` or `±HH:MM`. */
 bool isOffsetAt(const std::string& s, std::size_t at) {
-  if (s.size() == at + 1) return s[at] == 'Z';
+  if (s.size() == at + 1)
+    return s[at] == 'Z';
   return s.size() == at + 6 && (s[at] == '+' || s[at] == '-') &&
          isDigit(s[at + 1]) && isDigit(s[at + 2]) && s[at + 3] == ':' &&
          isDigit(s[at + 4]) && isDigit(s[at + 5]);
 }
 
-}  // namespace
+} // namespace
 
 bool isReviewTime(const std::string& s) {
   return isMinutesAt(s, 0) && isOffsetAt(s, 16);
@@ -2150,10 +2299,12 @@ std::string normalizeReviewTime(const std::string& at) {
       i += 3;
       if (i + 1 < t.size() && t[i] == '.' && isDigit(t[i + 1])) {
         i++;
-        while (i < t.size() && isDigit(t[i])) i++;
+        while (i < t.size() && isDigit(t[i]))
+          i++;
       }
     }
-    if (isOffsetAt(t, i)) return t.substr(0, 16) + t.substr(i);
+    if (isOffsetAt(t, i))
+      return t.substr(0, 16) + t.substr(i);
   }
   throw SpecReviewAnnotationError(
       "\"" + at +
@@ -2176,13 +2327,13 @@ std::string systemReviewTime(std::time_t now) {
   // The offset is the local broken-down time minus the UTC one of the same
   // instant; the two are at most a day apart.
   long days = local.tm_yday - utc.tm_yday;
-  if (local.tm_year != utc.tm_year) days = local.tm_year > utc.tm_year ? 1 : -1;
-  const long offset =
-      (days * 24 + (local.tm_hour - utc.tm_hour)) * 60 +
-      (local.tm_min - utc.tm_min);
+  if (local.tm_year != utc.tm_year)
+    days = local.tm_year > utc.tm_year ? 1 : -1;
+  const long offset = (days * 24 + (local.tm_hour - utc.tm_hour)) * 60 +
+                      (local.tm_min - utc.tm_min);
   char stamp[32];
-  const std::size_t n = std::strftime(stamp, sizeof stamp, "%Y-%m-%dT%H:%M",
-                                      &local);
+  const std::size_t n =
+      std::strftime(stamp, sizeof stamp, "%Y-%m-%dT%H:%M", &local);
   const long mins = offset < 0 ? -offset : offset;
   char zone[16];
   std::snprintf(zone, sizeof zone, "%c%02ld:%02ld", offset < 0 ? '-' : '+',
@@ -2195,23 +2346,24 @@ namespace {
 std::string jsonStrList(const std::vector<std::string>& v) {
   std::string b = "[";
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += jsonEncodeStr(v[i]);
   }
   return b + "]";
 }
 
-template <class T>
-std::string jsonList(const std::vector<T>& v) {
+template <class T> std::string jsonList(const std::vector<T>& v) {
   std::string b = "[";
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += v[i].toJson();
   }
   return b + "]";
 }
 
-}  // namespace
+} // namespace
 
 std::string SpecMarkVote::toJson() const {
   return "{\"member\":" + jsonEncodeStr(member) +
@@ -2239,16 +2391,16 @@ std::string SpecConflictAlternative::toJson() const {
 
 const char* specMarkKindName(SpecMarkKind kind) {
   switch (kind) {
-    case SpecMarkKind::Comment:
-      return "comment";
-    case SpecMarkKind::Highlight:
-      return "highlight";
-    case SpecMarkKind::Insertion:
-      return "insertion";
-    case SpecMarkKind::Deletion:
-      return "deletion";
-    case SpecMarkKind::Substitution:
-      return "substitution";
+  case SpecMarkKind::Comment:
+    return "comment";
+  case SpecMarkKind::Highlight:
+    return "highlight";
+  case SpecMarkKind::Insertion:
+    return "insertion";
+  case SpecMarkKind::Deletion:
+    return "deletion";
+  case SpecMarkKind::Substitution:
+    return "substitution";
   }
   return "";
 }
@@ -2271,68 +2423,72 @@ std::optional<std::string> SpecReviewAnnotation::answerLetter() const {
 }
 
 std::optional<std::string> SpecReviewAnnotation::decisionLetter() const {
-  if (kind != SpecReviewAnnotationKind::Conflict) return std::nullopt;
+  if (kind != SpecReviewAnnotationKind::Conflict)
+    return std::nullopt;
   return decisionLetterOf(answer);
 }
 
 std::string SpecReviewAnnotation::toJson(bool team) const {
-  std::string b = "{\"kind\":" + jsonEncodeStr(specReviewAnnotationKindName(kind)) +
-                  ",\"path\":" + jsonEncodeStr(path) +
-                  ",\"field\":" + jsonStrOrNull(field) +
-                  ",\"line\":" + std::to_string(line);
+  std::string b =
+      "{\"kind\":" + jsonEncodeStr(specReviewAnnotationKindName(kind)) +
+      ",\"path\":" + jsonEncodeStr(path) +
+      ",\"field\":" + jsonStrOrNull(field) +
+      ",\"line\":" + std::to_string(line);
   switch (kind) {
-    case SpecReviewAnnotationKind::Comment:
-      b += ",\"id\":" + jsonStrOrNull(id) +
-           ",\"qualifiedId\":" + jsonStrOrNull(qualifiedId) +
-           ",\"author\":" + jsonStrOrNull(author) +
-           ",\"text\":" + jsonEncodeStr(text) +
-           ",\"context\":" + jsonEncodeStr(context);
-      if (changedAt) b += ",\"changedAt\":" + jsonEncodeStr(*changedAt);
-      break;
-    case SpecReviewAnnotationKind::Question:
-      b += ",\"id\":" + jsonStrOrNull(id) +
-           ",\"topic\":" + jsonStrOrNull(topic) +
-           ",\"starred\":" + (starred ? "true" : "false") +
-           ",\"combined\":" + (combined ? "true" : "false") +
-           ",\"text\":" + jsonEncodeStr(text) +
-           ",\"answer\":" + jsonEncodeStr(answer) +
-           ",\"open\":" + (open() ? "true" : "false");
-      if (team)
-        b +=
-            std::string(",\"unresolved\":") + (unresolved() ? "true" : "false");
-      b += ",\"options\":" + jsonList(options) +
-           ",\"recommended\":" + jsonStrOrNull(recommended) +
-           ",\"answerLetter\":" + jsonStrOrNull(answerLetter());
-      if (team) b += ",\"answers\":" + jsonList(answers);
-      if (changedAt) b += ",\"changedAt\":" + jsonEncodeStr(*changedAt);
-      if (answerChangedAt) {
-        b += ",\"answerChangedAt\":" + jsonEncodeStr(*answerChangedAt);
-      }
-      break;
-    case SpecReviewAnnotationKind::Conflict:
-      b += ",\"id\":" + jsonStrOrNull(id) +
-           ",\"qualifiedId\":" + jsonStrOrNull(qualifiedId) +
-           ",\"topic\":" + jsonStrOrNull(topic) +
-           ",\"text\":" + jsonEncodeStr(text) +
-           ",\"base\":" + jsonEncodeStr(base) +
-           ",\"alternatives\":" + jsonList(alternatives) +
-           ",\"decision\":" + jsonEncodeStr(answer) +
-           ",\"decisionLetter\":" + jsonStrOrNull(decisionLetter()) +
-           ",\"open\":" + (open() ? "true" : "false") +
-           ",\"unresolved\":" + (unresolved() ? "true" : "false");
-      break;
-    case SpecReviewAnnotationKind::Mark:
-      b += std::string(",\"markKind\":") +
-           (markKind ? jsonEncodeStr(specMarkKindName(*markKind)) : "null") +
-           ",\"text\":" + jsonEncodeStr(text) +
-           ",\"newText\":" + jsonStrOrNull(newText) +
-           ",\"comment\":" + jsonStrOrNull(comment);
-      if (changedAt) b += ",\"changedAt\":" + jsonEncodeStr(*changedAt);
-      if (team) {
-        b += ",\"authors\":" + jsonStrList(authors) +
-             ",\"votes\":" + jsonList(votes);
-      }
-      break;
+  case SpecReviewAnnotationKind::Comment:
+    b += ",\"id\":" + jsonStrOrNull(id) +
+         ",\"qualifiedId\":" + jsonStrOrNull(qualifiedId) +
+         ",\"author\":" + jsonStrOrNull(author) +
+         ",\"text\":" + jsonEncodeStr(text) +
+         ",\"context\":" + jsonEncodeStr(context);
+    if (changedAt)
+      b += ",\"changedAt\":" + jsonEncodeStr(*changedAt);
+    break;
+  case SpecReviewAnnotationKind::Question:
+    b += ",\"id\":" + jsonStrOrNull(id) + ",\"topic\":" + jsonStrOrNull(topic) +
+         ",\"starred\":" + (starred ? "true" : "false") +
+         ",\"combined\":" + (combined ? "true" : "false") +
+         ",\"text\":" + jsonEncodeStr(text) +
+         ",\"answer\":" + jsonEncodeStr(answer) +
+         ",\"open\":" + (open() ? "true" : "false");
+    if (team)
+      b += std::string(",\"unresolved\":") + (unresolved() ? "true" : "false");
+    b += ",\"options\":" + jsonList(options) +
+         ",\"recommended\":" + jsonStrOrNull(recommended) +
+         ",\"answerLetter\":" + jsonStrOrNull(answerLetter());
+    if (team)
+      b += ",\"answers\":" + jsonList(answers);
+    if (changedAt)
+      b += ",\"changedAt\":" + jsonEncodeStr(*changedAt);
+    if (answerChangedAt) {
+      b += ",\"answerChangedAt\":" + jsonEncodeStr(*answerChangedAt);
+    }
+    break;
+  case SpecReviewAnnotationKind::Conflict:
+    b += ",\"id\":" + jsonStrOrNull(id) +
+         ",\"qualifiedId\":" + jsonStrOrNull(qualifiedId) +
+         ",\"topic\":" + jsonStrOrNull(topic) +
+         ",\"text\":" + jsonEncodeStr(text) +
+         ",\"base\":" + jsonEncodeStr(base) +
+         ",\"alternatives\":" + jsonList(alternatives) +
+         ",\"decision\":" + jsonEncodeStr(answer) +
+         ",\"decisionLetter\":" + jsonStrOrNull(decisionLetter()) +
+         ",\"open\":" + (open() ? "true" : "false") +
+         ",\"unresolved\":" + (unresolved() ? "true" : "false");
+    break;
+  case SpecReviewAnnotationKind::Mark:
+    b += std::string(",\"markKind\":") +
+         (markKind ? jsonEncodeStr(specMarkKindName(*markKind)) : "null") +
+         ",\"text\":" + jsonEncodeStr(text) +
+         ",\"newText\":" + jsonStrOrNull(newText) +
+         ",\"comment\":" + jsonStrOrNull(comment);
+    if (changedAt)
+      b += ",\"changedAt\":" + jsonEncodeStr(*changedAt);
+    if (team) {
+      b += ",\"authors\":" + jsonStrList(authors) +
+           ",\"votes\":" + jsonList(votes);
+    }
+    break;
   }
   return b + "}";
 }
@@ -2352,44 +2508,50 @@ std::string SpecReviewAnnotationCounts::toJson(bool team) const {
   return b + "}";
 }
 
-/* ---- text level ----------------------------------------------------------- */
+/* ---- text level -----------------------------------------------------------
+ */
 
 namespace {
 
 /* A comment header's parentheses: the author and the change time, either
  * alone, or nullopt when there is neither (SOM §11.9.10). */
-std::optional<std::string> authorAndTime(
-    const std::optional<std::string>& author,
-    const std::optional<std::string>& changedAt) {
-  if (!author || author->empty()) return changedAt;
+std::optional<std::string>
+authorAndTime(const std::optional<std::string>& author,
+              const std::optional<std::string>& changedAt) {
+  if (!author || author->empty())
+    return changedAt;
   return changedAt ? *author + ", " + *changedAt : *author;
 }
 
-}  // namespace
+} // namespace
 
-std::vector<std::string> formatCommentBlock(
-    const std::string& id, const std::string& text,
-    const std::optional<std::string>& author,
-    const std::optional<std::string>& changedAt) {
+std::vector<std::string>
+formatCommentBlock(const std::string& id, const std::string& text,
+                   const std::optional<std::string>& author,
+                   const std::optional<std::string>& changedAt) {
   const std::vector<std::string> t = splitLines(text);
   std::string head = "> " + kArrow + kVs16 + " **" + id + "**";
   if (const auto who = authorAndTime(author, changedAt)) {
     head += " (" + *who + "):";
   }
-  if (!t[0].empty()) head += " " + t[0];
+  if (!t[0].empty())
+    head += " " + t[0];
   std::vector<std::string> out{head};
-  for (std::string& l : quoted(t, 1)) out.push_back(std::move(l));
+  for (std::string& l : quoted(t, 1))
+    out.push_back(std::move(l));
   return out;
 }
 
-std::vector<std::string> formatQuestionBlock(
-    const SpecQuestionDraft& q, const std::optional<std::string>& changedAt) {
+std::vector<std::string>
+formatQuestionBlock(const SpecQuestionDraft& q,
+                    const std::optional<std::string>& changedAt) {
   const std::vector<std::string> t = splitLines(q.text);
   const std::string id = changedAt ? q.id + " (" + *changedAt + ")" : q.id;
   std::vector<std::string> lines{"> " + kQuestionOpen + " " + id + kEmDashSep +
                                  (q.starred ? kStar + " " : "") + q.topic +
                                  ":** " + t[0]};
-  for (std::string& l : quoted(t, 1)) lines.push_back(std::move(l));
+  for (std::string& l : quoted(t, 1))
+    lines.push_back(std::move(l));
   for (const std::string& o : q.options) {
     if (q.recommended && o.size() >= 3 &&
         startsWith(o, "(" + *q.recommended + ")")) {
@@ -2428,13 +2590,15 @@ std::string stripAnnotationsText(const std::string& value) {
   // Blocks, from the last up, so earlier line numbers stay valid.
   while (true) {
     const Parsed p = parse(v);
-    if (p.blocks.empty()) break;
+    if (p.blocks.empty())
+      break;
     const Block& b = p.blocks.back();
     v = removeLines(v, b.start, b.end);
   }
   while (true) {
     const Parsed p = parse(v);
-    if (p.marks.empty()) break;
+    if (p.marks.empty())
+      break;
     const Mark& m = p.marks.back();
     v = replaceMark(v, m, markReplacement(m, true), true);
   }
@@ -2462,8 +2626,8 @@ std::string recordOutcome(const std::string& value, const Quote& q,
 
 /* `value` with the mark `k` of `p` decided; a change's attached comment
  * records the outcome (SOM §11.9.3). */
-std::string decideMark(const std::string& value, const Parsed& p,
-                       std::size_t k, bool accept) {
+std::string decideMark(const std::string& value, const Parsed& p, std::size_t k,
+                       bool accept) {
   const Mark& m = p.marks[k];
   std::string v = value;
   if (m.commentIndex) {
@@ -2478,8 +2642,10 @@ bool holdsBlankLine(const std::string& t) {
   for (std::size_t i = t.find('\n'); i != std::string::npos;
        i = t.find('\n', i + 1)) {
     std::size_t j = i + 1;
-    while (j < t.size() && (t[j] == ' ' || t[j] == '\t' || t[j] == '\r')) j++;
-    if (j < t.size() && t[j] == '\n') return true;
+    while (j < t.size() && (t[j] == ' ' || t[j] == '\t' || t[j] == '\r'))
+      j++;
+    if (j < t.size() && t[j] == '\n')
+      return true;
   }
   return false;
 }
@@ -2488,7 +2654,8 @@ bool holdsBlankLine(const std::string& t) {
  * a mark delimiter or a blank line. */
 std::string checkInlineComment(const std::string& text) {
   const std::string t = trim(text);
-  if (t.empty()) throw SpecReviewAnnotationError("a comment needs text");
+  if (t.empty())
+    throw SpecReviewAnnotationError("a comment needs text");
   if (containsOpener(t) || t.find("<<}") != std::string::npos ||
       holdsBlankLine(t)) {
     throw SpecReviewAnnotationError(
@@ -2511,7 +2678,8 @@ bool isContinuation(char c) {
 std::size_t nonSpaceCount(const std::string& s) {
   std::size_t n = 0;
   for (char c : s) {
-    if (!isAnchorSpace(c) && !isContinuation(c)) n++;
+    if (!isAnchorSpace(c) && !isContinuation(c))
+      n++;
   }
   return n;
 }
@@ -2525,7 +2693,8 @@ SpecMarkedChange markKeepingChangeComments(const std::string& current,
   {
     const Parsed p = parse(current);
     for (std::size_t k = p.marks.size(); k-- > 0;) {
-      if (p.marks[k].quote) continue;
+      if (p.marks[k].quote)
+        continue;
       original = replaceMark(original, p.marks[k],
                              markReplacement(p.marks[k], false), false);
     }
@@ -2534,7 +2703,8 @@ SpecMarkedChange markKeepingChangeComments(const std::string& current,
   const Parsed op = parse(original);
   std::vector<const Mark*> kept;
   for (const Mark& m : op.marks) {
-    if (m.quote) kept.push_back(&m);
+    if (m.quote)
+      kept.push_back(&m);
   }
   struct Anchor {
     std::string markup;
@@ -2556,12 +2726,14 @@ SpecMarkedChange markKeepingChangeComments(const std::string& current,
     base = replaceMark(base, **it, "");
   }
   SpecMarkedChange result = markChangeText(base, text);
-  if (anchors.empty()) return result;
+  if (anchors.empty())
+    return result;
   // 4. Written back where k non-whitespace characters have passed.
   const std::string& r = result.text;
   const Parsed rp = parse(r);
   auto place = [&](std::size_t k) -> std::size_t {
-    if (k == 0) return 0;
+    if (k == 0)
+      return 0;
     std::size_t n = 0;
     std::size_t i = 0;
     std::size_t mi = 0;
@@ -2570,18 +2742,23 @@ SpecMarkedChange markKeepingChangeComments(const std::string& current,
         const Mark& m = rp.marks[mi++];
         n += m.kind == SpecMarkKind::Insertion ? 0 : nonSpaceCount(m.text);
         i = m.end;
-        if (n >= k) return i;
+        if (n >= k)
+          return i;
         continue;
       }
-      if (!isAnchorSpace(r[i])) n++;
+      if (!isAnchorSpace(r[i]))
+        n++;
       i++;
-      while (i < r.size() && isContinuation(r[i])) i++;
-      if (n >= k) return i;
+      while (i < r.size() && isContinuation(r[i]))
+        i++;
+      if (n >= k)
+        return i;
     }
     return r.size();
   };
   std::vector<std::size_t> at;
-  for (const Anchor& a : anchors) at.push_back(place(a.count));
+  for (const Anchor& a : anchors)
+    at.push_back(place(a.count));
   std::string out = r;
   for (std::size_t j = anchors.size(); j-- > 0;) {
     out = out.substr(0, at[j]) + (anchors[j].space ? " " : "") +
@@ -2590,28 +2767,29 @@ SpecMarkedChange markKeepingChangeComments(const std::string& current,
   return {out, result.exact};
 }
 
-}  // namespace
+} // namespace
 
 std::string decideAllMarksText(const std::string& value, bool accept) {
   const Parsed p = parse(value);
   std::string v = value;
   for (std::size_t k = p.marks.size(); k-- > 0;) {
-    if (p.marks[k].quote) continue;
+    if (p.marks[k].quote)
+      continue;
     v = decideMark(v, p, k, accept);
   }
   return v;
 }
 
-std::vector<SpecValidationError> validateReviewAnnotations(
-    const SpecDocument& doc) {
+std::vector<SpecValidationError>
+validateReviewAnnotations(const SpecDocument& doc) {
   std::vector<SpecValidationError> errors;
   std::set<std::string> seen;
   for (const Value& v : valuesOf(doc)) {
     const Parsed p = parse(v.text);
     const std::string where = v.field ? v.path + " / " + *v.field : v.path;
     for (const std::string& m : p.malformed) {
-      errors.push_back({v.path, kSpecValidationCodeAnnotationMalformed,
-                        where + ", " + m});
+      errors.push_back(
+          {v.path, kSpecValidationCodeAnnotationMalformed, where + ", " + m});
     }
     if (v.field) {
       for (const Block& b : p.blocks) {
@@ -2626,7 +2804,8 @@ std::vector<SpecValidationError> validateReviewAnnotations(
     }
     std::vector<std::string> ids;
     for (const Comment& c : p.comments) {
-      if (c.id) ids.push_back(*c.id);
+      if (c.id)
+        ids.push_back(*c.id);
     }
     for (const Block& b : p.blocks) {
       if (b.kind == SpecReviewAnnotationKind::Conflict) {
@@ -2634,26 +2813,30 @@ std::vector<SpecValidationError> validateReviewAnnotations(
           ids.push_back(*p.conflicts[b.conflict].id);
         continue;
       }
-      if (b.kind != SpecReviewAnnotationKind::Question) continue;
+      if (b.kind != SpecReviewAnnotationKind::Question)
+        continue;
       for (std::size_t qi = 0; qi < b.qLen; qi++) {
         ids.push_back(p.questions[b.qFirst + qi].id);
       }
     }
     for (const std::string& id : ids) {
       if (!seen.insert(id).second) {
-        errors.push_back({v.path, kSpecValidationCodeDuplicateAnnotationId,
-                          where + ": " + id +
-                              " is used more than once in the document"});
+        errors.push_back(
+            {v.path, kSpecValidationCodeDuplicateAnnotationId,
+             where + ": " + id + " is used more than once in the document"});
       }
     }
   }
-  std::stable_sort(errors.begin(), errors.end(),
-                   [](const SpecValidationError& a,
-                      const SpecValidationError& b) { return a.path < b.path; });
+  std::stable_sort(
+      errors.begin(), errors.end(),
+      [](const SpecValidationError& a, const SpecValidationError& b) {
+        return a.path < b.path;
+      });
   return errors;
 }
 
-/* ---- document level ------------------------------------------------------- */
+/* ---- document level -------------------------------------------------------
+ */
 
 std::vector<SpecReviewAnnotation> SpecReviewAnnotations::list() const {
   std::vector<SpecReviewAnnotation> out;
@@ -2667,21 +2850,24 @@ SpecReviewAnnotationCounts SpecReviewAnnotations::counts() const {
   SpecReviewAnnotationCounts c;
   for (const SpecReviewAnnotation& a : list()) {
     switch (a.kind) {
-      case SpecReviewAnnotationKind::Question:
-        c.questions++;
-        if (a.open()) c.openQuestions++;
-        if (a.unresolved()) c.unresolvedQuestions++;
-        break;
-      case SpecReviewAnnotationKind::Conflict:
-        c.conflicts++;
-        if (a.open()) c.openConflicts++;
-        break;
-      case SpecReviewAnnotationKind::Comment:
-        c.comments++;
-        break;
-      case SpecReviewAnnotationKind::Mark:
-        c.marks++;
-        break;
+    case SpecReviewAnnotationKind::Question:
+      c.questions++;
+      if (a.open())
+        c.openQuestions++;
+      if (a.unresolved())
+        c.unresolvedQuestions++;
+      break;
+    case SpecReviewAnnotationKind::Conflict:
+      c.conflicts++;
+      if (a.open())
+        c.openConflicts++;
+      break;
+    case SpecReviewAnnotationKind::Comment:
+      c.comments++;
+      break;
+    case SpecReviewAnnotationKind::Mark:
+      c.marks++;
+      break;
     }
   }
   c.answeredQuestions = c.questions - c.openQuestions;
@@ -2695,20 +2881,22 @@ long long highestCommentNumber(const SpecReviewAnnotations& r) {
   for (const SpecReviewAnnotation& a : r.list()) {
     if (a.kind == SpecReviewAnnotationKind::Comment && a.id) {
       long long n = std::strtoll(a.id->c_str() + 2, nullptr, 10);
-      if (n > high) high = n;
+      if (n > high)
+        high = n;
     }
   }
   return high;
 }
 
-}  // namespace
+} // namespace
 
 std::string SpecReviewAnnotations::nextCommentId(long long floor) const {
   const long long high = highestCommentNumber(*this);
   return "C-" + std::to_string((high > floor ? high : floor) + 1);
 }
 
-std::vector<std::string> SpecReviewAnnotations::assignCommentIds(long long floor) {
+std::vector<std::string>
+SpecReviewAnnotations::assignCommentIds(long long floor) {
   const long long high = highestCommentNumber(*this);
   long long next = (high > floor ? high : floor) + 1;
   std::vector<std::string> assigned;
@@ -2717,7 +2905,8 @@ std::vector<std::string> SpecReviewAnnotations::assignCommentIds(long long floor
     bool any = false;
     std::vector<std::string> lines = splitLines(v.text);
     for (const Comment& c : p.comments) {
-      if (c.id) continue;
+      if (c.id)
+        continue;
       any = true;
       const std::string id = "C-" + std::to_string(next++);
       assigned.push_back(id);
@@ -2725,14 +2914,16 @@ std::vector<std::string> SpecReviewAnnotations::assignCommentIds(long long floor
       const std::string raw = lines[line];
       const std::size_t at = c.markerEnd;
       if (at < raw.size() && raw[at] == ' ') {
-        lines[line] = raw.substr(0, at + 1) + "**" + id + "** " + raw.substr(at + 1);
+        lines[line] =
+            raw.substr(0, at + 1) + "**" + id + "** " + raw.substr(at + 1);
       } else if (at >= raw.size()) {
         lines[line] = raw + " **" + id + "**";
       } else {
         lines[line] = raw.substr(0, at) + " **" + id + "** " + raw.substr(at);
       }
     }
-    if (any) setValue(*doc_, v.path, v.field, joinLines(lines));
+    if (any)
+      setValue(*doc_, v.path, v.field, joinLines(lines));
   }
   return assigned;
 }
@@ -2762,7 +2953,8 @@ std::vector<SpecParagraph> SpecReviewAnnotations::paragraphs(
     para.startLine = ranges[i].first;
     para.endLine = ranges[i].second;
     for (std::size_t k = ranges[i].first; k <= ranges[i].second; k++) {
-      if (k > ranges[i].first) para.text += '\n';
+      if (k > ranges[i].first)
+        para.text += '\n';
       para.text += p.lines[k];
     }
     for (const Block& b : p.blocks) {
@@ -2776,9 +2968,10 @@ std::vector<SpecParagraph> SpecReviewAnnotations::paragraphs(
   return out;
 }
 
-std::string SpecReviewAnnotations::changeTime(
-    const std::optional<std::string>& at) const {
-  if (at) return normalizeReviewTime(*at);
+std::string
+SpecReviewAnnotations::changeTime(const std::optional<std::string>& at) const {
+  if (at)
+    return normalizeReviewTime(*at);
   return clock_ ? clock_() : systemReviewTime();
 }
 
@@ -2793,9 +2986,9 @@ std::string SpecReviewAnnotations::insertComment(
   refuseBlockIn(field);
   const std::string value = getValue(*doc_, path, field);
   const long long end = paragraphLastLine(value, afterParagraph);
-  setValue(*doc_, path, field,
-           insertAfterLine(value, end,
-                           formatCommentBlock(cid, text, author, time)));
+  setValue(
+      *doc_, path, field,
+      insertAfterLine(value, end, formatCommentBlock(cid, text, author, time)));
   return cid;
 }
 
@@ -2822,10 +3015,10 @@ void SpecReviewAnnotations::insertQuestionAfterComment(
                            formatQuestionBlock(question, time)));
 }
 
-void SpecReviewAnnotations::setAnswer(
-    const std::string& questionId, const std::string& answer,
-    const std::optional<std::string>& author,
-    const std::optional<std::string>& at) {
+void SpecReviewAnnotations::setAnswer(const std::string& questionId,
+                                      const std::string& answer,
+                                      const std::optional<std::string>& author,
+                                      const std::optional<std::string>& at) {
   if (author && !isReviewMemberId(*author)) {
     throw SpecReviewAnnotationError(
         "\"" + *author +
@@ -2847,11 +3040,13 @@ void SpecReviewAnnotations::setAnswer(
       answer.empty() ? "> " + kAnswerLabel
                      : "> **Answer (" + changeTime(at) + "):** " + a[0]};
   if (!answer.empty()) {
-    for (std::string& l : quoted(a, 1)) written.push_back(std::move(l));
+    for (std::string& l : quoted(a, 1))
+      written.push_back(std::move(l));
   }
   // The answer runs to the region's last non-empty line.
   std::size_t last = q.regionEnd;
-  while (last > q.header && isBlank(innerOf(lines[last]))) last--;
+  while (last > q.header && isBlank(innerOf(lines[last])))
+    last--;
   if (q.answerLine) {
     const std::size_t from = *q.answerLine;
     const std::size_t to = last < from ? from : last;
@@ -2876,7 +3071,8 @@ void SpecReviewAnnotations::editComment(const std::string& commentId,
   const std::string who = *authorAndTime(c.author, time);
   std::vector<std::string> block{
       trimRight(trimRight(c.beforeAuthor) + " (" + who + "): " + t[0])};
-  for (std::string& l : quoted(t, 1)) block.push_back(std::move(l));
+  for (std::string& l : quoted(t, 1))
+    block.push_back(std::move(l));
   lines.erase(lines.begin() + b.start, lines.begin() + b.end + 1);
   lines.insert(lines.begin() + b.start, block.begin(), block.end());
   setValue(*doc_, f.value.path, f.value.field, joinLines(lines));
@@ -2884,7 +3080,8 @@ void SpecReviewAnnotations::editComment(const std::string& commentId,
 
 void SpecReviewAnnotations::resolve(const std::string& id) {
   const std::size_t space = id.rfind(' ');
-  const std::string bare = space == std::string::npos ? id : id.substr(space + 1);
+  const std::string bare =
+      space == std::string::npos ? id : id.substr(space + 1);
   if (startsWith(bare, "C-")) {
     const Found f = findComment(*doc_, bare);
     const Block& b = f.parsed.blocks[f.block];
@@ -2941,20 +3138,24 @@ std::vector<SpecValidationError> SpecReviewAnnotations::validate() const {
 
 const char* specMarkDecisionName(SpecMarkDecision d) {
   switch (d) {
-    case SpecMarkDecision::Accept:
-      return "accept";
-    case SpecMarkDecision::Reject:
-      return "reject";
-    case SpecMarkDecision::Leave:
-      return "leave";
+  case SpecMarkDecision::Accept:
+    return "accept";
+  case SpecMarkDecision::Reject:
+    return "reject";
+  case SpecMarkDecision::Leave:
+    return "leave";
   }
   return "";
 }
 
-std::optional<SpecMarkDecision> specMarkDecisionFromName(const std::string& name) {
-  if (name == "accept") return SpecMarkDecision::Accept;
-  if (name == "reject") return SpecMarkDecision::Reject;
-  if (name == "leave") return SpecMarkDecision::Leave;
+std::optional<SpecMarkDecision>
+specMarkDecisionFromName(const std::string& name) {
+  if (name == "accept")
+    return SpecMarkDecision::Accept;
+  if (name == "reject")
+    return SpecMarkDecision::Reject;
+  if (name == "leave")
+    return SpecMarkDecision::Leave;
   return std::nullopt;
 }
 
@@ -3017,23 +3218,26 @@ std::string SpecConflictOutcome::toJson() const {
 std::string SpecMarkReport::toJson(bool team) const {
   std::string out = "{\"applied\":" + jsonList(applied) +
                     ",\"malformed\":" + jsonList(malformed);
-  if (team && conflicts) out += ",\"conflicts\":" + jsonList(*conflicts);
+  if (team && conflicts)
+    out += ",\"conflicts\":" + jsonList(*conflicts);
   return out + "}";
 }
 
 namespace {
 
-bool pathUnder(const std::string& path, const std::optional<std::string>& under) {
+bool pathUnder(const std::string& path,
+               const std::optional<std::string>& under) {
   return !under || path == *under || startsWith(path, *under + "/");
 }
 
-}  // namespace
+} // namespace
 
 std::string SpecReviewAnnotations::revision() const {
   std::uint64_t h = 0xcbf29ce484222325ULL;
   const std::uint64_t prime = 0x100000001b3ULL;
   auto add = [&](const std::string& s) {
-    for (unsigned char b : s) h = (h ^ b) * prime;
+    for (unsigned char b : s)
+      h = (h ^ b) * prime;
     h = (h ^ 0U) * prime;
   };
   for (const Value& v : valuesOf(*doc_)) {
@@ -3042,12 +3246,13 @@ std::string SpecReviewAnnotations::revision() const {
     add(v.text);
   }
   char buf[17];
-  std::snprintf(buf, sizeof(buf), "%016llx", static_cast<unsigned long long>(h));
+  std::snprintf(buf, sizeof(buf), "%016llx",
+                static_cast<unsigned long long>(h));
   return buf;
 }
 
-std::vector<SpecMarkEntry> SpecReviewAnnotations::listMarks(
-    const std::optional<std::string>& path) const {
+std::vector<SpecMarkEntry>
+SpecReviewAnnotations::listMarks(const std::optional<std::string>& path) const {
   std::vector<SpecMarkEntry> out;
   std::size_t n = 0;
   for (const Value& v : valuesOf(*doc_)) {
@@ -3055,7 +3260,8 @@ std::vector<SpecMarkEntry> SpecReviewAnnotations::listMarks(
     const std::size_t first = n + 1;
     for (const Mark& m : p.marks) {
       const std::string id = "M-" + std::to_string(++n);
-      if (!pathUnder(v.path, path)) continue;
+      if (!pathUnder(v.path, path))
+        continue;
       // The paragraph holding the mark's line, blank-separated and
       // fence-aware.
       std::size_t from = m.line, to = m.line;
@@ -3095,8 +3301,8 @@ std::vector<SpecMarkEntry> SpecReviewAnnotations::listMarks(
       e.votes = m.votes;
       if (m.quote) {
         const Quote& q = p.quotes[*m.quote];
-        e.quotedChange = SpecQuotedChange{q.kind, q.oldText, q.newText,
-                                          q.outcome};
+        e.quotedChange =
+            SpecQuotedChange{q.kind, q.oldText, q.newText, q.outcome};
       }
       if (m.commentIndex) {
         e.commentId = "M-" + std::to_string(first + *m.commentIndex);
@@ -3123,7 +3329,8 @@ SpecMarkReport SpecReviewAnnotations::applyMarks(
     for (std::size_t k = 0; k < p.marks.size(); k++) {
       ids.push_back("M-" + std::to_string(++n));
     }
-    if (!pathUnder(v.path, under)) continue;
+    if (!pathUnder(v.path, under))
+      continue;
     for (const auto& [line, code] : p.markIssues) {
       report.malformed.push_back({v.path, v.field, line, code});
     }
@@ -3137,7 +3344,8 @@ SpecMarkReport SpecReviewAnnotations::applyMarks(
       return decided[k] && *decided[k] != SpecMarkDecision::Leave;
     };
     for (std::size_t k = p.marks.size(); k-- > 0;) {
-      if (!isDecided(k)) continue;
+      if (!isDecided(k))
+        continue;
       const SpecMarkDecision d = *decided[k];
       const Mark& m = p.marks[k];
       const std::string repl =
@@ -3158,8 +3366,10 @@ SpecMarkReport SpecReviewAnnotations::applyMarks(
       outcomes.insert(outcomes.begin(), std::move(o));
       text = replaceMark(text, m, repl, d == SpecMarkDecision::Accept);
     }
-    if (text != v.text) setValue(*doc_, v.path, v.field, text);
-    for (SpecMarkOutcome& o : outcomes) report.applied.push_back(std::move(o));
+    if (text != v.text)
+      setValue(*doc_, v.path, v.field, text);
+    for (SpecMarkOutcome& o : outcomes)
+      report.applied.push_back(std::move(o));
   }
   return report;
 }
@@ -3174,7 +3384,8 @@ SpecMarkReport SpecReviewAnnotations::decideMarks(
                                     "); list the marks again");
   }
   std::set<std::string> known;
-  for (const SpecMarkEntry& m : listMarks()) known.insert(m.id);
+  for (const SpecMarkEntry& m : listMarks())
+    known.insert(m.id);
   for (const auto& [id, d] : decisions) {
     (void)d;
     if (known.count(id) == 0) {
@@ -3185,27 +3396,30 @@ SpecMarkReport SpecReviewAnnotations::decideMarks(
   return applyMarks(
       [&](const std::string& id, bool) -> std::optional<SpecMarkDecision> {
         const auto it = decisions.find(id);
-        if (it == decisions.end()) return std::nullopt;
+        if (it == decisions.end())
+          return std::nullopt;
         return it->second;
       },
       std::nullopt);
 }
 
-SpecMarkReport SpecReviewAnnotations::acceptAllMarks(
-    const std::optional<std::string>& path) {
+SpecMarkReport
+SpecReviewAnnotations::acceptAllMarks(const std::optional<std::string>& path) {
   return applyMarks(
       [](const std::string&, bool quoted) -> std::optional<SpecMarkDecision> {
-        if (quoted) return std::nullopt;
+        if (quoted)
+          return std::nullopt;
         return SpecMarkDecision::Accept;
       },
       path);
 }
 
-SpecMarkReport SpecReviewAnnotations::rejectAllMarks(
-    const std::optional<std::string>& path) {
+SpecMarkReport
+SpecReviewAnnotations::rejectAllMarks(const std::optional<std::string>& path) {
   return applyMarks(
       [](const std::string&, bool quoted) -> std::optional<SpecMarkDecision> {
-        if (quoted) return std::nullopt;
+        if (quoted)
+          return std::nullopt;
         return SpecMarkDecision::Reject;
       },
       path);
@@ -3248,20 +3462,20 @@ FoundMark findMark(const SpecReviewAnnotations& api, const SpecDocument& doc,
                                   " in the document");
 }
 
-}  // namespace
+} // namespace
 
-std::string SpecReviewAnnotations::commentChange(
-    const std::string& markId, const std::string& text,
-    const std::optional<std::string>& author,
-    const std::optional<std::string>& revision,
-    const std::optional<std::string>& at) {
+std::string
+SpecReviewAnnotations::commentChange(const std::string& markId,
+                                     const std::string& text,
+                                     const std::optional<std::string>& author,
+                                     const std::optional<std::string>& revision,
+                                     const std::optional<std::string>& at) {
   const std::string time = changeTime(at);
   const FoundMark f = findMark(*this, *doc_, markId, revision);
   const Mark& m = f.parsed.marks[f.index];
   if (!isChangeMark(m.kind)) {
-    throw SpecReviewAnnotationError(markId + " is a " +
-                                    specMarkKindName(m.kind) +
-                                    " mark, not a change");
+    throw SpecReviewAnnotationError(
+        markId + " is a " + specMarkKindName(m.kind) + " mark, not a change");
   }
   if (m.commentIndex) {
     throw SpecReviewAnnotationError(markId +
@@ -3284,7 +3498,8 @@ std::string SpecReviewAnnotations::commentChange(
                                     "hold");
   }
   std::vector<std::string> authors;
-  if (author) authors.push_back(*author);
+  if (author)
+    authors.push_back(*author);
   const std::string markup =
       "{>> [" + d + " " + body + " " + d + "] " + comment + " <<}" +
       review_internal::formatAttributionToken(authors, {}, time);
@@ -3327,7 +3542,7 @@ struct SpecReviewAnnotations::DecidedConflict {
   std::string path;
   std::optional<std::string> field;
   std::size_t index =
-      0;  // the block's position among the value's conflict blocks
+      0; // the block's position among the value's conflict blocks
   std::string id;
   std::size_t line = 0;
   std::string decision;
@@ -3343,7 +3558,8 @@ SpecReviewAnnotations::decidedConflicts() const {
     const Parsed p = parse(v.text);
     std::size_t index = 0;
     for (const Block& b : p.blocks) {
-      if (b.kind != SpecReviewAnnotationKind::Conflict) continue;
+      if (b.kind != SpecReviewAnnotationKind::Conflict)
+        continue;
       const Conflict& c = p.conflicts[b.conflict];
       const std::string where = v.path + (v.field ? " / " + *v.field : "") +
                                 ", line " + std::to_string(b.start);
@@ -3390,7 +3606,8 @@ std::string SpecReviewAnnotations::applyConflicts(
   for (std::size_t k = p.conflicts.size(); k-- > 0;) {
     const DecidedConflict* d = nullptr;
     for (const DecidedConflict& x : decided) {
-      if (x.index == k) d = &x;
+      if (x.index == k)
+        d = &x;
     }
     const Conflict& c = p.conflicts[k];
     const std::size_t blockStart = p.blocks[c.block].start;
@@ -3398,7 +3615,8 @@ std::string SpecReviewAnnotations::applyConflicts(
     recorded.insert(
         recorded.begin(),
         SpecConflictOutcome{d->id, path, field, d->line, d->decision, result});
-    if (isStructuralTopic(c.topic)) continue;
+    if (isStructuralTopic(c.topic))
+      continue;
     std::string targetPath, targetField;
     if (splitPathField(c.text, targetPath, targetField) &&
         doc_->formFieldOpt(targetPath, targetField) != nullptr) {
@@ -3411,7 +3629,8 @@ std::string SpecReviewAnnotations::applyConflicts(
       v = replaceParagraphBefore(v, blockStart, result);
     }
   }
-  for (SpecConflictOutcome& o : recorded) outcomes.push_back(std::move(o));
+  for (SpecConflictOutcome& o : recorded)
+    outcomes.push_back(std::move(o));
   return v;
 }
 
@@ -3427,17 +3646,20 @@ SpecMarkReport SpecReviewAnnotations::removeAllAnnotations() {
     std::string text = v.text;
     std::vector<DecidedConflict> here;
     for (const DecidedConflict& d : decided) {
-      if (d.path == v.path && d.field == v.field) here.push_back(d);
+      if (d.path == v.path && d.field == v.field)
+        here.push_back(d);
     }
     if (!here.empty())
       text = applyConflicts(v.path, v.field, text, here, outcomes);
     while (true) {
       const Parsed p = parse(text);
-      if (p.blocks.empty()) break;
+      if (p.blocks.empty())
+        break;
       const Block& b = p.blocks.back();
       text = removeLines(text, b.start, b.end);
     }
-    if (text != v.text) setValue(*doc_, v.path, v.field, text);
+    if (text != v.text)
+      setValue(*doc_, v.path, v.field, text);
   }
   report.conflicts = std::move(outcomes);
   return report;
@@ -3466,7 +3688,8 @@ bool isMarkWs(char c) { return c == ' ' || c == '\t' || c == '\n'; }
 std::vector<Tok> tokensOf(const std::string& value) {
   std::vector<Tok> out;
   auto add = [&](const std::string& t, bool space) {
-    if (t.empty()) return;
+    if (t.empty())
+      return;
     if (space && !out.empty() && out.back().space) {
       out.back().text += t;
     } else {
@@ -3478,7 +3701,8 @@ std::vector<Tok> tokensOf(const std::string& value) {
     while (i < s.size()) {
       if (isMarkWs(s[i])) {
         const std::size_t st = i;
-        while (i < s.size() && isMarkWs(s[i])) i++;
+        while (i < s.size() && isMarkWs(s[i]))
+          i++;
         add(s.substr(st, i - st), true);
         continue;
       }
@@ -3486,14 +3710,16 @@ std::vector<Tok> tokensOf(const std::string& value) {
       while (i < s.size() && !isMarkWs(s[i])) {
         if (s[i] == '`') {
           std::size_t n = 0;
-          while (i + n < s.size() && s[i + n] == '`') n++;
+          while (i + n < s.size() && s[i + n] == '`')
+            n++;
           // The matching run of exactly n backticks ends the span.
           std::size_t j = i + n;
           std::optional<std::size_t> close;
           while (j < s.size()) {
             if (s[j] == '`') {
               std::size_t m = 0;
-              while (j + m < s.size() && s[j + m] == '`') m++;
+              while (j + m < s.size() && s[j + m] == '`')
+                m++;
               if (m == n) {
                 close = j;
                 break;
@@ -3516,13 +3742,16 @@ std::vector<Tok> tokensOf(const std::string& value) {
   const std::vector<bool> code = codeLines(lines);
   std::size_t k = 0;
   while (k < lines.size()) {
-    if (k > 0) add("\n", true);
+    if (k > 0)
+      add("\n", true);
     const std::size_t st = k;
     const bool isCode = code[k];
-    while (k + 1 < lines.size() && code[k + 1] == isCode) k++;
+    while (k + 1 < lines.size() && code[k + 1] == isCode)
+      k++;
     std::string run;
     for (std::size_t q = st; q <= k; q++) {
-      if (q > st) run += '\n';
+      if (q > st)
+        run += '\n';
       run += lines[q];
     }
     if (isCode) {
@@ -3576,16 +3805,20 @@ std::vector<DiffOp> diffTokens(const std::vector<Tok>& a,
  * newlines). */
 std::string trimWs(const std::string& s) {
   std::size_t a = 0, b = s.size();
-  while (a < b && isMarkWs(s[a])) a++;
-  while (b > a && isMarkWs(s[b - 1])) b--;
+  while (a < b && isMarkWs(s[a]))
+    a++;
+  while (b > a && isMarkWs(s[b - 1]))
+    b--;
   return s.substr(a, b - a);
 }
 
 /* The markup for one region whose old text is `o` and new text is `n` (both
  * trimmed, not both empty). */
 std::string markup(const std::string& o, const std::string& n) {
-  if (o.empty()) return "{++ " + n + " ++}";
-  if (n.empty()) return "{-- " + o + " --}";
+  if (o.empty())
+    return "{++ " + n + " ++}";
+  if (n.empty())
+    return "{-- " + o + " --}";
   return "{~~ " + o + " ~> " + n + " ~~}";
 }
 
@@ -3602,16 +3835,16 @@ std::string trailWs(const std::string& x) {
 
 /* The marked emission for the region [r0, r1) of `ops`, with the old and the
  * new text around it, or nullopt when no mark round-trips there. */
-std::optional<std::string> emitRegion(const std::vector<DiffOp>& ops,
-                                      std::size_t r0, std::size_t r1,
-                                      const std::string& oldBefore,
-                                      const std::string& newBefore,
-                                      const std::string& oldAfter,
-                                      const std::string& newAfter) {
+std::optional<std::string>
+emitRegion(const std::vector<DiffOp>& ops, std::size_t r0, std::size_t r1,
+           const std::string& oldBefore, const std::string& newBefore,
+           const std::string& oldAfter, const std::string& newAfter) {
   std::string os, ns;
   for (std::size_t k = r0; k < r1; k++) {
-    if (ops[k].kind != 2) os += ops[k].tok.text;
-    if (ops[k].kind != 1) ns += ops[k].tok.text;
+    if (ops[k].kind != 2)
+      os += ops[k].tok.text;
+    if (ops[k].kind != 1)
+      ns += ops[k].tok.text;
   }
   // Whitespace the two sides share at the edges stays outside the mark.
   std::size_t lead = 0;
@@ -3631,7 +3864,8 @@ std::optional<std::string> emitRegion(const std::vector<DiffOp>& ops,
   // the whitespace still differing is placed outside, on the side whose text
   // keeps it, and the tidy rules then have to restore the other side.
   const std::string ot = trimWs(oi), nt = trimWs(ni);
-  if (ot.empty() && nt.empty()) return std::nullopt;
+  if (ot.empty() && nt.empty())
+    return std::nullopt;
   const std::string pre = os.substr(0, lead);
   const std::string post = os.substr(os.size() - trail);
   const std::string mark = markup(ot, nt);
@@ -3655,12 +3889,10 @@ std::optional<std::string> emitRegion(const std::vector<DiffOp>& ops,
 /* Marks the token-level differences of `o` → `n`, where the text before them
  * is `ob` (old) / `nb` (new) and after them `oa` / `na`. nullopt when the
  * marks do not round-trip. */
-std::optional<std::string> markTokens(const std::string& o,
-                                      const std::string& n,
-                                      const std::string& ob,
-                                      const std::string& nb,
-                                      const std::string& oa,
-                                      const std::string& na) {
+std::optional<std::string>
+markTokens(const std::string& o, const std::string& n, const std::string& ob,
+           const std::string& nb, const std::string& oa,
+           const std::string& na) {
   const std::vector<DiffOp> ops = diffTokens(tokensOf(o), tokensOf(n));
   std::vector<std::pair<std::size_t, std::size_t>> runs;
   std::size_t k = 0;
@@ -3670,7 +3902,8 @@ std::optional<std::string> markTokens(const std::string& o,
       continue;
     }
     const std::size_t s = k;
-    while (k < ops.size() && ops[k].kind != 0) k++;
+    while (k < ops.size() && ops[k].kind != 0)
+      k++;
     runs.emplace_back(s, k);
   }
   // Changes separated by at most two unchanged words are one mark.
@@ -3679,7 +3912,8 @@ std::optional<std::string> markTokens(const std::string& o,
     if (!merged.empty()) {
       std::size_t words = 0;
       for (std::size_t q = merged.back().second; q < r.first; q++) {
-        if (!ops[q].tok.space) words++;
+        if (!ops[q].tok.space)
+          words++;
       }
       if (words <= 2) {
         merged.back().second = r.second;
@@ -3693,7 +3927,8 @@ std::optional<std::string> markTokens(const std::string& o,
   auto side = [&](std::size_t from, std::size_t to, int skip) {
     std::string b;
     for (std::size_t q = from; q < to; q++) {
-      if (ops[q].kind != skip) b += ops[q].tok.text;
+      if (ops[q].kind != skip)
+        b += ops[q].tok.text;
     }
     return b;
   };
@@ -3705,21 +3940,27 @@ std::optional<std::string> markTokens(const std::string& o,
   std::size_t pos = 0;
   for (std::size_t ri = 0; ri < runs.size(); ri++) {
     auto [r0, r1] = runs[ri];
-    if (r0 < pos) r0 = pos;
+    if (r0 < pos)
+      r0 = pos;
     std::optional<std::string> emission;
     while (true) {
-      emission = emitRegion(ops, r0, r1, ob + side(0, r0, 2),
-                            nb + side(0, r0, 1), side(r1, end, 2) + oa,
-                            side(r1, end, 1) + na);
-      if (emission || (r0 <= pos && r1 >= end)) break;
-      if (r0 > pos) r0--;
-      if (r1 < end) r1++;
+      emission =
+          emitRegion(ops, r0, r1, ob + side(0, r0, 2), nb + side(0, r0, 1),
+                     side(r1, end, 2) + oa, side(r1, end, 1) + na);
+      if (emission || (r0 <= pos && r1 >= end))
+        break;
+      if (r0 > pos)
+        r0--;
+      if (r1 < end)
+        r1++;
     }
-    if (!emission) return std::nullopt;
+    if (!emission)
+      return std::nullopt;
     out += side(pos, r0, 1);
     out += *emission;
     pos = r1;
-    while (ri + 1 < runs.size() && runs[ri + 1].second <= pos) ri++;
+    while (ri + 1 < runs.size() && runs[ri + 1].second <= pos)
+      ri++;
   }
   out += side(pos, end, 1);
   if (applyInlineMarksText(nb + out + na, true) != nb + n + na ||
@@ -3733,7 +3974,8 @@ std::optional<std::string> markTokens(const std::string& o,
  * stays outside the mark; a blank line stays blank. */
 std::string lineMark(const std::string& line, const std::string& d) {
   auto [b, e] = trimBounds(line);
-  if (b == e) return line;
+  if (b == e)
+    return line;
   return line.substr(0, b) + "{" + d + " " + line.substr(b, e - b) + " " + d +
          "}";
 }
@@ -3753,22 +3995,26 @@ std::vector<std::string> concat(std::vector<std::string> a,
 std::vector<std::string> withoutBlank(const std::vector<std::string>& v) {
   std::vector<std::string> out;
   for (const auto& l : v) {
-    if (!isBlank(l)) out.push_back(l);
+    if (!isBlank(l))
+      out.push_back(l);
   }
   return out;
 }
 
-}  // namespace
+} // namespace
 
 SpecMarkedChange markChangeText(const std::string& oldValue,
                                 const std::string& newValue) {
-  if (oldValue == newValue) return {newValue, true};
+  if (oldValue == newValue)
+    return {newValue, true};
   const std::vector<std::string> ol = splitLines(oldValue);
   const std::vector<std::string> nl = splitLines(newValue);
   const std::vector<bool> oc = codeLines(ol), nc = codeLines(nl);
   std::vector<Tok> olt, nlt;
-  for (const auto& l : ol) olt.push_back({l, false});
-  for (const auto& l : nl) nlt.push_back({l, false});
+  for (const auto& l : ol)
+    olt.push_back({l, false});
+  for (const auto& l : nl)
+    nlt.push_back({l, false});
   const std::vector<DiffOp> lops = diffTokens(olt, nlt);
   std::vector<std::string> out;
   bool exact = true;
@@ -3801,22 +4047,26 @@ SpecMarkedChange markChangeText(const std::string& oldValue,
     };
     std::optional<std::vector<std::string>> emitted;
     bool inCode = false;
-    for (std::size_t q = d0; q < oi; q++) inCode = inCode || oc[q];
-    for (std::size_t q = n0; q < ni; q++) inCode = inCode || nc[q];
+    for (std::size_t q = d0; q < oi; q++)
+      inCode = inCode || oc[q];
+    for (std::size_t q = n0; q < ni; q++)
+      inCode = inCode || nc[q];
     if (!inCode) {
       std::vector<std::vector<std::string>> candidates;
       if (!del.empty() && !ins.empty()) {
-        const auto t = markTokens(
-            joinLines(del), joinLines(ins),
-            ob.empty() ? "" : joinLines(ob) + "\n",
-            nb.empty() ? "" : joinLines(nb) + "\n",
-            oa.empty() ? "" : "\n" + joinLines(oa),
-            na.empty() ? "" : "\n" + joinLines(na));
-        if (t) candidates.push_back(splitLines(*t));
+        const auto t = markTokens(joinLines(del), joinLines(ins),
+                                  ob.empty() ? "" : joinLines(ob) + "\n",
+                                  nb.empty() ? "" : joinLines(nb) + "\n",
+                                  oa.empty() ? "" : "\n" + joinLines(oa),
+                                  na.empty() ? "" : "\n" + joinLines(na));
+        if (t)
+          candidates.push_back(splitLines(*t));
       }
       std::vector<std::string> dm, im;
-      for (const auto& l : del) dm.push_back(lineMark(l, "--"));
-      for (const auto& l : ins) im.push_back(lineMark(l, "++"));
+      for (const auto& l : del)
+        dm.push_back(lineMark(l, "--"));
+      for (const auto& l : ins)
+        im.push_back(lineMark(l, "++"));
       candidates.push_back(concat(dm, im));
       candidates.push_back(concat(withoutBlank(dm), im));
       candidates.push_back(concat(dm, withoutBlank(im)));
@@ -3864,12 +4114,14 @@ std::string stampMarks(const std::string& before, const std::string& after,
   }
   std::vector<bool> used(old.size(), false);
   std::vector<std::string> authors;
-  if (author) authors.push_back(*author);
+  if (author)
+    authors.push_back(*author);
   const std::string fresh =
       review_internal::formatAttributionToken(authors, {}, time);
   std::vector<std::pair<std::size_t, std::string>> inserts;
   for (const Mark& m : parse(after).marks) {
-    if (!isChangeMark(m.kind) || m.end > m.bodyEnd) continue;
+    if (!isChangeMark(m.kind) || m.end > m.bodyEnd)
+      continue;
     const std::string k = key(m);
     std::string token = fresh;
     for (std::size_t i = 0; i < old.size(); i++) {
@@ -3879,7 +4131,8 @@ std::string stampMarks(const std::string& before, const std::string& after,
         break;
       }
     }
-    if (!token.empty()) inserts.emplace_back(m.bodyEnd, token);
+    if (!token.empty())
+      inserts.emplace_back(m.bodyEnd, token);
   }
   std::string v = after;
   for (auto it = inserts.rbegin(); it != inserts.rend(); ++it) {
@@ -3897,7 +4150,7 @@ void checkAuthor(const std::optional<std::string>& author) {
   }
 }
 
-}  // namespace
+} // namespace
 
 SpecMarkedChange SpecReviewAnnotations::setMarked(
     const std::string& path, const std::optional<std::string>& field,
@@ -3935,14 +4188,16 @@ namespace review_internal {
 
 std::vector<ReviewPiece> reviewPieces(const std::string& value) {
   std::vector<ReviewPiece> out;
-  if (value.empty()) return out;
+  if (value.empty())
+    return out;
   const Parsed p = parse(value);
   for (const auto& [s0, e0] : paragraphRanges(p.lines, p.code)) {
     ReviewPiece piece;
     piece.text = joinLines(std::vector<std::string>(p.lines.begin() + s0,
                                                     p.lines.begin() + e0 + 1));
     for (const Block& b : p.blocks) {
-      if (b.start != s0) continue;
+      if (b.start != s0)
+        continue;
       piece.kind = b.kind;
       if (b.kind == SpecReviewAnnotationKind::Comment) {
         const Comment& c = p.comments[b.comment];
@@ -3989,22 +4244,24 @@ std::string decideReviewMarks(const std::string& value,
   std::string v = value;
   for (std::size_t k = marks.size(); k-- > 0;) {
     const auto it = decisions.find(k);
-    if (it == decisions.end()) continue;
+    if (it == decisions.end())
+      continue;
     v = replaceMark(v, marks[k], markReplacement(marks[k], it->second),
                     it->second);
   }
   return v;
 }
 
-std::string formatAttributionToken(
-    const std::vector<std::string>& authors,
-    const std::vector<SpecMarkVote>& votes,
-    const std::optional<std::string>& changedAt) {
+std::string
+formatAttributionToken(const std::vector<std::string>& authors,
+                       const std::vector<SpecMarkVote>& votes,
+                       const std::optional<std::string>& changedAt) {
   std::vector<std::string> parts;
   if (!authors.empty()) {
     std::string a;
     for (std::size_t i = 0; i < authors.size(); i++) {
-      if (i > 0) a += ",";
+      if (i > 0)
+        a += ",";
       a += authors[i];
     }
     parts.push_back(std::move(a));
@@ -4012,11 +4269,14 @@ std::string formatAttributionToken(
   for (const SpecMarkVote& v : votes) {
     parts.push_back((v.accept ? "+" : "-") + v.member);
   }
-  if (changedAt) parts.push_back(*changedAt);
-  if (parts.empty()) return "";
+  if (changedAt)
+    parts.push_back(*changedAt);
+  if (parts.empty())
+    return "";
   std::string out = "{@";
   for (std::size_t i = 0; i < parts.size(); i++) {
-    if (i > 0) out += " ";
+    if (i > 0)
+      out += " ";
     out += parts[i];
   }
   return out + "}";
@@ -4030,13 +4290,15 @@ std::string withAttribution(const std::string& value, const ReviewMark& m,
          value.substr(m.end);
 }
 
-std::vector<std::pair<std::string, std::string>> reviewTeamAnswers(
-    const std::string& value) {
+std::vector<std::pair<std::string, std::string>>
+reviewTeamAnswers(const std::string& value) {
   std::vector<std::pair<std::string, std::string>> out;
   for (const Question& q : parse(value).questions) {
     bool seen = false;
-    for (const auto& e : out) seen = seen || e.first == q.id;
-    if (!seen) out.emplace_back(q.id, q.answer);
+    for (const auto& e : out)
+      seen = seen || e.first == q.id;
+    if (!seen)
+      out.emplace_back(q.id, q.answer);
   }
   return out;
 }
@@ -4046,16 +4308,18 @@ reviewTeamAnswerTimes(const std::string& value) {
   std::vector<std::pair<std::string, std::optional<std::string>>> out;
   for (const Question& q : parse(value).questions) {
     bool seen = false;
-    for (const auto& e : out) seen = seen || e.first == q.id;
-    if (!seen) out.emplace_back(q.id, q.answerChangedAt);
+    for (const auto& e : out)
+      seen = seen || e.first == q.id;
+    if (!seen)
+      out.emplace_back(q.id, q.answerChangedAt);
   }
   return out;
 }
 
-std::optional<std::string> setIndividualAnswerText(
-    const std::string& value, const std::string& questionId,
-    const std::string& member, const std::string& answer,
-    const std::optional<std::string>& changedAt) {
+std::optional<std::string>
+setIndividualAnswerText(const std::string& value, const std::string& questionId,
+                        const std::string& member, const std::string& answer,
+                        const std::optional<std::string>& changedAt) {
   for (const Question& q : parse(value).questions) {
     if (q.id == questionId)
       return setIndividualAnswer(value, q, member, answer, changedAt);
@@ -4073,23 +4337,26 @@ namespace {
  * neighbouring space with another space of b (beside a decided mark) without
  * the range touching that mark. A pure insertion (`x0 == x1`) has no tokens of
  * its own, so both neighbours must sit next to each other in b. */
-std::optional<std::pair<long long, long long>> landing(
-    const std::vector<long long>& toB, std::size_t x0, std::size_t x1,
-    std::size_t bLength) {
+std::optional<std::pair<long long, long long>>
+landing(const std::vector<long long>& toB, std::size_t x0, std::size_t x1,
+        std::size_t bLength) {
   for (std::size_t k = x0; k < x1; k++) {
-    if (toB[k] < 0 || (k > x0 && toB[k] != toB[k - 1] + 1)) return std::nullopt;
+    if (toB[k] < 0 || (k > x0 && toB[k] != toB[k - 1] + 1))
+      return std::nullopt;
   }
-  if (x1 > x0) return std::make_pair(toB[x0], toB[x1 - 1] + 1);
+  if (x1 > x0)
+    return std::make_pair(toB[x0], toB[x1 - 1] + 1);
   const long long left = x0 == 0 ? -1 : toB[x0 - 1];
   const long long right =
       x1 == toB.size() ? static_cast<long long>(bLength) : toB[x1];
   if ((x0 > 0 && left < 0) || (x1 < toB.size() && right < 0))
     return std::nullopt;
-  if (right != left + 1) return std::nullopt;
+  if (right != left + 1)
+    return std::nullopt;
   return std::make_pair(left + 1, left + 1);
 }
 
-}  // namespace
+} // namespace
 
 std::optional<std::string> transplantEdits(const std::string& x,
                                            const std::string& y,
@@ -4119,33 +4386,39 @@ std::optional<std::string> transplantEdits(const std::string& x,
   i = 0;
   for (const DiffOp& op : diffTokens(xt, tokensOf(y))) {
     if (op.kind == 0) {
-      if (open) hunks.push_back(*open);
+      if (open)
+        hunks.push_back(*open);
       open.reset();
       i++;
       continue;
     }
-    if (!open) open = Hunk{i, i, ""};
+    if (!open)
+      open = Hunk{i, i, ""};
     if (op.kind == 1) {
       open->x1 = ++i;
     } else {
       open->inserted += op.tok.text;
     }
   }
-  if (open) hunks.push_back(*open);
+  if (open)
+    hunks.push_back(*open);
   std::vector<std::string> out;
-  for (const Tok& t : bt) out.push_back(t.text);
+  for (const Tok& t : bt)
+    out.push_back(t.text);
   for (std::size_t h = hunks.size(); h-- > 0;) {
     const auto at = landing(toB, hunks[h].x0, hunks[h].x1, bt.size());
-    if (!at) return std::nullopt;
+    if (!at)
+      return std::nullopt;
     out.erase(out.begin() + at->first, out.begin() + at->second);
     out.insert(out.begin() + at->first, hunks[h].inserted);
   }
   std::string joined;
-  for (const std::string& t : out) joined += t;
+  for (const std::string& t : out)
+    joined += t;
   return joined;
 }
 
-}  // namespace review_internal
+} // namespace review_internal
 
 namespace {
 
@@ -4155,16 +4428,17 @@ std::vector<std::string> alternativeLines(const std::string& prefix,
                                           const std::string& text) {
   const std::vector<std::string> t = splitLines(text);
   std::vector<std::string> out{trimRight("> - " + prefix + " " + t[0])};
-  for (std::size_t k = 1; k < t.size(); k++) out.push_back(">   " + t[k]);
+  for (std::size_t k = 1; k < t.size(); k++)
+    out.push_back(">   " + t[k]);
   return out;
 }
 
-}  // namespace
+} // namespace
 
-std::vector<std::string> formatConflictBlock(
-    const std::string& id, const std::string& topic, const std::string& text,
-    const std::string& base,
-    const std::vector<SpecConflictAlternative>& alternatives) {
+std::vector<std::string>
+formatConflictBlock(const std::string& id, const std::string& topic,
+                    const std::string& text, const std::string& base,
+                    const std::vector<SpecConflictAlternative>& alternatives) {
   std::vector<std::string> out{trimRight("> " + kScales + kVs16 + " **" + id +
                                          kEmDashSep + topic + ":** " + text)};
   for (std::string& l : alternativeLines("(base)", base))
@@ -4172,7 +4446,8 @@ std::vector<std::string> formatConflictBlock(
   for (const SpecConflictAlternative& a : alternatives) {
     std::string names;
     for (std::size_t i = 0; i < a.members.size(); i++) {
-      if (i > 0) names += ", ";
+      if (i > 0)
+        names += ", ";
       names += a.members[i];
     }
     for (std::string& l :
@@ -4185,4 +4460,4 @@ std::vector<std::string> formatConflictBlock(
   return out;
 }
 
-}  // namespace som
+} // namespace som

@@ -167,7 +167,7 @@ som::SpecDocument yamlPopulated() {
     std::string n1 = doc.addListItem(a + "/notes");
     doc.setContent(n1, "a nested scalar note");
   }
-  std::string b = doc.addListItem("D00/D00-REQ");  // anonymous
+  std::string b = doc.addListItem("D00/D00-REQ"); // anonymous
   doc.setContent(b + "/text", "second requirement");
   std::string t1 = doc.addListItem("D00/D00-TAG");
   doc.setContent(t1, "alpha");
@@ -199,13 +199,13 @@ void yamlTestEncode() {
   /* sibling order follows @SerializationOrder, sparse emission */
   {
     som::SpecDocument doc;
-    doc.setContent("D00/D00-PRI", "low");    // order 5
-    doc.setContent("D00/D00-OVR", "first");  // order 0
+    doc.setContent("D00/D00-PRI", "low");   // order 5
+    doc.setContent("D00/D00-OVR", "first"); // order 0
     std::string sparse = yamlEnc(doc, "");
     auto ovr = sparse.find("D00-OVR overview:");
     auto pri = sparse.find("D00-PRI priority:");
-    check("encode.order", ovr != std::string::npos &&
-                              pri != std::string::npos && ovr < pri);
+    check("encode.order",
+          ovr != std::string::npos && pri != std::string::npos && ovr < pri);
     check("encode.sparse", !contains(sparse, "D00-SCO"));
   }
 
@@ -213,7 +213,8 @@ void yamlTestEncode() {
   {
     som::SpecDocument doc2 = yamlPopulated();
     std::string yaml2 = yamlEnc(doc2, "");
-    check("encode.plainEnum", contains(yaml2, "\n    D00-PRI priority: high\n"));
+    check("encode.plainEnum",
+          contains(yaml2, "\n    D00-PRI priority: high\n"));
     check("encode.plainInt", contains(yaml2, "\n    count: 3\n"));
     check("encode.plainFormInt", contains(yaml2, "\n      revision: 7\n"));
   }
@@ -221,20 +222,24 @@ void yamlTestEncode() {
   /* YAML 1.1-special values are quoted, not plain (SOM §12.5). `on`/`no` are
    * 1.1-only booleans and `1:30` is a 1.1 sexagesimal int: plain strings under
    * YAML 1.2 but bool/number under YAML 1.1. They must emit as block scalars so
-   * every runtime reads back the exact string; an ordinary token stays plain. */
+   * every runtime reads back the exact string; an ordinary token stays plain.
+   */
   {
     som::SpecDocument special;
     for (const char* v : {"on", "no", "1:30", "plain"}) {
       special.setContent(special.addListItem("D00/D00-TAG"), v);
     }
     std::string yaml3 = yamlEnc(special, "");
-    check("encode.yaml11.on", contains(yaml3, "\n      tags-1: |2-\n        on\n"));
-    check("encode.yaml11.no", contains(yaml3, "\n      tags-2: |2-\n        no\n"));
+    check("encode.yaml11.on",
+          contains(yaml3, "\n      tags-1: |2-\n        on\n"));
+    check("encode.yaml11.no",
+          contains(yaml3, "\n      tags-2: |2-\n        no\n"));
     check("encode.yaml11.sexagesimal",
           contains(yaml3, "\n      tags-3: |2-\n        1:30\n"));
     check("encode.yaml11.plain", contains(yaml3, "\n      tags-4: plain\n"));
     som::SpecYamlContents rtSpecial = yamlRoundTrip(special);
-    std::vector<std::string> stags = rtSpecial.document.listItems("D00/D00-TAG");
+    std::vector<std::string> stags =
+        rtSpecial.document.listItems("D00/D00-TAG");
     check("encode.yaml11.roundTrip",
           stags.size() == 4 &&
               contentOr(rtSpecial.document, stags[0]) == "on" &&
@@ -300,12 +305,11 @@ void yamlTestFormPreamble() {
     std::string yaml = yamlEnc(doc, "");
     // The reserved key sits above the fields, exactly as for a section.
     check("formPre.shape",
-          contains(yaml,
-                   "\n    D00-HDR header:\n"
-                   "      content: |2-\n"
-                   "        why this header exists\n"
-                   "      author: |2-\n"
-                   "        Ada Lovelace\n"),
+          contains(yaml, "\n    D00-HDR header:\n"
+                         "      content: |2-\n"
+                         "        why this header exists\n"
+                         "      author: |2-\n"
+                         "        Ada Lovelace\n"),
           yaml);
   }
 
@@ -314,10 +318,9 @@ void yamlTestFormPreamble() {
     only.setContent("D00/D00-HDR", "nothing filled in yet");
     std::string yaml = yamlEnc(only, "");
     check("formPre.only",
-          contains(yaml,
-                   "\n    D00-HDR header:\n"
-                   "      content: |2-\n"
-                   "        nothing filled in yet\n"),
+          contains(yaml, "\n    D00-HDR header:\n"
+                         "      content: |2-\n"
+                         "        nothing filled in yet\n"),
           yaml);
   }
 
@@ -329,7 +332,8 @@ void yamlTestFormPreamble() {
     som::SpecYamlContents rt = yamlDec(yaml1);
     const som::SpecDocument& out = rt.document;
     check("formPre.rtContent",
-          contentOr(out, "D00/D00-HDR") == "first paragraph\n\nsecond paragraph",
+          contentOr(out, "D00/D00-HDR") ==
+              "first paragraph\n\nsecond paragraph",
           contentOr(out, "D00/D00-HDR"));
     check("formPre.rtField",
           formFieldOr(out, "D00/D00-HDR", "author") == "Ada Lovelace",
@@ -388,7 +392,8 @@ void yamlTestClassLevelOnlyKey() {
   doc.setContent("D00/control/owner", "team alpha");
   std::string yaml = yamlEnc(doc, "");
   check("classKey.complexKey", contains(yaml, "\n    CTRL control:\n"), yaml);
-  check("classKey.leafId", contains(yaml, "\n      CTRL-SUM summary: |2-\n"), yaml);
+  check("classKey.leafId", contains(yaml, "\n      CTRL-SUM summary: |2-\n"),
+        yaml);
   check("classKey.leafBare", contains(yaml, "\n      owner: |2-\n"), yaml);
   som::SpecYamlContents rt = yamlRoundTrip(doc);
   check("classKey.roundTripSummary",
@@ -437,8 +442,7 @@ void yamlTestRoundTrip() {
       check("rt.notes", false);
     }
     std::vector<std::string> tags = out.listItems("D00/D00-TAG");
-    check("rt.tags",
-          tags.size() == 1 && contentOr(out, tags[0]) == "alpha");
+    check("rt.tags", tags.size() == 1 && contentOr(out, tags[0]) == "alpha");
   }
 
   /* encode is byte-stable across decode → re-encode */
@@ -462,7 +466,7 @@ void yamlTestRoundTrip() {
     const std::vector<std::string> cases = {
         "\nleading blank line",
         "trailing blank line kept as one\n\nend",
-        "two trailing newlines\n\n",  // block cannot represent → JSON fallback
+        "two trailing newlines\n\n", // block cannot represent → JSON fallback
         "trailing space on a line \nnext",
         "\ttab\tpreserved",
         "- looks: like\n  yaml: [a, b]\n# comment-ish",
@@ -537,12 +541,11 @@ void yamlTestStrictDecode() {
   }
 
   {
-    som::SpecYamlContents c = yamlDec(
-        "version: 2\n"
-        "document: {}\n"
-        "review:\n"
-        "  \"D00/a\":\n"
-        "    scope: global\n");
+    som::SpecYamlContents c = yamlDec("version: 2\n"
+                                      "document: {}\n"
+                                      "review:\n"
+                                      "  \"D00/a\":\n"
+                                      "    scope: global\n");
     check("decode.review", som::yamlGet(c.review, "D00/a") != nullptr);
   }
 
@@ -561,7 +564,8 @@ void yamlTestStrictDecode() {
   }
 }
 
-/* ---- codespecs_mapping.md §9.2 codeSpec forward-link (mirror of stored headline) -------------- */
+/* ---- codespecs_mapping.md §9.2 codeSpec forward-link (mirror of stored
+ * headline) -------------- */
 
 void yamlTestCodeSpecRoundTrip() {
   // csmc8 (codespecs_mapping.md §9.2): a stored codeSpec survives the yaml
@@ -596,7 +600,7 @@ void yamlTestCodeSpecByteStable() {
   check("codeSpec.yaml.byteStable", *out == yaml1);
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   std::string err;

@@ -2,8 +2,8 @@
  * machine half of CodeSpecs production (`codespecs_mapping.md` §1.1.1), an
  * idiomatic-C++ port of the Dart `spec_codespecs_extract` library.
  *
- * Phase 4 runs in two passes. This surface is the first: for each CodeSpecs area
- * it collects everything in a filled specification document that
+ * Phase 4 runs in two passes. This surface is the first: for each CodeSpecs
+ * area it collects everything in a filled specification document that
  * `@CodeSpecKind` routes to that area, **verbatim and with provenance**, so the
  * second pass — an authoring agent, one prompt per authoring step — writes
  * against a bounded extract rather than against a 652-section document.
@@ -21,10 +21,10 @@
  *   - **Routing is by the three verdicts** (`codespecs_mapping.md` §8.3) — a
  *     class carries `@CodeSpecKind` (feeds code), sits under a `@FollowUpKind`
  *     root (feeds a non-generation process), or carries `@NoArtifact` (feeds
- *     nothing). The trio is exhaustive by construction, so a class carrying none
- *     of them is not "skipped": it is a CodeSpecsExtractError, the `ROUTE-TOTAL`
- *     invariant (`tom_specs_model_rules.md` §10.2) failing loudly at the one
- *     place that depends on it.
+ *     nothing). The trio is exhaustive by construction, so a class carrying
+ * none of them is not "skipped": it is a CodeSpecsExtractError, the
+ * `ROUTE-TOTAL` invariant (`tom_specs_model_rules.md` §10.2) failing loudly at
+ * the one place that depends on it.
  *   - **`@CodeSpecKind` is list-valued** (§9.1), and extracts are **not**
  *     deduplicated across areas: a section feeding three areas appears, whole,
  *     in three extracts. Each area's prompt must be self-sufficient.
@@ -42,10 +42,10 @@
  *
  * ## Ownership
  *
- * A CodeSpecsExtractor *borrows* its model and document — both must outlive it —
- * and *owns* a copy of the catalogue, which is small plain data read from JSON.
- * A produced CodeSpecsExtract owns everything it carries, so it outlives the
- * extractor that made it.
+ * A CodeSpecsExtractor *borrows* its model and document — both must outlive it
+ * — and *owns* a copy of the catalogue, which is small plain data read from
+ * JSON. A produced CodeSpecsExtract owns everything it carries, so it outlives
+ * the extractor that made it.
  */
 #ifndef SPEC_CODESPECS_EXTRACT_HPP
 #define SPEC_CODESPECS_EXTRACT_HPP
@@ -98,7 +98,8 @@ enum class CodeSpecsRoutingVerdict {
    * every named area's extract. */
   FeedsCode,
   /* `@FollowUpKind(List<FollowUpProcess>)` — the section is delivered by a
-   * non-generation process. The whole subtree is excluded from every extract. */
+   * non-generation process. The whole subtree is excluded from every extract.
+   */
   FeedsProcess,
   /* `@NoArtifact(NoArtifactReason)` — the section deliberately produces no
    * downstream artifact. Its own leaves contribute nothing; its children are
@@ -126,8 +127,8 @@ struct CodeSpecsRouting {
   CodeSpecsRoutingVerdict verdict = CodeSpecsRoutingVerdict::Unrouted;
   /* The verdict's payload, verbatim from the annotation: the `CodeSpecPart.*`
    * values for FeedsCode, the `FollowUpProcess.*` values for FeedsProcess, the
-   * single `NoArtifactReason.*` for FeedsNothing, and empty for the two verdicts
-   * that have no marker. */
+   * single `NoArtifactReason.*` for FeedsNothing, and empty for the two
+   * verdicts that have no marker. */
   std::vector<std::string> values;
   /* The marker's optional `note`, verbatim; unset when it carries none. */
   std::optional<std::string> note;
@@ -217,8 +218,8 @@ struct CodeSpecsSlice {
   /* Decodes one slice from its catalogue JSON object. A missing or
    * non-numeric `number` (a string `"2"` included) throws
    * `std::invalid_argument` naming the row by its title or project:
-   * `CodeSpecs area catalogue: title "…" is missing a numeric "number" (got …)`.
-   * The text cells fall back to empty. */
+   * `CodeSpecs area catalogue: title "…" is missing a numeric "number" (got
+   * …)`. The text cells fall back to empty. */
   static CodeSpecsSlice fromJson(const JsonRef& j);
 };
 
@@ -235,8 +236,8 @@ struct CodeSpecsStep {
   std::string title;
   /* The §4.4.3 slice the step's code is emitted in. */
   long long slice = 0;
-  /* The "Placed by" cell, verbatim: the catalogue position or edge that puts the
-   * step where it is. */
+  /* The "Placed by" cell, verbatim: the catalogue position or edge that puts
+   * the step where it is. */
   std::string placedBy;
   /* The `CE-*` codes of the areas the step authors, in catalogue order — the
    * inverse of CodeSpecsArea::authoringSteps. */
@@ -267,13 +268,14 @@ struct CodeSpecsArea {
   /* Where the area's spec-authorable attribute surface is stated — a §5.x
    * citation. */
   std::string attributeSurface;
-  /* The §4.4.3 slice(s) the area's emission units sit in. More than one when the
-   * area is split by locus. */
+  /* The §4.4.3 slice(s) the area's emission units sit in. More than one when
+   * the area is split by locus. */
   std::vector<long long> slices;
   /* The §4.4.6 authoring step(s) that write the area. */
   std::vector<long long> authoringSteps;
   /* Whether the part is active. A deferred part (§4.3) holds a reserved
-   * `CodeSpecPart` value but has no generated surface, so it gets no extract. */
+   * `CodeSpecPart` value but has no generated surface, so it gets no extract.
+   */
   bool active = true;
 
   /* Decodes one area from its catalogue JSON object. A missing or empty `code`
@@ -358,9 +360,9 @@ struct CodeSpecsCarrier {
  *
  * Authored once, read by all nine runtimes. It is an input rather than a baked
  * table because the catalogue is the mapping document's content: a copy per
- * runtime would be nine things to keep current, and the one thing this quest has
- * learned three times is that a vocabulary duplicated nine ways can be wrong in
- * agreement. */
+ * runtime would be nine things to keep current, and the one thing this quest
+ * has learned three times is that a vocabulary duplicated nine ways can be
+ * wrong in agreement. */
 struct CodeSpecsAreaCatalog {
   /* Where the catalogue was transcribed from, for the extract header. */
   std::string source;
@@ -396,7 +398,8 @@ struct CodeSpecsAreaCatalog {
   /* The area with this `CE-*` code, or null. Borrowed from `areas`. */
   const CodeSpecsArea* byCode(const std::string& code) const;
 
-  /* The area a `@CodeSpecKind` value names, or null. Accepts both the bare value
+  /* The area a `@CodeSpecKind` value names, or null. Accepts both the bare
+   * value
    * (`form`) and the qualified one (`CodeSpecPart.form`), because the meta
    * carries the qualified spelling and callers reach for the bare one. */
   const CodeSpecsArea* byPart(const std::string& value) const;
@@ -408,16 +411,17 @@ struct CodeSpecsAreaCatalog {
   const CodeSpecsStep* stepNumbered(long long number) const;
 
   /* The steps that author `area`, in the order of its `authoringSteps`.
-   * Borrowed from `steps`. Steps the catalogue does not carry are skipped, so an
-   * older catalogue answers empty. */
+   * Borrowed from `steps`. Steps the catalogue does not carry are skipped, so
+   * an older catalogue answers empty. */
   std::vector<const CodeSpecsStep*> stepsFor(const CodeSpecsArea& area) const;
 
   /* The §4.2 projects `area`'s code lands in, in slice order.
    *
    * Derived from the area's slices rather than authored on the area: §4.4.3
-   * already fixes one project per slice, so a per-area project column would be a
-   * second place for the same fact to be stated — and the areas that would need
-   * it are exactly the locus-split ones, where getting it wrong is easiest. */
+   * already fixes one project per slice, so a per-area project column would be
+   * a second place for the same fact to be stated — and the areas that would
+   * need it are exactly the locus-split ones, where getting it wrong is
+   * easiest. */
   std::vector<std::string> projectsFor(const CodeSpecsArea& area) const;
 
   /* The area codes `area` may cite — every other active area whose emission
@@ -425,8 +429,8 @@ struct CodeSpecsAreaCatalog {
    * transitively. Within-slice citation is legal, so an area's own slices are
    * part of the reachable set; the area itself is excluded.
    *
-   * Derived rather than authored: a hand-kept per-area citation list is a second
-   * source of truth for something the slice graph already decides. */
+   * Derived rather than authored: a hand-kept per-area citation list is a
+   * second source of truth for something the slice graph already decides. */
   std::vector<std::string> citableAreaCodes(const CodeSpecsArea& area) const;
 };
 
@@ -437,7 +441,8 @@ struct CodeSpecsExtract {
   CodeSpecsArea area;
   /* The `codespecs_mapping.md` §4.1/§4.4.3 source the catalogue names. */
   std::string catalogSource;
-  /* The section segment of the document root the entries were collected from. */
+  /* The section segment of the document root the entries were collected from.
+   */
   std::string documentRoot;
   /* The area codes this area may cite (§4.4.3), for the agent's prompt. */
   std::vector<std::string> citableParts;
@@ -463,8 +468,8 @@ struct CodeSpecsExtract {
   std::string toYaml() const;
 
   /* The rendered view. Regenerated from the YAML's own data — nothing reads the
-   * Markdown as input — and exists because the agent reads it far better than it
-   * reads YAML. */
+   * Markdown as input — and exists because the agent reads it far better than
+   * it reads YAML. */
   std::string toMarkdown() const;
 };
 
@@ -477,13 +482,13 @@ std::string codeSpecsYamlString(const std::string& value);
  *
  * Two causes: a section routed nowhere — `ROUTE-TOTAL`
  * (`tom_specs_model_rules.md` §10.2) failing — and a walk root that cannot be
- * resolved to exactly one (`codespecs_prompt.md` §5). Both are errors rather than
- * skips: a section routed nowhere is a section the agent writing that area never
- * sees, and a walk over the wrong root is every area empty. A silent omission at
- * this boundary is indistinguishable from a specification that genuinely said
- * nothing. */
+ * resolved to exactly one (`codespecs_prompt.md` §5). Both are errors rather
+ * than skips: a section routed nowhere is a section the agent writing that area
+ * never sees, and a walk over the wrong root is every area empty. A silent
+ * omission at this boundary is indistinguishable from a specification that
+ * genuinely said nothing. */
 class CodeSpecsExtractError : public std::exception {
- public:
+public:
   CodeSpecsExtractError(std::string message, std::string path,
                         std::string className);
 
@@ -497,7 +502,7 @@ class CodeSpecsExtractError : public std::exception {
   /* Renders as `CodeSpecsExtractError: <message> (<path>, <className>)`. */
   const char* what() const noexcept override { return rendered_.c_str(); }
 
- private:
+private:
   std::string message_;
   std::string path_;
   std::string className_;
@@ -508,32 +513,32 @@ class CodeSpecsExtractError : public std::exception {
  * document.
  *
  * A Phase-4 run extracts from **one** specification document, so the walk has
- * exactly one root (`root()`, `codespecs_prompt.md` §5). The two ways to get that
- * wrong are both closed here rather than left to the caller: the walk cannot
- * union every `@Document` root, because there is no way to ask for that; and
- * naming a root the document never populates — the `D13CodeSpecsProjection`
+ * exactly one root (`root()`, `codespecs_prompt.md` §5). The two ways to get
+ * that wrong are both closed here rather than left to the caller: the walk
+ * cannot union every `@Document` root, because there is no way to ask for that;
+ * and naming a root the document never populates — the `D13CodeSpecsProjection`
  * mistake, whose `CGP/…` path space misses a blueprint's `SBP/…` values and
  * yields every area silently empty — is a CodeSpecsExtractError rather than an
  * empty result. So is the converse: a document whose root *is* a
  * `@CodeSpecsProjection`, which is never a specification document whatever it
  * holds. */
 class CodeSpecsExtractor {
- public:
-  /* `model` describes the document's structure and carries the routing verdicts;
-   * `document` is the filled specification document; `catalog` is
+public:
+  /* `model` describes the document's structure and carries the routing
+   * verdicts; `document` is the filled specification document; `catalog` is
    * `codespecs_mapping.md` §4.1/§4.4.3/§4.4.6. Model and document are borrowed
    * and must outlive the extractor.
    *
    * `rootType` names the specification document's own root, by type name or by
    * section id. An empty `rootType` means "omitted": the document's single
    * **populated** root is used — the root under which the document holds any
-   * value — falling back to the model's only root when the document is empty, so
-   * an unfilled single-root model still reaches the routing walk.
+   * value — falling back to the model's only root when the document is empty,
+   * so an unfilled single-root model still reaches the routing walk.
    *
-   * Throws CodeSpecsExtractError when the root cannot be resolved to exactly one:
-   * an unknown `rootType`, a `rootType` holding no value while another root does,
-   * more than one populated root, or an empty document over a multi-root model —
-   * and when the resolved root is a generation projection
+   * Throws CodeSpecsExtractError when the root cannot be resolved to exactly
+   * one: an unknown `rootType`, a `rootType` holding no value while another
+   * root does, more than one populated root, or an empty document over a
+   * multi-root model — and when the resolved root is a generation projection
    * (SpecModel::isGenerationInput). */
   CodeSpecsExtractor(const SpecModel& model, const SpecDocument& document,
                      CodeSpecsAreaCatalog catalog,
@@ -545,8 +550,8 @@ class CodeSpecsExtractor {
 
   /* The one `@Document` root this extractor walks.
    *
-   * Resolved once, by the constructor, so `routings()` and `extractAll()` cannot
-   * disagree about what was walked. */
+   * Resolved once, by the constructor, so `routings()` and `extractAll()`
+   * cannot disagree about what was walked. */
   const SpecRoot& root() const { return *root_; }
 
   /* The verdict of every class node the walk reaches, in document order.
@@ -567,7 +572,7 @@ class CodeSpecsExtractor {
    * no such active area. */
   std::optional<CodeSpecsExtract> extractFor(const std::string& areaCode) const;
 
- private:
+private:
   // --- the walk ------------------------------------------------------------
   // `routings` / `entries` are output sinks; either may be null, which is how
   // the diagnostic pass and the collecting pass share one traversal.
@@ -605,6 +610,6 @@ class CodeSpecsExtractor {
   std::vector<SpecGenerationUnit> units_;
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_CODESPECS_EXTRACT_HPP
+#endif // SPEC_CODESPECS_EXTRACT_HPP

@@ -28,18 +28,21 @@ void testPlainSteps() {
   const som::SpecDeriveResult r = som::deriveFields(*model, doc);
   check("plain.inPlace", !r.document.has_value());
   check("plain.changes", !r.changes.empty());
-  if (r.changes.empty()) return;
+  if (r.changes.empty())
+    return;
   const som::SpecDeriveChange& first = r.changes[0];
   check("plain.first", first.step == 1 &&
                            first.kind == som::SpecDeriveChangeKind::RowAdded &&
                            first.field.empty());
   std::set<long long> steps;
-  for (const auto& c : r.changes) steps.insert(c.step);
+  for (const auto& c : r.changes)
+    steps.insert(c.step);
   check("plain.steps", steps == std::set<long long>{1, 2});
   const som::SpecDeriveChange& last = r.changes.back();
-  check("plain.last", last.kind == som::SpecDeriveChangeKind::Value &&
-                          last.field == "conflictsWith" && last.oldValue.empty() &&
-                          last.newValue == "REQ-EXPORT",
+  check("plain.last",
+        last.kind == som::SpecDeriveChangeKind::Value &&
+            last.field == "conflictsWith" && last.oldValue.empty() &&
+            last.newValue == "REQ-EXPORT",
         last.toJson());
   check("plain.unresolved", r.unresolved.empty());
   check("plain.clean", som::validateLinks(*model, doc).empty());
@@ -75,7 +78,8 @@ void testMarked() {
   const som::SpecDeriveResult r = som::deriveFields(*model, doc, options);
   std::size_t values = 0;
   for (const auto& c : r.changes) {
-    if (c.kind != som::SpecDeriveChangeKind::Value) continue;
+    if (c.kind != som::SpecDeriveChangeKind::Value)
+      continue;
     values++;
     check("marked.value[" + c.path + "]",
           c.newValue.find('{') != std::string::npos &&
@@ -83,7 +87,8 @@ void testMarked() {
           c.newValue);
   }
   check("marked.values", values > 0);
-  check("marked.idempotent", som::deriveFields(*model, doc, options).changes.empty());
+  check("marked.idempotent",
+        som::deriveFields(*model, doc, options).changes.empty());
 }
 
 void testUnresolved() {
@@ -93,22 +98,25 @@ void testUnresolved() {
   const som::SpecDeriveResult miss = som::deriveFields(*model, missDoc);
   bool lookupMiss = false;
   for (const auto& e : miss.unresolved) {
-    if (e.code == som::kSpecValidationCodeDerivedLookupMiss) lookupMiss = true;
+    if (e.code == som::kSpecValidationCodeDerivedLookupMiss)
+      lookupMiss = true;
   }
   check("unresolved.derivedLookupMiss", lookupMiss);
-  som::SpecDocument fencedDoc = deriveDoc(t, "under review: a change inside fenced code");
+  som::SpecDocument fencedDoc =
+      deriveDoc(t, "under review: a change inside fenced code");
   som::SpecDeriveOptions options;
   options.marked = true;
   options.at = "2026-11-24T10:00+01:00";
-  const som::SpecDeriveResult fenced = som::deriveFields(*model, fencedDoc, options);
+  const som::SpecDeriveResult fenced =
+      som::deriveFields(*model, fencedDoc, options);
   check("unresolved.unmarkable",
         fenced.unresolved.size() == 1 &&
             fenced.unresolved[0].code == som::kSpecValidationCodeUnmarkable);
   std::string err;
   const som::JsonPtr json = som::jsonParse(fenced.toJson(fencedDoc), &err);
   check("unresolved.json",
-        som::jsonStrOr(som::jsonArrayAt(som::jsonGet(json, "unresolved"), 0), "code") ==
-            "unmarkable");
+        som::jsonStrOr(som::jsonArrayAt(som::jsonGet(json, "unresolved"), 0),
+                       "code") == "unmarkable");
 }
 
 void testChangeJson() {
@@ -116,10 +124,12 @@ void testChangeJson() {
   row.step = 1;
   row.kind = som::SpecDeriveChangeKind::RowRemoved;
   row.path = "A/b-1";
-  check("json.row",
-        jsonTextEq(row.toJson(),
-                   R"({"step":1,"kind":"rowRemoved","path":"A/b-1","old":"","new":""})"),
-        row.toJson());
+  check(
+      "json.row",
+      jsonTextEq(
+          row.toJson(),
+          R"({"step":1,"kind":"rowRemoved","path":"A/b-1","old":"","new":""})"),
+      row.toJson());
   som::SpecDeriveChange value;
   value.step = 3;
   value.kind = som::SpecDeriveChangeKind::Value;
@@ -127,16 +137,18 @@ void testChangeJson() {
   value.field = "n";
   value.oldValue = "1";
   value.newValue = "2";
-  check("json.value",
-        jsonTextEq(value.toJson(),
-                   R"({"step":3,"kind":"value","path":"A/c","field":"n","old":"1","new":"2"})"),
-        value.toJson());
+  check(
+      "json.value",
+      jsonTextEq(
+          value.toJson(),
+          R"({"step":3,"kind":"value","path":"A/c","field":"n","old":"1","new":"2"})"),
+      value.toJson());
   check("json.kindNames",
-        std::string(som::specDeriveChangeKindName(som::SpecDeriveChangeKind::RowAdded)) ==
-            "rowAdded");
+        std::string(som::specDeriveChangeKindName(
+            som::SpecDeriveChangeKind::RowAdded)) == "rowAdded");
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   testPlainSteps();

@@ -23,10 +23,10 @@ namespace som {
 
 /* What an extracted entry is. */
 enum class SpecAnswerKind {
-  Answered,  // a question with an answer
-  Open,      // a question without an answer
-  Comment,   // a comment block
-  Mark,      // an inline mark
+  Answered, // a question with an answer
+  Open,     // a question without an answer
+  Comment,  // a comment block
+  Mark,     // an inline mark
 };
 
 /* The kind's wire name: `"answered"`, `"open"`, `"comment"`, `"mark"`. */
@@ -71,10 +71,10 @@ struct SpecAnswerEntry {
 
 /* The counts a step's closing item reports. */
 struct SpecAnswerCounts {
-  std::size_t answered = 0;  // questions with an answer
-  std::size_t open = 0;      // questions without one
-  std::size_t comments = 0;  // comment blocks
-  std::size_t marks = 0;     // inline marks
+  std::size_t answered = 0; // questions with an answer
+  std::size_t open = 0;     // questions without one
+  std::size_t comments = 0; // comment blocks
+  std::size_t marks = 0;    // inline marks
 
   /* The sum of two counts. */
   SpecAnswerCounts operator+(const SpecAnswerCounts& o) const;
@@ -105,15 +105,16 @@ struct SpecAnswerExtract {
  * (by line; entries on one line keep their order). The root is the first model
  * root the document holds values under, else the first root. Throws as
  * `markdownExportRootWithMap` does. */
-SpecAnswerExtract extractAnswers(
-    const SpecModel& model, const SpecDocument& doc, const std::string& label,
-    const std::optional<std::string>& path = std::nullopt);
+SpecAnswerExtract
+extractAnswers(const SpecModel& model, const SpecDocument& doc,
+               const std::string& label,
+               const std::optional<std::string>& path = std::nullopt);
 
 /* What `answers.md` includes besides the answered questions and comments. */
 struct SpecAnswerRenderOptions {
-  bool includeOpen = false;    // list the questions still open
-  bool includeMarks = false;   // list the inline marks
-  std::string title = "Answers";  // the file's title
+  bool includeOpen = false;      // list the questions still open
+  bool includeMarks = false;     // list the inline marks
+  std::string title = "Answers"; // the file's title
 };
 
 /* Renders `extracts` as a step folder's `answers.md`: deterministic, grouped
@@ -123,6 +124,6 @@ std::string renderAnswers(
     const std::vector<SpecAnswerExtract>& extracts,
     const SpecAnswerRenderOptions& options = SpecAnswerRenderOptions());
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_ANSWERS_HPP
+#endif // SPEC_ANSWERS_HPP

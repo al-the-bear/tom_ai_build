@@ -16,7 +16,8 @@ static int g_failures = 0;
 
 static inline void check(const char *name, int cond, const char *detail) {
   ++g_checks;
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   fprintf(stderr, "FAIL %s%s%s\n", name, detail != NULL ? ": " : "",
           detail != NULL ? detail : "");
@@ -81,11 +82,12 @@ static inline SpecModel *table_model(const SomJson *t) {
 
 /* The case of `group` whose name starts with `prefix`. Borrowed. */
 static inline const SomJson *case_named(const SomJson *t, const char *group,
-                                 const char *prefix) {
+                                        const char *prefix) {
   const SomJson *cases = som_json_get(t, group);
   for (size_t i = 0; i < som_json_array_len(cases); i++) {
     const SomJson *c = som_json_array_at(cases, i);
-    if (strncmp(som_json_str_or(c, "name"), prefix, strlen(prefix)) == 0) return c;
+    if (strncmp(som_json_str_or(c, "name"), prefix, strlen(prefix)) == 0)
+      return c;
   }
   fprintf(stderr, "fatal: no %s case %s\n", group, prefix);
   exit(2);
@@ -111,7 +113,8 @@ static inline void case_docs(const SomJson *c, CaseDocs *out) {
   const SomJson *entries = som_json_get(c, "documents");
   size_t n = som_json_array_len(entries);
   out->docs = (SpecDocument *)calloc(n ? n : 1, sizeof(SpecDocument));
-  out->named = (SpecNamedDocument *)calloc(n ? n : 1, sizeof(SpecNamedDocument));
+  out->named =
+      (SpecNamedDocument *)calloc(n ? n : 1, sizeof(SpecNamedDocument));
   out->len = n;
   for (size_t i = 0; i < n; i++) {
     const SomJson *pair = som_json_array_at(entries, i);
@@ -122,14 +125,15 @@ static inline void case_docs(const SomJson *c, CaseDocs *out) {
 }
 
 static inline void case_docs_free(CaseDocs *d) {
-  for (size_t i = 0; i < d->len; i++) spec_document_free(&d->docs[i]);
+  for (size_t i = 0; i < d->len; i++)
+    spec_document_free(&d->docs[i]);
   free(d->docs);
   free(d->named);
 }
 
 /* `out` holds the set of a case's documents (exits when refused). */
 static inline void case_set(const SpecModel *model, const SomJson *c,
-                     SpecDocumentSet *out) {
+                            SpecDocumentSet *out) {
   CaseDocs docs;
   case_docs(c, &docs);
   SpecDocumentSetError err;
@@ -143,7 +147,8 @@ static inline void case_set(const SpecModel *model, const SomJson *c,
   case_docs_free(&docs);
 }
 
-/* ---- JSON equality (object keys compared as a set) -------------------------- */
+/* ---- JSON equality (object keys compared as a set) --------------------------
+ */
 
 static inline int cmp_member_key(const void *a, const void *b) {
   return strcmp((*(const SomJsonMember *const *)a)->key,
@@ -168,7 +173,8 @@ static inline void canon_into(SomBuf *b, const SomJson *v) {
   } else if (v->type == SOM_JSON_ARRAY) {
     som_buf_putc(b, '[');
     for (size_t i = 0; i < v->as.array.len; i++) {
-      if (i > 0) som_buf_putc(b, ',');
+      if (i > 0)
+        som_buf_putc(b, ',');
       canon_into(b, v->as.array.items[i]);
     }
     som_buf_putc(b, ']');
@@ -176,11 +182,13 @@ static inline void canon_into(SomBuf *b, const SomJson *v) {
     size_t n = v->as.object.len;
     const SomJsonMember **ms =
         (const SomJsonMember **)malloc((n ? n : 1) * sizeof(SomJsonMember *));
-    for (size_t i = 0; i < n; i++) ms[i] = &v->as.object.members[i];
+    for (size_t i = 0; i < n; i++)
+      ms[i] = &v->as.object.members[i];
     qsort(ms, n, sizeof(SomJsonMember *), cmp_member_key);
     som_buf_putc(b, '{');
     for (size_t i = 0; i < n; i++) {
-      if (i > 0) som_buf_putc(b, ',');
+      if (i > 0)
+        som_buf_putc(b, ',');
       char *q = som_json_encode_str(ms[i]->key);
       som_buf_puts(b, q);
       free(q);
@@ -231,7 +239,8 @@ static inline int json_texts_eq(const char *a, const char *b) {
 
 /* Whether two documents hold the same stores. */
 static inline int same_doc(const SpecDocument *a, const SpecDocument *b) {
-  if (a == NULL || b == NULL) return a == b;
+  if (a == NULL || b == NULL)
+    return a == b;
   char *x = spec_document_stores_json(a);
   char *y = spec_document_stores_json(b);
   int eq = strcmp(x, y) == 0;
@@ -240,10 +249,13 @@ static inline int same_doc(const SpecDocument *a, const SpecDocument *b) {
   return eq;
 }
 
-static inline int strlist_is(const SomStrList *l, const char *const *want, size_t n) {
-  if (l->len != n) return 0;
+static inline int strlist_is(const SomStrList *l, const char *const *want,
+                             size_t n) {
+  if (l->len != n)
+    return 0;
   for (size_t i = 0; i < n; i++) {
-    if (strcmp(l->items[i], want[i]) != 0) return 0;
+    if (strcmp(l->items[i], want[i]) != 0)
+      return 0;
   }
   return 1;
 }
@@ -267,7 +279,8 @@ static inline void rendition_fixture(const char *token, RenditionFixture *out) {
     const SomJson *intent = som_json_get(c, "intent");
     for (size_t k = 0; k < som_json_array_len(intent); k++) {
       const char *t = som_json_as_str(som_json_array_at(intent, k));
-      if (t != NULL && strcmp(t, token) == 0) out->kase = c;
+      if (t != NULL && strcmp(t, token) == 0)
+        out->kase = c;
     }
   }
   if (out->kase == NULL) {
@@ -308,7 +321,8 @@ static inline const SpecRoot *populated_root(const SpecModel *model,
                                              const SpecDocument *doc) {
   for (size_t i = 0; i < model->roots_len; i++) {
     const SpecRoot *r = &model->roots[i];
-    if (r->section_id[0] != '\0' && spec_document_has_values_under(doc, r->section_id)) {
+    if (r->section_id[0] != '\0' &&
+        spec_document_has_values_under(doc, r->section_id)) {
       return r;
     }
   }
@@ -317,9 +331,11 @@ static inline const SpecRoot *populated_root(const SpecModel *model,
 }
 
 /* The root with section id `id`. */
-static inline const SpecRoot *root_with_id(const SpecModel *model, const char *id) {
+static inline const SpecRoot *root_with_id(const SpecModel *model,
+                                           const char *id) {
   for (size_t i = 0; i < model->roots_len; i++) {
-    if (strcmp(model->roots[i].section_id, id) == 0) return &model->roots[i];
+    if (strcmp(model->roots[i].section_id, id) == 0)
+      return &model->roots[i];
   }
   fprintf(stderr, "fatal: no root %s\n", id);
   exit(2);
@@ -335,8 +351,8 @@ static inline char *render_root(const SpecModel *model, const SpecDocument *doc,
   dflt.file_stem = "links";
   SpecMarkdownRendition r;
   char *err = NULL;
-  if (!spec_markdown_export_root_with_options(model, doc, root, o != NULL ? o : &dflt,
-                                              &r, &err)) {
+  if (!spec_markdown_export_root_with_options(
+          model, doc, root, o != NULL ? o : &dflt, &r, &err)) {
     fprintf(stderr, "fatal: export: %s\n", err != NULL ? err : "");
     exit(2);
   }
@@ -357,9 +373,11 @@ static inline int round_trips(const char *md, const SpecModel *model,
 }
 
 /* `s` with the first `from` replaced by `to`. Owned. */
-static inline char *replace_first(const char *s, const char *from, const char *to) {
+static inline char *replace_first(const char *s, const char *from,
+                                  const char *to) {
   const char *at = strstr(s, from);
-  if (at == NULL) return som_strdup(s);
+  if (at == NULL)
+    return som_strdup(s);
   size_t a = (size_t)(at - s), fl = strlen(from), tl = strlen(to);
   char *out = (char *)malloc(strlen(s) - fl + tl + 1);
   memcpy(out, s, a);

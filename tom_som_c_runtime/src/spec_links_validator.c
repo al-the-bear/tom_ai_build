@@ -10,7 +10,8 @@
 #include "spec_review_annotations.h"
 #include "spec_section_id.h"
 
-/* ---- small string helpers ------------------------------------------------- */
+/* ---- small string helpers -------------------------------------------------
+ */
 
 /* The concatenation of the strings up to the terminating NULL. Owned. */
 static char *scat(const char *first, ...) {
@@ -31,10 +32,13 @@ static int is_space(char c) {
 }
 
 static char *trim_dup(const char *s) {
-  if (s == NULL) return som_strdup("");
-  while (is_space(*s)) s++;
+  if (s == NULL)
+    return som_strdup("");
+  while (is_space(*s))
+    s++;
   size_t n = strlen(s);
-  while (n > 0 && is_space(s[n - 1])) n--;
+  while (n > 0 && is_space(s[n - 1]))
+    n--;
   return som_strdup_n(s, n);
 }
 
@@ -70,19 +74,23 @@ static int cmp_str(const void *a, const void *b) {
 }
 
 static void sort_list(SomStrList *l) {
-  if (l->len > 1) qsort(l->items, l->len, sizeof(char *), cmp_str);
+  if (l->len > 1)
+    qsort(l->items, l->len, sizeof(char *), cmp_str);
 }
 
 static int lists_equal(const SomStrList *a, const SomStrList *b) {
-  if (a->len != b->len) return 0;
+  if (a->len != b->len)
+    return 0;
   for (size_t i = 0; i < a->len; i++) {
-    if (strcmp(a->items[i], b->items[i]) != 0) return 0;
+    if (strcmp(a->items[i], b->items[i]) != 0)
+      return 0;
   }
   return 1;
 }
 
 static void push_unique(SomStrList *l, const char *s) {
-  if (!som_strlist_contains(l, s)) som_strlist_push_copy(l, s);
+  if (!som_strlist_contains(l, s))
+    som_strlist_push_copy(l, s);
 }
 
 static int set_has(const SomMap *m, const char *key) {
@@ -93,17 +101,21 @@ static void set_add(SomMap *m, const char *key) { som_map_set(m, key, "1"); }
 
 /* `^[+-]?[0-9]+$`. */
 static int is_int_text(const char *s) {
-  if (*s == '+' || *s == '-') s++;
-  if (*s == '\0') return 0;
+  if (*s == '+' || *s == '-')
+    s++;
+  if (*s == '\0')
+    return 0;
   for (; *s; s++) {
-    if (*s < '0' || *s > '9') return 0;
+    if (*s < '0' || *s > '9')
+      return 0;
   }
   return 1;
 }
 
 /* `^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$`. */
 static int is_float_text(const char *s) {
-  if (*s == '+' || *s == '-') s++;
+  if (*s == '+' || *s == '-')
+    s++;
   size_t digits = 0;
   while (*s >= '0' && *s <= '9') {
     s++;
@@ -116,15 +128,19 @@ static int is_float_text(const char *s) {
       s++;
       frac++;
     }
-    if (digits == 0 && frac == 0) return 0;
+    if (digits == 0 && frac == 0)
+      return 0;
   } else if (digits == 0) {
     return 0;
   }
   if (*s == 'e' || *s == 'E') {
     s++;
-    if (*s == '+' || *s == '-') s++;
-    if (*s < '0' || *s > '9') return 0;
-    while (*s >= '0' && *s <= '9') s++;
+    if (*s == '+' || *s == '-')
+      s++;
+    if (*s < '0' || *s > '9')
+      return 0;
+    while (*s >= '0' && *s <= '9')
+      s++;
   }
   return *s == '\0';
 }
@@ -152,11 +168,13 @@ static int num_try_parse(const char *text, double *out) {
   return ok;
 }
 
-/* ---- the public helpers --------------------------------------------------- */
+/* ---- the public helpers ---------------------------------------------------
+ */
 
 void spec_link_ids(const char *value, SomStrList *out) {
   som_strlist_init(out);
-  if (value == NULL) return;
+  if (value == NULL)
+    return;
   const char *s = value;
   for (;;) {
     const char *comma = strchr(s, ',');
@@ -169,7 +187,8 @@ void spec_link_ids(const char *value, SomStrList *out) {
     } else {
       free(t);
     }
-    if (comma == NULL) break;
+    if (comma == NULL)
+      break;
     s = comma + 1;
   }
 }
@@ -193,7 +212,8 @@ void spec_expand_pattern(const SpecDocument *doc, const char *pattern,
     const char *slash = strchr(s, '/');
     size_t n = slash == NULL ? strlen(s) : (size_t)(slash - s);
     som_strlist_push(&segs, som_strdup_n(s, n));
-    if (slash == NULL) break;
+    if (slash == NULL)
+      break;
     s = slash + 1;
   }
   for (size_t k = 0; k < segs.len; k++) {
@@ -201,8 +221,9 @@ void spec_expand_pattern(const SpecDocument *doc, const char *pattern,
     SomStrList next;
     som_strlist_init(&next);
     for (size_t i = 0; i < paths.len; i++) {
-      char *base = paths.items[i][0] == '\0' ? som_strdup(seg)
-                                             : scat(paths.items[i], "/", seg, NULL);
+      char *base = paths.items[i][0] == '\0'
+                       ? som_strdup(seg)
+                       : scat(paths.items[i], "/", seg, NULL);
       if (ends_with(seg, "-*")) {
         base[strlen(base) - 2] = '\0';
         const SomStrList *items = spec_document_list_items(doc, base);
@@ -226,7 +247,8 @@ void spec_expand_pattern(const SpecDocument *doc, const char *pattern,
 int spec_resolve_place_at(const SpecReflection *refl, const char *place,
                           const char *anchor, SpecPlaceResolution *out) {
   SpecPlace p;
-  if (!spec_place_try_parse(place, &p)) return 0;
+  if (!spec_place_try_parse(place, &p))
+    return 0;
   SpecPlaceError err;
   spec_place_error_init(&err);
   int ok = spec_place_resolve(&p, refl, anchor, out, &err);
@@ -247,12 +269,14 @@ int spec_resolve_link_place(const SpecReflection *refl, const SpecDocument *doc,
     return 1;
   }
   const char *slash = strchr(place, '/');
-  if (slash == NULL) return spec_resolve_place_at(refl, place, root, out);
+  if (slash == NULL)
+    return spec_resolve_place_at(refl, place, root, out);
   char *head_text = som_strdup_n(place, (size_t)(slash - place));
   SpecPlaceResolution head;
   int ok = spec_resolve_place_at(refl, head_text, root, &head);
   free(head_text);
-  if (!ok) return 0;
+  if (!ok)
+    return 0;
   char *scope = strcmp(head.kind, SPEC_PLACE_KIND_LIST) == 0
                     ? scat(head.path, "-*", NULL)
                     : som_strdup(head.path);
@@ -288,11 +312,13 @@ const char *spec_link_field_of(const SpecPlaceResolution *r) {
   if (strcmp(r->kind, SPEC_PLACE_KIND_FORM_FIELD) == 0) {
     return spec_place_resolution_field(r);
   }
-  if (strcmp(r->kind, SPEC_PLACE_KIND_HEADLINE) == 0) return SPEC_HEADLINE_FIELD;
+  if (strcmp(r->kind, SPEC_PLACE_KIND_HEADLINE) == 0)
+    return SPEC_HEADLINE_FIELD;
   return NULL;
 }
 
-/* ---- SpecLinkFix ----------------------------------------------------------- */
+/* ---- SpecLinkFix -----------------------------------------------------------
+ */
 
 void spec_link_fix_free(SpecLinkFix *f) {
   free(f->path);
@@ -344,7 +370,8 @@ char *spec_link_fix_to_json(const SpecLinkFix *f) {
   } else if (strcmp(f->kind, SPEC_LINK_FIX_LIST) == 0) {
     som_buf_puts(&b, ",\"tuples\":[");
     for (size_t i = 0; i < f->tuples_len; i++) {
-      if (i > 0) som_buf_putc(&b, ',');
+      if (i > 0)
+        som_buf_putc(&b, ',');
       char *t = spec_string_pairs_to_json(&f->tuples[i]);
       som_buf_puts(&b, t);
       free(t);
@@ -382,7 +409,8 @@ static void fix_set(SpecLinkValidator *v, int step, const char *path,
   f->value = som_strdup(value);
 }
 
-/* ---- the validator's private state ----------------------------------------- */
+/* ---- the validator's private state -----------------------------------------
+ */
 
 struct SpecLinkValidatorCache {
   SomMap reported; /* code path message -> 1 */
@@ -420,7 +448,8 @@ void spec_link_validator_init(SpecLinkValidator *v, const SpecModel *model,
   v->model = model;
   v->doc = doc;
   v->refl = spec_reflection_make(model);
-  v->cache = (SpecLinkValidatorCache *)calloc(1, sizeof(SpecLinkValidatorCache));
+  v->cache =
+      (SpecLinkValidatorCache *)calloc(1, sizeof(SpecLinkValidatorCache));
   som_map_init(&v->cache->reported);
   som_map_init(&v->cache->pending);
   som_map_init(&v->cache->derived);
@@ -433,7 +462,8 @@ void spec_link_validator_init(SpecLinkValidator *v, const SpecModel *model,
 }
 
 void spec_link_validator_free(SpecLinkValidator *v) {
-  for (size_t i = 0; i < v->fixes.len; i++) spec_link_fix_free(&v->fixes.items[i]);
+  for (size_t i = 0; i < v->fixes.len; i++)
+    spec_link_fix_free(&v->fixes.items[i]);
   free(v->fixes.items);
   spec_validation_errors_free(&v->errors);
   som_map_free(&v->item_ids);
@@ -445,7 +475,8 @@ void spec_link_validator_free(SpecLinkValidator *v) {
     som_map_free(&c->derived);
     som_map_free(&c->items);
     som_strlist_free(&c->form_paths);
-    for (size_t i = 0; i < c->entries_keys.len; i++) som_map_free(&c->entries[i]);
+    for (size_t i = 0; i < c->entries_keys.len; i++)
+      som_map_free(&c->entries[i]);
     free(c->entries);
     som_strlist_free(&c->entries_keys);
     for (size_t i = 0; i < c->aliases_keys.len; i++) {
@@ -488,13 +519,15 @@ static const SomStrList *form_paths(SpecLinkValidator *v) {
   return &v->cache->form_paths;
 }
 
-/* ---- reading values -------------------------------------------------------- */
+/* ---- reading values --------------------------------------------------------
+ */
 
 /* The reviewed reading of a raw value (NULL: absent); a value with pending
  * marks is listed once. Owned. */
 static char *reviewed(SpecLinkValidator *v, const char *raw, const char *path,
                       const char *what) {
-  if (raw == NULL) return som_strdup("");
+  if (raw == NULL)
+    return som_strdup("");
   if (v->read_proposed) {
     char *accepted = spec_apply_inline_marks_text(raw, 1);
     char *out = trim_dup(accepted);
@@ -507,8 +540,10 @@ static char *reviewed(SpecLinkValidator *v, const char *raw, const char *path,
   if (strcmp(accepted, rejected) != 0 && !set_has(&v->cache->pending, key)) {
     set_add(&v->cache->pending, key);
     report(v, SPEC_VALIDATION_CODE_LINK_VALUE_PENDING, path,
-           scat(what, " holds pending change marks; it is read with every mark "
-                      "rejected", NULL));
+           scat(what,
+                " holds pending change marks; it is read with every mark "
+                "rejected",
+                NULL));
   }
   free(key);
   free(accepted);
@@ -526,7 +561,8 @@ char *spec_link_validator_form_value(SpecLinkValidator *v, const char *path,
   char *key = derived_key(path, field);
   const char *d = som_map_get(&v->cache->derived, key);
   free(key);
-  if (d != NULL) return som_strdup(d);
+  if (d != NULL)
+    return som_strdup(d);
   char *what = scat("form field \"", field, "\"", NULL);
   char *out =
       reviewed(v, spec_document_form_field(v->doc, path, field), path, what);
@@ -539,7 +575,8 @@ char *spec_link_validator_content_value(SpecLinkValidator *v,
   char *key = derived_key(path, NULL);
   const char *d = som_map_get(&v->cache->derived, key);
   free(key);
-  if (d != NULL) return som_strdup(d);
+  if (d != NULL)
+    return som_strdup(d);
   return reviewed(v, spec_document_content(v->doc, path), path, "the content");
 }
 
@@ -551,9 +588,11 @@ char *spec_link_validator_headline_value(SpecLinkValidator *v,
 
 static char *compute_item_id(SpecLinkValidator *v, const char *item_path) {
   const char *stored = spec_document_item_section_id(v->doc, item_path);
-  if (stored != NULL) return som_strdup(stored);
+  if (stored != NULL)
+    return som_strdup(stored);
   char *lst = before_last(item_path, '-');
-  if (lst == NULL) lst = som_strdup(item_path);
+  if (lst == NULL)
+    lst = som_strdup(item_path);
   const SomStrList *items = spec_document_list_items(v->doc, lst);
   long long position = 0;
   if (items != NULL) {
@@ -588,7 +627,8 @@ static char *compute_item_id(SpecLinkValidator *v, const char *item_path) {
 
 char *spec_link_validator_item_id(SpecLinkValidator *v, const char *item_path) {
   const char *hit = som_map_get(&v->item_ids, item_path);
-  if (hit != NULL) return som_strdup(hit);
+  if (hit != NULL)
+    return som_strdup(hit);
   char *id = compute_item_id(v, item_path);
   som_map_set(&v->item_ids, item_path, id);
   return id;
@@ -596,7 +636,8 @@ char *spec_link_validator_item_id(SpecLinkValidator *v, const char *item_path) {
 
 int spec_link_validator_is_item(SpecLinkValidator *v, const char *path) {
   const char *hit = som_map_get(&v->cache->items, path);
-  if (hit != NULL) return hit[0] == '1';
+  if (hit != NULL)
+    return hit[0] == '1';
   SpecResolution r;
   int item = 0;
   if (spec_reflection_resolve(&v->refl, path, &r)) {
@@ -644,7 +685,8 @@ static int global(SpecLinkValidator *v, const char *place, const char *root,
 char *spec_link_validator_place_value(SpecLinkValidator *v, const char *place,
                                       const char *anchor) {
   SpecPlaceResolution r;
-  if (!at(v, place, anchor, &r)) return som_strdup("");
+  if (!at(v, place, anchor, &r))
+    return som_strdup("");
   SomStrList paths;
   expand(v, r.path, &paths);
   char *out = paths.len == 1 ? spec_link_validator_value(v, &r, paths.items[0])
@@ -674,9 +716,11 @@ static void own_values(SpecLinkValidator *v, const char *row, const char *field,
 }
 
 static int passes(SpecLinkValidator *v, const char *where, const char *row) {
-  if (!has_text(where)) return 1;
+  if (!has_text(where))
+    return 1;
   SpecPlaceFilter f;
-  if (!spec_place_filter_try_parse(where, &f)) return 1;
+  if (!spec_place_filter_try_parse(where, &f))
+    return 1;
   int ok = 1;
   if (f.field != NULL) {
     SomStrList values;
@@ -693,15 +737,18 @@ static int passes(SpecLinkValidator *v, const char *where, const char *row) {
 static char *nearest_item(SpecLinkValidator *v, const char *path) {
   char *p = som_strdup(path);
   for (;;) {
-    if (spec_link_validator_is_item(v, p)) return p;
+    if (spec_link_validator_is_item(v, p))
+      return p;
     char *parent = before_last(p, '/');
     free(p);
-    if (parent == NULL) return NULL;
+    if (parent == NULL)
+      return NULL;
     p = parent;
   }
 }
 
-/* ---- the document's instances ---------------------------------------------- */
+/* ---- the document's instances ----------------------------------------------
+ */
 
 typedef struct {
   char *path;
@@ -731,11 +778,13 @@ static int populated(SpecLinkValidator *v, const char *seg) {
 }
 
 static const SpecClass *member_class(SpecLinkValidator *v, const SpecField *f) {
-  if (f->type == NULL) return NULL;
+  if (f->type == NULL)
+    return NULL;
   SomBuf b;
   som_buf_init(&b);
   for (const char *c = f->type; *c; c++) {
-    if (*c != '?') som_buf_putc(&b, *c);
+    if (*c != '?')
+      som_buf_putc(&b, *c);
   }
   char *name = som_buf_take(&b);
   const SpecClass *cls = spec_reflection_class_named(&v->refl, name);
@@ -757,11 +806,12 @@ static void walk(SpecLinkValidator *v, const SpecClass *cls, const char *path,
   out->len++;
   for (size_t i = 0; i < cls->fields_len; i++) {
     const SpecField *f = &cls->fields[i];
-    if (spec_annotations_have(&f->annotations, "Reference")) continue;
-    char *member_path =
-        scat(path, "/", spec_reflection_field_segment(f), NULL);
+    if (spec_annotations_have(&f->annotations, "Reference"))
+      continue;
+    char *member_path = scat(path, "/", spec_reflection_field_segment(f), NULL);
     if (strcmp(f->kind, SPEC_FIELD_KIND_LIST) == 0 && f->element_is_complex) {
-      const SpecClass *el = spec_reflection_class_named(&v->refl, f->element_type);
+      const SpecClass *el =
+          spec_reflection_class_named(&v->refl, f->element_type);
       const SomStrList *items =
           el != NULL ? spec_document_list_items(v->doc, member_path) : NULL;
       if (items != NULL) {
@@ -797,7 +847,8 @@ static char *form_path_of(SpecLinkValidator *v, const LinkInstance *i,
   return scat(i->path, "/", spec_reflection_field_segment(f), NULL);
 }
 
-/* ---- @DerivedFrom and derivedFrom: ----------------------------------------- */
+/* ---- @DerivedFrom and derivedFrom: -----------------------------------------
+ */
 
 typedef struct {
   char *path;
@@ -820,8 +871,10 @@ static int same_value(const char *a, const char *b, const FormFieldSpec *spec) {
     SomMap xs, ys;
     som_map_init(&xs);
     som_map_init(&ys);
-    for (size_t i = 0; i < x.len; i++) set_add(&xs, x.items[i]);
-    for (size_t i = 0; i < y.len; i++) set_add(&ys, y.items[i]);
+    for (size_t i = 0; i < x.len; i++)
+      set_add(&xs, x.items[i]);
+    for (size_t i = 0; i < y.len; i++)
+      set_add(&ys, y.items[i]);
     int same = xs.len == ys.len;
     for (size_t i = 0; i < xs.len && same; i++) {
       same = set_has(&ys, xs.entries[i].key);
@@ -836,7 +889,8 @@ static int same_value(const char *a, const char *b, const FormFieldSpec *spec) {
       (strcmp(spec->type, "int") == 0 || strcmp(spec->type, "double") == 0 ||
        strcmp(spec->type, "num") == 0)) {
     double x, y;
-    if (num_try_parse(a, &x) && num_try_parse(b, &y)) return x == y;
+    if (num_try_parse(a, &x) && num_try_parse(b, &y))
+      return x == y;
   }
   char *na = NULL, *nb = NULL;
   for (int k = 0; k < 2; k++) {
@@ -847,9 +901,11 @@ static int same_value(const char *a, const char *b, const FormFieldSpec *spec) {
     for (;;) {
       const char *nl = strchr(line, '\n');
       size_t n = nl == NULL ? strlen(line) : (size_t)(nl - line);
-      while (n > 0 && is_space(line[n - 1])) n--;
+      while (n > 0 && is_space(line[n - 1]))
+        n--;
       som_buf_putn(&buf, line, n);
-      if (nl == NULL) break;
+      if (nl == NULL)
+        break;
       som_buf_putc(&buf, '\n');
       line = nl + 1;
     }
@@ -875,7 +931,8 @@ static int derivation_rows(SpecLinkValidator *v, const SpecDerivation *d,
                            SomStrList *out) {
   som_strlist_init(out);
   SpecPlaceResolution src;
-  if (!global(v, d->source, root, anchor, &src)) return 0;
+  if (!global(v, d->source, root, anchor, &src))
+    return 0;
   int key_by = has_text(d->key) && has_text(d->by);
   char *by_value = key_by ? spec_link_validator_place_value(v, d->by, anchor)
                           : som_strdup("");
@@ -883,12 +940,14 @@ static int derivation_rows(SpecLinkValidator *v, const SpecDerivation *d,
   expand(v, src.path, &rows);
   for (size_t i = 0; i < rows.len; i++) {
     const char *row = rows.items[i];
-    if (!passes(v, d->where, row)) continue;
+    if (!passes(v, d->where, row))
+      continue;
     if (key_by) {
       char *k = spec_link_validator_place_value(v, d->key, row);
       int match = strcmp(k, by_value) == 0;
       free(k);
-      if (!match) continue;
+      if (!match)
+        continue;
     }
     som_strlist_push_copy(out, row);
   }
@@ -907,7 +966,8 @@ static char *take_line(SpecLinkValidator *v, const SomStrList *take,
   for (size_t t = 0; t < take->len; t++) {
     char *val = spec_link_validator_place_value(v, take->items[t], row);
     if (val[0] != '\0') {
-      if (any) som_buf_puts(&b, " \xE2\x80\x94 ");
+      if (any)
+        som_buf_puts(&b, " \xE2\x80\x94 ");
       som_buf_puts(&b, val);
       any = 1;
     }
@@ -925,11 +985,13 @@ static int derive(SpecLinkValidator *v, const SpecDerivation *d,
   *out = NULL;
   if (strcmp(d->kind, "copy") == 0) {
     SpecPlaceResolution src;
-    if (!global(v, d->source, root, anchor, &src)) return 0;
+    if (!global(v, d->source, root, anchor, &src))
+      return 0;
     SomStrList paths;
     expand(v, src.path, &paths);
     int ok = paths.len == 1;
-    if (ok) *out = spec_link_validator_value(v, &src, paths.items[0]);
+    if (ok)
+      *out = spec_link_validator_value(v, &src, paths.items[0]);
     som_strlist_free(&paths);
     spec_place_resolution_free(&src);
     return ok;
@@ -946,12 +1008,13 @@ static int derive(SpecLinkValidator *v, const SpecDerivation *d,
       int any = 0;
       for (size_t r = 0; r < rows.len; r++) {
         for (size_t t = 0; t < d->take.len; t++) {
-          char *val =
-              spec_link_validator_place_value(v, d->take.items[t], rows.items[r]);
+          char *val = spec_link_validator_place_value(v, d->take.items[t],
+                                                      rows.items[r]);
           SomStrList ids;
           spec_link_ids(val, &ids);
           for (size_t k = 0; k < ids.len; k++) {
-            if (any) som_buf_puts(&b, ", ");
+            if (any)
+              som_buf_puts(&b, ", ");
             som_buf_puts(&b, ids.items[k]);
             any = 1;
           }
@@ -964,7 +1027,8 @@ static int derive(SpecLinkValidator *v, const SpecDerivation *d,
       for (size_t r = 0; r < rows.len; r++) {
         char *line = take_line(v, &d->take, rows.items[r]);
         if (line[0] != '\0') {
-          if (any) som_buf_putc(&b, '\n');
+          if (any)
+            som_buf_putc(&b, '\n');
           som_buf_puts(&b, line);
           any = 1;
         }
@@ -1023,7 +1087,8 @@ static char *tuple_key(const SpecDerivation *d, const SpecStringPairs *t) {
   SomBuf b;
   som_buf_init(&b);
   for (size_t k = 0; k < d->map.len; k++) {
-    if (k > 0) som_buf_puts(&b, " | ");
+    if (k > 0)
+      som_buf_puts(&b, " | ");
     const char *val = spec_string_pairs_get(t, d->map.items[k].key);
     som_buf_puts(&b, val != NULL ? val : "null");
   }
@@ -1035,7 +1100,8 @@ static char *show_tuple(const SpecStringPairs *t) {
   SomBuf b;
   som_buf_init(&b);
   for (size_t k = 0; k < t->len; k++) {
-    if (k > 0) som_buf_puts(&b, ", ");
+    if (k > 0)
+      som_buf_puts(&b, ", ");
     som_buf_puts(&b, t->items[k].key);
     som_buf_puts(&b, " = \"");
     som_buf_puts(&b, t->items[k].value);
@@ -1046,9 +1112,9 @@ static char *show_tuple(const SpecStringPairs *t) {
 
 /* Checks a `@DerivedFrom.rows` with `map` on a list: one element per row. */
 static void check_derived_list(SpecLinkValidator *v, const LinkInstance *i,
-                               const char *list_path,
-                               const SpecDerivation *d) {
-  if (strcmp(d->kind, "rows") != 0 || d->map.len == 0) return;
+                               const char *list_path, const SpecDerivation *d) {
+  if (strcmp(d->kind, "rows") != 0 || d->map.len == 0)
+    return;
   const SomStrList *elements_ref = spec_document_list_items(v->doc, list_path);
   SomStrList elements;
   if (elements_ref != NULL) {
@@ -1062,8 +1128,8 @@ static void check_derived_list(SpecLinkValidator *v, const LinkInstance *i,
     som_strlist_free(&elements);
     return; /* the source is not in this document */
   }
-  SpecStringPairs *wanted = (SpecStringPairs *)calloc(
-      rows.len ? rows.len : 1, sizeof(SpecStringPairs));
+  SpecStringPairs *wanted = (SpecStringPairs *)calloc(rows.len ? rows.len : 1,
+                                                      sizeof(SpecStringPairs));
   SomStrList want_keys, have_keys;
   som_strlist_init(&want_keys);
   som_strlist_init(&have_keys);
@@ -1090,7 +1156,8 @@ static void check_derived_list(SpecLinkValidator *v, const LinkInstance *i,
     }
   }
   if (wanted != NULL) {
-    for (size_t r = 0; r < rows.len; r++) spec_string_pairs_free(&wanted[r]);
+    for (size_t r = 0; r < rows.len; r++)
+      spec_string_pairs_free(&wanted[r]);
     free(wanted);
   }
   if (elements.len > 0) {
@@ -1133,14 +1200,16 @@ static void check_derived_list(SpecLinkValidator *v, const LinkInstance *i,
       spec_string_pairs_free(&w);
     }
     for (size_t e = 0; e < elements.len; e++) {
-      if (taken[e]) continue;
+      if (taken[e])
+        continue;
       SpecStringPairs t;
       map_tuple(v, d, elements.items[e], 0, &t);
       /* An item holding none of the mapped values is not derived yet (an
        * item proposed under review reads empty until it is accepted). */
       int all_empty = 1;
       for (size_t k = 0; k < t.len; k++) {
-        if (t.items[k].value[0] != '\0') all_empty = 0;
+        if (t.items[k].value[0] != '\0')
+          all_empty = 0;
       }
       if (all_empty) {
         spec_string_pairs_free(&t);
@@ -1173,7 +1242,8 @@ static void aliases_of(SpecLinkValidator *v, const SomStrList *refers_to,
 static char *row_key(SpecLinkValidator *v, const char *place,
                      const char *probe) {
   SpecPlaceResolution r;
-  if (!at(v, place, probe, &r)) return NULL;
+  if (!at(v, place, probe, &r))
+    return NULL;
   char *out = NULL;
   const char *field = spec_place_resolution_field(&r);
   size_t n = strlen(probe);
@@ -1194,8 +1264,10 @@ static int check_unbacked(SpecLinkValidator *v, const SpecDerivation *d,
                           const FormFieldSpec *spec, const char *path,
                           const char *field, const char *have,
                           const char *want) {
-  if (strcmp(d->kind, "rows") != 0 || spec == NULL || !spec->multiple) return 0;
-  if (spec->refers_to.len == 0) return 0;
+  if (strcmp(d->kind, "rows") != 0 || spec == NULL || !spec->multiple)
+    return 0;
+  if (spec->refers_to.len == 0)
+    return 0;
   /* Ids the field's registry knows: prose or a dangling id is a plain
    * mismatch, which deriving replaces. */
   const SomMap *known, *prefixes;
@@ -1253,7 +1325,8 @@ static int check_unbacked(SpecLinkValidator *v, const SpecDerivation *d,
       const char *id = have_list.items[k];
       int dropped = som_strlist_contains(&unbacked, id) &&
                     !som_strlist_contains(&kept, id);
-      if (!dropped) som_strlist_push_copy(&value_ids, id);
+      if (!dropped)
+        som_strlist_push_copy(&value_ids, id);
     }
     for (size_t k = 0; k < want_list.len; k++) {
       if (!som_strlist_contains(&have_list, want_list.items[k])) {
@@ -1261,7 +1334,8 @@ static int check_unbacked(SpecLinkValidator *v, const SpecDerivation *d,
       }
     }
     char *value = som_strlist_join(&value_ids, ", ");
-    if (!same_value(have, value, spec)) fix_set(v, 2, path, field, value);
+    if (!same_value(have, value, spec))
+      fix_set(v, 2, path, field, value);
     free(value);
     char *what = field == NULL ? som_strdup("the content")
                                : scat("form field \"", field, "\"", NULL);
@@ -1317,11 +1391,14 @@ static int check_unbacked(SpecLinkValidator *v, const SpecDerivation *d,
     const SomStrList *registry = NULL;
     for (size_t t = 0; t < d->take.len; t++) {
       SpecPlaceResolution r;
-      if (!at(v, d->take.items[t], probe, &r)) continue;
+      if (!at(v, d->take.items[t], probe, &r))
+        continue;
       int refers = r.form_field != NULL && r.form_field->refers_to.len > 0;
-      if (refers) registry = &r.form_field->refers_to; /* borrowed: model */
+      if (refers)
+        registry = &r.form_field->refers_to; /* borrowed: model */
       spec_place_resolution_free(&r);
-      if (!refers) continue;
+      if (!refers)
+        continue;
       id_key = row_key(v, d->take.items[t], probe);
       break;
     }
@@ -1338,9 +1415,9 @@ static int check_unbacked(SpecLinkValidator *v, const SpecDerivation *d,
        * would back nothing. */
       int keyed = d->key != NULL && d->by != NULL;
       char *by_key = keyed ? row_key(v, d->key, probe) : NULL;
-      char *by_value =
-          by_key != NULL ? spec_link_validator_place_value(v, d->by, anchor)
-                         : NULL;
+      char *by_value = by_key != NULL
+                           ? spec_link_validator_place_value(v, d->by, anchor)
+                           : NULL;
       int by_ok = !keyed || (by_key != NULL && by_value[0] != '\0');
       if ((!typed || type_key != NULL) && by_ok) {
         const SomMap *row_ids, *row_prefixes;
@@ -1348,7 +1425,8 @@ static int check_unbacked(SpecLinkValidator *v, const SpecDerivation *d,
         for (size_t k = 0; k < unbacked.len; k++) {
           const char *id = unbacked.items[k];
           /* not an id the row's field takes */
-          if (!str_eq(som_map_get(row_ids, id), id)) continue;
+          if (!str_eq(som_map_get(row_ids, id), id))
+            continue;
           SpecStringPairs values;
           spec_string_pairs_init(&values);
           spec_string_pairs_put(&values, id_key, id);
@@ -1398,7 +1476,8 @@ static int check_unbacked(SpecLinkValidator *v, const SpecDerivation *d,
     free(probe);
     free(list);
   }
-  if (have_where) spec_place_filter_free(&where);
+  if (have_where)
+    spec_place_filter_free(&where);
   som_strlist_free(&unbacked);
   return 1;
 }
@@ -1436,7 +1515,8 @@ static void check_derivations(SpecLinkValidator *v, const LinkInstances *inst) {
       }
       for (size_t k = 0; k < f->form_fields_len; k++) {
         const FormFieldSpec *ff = &f->form_fields[k];
-        if (ff->derived_from == NULL) continue;
+        if (ff->derived_from == NULL)
+          continue;
         if (n == cap) {
           cap = cap ? cap * 2 : 8;
           scalar = (LinkScalar *)realloc(scalar, cap * sizeof(LinkScalar));
@@ -1477,7 +1557,8 @@ static void check_derivations(SpecLinkValidator *v, const LinkInstances *inst) {
       }
       free(value);
     }
-    if (!moved) break;
+    if (!moved)
+      break;
   }
   som_map_clear(&v->cache->derived);
   for (size_t k = 0; k < n; k++) {
@@ -1498,7 +1579,8 @@ static void check_derivations(SpecLinkValidator *v, const LinkInstances *inst) {
         continue;
       }
       int same = same_value(have, want, t->spec);
-      if (!same) fix_set(v, 2, t->path, t->field, want);
+      if (!same)
+        fix_set(v, 2, t->path, t->field, want);
       /* An empty value is not derived yet: deriveFields writes it. */
       if (have[0] != '\0' && !same) {
         char *what = t->field == NULL
@@ -1525,7 +1607,8 @@ static void check_derivations(SpecLinkValidator *v, const LinkInstances *inst) {
   free(scalar);
 }
 
-/* ---- @SummaryOf and summaryOf: ---------------------------------------------- */
+/* ---- @SummaryOf and summaryOf: ----------------------------------------------
+ */
 
 typedef struct {
   SomStrList items; /* item paths, in document order */
@@ -1544,7 +1627,8 @@ static void split_segments(const char *path, SomStrList *out) {
     const char *slash = strchr(p, '/');
     size_t n = slash ? (size_t)(slash - p) : strlen(p);
     som_strlist_push(out, som_strdup_n(p, n));
-    if (slash == NULL) break;
+    if (slash == NULL)
+      break;
     p = slash + 1;
   }
 }
@@ -1561,16 +1645,22 @@ static char *bind_to_instance(const char *pattern, const char *anchor) {
   for (size_t k = 0; k < segs.len && k < at_segs.len; k++) {
     const char *seg = segs.items[k];
     const char *a = at_segs.items[k];
-    if (strcmp(seg, a) == 0) continue;
+    if (strcmp(seg, a) == 0)
+      continue;
     size_t len = strlen(seg);
-    if (len < 2 || seg[len - 2] != '-' || seg[len - 1] != '*') break;
+    if (len < 2 || seg[len - 2] != '-' || seg[len - 1] != '*')
+      break;
     size_t stem = len - 1; /* the segment without its trailing `*` */
-    if (strncmp(a, seg, stem) != 0) break;
+    if (strncmp(a, seg, stem) != 0)
+      break;
     const char *rest = a + stem;
-    if (*rest == '\0') break;
+    if (*rest == '\0')
+      break;
     const char *c = rest;
-    while (*c >= '0' && *c <= '9') c++;
-    if (*c != '\0') break;
+    while (*c >= '0' && *c <= '9')
+      c++;
+    if (*c != '\0')
+      break;
     free(segs.items[k]);
     segs.items[k] = som_strdup(a);
   }
@@ -1592,7 +1682,8 @@ static int detail_elements(SpecLinkValidator *v, const SpecSummaryOf *s,
   som_strlist_init(&out->items);
   som_strlist_init(&out->ids);
   SpecPlaceResolution r;
-  if (!global(v, s->detail, root, root, &r)) return 0;
+  if (!global(v, s->detail, root, root, &r))
+    return 0;
   if (strcmp(r.kind, SPEC_PLACE_KIND_LIST) != 0) {
     spec_place_resolution_free(&r);
     return 0;
@@ -1603,9 +1694,11 @@ static int detail_elements(SpecLinkValidator *v, const SpecSummaryOf *s,
   free(bound);
   for (size_t l = 0; l < lists.len; l++) {
     const SomStrList *items = spec_document_list_items(v->doc, lists.items[l]);
-    if (items == NULL) continue;
+    if (items == NULL)
+      continue;
     for (size_t k = 0; k < items->len; k++) {
-      if (som_strlist_contains(&out->items, items->items[k])) continue;
+      if (som_strlist_contains(&out->items, items->items[k]))
+        continue;
       som_strlist_push_copy(&out->items, items->items[k]);
       som_strlist_push(&out->ids,
                        spec_link_validator_item_id(v, items->items[k]));
@@ -1650,21 +1743,26 @@ static void check_repeats(SpecLinkValidator *v, const SpecSummaryOf *s,
       som_strlist_free(&mp);
       som_strlist_free(&tp);
     }
-    if (have_mine) spec_place_resolution_free(&mine);
-    if (have_theirs) spec_place_resolution_free(&theirs);
+    if (have_mine)
+      spec_place_resolution_free(&mine);
+    if (have_theirs)
+      spec_place_resolution_free(&theirs);
   }
 }
 
 static void check_summary(SpecLinkValidator *v, const LinkInstance *i,
                           const SpecField *f) {
-  if (strcmp(f->kind, SPEC_FIELD_KIND_LIST) != 0) return;
+  if (strcmp(f->kind, SPEC_FIELD_KIND_LIST) != 0)
+    return;
   SpecSummaryOf s;
-  if (!spec_annotations_summary_of(&f->annotations, &s)) return;
+  if (!spec_annotations_summary_of(&f->annotations, &s))
+    return;
   LinkDetail detail;
   char *list_path = form_path_of(v, i, f);
   if (has_text(s.document) ||
       !detail_elements(v, &s, i->root, list_path, &detail)) {
-    if (!has_text(s.document)) detail_free(&detail);
+    if (!has_text(s.document))
+      detail_free(&detail);
     free(list_path);
     spec_summary_of_free(&s);
     return;
@@ -1739,8 +1837,10 @@ static void check_summary(SpecLinkValidator *v, const LinkInstance *i,
 static void check_field_summary(SpecLinkValidator *v, const LinkInstance *i,
                                 const char *form, const FormFieldSpec *ff) {
   const SpecSummaryOf *s = ff->summary_of;
-  if (s == NULL || has_text(s->document)) return;
-  if (spec_document_form_field(v->doc, form, ff->name) == NULL) return;
+  if (s == NULL || has_text(s->document))
+    return;
+  if (spec_document_form_field(v->doc, form, ff->name) == NULL)
+    return;
   LinkDetail detail;
   if (!detail_elements(v, s, i->root, form, &detail)) {
     detail_free(&detail);
@@ -1781,7 +1881,8 @@ static void check_field_summary(SpecLinkValidator *v, const LinkInstance *i,
   detail_free(&detail);
 }
 
-/* ---- inverseOf: ------------------------------------------------------------- */
+/* ---- inverseOf: -------------------------------------------------------------
+ */
 
 /* How the registry key `target` (`<X>.@sectionId` or `<X>.<field>`) names the
  * entry at `item` into `*out` (owned); 0 when it does not. */
@@ -1814,7 +1915,8 @@ static char *registry_id(const char *target) {
 
 /* The entries a reference field names, by its `refersTo` registries: id ->
  * item path. Borrowed from the cache. */
-static const SomMap *entries_of(SpecLinkValidator *v, const SomStrList *refers_to) {
+static const SomMap *entries_of(SpecLinkValidator *v,
+                                const SomStrList *refers_to) {
   char *key = som_strlist_join(refers_to, ",");
   SpecLinkValidatorCache *c = v->cache;
   for (size_t i = 0; i < c->entries_keys.len; i++) {
@@ -1830,33 +1932,39 @@ static const SomMap *entries_of(SpecLinkValidator *v, const SomStrList *refers_t
   sort_list(&lists);
   for (size_t l = 0; l < lists.len; l++) {
     const SomStrList *items = spec_document_list_items(v->doc, lists.items[l]);
-    if (items == NULL) continue;
+    if (items == NULL)
+      continue;
     for (size_t k = 0; k < items->len; k++) {
       const char *item = items->items[k];
       SpecResolution r;
-      if (!spec_reflection_resolve(&v->refl, item, &r)) continue;
+      if (!spec_reflection_resolve(&v->refl, item, &r))
+        continue;
       const SpecClass *cls = r.target_class;
       spec_resolution_free(&r);
-      if (cls == NULL) continue;
+      if (cls == NULL)
+        continue;
       const char *id = cls->section_id != NULL ? cls->section_id : "";
       for (size_t t = 0; t < refers_to->len; t++) {
         char *rid = registry_id(refers_to->items[t]);
         int match = strcmp(rid, id) == 0;
         free(rid);
-        if (!match) continue;
+        if (!match)
+          continue;
         char *name = NULL;
         if (!identity(v, item, refers_to->items[t], &name) || name[0] == '\0') {
           free(name);
           continue;
         }
-        if (som_map_get(&out, name) == NULL) som_map_set(&out, name, item);
+        if (som_map_get(&out, name) == NULL)
+          som_map_set(&out, name, item);
         free(name);
       }
     }
   }
   som_strlist_free(&lists);
   som_strlist_push(&c->entries_keys, key);
-  c->entries = (SomMap *)realloc(c->entries, c->entries_keys.len * sizeof(SomMap));
+  c->entries =
+      (SomMap *)realloc(c->entries, c->entries_keys.len * sizeof(SomMap));
   c->entries[c->entries_keys.len - 1] = out;
   return &c->entries[c->entries_keys.len - 1];
 }
@@ -1881,7 +1989,8 @@ static char *owner_of(SpecLinkValidator *v, const char *path,
             som_strlist_contains(&classes, r.target_class->section_id);
       spec_resolution_free(&r);
     }
-    if (hit) break;
+    if (hit)
+      break;
     char *parent = before_last(p, '/');
     free(p);
     p = parent == NULL ? NULL : nearest_item(v, parent);
@@ -1894,7 +2003,8 @@ static char *owner_of(SpecLinkValidator *v, const char *path,
 static int first_identity(SpecLinkValidator *v, const char *owner,
                           const SomStrList *refers_to, char **out) {
   for (size_t t = 0; t < refers_to->len; t++) {
-    if (identity(v, owner, refers_to->items[t], out)) return 1;
+    if (identity(v, owner, refers_to->items[t], out))
+      return 1;
   }
   *out = NULL;
   return 0;
@@ -1907,7 +2017,8 @@ static void own_forms(SpecLinkValidator *v, const char *row, SomStrList *out) {
   size_t n = strlen(row);
   for (size_t i = 0; i < fp->len; i++) {
     const char *p = fp->items[i];
-    if (strncmp(p, row, n) == 0 && p[n] == '/' && strchr(p + n + 1, '/') == NULL) {
+    if (strncmp(p, row, n) == 0 && p[n] == '/' &&
+        strchr(p + n + 1, '/') == NULL) {
       som_strlist_push_copy(out, p);
     }
   }
@@ -1935,7 +2046,8 @@ static void check_symmetric(SpecLinkValidator *v, const char *form,
                             const FormFieldSpec *ff, const SpecInverseOf *inv,
                             const char *value, const SomMap *entries) {
   char *row = nearest_item(v, form);
-  if (row == NULL) return;
+  if (row == NULL)
+    return;
   if (!passes(v, inv->where, row)) {
     free(row);
     return;
@@ -1953,7 +2065,8 @@ static void check_symmetric(SpecLinkValidator *v, const char *form,
   if (has_text(inv->where)) {
     SpecPlaceFilter filt;
     if (spec_place_filter_try_parse(inv->where, &filt)) {
-      if (filt.field != NULL) filter_field = som_strdup(filt.field);
+      if (filt.field != NULL)
+        filter_field = som_strdup(filt.field);
       spec_place_filter_free(&filt);
     }
   }
@@ -1962,7 +2075,8 @@ static void check_symmetric(SpecLinkValidator *v, const char *form,
   if (filter_field != NULL) {
     SomStrList own;
     own_values(v, row, filter_field, &own);
-    for (size_t k = 0; k < own.len; k++) push_unique(&where_values, own.items[k]);
+    for (size_t k = 0; k < own.len; k++)
+      push_unique(&where_values, own.items[k]);
     som_strlist_free(&own);
   }
   /* The same place beneath the named entry, every row of it. */
@@ -1977,12 +2091,14 @@ static void check_symmetric(SpecLinkValidator *v, const char *form,
       size_t n = slash == NULL ? strlen(s) : (size_t)(slash - s);
       char *seg = som_strdup_n(s, n);
       char *g = generalise(seg);
-      if (!first) som_buf_putc(&rb, '/');
+      if (!first)
+        som_buf_putc(&rb, '/');
       som_buf_puts(&rb, g);
       first = 0;
       free(g);
       free(seg);
-      if (slash == NULL) break;
+      if (slash == NULL)
+        break;
       s = slash + 1;
     }
   }
@@ -1992,7 +2108,8 @@ static void check_symmetric(SpecLinkValidator *v, const char *form,
   for (size_t bi = 0; bi < ids.len; bi++) {
     const char *b = ids.items[bi];
     const char *b_path = som_map_get(entries, b);
-    if (b_path == NULL || strcmp(b_path, a) == 0) continue;
+    if (b_path == NULL || strcmp(b_path, a) == 0)
+      continue;
     char *pattern = scat(b_path, rel, NULL);
     SomStrList candidates;
     expand(v, pattern, &candidates);
@@ -2001,7 +2118,8 @@ static void check_symmetric(SpecLinkValidator *v, const char *form,
     for (size_t k = 0; k < candidates.len && !counterpart; k++) {
       const char *p = candidates.items[k];
       char *r = nearest_item(v, p);
-      if (r == NULL) continue;
+      if (r == NULL)
+        continue;
       int ok = passes(v, inv->where, r);
       if (ok && filter_field != NULL) {
         SomStrList own;
@@ -2019,7 +2137,8 @@ static void check_symmetric(SpecLinkValidator *v, const char *form,
       free(r);
     }
     som_strlist_free(&candidates);
-    if (counterpart) continue;
+    if (counterpart)
+      continue;
     const char *star = strstr(rel, "-*");
     if (star != NULL && star > rel) {
       size_t at_star = (size_t)(star - rel);
@@ -2037,7 +2156,8 @@ static void check_symmetric(SpecLinkValidator *v, const char *form,
         own_forms(v, row, &forms);
         for (size_t k = 0; k < forms.len; k++) {
           const char *p = forms.items[k];
-          if (spec_document_form_field(v->doc, p, filter_field) == NULL) continue;
+          if (spec_document_form_field(v->doc, p, filter_field) == NULL)
+            continue;
           char *fk = scat(p + strlen(row) + 1, "#", filter_field, NULL);
           char *fv = spec_link_validator_form_value(v, p, filter_field);
           /* `fix` may move while the value is read (a report pushes no fix,
@@ -2050,8 +2170,8 @@ static void check_symmetric(SpecLinkValidator *v, const char *form,
         som_strlist_free(&forms);
       }
     }
-    char *suffix =
-        has_text(inv->where) ? scat(" (", inv->where, ")", NULL) : som_strdup("");
+    char *suffix = has_text(inv->where) ? scat(" (", inv->where, ")", NULL)
+                                        : som_strdup("");
     report(v, SPEC_VALIDATION_CODE_INVERSE_MISSING, form,
            scat("the row names ", b, ", but ", b, " holds no row naming ", a_id,
                 " back", suffix, NULL));
@@ -2068,7 +2188,8 @@ static void check_symmetric(SpecLinkValidator *v, const char *form,
 
 static void check_inverse(SpecLinkValidator *v, const char *form,
                           const FormFieldSpec *ff) {
-  if (spec_document_form_field(v->doc, form, ff->name) == NULL) return;
+  if (spec_document_form_field(v->doc, form, ff->name) == NULL)
+    return;
   char *value = spec_link_validator_form_value(v, form, ff->name);
   if (value[0] == '\0') {
     free(value);
@@ -2088,7 +2209,8 @@ static void check_inverse(SpecLinkValidator *v, const char *form,
   for (size_t bi = 0; bi < ids.len && !stop; bi++) {
     const char *b = ids.items[bi];
     const char *b_lookup = som_map_get(entries, b);
-    if (b_lookup == NULL) continue; /* a registry this document does not hold */
+    if (b_lookup == NULL)
+      continue; /* a registry this document does not hold */
     char *b_path = som_strdup(b_lookup);
     int resolved = 0, names_back = 0, has_a_id = 0, has_writable = 0;
     char *a_id = som_strdup("");
@@ -2096,7 +2218,8 @@ static void check_inverse(SpecLinkValidator *v, const char *form,
     const char *writable_field = NULL;
     for (size_t e = 0; e < inv->fields.len; e++) {
       SpecPlaceResolution r;
-      if (!at(v, inv->fields.items[e], b_path, &r)) continue;
+      if (!at(v, inv->fields.items[e], b_path, &r))
+        continue;
       if (r.form_field == NULL) {
         spec_place_resolution_free(&r);
         continue;
@@ -2114,7 +2237,8 @@ static void check_inverse(SpecLinkValidator *v, const char *form,
       }
       free(a_id);
       has_a_id = first_identity(v, owner, &r.form_field->refers_to, &a_id);
-      if (a_id == NULL) a_id = som_strdup("");
+      if (a_id == NULL)
+        a_id = som_strdup("");
       free(owner);
       if (!has_a_id) {
         spec_place_resolution_free(&r);
@@ -2143,9 +2267,10 @@ static void check_inverse(SpecLinkValidator *v, const char *form,
         has_writable = 1;
       }
       for (size_t k = 0; k < ends.len; k++) {
-        char *val =
-            spec_link_validator_form_value(v, ends.items[k], spec_place_resolution_field(&r));
-        if (ids_contain(val, a_id)) names_back = 1;
+        char *val = spec_link_validator_form_value(
+            v, ends.items[k], spec_place_resolution_field(&r));
+        if (ids_contain(val, a_id))
+          names_back = 1;
         free(val);
       }
       som_strlist_free(&ends);
@@ -2153,8 +2278,7 @@ static void check_inverse(SpecLinkValidator *v, const char *form,
     }
     if (!stop) {
       if (resolved && !names_back && has_writable && has_a_id) {
-        SpecLinkFix *fix =
-            fix_push(v, 1, SPEC_LINK_FIX_APPEND, writable_path);
+        SpecLinkFix *fix = fix_push(v, 1, SPEC_LINK_FIX_APPEND, writable_path);
         fix->field = som_strdup(writable_field);
         fix->value = som_strdup(a_id);
       }
@@ -2173,7 +2297,8 @@ static void check_inverse(SpecLinkValidator *v, const char *form,
   som_strlist_free(&ids);
 }
 
-/* ---- @ExtractsLinks and the link rows -------------------------------------- */
+/* ---- @ExtractsLinks and the link rows --------------------------------------
+ */
 
 static int is_alnum(char c) {
   return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
@@ -2197,9 +2322,11 @@ static void tokens_of(const char *text, SomStrList *out) {
       continue;
     }
     const char *start = s;
-    while (is_alnum(*s) || *s == '-') s++;
+    while (is_alnum(*s) || *s == '-')
+      s++;
     const char *end = s;
-    while (end > start && end[-1] == '-') end--;
+    while (end > start && end[-1] == '-')
+      end--;
     som_strlist_push(out, som_strdup_n(start, (size_t)(end - start)));
     s = end;
   }
@@ -2211,16 +2338,23 @@ static void tokens_of(const char *text, SomStrList *out) {
  * with none. */
 static char *headline_number(const char *headline) {
   const char *s = headline;
-  while (is_space(*s)) s++;
-  if (!is_letter(*s)) return NULL;
+  while (is_space(*s))
+    s++;
+  if (!is_letter(*s))
+    return NULL;
   const char *start = s;
   s++;
-  while (is_alnum(*s)) s++;
-  if (*s != '-') return NULL;
+  while (is_alnum(*s))
+    s++;
+  if (*s != '-')
+    return NULL;
   s++;
-  if (!is_digit(*s)) return NULL;
-  while (is_digit(*s)) s++;
-  if (*s != '\0' && !is_space(*s)) return NULL;
+  if (!is_digit(*s))
+    return NULL;
+  while (is_digit(*s))
+    s++;
+  if (*s != '\0' && !is_space(*s))
+    return NULL;
   return som_strdup_n(start, (size_t)(s - start));
 }
 
@@ -2247,9 +2381,10 @@ static void aliases_of(SpecLinkValidator *v, const SomStrList *refers_to,
   SomMap out_ids, out_prefixes, by_number, shared;
   som_map_init(&out_ids);
   som_map_init(&out_prefixes);
-  som_map_init(&by_number); /* number -> the id of the first entry carrying it */
-  som_map_init(&shared);    /* numbers two entries carry */
-  SomStrList numbers;       /* in order of first appearance */
+  som_map_init(
+      &by_number);       /* number -> the id of the first entry carrying it */
+  som_map_init(&shared); /* numbers two entries carry */
+  SomStrList numbers;    /* in order of first appearance */
   som_strlist_init(&numbers);
   for (size_t i = 0; i < entries->len; i++) {
     som_map_set(&out_ids, entries->entries[i].key, entries->entries[i].key);
@@ -2260,7 +2395,8 @@ static void aliases_of(SpecLinkValidator *v, const SomStrList *refers_to,
         spec_link_validator_headline_value(v, entries->entries[i].val);
     char *number = headline_number(headline);
     free(headline);
-    if (number == NULL) continue;
+    if (number == NULL)
+      continue;
     const char *owner = som_map_get(&by_number, number);
     if (owner == NULL) {
       som_map_set(&by_number, number, id);
@@ -2303,7 +2439,8 @@ static void ids_in(const char *text, const SomMap *aliases, SomStrList *out) {
   tokens_of(text, &words);
   for (size_t k = 0; k < words.len; k++) {
     const char *id = som_map_get(aliases, words.items[k]);
-    if (id != NULL) push_unique(out, id);
+    if (id != NULL)
+      push_unique(out, id);
   }
   som_strlist_free(&words);
 }
@@ -2314,21 +2451,27 @@ static void ids_in(const char *text, const SomMap *aliases, SomStrList *out) {
 static void unknown_numbers_in(const char *text, const SomMap *ids,
                                const SomMap *prefixes, SomStrList *out) {
   som_strlist_init(out);
-  if (prefixes->len == 0) return;
+  if (prefixes->len == 0)
+    return;
   SomStrList words;
   tokens_of(text, &words);
   for (size_t k = 0; k < words.len; k++) {
     const char *word = words.items[k];
     const char *dash = strrchr(word, '-');
-    if (dash == NULL || dash == word || som_map_get(ids, word) != NULL) continue;
+    if (dash == NULL || dash == word || som_map_get(ids, word) != NULL)
+      continue;
     char *prefix = som_strdup_n(word, (size_t)(dash - word));
     int known = set_has(prefixes, prefix);
     free(prefix);
-    if (!known) continue;
+    if (!known)
+      continue;
     const char *d = dash + 1;
-    if (*d == '\0') continue;
-    while (is_digit(*d)) d++;
-    if (*d != '\0') continue;
+    if (*d == '\0')
+      continue;
+    while (is_digit(*d))
+      d++;
+    if (*d != '\0')
+      continue;
     push_unique(out, word);
   }
   som_strlist_free(&words);
@@ -2337,21 +2480,26 @@ static void unknown_numbers_in(const char *text, const SomMap *ids,
 static const FormFieldSpec *ref_spec_from_model(SpecLinkValidator *v,
                                                 const SpecField *lst,
                                                 const char *ref) {
-  const SpecClass *el = spec_reflection_class_named(&v->refl, lst->element_type);
-  if (el == NULL) return NULL;
+  const SpecClass *el =
+      spec_reflection_class_named(&v->refl, lst->element_type);
+  if (el == NULL)
+    return NULL;
   const char *dot = strchr(ref, '.');
-  if (dot == NULL) return NULL;
+  if (dot == NULL)
+    return NULL;
   size_t id_len = (size_t)(dot - ref);
   const char *name = dot + 1;
   for (size_t i = 0; i < el->fields_len; i++) {
     const SpecField *f = &el->fields[i];
-    const char *fid = strcmp(f->name, "content") == 0 ? el->section_id
-                                                      : f->section_id;
-    if (fid == NULL || strlen(fid) != id_len || strncmp(fid, ref, id_len) != 0) {
+    const char *fid =
+        strcmp(f->name, "content") == 0 ? el->section_id : f->section_id;
+    if (fid == NULL || strlen(fid) != id_len ||
+        strncmp(fid, ref, id_len) != 0) {
       continue;
     }
     for (size_t k = 0; k < f->form_fields_len; k++) {
-      if (strcmp(f->form_fields[k].name, name) == 0) return &f->form_fields[k];
+      if (strcmp(f->form_fields[k].name, name) == 0)
+        return &f->form_fields[k];
     }
   }
   return NULL;
@@ -2364,10 +2512,12 @@ static char *scoped_place(const char *place) {
 
 static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
                            const SpecField *f) {
-  if (strcmp(f->kind, SPEC_FIELD_KIND_LIST) != 0) return;
+  if (strcmp(f->kind, SPEC_FIELD_KIND_LIST) != 0)
+    return;
   SpecExtractsLinksList all;
   spec_annotations_extracts_links(&f->annotations, &all);
-  if (all.len == 0) return;
+  if (all.len == 0)
+    return;
   char *list_path = form_path_of(v, i, f);
   const SomStrList *rows_ref = spec_document_list_items(v->doc, list_path);
   SomStrList rows;
@@ -2384,7 +2534,8 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
    * a row leaves) is removed. */
   for (size_t r = 0; r < rows.len; r++) {
     if (!spec_link_validator_holds_value(v, rows.items[r])) {
-      SpecLinkFix *fix = fix_push(v, 1, SPEC_LINK_FIX_REMOVE_ROW, rows.items[r]);
+      SpecLinkFix *fix =
+          fix_push(v, 1, SPEC_LINK_FIX_REMOVE_ROW, rows.items[r]);
       fix->empty = 1;
     }
   }
@@ -2398,8 +2549,8 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
     }
   }
   sort_list(&set_keys);
-  SomStrList *named = (SomStrList *)calloc(rows.len ? rows.len : 1,
-                                           sizeof(SomStrList));
+  SomStrList *named =
+      (SomStrList *)calloc(rows.len ? rows.len : 1, sizeof(SomStrList));
   SomMap seen; /* id // type -> first row */
   som_map_init(&seen);
   SomMap rowed;
@@ -2409,14 +2560,16 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
     som_strlist_init(&named[r]);
     for (size_t e = 0; e < all.len; e++) {
       SpecPlaceResolution ref;
-      if (!at(v, all.items[e].ref, row, &ref)) continue;
+      if (!at(v, all.items[e].ref, row, &ref))
+        continue;
       SomStrList paths;
       expand(v, ref.path, &paths);
       for (size_t p = 0; p < paths.len; p++) {
         char *val = spec_link_validator_value(v, &ref, paths.items[p]);
         SomStrList ids;
         spec_link_ids(val, &ids);
-        for (size_t k = 0; k < ids.len; k++) push_unique(&named[r], ids.items[k]);
+        for (size_t k = 0; k < ids.len; k++)
+          push_unique(&named[r], ids.items[k]);
         som_strlist_free(&ids);
         free(val);
       }
@@ -2426,7 +2579,8 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
     SomBuf tb;
     som_buf_init(&tb);
     for (size_t k = 0; k < set_keys.len; k++) {
-      if (k > 0) som_buf_puts(&tb, " | ");
+      if (k > 0)
+        som_buf_puts(&tb, " | ");
       char *val = spec_link_validator_place_value(v, set_keys.items[k], row);
       som_buf_puts(&tb, val);
       free(val);
@@ -2462,7 +2616,8 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
         spec_place_resolution_free(&r);
       }
     }
-    if (ref_spec == NULL) continue;
+    if (ref_spec == NULL)
+      continue;
     const SomMap *alias_ids;
     const SomMap *prefixes;
     aliases_of(v, &ref_spec->refers_to, &alias_ids, &prefixes);
@@ -2479,7 +2634,8 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
           SomStrList ids;
           ids_in(val, alias_ids, &ids);
           for (size_t m = 0; m < ids.len; m++) {
-            if (own != NULL && strcmp(ids.items[m], own) == 0) continue;
+            if (own != NULL && strcmp(ids.items[m], own) == 0)
+              continue;
             push_unique(&found, ids.items[m]);
           }
           som_strlist_free(&ids);
@@ -2505,7 +2661,8 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
     }
     for (size_t k = 0; k < found.len; k++) {
       const char *id = found.items[k];
-      if (set_has(&rowed, id)) continue;
+      if (set_has(&rowed, id))
+        continue;
       if (strcmp(x->mode, "generate") == 0) {
         SpecLinkFix *fix = fix_push(v, 1, SPEC_LINK_FIX_ADD_ROW, list_path);
         size_t fix_index = v->fixes.len - 1;
@@ -2515,22 +2672,24 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
           const char *wkey = w == 0 ? x->ref : x->set.items[w - 1].key;
           const char *wvalue = w == 0 ? id : x->set.items[w - 1].value;
           SpecPlaceResolution r;
-          if (!at(v, wkey, item0, &r)) continue;
+          if (!at(v, wkey, item0, &r))
+            continue;
           if (r.form_field != NULL && strlen(r.path) > strlen(item0)) {
             char *k2 = scat(r.path + strlen(item0) + 1, "#",
                             spec_place_resolution_field(&r), NULL);
-            spec_string_pairs_put(&v->fixes.items[fix_index].values, k2, wvalue);
+            spec_string_pairs_put(&v->fixes.items[fix_index].values, k2,
+                                  wvalue);
             free(k2);
           }
           spec_place_resolution_free(&r);
         }
       }
       char *from = som_strlist_join(&x->from, " / ");
-      report(v, SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING, list_path,
-             scat(id, " is named in ", from, " but has no row",
-                  strcmp(x->mode, "warn") == 0 ? " (warn: the agent adds it)"
-                                               : "",
-                  NULL));
+      report(
+          v, SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING, list_path,
+          scat(id, " is named in ", from, " but has no row",
+               strcmp(x->mode, "warn") == 0 ? " (warn: the agent adds it)" : "",
+               NULL));
       free(from);
     }
     som_strlist_free(&found);
@@ -2540,7 +2699,8 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
   /* A generated row: every `set` value of a generate-mode use matches. */
   for (size_t e = 0; e < all.len; e++) {
     const SpecExtractsLinks *x = &all.items[e];
-    if (strcmp(x->mode, "generate") != 0) continue;
+    if (strcmp(x->mode, "generate") != 0)
+      continue;
     SomMap mine;
     som_map_init(&mine);
     for (size_t pl = 0; pl < x->from.len; pl++) {
@@ -2566,7 +2726,8 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
           char *val = spec_link_validator_value(v, &r, paths.items[k]);
           SomStrList ids;
           ids_in(val, alias_ids, &ids);
-          for (size_t m = 0; m < ids.len; m++) set_add(&mine, ids.items[m]);
+          for (size_t m = 0; m < ids.len; m++)
+            set_add(&mine, ids.items[m]);
           som_strlist_free(&ids);
           free(val);
         }
@@ -2584,11 +2745,14 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
         generated = strcmp(val, x->set.items[s].value) == 0;
         free(val);
       }
-      if (!generated) continue;
+      if (!generated)
+        continue;
       for (size_t k = 0; k < named[r].len; k++) {
         const char *id = named[r].items[k];
-        if (set_has(&mine, id)) continue;
-        SpecLinkFix *fix = fix_push(v, 1, SPEC_LINK_FIX_REMOVE_ROW, rows.items[r]);
+        if (set_has(&mine, id))
+          continue;
+        SpecLinkFix *fix =
+            fix_push(v, 1, SPEC_LINK_FIX_REMOVE_ROW, rows.items[r]);
         fix->empty = 0;
         char *from = som_strlist_join(&x->from, " / ");
         report(v, SPEC_VALIDATION_CODE_EXTRACTED_LINK_STALE, rows.items[r],
@@ -2600,7 +2764,8 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
     som_map_free(&mine);
   }
 
-  for (size_t r = 0; r < rows.len; r++) som_strlist_free(&named[r]);
+  for (size_t r = 0; r < rows.len; r++)
+    som_strlist_free(&named[r]);
   free(named);
   som_map_free(&seen);
   som_map_free(&rowed);
@@ -2611,7 +2776,8 @@ static void check_extracts(SpecLinkValidator *v, const LinkInstance *i,
   spec_extracts_links_list_free(&all);
 }
 
-/* ---- @SameAs ---------------------------------------------------------------- */
+/* ---- @SameAs ----------------------------------------------------------------
+ */
 
 /* Every value beneath a subtree root: key -> value and key -> path. */
 typedef struct {
@@ -2628,9 +2794,11 @@ static void subtree_free(Subtree *t) {
  * so two subtrees compare element by element. Owned. */
 static char *subtree_key(SpecLinkValidator *v, const char *root,
                          const char *path) {
-  if (strcmp(path, root) == 0) return som_strdup("");
+  if (strcmp(path, root) == 0)
+    return som_strdup("");
   const char *rel = path + strlen(root) + 1;
-  if (*rel == '\0') return som_strdup("");
+  if (*rel == '\0')
+    return som_strdup("");
   SomBuf b;
   som_buf_init(&b);
   char *at_path = som_strdup(root);
@@ -2643,7 +2811,8 @@ static char *subtree_key(SpecLinkValidator *v, const char *root,
     char *next = scat(at_path, "/", seg, NULL);
     free(at_path);
     at_path = next;
-    if (!first) som_buf_putc(&b, '/');
+    if (!first)
+      som_buf_putc(&b, '/');
     first = 0;
     if (spec_link_validator_is_item(v, at_path)) {
       char *base = before_last(seg, '-');
@@ -2658,7 +2827,8 @@ static char *subtree_key(SpecLinkValidator *v, const char *root,
       som_buf_puts(&b, seg);
     }
     free(seg);
-    if (slash == NULL) break;
+    if (slash == NULL)
+      break;
     s = slash + 1;
   }
   free(at_path);
@@ -2686,7 +2856,8 @@ static void subtree_of(SpecLinkValidator *v, const char *root, Subtree *out) {
   sort_list(&paths);
   for (size_t i = 0; i < paths.len; i++) {
     const char *p = paths.items[i];
-    if (!under_path(p, root)) continue;
+    if (!under_path(p, root))
+      continue;
     char *k = subtree_key(v, root, p);
     char *key = scat("c:", k, NULL);
     free(k);
@@ -2697,7 +2868,8 @@ static void subtree_of(SpecLinkValidator *v, const char *root, Subtree *out) {
   sort_list(&paths);
   for (size_t i = 0; i < paths.len; i++) {
     const char *p = paths.items[i];
-    if (!under_path(p, root)) continue;
+    if (!under_path(p, root))
+      continue;
     SomStrList names;
     spec_document_form_field_names(v->doc, p, &names);
     sort_list(&names);
@@ -2715,7 +2887,8 @@ static void subtree_of(SpecLinkValidator *v, const char *root, Subtree *out) {
   sort_list(&paths);
   for (size_t i = 0; i < paths.len; i++) {
     const char *p = paths.items[i];
-    if (!under_path(p, root)) continue;
+    if (!under_path(p, root))
+      continue;
     char *k = subtree_key(v, root, p);
     char *key = scat("h:", k, NULL);
     free(k);
@@ -2726,9 +2899,11 @@ static void subtree_of(SpecLinkValidator *v, const char *root, Subtree *out) {
   sort_list(&paths);
   for (size_t i = 0; i < paths.len; i++) {
     const char *lst = paths.items[i];
-    if (!under_path(lst, root)) continue;
+    if (!under_path(lst, root))
+      continue;
     const SomStrList *items = spec_document_list_items(v->doc, lst);
-    if (items == NULL) continue;
+    if (items == NULL)
+      continue;
     for (size_t k = 0; k < items->len; k++) {
       const char *item = items->items[k];
       char *kk = subtree_key(v, root, item);
@@ -2757,7 +2932,8 @@ static int compare_subtrees(SpecLinkValidator *v, const char *copy_path,
   subtree_of(v, holder, &theirs);
   SomMap keys;
   som_map_init(&keys);
-  for (size_t i = 0; i < mine.values.len; i++) set_add(&keys, mine.values.entries[i].key);
+  for (size_t i = 0; i < mine.values.len; i++)
+    set_add(&keys, mine.values.entries[i].key);
   for (size_t i = 0; i < theirs.values.len; i++) {
     set_add(&keys, theirs.values.entries[i].key);
   }
@@ -2779,7 +2955,8 @@ static int compare_subtrees(SpecLinkValidator *v, const char *copy_path,
     const char *a = som_map_get(&mine.values, k);
     const char *b = som_map_get(&theirs.values, k);
     int has_a = a != NULL, has_b = b != NULL;
-    if (has_a == has_b && str_eq(a, b)) continue;
+    if (has_a == has_b && str_eq(a, b))
+      continue;
     int beneath = 0;
     if (!starts_with(k, "i:")) {
       const char *hash = strchr(k + 2, '#');
@@ -2788,12 +2965,13 @@ static int compare_subtrees(SpecLinkValidator *v, const char *copy_path,
       for (size_t o = 0; o < one_sided.len && !beneath; o++) {
         const char *os = one_sided.items[o];
         size_t n = strlen(os);
-        beneath = strcmp(rel, os) == 0 ||
-                  (strncmp(rel, os, n) == 0 && rel[n] == '/');
+        beneath =
+            strcmp(rel, os) == 0 || (strncmp(rel, os, n) == 0 && rel[n] == '/');
       }
       free(rel);
     }
-    if (beneath) continue;
+    if (beneath)
+      continue;
     differs = 1;
     char *what;
     if (starts_with(k, "i:")) {
@@ -2830,12 +3008,14 @@ void spec_link_validator_same_as_pairs(SpecLinkValidator *v, SomStrList *copies,
   som_strlist_init(holders);
   for (size_t r = 0; r < v->model->roots_len; r++) {
     const SpecRoot *root = &v->model->roots[r];
-    if (!populated(v, spec_reflection_root_segment(root))) continue;
+    if (!populated(v, spec_reflection_root_segment(root)))
+      continue;
     SpecSameAsBindingList bindings;
     spec_same_as_bindings(&v->refl, root->type, &bindings);
     for (size_t i = 0; i < bindings.len; i++) {
       const SpecSameAsBinding *b = &bindings.items[i];
-      if (b->holder_path == NULL) continue;
+      if (b->holder_path == NULL)
+        continue;
       SomStrList c, h;
       expand(v, b->copy_path, &c);
       expand(v, b->holder_path, &h);
@@ -2857,7 +3037,8 @@ static void check_same_as(SpecLinkValidator *v, const char *root_type) {
   spec_same_as_bindings(&v->refl, root_type, &bindings);
   for (size_t i = 0; i < bindings.len; i++) {
     const SpecSameAsBinding *b = &bindings.items[i];
-    if (b->holder_path == NULL) continue;
+    if (b->holder_path == NULL)
+      continue;
     SomStrList copies, holders;
     expand(v, b->copy_path, &copies);
     expand(v, b->holder_path, &holders);
@@ -2876,7 +3057,8 @@ static void check_same_as(SpecLinkValidator *v, const char *root_type) {
   spec_same_as_binding_list_free(&bindings);
 }
 
-/* ---- holds a value ----------------------------------------------------------- */
+/* ---- holds a value
+ * ----------------------------------------------------------- */
 
 static void mark_up(SomMap *valued, const char *p, int self) {
   char *cur = self ? som_strdup(p) : before_last(p, '/');
@@ -2897,7 +3079,8 @@ int spec_link_validator_holds_value(SpecLinkValidator *v, const char *path) {
     spec_document_content_paths(doc, &paths);
     for (size_t i = 0; i < paths.len; i++) {
       char *t = trim_dup(spec_document_content(doc, paths.items[i]));
-      if (t[0] != '\0') mark_up(&c->valued, paths.items[i], 1);
+      if (t[0] != '\0')
+        mark_up(&c->valued, paths.items[i], 1);
       free(t);
     }
     som_strlist_free(&paths);
@@ -2921,7 +3104,8 @@ int spec_link_validator_holds_value(SpecLinkValidator *v, const char *path) {
     spec_document_headline_paths(doc, &paths);
     for (size_t i = 0; i < paths.len; i++) {
       const char *h = spec_document_headline(doc, paths.items[i]);
-      if (h != NULL && h[0] != '\0') mark_up(&c->valued, paths.items[i], 0);
+      if (h != NULL && h[0] != '\0')
+        mark_up(&c->valued, paths.items[i], 0);
     }
     som_strlist_free(&paths);
     spec_document_list_paths(doc, &paths);
@@ -2936,7 +3120,8 @@ int spec_link_validator_holds_value(SpecLinkValidator *v, const char *path) {
   return set_has(&c->valued, path);
 }
 
-/* ---- running ------------------------------------------------------------------ */
+/* ---- running
+ * ------------------------------------------------------------------ */
 
 void spec_link_validator_run(SpecLinkValidator *v) {
   LinkInstances inst;
@@ -2944,9 +3129,11 @@ void spec_link_validator_run(SpecLinkValidator *v) {
   for (size_t r = 0; r < v->model->roots_len; r++) {
     const SpecRoot *root = &v->model->roots[r];
     const char *seg = spec_reflection_root_segment(root);
-    if (!populated(v, seg)) continue;
+    if (!populated(v, seg))
+      continue;
     const SpecClass *cls = spec_reflection_class_named(&v->refl, root->type);
-    if (cls == NULL) continue;
+    if (cls == NULL)
+      continue;
     SomStrList on_path;
     som_strlist_init(&on_path);
     walk(v, cls, seg, seg, &inst, &on_path);
@@ -2962,8 +3149,10 @@ void spec_link_validator_run(SpecLinkValidator *v) {
       for (size_t k = 0; k < f->form_fields_len; k++) {
         const FormFieldSpec *ff = &f->form_fields[k];
         char *form = form_path_of(v, i, f);
-        if (ff->inverse_of != NULL) check_inverse(v, form, ff);
-        if (ff->summary_of != NULL) check_field_summary(v, i, form, ff);
+        if (ff->inverse_of != NULL)
+          check_inverse(v, form, ff);
+        if (ff->summary_of != NULL)
+          check_field_summary(v, i, form, ff);
         free(form);
       }
     }
@@ -2974,7 +3163,8 @@ void spec_link_validator_run(SpecLinkValidator *v) {
       check_same_as(v, root->type);
     }
   }
-  for (size_t ii = 0; ii < inst.len; ii++) free(inst.items[ii].path);
+  for (size_t ii = 0; ii < inst.len; ii++)
+    free(inst.items[ii].path);
   free(inst.items);
 }
 
@@ -2998,9 +3188,11 @@ void spec_validate_links(const SpecModel *model, const SpecDocument *doc,
       if (c == 0) {
         int pi = spec_validation_code_index(prev->code);
         int mi = spec_validation_code_index(moving.code);
-        c = pi != mi ? (pi > mi ? 1 : -1) : strcmp(prev->message, moving.message);
+        c = pi != mi ? (pi > mi ? 1 : -1)
+                     : strcmp(prev->message, moving.message);
       }
-      if (c <= 0) break;
+      if (c <= 0)
+        break;
       out->items[j] = out->items[j - 1];
       j--;
     }

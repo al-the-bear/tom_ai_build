@@ -18,7 +18,8 @@
 static int g_failures = 0;
 
 static void check(const char *name, int cond, const char *detail) {
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   fprintf(stderr, "FAIL %s%s%s\n", name, detail != NULL ? ": " : "",
           detail != NULL ? detail : "");
@@ -39,16 +40,235 @@ typedef struct {
 } Case;
 
 static const Case kCases[] = {
-  {"Die Gr\xc3""\xb6""\xc3""\x9f""e ist hoch (-> C2.1).", "drop", "trace", "hoch", "stark gestiegen \xf0""\x9f""\x98""\x80""", "Die Gr\xc3""\xb6""\xc3""\x9f""e ist stark gestiegen \xf0""\x9f""\x98""\x80"" (-> C2.1).", 1, 32, " (-> C2.1)", NULL, {NULL}, 0},
-  {"Ein \xf0""\x9f""\x98""\x80"" [schnelles braunes]{.aside} Tier l\xc3""\xa4""uft.", "unmark", "aside", "braunes Tier", "Wesen", NULL, 0, -1, NULL, "crossesBoundary", {"CONFLICT (document) \xe2""\x80""\x94"" an edit crosses the boundary of an unmarked element", "  O: \xc2""\xab""Ein \xf0""\x9f""\x98""\x80"" [schnelles braunes]{.aside} Tier l\xc3""\xa4""uft.\xc2""\xbb""", "  B: \xc2""\xab""Ein \xf0""\x9f""\x98""\x80"" schnelles braunes Tier l\xc3""\xa4""uft.\xc2""\xbb""", "  E: \xc2""\xab""Ein \xf0""\x9f""\x98""\x80"" schnelles Wesen l\xc3""\xa4""uft.\xc2""\xbb""", "  piece: \xc2""\xab""]{.aside}\xc2""\xbb"""}, 5},
-  {"\xc3""\x84"" Wort{>>Bemerkung \xc3""\xbc""ber \xc3""\x96""l<<} hier.", "drop", "comments", "Wort", "Begriff", "\xc3""\x84"" Begriff{>>Bemerkung \xc3""\xbc""ber \xc3""\x96""l<<} hier.", 2, -1, NULL, NULL, {NULL}, 0},
-  {"Gr\xc3""\xb6""\xc3""\x9f""e [weil \xf0""\x9f""\x98""\x80"" so]{.aside} gilt.\n\nZweiter Absatz.", "drop", "aside", "gilt", "bleibt", "Gr\xc3""\xb6""\xc3""\x9f""e [weil \xf0""\x9f""\x98""\x80"" so]{.aside} bleibt.\n\nZweiter Absatz.", 1, -1, NULL, NULL, {NULL}, 0},
-  {"Ein \xc3""\xa4""\xc3""\xb6""\xc3""\xbc""\xc3""\xa4""\xc3""\xb6""\xc3""\xbc""\xc3""\xa4""\xc3""\xb6""\xc3""\xbc""\xc3""\xa4""\xc3""\xb6""\xc3""\xbc""\xc3""\xa4""\xc3""\xb6""\xc3""\xbc""\xc3""\xa4""\xc3""\xb6""\xc3""\xbc"" langer Satz mit [schnelles braunes]{.aside} Tier und noch viel mehr Text danach \xc3""\xa4""\xc3""\xb6""\xc3""\xbc"".", "unmark", "aside", "braunes Tier", "Wesen", NULL, 0, -1, NULL, "crossesBoundary", {"CONFLICT (document) \xe2""\x80""\x94"" an edit crosses the boundary of an unmarked element", "  O: \xc2""\xab""er Satz mit [schnelles braunes]{.aside} Tier und noch viel m\xc2""\xbb""", "  B: \xc2""\xab""ger Satz mit schnelles braunes Tier und noch viel mehr Text \xc2""\xbb""", "  E: \xc2""\xab""\xc3""\xa4""\xc3""\xb6""\xc3""\xbc"" langer Satz mit schnelles Wesen und noch viel mehr Text \xc2""\xbb""", "  piece: \xc2""\xab""]{.aside}\xc2""\xbb"""}, 5},
+    {"Die Gr\xc3"
+     "\xb6"
+     "\xc3"
+     "\x9f"
+     "e ist hoch (-> C2.1).",
+     "drop",
+     "trace",
+     "hoch",
+     "stark gestiegen \xf0"
+     "\x9f"
+     "\x98"
+     "\x80"
+     "",
+     "Die Gr\xc3"
+     "\xb6"
+     "\xc3"
+     "\x9f"
+     "e ist stark gestiegen \xf0"
+     "\x9f"
+     "\x98"
+     "\x80"
+     " (-> C2.1).",
+     1,
+     32,
+     " (-> C2.1)",
+     NULL,
+     {NULL},
+     0},
+    {"Ein \xf0"
+     "\x9f"
+     "\x98"
+     "\x80"
+     " [schnelles braunes]{.aside} Tier l\xc3"
+     "\xa4"
+     "uft.",
+     "unmark",
+     "aside",
+     "braunes Tier",
+     "Wesen",
+     NULL,
+     0,
+     -1,
+     NULL,
+     "crossesBoundary",
+     {"CONFLICT (document) \xe2"
+      "\x80"
+      "\x94"
+      " an edit crosses the boundary of an unmarked element",
+      "  O: \xc2"
+      "\xab"
+      "Ein \xf0"
+      "\x9f"
+      "\x98"
+      "\x80"
+      " [schnelles braunes]{.aside} Tier l\xc3"
+      "\xa4"
+      "uft.\xc2"
+      "\xbb"
+      "",
+      "  B: \xc2"
+      "\xab"
+      "Ein \xf0"
+      "\x9f"
+      "\x98"
+      "\x80"
+      " schnelles braunes Tier l\xc3"
+      "\xa4"
+      "uft.\xc2"
+      "\xbb"
+      "",
+      "  E: \xc2"
+      "\xab"
+      "Ein \xf0"
+      "\x9f"
+      "\x98"
+      "\x80"
+      " schnelles Wesen l\xc3"
+      "\xa4"
+      "uft.\xc2"
+      "\xbb"
+      "",
+      "  piece: \xc2"
+      "\xab"
+      "]{.aside}\xc2"
+      "\xbb"
+      ""},
+     5},
+    {"\xc3"
+     "\x84"
+     " Wort{>>Bemerkung \xc3"
+     "\xbc"
+     "ber \xc3"
+     "\x96"
+     "l<<} hier.",
+     "drop",
+     "comments",
+     "Wort",
+     "Begriff",
+     "\xc3"
+     "\x84"
+     " Begriff{>>Bemerkung \xc3"
+     "\xbc"
+     "ber \xc3"
+     "\x96"
+     "l<<} hier.",
+     2,
+     -1,
+     NULL,
+     NULL,
+     {NULL},
+     0},
+    {"Gr\xc3"
+     "\xb6"
+     "\xc3"
+     "\x9f"
+     "e [weil \xf0"
+     "\x9f"
+     "\x98"
+     "\x80"
+     " so]{.aside} gilt.\n\nZweiter Absatz.",
+     "drop",
+     "aside",
+     "gilt",
+     "bleibt",
+     "Gr\xc3"
+     "\xb6"
+     "\xc3"
+     "\x9f"
+     "e [weil \xf0"
+     "\x9f"
+     "\x98"
+     "\x80"
+     " so]{.aside} bleibt.\n\nZweiter Absatz.",
+     1,
+     -1,
+     NULL,
+     NULL,
+     {NULL},
+     0},
+    {"Ein \xc3"
+     "\xa4"
+     "\xc3"
+     "\xb6"
+     "\xc3"
+     "\xbc"
+     "\xc3"
+     "\xa4"
+     "\xc3"
+     "\xb6"
+     "\xc3"
+     "\xbc"
+     "\xc3"
+     "\xa4"
+     "\xc3"
+     "\xb6"
+     "\xc3"
+     "\xbc"
+     "\xc3"
+     "\xa4"
+     "\xc3"
+     "\xb6"
+     "\xc3"
+     "\xbc"
+     "\xc3"
+     "\xa4"
+     "\xc3"
+     "\xb6"
+     "\xc3"
+     "\xbc"
+     "\xc3"
+     "\xa4"
+     "\xc3"
+     "\xb6"
+     "\xc3"
+     "\xbc"
+     " langer Satz mit [schnelles braunes]{.aside} Tier und noch viel mehr "
+     "Text danach \xc3"
+     "\xa4"
+     "\xc3"
+     "\xb6"
+     "\xc3"
+     "\xbc"
+     ".",
+     "unmark",
+     "aside",
+     "braunes Tier",
+     "Wesen",
+     NULL,
+     0,
+     -1,
+     NULL,
+     "crossesBoundary",
+     {"CONFLICT (document) \xe2"
+      "\x80"
+      "\x94"
+      " an edit crosses the boundary of an unmarked element",
+      "  O: \xc2"
+      "\xab"
+      "er Satz mit [schnelles braunes]{.aside} Tier und noch viel m\xc2"
+      "\xbb"
+      "",
+      "  B: \xc2"
+      "\xab"
+      "ger Satz mit schnelles braunes Tier und noch viel mehr Text \xc2"
+      "\xbb"
+      "",
+      "  E: \xc2"
+      "\xab"
+      "\xc3"
+      "\xa4"
+      "\xc3"
+      "\xb6"
+      "\xc3"
+      "\xbc"
+      " langer Satz mit schnelles Wesen und noch viel mehr Text \xc2"
+      "\xbb"
+      "",
+      "  piece: \xc2"
+      "\xab"
+      "]{.aside}\xc2"
+      "\xbb"
+      ""},
+     5},
 };
 
 static char *replace_first(const char *s, const char *find, const char *rep) {
   const char *at = strstr(s, find);
-  if (at == NULL) return som_strdup(s);
+  if (at == NULL)
+    return som_strdup(s);
   SomBuf b;
   som_buf_init(&b);
   som_buf_putn(&b, s, (size_t)(at - s));
@@ -78,9 +298,11 @@ static void test_values(void) {
     spec_merge_stripped_value(c->original, st.text, edited, st.pieces,
                               st.pieces_len, &m);
     snprintf(tag, sizeof(tag), "value %zu: text", i);
-    check(tag, (c->text == NULL && m.text == NULL) ||
-                   (c->text != NULL && m.text != NULL && strcmp(c->text, m.text) == 0),
-          m.text != NULL ? m.text : "null");
+    check(
+        tag,
+        (c->text == NULL && m.text == NULL) ||
+            (c->text != NULL && m.text != NULL && strcmp(c->text, m.text) == 0),
+        m.text != NULL ? m.text : "null");
     snprintf(tag, sizeof(tag), "value %zu: restored", i);
     check(tag, m.restored == c->restored, NULL);
     snprintf(tag, sizeof(tag), "value %zu: placed", i);
@@ -89,15 +311,18 @@ static void test_values(void) {
     } else {
       char got[32];
       snprintf(got, sizeof(got), "%zu", m.placed_len > 0 ? m.placed[0].at : 0);
-      check(tag, m.placed_len == 1 && (long)m.placed[0].at == c->placed_at &&
-                     strcmp(m.placed[0].removed, c->placed_removed) == 0,
+      check(tag,
+            m.placed_len == 1 && (long)m.placed[0].at == c->placed_at &&
+                strcmp(m.placed[0].removed, c->placed_removed) == 0,
             got);
     }
     snprintf(tag, sizeof(tag), "value %zu: conflicts", i);
     if (c->conflict == NULL) {
       check(tag, m.conflicts_len == 0, NULL);
     } else {
-      check(tag, m.conflicts_len == 1 && strcmp(m.conflicts[0].code, c->conflict) == 0,
+      check(tag,
+            m.conflicts_len == 1 &&
+                strcmp(m.conflicts[0].code, c->conflict) == 0,
             NULL);
       if (m.conflicts_len == 1) {
         SomStrList lines;
@@ -125,7 +350,8 @@ static void test_git_show(void) {
   check("git: a committed file is read", readme != NULL && readme[0] == '#',
         readme != NULL ? "unexpected text" : "null");
   free(readme);
-  char *nested = spec_strip_merge_git_show_file("HEAD", "src/spec_document_strip.c");
+  char *nested =
+      spec_strip_merge_git_show_file("HEAD", "src/spec_document_strip.c");
   check("git: a file in a folder is read from its folder",
         nested != NULL && strstr(nested, "spec_document_strip") != NULL, NULL);
   free(nested);
@@ -141,6 +367,7 @@ static void test_git_show(void) {
 int main(void) {
   test_values();
   test_git_show();
-  if (g_failures == 0) printf("spec_document_merge_test: OK\n");
+  if (g_failures == 0)
+    printf("spec_document_merge_test: OK\n");
   return g_failures;
 }

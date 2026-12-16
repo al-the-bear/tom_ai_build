@@ -23,18 +23,22 @@ bool isAlpha(char c) {
 
 /* `^[A-Za-z0-9][A-Za-z0-9-]*$` — a section id segment. */
 bool isPlaceSegment(const std::string& s) {
-  if (s.empty() || !isAlnum(s[0])) return false;
+  if (s.empty() || !isAlnum(s[0]))
+    return false;
   for (char c : s) {
-    if (!isAlnum(c) && c != '-') return false;
+    if (!isAlnum(c) && c != '-')
+      return false;
   }
   return true;
 }
 
 /* `^[A-Za-z_][A-Za-z0-9_]*$` — a form field name. */
 bool isPlaceField(const std::string& s) {
-  if (s.empty() || !(isAlpha(s[0]) || s[0] == '_')) return false;
+  if (s.empty() || !(isAlpha(s[0]) || s[0] == '_'))
+    return false;
   for (char c : s) {
-    if (!isAlnum(c) && c != '_') return false;
+    if (!isAlnum(c) && c != '_')
+      return false;
   }
   return true;
 }
@@ -51,8 +55,10 @@ bool isSpace(char c) {
 
 std::string trimmed(const std::string& s) {
   std::size_t b = 0, e = s.size();
-  while (b < e && isSpace(s[b])) b++;
-  while (e > b && isSpace(s[e - 1])) e--;
+  while (b < e && isSpace(s[b]))
+    b++;
+  while (e > b && isSpace(s[e - 1]))
+    e--;
   return s.substr(b, e - b);
 }
 
@@ -74,7 +80,8 @@ std::string joinWith(const std::vector<std::string>& v, const std::string& sep,
                      std::size_t n) {
   std::string out;
   for (std::size_t i = 0; i < n && i < v.size(); i++) {
-    if (i > 0) out += sep;
+    if (i > 0)
+      out += sep;
     out += v[i];
   }
   return out;
@@ -83,7 +90,8 @@ std::string joinWith(const std::vector<std::string>& v, const std::string& sep,
 std::string jsonStrList(const std::vector<std::string>& items) {
   std::string out = "[";
   for (std::size_t i = 0; i < items.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += jsonEncodeStr(items[i]);
   }
   return out + "]";
@@ -126,7 +134,7 @@ struct PlacePosition {
  * A class reached again on its own path is not descended into, and a
  * `@Reference` member is a place whose target is not walked. */
 class PositionWalker {
- public:
+public:
   explicit PositionWalker(const SpecReflection& refl) : refl_(refl) {}
 
   std::vector<PlacePosition> out;
@@ -134,7 +142,8 @@ class PositionWalker {
   void walk(const SpecClass& cls, const std::string& path,
             const std::vector<std::string>& ids, bool isItem,
             const SpecField* via) {
-    if (onPath_.count(cls.name) != 0) return;
+    if (onPath_.count(cls.name) != 0)
+      return;
     onPath_.insert(cls.name);
     const SpecField* content = cls.fieldNamed("content");
     std::vector<std::string> here = ids;
@@ -148,7 +157,8 @@ class PositionWalker {
       node.ownNode = true;
       node.isListElement = isItem;
       if (content != nullptr) {
-        const std::string seg = path + "/" + SpecReflection::fieldSegment(*content);
+        const std::string seg =
+            path + "/" + SpecReflection::fieldSegment(*content);
         if (content->kind == kSpecFieldKindForm) {
           node.formFields = &content->formFields;
           node.formPath = seg;
@@ -159,7 +169,8 @@ class PositionWalker {
       out.push_back(PlacePosition{std::move(node), here, via});
     }
     for (const SpecField& f : cls.fields) {
-      const std::string memberPath = path + "/" + SpecReflection::fieldSegment(f);
+      const std::string memberPath =
+          path + "/" + SpecReflection::fieldSegment(f);
       std::vector<std::string> below = here;
       if (f.name != "content" && !f.sectionId.empty()) {
         below.push_back(f.sectionId);
@@ -182,10 +193,12 @@ class PositionWalker {
           node.formFields = &f.formFields;
           node.formPath = memberPath;
         }
-        if (shape == Shape::Content) node.contentPath = memberPath;
+        if (shape == Shape::Content)
+          node.contentPath = memberPath;
         out.push_back(PlacePosition{std::move(node), below, &f});
       }
-      if (specHasAnnotation(f.annotations, "Reference")) continue;
+      if (specHasAnnotation(f.annotations, "Reference"))
+        continue;
       if (f.kind == kSpecFieldKindList && f.elementIsComplex) {
         if (const SpecClass* el = refl_.classNamed(f.elementType)) {
           walk(*el, memberPath + "-*", below, true, &f);
@@ -200,7 +213,7 @@ class PositionWalker {
     onPath_.erase(cls.name);
   }
 
- private:
+private:
   const SpecReflection& refl_;
   std::set<std::string> onPath_;
 };
@@ -223,10 +236,12 @@ std::optional<PlaceScope> placeScopeOf(const SpecReflection& refl,
     const std::string path = joinWith(segs, "/", n);
     const std::optional<SpecResolution> r = refl.resolve(path);
     const SpecClass* cls = nullptr;
-    if (r && r->targetClass != nullptr) cls = refl.classNamed(r->targetClass->name);
+    if (r && r->targetClass != nullptr)
+      cls = refl.classNamed(r->targetClass->name);
     if (n == segs.size() && cls == nullptr) {
       err->emplace(kSpecPlaceProblemAnchorUnresolved, text,
-                   "has the anchor " + anchor + ", which resolves to no section");
+                   "has the anchor " + anchor +
+                       ", which resolves to no section");
       return std::nullopt;
     }
     const bool isItem = r && r->kind == kSpecNodeKindListItemComplex;
@@ -241,7 +256,8 @@ std::optional<PlaceScope> placeScopeOf(const SpecReflection& refl,
     }
   }
   err->emplace(kSpecPlaceProblemNotScoped, text,
-               "is `./`-scoped, but no list element lies at or above " + anchor);
+               "is `./`-scoped, but no list element lies at or above " +
+                   anchor);
   return std::nullopt;
 }
 
@@ -250,7 +266,8 @@ std::optional<PlaceScope> placeScopeOf(const SpecReflection& refl,
  * scope's own id. No segments: any position. */
 bool placePathMatches(const std::vector<std::string>& path, std::size_t pathLen,
                       const std::vector<std::string>& segments) {
-  if (segments.empty()) return true;
+  if (segments.empty())
+    return true;
   auto from = [&](std::size_t start) {
     std::size_t j = 0;
     for (std::size_t i = start < pathLen ? start : pathLen; i < pathLen; i++) {
@@ -270,10 +287,12 @@ bool placePathMatches(const std::vector<std::string>& path, std::size_t pathLen,
  * validator's `SAME-AS` reads a holder. */
 bool placeEndsWith(const std::vector<std::string>& path,
                    const std::vector<std::string>& tail) {
-  if (path.size() < tail.size()) return false;
+  if (path.size() < tail.size())
+    return false;
   const std::size_t off = path.size() - tail.size();
   for (std::size_t i = 0; i < tail.size(); i++) {
-    if (path[off + i] != tail[i]) return false;
+    if (path[off + i] != tail[i])
+      return false;
   }
   return true;
 }
@@ -283,17 +302,19 @@ bool placeEndsWith(const std::vector<std::string>& path,
 std::optional<PlaceScope> rootScope(const SpecReflection& refl,
                                     const std::string& rootType) {
   for (const SpecRoot& root : refl.roots()) {
-    if (root.type != rootType) continue;
+    if (root.type != rootType)
+      continue;
     const SpecClass* cls = refl.classNamed(rootType);
-    if (cls == nullptr) return std::nullopt;
+    if (cls == nullptr)
+      return std::nullopt;
     return PlaceScope{SpecReflection::rootSegment(root), cls, false};
   }
   return std::nullopt;
 }
 
-std::optional<SpecPlaceResolution> placeWithSlot(
-    const SpecPlace& place, const PlacePosition& pos,
-    std::optional<SpecPlaceError>* err) {
+std::optional<SpecPlaceResolution>
+placeWithSlot(const SpecPlace& place, const PlacePosition& pos,
+              std::optional<SpecPlaceError>* err) {
   const PlaceNode& n = pos.node;
   auto result = [&](const char* kind, const std::string& path,
                     const FormFieldSpec* ff) {
@@ -303,18 +324,23 @@ std::optional<SpecPlaceResolution> placeWithSlot(
     r.path = path;
     r.className = n.className;
     r.sectionIds = pos.ids;
-    if (ff != nullptr) r.formField = *ff;
+    if (ff != nullptr)
+      r.formField = *ff;
     return r;
   };
   const std::string& slot = place.slot;
   if (slot.empty()) {
     const char* kind = kSpecPlaceKindSection;
-    if (n.shape == Shape::List) kind = kSpecPlaceKindList;
-    if (n.shape == Shape::Form) kind = kSpecPlaceKindForm;
-    if (n.shape == Shape::Content) kind = kSpecPlaceKindContent;
+    if (n.shape == Shape::List)
+      kind = kSpecPlaceKindList;
+    if (n.shape == Shape::Form)
+      kind = kSpecPlaceKindForm;
+    if (n.shape == Shape::Content)
+      kind = kSpecPlaceKindContent;
     return result(kind, n.path, nullptr);
   }
-  if (slot == "@headline") return result(kSpecPlaceKindHeadline, n.path, nullptr);
+  if (slot == "@headline")
+    return result(kSpecPlaceKindHeadline, n.path, nullptr);
   if (slot == "@content") {
     if (n.contentPath.empty()) {
       err->emplace(kSpecPlaceProblemNoContent, place.text,
@@ -342,20 +368,23 @@ std::optional<SpecPlaceResolution> placeWithSlot(
   }
   if (n.formFields != nullptr && !n.formPath.empty()) {
     for (const FormFieldSpec& ff : *n.formFields) {
-      if (ff.name == slot) return result(kSpecPlaceKindFormField, n.formPath, &ff);
+      if (ff.name == slot)
+        return result(kSpecPlaceKindFormField, n.formPath, &ff);
     }
   }
   err->emplace(kSpecPlaceProblemNoSuchField, place.text,
-               "names " + place.sectionId + "." + slot + ", which is no form field");
+               "names " + place.sectionId + "." + slot +
+                   ", which is no form field");
   return std::nullopt;
 }
 
-std::optional<SpecPlaceResolution> resolvePlace(
-    const SpecPlace& place, const SpecReflection& refl,
-    const std::string& anchor, std::optional<SpecPlaceError>* err) {
+std::optional<SpecPlaceResolution>
+resolvePlace(const SpecPlace& place, const SpecReflection& refl,
+             const std::string& anchor, std::optional<SpecPlaceError>* err) {
   const std::optional<PlaceScope> scope =
       placeScopeOf(refl, anchor, place.scoped, place.text, err);
-  if (!scope) return std::nullopt;
+  if (!scope)
+    return std::nullopt;
   std::map<std::string, PlacePosition> byPath;
   for (PlacePosition& pos : placePositions(refl, *scope)) {
     if (pos.node.id == place.sectionId &&
@@ -373,20 +402,21 @@ std::optional<SpecPlaceResolution> resolvePlace(
     std::string paths;
     for (const auto& [p, unused] : byPath) {
       (void)unused;
-      if (!paths.empty()) paths += ", ";
+      if (!paths.empty())
+        paths += ", ";
       paths += p;
     }
     err->emplace(kSpecPlaceProblemAmbiguous, place.text,
-                 "is ambiguous: " + place.sectionId + " is reached at " + paths +
-                     " — write it as a `/` path");
+                 "is ambiguous: " + place.sectionId + " is reached at " +
+                     paths + " — write it as a `/` path");
     return std::nullopt;
   }
   return placeWithSlot(place, byPath.begin()->second, err);
 }
 
-std::optional<SpecPlaceResolution> resolveFilter(
-    const SpecPlaceFilter& filter, const SpecReflection& refl,
-    const std::string& anchor, std::optional<SpecPlaceError>* err) {
+std::optional<SpecPlaceResolution>
+resolveFilter(const SpecPlaceFilter& filter, const SpecReflection& refl,
+              const std::string& anchor, std::optional<SpecPlaceError>* err) {
   std::optional<SpecPlaceResolution> r =
       resolvePlace(filter.place(), refl, anchor, err);
   if (!r) {
@@ -401,9 +431,11 @@ std::optional<SpecPlaceResolution> resolveFilter(
     if (r->kind == kSpecPlaceKindSection) {
       if (const SpecClass* cls = refl.classNamed(r->className)) {
         for (const SpecField& f : cls->fields) {
-          if (f.kind != kSpecFieldKindForm) continue;
+          if (f.kind != kSpecFieldKindForm)
+            continue;
           for (const FormFieldSpec& ff : f.formFields) {
-            if (ff.name == filter.field) found = true;
+            if (ff.name == filter.field)
+              found = true;
           }
         }
       }
@@ -418,18 +450,17 @@ std::optional<SpecPlaceResolution> resolveFilter(
   return r;
 }
 
-}  // namespace
+} // namespace
 
 /* ---- SpecPlaceError ------------------------------------------------------ */
 
 SpecPlaceError::SpecPlaceError(std::string problem, std::string text,
                                std::string message)
-    : problem_(std::move(problem)),
-      text_(std::move(text)),
+    : problem_(std::move(problem)), text_(std::move(text)),
       message_(std::move(message)) {
   what_ = problem_.empty() ? message_
-                           : "SpecPlaceException(" + problem_ + "): \"" + text_ +
-                                 "\" " + message_;
+                           : "SpecPlaceException(" + problem_ + "): \"" +
+                                 text_ + "\" " + message_;
 }
 
 /* ---- SpecPlace ----------------------------------------------------------- */
@@ -437,7 +468,8 @@ SpecPlaceError::SpecPlaceError(std::string problem, std::string text,
 std::optional<SpecPlace> SpecPlace::tryParse(const std::string& text) {
   const bool scoped = text.rfind("./", 0) == 0;
   const std::string body = scoped ? text.substr(2) : text;
-  if (body.empty()) return std::nullopt;
+  if (body.empty())
+    return std::nullopt;
   std::vector<std::string> segments = splitOn(body, '/');
   const std::string last = segments.back();
   segments.pop_back();
@@ -450,11 +482,14 @@ std::optional<SpecPlace> SpecPlace::tryParse(const std::string& text) {
     slot = last.substr(dot + 1);
     hasSlot = true;
   }
-  if (!isPlaceSegment(id)) return std::nullopt;
+  if (!isPlaceSegment(id))
+    return std::nullopt;
   for (const std::string& s : segments) {
-    if (!isPlaceSegment(s)) return std::nullopt;
+    if (!isPlaceSegment(s))
+      return std::nullopt;
   }
-  if (hasSlot && !isPlaceSlot(slot)) return std::nullopt;
+  if (hasSlot && !isPlaceSlot(slot))
+    return std::nullopt;
   SpecPlace p;
   p.text = text;
   p.scoped = scoped;
@@ -479,16 +514,18 @@ std::string SpecPlace::toJson() const {
   std::string out = std::string("{\"scoped\":") + (scoped ? "true" : "false") +
                     ",\"prefix\":" + jsonStrList(prefix) +
                     ",\"sectionId\":" + jsonEncodeStr(sectionId);
-  if (!slot.empty()) out += ",\"slot\":" + jsonEncodeStr(slot);
+  if (!slot.empty())
+    out += ",\"slot\":" + jsonEncodeStr(slot);
   return out + "}";
 }
 
-std::optional<SpecPlaceResolution> SpecPlace::tryResolve(
-    const SpecReflection& refl, const std::string& anchor,
-    SpecPlaceError* err) const {
+std::optional<SpecPlaceResolution>
+SpecPlace::tryResolve(const SpecReflection& refl, const std::string& anchor,
+                      SpecPlaceError* err) const {
   std::optional<SpecPlaceError> e;
   std::optional<SpecPlaceResolution> r = resolvePlace(*this, refl, anchor, &e);
-  if (!r && err != nullptr && e) *err = *e;
+  if (!r && err != nullptr && e)
+    *err = *e;
   return r;
 }
 
@@ -496,56 +533,69 @@ SpecPlaceResolution SpecPlace::resolve(const SpecReflection& refl,
                                        const std::string& anchor) const {
   std::optional<SpecPlaceError> e;
   std::optional<SpecPlaceResolution> r = resolvePlace(*this, refl, anchor, &e);
-  if (!r) throw *e;
+  if (!r)
+    throw *e;
   return std::move(*r);
 }
 
 std::string SpecPlaceResolution::toJson() const {
-  std::string out = "{\"kind\":" + jsonEncodeStr(kind) +
-                    ",\"path\":" + jsonEncodeStr(path);
-  if (formField) out += ",\"field\":" + jsonEncodeStr(formField->name);
+  std::string out =
+      "{\"kind\":" + jsonEncodeStr(kind) + ",\"path\":" + jsonEncodeStr(path);
+  if (formField)
+    out += ",\"field\":" + jsonEncodeStr(formField->name);
   return out + "}";
 }
 
 /* ---- SpecPlaceFilter ----------------------------------------------------- */
 
-std::optional<SpecPlaceFilter> SpecPlaceFilter::tryParse(const std::string& text) {
+std::optional<SpecPlaceFilter>
+SpecPlaceFilter::tryParse(const std::string& text) {
   const bool scoped = text.rfind("./", 0) == 0;
   const std::string body = scoped ? text.substr(2) : text;
   const std::size_t dot = body.find('.');
   const std::string id = dot == std::string::npos ? body : body.substr(0, dot);
-  if (!isPlaceSegment(id)) return std::nullopt;
+  if (!isPlaceSegment(id))
+    return std::nullopt;
   SpecPlaceFilter f;
   f.text = text;
   f.scoped = scoped;
   f.sectionId = id;
-  if (dot == std::string::npos) return f;
+  if (dot == std::string::npos)
+    return f;
   const std::size_t eq = body.find('=', dot);
-  if (eq == std::string::npos) return std::nullopt;
+  if (eq == std::string::npos)
+    return std::nullopt;
   const std::string name = body.substr(dot + 1, eq - dot - 1);
-  if (!isPlaceField(name)) return std::nullopt;
+  if (!isPlaceField(name))
+    return std::nullopt;
   std::vector<std::string> values = splitOn(body.substr(eq + 1), '|');
   for (const std::string& v : values) {
-    if (v.empty()) return std::nullopt;
+    if (v.empty())
+      return std::nullopt;
   }
   f.field = name;
   f.values = std::move(values);
   return f;
 }
 
-std::optional<SpecPlaceFilter> SpecPlaceFilter::tryParseCount(
-    const std::string& text) {
-  if (text.rfind("../", 0) != 0) return tryParse(text);
+std::optional<SpecPlaceFilter>
+SpecPlaceFilter::tryParseCount(const std::string& text) {
+  if (text.rfind("../", 0) != 0)
+    return tryParse(text);
   std::optional<SpecPlaceFilter> f = tryParse(text.substr(3));
-  if (!f || f->scoped) return std::nullopt;
+  if (!f || f->scoped)
+    return std::nullopt;
   f->text = text;
   f->parent = true;
   return f;
 }
 
-std::optional<std::string> SpecPlaceFilter::within(const std::string& owner) const {
-  if (scoped) return owner;
-  if (!parent) return std::nullopt;
+std::optional<std::string>
+SpecPlaceFilter::within(const std::string& owner) const {
+  if (scoped)
+    return owner;
+  if (!parent)
+    return std::nullopt;
   const std::size_t slash = owner.rfind('/');
   return slash == std::string::npos ? std::string() : owner.substr(0, slash);
 }
@@ -561,11 +611,13 @@ SpecPlaceFilter SpecPlaceFilter::parse(const std::string& text) {
 }
 
 bool SpecPlaceFilter::matches(const std::vector<std::string>& stored) const {
-  if (field.empty()) return true;
+  if (field.empty())
+    return true;
   for (const std::string& v : stored) {
     const std::string t = trimmed(v);
     for (const std::string& want : values) {
-      if (t == want) return true;
+      if (t == want)
+        return true;
     }
   }
   return false;
@@ -579,12 +631,14 @@ SpecPlace SpecPlaceFilter::place() const {
   return p;
 }
 
-std::optional<SpecPlaceResolution> SpecPlaceFilter::tryResolve(
-    const SpecReflection& refl, const std::string& anchor,
-    SpecPlaceError* err) const {
+std::optional<SpecPlaceResolution>
+SpecPlaceFilter::tryResolve(const SpecReflection& refl,
+                            const std::string& anchor,
+                            SpecPlaceError* err) const {
   std::optional<SpecPlaceError> e;
   std::optional<SpecPlaceResolution> r = resolveFilter(*this, refl, anchor, &e);
-  if (!r && err != nullptr && e) *err = *e;
+  if (!r && err != nullptr && e)
+    *err = *e;
   return r;
 }
 
@@ -592,7 +646,8 @@ SpecPlaceResolution SpecPlaceFilter::resolve(const SpecReflection& refl,
                                              const std::string& anchor) const {
   std::optional<SpecPlaceError> e;
   std::optional<SpecPlaceResolution> r = resolveFilter(*this, refl, anchor, &e);
-  if (!r) throw *e;
+  if (!r)
+    throw *e;
   return std::move(*r);
 }
 
@@ -612,8 +667,10 @@ std::string SpecSameAsBinding::toJson() const {
   std::string out = "{\"root\":" + jsonEncodeStr(root) +
                     ",\"className\":" + jsonEncodeStr(className) +
                     ",\"copy\":" + jsonEncodeStr(copyPath);
-  if (!holderPath.empty()) out += ",\"holder\":" + jsonEncodeStr(holderPath);
-  if (!problem.empty()) out += ",\"problem\":" + jsonEncodeStr(problem);
+  if (!holderPath.empty())
+    out += ",\"holder\":" + jsonEncodeStr(holderPath);
+  if (!problem.empty())
+    out += ",\"problem\":" + jsonEncodeStr(problem);
   return out + "}";
 }
 
@@ -621,7 +678,8 @@ std::vector<SpecSameAsBinding> specSameAsBindings(const SpecReflection& refl,
                                                   const std::string& rootType) {
   std::vector<SpecSameAsBinding> out;
   const std::optional<PlaceScope> scope = rootScope(refl, rootType);
-  if (!scope) return out;
+  if (!scope)
+    return out;
   std::vector<PlacePosition> sections;
   for (PlacePosition& p : placePositions(refl, *scope)) {
     if (p.node.shape == Shape::Section && p.node.ownNode) {
@@ -629,19 +687,25 @@ std::vector<SpecSameAsBinding> specSameAsBindings(const SpecReflection& refl,
     }
   }
   for (const PlacePosition& copy : sections) {
-    if (copy.member == nullptr) continue;
+    if (copy.member == nullptr)
+      continue;
     const std::optional<SpecSameAs> sameAs = copy.member->sameAs();
-    if (!sameAs) continue;
+    if (!sameAs)
+      continue;
     const std::string& type = copy.node.className;
     std::optional<std::vector<std::string>> holderTail;
-    if (sameAs->holder) holderTail = splitOn(*sameAs->holder, '/');
+    if (sameAs->holder)
+      holderTail = splitOn(*sameAs->holder, '/');
     std::vector<const PlacePosition*> holders;
     for (const PlacePosition& p : sections) {
-      if (p.node.className != type) continue;
-      if (p.member != nullptr && specHasAnnotation(p.member->annotations, "SameAs")) {
+      if (p.node.className != type)
+        continue;
+      if (p.member != nullptr &&
+          specHasAnnotation(p.member->annotations, "SameAs")) {
         continue;
       }
-      if (holderTail && !placeEndsWith(p.ids, *holderTail)) continue;
+      if (holderTail && !placeEndsWith(p.ids, *holderTail))
+        continue;
       holders.push_back(&p);
     }
     SpecSameAsBinding b;
@@ -662,11 +726,12 @@ std::vector<SpecSameAsBinding> specSameAsBindings(const SpecReflection& refl,
   return out;
 }
 
-std::vector<SpecSectionPosition> specSectionPositions(
-    const SpecReflection& refl, const std::string& rootType) {
+std::vector<SpecSectionPosition>
+specSectionPositions(const SpecReflection& refl, const std::string& rootType) {
   std::vector<SpecSectionPosition> out;
   const std::optional<PlaceScope> scope = rootScope(refl, rootType);
-  if (!scope) return out;
+  if (!scope)
+    return out;
   for (PlacePosition& p : placePositions(refl, *scope)) {
     SpecSectionPosition s;
     s.path = std::move(p.node.path);
@@ -679,12 +744,14 @@ std::vector<SpecSectionPosition> specSectionPositions(
   return out;
 }
 
-const SpecClass* specPlaceClassOf(const SpecReflection& refl, const SpecField& f) {
+const SpecClass* specPlaceClassOf(const SpecReflection& refl,
+                                  const SpecField& f) {
   std::string type;
   for (char c : f.type) {
-    if (c != '?') type.push_back(c);
+    if (c != '?')
+      type.push_back(c);
   }
   return refl.classNamed(type);
 }
 
-}  // namespace som
+} // namespace som

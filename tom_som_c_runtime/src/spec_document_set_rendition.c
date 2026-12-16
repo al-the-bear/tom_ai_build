@@ -17,7 +17,8 @@ void spec_link_targets_init(SpecLinkTargets *t) {
 static SpecLinkTargetsEntry *targets_find(const SpecLinkTargets *t,
                                           const char *root) {
   for (size_t i = 0; i < t->len; i++) {
-    if (strcmp(t->entries[i].root, root) == 0) return &t->entries[i];
+    if (strcmp(t->entries[i].root, root) == 0)
+      return &t->entries[i];
   }
   return NULL;
 }
@@ -36,24 +37,28 @@ void spec_link_targets_add(SpecLinkTargets *t, const char *root,
     e->root = som_strdup(root);
     som_map_init(&e->anchors);
   }
-  if (anchor != NULL) som_map_set(&e->anchors, anchor, "");
+  if (anchor != NULL)
+    som_map_set(&e->anchors, anchor, "");
 }
 
 const SomMap *spec_link_targets_get(const SpecLinkTargets *t,
                                     const char *root) {
-  if (t == NULL || root == NULL) return NULL;
+  if (t == NULL || root == NULL)
+    return NULL;
   SpecLinkTargetsEntry *e = targets_find(t, root);
   return e != NULL ? &e->anchors : NULL;
 }
 
 int spec_link_targets_has(const SpecLinkTargets *t, const SpecRoot *root,
                           const char *anchor) {
-  if (t == NULL) return 1;
+  if (t == NULL)
+    return 1;
   const char *id = root->section_id != NULL && root->section_id[0] != '\0'
                        ? root->section_id
                        : root->type;
   const SomMap *anchors = spec_link_targets_get(t, id);
-  if (anchors == NULL) anchors = spec_link_targets_get(t, root->type);
+  if (anchors == NULL)
+    anchors = spec_link_targets_get(t, root->type);
   return anchors != NULL && som_map_get(anchors, anchor) != NULL;
 }
 
@@ -77,7 +82,8 @@ void spec_rendition_anchors(const char *markdown, SomStrList *out) {
   while ((p = strstr(p, open)) != NULL) {
     const char *v = p + ol;
     const char *q = v;
-    while (*q != '\0' && *q != '"') q++;
+    while (*q != '\0' && *q != '"')
+      q++;
     if (q > v && strncmp(q, close, cl) == 0) {
       char *anchor = som_strdup_n(v, (size_t)(q - v));
       if (som_strlist_contains(out, anchor)) {
@@ -92,7 +98,7 @@ void spec_rendition_anchors(const char *markdown, SomStrList *out) {
 
 static const char *root_key(const SpecRoot *r) {
   return r->section_id != NULL && r->section_id[0] != '\0' ? r->section_id
-                                                            : r->type;
+                                                           : r->type;
 }
 
 int spec_render_document_set(const SpecModel *model,
@@ -119,8 +125,8 @@ int spec_render_document_set(const SpecModel *model,
   /* The first pass: the anchors each rendition writes. */
   for (size_t i = 0; ok && i < members_len; i++) {
     SpecMarkdownRendition r;
-    if (!spec_markdown_export_root_with_options(
-            model, members[i].document, members[i].root, &o, &r, err)) {
+    if (!spec_markdown_export_root_with_options(model, members[i].document,
+                                                members[i].root, &o, &r, err)) {
       ok = 0;
       break;
     }
@@ -144,8 +150,8 @@ int spec_render_document_set(const SpecModel *model,
       continue;
     }
     SpecMarkdownRendition r;
-    if (!spec_markdown_export_root_with_options(model, m->document, m->root,
-                                                &o, &r, err)) {
+    if (!spec_markdown_export_root_with_options(model, m->document, m->root, &o,
+                                                &r, err)) {
       ok = 0;
       break;
     }

@@ -4,8 +4,8 @@
  *
  * somMetaNodeDiff is the agreement oracle: the generated facades embed
  * populated metadata trees as static code (SOM §7.2), while somBuildMetaTree
- * derives the same tree from the exported meta-JSON at runtime — the two must be
- * field-for-field identical for every node. Tests compare them with this
+ * derives the same tree from the exported meta-JSON at runtime — the two must
+ * be field-for-field identical for every node. Tests compare them with this
  * function, which returns a human-readable description of the **first**
  * difference found (with the node's position), or an empty string when the
  * subtrees agree completely.
@@ -27,11 +27,11 @@ namespace som {
 /* Compares the `a` and `b` subtrees field by field (annotations, names, kinds,
  * form/document metadata, children and list element subtrees).
  *
- * Returns "" when the subtrees are structurally identical, else a description of
- * the first difference, prefixed with the node's position (a `/`-joined
+ * Returns "" when the subtrees are structurally identical, else a description
+ * of the first difference, prefixed with the node's position (a `/`-joined
  * member-name chain rooted at the `<root>` marker). */
 std::string somMetaNodeDiff(const SomMetaNode& a, const SomMetaNode& b);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_META_DIFF_HPP
+#endif // SPEC_META_DIFF_HPP

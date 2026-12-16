@@ -69,8 +69,9 @@ struct SpecDocumentAssembly {
 /* Merges `fragments` — an ordered sequence of name/document pairs — into one
  * document. See the file comment for the refusing rule. Equivalent to
  * SpecDocument::assemble. */
-SpecDocumentAssembly assembleSpecDocuments(const SpecAssemblyFragments& fragments);
+SpecDocumentAssembly
+assembleSpecDocuments(const SpecAssemblyFragments& fragments);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_DOCUMENT_ASSEMBLY_HPP
+#endif // SPEC_DOCUMENT_ASSEMBLY_HPP

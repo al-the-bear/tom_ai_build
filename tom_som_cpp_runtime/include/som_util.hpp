@@ -29,6 +29,6 @@ bool isAllDigits(const std::string& s);
 /* Formats an i64 as a decimal string. */
 std::string formatI64(long long v);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SOM_UTIL_HPP
+#endif // SOM_UTIL_HPP

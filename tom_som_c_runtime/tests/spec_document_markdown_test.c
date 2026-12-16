@@ -114,8 +114,10 @@ static int form_matches_single(const SpecMarkdownResult *r, const char *path,
       break;
     }
   }
-  if (entry == NULL) return 0;
-  if (entry->fields.len != 1) return 0;
+  if (entry == NULL)
+    return 0;
+  if (entry->fields.len != 1)
+    return 0;
   const char *got = som_map_get(&entry->fields, field);
   return got != NULL && strcmp(got, value) == 0;
 }
@@ -155,7 +157,8 @@ static const char *DEMO_MODEL_JSON =
     "           {\"name\": \"reviewer\", \"label\": \"Reviewer\", \"type\": "
     "\"String\"}"
     "         ]},"
-    "        {\"name\": \"meta\", \"kind\": \"complex\", \"type\": \"DemoMeta\", "
+    "        {\"name\": \"meta\", \"kind\": \"complex\", \"type\": "
+    "\"DemoMeta\", "
     "\"sectionId\": \"D00-MET\"},"
     "        {\"name\": \"items\", \"kind\": \"list\", \"elementType\": "
     "\"DemoItem\", \"elementIsComplex\": true, \"sectionId\": \"D00-ITM\"}"
@@ -182,12 +185,11 @@ static const char *DEMO_MODEL_JSON =
     "}";
 
 /* mdD4rtBody — multi-line d4rt body with a run of three backticks mid-line. */
-static const char *MD_D4RT_BODY =
-    "Column(\n"
-    "  children: [\n"
-    "    Text(\"hi\"),\n"
-    "  ],\n"
-    ") // not a fence: ``` still inside the body";
+static const char *MD_D4RT_BODY = "Column(\n"
+                                  "  children: [\n"
+                                  "    Text(\"hi\"),\n"
+                                  "  ],\n"
+                                  ") // not a fence: ``` still inside the body";
 
 /* mdRichMarkdown — emphasis, a bullet list, a fenced code block containing
  * heading-like lines, and a leading `#` line at column 0. */
@@ -286,18 +288,26 @@ static void test_markdown_export_format(void) {
   md_check("export.docspec.suffix", has_suffix(first, "-->"), first);
   free(first);
 
-  md_check("export.heading.root", contains(md, "# <!--[D00]--> <a id=\"D00\"></a> Demo Document"),
+  md_check("export.heading.root",
+           contains(md, "# <!--[D00]--> <a id=\"D00\"></a> Demo Document"),
            NULL);
   md_check("export.heading.overview",
-           contains(md, "## <!--[D00-OVR]--> <a id=\"D00-OVR\"></a> Overview"), NULL);
-  md_check("export.heading.status", contains(md, "## <!--[D00-ST]--> <a id=\"D00-ST\"></a> Status"),
+           contains(md, "## <!--[D00-OVR]--> <a id=\"D00-OVR\"></a> Overview"),
            NULL);
-  md_check("export.heading.header", contains(md, "## <!--[D00-HDR]--> <a id=\"D00-HDR\"></a> Header"),
+  md_check("export.heading.status",
+           contains(md, "## <!--[D00-ST]--> <a id=\"D00-ST\"></a> Status"),
            NULL);
-  md_check("export.heading.meta", contains(md, "## <!--[D00-MET]--> <a id=\"D00-MET\"></a> Meta"),
+  md_check("export.heading.header",
+           contains(md, "## <!--[D00-HDR]--> <a id=\"D00-HDR\"></a> Header"),
            NULL);
-  md_check("export.heading.note",
-           contains(md, "### <!--[D00-MET-NOTE]--> <a id=\"D00-MET-NOTE\"></a> Note"), NULL);
+  md_check("export.heading.meta",
+           contains(md, "## <!--[D00-MET]--> <a id=\"D00-MET\"></a> Meta"),
+           NULL);
+  md_check(
+      "export.heading.note",
+      contains(md,
+               "### <!--[D00-MET-NOTE]--> <a id=\"D00-MET-NOTE\"></a> Note"),
+      NULL);
 
   md_check("export.content.plain",
            contains(md, "An overview paragraph.\nWith two lines."), NULL);
@@ -318,18 +328,26 @@ static void test_markdown_export_format(void) {
   md_check("export.content.noFieldAnchor", !contains(md, "<!-- field:"), NULL);
   md_check("export.content.noPathHeading", !contains(md, "D00/D00-OVR"), NULL);
 
-  md_check("export.form.sparse.author", contains(md, "| Author | Ada Lovelace |"),
-           NULL);
+  md_check("export.form.sparse.author",
+           contains(md, "| Author | Ada Lovelace |"), NULL);
   md_check("export.form.sparse.noReviewer", !contains(md, "Reviewer"), NULL);
 
   md_check("export.item.container",
-           contains(md, "## <!--[D00-ITM]--> <a id=\"D00-ITM\"></a> Items"), NULL);
-  md_check("export.item.1", contains(md, "### <!--[items-1]--> <a id=\"items-1\"></a> Demo Item 1"),
+           contains(md, "## <!--[D00-ITM]--> <a id=\"D00-ITM\"></a> Items"),
            NULL);
-  md_check("export.item.2", contains(md, "### <!--[items-2]--> <a id=\"items-2\"></a> Demo Item 2"),
-           NULL);
-  md_check("export.item.label", contains(md, "#### <!--[D01-LBL]--> <a id=\"items-1/D01-LBL\"></a> Label"),
-           NULL);
+  md_check(
+      "export.item.1",
+      contains(md, "### <!--[items-1]--> <a id=\"items-1\"></a> Demo Item 1"),
+      NULL);
+  md_check(
+      "export.item.2",
+      contains(md, "### <!--[items-2]--> <a id=\"items-2\"></a> Demo Item 2"),
+      NULL);
+  md_check(
+      "export.item.label",
+      contains(md,
+               "#### <!--[D01-LBL]--> <a id=\"items-1/D01-LBL\"></a> Label"),
+      NULL);
 
   md_check("export.noSchemaDescription", !contains(md, "A demo document."),
            NULL);
@@ -343,10 +361,10 @@ static void test_markdown_export_stored_item_id(void) {
   SpecModel *m = demo_model();
   SpecDocument doc;
   spec_document_init(&doc);
-  char *item =
-      spec_document_add_list_item_with_section_id(&doc, "D00/D00-ITM",
-                                                  "D01-CUSTOM", NULL);
-  if (item == NULL) fatal("AddListItemWithSectionID");
+  char *item = spec_document_add_list_item_with_section_id(&doc, "D00/D00-ITM",
+                                                           "D01-CUSTOM", NULL);
+  if (item == NULL)
+    fatal("AddListItemWithSectionID");
   char *lbl = malloc(strlen(item) + 16);
   sprintf(lbl, "%s/D01-LBL", item);
   spec_document_set_content(&doc, lbl, "Custom-id item");
@@ -357,9 +375,13 @@ static void test_markdown_export_stored_item_id(void) {
   /* YRD3: the stored id IS the md heading id; only
      anonymous items fall back to the positional derivation. */
   md_check("export.storedId.container",
-           contains(md, "## <!--[D00-ITM]--> <a id=\"D00-ITM\"></a> Items"), md);
-  md_check("export.storedId.heading",
-           contains(md, "### <!--[D01-CUSTOM]--> <a id=\"D01-CUSTOM\"></a> Demo Item 1"), md);
+           contains(md, "## <!--[D00-ITM]--> <a id=\"D00-ITM\"></a> Items"),
+           md);
+  md_check(
+      "export.storedId.heading",
+      contains(md,
+               "### <!--[D01-CUSTOM]--> <a id=\"D01-CUSTOM\"></a> Demo Item 1"),
+      md);
   md_check("export.storedId.noPositional", !contains(md, "items-1"), md);
 
   free(md);
@@ -448,15 +470,19 @@ static void test_markdown_to_markdown(void) {
 
   char *err = NULL;
   char *one_liner = spec_document_to_markdown(&doc, m, "DemoDoc", &err);
-  if (one_liner == NULL) fatal("ToMarkdown(DemoDoc)");
+  if (one_liner == NULL)
+    fatal("ToMarkdown(DemoDoc)");
   const SpecRoot *root = spec_model_root_by_type(m, "DemoDoc", &err);
-  if (root == NULL) fatal("RootByType(DemoDoc)");
+  if (root == NULL)
+    fatal("RootByType(DemoDoc)");
   char *explicit = spec_markdown_export_root(m, &doc, root, &err);
-  if (explicit == NULL) fatal("ExportRoot(DemoDoc)");
+  if (explicit == NULL)
+    fatal("ExportRoot(DemoDoc)");
   md_check("toMarkdown.explicitRoot", strcmp(one_liner, explicit) == 0, NULL);
 
   char *def = spec_document_to_markdown(&doc, m, "", &err);
-  if (def == NULL) fatal("ToMarkdown(\"\")");
+  if (def == NULL)
+    fatal("ToMarkdown(\"\")");
   md_check("toMarkdown.defaultRoot", strcmp(def, one_liner) == 0, NULL);
 
   SpecDocument empty;
@@ -497,7 +523,8 @@ static void test_markdown_to_markdown(void) {
       "}";
   char *two_err = NULL;
   SpecModel *two_model = spec_model_from_json_str(two_json, &two_err);
-  if (two_model == NULL) fatal("SpecModelFromJSON (two roots)");
+  if (two_model == NULL)
+    fatal("SpecModelFromJSON (two roots)");
   SpecDocument doc2;
   spec_document_init(&doc2);
   spec_document_set_content(&doc2, "A00/A00-OVR", "a");
@@ -627,9 +654,10 @@ static void test_markdown_round_trip_stored_item_id(void) {
   SpecModel *m = demo_model();
   SpecDocument doc;
   spec_document_init(&doc);
-  char *item = spec_document_add_list_item_with_section_id(
-      &doc, "D00/D00-ITM", "D01-CUSTOM", NULL);
-  if (item == NULL) fatal("AddListItemWithSectionID");
+  char *item = spec_document_add_list_item_with_section_id(&doc, "D00/D00-ITM",
+                                                           "D01-CUSTOM", NULL);
+  if (item == NULL)
+    fatal("AddListItemWithSectionID");
   char *lbl = malloc(strlen(item) + 16);
   sprintf(lbl, "%s/D01-LBL", item);
   spec_document_set_content(&doc, lbl, "Custom-id item");
@@ -682,8 +710,8 @@ static void test_markdown_round_trip_label_shaped_continuation(void) {
    * wrapped one-paragraph value is one cell, SOM §11.4 rule 13). */
   char *md1 = md_export(m, &doc);
 
-  md_check("formCont.escaped",
-           contains(md1, "\n Note: also a mathematician\n"), md1);
+  md_check("formCont.escaped", contains(md1, "\n Note: also a mathematician\n"),
+           md1);
 
   SpecDocument reloaded;
   SpecMarkdownResult report;
@@ -693,7 +721,8 @@ static void test_markdown_round_trip_label_shaped_continuation(void) {
   free(rej);
   md_check("formCont.value",
            strcmp(form_field_or(&reloaded, "D00/D00-HDR", "author"),
-                  "Ada Lovelace\n\nNote: also a mathematician\nplain line") == 0,
+                  "Ada Lovelace\n\nNote: also a mathematician\nplain line") ==
+               0,
            form_field_or(&reloaded, "D00/D00-HDR", "author"));
   char *md2 = md_export(m, &reloaded);
   md_check("formCont.byteStable", strcmp(md2, md1) == 0, NULL);
@@ -710,11 +739,10 @@ static void test_markdown_round_trip_label_shaped_continuation(void) {
 
 static void test_markdown_form_preamble_parses(void) {
   SpecModel *m = demo_model();
-  const char *md =
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-HDR]--> Header\n\n"
-      "prose before any field label\n"
-      "Author: Ada Lovelace\n";
+  const char *md = "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-HDR]--> Header\n\n"
+                   "prose before any field label\n"
+                   "Author: Ada Lovelace\n";
   SpecMarkdownResult report;
   md_parse(m, md, &report);
 
@@ -725,10 +753,10 @@ static void test_markdown_form_preamble_parses(void) {
   md_check("formPre.content",
            got != NULL && strcmp(got, "prose before any field label") == 0,
            got != NULL ? got : "(absent)");
-  md_check("formPre.fieldParsed",
-           form_matches_single(&report, "D00/D00-HDR", "author",
-                               "Ada Lovelace"),
-           NULL);
+  md_check(
+      "formPre.fieldParsed",
+      form_matches_single(&report, "D00/D00-HDR", "author", "Ada Lovelace"),
+      NULL);
 
   spec_markdown_result_free(&report);
   spec_model_free(m);
@@ -742,7 +770,9 @@ static void test_markdown_form_preamble_emits(void) {
   spec_document_set_form_field(&doc, "D00/D00-HDR", "author", "Ada Lovelace");
   char *md = md_export(m, &doc);
   md_check("formPre.emitOrder",
-           contains(md, "why this header exists\n\n| TomSpecField | Value |\n| --- | --- |\n| Author | Ada Lovelace |\n"), md);
+           contains(md, "why this header exists\n\n| TomSpecField | Value |\n| "
+                        "--- | --- |\n| Author | Ada Lovelace |\n"),
+           md);
 
   free(md);
   spec_document_free(&doc);
@@ -857,8 +887,10 @@ static int has_rejection(const SpecMarkdownResult *r, const char *reason,
                          const char *anchor) {
   for (size_t i = 0; i < r->rejections_len; i++) {
     const SpecMarkdownRejection *rej = &r->rejections[i];
-    if (strcmp(rej->reason, reason) != 0) continue;
-    if (anchor != NULL && strcmp(rej->anchor, anchor) != 0) continue;
+    if (strcmp(rej->reason, reason) != 0)
+      continue;
+    if (anchor != NULL && strcmp(rej->anchor, anchor) != 0)
+      continue;
     return 1;
   }
   return 0;
@@ -866,28 +898,27 @@ static int has_rejection(const SpecMarkdownResult *r, const char *reason,
 
 static void test_markdown_reject_unknown_section(void) {
   SpecModel *m = demo_model();
-  const char *md =
-      "<!-- docspec: demo-document/1.0 -->\n"
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-OVR]--> Overview\n\n"
-      "kept\n\n"
-      "## <!--[D00-MET]--> Meta\n\n"
-      "### <!--[D00-NOPE]--> Bogus\n\n"
-      "dropped\n";
+  const char *md = "<!-- docspec: demo-document/1.0 -->\n"
+                   "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-OVR]--> Overview\n\n"
+                   "kept\n\n"
+                   "## <!--[D00-MET]--> Meta\n\n"
+                   "### <!--[D00-NOPE]--> Bogus\n\n"
+                   "dropped\n";
   SpecMarkdownResult report;
   md_parse(m, md, &report);
 
   md_check("reject.unknown.dirty", !spec_markdown_result_is_clean(&report),
            NULL);
   char *rej = md_rej_str(&report);
-  md_check("reject.unknown.reason",
-           has_rejection(&report, SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION,
-                         "D00-NOPE"),
-           rej);
+  md_check(
+      "reject.unknown.reason",
+      has_rejection(&report, SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION, "D00-NOPE"),
+      rej);
   free(rej);
   const char *kept = staged_content(&report, "D00/D00-OVR");
-  md_check("reject.unknown.siblingsKept", kept != NULL && strcmp(kept, "kept") == 0,
-           NULL);
+  md_check("reject.unknown.siblingsKept",
+           kept != NULL && strcmp(kept, "kept") == 0, NULL);
 
   spec_markdown_result_free(&report);
   spec_model_free(m);
@@ -895,11 +926,10 @@ static void test_markdown_reject_unknown_section(void) {
 
 static void test_markdown_reject_malformed_heading(void) {
   SpecModel *m = demo_model();
-  const char *md =
-      "<!-- docspec: demo-document/1.0 -->\n"
-      "# <!--[D00]--> Demo Document\n\n"
-      "## Overview without an id comment\n\n"
-      "lost\n";
+  const char *md = "<!-- docspec: demo-document/1.0 -->\n"
+                   "# <!--[D00]--> Demo Document\n\n"
+                   "## Overview without an id comment\n\n"
+                   "lost\n";
   SpecMarkdownResult report;
   md_parse(m, md, &report);
 
@@ -917,11 +947,10 @@ static void test_markdown_reject_malformed_heading(void) {
 
 static void test_markdown_reject_orphan_preamble(void) {
   SpecModel *m = demo_model();
-  const char *md =
-      "stray preamble text\n"
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-OVR]--> Overview\n\n"
-      "kept\n";
+  const char *md = "stray preamble text\n"
+                   "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-OVR]--> Overview\n\n"
+                   "kept\n";
   SpecMarkdownResult report;
   md_parse(m, md, &report);
 
@@ -940,12 +969,11 @@ static void test_markdown_reject_orphan_preamble(void) {
 
 static void test_markdown_reject_kind_mismatch(void) {
   SpecModel *m = demo_model();
-  const char *md =
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-OVR]--> Overview\n\n"
-      "kept\n\n"
-      "### <!--[D00-MET-NOTE]--> Note\n\n"
-      "misplaced\n";
+  const char *md = "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-OVR]--> Overview\n\n"
+                   "kept\n\n"
+                   "### <!--[D00-MET-NOTE]--> Note\n\n"
+                   "misplaced\n";
   SpecMarkdownResult report;
   md_parse(m, md, &report);
 
@@ -964,19 +992,18 @@ static void test_markdown_reject_kind_mismatch(void) {
 
 static void test_markdown_reject_missing_value(void) {
   SpecModel *m = demo_model();
-  const char *md =
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-OVR]--> Overview\n\n"
-      "## <!--[D00-ST]--> Status\n\n"
-      "final\n";
+  const char *md = "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-OVR]--> Overview\n\n"
+                   "## <!--[D00-ST]--> Status\n\n"
+                   "final\n";
   SpecMarkdownResult report;
   md_parse(m, md, &report);
 
   char *rej = md_rej_str(&report);
-  md_check("reject.missingValue.reason",
-           has_rejection(&report, SPEC_MARKDOWN_REJECT_MISSING_VALUE,
-                         "D00/D00-OVR"),
-           rej);
+  md_check(
+      "reject.missingValue.reason",
+      has_rejection(&report, SPEC_MARKDOWN_REJECT_MISSING_VALUE, "D00/D00-OVR"),
+      rej);
   free(rej);
   const char *st = staged_content(&report, "D00/D00-ST");
   md_check("reject.missingValue.statusKept",
@@ -988,10 +1015,9 @@ static void test_markdown_reject_missing_value(void) {
 
 static void test_markdown_case_insensitive_labels(void) {
   SpecModel *m = demo_model();
-  const char *md =
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-HDR]--> Header\n\n"
-      "author: lower-case label\n";
+  const char *md = "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-HDR]--> Header\n\n"
+                   "author: lower-case label\n";
   SpecMarkdownResult report;
   md_parse(m, md, &report);
 
@@ -999,10 +1025,10 @@ static void test_markdown_case_insensitive_labels(void) {
   md_check("labels.caseInsensitive.clean",
            spec_markdown_result_is_clean(&report), rej);
   free(rej);
-  md_check("labels.caseInsensitive.value",
-           form_matches_single(&report, "D00/D00-HDR", "author",
-                               "lower-case label"),
-           NULL);
+  md_check(
+      "labels.caseInsensitive.value",
+      form_matches_single(&report, "D00/D00-HDR", "author", "lower-case label"),
+      NULL);
 
   spec_markdown_result_free(&report);
   spec_model_free(m);
@@ -1010,12 +1036,11 @@ static void test_markdown_case_insensitive_labels(void) {
 
 static void test_markdown_fence_shielded_headings_stay_body(void) {
   SpecModel *m = demo_model();
-  const char *md =
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-OVR]--> Overview\n\n"
-      "```\n"
-      "## <!--[D00-ST]--> not a real heading\n"
-      "```\n";
+  const char *md = "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-OVR]--> Overview\n\n"
+                   "```\n"
+                   "## <!--[D00-ST]--> not a real heading\n"
+                   "```\n";
   SpecMarkdownResult report;
   md_parse(m, md, &report);
 
@@ -1023,19 +1048,20 @@ static void test_markdown_fence_shielded_headings_stay_body(void) {
   md_check("fenceShield.clean", spec_markdown_result_is_clean(&report), rej);
   free(rej);
   const char *body = staged_content(&report, "D00/D00-OVR");
-  md_check("fenceShield.body",
-           body != NULL &&
-               strcmp(body,
-                      "```\n## <!--[D00-ST]--> not a real heading\n```") == 0,
-           body ? body : "(absent)");
-  md_check("fenceShield.noStatus", staged_content(&report, "D00/D00-ST") == NULL,
-           NULL);
+  md_check(
+      "fenceShield.body",
+      body != NULL &&
+          strcmp(body, "```\n## <!--[D00-ST]--> not a real heading\n```") == 0,
+      body ? body : "(absent)");
+  md_check("fenceShield.noStatus",
+           staged_content(&report, "D00/D00-ST") == NULL, NULL);
 
   spec_markdown_result_free(&report);
   spec_model_free(m);
 }
 
-/* ---- codeSpec (codespecs_mapping.md §9.2, csmc8) ---------------------------------------------- */
+/* ---- codeSpec (codespecs_mapping.md §9.2, csmc8)
+ * ---------------------------------------------- */
 
 /* A stored codeSpec rides inside the heading comment as a ` codeSpec="…"`
  * attribute; untouched sections stay byte-stable (no empty attribute).

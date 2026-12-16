@@ -18,24 +18,24 @@ void som_json_free(SomJson *v) {
     return;
   }
   switch (v->type) {
-    case SOM_JSON_STR:
-      free(v->as.str);
-      break;
-    case SOM_JSON_ARRAY:
-      for (size_t i = 0; i < v->as.array.len; i++) {
-        som_json_free(v->as.array.items[i]);
-      }
-      free(v->as.array.items);
-      break;
-    case SOM_JSON_OBJECT:
-      for (size_t i = 0; i < v->as.object.len; i++) {
-        free(v->as.object.members[i].key);
-        som_json_free(v->as.object.members[i].value);
-      }
-      free(v->as.object.members);
-      break;
-    default:
-      break;
+  case SOM_JSON_STR:
+    free(v->as.str);
+    break;
+  case SOM_JSON_ARRAY:
+    for (size_t i = 0; i < v->as.array.len; i++) {
+      som_json_free(v->as.array.items[i]);
+    }
+    free(v->as.array.items);
+    break;
+  case SOM_JSON_OBJECT:
+    for (size_t i = 0; i < v->as.object.len; i++) {
+      free(v->as.object.members[i].key);
+      som_json_free(v->as.object.members[i].value);
+    }
+    free(v->as.object.members);
+    break;
+  default:
+    break;
   }
   free(v);
 }
@@ -124,36 +124,36 @@ char *som_json_encode_str(const char *s) {
   for (const unsigned char *p = (const unsigned char *)s; *p != '\0'; p++) {
     unsigned char c = *p;
     switch (c) {
-      case '"':
-        som_buf_puts(&b, "\\\"");
-        break;
-      case '\\':
-        som_buf_puts(&b, "\\\\");
-        break;
-      case '\b':
-        som_buf_puts(&b, "\\b");
-        break;
-      case '\f':
-        som_buf_puts(&b, "\\f");
-        break;
-      case '\n':
-        som_buf_puts(&b, "\\n");
-        break;
-      case '\r':
-        som_buf_puts(&b, "\\r");
-        break;
-      case '\t':
-        som_buf_puts(&b, "\\t");
-        break;
-      default:
-        if (c < 0x20) {
-          som_buf_puts(&b, "\\u00");
-          som_buf_putc(&b, HEX[(c >> 4) & 0xf]);
-          som_buf_putc(&b, HEX[c & 0xf]);
-        } else {
-          som_buf_putc(&b, (char)c);
-        }
-        break;
+    case '"':
+      som_buf_puts(&b, "\\\"");
+      break;
+    case '\\':
+      som_buf_puts(&b, "\\\\");
+      break;
+    case '\b':
+      som_buf_puts(&b, "\\b");
+      break;
+    case '\f':
+      som_buf_puts(&b, "\\f");
+      break;
+    case '\n':
+      som_buf_puts(&b, "\\n");
+      break;
+    case '\r':
+      som_buf_puts(&b, "\\r");
+      break;
+    case '\t':
+      som_buf_puts(&b, "\\t");
+      break;
+    default:
+      if (c < 0x20) {
+        som_buf_puts(&b, "\\u00");
+        som_buf_putc(&b, HEX[(c >> 4) & 0xf]);
+        som_buf_putc(&b, HEX[c & 0xf]);
+      } else {
+        som_buf_putc(&b, (char)c);
+      }
+      break;
     }
   }
   som_buf_putc(&b, '"');
@@ -263,65 +263,66 @@ static char *p_string(Parser *p) {
       }
       char esc = p->s[p->idx++];
       switch (esc) {
-        case '"':
-          som_buf_putc(&b, '"');
-          break;
-        case '\\':
-          som_buf_putc(&b, '\\');
-          break;
-        case '/':
-          som_buf_putc(&b, '/');
-          break;
-        case 'b':
-          som_buf_putc(&b, '\b');
-          break;
-        case 'f':
-          som_buf_putc(&b, '\f');
-          break;
-        case 'n':
-          som_buf_putc(&b, '\n');
-          break;
-        case 'r':
-          som_buf_putc(&b, '\r');
-          break;
-        case 't':
-          som_buf_putc(&b, '\t');
-          break;
-        case 'u': {
-          unsigned int cp;
-          if (!p_hex4(p, &cp)) {
-            som_buf_free(&b);
-            return NULL;
-          }
-          if (cp >= 0xD800 && cp <= 0xDBFF) {
-            /* high surrogate — expect a following \uXXXX low surrogate. */
-            if (p_peek(p) == '\\' && p->idx + 1 < p->len && p->s[p->idx + 1] == 'u') {
-              p->idx += 2;
-              unsigned int low;
-              if (!p_hex4(p, &low)) {
-                som_buf_free(&b);
-                return NULL;
-              }
-              if (low >= 0xDC00 && low <= 0xDFFF) {
-                unsigned int combined =
-                    0x10000 + ((cp - 0xD800) << 10) + (low - 0xDC00);
-                utf8_append(&b, combined);
-              } else {
-                utf8_append(&b, 0xFFFD);
-                utf8_append(&b, low);
-              }
-            } else {
-              utf8_append(&b, 0xFFFD);
-            }
-          } else {
-            utf8_append(&b, cp);
-          }
-          break;
-        }
-        default:
-          p_fail(p, "invalid escape");
+      case '"':
+        som_buf_putc(&b, '"');
+        break;
+      case '\\':
+        som_buf_putc(&b, '\\');
+        break;
+      case '/':
+        som_buf_putc(&b, '/');
+        break;
+      case 'b':
+        som_buf_putc(&b, '\b');
+        break;
+      case 'f':
+        som_buf_putc(&b, '\f');
+        break;
+      case 'n':
+        som_buf_putc(&b, '\n');
+        break;
+      case 'r':
+        som_buf_putc(&b, '\r');
+        break;
+      case 't':
+        som_buf_putc(&b, '\t');
+        break;
+      case 'u': {
+        unsigned int cp;
+        if (!p_hex4(p, &cp)) {
           som_buf_free(&b);
           return NULL;
+        }
+        if (cp >= 0xD800 && cp <= 0xDBFF) {
+          /* high surrogate — expect a following \uXXXX low surrogate. */
+          if (p_peek(p) == '\\' && p->idx + 1 < p->len &&
+              p->s[p->idx + 1] == 'u') {
+            p->idx += 2;
+            unsigned int low;
+            if (!p_hex4(p, &low)) {
+              som_buf_free(&b);
+              return NULL;
+            }
+            if (low >= 0xDC00 && low <= 0xDFFF) {
+              unsigned int combined =
+                  0x10000 + ((cp - 0xD800) << 10) + (low - 0xDC00);
+              utf8_append(&b, combined);
+            } else {
+              utf8_append(&b, 0xFFFD);
+              utf8_append(&b, low);
+            }
+          } else {
+            utf8_append(&b, 0xFFFD);
+          }
+        } else {
+          utf8_append(&b, cp);
+        }
+        break;
+      }
+      default:
+        p_fail(p, "invalid escape");
+        som_buf_free(&b);
+        return NULL;
       }
     } else {
       som_buf_putc(&b, c);
@@ -367,8 +368,8 @@ static SomJson *p_object(Parser *p) {
     }
     if (v->as.object.len == cap) {
       cap = cap == 0 ? 8 : cap * 2;
-      v->as.object.members =
-          (SomJsonMember *)realloc(v->as.object.members, cap * sizeof(SomJsonMember));
+      v->as.object.members = (SomJsonMember *)realloc(
+          v->as.object.members, cap * sizeof(SomJsonMember));
     }
     v->as.object.members[v->as.object.len].key = key;
     v->as.object.members[v->as.object.len].value = val;
@@ -406,7 +407,8 @@ static SomJson *p_array(Parser *p) {
     }
     if (v->as.array.len == cap) {
       cap = cap == 0 ? 8 : cap * 2;
-      v->as.array.items = (SomJson **)realloc(v->as.array.items, cap * sizeof(SomJson *));
+      v->as.array.items =
+          (SomJson **)realloc(v->as.array.items, cap * sizeof(SomJson *));
     }
     v->as.array.items[v->as.array.len++] = item;
     p_skip_ws(p);
@@ -477,46 +479,46 @@ static SomJson *p_value(Parser *p) {
   p_skip_ws(p);
   int c = p_peek(p);
   switch (c) {
-    case '{':
-      return p_object(p);
-    case '[':
-      return p_array(p);
-    case '"': {
-      char *s = p_string(p);
-      if (s == NULL) {
-        return NULL;
-      }
-      SomJson *v = json_new(SOM_JSON_STR);
-      v->as.str = s;
+  case '{':
+    return p_object(p);
+  case '[':
+    return p_array(p);
+  case '"': {
+    char *s = p_string(p);
+    if (s == NULL) {
+      return NULL;
+    }
+    SomJson *v = json_new(SOM_JSON_STR);
+    v->as.str = s;
+    return v;
+  }
+  case 't':
+  case 'f': {
+    if (p_matches(p, "true")) {
+      SomJson *v = json_new(SOM_JSON_BOOL);
+      v->as.boolean = 1;
       return v;
     }
-    case 't':
-    case 'f': {
-      if (p_matches(p, "true")) {
-        SomJson *v = json_new(SOM_JSON_BOOL);
-        v->as.boolean = 1;
-        return v;
-      }
-      if (p_matches(p, "false")) {
-        SomJson *v = json_new(SOM_JSON_BOOL);
-        v->as.boolean = 0;
-        return v;
-      }
-      p_fail(p, "invalid literal");
-      return NULL;
+    if (p_matches(p, "false")) {
+      SomJson *v = json_new(SOM_JSON_BOOL);
+      v->as.boolean = 0;
+      return v;
     }
-    case 'n':
-      if (p_matches(p, "null")) {
-        return json_new(SOM_JSON_NULL);
-      }
-      p_fail(p, "invalid literal");
-      return NULL;
-    default:
-      if (c == '-' || (c >= '0' && c <= '9')) {
-        return p_number(p);
-      }
-      p_fail(p, "unexpected token");
-      return NULL;
+    p_fail(p, "invalid literal");
+    return NULL;
+  }
+  case 'n':
+    if (p_matches(p, "null")) {
+      return json_new(SOM_JSON_NULL);
+    }
+    p_fail(p, "invalid literal");
+    return NULL;
+  default:
+    if (c == '-' || (c >= '0' && c <= '9')) {
+      return p_number(p);
+    }
+    p_fail(p, "unexpected token");
+    return NULL;
   }
 }
 

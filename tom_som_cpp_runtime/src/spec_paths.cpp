@@ -4,7 +4,8 @@
 
 namespace som {
 
-std::string specPathJoin(const std::string& parent, const std::string& segment) {
+std::string specPathJoin(const std::string& parent,
+                         const std::string& segment) {
   return parent + kSpecPathSeparator + segment;
 }
 
@@ -63,4 +64,4 @@ bool specSplitListItemSegment(const std::string& segment, std::string* base,
   return true;
 }
 
-}  // namespace som
+} // namespace som

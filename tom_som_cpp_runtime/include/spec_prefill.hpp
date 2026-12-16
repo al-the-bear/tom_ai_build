@@ -33,7 +33,7 @@ const char* specPrefillErrorCodeName(SpecPrefillErrorCode code);
 
 /* Why prefill refuses. */
 class SpecPrefillError : public std::exception {
- public:
+public:
   SpecPrefillError(SpecPrefillErrorCode code, std::string message);
 
   SpecPrefillErrorCode code;
@@ -43,7 +43,7 @@ class SpecPrefillError : public std::exception {
   /* `SpecPrefillError(<code>): <message>`. */
   const char* what() const noexcept override { return what_.c_str(); }
 
- private:
+private:
   std::string what_;
 };
 
@@ -97,6 +97,6 @@ struct SpecPrefillOptions {
 SpecPrefillResult prefill(SpecDocumentSet& set, const std::string& rootType,
                           const SpecPrefillOptions& options = {});
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_PREFILL_HPP
+#endif // SPEC_PREFILL_HPP

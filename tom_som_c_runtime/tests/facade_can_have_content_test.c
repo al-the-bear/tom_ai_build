@@ -31,12 +31,12 @@
 
 static int g_failures = 0;
 
-#define CHECK(cond, msg)                                                    \
-  do {                                                                      \
-    if (!(cond)) {                                                          \
-      fprintf(stderr, "FAIL: %s (%s:%d)\n", (msg), __FILE__, __LINE__);     \
-      g_failures++;                                                         \
-    }                                                                       \
+#define CHECK(cond, msg)                                                       \
+  do {                                                                         \
+    if (!(cond)) {                                                             \
+      fprintf(stderr, "FAIL: %s (%s:%d)\n", (msg), __FILE__, __LINE__);        \
+      g_failures++;                                                            \
+    }                                                                          \
   } while (0)
 
 /* Reproduction of the emitter's generated per-type shape. For a generated type
@@ -49,14 +49,19 @@ static int g_failures = 0;
  *
  * Content-bearing stand-in (mirrors e.g. `goals_can_have_content`,
  * `d00_solution_blueprint_can_have_content`). */
-typedef struct { SomNode node; } DemoContentBearing;
-static int demo_content_bearing_can_have_content(const DemoContentBearing *self) {
+typedef struct {
+  SomNode node;
+} DemoContentBearing;
+static int
+demo_content_bearing_can_have_content(const DemoContentBearing *self) {
   (void)self;
   return 1;
 }
 
 /* Stand-in for a type declaring no `content` leaf — the emitter's 0 branch. */
-typedef struct { SomNode node; } DemoLeafless;
+typedef struct {
+  SomNode node;
+} DemoLeafless;
 static int demo_leafless_can_have_content(const DemoLeafless *self) {
   (void)self;
   return 0;
@@ -129,7 +134,8 @@ static void test_distinct_from_state_predicates(void) {
   CHECK(spec_document_has_content(&doc, "SEC/content") == 0,
         "has_content 0 on the same empty leaf");
 
-  /* After a write the two state predicates flip; the structural one does not. */
+  /* After a write the two state predicates flip; the structural one does not.
+   */
   spec_document_set_content(&doc, "SEC/content", "x");
   CHECK(demo_content_bearing_can_have_content(&bearing) == 1,
         "can_have_content still 1 after a write");

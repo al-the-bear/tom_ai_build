@@ -52,7 +52,8 @@ void spec_string_pairs_put(SpecStringPairs *p, const char *key,
 const char *spec_string_pairs_get(const SpecStringPairs *p, const char *key) {
   const char *found = NULL;
   for (size_t i = 0; i < p->len; i++) {
-    if (strcmp(p->items[i].key, key) == 0) found = p->items[i].value;
+    if (strcmp(p->items[i].key, key) == 0)
+      found = p->items[i].value;
   }
   return found;
 }
@@ -73,7 +74,8 @@ static void put_str(SomBuf *b, const char *s) {
 }
 
 static void put_key(SomBuf *b, int *first, const char *key) {
-  if (!*first) som_buf_putc(b, ',');
+  if (!*first)
+    som_buf_putc(b, ',');
   *first = 0;
   put_str(b, key);
   som_buf_putc(b, ':');
@@ -88,13 +90,15 @@ static void put_str_member(SomBuf *b, int *first, const char *key,
 /* An optional member: written only when set and not empty. */
 static void put_opt_member(SomBuf *b, int *first, const char *key,
                            const char *value) {
-  if (value != NULL && value[0] != '\0') put_str_member(b, first, key, value);
+  if (value != NULL && value[0] != '\0')
+    put_str_member(b, first, key, value);
 }
 
 static void put_list(SomBuf *b, const SomStrList *l) {
   som_buf_putc(b, '[');
   for (size_t i = 0; i < l->len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     put_str(b, l->items[i]);
   }
   som_buf_putc(b, ']');
@@ -103,7 +107,8 @@ static void put_list(SomBuf *b, const SomStrList *l) {
 static void put_pairs(SomBuf *b, const SpecStringPairs *p) {
   som_buf_putc(b, '{');
   for (size_t i = 0; i < p->len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     put_str(b, p->items[i].key);
     som_buf_putc(b, ':');
     put_str(b, p->items[i].value);
@@ -127,7 +132,8 @@ static void put_double(SomBuf *b, double v) {
   char text[64];
   for (int prec = 1; prec <= 17; prec++) {
     snprintf(text, sizeof(text), "%.*g", prec, v);
-    if (strtod(text, NULL) == v) break;
+    if (strtod(text, NULL) == v)
+      break;
   }
   som_buf_puts(b, text);
 }
@@ -145,51 +151,56 @@ static void put_json(SomBuf *b, const SomJson *v) {
     return;
   }
   switch (v->type) {
-    case SOM_JSON_NULL:
-      som_buf_puts(b, "null");
-      break;
-    case SOM_JSON_BOOL:
-      som_buf_puts(b, v->as.boolean ? "true" : "false");
-      break;
-    case SOM_JSON_INT:
-      som_buf_puti(b, v->as.integer);
-      break;
-    case SOM_JSON_FLOAT:
-      put_double(b, v->as.real);
-      break;
-    case SOM_JSON_STR:
-      put_str(b, v->as.str);
-      break;
-    case SOM_JSON_ARRAY:
-      som_buf_putc(b, '[');
-      for (size_t i = 0; i < v->as.array.len; i++) {
-        if (i > 0) som_buf_putc(b, ',');
-        put_json(b, v->as.array.items[i]);
-      }
-      som_buf_putc(b, ']');
-      break;
-    case SOM_JSON_OBJECT: {
-      size_t n = v->as.object.len;
-      const SomJsonMember **m =
-          (const SomJsonMember **)calloc(n ? n : 1, sizeof(*m));
-      for (size_t i = 0; i < n; i++) m[i] = &v->as.object.members[i];
-      if (n > 1) qsort(m, n, sizeof(*m), cmp_members);
-      som_buf_putc(b, '{');
-      for (size_t i = 0; i < n; i++) {
-        if (i > 0) som_buf_putc(b, ',');
-        put_str(b, m[i]->key);
-        som_buf_putc(b, ':');
-        put_json(b, m[i]->value);
-      }
-      som_buf_putc(b, '}');
-      free(m);
-      break;
+  case SOM_JSON_NULL:
+    som_buf_puts(b, "null");
+    break;
+  case SOM_JSON_BOOL:
+    som_buf_puts(b, v->as.boolean ? "true" : "false");
+    break;
+  case SOM_JSON_INT:
+    som_buf_puti(b, v->as.integer);
+    break;
+  case SOM_JSON_FLOAT:
+    put_double(b, v->as.real);
+    break;
+  case SOM_JSON_STR:
+    put_str(b, v->as.str);
+    break;
+  case SOM_JSON_ARRAY:
+    som_buf_putc(b, '[');
+    for (size_t i = 0; i < v->as.array.len; i++) {
+      if (i > 0)
+        som_buf_putc(b, ',');
+      put_json(b, v->as.array.items[i]);
     }
+    som_buf_putc(b, ']');
+    break;
+  case SOM_JSON_OBJECT: {
+    size_t n = v->as.object.len;
+    const SomJsonMember **m =
+        (const SomJsonMember **)calloc(n ? n : 1, sizeof(*m));
+    for (size_t i = 0; i < n; i++)
+      m[i] = &v->as.object.members[i];
+    if (n > 1)
+      qsort(m, n, sizeof(*m), cmp_members);
+    som_buf_putc(b, '{');
+    for (size_t i = 0; i < n; i++) {
+      if (i > 0)
+        som_buf_putc(b, ',');
+      put_str(b, m[i]->key);
+      som_buf_putc(b, ':');
+      put_json(b, m[i]->value);
+    }
+    som_buf_putc(b, '}');
+    free(m);
+    break;
+  }
   }
 }
 
 char *spec_link_json_text(const SomJson *v) {
-  if (v != NULL && v->type == SOM_JSON_STR) return som_strdup(v->as.str);
+  if (v != NULL && v->type == SOM_JSON_STR)
+    return som_strdup(v->as.str);
   SomBuf b;
   som_buf_init(&b);
   put_json(&b, v);
@@ -200,7 +211,8 @@ char *spec_link_json_text(const SomJson *v) {
 
 /* The argument `key`, NULL when absent or JSON null. */
 static const SomJson *arg(const SomJson *args, const char *key) {
-  if (args == NULL || args->type != SOM_JSON_OBJECT) return NULL;
+  if (args == NULL || args->type != SOM_JSON_OBJECT)
+    return NULL;
   const SomJson *v = NULL;
   /* The last member of a repeated key wins, as a decoded map's does. */
   for (size_t i = 0; i < args->as.object.len; i++) {
@@ -208,7 +220,8 @@ static const SomJson *arg(const SomJson *args, const char *key) {
       v = args->as.object.members[i].value;
     }
   }
-  if (v != NULL && v->type == SOM_JSON_NULL) return NULL;
+  if (v != NULL && v->type == SOM_JSON_NULL)
+    return NULL;
   return v;
 }
 
@@ -242,10 +255,12 @@ static char *arg_enum(const SomJson *args, const char *key,
 static void arg_list(const SomJson *args, const char *key, SomStrList *out) {
   som_strlist_init(out);
   const SomJson *v = arg(args, key);
-  if (v == NULL || v->type != SOM_JSON_ARRAY) return;
+  if (v == NULL || v->type != SOM_JSON_ARRAY)
+    return;
   for (size_t i = 0; i < v->as.array.len; i++) {
     const SomJson *e = v->as.array.items[i];
-    if (e == NULL || e->type == SOM_JSON_NULL) continue;
+    if (e == NULL || e->type == SOM_JSON_NULL)
+      continue;
     som_strlist_push(out, spec_link_json_text(e));
   }
 }
@@ -256,7 +271,8 @@ static void arg_pairs(const SomJson *args, const char *key,
                       SpecStringPairs *out) {
   spec_string_pairs_init(out);
   const SomJson *v = arg(args, key);
-  if (v == NULL || v->type != SOM_JSON_OBJECT) return;
+  if (v == NULL || v->type != SOM_JSON_OBJECT)
+    return;
   for (size_t i = 0; i < v->as.object.len; i++) {
     char *text = spec_link_json_text(v->as.object.members[i].value);
     spec_string_pairs_put(out, v->as.object.members[i].key, text);
@@ -264,7 +280,8 @@ static void arg_pairs(const SomJson *args, const char *key,
   }
 }
 
-/* ---- the readers ----------------------------------------------------------- */
+/* ---- the readers -----------------------------------------------------------
+ */
 
 void spec_list_relation_from_arguments(const SomJson *args,
                                        SpecListRelation *out) {
@@ -307,7 +324,8 @@ void spec_sync_from_arguments(const SomJson *args, SpecSync *out) {
         rel->as.array.len ? rel->as.array.len : 1, sizeof(SpecListRelation));
     for (size_t i = 0; i < rel->as.array.len; i++) {
       const SomJson *e = rel->as.array.items[i];
-      if (e == NULL || e->type != SOM_JSON_OBJECT) continue;
+      if (e == NULL || e->type != SOM_JSON_OBJECT)
+        continue;
       spec_list_relation_from_arguments(e,
                                         &out->relations[out->relations_len++]);
     }
@@ -340,7 +358,8 @@ char *spec_sync_to_json(const SpecSync *s) {
   put_key(&b, &first, "relations");
   som_buf_putc(&b, '[');
   for (size_t i = 0; i < s->relations_len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     put_relation(&b, &s->relations[i]);
   }
   som_buf_putc(&b, ']');
@@ -488,7 +507,8 @@ char *spec_extracts_links_to_json(const SpecExtractsLinks *e) {
 }
 
 void spec_extracts_links_list_free(SpecExtractsLinksList *l) {
-  for (size_t i = 0; i < l->len; i++) spec_extracts_links_free(&l->items[i]);
+  for (size_t i = 0; i < l->len; i++)
+    spec_extracts_links_free(&l->items[i]);
   free(l->items);
   l->items = NULL;
   l->len = 0;
@@ -520,7 +540,8 @@ char *spec_same_as_to_json(const SpecSameAs *s) {
 
 int spec_annotations_synced_with(const SpecAnnotationList *l, SpecSync *out) {
   const SpecAnnotation *a = spec_annotations_named(l, "SyncedWith");
-  if (a == NULL) return 0;
+  if (a == NULL)
+    return 0;
   spec_sync_from_arguments(a->arguments, out);
   return 1;
 }
@@ -528,7 +549,8 @@ int spec_annotations_synced_with(const SpecAnnotationList *l, SpecSync *out) {
 int spec_annotations_summary_of(const SpecAnnotationList *l,
                                 SpecSummaryOf *out) {
   const SpecAnnotation *a = spec_annotations_named(l, "SummaryOf");
-  if (a == NULL) return 0;
+  if (a == NULL)
+    return 0;
   spec_summary_of_from_arguments(a->arguments, out);
   return 1;
 }
@@ -536,7 +558,8 @@ int spec_annotations_summary_of(const SpecAnnotationList *l,
 int spec_annotations_derived_from(const SpecAnnotationList *l,
                                   SpecDerivation *out) {
   const SpecAnnotation *a = spec_annotations_named(l, "DerivedFrom");
-  if (a == NULL) return 0;
+  if (a == NULL)
+    return 0;
   spec_derivation_from_arguments(a->arguments, out);
   return 1;
 }
@@ -547,12 +570,15 @@ void spec_annotations_extracts_links(const SpecAnnotationList *l,
   out->len = 0;
   size_t n = 0;
   for (size_t i = 0; i < l->len; i++) {
-    if (strcmp(l->items[i].name, "ExtractsLinks") == 0) n++;
+    if (strcmp(l->items[i].name, "ExtractsLinks") == 0)
+      n++;
   }
-  if (n == 0) return;
+  if (n == 0)
+    return;
   out->items = (SpecExtractsLinks *)calloc(n, sizeof(SpecExtractsLinks));
   for (size_t i = 0; i < l->len; i++) {
-    if (strcmp(l->items[i].name, "ExtractsLinks") != 0) continue;
+    if (strcmp(l->items[i].name, "ExtractsLinks") != 0)
+      continue;
     spec_extracts_links_from_arguments(l->items[i].arguments,
                                        &out->items[out->len++]);
   }
@@ -560,7 +586,8 @@ void spec_annotations_extracts_links(const SpecAnnotationList *l,
 
 int spec_annotations_same_as(const SpecAnnotationList *l, SpecSameAs *out) {
   const SpecAnnotation *a = spec_annotations_named(l, "SameAs");
-  if (a == NULL) return 0;
+  if (a == NULL)
+    return 0;
   spec_same_as_from_arguments(a->arguments, out);
   return 1;
 }

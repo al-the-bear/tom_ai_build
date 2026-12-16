@@ -19,9 +19,10 @@
  * escaping rules: the emitter is **self-verifying** (it re-parses each scalar
  * it produces via the hand-rolled yaml reader and falls back to a double-quoted
  * JSON-escaped flow scalar when the parse differs). Text is written as stored:
- * runs of empty lines are kept, so a value round-trips exactly. Non-text values (`int` / `double` / `bool`,
- * enum member names) are plain scalars when `isPlainYamlScalar` allows them
- * (SOM §12.5) — the rule itself, not a re-parse with this port's reader.
+ * runs of empty lines are kept, so a value round-trips exactly. Non-text values
+ * (`int` / `double` / `bool`, enum member names) are plain scalars when
+ * `isPlainYamlScalar` allows them (SOM §12.5) — the rule itself, not a re-parse
+ * with this port's reader.
  *
  * Both `encodeYaml` and `decodeYaml` walk the SomMetaTree of the document root:
  * the file carries **no paths** — the runtime reconstructs them by matching
@@ -62,16 +63,16 @@ inline constexpr int kSpecYamlFormatVersion = 2;
  * model-version stamp. */
 struct SpecYamlContents {
   SpecDocument document;
-  YamlRef review;            // nullptr when the file has no `review:` key,
-                             // otherwise a YAML_MAP — empty for an explicit
-                             // `review: {}` or a bare `review:` — so passing
-                             // `review.get()` straight back to encodeYaml
-                             // reproduces the file either way (SOM §12.1). A
-                             // caller of specYamlStaleReviewPaths /
-                             // specYamlRekeyReview treats nullptr as an empty
-                             // map. Its plain scalars keep their source text;
-                             // the writer types them (SOM §12.5).
-  std::string modelVersion;  // "" when absent
+  YamlRef review;           // nullptr when the file has no `review:` key,
+                            // otherwise a YAML_MAP — empty for an explicit
+                            // `review: {}` or a bare `review:` — so passing
+                            // `review.get()` straight back to encodeYaml
+                            // reproduces the file either way (SOM §12.1). A
+                            // caller of specYamlStaleReviewPaths /
+                            // specYamlRekeyReview treats nullptr as an empty
+                            // map. Its plain scalars keep their source text;
+                            // the writer types them (SOM §12.5).
+  std::string modelVersion; // "" when absent
 };
 
 /* Serializes `document` to a header + `version:` (+ `modelVersion:`) +
@@ -134,7 +135,8 @@ void specYamlWriteReviewPass(std::string& out, const YamlValue& review);
  * `0x…` or `0o…` is Int; a float spelling, a decimal integer beyond 64 bits,
  * `[-+].inf` and `.nan` (each in its three case forms) are Float; a JSON flow
  * collection is its array / object; anything else, and every quoted or block
- * scalar, is Str. Maps keep their order. A new tree; `review` is not changed. */
+ * scalar, is Str. Maps keep their order. A new tree; `review` is not changed.
+ */
 JsonPtr specYamlTypedReview(const YamlValue& review);
 
 /* A float as the review writer prints it (TS `formatYamlFloat`): `.nan`,
@@ -234,6 +236,6 @@ std::string specYamlDedupEmptyLines(const std::string& value);
 void specYamlWriteScalar(std::string& out, std::size_t keyIndent,
                          const std::string& key, const std::string& value);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_DOCUMENT_YAML_HPP
+#endif // SPEC_DOCUMENT_YAML_HPP

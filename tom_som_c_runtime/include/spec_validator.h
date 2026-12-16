@@ -1,9 +1,10 @@
-/* spec_validator — validates a concrete SpecDocument's values against a SpecModel
- * via the SpecReflection resolver, a faithful port of the Rust `spec_validator.rs`.
+/* spec_validator — validates a concrete SpecDocument's values against a
+ * SpecModel via the SpecReflection resolver, a faithful port of the Rust
+ * `spec_validator.rs`.
  *
- * The check is over the values a document holds: every set path must resolve to a
- * node of a compatible kind, every form sub-key must name a real form field, and
- * every populated list must meet its `@Min` item count. Schema completeness
+ * The check is over the values a document holds: every set path must resolve to
+ * a node of a compatible kind, every form sub-key must name a real form field,
+ * and every populated list must meet its `@Min` item count. Schema completeness
  * (mandatory-but-absent nodes) is a separate concern and is not reported here.
  *
  * Ownership: the returned list owns its errors; free with
@@ -91,7 +92,8 @@
  * capital letters). */
 #define SPEC_VALIDATION_CODE_UNIT_AREA_MALFORMED "unitAreaMalformed"
 /* A generation-unit emitter names no standard emitter
- * (`SPEC_STANDARD_EMITTERS`: `openapi`, `jsonschema`, `icu`, `asyncapi`, `markdown`). */
+ * (`SPEC_STANDARD_EMITTERS`: `openapi`, `jsonschema`, `icu`, `asyncapi`,
+ * `markdown`). */
 #define SPEC_VALIDATION_CODE_UNIT_EMITTER_UNKNOWN "unitEmitterUnknown"
 
 /* The link checks of one document (`spec_validate_links`,
@@ -152,15 +154,16 @@
  * text; tests/spec_validation_all_codes_test.c reads the defines above and
  * fails when one is missing here. */
 #define SPEC_VALIDATION_ALL_CODES_COUNT 35
-extern const char *const SPEC_VALIDATION_ALL_CODES[SPEC_VALIDATION_ALL_CODES_COUNT];
+extern const char *const
+    SPEC_VALIDATION_ALL_CODES[SPEC_VALIDATION_ALL_CODES_COUNT];
 
 /* The declaration order of `code` (Dart's `SpecValidationCode.index`), which
  * sorted finding lists follow; -1 for a string that is no code. */
 int spec_validation_code_index(const char *code);
 
 typedef struct {
-  char *path;    /* owned */
-  char *code;    /* owned (one of the SPEC_VALIDATION_CODE_* literals, copied) */
+  char *path; /* owned */
+  char *code; /* owned (one of the SPEC_VALIDATION_CODE_* literals, copied) */
   char *message; /* owned */
 } SpecValidationError;
 

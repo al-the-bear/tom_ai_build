@@ -25,12 +25,23 @@ using U16 = std::u16string;
 /* JavaScript's `\s` / the whitespace `trim()` removes. */
 bool isJsSpace(char16_t c) {
   switch (c) {
-    case 0x09: case 0x0A: case 0x0B: case 0x0C: case 0x0D: case 0x20:
-    case 0xA0: case 0x1680: case 0x2028: case 0x2029: case 0x202F:
-    case 0x205F: case 0x3000: case 0xFEFF:
-      return true;
-    default:
-      return c >= 0x2000 && c <= 0x200A;
+  case 0x09:
+  case 0x0A:
+  case 0x0B:
+  case 0x0C:
+  case 0x0D:
+  case 0x20:
+  case 0xA0:
+  case 0x1680:
+  case 0x2028:
+  case 0x2029:
+  case 0x202F:
+  case 0x205F:
+  case 0x3000:
+  case 0xFEFF:
+    return true;
+  default:
+    return c >= 0x2000 && c <= 0x200A;
   }
 }
 
@@ -50,7 +61,8 @@ bool isAsciiDigit(char16_t c) { return c >= u'0' && c <= u'9'; }
 /* `s.trim() === ''` over [from, to). */
 bool blankRange(const U16& s, std::size_t from, std::size_t to) {
   for (std::size_t i = from; i < to; i++) {
-    if (!isJsSpace(s[i])) return false;
+    if (!isJsSpace(s[i]))
+      return false;
   }
   return true;
 }
@@ -58,7 +70,8 @@ bool blankRange(const U16& s, std::size_t from, std::size_t to) {
 /* Whether [from, to) holds no JavaScript line terminator (a `.*` run). */
 bool dotRun(const U16& s, std::size_t from, std::size_t to) {
   for (std::size_t i = from; i < to; i++) {
-    if (isJsLineTerminator(s[i])) return false;
+    if (isJsLineTerminator(s[i]))
+      return false;
   }
   return true;
 }
@@ -104,7 +117,8 @@ std::string toUtf8(const U16& s) { return toUtf8(s, 0, s.size()); }
  * (` {0,max}` followed by a non-space). */
 std::size_t indentEnd(const U16& line, std::size_t at, std::size_t max) {
   std::size_t i = at;
-  while (i < line.size() && line[i] == u' ') i++;
+  while (i < line.size() && line[i] == u' ')
+    i++;
   return i - at <= max ? i : U16::npos;
 }
 
@@ -114,21 +128,31 @@ std::size_t indentEnd(const U16& line, std::size_t at, std::size_t max) {
 bool matchDivOpenAt(const U16& line, std::size_t at, std::size_t maxIndent,
                     std::optional<U16>* braces, std::optional<U16>* word) {
   std::size_t i = indentEnd(line, at, maxIndent);
-  if (i == U16::npos) return false;
+  if (i == U16::npos)
+    return false;
   std::size_t colons = i;
-  while (i < line.size() && line[i] == u':') i++;
-  if (i - colons < 3) return false;
-  while (i < line.size() && isSpaceOrTab(line[i])) i++;
-  if (i >= line.size()) return false;
+  while (i < line.size() && line[i] == u':')
+    i++;
+  if (i - colons < 3)
+    return false;
+  while (i < line.size() && isSpaceOrTab(line[i]))
+    i++;
+  if (i >= line.size())
+    return false;
   if (line[i] == u'{') {
     std::size_t end = line.size();
-    while (end > i + 1 && isSpaceOrTab(line[end - 1])) end--;
-    if (end <= i + 1 || line[end - 1] != u'}') return false;
-    if (!dotRun(line, i + 1, end - 1)) return false;
-    if (braces != nullptr) *braces = line.substr(i + 1, end - 1 - (i + 1));
+    while (end > i + 1 && isSpaceOrTab(line[end - 1]))
+      end--;
+    if (end <= i + 1 || line[end - 1] != u'}')
+      return false;
+    if (!dotRun(line, i + 1, end - 1))
+      return false;
+    if (braces != nullptr)
+      *braces = line.substr(i + 1, end - 1 - (i + 1));
     return true;
   }
-  if (!isAsciiLetter(line[i])) return false;
+  if (!isAsciiLetter(line[i]))
+    return false;
   std::size_t w = i;
   i++;
   while (i < line.size() && (isAsciiLetter(line[i]) || isAsciiDigit(line[i]) ||
@@ -136,33 +160,45 @@ bool matchDivOpenAt(const U16& line, std::size_t at, std::size_t maxIndent,
     i++;
   }
   std::size_t wordEnd = i;
-  while (i < line.size() && isSpaceOrTab(line[i])) i++;
-  if (i != line.size()) return false;
-  if (word != nullptr) *word = line.substr(w, wordEnd - w);
+  while (i < line.size() && isSpaceOrTab(line[i]))
+    i++;
+  if (i != line.size())
+    return false;
+  if (word != nullptr)
+    *word = line.substr(w, wordEnd - w);
   return true;
 }
 
 /* `^ {0,3}:{3,}[ \t]*$` */
 bool matchDivClose(const U16& line) {
   std::size_t i = indentEnd(line, 0, 3);
-  if (i == U16::npos) return false;
+  if (i == U16::npos)
+    return false;
   std::size_t colons = i;
-  while (i < line.size() && line[i] == u':') i++;
-  if (i - colons < 3) return false;
-  while (i < line.size() && isSpaceOrTab(line[i])) i++;
+  while (i < line.size() && line[i] == u':')
+    i++;
+  if (i - colons < 3)
+    return false;
+  while (i < line.size() && isSpaceOrTab(line[i]))
+    i++;
   return i == line.size();
 }
 
 /* `^ {0,3}(`{3,}|~{3,})(.*)$`: the fence run and the rest. */
 bool matchCodeFenceOpen(const U16& line, U16* fence, U16* rest) {
   std::size_t i = indentEnd(line, 0, 3);
-  if (i == U16::npos || i >= line.size()) return false;
+  if (i == U16::npos || i >= line.size())
+    return false;
   char16_t c = line[i];
-  if (c != u'`' && c != u'~') return false;
+  if (c != u'`' && c != u'~')
+    return false;
   std::size_t run = i;
-  while (i < line.size() && line[i] == c) i++;
-  if (i - run < 3) return false;
-  if (!dotRun(line, i, line.size())) return false;
+  while (i < line.size() && line[i] == c)
+    i++;
+  if (i - run < 3)
+    return false;
+  if (!dotRun(line, i, line.size()))
+    return false;
   *fence = line.substr(run, i - run);
   *rest = line.substr(i);
   return true;
@@ -171,29 +207,35 @@ bool matchCodeFenceOpen(const U16& line, U16* fence, U16* rest) {
 /* `^ {0,3}>`: the offset after the `>`, or npos. */
 std::size_t matchQuoteLine(const U16& line) {
   std::size_t i = indentEnd(line, 0, 3);
-  if (i == U16::npos || i >= line.size() || line[i] != u'>') return U16::npos;
+  if (i == U16::npos || i >= line.size() || line[i] != u'>')
+    return U16::npos;
   return i + 1;
 }
 
 /* `^ {0,3}> ?(?:⬆|\*\*❓|⚖)` */
 bool matchAnnotationStart(const U16& line) {
   std::size_t i = matchQuoteLine(line);
-  if (i == U16::npos) return false;
+  if (i == U16::npos)
+    return false;
   static const U16 kQuestion = u"**❓";
   for (std::size_t at : {i + (i < line.size() && line[i] == u' ' ? 1 : 0), i}) {
     if (at < line.size() && (line[at] == 0x2B06 || line[at] == 0x2696)) {
       return true;
     }
-    if (startsWithAt(line, at, kQuestion)) return true;
+    if (startsWithAt(line, at, kQuestion))
+      return true;
   }
   return false;
 }
 
-/* `^ {0,3}>[ \t]?( {0,3}:{3,}[ \t]*(?:\{.*\}|[A-Za-z][A-Za-z0-9_-]*)[ \t]*)$` */
+/* `^ {0,3}>[ \t]?( {0,3}:{3,}[ \t]*(?:\{.*\}|[A-Za-z][A-Za-z0-9_-]*)[ \t]*)$`
+ */
 bool matchQuotedDivOpen(const U16& line) {
   std::size_t i = matchQuoteLine(line);
-  if (i == U16::npos) return false;
-  if (matchDivOpenAt(line, i, 3, nullptr, nullptr)) return true;
+  if (i == U16::npos)
+    return false;
+  if (matchDivOpenAt(line, i, 3, nullptr, nullptr))
+    return true;
   return i < line.size() && isSpaceOrTab(line[i]) &&
          matchDivOpenAt(line, i + 1, 3, nullptr, nullptr);
 }
@@ -241,7 +283,8 @@ Attributes parseAttributes(const U16& inner) {
     char16_t c = inner[i];
     if ((c == u'.' || c == u'#') && i + 1 < n && isAttrNameChar(inner[i + 1])) {
       std::size_t j = i + 1;
-      while (j < n && isAttrNameChar(inner[j])) j++;
+      while (j < n && isAttrNameChar(inner[j]))
+        j++;
       std::string name = toUtf8(inner, i + 1, j);
       if (c == u'.') {
         a.classes.push_back(name);
@@ -253,18 +296,22 @@ Attributes parseAttributes(const U16& inner) {
     }
     if (isKeyStart(c)) {
       std::size_t j = i + 1;
-      while (j < n && isKeyChar(inner[j])) j++;
+      while (j < n && isKeyChar(inner[j]))
+        j++;
       if (j < n && inner[j] == u'=') {
         std::size_t v = j + 1;
         std::size_t valueEnd = U16::npos;
         if (v < n && (inner[v] == u'"' || inner[v] == u'\'')) {
           std::size_t close = inner.find(inner[v], v + 1);
-          if (close != U16::npos) valueEnd = close + 1;
+          if (close != U16::npos)
+            valueEnd = close + 1;
         }
         if (valueEnd == U16::npos) {
           std::size_t k = v;
-          while (k < n && !isJsSpace(inner[k]) && inner[k] != u'}') k++;
-          if (k > v) valueEnd = k;
+          while (k < n && !isJsSpace(inner[k]) && inner[k] != u'}')
+            k++;
+          if (k > v)
+            valueEnd = k;
         }
         if (valueEnd != U16::npos) {
           U16 value = inner.substr(v, valueEnd - v);
@@ -290,14 +337,17 @@ const U16 kMarkClosers[] = {u"++}", u"--}", u"~~}", u"==}", u"<<}"};
 
 int codeIndex(const std::string& code) {
   for (std::size_t i = 0; i < std::size(kNotationFindingCodes); i++) {
-    if (code == kNotationFindingCodes[i]) return static_cast<int>(i);
+    if (code == kNotationFindingCodes[i])
+      return static_cast<int>(i);
   }
   return -1;
 }
 
 int typeIndex(const std::string& type) {
-  if (type == "div") return 0;
-  if (type == "span") return 1;
+  if (type == "div")
+    return 0;
+  if (type == "span")
+    return 1;
   return 2;
 }
 
@@ -309,7 +359,7 @@ struct OpenDiv {
 };
 
 class Scanner {
- public:
+public:
   Scanner(const std::string& utf8, bool tomSpecs)
       : utf8_(utf8), text_(somUtf16Units(utf8)), tomSpecs_(tomSpecs) {
     std::size_t start = 0;
@@ -329,13 +379,16 @@ class Scanner {
     blocks();
     kindFindings();
     std::vector<std::size_t> order(elements_.size());
-    for (std::size_t i = 0; i < order.size(); i++) order[i] = i;
+    for (std::size_t i = 0; i < order.size(); i++)
+      order[i] = i;
     std::stable_sort(order.begin(), order.end(),
                      [this](std::size_t x, std::size_t y) {
                        const NotationElement& a = elements_[x];
                        const NotationElement& b = elements_[y];
-                       if (a.start != b.start) return a.start < b.start;
-                       if (a.end != b.end) return a.end > b.end;
+                       if (a.start != b.start)
+                         return a.start < b.start;
+                       if (a.end != b.end)
+                         return a.end > b.end;
                        return typeIndex(a.type) < typeIndex(b.type);
                      });
     // Parent of each element in `order` (an index into `order`, or -1).
@@ -345,7 +398,8 @@ class Scanner {
       const NotationElement& e = elements_[order[k]];
       while (!stack.empty()) {
         const NotationElement& top = elements_[order[stack.back()]];
-        if (e.start >= top.start && e.end <= top.end) break;
+        if (e.start >= top.start && e.end <= top.end)
+          break;
         stack.pop_back();
       }
       parent[k] = stack.empty() ? -1 : static_cast<long long>(stack.back());
@@ -357,14 +411,15 @@ class Scanner {
     std::vector<NotationFinding> findings = findings_;
     std::stable_sort(findings.begin(), findings.end(),
                      [](const NotationFinding& a, const NotationFinding& b) {
-                       if (a.offset != b.offset) return a.offset < b.offset;
+                       if (a.offset != b.offset)
+                         return a.offset < b.offset;
                        return codeIndex(a.code) < codeIndex(b.code);
                      });
     out.findings = std::move(findings);
     return out;
   }
 
- private:
+private:
   const std::string& utf8_;
   U16 text_;
   bool tomSpecs_;
@@ -378,7 +433,8 @@ class Scanner {
                                      long long of) const {
     std::vector<NotationElement> out;
     for (std::size_t k = 0; k < order.size(); k++) {
-      if (parent[k] != of) continue;
+      if (parent[k] != of)
+        continue;
       NotationElement e = elements_[order[k]];
       e.children = build(order, parent, static_cast<long long>(k));
       out.push_back(std::move(e));
@@ -415,7 +471,8 @@ class Scanner {
     const long long textLen = static_cast<long long>(text_.size());
 
     auto endRegion = [&]() {
-      if (regionStart.has_value()) inlineScan(*regionStart, regionEnd);
+      if (regionStart.has_value())
+        inlineScan(*regionStart, regionEnd);
       regionStart.reset();
     };
 
@@ -423,11 +480,13 @@ class Scanner {
       const U16& line = lines_[i];
       const long long start = lineStarts_[i];
       const long long lineEnd = start + static_cast<long long>(line.size());
-      const long long next = i + 1 < lines_.size() ? lineStarts_[i + 1] : textLen;
+      const long long next =
+          i + 1 < lines_.size() ? lineStarts_[i + 1] : textLen;
 
       if (codeFence.has_value()) {
         std::size_t lead = 0;
-        while (lead < line.size() && isJsSpace(line[lead])) lead++;
+        while (lead < line.size() && isJsSpace(line[lead]))
+          lead++;
         if (lead <= 3 && startsWithAt(line, lead, *codeFence)) {
           bool onlyFence = true;
           for (std::size_t k = lead + codeFence->size(); k < line.size(); k++) {
@@ -436,7 +495,8 @@ class Scanner {
               break;
             }
           }
-          if (onlyFence) codeFence.reset();
+          if (onlyFence)
+            codeFence.reset();
         }
         continue;
       }
@@ -455,7 +515,8 @@ class Scanner {
           find(NotationFindingCode::kDivInsideAnnotation, start,
                "a div stands inside a comment or question block");
         }
-        if (!regionStart.has_value()) regionStart = start;
+        if (!regionStart.has_value())
+          regionStart = start;
         regionEnd = lineEnd;
         continue;
       }
@@ -499,7 +560,8 @@ class Scanner {
         endRegion();
         continue;
       }
-      if (!regionStart.has_value()) regionStart = start;
+      if (!regionStart.has_value())
+        regionStart = start;
       regionEnd = lineEnd;
     }
     endRegion();
@@ -517,7 +579,8 @@ class Scanner {
     const Attributes& a = d.attributes;
     NotationElement e;
     e.type = "div";
-    if (!a.classes.empty()) e.kind = a.classes[0];
+    if (!a.classes.empty())
+      e.kind = a.classes[0];
     e.classes = a.classes;
     e.id = a.id;
     e.attributes = a.pairs;
@@ -536,7 +599,8 @@ class Scanner {
   bool startsWithMarkOpener(long long at, int* which) const {
     for (int k = 0; k < 5; k++) {
       if (startsWithAt(text_, static_cast<std::size_t>(at), kMarkOpeners[k])) {
-        if (which != nullptr) *which = k;
+        if (which != nullptr)
+          *which = k;
         return true;
       }
     }
@@ -557,7 +621,8 @@ class Scanner {
       }
       if (c == u'`') {
         long long n = 0;
-        while (i + n < end && text[i + n] == u'`') n++;
+        while (i + n < end && text[i + n] == u'`')
+          n++;
         long long close = closingBackticks(i + n, end, n);
         if (close >= 0) {
           literal[i] = close + n;
@@ -568,7 +633,7 @@ class Scanner {
       }
     }
 
-    std::vector<std::pair<long long, long long>> spans;  // start, end
+    std::vector<std::pair<long long, long long>> spans; // start, end
     std::vector<std::string> spanTypes;
     std::vector<std::pair<long long, long long>> marks;
     std::vector<long long> brackets;
@@ -588,7 +653,8 @@ class Scanner {
         int which = -1;
         if (startsWithMarkOpener(i, &which)) {
           const U16& closer = kMarkClosers[which];
-          std::size_t close = text.find(closer, static_cast<std::size_t>(i + 3));
+          std::size_t close =
+              text.find(closer, static_cast<std::size_t>(i + 3));
           if (close != U16::npos &&
               static_cast<long long>(close + closer.size()) <= end) {
             marks.emplace_back(i,
@@ -610,12 +676,13 @@ class Scanner {
             find(NotationFindingCode::kUnclosedSpan, i + 1,
                  "a span's attribute braces do not close on the paragraph");
           } else {
-            Attributes a = parseAttributes(text.substr(
-                static_cast<std::size_t>(i + 2),
-                static_cast<std::size_t>(close - (i + 2))));
+            Attributes a = parseAttributes(
+                text.substr(static_cast<std::size_t>(i + 2),
+                            static_cast<std::size_t>(close - (i + 2))));
             NotationElement span;
             span.type = "span";
-            if (!a.classes.empty()) span.kind = a.classes[0];
+            if (!a.classes.empty())
+              span.kind = a.classes[0];
             span.classes = a.classes;
             span.id = a.id;
             span.attributes = a.pairs;
@@ -680,8 +747,8 @@ class Scanner {
       for (std::size_t k = 0; k < spans.size(); k++) {
         long long es = spans[k].first;
         long long ee = spans[k].second;
-        bool crosses = (ms < es && es < me && me < ee) ||
-                       (es < ms && ms < ee && ee < me);
+        bool crosses =
+            (ms < es && es < me && me < ee) || (es < ms && ms < ee && ee < me);
         if (crosses) {
           find(NotationFindingCode::kMarkAcrossNotation, ms,
                "an inline review mark crosses the boundary of a " +
@@ -697,8 +764,10 @@ class Scanner {
     while (i < end) {
       if (text_[i] == u'`') {
         long long m = 0;
-        while (i + m < end && text_[i + m] == u'`') m++;
-        if (m == n) return i;
+        while (i + m < end && text_[i + m] == u'`')
+          m++;
+        if (m == n)
+          return i;
         i += m;
       } else {
         i++;
@@ -712,7 +781,8 @@ class Scanner {
     for (long long i = from; i < end; i++) {
       char16_t c = text_[i];
       if (quote != 0) {
-        if (c == quote) quote = 0;
+        if (c == quote)
+          quote = 0;
       } else if (c == u'"' || c == u'\'') {
         quote = c;
       } else if (c == u'}') {
@@ -724,9 +794,9 @@ class Scanner {
     return -1;
   }
 
-  long long closingParenthesis(long long from, long long end,
-                               const std::map<long long, long long>& literal)
-      const {
+  long long
+  closingParenthesis(long long from, long long end,
+                     const std::map<long long, long long>& literal) const {
     int depth = 0;
     long long i = from;
     while (i < end) {
@@ -739,7 +809,8 @@ class Scanner {
       if (c == u'(') {
         depth++;
       } else if (c == u')') {
-        if (depth == 0) return i;
+        if (depth == 0)
+          return i;
         depth--;
       }
       i++;
@@ -752,12 +823,14 @@ class Scanner {
   void kindFindings() {
     // `find` appends to findings_, never to elements_, so the loop is safe.
     for (const NotationElement& e : elements_) {
-      if (e.type == "citation") continue;
+      if (e.type == "citation")
+        continue;
       if (e.type == "div" && e.kind.has_value() && *e.kind == "rejected") {
         find(NotationFindingCode::kRejectedBlock, e.start,
              "a rejected block waits for its resolution");
       }
-      if (!tomSpecs_) continue;
+      if (!tomSpecs_)
+        continue;
       if (!e.kind.has_value()) {
         if (e.type == "div") {
           find(NotationFindingCode::kDivWithoutKind, e.start,
@@ -775,11 +848,12 @@ std::string optJson(const std::optional<std::string>& v) {
   return v.has_value() ? jsonEncodeStr(*v) : std::string("null");
 }
 
-}  // namespace
+} // namespace
 
 bool isRegisteredNotationKind(const std::string& kind) {
   for (const char* k : registeredNotationKinds) {
-    if (kind == k) return true;
+    if (kind == k)
+      return true;
   }
   return false;
 }
@@ -815,7 +889,8 @@ std::vector<const NotationElement*> NotationScan::all() const {
 
 bool NotationScan::hasErrors() const {
   for (const NotationFinding& f : findings) {
-    if (f.severity() == "error") return true;
+    if (f.severity() == "error")
+      return true;
   }
   return false;
 }
@@ -829,12 +904,14 @@ std::string NotationScan::elementJson(const NotationElement& e) const {
   std::string out = "{\"type\":" + jsonEncodeStr(e.type) +
                     ",\"kind\":" + optJson(e.kind) + ",\"classes\":[";
   for (std::size_t i = 0; i < e.classes.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += jsonEncodeStr(e.classes[i]);
   }
   out += "],\"id\":" + optJson(e.id) + ",\"attributes\":{";
   for (std::size_t i = 0; i < e.attributes.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += jsonEncodeStr(e.attributes[i].first) + ":" +
            jsonEncodeStr(e.attributes[i].second);
   }
@@ -848,7 +925,8 @@ std::string NotationScan::elementJson(const NotationElement& e) const {
          ",\"content\":" + jsonEncodeStr(slice(e.contentStart, e.contentEnd)) +
          ",\"children\":[";
   for (std::size_t i = 0; i < e.children.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += elementJson(e.children[i]);
   }
   out += "]}";
@@ -858,7 +936,8 @@ std::string NotationScan::elementJson(const NotationElement& e) const {
 std::string NotationScan::elementsJson() const {
   std::string out = "[";
   for (std::size_t i = 0; i < elements.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += elementJson(elements[i]);
   }
   return out + "]";
@@ -867,7 +946,8 @@ std::string NotationScan::elementsJson() const {
 std::string NotationScan::findingsJson() const {
   std::string out = "[";
   for (std::size_t i = 0; i < findings.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += "{\"code\":" + jsonEncodeStr(findings[i].code) +
            ",\"severity\":" + jsonEncodeStr(findings[i].severity()) +
            ",\"line\":" + std::to_string(findings[i].line) + "}";
@@ -879,4 +959,4 @@ NotationScan scanNotation(const std::string& text, bool tomSpecs) {
   return Scanner(text, tomSpecs).scan();
 }
 
-}  // namespace som
+} // namespace som

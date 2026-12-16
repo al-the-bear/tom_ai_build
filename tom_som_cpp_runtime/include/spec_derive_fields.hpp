@@ -140,9 +140,10 @@ SpecDeriveResult deriveFields(const SpecModel& model, SpecDocument& doc,
 
 /* deriveFields on a copy of `doc`, whatever `options.dryRun` says: the copy is
  * the result's `document`. */
-SpecDeriveResult deriveFieldsDryRun(const SpecModel& model, const SpecDocument& doc,
+SpecDeriveResult deriveFieldsDryRun(const SpecModel& model,
+                                    const SpecDocument& doc,
                                     const SpecDeriveOptions& options = {});
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_DERIVE_FIELDS_HPP
+#endif // SPEC_DERIVE_FIELDS_HPP

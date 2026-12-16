@@ -169,7 +169,9 @@ char *spec_mdi_resolve_linked_placeholders(char *markdown);
 /* Written by the emitter at a generated place without a table: replaced by an
  * empty `derived` block when the value written after it begins with a
  * `derived` block, else removed with its blank line (SOM §11.12). */
-#define SPEC_MDI_DERIVED_PLACEHOLDER "\x1f" "derived\x1f"
+#define SPEC_MDI_DERIVED_PLACEHOLDER                                           \
+  "\x1f"                                                                       \
+  "derived\x1f"
 
 /* Whether the heading at `path` is a generated place. */
 int spec_mdi_is_generated_place(MdNav *nav, MdCodec *c, const char *path);

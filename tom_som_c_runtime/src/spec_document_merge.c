@@ -24,7 +24,8 @@
 #include "spec_notation.h"
 #include "spec_review_annotations.h"
 
-/* ---- small helpers -------------------------------------------------------- */
+/* ---- small helpers --------------------------------------------------------
+ */
 
 static int ws(char c) {
   return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' ||
@@ -33,7 +34,8 @@ static int ws(char c) {
 
 static int blank_n(const char *s, size_t n) {
   for (size_t i = 0; i < n; i++) {
-    if (!ws(s[i])) return 0;
+    if (!ws(s[i]))
+      return 0;
   }
   return 1;
 }
@@ -43,7 +45,8 @@ static size_t u16_len(const char *s, size_t n) {
   size_t u = 0;
   for (size_t i = 0; i < n; i++) {
     unsigned char c = (unsigned char)s[i];
-    if ((c & 0xC0) == 0x80) continue;
+    if ((c & 0xC0) == 0x80)
+      continue;
     u += c >= 0xF0 ? 2 : 1;
   }
   return u;
@@ -56,7 +59,8 @@ static size_t byte_of_u16(const char *s, size_t u) {
     unsigned char c = (unsigned char)s[i];
     k += c >= 0xF0 ? 2 : 1;
     i++;
-    while (i < n && ((unsigned char)s[i] & 0xC0) == 0x80) i++;
+    while (i < n && ((unsigned char)s[i] & 0xC0) == 0x80)
+      i++;
   }
   return i;
 }
@@ -80,7 +84,8 @@ static char *visible_n(const char *s, size_t n) {
 /* Thirty UTF-16 units either side of byte offset `at` of `s`, visible. */
 static char *excerpt(const char *s, size_t at) {
   size_t n = strlen(s);
-  if (at > n) at = n;
+  if (at > n)
+    at = n;
   size_t len16 = u16_len(s, n);
   size_t at16 = u16_len(s, at);
   size_t a16 = (at16 < len16 ? at16 : len16);
@@ -94,26 +99,31 @@ static char *excerpt(const char *s, size_t at) {
  * shorter length when one is a prefix of the other). */
 static size_t first_difference(const char *a, const char *b) {
   size_t i = 0;
-  while (a[i] != '\0' && b[i] != '\0' && a[i] == b[i]) i++;
+  while (a[i] != '\0' && b[i] != '\0' && a[i] == b[i])
+    i++;
   /* Back to the start of the character the difference falls in. */
-  while (i > 0 && ((unsigned char)a[i] & 0xC0) == 0x80) i--;
+  while (i > 0 && ((unsigned char)a[i] & 0xC0) == 0x80)
+    i--;
   return i;
 }
 
 static size_t trailing_breaks_n(const char *s, size_t n) {
   size_t k = 0;
-  while (k < n && s[n - 1 - k] == '\n') k++;
+  while (k < n && s[n - 1 - k] == '\n')
+    k++;
   return k;
 }
 
 static size_t leading_breaks(const char *s) {
   size_t k = 0;
-  while (s[k] == '\n') k++;
+  while (s[k] == '\n')
+    k++;
   return k;
 }
 
 static int js_streq(const char *a, const char *b) {
-  return (a == NULL && b == NULL) || (a != NULL && b != NULL && strcmp(a, b) == 0);
+  return (a == NULL && b == NULL) ||
+         (a != NULL && b != NULL && strcmp(a, b) == 0);
 }
 
 static SpecStripValueRef *ref_heap(const SpecStripValueRef *r) {
@@ -135,7 +145,8 @@ static void put_json_str(SomBuf *b, const char *s) {
   free(e);
 }
 
-/* ---- conflicts -------------------------------------------------------------- */
+/* ---- conflicts --------------------------------------------------------------
+ */
 
 typedef struct {
   SpecStripMergeConflict *items;
@@ -170,7 +181,8 @@ static void set_excerpts(SpecStripMergeConflict *x, char *o, char *b, char *e) {
 static void conflict_free(SpecStripMergeConflict *x) {
   free(x->code);
   free(x->message);
-  if (x->ref != NULL) ref_release(x->ref);
+  if (x->ref != NULL)
+    ref_release(x->ref);
   free(x->removed);
   free(x->excerpt_o);
   free(x->excerpt_b);
@@ -232,7 +244,8 @@ static void put_ref_json(SomBuf *b, const SpecStripValueRef *r) {
   free(j);
 }
 
-/* ---- edit maps ---------------------------------------------------------------- */
+/* ---- edit maps
+ * ---------------------------------------------------------------- */
 
 typedef struct {
   int left, right;
@@ -268,7 +281,8 @@ static void edit_map_init(EditMap *m, const Op *ops, size_t n, size_t b_len) {
   for (size_t i = 0; i < n; i++) {
     m->e_before[i + 1] = m->e_before[i] + (ops[i].type == OP_DEL ? 0 : 1);
     if (ops[i].type != OP_INS) {
-      if (ops[i].type == OP_DEL) m->deleted[g] = 1;
+      if (ops[i].type == OP_DEL)
+        m->deleted[g] = 1;
       g++;
       m->after[g] = i + 1;
     }
@@ -286,13 +300,17 @@ static Gap edit_map_gap(const EditMap *m, size_t g) {
   size_t p = m->after[g];
   int left = g > 0 && p > 0 && ops[p - 1].type == OP_DEL;
   size_t r = p;
-  while (r < m->n && ops[r].type == OP_INS) r++;
+  while (r < m->n && ops[r].type == OP_INS)
+    r++;
   int right = r < m->n && ops[r].type == OP_DEL;
-  if (!left && r == p && !right) return gap_unchanged(m->e_before[p]);
+  if (!left && r == p && !right)
+    return gap_unchanged(m->e_before[p]);
   size_t s = p;
-  while (s > 0 && ops[s - 1].type != OP_KEEP) s--;
+  while (s > 0 && ops[s - 1].type != OP_KEEP)
+    s--;
   size_t t = p;
-  while (t < m->n && ops[t].type != OP_KEEP) t++;
+  while (t < m->n && ops[t].type != OP_KEEP)
+    t++;
   Gap out = {left, right, m->e_before[s], m->e_before[t]};
   return out;
 }
@@ -302,7 +320,8 @@ static long edit_map_kept_range(const EditMap *m, size_t a, size_t z) {
   size_t first = m->after[a + 1] - 1;
   for (size_t k = a; k < z; k++) {
     size_t i = m->after[k + 1] - 1;
-    if (m->ops[i].type != OP_KEEP || i != first + (k - a)) return -1;
+    if (m->ops[i].type != OP_KEEP || i != first + (k - a))
+      return -1;
   }
   return (long)m->e_before[first];
 }
@@ -347,41 +366,52 @@ static Gap line_map_gap(const LineEditMap *m, size_t k) {
   size_t p = m->after[k];
   int left = k > 0 && p > 0 && ops[p - 1].type == OP_DEL;
   size_t r = p;
-  while (r < n && ops[r].type == OP_INS) r++;
+  while (r < n && ops[r].type == OP_INS)
+    r++;
   int right = r < n && ops[r].type == OP_DEL;
-  if (!left && r == p && !right) return gap_unchanged(m->e_before[p]);
+  if (!left && r == p && !right)
+    return gap_unchanged(m->e_before[p]);
   size_t s = p;
-  while (s > 0 && ops[s - 1].type != OP_KEEP) s--;
+  while (s > 0 && ops[s - 1].type != OP_KEEP)
+    s--;
   size_t t = p;
-  while (t < n && ops[t].type != OP_KEEP) t++;
+  while (t < n && ops[t].type != OP_KEEP)
+    t++;
   Gap out = {left, right, m->e_before[s], m->e_before[t]};
   return out;
 }
 
 /* Where a block goes back when the lines on both sides of it were edited:
  * after as many inserted paragraphs as paragraphs were deleted before it. */
-static size_t line_map_paragraph_place(const LineEditMap *m, Gap gap, size_t k) {
+static size_t line_map_paragraph_place(const LineEditMap *m, Gap gap,
+                                       size_t k) {
   const Edit *ops = m->ops.items;
   size_t n = m->ops.len;
   size_t p = m->after[k];
   size_t s = p;
-  while (s > 0 && ops[s - 1].type != OP_KEEP) s--;
+  while (s > 0 && ops[s - 1].type != OP_KEEP)
+    s--;
   size_t before = 0;
   int blank = 1;
   for (size_t i = s; i < p; i++) {
-    if (ops[i].type != OP_DEL) continue;
+    if (ops[i].type != OP_DEL)
+      continue;
     int is_blank = blank_n(ops[i].tok.p, ops[i].tok.n);
-    if (!is_blank && blank) before++;
+    if (!is_blank && blank)
+      before++;
     blank = is_blank;
   }
-  if (before == 0) return gap.start;
+  if (before == 0)
+    return gap.start;
   size_t count = 0;
   blank = 1;
   for (size_t i = s; i < n && ops[i].type != OP_KEEP; i++) {
-    if (ops[i].type != OP_INS) continue;
+    if (ops[i].type != OP_INS)
+      continue;
     int is_blank = blank_n(ops[i].tok.p, ops[i].tok.n);
     if (!is_blank && blank) {
-      if (count == before) return m->e_before[i];
+      if (count == before)
+        return m->e_before[i];
       count++;
     }
     blank = is_blank;
@@ -395,7 +425,8 @@ static void slide(const OpVec *in, int leading, OpVec *out) {
   out->len = in->len;
   out->cap = in->len > 0 ? in->len : 1;
   out->items = malloc(out->cap * sizeof(Op));
-  if (in->len > 0) memcpy(out->items, in->items, in->len * sizeof(Op));
+  if (in->len > 0)
+    memcpy(out->items, in->items, in->len * sizeof(Op));
   Op *o = out->items;
   size_t n = out->len;
   size_t s = 0;
@@ -405,9 +436,11 @@ static void slide(const OpVec *in, int leading, OpVec *out) {
       continue;
     }
     size_t t = s;
-    while (t < n && o[t].type == o[s].type) t++;
+    while (t < n && o[t].type == o[s].type)
+      t++;
     if (t < n && o[t].type != OP_KEEP) {
-      while (t < n && o[t].type != OP_KEEP) t++;
+      while (t < n && o[t].type != OP_KEEP)
+        t++;
       s = t;
       continue;
     }
@@ -423,7 +456,8 @@ static void slide(const OpVec *in, int leading, OpVec *out) {
         t--;
       }
     } else {
-      while (t < n && o[t].type == OP_KEEP && ws(o[s].ch) && o[s].ch == o[t].ch) {
+      while (t < n && o[t].type == OP_KEEP && ws(o[s].ch) &&
+             o[s].ch == o[t].ch) {
         o[s].type = OP_KEEP;
         o[s].label = NULL;
         o[t].type = type;
@@ -439,9 +473,11 @@ static void slide(const OpVec *in, int leading, OpVec *out) {
 static size_t line_index(const char *b, size_t g) {
   size_t k = 0, n = strlen(b);
   for (size_t i = 0; i < g; i++) {
-    if (b[i] == '\n') k++;
+    if (b[i] == '\n')
+      k++;
   }
-  if (g == n && n > 0 && b[n - 1] != '\n') k++;
+  if (g == n && n > 0 && b[n - 1] != '\n')
+    k++;
   return k;
 }
 
@@ -450,7 +486,8 @@ static size_t line_index(const char *b, size_t g) {
 /* Whether `b[i]` ends a sentence: `.`, `!` or `?` before whitespace or the
  * end. */
 static int sentence_end(const char *b, size_t n, size_t i) {
-  if (i >= n) return 0;
+  if (i >= n)
+    return 0;
   char c = b[i];
   return (c == '.' || c == '!' || c == '?') && (i + 1 >= n || ws(b[i + 1]));
 }
@@ -458,7 +495,8 @@ static int sentence_end(const char *b, size_t n, size_t i) {
 static int sentence_removed(const char *b, size_t g, const EditMap *map) {
   size_t n = strlen(b);
   size_t s = g;
-  while (s > 0 && b[s - 1] != '\n' && !(s < g && sentence_end(b, n, s - 1))) s--;
+  while (s > 0 && b[s - 1] != '\n' && !(s < g && sentence_end(b, n, s - 1)))
+    s--;
   size_t e = g;
   while (e < n && b[e] != '\n') {
     if (sentence_end(b, n, e)) {
@@ -469,14 +507,17 @@ static int sentence_removed(const char *b, size_t g, const EditMap *map) {
   }
   int any = 0;
   for (size_t i = s; i < e; i++) {
-    if (ws(b[i])) continue;
+    if (ws(b[i]))
+      continue;
     any = 1;
-    if (!map->deleted[i]) return 0;
+    if (!map->deleted[i])
+      return 0;
   }
   return any;
 }
 
-/* ---- piece roles ---------------------------------------------------------------- */
+/* ---- piece roles
+ * ---------------------------------------------------------------- */
 
 enum { ROLE_WHOLE = 0, ROLE_OPENER = 1, ROLE_CLOSER = 2, ROLE_BOTH = 3 };
 
@@ -496,35 +537,43 @@ typedef struct {
 
 static long roles_first(const Roles *r, size_t s, size_t e) {
   for (size_t k = s; k < e && k < r->n; k++) {
-    if (!ws(r->o[k])) return r->at[k];
+    if (!ws(r->o[k]))
+      return r->at[k];
   }
   return -1;
 }
 
 static int roles_whole(const Roles *r, size_t start, size_t end) {
-  if (!(start < end && start < r->n && r->at[start] >= 0)) return 0;
+  if (!(start < end && start < r->n && r->at[start] >= 0))
+    return 0;
   for (size_t k = start; k < end; k++) {
-    if (k >= r->n || r->at[k] != r->at[start]) return 0;
+    if (k >= r->n || r->at[k] != r->at[start])
+      return 0;
   }
   return 1;
 }
 
-static void roles_pair(Roles *r, size_t start, size_t open_end, size_t close_start,
-                       size_t end) {
-  if (roles_whole(r, start, end)) return;
+static void roles_pair(Roles *r, size_t start, size_t open_end,
+                       size_t close_start, size_t end) {
+  if (roles_whole(r, start, end))
+    return;
   long po = roles_first(r, start, open_end);
   long pc = roles_first(r, close_start, end);
-  if (po >= 0 && po != pc) r->opener[po] = 1;
-  if (pc >= 0 && pc != po) r->closer[pc] = 1;
+  if (po >= 0 && po != pc)
+    r->opener[po] = 1;
+  if (pc >= 0 && pc != po)
+    r->closer[pc] = 1;
 }
 
 static void roles_walk(Roles *r, SpecNotationElement *const *list, size_t len) {
   for (size_t i = 0; i < len; i++) {
     const SpecNotationElement *e = list[i];
     if (e->type == SPEC_NOTATION_CITATION) {
-      if (roles_whole(r, e->start, e->end)) continue;
+      if (roles_whole(r, e->start, e->end))
+        continue;
       long po = roles_first(r, e->start + 1, e->content_start);
-      if (po >= 0) r->opener[po] = 1;
+      if (po >= 0)
+        r->opener[po] = 1;
     } else {
       roles_pair(r, e->start, e->content_start, e->content_end, e->end);
     }
@@ -538,7 +587,8 @@ static int *piece_roles(const char *o, const BPiece *pieces, size_t np) {
   r.o = o;
   r.n = strlen(o);
   r.at = malloc((r.n + 1) * sizeof(long));
-  for (size_t k = 0; k <= r.n; k++) r.at[k] = -1;
+  for (size_t k = 0; k <= r.n; k++)
+    r.at[k] = -1;
   r.opener = calloc(np + 1, 1);
   r.closer = calloc(np + 1, 1);
   for (size_t i = 0; i < np; i++) {
@@ -556,7 +606,8 @@ static int *piece_roles(const char *o, const BPiece *pieces, size_t np) {
   spec_strip_find_marks(o, &marks, &ml);
   for (size_t i = 0; i < ml; i++) {
     roles_pair(&r, marks[i].start,
-               marks[i].sep >= 0 ? (size_t)marks[i].sep + 2 : marks[i].body_start,
+               marks[i].sep >= 0 ? (size_t)marks[i].sep + 2
+                                 : marks[i].body_start,
                marks[i].body_end, marks[i].end);
   }
   free(marks);
@@ -573,7 +624,8 @@ static int *piece_roles(const char *o, const BPiece *pieces, size_t np) {
   return roles;
 }
 
-/* ---- the merge of one value -------------------------------------------------------- */
+/* ---- the merge of one value
+ * -------------------------------------------------------- */
 
 typedef struct {
   size_t at;
@@ -608,7 +660,8 @@ static Put *put_push(Puts *v, size_t at, size_t order, const char *text,
 
 static int put_cmp(const void *a, const void *b) {
   const Put *x = a, *y = b;
-  if (x->at != y->at) return x->at < y->at ? -1 : 1;
+  if (x->at != y->at)
+    return x->at < y->at ? -1 : 1;
   return x->order < y->order ? -1 : x->order > y->order ? 1 : 0;
 }
 
@@ -636,8 +689,10 @@ static size_t annotation_issues(const char *s) {
 }
 
 static size_t distance(size_t breaks, int edge) {
-  if (edge) return 2;
-  if (breaks < 1) return 1;
+  if (edge)
+    return 2;
+  if (breaks < 1)
+    return 1;
   return breaks > 2 ? 2 : breaks;
 }
 
@@ -646,7 +701,8 @@ static void value_conflict(Conflicts *c, const char *code, const char *message,
                            const BPiece *p, size_t e_at) {
   SpecStripMergeConflict *x = conflict_push(c, code, message);
   x->removed = som_strdup_n(p->removed, p->removed_len);
-  set_excerpts(x, excerpt(o, p->origin), excerpt(b, p->anchor), excerpt(e, e_at));
+  set_excerpts(x, excerpt(o, p->origin), excerpt(b, p->anchor),
+               excerpt(e, e_at));
 }
 
 void spec_merge_stripped_value(const char *o, const char *b, const char *e,
@@ -690,11 +746,13 @@ void spec_merge_stripped_value(const char *o, const char *b, const char *e,
   for (size_t i = 0; i < np; i++) {
     const BPiece *p = &bp[i];
     if (p->inserted_len > 0) {
-      long at = edit_map_kept_range(&map, p->anchor, p->anchor + p->inserted_len);
+      long at =
+          edit_map_kept_range(&map, p->anchor, p->anchor + p->inserted_len);
       if (at < 0) {
-        value_conflict(&conflicts, "stripTextEdited",
-                       "the text the strip wrote in place of a piece was edited",
-                       o, b, e, p, edit_map_gap(&map, p->anchor).start);
+        value_conflict(
+            &conflicts, "stripTextEdited",
+            "the text the strip wrote in place of a piece was edited", o, b, e,
+            p, edit_map_gap(&map, p->anchor).start);
         continue;
       }
       Put *x = put_push(&puts, (size_t)at, i, p->removed, p->removed_len);
@@ -708,7 +766,8 @@ void spec_merge_stripped_value(const char *o, const char *b, const char *e,
     rot = som_strdup_n(p->removed, p->removed_len);
     size_t tl = p->removed_len;
     if (role == ROLE_WHOLE && memchr(rot, '\n', tl) != NULL) {
-      while (g > 0 && b[g - 1] != '\n' && g < b_len && tl > 0 && rot[0] == b[g]) {
+      while (g > 0 && b[g - 1] != '\n' && g < b_len && tl > 0 &&
+             rot[0] == b[g]) {
         char c0 = rot[0];
         memmove(rot, rot + 1, tl - 1);
         rot[tl - 1] = c0;
@@ -731,21 +790,22 @@ void spec_merge_stripped_value(const char *o, const char *b, const char *e,
                                  : line_map_paragraph_place(&lines, gap, k);
         if (at > 0 && at < e_len && e[at - 1] != '\n') {
           value_conflict(&conflicts, "unplaceable",
-                         "the block has no line boundary to go back to", o, b, e,
-                         p, at);
+                         "the block has no line boundary to go back to", o, b,
+                         e, p, at);
           continue;
         }
         /* The block keeps the distance it had from the text around it in the
          * original: a blank line, or none when it stood right against a
          * line. */
         size_t core = p->origin + leading_breaks(p->removed);
-        size_t core_end =
-            p->origin + p->removed_len - trailing_breaks_n(p->removed, p->removed_len);
+        size_t core_end = p->origin + p->removed_len -
+                          trailing_breaks_n(p->removed, p->removed_len);
         Put *x = put_push(&puts, at, i, rot, tl);
         x->normalize = 1;
         x->before = distance(trailing_breaks_n(o, core), core == 0);
-        x->after = distance(core_end <= o_len ? leading_breaks(o + core_end) : 0,
-                            core_end >= o_len);
+        x->after =
+            distance(core_end <= o_len ? leading_breaks(o + core_end) : 0,
+                     core_end >= o_len);
         restored++;
         continue;
       }
@@ -761,7 +821,8 @@ void spec_merge_stripped_value(const char *o, const char *b, const char *e,
       restored++;
       continue;
     }
-    if (blank_n(rot, tl)) continue; /* normalised whitespace at an edit */
+    if (blank_n(rot, tl))
+      continue; /* normalised whitespace at an edit */
     if (role == ROLE_OPENER || role == ROLE_CLOSER) {
       if (gap.left && gap.right) {
         value_conflict(&conflicts, "crossesBoundary",
@@ -775,14 +836,15 @@ void spec_merge_stripped_value(const char *o, const char *b, const char *e,
       put_push(&puts, at, i, rot, tl);
       restored++;
     } else if (role == ROLE_BOTH) {
-      value_conflict(&conflicts, "crossesBoundary",
-                     "an edit touches the boundary between two unmarked elements",
-                     o, b, e, p, gap.start);
+      value_conflict(
+          &conflicts, "crossesBoundary",
+          "an edit touches the boundary between two unmarked elements", o, b, e,
+          p, gap.start);
     } else {
       if (sentence_removed(b, g, &map)) {
         value_conflict(&conflicts, "sentenceRemoved",
-                       "the edit removed the whole sentence holding the piece", o,
-                       b, e, p, gap.start);
+                       "the edit removed the whole sentence holding the piece",
+                       o, b, e, p, gap.start);
         continue;
       }
       put_push(&puts, gap.end, i, rot, tl);
@@ -796,16 +858,18 @@ void spec_merge_stripped_value(const char *o, const char *b, const char *e,
   size_t placed_len = 0, placed_cap = 0;
   char *merged = NULL;
   if (conflicts.len == 0) {
-    if (puts.len > 1) qsort(puts.items, puts.len, sizeof(Put), put_cmp);
+    if (puts.len > 1)
+      qsort(puts.items, puts.len, sizeof(Put), put_cmp);
     SomBuf ob;
     som_buf_init(&ob);
     size_t pos = 0;
     for (size_t k = 0; k < puts.len; k++) {
       const Put *x = &puts.items[k];
       if (x->at < pos) {
-        SpecStripMergeConflict *c =
-            conflict_push(&conflicts, "stripTextEdited", "two pieces claim the same text");
-        c->removed = som_strdup_n(bp[x->order].removed, bp[x->order].removed_len);
+        SpecStripMergeConflict *c = conflict_push(
+            &conflicts, "stripTextEdited", "two pieces claim the same text");
+        c->removed =
+            som_strdup_n(bp[x->order].removed, bp[x->order].removed_len);
         continue;
       }
       som_buf_putn(&ob, e + pos, x->at - pos);
@@ -814,11 +878,14 @@ void spec_merge_stripped_value(const char *o, const char *b, const char *e,
       size_t text_len = strlen(text);
       if (x->normalize) {
         size_t a = 0, z = text_len;
-        while (a < z && text[a] == '\n') a++;
-        while (z > a && text[z - 1] == '\n') z--;
+        while (a < z && text[a] == '\n')
+          a++;
+        while (z > a && text[z - 1] == '\n')
+          z--;
         if (ob.len > 0) {
           size_t have = trailing_breaks_n(ob.data, ob.len);
-          for (size_t q = have; q < x->before; q++) som_buf_putc(&ob, '\n');
+          for (size_t q = have; q < x->before; q++)
+            som_buf_putc(&ob, '\n');
         }
         text = x->text + a;
         text_len = z - a;
@@ -836,26 +903,32 @@ void spec_merge_stripped_value(const char *o, const char *b, const char *e,
       som_buf_putn(&ob, text, text_len);
       if (x->normalize && pos < e_len) {
         size_t have = leading_breaks(e + pos);
-        for (size_t q = have; q < x->after; q++) som_buf_putc(&ob, '\n');
+        for (size_t q = have; q < x->after; q++)
+          som_buf_putc(&ob, '\n');
       }
       pos += x->replace;
     }
-    if (pos < e_len) som_buf_puts(&ob, e + pos);
+    if (pos < e_len)
+      som_buf_puts(&ob, e + pos);
     merged = som_buf_take(&ob);
     if (notation_errors(merged) > notation_errors(e) + notation_errors(o)) {
-      conflict_push(&conflicts, "notation",
-                    "the merged value has a notation error neither the original "
-                    "nor the edited text has");
+      conflict_push(
+          &conflicts, "notation",
+          "the merged value has a notation error neither the original "
+          "nor the edited text has");
     }
-    if (annotation_issues(merged) > annotation_issues(e) + annotation_issues(o)) {
-      conflict_push(&conflicts, "annotations",
-                    "the merged value has a malformed review annotation neither "
-                    "the original nor the edited text has");
+    if (annotation_issues(merged) >
+        annotation_issues(e) + annotation_issues(o)) {
+      conflict_push(
+          &conflicts, "annotations",
+          "the merged value has a malformed review annotation neither "
+          "the original nor the edited text has");
     }
   }
   if (conflicts.len > 0) {
     free(merged);
-    for (size_t k = 0; k < placed_len; k++) free(placed[k].removed);
+    for (size_t k = 0; k < placed_len; k++)
+      free(placed[k].removed);
     free(placed);
     out->conflicts = conflicts.items;
     out->conflicts_len = conflicts.len;
@@ -866,10 +939,12 @@ void spec_merge_stripped_value(const char *o, const char *b, const char *e,
     out->placed_len = placed_len;
     free(conflicts.items);
   }
-  for (size_t k = 0; k < puts.len; k++) free(puts.items[k].text);
+  for (size_t k = 0; k < puts.len; k++)
+    free(puts.items[k].text);
   free(puts.items);
   free(placed_at);
-  if (have_lines) line_map_free(&lines);
+  if (have_lines)
+    line_map_free(&lines);
   edit_map_free(&map);
   edit_map_free(&trailing);
   edit_map_free(&leading);
@@ -881,15 +956,18 @@ void spec_merge_stripped_value(const char *o, const char *b, const char *e,
 }
 
 static void placed_free(SpecStripMergePlaced *p, size_t n) {
-  for (size_t i = 0; i < n; i++) free(p[i].removed);
+  for (size_t i = 0; i < n; i++)
+    free(p[i].removed);
   free(p);
 }
 
 void spec_strip_value_merge_free(SpecStripValueMerge *m) {
-  if (m == NULL) return;
+  if (m == NULL)
+    return;
   free(m->text);
   placed_free(m->placed, m->placed_len);
-  for (size_t i = 0; i < m->conflicts_len; i++) conflict_free(&m->conflicts[i]);
+  for (size_t i = 0; i < m->conflicts_len; i++)
+    conflict_free(&m->conflicts[i]);
   free(m->conflicts);
   memset(m, 0, sizeof(*m));
 }
@@ -925,7 +1003,8 @@ char *spec_strip_value_merge_to_json(const SpecStripValueMerge *m) {
   som_buf_puti(&b, m->restored);
   som_buf_puts(&b, ",\"placed\":[");
   for (size_t i = 0; i < m->placed_len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_puts(&b, "{\"at\":");
     som_buf_puti(&b, (long long)m->placed[i].at);
     som_buf_puts(&b, ",\"removed\":");
@@ -934,14 +1013,16 @@ char *spec_strip_value_merge_to_json(const SpecStripValueMerge *m) {
   }
   som_buf_puts(&b, "],\"conflicts\":[");
   for (size_t i = 0; i < m->conflicts_len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     put_conflict_json(&b, &m->conflicts[i]);
   }
   som_buf_puts(&b, "]}");
   return som_buf_take(&b);
 }
 
-/* ---- the merge of a document --------------------------------------------------------- */
+/* ---- the merge of a document
+ * --------------------------------------------------------- */
 
 typedef struct {
   SpecStripMergeRefusal *items;
@@ -962,7 +1043,8 @@ static void refusal_push(Refusals *r, const char *code, const char *path,
 
 static int refused_path(const Refusals *r, const char *path) {
   for (size_t i = 0; i < r->len; i++) {
-    if (strcmp(r->items[i].path, path) == 0) return 1;
+    if (strcmp(r->items[i].path, path) == 0)
+      return 1;
   }
   return 0;
 }
@@ -973,8 +1055,10 @@ static char *options_text(const SpecStripOptions *o) {
   size_t n = strlen(h);
   const size_t pre = strlen("<!-- readable:");
   size_t a = pre, z = n - 3;
-  while (a < z && ws(h[a])) a++;
-  while (z > a && ws(h[z - 1])) z--;
+  while (a < z && ws(h[a]))
+    a++;
+  while (z > a && ws(h[z - 1]))
+    z--;
   char *out = som_strdup_n(h + a, z - a);
   free(h);
   return out;
@@ -987,7 +1071,8 @@ static char *ref_key(const SpecStripValueRef *r) {
   som_buf_putc(&b, '\x01');
   som_buf_puts(&b, r->path);
   som_buf_putc(&b, '\x01');
-  if (r->field != NULL) som_buf_puts(&b, r->field);
+  if (r->field != NULL)
+    som_buf_puts(&b, r->field);
   return som_buf_take(&b);
 }
 
@@ -1021,7 +1106,8 @@ static int in_roots(const SomStrList *roots, const char *p) {
   for (size_t i = 0; i < roots->len; i++) {
     const char *r = roots->items[i];
     size_t n = strlen(r);
-    if (strcmp(p, r) == 0 || (strncmp(p, r, n) == 0 && (p[n] == '/' || p[n] == '-'))) {
+    if (strcmp(p, r) == 0 ||
+        (strncmp(p, r, n) == 0 && (p[n] == '/' || p[n] == '-'))) {
       return 1;
     }
   }
@@ -1040,7 +1126,8 @@ static void lists_under(const SpecDocument *doc, const SomStrList *roots,
   spec_document_to_json(doc, &j);
   for (size_t i = 0; i < j.lists_len; i++) {
     const DocListEntry *l = &j.lists[i];
-    if (!in_roots(roots, l->key)) continue;
+    if (!in_roots(roots, l->key))
+      continue;
     SomBuf b;
     som_buf_init(&b);
     for (size_t k = 0; k < l->items.len; k++) {
@@ -1068,20 +1155,25 @@ static void union_sorted(const SomStrList *a, const SomStrList *b,
   for (int s = 0; s < 2; s++) {
     for (size_t i = 0; i < both[s]->len; i++) {
       const char *p = both[s]->items[i];
-      if ((roots == NULL || in_roots(roots, p)) && !som_strlist_contains(out, p)) {
+      if ((roots == NULL || in_roots(roots, p)) &&
+          !som_strlist_contains(out, p)) {
         som_strlist_push_copy(out, p);
       }
     }
   }
-  if (out->len > 1) qsort(out->items, out->len, sizeof(char *), str_cmp_items);
+  if (out->len > 1)
+    qsort(out->items, out->len, sizeof(char *), str_cmp_items);
 }
 
 static int ref_cmp(const void *a, const void *b) {
   const SpecStripValueRef *x = a, *y = b;
   int c = strcmp(x->path, y->path);
-  if (c != 0) return c;
-  if (x->headline != y->headline) return x->headline ? -1 : 1;
-  return strcmp(x->field != NULL ? x->field : "", y->field != NULL ? y->field : "");
+  if (c != 0)
+    return c;
+  if (x->headline != y->headline)
+    return x->headline ? -1 : 1;
+  return strcmp(x->field != NULL ? x->field : "",
+                y->field != NULL ? y->field : "");
 }
 
 static SpecDocument *doc_copy(const SpecDocument *d) {
@@ -1095,13 +1187,15 @@ static SpecDocument *doc_copy(const SpecDocument *d) {
 }
 
 static void doc_release(SpecDocument *d) {
-  if (d == NULL) return;
+  if (d == NULL)
+    return;
   spec_document_free(d);
   free(d);
 }
 
 static void refs_free(SpecStripValueRef *refs, size_t n) {
-  for (size_t i = 0; i < n; i++) spec_strip_value_ref_free(&refs[i]);
+  for (size_t i = 0; i < n; i++)
+    spec_strip_value_ref_free(&refs[i]);
   free(refs);
 }
 
@@ -1122,7 +1216,8 @@ static void merged_refs(const SpecDocument *a, const SpecDocument *b,
     SpecStripValueRef *list = s == 0 ? ra : rb;
     size_t len = s == 0 ? na : nb;
     for (size_t i = 0; i < len; i++) {
-      if (roots != NULL && !in_roots(roots, list[i].path)) continue;
+      if (roots != NULL && !in_roots(roots, list[i].path))
+        continue;
       char *k = ref_key(&list[i]);
       if (som_strlist_contains(&keys, k)) {
         free(k);
@@ -1138,13 +1233,15 @@ static void merged_refs(const SpecDocument *a, const SpecDocument *b,
   som_strlist_free(&keys);
   refs_free(ra, na);
   refs_free(rb, nb);
-  if (n > 1) qsort(refs, n, sizeof(SpecStripValueRef), ref_cmp);
+  if (n > 1)
+    qsort(refs, n, sizeof(SpecStripValueRef), ref_cmp);
   *out = refs;
   *out_len = n;
 }
 
 void spec_strip_merge_result_free(SpecStripMergeResult *r) {
-  if (r == NULL) return;
+  if (r == NULL)
+    return;
   doc_release(r->document);
   for (size_t i = 0; i < r->merged_len; i++) {
     spec_strip_value_ref_free(&r->merged[i].ref);
@@ -1152,7 +1249,8 @@ void spec_strip_merge_result_free(SpecStripMergeResult *r) {
     placed_free(r->merged[i].placed, r->merged[i].placed_len);
   }
   free(r->merged);
-  for (size_t i = 0; i < r->conflicts_len; i++) conflict_free(&r->conflicts[i]);
+  for (size_t i = 0; i < r->conflicts_len; i++)
+    conflict_free(&r->conflicts[i]);
   free(r->conflicts);
   for (size_t i = 0; i < r->refusals_len; i++) {
     free(r->refusals[i].code);
@@ -1196,14 +1294,16 @@ void spec_strip_merge_result_report(const SpecStripMergeResult *r,
   for (size_t i = 0; i < r->conflicts_len; i++) {
     SomStrList lines;
     spec_strip_merge_conflict_report_lines(&r->conflicts[i], &lines);
-    for (size_t k = 0; k < lines.len; k++) som_strlist_push_copy(out, lines.items[k]);
+    for (size_t k = 0; k < lines.len; k++)
+      som_strlist_push_copy(out, lines.items[k]);
     som_strlist_free(&lines);
   }
   for (size_t i = 0; i < r->refusals_len; i++) {
     SomBuf b;
     som_buf_init(&b);
     som_buf_puts(&b, "REFUSED ");
-    som_buf_puts(&b, r->refusals[i].path[0] == '\0' ? "(document)" : r->refusals[i].path);
+    som_buf_puts(&b, r->refusals[i].path[0] == '\0' ? "(document)"
+                                                    : r->refusals[i].path);
     som_buf_puts(&b, " \xe2\x80\x94 ");
     som_buf_puts(&b, r->refusals[i].message);
     som_strlist_push(out, som_buf_take(&b));
@@ -1241,7 +1341,8 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
                      const SpecStripMergeOptions *extra,
                      SpecStripMergeResult *out, char **error) {
   memset(out, 0, sizeof(*out));
-  if (error != NULL) *error = NULL;
+  if (error != NULL)
+    *error = NULL;
   const SpecModel *model = extra->model;
   const DocSpecsSchema *schema = extra->schema;
   const char *root_type = extra->root_type;
@@ -1289,8 +1390,9 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
   } else if (have_header) {
     opts = header.options;
   } else {
-    set_error(error, som_strdup("the rendition has no readable header: name the "
-                                "switches it was stripped with"));
+    set_error(error,
+              som_strdup("the rendition has no readable header: name the "
+                         "switches it was stripped with"));
     spec_markdown_result_free(&parsed);
     return 0;
   }
@@ -1329,20 +1431,22 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
   const SpecDocument *origin = original;
   if (stale) {
     const SpecDocument *base = extra->base;
-    if (base == NULL && source != NULL && source->commit != NULL && !source->dirty &&
-        extra->load_base != NULL) {
+    if (base == NULL && source != NULL && source->commit != NULL &&
+        !source->dirty && extra->load_base != NULL) {
       loaded = extra->load_base(source, extra->load_base_context);
       base = loaded;
     }
     if (base == NULL) {
-      const char *why = source == NULL || source->commit == NULL ? "names no commit"
-                        : source->dirty ? "names a dirty commit"
-                                        : "names a commit that could not be read";
+      const char *why =
+          source == NULL || source->commit == NULL ? "names no commit"
+          : source->dirty ? "names a dirty commit"
+                          : "names a commit that could not be read";
       SomBuf b;
       som_buf_init(&b);
       som_buf_puts(&b, "the original moved since the export (revision ");
-      som_buf_puts(&b, source != NULL && source->revision != NULL ? source->revision
-                                                                  : "null");
+      som_buf_puts(&b, source != NULL && source->revision != NULL
+                           ? source->revision
+                           : "null");
       som_buf_puts(&b, " then, ");
       som_buf_puts(&b, current != NULL ? current : "null");
       som_buf_puts(&b, " now) and there is no base: the header ");
@@ -1354,19 +1458,22 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
     origin = base;
   }
 
-  SpecDocumentStripOptions so = {model, schema, root_type, NULL,
-                                 extra->file_stem, extra->document_files, NULL};
+  SpecDocumentStripOptions so = {model, schema,           root_type,
+                                 NULL,  extra->file_stem, extra->document_files,
+                                 NULL};
   spec_document_strip(origin, &opts, &so, &strip);
   have_strip = 1;
   if (!spec_strip_result_ok(&strip) || strip.readable == NULL) {
     for (size_t i = 0; i < strip.findings_len; i++) {
       const SpecStripFinding *f = &strip.findings[i];
-      char *label = f->ref != NULL ? spec_strip_value_ref_label(f->ref) : som_strdup("");
+      char *label =
+          f->ref != NULL ? spec_strip_value_ref_label(f->ref) : som_strdup("");
       refusal_push(&refusals, "strip", label, spec_strip_finding_string(f));
       free(label);
     }
     if (refusals.len == 0) {
-      refusal_push(&refusals, "strip", "", som_strdup("the base renders no rendition"));
+      refusal_push(&refusals, "strip", "",
+                   som_strdup("the base renders no rendition"));
     }
     goto done;
   }
@@ -1432,11 +1539,14 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
     SomStrList bk, ek, all;
     som_strlist_init(&bk);
     som_strlist_init(&ek);
-    for (size_t i = 0; i < b_lists.len; i++) som_strlist_push_copy(&bk, b_lists.entries[i].key);
-    for (size_t i = 0; i < e_lists.len; i++) som_strlist_push_copy(&ek, e_lists.entries[i].key);
+    for (size_t i = 0; i < b_lists.len; i++)
+      som_strlist_push_copy(&bk, b_lists.entries[i].key);
+    for (size_t i = 0; i < e_lists.len; i++)
+      som_strlist_push_copy(&ek, e_lists.entries[i].key);
     union_sorted(&bk, &ek, NULL, &all);
     for (size_t i = 0; i < all.len; i++) {
-      if (!js_streq(som_map_get(&b_lists, all.items[i]), som_map_get(&e_lists, all.items[i]))) {
+      if (!js_streq(som_map_get(&b_lists, all.items[i]),
+                    som_map_get(&e_lists, all.items[i]))) {
         refusal_push(&refusals, "listItems", all.items[i],
                      som_strdup("list items added, removed, moved or renamed"));
       }
@@ -1459,11 +1569,14 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
     union_sorted(&bp, &ep, roots, &all);
     for (size_t i = 0; i < all.len; i++) {
       const char *p = all.items[i];
-      const char *bv = kind == 0 ? spec_document_code_spec(b_doc, p) : spec_document_units(b_doc, p);
-      const char *ev = kind == 0 ? spec_document_code_spec(e_doc, p) : spec_document_units(e_doc, p);
+      const char *bv = kind == 0 ? spec_document_code_spec(b_doc, p)
+                                 : spec_document_units(b_doc, p);
+      const char *ev = kind == 0 ? spec_document_code_spec(e_doc, p)
+                                 : spec_document_units(e_doc, p);
       if (!js_streq(bv, ev)) {
-        refusal_push(&refusals, kind == 0 ? "codeSpec" : "units", p,
-                     som_strdup(kind == 0 ? "a changed codeSpec" : "a changed units"));
+        refusal_push(
+            &refusals, kind == 0 ? "codeSpec" : "units", p,
+            som_strdup(kind == 0 ? "a changed codeSpec" : "a changed units"));
       }
     }
     som_strlist_free(&bp);
@@ -1477,8 +1590,9 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
         spec_strip_value_ref_read(ref, e_doc)[0] != '\0' &&
         !spec_document_has_values_under(b_doc, ref->path) &&
         !refused_path(&refusals, ref->path)) {
-      refusal_push(&refusals, "sectionAdded", ref->path,
-                   som_strdup("a value in a section the rendition does not show"));
+      refusal_push(
+          &refusals, "sectionAdded", ref->path,
+          som_strdup("a value in a section the rendition does not show"));
     }
   }
 
@@ -1489,15 +1603,19 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
     const char *e_text = spec_strip_value_ref_read(ref, e_doc);
     /* A wrapped paragraph written in a table cell reads back on one line
      * (SOM §11.4): that alone is no edit. */
-    if (strcmp(b_text, e_text) == 0) continue;
+    if (strcmp(b_text, e_text) == 0)
+      continue;
     char *joined = spec_markdown_wrapped_paragraph_joined(b_text);
     int same_joined = joined != NULL && strcmp(joined, e_text) == 0;
     free(joined);
-    if (same_joined) continue;
-    if (refused_path(&refusals, ref->path)) continue;
+    if (same_joined)
+      continue;
+    if (refused_path(&refusals, ref->path))
+      continue;
     /* A value whose section came or went with a refused edit is that edit. */
-    if (refusals.len > 0 && (!spec_document_has_values_under(b_doc, ref->path) ||
-                             !spec_document_has_values_under(e_doc, ref->path))) {
+    if (refusals.len > 0 &&
+        (!spec_document_has_values_under(b_doc, ref->path) ||
+         !spec_document_has_values_under(e_doc, ref->path))) {
       continue;
     }
     const char *o = spec_strip_value_ref_read(ref, origin);
@@ -1505,7 +1623,8 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
     char *key = ref_key(ref);
     for (size_t k = 0; k < strip.values_len; k++) {
       char *vk = ref_key(&strip.values[k].ref);
-      if (strcmp(vk, key) == 0) sv = &strip.values[k];
+      if (strcmp(vk, key) == 0)
+        sv = &strip.values[k];
       free(vk);
     }
     free(key);
@@ -1521,19 +1640,21 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
         continue;
       }
       size_t at = first_difference(b_text, e_text);
-      SpecStripMergeConflict *c = conflict_push(
-          &conflicts, "changedBothSides",
-          "the value changed in the original since the export, and in the rendition");
+      SpecStripMergeConflict *c =
+          conflict_push(&conflicts, "changedBothSides",
+                        "the value changed in the original since the export, "
+                        "and in the rendition");
       c->ref = ref_heap(ref);
-      set_excerpts(c, excerpt(now, first_difference(o, now)), excerpt(b_text, at),
-                   excerpt(e_text, at));
+      set_excerpts(c, excerpt(now, first_difference(o, now)),
+                   excerpt(b_text, at), excerpt(e_text, at));
       spec_strip_value_merge_free(&r);
       continue;
     }
     if (!spec_strip_value_merge_ok(&r)) {
       for (size_t k = 0; k < r.conflicts_len; k++) {
         SpecStripMergeConflict *src = &r.conflicts[k];
-        SpecStripMergeConflict *c = conflict_push(&conflicts, src->code, src->message);
+        SpecStripMergeConflict *c =
+            conflict_push(&conflicts, src->code, src->message);
         c->ref = ref_heap(ref);
         c->removed = src->removed != NULL ? som_strdup(src->removed) : NULL;
         set_excerpts(c, som_strdup(src->excerpt_o), som_strdup(src->excerpt_b),
@@ -1545,20 +1666,23 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
     merged_push(out, &merged_cap, ref, &r);
     spec_strip_value_merge_free(&r);
   }
-  if (conflicts.len > 0 || refusals.len > 0) goto done;
+  if (conflicts.len > 0 || refusals.len > 0)
+    goto done;
 
   /* Write and verify. */
   {
     SpecDocument *merged_doc = doc_copy(original);
     for (size_t i = 0; i < out->merged_len; i++) {
-      spec_strip_value_ref_write(&out->merged[i].ref, merged_doc, out->merged[i].text);
+      spec_strip_value_ref_write(&out->merged[i].ref, merged_doc,
+                                 out->merged[i].text);
     }
     SomStrList expected, changed;
     som_strlist_init(&expected);
     som_strlist_init(&changed);
     for (size_t i = 0; i < out->merged_len; i++) {
       if (strcmp(out->merged[i].text,
-                 spec_strip_value_ref_read(&out->merged[i].ref, original)) != 0) {
+                 spec_strip_value_ref_read(&out->merged[i].ref, original)) !=
+          0) {
         char *k = ref_key(&out->merged[i].ref);
         if (!som_strlist_contains(&expected, k)) {
           som_strlist_push(&expected, k);
@@ -1582,8 +1706,9 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
       differ = !som_strlist_contains(&changed, expected.items[i]);
     }
     if (differ) {
-      conflict_push(&conflicts, "newFinding",
-                    "the merged document changes other values than the merged ones");
+      conflict_push(
+          &conflicts, "newFinding",
+          "the merged document changes other values than the merged ones");
     }
     som_strlist_free(&expected);
     som_strlist_free(&changed);
@@ -1594,9 +1719,9 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
       const char *got = spec_strip_value_ref_read(&m->ref, again.document);
       const char *want = spec_strip_value_ref_read(&m->ref, e_doc);
       if (strcmp(got, want) != 0) {
-        SpecStripMergeConflict *c =
-            conflict_push(&conflicts, "notStrippedBack",
-                          "the merged value does not strip back to the edited text");
+        SpecStripMergeConflict *c = conflict_push(
+            &conflicts, "notStrippedBack",
+            "the merged value does not strip back to the edited text");
         c->ref = ref_heap(&m->ref);
         set_excerpts(c, excerpt(m->text, 0), excerpt(got, 0), excerpt(want, 0));
       }
@@ -1606,7 +1731,8 @@ int spec_strip_merge(const SpecDocument *original, const char *edited,
     spec_strip_tier_findings(model, schema, root_type, original, &before);
     spec_strip_tier_findings(model, schema, root_type, merged_doc, &after);
     for (size_t i = 0; i < after.keys.len; i++) {
-      if (spec_strip_key_paths_find(&before, after.keys.items[i]) >= 0) continue;
+      if (spec_strip_key_paths_find(&before, after.keys.items[i]) >= 0)
+        continue;
       SomBuf b;
       som_buf_init(&b);
       som_buf_puts(&b, "the merged document has a new finding: ");
@@ -1632,22 +1758,26 @@ done:
   refs_free(refs, refs_len);
   doc_release(e_doc);
   doc_release(loaded);
-  if (have_strip) spec_strip_result_free(&strip);
+  if (have_strip)
+    spec_strip_result_free(&strip);
   spec_readable_header_free(&header);
   spec_markdown_result_free(&parsed);
   return 1;
 }
 
-/* ---- the base read from git ------------------------------------------------------------ */
+/* ---- the base read from git
+ * ------------------------------------------------------------ */
 
-char *spec_strip_merge_git_show_file(const char *commit, const char *file_path) {
+char *spec_strip_merge_git_show_file(const char *commit,
+                                     const char *file_path) {
   /* The file's folder and name, resolved against the working directory. */
   char *absolute;
   if (file_path[0] == '/') {
     absolute = som_strdup(file_path);
   } else {
     char cwd[4096];
-    if (getcwd(cwd, sizeof(cwd)) == NULL) return NULL;
+    if (getcwd(cwd, sizeof(cwd)) == NULL)
+      return NULL;
     SomBuf b;
     som_buf_init(&b);
     som_buf_puts(&b, cwd);
@@ -1656,8 +1786,9 @@ char *spec_strip_merge_git_show_file(const char *commit, const char *file_path) 
     absolute = som_buf_take(&b);
   }
   char *slash = strrchr(absolute, '/');
-  char *dir = slash == absolute ? som_strdup("/")
-                                : som_strdup_n(absolute, (size_t)(slash - absolute));
+  char *dir = slash == absolute
+                  ? som_strdup("/")
+                  : som_strdup_n(absolute, (size_t)(slash - absolute));
   SomBuf spec;
   som_buf_init(&spec);
   som_buf_puts(&spec, commit);
@@ -1681,7 +1812,8 @@ char *spec_strip_merge_git_show_file(const char *commit, const char *file_path) 
   }
   if (pid == 0) {
     close(fds[0]);
-    if (chdir(dir) != 0) _exit(127);
+    if (chdir(dir) != 0)
+      _exit(127);
     dup2(fds[1], 1);
     close(fds[1]);
     FILE *devnull = freopen("/dev/null", "r", stdin);
@@ -1697,7 +1829,8 @@ char *spec_strip_merge_git_show_file(const char *commit, const char *file_path) 
   char chunk[8192];
   for (;;) {
     ssize_t n = read(fds[0], chunk, sizeof(chunk));
-    if (n <= 0) break;
+    if (n <= 0)
+      break;
     som_buf_putn(&data, chunk, (size_t)n);
   }
   close(fds[0]);

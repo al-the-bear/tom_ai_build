@@ -37,7 +37,8 @@ bool addWriter(Writers& writers, Place place, const std::string& name) {
 
 /* Merges one path store (content / headlines / codeSpecs / units): the first
  * writer's value is kept, every writer is recorded. */
-void mergePathStore(Writers& writers, std::map<std::string, std::string>& merged,
+void mergePathStore(Writers& writers,
+                    std::map<std::string, std::string>& merged,
                     const std::map<std::string, std::string>& src,
                     const std::string& name) {
   for (const auto& kv : src) {
@@ -47,22 +48,23 @@ void mergePathStore(Writers& writers, std::map<std::string, std::string>& merged
   }
 }
 
-}  // namespace
+} // namespace
 
 std::string SpecAssemblyOverlap::message() const {
   std::string out = field ? path + " field `" + *field + "`" : path;
   out += " (" + store + ") is written by ";
   for (std::size_t i = 0; i < fragments.size(); i++) {
-    if (i > 0) out += " and ";
+    if (i > 0)
+      out += " and ";
     out += fragments[i];
   }
-  out +=
-      " \xe2\x80\x94 a place two fragments both write is an authoring "
-      "conflict, not something the assembly may resolve";
+  out += " \xe2\x80\x94 a place two fragments both write is an authoring "
+         "conflict, not something the assembly may resolve";
   return out;
 }
 
-SpecDocumentAssembly assembleSpecDocuments(const SpecAssemblyFragments& fragments) {
+SpecDocumentAssembly
+assembleSpecDocuments(const SpecAssemblyFragments& fragments) {
   std::array<Writers, kStoreCount> writers;
   DocumentJson merged;
 
@@ -90,7 +92,8 @@ SpecDocumentAssembly assembleSpecDocuments(const SpecAssemblyFragments& fragment
   SpecDocumentAssembly result;
   for (int s = 0; s < kStoreCount; s++) {
     for (auto& [place, who] : writers[s]) {
-      if (who.size() < 2) continue;
+      if (who.size() < 2)
+        continue;
       SpecAssemblyOverlap o;
       o.store = kStoreNames[s];
       o.path = place.first;
@@ -107,8 +110,9 @@ SpecDocumentAssembly assembleSpecDocuments(const SpecAssemblyFragments& fragment
   return result;
 }
 
-SpecDocumentAssembly SpecDocument::assemble(const SpecAssemblyFragments& fragments) {
+SpecDocumentAssembly
+SpecDocument::assemble(const SpecAssemblyFragments& fragments) {
   return assembleSpecDocuments(fragments);
 }
 
-}  // namespace som
+} // namespace som

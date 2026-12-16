@@ -41,7 +41,8 @@ static int g_failures = 0;
 
 static void check(const char *name, int cond, const char *detail) {
   ++g_checks;
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   if (detail != NULL && detail[0] != '\0')
     fprintf(stderr, "FAIL %s: %s\n", name, detail);
@@ -95,8 +96,8 @@ static void set_min(SomMetaNode *n, long long min) {
 static SomMetaNode *fixture_risk(const char *member) {
   SomMetaNode *n = mk("Risk", member, "RISK", SOM_META_KIND_COMPLEX, "Risk");
   set_str(&n->class_doc_comment, "A programme risk.");
-  som_meta_node_add_child(
-      n, mk("Risk", "probability", "", SOM_META_KIND_ENUM_VALUE, "Probability"));
+  som_meta_node_add_child(n, mk("Risk", "probability", "",
+                                SOM_META_KIND_ENUM_VALUE, "Probability"));
   return n;
 }
 
@@ -123,8 +124,8 @@ static SomMetaTree *meta_fixture_tree(void) {
     som_meta_node_add_child(element, sub_tasks);
   }
 
-  SomMetaNode *root =
-      mk("D99DemoDocument", "", "DEMO", SOM_META_KIND_SECTION, "D99DemoDocument");
+  SomMetaNode *root = mk("D99DemoDocument", "", "DEMO", SOM_META_KIND_SECTION,
+                         "D99DemoDocument");
   root->document = (SomDocMeta *)calloc(1, sizeof(SomDocMeta));
   root->document->name = som_strdup("Demo Document");
   root->document->description = som_strdup("The demo specification document.");
@@ -220,19 +221,20 @@ static SomMetaTree *meta_fixture_tree(void) {
 
   /* OLD legacy (@Unused content) */
   {
-    SomMetaNode *legacy = mk("D99DemoDocument", "legacy", "OLD",
-                             SOM_META_KIND_CONTENT, "String");
+    SomMetaNode *legacy =
+        mk("D99DemoDocument", "legacy", "OLD", SOM_META_KIND_CONTENT, "String");
     legacy->unused = 1;
     som_meta_node_add_child(root, legacy);
   }
 
   /* tags (scalar list, no element node) */
-  som_meta_node_add_child(
-      root, mk("D99DemoDocument", "tags", "", SOM_META_KIND_LIST, "List<String>"));
+  som_meta_node_add_child(root, mk("D99DemoDocument", "tags", "",
+                                   SOM_META_KIND_LIST, "List<String>"));
 
   char *err = NULL;
   SomMetaTree *tree = som_meta_tree_new(root, &err);
-  if (tree == NULL) fatal("fixture tree", err);
+  if (tree == NULL)
+    fatal("fixture tree", err);
   return tree;
 }
 
@@ -241,18 +243,21 @@ static SomMetaTree *meta_fixture_tree(void) {
 static const char *meta_path_of(const SomMetaNode *n) {
   const char *p = NULL;
   char *err = NULL;
-  if (!som_meta_node_path(n, &p, &err)) fatal("path", err);
+  if (!som_meta_node_path(n, &p, &err))
+    fatal("path", err);
   return p;
 }
 
 static SomMetaNode *meta_parent_of(const SomMetaNode *n) {
   SomMetaNode *p = NULL;
   char *err = NULL;
-  if (!som_meta_node_parent(n, &p, &err)) fatal("parent", err);
+  if (!som_meta_node_parent(n, &p, &err))
+    fatal("parent", err);
   return p;
 }
 
-/* ---- suites --------------------------------------------------------------- */
+/* ---- suites ---------------------------------------------------------------
+ */
 
 static void meta_test_wiring(void) {
   SomMetaTree *tree = meta_fixture_tree();
@@ -301,9 +306,10 @@ static void meta_test_wiring(void) {
       som_meta_tree_by_path(tree, "DEMO/INSC/GOAL/GOAL-ITEM-LST");
   SomMetaNode *element = entries2->element_node;
   check("wiring.element.path", str_eq(meta_path_of(element), ""), "");
-  check("wiring.element.text.path",
-        str_eq(meta_path_of(som_meta_node_child_by_member(element, "text")), ""),
-        "");
+  check(
+      "wiring.element.text.path",
+      str_eq(meta_path_of(som_meta_node_child_by_member(element, "text")), ""),
+      "");
   check("wiring.element.subTasks.path",
         str_eq(meta_path_of(som_meta_node_child_by_member(element, "subTasks")),
                ""),
@@ -317,7 +323,8 @@ static void meta_test_wiring(void) {
       names[i] = som_meta_node_debug_name(tree->all_nodes[i]);
     long goal_entry = -1, task_note = -1, fallback = -1, goals_entries = -1;
     for (size_t i = 0; i < n; ++i) {
-      if (str_eq(names[i], "GoalEntry") && goal_entry < 0) goal_entry = (long)i;
+      if (str_eq(names[i], "GoalEntry") && goal_entry < 0)
+        goal_entry = (long)i;
       if (str_eq(names[i], "TaskEntry.note") && task_note < 0)
         task_note = (long)i;
       if (str_eq(names[i], "Risk.fallbackRisk") && fallback < 0)
@@ -325,14 +332,14 @@ static void meta_test_wiring(void) {
       if (str_eq(names[i], "Goals.entries") && goals_entries < 0)
         goals_entries = (long)i;
     }
-    check("wiring.allNodes.first",
-          n > 0 && str_eq(names[0], "D99DemoDocument"),
+    check("wiring.allNodes.first", n > 0 && str_eq(names[0], "D99DemoDocument"),
           n > 0 ? names[0] : "");
     check("wiring.allNodes.goalEntry", goal_entry >= 0, "");
     check("wiring.allNodes.taskNote", task_note >= 0, "");
     check("wiring.allNodes.fallbackRisk", fallback >= 0, "");
     check("wiring.allNodes.elementAfterList", goal_entry > goals_entries, "");
-    for (size_t i = 0; i < n; ++i) free(names[i]);
+    for (size_t i = 0; i < n; ++i)
+      free(names[i]);
     free(names);
   }
 
@@ -343,8 +350,10 @@ static void meta_test_wiring(void) {
     SomMetaTree *t2 = som_meta_tree_new(no_doc, &err_no_doc);
     check("wiring.noDocumentRejected", t2 == NULL && err_no_doc != NULL, "");
     free(err_no_doc);
-    if (t2 != NULL) som_meta_tree_free(t2);
-    else som_meta_node_free(no_doc);
+    if (t2 != NULL)
+      som_meta_tree_free(t2);
+    else
+      som_meta_node_free(no_doc);
   }
 
   /* a node belongs to exactly one tree */
@@ -353,7 +362,8 @@ static void meta_test_wiring(void) {
     SomMetaTree *t3 = som_meta_tree_new(tree->root, &err_one_tree);
     check("wiring.oneTreeRule", t3 == NULL && err_one_tree != NULL, "");
     free(err_one_tree);
-    if (t3 != NULL) som_meta_tree_free(t3);
+    if (t3 != NULL)
+      som_meta_tree_free(t3);
   }
 
   /* an unattached node refuses path/parent access */
@@ -391,8 +401,7 @@ static void meta_test_metadata_slots(void) {
 
   /* content node carries @Min, @ContentType and doc comment */
   SomMetaNode *summary = som_meta_tree_by_path(tree, "DEMO/INSC/summary");
-  check("slots.summary.kind", str_eq(summary->kind, SOM_META_KIND_CONTENT),
-        "");
+  check("slots.summary.kind", str_eq(summary->kind, SOM_META_KIND_CONTENT), "");
   check("slots.summary.min", summary->has_min && summary->min == 1, "");
   check("slots.summary.ct.type",
         summary->content_type != NULL &&
@@ -426,8 +435,8 @@ static void meta_test_metadata_slots(void) {
       som_form_meta_field_named(form, "approvedBy");
   check("slots.form.approvedBy.required",
         approved_by != NULL && approved_by->required == 0, "");
-  check("slots.form.missing", som_form_meta_field_named(form, "missing") == NULL,
-        "");
+  check("slots.form.missing",
+        som_form_meta_field_named(form, "missing") == NULL, "");
 
   /* list node carries @Min plus the lossless extra list (@Max) */
   SomMetaNode *entries = som_meta_tree_by_id(tree, "GOAL-ITEM-LST");
@@ -530,12 +539,14 @@ static void meta_test_by_path(void) {
         "");
 
   /* a list container resolves only as the final segment */
-  check("byPath.list.final",
-        str_eq(som_meta_tree_by_path(tree, "DEMO/INSC/GOAL/GOAL-ITEM-LST")->kind,
-               SOM_META_KIND_LIST),
-        "");
+  check(
+      "byPath.list.final",
+      str_eq(som_meta_tree_by_path(tree, "DEMO/INSC/GOAL/GOAL-ITEM-LST")->kind,
+             SOM_META_KIND_LIST),
+      "");
   check("byPath.list.notFinal",
-        som_meta_tree_by_path(tree, "DEMO/INSC/GOAL/GOAL-ITEM-LST/text") == NULL,
+        som_meta_tree_by_path(tree, "DEMO/INSC/GOAL/GOAL-ITEM-LST/text") ==
+            NULL,
         "");
 
   /* a `-<seq>` item suffix descends into the element subtree */
@@ -658,7 +669,8 @@ static void meta_test_item_path(void) {
 int main(void) {
   char *json_err = NULL;
   g_max_args = som_json_parse("{\"count\": 4}", &json_err);
-  if (g_max_args == NULL) fatal("max args", json_err);
+  if (g_max_args == NULL)
+    fatal("max args", json_err);
 
   meta_test_wiring();
   meta_test_metadata_slots();

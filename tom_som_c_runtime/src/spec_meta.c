@@ -137,7 +137,8 @@ void som_meta_node_free(SomMetaNode *n) {
 }
 
 void som_meta_node_add_child(SomMetaNode *n, SomMetaNode *child) {
-  n->children = realloc(n->children, (n->children_len + 1) * sizeof(SomMetaNode *));
+  n->children =
+      realloc(n->children, (n->children_len + 1) * sizeof(SomMetaNode *));
   n->children[n->children_len++] = child;
 }
 
@@ -205,8 +206,9 @@ char *som_meta_node_item_path(const SomMetaNode *n, long long seq, char **err) {
   }
   if (!n->has_path) {
     char *name = som_meta_node_debug_name(n);
-    char *msg = concat3(
-        "list ", name, " sits inside a list element subtree and has no static path");
+    char *msg =
+        concat3("list ", name,
+                " sits inside a list element subtree and has no static path");
     free(name);
     set_err(err, msg);
     return NULL;
@@ -273,7 +275,8 @@ int som_matches_section_id_pattern(const char *pattern, const char *id) {
 static void tree_track(SomMetaTree *t, SomMetaNode *node) {
   if (t->all_nodes_len == t->all_nodes_cap) {
     t->all_nodes_cap = t->all_nodes_cap == 0 ? 16 : t->all_nodes_cap * 2;
-    t->all_nodes = realloc(t->all_nodes, t->all_nodes_cap * sizeof(SomMetaNode *));
+    t->all_nodes =
+        realloc(t->all_nodes, t->all_nodes_cap * sizeof(SomMetaNode *));
   }
   t->all_nodes[t->all_nodes_len++] = node;
 }
@@ -298,9 +301,9 @@ static int tree_wire(SomMetaTree *t, SomMetaNode *node, SomMetaNode *parent,
   tree_track(t, node);
   for (size_t i = 0; i < node->children_len; i++) {
     SomMetaNode *child = node->children[i];
-    char *child_path = has_path
-                           ? spec_path_join(node->path, som_meta_node_segment(child))
-                           : som_strdup("");
+    char *child_path =
+        has_path ? spec_path_join(node->path, som_meta_node_segment(child))
+                 : som_strdup("");
     if (!tree_wire(t, child, node, child_path, has_path, err)) {
       return 0;
     }

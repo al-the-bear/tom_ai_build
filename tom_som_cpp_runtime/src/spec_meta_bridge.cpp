@@ -48,19 +48,19 @@ std::string bridgeStr(const JsonRef& v) {
     return "";
   }
   switch (v->type) {
-    case JsonType::Str:
-      return v->str;
-    case JsonType::Int:
-      return formatI64(v->integer);
-    case JsonType::Float:
-      if (v->real == static_cast<double>(static_cast<long long>(v->real))) {
-        return formatI64(static_cast<long long>(v->real));
-      }
-      return "";
-    case JsonType::Bool:
-      return v->boolean ? "true" : "false";
-    default:
-      return "";
+  case JsonType::Str:
+    return v->str;
+  case JsonType::Int:
+    return formatI64(v->integer);
+  case JsonType::Float:
+    if (v->real == static_cast<double>(static_cast<long long>(v->real))) {
+      return formatI64(static_cast<long long>(v->real));
+    }
+    return "";
+  case JsonType::Bool:
+    return v->boolean ? "true" : "false";
+  default:
+    return "";
   }
 }
 
@@ -86,7 +86,7 @@ void bridgeExtras(const std::vector<SpecAnnotation>& annotations,
     }
     SomMetaExtra extra;
     extra.annotation = a.name;
-    extra.args = a.arguments;  // shared reference into the model source
+    extra.args = a.arguments; // shared reference into the model source
     node->extra.push_back(std::move(extra));
   }
 }
@@ -172,7 +172,8 @@ std::unique_ptr<SomMetaNode> bridgeFieldNode(const SpecModel& model,
   }
 
   const SpecClass* target = nullptr;
-  if (field.kind == kSpecFieldKindComplex || field.kind == kSpecFieldKindSection) {
+  if (field.kind == kSpecFieldKindComplex ||
+      field.kind == kSpecFieldKindSection) {
     target = model.classNamed(field.type);
     if (target != nullptr) {
       if (std::find(stack->begin(), stack->end(), target->name) !=
@@ -290,7 +291,7 @@ std::unique_ptr<SomMetaNode> bridgeFieldNode(const SpecModel& model,
   return node;
 }
 
-}  // namespace
+} // namespace
 
 std::unique_ptr<SomMetaTree> somBuildMetaTree(const SpecModel& model,
                                               const std::string& rootType,
@@ -364,4 +365,4 @@ std::unique_ptr<SomMetaTree> somBuildMetaTree(const SpecModel& model,
   }
 }
 
-}  // namespace som
+} // namespace som

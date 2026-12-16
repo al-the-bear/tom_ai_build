@@ -21,39 +21,36 @@ const SpecField* fieldForSegment(const SpecClass& cls,
 }
 
 bool startsWith(const std::string& s, const std::string& prefix) {
-  return s.size() >= prefix.size() &&
-         s.compare(0, prefix.size(), prefix) == 0;
+  return s.size() >= prefix.size() && s.compare(0, prefix.size(), prefix) == 0;
 }
 
-}  // namespace
+} // namespace
 
 const char* specCreationCodeName(SpecCreationCode code) {
   switch (code) {
-    case SpecCreationCode::NotAContainer:
-      return "notAContainer";
-    case SpecCreationCode::UnknownChild:
-      return "unknownChild";
-    case SpecCreationCode::PatternMismatch:
-      return "patternMismatch";
-    case SpecCreationCode::DuplicateSectionId:
-      return "duplicateSectionId";
-    case SpecCreationCode::CardinalityExceeded:
-      return "cardinalityExceeded";
+  case SpecCreationCode::NotAContainer:
+    return "notAContainer";
+  case SpecCreationCode::UnknownChild:
+    return "unknownChild";
+  case SpecCreationCode::PatternMismatch:
+    return "patternMismatch";
+  case SpecCreationCode::DuplicateSectionId:
+    return "duplicateSectionId";
+  case SpecCreationCode::CardinalityExceeded:
+    return "cardinalityExceeded";
   }
   return "";
 }
 
 SpecCreationError::SpecCreationError(std::string parentPath,
                                      std::string childSegment,
-                                     SpecCreationCode code,
-                                     std::string message)
+                                     SpecCreationCode code, std::string message)
     : parentPath_(std::move(parentPath)),
-      childSegment_(std::move(childSegment)),
-      code_(code),
+      childSegment_(std::move(childSegment)), code_(code),
       message_(std::move(message)),
-      rendered_(std::string("SpecCreationError(") +
-                specCreationCodeName(code) + ") under \"" + parentPath_ +
-                "\" -> \"" + childSegment_ + "\": " + message_) {}
+      rendered_(std::string("SpecCreationError(") + specCreationCodeName(code) +
+                ") under \"" + parentPath_ + "\" -> \"" + childSegment_ +
+                "\": " + message_) {}
 
 std::optional<SpecCreationError> checkAddNode(const SpecModel& model,
                                               const SpecDocument& document,
@@ -62,14 +59,15 @@ std::optional<SpecCreationError> checkAddNode(const SpecModel& model,
                                               const std::string& itemId) {
   const SpecReflection refl(model);
 
-  auto err = [&](SpecCreationCode code,
-                 const std::string& message) -> std::optional<SpecCreationError> {
+  auto err =
+      [&](SpecCreationCode code,
+          const std::string& message) -> std::optional<SpecCreationError> {
     return SpecCreationError(parentPath, childSegment, code, message);
   };
 
   // 1. The parent must resolve to a class-bearing node (root / complex /
-  //    section / complex list item). Leaves, lists and dangling paths cannot own
-  //    named children.
+  //    section / complex list item). Leaves, lists and dangling paths cannot
+  //    own named children.
   const std::optional<SpecResolution> parent = refl.resolve(parentPath);
   if (!parent.has_value() || parent->targetClass == nullptr) {
     const std::string what =
@@ -82,9 +80,9 @@ std::optional<SpecCreationError> checkAddNode(const SpecModel& model,
   // 2. The child segment must name a declared field of the parent's class.
   const SpecField* field = fieldForSegment(parentClass, childSegment);
   if (field == nullptr) {
-    return err(SpecCreationCode::UnknownChild,
-               "\"" + childSegment + "\" is not a child of " +
-                   parentClass.name);
+    return err(SpecCreationCode::UnknownChild, "\"" + childSegment +
+                                                   "\" is not a child of " +
+                                                   parentClass.name);
   }
 
   const std::string childPath = specPathJoin(parentPath, childSegment);
@@ -157,4 +155,4 @@ std::string SpecNodeCreator::add(const std::string& parentPath,
   return childPath;
 }
 
-}  // namespace som
+} // namespace som

@@ -50,6 +50,6 @@ std::map<std::string, std::string> specRenumberLists(
     const SpecModel& model, SpecDocument& doc,
     const std::map<std::string, std::vector<std::string>>& orders = {});
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_LIST_ORDER_INTERNAL_HPP
+#endif // SPEC_LIST_ORDER_INTERNAL_HPP

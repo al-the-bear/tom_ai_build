@@ -49,8 +49,9 @@ std::string SpecDocument::toMarkdown(const SpecModel& model,
                            "); pass rootType to choose one");
 }
 
-SpecMarkdownRendition SpecDocument::toMarkdownWithMap(
-    const SpecModel& model, const std::string& rootType) const {
+SpecMarkdownRendition
+SpecDocument::toMarkdownWithMap(const SpecModel& model,
+                                const std::string& rootType) const {
   return documentToMarkdownWithMap(*this, model, rootType);
 }
 
@@ -69,10 +70,10 @@ void SpecDocument::applyMarkdownResult(const SpecMarkdownResult& result,
   dropValueIndex();
   if (!allowRejections && !result.rejections.empty()) {
     const SpecMarkdownRejection& first = result.rejections.front();
-    throw std::runtime_error(
-        "markdown import has " + std::to_string(result.rejections.size()) +
-        " rejected block(s); first at line " + std::to_string(first.line) +
-        ": " + first.message);
+    throw std::runtime_error("markdown import has " +
+                             std::to_string(result.rejections.size()) +
+                             " rejected block(s); first at line " +
+                             std::to_string(first.line) + ": " + first.message);
   }
   if (result.rootPrefixes.empty()) {
     return;
@@ -85,7 +86,8 @@ void SpecDocument::applyMarkdownResult(const SpecMarkdownResult& result,
   // a parsed key replaces the held one (a form or list as a whole).
   DocumentJson merged = toJson();
   const DocumentJson& parsed = result.staged;
-  for (const auto& kv : parsed.content) merged.content[kv.first] = kv.second;
+  for (const auto& kv : parsed.content)
+    merged.content[kv.first] = kv.second;
   if (allowRejections) {
     // Each rejected block is kept rather than dropped: the kept content is
     // written over the parsed content, so the block stands as a `rejected` div
@@ -99,8 +101,10 @@ void SpecDocument::applyMarkdownResult(const SpecMarkdownResult& result,
       }
     }
   }
-  for (const auto& kv : parsed.forms) merged.forms[kv.first] = kv.second;
-  for (const auto& kv : parsed.lists) merged.lists[kv.first] = kv.second;
+  for (const auto& kv : parsed.forms)
+    merged.forms[kv.first] = kv.second;
+  for (const auto& kv : parsed.lists)
+    merged.lists[kv.first] = kv.second;
   for (const auto& kv : parsed.headlines) {
     merged.headlines[kv.first] = kv.second;
   }
@@ -149,7 +153,8 @@ static bool isUnder(const std::string& key, const std::string& prefix) {
   if (key == prefix) {
     return true;
   }
-  if (key.size() < prefix.size() || key.compare(0, prefix.size(), prefix) != 0) {
+  if (key.size() < prefix.size() ||
+      key.compare(0, prefix.size(), prefix) != 0) {
     return false;
   }
   char next = key[prefix.size()];
@@ -425,7 +430,8 @@ bool SpecDocument::hasContent(const std::string& path) const {
   return !content(path).empty();
 }
 
-void SpecDocument::setContent(const std::string& path, const std::string& value) {
+void SpecDocument::setContent(const std::string& path,
+                              const std::string& value) {
   dropValueIndex();
   if (value.empty()) {
     content_.erase(path);
@@ -436,8 +442,9 @@ void SpecDocument::setContent(const std::string& path, const std::string& value)
 
 /* --- forms --- */
 
-const std::string* SpecDocument::formFieldOpt(const std::string& path,
-                                              const std::string& fieldName) const {
+const std::string*
+SpecDocument::formFieldOpt(const std::string& path,
+                           const std::string& fieldName) const {
   auto it = forms_.find(path);
   if (it == forms_.end()) {
     return nullptr;
@@ -471,14 +478,14 @@ void SpecDocument::setFormField(const std::string& path,
 
 /* --- lists --- */
 
-const std::vector<std::string>* SpecDocument::listItemsPtr(
-    const std::string& listPath) const {
+const std::vector<std::string>*
+SpecDocument::listItemsPtr(const std::string& listPath) const {
   auto it = listItems_.find(listPath);
   return it != listItems_.end() ? &it->second : nullptr;
 }
 
-std::vector<std::string> SpecDocument::listItems(
-    const std::string& listPath) const {
+std::vector<std::string>
+SpecDocument::listItems(const std::string& listPath) const {
   const std::vector<std::string>* p = listItemsPtr(listPath);
   return p != nullptr ? *p : std::vector<std::string>();
 }
@@ -511,9 +518,9 @@ std::string SpecDocument::owningListOf(const std::string& itemPath) const {
   return "";
 }
 
-void SpecDocument::assertSectionIdFree(const std::string& listPath,
-                                       const std::string& id,
-                                       const std::string& exceptItemPath) const {
+void SpecDocument::assertSectionIdFree(
+    const std::string& listPath, const std::string& id,
+    const std::string& exceptItemPath) const {
   auto it = listItems_.find(listPath);
   if (it == listItems_.end()) {
     return;
@@ -529,8 +536,9 @@ void SpecDocument::assertSectionIdFree(const std::string& listPath,
   }
 }
 
-std::string SpecDocument::addListItemWithSectionId(const std::string& listPath,
-                                                   const std::string& sectionId) {
+std::string
+SpecDocument::addListItemWithSectionId(const std::string& listPath,
+                                       const std::string& sectionId) {
   dropValueIndex();
   assertSectionIdFree(listPath, sectionId, "");
   std::string itemPath = addListItem(listPath);
@@ -538,8 +546,8 @@ std::string SpecDocument::addListItemWithSectionId(const std::string& listPath,
   return itemPath;
 }
 
-const std::string* SpecDocument::itemSectionIdOpt(
-    const std::string& itemPath) const {
+const std::string*
+SpecDocument::itemSectionIdOpt(const std::string& itemPath) const {
   auto it = itemSectionId_.find(itemPath);
   return it != itemSectionId_.end() ? &it->second : nullptr;
 }
@@ -564,8 +572,8 @@ void SpecDocument::setItemSectionId(const std::string& itemPath,
   itemSectionId_[itemPath] = id;
 }
 
-std::vector<std::string> SpecDocument::listItemSectionIds(
-    const std::string& listPath) const {
+std::vector<std::string>
+SpecDocument::listItemSectionIds(const std::string& listPath) const {
   std::vector<std::string> out;
   auto it = listItems_.find(listPath);
   if (it == listItems_.end()) {
@@ -610,7 +618,8 @@ std::vector<std::string> SpecDocument::headlinePaths() const {
   return out;
 }
 
-/* --- stored codeSpec mappings (codespecs_mapping.md §9.2) — mirror of stored headlines --- */
+/* --- stored codeSpec mappings (codespecs_mapping.md §9.2) — mirror of stored
+ * headlines --- */
 
 const std::string* SpecDocument::codeSpecOpt(const std::string& path) const {
   auto it = codeSpec_.find(path);
@@ -795,12 +804,18 @@ const std::unordered_set<std::string>& SpecDocument::valueIndex() const {
       }
       index.insert(key);
     };
-    for (const auto& kv : content_) addKey(kv.first);
-    for (const auto& kv : forms_) addKey(kv.first);
-    for (const auto& kv : listItems_) addKey(kv.first);
-    for (const auto& kv : headline_) addKey(kv.first);
-    for (const auto& kv : codeSpec_) addKey(kv.first);
-    for (const auto& kv : units_) addKey(kv.first);
+    for (const auto& kv : content_)
+      addKey(kv.first);
+    for (const auto& kv : forms_)
+      addKey(kv.first);
+    for (const auto& kv : listItems_)
+      addKey(kv.first);
+    for (const auto& kv : headline_)
+      addKey(kv.first);
+    for (const auto& kv : codeSpec_)
+      addKey(kv.first);
+    for (const auto& kv : units_)
+      addKey(kv.first);
     valueIndex_.keys = std::move(index);
   }
   return *valueIndex_.keys;
@@ -830,8 +845,8 @@ std::vector<std::string> SpecDocument::listPaths() const {
   return out;
 }
 
-std::vector<std::string> SpecDocument::formFieldNames(
-    const std::string& path) const {
+std::vector<std::string>
+SpecDocument::formFieldNames(const std::string& path) const {
   std::vector<std::string> out;
   auto it = forms_.find(path);
   if (it == forms_.end()) {
@@ -852,7 +867,8 @@ std::size_t SpecDocument::listItemCount(const std::string& listPath) const {
 
 /* --- moving a list item (vsctsa44) --- */
 
-std::string specRekeyPath(const std::string& key, const SpecPathPairs& renamed) {
+std::string specRekeyPath(const std::string& key,
+                          const SpecPathPairs& renamed) {
   for (const auto& [old, now] : renamed) {
     if (isUnder(key, old)) {
       return now + key.substr(old.size());
@@ -922,8 +938,9 @@ static std::string moveEffectiveId(const std::string* storedId,
 /* A copy of `store` with every key re-keyed (a later entry wins a key two
  * entries re-key to, as in a Dart map). */
 template <typename V>
-static std::map<std::string, V> rekeyStore(const std::map<std::string, V>& store,
-                                           const SpecPathPairs& renamed) {
+static std::map<std::string, V>
+rekeyStore(const std::map<std::string, V>& store,
+           const SpecPathPairs& renamed) {
   std::map<std::string, V> out;
   for (const auto& kv : store) {
     out[specRekeyPath(kv.first, renamed)] = kv.second;
@@ -931,9 +948,10 @@ static std::map<std::string, V> rekeyStore(const std::map<std::string, V>& store
   return out;
 }
 
-SpecListItemMove SpecDocument::moveListItem(
-    const SpecModel& model, const std::string& itemPath, long long toIndex,
-    const std::optional<std::string>& toList) {
+SpecListItemMove
+SpecDocument::moveListItem(const SpecModel& model, const std::string& itemPath,
+                           long long toIndex,
+                           const std::optional<std::string>& toList) {
   dropValueIndex();
   // A copy: `itemPath` may be borrowed from a store the move replaces.
   const std::string item = itemPath;
@@ -998,8 +1016,9 @@ SpecListItemMove SpecDocument::moveListItem(
   // keeps its identity when its position changes.
   std::map<std::string, std::string> before;
   for (std::size_t i = 0; i < fromOld.size(); i++) {
-    before[fromOld[i]] = moveEffectiveId(itemSectionIdOpt(fromOld[i]), fromField,
-                                         from, static_cast<long long>(i) + 1);
+    before[fromOld[i]] =
+        moveEffectiveId(itemSectionIdOpt(fromOld[i]), fromField, from,
+                        static_cast<long long>(i) + 1);
   }
   for (std::size_t i = 0; cross && i < toOld.size(); i++) {
     before[toOld[i]] = moveEffectiveId(itemSectionIdOpt(toOld[i]), toField, to,
@@ -1164,4 +1183,4 @@ void SpecDocument::loadJson(const DocumentJson& j) {
   }
 }
 
-}  // namespace som
+} // namespace som

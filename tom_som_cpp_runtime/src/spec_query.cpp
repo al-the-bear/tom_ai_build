@@ -18,8 +18,8 @@ std::optional<std::string> optStr(const std::string& s) {
   return s;
 }
 
-constexpr char16_t kAsterisk = 0x2A;  // *
-constexpr char16_t kSlash = 0x2F;     // /
+constexpr char16_t kAsterisk = 0x2A; // *
+constexpr char16_t kSlash = 0x2F;    // /
 
 /* Greedy wildcard walk with backtracking: at a `*`/`**` try the longest
  * remaining span first and give characters back until the tail fits. */
@@ -34,7 +34,8 @@ bool globAt(const std::u16string& glob, std::size_t g,
       p++;
       continue;
     }
-    const bool crossesSegments = g + 1 < glob.size() && glob[g + 1] == kAsterisk;
+    const bool crossesSegments =
+        g + 1 < glob.size() && glob[g + 1] == kAsterisk;
     const std::size_t afterWildcard = g + (crossesSegments ? 2 : 1);
     // Longest first, so `*` behaves greedily exactly as the regex did.
     std::size_t limit = path.size();
@@ -56,7 +57,7 @@ bool globAt(const std::u16string& glob, std::size_t g,
   return p == path.size();
 }
 
-}  // namespace
+} // namespace
 
 std::string SpecNodeProjection::display() const {
   return "SpecNodeProjection(" + path + ", " + kind + ")";
@@ -84,7 +85,7 @@ std::vector<std::string> SpecQueryEngine::enumeratePaths() const {
 void SpecQueryEngine::walk(const std::string& path, const SpecClass* cls,
                            std::set<std::string> ancestorTypes,
                            std::vector<std::string>& out) const {
-  out.push_back(path);  // the node itself (root / complex / section container)
+  out.push_back(path); // the node itself (root / complex / section container)
   if (cls == nullptr) {
     return;
   }
@@ -95,9 +96,9 @@ void SpecQueryEngine::walk(const std::string& path, const SpecClass* cls,
         field.kind == kSpecFieldKindEnum ||
         field.kind == kSpecFieldKindScalar ||
         field.kind == kSpecFieldKindForm) {
-      out.push_back(fieldPath);  // a value leaf
+      out.push_back(fieldPath); // a value leaf
     } else if (field.kind == kSpecFieldKindList) {
-      out.push_back(fieldPath);  // the list container node
+      out.push_back(fieldPath); // the list container node
       for (const std::string& itemPath : document_->listItems(fieldPath)) {
         if (field.elementIsComplex && !field.elementType.empty() &&
             ancestorTypes.count(field.elementType) == 0) {
@@ -110,13 +111,13 @@ void SpecQueryEngine::walk(const std::string& path, const SpecClass* cls,
           out.push_back(itemPath);
         }
       }
-    } else {  // complex / section
+    } else { // complex / section
       if (!field.type.empty() && ancestorTypes.count(field.type) == 0) {
         std::set<std::string> nested = ancestorTypes;
         nested.insert(field.type);
         walk(fieldPath, model_->classNamed(field.type), std::move(nested), out);
       } else {
-        out.push_back(fieldPath);  // recursive/unknown target: a terminal node
+        out.push_back(fieldPath); // recursive/unknown target: a terminal node
       }
     }
   }
@@ -135,8 +136,8 @@ std::vector<SpecNodeProjection> SpecQueryEngine::projectNodes() const {
   return out;
 }
 
-std::optional<SpecNodeProjection> SpecQueryEngine::projectNode(
-    const std::string& path) const {
+std::optional<SpecNodeProjection>
+SpecQueryEngine::projectNode(const std::string& path) const {
   std::optional<SpecResolution> resolution = reflection_.resolve(path);
   if (!resolution.has_value()) {
     return std::nullopt;
@@ -265,9 +266,10 @@ bool SpecQueryEngine::evaluateLive(const SpecQuery& q,
   if (out != nullptr) {
     out->path = path;
     out->kind = resolution->kind;
-    out->classId = resolution->targetClass == nullptr
-                       ? std::nullopt
-                       : std::optional<std::string>(resolution->targetClass->name);
+    out->classId =
+        resolution->targetClass == nullptr
+            ? std::nullopt
+            : std::optional<std::string>(resolution->targetClass->name);
     out->headline = headlineOf(*resolution);
     out->snippet = std::move(snippet);
     out->matchSpans = std::move(spans);
@@ -275,8 +277,8 @@ bool SpecQueryEngine::evaluateLive(const SpecQuery& q,
   return true;
 }
 
-std::vector<std::string> SpecQueryEngine::searchableStrings(
-    const SpecResolution& r) const {
+std::vector<std::string>
+SpecQueryEngine::searchableStrings(const SpecResolution& r) const {
   std::vector<std::string> out;
   const std::string& path = r.path;
   if (r.kind == kSpecNodeKindContent || r.kind == kSpecNodeKindEnumValue ||
@@ -354,8 +356,8 @@ bool SpecQueryEngine::isLivePath(const std::string& path) const {
 // Every other node answers with its model `@SectionId`. So `sectionIdExact` on
 // a list's own id matches the list and not its items, and an item is found by
 // the id its heading shows.
-std::optional<std::string> SpecQueryEngine::sectionIdOf(
-    const SpecResolution& r) const {
+std::optional<std::string>
+SpecQueryEngine::sectionIdOf(const SpecResolution& r) const {
   if (r.kind == kSpecNodeKindListItemComplex ||
       r.kind == kSpecNodeKindListItemScalar) {
     // An item path is `<parent>/<list segment>-<seq>`: the item is a sibling
@@ -397,8 +399,8 @@ std::optional<std::string> SpecQueryEngine::sectionIdOf(
   return std::nullopt;
 }
 
-std::optional<std::string> SpecQueryEngine::headlineOf(
-    const SpecResolution& r) const {
+std::optional<std::string>
+SpecQueryEngine::headlineOf(const SpecResolution& r) const {
   const std::string* stored = document_->headlineOpt(r.path);
   if (stored != nullptr) {
     return *stored;
@@ -466,4 +468,4 @@ long long SpecQueryCursor::count() const {
   return remaining;
 }
 
-}  // namespace som
+} // namespace som

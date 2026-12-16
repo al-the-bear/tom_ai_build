@@ -20,7 +20,8 @@ static int g_failures = 0;
 
 static void check(const char *name, int cond, const char *detail) {
   ++g_checks;
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   fprintf(stderr, "FAIL %s%s%s\n", name, detail != NULL ? ": " : "",
           detail != NULL ? detail : "");
@@ -57,7 +58,8 @@ static SomMetaTree *build(SpecModel *model) {
 
 static SomFormFieldMeta *field(SomMetaTree *t, const char *name) {
   SomMetaNode *n = som_meta_tree_by_id(t, "DIF-CTL");
-  if (n == NULL || n->form == NULL) return NULL;
+  if (n == NULL || n->form == NULL)
+    return NULL;
   return (SomFormFieldMeta *)som_form_meta_field_named(n->form, name);
 }
 
@@ -74,8 +76,7 @@ int main(void) {
   SomFormFieldMeta *notes = field(b, "notes");
   SomFormFieldMeta *pattern = field(b, "pattern");
   check("MD0: the model reads multiParagraph into the form-field meta",
-        notes != NULL && notes->multi_paragraph == 1 && notes->code == 0,
-        NULL);
+        notes != NULL && notes->multi_paragraph == 1 && notes->code == 0, NULL);
   check("MD0: the model reads code into the form-field meta",
         pattern != NULL && pattern->code == 1 && pattern->multi_paragraph == 0,
         NULL);
@@ -84,19 +85,23 @@ int main(void) {
   check("MD1: two trees of one model agree", same[0] == '\0', same);
   free(same);
 
-  if (notes != NULL) notes->multi_paragraph = 0;
+  if (notes != NULL)
+    notes->multi_paragraph = 0;
   char *d1 = som_meta_node_diff(a->root, b->root);
   check("MD2: a form field differing only in multiParagraph is reported",
         strstr(d1, "form field notes differs") != NULL, d1);
   free(d1);
-  if (notes != NULL) notes->multi_paragraph = 1;
+  if (notes != NULL)
+    notes->multi_paragraph = 1;
 
-  if (pattern != NULL) pattern->code = 0;
+  if (pattern != NULL)
+    pattern->code = 0;
   char *d2 = som_meta_node_diff(a->root, b->root);
   check("MD3: a form field differing only in code is reported",
         strstr(d2, "form field pattern differs") != NULL, d2);
   free(d2);
-  if (pattern != NULL) pattern->code = 1;
+  if (pattern != NULL)
+    pattern->code = 1;
 
   /* Embedded content (SOM §11.3): the bridge carries the four arguments. */
   SomMetaNode *stages = som_meta_tree_by_path(b, "DIF/stages");

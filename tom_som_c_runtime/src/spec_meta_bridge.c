@@ -8,10 +8,10 @@
 /* Annotation names that have a dedicated SomMetaNode slot; everything else is
  * captured losslessly into SomMetaNode.extra. */
 static const char *const slotted_annotations[] = {
-    "SectionId",  "SectionIdPattern", "SerializationOrder",
-    "Min",        "Unused",           "ContentType",
+    "SectionId",   "SectionIdPattern", "SerializationOrder",
+    "Min",         "Unused",           "ContentType",
     "ContentHelp", "Headline",         "Comment",
-    "Form",       "Document",         "MapsTo",
+    "Form",        "Document",         "MapsTo",
     "DetailedIn",
 };
 
@@ -97,7 +97,8 @@ static void bridge_extras(const SpecAnnotationList *annotations,
     if (is_slotted(a->name)) {
       continue;
     }
-    node->extra = realloc(node->extra, (node->extra_len + 1) * sizeof(SomMetaExtra));
+    node->extra =
+        realloc(node->extra, (node->extra_len + 1) * sizeof(SomMetaExtra));
     SomMetaExtra *extra = &node->extra[node->extra_len++];
     extra->annotation = som_strdup(a->name);
     extra->args = a->arguments; /* borrowed into the model source */
@@ -146,8 +147,10 @@ static void bridge_child_nodes(const SpecModel *model, const SpecClass *cls,
     while (j > 0) {
       const SpecField *a = &cls->fields[order[j - 1]];
       const SpecField *b = &cls->fields[order[j]];
-      long long oa = a->has_serialization_order ? a->serialization_order : fallback;
-      long long ob = b->has_serialization_order ? b->serialization_order : fallback;
+      long long oa =
+          a->has_serialization_order ? a->serialization_order : fallback;
+      long long ob =
+          b->has_serialization_order ? b->serialization_order : fallback;
       if (oa > ob) {
         size_t tmp = order[j - 1];
         order[j - 1] = order[j];
@@ -189,7 +192,8 @@ static SomMetaNode *bridge_field_node(const SpecModel *model,
     }
   } else if (strcmp(field->kind, SPEC_FIELD_KIND_LIST) == 0 &&
              field->element_is_complex) {
-    const SpecClass *element = spec_model_class_named(model, field->element_type);
+    const SpecClass *element =
+        spec_model_class_named(model, field->element_type);
     if (element != NULL) {
       SomMetaNode *element_node = som_meta_node_new();
       element_node->kind = SOM_META_KIND_COMPLEX;
@@ -215,10 +219,12 @@ static SomMetaNode *bridge_field_node(const SpecModel *model,
   if (field->content_type != NULL && field->content_type[0] != '\0') {
     node->content_type = calloc(1, sizeof(SomContentTypeMeta));
     node->content_type->type = som_strdup(field->content_type);
-    const SpecAnnotation *ct_ann = ann_named(&field->annotations, "ContentType");
+    const SpecAnnotation *ct_ann =
+        ann_named(&field->annotations, "ContentType");
     node->content_type->description =
-        ct_ann != NULL ? bridge_str(spec_annotation_argument(ct_ann, "description"))
-                       : som_strdup("");
+        ct_ann != NULL
+            ? bridge_str(spec_annotation_argument(ct_ann, "description"))
+            : som_strdup("");
     /* The embedded arguments (SOM §11.3): only string ones, else NULL. */
     node->content_type->media_type = bridge_opt_str(ct_ann, "mediaType");
     node->content_type->schema = bridge_opt_str(ct_ann, "schema");

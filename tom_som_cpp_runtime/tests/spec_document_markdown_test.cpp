@@ -96,8 +96,9 @@ std::string mdRejStr(const som::SpecMarkdownResult& r) {
 
 /* map[string]string equality on the staged forms of `path` vs a single-field
  * expectation {field: value}. */
-bool formMatchesSingle(const som::SpecMarkdownResult& r, const std::string& path,
-                       const std::string& field, const std::string& value) {
+bool formMatchesSingle(const som::SpecMarkdownResult& r,
+                       const std::string& path, const std::string& field,
+                       const std::string& value) {
   auto it = r.staged.forms.find(path);
   if (it == r.staged.forms.end()) {
     return false;
@@ -161,29 +162,27 @@ const char* DEMO_MODEL_JSON = R"({
 })";
 
 /* mdD4rtBody — multi-line d4rt body with a run of three backticks mid-line. */
-const char* MD_D4RT_BODY =
-    "Column(\n"
-    "  children: [\n"
-    "    Text(\"hi\"),\n"
-    "  ],\n"
-    ") // not a fence: ``` still inside the body";
+const char* MD_D4RT_BODY = "Column(\n"
+                           "  children: [\n"
+                           "    Text(\"hi\"),\n"
+                           "  ],\n"
+                           ") // not a fence: ``` still inside the body";
 
 /* mdRichMarkdown — emphasis, a bullet list, a fenced code block containing
  * heading-like lines, and a leading `#` line at column 0. */
-const char* MD_RICH_MARKDOWN =
-    "Intro with **bold** and *italic*.\n"
-    "\n"
-    "- first bullet\n"
-    "- second bullet\n"
-    "\n"
-    "```dart\n"
-    "# not a heading — shielded by the fence\n"
-    "## also shielded\n"
-    "void main() {}\n"
-    "```\n"
-    "\n"
-    "# looks like a heading at column 0\n"
-    "trailing paragraph";
+const char* MD_RICH_MARKDOWN = "Intro with **bold** and *italic*.\n"
+                               "\n"
+                               "- first bullet\n"
+                               "- second bullet\n"
+                               "\n"
+                               "```dart\n"
+                               "# not a heading — shielded by the fence\n"
+                               "## also shielded\n"
+                               "void main() {}\n"
+                               "```\n"
+                               "\n"
+                               "# looks like a heading at column 0\n"
+                               "trailing paragraph";
 
 std::unique_ptr<som::SpecModel> demoModel() {
   std::string err;
@@ -211,7 +210,8 @@ som::SpecDocument populateDemoDoc() {
 }
 
 /* mdExport — export the single (first) root of `doc` against the demo model. */
-std::string mdExport(const som::SpecModel& model, const som::SpecDocument& doc) {
+std::string mdExport(const som::SpecModel& model,
+                     const som::SpecDocument& doc) {
   return som::markdownExportRoot(model, doc, model.roots[0]);
 }
 
@@ -242,14 +242,20 @@ void testMarkdownExportFormat() {
           hasPrefix(first, "<!-- docspec: demo-document/"), first);
   mdCheck("export.docspec.suffix", hasSuffix(first, "-->"), first);
 
-  mdCheck("export.heading.root", contains(md, "# <!--[D00]--> <a id=\"D00\"></a> Demo Document"));
+  mdCheck("export.heading.root",
+          contains(md, "# <!--[D00]--> <a id=\"D00\"></a> Demo Document"));
   mdCheck("export.heading.overview",
           contains(md, "## <!--[D00-OVR]--> <a id=\"D00-OVR\"></a> Overview"));
-  mdCheck("export.heading.status", contains(md, "## <!--[D00-ST]--> <a id=\"D00-ST\"></a> Status"));
-  mdCheck("export.heading.header", contains(md, "## <!--[D00-HDR]--> <a id=\"D00-HDR\"></a> Header"));
-  mdCheck("export.heading.meta", contains(md, "## <!--[D00-MET]--> <a id=\"D00-MET\"></a> Meta"));
-  mdCheck("export.heading.note",
-          contains(md, "### <!--[D00-MET-NOTE]--> <a id=\"D00-MET-NOTE\"></a> Note"));
+  mdCheck("export.heading.status",
+          contains(md, "## <!--[D00-ST]--> <a id=\"D00-ST\"></a> Status"));
+  mdCheck("export.heading.header",
+          contains(md, "## <!--[D00-HDR]--> <a id=\"D00-HDR\"></a> Header"));
+  mdCheck("export.heading.meta",
+          contains(md, "## <!--[D00-MET]--> <a id=\"D00-MET\"></a> Meta"));
+  mdCheck(
+      "export.heading.note",
+      contains(md,
+               "### <!--[D00-MET-NOTE]--> <a id=\"D00-MET-NOTE\"></a> Note"));
 
   mdCheck("export.content.plain",
           contains(md, "An overview paragraph.\nWith two lines."));
@@ -273,20 +279,27 @@ void testMarkdownExportFormat() {
   mdCheck("export.content.noFieldAnchor", !contains(md, "<!-- field:"));
   mdCheck("export.content.noPathHeading", !contains(md, "D00/D00-OVR"));
 
-  mdCheck("export.form.sparse.author", contains(md, "| Author | Ada Lovelace |"));
+  mdCheck("export.form.sparse.author",
+          contains(md, "| Author | Ada Lovelace |"));
   mdCheck("export.form.sparse.noReviewer", !contains(md, "Reviewer"));
 
   mdCheck("export.item.container",
           contains(md, "## <!--[D00-ITM]--> <a id=\"D00-ITM\"></a> Items"));
-  mdCheck("export.item.1",
-          contains(md, "### <!--[items-1]--> <a id=\"items-1\"></a> Demo Item 1"));
-  mdCheck("export.item.2",
-          contains(md, "### <!--[items-2]--> <a id=\"items-2\"></a> Demo Item 2"));
+  mdCheck(
+      "export.item.1",
+      contains(md, "### <!--[items-1]--> <a id=\"items-1\"></a> Demo Item 1"));
+  mdCheck(
+      "export.item.2",
+      contains(md, "### <!--[items-2]--> <a id=\"items-2\"></a> Demo Item 2"));
   // Below a list item the anchor is qualified (SOM §11.2).
-  mdCheck("export.item.label",
-          contains(md, "#### <!--[D01-LBL]--> <a id=\"items-1/D01-LBL\"></a> Label"));
-  mdCheck("export.item2.label",
-          contains(md, "#### <!--[D01-LBL]--> <a id=\"items-2/D01-LBL\"></a> Label"));
+  mdCheck(
+      "export.item.label",
+      contains(md,
+               "#### <!--[D01-LBL]--> <a id=\"items-1/D01-LBL\"></a> Label"));
+  mdCheck(
+      "export.item2.label",
+      contains(md,
+               "#### <!--[D01-LBL]--> <a id=\"items-2/D01-LBL\"></a> Label"));
 
   mdCheck("export.noSchemaDescription", !contains(md, "A demo document."));
 }
@@ -294,8 +307,7 @@ void testMarkdownExportFormat() {
 void testMarkdownExportStoredItemId() {
   auto m = demoModel();
   som::SpecDocument doc;
-  std::string item =
-      doc.addListItemWithSectionId("D00/D00-ITM", "D01-CUSTOM");
+  std::string item = doc.addListItemWithSectionId("D00/D00-ITM", "D01-CUSTOM");
   doc.setContent(item + "/D01-LBL", "Custom-id item");
 
   std::string md = mdExport(*m, doc);
@@ -303,9 +315,11 @@ void testMarkdownExportStoredItemId() {
   // the fallback for an item without one.
   mdCheck("export.storedId.container",
           contains(md, "## <!--[D00-ITM]--> <a id=\"D00-ITM\"></a> Items"), md);
-  mdCheck("export.storedId.heading",
-          contains(md, "### <!--[D01-CUSTOM]--> <a id=\"D01-CUSTOM\"></a> Demo Item 1"),
-          md);
+  mdCheck(
+      "export.storedId.heading",
+      contains(md,
+               "### <!--[D01-CUSTOM]--> <a id=\"D01-CUSTOM\"></a> Demo Item 1"),
+      md);
   mdCheck("export.storedId.noPositional", !contains(md, "items-1"), md);
 }
 
@@ -347,7 +361,8 @@ void testMarkdownExportUndeclaredFormFieldErrors() {
   doc.setFormField("D00/D00-HDR", "stale", "x");
   std::string msg = mdExportError(*m, doc);
   mdCheck("export.undeclaredField.raises", contains(msg, "stale"), msg);
-  mdCheck("export.undeclaredField.namesPath", contains(msg, "D00/D00-HDR"), msg);
+  mdCheck("export.undeclaredField.namesPath", contains(msg, "D00/D00-HDR"),
+          msg);
 
   /* The check has to run even when the form has nothing else, or the whole
    * section is skipped before the check is reached and the drop is silent
@@ -431,7 +446,8 @@ void testMarkdownToMarkdown() {
   mdCheck("toMarkdown.twoRootsThrows.alpha",
           threw2 && contains(twoMdErr, "Alpha"),
           threw2 ? twoMdErr : std::string("(no error)"));
-  mdCheck("toMarkdown.twoRootsThrows.beta", threw2 && contains(twoMdErr, "Beta"),
+  mdCheck("toMarkdown.twoRootsThrows.beta",
+          threw2 && contains(twoMdErr, "Beta"),
           threw2 ? twoMdErr : std::string("(no error)"));
 }
 
@@ -446,9 +462,8 @@ void testMarkdownRoundTripValues() {
   som::SpecDocument target = mdReload(*m, md, report);
 
   mdCheck("roundTrip.clean", report.isClean(), mdRejStr(report));
-  mdCheck("roundTrip.overview",
-          contentOr(target, "D00/D00-OVR") ==
-              "An overview paragraph.\nWith two lines.");
+  mdCheck("roundTrip.overview", contentOr(target, "D00/D00-OVR") ==
+                                    "An overview paragraph.\nWith two lines.");
   mdCheck("roundTrip.status", contentOr(target, "D00/D00-ST") == "final");
   mdCheck("roundTrip.author",
           formFieldOr(target, "D00/D00-HDR", "author") == "Ada Lovelace");
@@ -493,7 +508,8 @@ void testMarkdownRoundTripRichMarkdown() {
   som::SpecMarkdownResult report;
   som::SpecDocument reloaded = mdReload(*m, md1, report);
   mdCheck("richMd.clean", report.isClean(), mdRejStr(report));
-  mdCheck("richMd.value", contentOr(reloaded, "D00/D00-OVR") == MD_RICH_MARKDOWN,
+  mdCheck("richMd.value",
+          contentOr(reloaded, "D00/D00-OVR") == MD_RICH_MARKDOWN,
           contentOr(reloaded, "D00/D00-OVR"));
   std::string md2 = mdExport(*m, reloaded);
   mdCheck("richMd.byteStable", md2 == md1);
@@ -502,8 +518,7 @@ void testMarkdownRoundTripRichMarkdown() {
 void testMarkdownRoundTripStoredItemId() {
   auto m = demoModel();
   som::SpecDocument doc;
-  std::string item =
-      doc.addListItemWithSectionId("D00/D00-ITM", "D01-CUSTOM");
+  std::string item = doc.addListItemWithSectionId("D00/D00-ITM", "D01-CUSTOM");
   doc.setContent(item + "/D01-LBL", "Custom-id item");
   std::string md1 = mdExport(*m, doc);
   // YRD3: the stored id IS the md heading id and round-trips.
@@ -535,8 +550,8 @@ void testMarkdownRoundTripLabelShapedContinuation() {
                    "Ada Lovelace  \nNote: also a mathematician\nplain line");
   std::string md1 = mdExport(*m, doc);
 
-  mdCheck("formCont.escaped",
-          contains(md1, "\n Note: also a mathematician\n"), md1);
+  mdCheck("formCont.escaped", contains(md1, "\n Note: also a mathematician\n"),
+          md1);
 
   som::SpecMarkdownResult report;
   som::SpecDocument reloaded = mdReload(*m, md1, report);
@@ -553,11 +568,10 @@ void testMarkdownRoundTripLabelShapedContinuation() {
 
 void testMarkdownFormPreambleParses() {
   auto m = demoModel();
-  std::string md =
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-HDR]--> Header\n\n"
-      "prose before any field label\n"
-      "Author: Ada Lovelace\n";
+  std::string md = "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-HDR]--> Header\n\n"
+                   "prose before any field label\n"
+                   "Author: Ada Lovelace\n";
   som::SpecMarkdownResult report = mdParse(*m, md);
 
   mdCheck("formPre.clean", report.isClean(), mdRejStr(report));
@@ -576,9 +590,8 @@ void testMarkdownFormPreambleEmits() {
   doc.setFormField("D00/D00-HDR", "author", "Ada Lovelace");
   std::string md = mdExport(*m, doc);
   mdCheck("formPre.emitOrder",
-          contains(md,
-                   "why this header exists\n\n| TomSpecField | Value |\n"
-                   "| --- | --- |\n| Author | Ada Lovelace |\n"),
+          contains(md, "why this header exists\n\n| TomSpecField | Value |\n"
+                       "| --- | --- |\n| Author | Ada Lovelace |\n"),
           md);
 }
 
@@ -665,48 +678,45 @@ bool hasRejection(const som::SpecMarkdownResult& r, const std::string& reason,
 
 void testMarkdownRejectUnknownSection() {
   auto m = demoModel();
-  std::string md =
-      "<!-- docspec: demo-document/1.0 -->\n"
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-OVR]--> Overview\n\n"
-      "kept\n\n"
-      "## <!--[D00-MET]--> Meta\n\n"
-      "### <!--[D00-NOPE]--> Bogus\n\n"
-      "dropped\n";
+  std::string md = "<!-- docspec: demo-document/1.0 -->\n"
+                   "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-OVR]--> Overview\n\n"
+                   "kept\n\n"
+                   "## <!--[D00-MET]--> Meta\n\n"
+                   "### <!--[D00-NOPE]--> Bogus\n\n"
+                   "dropped\n";
   som::SpecMarkdownResult report = mdParse(*m, md);
 
   mdCheck("reject.unknown.dirty", !report.isClean());
-  mdCheck("reject.unknown.reason",
-          hasRejection(report, som::kSpecMarkdownRejectUnknownSection,
-                       "D00-NOPE"),
-          mdRejStr(report));
+  mdCheck(
+      "reject.unknown.reason",
+      hasRejection(report, som::kSpecMarkdownRejectUnknownSection, "D00-NOPE"),
+      mdRejStr(report));
   const std::string* kept = stagedContent(report, "D00/D00-OVR");
   mdCheck("reject.unknown.siblingsKept", kept != nullptr && *kept == "kept");
 }
 
 void testMarkdownRejectMalformedHeading() {
   auto m = demoModel();
-  std::string md =
-      "<!-- docspec: demo-document/1.0 -->\n"
-      "# <!--[D00]--> Demo Document\n\n"
-      "## Overview without an id comment\n\n"
-      "lost\n";
+  std::string md = "<!-- docspec: demo-document/1.0 -->\n"
+                   "# <!--[D00]--> Demo Document\n\n"
+                   "## Overview without an id comment\n\n"
+                   "lost\n";
   som::SpecMarkdownResult report = mdParse(*m, md);
 
-  mdCheck("reject.malformed.reason",
-          hasRejection(report, som::kSpecMarkdownRejectMalformedHeading,
-                       nullptr),
-          mdRejStr(report));
+  mdCheck(
+      "reject.malformed.reason",
+      hasRejection(report, som::kSpecMarkdownRejectMalformedHeading, nullptr),
+      mdRejStr(report));
   mdCheck("reject.malformed.noContent", stagedContentLen(report) == 0);
 }
 
 void testMarkdownRejectOrphanPreamble() {
   auto m = demoModel();
-  std::string md =
-      "stray preamble text\n"
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-OVR]--> Overview\n\n"
-      "kept\n";
+  std::string md = "stray preamble text\n"
+                   "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-OVR]--> Overview\n\n"
+                   "kept\n";
   som::SpecMarkdownResult report = mdParse(*m, md);
 
   mdCheck("reject.orphanPreamble.reason",
@@ -718,12 +728,11 @@ void testMarkdownRejectOrphanPreamble() {
 
 void testMarkdownRejectKindMismatch() {
   auto m = demoModel();
-  std::string md =
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-OVR]--> Overview\n\n"
-      "kept\n\n"
-      "### <!--[D00-MET-NOTE]--> Note\n\n"
-      "misplaced\n";
+  std::string md = "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-OVR]--> Overview\n\n"
+                   "kept\n\n"
+                   "### <!--[D00-MET-NOTE]--> Note\n\n"
+                   "misplaced\n";
   som::SpecMarkdownResult report = mdParse(*m, md);
 
   mdCheck("reject.kindMismatch.reason",
@@ -735,43 +744,40 @@ void testMarkdownRejectKindMismatch() {
 
 void testMarkdownRejectMissingValue() {
   auto m = demoModel();
-  std::string md =
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-OVR]--> Overview\n\n"
-      "## <!--[D00-ST]--> Status\n\n"
-      "final\n";
+  std::string md = "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-OVR]--> Overview\n\n"
+                   "## <!--[D00-ST]--> Status\n\n"
+                   "final\n";
   som::SpecMarkdownResult report = mdParse(*m, md);
 
-  mdCheck("reject.missingValue.reason",
-          hasRejection(report, som::kSpecMarkdownRejectMissingValue,
-                       "D00/D00-OVR"),
-          mdRejStr(report));
+  mdCheck(
+      "reject.missingValue.reason",
+      hasRejection(report, som::kSpecMarkdownRejectMissingValue, "D00/D00-OVR"),
+      mdRejStr(report));
   const std::string* st = stagedContent(report, "D00/D00-ST");
   mdCheck("reject.missingValue.statusKept", st != nullptr && *st == "final");
 }
 
 void testMarkdownCaseInsensitiveLabels() {
   auto m = demoModel();
-  std::string md =
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-HDR]--> Header\n\n"
-      "author: lower-case label\n";
+  std::string md = "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-HDR]--> Header\n\n"
+                   "author: lower-case label\n";
   som::SpecMarkdownResult report = mdParse(*m, md);
 
   mdCheck("labels.caseInsensitive.clean", report.isClean(), mdRejStr(report));
-  mdCheck("labels.caseInsensitive.value",
-          formMatchesSingle(report, "D00/D00-HDR", "author",
-                            "lower-case label"));
+  mdCheck(
+      "labels.caseInsensitive.value",
+      formMatchesSingle(report, "D00/D00-HDR", "author", "lower-case label"));
 }
 
 void testMarkdownFenceShieldedHeadingsStayBody() {
   auto m = demoModel();
-  std::string md =
-      "# <!--[D00]--> Demo Document\n\n"
-      "## <!--[D00-OVR]--> Overview\n\n"
-      "```\n"
-      "## <!--[D00-ST]--> not a real heading\n"
-      "```\n";
+  std::string md = "# <!--[D00]--> Demo Document\n\n"
+                   "## <!--[D00-OVR]--> Overview\n\n"
+                   "```\n"
+                   "## <!--[D00-ST]--> not a real heading\n"
+                   "```\n";
   som::SpecMarkdownResult report = mdParse(*m, md);
 
   mdCheck("fenceShield.clean", report.isClean(), mdRejStr(report));
@@ -784,7 +790,8 @@ void testMarkdownFenceShieldedHeadingsStayBody() {
           stagedContent(report, "D00/D00-ST") == nullptr);
 }
 
-/* ---- codespecs_mapping.md §9.2 codeSpec forward-link (mirror of stored headline) -------------- */
+/* ---- codespecs_mapping.md §9.2 codeSpec forward-link (mirror of stored
+ * headline) -------------- */
 
 /* The stored codeSpec of a section rides inside its heading comment as a
  * `codeSpec="…"` key, and untouched sections stay byte-stable. */
@@ -799,7 +806,8 @@ void testMarkdownCodeSpecRidesInHeadlineComment() {
                    "CsOrderRepository\"--> <a id=\"D00-OVR\"></a> Overview"),
           md);
   // Untouched sections stay byte-stable (no empty codeSpec attribute).
-  mdCheck("codeSpec.md.untouched", contains(md, "## <!--[D00-ST]--> <a id=\"D00-ST\"></a> Status"));
+  mdCheck("codeSpec.md.untouched",
+          contains(md, "## <!--[D00-ST]--> <a id=\"D00-ST\"></a> Status"));
 }
 
 /* The codeSpec parses back out of the heading comment into the staged map. */
@@ -817,7 +825,8 @@ void testMarkdownCodeSpecParsedBackOut() {
                                               : std::string("(absent)"));
 }
 
-/* A headline + codeSpec together round-trip byte-stably through export/parse. */
+/* A headline + codeSpec together round-trip byte-stably through export/parse.
+ */
 void testMarkdownCodeSpecAndHeadlineRoundTripByteStable() {
   auto m = demoModel();
   som::SpecDocument doc = populateDemoDoc();
@@ -834,7 +843,7 @@ void testMarkdownCodeSpecAndHeadlineRoundTripByteStable() {
           target.codeSpec("D00/D00-OVR"));
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   testMarkdownExportFormat();

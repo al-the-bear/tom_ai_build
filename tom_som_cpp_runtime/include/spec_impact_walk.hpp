@@ -44,7 +44,8 @@ inline constexpr const char* kSpecImpactRowKindSection = "section";
 inline constexpr const char* kSpecImpactRowKindList = "list";
 /* One item of a list of class elements. */
 inline constexpr const char* kSpecImpactRowKindItem = "item";
-/* The element class of an empty list, at `<list>`/`*`: what a new item holds. */
+/* The element class of an empty list, at `<list>`/`*`: what a new item holds.
+ */
 inline constexpr const char* kSpecImpactRowKindTemplate = "template";
 
 /* One row of the impact walk. */
@@ -105,8 +106,9 @@ struct SpecImpactRootWalk {
  * `documents` (keyed by root type) over its document, any other over an empty
  * one. Throws std::invalid_argument for a document keyed by a type the model
  * has no root for. */
-std::vector<SpecImpactRootWalk> specImpactWalk(
-    const SpecModel& model, const std::map<std::string, SpecDocument>& documents);
+std::vector<SpecImpactRootWalk>
+specImpactWalk(const SpecModel& model,
+               const std::map<std::string, SpecDocument>& documents);
 
 /* A folder the caller passed for tests or code, and whether it exists. */
 struct SpecImpactFolder {
@@ -155,24 +157,25 @@ struct SpecImpactLevel {
  * when the root with section id `SBP` is present, Phase 3 when any other root
  * is that is not a generation input, Phase 4 when extracts or IR exist,
  * Phases 5 and 6 when a test or code folder the caller passed exists. */
-SpecImpactLevel specImpactLevel(
-    const SpecModel& model, const std::vector<SpecImpactRootWalk>& walk,
-    const std::vector<std::string>& listing,
-    const std::optional<std::vector<SpecImpactFolder>>& tests,
-    const std::optional<std::vector<SpecImpactFolder>>& code);
+SpecImpactLevel
+specImpactLevel(const SpecModel& model,
+                const std::vector<SpecImpactRootWalk>& walk,
+                const std::vector<std::string>& listing,
+                const std::optional<std::vector<SpecImpactFolder>>& tests,
+                const std::optional<std::vector<SpecImpactFolder>>& code);
 
 /* The specification's current documents in a listing of the spec root,
  * sorted: the `*.tomspecs.yaml` files directly in its `documents/` folder;
  * only when it holds none, the older layout's — those directly in a `phase*`
  * folder. */
-std::vector<std::string> specImpactDocumentFiles(
-    const std::vector<std::string>& listing);
+std::vector<std::string>
+specImpactDocumentFiles(const std::vector<std::string>& listing);
 
 /* The walk as Markdown (one table per root, then § Level when `level` is not
  * null): the table the change analyst gives verdicts to. */
 std::string specImpactWalkMarkdown(const std::vector<SpecImpactRootWalk>& walk,
                                    const SpecImpactLevel* level);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_IMPACT_WALK_HPP
+#endif // SPEC_IMPACT_WALK_HPP

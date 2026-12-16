@@ -1,5 +1,6 @@
 /* spec_document_yaml — implementation. See spec_document_yaml.hpp; an
- * idiomatic-C++ port of the C `spec_document_yaml.c` (hierarchical format v2). */
+ * idiomatic-C++ port of the C `spec_document_yaml.c` (hierarchical format v2).
+ */
 #include "spec_document_yaml.hpp"
 
 #include <algorithm>
@@ -45,7 +46,9 @@ static bool contains(const std::vector<std::string>& v, const std::string& s) {
 
 /* ---- shared scalar machinery --------------------------------------------- */
 
-static std::string jsJsonString(const std::string& s) { return jsonEncodeStr(s); }
+static std::string jsJsonString(const std::string& s) {
+  return jsonEncodeStr(s);
+}
 
 std::string specYamlKey(const std::string& key) { return jsJsonString(key); }
 
@@ -72,7 +75,8 @@ std::string specYamlNodeKey(const SomMetaNode& node) {
   return id + " " + name;
 }
 
-/* plainKeyPattern: ^[A-Za-z0-9_][A-Za-z0-9_. -]*[A-Za-z0-9_.\-]$|^[A-Za-z0-9_]$ */
+/* plainKeyPattern: ^[A-Za-z0-9_][A-Za-z0-9_. -]*[A-Za-z0-9_.\-]$|^[A-Za-z0-9_]$
+ */
 static bool keyFirst(char c) {
   return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
          (c >= '0' && c <= '9') || c == '_';
@@ -177,9 +181,9 @@ static std::string scalarRepr(const std::string& value) {
 /* Whether `value` is a YAML 1.1 boolean word that YAML 1.2 treats as a plain
  * string. */
 static bool isYaml11Bool(const std::string& value) {
-  static const char* const words[] = {
-      "y",  "Y",  "yes", "Yes", "YES", "n",   "N",   "no",
-      "No", "NO", "on",  "On",  "ON",  "off", "Off", "OFF"};
+  static const char* const words[] = {"y",  "Y",   "yes", "Yes", "YES", "n",
+                                      "N",  "no",  "No",  "NO",  "on",  "On",
+                                      "ON", "off", "Off", "OFF"};
   for (const char* w : words) {
     if (value == w) {
       return true;
@@ -222,7 +226,8 @@ static bool isYaml11Sexagesimal(const std::string& value, bool isFloat) {
     if (i >= n || !isDigit(value[i])) {
       return false;
     }
-    if (value[i] >= '0' && value[i] <= '5' && i + 1 < n && isDigit(value[i + 1])) {
+    if (value[i] >= '0' && value[i] <= '5' && i + 1 < n &&
+        isDigit(value[i + 1])) {
       i += 2;
     } else {
       i++;
@@ -300,7 +305,8 @@ static bool ruleHex(char c) {
 }
 
 /* Whether `s[from..)` is non-empty and every byte satisfies `pred`. */
-static bool ruleRun(const std::string& s, std::size_t from, bool (*pred)(char)) {
+static bool ruleRun(const std::string& s, std::size_t from,
+                    bool (*pred)(char)) {
   if (from >= s.size()) {
     return false;
   }
@@ -396,8 +402,8 @@ static bool ruleCoreFloat(const std::string& v) {
 
 /* Whether a value the YAML 1.2 core schema types (null, bool, number) is in a
  * form every runtime prints back identically (see isPlainYamlScalar): `true`,
- * `false`, ^-?(0|[1-9][0-9]{0,14})$ (not `-0`), or ^-?(0|[1-9][0-9]*)\.([0-9]+)$
- * within the digit bounds (not `-0.0`). */
+ * `false`, ^-?(0|[1-9][0-9]{0,14})$ (not `-0`), or
+ * ^-?(0|[1-9][0-9]*)\.([0-9]+)$ within the digit bounds (not `-0.0`). */
 static bool ruleCanonicalCoreScalar(const std::string& v) {
   if (v == "true" || v == "false") {
     return true;
@@ -465,7 +471,8 @@ bool isPlainYamlScalar(const std::string& value) {
     if (value.size() == 1 || value[1] == ' ') {
       return false;
     }
-  } else if (std::string("?:,[]{}#&*!|>'\"%@`").find(first) != std::string::npos) {
+  } else if (std::string("?:,[]{}#&*!|>'\"%@`").find(first) !=
+             std::string::npos) {
     return false;
   }
   if (value.find(": ") != std::string::npos ||
@@ -546,14 +553,14 @@ namespace {
  * of the document's stores so anything left unconsumed at the end is a
  * structured error (nothing is silently dropped). */
 class YamlEncoder {
- public:
+public:
   const SpecDocument* doc = nullptr;
-  std::map<std::string, std::string> content;    // consumed as the walk places
-  std::vector<std::string> formPaths;            // remaining unconsumed
-  std::vector<std::string> listPaths;            // remaining unconsumed
-  std::map<std::string, std::string> headlines;  // consumed as the walk places
-  std::map<std::string, std::string> codeSpecs;  // consumed as the walk places
-  std::map<std::string, std::string> units;      // consumed as the walk places
+  std::map<std::string, std::string> content;   // consumed as the walk places
+  std::vector<std::string> formPaths;           // remaining unconsumed
+  std::vector<std::string> listPaths;           // remaining unconsumed
+  std::map<std::string, std::string> headlines; // consumed as the walk places
+  std::map<std::string, std::string> codeSpecs; // consumed as the walk places
+  std::map<std::string, std::string> units;     // consumed as the walk places
 
   void init(const SpecDocument* d) {
     doc = d;
@@ -620,7 +627,7 @@ class YamlEncoder {
 
   void writeText(std::string& b, std::size_t indent, const std::string& key,
                  const std::string& value) {
-    std::string repr = scalarRepr(value);  // text as stored (SOM §12.4)
+    std::string repr = scalarRepr(value); // text as stored (SOM §12.4)
     writeRendered(b, indent, specYamlPlainKey(key), repr);
   }
 
@@ -799,8 +806,8 @@ class YamlEncoder {
       if (storedId != nullptr) {
         itemKey = *storedId;
         if (contains(used, itemKey)) {
-          setErr(err, "duplicate list item key `" + itemKey + "` at `" + path +
-                          "`");
+          setErr(err,
+                 "duplicate list item key `" + itemKey + "` at `" + path + "`");
           return false;
         }
         used.push_back(itemKey);
@@ -1009,13 +1016,13 @@ class YamlEncoder {
       }
       joined += leftovers[i];
     }
-    setErr(err, "document holds values the metadata tree cannot place: " +
-                    joined);
+    setErr(err,
+           "document holds values the metadata tree cannot place: " + joined);
     return false;
   }
 };
 
-}  // namespace
+} // namespace
 
 std::optional<std::string> encodeYaml(const SpecDocument& document,
                                       const SomMetaTree& tree,
@@ -1086,7 +1093,9 @@ bool allOf(const std::string& t, std::size_t from, const char* set) {
  * [-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)? (a decimal integer
  * matches too; the caller tries the int forms first). */
 bool isCoreFloat(const std::string& t) {
-  auto digit = [&t](std::size_t i) { return i < t.size() && t[i] >= '0' && t[i] <= '9'; };
+  auto digit = [&t](std::size_t i) {
+    return i < t.size() && t[i] >= '0' && t[i] <= '9';
+  };
   std::size_t i = 0;
   if (i < t.size() && (t[i] == '-' || t[i] == '+')) {
     i++;
@@ -1151,7 +1160,8 @@ JsonPtr typedPlain(const std::string& t) {
   if (allOf(t, 2, "01234567") && t.compare(0, 2, "0o") == 0) {
     base = 8;
     from = 2;
-  } else if (allOf(t, 2, "0123456789abcdefABCDEF") && t.compare(0, 2, "0x") == 0) {
+  } else if (allOf(t, 2, "0123456789abcdefABCDEF") &&
+             t.compare(0, 2, "0x") == 0) {
     base = 16;
     from = 2;
   } else if (allOf(t, (t[0] == '-' || t[0] == '+') ? 1 : 0, "0123456789")) {
@@ -1194,33 +1204,33 @@ JsonPtr typedPlain(const std::string& t) {
 /* The review value `v` typed as YAML types it. */
 JsonPtr reviewJson(const YamlValue& v) {
   switch (v.type) {
-    case YamlType::Map: {
-      if (v.plain && v.map.empty()) {
-        return jsonOf(JsonType::Null);  // an empty value (`key:`)
-      }
-      JsonPtr j = jsonOf(JsonType::Object);
-      for (const auto& kv : v.map) {
-        j->object.emplace_back(kv.first, kv.second != nullptr
-                                             ? reviewJson(*kv.second)
-                                             : jsonOf(JsonType::Null));
-      }
-      return j;
+  case YamlType::Map: {
+    if (v.plain && v.map.empty()) {
+      return jsonOf(JsonType::Null); // an empty value (`key:`)
     }
-    case YamlType::Seq: {
-      JsonPtr j = jsonOf(JsonType::Array);
-      for (const auto& item : v.seq) {
-        j->array.push_back(item != nullptr ? reviewJson(*item)
+    JsonPtr j = jsonOf(JsonType::Object);
+    for (const auto& kv : v.map) {
+      j->object.emplace_back(kv.first, kv.second != nullptr
+                                           ? reviewJson(*kv.second)
                                            : jsonOf(JsonType::Null));
-      }
-      return j;
     }
-    case YamlType::Int: {
-      JsonPtr j = jsonOf(JsonType::Int);
-      j->integer = v.integer;
-      return j;
+    return j;
+  }
+  case YamlType::Seq: {
+    JsonPtr j = jsonOf(JsonType::Array);
+    for (const auto& item : v.seq) {
+      j->array.push_back(item != nullptr ? reviewJson(*item)
+                                         : jsonOf(JsonType::Null));
     }
-    case YamlType::Str:
-      break;
+    return j;
+  }
+  case YamlType::Int: {
+    JsonPtr j = jsonOf(JsonType::Int);
+    j->integer = v.integer;
+    return j;
+  }
+  case YamlType::Str:
+    break;
   }
   return v.plain ? typedPlain(v.str) : jsonStrValue(v.str);
 }
@@ -1228,43 +1238,43 @@ JsonPtr reviewJson(const YamlValue& v) {
 /* Compact JSON text of `v`, as Dart's jsonEncode writes it. */
 void jsonFlow(std::string& out, const Json& v) {
   switch (v.type) {
-    case JsonType::Null:
-      out += "null";
-      return;
-    case JsonType::Bool:
-      out += v.boolean ? "true" : "false";
-      return;
-    case JsonType::Int:
-      out += formatI64(v.integer);
-      return;
-    case JsonType::Float:
-      out += dartDouble(v.real);
-      return;
-    case JsonType::Str:
-      out += jsJsonString(v.str);
-      return;
-    case JsonType::Array:
-      out.push_back('[');
-      for (std::size_t i = 0; i < v.array.size(); i++) {
-        if (i > 0) {
-          out.push_back(',');
-        }
-        jsonFlow(out, *v.array[i]);
+  case JsonType::Null:
+    out += "null";
+    return;
+  case JsonType::Bool:
+    out += v.boolean ? "true" : "false";
+    return;
+  case JsonType::Int:
+    out += formatI64(v.integer);
+    return;
+  case JsonType::Float:
+    out += dartDouble(v.real);
+    return;
+  case JsonType::Str:
+    out += jsJsonString(v.str);
+    return;
+  case JsonType::Array:
+    out.push_back('[');
+    for (std::size_t i = 0; i < v.array.size(); i++) {
+      if (i > 0) {
+        out.push_back(',');
       }
-      out.push_back(']');
-      return;
-    case JsonType::Object:
-      out.push_back('{');
-      for (std::size_t i = 0; i < v.object.size(); i++) {
-        if (i > 0) {
-          out.push_back(',');
-        }
-        out += jsJsonString(v.object[i].first);
-        out.push_back(':');
-        jsonFlow(out, *v.object[i].second);
+      jsonFlow(out, *v.array[i]);
+    }
+    out.push_back(']');
+    return;
+  case JsonType::Object:
+    out.push_back('{');
+    for (std::size_t i = 0; i < v.object.size(); i++) {
+      if (i > 0) {
+        out.push_back(',');
       }
-      out.push_back('}');
-      return;
+      out += jsJsonString(v.object[i].first);
+      out.push_back(':');
+      jsonFlow(out, *v.object[i].second);
+    }
+    out.push_back('}');
+    return;
   }
 }
 
@@ -1329,40 +1339,39 @@ void writeReviewValue(std::string& out, std::size_t indent,
                       const std::string& renderedKey, const Json& value) {
   std::string pad(indent, ' ');
   switch (value.type) {
-    case JsonType::Object:
-      if (value.object.empty()) {
-        out += pad + renderedKey + ": {}\n";
-        return;
-      }
-      out += pad + renderedKey + ":\n";
-      for (const auto& kv : sortedMembers(value)) {
-        writeReviewValue(out, indent + 2, specYamlPlainKey(kv.first),
-                         *kv.second);
-      }
-      return;
-    case JsonType::Float:
-      out += pad + renderedKey + ": " + reviewFloat(value.real) + "\n";
-      return;
-    case JsonType::Null:
-    case JsonType::Bool:
-    case JsonType::Int:
-    case JsonType::Array: {
-      std::string flow;
-      jsonFlow(flow, value);
-      out += pad + renderedKey + ": " + flow + "\n";
+  case JsonType::Object:
+    if (value.object.empty()) {
+      out += pad + renderedKey + ": {}\n";
       return;
     }
-    case JsonType::Str:
-      if (reviewToken(value.str)) {
-        out += pad + renderedKey + ": " + value.str + "\n";
-      } else {
-        writeRendered(out, indent, renderedKey, scalarRepr(value.str));
-      }
-      return;
+    out += pad + renderedKey + ":\n";
+    for (const auto& kv : sortedMembers(value)) {
+      writeReviewValue(out, indent + 2, specYamlPlainKey(kv.first), *kv.second);
+    }
+    return;
+  case JsonType::Float:
+    out += pad + renderedKey + ": " + reviewFloat(value.real) + "\n";
+    return;
+  case JsonType::Null:
+  case JsonType::Bool:
+  case JsonType::Int:
+  case JsonType::Array: {
+    std::string flow;
+    jsonFlow(flow, value);
+    out += pad + renderedKey + ": " + flow + "\n";
+    return;
+  }
+  case JsonType::Str:
+    if (reviewToken(value.str)) {
+      out += pad + renderedKey + ": " + value.str + "\n";
+    } else {
+      writeRendered(out, indent, renderedKey, scalarRepr(value.str));
+    }
+    return;
   }
 }
 
-}  // namespace
+} // namespace
 
 void specYamlWriteReviewPass(std::string& out, const YamlValue& review) {
   specYamlWriteTypedReviewPass(out, *reviewJson(review));
@@ -1379,21 +1388,23 @@ void specYamlWriteTypedReviewPass(std::string& out, const Json& review) {
   }
 }
 
-JsonPtr specYamlTypedReview(const YamlValue& review) { return reviewJson(review); }
+JsonPtr specYamlTypedReview(const YamlValue& review) {
+  return reviewJson(review);
+}
 
 std::string specYamlFormatYamlFloat(double value) { return reviewFloat(value); }
 
 std::string specYamlReviewScalar(const Json& value) {
   switch (value.type) {
-    case JsonType::Float:
-      return reviewFloat(value.real);
-    case JsonType::Str:
-      return value.str;
-    default: {
-      std::string flow;
-      jsonFlow(flow, value);
-      return flow;
-    }
+  case JsonType::Float:
+    return reviewFloat(value.real);
+  case JsonType::Str:
+    return value.str;
+  default: {
+    std::string flow;
+    jsonFlow(flow, value);
+    return flow;
+  }
   }
 }
 
@@ -1460,8 +1471,8 @@ static std::string versionRepr(const YamlRef& v) {
 }
 
 /* Coerces a parsed leaf value to the document's string store. The hand-rolled
- * parser yields an empty mapping for a bare `key:`, so an *empty* mapping counts
- * as the empty string; a populated mapping or a sequence is a structural
+ * parser yields an empty mapping for a bare `key:`, so an *empty* mapping
+ * counts as the empty string; a populated mapping or a sequence is a structural
  * error. */
 static bool decoderScalarOf(const YamlRef& value, const std::string& where,
                             std::string* out, std::string* err) {
@@ -1485,7 +1496,7 @@ static bool decoderScalarOf(const YamlRef& value, const std::string& where,
 namespace {
 
 class YamlDecoder {
- public:
+public:
   SpecDocument* doc = nullptr;
   const SomMetaTree* tree = nullptr;
 
@@ -1547,10 +1558,12 @@ class YamlDecoder {
         }
         doc->setContent(path, s);
       } else {
-        setErr(err, "scalar node `" + key + "` at `" + path +
-                        "` may only hold `headline`/`codeSpec`/`units`/`content` "
-                        "keys "
-                        "when written as a mapping, found `" + name + "`");
+        setErr(err,
+               "scalar node `" + key + "` at `" + path +
+                   "` may only hold `headline`/`codeSpec`/`units`/`content` "
+                   "keys "
+                   "when written as a mapping, found `" +
+                   name + "`");
         return false;
       }
     }
@@ -1723,8 +1736,9 @@ class YamlDecoder {
         }
         std::string where = path + "." + name;
         std::string v;
-        if (!decoderScalarOf(std::const_pointer_cast<const YamlValue>(fv.second),
-                             where, &v, err)) {
+        if (!decoderScalarOf(
+                std::const_pointer_cast<const YamlValue>(fv.second), where, &v,
+                err)) {
           return false;
         }
         doc->setFormField(path, name, v);
@@ -1796,16 +1810,16 @@ class YamlDecoder {
         doc->setUnits(path, v);
         continue;
       }
-      setErr(err, "key `" + key + "` under `" + path + "` matches no member of " +
-                      node.debugName() + " (expected one of: " +
-                      expectedKeys(node) + ")");
+      setErr(err, "key `" + key + "` under `" + path +
+                      "` matches no member of " + node.debugName() +
+                      " (expected one of: " + expectedKeys(node) + ")");
       return false;
     }
     return true;
   }
 };
 
-}  // namespace
+} // namespace
 
 bool decodeYaml(const std::string& yamlText, const SomMetaTree& tree,
                 SpecYamlContents* out, std::string* err) {
@@ -1832,9 +1846,8 @@ bool decodeYaml(const std::string& yamlText, const SomMetaTree& tree,
     if (version == nullptr) {
       msg = "missing `version:` (expected version: 2)";
     } else if (vstr == "1") {
-      msg =
-          "format version 1 (flat path-map) is no longer supported; re-save "
-          "the document in the hierarchical v2 format";
+      msg = "format version 1 (flat path-map) is no longer supported; re-save "
+            "the document in the hierarchical v2 format";
     } else {
       msg = "unsupported format version `" + versionRepr(version) +
             "` (expected 2)";
@@ -1879,8 +1892,7 @@ bool decodeYaml(const std::string& yamlText, const SomMetaTree& tree,
     YamlRef body =
         std::const_pointer_cast<const YamlValue>(docPass->map[0].second);
     if (body == nullptr || body->type != YamlType::Map) {
-      setErr(err,
-             "root `" + rootKey + "` must hold a mapping, not a scalar");
+      setErr(err, "root `" + rootKey + "` must hold a mapping, not a scalar");
       return false;
     }
     YamlDecoder d;
@@ -1909,4 +1921,4 @@ YamlPtr specYamlRekeyReview(const YamlValue& review,
   return out;
 }
 
-}  // namespace som
+} // namespace som

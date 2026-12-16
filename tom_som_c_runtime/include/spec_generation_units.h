@@ -1,6 +1,6 @@
 /* spec_generation_units — the generation-unit register of a document (SOM
- * §11.2): the units Phase 4 writes code into, each with the mapper of every area
- * it holds. A faithful port of the Dart `spec_generation_units.dart`.
+ * §11.2): the units Phase 4 writes code into, each with the mapper of every
+ * area it holds. A faithful port of the Dart `spec_generation_units.dart`.
  *
  * The register is recognised by its annotations, never by class name, exactly
  * as validation phase 8 recognises it (the validator uses the two recognition

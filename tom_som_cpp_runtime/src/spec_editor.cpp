@@ -62,7 +62,7 @@ std::optional<std::string> stringOrNull(const SomValue& v,
                               path + ", got " + v.debug());
 }
 
-}  // namespace
+} // namespace
 
 /* ---- resolution --------------------------------------------------------- */
 
@@ -98,8 +98,7 @@ SomValue SpecEditor::value(const std::string& path) const {
         *raw, r.field != nullptr ? r.field->enumValues : kNoValues);
     return name.has_value() ? SomValue::ofString(*name) : SomValue::null();
   }
-  const std::string type =
-      r.field != nullptr ? r.field->type : std::string();
+  const std::string type = r.field != nullptr ? r.field->type : std::string();
   requireReadable(type, *raw, path, path);
   return parseScalar(*raw, scalarBase(type));
 }
@@ -146,8 +145,8 @@ FormFieldSpec SpecEditor::formFieldSpec(const std::string& path,
                               path);
 }
 
-std::vector<FormFieldSpec> SpecEditor::formFields(
-    const std::string& path) const {
+std::vector<FormFieldSpec>
+SpecEditor::formFields(const std::string& path) const {
   SpecResolution r = resolve(path);
   if (r.kind != kSpecNodeKindForm) {
     throw std::invalid_argument("path \"" + path + "\" is a " + r.kind +
@@ -270,10 +269,9 @@ std::string SpecEditor::format(const SomValue& v, const std::string& kind,
     }
     return v.stringValue();
   }
-  throw std::invalid_argument(
-      (where.empty() ? path : where) + ": " + v.debug() +
-      " is the wrong value type for a " + (base.empty() ? "String" : base) +
-      " field");
+  throw std::invalid_argument((where.empty() ? path : where) + ": " +
+                              v.debug() + " is the wrong value type for a " +
+                              (base.empty() ? "String" : base) + " field");
 }
 
-}  // namespace som
+} // namespace som

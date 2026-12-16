@@ -1,7 +1,8 @@
 /* spec_document_set_check — the comparison behind syncReport (SpecSetCheck):
  * one pair's two sides, the links across two documents, pending marks and
- * the changes deriveFields would write or could not mark. A port of the `SpecSetCheck` of
- * the Rust `spec_document_set.rs` (the C `spec_document_set_check.c`). */
+ * the changes deriveFields would write or could not mark. A port of the
+ * `SpecSetCheck` of the Rust `spec_document_set.rs` (the C
+ * `spec_document_set_check.c`). */
 #include <algorithm>
 #include <set>
 #include <unordered_map>
@@ -20,9 +21,11 @@ using namespace setdetail;
 namespace {
 
 /* Whether `path` is one of `prefixes` or beneath one. */
-bool underAny(const std::string& path, const std::vector<std::string>& prefixes) {
+bool underAny(const std::string& path,
+              const std::vector<std::string>& prefixes) {
   for (const std::string& p : prefixes) {
-    if (underPath(path, p)) return true;
+    if (underPath(path, p))
+      return true;
   }
   return false;
 }
@@ -33,9 +36,11 @@ std::string shapeOf(const std::string& key) {
   std::size_t at = 0;
   while (true) {
     const std::size_t open = key.find('[', at);
-    if (open == std::string::npos) break;
+    if (open == std::string::npos)
+      break;
     const std::size_t close = key.find(']', open);
-    if (close == std::string::npos) break;
+    if (close == std::string::npos)
+      break;
     out += key.substr(at, open - at);
     out += "[]";
     at = close + 1;
@@ -49,7 +54,8 @@ std::vector<std::string> sortedMinus(const std::vector<std::string>& a,
                                      const std::vector<std::string>& b) {
   std::set<std::string> out;
   for (const std::string& x : a) {
-    if (!contains(b, x)) out.insert(x);
+    if (!contains(b, x))
+      out.insert(x);
   }
   return std::vector<std::string>(out.begin(), out.end());
 }
@@ -60,17 +66,18 @@ std::string firstSegment(const std::string& t) {
 }
 
 std::optional<std::string> nonEmpty(const std::string& s) {
-  if (s.empty()) return std::nullopt;
+  if (s.empty())
+    return std::nullopt;
   return s;
 }
-
 
 // ---- how two values differ (tom_specs_model_rules.md §9.7) -----------------
 
 /* The ASCII whitespace the comparison knows: space, tab, line feed, carriage
  * return, form feed, vertical tab. Every runtime reads the same six. */
 bool valueIsAsciiSpace(char c) {
-  return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
+  return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' ||
+         c == '\v';
 }
 
 /* `s` with every run of ASCII whitespace one space and none at either end. */
@@ -81,7 +88,8 @@ std::string valueCollapsedWhitespace(const std::string& s) {
     if (valueIsAsciiSpace(c)) {
       pending = !out.empty();
     } else {
-      if (pending) out.push_back(' ');
+      if (pending)
+        out.push_back(' ');
       pending = false;
       out.push_back(c);
     }
@@ -99,7 +107,8 @@ std::vector<std::string> valueParagraphs(const std::string& s) {
   while (i < s.size()) {
     if (s[i] == '\n') {
       std::size_t j = i + 1;
-      while (j < s.size() && valueIsAsciiSpace(s[j]) && s[j] != '\n') j++;
+      while (j < s.size() && valueIsAsciiSpace(s[j]) && s[j] != '\n')
+        j++;
       if (j < s.size() && s[j] == '\n') {
         out.push_back(s.substr(start, i - start));
         start = j + 1;
@@ -123,9 +132,11 @@ std::string valueLinkTexts(const std::string& s) {
   while (i < s.size()) {
     if (s[i] == '[') {
       const std::size_t close = s.find(']', i + 1);
-      if (close != std::string::npos && close + 1 < s.size() && s[close + 1] == '(') {
+      if (close != std::string::npos && close + 1 < s.size() &&
+          s[close + 1] == '(') {
         std::size_t k = close + 2;
-        while (k < s.size() && s[k] != ')' && !valueIsAsciiSpace(s[k])) k++;
+        while (k < s.size() && s[k] != ')' && !valueIsAsciiSpace(s[k]))
+          k++;
         if (k < s.size() && s[k] == ')') {
           out += s.substr(i + 1, close - (i + 1));
           i = k + 1;
@@ -168,9 +179,11 @@ std::string valueSectionPathsToLast(const std::string& s) {
         const std::vector<std::string> parts = valueSplitPath(inner);
         bool isPath = parts.size() >= 2;
         for (const std::string& p : parts) {
-          if (p.empty()) isPath = false;
+          if (p.empty())
+            isPath = false;
           for (char c : p) {
-            if (valueIsAsciiSpace(c)) isPath = false;
+            if (valueIsAsciiSpace(c))
+              isPath = false;
           }
         }
         out += isPath ? parts.back() : inner;
@@ -193,15 +206,17 @@ std::vector<std::string> valueWords(const std::string& value) {
   std::string joined;
   bool first = true;
   for (const std::string& p : valueParagraphs(value)) {
-    if (!first) joined += "\n\n";
+    if (!first)
+      joined += "\n\n";
     first = false;
     const std::string c = valueCollapsedWhitespace(p);
     if (c.size() > kValueLegacyPrefix.size() + kValueLegacySuffix.size() &&
         c.compare(0, kValueLegacyPrefix.size(), kValueLegacyPrefix) == 0 &&
-        c.compare(c.size() - kValueLegacySuffix.size(), kValueLegacySuffix.size(),
-                  kValueLegacySuffix) == 0) {
+        c.compare(c.size() - kValueLegacySuffix.size(),
+                  kValueLegacySuffix.size(), kValueLegacySuffix) == 0) {
       joined += c.substr(kValueLegacyPrefix.size(),
-                         c.size() - kValueLegacyPrefix.size() - kValueLegacySuffix.size());
+                         c.size() - kValueLegacyPrefix.size() -
+                             kValueLegacySuffix.size());
     } else {
       joined += p;
     }
@@ -220,7 +235,8 @@ std::vector<std::string> valueWords(const std::string& value) {
       current.clear();
     }
   }
-  if (!current.empty()) words.push_back(current);
+  if (!current.empty())
+    words.push_back(current);
   return words;
 }
 
@@ -229,26 +245,29 @@ std::vector<std::string> valueWords(const std::string& value) {
 /* Whether a value of `spec` is text: a content value or headline (no spec),
  * or a form field that is neither a number, a boolean nor an enum. */
 bool valueIsText(const FormFieldSpec* spec) {
-  if (spec == nullptr) return true;
+  if (spec == nullptr)
+    return true;
   const std::string& t = spec->type;
-  return spec->enumValues.empty() && t != "int" && t != "double" && t != "num" &&
-         t != "bool";
+  return spec->enumValues.empty() && t != "int" && t != "double" &&
+         t != "num" && t != "bool";
 }
 
 SpecSyncCode valueDifference(const std::string& a, const std::string& b) {
   if (valueCollapsedWhitespace(a) == valueCollapsedWhitespace(b)) {
     return SpecSyncCode::SharedValueDiffersInWhitespace;
   }
-  if (valueWords(a) == valueWords(b)) return SpecSyncCode::SharedValueDiffersInNotation;
+  if (valueWords(a) == valueWords(b))
+    return SpecSyncCode::SharedValueDiffersInNotation;
   return SpecSyncCode::SharedValueDiffers;
 }
 
-}  // namespace
+} // namespace
 
 /* ---- SpecSetSide --------------------------------------------------------- */
 
 void SpecSetSide::putItem(const std::string& key, const std::string& path) {
-  if (items.count(key) == 0) itemKeys.push_back(key);
+  if (items.count(key) == 0)
+    itemKeys.push_back(key);
   items[key] = path;
 }
 
@@ -267,8 +286,9 @@ const SpecSetValue* SpecSetSide::value(const std::string& key) const {
 SpecSetCheck::SpecSetCheck(const SpecDocumentSet& set)
     : set_(&set), refl_(set.model()) {}
 
-void SpecSetCheck::add(std::size_t order, std::string key, SpecSyncFinding finding,
-                       SpecSetSidePtr b, SpecSetSidePtr d) {
+void SpecSetCheck::add(std::size_t order, std::string key,
+                       SpecSyncFinding finding, SpecSetSidePtr b,
+                       SpecSetSidePtr d) {
   SpecSetFound f;
   f.order = order;
   f.key = std::move(key);
@@ -284,8 +304,10 @@ void SpecSetCheck::sortOut() {
   };
   std::stable_sort(out.begin(), out.end(),
                    [&](const SpecSetFound& a, const SpecSetFound& b) {
-                     if (a.order != b.order) return a.order < b.order;
-                     if (a.key != b.key) return a.key < b.key;
+                     if (a.order != b.order)
+                       return a.order < b.order;
+                     if (a.key != b.key)
+                       return a.key < b.key;
                      if (a.finding.code != b.finding.code) {
                        return a.finding.code < b.finding.code;
                      }
@@ -296,23 +318,28 @@ void SpecSetCheck::sortOut() {
 void SpecSetCheck::sortOutByCode() {
   std::stable_sort(out.begin(), out.end(),
                    [](const SpecSetFound& a, const SpecSetFound& b) {
-                     if (a.order != b.order) return a.order < b.order;
-                     if (a.key != b.key) return a.key < b.key;
+                     if (a.order != b.order)
+                       return a.order < b.order;
+                     if (a.key != b.key)
+                       return a.key < b.key;
                      return a.finding.code < b.finding.code;
                    });
 }
 
 std::string SpecSetCheck::rootSeg(const std::string& typeName) const {
   for (const SpecRoot& r : refl_.roots()) {
-    if (r.type == typeName) return SpecReflection::rootSegment(r);
+    if (r.type == typeName)
+      return SpecReflection::rootSegment(r);
   }
   return "";
 }
 
-std::string SpecSetCheck::itemId(const SpecDocument& doc, const std::string& itemPath) {
+std::string SpecSetCheck::itemId(const SpecDocument& doc,
+                                 const std::string& itemPath) {
   const auto key = std::make_pair(&doc, itemPath);
   auto it = itemIds_.find(key);
-  if (it != itemIds_.end()) return it->second;
+  if (it != itemIds_.end())
+    return it->second;
   std::string hit = specSetEffectiveItemId(refl_, doc, itemPath);
   itemIds_[key] = hit;
   return hit;
@@ -320,7 +347,8 @@ std::string SpecSetCheck::itemId(const SpecDocument& doc, const std::string& ite
 
 bool SpecSetCheck::isItem(const std::string& path) {
   auto it = items_.find(path);
-  if (it != items_.end()) return it->second;
+  if (it != items_.end())
+    return it->second;
   // A scalar list's items are elements too, keyed by their effective id like a
   // complex list's (`LIST[ID]`).
   const std::optional<SpecResolution> r = refl_.resolve(path);
@@ -330,14 +358,17 @@ bool SpecSetCheck::isItem(const std::string& path) {
   return hit;
 }
 
-std::vector<std::string> SpecSetCheck::expand(const SpecDocument& doc,
-                                              const std::string& pattern) const {
+std::vector<std::string>
+SpecSetCheck::expand(const SpecDocument& doc,
+                     const std::string& pattern) const {
   return specExpandPattern(doc, pattern);
 }
 
-std::string SpecSetCheck::key(const SpecDocument& doc, const std::string& anchor,
+std::string SpecSetCheck::key(const SpecDocument& doc,
+                              const std::string& anchor,
                               const std::string& path) {
-  if (path == anchor) return "";
+  if (path == anchor)
+    return "";
   std::vector<std::string> parts;
   std::string at = anchor;
   for (const std::string& seg : splitOn(path.substr(anchor.size() + 1), '/')) {
@@ -351,12 +382,14 @@ std::string SpecSetCheck::key(const SpecDocument& doc, const std::string& anchor
   return join(parts, "/");
 }
 
-std::string SpecSetCheck::anchorKey(const SpecDocument& doc, const std::string& path) {
+std::string SpecSetCheck::anchorKey(const SpecDocument& doc,
+                                    const std::string& path) {
   std::vector<std::string> parts;
   std::string at;
   for (const std::string& seg : splitOn(path, '/')) {
     at = at.empty() ? seg : at + "/" + seg;
-    if (isItem(at)) parts.push_back(itemId(doc, at));
+    if (isItem(at))
+      parts.push_back(itemId(doc, at));
   }
   return join(parts, "/");
 }
@@ -366,8 +399,10 @@ SpecSetPlaces SpecSetCheck::places(const SpecDocument& doc,
                                    const std::string& anchor) const {
   SpecSetPlaces out;
   for (const std::string& text : texts) {
-    const std::optional<SpecPlaceResolution> r = specResolvePlaceAt(refl_, text, anchor);
-    if (!r) continue;
+    const std::optional<SpecPlaceResolution> r =
+        specResolvePlaceAt(refl_, text, anchor);
+    if (!r)
+      continue;
     for (const std::string& p : expand(doc, r->path)) {
       if (r->kind == kSpecPlaceKindFormField) {
         out.fields.insert(p + "#" + r->field());
@@ -383,11 +418,10 @@ SpecSetPlaces SpecSetCheck::places(const SpecDocument& doc,
   return out;
 }
 
-SpecSetSide SpecSetCheck::collect(const std::string& name, const SpecDocument& doc,
-                                  const std::string& root, const std::string& anchor,
-                                  const SpecSyncPair& pair,
-                                  const std::vector<std::string>& nested,
-                                  bool withLinkRows) {
+SpecSetSide SpecSetCheck::collect(
+    const std::string& name, const SpecDocument& doc, const std::string& root,
+    const std::string& anchor, const SpecSyncPair& pair,
+    const std::vector<std::string>& nested, bool withLinkRows) {
   SpecSetSide side;
   side.name = name;
   side.root = root;
@@ -395,11 +429,13 @@ SpecSetSide SpecSetCheck::collect(const std::string& name, const SpecDocument& d
   const std::vector<std::string> detailOnly =
       pair.sync ? pair.sync->detailOnly : std::vector<std::string>();
   SpecSetPlaces skip = places(doc, detailOnly, anchor);
-  if (sameAs_.count(root) == 0) sameAs_[root] = specSameAsBindings(refl_, root);
+  if (sameAs_.count(root) == 0)
+    sameAs_[root] = specSameAsBindings(refl_, root);
   std::vector<std::string> excluded = skip.prefixes;
   excluded.insert(excluded.end(), nested.begin(), nested.end());
   for (const SpecSameAsBinding& b : sameAs_[root]) {
-    for (const std::string& p : expand(doc, b.copyPath)) excluded.push_back(p);
+    for (const std::string& p : expand(doc, b.copyPath))
+      excluded.push_back(p);
   }
   auto under = [&](const std::string& p) { return underPath(p, anchor); };
   auto outside = [&](const std::string& p) {
@@ -410,13 +446,17 @@ SpecSetSide SpecSetCheck::collect(const std::string& name, const SpecDocument& d
   // The values a summary row repeats are derived from its detail element
   // (`@SummaryOf` repeats): never shared, like every derived place.
   for (const std::string& lst : lists) {
-    if (!under(lst)) continue;
+    if (!under(lst))
+      continue;
     const std::optional<SpecResolution> r = refl_.resolve(lst);
-    if (!r || r->field == nullptr) continue;
+    if (!r || r->field == nullptr)
+      continue;
     const std::optional<SpecSummaryOf> s = r->field->summaryOf();
-    if (!s || s->repeats.empty()) continue;
+    if (!s || s->repeats.empty())
+      continue;
     std::vector<std::string> repeats;
-    for (const SpecStringPair& rp : s->repeats) repeats.push_back(rp.first);
+    for (const SpecStringPair& rp : s->repeats)
+      repeats.push_back(rp.first);
     for (const std::string& item : doc.listItems(lst)) {
       SpecSetPlaces rr = places(doc, repeats, item);
       excluded.insert(excluded.end(), rr.prefixes.begin(), rr.prefixes.end());
@@ -427,7 +467,8 @@ SpecSetSide SpecSetCheck::collect(const std::string& name, const SpecDocument& d
 
   side.putItem("", anchor);
   for (const std::string& lst : lists) {
-    if (!under(lst) || outside(lst)) continue;
+    if (!under(lst) || outside(lst))
+      continue;
     const std::optional<SpecResolution> r = refl_.resolve(lst);
     // Derived lists are never shared; link rows are compared by the element
     // they name, across the pairs (compareLinkRows), and copied like any list
@@ -438,7 +479,8 @@ SpecSetSide SpecSetCheck::collect(const std::string& name, const SpecDocument& d
       // A list's items are its siblings in the path (`<list>-<n>`), not
       // beneath it: each is left out with everything beneath it.
       excluded.push_back(lst);
-      for (const std::string& item : doc.listItems(lst)) excluded.push_back(item);
+      for (const std::string& item : doc.listItems(lst))
+        excluded.push_back(item);
       continue;
     }
     for (const std::string& item : doc.listItems(lst)) {
@@ -446,9 +488,11 @@ SpecSetSide SpecSetCheck::collect(const std::string& name, const SpecDocument& d
     }
   }
   for (const std::string& p : doc.contentPaths()) {
-    if (!under(p) || outside(p)) continue;
+    if (!under(p) || outside(p))
+      continue;
     const std::optional<SpecResolution> r = refl_.resolve(p);
-    if (r && r->field != nullptr && r->field->derivedFrom()) continue;
+    if (r && r->field != nullptr && r->field->derivedFrom())
+      continue;
     const std::string raw = doc.content(p);
     SpecSetValue v;
     v.path = p;
@@ -457,12 +501,14 @@ SpecSetSide SpecSetCheck::collect(const std::string& name, const SpecDocument& d
     side.values["c:" + key(doc, anchor, p)] = std::move(v);
   }
   for (const std::string& p : doc.formPaths()) {
-    if (!under(p) || outside(p)) continue;
+    if (!under(p) || outside(p))
+      continue;
     const std::optional<SpecResolution> r = refl_.resolve(p);
     const std::vector<FormFieldSpec>* specs =
         r && r->field != nullptr ? &r->field->formFields : nullptr;
     for (const std::string& fname : doc.formFieldNames(p)) {
-      if (skip.fields.count(p + "#" + fname) != 0) continue;
+      if (skip.fields.count(p + "#" + fname) != 0)
+        continue;
       const FormFieldSpec* spec = nullptr;
       if (specs != nullptr) {
         for (const FormFieldSpec& ff : *specs) {
@@ -472,9 +518,9 @@ SpecSetSide SpecSetCheck::collect(const std::string& name, const SpecDocument& d
           }
         }
       }
-      if (spec != nullptr &&
-          (spec->derivedFrom || !spec->countOf.empty() || !spec->productOf.empty() ||
-           (spec->rankOf && !spec->rankOf->empty()))) {
+      if (spec != nullptr && (spec->derivedFrom || !spec->countOf.empty() ||
+                              !spec->productOf.empty() ||
+                              (spec->rankOf && !spec->rankOf->empty()))) {
         continue;
       }
       const std::string raw = doc.formField(p, fname);
@@ -488,7 +534,8 @@ SpecSetSide SpecSetCheck::collect(const std::string& name, const SpecDocument& d
     }
   }
   for (const std::string& p : doc.headlinePaths()) {
-    if (!under(p) || outside(p) || skip.headlines.count(p) != 0) continue;
+    if (!under(p) || outside(p) || skip.headlines.count(p) != 0)
+      continue;
     const std::string raw = doc.headline(p);
     SpecSetValue v;
     v.path = p;
@@ -500,8 +547,10 @@ SpecSetSide SpecSetCheck::collect(const std::string& name, const SpecDocument& d
   return side;
 }
 
-std::string SpecSetCheck::pathOn(const SpecSetSide& side, const std::string& key) {
-  if (key.empty()) return side.anchor;
+std::string SpecSetCheck::pathOn(const SpecSetSide& side,
+                                 const std::string& key) {
+  if (key.empty())
+    return side.anchor;
   std::string path = side.anchor;
   std::string prefix;
   for (const std::string& s : splitOn(key, '/')) {
@@ -509,7 +558,8 @@ std::string SpecSetCheck::pathOn(const SpecSetSide& side, const std::string& key
     const std::size_t bracket = s.find('[');
     if (bracket != std::string::npos && bracket > 0) {
       const std::string* item = side.item(prefix);
-      if (item == nullptr) return path + "/" + s.substr(0, bracket);
+      if (item == nullptr)
+        return path + "/" + s.substr(0, bracket);
       path = *item;
     } else {
       path += "/" + s;
@@ -518,7 +568,8 @@ std::string SpecSetCheck::pathOn(const SpecSetSide& side, const std::string& key
   return path;
 }
 
-/* ---- link rows ------------------------------------------------------------ */
+/* ---- link rows ------------------------------------------------------------
+ */
 
 namespace {
 
@@ -529,9 +580,12 @@ std::size_t wsLen(const std::string& s, std::size_t i) {
     return k < s.size() ? static_cast<unsigned char>(s[k]) : 0;
   };
   const unsigned char c0 = u(i);
-  if (c0 == ' ' || (c0 >= 0x09 && c0 <= 0x0D)) return 1;
-  if (c0 == 0xC2 && u(i + 1) == 0xA0) return 2;                     // U+00A0
-  if (c0 == 0xE1 && u(i + 1) == 0x9A && u(i + 2) == 0x80) return 3;  // U+1680
+  if (c0 == ' ' || (c0 >= 0x09 && c0 <= 0x0D))
+    return 1;
+  if (c0 == 0xC2 && u(i + 1) == 0xA0)
+    return 2; // U+00A0
+  if (c0 == 0xE1 && u(i + 1) == 0x9A && u(i + 2) == 0x80)
+    return 3; // U+1680
   if (c0 == 0xE2 && u(i + 1) == 0x80) {
     const unsigned char c2 = u(i + 2);
     // U+2000-200A, U+2028, U+2029, U+202F
@@ -539,9 +593,12 @@ std::size_t wsLen(const std::string& s, std::size_t i) {
       return 3;
     }
   }
-  if (c0 == 0xE2 && u(i + 1) == 0x81 && u(i + 2) == 0x9F) return 3;  // U+205F
-  if (c0 == 0xE3 && u(i + 1) == 0x80 && u(i + 2) == 0x80) return 3;  // U+3000
-  if (c0 == 0xEF && u(i + 1) == 0xBB && u(i + 2) == 0xBF) return 3;  // U+FEFF
+  if (c0 == 0xE2 && u(i + 1) == 0x81 && u(i + 2) == 0x9F)
+    return 3; // U+205F
+  if (c0 == 0xE3 && u(i + 1) == 0x80 && u(i + 2) == 0x80)
+    return 3; // U+3000
+  if (c0 == 0xEF && u(i + 1) == 0xBB && u(i + 2) == 0xBF)
+    return 3; // U+FEFF
   return 0;
 }
 
@@ -557,7 +614,8 @@ std::string normWs(const std::string& s) {
       i += n;
       continue;
     }
-    if (gap && !out.empty()) out += ' ';
+    if (gap && !out.empty())
+      out += ' ';
     gap = false;
     out += s[i++];
   }
@@ -568,7 +626,8 @@ std::string normWs(const std::string& s) {
 std::size_t utf16Len(const std::string& s) {
   std::size_t n = 0;
   for (unsigned char c : s) {
-    if ((c & 0xC0) != 0x80) n += c >= 0xF0 ? 2 : 1;
+    if ((c & 0xC0) != 0x80)
+      n += c >= 0xF0 ? 2 : 1;
   }
   return n;
 }
@@ -581,19 +640,23 @@ std::size_t utf16Len(const std::string& s) {
 bool coveredBy(const std::string& b, const std::string& d) {
   const std::string x = normWs(b), y = normWs(d);
   auto covers = [&](const std::string& t) {
-    return t.empty() || y.find(t) != std::string::npos || utf16Len(t) <= utf16Len(y);
+    return t.empty() || y.find(t) != std::string::npos ||
+           utf16Len(t) <= utf16Len(y);
   };
-  if (covers(x)) return true;
+  if (covers(x))
+    return true;
   static const std::string kDash = " \xE2\x80\x94 ";
   const std::size_t dash = x.find(kDash);
-  return dash != std::string::npos && covers(normWs(x.substr(dash + kDash.size())));
+  return dash != std::string::npos &&
+         covers(normWs(x.substr(dash + kDash.size())));
 }
 
 /* The values of `p`, joined with '\n'. */
 std::string valuesJoined(const SpecStringPairs& p) {
   std::string out;
   for (std::size_t i = 0; i < p.size(); i++) {
-    if (i > 0) out += '\n';
+    if (i > 0)
+      out += '\n';
     out += p[i].second;
   }
   return out;
@@ -601,12 +664,14 @@ std::string valuesJoined(const SpecStringPairs& p) {
 
 const std::string* pairsGet(const SpecStringPairs& p, const std::string& key) {
   for (const SpecStringPair& kv : p) {
-    if (kv.first == key) return &kv.second;
+    if (kv.first == key)
+      return &kv.second;
   }
   return nullptr;
 }
 
-void pairsPut(SpecStringPairs& p, const std::string& key, const std::string& value) {
+void pairsPut(SpecStringPairs& p, const std::string& key,
+              const std::string& value) {
   for (SpecStringPair& kv : p) {
     if (kv.first == key) {
       kv.second = value;
@@ -618,7 +683,7 @@ void pairsPut(SpecStringPairs& p, const std::string& key, const std::string& val
 
 const char* const kArrow = " \xE2\x86\x92 ";
 
-}  // namespace
+} // namespace
 
 std::vector<SpecSetCheck::LinkRow> SpecSetCheck::linkRows(
     const std::string& name, const SpecDocument& doc, const std::string& root,
@@ -632,23 +697,29 @@ std::vector<SpecSetCheck::LinkRow> SpecSetCheck::linkRows(
           doc, pair->sync ? pair->sync->detailOnly : std::vector<std::string>(),
           anchor);
       for (const std::string& lst : doc.listPaths()) {
-        if (!startsWith(lst, anchor + "/")) continue;
-        if (underAny(lst, skip.prefixes)) continue;
+        if (!startsWith(lst, anchor + "/"))
+          continue;
+        if (underAny(lst, skip.prefixes))
+          continue;
         const std::optional<SpecResolution> res = refl_.resolve(lst);
-        if (!res || res->field == nullptr) continue;
+        if (!res || res->field == nullptr)
+          continue;
         const std::vector<SpecExtractsLinks> uses = res->field->extractsLinks();
-        if (uses.empty()) continue;
+        if (uses.empty())
+          continue;
         // The element the rows belong to: the nearest list item above.
         std::string owner = lst.substr(0, lst.rfind('/'));
         while (owner.find('/') != std::string::npos && !isItem(owner)) {
           owner = owner.substr(0, owner.rfind('/'));
         }
-        if (!isItem(owner)) continue;
+        if (!isItem(owner))
+          continue;
         const std::string ownerId = itemId(doc, owner);
         std::vector<std::string> setKeys;
         for (const SpecExtractsLinks& e : uses) {
           for (const SpecStringPair& kv : e.set) {
-            if (!contains(setKeys, kv.first)) setKeys.push_back(kv.first);
+            if (!contains(setKeys, kv.first))
+              setKeys.push_back(kv.first);
           }
         }
         std::sort(setKeys.begin(), setKeys.end());
@@ -656,11 +727,14 @@ std::vector<SpecSetCheck::LinkRow> SpecSetCheck::linkRows(
           std::vector<std::string> refs;
           std::set<std::string> skipFields;
           for (const SpecExtractsLinks& e : uses) {
-            const std::optional<SpecPlaceResolution> r = specResolvePlaceAt(refl_, e.ref, row);
-            if (!r) continue;
+            const std::optional<SpecPlaceResolution> r =
+                specResolvePlaceAt(refl_, e.ref, row);
+            if (!r)
+              continue;
             for (const std::string& p : expand(doc, r->path)) {
               skipFields.insert(p + "#" + r->field());
-              for (std::string& id : specLinkIds(specSetReviewed(doc.formField(p, r->field())))) {
+              for (std::string& id :
+                   specLinkIds(specSetReviewed(doc.formField(p, r->field())))) {
                 refs.push_back(std::move(id));
               }
             }
@@ -668,34 +742,45 @@ std::vector<SpecSetCheck::LinkRow> SpecSetCheck::linkRows(
           std::optional<std::string> typePath, typeField;
           std::vector<std::string> types;
           for (const std::string& k : setKeys) {
-            const std::optional<SpecPlaceResolution> r = specResolvePlaceAt(refl_, k, row);
-            if (!r) continue;
-            if (!typePath) typePath = r->path;
-            if (!typeField && r->formField) typeField = r->field();
+            const std::optional<SpecPlaceResolution> r =
+                specResolvePlaceAt(refl_, k, row);
+            if (!r)
+              continue;
+            if (!typePath)
+              typePath = r->path;
+            if (!typeField && r->formField)
+              typeField = r->field();
             skipFields.insert(r->path + "#" + r->field());
-            types.push_back(specSetReviewed(doc.formField(r->path, r->field())));
+            types.push_back(
+                specSetReviewed(doc.formField(r->path, r->field())));
           }
           SpecStringPairs text, proposed;
           auto keep = [&](const std::string& key, const std::string& raw) {
             const std::string v = specSetReviewed(raw);
-            if (!v.empty()) pairsPut(text, key, v);
+            if (!v.empty())
+              pairsPut(text, key, v);
             const std::string w = trimmed(applyInlineMarksText(raw, true));
-            if (!w.empty()) pairsPut(proposed, key, w);
+            if (!w.empty())
+              pairsPut(proposed, key, w);
           };
           for (const std::string& p : doc.formPaths()) {
-            if (p != row && !startsWith(p, row + "/")) continue;
+            if (p != row && !startsWith(p, row + "/"))
+              continue;
             for (const std::string& f : doc.formFieldNames(p)) {
-              if (skipFields.count(p + "#" + f) != 0) continue;
+              if (skipFields.count(p + "#" + f) != 0)
+                continue;
               keep(p.substr(row.size()) + "#" + f, doc.formField(p, f));
             }
           }
           for (const std::string& p : doc.contentPaths()) {
-            if (p != row && !startsWith(p, row + "/")) continue;
+            if (p != row && !startsWith(p, row + "/"))
+              continue;
             keep(p.substr(row.size()), doc.content(p));
           }
           std::vector<std::string> seen;
           for (const std::string& ref : refs) {
-            if (contains(seen, ref)) continue;
+            if (contains(seen, ref))
+              continue;
             seen.push_back(ref);
             LinkRow lr;
             lr.document = name;
@@ -724,7 +809,8 @@ std::optional<std::string> SpecSetCheck::ownerIn(const SpecDocument& doc,
                                                  const std::string& id) {
   for (const std::string& lst : doc.listPaths()) {
     for (const std::string& item : doc.listItems(lst)) {
-      if (itemId(doc, item) == id) return item;
+      if (itemId(doc, item) == id)
+        return item;
     }
   }
   return std::nullopt;
@@ -734,22 +820,27 @@ void SpecSetCheck::compareLinkRows(const std::set<std::string>* pairs,
                                    std::size_t order) {
   const SpecDocumentSet& set = *set_;
   const std::string& bpRoot = set.blueprintRoot();
-  if (bpRoot.empty()) return;
+  if (bpRoot.empty())
+    return;
   const std::optional<std::string> bpName = set.nameOf(bpRoot);
-  if (!bpName) return;
+  if (!bpName)
+    return;
   const SpecDocument& bp = *set.get(*bpName);
   std::vector<std::string> detailRoots;
   for (const SpecSyncPair& p : set.pairs()) {
-    if (!contains(detailRoots, p.detailRoot)) detailRoots.push_back(p.detailRoot);
+    if (!contains(detailRoots, p.detailRoot))
+      detailRoots.push_back(p.detailRoot);
   }
   for (const std::string& dtRoot : detailRoots) {
     const std::optional<std::string> dtName = set.nameOf(dtRoot);
-    if (!dtName) continue;
+    if (!dtName)
+      continue;
     const SpecDocument& dt = *set.get(*dtName);
     // A pair the Phase 3 document has not written is not compared.
     std::vector<const SpecSyncPair*> started;
     for (const SpecSyncPair& p : set.pairs()) {
-      if (p.detailRoot != dtRoot) continue;
+      if (p.detailRoot != dtRoot)
+        continue;
       for (const std::string& a : expand(dt, p.detailAnchor)) {
         if (dt.hasValuesUnder(a)) {
           started.push_back(&p);
@@ -758,8 +849,10 @@ void SpecSetCheck::compareLinkRows(const std::set<std::string>* pairs,
       }
     }
     const std::vector<LinkRow> b = linkRows(*bpName, bp, bpRoot, started, true);
-    const std::vector<LinkRow> d = linkRows(*dtName, dt, dtRoot, started, false);
-    if (b.empty() && d.empty()) continue;
+    const std::vector<LinkRow> d =
+        linkRows(*dtName, dt, dtRoot, started, false);
+    if (b.empty() && d.empty())
+      continue;
     compareRows(b, d, pairs, order, bp, *dtName, dtRoot);
   }
 }
@@ -773,11 +866,14 @@ void SpecSetCheck::compareRows(const std::vector<LinkRow>& b,
   auto end = [](const LinkRow& r) { return r.owner + '\x01' + r.ref; };
   auto converse = [](const LinkRow& r) { return r.ref + '\x01' + r.owner; };
   std::map<std::string, std::vector<const LinkRow*>> bAt, dAt;
-  for (const LinkRow& r : b) bAt[end(r)].push_back(&r);
-  for (const LinkRow& r : d) dAt[end(r)].push_back(&r);
+  for (const LinkRow& r : b)
+    bAt[end(r)].push_back(&r);
+  for (const LinkRow& r : d)
+    dAt[end(r)].push_back(&r);
   // Owner id -> its element path in the Blueprint, for a row to be added.
   std::unordered_map<std::string, std::string> bOwners;
-  for (const LinkRow& r : b) bOwners[r.owner] = r.ownerPath;
+  for (const LinkRow& r : b)
+    bOwners[r.owner] = r.ownerPath;
 
   auto placeOf = [&](const LinkRow& r, const std::optional<std::string>& path,
                      const std::optional<std::string>& field,
@@ -790,10 +886,12 @@ void SpecSetCheck::compareRows(const std::vector<LinkRow>& b,
     p.value = value;
     return p;
   };
-  auto emitRow = [&](SpecSyncCode code, const std::string& pair, std::string key,
-                     SpecSyncPlace blueprint, SpecSyncPlace detail,
-                     SpecSyncResolution resolution, std::string message) {
-    if (pairs != nullptr && pairs->count(pair) == 0) return;
+  auto emitRow = [&](SpecSyncCode code, const std::string& pair,
+                     std::string key, SpecSyncPlace blueprint,
+                     SpecSyncPlace detail, SpecSyncResolution resolution,
+                     std::string message) {
+    if (pairs != nullptr && pairs->count(pair) == 0)
+      return;
     SpecSyncFinding f;
     f.code = code;
     f.pair = pair;
@@ -812,16 +910,20 @@ void SpecSetCheck::compareRows(const std::vector<LinkRow>& b,
 
   std::vector<const LinkRow*> unmatchedB, unmatchedD;
   std::set<std::string> ends;
-  for (const auto& kv : bAt) ends.insert(kv.first);
-  for (const auto& kv : dAt) ends.insert(kv.first);
+  for (const auto& kv : bAt)
+    ends.insert(kv.first);
+  for (const auto& kv : dAt)
+    ends.insert(kv.first);
   for (const std::string& k : ends) {
     std::vector<const LinkRow*> bl = rowsAt(bAt, k), dl = rowsAt(dAt, k);
     std::vector<std::pair<const LinkRow*, const LinkRow*>> matched;
     // The same type first, then the rest in order.
     for (const LinkRow* x : std::vector<const LinkRow*>(bl)) {
-      auto y = std::find_if(dl.begin(), dl.end(),
-                            [&](const LinkRow* r) { return r->type == x->type; });
-      if (y == dl.end()) continue;
+      auto y = std::find_if(dl.begin(), dl.end(), [&](const LinkRow* r) {
+        return r->type == x->type;
+      });
+      if (y == dl.end())
+        continue;
       matched.emplace_back(x, *y);
       bl.erase(std::find(bl.begin(), bl.end(), x));
       dl.erase(y);
@@ -855,30 +957,36 @@ void SpecSetCheck::compareRows(const std::vector<LinkRow>& b,
                     x->document + " and \"" + y->type + "\" in " + y->document);
       }
       std::set<std::string> keys;
-      for (const SpecStringPair& kv : x->text) keys.insert(kv.first);
-      for (const SpecStringPair& kv : y->text) keys.insert(kv.first);
+      for (const SpecStringPair& kv : x->text)
+        keys.insert(kv.first);
+      for (const SpecStringPair& kv : y->text)
+        keys.insert(kv.first);
       for (const std::string& t : keys) {
         const std::string* xp = pairsGet(x->text, t);
         const std::string* yp = pairsGet(y->text, t);
         const std::string xv = xp ? *xp : "", yv = yp ? *yp : "";
-        if (xv == yv) continue;
+        if (xv == yv)
+          continue;
         const std::size_t hash = t.find('#');
-        const std::string rel = hash == std::string::npos ? t : t.substr(0, hash);
+        const std::string rel =
+            hash == std::string::npos ? t : t.substr(0, hash);
         const std::optional<std::string> field =
-            hash == std::string::npos ? std::nullopt
-                                      : std::optional<std::string>(t.substr(hash + 1));
+            hash == std::string::npos
+                ? std::nullopt
+                : std::optional<std::string>(t.substr(hash + 1));
         const std::string* proposed = pairsGet(y->proposed, t);
         const bool covered = coveredBy(xv, proposed ? *proposed : yv);
-        emitRow(SpecSyncCode::SharedLinkRowDiffers, x->pair,
-                "r:" + x->owner + "/" + x->ref + "/" + x->type + t,
-                placeOf(*x, x->path + rel, field, xv),
-                placeOf(*y, y->path + rel, field, yv),
-                covered ? SpecSyncResolution::Backfill : SpecSyncResolution::Agent,
-                covered ? "the row " + who + " says \"" + yv + "\" in " +
-                              y->document + " and \"" + xv + "\" in " + x->document
-                        : "the row " + who + " says more in " + x->document +
-                              " (\"" + xv + "\") than in " + y->document +
-                              " (\"" + yv + "\"): carry it over by hand");
+        emitRow(
+            SpecSyncCode::SharedLinkRowDiffers, x->pair,
+            "r:" + x->owner + "/" + x->ref + "/" + x->type + t,
+            placeOf(*x, x->path + rel, field, xv),
+            placeOf(*y, y->path + rel, field, yv),
+            covered ? SpecSyncResolution::Backfill : SpecSyncResolution::Agent,
+            covered ? "the row " + who + " says \"" + yv + "\" in " +
+                          y->document + " and \"" + xv + "\" in " + x->document
+                    : "the row " + who + " says more in " + x->document +
+                          " (\"" + xv + "\") than in " + y->document + " (\"" +
+                          yv + "\"): carry it over by hand");
       }
     }
   }
@@ -894,23 +1002,26 @@ void SpecSetCheck::compareRows(const std::vector<LinkRow>& b,
       const LinkRow& y = *rows.front();
       bool covered = false;
       for (const LinkRow* r : rows) {
-        if (coveredBy(xt, valuesJoined(r->proposed))) covered = true;
+        if (coveredBy(xt, valuesJoined(r->proposed)))
+          covered = true;
       }
-      emitRow(SpecSyncCode::SharedLinkRowConverse, x->pair, key,
-              placeOf(*x, std::nullopt, std::nullopt, x->ref),
-              placeOf(y, std::nullopt, std::nullopt, y.ref),
-              covered ? SpecSyncResolution::Backfill : SpecSyncResolution::Agent,
-              covered ? "the row " + who + " is held in " + y.document +
-                            " at the other end (" + y.owner + kArrow + y.ref +
-                            "); " + x->document + " keeps it once"
-                      : "the row " + who + " is held in " + y.document +
-                            " at the other end (" + y.owner + kArrow + y.ref +
-                            "), but says more here: carry its text over by hand "
-                            "before it goes");
+      emitRow(
+          SpecSyncCode::SharedLinkRowConverse, x->pair, key,
+          placeOf(*x, std::nullopt, std::nullopt, x->ref),
+          placeOf(y, std::nullopt, std::nullopt, y.ref),
+          covered ? SpecSyncResolution::Backfill : SpecSyncResolution::Agent,
+          covered ? "the row " + who + " is held in " + y.document +
+                        " at the other end (" + y.owner + kArrow + y.ref +
+                        "); " + x->document + " keeps it once"
+                  : "the row " + who + " is held in " + y.document +
+                        " at the other end (" + y.owner + kArrow + y.ref +
+                        "), but says more here: carry its text over by hand "
+                        "before it goes");
     };
     std::vector<const LinkRow*> sameType;
     for (const LinkRow* r : there) {
-      if (r->type == x->type) sameType.push_back(r);
+      if (r->type == x->type)
+        sameType.push_back(r);
     }
     if (!sameType.empty()) {
       asConverse(sameType);
@@ -922,13 +1033,15 @@ void SpecSetCheck::compareRows(const std::vector<LinkRow>& b,
     if (!same.empty()) {
       bool covered = false;
       for (const LinkRow* y : same) {
-        if (coveredBy(xt, valuesJoined(y->proposed))) covered = true;
+        if (coveredBy(xt, valuesJoined(y->proposed)))
+          covered = true;
       }
       const LinkRow& first = *same.front();
       emitRow(SpecSyncCode::SharedLinkRowOnlyInBlueprint, x->pair, key,
               placeOf(*x, std::nullopt, std::nullopt, x->ref),
               placeOf(first, std::nullopt, std::nullopt, first.ref),
-              covered ? SpecSyncResolution::Backfill : SpecSyncResolution::Agent,
+              covered ? SpecSyncResolution::Backfill
+                      : SpecSyncResolution::Agent,
               covered ? "the row " + who + " (\"" + x->type +
                             "\") is a second row at an end " + first.document +
                             " holds once; " + x->document + " keeps it once"
@@ -988,7 +1101,8 @@ void SpecSetCheck::comparePair(const SpecSyncPair& pair, std::size_t order) {
   const SpecDocumentSet& set = *set_;
   const std::optional<std::string> bpName = set.nameOf(set.blueprintRoot());
   const std::optional<std::string> dtName = set.nameOf(pair.detailRoot);
-  if (!bpName || !dtName) return;  // not started
+  if (!bpName || !dtName)
+    return; // not started
   const SpecDocument& bp = *set.get(*bpName);
   const SpecDocument& dt = *set.get(*dtName);
   const std::string bpRoot = set.blueprintRoot();
@@ -997,7 +1111,8 @@ void SpecSetCheck::comparePair(const SpecSyncPair& pair, std::size_t order) {
   std::vector<std::string> keyOrder;
   for (const std::string& a : expand(bp, pair.blueprintAnchor)) {
     const std::string k = anchorKey(bp, a);
-    if (bpAnchors.count(k) == 0) keyOrder.push_back(k);
+    if (bpAnchors.count(k) == 0)
+      keyOrder.push_back(k);
     bpAnchors[k] = a;
   }
   std::unordered_map<std::string, std::string> dtAnchors;
@@ -1009,7 +1124,8 @@ void SpecSetCheck::comparePair(const SpecSyncPair& pair, std::size_t order) {
   // emptiness for removals.
   bool started = false;
   for (const auto& kv : dtAnchors) {
-    if (dt.hasValuesUnder(kv.second)) started = true;
+    if (dt.hasValuesUnder(kv.second))
+      started = true;
   }
   if (!started) {
     notStartedPairs.push_back(pair.sectionId);
@@ -1019,29 +1135,36 @@ void SpecSetCheck::comparePair(const SpecSyncPair& pair, std::size_t order) {
   auto nestedOf = [&](const SpecDocument& doc, bool blueprintSide) {
     std::vector<std::string> outp;
     for (const SpecSyncPair& other : set.pairs()) {
-      if (other != pair && (blueprintSide || other.detailRoot == pair.detailRoot)) {
+      if (other != pair &&
+          (blueprintSide || other.detailRoot == pair.detailRoot)) {
         const std::string& anchor =
             blueprintSide ? other.blueprintAnchor : other.detailAnchor;
-        for (const std::string& p : expand(doc, anchor)) outp.push_back(p);
+        for (const std::string& p : expand(doc, anchor))
+          outp.push_back(p);
       }
     }
     return outp;
   };
-  auto beneath = [](const std::vector<std::string>& all, const std::string& anchor) {
+  auto beneath = [](const std::vector<std::string>& all,
+                    const std::string& anchor) {
     std::vector<std::string> outp;
     const std::string prefix = anchor + "/";
     for (const std::string& p : all) {
-      if (startsWith(p, prefix)) outp.push_back(p);
+      if (startsWith(p, prefix))
+        outp.push_back(p);
     }
     return outp;
   };
-  std::optional<std::pair<std::vector<std::string>, std::vector<std::string>>> nestedDone;
+  std::optional<std::pair<std::vector<std::string>, std::vector<std::string>>>
+      nestedDone;
   for (const std::string& k : keyOrder) {
     const std::string ba = bpAnchors[k];
     auto dit = dtAnchors.find(k);
-    if (dit == dtAnchors.end()) continue;  // the outer list reports it
+    if (dit == dtAnchors.end())
+      continue; // the outer list reports it
     const std::string da = dit->second;
-    if (!nestedDone) nestedDone.emplace(nestedOf(bp, true), nestedOf(dt, false));
+    if (!nestedDone)
+      nestedDone.emplace(nestedOf(bp, true), nestedOf(dt, false));
     const std::vector<std::string> bpNested = beneath(nestedDone->first, ba);
     const std::vector<std::string> dtNested = beneath(nestedDone->second, da);
     auto b = std::make_shared<SpecSetSide>(
@@ -1052,9 +1175,10 @@ void SpecSetCheck::comparePair(const SpecSyncPair& pair, std::size_t order) {
   }
 }
 
-SpecSyncPlace SpecSetCheck::sidePlace(const SpecSetSide& s, const std::string& key,
-                                      const std::string& fld,
-                                      const std::optional<std::string>& value) const {
+SpecSyncPlace
+SpecSetCheck::sidePlace(const SpecSetSide& s, const std::string& key,
+                        const std::string& fld,
+                        const std::optional<std::string>& value) const {
   SpecSyncPlace out;
   out.document = s.name;
   out.root = rootSeg(s.root);
@@ -1062,8 +1186,10 @@ SpecSyncPlace SpecSetCheck::sidePlace(const SpecSetSide& s, const std::string& k
   out.value = value;
   if (const SpecSetValue* v = s.value(key)) {
     out.path = v->path;
-    if (fld.empty()) out.field = v->field;
-    if (!value) out.value = v->value;
+    if (fld.empty())
+      out.field = v->field;
+    if (!value)
+      out.value = v->value;
     out.pendingMarks = v->pending;
   } else if (startsWith(key, "i:")) {
     out.path = pathOn(s, key.substr(2));
@@ -1075,8 +1201,9 @@ SpecSyncPlace SpecSetCheck::sidePlace(const SpecSetSide& s, const std::string& k
 
 void SpecSetCheck::emit(const SpecSyncPair& pair, std::size_t order,
                         const SpecSetSidePtr& b, const SpecSetSidePtr& d,
-                        SpecSyncCode code, const std::string& key, std::string message,
-                        bool heldHere, const std::string& fld,
+                        SpecSyncCode code, const std::string& key,
+                        std::string message, bool heldHere,
+                        const std::string& fld,
                         const std::optional<std::string>& bValue,
                         const std::optional<std::string>& dValue,
                         std::optional<SpecSyncResolution> resolution) {
@@ -1094,8 +1221,8 @@ void SpecSetCheck::emit(const SpecSyncPair& pair, std::size_t order,
 }
 
 void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
-                           SpecSetSidePtr b, SpecSetSidePtr d, const SpecDocument& bp,
-                           const SpecDocument& dt) {
+                           SpecSetSidePtr b, SpecSetSidePtr d,
+                           const SpecDocument& bp, const SpecDocument& dt) {
   // Relations: list key -> (relation, where); field key -> relation.
   std::unordered_map<std::string, std::pair<std::string, std::string>> listRel;
   std::map<std::string, std::string> fieldRel;
@@ -1106,7 +1233,8 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
   for (const SpecListRelation& r : relations) {
     const std::optional<SpecPlaceResolution> res =
         specResolvePlaceAt(refl_, r.place, b->anchor);
-    if (!res) continue;
+    if (!res)
+      continue;
     for (const std::string& p : expand(bp, res->path)) {
       const std::string k = key(bp, b->anchor, p);
       if (res->kind == kSpecPlaceKindList) {
@@ -1119,7 +1247,8 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
   // A relation stated for a form field is the same for every element: match
   // it by its key with item ids dropped.
   std::unordered_map<std::string, std::string> fieldRelByShape;
-  for (const auto& kv : fieldRel) fieldRelByShape[shapeOf(kv.first)] = kv.second;
+  for (const auto& kv : fieldRel)
+    fieldRelByShape[shapeOf(kv.first)] = kv.second;
   const SpecSetPlaces held = places(bp, heldHerePlaces, b->anchor);
   auto isHeld = [&](const std::string& bpPath, const std::string& fld) {
     return underAny(bpPath, held.prefixes) ||
@@ -1129,18 +1258,24 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
   // Elements.
   std::vector<std::string> oneSided;
   std::set<std::string> itemKeys;
-  for (const auto& kv : b->items) itemKeys.insert(kv.first);
-  for (const auto& kv : d->items) itemKeys.insert(kv.first);
+  for (const auto& kv : b->items)
+    itemKeys.insert(kv.first);
+  for (const auto& kv : d->items)
+    itemKeys.insert(kv.first);
   for (const std::string& k : itemKeys) {
-    if (k.empty()) continue;
+    if (k.empty())
+      continue;
     const bool inB = b->item(k) != nullptr;
     const bool inD = d->item(k) != nullptr;
-    if (inB == inD) continue;
+    if (inB == inD)
+      continue;
     bool beneathOne = false;
     for (const std::string& o : oneSided) {
-      if (startsWith(k, o + "/")) beneathOne = true;
+      if (startsWith(k, o + "/"))
+        beneathOne = true;
     }
-    if (beneathOne) continue;
+    if (beneathOne)
+      continue;
     oneSided.push_back(k);
     // `LIST[ID]` (every item key, `key`); a key without the brackets names its
     // element by its last segment.
@@ -1160,7 +1295,8 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
       const std::optional<SpecPlaceFilter> flt =
           SpecPlaceFilter::tryParse(rel->second.second);
       if (flt && !flt->field.empty()) {
-        if (!flt->matches(ownValues(doc, itemPath, flt->field))) relation = "equal";
+        if (!flt->matches(ownValues(doc, itemPath, flt->field)))
+          relation = "equal";
       }
     }
     std::string id;
@@ -1175,13 +1311,13 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
     const std::string fkey = "i:" + k;
     if (inD && relation == "subset") {
       emit(pair, order, b, d, SpecSyncCode::SharedElementMayBeAdded, fkey,
-           id + " is only in " + d->name + "; under subset it may be added to " +
-               b->name,
+           id + " is only in " + d->name +
+               "; under subset it may be added to " + b->name,
            heldHere, "", std::nullopt, id, SpecSyncResolution::Info);
     } else if (inD) {
       emit(pair, order, b, d, SpecSyncCode::SharedElementMissing, fkey,
-           id + " is in " + d->name + " and missing in " + b->name, heldHere, "",
-           std::nullopt, id, std::nullopt);
+           id + " is in " + d->name + " and missing in " + b->name, heldHere,
+           "", std::nullopt, id, std::nullopt);
     } else if (relation != "superset") {
       emit(pair, order, b, d, SpecSyncCode::SharedElementOnlyInBlueprint, fkey,
            id + " is only in " + b->name + "; " + d->name + " does not hold it",
@@ -1192,17 +1328,21 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
   auto beneathOneSided = [&](const std::string& k) {
     const std::string rel = specSetStripKind(k);
     for (const std::string& o : oneSided) {
-      if (rel == o || startsWith(rel, o + "/")) return true;
+      if (rel == o || startsWith(rel, o + "/"))
+        return true;
     }
     return false;
   };
 
   // Values.
   std::set<std::string> valueKeys;
-  for (const auto& kv : b->values) valueKeys.insert(kv.first);
-  for (const auto& kv : d->values) valueKeys.insert(kv.first);
+  for (const auto& kv : b->values)
+    valueKeys.insert(kv.first);
+  for (const auto& kv : d->values)
+    valueKeys.insert(kv.first);
   for (const std::string& k : valueKeys) {
-    if (beneathOneSided(k)) continue;
+    if (beneathOneSided(k))
+      continue;
     const SpecSetValue* vb = b->value(k);
     const SpecSetValue* vd = d->value(k);
     const FormFieldSpec* spec = nullptr;
@@ -1213,8 +1353,10 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
       bValue = vb->value;
     }
     if (vd != nullptr) {
-      if (spec == nullptr) spec = vd->spec;
-      if (fld.empty()) fld = vd->field;
+      if (spec == nullptr)
+        spec = vd->spec;
+      if (fld.empty())
+        fld = vd->field;
       dValue = vd->value;
     }
     const std::string heldPath =
@@ -1222,7 +1364,8 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
     const bool heldHere = isHeld(heldPath, fld);
     if (spec != nullptr && spec->multiple && !spec->refersTo.empty()) {
       auto fr = fieldRelByShape.find(shapeOf(k.substr(2)));
-      const std::string relation = fr == fieldRelByShape.end() ? "equal" : fr->second;
+      const std::string relation =
+          fr == fieldRelByShape.end() ? "equal" : fr->second;
       const std::vector<std::string> ib = specLinkIds(bValue);
       const std::vector<std::string> idd = specLinkIds(dValue);
       for (const std::string& x : sortedMinus(idd, ib)) {
@@ -1230,10 +1373,11 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
         emit(pair, order, b, d,
              subset ? SpecSyncCode::SharedElementMayBeAdded
                     : SpecSyncCode::SharedElementMissing,
-             k, x + " is named in " + d->name + " and not in " + b->name, heldHere,
-             fld, nonEmpty(bValue), x,
-             subset ? std::optional<SpecSyncResolution>(SpecSyncResolution::Info)
-                    : std::nullopt);
+             k, x + " is named in " + d->name + " and not in " + b->name,
+             heldHere, fld, nonEmpty(bValue), x,
+             subset
+                 ? std::optional<SpecSyncResolution>(SpecSyncResolution::Info)
+                 : std::nullopt);
       }
       if (relation != "superset") {
         for (const std::string& x : sortedMinus(ib, idd)) {
@@ -1244,8 +1388,10 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
       }
       continue;
     }
-    if (bValue.empty() && dValue.empty()) continue;
-    if (specSetSameTyped(bValue, dValue, spec)) continue;
+    if (bValue.empty() && dValue.empty())
+      continue;
+    if (specSetSameTyped(bValue, dValue, spec))
+      continue;
     const std::string what =
         fld.empty() ? std::string("the value") : "form field \"" + fld + "\"";
     SpecSyncCode code;
@@ -1256,30 +1402,33 @@ void SpecSetCheck::compare(const SpecSyncPair& pair, std::size_t order,
       message = what + " is filled in " + d->name + " and empty in " + b->name;
     } else if (dValue.empty()) {
       code = SpecSyncCode::SharedValueOnlyInBlueprint;
-      message =
-          what + " is filled only in " + b->name + "; " + d->name + " leaves it empty";
+      message = what + " is filled only in " + b->name + "; " + d->name +
+                " leaves it empty";
       resolution = SpecSyncResolution::Agent;
     } else {
       code = valueDifference(bValue, dValue);
       // Only where backfill would overwrite the Blueprint: a value the
       // Blueprint holds (heldHere) is the agent's already.
-      if (code == SpecSyncCode::SharedValueDiffers && !heldHere && valueIsText(spec) &&
-          !coveredBy(bValue, dValue)) {
+      if (code == SpecSyncCode::SharedValueDiffers && !heldHere &&
+          valueIsText(spec) && !coveredBy(bValue, dValue)) {
         code = SpecSyncCode::SharedValueBlueprintSaysMore;
         resolution = SpecSyncResolution::Agent;
       }
       const std::string how =
-          code == SpecSyncCode::SharedValueDiffersInWhitespace ? " in whitespace only"
-          : code == SpecSyncCode::SharedValueDiffersInNotation ? " in notation only"
+          code == SpecSyncCode::SharedValueDiffersInWhitespace
+              ? " in whitespace only"
+          : code == SpecSyncCode::SharedValueDiffersInNotation
+              ? " in notation only"
           : code == SpecSyncCode::SharedValueBlueprintSaysMore
               ? ", and the text in " + b->name + " says more"
               : "";
       message = what + " differs" + how + ": \"" + bValue + "\" in " + b->name +
                 ", \"" + dValue + "\" in " + d->name;
-      if (heldHere) message += " (held in " + b->name + ")";
+      if (heldHere)
+        message += " (held in " + b->name + ")";
     }
-    emit(pair, order, b, d, code, k, std::move(message), heldHere, fld, std::nullopt,
-         std::nullopt, resolution);
+    emit(pair, order, b, d, code, k, std::move(message), heldHere, fld,
+         std::nullopt, std::nullopt, resolution);
   }
 }
 
@@ -1299,7 +1448,8 @@ std::vector<std::string> SpecSetCheck::ownValues(const SpecDocument& doc,
   }
   std::vector<std::string> outv;
   auto it = fit->second.find(row);
-  if (it == fit->second.end()) return outv;
+  if (it == fit->second.end())
+    return outv;
   for (const std::string& p : it->second) {
     if (const std::string* v = doc.formFieldOpt(p, fld)) {
       outv.push_back(specSetReviewed(*v));
@@ -1323,7 +1473,8 @@ void SpecSetCheck::derivedScan(std::size_t order) {
     const std::string root = rootSeg(set.rootOf(name));
     SpecDeriveOptions options;
     options.marked = true;
-    const SpecDeriveResult derived = deriveFieldsDryRun(set.model(), doc, options);
+    const SpecDeriveResult derived =
+        deriveFieldsDryRun(set.model(), doc, options);
     for (const SpecDeriveChange& ch : derived.changes) {
       SpecSyncPlace p;
       p.document = name;
@@ -1354,7 +1505,8 @@ void SpecSetCheck::derivedScan(std::size_t order) {
           std::move(f));
     }
     for (const SpecValidationError& u : derived.unresolved) {
-      if (u.code != kSpecValidationCodeUnmarkable) continue;
+      if (u.code != kSpecValidationCodeUnmarkable)
+        continue;
       SpecSyncPlace p;
       p.document = name;
       p.root = root;
@@ -1382,7 +1534,8 @@ void SpecSetCheck::pendingScan(std::size_t order) {
       std::string path, field, raw;
     };
     std::vector<Raw> values;
-    for (const std::string& p : doc.contentPaths()) values.push_back({p, "", doc.content(p)});
+    for (const std::string& p : doc.contentPaths())
+      values.push_back({p, "", doc.content(p)});
     for (const std::string& p : doc.formPaths()) {
       for (const std::string& f : doc.formFieldNames(p)) {
         values.push_back({p, f, doc.formField(p, f)});
@@ -1392,7 +1545,8 @@ void SpecSetCheck::pendingScan(std::size_t order) {
       values.push_back({p, "", doc.headline(p)});
     }
     for (const Raw& v : values) {
-      if (!specSetIsPending(v.raw)) continue;
+      if (!specSetIsPending(v.raw))
+        continue;
       SpecSyncPlace p;
       p.document = name;
       p.root = root;
@@ -1400,15 +1554,17 @@ void SpecSetCheck::pendingScan(std::size_t order) {
       p.field = v.field;
       p.value = specSetReviewed(v.raw);
       p.pendingMarks = true;
-      const std::string what =
-          v.field.empty() ? std::string("the value") : "form field \"" + v.field + "\"";
+      const std::string what = v.field.empty()
+                                   ? std::string("the value")
+                                   : "form field \"" + v.field + "\"";
       SpecSyncFinding f;
       f.code = SpecSyncCode::PendingReview;
       f.blueprint = p;
       f.detail = p;
       f.holder = SpecSyncHolder::Detail;
       f.resolution = SpecSyncResolution::Info;
-      f.message = what + " at " + v.path + " in " + name + " holds pending change marks";
+      f.message = what + " at " + v.path + " in " + name +
+                  " holds pending change marks";
       add(order, name + " " + v.path + " " + v.field, std::move(f));
     }
   }
@@ -1416,8 +1572,9 @@ void SpecSetCheck::pendingScan(std::size_t order) {
 
 /* ---- links across two documents ------------------------------------------ */
 
-std::vector<SpecSetCheck::Instance> SpecSetCheck::instances(
-    const SpecDocument& doc, const std::string& typeName) const {
+std::vector<SpecSetCheck::Instance>
+SpecSetCheck::instances(const SpecDocument& doc,
+                        const std::string& typeName) const {
   std::vector<Instance> outv;
   if (const SpecClass* cls = set_->model().classNamed(typeName)) {
     walkInstances(doc, *cls, rootSeg(typeName), {}, outv);
@@ -1431,19 +1588,23 @@ void SpecSetCheck::walkInstances(const SpecDocument& doc, const SpecClass& cls,
                                  std::vector<Instance>& outv) const {
   outv.push_back({path, &cls});
   for (const SpecField& f : cls.fields) {
-    if (specHasAnnotation(f.annotations, "Reference")) continue;
+    if (specHasAnnotation(f.annotations, "Reference"))
+      continue;
     const std::string member = path + "/" + SpecReflection::fieldSegment(f);
     if (f.kind == kSpecFieldKindList && f.elementIsComplex) {
       const SpecClass* el = set_->model().classNamed(f.elementType);
-      if (el == nullptr) continue;
+      if (el == nullptr)
+        continue;
       for (const std::string& item : doc.listItems(member)) {
         walkInstances(doc, *el, item, {}, outv);
       }
-    } else if (f.kind == kSpecFieldKindComplex || f.kind == kSpecFieldKindSection) {
+    } else if (f.kind == kSpecFieldKindComplex ||
+               f.kind == kSpecFieldKindSection) {
       std::string type = f.type;
       type.erase(std::remove(type.begin(), type.end(), '?'), type.end());
       const SpecClass* child = set_->model().classNamed(type);
-      if (child == nullptr || onPath.count(child->name) != 0) continue;
+      if (child == nullptr || onPath.count(child->name) != 0)
+        continue;
       std::set<std::string> next = onPath;
       next.insert(cls.name);
       walkInstances(doc, *child, member, next, outv);
@@ -1453,26 +1614,32 @@ void SpecSetCheck::walkInstances(const SpecDocument& doc, const SpecClass& cls,
 
 std::string SpecSetCheck::registryDocument(const std::string& sectionId) {
   auto it = registryDocs_.find(sectionId);
-  if (it != registryDocs_.end()) return it->second;
+  if (it != registryDocs_.end())
+    return it->second;
   std::string hit = computeRegistryDocument(sectionId);
   registryDocs_[sectionId] = hit;
   return hit;
 }
 
-std::string SpecSetCheck::computeRegistryDocument(const std::string& sectionId) {
+std::string
+SpecSetCheck::computeRegistryDocument(const std::string& sectionId) {
   std::unordered_set<std::string> classes;
   for (const SpecClass* c : set_->model().classesInOrder()) {
-    if (c->sectionId == sectionId) classes.insert(c->name);
+    if (c->sectionId == sectionId)
+      classes.insert(c->name);
   }
   std::string blueprint;
   for (const std::string& name : set_->names()) {
     const std::string root = set_->rootOf(name);
-    if (reach_.count(root) == 0) reach_[root] = refl_.reachableClassNames(root);
+    if (reach_.count(root) == 0)
+      reach_[root] = refl_.reachableClassNames(root);
     bool reaches = false;
     for (const std::string& r : reach_[root]) {
-      if (classes.count(r) != 0) reaches = true;
+      if (classes.count(r) != 0)
+        reaches = true;
     }
-    if (!reaches) continue;
+    if (!reaches)
+      continue;
     if (root == set_->blueprintRoot()) {
       blueprint = name;
     } else {
@@ -1486,16 +1653,20 @@ std::optional<std::string> SpecSetCheck::identity(const SpecDocument& doc,
                                                   const std::string& item,
                                                   const std::string& target) {
   const std::size_t dot = target.find('.');
-  const std::string fld = dot == std::string::npos ? target : target.substr(dot + 1);
-  if (fld == kSectionIdSlot) return itemId(doc, item);
+  const std::string fld =
+      dot == std::string::npos ? target : target.substr(dot + 1);
+  if (fld == kSectionIdSlot)
+    return itemId(doc, item);
   const std::vector<std::string> values = ownValues(doc, item, fld);
-  if (values.empty()) return std::nullopt;
+  if (values.empty())
+    return std::nullopt;
   return values[0];
 }
 
-std::optional<std::string> SpecSetCheck::entry(const SpecDocument& doc,
-                                               const std::vector<std::string>& refersTo,
-                                               const std::string& id) {
+std::optional<std::string>
+SpecSetCheck::entry(const SpecDocument& doc,
+                    const std::vector<std::string>& refersTo,
+                    const std::string& id) {
   for (const std::string& t : refersTo) {
     auto& byTarget = entries_[&doc];
     if (byTarget.count(t) == 0) {
@@ -1504,7 +1675,8 @@ std::optional<std::string> SpecSetCheck::entry(const SpecDocument& doc,
       for (const std::string& lst : doc.listPaths()) {
         for (const std::string& item : doc.listItems(lst)) {
           const std::optional<SpecResolution> r = refl_.resolve(item);
-          if (!r || r->targetClass == nullptr || r->targetClass->sectionId != sid) {
+          if (!r || r->targetClass == nullptr ||
+              r->targetClass->sectionId != sid) {
             continue;
           }
           if (const std::optional<std::string> name = identity(doc, item, t)) {
@@ -1516,7 +1688,8 @@ std::optional<std::string> SpecSetCheck::entry(const SpecDocument& doc,
     }
     const auto& index = entries_[&doc][t];
     auto hit = index.find(id);
-    if (hit != index.end()) return hit->second;
+    if (hit != index.end())
+      return hit->second;
   }
   return std::nullopt;
 }
@@ -1524,14 +1697,17 @@ std::optional<std::string> SpecSetCheck::entry(const SpecDocument& doc,
 std::optional<std::string> SpecSetCheck::nearestItem(const std::string& path) {
   std::string p = path;
   while (true) {
-    if (isItem(p)) return p;
+    if (isItem(p))
+      return p;
     const std::size_t slash = p.rfind('/');
-    if (slash == std::string::npos) return std::nullopt;
+    if (slash == std::string::npos)
+      return std::nullopt;
     p.resize(slash);
   }
 }
 
-void SpecSetCheck::crossChecks(const std::set<std::string>* pairs, std::size_t order) {
+void SpecSetCheck::crossChecks(const std::set<std::string>* pairs,
+                               std::size_t order) {
   const SpecDocumentSet& set = *set_;
   for (const std::string& name : set.names()) {
     const SpecDocument& doc = *set.get(name);
@@ -1539,16 +1715,20 @@ void SpecSetCheck::crossChecks(const std::set<std::string>* pairs, std::size_t o
     for (const Instance& inst : instances(doc, root)) {
       const std::string pairId =
           inst.cls->sectionId.empty() ? inst.cls->name : inst.cls->sectionId;
-      if (pairs != nullptr && pairs->count(pairId) == 0) continue;
+      if (pairs != nullptr && pairs->count(pairId) == 0)
+        continue;
       for (const SpecField& f : inst.cls->fields) {
-        const std::string member = inst.path + "/" + SpecReflection::fieldSegment(f);
+        const std::string member =
+            inst.path + "/" + SpecReflection::fieldSegment(f);
         if (const std::optional<SpecSummaryOf> s = f.summaryOf()) {
-          if (s->document && !s->document->empty() && f.kind == kSpecFieldKindList) {
+          if (s->document && !s->document->empty() &&
+              f.kind == kSpecFieldKindList) {
             crossSummaryRows(order, pairId, name, doc, member, *s);
           }
         }
         for (const FormFieldSpec& ff : f.formFields) {
-          if (ff.summaryOf && ff.summaryOf->document && !ff.summaryOf->document->empty()) {
+          if (ff.summaryOf && ff.summaryOf->document &&
+              !ff.summaryOf->document->empty()) {
             crossSummaryField(order, pairId, name, doc, member, ff);
           }
           if (ff.inverseOf && !ff.inverseOf->symmetric()) {
@@ -1560,11 +1740,13 @@ void SpecSetCheck::crossChecks(const std::set<std::string>* pairs, std::size_t o
   }
 }
 
-std::optional<SpecSetCheck::CrossDetail> SpecSetCheck::crossDetail(
-    const SpecSummaryOf& s) {
+std::optional<SpecSetCheck::CrossDetail>
+SpecSetCheck::crossDetail(const SpecSummaryOf& s) {
   const SpecDocumentSet& set = *set_;
-  const std::optional<std::string> name = set.nameOf(s.document ? *s.document : "");
-  if (!name) return std::nullopt;  // not started
+  const std::optional<std::string> name =
+      set.nameOf(s.document ? *s.document : "");
+  if (!name)
+    return std::nullopt; // not started
   const SpecDocument& doc = *set.get(*name);
   const std::string seg = rootSeg(set.rootOf(*name));
   std::optional<SpecPlaceResolution> r;
@@ -1574,18 +1756,23 @@ std::optional<SpecSetCheck::CrossDetail> SpecSetCheck::crossDetail(
   } else {
     const std::optional<SpecPlaceResolution> head =
         specResolvePlaceAt(refl_, s.detail.substr(0, slash), seg);
-    if (!head) return std::nullopt;
+    if (!head)
+      return std::nullopt;
     const std::string scope =
         head->kind == kSpecPlaceKindList ? head->path + "-*" : head->path;
     const std::vector<std::string> concrete = expand(doc, scope);
     if (!concrete.empty()) {
-      const std::optional<SpecPlace> p = SpecPlace::tryParse(s.detail.substr(slash + 1));
-      if (!p) return std::nullopt;
+      const std::optional<SpecPlace> p =
+          SpecPlace::tryParse(s.detail.substr(slash + 1));
+      if (!p)
+        return std::nullopt;
       r = p->tryResolve(refl_, concrete[0]);
-      if (!r) return std::nullopt;
+      if (!r)
+        return std::nullopt;
     }
   }
-  if (!r || r->kind != kSpecPlaceKindList) return std::nullopt;
+  if (!r || r->kind != kSpecPlaceKindList)
+    return std::nullopt;
   CrossDetail outd;
   outd.name = *name;
   outd.doc = &doc;
@@ -1605,9 +1792,10 @@ std::optional<SpecSetCheck::CrossDetail> SpecSetCheck::crossDetail(
   return outd;
 }
 
-SpecSyncPlace SpecSetCheck::placeOf(const std::string& name, const std::string& path,
-                                    const std::string& fld,
-                                    const std::optional<std::string>& value) const {
+SpecSyncPlace
+SpecSetCheck::placeOf(const std::string& name, const std::string& path,
+                      const std::string& fld,
+                      const std::optional<std::string>& value) const {
   SpecSyncPlace p;
   if (!name.empty()) {
     p.document = name;
@@ -1619,10 +1807,12 @@ SpecSyncPlace SpecSetCheck::placeOf(const std::string& name, const std::string& 
   return p;
 }
 
-void SpecSetCheck::cross(std::size_t order, SpecSyncCode code, const std::string& pair,
-                         SpecSyncPlace here, SpecSyncPlace there, std::string message) {
+void SpecSetCheck::cross(std::size_t order, SpecSyncCode code,
+                         const std::string& pair, SpecSyncPlace here,
+                         SpecSyncPlace there, std::string message) {
   const std::string document = here.document ? *here.document : "None";
-  std::string k = document + " " + here.path + " " + here.field + " " + there.valueOr();
+  std::string k =
+      document + " " + here.path + " " + here.field + " " + there.valueOr();
   SpecSyncFinding f;
   f.code = code;
   f.pair = pair;
@@ -1640,13 +1830,16 @@ std::string listOfElements(const std::vector<std::string>& items) {
   return items.empty() ? std::string() : listOfItem(items[0]);
 }
 
-}  // namespace
+} // namespace
 
 void SpecSetCheck::crossSummaryRows(std::size_t order, const std::string& pair,
-                                    const std::string& name, const SpecDocument& doc,
-                                    const std::string& lst, const SpecSummaryOf& s) {
+                                    const std::string& name,
+                                    const SpecDocument& doc,
+                                    const std::string& lst,
+                                    const SpecSummaryOf& s) {
   const std::optional<CrossDetail> det = crossDetail(s);
-  if (!det) return;
+  if (!det)
+    return;
   std::unordered_map<std::string, std::string> byId;
   std::vector<std::string> itemsOf;
   for (const Element& e : det->elements) {
@@ -1665,8 +1858,8 @@ void SpecSetCheck::crossSummaryRows(std::size_t order, const std::string& pair,
       if (t == byId.end()) {
         cross(order, SpecSyncCode::CrossSummaryMismatch, pair,
               placeOf(name, row, "", id), placeOf(det->name, listOf, "", id),
-              "the summary row names " + id + ", which is no element of " + s.detail +
-                  " in " + det->name);
+              "the summary row names " + id + ", which is no element of " +
+                  s.detail + " in " + det->name);
         continue;
       }
       const std::string target = t->second;
@@ -1681,8 +1874,10 @@ void SpecSetCheck::crossSummaryRows(std::size_t order, const std::string& pair,
       named[id] = row;
       for (const SpecStringPair& rp : s.repeats) {
         const std::optional<ValueAt> mine = valueAt(doc, rp.first, row);
-        const std::optional<ValueAt> theirs = valueAt(*det->doc, rp.second, target);
-        if (!mine || !theirs || mine->value.empty()) continue;
+        const std::optional<ValueAt> theirs =
+            valueAt(*det->doc, rp.second, target);
+        if (!mine || !theirs || mine->value.empty())
+          continue;
         if (mine->value != theirs->value) {
           cross(order, SpecSyncCode::CrossSummaryMismatch, pair,
                 placeOf(name, mine->path, mine->field, mine->value),
@@ -1696,9 +1891,11 @@ void SpecSetCheck::crossSummaryRows(std::size_t order, const std::string& pair,
   }
   if (s.relation == "equal") {
     for (const Element& e : det->elements) {
-      if (named.count(e.id) != 0) continue;
+      if (named.count(e.id) != 0)
+        continue;
       cross(order, SpecSyncCode::CrossSummaryMismatch, pair,
-            placeOf(name, lst, "", std::nullopt), placeOf(det->name, e.item, "", e.id),
+            placeOf(name, lst, "", std::nullopt),
+            placeOf(det->name, e.item, "", e.id),
             "the detail element " + e.id + " of " + det->name +
                 " is named by no row of " + lst + " (relation: equal)");
     }
@@ -1712,13 +1909,16 @@ std::vector<std::string> SpecSetCheck::matchIds(const SpecDocument& doc,
   return v ? specLinkIds(v->value) : std::vector<std::string>();
 }
 
-std::optional<SpecSetCheck::ValueAt> SpecSetCheck::valueAt(const SpecDocument& doc,
-                                                           const std::string& place,
-                                                           const std::string& anchor) {
-  const std::optional<SpecPlaceResolution> r = specResolvePlaceAt(refl_, place, anchor);
-  if (!r) return std::nullopt;
+std::optional<SpecSetCheck::ValueAt>
+SpecSetCheck::valueAt(const SpecDocument& doc, const std::string& place,
+                      const std::string& anchor) {
+  const std::optional<SpecPlaceResolution> r =
+      specResolvePlaceAt(refl_, place, anchor);
+  if (!r)
+    return std::nullopt;
   const std::vector<std::string> paths = expand(doc, r->path);
-  if (paths.size() != 1) return std::nullopt;
+  if (paths.size() != 1)
+    return std::nullopt;
   const std::string& p = paths[0];
   std::string raw;
   if (r->kind == kSpecPlaceKindFormField) {
@@ -1734,13 +1934,17 @@ std::optional<SpecSetCheck::ValueAt> SpecSetCheck::valueAt(const SpecDocument& d
 }
 
 void SpecSetCheck::crossSummaryField(std::size_t order, const std::string& pair,
-                                     const std::string& name, const SpecDocument& doc,
-                                     const std::string& form, const FormFieldSpec& ff) {
+                                     const std::string& name,
+                                     const SpecDocument& doc,
+                                     const std::string& form,
+                                     const FormFieldSpec& ff) {
   const std::string* raw = doc.formFieldOpt(form, ff.name);
-  if (raw == nullptr || !ff.summaryOf) return;
+  if (raw == nullptr || !ff.summaryOf)
+    return;
   const SpecSummaryOf& s = *ff.summaryOf;
   const std::optional<CrossDetail> det = crossDetail(s);
-  if (!det) return;
+  if (!det)
+    return;
   std::unordered_set<std::string> known;
   std::vector<std::string> itemsOf;
   for (const Element& e : det->elements) {
@@ -1754,38 +1958,45 @@ void SpecSetCheck::crossSummaryField(std::size_t order, const std::string& pair,
     const bool isKnown = known.count(id) != 0;
     if (!isKnown || !fresh) {
       const std::string message =
-          isKnown ? "form field \"" + ff.name + "\" names " + id + " twice"
-                  : "form field \"" + ff.name + "\" names " + id +
-                        ", which is no element of " + s.detail + " in " + det->name;
+          isKnown
+              ? "form field \"" + ff.name + "\" names " + id + " twice"
+              : "form field \"" + ff.name + "\" names " + id +
+                    ", which is no element of " + s.detail + " in " + det->name;
       cross(order, SpecSyncCode::CrossSummaryMismatch, pair,
-            placeOf(name, form, ff.name, id), placeOf(det->name, listOf, "", id),
-            message);
+            placeOf(name, form, ff.name, id),
+            placeOf(det->name, listOf, "", id), message);
     }
   }
   if (s.relation == "equal") {
     for (const Element& e : det->elements) {
-      if (seen.count(e.id) != 0) continue;
+      if (seen.count(e.id) != 0)
+        continue;
       cross(order, SpecSyncCode::CrossSummaryMismatch, pair,
             placeOf(name, form, ff.name, std::nullopt),
             placeOf(det->name, e.item, "", e.id),
-            "the detail element " + e.id + " of " + det->name + " is not named in \"" +
-                ff.name + "\" (relation: equal)");
+            "the detail element " + e.id + " of " + det->name +
+                " is not named in \"" + ff.name + "\" (relation: equal)");
     }
   }
 }
 
 std::string SpecSetCheck::sidOf(const std::string& p) const {
   const std::optional<SpecResolution> r = refl_.resolve(p);
-  return r && r->targetClass != nullptr ? r->targetClass->sectionId : std::string();
+  return r && r->targetClass != nullptr ? r->targetClass->sectionId
+                                        : std::string();
 }
 
 void SpecSetCheck::crossInverse(std::size_t order, const std::string& pair,
-                                const std::string& name, const SpecDocument& doc,
-                                const std::string& form, const FormFieldSpec& ff) {
+                                const std::string& name,
+                                const SpecDocument& doc,
+                                const std::string& form,
+                                const FormFieldSpec& ff) {
   const std::string* raw = doc.formFieldOpt(form, ff.name);
-  if (raw == nullptr) return;
+  if (raw == nullptr)
+    return;
   const std::string value = specSetReviewed(*raw);
-  if (value.empty() || !ff.inverseOf) return;
+  if (value.empty() || !ff.inverseOf)
+    return;
   const SpecInverseOf& inv = *ff.inverseOf;
   const SpecDocumentSet& set = *set_;
   for (const std::string& b : specLinkIds(value)) {
@@ -1793,60 +2004,74 @@ void SpecSetCheck::crossInverse(std::size_t order, const std::string& pair,
     std::vector<std::string> registries;
     for (const std::string& t : ff.refersTo) {
       const std::string r = firstSegment(t);
-      if (!contains(registries, r)) registries.push_back(r);
+      if (!contains(registries, r))
+        registries.push_back(r);
     }
     for (const std::string& registry : registries) {
       const std::string other = registryDocument(registry);
-      if (other.empty() || other == name) continue;
+      if (other.empty() || other == name)
+        continue;
       const SpecDocument& oDoc = *set.get(other);
       std::vector<std::string> targets;
       for (const std::string& t : ff.refersTo) {
-        if (firstSegment(t) == registry) targets.push_back(t);
+        if (firstSegment(t) == registry)
+          targets.push_back(t);
       }
       const std::optional<std::string> bPath = entry(oDoc, targets, b);
-      if (!bPath) continue;
+      if (!bPath)
+        continue;
       for (const std::string& end : inv.fields) {
         const std::optional<SpecPlaceResolution> r =
             specResolvePlaceAt(refl_, end, *bPath);
-        if (!r || !r->formField) continue;
+        if (!r || !r->formField)
+          continue;
         const FormFieldSpec endFf = *r->formField;
         // This field's entry, named as the other end names it, and read in its
         // own registry document only.
         std::unordered_set<std::string> aClasses;
-        for (const std::string& t : endFf.refersTo) aClasses.insert(firstSegment(t));
+        for (const std::string& t : endFf.refersTo)
+          aClasses.insert(firstSegment(t));
         std::optional<std::string> a = nearestItem(form);
         while (a) {
-          if (aClasses.count(sidOf(*a)) != 0) break;
+          if (aClasses.count(sidOf(*a)) != 0)
+            break;
           const std::size_t slash = a->rfind('/');
-          a = slash == std::string::npos ? std::nullopt : nearestItem(a->substr(0, slash));
+          a = slash == std::string::npos ? std::nullopt
+                                         : nearestItem(a->substr(0, slash));
         }
-        if (!a) continue;
-        if (registryDocument(sidOf(*a)) != name) continue;
+        if (!a)
+          continue;
+        if (registryDocument(sidOf(*a)) != name)
+          continue;
         std::optional<std::string> aId;
         for (const std::string& t : endFf.refersTo) {
           aId = identity(doc, *a, t);
-          if (aId) break;
+          if (aId)
+            break;
         }
-        if (!aId) continue;
+        if (!aId)
+          continue;
         const std::vector<std::string> ends = expand(oDoc, r->path);
         const std::string fld = r->field();
         bool namesBack = false;
         for (const std::string& p : ends) {
-          if (contains(specLinkIds(specSetReviewed(oDoc.formField(p, fld))), *aId)) {
+          if (contains(specLinkIds(specSetReviewed(oDoc.formField(p, fld))),
+                       *aId)) {
             namesBack = true;
           }
         }
         if (!namesBack) {
           const std::string endPath = ends.empty() ? *bPath : ends[0];
           cross(order, SpecSyncCode::CrossInverseMissing, pair,
-                placeOf(name, form, ff.name, b), placeOf(other, endPath, fld, *aId),
-                "form field \"" + ff.name + "\" in " + name + " names " + b + ", but " +
-                    b + " in " + other + " does not name " + *aId + " back (" +
-                    join(inv.fields, ", ") + ")");
+                placeOf(name, form, ff.name, b),
+                placeOf(other, endPath, fld, *aId),
+                "form field \"" + ff.name + "\" in " + name + " names " + b +
+                    ", but " + b + " in " + other + " does not name " + *aId +
+                    " back (" + join(inv.fields, ", ") + ")");
         }
       }
     }
   }
 }
 
-}  // namespace som
+} // namespace som

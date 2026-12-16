@@ -8,26 +8,27 @@
 #include "spec_paths.h"
 #include "spec_section_id.h"
 
-const SpecCreationCode SPEC_CREATION_ALL_CODES[SPEC_CREATION_ALL_CODES_COUNT] = {
-    SPEC_CREATION_NOT_A_CONTAINER, SPEC_CREATION_UNKNOWN_CHILD,
-    SPEC_CREATION_PATTERN_MISMATCH, SPEC_CREATION_DUPLICATE_SECTION_ID,
-    SPEC_CREATION_CARDINALITY_EXCEEDED,
+const SpecCreationCode SPEC_CREATION_ALL_CODES[SPEC_CREATION_ALL_CODES_COUNT] =
+    {
+        SPEC_CREATION_NOT_A_CONTAINER,      SPEC_CREATION_UNKNOWN_CHILD,
+        SPEC_CREATION_PATTERN_MISMATCH,     SPEC_CREATION_DUPLICATE_SECTION_ID,
+        SPEC_CREATION_CARDINALITY_EXCEEDED,
 };
 
 const char *spec_creation_code_name(SpecCreationCode code) {
   switch (code) {
-    case SPEC_CREATION_NOT_A_CONTAINER:
-      return "notAContainer";
-    case SPEC_CREATION_UNKNOWN_CHILD:
-      return "unknownChild";
-    case SPEC_CREATION_PATTERN_MISMATCH:
-      return "patternMismatch";
-    case SPEC_CREATION_DUPLICATE_SECTION_ID:
-      return "duplicateSectionId";
-    case SPEC_CREATION_CARDINALITY_EXCEEDED:
-      return "cardinalityExceeded";
-    case SPEC_CREATION_OK:
-      break;
+  case SPEC_CREATION_NOT_A_CONTAINER:
+    return "notAContainer";
+  case SPEC_CREATION_UNKNOWN_CHILD:
+    return "unknownChild";
+  case SPEC_CREATION_PATTERN_MISMATCH:
+    return "patternMismatch";
+  case SPEC_CREATION_DUPLICATE_SECTION_ID:
+    return "duplicateSectionId";
+  case SPEC_CREATION_CARDINALITY_EXCEEDED:
+    return "cardinalityExceeded";
+  case SPEC_CREATION_OK:
+    break;
   }
   return "";
 }
@@ -64,7 +65,8 @@ char *spec_creation_error_string(const SpecCreationError *e) {
   return som_buf_take(&b);
 }
 
-/* Fills `*out` with a rejection, standing in for the Dart `err(...)` closure. */
+/* Fills `*out` with a rejection, standing in for the Dart `err(...)` closure.
+ */
 static void reject(SpecCreationError *out, const char *parent_path,
                    const char *child_segment, SpecCreationCode code,
                    const char *fmt, ...) {
@@ -215,7 +217,8 @@ int spec_node_creator_add(SpecNodeCreator *c, const char *parent_path,
   SpecResolution parent;
   /* The gate already proved this resolves to a class-bearing node. */
   spec_reflection_resolve(&refl, parent_path, &parent);
-  const SpecField *field = field_for_segment(parent.target_class, child_segment);
+  const SpecField *field =
+      field_for_segment(parent.target_class, child_segment);
   spec_resolution_free(&parent);
 
   char *child_path = spec_path_join(parent_path, child_segment);

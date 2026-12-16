@@ -53,7 +53,8 @@ static size_t writers_add(WriterTable *t, const char *path, const char *field,
   }
   if (t->len == t->cap) {
     t->cap = t->cap ? t->cap * 2 : 16;
-    t->entries = (WriterEntry *)realloc(t->entries, t->cap * sizeof(WriterEntry));
+    t->entries =
+        (WriterEntry *)realloc(t->entries, t->cap * sizeof(WriterEntry));
   }
   memmove(&t->entries[lo + 1], &t->entries[lo],
           (t->len - lo) * sizeof(WriterEntry));
@@ -94,8 +95,8 @@ enum {
 static const char *const k_store_names[S_COUNT] = {
     "content", "forms", "lists", "headlines", "codeSpecs", "units"};
 
-/* Merges one path store (content / headlines / codeSpecs / units): the first writer's
- * value is kept, every writer is recorded. */
+/* Merges one path store (content / headlines / codeSpecs / units): the first
+ * writer's value is kept, every writer is recorded. */
 static void merge_path_store(WriterTable *t, SomMap *merged, const SomMap *src,
                              const char *name) {
   for (size_t i = 0; i < src->len; i++) {
@@ -106,7 +107,8 @@ static void merge_path_store(WriterTable *t, SomMap *merged, const SomMap *src,
   }
 }
 
-/* ---- public API ----------------------------------------------------------- */
+/* ---- public API -----------------------------------------------------------
+ */
 
 char *spec_assembly_overlap_message(const SpecAssemblyOverlap *o) {
   SomBuf b;

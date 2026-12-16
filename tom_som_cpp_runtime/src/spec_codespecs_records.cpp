@@ -29,7 +29,9 @@ bool plainIsFloat(const std::string& s) {
     }
   }
   std::size_t p = 0;
-  auto digit = [&](std::size_t i) { return i < s.size() && s[i] >= '0' && s[i] <= '9'; };
+  auto digit = [&](std::size_t i) {
+    return i < s.size() && s[i] >= '0' && s[i] <= '9';
+  };
   if (p < s.size() && (s[p] == '+' || s[p] == '-')) {
     p++;
   }
@@ -70,24 +72,24 @@ NodeKind nodeKind(const YamlRef& v) {
     return NodeKind::Null;
   }
   switch (v->type) {
-    case YamlType::Map:
-      return v->map.empty() ? NodeKind::Null : NodeKind::Map;
-    case YamlType::Seq:
-      return NodeKind::Seq;
-    case YamlType::Int:
-      return NodeKind::Int;
-    case YamlType::Str:
-      if (v->plain) {
-        const std::string& s = v->str;
-        if (s.empty() || s == "null" || s == "Null" || s == "NULL" || s == "~") {
-          return NodeKind::Null;
-        }
-        if (s == "true" || s == "True" || s == "TRUE" || s == "false" ||
-            s == "False" || s == "FALSE" || plainIsFloat(s)) {
-          return NodeKind::Other;
-        }
+  case YamlType::Map:
+    return v->map.empty() ? NodeKind::Null : NodeKind::Map;
+  case YamlType::Seq:
+    return NodeKind::Seq;
+  case YamlType::Int:
+    return NodeKind::Int;
+  case YamlType::Str:
+    if (v->plain) {
+      const std::string& s = v->str;
+      if (s.empty() || s == "null" || s == "Null" || s == "NULL" || s == "~") {
+        return NodeKind::Null;
       }
-      return NodeKind::Str;
+      if (s == "true" || s == "True" || s == "TRUE" || s == "false" ||
+          s == "False" || s == "FALSE" || plainIsFloat(s)) {
+        return NodeKind::Other;
+      }
+    }
+    return NodeKind::Str;
   }
   return NodeKind::Other;
 }
@@ -251,7 +253,7 @@ bool endsWith(const std::string& s, const std::string& suffix) {
          s.compare(s.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
 
-}  // namespace
+} // namespace
 
 /* ---- the error ----------------------------------------------------------- */
 
@@ -306,7 +308,8 @@ CodeSpecsExtract parseCodeSpecsExtractYaml(const std::string& text,
       // In the Dart constructor's argument order, so the first bad key is the
       // one reported.
       auto req = [&](const char* key) {
-        return readStr(yamlGet(raw, key), name, std::string("entries[].") + key);
+        return readStr(yamlGet(raw, key), name,
+                       std::string("entries[].") + key);
       };
       auto opt = [&](const char* key) {
         return readOptStr(yamlGet(raw, key), name,
@@ -329,8 +332,8 @@ CodeSpecsExtract parseCodeSpecsExtractYaml(const std::string& text,
       x.entries.push_back(std::move(e));
     }
   }
-  YamlRef declared = dk == NodeKind::Map ? yamlGet(document, "entryCount")
-                                         : YamlRef();
+  YamlRef declared =
+      dk == NodeKind::Map ? yamlGet(document, "entryCount") : YamlRef();
   if (nodeKind(declared) != NodeKind::Null &&
       (nodeKind(declared) != NodeKind::Int ||
        declared->integer != static_cast<long long>(x.entries.size()))) {
@@ -343,8 +346,8 @@ CodeSpecsExtract parseCodeSpecsExtractYaml(const std::string& text,
   x.area.annotations =
       readStrList(yamlGet(area, "annotations"), name, "area.annotations");
   x.area.builtOn = readStr(yamlGet(area, "builtOn"), name, "area.builtOn");
-  x.area.attributeSurface = readStr(yamlGet(area, "attributeSurface"), name,
-                                    "area.attributeSurface");
+  x.area.attributeSurface =
+      readStr(yamlGet(area, "attributeSurface"), name, "area.attributeSurface");
   x.area.slices = readIntList(yamlGet(area, "slices"), name, "area.slices");
   x.area.authoringSteps =
       readIntList(yamlGet(area, "authoringSteps"), name, "area.authoringSteps");
@@ -369,21 +372,24 @@ CodeSpecsExtract CodeSpecsExtract::fromYaml(const std::string& text,
 
 const char* codeSpecsGateVerdictWord(CodeSpecsGateVerdict verdict) {
   switch (verdict) {
-    case CodeSpecsGateVerdict::Sufficient:
-      return "sufficient";
-    case CodeSpecsGateVerdict::NotApplicable:
-      return "not applicable";
-    case CodeSpecsGateVerdict::Insufficient:
-      return "insufficient";
+  case CodeSpecsGateVerdict::Sufficient:
+    return "sufficient";
+  case CodeSpecsGateVerdict::NotApplicable:
+    return "not applicable";
+  case CodeSpecsGateVerdict::Insufficient:
+    return "insufficient";
   }
   return "";
 }
 
-std::optional<CodeSpecsGateVerdict> parseCodeSpecsGateVerdict(
-    const std::string& word) {
-  if (word == "sufficient") return CodeSpecsGateVerdict::Sufficient;
-  if (word == "not applicable") return CodeSpecsGateVerdict::NotApplicable;
-  if (word == "insufficient") return CodeSpecsGateVerdict::Insufficient;
+std::optional<CodeSpecsGateVerdict>
+parseCodeSpecsGateVerdict(const std::string& word) {
+  if (word == "sufficient")
+    return CodeSpecsGateVerdict::Sufficient;
+  if (word == "not applicable")
+    return CodeSpecsGateVerdict::NotApplicable;
+  if (word == "insufficient")
+    return CodeSpecsGateVerdict::Insufficient;
   return std::nullopt;
 }
 
@@ -398,7 +404,8 @@ bool isSpaceChar(char c) {
 /* `value.trim().isEmpty`. */
 bool isBlank(const std::string& s) {
   for (char c : s) {
-    if (!isSpaceChar(c)) return false;
+    if (!isSpaceChar(c))
+      return false;
   }
   return true;
 }
@@ -409,9 +416,11 @@ bool isCarrier(const std::string& s) {
   std::size_t part = 0;
   std::size_t parts = 1;
   for (char c : s) {
-    if (isSpaceChar(c)) return false;
+    if (isSpaceChar(c))
+      return false;
     if (c == '.') {
-      if (part == 0) return false;
+      if (part == 0)
+        return false;
       parts++;
       part = 0;
     } else {
@@ -425,7 +434,8 @@ bool isCarrier(const std::string& s) {
 std::vector<CodeSpecsGateGap> readGaps(YamlRef raw, const std::string& source,
                                        const std::string& area) {
   std::vector<CodeSpecsGateGap> out;
-  if (nodeKind(raw) == NodeKind::Null) return out;
+  if (nodeKind(raw) == NodeKind::Null)
+    return out;
   if (nodeKind(raw) != NodeKind::Seq) {
     fail(source + ": `" + area + "` has `gaps:` that is not a list");
   }
@@ -437,11 +447,13 @@ std::vector<CodeSpecsGateGap> readGaps(YamlRef raw, const std::string& source,
       if (kv.first != "sectionId" && kv.first != "required" &&
           kv.first != "carrier") {
         fail(source + " has an unknown key `" + kv.first + "` in a gap of " +
-             area + " — a gap knows `sectionId`, `required` and `carrier` only");
+             area +
+             " — a gap knows `sectionId`, `required` and `carrier` only");
       }
     }
     CodeSpecsGateGap gap;
-    gap.sectionId = readStr(yamlGet(g, "sectionId"), source, "gaps[].sectionId");
+    gap.sectionId =
+        readStr(yamlGet(g, "sectionId"), source, "gaps[].sectionId");
     gap.required = readStr(yamlGet(g, "required"), source, "gaps[].required");
     gap.carrier = readStr(yamlGet(g, "carrier"), source, "gaps[].carrier");
     out.push_back(std::move(gap));
@@ -449,7 +461,7 @@ std::vector<CodeSpecsGateGap> readGaps(YamlRef raw, const std::string& source,
   return out;
 }
 
-}  // namespace
+} // namespace
 
 CodeSpecsGateRecord::CodeSpecsGateRecord(
     std::vector<CodeSpecsGateEntry> verdicts, const std::string& source)
@@ -569,8 +581,8 @@ CodeSpecsGateRecord CodeSpecsGateRecord::fromYaml(const std::string& text,
   return CodeSpecsGateRecord(std::move(entries), source);
 }
 
-const CodeSpecsGateEntry* CodeSpecsGateRecord::verdictFor(
-    const std::string& area) const {
+const CodeSpecsGateEntry*
+CodeSpecsGateRecord::verdictFor(const std::string& area) const {
   for (const CodeSpecsGateEntry& e : verdicts_) {
     if (e.area == area) {
       return &e;
@@ -590,8 +602,8 @@ void CodeSpecsGateRecord::checkAgainst(const CodeSpecsAreaCatalog& catalog,
   }
 }
 
-CodeSpecsGateRecord CodeSpecsGateRecord::withVerdict(
-    const CodeSpecsGateEntry& entry) const {
+CodeSpecsGateRecord
+CodeSpecsGateRecord::withVerdict(const CodeSpecsGateEntry& entry) const {
   std::vector<CodeSpecsGateEntry> out;
   bool replaced = false;
   for (const CodeSpecsGateEntry& e : verdicts_) {
@@ -609,8 +621,9 @@ CodeSpecsGateRecord CodeSpecsGateRecord::withVerdict(
 }
 
 std::string CodeSpecsGateRecord::toYaml() const {
-  std::string b = "gate:\n  formatVersion: " +
-                  std::to_string(kCodeSpecsGateRecordFormat) + "\n";
+  std::string b =
+      "gate:\n  formatVersion: " + std::to_string(kCodeSpecsGateRecordFormat) +
+      "\n";
   if (verdicts_.empty()) {
     b += "  verdicts: []\n";
     return b;
@@ -692,42 +705,44 @@ CodeSpecsExtractSet CodeSpecsExtractSet::fromFiles(
     long i = indexOf(v.area);
     const CodeSpecsExtract* x =
         i < 0 ? nullptr : &extracts[static_cast<std::size_t>(i)];
-    std::string src = i < 0 ? std::string() : sources[static_cast<std::size_t>(i)];
+    std::string src =
+        i < 0 ? std::string() : sources[static_cast<std::size_t>(i)];
     std::size_t count = x == nullptr ? 0 : x->entries.size();
     switch (v.verdict) {
-      case CodeSpecsGateVerdict::Sufficient:
-        if (x != nullptr) {
-          set.extracts_.push_back(*x);
-          set.sources_.push_back(src);
-        }
-        break;
-      case CodeSpecsGateVerdict::NotApplicable:
-        if (count > 0) {
-          fail(gateName + " marks " + v.area + " `not applicable`, but " + src +
-               " carries " + std::to_string(count) + " routed entr" +
-               (count == 1 ? "y" : "ies") +
-               " — a routed value is evidence the area applies "
-               "(codespecs_prompt.md §6.4)");
-        }
-        set.excluded_.push_back({v.area, v.verdict, false, count, src});
-        break;
-      case CodeSpecsGateVerdict::Insufficient:
-        if (!v.descoped()) {
-          fail(gateName + " marks " + v.area +
-               " `insufficient` without `resolution: descoped` — "
-               "codespecs_prompt.md §6.2 says the run does not continue past "
-               "an unresolved insufficient area; recording the descope is what "
-               "legitimizes a partial pass");
-        }
-        set.excluded_.push_back({v.area, v.verdict, true, count, src});
-        break;
+    case CodeSpecsGateVerdict::Sufficient:
+      if (x != nullptr) {
+        set.extracts_.push_back(*x);
+        set.sources_.push_back(src);
+      }
+      break;
+    case CodeSpecsGateVerdict::NotApplicable:
+      if (count > 0) {
+        fail(gateName + " marks " + v.area + " `not applicable`, but " + src +
+             " carries " + std::to_string(count) + " routed entr" +
+             (count == 1 ? "y" : "ies") +
+             " — a routed value is evidence the area applies "
+             "(codespecs_prompt.md §6.4)");
+      }
+      set.excluded_.push_back({v.area, v.verdict, false, count, src});
+      break;
+    case CodeSpecsGateVerdict::Insufficient:
+      if (!v.descoped()) {
+        fail(gateName + " marks " + v.area +
+             " `insufficient` without `resolution: descoped` — "
+             "codespecs_prompt.md §6.2 says the run does not continue past "
+             "an unresolved insufficient area; recording the descope is what "
+             "legitimizes a partial pass");
+      }
+      set.excluded_.push_back({v.area, v.verdict, true, count, src});
+      break;
     }
   }
   set.gate_ = std::move(gate);
   return set;
 }
 
-CodeSpecsExtractSet CodeSpecsExtractSet::fromDirectory(const std::string& path) {
+CodeSpecsExtractSet
+CodeSpecsExtractSet::fromDirectory(const std::string& path) {
   namespace fs = std::filesystem;
   std::error_code ec;
   if (!fs::is_directory(path, ec)) {
@@ -764,8 +779,8 @@ CodeSpecsExtractSet CodeSpecsExtractSet::fromDirectory(const std::string& path) 
   return fromFiles(files);
 }
 
-const CodeSpecsExtract* CodeSpecsExtractSet::byArea(
-    const std::string& area) const {
+const CodeSpecsExtract*
+CodeSpecsExtractSet::byArea(const std::string& area) const {
   for (const CodeSpecsExtract& x : extracts_) {
     if (x.area.code == area) {
       return &x;
@@ -774,8 +789,8 @@ const CodeSpecsExtract* CodeSpecsExtractSet::byArea(
   return nullptr;
 }
 
-std::vector<const CodeSpecsExtractEntry*> CodeSpecsExtractSet::entriesForSection(
-    const std::string& sectionId) const {
+std::vector<const CodeSpecsExtractEntry*>
+CodeSpecsExtractSet::entriesForSection(const std::string& sectionId) const {
   std::vector<const CodeSpecsExtractEntry*> out;
   for (const CodeSpecsExtract& x : extracts_) {
     for (const CodeSpecsExtractEntry& e : x.entries) {
@@ -787,8 +802,8 @@ std::vector<const CodeSpecsExtractEntry*> CodeSpecsExtractSet::entriesForSection
   return out;
 }
 
-std::vector<const CodeSpecsExtractEntry*> CodeSpecsExtractSet::entriesAtPath(
-    const std::string& path) const {
+std::vector<const CodeSpecsExtractEntry*>
+CodeSpecsExtractSet::entriesAtPath(const std::string& path) const {
   std::vector<const CodeSpecsExtractEntry*> out;
   for (const CodeSpecsExtract& x : extracts_) {
     for (const CodeSpecsExtractEntry& e : x.entries) {
@@ -800,4 +815,4 @@ std::vector<const CodeSpecsExtractEntry*> CodeSpecsExtractSet::entriesAtPath(
   return out;
 }
 
-}  // namespace som
+} // namespace som

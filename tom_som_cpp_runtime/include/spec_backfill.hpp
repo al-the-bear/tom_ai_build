@@ -60,9 +60,9 @@ enum class SpecBackfillLeftReason {
 
 /* Why backfill refuses a set. */
 class SpecBackfillError : public std::exception {
- public:
-  SpecBackfillError(SpecBackfillErrorCode code, std::vector<SpecSyncPlace> places,
-                    std::string message);
+public:
+  SpecBackfillError(SpecBackfillErrorCode code,
+                    std::vector<SpecSyncPlace> places, std::string message);
 
   SpecBackfillErrorCode code;
   /* The places holding marks, in document order. */
@@ -75,7 +75,7 @@ class SpecBackfillError : public std::exception {
   /* `SpecBackfillError(<code>): <message>`. */
   const char* what() const noexcept override { return what_.c_str(); }
 
- private:
+private:
   std::string what_;
 };
 
@@ -172,6 +172,6 @@ SpecBackfillResult backfill(SpecDocumentSet& set,
  * when it is empty, `<v>.1` when it holds no number. */
 std::string specBackfillBump(const std::string& v);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_BACKFILL_HPP
+#endif // SPEC_BACKFILL_HPP

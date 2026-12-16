@@ -32,7 +32,8 @@ static int g_failures = 0;
 
 static void check(const char *name, int cond, const char *detail) {
   ++g_checks;
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   if (detail != NULL && detail[0] != '\0')
     fprintf(stderr, "FAIL %s: %s\n", name, detail);
@@ -142,18 +143,21 @@ static const char *yaml_test_model_json =
 static SpecModel *g_model = NULL;
 static SomMetaTree *g_tree = NULL;
 
-/* ---- helpers -------------------------------------------------------------- */
+/* ---- helpers --------------------------------------------------------------
+ */
 
 static char *yaml_enc(const SpecDocument *d, const char *stamp) {
   char *err = NULL;
   char *out = encode_yaml(d, g_tree, stamp, &err);
-  if (out == NULL) fatal("encode", err);
+  if (out == NULL)
+    fatal("encode", err);
   return out;
 }
 
 static void yaml_dec(const char *yaml, SpecYamlContents *out) {
   char *err = NULL;
-  if (!decode_yaml(yaml, g_tree, out, &err)) fatal("decode", err);
+  if (!decode_yaml(yaml, g_tree, out, &err))
+    fatal("decode", err);
 }
 
 /* Encode → decode; the caller frees `out` with spec_yaml_contents_free. */
@@ -193,7 +197,8 @@ static void yaml_populated(SpecDocument *doc) {
   spec_section_id_error_init(&sid_err);
   char *a = spec_document_add_list_item_with_section_id(doc, "D00/D00-REQ",
                                                         "REQ-AB1", &sid_err);
-  if (a == NULL) fatal("addListItem", som_strdup("section id rejected"));
+  if (a == NULL)
+    fatal("addListItem", som_strdup("section id rejected"));
   {
     char *p = cat2(a, "/text");
     spec_document_set_content(doc, p, "value: with: colons # and hash");
@@ -219,7 +224,8 @@ static void yaml_populated(SpecDocument *doc) {
   free(t1);
 }
 
-/* ---- suites --------------------------------------------------------------- */
+/* ---- suites ---------------------------------------------------------------
+ */
 
 static void yaml_test_encode(void) {
   /* writes the v2 header, version and hierarchical structure */
@@ -271,8 +277,8 @@ static void yaml_test_encode(void) {
     check("encode.plainEnum",
           strstr(yaml2, "\n    D00-PRI priority: high\n") != NULL, "");
     check("encode.plainInt", strstr(yaml2, "\n    count: 3\n") != NULL, "");
-    check("encode.plainFormInt",
-          strstr(yaml2, "\n      revision: 7\n") != NULL, "");
+    check("encode.plainFormInt", strstr(yaml2, "\n      revision: 7\n") != NULL,
+          "");
     free(yaml2);
     spec_document_free(&doc2);
   }
@@ -280,7 +286,8 @@ static void yaml_test_encode(void) {
   /* YAML 1.1-special values are quoted, not plain (SOM §12.5). `on`/`no` are
    * 1.1-only booleans and `1:30` is a 1.1 sexagesimal int: plain strings under
    * YAML 1.2 but bool/number under YAML 1.1. They must emit as block scalars so
-   * every runtime reads back the exact string; an ordinary token stays plain. */
+   * every runtime reads back the exact string; an ordinary token stays plain.
+   */
   {
     SpecDocument special;
     spec_document_init(&special);
@@ -320,8 +327,8 @@ static void yaml_test_encode(void) {
     SpecDocument empty;
     spec_document_init(&empty);
     char *out = yaml_enc(&empty, "");
-    check("encode.emptyDoc", strstr(out, "\ndocument:\n  D00 Demo: {}\n") != NULL,
-          out);
+    check("encode.emptyDoc",
+          strstr(out, "\ndocument:\n  D00 Demo: {}\n") != NULL, out);
     check("encode.emptyDocNoBareMap", strstr(out, "document: {}") == NULL, "");
     free(out);
 
@@ -367,18 +374,18 @@ static void yaml_test_round_trip(void) {
   yaml_round_trip(&populated, &rt);
   SpecDocument *out = &rt.document;
   check("rt.root", str_eq(content_or(out, "D00"), "Preamble body text."), "");
-  check("rt.overview",
-        str_eq(content_or(out, "D00/D00-OVR"),
-               "line one\nline two\nline three"),
-        "");
+  check(
+      "rt.overview",
+      str_eq(content_or(out, "D00/D00-OVR"), "line one\nline two\nline three"),
+      "");
   check("rt.inScope",
         str_eq(content_or(out, "D00/D00-SCO/D00-INS"),
                "  indented first line\n    deeper"),
         "");
-  check("rt.outOfScope",
-        str_eq(content_or(out, "D00/D00-SCO/outOfScope"),
-               "ends with newline\n"),
-        "");
+  check(
+      "rt.outOfScope",
+      str_eq(content_or(out, "D00/D00-SCO/outOfScope"), "ends with newline\n"),
+      "");
   check("rt.priority", str_eq(content_or(out, "D00/D00-PRI"), "high"), "");
   check("rt.count", str_eq(content_or(out, "D00/count"), "3"), "");
   check("rt.author",
@@ -459,7 +466,8 @@ static void yaml_test_round_trip(void) {
     static const char *cases[] = {
         "\nleading blank line",
         "trailing blank line kept as one\n\nend",
-        "two trailing newlines\n\n", /* block cannot represent → JSON fallback */
+        "two trailing newlines\n\n", /* block cannot represent → JSON fallback
+                                      */
         "trailing space on a line \nnext",
         "\ttab\tpreserved",
         "- looks: like\n  yaml: [a, b]\n# comment-ish",
@@ -618,8 +626,10 @@ static void yaml_test_class_level_only_key(void) {
   spec_document_set_content(&doc, "D00/control/owner", "the owner");
   char *yaml = yaml_enc(&doc, "");
 
-  /* the complex node's key gains the target class id; the path stays field-level */
-  check("classKey.section", strstr(yaml, "\n    CTRL control:\n") != NULL, yaml);
+  /* the complex node's key gains the target class id; the path stays
+   * field-level */
+  check("classKey.section", strstr(yaml, "\n    CTRL control:\n") != NULL,
+        yaml);
   check("classKey.idLeaf", strstr(yaml, "\n      CTRL-SUM summary:") != NULL,
         yaml);
   check("classKey.bareLeaf", strstr(yaml, "\n      owner:") != NULL, yaml);
@@ -632,7 +642,8 @@ static void yaml_test_class_level_only_key(void) {
                "controlled summary") == 0,
         "");
   check("classKey.rt.owner",
-        strcmp(content_or(&out.document, "D00/control/owner"), "the owner") == 0,
+        strcmp(content_or(&out.document, "D00/control/owner"), "the owner") ==
+            0,
         "");
   spec_yaml_contents_free(&out);
   spec_document_free(&doc);
@@ -723,21 +734,24 @@ static void yaml_test_form_preamble(void) {
    * fine (a declared field wins on decode), the preamble beside it collides. */
   {
     char *err = NULL;
-    SpecModel *clash_model = spec_model_from_json_str(yaml_clash_model_json,
-                                                      &err);
-    if (clash_model == NULL) fatal("clash model", err);
+    SpecModel *clash_model =
+        spec_model_from_json_str(yaml_clash_model_json, &err);
+    if (clash_model == NULL)
+      fatal("clash model", err);
     SomMetaTree *clash_tree = som_build_meta_tree(clash_model, "", &err);
-    if (clash_tree == NULL) fatal("clash tree", err);
+    if (clash_tree == NULL)
+      fatal("clash tree", err);
 
     SpecDocument field_only;
     spec_document_init(&field_only);
     spec_document_set_form_field(&field_only, "C00/C00-HDR", "content",
                                  "a field value");
     char *field_yaml = encode_yaml(&field_only, clash_tree, "", &err);
-    if (field_yaml == NULL) fatal("clash encode", err);
+    if (field_yaml == NULL)
+      fatal("clash encode", err);
     check("formPre.clashFieldOnly",
-          strstr(field_yaml,
-                 "      content: |2-\n        a field value\n") != NULL,
+          strstr(field_yaml, "      content: |2-\n        a field value\n") !=
+              NULL,
           field_yaml);
     SpecYamlContents decoded;
     if (!decode_yaml(field_yaml, clash_tree, &decoded, &err)) {
@@ -771,10 +785,10 @@ static void yaml_test_form_preamble(void) {
   }
 }
 
-/* csmc8 (codespecs_mapping.md §9.2): a stored codeSpec — the forward DocSpecs→CodeSpecs link,
- * structurally a byte-for-byte mirror of the stored headline — survives the
- * yaml round-trip and re-encode is byte-stable. Mirrors the Python
- * `test_code_spec_round_trip` / `test_code_spec_byte_stable`. */
+/* csmc8 (codespecs_mapping.md §9.2): a stored codeSpec — the forward
+ * DocSpecs→CodeSpecs link, structurally a byte-for-byte mirror of the stored
+ * headline — survives the yaml round-trip and re-encode is byte-stable. Mirrors
+ * the Python `test_code_spec_round_trip` / `test_code_spec_byte_stable`. */
 static void yaml_test_code_spec(void) {
   /* round-trip: a stored codeSpec survives the yaml round-trip. */
   {
@@ -798,7 +812,8 @@ static void yaml_test_code_spec(void) {
     spec_document_free(&doc);
   }
 
-  /* byte-stable: encode is byte-stable with codeSpec across decode→re-encode. */
+  /* byte-stable: encode is byte-stable with codeSpec across decode→re-encode.
+   */
   {
     SpecDocument doc;
     yaml_populated(&doc);
@@ -818,9 +833,11 @@ static void yaml_test_code_spec(void) {
 int main(void) {
   char *err = NULL;
   g_model = spec_model_from_json_str(yaml_test_model_json, &err);
-  if (g_model == NULL) fatal("model", err);
+  if (g_model == NULL)
+    fatal("model", err);
   g_tree = som_build_meta_tree(g_model, "", &err);
-  if (g_tree == NULL) fatal("tree", err);
+  if (g_tree == NULL)
+    fatal("tree", err);
 
   yaml_test_encode();
   yaml_test_round_trip();

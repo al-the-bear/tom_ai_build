@@ -56,8 +56,8 @@ void spec_today_month_day(long long *month, long long *day);
  *
  * An item acquires a stored id when it is created through the editor (an AA1
  * generated id) or when a document overrides one (criterion 5). Items authored
- * without one are **anonymous** and are identified by their 1-based `position` —
- * the pattern with its `xxx` placeholder replaced (`GOAL-ITEM-xxx` →
+ * without one are **anonymous** and are identified by their 1-based `position`
+ * — the pattern with its `xxx` placeholder replaced (`GOAL-ITEM-xxx` →
  * `GOAL-ITEM-1`), falling back to `<fallback_stem>-<position>` for a
  * pattern-less list. A NULL or empty `pattern` counts as absent.
  *
@@ -79,7 +79,8 @@ typedef enum {
   /* The requested id is already used by another item of the same list
    * (criterion 5). `id` and `list_path` are populated. */
   SPEC_SECTION_ID_COLLISION = 1,
-  /* The path is not (or no longer) a live list item. `item_path` is populated. */
+  /* The path is not (or no longer) a live list item. `item_path` is populated.
+   */
   SPEC_SECTION_ID_NOT_LIVE_ITEM = 2,
 } SpecSectionIdErrorKind;
 

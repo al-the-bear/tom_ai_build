@@ -60,7 +60,8 @@ static char *owner_of(const char *path) {
 }
 
 static void add_unique(SomStrList *out, const char *v) {
-  if (!som_strlist_contains(out, v)) som_strlist_push_copy(out, v);
+  if (!som_strlist_contains(out, v))
+    som_strlist_push_copy(out, v);
 }
 
 /* The `@SectionIdPattern` of a list's items: the list's, else its element's. */
@@ -91,13 +92,15 @@ static const char *root_name(const SpecRoot *root) {
 static size_t segment_count(const char *path) {
   size_t n = 1;
   for (const char *q = path; *q != '\0'; q++) {
-    if (*q == '/') n++;
+    if (*q == '/')
+      n++;
   }
   return n;
 }
 
 void spec_mdi_walk_free(MdWalk *w) {
-  if (w == NULL) return;
+  if (w == NULL)
+    return;
   free(w->anchor);
   free(w->heading_id);
   free(w->heading_path);
@@ -215,7 +218,8 @@ MdNav *spec_mdi_nav_new(const SpecModel *model, const SpecRoot *root,
 }
 
 void spec_mdi_nav_free(MdNav *nav) {
-  if (nav == NULL) return;
+  if (nav == NULL)
+    return;
   free(nav->root_seg);
   som_map_free(&nav->walk_index);
   for (size_t i = 0; i < nav->walks_len; i++) {
@@ -224,7 +228,8 @@ void spec_mdi_nav_free(MdNav *nav) {
   }
   free(nav->walks);
   free(nav->sides);
-  if (nav->same_as_loaded) spec_same_as_binding_list_free(&nav->same_as);
+  if (nav->same_as_loaded)
+    spec_same_as_binding_list_free(&nav->same_as);
   for (size_t i = 0; i < nav->detail_keys.len; i++) {
     som_strlist_free(&nav->detail_lists[i]);
   }
@@ -277,7 +282,8 @@ static char *item_id(const SpecDocument *d, const SomMetaNode *list_node,
     stored = spec_document_item_section_id(d, item_path);
   }
   free(list_path);
-  if (pos == 0) pos = seq > 0 ? seq : 0;
+  if (pos == 0)
+    pos = seq > 0 ? seq : 0;
   const char *pattern = item_pattern_of(list_node);
   return spec_effective_list_item_section_id(
       stored, pattern[0] != '\0' ? pattern : NULL, pos,
@@ -410,7 +416,8 @@ static void walk_into(MdNav *nav, MdCodec *c, const char *path,
 
 const MdWalk *spec_mdi_nav_walk(MdNav *nav, MdCodec *c, const char *path) {
   const char *hit = som_map_get(&nav->walk_index, path);
-  if (hit != NULL) return nav->walks[strtoul(hit, NULL, 10)];
+  if (hit != NULL)
+    return nav->walks[strtoul(hit, NULL, 10)];
   MdWalk *w = calloc(1, sizeof(MdWalk));
   walk_into(nav, c, path, NULL, NULL, 0, w);
   if (nav->walks_len == nav->walks_cap) {
@@ -432,9 +439,11 @@ char *spec_mdi_nav_anchor_of(MdNav *nav, MdCodec *c, const char *path) {
 
 /* The model's root of type `t`. */
 static const SpecRoot *root_of_type(const MdNav *nav, const char *t) {
-  if (t == NULL) return NULL;
+  if (t == NULL)
+    return NULL;
   for (size_t i = 0; i < nav->model->roots_len; i++) {
-    if (strcmp(nav->model->roots[i].type, t) == 0) return &nav->model->roots[i];
+    if (strcmp(nav->model->roots[i].type, t) == 0)
+      return &nav->model->roots[i];
   }
   return NULL;
 }
@@ -456,25 +465,30 @@ static void side_push(MdNav *nav, size_t *cap, const char *mine,
 
 /* Every `@SyncedWith` pair this root is a side of. */
 static void all_sides(MdNav *nav, MdCodec *c) {
-  if (nav->sides_loaded) return;
+  if (nav->sides_loaded)
+    return;
   nav->sides_loaded = 1;
   const SpecDocumentSet *set = spec_mdi_sync(c);
-  if (set == NULL || set->blueprint_root == NULL || set->blueprint_root[0] == '\0') {
+  if (set == NULL || set->blueprint_root == NULL ||
+      set->blueprint_root[0] == '\0') {
     return;
   }
   const char *bp = set->blueprint_root;
   size_t cap = 0;
   for (size_t i = 0; i < set->pairs_len; i++) {
     const SpecSyncPair *p = &set->pairs[i];
-    if (!p->has_sync) continue;
+    if (!p->has_sync)
+      continue;
     if (strcmp(nav->root->type, bp) == 0) {
       const SpecRoot *other = root_of_type(nav, p->detail_root);
-      if (other == NULL) continue;
+      if (other == NULL)
+        continue;
       side_push(nav, &cap, p->blueprint_anchor, other, p->detail_anchor, 0,
                 &p->sync);
     } else if (strcmp(nav->root->type, p->detail_root) == 0) {
       const SpecRoot *other = root_of_type(nav, bp);
-      if (other == NULL) continue;
+      if (other == NULL)
+        continue;
       side_push(nav, &cap, p->detail_anchor, other, p->blueprint_anchor, 1,
                 &p->sync);
     }
@@ -494,8 +508,10 @@ static int under_copy(MdNav *nav, const char *pattern) {
   const SpecSameAsBindingList *l = same_as_bindings(nav);
   for (size_t i = 0; i < l->len; i++) {
     const char *cp = l->items[i].copy_path;
-    if (cp == NULL) continue;
-    if (strcmp(pattern, cp) == 0 || under(pattern, cp)) return 1;
+    if (cp == NULL)
+      continue;
+    if (strcmp(pattern, cp) == 0 || under(pattern, cp))
+      return 1;
   }
   return 0;
 }
@@ -506,17 +522,22 @@ static int under_copy(MdNav *nav, const char *pattern) {
 static const MdSide *shared_list_side(MdNav *nav, MdCodec *c,
                                       const char *list_pattern,
                                       const char *concrete_list) {
-  if (under_copy(nav, list_pattern)) return NULL;
+  if (under_copy(nav, list_pattern))
+    return NULL;
   all_sides(nav, c);
   const MdSide *best = NULL;
   for (size_t i = 0; i < nav->sides_len; i++) {
     const MdSide *s = &nav->sides[i];
-    if (!under(list_pattern, s->mine)) continue;
-    if (best == NULL || strlen(s->mine) > strlen(best->mine)) best = s;
+    if (!under(list_pattern, s->mine))
+      continue;
+    if (best == NULL || strlen(s->mine) > strlen(best->mine))
+      best = s;
   }
-  if (best == NULL) return NULL;
+  if (best == NULL)
+    return NULL;
   const char *rel = list_pattern + strlen(best->mine) + 1;
-  if (strstr(rel, "-*") != NULL) return NULL;
+  if (strstr(rel, "-*") != NULL)
+    return NULL;
   /* The anchor's concrete path: the list's as long as the anchor is. */
   size_t depth = segment_count(best->mine);
   SomStrList parts;
@@ -524,7 +545,8 @@ static const MdSide *shared_list_side(MdNav *nav, MdCodec *c,
   SomBuf ab;
   som_buf_init(&ab);
   for (size_t i = 0; i < depth && i < parts.len; i++) {
-    if (i > 0) som_buf_putc(&ab, '/');
+    if (i > 0)
+      som_buf_putc(&ab, '/');
     som_buf_puts(&ab, parts.items[i]);
   }
   som_strlist_free(&parts);
@@ -536,7 +558,8 @@ static const MdSide *shared_list_side(MdNav *nav, MdCodec *c,
     if (spec_resolve_place_at(&nav->refl, best->sync->detail_only.items[i],
                               anchor, &r)) {
       const char *p = spec_mdi_nav_walk(nav, c, r.path)->pattern;
-      if (strcmp(list_pattern, p) == 0 || under(list_pattern, p)) result = NULL;
+      if (strcmp(list_pattern, p) == 0 || under(list_pattern, p))
+        result = NULL;
     }
     spec_place_resolution_free(&r);
   }
@@ -548,8 +571,10 @@ static const MdSide *shared_list_side(MdNav *nav, MdCodec *c,
 static int summary_of_list(const MdNav *nav, const char *list_path,
                            SpecSummaryOf *out) {
   SpecResolution r;
-  if (!spec_reflection_resolve(&nav->refl, list_path, &r)) return 0;
-  int found = r.field != NULL && spec_annotations_summary_of(&r.field->annotations, out);
+  if (!spec_reflection_resolve(&nav->refl, list_path, &r))
+    return 0;
+  int found = r.field != NULL &&
+              spec_annotations_summary_of(&r.field->annotations, out);
   spec_resolution_free(&r);
   return found;
 }
@@ -562,7 +587,8 @@ static int same_document(const MdNav *nav, const SpecSummaryOf *s) {
 
 static long detail_index(const MdNav *nav, const char *key) {
   for (size_t i = 0; i < nav->detail_keys.len; i++) {
-    if (strcmp(nav->detail_keys.items[i], key) == 0) return (long)i;
+    if (strcmp(nav->detail_keys.items[i], key) == 0)
+      return (long)i;
   }
   return -1;
 }
@@ -570,7 +596,8 @@ static long detail_index(const MdNav *nav, const char *key) {
 /* Detail-list pattern -> the summary lists (patterns) of this document naming
  * its elements, and the patterns in insertion order. */
 static void detail_lists_map(MdNav *nav, MdCodec *c) {
-  if (nav->detail_loaded) return;
+  if (nav->detail_loaded)
+    return;
   nav->detail_loaded = 1;
   size_t cap = 0;
   for (size_t i = 0; i < nav->tree->all_nodes_len; i++) {
@@ -581,7 +608,8 @@ static void detail_lists_map(MdNav *nav, MdCodec *c) {
     }
     const char *np = node->path;
     SpecSummaryOf s;
-    if (!summary_of_list(nav, np, &s)) continue;
+    if (!summary_of_list(nav, np, &s))
+      continue;
     if (same_document(nav, &s)) {
       char *owner = owner_of(np);
       SpecPlaceResolution r;
@@ -594,7 +622,8 @@ static void detail_lists_map(MdNav *nav, MdCodec *c) {
         if (k < 0) {
           if (nav->detail_keys.len == cap) {
             cap = cap ? cap * 2 : 4;
-            nav->detail_lists = realloc(nav->detail_lists, cap * sizeof(SomStrList));
+            nav->detail_lists =
+                realloc(nav->detail_lists, cap * sizeof(SomStrList));
           }
           som_strlist_init(&nav->detail_lists[nav->detail_keys.len]);
           som_strlist_push_copy(&nav->detail_keys, key);
@@ -620,11 +649,13 @@ static void extract_from(MdNav *nav, MdCodec *c, const char *path,
 
 char *spec_mdi_nav_item_list_path(MdNav *nav, const char *path) {
   const char *slash = strrchr(path, '/');
-  if (slash == NULL) return NULL;
+  if (slash == NULL)
+    return NULL;
   const char *seg = slash + 1;
   char *base = NULL;
   long long seq = 0;
-  if (!spec_split_list_item_segment(seg, &base, &seq)) return NULL;
+  if (!spec_split_list_item_segment(seg, &base, &seq))
+    return NULL;
   char *parent = som_strdup_n(path, (size_t)(slash - path));
   const SomMetaNode *pnode = som_meta_tree_by_path(nav->tree, parent);
   if (pnode != NULL && som_meta_node_child_by_segment(pnode, seg) != NULL) {
@@ -646,11 +677,13 @@ char *spec_mdi_nav_item_list_path(MdNav *nav, const char *path) {
 static int compute_markable(MdNav *nav, MdCodec *c, const char *path) {
   const MdWalk *w = spec_mdi_nav_walk(nav, c, path);
   const SomMetaNode *node = w->node;
-  if (node == NULL || strcmp(w->heading_path, path) != 0) return 0;
+  if (node == NULL || strcmp(w->heading_path, path) != 0)
+    return 0;
   const char *pattern = w->pattern;
   all_sides(nav, c);
   for (size_t i = 0; i < nav->sides_len; i++) {
-    if (strcmp(nav->sides[i].mine, pattern) == 0) return 1;
+    if (strcmp(nav->sides[i].mine, pattern) == 0)
+      return 1;
   }
   char *list_path = spec_mdi_nav_item_list_path(nav, path);
   if (list_path != NULL) {
@@ -669,19 +702,22 @@ static int compute_markable(MdNav *nav, MdCodec *c, const char *path) {
     }
     free(lp);
     free(list_path);
-    if (yes) return 1;
+    if (yes)
+      return 1;
   }
   MdDerivedVec d = {NULL, 0, 0};
   derived_sources(nav, c, path, node, 1, 0, &d);
   int any = d.len > 0;
   derived_free(&d);
-  if (any) return 1;
+  if (any)
+    return 1;
   if (strcmp(node->kind, SOM_META_KIND_LIST) == 0) {
     SomStrList from;
     extract_from(nav, c, path, &from);
     any = from.len > 0;
     som_strlist_free(&from);
-    if (any) return 1;
+    if (any)
+      return 1;
   }
   const SpecSameAsBindingList *l = same_as_bindings(nav);
   for (size_t i = 0; i < l->len; i++) {
@@ -696,7 +732,8 @@ static int compute_markable(MdNav *nav, MdCodec *c, const char *path) {
 
 int spec_mdi_nav_markable(MdNav *nav, MdCodec *c, const char *path) {
   const char *hit = som_map_get(&nav->markables, path);
-  if (hit != NULL) return hit[0] == '1';
+  if (hit != NULL)
+    return hit[0] == '1';
   int v = compute_markable(nav, c, path);
   som_map_set(&nav->markables, path, v ? "1" : "0");
   return v;
@@ -711,8 +748,7 @@ static char *link_to_anchor(MdCodec *c, const char *id, const char *anchor,
                             const SpecRoot *other) {
   SomBuf b;
   som_buf_init(&b);
-  if (other != NULL &&
-      !spec_link_targets_has(c->link_targets, other, anchor)) {
+  if (other != NULL && !spec_link_targets_has(c->link_targets, other, anchor)) {
     som_buf_puts(&b, root_name(other));
     som_buf_putc(&b, ' ');
     som_buf_puts(&b, id);
@@ -781,23 +817,28 @@ static const char *const *ids_of(const MdWalk *w) {
 void spec_mdi_nav_entries(MdNav *nav, MdCodec *c, const char *path,
                           int section_table, SomStrList *out) {
   som_strlist_init(out);
-  if (!spec_mdi_nav_markable(nav, c, path)) return;
+  if (!spec_mdi_nav_markable(nav, c, path))
+    return;
   const MdWalk *w = spec_mdi_nav_walk(nav, c, path);
   const SomMetaNode *node = w->node;
-  if (node == NULL) return;
+  if (node == NULL)
+    return;
   const char *pattern = w->pattern;
   all_sides(nav, c);
 
   /* Also in (@SyncedWith). */
   for (size_t i = 0; i < nav->sides_len; i++) {
     const MdSide *s = &nav->sides[i];
-    if (strcmp(s->mine, pattern) != 0) continue;
+    if (strcmp(s->mine, pattern) != 0)
+      continue;
     char *err = NULL;
     SomMetaTree *other_tree = spec_mdi_tree_for(c, s->other->type, &err);
     free(err);
-    if (other_tree == NULL) continue;
+    if (other_tree == NULL)
+      continue;
     MdWalk there;
-    walk_into(nav, c, s->theirs, other_tree, ids_of(w), w->item_ids.len, &there);
+    walk_into(nav, c, s->theirs, other_tree, ids_of(w), w->item_ids.len,
+              &there);
     som_strlist_push(out, also_in(c, w->heading_id, there.anchor, s));
     spec_mdi_walk_free(&there);
   }
@@ -831,7 +872,8 @@ void spec_mdi_nav_entries(MdNav *nav, MdCodec *c, const char *path,
         som_buf_init(&b);
         som_buf_puts(&b, "Summary of ");
         for (size_t i = 0; i < t.len; i++) {
-          if (i > 0) som_buf_puts(&b, ", ");
+          if (i > 0)
+            som_buf_puts(&b, ", ");
           char *link = link_to_anchor(c, t.items[i].id, t.items[i].anchor,
                                       t.items[i].other);
           som_buf_puts(&b, link);
@@ -863,8 +905,10 @@ void spec_mdi_nav_entries(MdNav *nav, MdCodec *c, const char *path,
     som_strlist_init(&dlinks);
     som_strlist_init(&fields);
     for (size_t i = 0; i < derived.len; i++) {
-      if (derived.items[i].link[0] != '\0') add_unique(&dlinks, derived.items[i].link);
-      if (derived.items[i].field[0] != '\0') add_unique(&fields, derived.items[i].field);
+      if (derived.items[i].link[0] != '\0')
+        add_unique(&dlinks, derived.items[i].link);
+      if (derived.items[i].field[0] != '\0')
+        add_unique(&fields, derived.items[i].field);
     }
     if (dlinks.len > 0) {
       SomBuf b;
@@ -917,10 +961,12 @@ void spec_mdi_nav_entries(MdNav *nav, MdCodec *c, const char *path,
   som_strlist_init(&copies);
   for (size_t i = 0; i < l->len; i++) {
     const SpecSameAsBinding *b = &l->items[i];
-    if (b->holder_path == NULL || strcmp(b->holder_path, pattern) != 0) continue;
+    if (b->holder_path == NULL || strcmp(b->holder_path, pattern) != 0)
+      continue;
     MdWalk cw;
     walk_into(nav, c, b->copy_path, NULL, ids_of(w), w->item_ids.len, &cw);
-    som_strlist_push(&copies, link_to_anchor(c, cw.heading_id, cw.anchor, NULL));
+    som_strlist_push(&copies,
+                     link_to_anchor(c, cw.heading_id, cw.anchor, NULL));
     spec_mdi_walk_free(&cw);
   }
   if (copies.len > 0) {
@@ -934,7 +980,8 @@ void spec_mdi_nav_entries(MdNav *nav, MdCodec *c, const char *path,
 /* `<detail list path>#<element id>` -> the links to the summary elements of
  * this document naming that element, in document order. */
 static void summary_links_load(MdNav *nav, MdCodec *c) {
-  if (nav->summary_loaded) return;
+  if (nav->summary_loaded)
+    return;
   nav->summary_loaded = 1;
   detail_lists_map(nav, c);
   SomStrList summaries;
@@ -952,7 +999,8 @@ static void summary_links_load(MdNav *nav, MdCodec *c) {
     for (size_t ci = 0; ci < concretes.len; ci++) {
       const char *concrete = concretes.items[ci];
       SpecSummaryOf s;
-      if (!summary_of_list(nav, concrete, &s)) continue;
+      if (!summary_of_list(nav, concrete, &s))
+        continue;
       char *owner = owner_of(concrete);
       SpecPlaceResolution r;
       spec_place_resolution_init(&r);
@@ -1008,7 +1056,8 @@ static const SomStrList *summary_links_for(MdNav *nav, MdCodec *c,
                                            const char *key) {
   summary_links_load(nav, c);
   for (size_t i = 0; i < nav->summary_keys.len; i++) {
-    if (strcmp(nav->summary_keys.items[i], key) == 0) return &nav->summary_links[i];
+    if (strcmp(nav->summary_keys.items[i], key) == 0)
+      return &nav->summary_links[i];
   }
   return NULL;
 }
@@ -1028,11 +1077,13 @@ static void summary_ids(MdNav *nav, MdCodec *c, const char *element,
   if (spec_resolve_place_at(&nav->refl, s->match, element, &r)) {
     const char *field = spec_place_resolution_field(&r);
     if (field != NULL && field[0] != '\0') {
-      const char *raw = spec_document_form_field(spec_mdi_document(c), r.path, field);
+      const char *raw =
+          spec_document_form_field(spec_mdi_document(c), r.path, field);
       if (raw != NULL) {
         SomStrList ids;
         spec_link_ids(raw, &ids);
-        for (size_t i = 0; i < ids.len; i++) som_strlist_push_copy(out, ids.items[i]);
+        for (size_t i = 0; i < ids.len; i++)
+          som_strlist_push_copy(out, ids.items[i]);
         som_strlist_free(&ids);
       }
     }
@@ -1121,7 +1172,8 @@ static void summary_targets(MdNav *nav, MdCodec *c, const char *element,
 char *spec_mdi_nav_summary_id_cell(MdNav *nav, MdCodec *c, const char *item,
                                    const char *list_path, const char *id) {
   SpecSummaryOf s;
-  if (!summary_of_list(nav, list_path, &s)) return NULL;
+  if (!summary_of_list(nav, list_path, &s))
+    return NULL;
   char *out = NULL;
   /* Without `match` a summary element names exactly one detail element. */
   if (s.match == NULL || s.match[0] == '\0') {
@@ -1174,7 +1226,8 @@ static char *link_to(MdNav *nav, MdCodec *c, const char *target) {
  * probing or when it does not resolve. Owned. */
 static char *source_link(MdNav *nav, MdCodec *c, const char *place,
                          const char *owner, int probe) {
-  if (probe) return som_strdup("");
+  if (probe)
+    return som_strdup("");
   SpecPlaceResolution r;
   spec_place_resolution_init(&r);
   char *out;
@@ -1192,30 +1245,34 @@ static char *source_link(MdNav *nav, MdCodec *c, const char *place,
 static void derived_form(MdNav *nav, MdCodec *c, const char *form_path,
                          const char *prefix, int probe, MdDerivedVec *out) {
   SpecResolution res;
-  if (!spec_reflection_resolve(&nav->refl, form_path, &res)) return;
+  if (!spec_reflection_resolve(&nav->refl, form_path, &res))
+    return;
   const SpecField *field = res.field;
   spec_resolution_free(&res);
-  if (field == NULL) return;
+  if (field == NULL)
+    return;
   char *owner = owner_of(form_path);
   for (size_t i = 0; i < field->form_fields_len; i++) {
     const FormFieldSpec *ff = &field->form_fields[i];
-    char *name = prefix[0] == '\0' ? som_strdup(ff->name)
-                                   : cat3(prefix, ".", ff->name);
+    char *name =
+        prefix[0] == '\0' ? som_strdup(ff->name) : cat3(prefix, ".", ff->name);
     if (ff->derived_from != NULL) {
-      derived_push(out, source_link(nav, c, ff->derived_from->source, owner, probe),
+      derived_push(out,
+                   source_link(nav, c, ff->derived_from->source, owner, probe),
                    name);
     }
     for (size_t k = 0; k < ff->count_of.len; k++) {
       SpecPlaceFilter f;
-      if (!spec_place_filter_try_parse_count(ff->count_of.items[k], &f)) continue;
+      if (!spec_place_filter_try_parse_count(ff->count_of.items[k], &f))
+        continue;
       /* `../X` is `./X` read from the parent of the form's section. */
       char *within = spec_place_filter_within(&f, owner);
       char *place = within == NULL ? som_strdup(f.section_id)
                                    : cat3("./", f.section_id, "");
-      derived_push(out,
-                   source_link(nav, c, place, within != NULL ? within : owner,
-                               probe),
-                   name);
+      derived_push(
+          out,
+          source_link(nav, c, place, within != NULL ? within : owner, probe),
+          name);
       free(place);
       free(within);
       spec_place_filter_free(&f);
@@ -1260,12 +1317,15 @@ static void derived_form(MdNav *nav, MdCodec *c, const char *form_path,
 static void derived_member(MdNav *nav, MdCodec *c, const char *member_path,
                            const char *name, int probe, MdDerivedVec *out) {
   SpecResolution res;
-  if (!spec_reflection_resolve(&nav->refl, member_path, &res)) return;
+  if (!spec_reflection_resolve(&nav->refl, member_path, &res))
+    return;
   const SpecField *field = res.field;
   spec_resolution_free(&res);
-  if (field == NULL) return;
+  if (field == NULL)
+    return;
   SpecDerivation d;
-  if (!spec_annotations_derived_from(&field->annotations, &d)) return;
+  if (!spec_annotations_derived_from(&field->annotations, &d))
+    return;
   char *owner = owner_of(member_path);
   derived_push(out, source_link(nav, c, d.source, owner, probe), name);
   free(owner);
@@ -1297,8 +1357,9 @@ static void derived_sources(MdNav *nav, MdCodec *c, const char *path,
       if (strcmp(sn->kind, SOM_META_KIND_FORM) == 0) {
         derived_form(nav, c, slot_path, "", probe, out);
       } else {
-        const char *name = sn->member_name[0] != '\0' ? sn->member_name
-                                                      : som_meta_node_segment(sn);
+        const char *name = sn->member_name[0] != '\0'
+                               ? sn->member_name
+                               : som_meta_node_segment(sn);
         derived_member(nav, c, slot_path, name, probe, out);
       }
       free(slot_path);
@@ -1309,7 +1370,8 @@ static void derived_sources(MdNav *nav, MdCodec *c, const char *path,
       spec_mdi_effective_children(c, node, &eff);
       for (size_t i = 0; i < eff.len; i++) {
         const SomMetaNode *child = eff.items[i].node;
-        if (strcmp(child->kind, SOM_META_KIND_FORM) != 0) continue;
+        if (strcmp(child->kind, SOM_META_KIND_FORM) != 0)
+          continue;
         char *child_path = cat3(path, "/", eff.items[i].rel);
         if (probe ||
             spec_document_has_values_under(spec_mdi_document(c), child_path)) {
@@ -1331,16 +1393,19 @@ static void extract_from(MdNav *nav, MdCodec *c, const char *path,
                          SomStrList *out) {
   som_strlist_init(out);
   SpecResolution res;
-  if (!spec_reflection_resolve(&nav->refl, path, &res)) return;
+  if (!spec_reflection_resolve(&nav->refl, path, &res))
+    return;
   const SpecField *field = res.field;
   spec_resolution_free(&res);
-  if (field == NULL) return;
+  if (field == NULL)
+    return;
   SpecExtractsLinksList list;
   spec_annotations_extracts_links(&field->annotations, &list);
   char *owner = owner_of(path);
   for (size_t i = 0; i < list.len; i++) {
     const SpecExtractsLinks *e = &list.items[i];
-    if (e->mode == NULL || strcmp(e->mode, "generate") != 0) continue;
+    if (e->mode == NULL || strcmp(e->mode, "generate") != 0)
+      continue;
     for (size_t k = 0; k < e->from.len; k++) {
       SpecPlaceResolution r;
       spec_place_resolution_init(&r);
@@ -1366,9 +1431,11 @@ static int is_space(char ch) {
 
 int spec_mdi_is_linked_paragraph(const char *paragraph) {
   const char *s = paragraph;
-  while (*s != '\0' && is_space(*s)) s++;
+  while (*s != '\0' && is_space(*s))
+    s++;
   size_t n = strlen(s);
-  while (n > 0 && is_space(s[n - 1])) n--;
+  while (n > 0 && is_space(s[n - 1]))
+    n--;
   static const char tail[] = "{.linked}";
   size_t tl = sizeof(tail) - 1;
   if (n == 0 || s[0] != '[' || n < tl || memcmp(s + n - tl, tail, tl) != 0) {
@@ -1405,14 +1472,16 @@ static void split_on_newlines(const char *text, SomStrList *out) {
 
 static int blank(const char *s) {
   while (*s != '\0') {
-    if (!is_space(*s)) return 0;
+    if (!is_space(*s))
+      return 0;
     s++;
   }
   return 1;
 }
 
 char *spec_mdi_resolve_linked_placeholders(char *markdown) {
-  if (strstr(markdown, SPEC_MDI_LINKED_PLACEHOLDER) == NULL) return markdown;
+  if (strstr(markdown, SPEC_MDI_LINKED_PLACEHOLDER) == NULL)
+    return markdown;
   SomStrList lines;
   split_on_newlines(markdown, &lines);
   free(markdown);
@@ -1422,7 +1491,8 @@ char *spec_mdi_resolve_linked_placeholders(char *markdown) {
   size_t i = 0;
   while (i < lines.len) {
     if (strcmp(lines.items[i], SPEC_MDI_LINKED_PLACEHOLDER) != 0) {
-      if (!first) som_buf_putc(&b, '\n');
+      if (!first)
+        som_buf_putc(&b, '\n');
       som_buf_puts(&b, lines.items[i]);
       first = 0;
       i++;
@@ -1430,15 +1500,18 @@ char *spec_mdi_resolve_linked_placeholders(char *markdown) {
     }
     /* The placeholder, its blank line, then the paragraph that follows. */
     size_t k = i + 1;
-    while (k < lines.len && blank(lines.items[k])) k++;
+    while (k < lines.len && blank(lines.items[k]))
+      k++;
     size_t j = k;
-    while (j < lines.len && !blank(lines.items[j])) j++;
+    while (j < lines.len && !blank(lines.items[j]))
+      j++;
     int linked = 0;
     if (j > k) {
       SomBuf para;
       som_buf_init(&para);
       for (size_t m = k; m < j; m++) {
-        if (m > k) som_buf_putc(&para, '\n');
+        if (m > k)
+          som_buf_putc(&para, '\n');
         som_buf_puts(&para, lines.items[m]);
       }
       char *p = som_buf_take(&para);
@@ -1446,7 +1519,8 @@ char *spec_mdi_resolve_linked_placeholders(char *markdown) {
       free(p);
     }
     if (linked) {
-      if (!first) som_buf_putc(&b, '\n');
+      if (!first)
+        som_buf_putc(&b, '\n');
       som_buf_puts(&b, "[]{.linked}");
       first = 0;
       i++;

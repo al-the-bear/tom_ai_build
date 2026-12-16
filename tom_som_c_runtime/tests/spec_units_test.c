@@ -25,7 +25,8 @@ static int g_failures = 0;
 
 static void check(const char *name, int cond, const char *detail) {
   ++g_checks;
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   if (detail != NULL && detail[0] != '\0')
     fprintf(stderr, "FAIL %s: %s\n", name, detail);
@@ -187,14 +188,13 @@ static void test_store(const SpecModel *model) {
     SpecListItemMove mv;
     SpecListMoveError merr;
     spec_list_move_error_init(&merr);
-    int ok = spec_document_move_list_item(&d, model, second, 0, NULL, &mv,
-                                          &merr);
+    int ok =
+        spec_document_move_list_item(&d, model, second, 0, NULL, &mv, &merr);
     check("store.move.ok", ok, merr.message != NULL ? merr.message : "");
-    check("store.move.first", str_eq(spec_document_units(&d, "DEMO/items-1"),
-                                     "u_a"),
+    check("store.move.first",
+          str_eq(spec_document_units(&d, "DEMO/items-1"), "u_a"), "");
+    check("store.move.second", spec_document_units(&d, "DEMO/items-2") == NULL,
           "");
-    check("store.move.second",
-          spec_document_units(&d, "DEMO/items-2") == NULL, "");
     spec_list_item_move_free(&mv);
     spec_list_move_error_free(&merr);
     free(p1);
@@ -239,8 +239,12 @@ static void test_markdown(const SpecModel *model) {
           strstr(md, "## <!--[TTL] codeSpec=\"DemoTitle\" units=\"u_a,u_b\"--> "
                      "<a id=\"TTL\"></a> Document Title\n") != NULL,
           md);
-    check("md.emit.alone",
-          strstr(md, "## <!--[SUM] units=\"u_a\"--> <a id=\"SUM\"></a> Summary\n") != NULL, md);
+    check(
+        "md.emit.alone",
+        strstr(md,
+               "## <!--[SUM] units=\"u_a\"--> <a id=\"SUM\"></a> Summary\n") !=
+            NULL,
+        md);
     free(md);
     spec_document_free(&d);
   }
@@ -287,8 +291,7 @@ static void test_markdown(const SpecModel *model) {
     check("md.parse.codeSpec.skipsEmpty",
           str_eq(som_map_get(&r.staged.code_specs, "DEMO"), "Later"), "");
     check("md.parse.codeSpec.unclosedIsBare",
-          str_eq(som_map_get(&r.staged.code_specs, "DEMO/TTL"), "\"Open"),
-          "");
+          str_eq(som_map_get(&r.staged.code_specs, "DEMO/TTL"), "\"Open"), "");
     check("md.parse.units.unclosedIsBare",
           str_eq(som_map_get(&r.staged.units, "DEMO/SUM"), "\"u_x"), "");
     spec_markdown_result_free(&r);
@@ -356,7 +359,8 @@ static void test_yaml(const SpecModel *model) {
   SomMetaTree *tree = som_build_meta_tree(model, "Demo", &err);
   check("yaml.tree", tree != NULL, err);
   free(err);
-  if (tree == NULL) return;
+  if (tree == NULL)
+    return;
   {
     SpecDocument d;
     spec_document_init(&d);
@@ -406,8 +410,8 @@ static void test_yaml(const SpecModel *model) {
   {
     SpecDocument d;
     spec_document_init(&d);
-    char *item = spec_document_add_list_item_with_section_id(
-        &d, "DEMO/DLV-LST", "units", NULL);
+    char *item = spec_document_add_list_item_with_section_id(&d, "DEMO/DLV-LST",
+                                                             "units", NULL);
     free(item);
     char *yerr = NULL;
     char *yaml = encode_yaml(&d, tree, "1.0", &yerr);
@@ -431,7 +435,8 @@ static void test_yaml(const SpecModel *model) {
   SpecModel *clash = spec_model_from_json_str(clash_json, &err);
   check("yaml.clash.model", clash != NULL, err);
   free(err);
-  if (clash == NULL) return;
+  if (clash == NULL)
+    return;
   SomMetaTree *ct = som_build_meta_tree(clash, "R", &err);
   check("yaml.clash.tree", ct != NULL, err);
   free(err);
@@ -484,7 +489,8 @@ static void test_apply(const SpecModel *model) {
   free(err);
   char *json = snapshot(&d);
   check("apply.units",
-        strstr(json, "\"units\":{\"DEMO/TTL\":\"u_a\",\"OTHER/kept\":\"kept\"}") !=
+        strstr(json,
+               "\"units\":{\"DEMO/TTL\":\"u_a\",\"OTHER/kept\":\"kept\"}") !=
             NULL,
         json);
   free(json);
@@ -628,8 +634,9 @@ static void test_validation(const SpecModel *model) {
     /* Routed: a field of a routed class, a list of a routed element. */
     spec_document_set_units(&d, "DEMO/PRI", "u_a");
     spec_document_set_units(&d, "DEMO/CARD-LST", "u_a");
-#define UNROUTED "|unitsUnrouted|units is set on a section that routes " \
-                 "nothing to CodeSpecs\n"
+#define UNROUTED                                                               \
+  "|unitsUnrouted|units is set on a section that routes "                      \
+  "nothing to CodeSpecs\n"
     expect_findings("phase8.unitsUnrouted", model, &d,
                     "DEMO/DLV-LST-1" UNROUTED "DEMO/META" UNROUTED
                     "DEMO/META/tags" UNROUTED "DEMO/control" UNROUTED);
@@ -652,18 +659,20 @@ static void test_validation(const SpecModel *model) {
       set_form(&d, route, "mapping", "dart-tom");
       free(route);
     }
-#define MALFORMED(p, a) \
-  p "|unitAreaMalformed|mapping area \"" a          \
+#define MALFORMED(p, a)                                                        \
+  p "|unitAreaMalformed|mapping area \"" a                                     \
     "\" is not an area code (CE-\xe2\x80\xa6)\n"
     expect_findings(
         "phase8.register", model, &d,
-        MALFORMED("DEMO/DLV-LST-1/DLR-LST-2", "ce-db")
-            MALFORMED("DEMO/DLV-LST-1/DLR-LST-3", "CE-")
-                MALFORMED("DEMO/DLV-LST-1/DLR-LST-4", "CE-D1")
-        "DEMO/DLV-LST-3|duplicateUnitId|generation unit \"u_a\" is declared "
-        "twice\n"
-        "DEMO/DLV-LST-3|unitBuildsNothing|generation unit \"u_a\" builds "
-        "neither a deploymentTarget nor a component\n");
+        MALFORMED("DEMO/DLV-LST-1/DLR-LST-2",
+                  "ce-db") MALFORMED("DEMO/DLV-LST-1/DLR-LST-3", "CE-")
+            MALFORMED("DEMO/DLV-LST-1/DLR-LST-4",
+                      "CE-D1") "DEMO/DLV-LST-3|duplicateUnitId|generation unit "
+                               "\"u_a\" is declared "
+                               "twice\n"
+                               "DEMO/DLV-LST-3|unitBuildsNothing|generation "
+                               "unit \"u_a\" builds "
+                               "neither a deploymentTarget nor a component\n");
 #undef MALFORMED
     spec_document_free(&d);
   }
@@ -679,9 +688,10 @@ static void test_validation(const SpecModel *model) {
     }
     /* An emitter item with no value at all is absence, not a finding. */
     free(spec_document_add_list_item(&d, "DEMO/DLV-LST-2/DLE-LST"));
-#define UNKNOWN(p, e)                                 \
-  p "|unitEmitterUnknown|emitter \"" e                \
-    "\" is no standard emitter (openapi, jsonschema, icu, asyncapi, markdown)\n"
+#define UNKNOWN(p, e)                                                          \
+  p "|unitEmitterUnknown|emitter \"" e                                         \
+    "\" is no standard emitter (openapi, jsonschema, icu, asyncapi, "          \
+    "markdown)\n"
     expect_findings("phase8.unitEmitterUnknown", model, &d,
                     UNKNOWN("DEMO/DLV-LST-2/DLE-LST-2", "swagger")
                         UNKNOWN("DEMO/DLV-LST-2/DLE-LST-4", "OpenAPI"));
@@ -692,10 +702,9 @@ static void test_validation(const SpecModel *model) {
     SpecDocument d;
     make_register(&d);
     spec_document_set_units(&d, "DEMO/TTL", "u_x");
-    spec_document_set_content(
-        &d, "DEMO/SUM",
-        "> \xe2\xac\x86\xef\xb8\x8f **C-1** a\n\n"
-        "> \xe2\xac\x86\xef\xb8\x8f **C-1** b");
+    spec_document_set_content(&d, "DEMO/SUM",
+                              "> \xe2\xac\x86\xef\xb8\x8f **C-1** a\n\n"
+                              "> \xe2\xac\x86\xef\xb8\x8f **C-1** b");
     SpecValidationErrors errs;
     validate_document(model, &d, &errs);
     check("phase8.order",
@@ -769,10 +778,10 @@ static void test_register(const SpecModel *model) {
                 str_eq(first->mappings[1].area, "CE-TX") &&
                 str_eq(first->mappings[1].mapping, "ts-react"),
             "");
-      check("register.mappingFor",
-            str_eq(spec_generation_unit_mapping_for(first, "CE-TX"),
-                   "ts-react"),
-            "");
+      check(
+          "register.mappingFor",
+          str_eq(spec_generation_unit_mapping_for(first, "CE-TX"), "ts-react"),
+          "");
       check("register.mappingForAbsent",
             spec_generation_unit_mapping_for(last, "CE-TX") == NULL, "");
     }
@@ -812,8 +821,7 @@ static void test_register(const SpecModel *model) {
       const SpecGenerationUnit *first = &units.items[0];
       const SpecGenerationUnit *last = &units.items[1];
       check("register.emitters.first",
-            first->emitters_len == 1 && str_eq(first->emitters[0], "icu"),
-            "");
+            first->emitters_len == 1 && str_eq(first->emitters[0], "icu"), "");
       check("register.emitters.last",
             last->emitters_len == 2 && str_eq(last->emitters[0], "openapi") &&
                 str_eq(last->emitters[1], "asyncapi"),

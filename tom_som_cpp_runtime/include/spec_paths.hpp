@@ -1,5 +1,5 @@
-/* spec_paths — the section-path grammar shared by the in-memory document and the
- * meta-model traversal, an idiomatic-C++ port of the C `spec_paths` module.
+/* spec_paths — the section-path grammar shared by the in-memory document and
+ * the meta-model traversal, an idiomatic-C++ port of the C `spec_paths` module.
  */
 #ifndef SPEC_PATHS_HPP
 #define SPEC_PATHS_HPP
@@ -33,6 +33,6 @@ std::string specListItemPath(const std::string& listPath, long long seq);
 bool specSplitListItemSegment(const std::string& segment, std::string* base,
                               long long* seq);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_PATHS_HPP
+#endif // SPEC_PATHS_HPP

@@ -46,7 +46,8 @@ static long long order_of(const SpecField *field) {
                                         : SPEC_SERIALIZATION_UNORDERED_FALLBACK;
 }
 
-/* Returns the field of `cls` whose section segment equals `segment`, or NULL. */
+/* Returns the field of `cls` whose section segment equals `segment`, or NULL.
+ */
 static const SpecField *match_field(const SpecClass *cls, const char *segment) {
   for (size_t i = 0; i < cls->fields_len; i++) {
     if (strcmp(spec_reflection_field_segment(&cls->fields[i]), segment) == 0) {
@@ -126,8 +127,8 @@ static void order_key(const SpecSerializationOrder *o, const char *path,
 /* Reproduces the Rust `compare_order_keys` total order: element-wise on the
  * shared prefix, then by length, then ties break on the path string. */
 long long *spec_serialization_order_order_key(const SpecSerializationOrder *o,
-                                                const char *path,
-                                                size_t *out_len) {
+                                              const char *path,
+                                              size_t *out_len) {
   I64Vec key;
   order_key(o, path, &key);
   *out_len = key.len;

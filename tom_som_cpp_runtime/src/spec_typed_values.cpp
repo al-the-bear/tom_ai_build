@@ -55,29 +55,29 @@ bool SomValue::operator==(const SomValue& other) const {
     return false;
   }
   switch (kind_) {
-    case Kind::Null:
-      return true;
-    case Kind::Bool:
-      return boolean_ == other.boolean_;
-    case Kind::Str:
-      return str_ == other.str_;
-    default:
-      return false;  // Int / Double handled above
+  case Kind::Null:
+    return true;
+  case Kind::Bool:
+    return boolean_ == other.boolean_;
+  case Kind::Str:
+    return str_ == other.str_;
+  default:
+    return false; // Int / Double handled above
   }
 }
 
 std::string SomValue::debug() const {
   switch (kind_) {
-    case Kind::Null:
-      return "null";
-    case Kind::Int:
-      return formatI64(integer_);
-    case Kind::Double:
-      return somFormatDouble(real_);
-    case Kind::Bool:
-      return boolean_ ? "true" : "false";
-    case Kind::Str:
-      return "\"" + str_ + "\"";
+  case Kind::Null:
+    return "null";
+  case Kind::Int:
+    return formatI64(integer_);
+  case Kind::Double:
+    return somFormatDouble(real_);
+  case Kind::Bool:
+    return boolean_ ? "true" : "false";
+  case Kind::Str:
+    return "\"" + str_ + "\"";
   }
   return "null";
 }
@@ -89,7 +89,8 @@ std::string SomValue::debug() const {
  * with its surrounding whitespace trimmed; an int is `^[+-]?[0-9]+$`, a double
  * `^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$`. Everything
  * else — NaN, Infinity, hexadecimal, digit separators, the platform extensions
- * std::strtod would let through — is refused, because a spec value is finite. */
+ * std::strtod would let through — is refused, because a spec value is finite.
+ */
 
 namespace {
 
@@ -149,7 +150,7 @@ bool isFloatText(const std::string& s) {
   return i == n;
 }
 
-}  // namespace
+} // namespace
 
 /* ---- typed values under review ------------------------------------------ */
 
@@ -318,8 +319,9 @@ std::string somFormatBool(const std::optional<bool>& value) {
 
 /* ---- enum names --------------------------------------------------------- */
 
-std::optional<std::string> somParseEnumName(
-    const std::string& stored, const std::vector<std::string>& values) {
+std::optional<std::string>
+somParseEnumName(const std::string& stored,
+                 const std::vector<std::string>& values) {
   const std::string raw = somTypedReading(stored);
   if (raw.empty()) {
     return std::nullopt;
@@ -380,4 +382,4 @@ bool somTypedTextReadable(const std::string& typeName,
   return true;
 }
 
-}  // namespace som
+} // namespace som

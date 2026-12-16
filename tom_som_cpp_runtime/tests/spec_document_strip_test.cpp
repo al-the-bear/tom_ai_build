@@ -27,7 +27,8 @@ int g_failures = 0;
 
 void check(const std::string& name, bool cond, const std::string& detail = "") {
   ++g_checks;
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   std::fprintf(stderr, "FAIL %s%s%s\n", name.c_str(),
                detail.empty() ? "" : ": ", detail.c_str());
@@ -42,14 +43,17 @@ std::unique_ptr<som::SpecModel> deepModel() {
       "\"classes\":{";
   for (int n = 1; n <= 9; n++) {
     const std::string k = std::to_string(n);
-    if (n > 1) b += ",";
-    b += "\"L" + k + "\":{\"name\":\"L" + k + "\",\"sectionId\":\"L" + k + "\",";
+    if (n > 1)
+      b += ",";
+    b +=
+        "\"L" + k + "\":{\"name\":\"L" + k + "\",\"sectionId\":\"L" + k + "\",";
     if (n == 1) {
       b += "\"annotations\":[{\"name\":\"Document\",\"arguments\":"
            "{\"title\":\"Deep\"}},{\"name\":\"SectionId\","
            "\"arguments\":{\"id\":\"L1\"}}],";
     }
-    b += "\"fields\":[{\"name\":\"text\",\"kind\":\"content\",\"sectionId\":\"T" +
+    b += "\"fields\":[{\"name\":\"text\",\"kind\":\"content\",\"sectionId\":"
+         "\"T" +
          k + "\",\"contentType\":\"text\"}";
     if (n < 9) {
       const std::string m = std::to_string(n + 1);
@@ -72,10 +76,12 @@ std::unique_ptr<som::SpecModel> deepModel() {
 std::string pathTo(int n, bool text) {
   std::string p;
   for (int k = 1; k <= n; k++) {
-    if (k > 1) p += "/";
+    if (k > 1)
+      p += "/";
     p += "L" + std::to_string(k);
   }
-  if (text) p += "/T" + std::to_string(n);
+  if (text)
+    p += "/T" + std::to_string(n);
   return p;
 }
 
@@ -86,9 +92,10 @@ som::SpecDocument deepDocument() {
                  "Text " + std::to_string(n) + " [an aside]{.aside}.");
   }
   d.setHeadline(pathTo(7, false), "Seven & <more>\nsecond line");
-  d.setContent(pathTo(8, true),
-               "Before.\n\n<div class=\"heading9\" style=\"x\">Not a heading</div>"
-               "\n\n\\<div class=\"heading7\" style=\"x\">Escaped once</div>");
+  d.setContent(
+      pathTo(8, true),
+      "Before.\n\n<div class=\"heading9\" style=\"x\">Not a heading</div>"
+      "\n\n\\<div class=\"heading7\" style=\"x\">Escaped once</div>");
   return d;
 }
 
@@ -101,9 +108,10 @@ std::vector<std::string> linesOf(const std::string& md) {
   std::size_t pos = 0;
   for (;;) {
     const std::size_t nl = md.find('\n', pos);
-    out.push_back(md.substr(pos, nl == std::string::npos ? std::string::npos
-                                                         : nl - pos));
-    if (nl == std::string::npos) break;
+    out.push_back(
+        md.substr(pos, nl == std::string::npos ? std::string::npos : nl - pos));
+    if (nl == std::string::npos)
+      break;
     pos = nl + 1;
   }
   return out;
@@ -111,15 +119,18 @@ std::vector<std::string> linesOf(const std::string& md) {
 
 bool hasLine(const std::string& md, const std::string& line) {
   for (const std::string& l : linesOf(md)) {
-    if (l == line) return true;
+    if (l == line)
+      return true;
   }
   return false;
 }
 
 /* Whether `md` reads back as `want` without a rejection. */
 void checkReadsBack(const std::string& name, const std::string& md,
-                    const som::SpecModel& model, const som::SpecDocument& want) {
-  const som::SpecMarkdownImport back = som::SpecDocument::fromMarkdown(md, model);
+                    const som::SpecModel& model,
+                    const som::SpecDocument& want) {
+  const som::SpecMarkdownImport back =
+      som::SpecDocument::fromMarkdown(md, model);
   check(name + ": no rejections", back.result.rejections.empty());
   const std::string g = docJson(back.document);
   check(name + ": reads back", g == docJson(want), g);
@@ -133,15 +144,17 @@ void testHeadingDivs(const som::SpecModel& model, const som::SpecRoot& root) {
       som::markdownExportRootWithOptions(model, doc, root, mo);
   bool deepHash = false;
   for (const std::string& l : linesOf(r.markdown)) {
-    if (l.compare(0, 7, "#######") == 0) deepHash = true;
+    if (l.compare(0, 7, "#######") == 0)
+      deepHash = true;
   }
   check("divs: no # heading deeper than 6", !deepHash);
-  check("divs: level 7 with the title escaped",
-        hasLine(r.markdown,
-                "<div class=\"heading7\" style=\"margin:1em 0 0.5em;padding-left:"
-                "0.75em;font-weight:bold\"><!--[L7]--> <a id=\"L7\"></a> "
-                "Seven &amp; &lt;more&gt;<br>second line</div>"),
-        r.markdown);
+  check(
+      "divs: level 7 with the title escaped",
+      hasLine(r.markdown,
+              "<div class=\"heading7\" style=\"margin:1em 0 0.5em;padding-left:"
+              "0.75em;font-weight:bold\"><!--[L7]--> <a id=\"L7\"></a> "
+              "Seven &amp; &lt;more&gt;<br>second line</div>"),
+      r.markdown);
   check("divs: level 10 indent",
         r.markdown.find("<div class=\"heading10\" style=\"margin:1em 0 0.5em;"
                         "padding-left:3em;") != std::string::npos);
@@ -154,10 +167,12 @@ void testHeadingDivs(const som::SpecModel& model, const som::SpecRoot& root) {
   // Every heading is in the map, the div ones included.
   int headings = 0, mapped = 0, line = 1;
   for (const std::string& l : linesOf(r.markdown)) {
-    if ((l.compare(0, 1, "#") == 0 || l.compare(0, 19, "<div class=\"heading") == 0) &&
+    if ((l.compare(0, 1, "#") == 0 ||
+         l.compare(0, 19, "<div class=\"heading") == 0) &&
         l.find("<!--[") != std::string::npos) {
       headings++;
-      if (r.headingPaths.count(line) != 0) mapped++;
+      if (r.headingPaths.count(line) != 0)
+        mapped++;
     }
     line++;
   }
@@ -172,7 +187,8 @@ void testHeadingDivs(const som::SpecModel& model, const som::SpecRoot& root) {
         plain.find("####### <!--[L7]-->") != std::string::npos &&
             plain.find("\n<div class=\"heading7\"") == std::string::npos);
   check("no divs: the value line is still escaped",
-        hasLine(plain, "\\<div class=\"heading9\" style=\"x\">Not a heading</div>"));
+        hasLine(plain,
+                "\\<div class=\"heading9\" style=\"x\">Not a heading</div>"));
   checkReadsBack("no divs", plain, model, doc);
 
   const char* want[6] = {"0.75", "1.5", "2.25", "3", "3.75", "4.5"};
@@ -202,7 +218,8 @@ void testReadable(const som::SpecModel& model) {
   som::SpecDocument doc = deepDocument();
   som::SpecStripResult r = som::SpecDocumentStrip::strip(doc, o, extra);
   std::string findings;
-  for (const auto& f : r.findings) findings += f.toString() + "; ";
+  for (const auto& f : r.findings)
+    findings += f.toString() + "; ";
   check("readable: no findings", r.ok(), findings);
   check("readable: the header",
         r.readableHeader ==
@@ -212,8 +229,10 @@ void testReadable(const som::SpecModel& model) {
   const std::string readable = r.readable.value_or("");
   const std::size_t nl = readable.find('\n');
   check("readable: the header follows the docspec line",
-        readable.compare(0, 14, "<!-- docspec: ") == 0 && nl != std::string::npos &&
-            readable.compare(nl + 1, r.readableHeader.size(), r.readableHeader) == 0,
+        readable.compare(0, 14, "<!-- docspec: ") == 0 &&
+            nl != std::string::npos &&
+            readable.compare(nl + 1, r.readableHeader.size(),
+                             r.readableHeader) == 0,
         readable);
   check("readable: divs and no aside",
         readable.find("<div class=\"heading8\"") != std::string::npos &&
@@ -222,7 +241,8 @@ void testReadable(const som::SpecModel& model) {
   check("readable: the parse reads the header",
         parsed.readableHeader.has_value() &&
             *parsed.readableHeader == r.readableHeader);
-  const auto h = som::SpecReadableHeader::parse(parsed.readableHeader.value_or(""));
+  const auto h =
+      som::SpecReadableHeader::parse(parsed.readableHeader.value_or(""));
   check("readable: the header parses", h.has_value());
   if (h.has_value()) {
     const std::string again = som::SpecReadableHeader::format(
@@ -231,7 +251,8 @@ void testReadable(const som::SpecModel& model) {
           again);
     check("readable: the header's switches and source",
           h->options.drop == std::set<std::string>{"aside"} &&
-              h->options.headingDivs && h->source.has_value() && h->source->dirty);
+              h->options.headingDivs && h->source.has_value() &&
+              h->source->dirty);
   }
   checkReadsBack("readable", readable, model, r.document);
 
@@ -244,21 +265,22 @@ void testReadable(const som::SpecModel& model) {
   check("appendix: eight entries", r.appendix.size() == 8,
         std::to_string(r.appendix.size()));
   for (std::size_t i = 0; i < r.appendix.size(); i++) {
-    const int n = (int)i + 1 + (i >= 7 ? 1 : 0);  // T8 holds no aside
+    const int n = (int)i + 1 + (i >= 7 ? 1 : 0); // T8 holds no aside
     const std::string p = pathTo(n, true);
     check("appendix: numbered in order, one value each",
-          r.appendix[i].number == (long long)i + 1 && r.appendix[i].value.has_value() &&
-              r.appendix[i].value->path == p,
+          r.appendix[i].number == (long long)i + 1 &&
+              r.appendix[i].value.has_value() && r.appendix[i].value->path == p,
           p);
   }
   const std::string text = r.readable.value_or("");
-  const std::string marker = std::string(som::kSpecMarkdownAppendixMarker) + "\n";
+  const std::string marker =
+      std::string(som::kSpecMarkdownAppendixMarker) + "\n";
   const std::size_t at = text.find(marker);
   check("appendix: after the marker", at != std::string::npos);
   if (at != std::string::npos) {
     const std::string notes = text.substr(at + marker.size());
-    check("appendix: the Notes heading", notes.compare(0, 10, "\n## Notes\n") == 0,
-          notes);
+    check("appendix: the Notes heading",
+          notes.compare(0, 10, "\n## Notes\n") == 0, notes);
     int sections = 0;
     for (std::size_t q = notes.find("### Text\n"); q != std::string::npos;
          q = notes.find("### Text\n", q + 1)) {
@@ -277,7 +299,8 @@ void testReadable(const som::SpecModel& model) {
   const som::DocSpecsDocument dd = som::docspecsParseDocument(text);
   bool notesSection = false;
   for (const som::DocSpecsSection* s : dd.allSections()) {
-    if (s->title == "Notes") notesSection = true;
+    if (s->title == "Notes")
+      notesSection = true;
   }
   check("appendix: the validator does not read it", !notesSection);
 
@@ -285,9 +308,9 @@ void testReadable(const som::SpecModel& model) {
   doc.setContent(pathTo(2, true), "::: {.aside}\nopen");
   r = som::SpecDocumentStrip::strip(doc, o, extra);
   check("refused: not ok", !r.ok());
-  check("refused: one notation finding",
-        r.findings.size() == 1 && r.findings[0].kind == "notation" &&
-            r.findings[0].ref.has_value());
+  check("refused: one notation finding", r.findings.size() == 1 &&
+                                             r.findings[0].kind == "notation" &&
+                                             r.findings[0].ref.has_value());
   check("refused: the value is kept",
         r.document.content(pathTo(2, true)) == "::: {.aside}\nopen");
 
@@ -300,14 +323,16 @@ void testReadable(const som::SpecModel& model) {
         r.document.content(pathTo(1, true)));
   const std::vector<std::string> report = r.report();
   check("no model: the report",
-        report.size() == 1 && report[0] == "aside: 8 dropped, 0 unmarked, 0 moved",
+        report.size() == 1 &&
+            report[0] == "aside: 8 dropped, 0 unmarked, 0 moved",
         report.empty() ? "none" : report[0]);
 }
 
 void testStripped() {
   som::SpecDocument doc;
-  doc.setContent("L1/T1",
-                 "Keep {++this++}.\n\n> \xe2\xac\x86\xef\xb8\x8f **C-1** (Al): ok");
+  doc.setContent(
+      "L1/T1",
+      "Keep {++this++}.\n\n> \xe2\xac\x86\xef\xb8\x8f **C-1** (Al): ok");
   doc.setHeadline("L1/L2", "Two {--old--}");
   const som::SpecDocument s = som::SpecReviewAnnotations(doc).stripped();
   check("stripped(): content", s.content("L1/T1") == "Keep this.",
@@ -316,7 +341,7 @@ void testStripped() {
         s.headline("L1/L2"));
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   const auto model = deepModel();

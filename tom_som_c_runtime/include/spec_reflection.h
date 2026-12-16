@@ -1,14 +1,14 @@
-/* spec_reflection — generic, value-free traversal of a SpecModel class graph (the
- * "reflection" surface), a faithful port of the Rust `spec_reflection.rs`.
+/* spec_reflection — generic, value-free traversal of a SpecModel class graph
+ * (the "reflection" surface), a faithful port of the Rust `spec_reflection.rs`.
  *
  * It answers two kinds of question about a model: enumeration (what roots,
  * classes, fields and annotations exist) and resolution (which model node a
  * concrete document path addresses). It holds no document values.
  *
- * Ownership: unlike the Rust port (which clones the matched root/field/class into
- * the resolution), the C `SpecResolution` holds *borrowed* pointers into the
- * model — the model must outlive any resolution derived from it. Only `path` is
- * owned; free it with `spec_resolution_free`.
+ * Ownership: unlike the Rust port (which clones the matched root/field/class
+ * into the resolution), the C `SpecResolution` holds *borrowed* pointers into
+ * the model — the model must outlive any resolution derived from it. Only
+ * `path` is owned; free it with `spec_resolution_free`.
  */
 #ifndef SPEC_REFLECTION_H
 #define SPEC_REFLECTION_H
@@ -97,12 +97,13 @@ const SpecRoot *spec_reflection_root_for_segment(const SpecReflection *r,
  * complex list fields through their `element_type` — including `type_name`
  * itself.
  *
- * This is the model's notion of **document scope**. A document rooted at a given
+ * This is the model's notion of **document scope**. A document rooted at a
+ * given
  * `@Document` class can only ever hold sections of the classes that root
  * reaches, so a class outside the set is not merely *unpopulated* in such a
- * document — it is absent from it by construction. Any consumer that has to tell
- * "the author did not write this" from "this document could not hold it in the
- * first place" needs exactly this set.
+ * document — it is absent from it by construction. Any consumer that has to
+ * tell "the author did not write this" from "this document could not hold it in
+ * the first place" needs exactly this set.
  *
  * A name that resolves to no class contributes nothing and is not itself
  * included: an unresolved reference is not evidence of a reachable class.

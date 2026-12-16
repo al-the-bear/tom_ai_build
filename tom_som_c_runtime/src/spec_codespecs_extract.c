@@ -29,36 +29,36 @@ static void yaml_string(SomBuf *b, const char *value) {
   som_buf_putc(b, '"');
   for (const unsigned char *p = (const unsigned char *)value; *p != '\0'; p++) {
     switch (*p) {
-      case 0x22:
-        som_buf_puts(b, "\\\"");
-        break;
-      case 0x5C:
-        som_buf_puts(b, "\\\\");
-        break;
-      case 0x08:
-        som_buf_puts(b, "\\b");
-        break;
-      case 0x0C:
-        som_buf_puts(b, "\\f");
-        break;
-      case 0x0A:
-        som_buf_puts(b, "\\n");
-        break;
-      case 0x0D:
-        som_buf_puts(b, "\\r");
-        break;
-      case 0x09:
-        som_buf_puts(b, "\\t");
-        break;
-      default:
-        if (*p < 0x20) {
-          char esc[8];
-          snprintf(esc, sizeof(esc), "\\u%04x", (unsigned int)*p);
-          som_buf_puts(b, esc);
-        } else {
-          som_buf_putc(b, (char)*p);
-        }
-        break;
+    case 0x22:
+      som_buf_puts(b, "\\\"");
+      break;
+    case 0x5C:
+      som_buf_puts(b, "\\\\");
+      break;
+    case 0x08:
+      som_buf_puts(b, "\\b");
+      break;
+    case 0x0C:
+      som_buf_puts(b, "\\f");
+      break;
+    case 0x0A:
+      som_buf_puts(b, "\\n");
+      break;
+    case 0x0D:
+      som_buf_puts(b, "\\r");
+      break;
+    case 0x09:
+      som_buf_puts(b, "\\t");
+      break;
+    default:
+      if (*p < 0x20) {
+        char esc[8];
+        snprintf(esc, sizeof(esc), "\\u%04x", (unsigned int)*p);
+        som_buf_puts(b, esc);
+      } else {
+        som_buf_putc(b, (char)*p);
+      }
+      break;
     }
   }
   som_buf_putc(b, '"');
@@ -95,9 +95,10 @@ static void yaml_int_list(SomBuf *b, const long long *values, size_t len) {
   som_buf_putc(b, ']');
 }
 
-/* A markdown table cell: newlines folded to a space (a cell cannot hold one) and
- * `|` escaped. Applied only to catalogue prose, never to a stored value — values
- * go into fenced blocks, where they stay verbatim. */
+/* A markdown table cell: newlines folded to a space (a cell cannot hold one)
+ * and
+ * `|` escaped. Applied only to catalogue prose, never to a stored value —
+ * values go into fenced blocks, where they stay verbatim. */
 static void md_cell(SomBuf *b, const char *value) {
   for (const char *p = value; *p != '\0'; p++) {
     if (*p == '\n') {
@@ -167,16 +168,16 @@ static char *dup_opt(const char *s) { return s == NULL ? NULL : som_strdup(s); }
 
 const char *spec_codespecs_verdict_name(CodeSpecsRoutingVerdict v) {
   switch (v) {
-    case CODESPECS_VERDICT_FEEDS_CODE:
-      return "feedsCode";
-    case CODESPECS_VERDICT_FEEDS_PROCESS:
-      return "feedsProcess";
-    case CODESPECS_VERDICT_FEEDS_NOTHING:
-      return "feedsNothing";
-    case CODESPECS_VERDICT_DOCUMENT_ROOT:
-      return "documentRoot";
-    case CODESPECS_VERDICT_UNROUTED:
-      return "unrouted";
+  case CODESPECS_VERDICT_FEEDS_CODE:
+    return "feedsCode";
+  case CODESPECS_VERDICT_FEEDS_PROCESS:
+    return "feedsProcess";
+  case CODESPECS_VERDICT_FEEDS_NOTHING:
+    return "feedsNothing";
+  case CODESPECS_VERDICT_DOCUMENT_ROOT:
+    return "documentRoot";
+  case CODESPECS_VERDICT_UNROUTED:
+    return "unrouted";
   }
   return "";
 }
@@ -246,8 +247,8 @@ static void routing_list_push(CodeSpecsRoutingList *l,
                               const CodeSpecsRouting *r) {
   if (l->len == l->cap) {
     l->cap = l->cap ? l->cap * 2 : 8;
-    l->items =
-        (CodeSpecsRouting *)realloc(l->items, l->cap * sizeof(CodeSpecsRouting));
+    l->items = (CodeSpecsRouting *)realloc(l->items,
+                                           l->cap * sizeof(CodeSpecsRouting));
   }
   l->items[l->len++] = routing_copy(r);
 }
@@ -354,7 +355,8 @@ static void extract_push_entry(CodeSpecsExtract *x,
 
 /* ---- the area catalogue -------------------------------------------------- */
 
-/* Fills `*out` with the string elements of `parent[key]` (empty when absent). */
+/* Fills `*out` with the string elements of `parent[key]` (empty when absent).
+ */
 static void json_strlist(const SomJson *parent, const char *key,
                          SomStrList *out) {
   som_strlist_init(out);
@@ -448,30 +450,30 @@ static void describe_value(SomBuf *b, const SomJson *v) {
     return;
   }
   switch (v->type) {
-    case SOM_JSON_BOOL:
-      som_buf_puts(b, "bool ");
-      yaml_string(b, v->as.boolean ? "true" : "false");
-      break;
-    case SOM_JSON_INT:
-      snprintf(num, sizeof(num), "%lld", v->as.integer);
-      som_buf_puts(b, "int ");
-      yaml_string(b, num);
-      break;
-    case SOM_JSON_FLOAT:
-      snprintf(num, sizeof(num), "%g", v->as.real);
-      som_buf_puts(b, "double ");
-      yaml_string(b, num);
-      break;
-    case SOM_JSON_STR:
-      som_buf_puts(b, "String ");
-      yaml_string(b, v->as.str);
-      break;
-    case SOM_JSON_ARRAY:
-      som_buf_puts(b, "List");
-      break;
-    default:
-      som_buf_puts(b, "Map");
-      break;
+  case SOM_JSON_BOOL:
+    som_buf_puts(b, "bool ");
+    yaml_string(b, v->as.boolean ? "true" : "false");
+    break;
+  case SOM_JSON_INT:
+    snprintf(num, sizeof(num), "%lld", v->as.integer);
+    som_buf_puts(b, "int ");
+    yaml_string(b, num);
+    break;
+  case SOM_JSON_FLOAT:
+    snprintf(num, sizeof(num), "%g", v->as.real);
+    som_buf_puts(b, "double ");
+    yaml_string(b, num);
+    break;
+  case SOM_JSON_STR:
+    som_buf_puts(b, "String ");
+    yaml_string(b, v->as.str);
+    break;
+  case SOM_JSON_ARRAY:
+    som_buf_puts(b, "List");
+    break;
+  default:
+    som_buf_puts(b, "Map");
+    break;
   }
 }
 
@@ -518,8 +520,8 @@ static int required_int(const SomJson *j, const char *key, const char *label,
 
 /* Checks that `j[key]` is a non-empty string. Returns 1, or 0 with `*err`
  * naming the row by `label`. The Dart `_requiredString`. */
-static int required_string(const SomJson *j, const char *key,
-                           const char *label, char **err) {
+static int required_string(const SomJson *j, const char *key, const char *label,
+                           char **err) {
   const SomJson *v = som_json_get(j, key);
   const char *s = som_json_as_str(v);
   if (s != NULL && s[0] != '\0') {
@@ -689,7 +691,8 @@ int spec_codespecs_area_catalog_from_json(const SomJson *v,
   if (n > 0) {
     out->slices = (CodeSpecsSlice *)calloc(n, sizeof(CodeSpecsSlice));
     for (size_t i = 0; i < n; i++) {
-      if (!slice_from_json(som_json_array_at(slices, i), &out->slices[i], err)) {
+      if (!slice_from_json(som_json_array_at(slices, i), &out->slices[i],
+                           err)) {
         /* Rows before `i` are complete; row `i` allocated nothing. */
         out->slices_len = i;
         spec_codespecs_area_catalog_free(out);
@@ -861,7 +864,8 @@ spec_codespecs_catalog_active_area_at(const CodeSpecsAreaCatalog *c, size_t i) {
 }
 
 const CodeSpecsArea *
-spec_codespecs_catalog_by_code(const CodeSpecsAreaCatalog *c, const char *code) {
+spec_codespecs_catalog_by_code(const CodeSpecsAreaCatalog *c,
+                               const char *code) {
   if (code == NULL) {
     return NULL;
   }
@@ -875,7 +879,7 @@ spec_codespecs_catalog_by_code(const CodeSpecsAreaCatalog *c, const char *code) 
 
 const CodeSpecsArea *
 spec_codespecs_catalog_by_part(const CodeSpecsAreaCatalog *c,
-                              const char *value) {
+                               const char *value) {
   if (value == NULL) {
     return NULL;
   }
@@ -1269,8 +1273,8 @@ static void extract_list_push(CodeSpecsExtractList *l,
                               const CodeSpecsExtract *x) {
   if (l->len == l->cap) {
     l->cap = l->cap ? l->cap * 2 : 8;
-    l->items =
-        (CodeSpecsExtract *)realloc(l->items, l->cap * sizeof(CodeSpecsExtract));
+    l->items = (CodeSpecsExtract *)realloc(l->items,
+                                           l->cap * sizeof(CodeSpecsExtract));
   }
   l->items[l->len++] = *x;
 }
@@ -1389,9 +1393,8 @@ static const SpecRoot *resolve_root(const SpecModel *model,
       som_buf_puts(&b, root_type);
       som_buf_puts(&b, "\" holds no value in this document, but ");
       som_buf_puts(&b, pop);
-      som_buf_puts(&b,
-                   " does — every extract would come out empty "
-                   "(codespecs_prompt.md §5)");
+      som_buf_puts(&b, " does — every extract would come out empty "
+                       "(codespecs_prompt.md §5)");
       free(pop);
       result = fail_root(err, som_buf_take(&b),
                          spec_reflection_root_segment(named), named->type);
@@ -1407,9 +1410,8 @@ static const SpecRoot *resolve_root(const SpecModel *model,
     } else {
       char *names = som_strlist_join(&all_types, ", ");
       som_buf_init(&b);
-      som_buf_puts(&b,
-                   "document has no populated root to extract from; pass "
-                   "rootType to choose one (have: ");
+      som_buf_puts(&b, "document has no populated root to extract from; pass "
+                       "rootType to choose one (have: ");
       som_buf_puts(&b, names);
       som_buf_putc(&b, ')');
       free(names);
@@ -1455,19 +1457,16 @@ static const SpecRoot *refuse_projection(const SpecModel *model,
                "\" is a generation projection (@CodeSpecsProjection), not a "
                "specification document — extract from the specification "
                "document it projects (codespecs_mapping.md §8.4)");
-  const SpecRoot *result = fail_root(err, som_buf_take(&b),
-                                     spec_reflection_root_segment(root),
-                                     root->type);
+  const SpecRoot *result = fail_root(
+      err, som_buf_take(&b), spec_reflection_root_segment(root), root->type);
   som_buf_free(&b);
   return result;
 }
 
-CodeSpecsExtractor
-spec_codespecs_extractor_make(const SpecModel *model,
-                              const SpecDocument *document,
-                              const CodeSpecsAreaCatalog *catalog,
-                              const char *root_type,
-                              CodeSpecsExtractError *err) {
+CodeSpecsExtractor spec_codespecs_extractor_make(
+    const SpecModel *model, const SpecDocument *document,
+    const CodeSpecsAreaCatalog *catalog, const char *root_type,
+    CodeSpecsExtractError *err) {
   if (err != NULL) {
     spec_codespecs_extract_error_init(err);
   }
@@ -1594,11 +1593,11 @@ static void split_units(const char *units, SomStrList *out) {
   }
 }
 
-/* Appends one entry **per area the routing names** — never deduplicated, because
- * each area's prompt must be self-sufficient (§1.1.1). `units` is the nearest
- * stored generation units (SOM §11.2) at the entry's path or above, NULL when
- * none; then an entry goes to the area's default units of the document's
- * register (`spec_default_units`). */
+/* Appends one entry **per area the routing names** — never deduplicated,
+ * because each area's prompt must be self-sufficient (§1.1.1). `units` is the
+ * nearest stored generation units (SOM §11.2) at the entry's path or above,
+ * NULL when none; then an entry goes to the area's default units of the
+ * document's register (`spec_default_units`). */
 static void emit_value(const CodeSpecsExtractor *e, EntryBuf *entries,
                        const CodeSpecsRouting *routing, const SpecClass *cls,
                        const SpecField *field, const char *path,
@@ -1652,10 +1651,10 @@ static void fail_unrouted(CodeSpecsExtractError *err, const char *path,
     return;
   }
   err->failed = 1;
-  err->message = som_strdup(
-      "section carries none of the three routing verdicts "
-      "(@CodeSpecKind / @FollowUpKind / @NoArtifact) — "
-      "tom_specs_model_rules.md §10.2 ROUTE-TOTAL");
+  err->message =
+      som_strdup("section carries none of the three routing verdicts "
+                 "(@CodeSpecKind / @FollowUpKind / @NoArtifact) — "
+                 "tom_specs_model_rules.md §10.2 ROUTE-TOTAL");
   err->path = som_strdup(path);
   err->class_name = som_strdup(cls->name);
 }
@@ -1665,8 +1664,7 @@ static void fail_unrouted(CodeSpecsExtractError *err, const char *path,
 static int walk(const CodeSpecsExtractor *e, const char *path,
                 const SpecClass *cls, const SomStrList *ancestor_types,
                 CodeSpecsRoutingList *routings, EntryBuf *entries, int strict,
-                CodeSpecsExtractError *err,
-                const char *enclosing_instance_id,
+                CodeSpecsExtractError *err, const char *enclosing_instance_id,
                 const char *enclosing_units) {
   if (cls == NULL) {
     return 1;
@@ -1745,7 +1743,8 @@ static int walk(const CodeSpecsExtractor *e, const char *path,
                    spec_document_form_field(e->document, field_path, name));
       }
     } else if (strcmp(field->kind, SPEC_FIELD_KIND_LIST) == 0) {
-      const SomStrList *items = spec_document_list_items(e->document, field_path);
+      const SomStrList *items =
+          spec_document_list_items(e->document, field_path);
       size_t item_count = items == NULL ? 0 : items->len;
       for (size_t k = 0; ok && k < item_count; k++) {
         /* The item paths are re-read each step because nothing here mutates the

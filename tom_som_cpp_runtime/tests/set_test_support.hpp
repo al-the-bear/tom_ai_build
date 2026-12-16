@@ -23,12 +23,14 @@ namespace settest {
 inline int g_checks = 0;
 inline int g_failures = 0;
 
-inline void check(const std::string& name, bool cond, const std::string& detail = "") {
+inline void check(const std::string& name, bool cond,
+                  const std::string& detail = "") {
   ++g_checks;
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
-  std::fprintf(stderr, "FAIL %s%s%s\n", name.c_str(), detail.empty() ? "" : ": ",
-               detail.c_str());
+  std::fprintf(stderr, "FAIL %s%s%s\n", name.c_str(),
+               detail.empty() ? "" : ": ", detail.c_str());
 }
 
 /* Runs `fn` and checks that it throws `E`; returns the exception (or unset). */
@@ -51,7 +53,8 @@ inline int reportDone(const char* test) {
   if (g_failures == 0) {
     std::printf("%s: all %d checks passed\n", test, g_checks);
   } else {
-    std::fprintf(stderr, "%s: %d of %d checks failed\n", test, g_failures, g_checks);
+    std::fprintf(stderr, "%s: %d of %d checks failed\n", test, g_failures,
+                 g_checks);
   }
   return g_failures == 0 ? 0 : 1;
 }
@@ -70,7 +73,8 @@ inline std::string readFile(const std::string& path) {
 /* A corpus table. */
 inline som::JsonPtr table(const std::string& name) {
   std::string err;
-  som::JsonPtr v = som::jsonParse(readFile("../tom_som_conformance/corpus/" + name), &err);
+  som::JsonPtr v =
+      som::jsonParse(readFile("../tom_som_conformance/corpus/" + name), &err);
   if (v == nullptr) {
     std::fprintf(stderr, "fatal: parse %s: %s\n", name.c_str(), err.c_str());
     std::exit(2);
@@ -81,7 +85,8 @@ inline som::JsonPtr table(const std::string& name) {
 /* The fixture model a table names (`links.meta.json` by default). */
 inline std::unique_ptr<som::SpecModel> tableModel(const som::JsonRef& t) {
   std::string name = som::jsonStrOr(t, "model");
-  if (name.empty()) name = "links.meta.json";
+  if (name.empty())
+    name = "links.meta.json";
   return som::SpecModel::fromJson(table(name));
 }
 
@@ -91,9 +96,11 @@ inline som::JsonRef caseNamed(const som::JsonRef& t, const std::string& group,
   const som::JsonRef cases = som::jsonGet(t, group);
   for (std::size_t i = 0; i < som::jsonArrayLen(cases); i++) {
     const som::JsonRef c = som::jsonArrayAt(cases, i);
-    if (som::jsonStrOr(c, "name").rfind(prefix, 0) == 0) return c;
+    if (som::jsonStrOr(c, "name").rfind(prefix, 0) == 0)
+      return c;
   }
-  std::fprintf(stderr, "fatal: no %s case \"%s\"\n", group.c_str(), prefix.c_str());
+  std::fprintf(stderr, "fatal: no %s case \"%s\"\n", group.c_str(),
+               prefix.c_str());
   std::exit(2);
 }
 
@@ -111,13 +118,15 @@ inline std::vector<som::SpecNamedDocument> documents(const som::JsonRef& c) {
   for (std::size_t i = 0; i < som::jsonArrayLen(entries); i++) {
     const som::JsonRef pair = som::jsonArrayAt(entries, i);
     const std::string* name = som::jsonAsStr(som::jsonArrayAt(pair, 0));
-    out.emplace_back(name != nullptr ? *name : "", stateDocument(som::jsonArrayAt(pair, 1)));
+    out.emplace_back(name != nullptr ? *name : "",
+                     stateDocument(som::jsonArrayAt(pair, 1)));
   }
   return out;
 }
 
 /* The set of a case's documents. */
-inline som::SpecDocumentSet caseSet(const som::SpecModel& model, const som::JsonRef& c) {
+inline som::SpecDocumentSet caseSet(const som::SpecModel& model,
+                                    const som::JsonRef& c) {
   return som::SpecDocumentSet(model, documents(c));
 }
 
@@ -128,40 +137,45 @@ inline std::string stores(const som::SpecDocument& d) {
 
 /* `v` as JSON text with every object's keys byte-sorted. */
 inline std::string canon(const som::JsonRef& v) {
-  if (v == nullptr) return "null";
+  if (v == nullptr)
+    return "null";
   switch (v->type) {
-    case som::JsonType::Null:
-      return "null";
-    case som::JsonType::Bool:
-      return v->boolean ? "true" : "false";
-    case som::JsonType::Int:
-      return std::to_string(v->integer);
-    case som::JsonType::Float: {
-      char num[64];
-      std::snprintf(num, sizeof(num), "%.17g", v->real);
-      return num;
+  case som::JsonType::Null:
+    return "null";
+  case som::JsonType::Bool:
+    return v->boolean ? "true" : "false";
+  case som::JsonType::Int:
+    return std::to_string(v->integer);
+  case som::JsonType::Float: {
+    char num[64];
+    std::snprintf(num, sizeof(num), "%.17g", v->real);
+    return num;
+  }
+  case som::JsonType::Str:
+    return som::jsonEncodeStr(v->str);
+  case som::JsonType::Array: {
+    std::string b = "[";
+    for (std::size_t i = 0; i < v->array.size(); i++) {
+      if (i > 0)
+        b += ",";
+      b += canon(v->array[i]);
     }
-    case som::JsonType::Str:
-      return som::jsonEncodeStr(v->str);
-    case som::JsonType::Array: {
-      std::string b = "[";
-      for (std::size_t i = 0; i < v->array.size(); i++) {
-        if (i > 0) b += ",";
-        b += canon(v->array[i]);
-      }
-      return b + "]";
+    return b + "]";
+  }
+  case som::JsonType::Object: {
+    auto members = v->object;
+    std::stable_sort(
+        members.begin(), members.end(),
+        [](const auto& a, const auto& b) { return a.first < b.first; });
+    std::string b = "{";
+    for (std::size_t i = 0; i < members.size(); i++) {
+      if (i > 0)
+        b += ",";
+      b +=
+          som::jsonEncodeStr(members[i].first) + ":" + canon(members[i].second);
     }
-    case som::JsonType::Object: {
-      auto members = v->object;
-      std::stable_sort(members.begin(), members.end(),
-                       [](const auto& a, const auto& b) { return a.first < b.first; });
-      std::string b = "{";
-      for (std::size_t i = 0; i < members.size(); i++) {
-        if (i > 0) b += ",";
-        b += som::jsonEncodeStr(members[i].first) + ":" + canon(members[i].second);
-      }
-      return b + "}";
-    }
+    return b + "}";
+  }
   }
   return "null";
 }
@@ -201,16 +215,19 @@ inline RenditionFixture renditionFixture(const std::string& token) {
   RenditionFixture f;
   f.table = table("link_rendition_cases.json");
   const som::JsonRef cases = som::jsonGet(f.table, "cases");
-  for (std::size_t i = 0; i < som::jsonArrayLen(cases) && f.kase == nullptr; i++) {
+  for (std::size_t i = 0; i < som::jsonArrayLen(cases) && f.kase == nullptr;
+       i++) {
     const som::JsonRef c = som::jsonArrayAt(cases, i);
     const som::JsonRef intent = som::jsonGet(c, "intent");
     for (std::size_t k = 0; k < som::jsonArrayLen(intent); k++) {
       const std::string* t = som::jsonAsStr(som::jsonArrayAt(intent, k));
-      if (t != nullptr && *t == token) f.kase = c;
+      if (t != nullptr && *t == token)
+        f.kase = c;
     }
   }
   if (f.kase == nullptr) {
-    std::fprintf(stderr, "fatal: no rendition case with intent %s\n", token.c_str());
+    std::fprintf(stderr, "fatal: no rendition case with intent %s\n",
+                 token.c_str());
     std::exit(2);
   }
   const som::JsonRef inlineModel = som::jsonGet(f.kase, "inline");
@@ -235,16 +252,19 @@ inline RenditionFixture renditionFixture(const std::string& token) {
 inline const som::SpecRoot& populatedRoot(const som::SpecModel& model,
                                           const som::SpecDocument& doc) {
   for (const som::SpecRoot& r : model.roots) {
-    if (!r.sectionId.empty() && doc.hasValuesUnder(r.sectionId)) return r;
+    if (!r.sectionId.empty() && doc.hasValuesUnder(r.sectionId))
+      return r;
   }
   std::fprintf(stderr, "fatal: no populated root\n");
   std::exit(2);
 }
 
 /* The root with section id `id`. */
-inline const som::SpecRoot& rootWithId(const som::SpecModel& model, const std::string& id) {
+inline const som::SpecRoot& rootWithId(const som::SpecModel& model,
+                                       const std::string& id) {
   for (const som::SpecRoot& r : model.roots) {
-    if (r.sectionId == id) return r;
+    if (r.sectionId == id)
+      return r;
   }
   std::fprintf(stderr, "fatal: no root %s\n", id.c_str());
   std::exit(2);
@@ -259,16 +279,18 @@ inline som::SpecMarkdownExportOptions linksOptions() {
 }
 
 /* `root` of `doc` rendered with `o`. */
-inline std::string renderRoot(const som::SpecModel& model, const som::SpecDocument& doc,
-                              const som::SpecRoot& root,
-                              const som::SpecMarkdownExportOptions& o = linksOptions()) {
+inline std::string
+renderRoot(const som::SpecModel& model, const som::SpecDocument& doc,
+           const som::SpecRoot& root,
+           const som::SpecMarkdownExportOptions& o = linksOptions()) {
   return som::markdownExportRootWithOptions(model, doc, root, o).markdown;
 }
 
 /* Whether `md` parses back to `doc` without a rejection. */
 inline bool roundTrips(const std::string& md, const som::SpecModel& model,
                        const som::SpecDocument& doc) {
-  const som::SpecMarkdownImport imp = som::SpecDocument::fromMarkdown(md, model);
+  const som::SpecMarkdownImport imp =
+      som::SpecDocument::fromMarkdown(md, model);
   return imp.result.rejections.empty() && stores(imp.document) == stores(doc);
 }
 
@@ -276,19 +298,21 @@ inline bool roundTrips(const std::string& md, const som::SpecModel& model,
 inline std::string replaceFirst(const std::string& s, const std::string& from,
                                 const std::string& to) {
   const std::size_t at = s.find(from);
-  if (at == std::string::npos) return s;
+  if (at == std::string::npos)
+    return s;
   return s.substr(0, at) + to + s.substr(at + from.size());
 }
 
 inline std::string joined(const std::vector<std::string>& v) {
   std::string out;
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += v[i];
   }
   return out;
 }
 
-}  // namespace settest
+} // namespace settest
 
-#endif  // SET_TEST_SUPPORT_HPP
+#endif // SET_TEST_SUPPORT_HPP

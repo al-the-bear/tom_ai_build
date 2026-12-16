@@ -5,12 +5,12 @@
  * Covers:
  *   - `som_editability_for`, mirroring every Dart case (with the CS4-D2
  *     empty-string sentinel standing in for Dart's `null`);
- *   - `check_som_model_version` reports an error exactly where the classifier is
- *     non-editable, and stays silent (returns 0) where it is editable, with the
+ *   - `check_som_model_version` reports an error exactly where the classifier
+ * is non-editable, and stays silent (returns 0) where it is editable, with the
  *     same error messages;
  *   - a facade behavioural check of a generated root's
- *     `<prefix>_editability_for`, whose emitted body is a one-line delegation to
- *     `som_editability_for(<ROOT>_MODEL_VERSION, document_version)`. The facade
+ *     `<prefix>_editability_for`, whose emitted body is a one-line delegation
+ * to `som_editability_for(<ROOT>_MODEL_VERSION, document_version)`. The facade
  *     cannot be regenerated here, so the emitted shape is reproduced locally.
  *
  * Standalone: links the runtime static lib, exit 0 == all green.
@@ -23,12 +23,12 @@
 
 static int g_failures = 0;
 
-#define CHECK(cond, msg)                                                    \
-  do {                                                                      \
-    if (!(cond)) {                                                          \
-      fprintf(stderr, "FAIL: %s (%s:%d)\n", (msg), __FILE__, __LINE__);     \
-      g_failures++;                                                         \
-    }                                                                       \
+#define CHECK(cond, msg)                                                       \
+  do {                                                                         \
+    if (!(cond)) {                                                             \
+      fprintf(stderr, "FAIL: %s (%s:%d)\n", (msg), __FILE__, __LINE__);        \
+      g_failures++;                                                            \
+    }                                                                          \
   } while (0)
 
 /* The object model's own version used throughout, matching the shared corpus
@@ -74,7 +74,8 @@ static void test_editability_for(void) {
   CHECK(som_editability_for(GEN, "1.x") == SOM_EDITABILITY_INVALID_VERSION,
         "non-numeric minor is invalid");
 
-  /* An unparseable generated version also classifies as invalid (matching Go). */
+  /* An unparseable generated version also classifies as invalid (matching Go).
+   */
   CHECK(som_editability_for("bogus", "1.0") == SOM_EDITABILITY_INVALID_VERSION,
         "unparseable generated is invalid");
 }

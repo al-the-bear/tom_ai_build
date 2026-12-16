@@ -1,5 +1,5 @@
-/* spec_validator — validates a concrete SpecDocument's values against a SpecModel
- * via the SpecReflection resolver, an idiomatic-C++ port of the C
+/* spec_validator — validates a concrete SpecDocument's values against a
+ * SpecModel via the SpecReflection resolver, an idiomatic-C++ port of the C
  * `spec_validator` module.
  *
  * The check is over the values a document holds: every set path must resolve to
@@ -42,8 +42,7 @@ inline constexpr const char* kSpecValidationCodeEnumValueUnknown =
  * not the number of entries the document holds, or no whole number at all
  * (vsctsa43). A total kept by hand drifts from the list it describes the first
  * time the list changes and the total does not. */
-inline constexpr const char* kSpecValidationCodeCountMismatch =
-    "countMismatch";
+inline constexpr const char* kSpecValidationCodeCountMismatch = "countMismatch";
 /* A typed field (`int`, `double`, `num` or `bool`) — a form field or a scalar
  * leaf — holding text its type cannot read (`lots` in an `int`). The typed read
  * refuses such text rather than answering null, and the setters refuse to
@@ -96,8 +95,7 @@ inline constexpr const char* kSpecValidationCodeUnknownUnit = "unknownUnit";
 /* A section carries `units`, but neither its class nor any class reachable
  * beneath it routes anything to CodeSpecs (`@CodeSpecKind`), so the units would
  * place nothing. */
-inline constexpr const char* kSpecValidationCodeUnitsUnrouted =
-    "unitsUnrouted";
+inline constexpr const char* kSpecValidationCodeUnitsUnrouted = "unitsUnrouted";
 /* Two generation-unit entries declare one `unitId`; reported at the second. */
 inline constexpr const char* kSpecValidationCodeDuplicateUnitId =
     "duplicateUnitId";
@@ -110,7 +108,8 @@ inline constexpr const char* kSpecValidationCodeUnitBuildsNothing =
 inline constexpr const char* kSpecValidationCodeUnitAreaMalformed =
     "unitAreaMalformed";
 /* A generation-unit emitter names no standard emitter
- * (kSpecStandardEmitters: `openapi`, `jsonschema`, `icu`, `asyncapi`, `markdown`). */
+ * (kSpecStandardEmitters: `openapi`, `jsonschema`, `icu`, `asyncapi`,
+ * `markdown`). */
 inline constexpr const char* kSpecValidationCodeUnitEmitterUnknown =
     "unitEmitterUnknown";
 
@@ -230,7 +229,7 @@ int specValidationCodeIndex(const std::string& code);
 
 struct SpecValidationError {
   std::string path;
-  std::string code;  // one of kSpecValidationCode*
+  std::string code; // one of kSpecValidationCode*
   std::string message;
 };
 
@@ -264,6 +263,6 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
                                                   const SpecDocument& doc,
                                                   bool readProposed);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_VALIDATOR_HPP
+#endif // SPEC_VALIDATOR_HPP

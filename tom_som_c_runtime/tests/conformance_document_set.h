@@ -10,14 +10,16 @@
  * read_json, json_canon, json_text_canon, lk_check_json, lk_load_meta,
  * lk_finding_pairs, doc_from_state). */
 
-/* ---- reading the tables ---------------------------------------------------------- */
+/* ---- reading the tables
+ * ---------------------------------------------------------- */
 
 /* The real model (11 MB), loaded once across the tables; freed at the end. */
 static SpecModel *g_ds_real_model = NULL;
 
 static const SpecModel *ds_real_model(void) {
   if (g_ds_real_model == NULL) {
-    g_ds_real_model = lk_load_meta("../../tom_som_dart_v0/meta/spec_model.meta.json");
+    g_ds_real_model =
+        lk_load_meta("../../tom_som_dart_v0/meta/spec_model.meta.json");
   }
   return g_ds_real_model;
 }
@@ -29,16 +31,19 @@ static SomMetaTree *g_ds_sbp_tree = NULL;
 static const SomMetaTree *ds_sbp_tree(void) {
   if (g_ds_sbp_tree == NULL) {
     char *err = NULL;
-    g_ds_sbp_tree = som_build_meta_tree(ds_real_model(), "D00SolutionBlueprint", &err);
+    g_ds_sbp_tree =
+        som_build_meta_tree(ds_real_model(), "D00SolutionBlueprint", &err);
     free(err);
   }
   return g_ds_sbp_tree;
 }
 
 static void ds_release_real_model(void) {
-  if (g_ds_sbp_tree != NULL) som_meta_tree_free(g_ds_sbp_tree);
+  if (g_ds_sbp_tree != NULL)
+    som_meta_tree_free(g_ds_sbp_tree);
   g_ds_sbp_tree = NULL;
-  if (g_ds_real_model != NULL) spec_model_free(g_ds_real_model);
+  if (g_ds_real_model != NULL)
+    spec_model_free(g_ds_real_model);
   g_ds_real_model = NULL;
 }
 
@@ -50,7 +55,8 @@ static SpecModel *ds_table_model(const SomJson *table) {
 
 /* A model given inline as JSON, or NULL. */
 static SpecModel *ds_model_from(const SomJson *v) {
-  if (v == NULL || v->type != SOM_JSON_OBJECT) return NULL;
+  if (v == NULL || v->type != SOM_JSON_OBJECT)
+    return NULL;
   return spec_model_from_json(v);
 }
 
@@ -59,8 +65,10 @@ static SpecModel *ds_model_from(const SomJson *v) {
 static const SpecModel *ds_model_of(const SpecModel *fixture,
                                     const SpecModel *inline_model,
                                     const SomJson *cc) {
-  if (inline_model != NULL) return inline_model;
-  if (strcmp(som_json_str_or(cc, "model"), "som") == 0) return ds_real_model();
+  if (inline_model != NULL)
+    return inline_model;
+  if (strcmp(som_json_str_or(cc, "model"), "som") == 0)
+    return ds_real_model();
   return fixture;
 }
 
@@ -74,12 +82,14 @@ typedef struct {
 static void ds_docs_read(const SomJson *entries, DsDocs *out) {
   size_t n = som_json_array_len(entries);
   out->docs = (SpecDocument *)calloc(n ? n : 1, sizeof(SpecDocument));
-  out->named = (SpecNamedDocument *)calloc(n ? n : 1, sizeof(SpecNamedDocument));
+  out->named =
+      (SpecNamedDocument *)calloc(n ? n : 1, sizeof(SpecNamedDocument));
   out->len = 0;
   for (size_t i = 0; i < n; i++) {
     const SomJson *pair = som_json_array_at(entries, i);
     const char *name = som_json_as_str(som_json_array_at(pair, 0));
-    if (name == NULL) continue;
+    if (name == NULL)
+      continue;
     DocumentJson state;
     document_json_from_json(som_json_array_at(pair, 1), &state);
     doc_from_state(&out->docs[out->len], &state);
@@ -91,7 +101,8 @@ static void ds_docs_read(const SomJson *entries, DsDocs *out) {
 }
 
 static void ds_docs_free(DsDocs *d) {
-  for (size_t i = 0; i < d->len; i++) spec_document_free(&d->docs[i]);
+  for (size_t i = 0; i < d->len; i++)
+    spec_document_free(&d->docs[i]);
   free(d->docs);
   free(d->named);
 }
@@ -104,7 +115,8 @@ static int ds_must_set(const SpecModel *model, const SomJson *cc,
   SpecDocumentSetError err;
   spec_document_set_error_init(&err);
   int ok = spec_document_set_new(model, docs.named, docs.len, out, &err);
-  if (!ok) *why = spec_document_set_error_display(&err);
+  if (!ok)
+    *why = spec_document_set_error_display(&err);
   spec_document_set_error_free(&err);
   ds_docs_free(&docs);
   return ok;
@@ -113,7 +125,8 @@ static int ds_must_set(const SpecModel *model, const SomJson *cc,
 /* The case's `pairs` list: 1 and `*out`, or 0 when it has none. */
 static int ds_case_pairs(const SomJson *cc, SomStrList *out) {
   const SomJson *p = som_json_get(cc, "pairs");
-  if (p == NULL || p->type != SOM_JSON_ARRAY) return 0;
+  if (p == NULL || p->type != SOM_JSON_ARRAY)
+    return 0;
   som_strlist_init(out);
   for (size_t i = 0; i < som_json_array_len(p); i++) {
     const SomJson *x = som_json_array_at(p, i);
@@ -158,7 +171,8 @@ static void ds_put_str(SomBuf *b, const char *s) { lk_str(b, s); }
 static void ds_put_strs(SomBuf *b, const SomStrList *l) {
   som_buf_putc(b, '[');
   for (size_t i = 0; i < l->len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     ds_put_str(b, l->items[i]);
   }
   som_buf_putc(b, ']');
@@ -175,7 +189,8 @@ static char *ds_threw(char *why) {
   return som_buf_take(&b);
 }
 
-/* ---- the set ------------------------------------------------------------------- */
+/* ---- the set
+ * ------------------------------------------------------------------- */
 
 static char *ds_construction_case(const SpecModel *model, const SomJson *cc) {
   DsDocs docs;
@@ -184,7 +199,8 @@ static char *ds_construction_case(const SpecModel *model, const SomJson *cc) {
   SpecDocumentSetError err;
   spec_document_set_error_init(&err);
   int ok = som_json_bool_or(cc, "fragments")
-               ? spec_document_set_from_fragments(model, docs.named, docs.len, &s, &err)
+               ? spec_document_set_from_fragments(model, docs.named, docs.len,
+                                                  &s, &err)
                : spec_document_set_new(model, docs.named, docs.len, &s, &err);
   ds_docs_free(&docs);
   SomBuf b;
@@ -215,7 +231,8 @@ static char *ds_construction_case(const SpecModel *model, const SomJson *cc) {
     som_strlist_free(&l);
     som_buf_puts(&b, ",\"pairs\":[");
     for (size_t i = 0; i < s.pairs_len; i++) {
-      if (i > 0) som_buf_putc(&b, ',');
+      if (i > 0)
+        som_buf_putc(&b, ',');
       lk_take_raw(&b, spec_sync_pair_to_json(&s.pairs[i]));
     }
     som_buf_puts(&b, "]}");
@@ -228,14 +245,16 @@ static char *ds_construction_case(const SpecModel *model, const SomJson *cc) {
 static char *ds_report_case(const SpecModel *model, const SomJson *cc) {
   SpecDocumentSet s;
   char *why = NULL;
-  if (!ds_must_set(model, cc, &s, &why)) return ds_threw(why);
+  if (!ds_must_set(model, cc, &s, &why))
+    return ds_threw(why);
   SomStrList pairs;
   int scoped = ds_case_pairs(cc, &pairs);
   SpecSyncReport r;
   spec_sync_report(&s, scoped ? &pairs : NULL, &r);
   char *out = spec_sync_report_to_json(&r);
   spec_sync_report_free(&r);
-  if (scoped) som_strlist_free(&pairs);
+  if (scoped)
+    som_strlist_free(&pairs);
   spec_document_set_free(&s);
   return out;
 }
@@ -243,14 +262,15 @@ static char *ds_report_case(const SpecModel *model, const SomJson *cc) {
 static char *ds_rename_case(const SpecModel *model, const SomJson *cc) {
   SpecDocumentSet s;
   char *why = NULL;
-  if (!ds_must_set(model, cc, &s, &why)) return ds_threw(why);
+  if (!ds_must_set(model, cc, &s, &why))
+    return ds_threw(why);
   SpecRenameChanges changes;
   SpecRenameError err;
   spec_rename_error_init(&err);
   SomBuf b;
   som_buf_init(&b);
-  if (!spec_rename_id(&s, som_json_str_or(cc, "from"), som_json_str_or(cc, "to"),
-                      &changes, &err)) {
+  if (!spec_rename_id(&s, som_json_str_or(cc, "from"),
+                      som_json_str_or(cc, "to"), &changes, &err)) {
     som_buf_puts(&b, "{\"refused\":");
     ds_put_strs(&b, &err.documents);
     som_buf_putc(&b, '}');
@@ -259,11 +279,13 @@ static char *ds_rename_case(const SpecModel *model, const SomJson *cc) {
     spec_sync_report(&s, NULL, &after);
     size_t n = 0;
     for (size_t i = 0; i < after.findings_len; i++) {
-      if (!spec_sync_finding_is_info(&after.findings[i])) n++;
+      if (!spec_sync_finding_is_info(&after.findings[i]))
+        n++;
     }
     som_buf_puts(&b, "{\"changes\":[");
     for (size_t i = 0; i < changes.len; i++) {
-      if (i > 0) som_buf_putc(&b, ',');
+      if (i > 0)
+        som_buf_putc(&b, ',');
       lk_take_raw(&b, spec_rename_change_to_json(&changes.items[i]));
     }
     som_buf_puts(&b, "],\"cleanAfter\":");
@@ -280,23 +302,27 @@ static char *ds_rename_case(const SpecModel *model, const SomJson *cc) {
 }
 
 static void ds_add_token(SomStrList *out, const char *t) {
-  if (t != NULL && !som_strlist_contains(out, t)) som_strlist_push_copy(out, t);
+  if (t != NULL && !som_strlist_contains(out, t))
+    som_strlist_push_copy(out, t);
 }
 
 /* Every token a document-set expectation shows (the Dart test's
  * `_setTokens`). */
 static void ds_set_tokens(const SomJson *e, SomStrList *out) {
   som_strlist_init(out);
-  if (e == NULL) return;
+  if (e == NULL)
+    return;
   const SomJson *refused = som_json_get(e, "refused");
   if (refused != NULL && refused->type == SOM_JSON_OBJECT) {
     ds_add_token(out, som_json_str_or(refused, "refusal"));
   }
-  if (refused != NULL && refused->type == SOM_JSON_ARRAY) ds_add_token(out, "refused");
+  if (refused != NULL && refused->type == SOM_JSON_ARRAY)
+    ds_add_token(out, "refused");
   const SomJson *pairs = som_json_get(e, "pairs");
   if (pairs != NULL && pairs->type != SOM_JSON_NULL && refused == NULL) {
     ds_add_token(out, "built");
-    if (ds_len(som_json_get(e, "missingRoots")) > 0) ds_add_token(out, "missingRoots");
+    if (ds_len(som_json_get(e, "missingRoots")) > 0)
+      ds_add_token(out, "missingRoots");
   }
   const SomJson *findings = som_json_get(e, "findings");
   if (findings != NULL && findings->type == SOM_JSON_ARRAY) {
@@ -304,7 +330,8 @@ static void ds_set_tokens(const SomJson *e, SomStrList *out) {
     if (clean != NULL && clean->type == SOM_JSON_BOOL && clean->as.boolean) {
       ds_add_token(out, "clean");
     }
-    if (ds_len(som_json_get(e, "notStarted")) > 0) ds_add_token(out, "notStarted");
+    if (ds_len(som_json_get(e, "notStarted")) > 0)
+      ds_add_token(out, "notStarted");
     if (ds_len(som_json_get(e, "notStartedPairs")) > 0) {
       ds_add_token(out, "notStartedPairs");
     }
@@ -317,11 +344,13 @@ static void ds_set_tokens(const SomJson *e, SomStrList *out) {
     for (size_t i = 0; i < ds_len(docs); i++) {
       const SomJson *errors = som_json_array_at(som_json_array_at(docs, i), 1);
       for (size_t k = 0; k < ds_len(errors); k++) {
-        ds_add_token(out, som_json_str_or(som_json_array_at(errors, k), "code"));
+        ds_add_token(out,
+                     som_json_str_or(som_json_array_at(errors, k), "code"));
       }
     }
   }
-  if (ds_len(som_json_get(e, "changes")) > 0) ds_add_token(out, "renamed");
+  if (ds_len(som_json_get(e, "changes")) > 0)
+    ds_add_token(out, "renamed");
 }
 
 static void test_document_set(Checker *c) {
@@ -340,7 +369,8 @@ static void test_document_set(Checker *c) {
       char *got;
       if (g == 0) {
         inline_model = ds_model_from(som_json_get(cc, "meta"));
-        if (inline_model != NULL) model = inline_model;
+        if (inline_model != NULL)
+          model = inline_model;
         got = ds_construction_case(model, cc);
       } else if (g == 1) {
         inline_model = ds_model_from(som_json_get(cc, "inline"));
@@ -361,7 +391,8 @@ static void test_document_set(Checker *c) {
         check(c, tag, token != NULL && som_strlist_contains(&shown, token), "");
       }
       som_strlist_free(&shown);
-      if (inline_model != NULL) spec_model_free(inline_model);
+      if (inline_model != NULL)
+        spec_model_free(inline_model);
     }
   }
 
@@ -388,7 +419,8 @@ static void test_document_set(Checker *c) {
   som_json_free(table);
 }
 
-/* ---- derive fields ---------------------------------------------------------------- */
+/* ---- derive fields
+ * ---------------------------------------------------------------- */
 
 static char *ds_derive_case(const SpecModel *model, const SomJson *cc) {
   DocumentJson state;
@@ -422,7 +454,8 @@ static char *ds_derive_case(const SpecModel *model, const SomJson *cc) {
   if (scope_json != NULL) {
     for (size_t i = 0; i < som_json_array_len(scope_json); i++) {
       const char *sp = som_json_as_str(som_json_array_at(scope_json, i));
-      if (sp != NULL) som_strlist_push_copy(&scope, sp);
+      if (sp != NULL)
+        som_strlist_push_copy(&scope, sp);
     }
     options.scope = &scope;
   }
@@ -430,7 +463,8 @@ static char *ds_derive_case(const SpecModel *model, const SomJson *cc) {
   spec_derive_fields(model, &doc, &options, &first);
   spec_derive_fields(model, &doc, &options, &second);
   som_strlist_free(&scope);
-  if (has_baseline) spec_document_free(&baseline);
+  if (has_baseline)
+    spec_document_free(&baseline);
   /* The first run's result is read after the second, as the reference runners
    * read it (the same document unless it is a dry run). */
   char *first_json = spec_derive_result_to_json(&first, &doc);
@@ -457,7 +491,8 @@ static char *ds_derive_case(const SpecModel *model, const SomJson *cc) {
 
 static int ds_num_is(const SomJson *v, long long want) {
   long long n;
-  if (som_json_as_i64(v, &n)) return n == want;
+  if (som_json_as_i64(v, &n))
+    return n == want;
   return v != NULL && v->type == SOM_JSON_FLOAT && v->as.real == (double)want;
 }
 
@@ -466,10 +501,12 @@ static int ds_num_is(const SomJson *v, long long want) {
 static int ds_derive_intent_holds(const char *token, const SomJson *cc) {
   const SomJson *e = som_json_get(cc, "expect");
   const SomJson *first = som_json_get(e, "first");
-  if (e == NULL || first == NULL) return 0;
+  if (e == NULL || first == NULL)
+    return 0;
   const SomJson *changes = som_json_get(first, "changes");
   size_t n = ds_len(changes);
-  if (strcmp(token, "nothing") == 0) return n == 0;
+  if (strcmp(token, "nothing") == 0)
+    return n == 0;
   if (strcmp(token, "step1") == 0 || strcmp(token, "step2") == 0 ||
       strcmp(token, "step3") == 0) {
     for (size_t i = 0; i < n; i++) {
@@ -482,7 +519,8 @@ static int ds_derive_intent_holds(const char *token, const SomJson *cc) {
   }
   if (strcmp(token, "rowAdded") == 0 || strcmp(token, "rowRemoved") == 0) {
     for (size_t i = 0; i < n; i++) {
-      if (strcmp(som_json_str_or(som_json_array_at(changes, i), "kind"), token) == 0) {
+      if (strcmp(som_json_str_or(som_json_array_at(changes, i), "kind"),
+                 token) == 0) {
         return 1;
       }
     }
@@ -490,18 +528,22 @@ static int ds_derive_intent_holds(const char *token, const SomJson *cc) {
   }
   if (strcmp(token, "marked") == 0) {
     for (size_t i = 0; i < n; i++) {
-      if (strchr(som_json_str_or(som_json_array_at(changes, i), "new"), '{') != NULL) {
+      if (strchr(som_json_str_or(som_json_array_at(changes, i), "new"), '{') !=
+          NULL) {
         return 1;
       }
     }
     return 0;
   }
-  if (strcmp(token, "clean") == 0) return ds_len(som_json_get(e, "findingsAfter")) == 0;
+  if (strcmp(token, "clean") == 0)
+    return ds_len(som_json_get(e, "findingsAfter")) == 0;
   if (strcmp(token, "idempotent") == 0) {
     const SomJson *second = som_json_get(e, "second");
-    if (second == NULL) return 0;
+    if (second == NULL)
+      return 0;
     return ds_len(som_json_get(second, "changes")) == 0 &&
-           ds_json_eq(som_json_get(second, "document"), som_json_get(first, "document"));
+           ds_json_eq(som_json_get(second, "document"),
+                      som_json_get(first, "document"));
   }
   if (strcmp(token, "unchanged") == 0) {
     return ds_json_eq(som_json_get(e, "given"), som_json_get(cc, "state"));
@@ -524,20 +566,24 @@ static int ds_derive_intent_holds(const char *token, const SomJson *cc) {
       for (size_t k = 0; k < som_json_array_len(scope) && !in; k++) {
         const char *sp = som_json_as_str(som_json_array_at(scope, k));
         size_t m = sp != NULL ? strlen(sp) : 0;
-        in = sp != NULL && strncmp(p, sp, m) == 0 && (p[m] == '\0' || p[m] == '/');
+        in = sp != NULL && strncmp(p, sp, m) == 0 &&
+             (p[m] == '\0' || p[m] == '/');
       }
-      if (!in) return 0;
+      if (!in)
+        return 0;
     }
     return 1;
   }
   if (strcmp(token, "precise") == 0) {
     /* No new value with a run of four 0s or 9s inside a decimal fraction
      * (`\d\.\d*(0000|9999)\d`). */
-    if (n == 0) return 0;
+    if (n == 0)
+      return 0;
     for (size_t i = 0; i < n; i++) {
       const char *v = som_json_str_or(som_json_array_at(changes, i), "new");
       for (const char *q = v; *q != '\0'; q++) {
-        if (!(q > v && q[-1] >= '0' && q[-1] <= '9' && *q == '.')) continue;
+        if (!(q > v && q[-1] >= '0' && q[-1] <= '9' && *q == '.'))
+          continue;
         const char *r = q + 1;
         while (*r >= '0' && *r <= '9') {
           if ((strncmp(r, "0000", 4) == 0 || strncmp(r, "9999", 4) == 0) &&
@@ -563,37 +609,45 @@ static int ds_derive_intent_holds(const char *token, const SomJson *cc) {
   if (strcmp(token, "storedIds") == 0) {
     /* Every row the run added stores an id no position can mean (not
      * `<prefix><number>`). */
-    const SomJson *lists = som_json_get(som_json_get(first, "document"), "lists");
+    const SomJson *lists =
+        som_json_get(som_json_get(first, "document"), "lists");
     int any = 0;
     for (size_t i = 0; i < n; i++) {
       const SomJson *x = som_json_array_at(changes, i);
-      if (strcmp(som_json_str_or(x, "kind"), "rowAdded") != 0) continue;
+      if (strcmp(som_json_str_or(x, "kind"), "rowAdded") != 0)
+        continue;
       any = 1;
       const char *path = som_json_str_or(x, "path");
       const char *dash = strrchr(path, '-');
-      if (dash == NULL) return 0;
+      if (dash == NULL)
+        return 0;
       char list[1024];
       snprintf(list, sizeof(list), "%.*s", (int)(dash - path), path);
-      const char *id =
-          som_json_as_str(som_json_get(som_json_get(som_json_get(lists, list), "ids"), path));
-      if (id == NULL) return 0;
+      const char *id = som_json_as_str(
+          som_json_get(som_json_get(som_json_get(lists, list), "ids"), path));
+      if (id == NULL)
+        return 0;
       const char *idash = strrchr(id, '-');
       if (idash != NULL && idash[1] != '\0') {
         int digits = 1;
         for (const char *q = idash + 1; *q != '\0'; q++) {
-          if (*q < '0' || *q > '9') digits = 0;
+          if (*q < '0' || *q > '9')
+            digits = 0;
         }
-        if (digits) return 0;
+        if (digits)
+          return 0;
       }
     }
     return any;
   }
-  if (strcmp(token, "unmarkable") == 0 || strcmp(token, "derivedLookupMiss") == 0 ||
+  if (strcmp(token, "unmarkable") == 0 ||
+      strcmp(token, "derivedLookupMiss") == 0 ||
       strcmp(token, "derivedValueUnbacked") == 0 ||
       strcmp(token, "missingRequiredField") == 0) {
     const SomJson *u = som_json_get(first, "unresolved");
     for (size_t i = 0; i < ds_len(u); i++) {
-      if (strcmp(som_json_str_or(som_json_array_at(u, i), "code"), token) == 0) return 1;
+      if (strcmp(som_json_str_or(som_json_array_at(u, i), "code"), token) == 0)
+        return 1;
     }
     return 0;
   }
@@ -613,11 +667,13 @@ static void test_derive_fields(Checker *c) {
     const SomJson *cc = som_json_array_at(cases, i);
     const char *name = som_json_str_or(cc, "name");
     snprintf(tag, sizeof(tag), "derive[%s]", name);
-    ds_check_case(c, tag, ds_derive_case(model, cc), som_json_get(cc, "expect"));
+    ds_check_case(c, tag, ds_derive_case(model, cc),
+                  som_json_get(cc, "expect"));
     const SomJson *intent = som_json_get(cc, "intent");
     for (size_t k = 0; k < ds_len(intent); k++) {
       const char *token = som_json_as_str(som_json_array_at(intent, k));
-      if (token == NULL) continue;
+      if (token == NULL)
+        continue;
       int holds = ds_derive_intent_holds(token, cc);
       snprintf(tag, sizeof(tag), "derive.intent[%s: %s]", name, token);
       check(c, tag, holds == 1, ds_intent_detail(holds));
@@ -627,7 +683,8 @@ static void test_derive_fields(Checker *c) {
   som_json_free(table);
 }
 
-/* ---- prefill and backfill ------------------------------------------------------------ */
+/* ---- prefill and backfill
+ * ------------------------------------------------------------ */
 
 static char *ds_prefill_run(SpecDocumentSet *s, const SomJson *cc,
                             const SpecPrefillOptions *options) {
@@ -653,7 +710,8 @@ static char *ds_prefill_run(SpecDocumentSet *s, const SomJson *cc,
 static char *ds_prefill_case(const SpecModel *model, const SomJson *cc) {
   SpecDocumentSet s;
   char *why = NULL;
-  if (!ds_must_set(model, cc, &s, &why)) return ds_threw(why);
+  if (!ds_must_set(model, cc, &s, &why))
+    return ds_threw(why);
   SomStrList pairs;
   int scoped = ds_case_pairs(cc, &pairs);
   SpecPrefillOptions options;
@@ -677,7 +735,8 @@ static char *ds_prefill_case(const SpecModel *model, const SomJson *cc) {
   ds_put_strs(&b, &after.not_started_pairs);
   som_buf_puts(&b, "}}");
   spec_sync_report_free(&after);
-  if (scoped) som_strlist_free(&pairs);
+  if (scoped)
+    som_strlist_free(&pairs);
   spec_document_set_free(&s);
   return som_buf_take(&b);
 }
@@ -686,27 +745,34 @@ static int ds_prefill_intent_holds(const char *token, const SomJson *cc) {
   const SomJson *e = som_json_get(cc, "expect");
   const SomJson *first = som_json_get(e, "first");
   const SomJson *second = som_json_get(e, "second");
-  if (e == NULL || first == NULL || second == NULL) return 0;
+  if (e == NULL || first == NULL || second == NULL)
+    return 0;
   if (strcmp(token, "created") == 0) {
     int v = 0;
     return som_json_as_bool(som_json_get(first, "created"), &v) && v;
   }
-  if (strcmp(token, "filled") == 0) return ds_len(som_json_get(first, "filledPairs")) > 0;
-  if (strcmp(token, "skipped") == 0) return ds_len(som_json_get(first, "skippedPairs")) > 0;
+  if (strcmp(token, "filled") == 0)
+    return ds_len(som_json_get(first, "filledPairs")) > 0;
+  if (strcmp(token, "skipped") == 0)
+    return ds_len(som_json_get(first, "skippedPairs")) > 0;
   if (strcmp(token, "derived") == 0) {
     return ds_len(som_json_get(som_json_get(first, "derived"), "changes")) > 0;
   }
   if (strcmp(token, "idempotent") == 0) {
     return ds_len(som_json_get(second, "filledPairs")) == 0 &&
-           ds_len(som_json_get(som_json_get(second, "derived"), "changes")) == 0 &&
-           ds_json_eq(som_json_get(second, "document"), som_json_get(first, "document"));
+           ds_len(som_json_get(som_json_get(second, "derived"), "changes")) ==
+               0 &&
+           ds_json_eq(som_json_get(second, "document"),
+                      som_json_get(first, "document"));
   }
   if (strcmp(token, "agrees") == 0) {
     const SomJson *counts =
         som_json_get(som_json_get(e, "reportAfter"), "countsByCode");
     for (size_t i = 0; i < ds_len(counts); i++) {
-      const char *k = som_json_as_str(som_json_array_at(som_json_array_at(counts, i), 0));
-      if (k != NULL && strncmp(k, "shared", 6) == 0) return 0;
+      const char *k =
+          som_json_as_str(som_json_array_at(som_json_array_at(counts, i), 0));
+      if (k != NULL && strncmp(k, "shared", 6) == 0)
+        return 0;
     }
     return 1;
   }
@@ -717,7 +783,8 @@ static int ds_prefill_intent_holds(const char *token, const SomJson *cc) {
   return -1;
 }
 
-static char *ds_backfill_run(SpecDocumentSet *s, const SpecBackfillOptions *options) {
+static char *ds_backfill_run(SpecDocumentSet *s,
+                             const SpecBackfillOptions *options) {
   SpecBackfillResult r;
   SpecBackfillError err;
   spec_backfill_error_init(&err);
@@ -740,7 +807,8 @@ static char *ds_backfill_run(SpecDocumentSet *s, const SpecBackfillOptions *opti
 static char *ds_backfill_case(const SpecModel *model, const SomJson *cc) {
   SpecDocumentSet s;
   char *why = NULL;
-  if (!ds_must_set(model, cc, &s, &why)) return ds_threw(why);
+  if (!ds_must_set(model, cc, &s, &why))
+    return ds_threw(why);
   SomStrList pairs;
   int scoped = ds_case_pairs(cc, &pairs);
   SpecBackfillOptions options;
@@ -768,7 +836,8 @@ static char *ds_backfill_case(const SpecModel *model, const SomJson *cc) {
   SomStrList names;
   spec_document_set_names(&s, &names);
   for (size_t i = 0; i < names.len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_putc(&b, '[');
     ds_put_str(&b, names.items[i]);
     som_buf_putc(&b, ',');
@@ -783,7 +852,8 @@ static char *ds_backfill_case(const SpecModel *model, const SomJson *cc) {
   som_buf_puts(&b, "]}");
   som_strlist_free(&names);
   spec_sync_report_free(&after);
-  if (scoped) som_strlist_free(&pairs);
+  if (scoped)
+    som_strlist_free(&pairs);
   spec_document_set_free(&s);
   return som_buf_take(&b);
 }
@@ -795,7 +865,8 @@ static const SomJson *ds_given_blueprint(const SomJson *e) {
   for (size_t i = 0; i < som_json_array_len(given); i++) {
     const SomJson *g = som_json_array_at(given, i);
     const char *name = som_json_as_str(som_json_array_at(g, 0));
-    if (name != NULL && strstr(name, ".sbp.") != NULL) return som_json_array_at(g, 1);
+    if (name != NULL && strstr(name, ".sbp.") != NULL)
+      return som_json_array_at(g, 1);
   }
   return NULL;
 }
@@ -805,7 +876,8 @@ static const SomJson *ds_given_blueprint(const SomJson *e) {
  * reading back as itself. */
 static int ds_blueprint_positional(const SomJson *e) {
   const SomJson *bp = ds_given_blueprint(e);
-  if (bp == NULL) return 0;
+  if (bp == NULL)
+    return 0;
   const SomJson *lists = som_json_get(bp, "lists");
   if (lists != NULL && lists->type == SOM_JSON_OBJECT) {
     for (size_t i = 0; i < lists->as.object.len; i++) {
@@ -821,12 +893,14 @@ static int ds_blueprint_positional(const SomJson *e) {
         const char *item = som_json_as_str(som_json_array_at(items, k));
         char want[1024];
         snprintf(want, sizeof(want), "%s-%zu", list, k + 1);
-        if (item == NULL || strcmp(item, want) != 0) return 0;
+        if (item == NULL || strcmp(item, want) != 0)
+          return 0;
       }
     }
   }
   const SomMetaTree *tree = ds_sbp_tree();
-  if (tree == NULL) return 0;
+  if (tree == NULL)
+    return 0;
   DocumentJson state;
   document_json_from_json(bp, &state);
   SpecDocument doc;
@@ -862,12 +936,14 @@ static int ds_blueprint_positional(const SomJson *e) {
 static void ds_list_ids(const SomJson *bp, const char *list, SomStrList *out) {
   som_strlist_init(out);
   const SomJson *spec = som_json_get(som_json_get(bp, "lists"), list);
-  if (spec == NULL) return;
+  if (spec == NULL)
+    return;
   const SomJson *ids = som_json_get(spec, "ids");
   const SomJson *items = som_json_get(spec, "items");
   for (size_t k = 0; k < som_json_array_len(items); k++) {
     const char *item = som_json_as_str(som_json_array_at(items, k));
-    const char *id = item != NULL ? som_json_as_str(som_json_get(ids, item)) : NULL;
+    const char *id =
+        item != NULL ? som_json_as_str(som_json_get(ids, item)) : NULL;
     som_strlist_push_copy(out, id != NULL ? id : "null");
   }
 }
@@ -876,16 +952,18 @@ static void ds_list_ids(const SomJson *bp, const char *list, SomStrList *out) {
  * Dart test's `_copyInHolderOrder`). */
 static int ds_copy_in_holder_order(const SomJson *e) {
   const SomJson *bp = ds_given_blueprint(e);
-  if (bp == NULL) return 0;
+  if (bp == NULL)
+    return 0;
   SomStrList holder, copy;
   ds_list_ids(bp,
               "SBP/qualityAndAcceptanceModel/deliveryAcceptance/acceptancePlan/"
               "acceptanceCriteria/DACEN-ITEM-LST",
               &holder);
-  ds_list_ids(bp,
-              "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/"
-              "detailedCriteria/DACEN-ITEM-LST",
-              &copy);
+  ds_list_ids(
+      bp,
+      "SBP/qualityAndAcceptanceModel/systemQualityGoals/acceptanceCriteria/"
+      "detailedCriteria/DACEN-ITEM-LST",
+      &copy);
   int same = holder.len > 0 && holder.len == copy.len;
   for (size_t k = 0; same && k < holder.len; k++) {
     same = strcmp(holder.items[k], copy.items[k]) == 0;
@@ -902,7 +980,8 @@ static const SomJson *ds_given_named(const SomJson *e, const char *part) {
   for (size_t i = 0; i < som_json_array_len(given); i++) {
     const SomJson *g = som_json_array_at(given, i);
     const char *name = som_json_as_str(som_json_array_at(g, 0));
-    if (name != NULL && strstr(name, part) != NULL) return som_json_array_at(g, 1);
+    if (name != NULL && strstr(name, part) != NULL)
+      return som_json_array_at(g, 1);
   }
   return NULL;
 }
@@ -919,7 +998,8 @@ static int ds_backfill_intent_holds(const char *token, const SomJson *cc) {
   const SomJson *e = som_json_get(cc, "expect");
   const SomJson *first = som_json_get(e, "first");
   const SomJson *second = som_json_get(e, "second");
-  if (e == NULL || first == NULL || second == NULL) return 0;
+  if (e == NULL || first == NULL || second == NULL)
+    return 0;
   const SomJson *changes = som_json_get(first, "changes");
   const SomJson *left = som_json_get(first, "left");
   if (strcmp(token, "nothing") == 0) {
@@ -929,7 +1009,8 @@ static int ds_backfill_intent_holds(const char *token, const SomJson *cc) {
       strcmp(token, "elementRemoved") == 0 || strcmp(token, "revision") == 0 ||
       strcmp(token, "derived") == 0) {
     for (size_t i = 0; i < ds_len(changes); i++) {
-      if (strcmp(som_json_str_or(som_json_array_at(changes, i), "kind"), token) == 0) {
+      if (strcmp(som_json_str_or(som_json_array_at(changes, i), "kind"),
+                 token) == 0) {
         return 1;
       }
     }
@@ -938,7 +1019,8 @@ static int ds_backfill_intent_holds(const char *token, const SomJson *cc) {
   if (strcmp(token, "heldHere") == 0 || strcmp(token, "mayBeAdded") == 0 ||
       strcmp(token, "agent") == 0) {
     for (size_t i = 0; i < ds_len(left); i++) {
-      if (strcmp(som_json_str_or(som_json_array_at(left, i), "reason"), token) == 0) {
+      if (strcmp(som_json_str_or(som_json_array_at(left, i), "reason"),
+                 token) == 0) {
         return 1;
       }
     }
@@ -946,21 +1028,25 @@ static int ds_backfill_intent_holds(const char *token, const SomJson *cc) {
   }
   if (strcmp(token, "setHasMarks") == 0) {
     const SomJson *r = som_json_get(first, "refused");
-    return r != NULL && strcmp(som_json_str_or(r, "code"), "setHasMarks") == 0 &&
+    return r != NULL &&
+           strcmp(som_json_str_or(r, "code"), "setHasMarks") == 0 &&
            ds_len(som_json_get(r, "places")) > 0;
   }
-  if (strcmp(token, "idempotent") == 0) return ds_len(som_json_get(second, "changes")) == 0;
+  if (strcmp(token, "idempotent") == 0)
+    return ds_len(som_json_get(second, "changes")) == 0;
   if (strcmp(token, "unchanged") == 0) {
     return ds_json_eq(som_json_get(e, "given"), som_json_get(cc, "documents"));
   }
   if (strcmp(token, "cleanAfter") == 0) {
     int v = 0;
-    return som_json_as_bool(som_json_get(som_json_get(e, "reportAfter"), "clean"), &v) &&
+    return som_json_as_bool(
+               som_json_get(som_json_get(e, "reportAfter"), "clean"), &v) &&
            v;
   }
   if (strcmp(token, "within") == 0) {
     const SomJson *within = som_json_get(cc, "within");
-    if (ds_len(changes) == 0) return 0;
+    if (ds_len(changes) == 0)
+      return 0;
     for (size_t i = 0; i < ds_len(changes); i++) {
       const char *p = som_json_str_or(som_json_array_at(changes, i), "path");
       int in = 0;
@@ -968,7 +1054,8 @@ static int ds_backfill_intent_holds(const char *token, const SomJson *cc) {
         const char *w = som_json_as_str(som_json_array_at(within, k));
         in = w != NULL && strncmp(p, w, strlen(w)) == 0;
       }
-      if (!in) return 0;
+      if (!in)
+        return 0;
     }
     return 1;
   }
@@ -979,11 +1066,13 @@ static int ds_backfill_intent_holds(const char *token, const SomJson *cc) {
     const SomJson *items = som_json_get(
         som_json_get(som_json_get(bp, "lists"), "BLU/RVENT-REVS-LST"), "items");
     size_t len = som_json_array_len(items);
-    if (len == 0) return 0;
+    if (len == 0)
+      return 0;
     char *firstp = NULL, *lastp = NULL;
     const char *a = som_json_as_str(som_json_array_at(items, 0));
     const char *z = som_json_as_str(som_json_array_at(items, len - 1));
-    if (a == NULL || z == NULL) return 0;
+    if (a == NULL || z == NULL)
+      return 0;
     size_t na = strlen(a) + 16, nz = strlen(z) + 16;
     firstp = (char *)malloc(na);
     lastp = (char *)malloc(nz);
@@ -1001,8 +1090,10 @@ static int ds_backfill_intent_holds(const char *token, const SomJson *cc) {
                                 "conflictsWith"),
                   "REQ-IMPORT") != NULL;
   }
-  if (strcmp(token, "positional") == 0) return ds_blueprint_positional(e);
-  if (strcmp(token, "copyInHolderOrder") == 0) return ds_copy_in_holder_order(e);
+  if (strcmp(token, "positional") == 0)
+    return ds_blueprint_positional(e);
+  if (strcmp(token, "copyInHolderOrder") == 0)
+    return ds_copy_in_holder_order(e);
   return -1;
 }
 
@@ -1010,7 +1101,8 @@ static void test_prefill_backfill(Checker *c) {
   char tag[640];
   for (int g = 0; g < 2; g++) {
     const char *label = g == 0 ? "prefill" : "backfill";
-    SomJson *table = read_json(g == 0 ? "prefill_cases.json" : "backfill_cases.json");
+    SomJson *table =
+        read_json(g == 0 ? "prefill_cases.json" : "backfill_cases.json");
     SpecModel *fixture = ds_table_model(table);
     const SomJson *cases = som_json_get(table, "cases");
     for (size_t i = 0; i < som_json_array_len(cases); i++) {
@@ -1021,18 +1113,21 @@ static void test_prefill_backfill(Checker *c) {
           g == 1 ? ds_model_of(fixture, inline_model, cc) : fixture;
       snprintf(tag, sizeof(tag), "%s[%s]", label, name);
       ds_check_case(c, tag,
-                    g == 0 ? ds_prefill_case(model, cc) : ds_backfill_case(model, cc),
+                    g == 0 ? ds_prefill_case(model, cc)
+                           : ds_backfill_case(model, cc),
                     som_json_get(cc, "expect"));
       const SomJson *intent = som_json_get(cc, "intent");
       for (size_t k = 0; k < ds_len(intent); k++) {
         const char *token = som_json_as_str(som_json_array_at(intent, k));
-        if (token == NULL) continue;
+        if (token == NULL)
+          continue;
         int holds = g == 0 ? ds_prefill_intent_holds(token, cc)
                            : ds_backfill_intent_holds(token, cc);
         snprintf(tag, sizeof(tag), "%s.intent[%s: %s]", label, name, token);
         check(c, tag, holds == 1, ds_intent_detail(holds));
       }
-      if (inline_model != NULL) spec_model_free(inline_model);
+      if (inline_model != NULL)
+        spec_model_free(inline_model);
     }
     spec_model_free(fixture);
     som_json_free(table);

@@ -35,7 +35,7 @@ enum OpType { kKeep = 0, kDel = 1, kIns = 2 };
 struct Op {
   int type;
   char16_t ch;
-  std::string label;  // "" for a keep
+  std::string label; // "" for a keep
 };
 
 /* `s` split after each `\n`, the breaks kept. */
@@ -53,7 +53,7 @@ std::vector<Op> diff(const U16& a, const U16& b, const std::string& label);
  * substitution (-1 when none). */
 struct MarkAt {
   std::size_t start, end, bodyStart, bodyEnd;
-  long long sep;  // -1 when none
+  long long sep; // -1 when none
 };
 
 /* The inline review marks of `t`, outside code. */
@@ -67,7 +67,8 @@ struct KeyPaths {
 
   long find(const std::string& key) const {
     for (std::size_t i = 0; i < keys.size(); i++) {
-      if (keys[i] == key) return (long)i;
+      if (keys[i] == key)
+        return (long)i;
     }
     return -1;
   }
@@ -92,7 +93,7 @@ std::vector<SpecStripValueRef> valueRefs(const SpecDocument& doc);
 KeyPaths tierFindings(const SpecModel& model, const DocSpecsSchema* schema,
                       const std::string& rootType, const SpecDocument& doc);
 
-}  // namespace strip_internal
-}  // namespace som
+} // namespace strip_internal
+} // namespace som
 
-#endif  // SPEC_DOCUMENT_STRIP_INTERNAL_HPP
+#endif // SPEC_DOCUMENT_STRIP_INTERNAL_HPP

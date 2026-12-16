@@ -37,27 +37,27 @@ void yaml_value_free(YamlValue *v) {
     return;
   }
   switch (v->type) {
-    case YAML_MAP:
-      for (size_t i = 0; i < v->as.map.len; i++) {
-        free(v->as.map.entries[i].key);
-        yaml_value_free(v->as.map.entries[i].value);
-      }
-      free(v->as.map.entries);
-      break;
-    case YAML_SEQ:
-      for (size_t i = 0; i < v->as.seq.len; i++) {
-        yaml_value_free(v->as.seq.items[i]);
-      }
-      free(v->as.seq.items);
-      break;
-    case YAML_STR:
-      free(v->as.str);
-      break;
-    case YAML_INT:
-    case YAML_BOOL:
-    case YAML_NULL:
-    case YAML_FLOAT:
-      break;
+  case YAML_MAP:
+    for (size_t i = 0; i < v->as.map.len; i++) {
+      free(v->as.map.entries[i].key);
+      yaml_value_free(v->as.map.entries[i].value);
+    }
+    free(v->as.map.entries);
+    break;
+  case YAML_SEQ:
+    for (size_t i = 0; i < v->as.seq.len; i++) {
+      yaml_value_free(v->as.seq.items[i]);
+    }
+    free(v->as.seq.items);
+    break;
+  case YAML_STR:
+    free(v->as.str);
+    break;
+  case YAML_INT:
+  case YAML_BOOL:
+  case YAML_NULL:
+  case YAML_FLOAT:
+    break;
   }
   free(v);
 }
@@ -71,33 +71,33 @@ YamlValue *yaml_value_from_json(const SomJson *v) {
   }
   YamlValue *out;
   switch (v->type) {
-    case SOM_JSON_NULL:
-      return yaml_new(YAML_NULL);
-    case SOM_JSON_BOOL:
-      out = yaml_new(YAML_BOOL);
-      out->as.boolean = v->as.boolean != 0;
-      return out;
-    case SOM_JSON_INT:
-      return yaml_new_int(v->as.integer);
-    case SOM_JSON_FLOAT:
-      out = yaml_new(YAML_FLOAT);
-      out->as.real = v->as.real;
-      return out;
-    case SOM_JSON_STR:
-      return yaml_new_str(som_strdup(v->as.str));
-    case SOM_JSON_ARRAY:
-      out = yaml_new_seq();
-      for (size_t i = 0; i < v->as.array.len; i++) {
-        seq_push(out, yaml_value_from_json(v->as.array.items[i]));
-      }
-      return out;
-    case SOM_JSON_OBJECT:
-      out = yaml_new_map();
-      for (size_t i = 0; i < v->as.object.len; i++) {
-        map_set(out, v->as.object.members[i].key,
-                yaml_value_from_json(v->as.object.members[i].value));
-      }
-      return out;
+  case SOM_JSON_NULL:
+    return yaml_new(YAML_NULL);
+  case SOM_JSON_BOOL:
+    out = yaml_new(YAML_BOOL);
+    out->as.boolean = v->as.boolean != 0;
+    return out;
+  case SOM_JSON_INT:
+    return yaml_new_int(v->as.integer);
+  case SOM_JSON_FLOAT:
+    out = yaml_new(YAML_FLOAT);
+    out->as.real = v->as.real;
+    return out;
+  case SOM_JSON_STR:
+    return yaml_new_str(som_strdup(v->as.str));
+  case SOM_JSON_ARRAY:
+    out = yaml_new_seq();
+    for (size_t i = 0; i < v->as.array.len; i++) {
+      seq_push(out, yaml_value_from_json(v->as.array.items[i]));
+    }
+    return out;
+  case SOM_JSON_OBJECT:
+    out = yaml_new_map();
+    for (size_t i = 0; i < v->as.object.len; i++) {
+      map_set(out, v->as.object.members[i].key,
+              yaml_value_from_json(v->as.object.members[i].value));
+    }
+    return out;
   }
   return yaml_new(YAML_NULL);
 }
@@ -148,7 +148,8 @@ char *yaml_format_double(double v) {
   }
   digits[k] = '\0';
   long exp10 = (*p == 'e') ? strtol(p + 1, NULL, 10) : 0;
-  long n = exp10 + 1; /* position of the decimal point (ECMA-262 Number::toString) */
+  long n =
+      exp10 + 1; /* position of the decimal point (ECMA-262 Number::toString) */
   if (n >= (long)k && n <= 21) {
     som_buf_puts(&out, digits);
     for (long i = (long)k; i < n; i++) {

@@ -45,7 +45,7 @@ enum class AnchorKind { kPlain, kContainer, kItem, kCopy };
 /* The codec: the model, the document being written (null while parsing), the
  * metadata trees per root type, and the state of the export in progress. */
 class MdCodec {
- public:
+public:
   MdCodec(const SpecModel& model, const SpecDocument* document);
   ~MdCodec();
   MdCodec(const MdCodec&) = delete;
@@ -102,7 +102,7 @@ class MdCodec {
   /* The class names each root reaches, for reference links. */
   std::map<std::string, std::set<std::string>> reach;
 
- private:
+private:
   const SpecModel& model_;
   const SpecDocument* document_;
   std::map<std::string, std::unique_ptr<SomMetaTree>> trees_;
@@ -118,10 +118,10 @@ bool mdIsTransparentSection(MdCodec& c, const SomMetaNode& n);
 bool mdIsTransparentValue(const SomMetaNode& n);
 bool mdIsCopyNode(const MdCodec& c, const SomMetaNode& n);
 /* The anchor of heading `id` below a scope / section, and the new scope. */
-std::pair<std::string, std::optional<std::vector<std::string>>> mdQualifyAnchor(
-    const std::optional<std::vector<std::string>>& scope,
-    const std::optional<std::string>& section, const std::string& id,
-    AnchorKind kind);
+std::pair<std::string, std::optional<std::vector<std::string>>>
+mdQualifyAnchor(const std::optional<std::vector<std::string>>& scope,
+                const std::optional<std::string>& section,
+                const std::string& id, AnchorKind kind);
 /* The transparent body slots / the heading children of `node`. */
 std::vector<NodeRel> mdBodySlots(MdCodec& c, const SomMetaNode& node);
 std::vector<NodeRel> mdEffectiveChildren(MdCodec& c, const SomMetaNode& node);
@@ -140,7 +140,9 @@ bool mdHasTarget(const MdCodec& c, const SpecRoot& root,
 /* Written by the emitter where a markable place has no entry: replaced by
  * `[]{.linked}` when the value written after it begins with a `linked` span,
  * else removed with its blank line (SOM §11.11). */
-inline constexpr const char* kLinkedPlaceholder = "\x1f" "linked" "\x1f";
+inline constexpr const char* kLinkedPlaceholder = "\x1f"
+                                                  "linked"
+                                                  "\x1f";
 
 /* A path walked through a tree: the anchor and id of the heading it ends at,
  * that heading's path, the path as a pattern (items `<list>-*`), the items'
@@ -158,7 +160,7 @@ struct MdWalk {
  * are written from the model and the document's own values, and nothing of
  * either is stored: the parser removes the anchors and the marker. */
 class MdNav {
- public:
+public:
   MdNav(const SpecModel& model, const SpecRoot& root, const SomMetaTree& tree);
 
   const SomMetaTree& tree() const { return *tree_; }
@@ -189,7 +191,7 @@ class MdNav {
                                            const std::string& listPath,
                                            const std::string& id);
 
- private:
+private:
   /* One side of a `@SyncedWith` pair: its anchor here, the other root, the
    * anchor there, whether this side holds the values, the sync. */
   struct Side {
@@ -214,7 +216,7 @@ class MdNav {
   };
 
   std::string itemId(const SpecDocument* d, const SomMetaNode& listNode,
-                      const std::string& itemPath) const;
+                     const std::string& itemPath) const;
   const SpecRoot* rootOfType(const std::string& type) const;
   const std::vector<Side>& allSides(MdCodec& c);
   const std::vector<SpecSameAsBinding>& sameAsBindings();
@@ -227,11 +229,13 @@ class MdNav {
   bool computeMarkable(MdCodec& c, const std::string& path);
   std::string link(MdCodec& c, const std::string& id, const std::string& anchor,
                    const SpecRoot* other) const;
-  const std::map<std::string, std::vector<std::string>>& summaryLinks(MdCodec& c);
+  const std::map<std::string, std::vector<std::string>>&
+  summaryLinks(MdCodec& c);
   std::vector<std::string> summaryIds(MdCodec& c, const std::string& element,
                                       const SpecSummaryOf& s,
                                       const std::string& ownId);
-  std::vector<SummaryTarget> summaryTargets(MdCodec& c, const std::string& element,
+  std::vector<SummaryTarget> summaryTargets(MdCodec& c,
+                                            const std::string& element,
                                             const std::string& listPath,
                                             const std::string& ownId,
                                             const SpecSummaryOf& s);
@@ -275,7 +279,9 @@ std::string resolveLinkedPlaceholders(const std::string& markdown);
 /* Written by the emitter at a generated place without a table: replaced by an
  * empty `derived` block when the value written after it begins with a
  * `derived` block, else removed with its blank line (SOM §11.12). */
-inline constexpr const char* kDerivedPlaceholder = "\x1f" "derived" "\x1f";
+inline constexpr const char* kDerivedPlaceholder = "\x1f"
+                                                   "derived"
+                                                   "\x1f";
 
 /* Whether the heading at `path` is a generated place (structural: its section
  * id opens a generated table). */
@@ -285,7 +291,7 @@ bool isGeneratedPlace(MdNav& nav, MdCodec& c, const std::string& path);
  * completely from the links of a document, written at the start of the
  * section they belong to as a `derived` block and read back as nothing. */
 class MdGen {
- public:
+public:
   /* A generated table (defined in spec_document_markdown_generated.cpp). */
   struct Table;
 
@@ -298,11 +304,11 @@ class MdGen {
    * written even when the document holds no value there. */
   bool forces(MdCodec& c, const std::string& path);
 
- private:
+private:
   const std::map<std::string, std::string>& blocks(MdCodec& c);
   const std::vector<std::string>& items(MdCodec& c);
-  void collectItems(MdCodec& c, const SomMetaNode& node, const std::string& path,
-                    std::vector<std::string>& out);
+  void collectItems(MdCodec& c, const SomMetaNode& node,
+                    const std::string& path, std::vector<std::string>& out);
   std::string classId(const std::string& item) const;
   std::optional<std::string> tableBlock(MdCodec& c, const Table& table);
   std::string rowOwner(const std::string& item, const Table& table) const;
@@ -313,7 +319,8 @@ class MdGen {
   std::optional<std::vector<std::string>> items_;
 };
 
-/* Whether `line` opens a `derived` block (`^ {0,3}:{3,}[ \t]*\{\.derived[\s}]`). */
+/* Whether `line` opens a `derived` block (`^ {0,3}:{3,}[
+ * \t]*\{\.derived[\s}]`). */
 bool opensDerived(const std::string& line);
 /* Whether `line` closes the `derived` block `open` opens. */
 bool closesDerived(const std::string& open, const std::string& line);
@@ -322,7 +329,7 @@ bool closesDerived(const std::string& open, const std::string& line);
  * its blank line. */
 std::string resolveDerivedPlaceholders(const std::string& markdown);
 
-}  // namespace mdi
-}  // namespace som
+} // namespace mdi
+} // namespace som
 
-#endif  // SPEC_DOCUMENT_MARKDOWN_INTERNAL_HPP
+#endif // SPEC_DOCUMENT_MARKDOWN_INTERNAL_HPP

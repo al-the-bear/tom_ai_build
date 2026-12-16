@@ -7,18 +7,18 @@
  * and member names, so the tree is the single language-neutral description of
  * a document's structure:
  *
- *   - SomMetaNode — one node per navigable model position (SOM §7.1), with section
- *     id / pattern, kind, serialization order, @Min, content type,
+ *   - SomMetaNode — one node per navigable model position (SOM §7.1), with
+ * section id / pattern, kind, serialization order, @Min, content type,
  *     help/comment/doc texts, form metadata, traceability links
  *     (@MapsTo / @DetailedIn) and the lossless extra
  *     annotation list;
- *   - SomMetaTree — wires parent links and absolute paths (the SOM §8 path grammar
- *     shared with spec_paths) and provides the two dynamic lookups every
+ *   - SomMetaTree — wires parent links and absolute paths (the SOM §8 path
+ * grammar shared with spec_paths) and provides the two dynamic lookups every
  *     runtime keeps: by-id and by-path.
  *
- * The runtime only *defines* these types; the generated facades (SOM §8) emit the
- * populated tree, `som_build_meta_tree` (spec_meta_bridge) expands one from a
- * SpecModel, and tests build small fixture trees by hand.
+ * The runtime only *defines* these types; the generated facades (SOM §8) emit
+ * the populated tree, `som_build_meta_tree` (spec_meta_bridge) expands one from
+ * a SpecModel, and tests build small fixture trees by hand.
  *
  * C conventions (shared with the rest of the runtime): string fields are owned
  * char* and never NULL ("" = absent); optional ints use a `has_*` flag; the
@@ -78,12 +78,12 @@ int som_content_type_is_embedded(const SomContentTypeMeta *ct);
 /* SomFormFieldMeta is one field of a @Form section (SOM §7.1
  * FormMeta.fields). */
 typedef struct {
-  char *name;        /* exact model field name ("approvedBy") */
-  char *type_name;   /* Dart type name ("String", "int", …) */
-  char *description; /* display label / description, "" when none */
-  int required;      /* whether the form marks the field as required */
-  char *hint;        /* authoring hint (e.g. "e.g. 1.0"), "" when absent */
-  long long order;   /* declaration order within the form */
+  char *name;             /* exact model field name ("approvedBy") */
+  char *type_name;        /* Dart type name ("String", "int", …) */
+  char *description;      /* display label / description, "" when none */
+  int required;           /* whether the form marks the field as required */
+  char *hint;             /* authoring hint (e.g. "e.g. 1.0"), "" when absent */
+  long long order;        /* declaration order within the form */
   char **enum_values;     /* enum constant names when type_name is a model enum
                            * (YRD7); NULL/empty for non-enum field types. The
                            * complete value domain of an enum-typed form field,
@@ -120,8 +120,8 @@ const SomFormFieldMeta *som_form_meta_field_named(const SomFormMeta *f,
 /* SomDocMeta is the @Document metadata carried by a document root (SOM §7.1
  * DocMeta). */
 typedef struct {
-  char *name;         /* the document's display name ("Solution Blueprint") */
-  char *description;  /* the document's description */
+  char *name;          /* the document's display name ("Solution Blueprint") */
+  char *description;   /* the document's description */
   SomStrList based_on; /* class names of the documents this one is based on */
 } SomDocMeta;
 
@@ -129,7 +129,7 @@ typedef struct {
  * list — annotations the tree defines no dedicated slot for (SOM §7.1 note),
  * e.g. @Max, @MinLength, @PatternCheck, @TextRequired. */
 typedef struct {
-  char *annotation;   /* the annotation's class name ("Max", …), owned */
+  char *annotation;    /* the annotation's class name ("Max", …), owned */
   const SomJson *args; /* resolved constructor arguments — *borrowed* object
                         * node (NULL = no arguments) */
 } SomMetaExtra;
@@ -155,14 +155,14 @@ struct SomMetaNode {
                            * used only for a section/complex node's mapping key
                            * when its field carries no id; never enters the path
                            * segment. "" when none */
-  char *section_id_pattern; /* @SectionIdPattern on a list field, "" none */
-  const char *kind;  /* a SOM_META_KIND_* constant (static literal) */
-  char *type_name;   /* Dart type name ("String", "GoalEntry", …) */
+  char *section_id_pattern;    /* @SectionIdPattern on a list field, "" none */
+  const char *kind;            /* a SOM_META_KIND_* constant (static literal) */
+  char *type_name;             /* Dart type name ("String", "GoalEntry", …) */
   int has_serialization_order; /* whether @SerializationOrder is present */
-  long long serialization_order; /* @SerializationOrder(order) */
-  int has_min;       /* whether @Min is present */
-  long long min;     /* @Min(count) */
-  int unused;        /* whether @Unused is present */
+  long long serialization_order;    /* @SerializationOrder(order) */
+  int has_min;                      /* whether @Min is present */
+  long long min;                    /* @Min(count) */
+  int unused;                       /* whether @Unused is present */
   SomContentTypeMeta *content_type; /* @ContentType, NULL when unannotated */
   char *content_help; /* @ContentHelp(guidance), "" when unannotated */
   char *headline;     /* @Headline(text) predefined DEFAULT headline (YRD4;
@@ -172,14 +172,14 @@ struct SomMetaNode {
   char *comment;      /* @Comment(text), "" when unannotated */
   char *doc_comment;  /* cleaned /// doc comment (member wins over class) */
   char *class_doc_comment; /* the instantiated class's own doc comment */
-  SomFormMeta *form;  /* form metadata, for SOM_META_KIND_FORM nodes */
-  SomDocMeta *document; /* @Document metadata; non-NULL only on the root */
-  char *maps_to;      /* @MapsTo target class name, "" when unannotated */
-  char *detailed_in;  /* @DetailedIn target class name, "" when unannotated */
+  SomFormMeta *form;       /* form metadata, for SOM_META_KIND_FORM nodes */
+  SomDocMeta *document;    /* @Document metadata; non-NULL only on the root */
+  char *maps_to;           /* @MapsTo target class name, "" when unannotated */
+  char *detailed_in;   /* @DetailedIn target class name, "" when unannotated */
   SomMetaExtra *extra; /* annotations without a dedicated slot */
   size_t extra_len;
-  int recursive;      /* recursive re-entry reference (a class already on the
-                       * descent stack): kind == complex, no children */
+  int recursive; /* recursive re-entry reference (a class already on the
+                  * descent stack): kind == complex, no children */
   SomMetaNode **children; /* child nodes, in @SerializationOrder order */
   size_t children_len;
   SomMetaNode *element_node; /* for list nodes, the element class subtree */
@@ -212,7 +212,8 @@ SomMetaTree *som_meta_node_tree(const SomMetaNode *n, char **err);
  * node is unattached returns 0 and writes `*err`. */
 int som_meta_node_parent(const SomMetaNode *n, SomMetaNode **out, char **err);
 
-/* Writes the node's absolute document path per the SOM §8 path grammar (borrowed;
+/* Writes the node's absolute document path per the SOM §8 path grammar
+ * (borrowed;
  * "" for nodes inside a list element subtree) to `*out` and returns 1. When
  * the node is unattached returns 0 and writes `*err`. */
 int som_meta_node_path(const SomMetaNode *n, const char **out, char **err);

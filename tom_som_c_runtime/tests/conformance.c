@@ -160,22 +160,28 @@ static char *byte_diff(const char *label, const char *actual,
   size_t line = 1;
   while (1) {
     size_t as = ai, es = ei;
-    while (actual[ai] != '\0' && actual[ai] != '\n') ai++;
-    while (expected[ei] != '\0' && expected[ei] != '\n') ei++;
+    while (actual[ai] != '\0' && actual[ai] != '\n')
+      ai++;
+    while (expected[ei] != '\0' && expected[ei] != '\n')
+      ei++;
     size_t alen = ai - as, elen = ei - es;
     if (alen != elen || memcmp(actual + as, expected + es, alen) != 0) {
       char *got = som_strdup_n(actual + as, alen);
       char *want = som_strdup_n(expected + es, elen);
       char buf[2048];
-      snprintf(buf, sizeof(buf), "%s: first diff at line %zu: got \"%s\" want \"%s\"",
-               label, line, got, want);
+      snprintf(buf, sizeof(buf),
+               "%s: first diff at line %zu: got \"%s\" want \"%s\"", label,
+               line, got, want);
       free(got);
       free(want);
       return som_strdup(buf);
     }
-    if (actual[ai] == '\0' && expected[ei] == '\0') break;
-    if (actual[ai] == '\n') ai++;
-    if (expected[ei] == '\n') ei++;
+    if (actual[ai] == '\0' && expected[ei] == '\0')
+      break;
+    if (actual[ai] == '\n')
+      ai++;
+    if (expected[ei] == '\n')
+      ei++;
     line++;
   }
   char buf[256];
@@ -246,9 +252,11 @@ static void test_model_meta(Checker *c, const SpecModel *model) {
     SomBuf names;
     som_buf_init(&names);
     for (size_t i = 0; i < demo->fields_len; i++) {
-      if (i > 0) som_buf_putc(&names, ',');
+      if (i > 0)
+        som_buf_putc(&names, ',');
       som_buf_puts(&names, demo->fields[i].name);
-      if (ok && i < 16 && strcmp(demo->fields[i].name, want[i]) != 0) ok = 0;
+      if (ok && i < 16 && strcmp(demo->fields[i].name, want[i]) != 0)
+        ok = 0;
     }
     char *joined = som_buf_take(&names);
     check(c, "model.Demo.fields", ok, joined);
@@ -290,8 +298,8 @@ static void test_stamp(Checker *c, const SpecModel *model) {
   check(c, "stamp.defaultMaxAgeDays",
         som_json_as_i64(som_json_get(table, "defaultMaxAgeDays"),
                         &default_days) &&
-            default_days == SPEC_DEFAULT_MAX_SNAPSHOT_AGE_SECONDS /
-                                SPEC_SECONDS_PER_DAY,
+            default_days ==
+                SPEC_DEFAULT_MAX_SNAPSHOT_AGE_SECONDS / SPEC_SECONDS_PER_DAY,
         "");
 
   const SomJson *cases = som_json_get(table, "cases");
@@ -329,10 +337,10 @@ static void test_stamp(Checker *c, const SpecModel *model) {
                  som_json_str_or(want, "containerRoot")) == 0,
           loaded->container_root);
     snprintf(label, sizeof(label), "stamp[%s].actualClassCount", name);
-    check(c, label,
-          opt_i64_eq(1, (long long)loaded->classes_len, want,
-                     "actualClassCount"),
-          "");
+    check(
+        c, label,
+        opt_i64_eq(1, (long long)loaded->classes_len, want, "actualClassCount"),
+        "");
     snprintf(label, sizeof(label), "stamp[%s].actualRootCount", name);
     check(c, label,
           opt_i64_eq(1, (long long)loaded->roots_len, want, "actualRootCount"),
@@ -342,8 +350,8 @@ static void test_stamp(Checker *c, const SpecModel *model) {
     long long max_age_days = 0, now = 0;
     som_json_as_i64(som_json_get(wc, "maxAgeDays"), &max_age_days);
     som_json_as_i64(som_json_get(wc, "nowEpochSeconds"), &now);
-    SpecModelStampCheck got =
-        spec_model_check_stamp(loaded, max_age_days * SPEC_SECONDS_PER_DAY, now);
+    SpecModelStampCheck got = spec_model_check_stamp(
+        loaded, max_age_days * SPEC_SECONDS_PER_DAY, now);
 
     snprintf(label, sizeof(label), "stamp[%s].ageSeconds", name);
     check(c, label, opt_i64_eq(got.has_age, got.age_seconds, wc, "ageSeconds"),
@@ -381,7 +389,8 @@ static void test_stamp(Checker *c, const SpecModel *model) {
 /* Maps a corpus token — spelled as the Dart constant name — to the C port's own
  * spelling. */
 static SomEditability editability_token(const char *token) {
-  if (strcmp(token, "editable") == 0) return SOM_EDITABILITY_EDITABLE;
+  if (strcmp(token, "editable") == 0)
+    return SOM_EDITABILITY_EDITABLE;
   if (strcmp(token, "readOnlyCrossMajor") == 0) {
     return SOM_EDITABILITY_READ_ONLY_CROSS_MAJOR;
   }
@@ -395,13 +404,13 @@ static SomEditability editability_token(const char *token) {
   exit(2);
 }
 
-/* The SOM §4.2/§21 version check. The classifier and the check are one rule seen
- * twice — `rejects` is just "the classification is not editable" — so asserting
- * both is what makes a port that classifies right and refuses wrong fail. The
- * message is pinned because `invalidVersion` is one outcome with two causes, and
- * the message is where they separate. The corpus spells "no stamp" and "no
- * refusal" as JSON null; `som_json_str_or` maps both to "" — for the stamp that
- * is exactly the CS4-D2 sentinel this port's signature uses. */
+/* The SOM §4.2/§21 version check. The classifier and the check are one rule
+ * seen twice — `rejects` is just "the classification is not editable" — so
+ * asserting both is what makes a port that classifies right and refuses wrong
+ * fail. The message is pinned because `invalidVersion` is one outcome with two
+ * causes, and the message is where they separate. The corpus spells "no stamp"
+ * and "no refusal" as JSON null; `som_json_str_or` maps both to "" — for the
+ * stamp that is exactly the CS4-D2 sentinel this port's signature uses. */
 static void test_editability(Checker *c) {
   SomJson *table = read_json("editability_cases.json");
   const SomJson *cases = som_json_get(table, "cases");
@@ -412,7 +421,8 @@ static void test_editability(Checker *c) {
     const char *generated = som_json_str_or(kase, "generated");
     const char *document_version = som_json_str_or(kase, "documentVersion");
     const char *want_message = som_json_str_or(kase, "message");
-    SomEditability want = editability_token(som_json_str_or(kase, "editability"));
+    SomEditability want =
+        editability_token(som_json_str_or(kase, "editability"));
     char label[160];
 
     SomEditability got = som_editability_for(generated, document_version);
@@ -425,11 +435,11 @@ static void test_editability(Checker *c) {
     check(c, label, (raised != NULL) == som_json_bool_or(kase, "rejects"),
           raised != NULL ? raised : "");
     snprintf(label, sizeof(label), "editability[%s].message", name);
-    check(c, label,
-          strcmp(raised != NULL ? raised : "", want_message) == 0,
+    check(c, label, strcmp(raised != NULL ? raised : "", want_message) == 0,
           raised != NULL ? raised : "");
     free(raised);
-    /* A JSON null ("may not be written") reads as "" here, NULL from the port. */
+    /* A JSON null ("may not be written") reads as "" here, NULL from the port.
+     */
     const char *stamp = som_write_stamp(generated, document_version, 0);
     snprintf(label, sizeof(label), "editability[%s].writeStamp", name);
     check(c, label,
@@ -572,7 +582,8 @@ static char *rej_str(const SpecMarkdownResult *r) {
   SomBuf b;
   som_buf_init(&b);
   for (size_t i = 0; i < r->rejections_len; i++) {
-    if (i > 0) som_buf_puts(&b, "; ");
+    if (i > 0)
+      som_buf_puts(&b, "; ");
     char *d = spec_markdown_rejection_display(&r->rejections[i]);
     som_buf_puts(&b, d);
     free(d);
@@ -593,8 +604,8 @@ static void test_markdown_round_trip(Checker *c, const SpecModel *model) {
   /* YRD3: the stored item id and stored headline round-trip through md. */
   {
     const char *sid = spec_document_item_section_id(&applied, "DEMO/REF-LST-1");
-    check(c, "md.parse.storedId",
-          sid != NULL && strcmp(sid, "REF-SPEC") == 0, sid != NULL ? sid : "");
+    check(c, "md.parse.storedId", sid != NULL && strcmp(sid, "REF-SPEC") == 0,
+          sid != NULL ? sid : "");
     const char *hl = spec_document_headline(&applied, "DEMO/REF-LST-1");
     check(c, "md.parse.headline",
           hl != NULL && strcmp(hl, "Reference to the Spec") == 0,
@@ -639,8 +650,8 @@ static void test_markdown_memory_landing(Checker *c, const SpecModel *model) {
   SpecMarkdownImport tables;
   spec_document_from_markdown(tables_md, model, &tables);
   char *trs = rej_str(&tables.result);
-  check(c, "md.land.fields.clean", spec_markdown_result_is_clean(&tables.result),
-        trs);
+  check(c, "md.land.fields.clean",
+        spec_markdown_result_is_clean(&tables.result), trs);
   free(trs);
   DocumentJson tj;
   spec_document_to_json(tables.document, &tj);
@@ -675,7 +686,8 @@ static void test_markdown_apply(Checker *c, const SpecModel *model) {
   {
     char *serr = NULL;
     const char *yaml = som_json_str_or(table, "schema");
-    if (yaml[0] != '\0' && !docspecs_schema_from_yaml_text(yaml, &schema, &serr)) {
+    if (yaml[0] != '\0' &&
+        !docspecs_schema_from_yaml_text(yaml, &schema, &serr)) {
       fprintf(stderr, "markdown_apply_cases schema: %s\n", serr ? serr : "?");
       exit(2);
     }
@@ -707,11 +719,11 @@ static void test_markdown_apply(Checker *c, const SpecModel *model) {
       SpecMarkdownResult parsed;
       spec_markdown_parse(model, markdown, &parsed);
       const SomJson *allow = som_json_get(kase, "allowRejections");
-      int allow_rejections = allow != NULL && allow->type == SOM_JSON_BOOL &&
-                             allow->as.boolean;
+      int allow_rejections =
+          allow != NULL && allow->type == SOM_JSON_BOOL && allow->as.boolean;
       char *err = NULL;
-      refused = spec_document_apply_markdown_result(&document, &parsed,
-                                                    allow_rejections, &err) != 0;
+      refused = spec_document_apply_markdown_result(
+                    &document, &parsed, allow_rejections, &err) != 0;
       free(err);
       rejection_count = parsed.rejections_len;
       spec_document_to_json(&document, &dj);
@@ -728,8 +740,10 @@ static void test_markdown_apply(Checker *c, const SpecModel *model) {
         som_buf_putc(&bb, '[');
         int first = 1;
         for (size_t k = 0; k < vl.len; k++) {
-          if (strcmp(vl.items[k].rule, DOCSPECS_RULE_REJECTED_BLOCK) != 0) continue;
-          if (!first) som_buf_putc(&bb, ',');
+          if (strcmp(vl.items[k].rule, DOCSPECS_RULE_REJECTED_BLOCK) != 0)
+            continue;
+          if (!first)
+            som_buf_putc(&bb, ',');
           first = 0;
           som_buf_puts(&bb, "{\"line\":");
           som_buf_puti(&bb, vl.items[k].line);
@@ -747,7 +761,8 @@ static void test_markdown_apply(Checker *c, const SpecModel *model) {
 
     const SomJson *expect = som_json_get(kase, "expect");
     const SomJson *want_refused = som_json_get(expect, "refused");
-    int want_ref = want_refused != NULL && want_refused->type == SOM_JSON_BOOL &&
+    int want_ref = want_refused != NULL &&
+                   want_refused->type == SOM_JSON_BOOL &&
                    want_refused->as.boolean;
     long long want_count = -1;
     som_json_as_i64(som_json_get(expect, "rejectionCount"), &want_count);
@@ -775,7 +790,8 @@ static void test_markdown_apply(Checker *c, const SpecModel *model) {
     const SomJson *want_blocks = som_json_get(expect, "rejectedBlocks");
     if (want_blocks != NULL) {
       char *perr = NULL;
-      SomJson *gj = som_json_parse(blocks_got != NULL ? blocks_got : "null", &perr);
+      SomJson *gj =
+          som_json_parse(blocks_got != NULL ? blocks_got : "null", &perr);
       char *g = json_canonical(gj);
       char *w = json_canonical(want_blocks);
       char bd[4096];
@@ -844,7 +860,8 @@ static void typed_review(SomBuf *b, const YamlValue *v) {
   case YAML_SEQ:
     som_buf_puts(b, "{\"type\":\"list\",\"value\":[");
     for (size_t i = 0; i < v->as.seq.len; i++) {
-      if (i > 0) som_buf_putc(b, ',');
+      if (i > 0)
+        som_buf_putc(b, ',');
       typed_review(b, v->as.seq.items[i]);
     }
     som_buf_puts(b, "]}");
@@ -852,11 +869,14 @@ static void typed_review(SomBuf *b, const YamlValue *v) {
   case YAML_MAP: {
     size_t n = v->as.map.len;
     const char **keys = n > 0 ? (const char **)malloc(n * sizeof(*keys)) : NULL;
-    for (size_t i = 0; i < n; i++) keys[i] = v->as.map.entries[i].key;
-    if (n > 1) qsort(keys, n, sizeof(*keys), typed_key_cmp);
+    for (size_t i = 0; i < n; i++)
+      keys[i] = v->as.map.entries[i].key;
+    if (n > 1)
+      qsort(keys, n, sizeof(*keys), typed_key_cmp);
     som_buf_puts(b, "{\"type\":\"map\",\"value\":[");
     for (size_t i = 0; i < n; i++) {
-      if (i > 0) som_buf_putc(b, ',');
+      if (i > 0)
+        som_buf_putc(b, ',');
       som_buf_putc(b, '[');
       put_json_str(b, keys[i]);
       som_buf_putc(b, ',');
@@ -902,7 +922,8 @@ static void canonical_json(SomBuf *b, const SomJson *v) {
   case SOM_JSON_ARRAY:
     som_buf_putc(b, '[');
     for (size_t i = 0; i < v->as.array.len; i++) {
-      if (i > 0) som_buf_putc(b, ',');
+      if (i > 0)
+        som_buf_putc(b, ',');
       canonical_json(b, v->as.array.items[i]);
     }
     som_buf_putc(b, ']');
@@ -910,11 +931,14 @@ static void canonical_json(SomBuf *b, const SomJson *v) {
   case SOM_JSON_OBJECT: {
     size_t n = v->as.object.len;
     const char **keys = n > 0 ? (const char **)malloc(n * sizeof(*keys)) : NULL;
-    for (size_t i = 0; i < n; i++) keys[i] = v->as.object.members[i].key;
-    if (n > 1) qsort(keys, n, sizeof(*keys), typed_key_cmp);
+    for (size_t i = 0; i < n; i++)
+      keys[i] = v->as.object.members[i].key;
+    if (n > 1)
+      qsort(keys, n, sizeof(*keys), typed_key_cmp);
     som_buf_putc(b, '{');
     for (size_t i = 0; i < n; i++) {
-      if (i > 0) som_buf_putc(b, ',');
+      if (i > 0)
+        som_buf_putc(b, ',');
       put_json_str(b, keys[i]);
       som_buf_putc(b, ':');
       canonical_json(b, som_json_get(v, keys[i]));
@@ -1007,8 +1031,9 @@ static void test_yaml_review(Checker *c, const SpecModel *model,
  * asserts both halves together — the full `(line, reason, anchor, message)`
  * report *and* the document that still landed. A port that drops an unplaceable
  * block fails the first; one that reports it and abandons the rest of the parse
- * fails the second. The corpus spells "no anchor" as JSON null; `som_json_str_or`
- * maps that to "", which is exactly this port's no-anchor sentinel. */
+ * fails the second. The corpus spells "no anchor" as JSON null;
+ * `som_json_str_or` maps that to "", which is exactly this port's no-anchor
+ * sentinel. */
 /* A string map against a corpus JSON object of strings: the same keys, each
  * with the same value. Writes an owned `{"k":"v",...}` rendering of `got`. */
 static int str_map_equals_json(const SomMap *got, const SomJson *want,
@@ -1019,7 +1044,8 @@ static int str_map_equals_json(const SomMap *got, const SomJson *want,
   for (size_t k = 0; k < got->len; k++) {
     char *ek = som_json_encode_str(got->entries[k].key);
     char *ev = som_json_encode_str(got->entries[k].val);
-    if (k > 0) som_buf_putc(&b, ',');
+    if (k > 0)
+      som_buf_putc(&b, ',');
     som_buf_puts(&b, ek);
     som_buf_putc(&b, ':');
     som_buf_puts(&b, ev);
@@ -1028,18 +1054,22 @@ static int str_map_equals_json(const SomMap *got, const SomJson *want,
   }
   som_buf_putc(&b, '}');
   *got_out = som_buf_take(&b);
-  if (want == NULL || want->type != SOM_JSON_OBJECT) return 0;
-  if (want->as.object.len != got->len) return 0;
+  if (want == NULL || want->type != SOM_JSON_OBJECT)
+    return 0;
+  if (want->as.object.len != got->len)
+    return 0;
   for (size_t k = 0; k < want->as.object.len; k++) {
     const SomJsonMember *m = &want->as.object.members[k];
     const char *v = som_map_get(got, m->key);
     const char *w = som_json_as_str(m->value);
-    if (v == NULL || w == NULL || strcmp(v, w) != 0) return 0;
+    if (v == NULL || w == NULL || strcmp(v, w) != 0)
+      return 0;
   }
   return 1;
 }
 
-static void test_markdown_import_rejections(Checker *c, const SpecModel *model) {
+static void test_markdown_import_rejections(Checker *c,
+                                            const SpecModel *model) {
   SomJson *table = read_json("markdown_import_cases.json");
   const SomJson *cases = som_json_get(table, "cases");
   size_t n = som_json_array_len(cases);
@@ -1083,7 +1113,8 @@ static void test_markdown_import_rejections(Checker *c, const SpecModel *model) 
     DocumentJson dj;
     spec_document_to_json(&landed, &dj);
     /* Like the TS runner, the landed document is the parse's content, forms,
-     * lists and headlines; codeSpecs and units are checked on their own below. */
+     * lists and headlines; codeSpecs and units are checked on their own below.
+     */
     som_map_clear(&dj.code_specs);
     som_map_clear(&dj.units);
     DocumentJson wanted;
@@ -1117,7 +1148,8 @@ static void test_markdown_import_rejections(Checker *c, const SpecModel *model) 
     const SomMap *map_got[2] = {&staged->code_specs, &staged->units};
     for (size_t k = 0; k < 2; k++) {
       const SomJson *want_map = som_json_get(kase, map_keys[k]);
-      if (want_map == NULL) continue;
+      if (want_map == NULL)
+        continue;
       char *got_map = NULL;
       int same = str_map_equals_json(map_got[k], want_map, &got_map);
       snprintf(label, sizeof(label), "md.reject[%s].%s", name, map_keys[k]);
@@ -1143,7 +1175,8 @@ static void test_reflection(Checker *c, const SpecModel *model) {
     if (!resolves) {
       snprintf(tag, sizeof(tag), "reflect[%s].none", path);
       check(c, tag, !ok, "expected no resolution");
-      if (ok) spec_resolution_free(&res);
+      if (ok)
+        spec_resolution_free(&res);
       continue;
     }
     if (!ok) {
@@ -1169,15 +1202,15 @@ static void test_reflection(Checker *c, const SpecModel *model) {
     const char *target = res.target_class != NULL ? res.target_class->name : "";
     const SomJson *wt = som_json_get(cc, "targetClass");
     const char *want_target = som_json_as_str(wt);
-    int target_eq = (want_target == NULL)
-                        ? (target[0] == '\0')
-                        : (strcmp(target, want_target) == 0);
+    int target_eq = (want_target == NULL) ? (target[0] == '\0')
+                                          : (strcmp(target, want_target) == 0);
     snprintf(tag, sizeof(tag), "reflect[%s].target", path);
     check(c, tag, target_eq, target);
 
     snprintf(tag, sizeof(tag), "reflect[%s].leaf", path);
     check(c, tag,
-          spec_resolution_is_value_leaf(&res) == som_json_bool_or(cc, "isValueLeaf"),
+          spec_resolution_is_value_leaf(&res) ==
+              som_json_bool_or(cc, "isValueLeaf"),
           "");
     spec_resolution_free(&res);
   }
@@ -1201,7 +1234,8 @@ static void test_validation(Checker *c, const SpecModel *model) {
     SomBuf got;
     som_buf_init(&got);
     for (size_t e = 0; e < errs.len; e++) {
-      if (e > 0) som_buf_putc(&got, '|');
+      if (e > 0)
+        som_buf_putc(&got, '|');
       som_buf_puts(&got, errs.items[e].path);
       som_buf_putc(&got, ':');
       som_buf_puts(&got, errs.items[e].code);
@@ -1214,7 +1248,8 @@ static void test_validation(Checker *c, const SpecModel *model) {
     size_t wlen = som_json_array_len(warr);
     for (size_t e = 0; e < wlen; e++) {
       const SomJson *we = som_json_array_at(warr, e);
-      if (e > 0) som_buf_putc(&want, '|');
+      if (e > 0)
+        som_buf_putc(&want, '|');
       som_buf_puts(&want, som_json_str_or(we, "path"));
       som_buf_putc(&want, ':');
       som_buf_puts(&want, som_json_str_or(we, "code"));
@@ -1245,16 +1280,16 @@ static SomValue json_som_value(const SomJson *v) {
     return som_value_none();
   }
   switch (v->type) {
-    case SOM_JSON_BOOL:
-      return som_value_bool(v->as.boolean);
-    case SOM_JSON_INT:
-      return som_value_int(v->as.integer);
-    case SOM_JSON_FLOAT:
-      return som_value_double(v->as.real);
-    case SOM_JSON_STR:
-      return som_value_str(v->as.str);
-    default:
-      return som_value_none();
+  case SOM_JSON_BOOL:
+    return som_value_bool(v->as.boolean);
+  case SOM_JSON_INT:
+    return som_value_int(v->as.integer);
+  case SOM_JSON_FLOAT:
+    return som_value_double(v->as.real);
+  case SOM_JSON_STR:
+    return som_value_str(v->as.str);
+  default:
+    return som_value_none();
   }
 }
 
@@ -1281,7 +1316,8 @@ static void check_opt_str(Checker *c, const char *tag, const char *got,
   if (want == NULL) {
     check(c, tag, got == NULL, got != NULL ? got : "");
   } else {
-    check(c, tag, got != NULL && strcmp(got, want) == 0, got != NULL ? got : "");
+    check(c, tag, got != NULL && strcmp(got, want) == 0,
+          got != NULL ? got : "");
   }
 }
 
@@ -1384,12 +1420,11 @@ static void test_editor(Checker *c, const SpecModel *model) {
       }
       som_value_free(&got);
     } else if (strcmp(op, "setFormValueThrows") == 0) {
-      snprintf(tag, sizeof(tag), "editor[%zu].setFormValueThrows %s#%s", i, path,
-               field);
+      snprintf(tag, sizeof(tag), "editor[%zu].setFormValueThrows %s#%s", i,
+               path, field);
       SomValue v = json_som_value(som_json_get(s, "value"));
-      check_rejected(c, tag,
-                     spec_editor_set_form_value(&ed, path, field, &v, &err),
-                     err);
+      check_rejected(
+          c, tag, spec_editor_set_form_value(&ed, path, field, &v, &err), err);
       som_value_free(&v);
     } else if (strcmp(op, "formValueThrows") == 0) {
       snprintf(tag, sizeof(tag), "editor[%zu].formValueThrows %s#%s", i, path,
@@ -1425,7 +1460,8 @@ static void test_editor(Checker *c, const SpecModel *model) {
         som_strlist_free(&want);
       }
     } else if (strcmp(op, "formFieldNamesThrows") == 0) {
-      snprintf(tag, sizeof(tag), "editor[%zu].formFieldNamesThrows %s", i, path);
+      snprintf(tag, sizeof(tag), "editor[%zu].formFieldNamesThrows %s", i,
+               path);
       check_rejected(c, tag,
                      spec_editor_form_fields(&ed, path, NULL, NULL, &err), err);
     } else if (strcmp(op, "setHeadline") == 0) {
@@ -1534,9 +1570,10 @@ static void test_operations(Checker *c) {
       check(c, tag, spec_document_is_empty(&doc) == exp, "");
     } else if (strcmp(op_name, "setContent") == 0) {
       spec_document_set_content(&doc, som_json_str_or(op, "path"),
-                               som_json_str_or(op, "value"));
+                                som_json_str_or(op, "value"));
     } else if (strcmp(op_name, "content") == 0) {
-      const char *val = spec_document_content(&doc, som_json_str_or(op, "path"));
+      const char *val =
+          spec_document_content(&doc, som_json_str_or(op, "path"));
       const SomJson *e = som_json_get(op, "expect");
       const char *exp = som_json_as_str(e);
       if (exp == NULL) {
@@ -1546,11 +1583,11 @@ static void test_operations(Checker *c) {
       }
     } else if (strcmp(op_name, "setFormField") == 0) {
       spec_document_set_form_field(&doc, som_json_str_or(op, "path"),
-                                  som_json_str_or(op, "field"),
-                                  som_json_str_or(op, "value"));
+                                   som_json_str_or(op, "field"),
+                                   som_json_str_or(op, "value"));
     } else if (strcmp(op_name, "formField") == 0) {
-      const char *val = spec_document_form_field(&doc, som_json_str_or(op, "path"),
-                                                som_json_str_or(op, "field"));
+      const char *val = spec_document_form_field(
+          &doc, som_json_str_or(op, "path"), som_json_str_or(op, "field"));
       const SomJson *e = som_json_get(op, "expect");
       const char *exp = som_json_as_str(e);
       if (exp == NULL) {
@@ -1560,18 +1597,21 @@ static void test_operations(Checker *c) {
       }
     } else if (strcmp(op_name, "addListItem") == 0) {
       const char *exp = som_json_str_or(op, "expect");
-      char *got = spec_document_add_list_item(&doc, som_json_str_or(op, "listPath"));
+      char *got =
+          spec_document_add_list_item(&doc, som_json_str_or(op, "listPath"));
       char detail[1024];
       snprintf(detail, sizeof(detail), "%s != %s", got, exp);
       check(c, tag, strcmp(got, exp) == 0, detail);
       free(got);
     } else if (strcmp(op_name, "listItems") == 0) {
-      const SomStrList *got = spec_document_list_items(&doc, som_json_str_or(op, "listPath"));
+      const SomStrList *got =
+          spec_document_list_items(&doc, som_json_str_or(op, "listPath"));
       SomBuf gb;
       som_buf_init(&gb);
       if (got != NULL) {
         for (size_t k = 0; k < got->len; k++) {
-          if (k > 0) som_buf_putc(&gb, ',');
+          if (k > 0)
+            som_buf_putc(&gb, ',');
           som_buf_puts(&gb, got->items[k]);
         }
       }
@@ -1581,7 +1621,8 @@ static void test_operations(Checker *c) {
       som_buf_init(&wb);
       size_t alen = som_json_array_len(arr);
       for (size_t k = 0; k < alen; k++) {
-        if (k > 0) som_buf_putc(&wb, ',');
+        if (k > 0)
+          som_buf_putc(&wb, ',');
         som_buf_puts(&wb, som_json_as_str(som_json_array_at(arr, k)));
       }
       char *want_s = som_buf_take(&wb);
@@ -1591,7 +1632,8 @@ static void test_operations(Checker *c) {
     } else if (strcmp(op_name, "listItemCount") == 0) {
       long long exp = 0;
       som_json_as_i64(som_json_get(op, "expect"), &exp);
-      size_t got = spec_document_list_item_count(&doc, som_json_str_or(op, "listPath"));
+      size_t got =
+          spec_document_list_item_count(&doc, som_json_str_or(op, "listPath"));
       char detail[64];
       snprintf(detail, sizeof(detail), "%zu", got);
       check(c, tag, got == (size_t)exp, detail);
@@ -1611,12 +1653,14 @@ static void test_operations(Checker *c) {
     } else if (strcmp(op_name, "hasValuesUnder") == 0) {
       int exp = som_json_bool_or(op, "expect");
       check(c, tag,
-            spec_document_has_values_under(&doc, som_json_str_or(op, "prefix")) == exp,
+            spec_document_has_values_under(
+                &doc, som_json_str_or(op, "prefix")) == exp,
             "");
     } else if (strcmp(op_name, "removeListItem") == 0) {
       int exp = som_json_bool_or(op, "expect");
       check(c, tag,
-            spec_document_remove_list_item(&doc, som_json_str_or(op, "itemPath")) == exp,
+            spec_document_remove_list_item(
+                &doc, som_json_str_or(op, "itemPath")) == exp,
             "");
     } else {
       char t2[600];
@@ -1648,7 +1692,8 @@ static void list_add_put_opt_str(SomBuf *b, const char *v) {
 static void list_add_put_str_list(SomBuf *b, const SomStrList *l) {
   som_buf_putc(b, '[');
   for (size_t i = 0; i < l->len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     list_add_put_opt_str(b, l->items[i]);
   }
   som_buf_putc(b, ']');
@@ -1690,7 +1735,8 @@ static void test_section_id_list_add(Checker *c, const SomJson *cases) {
       path = is_add ? som_list_add_on(&list, month, day)
                     : som_list_add_content_on(&list, content, month, day);
     } else {
-      path = is_add ? som_list_add(&list) : som_list_add_content(&list, content);
+      path =
+          is_add ? som_list_add(&list) : som_list_add_content(&list, content);
     }
 
     SomBuf b;
@@ -1759,7 +1805,8 @@ static void test_section_id(Checker *c) {
     const char *expect = som_json_str_or(tc, "expect");
     char *got = spec_encode_two_letter_date(month, day);
     char tag[128], detail[256];
-    snprintf(tag, sizeof(tag), "sectionId.twoLetterDate[%lld/%lld]", month, day);
+    snprintf(tag, sizeof(tag), "sectionId.twoLetterDate[%lld/%lld]", month,
+             day);
     snprintf(detail, sizeof(detail), "%s != %s", got, expect);
     check(c, tag, strcmp(got, expect) == 0, detail);
     free(got);
@@ -1844,8 +1891,8 @@ static void test_section_id(Checker *c) {
     } else if (strcmp(op, "removeListItem") == 0) {
       int exp = som_json_bool_or(s, "expect");
       check(c, tag,
-            spec_document_remove_list_item(&doc, som_json_str_or(s, "itemPath")) ==
-                exp,
+            spec_document_remove_list_item(
+                &doc, som_json_str_or(s, "itemPath")) == exp,
             "");
     } else if (strcmp(op, "override") == 0) {
       SpecSectionIdError err;
@@ -1908,8 +1955,8 @@ static void test_serialization_order(Checker *c) {
   SomStrList form_fields, expected_form_order, got_fields;
   json_str_list(som_json_get(cases, "formFields"), &form_fields);
   json_str_list(som_json_get(cases, "expectedFormOrder"), &expected_form_order);
-  spec_serialization_order_form_fields(&order, som_json_str_or(cases, "formPath"),
-                                       &form_fields, &got_fields);
+  spec_serialization_order_form_fields(
+      &order, som_json_str_or(cases, "formPath"), &form_fields, &got_fields);
   char *gf = som_strlist_join(&got_fields, ",");
   char *ef = som_strlist_join(&expected_form_order, ",");
   char fdetail[1024];
@@ -1969,7 +2016,8 @@ static void test_docspecs(Checker *c) {
     SomBuf got;
     som_buf_init(&got);
     for (size_t k = 0; k < got_list.len; k++) {
-      if (k > 0) som_buf_putc(&got, '/');
+      if (k > 0)
+        som_buf_putc(&got, '/');
       char *line = som_format_i64(got_list.items[k].line);
       som_buf_puts(&got, got_list.items[k].rule);
       som_buf_putc(&got, '|');
@@ -1989,12 +2037,14 @@ static void test_docspecs(Checker *c) {
       const SomJson *wv = som_json_array_at(warr, k);
       const char *rule = som_json_str_or(wv, "rule");
       for (size_t r = 0; r < DOCSPECS_ALL_RULES_COUNT; r++) {
-        if (strcmp(rule, DOCSPECS_ALL_RULES[r]) == 0) covered[r] = 1;
+        if (strcmp(rule, DOCSPECS_ALL_RULES[r]) == 0)
+          covered[r] = 1;
       }
       long long line_no = 0;
       som_json_as_i64(som_json_get(wv, "line"), &line_no);
       char *line = som_format_i64(line_no);
-      if (k > 0) som_buf_putc(&want, '/');
+      if (k > 0)
+        som_buf_putc(&want, '/');
       som_buf_puts(&want, rule);
       som_buf_putc(&want, '|');
       som_buf_puts(&want, som_json_str_or(wv, "sectionId"));
@@ -2015,8 +2065,10 @@ static void test_docspecs(Checker *c) {
   SomBuf uncovered;
   som_buf_init(&uncovered);
   for (size_t r = 0; r < DOCSPECS_ALL_RULES_COUNT; r++) {
-    if (covered[r]) continue;
-    if (uncovered.len > 0) som_buf_putc(&uncovered, ',');
+    if (covered[r])
+      continue;
+    if (uncovered.len > 0)
+      som_buf_putc(&uncovered, ',');
     som_buf_puts(&uncovered, DOCSPECS_ALL_RULES[r]);
   }
   char *uncovered_s = som_buf_take(&uncovered);
@@ -2069,7 +2121,8 @@ static void test_docspecs_path(Checker *c, const SpecModel *model) {
     SomBuf got;
     som_buf_init(&got);
     for (size_t k = 0; k < r.headings_len; k++) {
-      if (k > 0) som_buf_putc(&got, '/');
+      if (k > 0)
+        som_buf_putc(&got, '/');
       som_buf_puti(&got, r.headings[k].line);
       som_buf_putc(&got, '=');
       som_buf_puts(&got, r.headings[k].path);
@@ -2079,7 +2132,8 @@ static void test_docspecs_path(Checker *c, const SpecModel *model) {
     SomBuf want;
     som_buf_init(&want);
     const SomJson *hp = som_json_get(kase, "headingPaths");
-    size_t hn = hp != NULL && hp->type == SOM_JSON_OBJECT ? hp->as.object.len : 0;
+    size_t hn =
+        hp != NULL && hp->type == SOM_JSON_OBJECT ? hp->as.object.len : 0;
     /* JSON object keys are decimal line numbers; order them numerically. */
     long long prev = 0;
     for (size_t k = 0; k < hn; k++) {
@@ -2092,8 +2146,10 @@ static void test_docspecs_path(Checker *c, const SpecModel *model) {
           best_i = m;
         }
       }
-      if (best < 0) break;
-      if (k > 0) som_buf_putc(&want, '/');
+      if (best < 0)
+        break;
+      if (k > 0)
+        som_buf_putc(&want, '/');
       som_buf_puti(&want, best);
       som_buf_putc(&want, '=');
       const char *pv = som_json_as_str(hp->as.object.members[best_i].value);
@@ -2120,7 +2176,8 @@ static void test_docspecs_path(Checker *c, const SpecModel *model) {
     }
     som_buf_init(&got);
     for (size_t k = 0; k < vl.len; k++) {
-      if (k > 0) som_buf_putc(&got, '/');
+      if (k > 0)
+        som_buf_putc(&got, '/');
       som_buf_puts(&got, vl.items[k].rule);
       som_buf_putc(&got, '|');
       som_buf_puti(&got, vl.items[k].line);
@@ -2138,7 +2195,8 @@ static void test_docspecs_path(Checker *c, const SpecModel *model) {
       const SomJson *wv = som_json_array_at(warr, k);
       long long line_no = 0;
       som_json_as_i64(som_json_get(wv, "line"), &line_no);
-      if (k > 0) som_buf_putc(&want, '/');
+      if (k > 0)
+        som_buf_putc(&want, '/');
       som_buf_puts(&want, som_json_str_or(wv, "rule"));
       som_buf_putc(&want, '|');
       som_buf_puti(&want, line_no);
@@ -2233,7 +2291,8 @@ static char *spans_text(const SpecMatchSpanList *spans) {
   SomBuf b;
   som_buf_init(&b);
   for (size_t i = 0; i < spans->len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     char *s = som_format_i64(spans->items[i].start);
     char *e = som_format_i64(spans->items[i].end);
     som_buf_puts(&b, s);
@@ -2255,7 +2314,8 @@ static char *json_spans_text(const SomJson *arr) {
     long long s = -1, e = -1;
     som_json_as_i64(som_json_array_at(pair, 0), &s);
     som_json_as_i64(som_json_array_at(pair, 1), &e);
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     char *ss = som_format_i64(s);
     char *es = som_format_i64(e);
     som_buf_puts(&b, ss);
@@ -2294,7 +2354,8 @@ static void test_text_pattern(Checker *c) {
       /* A malformed pattern must fail *at compile*, not match nothing later. */
       char t[1100];
       snprintf(t, sizeof(t), "%s.rejected", tag);
-      if (spec_text_pattern_compile(&pattern, source, case_insensitive, &perr)) {
+      if (spec_text_pattern_compile(&pattern, source, case_insensitive,
+                                    &perr)) {
         check(c, t, 0, "compiled without error");
         spec_text_pattern_free(&pattern);
       } else {
@@ -2332,8 +2393,8 @@ static void test_text_pattern(Checker *c) {
     snprintf(detail, sizeof(detail), "%s != %s", got, want);
     check(c, t, strcmp(got, want) == 0, detail);
     snprintf(t, sizeof(t), "%s.hasMatch", tag);
-    check(c, t, spec_text_pattern_has_match(&pattern, text) == (want[0] != '\0'),
-          "");
+    check(c, t,
+          spec_text_pattern_has_match(&pattern, text) == (want[0] != '\0'), "");
     free(got);
     free(want);
     spec_match_span_list_free(&spans);
@@ -2501,7 +2562,8 @@ static void test_query(Checker *c, const SpecModel *model) {
     free(gj);
     free(wj);
 
-    /* A fresh cursor: count must see the same matches without consuming them. */
+    /* A fresh cursor: count must see the same matches without consuming them.
+     */
     if (spec_query_engine_query(&engine, &q, &cur, NULL)) {
       size_t cnt = spec_query_cursor_count(&cur);
       char ctag[544], cdetail[128];
@@ -2604,8 +2666,9 @@ static void test_projection(Checker *c, const SpecModel *model) {
 
 /* Every value the fixture document stores — the `content` map plus each `forms`
  * section's fields — collected into one list to test membership against. Read
- * off `state.json` rather than off the loaded document so the extract is checked
- * against the corpus, not against the same code path that produced it. */
+ * off `state.json` rather than off the loaded document so the extract is
+ * checked against the corpus, not against the same code path that produced it.
+ */
 static void stored_values(const SomJson *state, SomStrList *out) {
   som_strlist_init(out);
   const SomJson *content = som_json_get(state, "content");
@@ -2640,8 +2703,7 @@ static int any_extract_emits(const SomJson *extracts, const char *value) {
     const SomJson *entries =
         som_json_get(som_json_array_at(extracts, i), "entries");
     for (size_t e = 0; e < som_json_array_len(entries); e++) {
-      const char *got =
-          som_json_str_or(som_json_array_at(entries, e), "value");
+      const char *got = som_json_str_or(som_json_array_at(entries, e), "value");
       if (strcmp(got, value) == 0) {
         return 1;
       }
@@ -2770,9 +2832,10 @@ static void test_codespecs_steps(Checker *c, const SomJson *table,
   SomJson legacy_json;
   memset(&legacy_json, 0, sizeof(legacy_json));
   legacy_json.type = SOM_JSON_OBJECT;
-  size_t member_n = catalog_json != NULL && catalog_json->type == SOM_JSON_OBJECT
-                        ? catalog_json->as.object.len
-                        : 0;
+  size_t member_n =
+      catalog_json != NULL && catalog_json->type == SOM_JSON_OBJECT
+          ? catalog_json->as.object.len
+          : 0;
   SomJsonMember *members =
       member_n > 0 ? (SomJsonMember *)calloc(member_n, sizeof(SomJsonMember))
                    : NULL;
@@ -2785,10 +2848,10 @@ static void test_codespecs_steps(Checker *c, const SomJson *table,
   legacy_json.as.object.members = members;
   CodeSpecsAreaCatalog legacy;
   char *legacy_err = NULL;
-  check(c, "codespecs.stepCases.legacyLoads",
-        spec_codespecs_area_catalog_from_json(&legacy_json, &legacy,
-                                              &legacy_err),
-        legacy_err);
+  check(
+      c, "codespecs.stepCases.legacyLoads",
+      spec_codespecs_area_catalog_from_json(&legacy_json, &legacy, &legacy_err),
+      legacy_err);
   free(legacy_err);
   free(members);
 
@@ -3018,13 +3081,14 @@ static void test_codespecs_extract(Checker *c, const SpecModel *model) {
   /* 3. every emitted value occurs verbatim in the source document.
    *
    * The guard `codespecs_derivation_contract.md` §2.8 C1 rests on, carried in
-   * the corpus rather than left to each port's own conscience: the generator may
-   * copy and index, it may not compose. Membership, not substring — that is what
-   * makes "verbatim" mean verbatim rather than "derived from". */
+   * the corpus rather than left to each port's own conscience: the generator
+   * may copy and index, it may not compose. Membership, not substring — that is
+   * what makes "verbatim" mean verbatim rather than "derived from". */
   SomJson *state = read_json("state.json");
   SomStrList stored;
   stored_values(state, &stored);
-  check(c, "codespecs.verbatim.storedValues", stored.len > 0, "no stored values");
+  check(c, "codespecs.verbatim.storedValues", stored.len > 0,
+        "no stored values");
   for (size_t i = 0; i < extract_n; i++) {
     const SomJson *w = som_json_array_at(want_extracts, i);
     const char *area = som_json_str_or(w, "area");
@@ -3042,9 +3106,9 @@ static void test_codespecs_extract(Checker *c, const SpecModel *model) {
   som_json_free(state);
 
   /* 4. a @FollowUpKind subtree contributes to no extract. `Control` is
-   * populated, and populated distinctively, so its absence cannot be an accident
-   * of an empty section. `alice` covers the other half: a @NoArtifact section's
-   * own leaf. */
+   * populated, and populated distinctively, so its absence cannot be an
+   * accident of an empty section. `alice` covers the other half: a @NoArtifact
+   * section's own leaf. */
   {
     const char *absent[] = {"Controlled summary", "ctrl-owner", "alice"};
     for (size_t i = 0; i < sizeof(absent) / sizeof(absent[0]); i++) {
@@ -3084,8 +3148,8 @@ static void test_codespecs_extract(Checker *c, const SpecModel *model) {
     document_json_from_json(som_json_get(ec, "state"), &err_state);
     doc_from_state(&err_doc, &err_state);
     document_json_free(&err_state);
-    CodeSpecsExtractor err_ex =
-        spec_codespecs_extractor_make(err_model, &err_doc, &catalog, NULL, NULL);
+    CodeSpecsExtractor err_ex = spec_codespecs_extractor_make(
+        err_model, &err_doc, &catalog, NULL, NULL);
 
     CodeSpecsExtractList out;
     CodeSpecsExtractError got;
@@ -3097,7 +3161,8 @@ static void test_codespecs_extract(Checker *c, const SpecModel *model) {
       snprintf(t, sizeof(t), "%s.path", tag);
       check(c, t, strcmp(got.path, want_path) == 0, got.path);
       snprintf(t, sizeof(t), "%s.className", tag);
-      check(c, t, strcmp(got.class_name, som_json_str_or(want, "className")) == 0,
+      check(c, t,
+            strcmp(got.class_name, som_json_str_or(want, "className")) == 0,
             got.class_name);
       snprintf(t, sizeof(t), "%s.message", tag);
       check(c, t,
@@ -3115,8 +3180,8 @@ static void test_codespecs_extract(Checker *c, const SpecModel *model) {
     som_strlist_init(&verdicts);
     for (size_t k = 0; k < err_routings.len; k++) {
       if (strcmp(err_routings.items[k].path, want_path) == 0) {
-        som_strlist_push_copy(
-            &verdicts, spec_codespecs_verdict_name(err_routings.items[k].verdict));
+        som_strlist_push_copy(&verdicts, spec_codespecs_verdict_name(
+                                             err_routings.items[k].verdict));
       }
     }
     char *joined = som_strlist_join(&verdicts, " ~ ");
@@ -3229,9 +3294,8 @@ static void test_codespecs_extract(Checker *c, const SpecModel *model) {
     SomStrList got_verdicts, want_verdicts;
     som_strlist_init(&got_verdicts);
     for (size_t k = 0; k < rc_routings.len; k++) {
-      som_strlist_push_copy(&got_verdicts,
-                            spec_codespecs_verdict_name(
-                                rc_routings.items[k].verdict));
+      som_strlist_push_copy(&got_verdicts, spec_codespecs_verdict_name(
+                                               rc_routings.items[k].verdict));
     }
     json_str_list(som_json_get(want, "routingVerdicts"), &want_verdicts);
     {
@@ -3251,8 +3315,7 @@ static void test_codespecs_extract(Checker *c, const SpecModel *model) {
     spec_codespecs_extract_error_init(&rc_err);
     int rc_ok = spec_codespecs_extractor_extract_all(&rc_ex, &rc_out, &rc_err);
     snprintf(t, sizeof(t), "%s.extracts", tag);
-    check(c, t, rc_ok && rc_out.len > 0,
-          rc_ok ? "no extract" : rc_err.message);
+    check(c, t, rc_ok && rc_out.len > 0, rc_ok ? "no extract" : rc_err.message);
     if (rc_ok && rc_out.len > 0) {
       snprintf(t, sizeof(t), "%s.documentRoot", tag);
       check(c, t,
@@ -3293,54 +3356,57 @@ static void test_codespecs_extract(Checker *c, const SpecModel *model) {
 /* ---- CodeSpecs records: reading extracts and the gate record ------------- */
 
 /* Compact JSON text of a corpus value, keys in source order — the form the
- * summaries below are rendered in, so one string comparison checks a summary. */
+ * summaries below are rendered in, so one string comparison checks a summary.
+ */
 static void json_text_into(SomBuf *b, const SomJson *v) {
   if (v == NULL) {
     som_buf_puts(b, "null");
     return;
   }
   switch (v->type) {
-    case SOM_JSON_NULL:
-      som_buf_puts(b, "null");
-      break;
-    case SOM_JSON_BOOL:
-      som_buf_puts(b, v->as.boolean ? "true" : "false");
-      break;
-    case SOM_JSON_INT:
-      som_buf_puti(b, v->as.integer);
-      break;
-    case SOM_JSON_FLOAT: {
-      char num[64];
-      snprintf(num, sizeof(num), "%.17g", v->as.real);
-      som_buf_puts(b, num);
-      break;
+  case SOM_JSON_NULL:
+    som_buf_puts(b, "null");
+    break;
+  case SOM_JSON_BOOL:
+    som_buf_puts(b, v->as.boolean ? "true" : "false");
+    break;
+  case SOM_JSON_INT:
+    som_buf_puti(b, v->as.integer);
+    break;
+  case SOM_JSON_FLOAT: {
+    char num[64];
+    snprintf(num, sizeof(num), "%.17g", v->as.real);
+    som_buf_puts(b, num);
+    break;
+  }
+  case SOM_JSON_STR: {
+    char *q = som_json_encode_str(v->as.str);
+    som_buf_puts(b, q);
+    free(q);
+    break;
+  }
+  case SOM_JSON_ARRAY:
+    som_buf_putc(b, '[');
+    for (size_t i = 0; i < v->as.array.len; i++) {
+      if (i > 0)
+        som_buf_putc(b, ',');
+      json_text_into(b, v->as.array.items[i]);
     }
-    case SOM_JSON_STR: {
-      char *q = som_json_encode_str(v->as.str);
+    som_buf_putc(b, ']');
+    break;
+  case SOM_JSON_OBJECT:
+    som_buf_putc(b, '{');
+    for (size_t i = 0; i < v->as.object.len; i++) {
+      if (i > 0)
+        som_buf_putc(b, ',');
+      char *q = som_json_encode_str(v->as.object.members[i].key);
       som_buf_puts(b, q);
       free(q);
-      break;
+      som_buf_putc(b, ':');
+      json_text_into(b, v->as.object.members[i].value);
     }
-    case SOM_JSON_ARRAY:
-      som_buf_putc(b, '[');
-      for (size_t i = 0; i < v->as.array.len; i++) {
-        if (i > 0) som_buf_putc(b, ',');
-        json_text_into(b, v->as.array.items[i]);
-      }
-      som_buf_putc(b, ']');
-      break;
-    case SOM_JSON_OBJECT:
-      som_buf_putc(b, '{');
-      for (size_t i = 0; i < v->as.object.len; i++) {
-        if (i > 0) som_buf_putc(b, ',');
-        char *q = som_json_encode_str(v->as.object.members[i].key);
-        som_buf_puts(b, q);
-        free(q);
-        som_buf_putc(b, ':');
-        json_text_into(b, v->as.object.members[i].value);
-      }
-      som_buf_putc(b, '}');
-      break;
+    som_buf_putc(b, '}');
+    break;
   }
 }
 
@@ -3356,7 +3422,8 @@ static char *json_text(const SomJson *v) {
 /* Summary writers, in the key order of the Dart `_extractSummary`,
  * `_gateSummary` and `_scopeSummary`. */
 static void sum_key(SomBuf *b, int first, const char *key) {
-  if (!first) som_buf_putc(b, ',');
+  if (!first)
+    som_buf_putc(b, ',');
   char *q = som_json_encode_str(key);
   som_buf_puts(b, q);
   free(q);
@@ -3376,7 +3443,8 @@ static void sum_str(SomBuf *b, const char *s) {
 static void sum_strlist(SomBuf *b, const SomStrList *l) {
   som_buf_putc(b, '[');
   for (size_t i = 0; i < l->len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     sum_str(b, l->items[i]);
   }
   som_buf_putc(b, ']');
@@ -3387,7 +3455,8 @@ static void sum_entry_field(SomBuf *b, const CodeSpecsExtract *x,
                             size_t offset) {
   som_buf_putc(b, '[');
   for (size_t i = 0; i < x->entries_len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     const char *const *field =
         (const char *const *)((const char *)&x->entries[i] + offset);
     sum_str(b, *field);
@@ -3433,7 +3502,8 @@ static char *gate_summary(const CodeSpecsGateRecord *g) {
   som_buf_puts(&b, "{\"verdicts\":[");
   for (size_t i = 0; i < g->verdicts_len; i++) {
     const CodeSpecsGateEntry *e = &g->verdicts[i];
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_putc(&b, '{');
     sum_key(&b, 1, "area");
     sum_str(&b, e->area);
@@ -3448,7 +3518,8 @@ static char *gate_summary(const CodeSpecsGateRecord *g) {
       sum_key(&b, 0, "gaps");
       som_buf_putc(&b, '[');
       for (size_t g = 0; g < e->gaps_len; g++) {
-        if (g > 0) som_buf_putc(&b, ',');
+        if (g > 0)
+          som_buf_putc(&b, ',');
         som_buf_putc(&b, '{');
         sum_key(&b, 1, "sectionId");
         sum_str(&b, e->gaps[g].section_id);
@@ -3475,7 +3546,8 @@ static char *scope_summary(const CodeSpecsExtractSet *s) {
   sum_key(&b, 1, "inScope");
   som_buf_putc(&b, '[');
   for (size_t i = 0; i < s->extracts.len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     sum_str(&b, s->extracts.items[i].area->code);
   }
   som_buf_putc(&b, ']');
@@ -3487,7 +3559,8 @@ static char *scope_summary(const CodeSpecsExtractSet *s) {
   som_buf_putc(&b, '[');
   for (size_t i = 0; i < s->excluded_len; i++) {
     const CodeSpecsExcludedArea *e = &s->excluded[i];
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_putc(&b, '{');
     sum_key(&b, 1, "area");
     sum_str(&b, e->area);
@@ -3573,7 +3646,8 @@ static int gate_from_json_list(const SomJson *list, CodeSpecsGateRecord *out,
                                CodeSpecsRecordError *err) {
   size_t n = som_json_array_len(list);
   CodeSpecsGateEntry *entries =
-      n > 0 ? (CodeSpecsGateEntry *)calloc(n, sizeof(CodeSpecsGateEntry)) : NULL;
+      n > 0 ? (CodeSpecsGateEntry *)calloc(n, sizeof(CodeSpecsGateEntry))
+            : NULL;
   for (size_t i = 0; i < n; i++) {
     entries[i] = gate_entry_json(som_json_array_at(list, i));
   }
@@ -3597,7 +3671,8 @@ static char *gate_report_text(const CodeSpecsGateReport *r) {
   som_buf_puts(&b, ",\"results\":[");
   for (size_t i = 0; i < CODESPECS_GATE_CHECK_COUNT; i++) {
     const CodeSpecsGateCheckResult *res = &r->results[i];
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_puts(&b, "{\"check\":");
     sum_str(&b, spec_codespecs_gate_check_label(res->check));
     som_buf_puts(&b, ",\"ran\":");
@@ -3607,7 +3682,8 @@ static char *gate_report_text(const CodeSpecsGateReport *r) {
     som_buf_puts(&b, ",\"findings\":[");
     for (size_t k = 0; k < res->findings_len; k++) {
       const CodeSpecsGateFinding *f = &res->findings[k];
-      if (k > 0) som_buf_putc(&b, ',');
+      if (k > 0)
+        som_buf_putc(&b, ',');
       som_buf_puts(&b, "{\"code\":");
       sum_str(&b, f->code);
       som_buf_puts(&b, ",\"location\":");
@@ -3657,8 +3733,8 @@ static char *run_gate_case(const SomJson *table, const SomJson *cc,
   }
   CodeSpecsAreaCatalog catalog;
   char *catalog_err = NULL;
-  int catalog_ok =
-      spec_codespecs_area_catalog_from_json(catalog_json, &catalog, &catalog_err);
+  int catalog_ok = spec_codespecs_area_catalog_from_json(catalog_json, &catalog,
+                                                         &catalog_err);
   som_json_free(catalog_json);
   if (!catalog_ok) {
     return catalog_err != NULL ? catalog_err
@@ -3701,7 +3777,8 @@ static char *run_gate_case(const SomJson *table, const SomJson *cc,
   spec_document_free(&doc);
   document_json_free(&state);
   spec_model_free(model);
-  if (schema != NULL) docspecs_schema_free(schema);
+  if (schema != NULL)
+    docspecs_schema_free(schema);
   spec_codespecs_area_catalog_free(&catalog);
   return got;
 }
@@ -3716,7 +3793,8 @@ static void test_codespecs_gate(Checker *c) {
   for (size_t i = 0; i < n; i++) {
     const SomJson *cc = som_json_array_at(cases, i);
     char tag[512];
-    snprintf(tag, sizeof(tag), "codespecsGate[%s]", som_json_str_or(cc, "name"));
+    snprintf(tag, sizeof(tag), "codespecsGate[%s]",
+             som_json_str_or(cc, "name"));
     char *got = run_gate_case(table, cc, meta);
     char *want = json_text(som_json_get(cc, "expect"));
     char *d = byte_diff(tag, got, want);
@@ -3803,11 +3881,11 @@ static void test_codespecs_records(Checker *c) {
     CodeSpecsExtract x;
     CodeSpecsRecordError err;
     spec_codespecs_record_error_init(&err);
-    int ok = spec_codespecs_extract_from_yaml(som_json_str_or(k, "yaml"),
-                                              som_json_str_or(k, "source"), &x,
-                                              &err);
+    int ok = spec_codespecs_extract_from_yaml(
+        som_json_str_or(k, "yaml"), som_json_str_or(k, "source"), &x, &err);
     check_record_error(c, tag, ok, &err, som_json_str_or(k, "messageContains"));
-    if (ok) spec_codespecs_extract_free(&x);
+    if (ok)
+      spec_codespecs_extract_free(&x);
     spec_codespecs_record_error_free(&err);
   }
 
@@ -3944,13 +4022,15 @@ static void test_codespecs_records(Checker *c) {
         const CodeSpecsExtract *ex = &set.extracts.items[x];
         char t2[600];
         snprintf(t2, sizeof(t2), "%s.byArea[%s]", tag, ex->area->code);
-        check(c, t2, spec_codespecs_extract_set_by_area(&set, ex->area->code) == ex,
+        check(c, t2,
+              spec_codespecs_extract_set_by_area(&set, ex->area->code) == ex,
               "");
       }
     } else {
       check(c, tag, 0, err.message);
     }
-    if (ok) spec_codespecs_extract_set_free(&set);
+    if (ok)
+      spec_codespecs_extract_set_free(&set);
     spec_codespecs_record_error_free(&err);
     free(files);
   }
@@ -3981,11 +4061,13 @@ static void test_codespecs_records(Checker *c) {
           const CodeSpecsExtractEntry **hits = NULL;
           size_t m = spec_codespecs_extract_set_entries_for_section(
               &set, entry->section_id, &hits);
-          for (size_t h = 0; h < m; h++) by_section += hits[h] == entry;
+          for (size_t h = 0; h < m; h++)
+            by_section += hits[h] == entry;
           free((void *)hits);
           m = spec_codespecs_extract_set_entries_at_path(&set, entry->path,
                                                          &hits);
-          for (size_t h = 0; h < m; h++) by_path += hits[h] == entry;
+          for (size_t h = 0; h < m; h++)
+            by_path += hits[h] == entry;
           free((void *)hits);
           total++;
         }
@@ -4114,10 +4196,11 @@ static void test_cursor(Checker *c, const SpecModel *model) {
   spec_document_free(&doc);
 }
 
-/* llm_and_d4rt_tools.md §5: the stateless rule check. Every probe runs against a
- * *freshly built* document, so an accepted add in one case cannot change the
- * verdict of the next. A rejection is asserted on its code and the pair it names
- * — not on the message text, which is prose and not part of the contract. */
+/* llm_and_d4rt_tools.md §5: the stateless rule check. Every probe runs against
+ * a *freshly built* document, so an accepted add in one case cannot change the
+ * verdict of the next. A rejection is asserted on its code and the pair it
+ * names — not on the message text, which is prose and not part of the contract.
+ */
 static void test_node_creation_cases(Checker *c, const SpecModel *model) {
   SomJson *cases = read_json("node_creation_cases.json");
   size_t n = som_json_array_len(cases);
@@ -4140,7 +4223,8 @@ static void test_node_creation_cases(Checker *c, const SpecModel *model) {
     int accepted = som_json_bool_or(k, "accepted");
     int ok = spec_creation_error_is_ok(&err);
     char tag[512], detail[1024];
-    char *shown = ok ? som_strdup("accepted") : spec_creation_error_string(&err);
+    char *shown =
+        ok ? som_strdup("accepted") : spec_creation_error_string(&err);
     snprintf(tag, sizeof(tag), "nodeCreation[%s].accepted", name);
     check(c, tag, ok == accepted, shown);
     free(shown);
@@ -4175,9 +4259,12 @@ static void test_node_creation_cases(Checker *c, const SpecModel *model) {
   SomBuf uncovered;
   som_buf_init(&uncovered);
   for (size_t r = 0; r < SPEC_CREATION_ALL_CODES_COUNT; r++) {
-    if (covered[r]) continue;
-    if (uncovered.len > 0) som_buf_putc(&uncovered, ',');
-    som_buf_puts(&uncovered, spec_creation_code_name(SPEC_CREATION_ALL_CODES[r]));
+    if (covered[r])
+      continue;
+    if (uncovered.len > 0)
+      som_buf_putc(&uncovered, ',');
+    som_buf_puts(&uncovered,
+                 spec_creation_code_name(SPEC_CREATION_ALL_CODES[r]));
   }
   char *uncovered_s = som_buf_take(&uncovered);
   char cov_detail[512];
@@ -4234,7 +4321,8 @@ static void test_node_creation_script(Checker *c, const SpecModel *model) {
         check(c, t, ok && path != NULL && strcmp(path, want_path) == 0, detail);
         if (ok && path != NULL) {
           snprintf(t, sizeof(t), "%s.id", tag);
-          const char *got_id = opt_text(spec_document_item_section_id(&doc, path));
+          const char *got_id =
+              opt_text(spec_document_item_section_id(&doc, path));
           const char *want_id = json_opt_text(som_json_get(s, "expectId"));
           snprintf(detail, sizeof(detail), "%s != %s", got_id, want_id);
           check(c, t, strcmp(got_id, want_id) == 0, detail);
@@ -4299,12 +4387,14 @@ static void test_assembly(Checker *c) {
   for (size_t i = 0; i < n; i++) {
     const SomJson *kase = som_json_array_at(cases, i);
     char label[512];
-    snprintf(label, sizeof(label), "assembly[%s]", som_json_str_or(kase, "name"));
+    snprintf(label, sizeof(label), "assembly[%s]",
+             som_json_str_or(kase, "name"));
     const SomJson *frags = som_json_get(kase, "fragments");
     size_t fn = som_json_array_len(frags);
-    SpecDocument *docs = (SpecDocument *)calloc(fn ? fn : 1, sizeof(SpecDocument));
-    SpecAssemblyFragment *fragments =
-        (SpecAssemblyFragment *)calloc(fn ? fn : 1, sizeof(SpecAssemblyFragment));
+    SpecDocument *docs =
+        (SpecDocument *)calloc(fn ? fn : 1, sizeof(SpecDocument));
+    SpecAssemblyFragment *fragments = (SpecAssemblyFragment *)calloc(
+        fn ? fn : 1, sizeof(SpecAssemblyFragment));
     for (size_t f = 0; f < fn; f++) {
       const SomJson *pair = som_json_array_at(frags, f);
       DocumentJson state;
@@ -4352,7 +4442,8 @@ static void test_assembly(Checker *c) {
     size_t wn = som_json_array_len(want_ov);
     snprintf(tag, sizeof(tag), "%s.overlaps", label);
     char detail[128];
-    snprintf(detail, sizeof(detail), "got %zu want %zu", result.overlaps_len, wn);
+    snprintf(detail, sizeof(detail), "got %zu want %zu", result.overlaps_len,
+             wn);
     check(c, tag, result.overlaps_len == wn, detail);
     for (size_t k = 0; k < wn && k < result.overlaps_len; k++) {
       const SomJson *w = som_json_array_at(want_ov, k);
@@ -4440,7 +4531,8 @@ static void test_list_move(Checker *c, const SpecModel *model) {
   for (size_t i = 0; i < n; i++) {
     const SomJson *kase = som_json_array_at(cases, i);
     char label[512];
-    snprintf(label, sizeof(label), "listMove[%s]", som_json_str_or(kase, "name"));
+    snprintf(label, sizeof(label), "listMove[%s]",
+             som_json_str_or(kase, "name"));
     DocumentJson state;
     document_json_from_json(som_json_get(kase, "state"), &state);
     SpecDocument doc;
@@ -4487,7 +4579,8 @@ static void test_list_move(Checker *c, const SpecModel *model) {
       snprintf(tag, sizeof(tag), "%s.unchanged", label);
       char *got = doc_canonical(&doc);
       char *want = state_canonical(som_json_get(kase, "state"));
-      check(c, tag, strcmp(got, want) == 0, "a refused move changed the document");
+      check(c, tag, strcmp(got, want) == 0,
+            "a refused move changed the document");
       free(got);
       free(want);
     }
@@ -4549,7 +4642,8 @@ static void json_canon_into(SomBuf *b, const SomJson *v) {
     if (v != NULL && v->type == SOM_JSON_ARRAY) {
       som_buf_putc(b, '[');
       for (size_t i = 0; i < v->as.array.len; i++) {
-        if (i > 0) som_buf_putc(b, ',');
+        if (i > 0)
+          som_buf_putc(b, ',');
         json_canon_into(b, v->as.array.items[i]);
       }
       som_buf_putc(b, ']');
@@ -4561,11 +4655,13 @@ static void json_canon_into(SomBuf *b, const SomJson *v) {
   size_t n = v->as.object.len;
   const SomJsonMember **ms =
       (const SomJsonMember **)malloc((n ? n : 1) * sizeof(SomJsonMember *));
-  for (size_t i = 0; i < n; i++) ms[i] = &v->as.object.members[i];
+  for (size_t i = 0; i < n; i++)
+    ms[i] = &v->as.object.members[i];
   qsort(ms, n, sizeof(SomJsonMember *), cmp_member);
   som_buf_putc(b, '{');
   for (size_t i = 0; i < n; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     char *q = som_json_encode_str(ms[i]->key);
     som_buf_puts(b, q);
     free(q);
@@ -4653,7 +4749,8 @@ static char *run_annotation_op(const SpecModel *model, const SomMetaTree *tree,
     spec_review_annotations_list(api, &l);
     som_buf_putc(&b, '[');
     for (size_t i = 0; i < l.len; i++) {
-      if (i > 0) som_buf_putc(&b, ',');
+      if (i > 0)
+        som_buf_putc(&b, ',');
       char *j = team ? spec_review_annotation_to_team_json(&l.items[i])
                      : spec_review_annotation_to_json(&l.items[i]);
       som_buf_puts(&b, j);
@@ -4676,11 +4773,12 @@ static char *run_annotation_op(const SpecModel *model, const SomMetaTree *tree,
     free(id);
   } else if (strcmp(name, "assignIds") == 0) {
     SomStrList ids;
-    spec_review_annotations_assign_comment_ids(
-        api, json_i64_or(op, "floor", 0), &ids);
+    spec_review_annotations_assign_comment_ids(api, json_i64_or(op, "floor", 0),
+                                               &ids);
     som_buf_putc(&b, '[');
     for (size_t i = 0; i < ids.len; i++) {
-      if (i > 0) som_buf_putc(&b, ',');
+      if (i > 0)
+        som_buf_putc(&b, ',');
       char *q = som_json_encode_str(ids.items[i]);
       som_buf_puts(&b, q);
       free(q);
@@ -4706,8 +4804,7 @@ static char *run_annotation_op(const SpecModel *model, const SomMetaTree *tree,
     SpecQuestionDraft d = draft_from_json(som_json_get(op, "question"), &opts);
     ok = spec_review_annotations_insert_question(
         api, som_json_str_or(op, "path"), json_opt_str(op, "field"),
-        json_i64_or(op, "afterParagraph", 0), &d, json_opt_str(op, "at"),
-        &err);
+        json_i64_or(op, "afterParagraph", 0), &d, json_opt_str(op, "at"), &err);
     free(opts);
     som_buf_puts(&b, "null");
   } else if (strcmp(name, "insertQuestionAfterComment") == 0) {
@@ -4720,19 +4817,18 @@ static char *run_annotation_op(const SpecModel *model, const SomMetaTree *tree,
     som_buf_puts(&b, "null");
   } else if (strcmp(name, "setAnswer") == 0) {
     const char *author = json_opt_str(op, "author");
-    ok = author != NULL ? spec_review_annotations_set_member_answer(
-                              api, som_json_str_or(op, "id"), author,
-                              som_json_str_or(op, "answer"),
-                              json_opt_str(op, "at"), &err)
-                        : spec_review_annotations_set_answer(
-                              api, som_json_str_or(op, "id"),
-                              som_json_str_or(op, "answer"),
-                              json_opt_str(op, "at"), &err);
+    ok = author != NULL
+             ? spec_review_annotations_set_member_answer(
+                   api, som_json_str_or(op, "id"), author,
+                   som_json_str_or(op, "answer"), json_opt_str(op, "at"), &err)
+             : spec_review_annotations_set_answer(
+                   api, som_json_str_or(op, "id"),
+                   som_json_str_or(op, "answer"), json_opt_str(op, "at"), &err);
     som_buf_puts(&b, "null");
   } else if (strcmp(name, "editComment") == 0) {
-    ok = spec_review_annotations_edit_comment(
-        api, som_json_str_or(op, "id"), som_json_str_or(op, "text"),
-        json_opt_str(op, "at"), &err);
+    ok = spec_review_annotations_edit_comment(api, som_json_str_or(op, "id"),
+                                              som_json_str_or(op, "text"),
+                                              json_opt_str(op, "at"), &err);
     som_buf_puts(&b, "null");
   } else if (strcmp(name, "resolve") == 0) {
     ok = spec_review_annotations_resolve(api, som_json_str_or(op, "id"), &err);
@@ -4779,12 +4875,12 @@ static char *run_annotation_op(const SpecModel *model, const SomMetaTree *tree,
     free(rev);
   } else if (strcmp(name, "paragraphs") == 0) {
     SpecParagraphList l;
-    ok = spec_review_annotations_paragraphs(api, som_json_str_or(op, "path"),
-                                            json_opt_str(op, "field"), &l,
-                                            &err);
+    ok = spec_review_annotations_paragraphs(
+        api, som_json_str_or(op, "path"), json_opt_str(op, "field"), &l, &err);
     som_buf_putc(&b, '[');
     for (size_t i = 0; i < l.len; i++) {
-      if (i > 0) som_buf_putc(&b, ',');
+      if (i > 0)
+        som_buf_putc(&b, ',');
       char *j = spec_paragraph_to_json(&l.items[i]);
       som_buf_puts(&b, j);
       free(j);
@@ -4796,7 +4892,8 @@ static char *run_annotation_op(const SpecModel *model, const SomMetaTree *tree,
     spec_review_annotations_list_marks(api, json_opt_str(op, "path"), &l);
     som_buf_putc(&b, '[');
     for (size_t i = 0; i < l.len; i++) {
-      if (i > 0) som_buf_putc(&b, ',');
+      if (i > 0)
+        som_buf_putc(&b, ',');
       char *j = team ? spec_mark_entry_to_team_json(&l.items[i])
                      : spec_mark_entry_to_json(&l.items[i]);
       som_buf_puts(&b, j);
@@ -4805,15 +4902,13 @@ static char *run_annotation_op(const SpecModel *model, const SomMetaTree *tree,
     som_buf_putc(&b, ']');
     spec_mark_entry_list_free(&l);
   } else if (strcmp(name, "decideMarks") == 0 ||
-             strcmp(name, "acceptAll") == 0 ||
-             strcmp(name, "rejectAll") == 0 ||
+             strcmp(name, "acceptAll") == 0 || strcmp(name, "rejectAll") == 0 ||
              strcmp(name, "removeAll") == 0) {
     SpecMarkReport report;
     if (strcmp(name, "decideMarks") == 0) {
       const SomJson *ds = som_json_get(op, "decisions");
-      size_t dn = (ds != NULL && ds->type == SOM_JSON_OBJECT)
-                      ? ds->as.object.len
-                      : 0;
+      size_t dn =
+          (ds != NULL && ds->type == SOM_JSON_OBJECT) ? ds->as.object.len : 0;
       SpecMarkDecisionItem *items =
           (SpecMarkDecisionItem *)calloc(dn ? dn : 1, sizeof(*items));
       for (size_t i = 0; i < dn; i++) {
@@ -4899,7 +4994,8 @@ static char *run_annotation_op(const SpecModel *model, const SomMetaTree *tree,
       free(yaml);
     }
     free(yerr);
-    char *md = spec_markdown_export_root(model, api->doc, &model->roots[0], NULL);
+    char *md =
+        spec_markdown_export_root(model, api->doc, &model->roots[0], NULL);
     SpecMarkdownImport imported;
     spec_document_from_markdown(md, model, &imported);
     char *after = doc_canonical(imported.document);
@@ -5056,7 +5152,8 @@ static void test_team_annotations(Checker *c, const SpecModel *model,
     SomBuf got;
     som_buf_init(&got);
     for (size_t e = 0; e < errs.len; e++) {
-      if (e > 0) som_buf_putc(&got, '|');
+      if (e > 0)
+        som_buf_putc(&got, '|');
       som_buf_puts(&got, errs.items[e].path);
       som_buf_putc(&got, ':');
       som_buf_puts(&got, errs.items[e].code);
@@ -5068,7 +5165,8 @@ static void test_team_annotations(Checker *c, const SpecModel *model,
     const SomJson *warr = som_json_get(cc, "errors");
     for (size_t e = 0; e < som_json_array_len(warr); e++) {
       const SomJson *we = som_json_array_at(warr, e);
-      if (e > 0) som_buf_putc(&want, '|');
+      if (e > 0)
+        som_buf_putc(&want, '|');
       som_buf_puts(&want, som_json_str_or(we, "path"));
       som_buf_putc(&want, ':');
       som_buf_puts(&want, som_json_str_or(we, "code"));
@@ -5167,7 +5265,8 @@ static char *run_review_merge_case(const SpecModel *demo, const SpecModel *real,
     }
     spec_document_free(&merged);
     spec_document_free(&base);
-    for (size_t i = 0; i < cn; i++) spec_document_free(&docs[i]);
+    for (size_t i = 0; i < cn; i++)
+      spec_document_free(&docs[i]);
     free(docs);
     free(cs);
   }
@@ -5200,7 +5299,8 @@ static void test_review_merge(Checker *c, const SpecModel *demo) {
   free(text);
   check(c, "reviewMerge.somModel", real != NULL, merr ? merr : "");
   free(merr);
-  if (real == NULL) return;
+  if (real == NULL)
+    return;
   SomJson *table = read_json("review_merge_cases.json");
   const SomJson *cases = som_json_get(table, "cases");
   size_t n = som_json_array_len(cases);
@@ -5297,8 +5397,7 @@ static void test_inline_marks(Checker *c, const SpecModel *model,
   /* Typed values and headlines under review (SOM §11.9.3). */
   run_annotation_cases_keyed(c, model, tree, "inline_mark_cases.json",
                              "typedCases", "typedInlineMark", 0);
-  run_annotation_cases(c, model, tree, "inline_mark_cases.json",
-                       "inlineMarks");
+  run_annotation_cases(c, model, tree, "inline_mark_cases.json", "inlineMarks");
 }
 
 /* change_mark_cases.json: `textCases` pin `spec_mark_change_text` (the
@@ -5342,8 +5441,7 @@ static void test_change_marks(Checker *c, const SpecModel *model,
   /* Typed values and headlines written as marks (SOM §11.9.3). */
   run_annotation_cases_keyed(c, model, tree, "change_mark_cases.json",
                              "typedCases", "typedChangeMark", 0);
-  run_annotation_cases(c, model, tree, "change_mark_cases.json",
-                       "changeMarks");
+  run_annotation_cases(c, model, tree, "change_mark_cases.json", "changeMarks");
 }
 
 /* answer_cases.json, run like the Dart reference's `_runAnswerCase`: every
@@ -5386,7 +5484,8 @@ static void test_answers(Checker *c, const SpecModel *model) {
         ok = 0;
       }
       spec_document_free(&doc);
-      if (k > 0) som_buf_putc(&got_json, ',');
+      if (k > 0)
+        som_buf_putc(&got_json, ',');
       char *xj = spec_answer_extract_to_json(&xs[k]);
       som_buf_puts(&got_json, xj);
       free(xj);
@@ -5414,7 +5513,8 @@ static void test_answers(Checker *c, const SpecModel *model) {
       o.include_marks = flag;
     }
     const char *title = json_opt_str(kase, "title");
-    if (title != NULL) o.title = title;
+    if (title != NULL)
+      o.title = title;
     char *md = spec_render_answers(xs, dn, &o);
     const char *want_md = som_json_str_or(expect, "markdown");
     snprintf(tag, sizeof(tag), "%s.markdown", label);
@@ -5422,7 +5522,8 @@ static void test_answers(Checker *c, const SpecModel *model) {
     check(c, tag, strcmp(md, want_md) == 0, d);
     free(d);
     free(md);
-    for (size_t k = 0; k < dn; k++) spec_answer_extract_free(&xs[k]);
+    for (size_t k = 0; k < dn; k++)
+      spec_answer_extract_free(&xs[k]);
     free(xs);
   }
   som_json_free(table);
@@ -5569,12 +5670,13 @@ static void test_notation(Checker *c) {
         docspecs_validator_new_with(schema, som_json_bool_or(kase, "tomSpecs"));
     DocSpecsViolationList got_list;
     docspecs_violation_list_init(&got_list);
-    docspecs_validator_validate_markdown(&val, som_json_str_or(kase, "markdown"),
-                                         &got_list);
+    docspecs_validator_validate_markdown(
+        &val, som_json_str_or(kase, "markdown"), &got_list);
     SomBuf got;
     som_buf_init(&got);
     for (size_t k = 0; k < got_list.len; k++) {
-      if (k > 0) som_buf_putc(&got, '/');
+      if (k > 0)
+        som_buf_putc(&got, '/');
       som_buf_puts(&got, got_list.items[k].rule);
       som_buf_putc(&got, '|');
       som_buf_puts(&got, got_list.items[k].section_id);
@@ -5596,7 +5698,8 @@ static void test_notation(Checker *c) {
       }
       long long line_no = 0;
       som_json_as_i64(som_json_get(wv, "line"), &line_no);
-      if (k > 0) som_buf_putc(&want, '/');
+      if (k > 0)
+        som_buf_putc(&want, '/');
       som_buf_puts(&want, rule);
       som_buf_putc(&want, '|');
       som_buf_puts(&want, som_json_str_or(wv, "sectionId"));
@@ -5615,10 +5718,12 @@ static void test_notation(Checker *c) {
   SomBuf missing;
   som_buf_init(&missing);
   for (int code = 0; code < SPEC_NOTATION_FINDING_CODE_COUNT; code++) {
-    if (seen[code]) continue;
-    if (missing.len > 0) som_buf_putc(&missing, ',');
-    som_buf_puts(&missing,
-                 spec_notation_finding_code_name((SpecNotationFindingCode)code));
+    if (seen[code])
+      continue;
+    if (missing.len > 0)
+      som_buf_putc(&missing, ',');
+    som_buf_puts(&missing, spec_notation_finding_code_name(
+                               (SpecNotationFindingCode)code));
   }
   char *missing_s = som_buf_take(&missing);
   check(c, "notation.validatorCases report every notation rule",
@@ -5632,14 +5737,18 @@ static void test_notation(Checker *c) {
 
 /* A case's strip options, from its name lists (`drop`, `unmark`, `appendix`)
  * and flags; 0 with `*error` on a usage error. */
-static int strip_case_options(const SomJson *c, SpecStripOptions *o, char **error) {
+static int strip_case_options(const SomJson *c, SpecStripOptions *o,
+                              char **error) {
   SomStrList lists[3];
   const char *keys[3] = {"drop", "unmark", "appendix"};
-  for (int l = 0; l < 3; l++) json_str_list(som_json_get(c, keys[l]), &lists[l]);
+  for (int l = 0; l < 3; l++)
+    json_str_list(som_json_get(c, keys[l]), &lists[l]);
   int ok = spec_strip_options_from_names(
-      &lists[0], &lists[1], &lists[2], som_json_bool_or(c, "appendixReferences"),
+      &lists[0], &lists[1], &lists[2],
+      som_json_bool_or(c, "appendixReferences"),
       som_json_bool_or(c, "headingDivs"), o, error);
-  for (int l = 0; l < 3; l++) som_strlist_free(&lists[l]);
+  for (int l = 0; l < 3; l++)
+    som_strlist_free(&lists[l]);
   return ok;
 }
 
@@ -5656,7 +5765,8 @@ static char *strip_unstrip(const char *stripped, const SpecStripTextResult *r) {
       unsigned char ch = (unsigned char)stripped[byte];
       som_buf_putc(&b, stripped[byte]);
       byte++;
-      if ((ch & 0xC0) != 0x80) u16 += ch >= 0xF0 ? 2 : 1;
+      if ((ch & 0xC0) != 0x80)
+        u16 += ch >= 0xF0 ? 2 : 1;
       while (byte < n && ((unsigned char)stripped[byte] & 0xC0) == 0x80) {
         som_buf_putc(&b, stripped[byte]);
         byte++;
@@ -5667,11 +5777,13 @@ static char *strip_unstrip(const char *stripped, const SpecStripTextResult *r) {
     size_t ins16 = 0;
     for (const char *q = pc->inserted; *q != '\0'; q++) {
       unsigned char ch = (unsigned char)*q;
-      if ((ch & 0xC0) != 0x80) ins16 += ch >= 0xF0 ? 2 : 1;
+      if ((ch & 0xC0) != 0x80)
+        ins16 += ch >= 0xF0 ? 2 : 1;
     }
     u16 += ins16;
   }
-  if (byte < n) som_buf_puts(&b, stripped + byte);
+  if (byte < n)
+    som_buf_puts(&b, stripped + byte);
   return som_buf_take(&b);
 }
 
@@ -5680,7 +5792,8 @@ static void buf_json_str(SomBuf *b, const char *s);
 /* A `headerCases` entry's parse as the corpus writes it, or "null". Owned. */
 static char *strip_header_json(const char *line) {
   SpecReadableHeader h;
-  if (!spec_readable_header_parse(line, &h)) return som_strdup("null");
+  if (!spec_readable_header_parse(line, &h))
+    return som_strdup("null");
   char *opts = spec_strip_options_to_json(&h.options);
   SomBuf b;
   som_buf_init(&b);
@@ -5693,7 +5806,8 @@ static char *strip_header_json(const char *line) {
     buf_json_str(&b, h.source->revision);
     som_buf_puts(&b, ",\"commit\":");
     buf_json_str(&b, h.source->commit);
-    som_buf_puts(&b, h.source->dirty ? ",\"dirty\":true}" : ",\"dirty\":false}");
+    som_buf_puts(&b,
+                 h.source->dirty ? ",\"dirty\":true}" : ",\"dirty\":false}");
   }
   char *f = spec_readable_header_format(&h.options, h.source);
   som_buf_puts(&b, ",\"format\":");
@@ -5760,7 +5874,8 @@ static void test_strip(Checker *c, const SpecModel *model) {
   for (size_t i = 0; i < un; i++) {
     const SomJson *kase = som_json_array_at(usage, i);
     char tag[512];
-    snprintf(tag, sizeof(tag), "strip.usage[%s]", som_json_str_or(kase, "name"));
+    snprintf(tag, sizeof(tag), "strip.usage[%s]",
+             som_json_str_or(kase, "name"));
     SpecStripOptions o;
     char *err = NULL;
     char *got_text;
@@ -5797,7 +5912,8 @@ static void test_strip(Checker *c, const SpecModel *model) {
   for (size_t i = 0; i < hn; i++) {
     const SomJson *kase = som_json_array_at(headers, i);
     char tag[512];
-    snprintf(tag, sizeof(tag), "strip.header[%s]", som_json_str_or(kase, "name"));
+    snprintf(tag, sizeof(tag), "strip.header[%s]",
+             som_json_str_or(kase, "name"));
     char *got_text = strip_header_json(som_json_str_or(kase, "line"));
     char *perr = NULL;
     SomJson *got_json = som_json_parse(got_text, &perr);
@@ -5878,9 +5994,9 @@ static void test_strip(Checker *c, const SpecModel *model) {
     char *perr = NULL;
     SomJson *got_json = som_json_parse(got_text, &perr);
     const SomJson *want_json = som_json_get(kase, "expect");
-    const char *keys[] = {"kept", "removedItems", "appendix", "dropped",
-                          "unmarked", "appended", "marksDropped",
-                          "readableHeader", "readable", "findings"};
+    const char *keys[] = {
+        "kept",     "removedItems", "appendix",       "dropped",  "unmarked",
+        "appended", "marksDropped", "readableHeader", "readable", "findings"};
     for (size_t k = 0; k < sizeof(keys) / sizeof(keys[0]); k++) {
       char *got = json_canonical(som_json_get(got_json, keys[k]));
       char *want = json_canonical(som_json_get(want_json, keys[k]));
@@ -5988,7 +6104,8 @@ static char *apply_case_edits(const char *text, const SomJson *edits,
 /* A case's readable source, borrowing its strings. */
 static int case_source(const SomJson *kase, SpecReadableSource *src) {
   const SomJson *sj = som_json_get(kase, "source");
-  if (sj == NULL) return 0;
+  if (sj == NULL)
+    return 0;
   src->file = (char *)som_json_str_or(sj, "file");
   src->revision = (char *)som_json_as_str(som_json_get(sj, "revision"));
   src->commit = (char *)som_json_as_str(som_json_get(sj, "commit"));
@@ -6006,7 +6123,8 @@ static SpecDocument *heap_doc_from_json(const SomJson *v) {
 }
 
 static void release_doc(SpecDocument *d) {
-  if (d == NULL) return;
+  if (d == NULL)
+    return;
   spec_document_free(d);
   free(d);
 }
@@ -6015,7 +6133,8 @@ static void release_doc(SpecDocument *d) {
 static SpecDocument *case_load_base(const SpecReadableSource *source,
                                     void *context) {
   const SomJson *commits = context;
-  if (commits == NULL || source->commit == NULL) return NULL;
+  if (commits == NULL || source->commit == NULL)
+    return NULL;
   const SomJson *state = som_json_get(commits, source->commit);
   return state == NULL ? NULL : heap_doc_from_json(state);
 }
@@ -6040,7 +6159,8 @@ static void test_strip_merge(Checker *c, const SpecModel *model) {
   for (size_t i = 0; i < vn; i++) {
     const SomJson *kase = som_json_array_at(values, i);
     char tag[512];
-    snprintf(tag, sizeof(tag), "merge.value[%s]", som_json_str_or(kase, "name"));
+    snprintf(tag, sizeof(tag), "merge.value[%s]",
+             som_json_str_or(kase, "name"));
     SpecStripOptions o;
     char *err = NULL;
     if (!strip_case_options(kase, &o, &err)) {
@@ -6052,7 +6172,8 @@ static void test_strip_merge(Checker *c, const SpecModel *model) {
     SpecStripTextResult st;
     spec_strip_notation_text(original, &o, &st);
     const char *eerr = NULL;
-    char *edited = apply_case_edits(st.text, som_json_get(kase, "edits"), &eerr);
+    char *edited =
+        apply_case_edits(st.text, som_json_get(kase, "edits"), &eerr);
     if (edited == NULL) {
       check(c, tag, 0, eerr);
       spec_strip_text_result_free(&st);
@@ -6102,8 +6223,8 @@ static void test_strip_merge(Checker *c, const SpecModel *model) {
     SpecDocument *state = heap_doc_from_json(som_json_get(kase, "state"));
     SpecReadableSource src;
     int has_source = case_source(kase, &src);
-    SpecDocumentStripOptions so = {model, schema, NULL, has_source ? &src : NULL,
-                                   NULL, NULL, NULL};
+    SpecDocumentStripOptions so = {
+        model, schema, NULL, has_source ? &src : NULL, NULL, NULL, NULL};
     SpecStripResult sr;
     spec_document_strip(state, &o, &so, &sr);
     if (sr.readable == NULL) {
@@ -6113,7 +6234,8 @@ static void test_strip_merge(Checker *c, const SpecModel *model) {
       continue;
     }
     const char *eerr = NULL;
-    char *edited = apply_case_edits(sr.readable, som_json_get(kase, "edits"), &eerr);
+    char *edited =
+        apply_case_edits(sr.readable, som_json_get(kase, "edits"), &eerr);
     spec_strip_result_free(&sr);
     if (edited == NULL) {
       check(c, tag, 0, eerr);
@@ -6129,9 +6251,10 @@ static void test_strip_merge(Checker *c, const SpecModel *model) {
       release_doc(state);
       continue;
     }
-    SpecDocument *current = som_json_get(kase, "current") != NULL
-                                ? heap_doc_from_json(som_json_get(kase, "current"))
-                                : NULL;
+    SpecDocument *current =
+        som_json_get(kase, "current") != NULL
+            ? heap_doc_from_json(som_json_get(kase, "current"))
+            : NULL;
     SpecDocument *base = som_json_get(kase, "base") != NULL
                              ? heap_doc_from_json(som_json_get(kase, "base"))
                              : NULL;
@@ -6140,7 +6263,8 @@ static void test_strip_merge(Checker *c, const SpecModel *model) {
     mo.model = model;
     mo.schema = schema;
     mo.options = given != NULL ? &go : NULL;
-    mo.current_revision = som_json_as_str(som_json_get(kase, "currentRevision"));
+    mo.current_revision =
+        som_json_as_str(som_json_get(kase, "currentRevision"));
     mo.base = base;
     mo.load_base = case_load_base;
     mo.load_base_context = (void *)som_json_get(kase, "commits");
@@ -6157,7 +6281,8 @@ static void test_strip_merge(Checker *c, const SpecModel *model) {
       SomStrList report;
       spec_strip_merge_result_report(&r, &report);
       for (size_t k = 0; k < report.len; k++) {
-        if (k > 0) som_buf_putc(&b, ',');
+        if (k > 0)
+          som_buf_putc(&b, ',');
         put_json_str(&b, report.items[k]);
       }
       som_strlist_free(&report);
@@ -6244,7 +6369,8 @@ static void test_generation_units(Checker *c, const SpecModel *model) {
   json_str_list(som_json_get(table, "standardEmitters"), &want_emitters);
   int emitters_ok = want_emitters.len == SPEC_STANDARD_EMITTERS_LEN;
   for (size_t i = 0; emitters_ok && i < want_emitters.len; i++) {
-    emitters_ok = strcmp(want_emitters.items[i], SPEC_STANDARD_EMITTERS[i]) == 0;
+    emitters_ok =
+        strcmp(want_emitters.items[i], SPEC_STANDARD_EMITTERS[i]) == 0;
   }
   SomBuf eb;
   som_buf_init(&eb);
@@ -6425,14 +6551,14 @@ static void test_impact_walk(Checker *c) {
     snprintf(tag, sizeof(tag), "impactWalk[%s].model", name);
     check(c, tag, model != NULL, "model did not load");
     if (model == NULL) {
-      if (model_file != NULL) som_json_free(model_file);
+      if (model_file != NULL)
+        som_json_free(model_file);
       continue;
     }
 
     const SomJson *docs = som_json_get(kase, "documents");
-    size_t docs_len = docs != NULL && docs->type == SOM_JSON_OBJECT
-                          ? docs->as.object.len
-                          : 0;
+    size_t docs_len =
+        docs != NULL && docs->type == SOM_JSON_OBJECT ? docs->as.object.len : 0;
     const char **types =
         (const char **)calloc(docs_len ? docs_len : 1, sizeof(char *));
     SpecDocument *store =
@@ -6451,7 +6577,8 @@ static void test_impact_walk(Checker *c) {
       document_json_from_json(state_json, &state);
       doc_from_state(&store[d], &state);
       document_json_free(&state);
-      if (state_file != NULL) som_json_free(state_file);
+      if (state_file != NULL)
+        som_json_free(state_file);
       types[d] = m->key;
       documents[d] = &store[d];
     }
@@ -6517,7 +6644,8 @@ static void test_impact_walk(Checker *c) {
     free(documents);
     free(types);
     spec_model_free(model);
-    if (model_file != NULL) som_json_free(model_file);
+    if (model_file != NULL)
+      som_json_free(model_file);
   }
 
   /* A document keyed by a type the model has no root for is refused. */

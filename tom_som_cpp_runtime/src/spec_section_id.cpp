@@ -27,11 +27,12 @@ std::string specSectionIdPatternPrefix(const std::string& pattern) {
   return pattern.substr(0, i);
 }
 
-std::string specGenerateListItemSectionId(
-    const std::string& pattern, long long month, long long day,
-    const std::vector<std::string>& existingIds) {
-  std::string dayPrefix = specSectionIdPatternPrefix(pattern) +
-                          specEncodeTwoLetterDate(month, day);
+std::string
+specGenerateListItemSectionId(const std::string& pattern, long long month,
+                              long long day,
+                              const std::vector<std::string>& existingIds) {
+  std::string dayPrefix =
+      specSectionIdPatternPrefix(pattern) + specEncodeTwoLetterDate(month, day);
   std::size_t dpl = dayPrefix.size();
 
   long long maxForDay = 0;
@@ -87,13 +88,14 @@ std::pair<long long, long long> specTodayMonthDay() {
   /* Howard Hinnant's civil_from_days (days since 1970-01-01). */
   long long z = days + 719468;
   long long era = (z >= 0 ? z : z - 146096) / 146097;
-  long long doe = z - era * 146097;                                      // [0, 146096]
-  long long yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;  // [0,399]
-  long long doy = doe - (365 * yoe + yoe / 4 - yoe / 100);                // [0, 365]
-  long long mp = (5 * doy + 2) / 153;                                     // [0, 11]
-  long long d = doy - (153 * mp + 2) / 5 + 1;                             // [1, 31]
-  long long m = mp < 10 ? mp + 3 : mp - 9;                                // [1, 12]
+  long long doe = z - era * 146097; // [0, 146096]
+  long long yoe =
+      (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; // [0,399]
+  long long doy = doe - (365 * yoe + yoe / 4 - yoe / 100);   // [0, 365]
+  long long mp = (5 * doy + 2) / 153;                        // [0, 11]
+  long long d = doy - (153 * mp + 2) / 5 + 1;                // [1, 31]
+  long long m = mp < 10 ? mp + 3 : mp - 9;                   // [1, 12]
   return {m, d};
 }
 
-}  // namespace som
+} // namespace som

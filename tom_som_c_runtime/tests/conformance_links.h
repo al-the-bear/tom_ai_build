@@ -37,7 +37,8 @@ static void lk_check_json(Checker *c, const char *tag, char *got,
   free(got);
 }
 
-/* ---- typed reads (the `typedRead` op) ------------------------------------- */
+/* ---- typed reads (the `typedRead` op) -------------------------------------
+ */
 
 /* The typed reading of the value at `path` / `field`: an enum by its name,
  * `int`, `double`, `num` and `bool` as numbers and booleans, null when the
@@ -118,7 +119,8 @@ static char *lk_typed_read(const SpecModel *model, const SpecDocument *doc,
     free(reading);
   }
   free(base);
-  if (resolved) spec_resolution_free(&res);
+  if (resolved)
+    spec_resolution_free(&res);
   return som_buf_take(&b);
 }
 
@@ -128,7 +130,8 @@ static char *lk_finding_pairs(const SpecValidationErrors *errs) {
   som_buf_init(&b);
   som_buf_putc(&b, '[');
   for (size_t i = 0; i < errs->len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_puts(&b, "{\"path\":");
     lk_str(&b, errs->items[i].path);
     som_buf_puts(&b, ",\"code\":");
@@ -140,7 +143,8 @@ static char *lk_finding_pairs(const SpecValidationErrors *errs) {
 }
 
 /* The instance tier's findings as `[{path, code}]` (the `validate` op). */
-static char *lk_validate_pairs(const SpecModel *model, const SpecDocument *doc) {
+static char *lk_validate_pairs(const SpecModel *model,
+                               const SpecDocument *doc) {
   SpecValidationErrors errs;
   validate_document(model, doc, &errs);
   char *out = lk_finding_pairs(&errs);
@@ -148,7 +152,8 @@ static char *lk_validate_pairs(const SpecModel *model, const SpecDocument *doc) 
   return out;
 }
 
-/* ---- the section-link readers ----------------------------------------------- */
+/* ---- the section-link readers -----------------------------------------------
+ */
 
 static int lk_cmp_class(const void *a, const void *b) {
   return strcmp((*(const SpecClassEntry *const *)a)->name,
@@ -162,7 +167,8 @@ static char *lk_read_back(const SpecModel *model) {
   /* `classes` is sorted by name already (binary-searchable). */
   const SpecClassEntry **names = (const SpecClassEntry **)calloc(
       model->classes_len ? model->classes_len : 1, sizeof(*names));
-  for (size_t i = 0; i < model->classes_len; i++) names[i] = &model->classes[i];
+  for (size_t i = 0; i < model->classes_len; i++)
+    names[i] = &model->classes[i];
   if (model->classes_len > 1) {
     qsort(names, model->classes_len, sizeof(*names), lk_cmp_class);
   }
@@ -175,7 +181,8 @@ static char *lk_read_back(const SpecModel *model) {
     if (!spec_annotations_synced_with(&names[i]->cls->annotations, &sync)) {
       continue;
     }
-    if (!first) som_buf_putc(&b, ',');
+    if (!first)
+      som_buf_putc(&b, ',');
     first = 0;
     som_buf_puts(&b, "{\"class\":");
     lk_str(&b, names[i]->name);
@@ -202,7 +209,8 @@ static char *lk_read_back(const SpecModel *model) {
       int has_same = spec_annotations_same_as(anns, &same_as);
       if (has_sync || has_summary || has_derived || extracts.len > 0 ||
           has_same) {
-        if (!first) som_buf_putc(&b, ',');
+        if (!first)
+          som_buf_putc(&b, ',');
         first = 0;
         som_buf_puts(&b, "{\"class\":");
         lk_str(&b, names[i]->name);
@@ -223,7 +231,8 @@ static char *lk_read_back(const SpecModel *model) {
         if (extracts.len > 0) {
           som_buf_puts(&b, ",\"extractsLinks\":[");
           for (size_t e = 0; e < extracts.len; e++) {
-            if (e > 0) som_buf_putc(&b, ',');
+            if (e > 0)
+              som_buf_putc(&b, ',');
             lk_take_raw(&b, spec_extracts_links_to_json(&extracts.items[e]));
           }
           som_buf_putc(&b, ']');
@@ -234,11 +243,15 @@ static char *lk_read_back(const SpecModel *model) {
         }
         som_buf_putc(&b, '}');
       }
-      if (has_sync) spec_sync_free(&sync);
-      if (has_summary) spec_summary_of_free(&summary);
-      if (has_derived) spec_derivation_free(&derived);
+      if (has_sync)
+        spec_sync_free(&sync);
+      if (has_summary)
+        spec_summary_of_free(&summary);
+      if (has_derived)
+        spec_derivation_free(&derived);
       spec_extracts_links_list_free(&extracts);
-      if (has_same) spec_same_as_free(&same_as);
+      if (has_same)
+        spec_same_as_free(&same_as);
     }
   }
   som_buf_puts(&b, "],\"formFields\":[");
@@ -253,7 +266,8 @@ static char *lk_read_back(const SpecModel *model) {
             ff->summary_of == NULL) {
           continue;
         }
-        if (!first) som_buf_putc(&b, ',');
+        if (!first)
+          som_buf_putc(&b, ',');
         first = 0;
         som_buf_puts(&b, "{\"class\":");
         lk_str(&b, names[i]->name);
@@ -284,7 +298,8 @@ static char *lk_read_back(const SpecModel *model) {
     SpecSameAsBindingList bindings;
     spec_same_as_bindings(&refl, model->roots[r].type, &bindings);
     for (size_t k = 0; k < bindings.len; k++) {
-      if (!first) som_buf_putc(&b, ',');
+      if (!first)
+        som_buf_putc(&b, ',');
       first = 0;
       lk_take_raw(&b, spec_same_as_binding_to_json(&bindings.items[k]));
     }
@@ -305,7 +320,8 @@ static size_t lk_len(const SomJson *e, const char *key) {
 static int lk_has(const SomJson *e, const char *key, const char *member) {
   const SomJson *l = som_json_get(e, key);
   for (size_t i = 0; i < som_json_array_len(l); i++) {
-    if (som_json_get(som_json_array_at(l, i), member) != NULL) return 1;
+    if (som_json_get(som_json_array_at(l, i), member) != NULL)
+      return 1;
   }
   return 0;
 }
@@ -314,37 +330,43 @@ static int lk_has(const SomJson *e, const char *key, const char *member) {
  * `*known` 0 for an unknown token. */
 static int lk_reader_intent(const char *token, const SomJson *e, int *known) {
   *known = 1;
-  if (strcmp(token, "syncedWith") == 0) return lk_len(e, "classes") > 0;
+  if (strcmp(token, "syncedWith") == 0)
+    return lk_len(e, "classes") > 0;
   if (strcmp(token, "syncRelationWhere") == 0) {
     const SomJson *l = som_json_get(e, "classes");
     for (size_t i = 0; i < som_json_array_len(l); i++) {
-      const SomJson *rels =
-          som_json_get(som_json_get(som_json_array_at(l, i), "syncedWith"),
-                       "relations");
+      const SomJson *rels = som_json_get(
+          som_json_get(som_json_array_at(l, i), "syncedWith"), "relations");
       for (size_t k = 0; k < som_json_array_len(rels); k++) {
-        if (som_json_get(som_json_array_at(rels, k), "where") != NULL) return 1;
+        if (som_json_get(som_json_array_at(rels, k), "where") != NULL)
+          return 1;
       }
     }
     return 0;
   }
-  if (strcmp(token, "summaryOf") == 0) return lk_has(e, "fields", "summaryOf");
+  if (strcmp(token, "summaryOf") == 0)
+    return lk_has(e, "fields", "summaryOf");
   if (strcmp(token, "summaryOfDocument") == 0) {
     const SomJson *l = som_json_get(e, "fields");
     for (size_t i = 0; i < som_json_array_len(l); i++) {
       const SomJson *s = som_json_get(som_json_array_at(l, i), "summaryOf");
-      if (s != NULL && som_json_get(s, "document") != NULL) return 1;
+      if (s != NULL && som_json_get(s, "document") != NULL)
+        return 1;
     }
     return 0;
   }
-  if (strcmp(token, "derivedFrom") == 0) return lk_has(e, "fields", "derivedFrom");
+  if (strcmp(token, "derivedFrom") == 0)
+    return lk_has(e, "fields", "derivedFrom");
   if (strcmp(token, "extractsLinksRepeated") == 0) {
     const SomJson *l = som_json_get(e, "fields");
     for (size_t i = 0; i < som_json_array_len(l); i++) {
-      if (lk_len(som_json_array_at(l, i), "extractsLinks") > 1) return 1;
+      if (lk_len(som_json_array_at(l, i), "extractsLinks") > 1)
+        return 1;
     }
     return 0;
   }
-  if (strcmp(token, "sameAs") == 0) return lk_has(e, "fields", "sameAs");
+  if (strcmp(token, "sameAs") == 0)
+    return lk_has(e, "fields", "sameAs");
   if (strcmp(token, "formDerivedFrom") == 0) {
     return lk_has(e, "formFields", "derivedFrom");
   }
@@ -358,7 +380,8 @@ static int lk_reader_intent(const char *token, const SomJson *e, int *known) {
           som_json_get(som_json_array_at(l, i), "inverseOf"), "fields");
       for (size_t k = 0; k < som_json_array_len(fs); k++) {
         const char *s = som_json_as_str(som_json_array_at(fs, k));
-        if (s != NULL && strcmp(s, "@self") == 0) return 1;
+        if (s != NULL && strcmp(s, "@self") == 0)
+          return 1;
       }
     }
     return 0;
@@ -382,31 +405,32 @@ static int lk_reader_intent(const char *token, const SomJson *e, int *known) {
 /* Every string a text case's expectation shows: kinds, problems, and
  * `matches` / `noMatch`. */
 static void lk_tokens(const SomJson *v, const char *key, SomStrList *out) {
-  if (v == NULL) return;
+  if (v == NULL)
+    return;
   switch (v->type) {
-    case SOM_JSON_ARRAY:
-      for (size_t i = 0; i < v->as.array.len; i++) {
-        lk_tokens(v->as.array.items[i], "", out);
-      }
-      break;
-    case SOM_JSON_OBJECT:
-      for (size_t i = 0; i < v->as.object.len; i++) {
-        lk_tokens(v->as.object.members[i].value, v->as.object.members[i].key,
-                  out);
-      }
-      break;
-    case SOM_JSON_BOOL:
-      if (strcmp(key, "matches") == 0) {
-        som_strlist_push_copy(out, v->as.boolean ? "matches" : "noMatch");
-      }
-      break;
-    case SOM_JSON_STR:
-      if (strcmp(key, "kind") == 0 || strcmp(key, "problem") == 0) {
-        som_strlist_push_copy(out, v->as.str);
-      }
-      break;
-    default:
-      break;
+  case SOM_JSON_ARRAY:
+    for (size_t i = 0; i < v->as.array.len; i++) {
+      lk_tokens(v->as.array.items[i], "", out);
+    }
+    break;
+  case SOM_JSON_OBJECT:
+    for (size_t i = 0; i < v->as.object.len; i++) {
+      lk_tokens(v->as.object.members[i].value, v->as.object.members[i].key,
+                out);
+    }
+    break;
+  case SOM_JSON_BOOL:
+    if (strcmp(key, "matches") == 0) {
+      som_strlist_push_copy(out, v->as.boolean ? "matches" : "noMatch");
+    }
+    break;
+  case SOM_JSON_STR:
+    if (strcmp(key, "kind") == 0 || strcmp(key, "problem") == 0) {
+      som_strlist_push_copy(out, v->as.str);
+    }
+    break;
+  default:
+    break;
   }
 }
 
@@ -551,7 +575,8 @@ static const FormFieldSpec *lk_form_field(const SpecModel *m, const char *cls,
   const SpecClass *c = spec_model_class_named(m, cls);
   const SpecField *f = c != NULL ? spec_class_field_named(c, field) : NULL;
   for (size_t i = 0; f != NULL && i < f->form_fields_len; i++) {
-    if (strcmp(f->form_fields[i].name, name) == 0) return &f->form_fields[i];
+    if (strcmp(f->form_fields[i].name, name) == 0)
+      return &f->form_fields[i];
   }
   fprintf(stderr, "no form field %s.%s.%s\n", cls, field, name);
   exit(2);
@@ -604,7 +629,8 @@ static void lk_check_paths(Checker *c, const char *tag, const SomStrList *got,
 static void test_link_readers(Checker *c) {
   SomJson *table = read_json("link_reader_cases.json");
   const char *meta_name = som_json_str_or(table, "model");
-  if (meta_name[0] == '\0') meta_name = "links.meta.json";
+  if (meta_name[0] == '\0')
+    meta_name = "links.meta.json";
   const SomJson *cases = som_json_get(table, "cases");
   check(c, "links.reader.cases", som_json_array_len(cases) > 0,
         "no cases in link_reader_cases.json");
@@ -662,7 +688,8 @@ static void test_link_readers(Checker *c) {
             sync.relations_len == 1 &&
             strcmp(sync.relations[0].relation, "subset") == 0,
         "");
-  if (ok) spec_sync_free(&sync);
+  if (ok)
+    spec_sync_free(&sync);
   ok = spec_annotations_synced_with(
       &spec_model_class_named(model, "Criteria")->annotations, &sync);
   check(c, "links.LR1.where",
@@ -670,11 +697,13 @@ static void test_link_readers(Checker *c) {
             strcmp(sync.relations[0].where, "CRITE.kind=functional|quality") ==
                 0,
         "");
-  if (ok) spec_sync_free(&sync);
+  if (ok)
+    spec_sync_free(&sync);
   ok = spec_annotations_synced_with(
       &spec_model_class_named(model, "Blueprint")->annotations, &sync);
   check(c, "links.LR1.none", !ok, "");
-  if (ok) spec_sync_free(&sync);
+  if (ok)
+    spec_sync_free(&sync);
 
   /* LR2: member links and the repeated @ExtractsLinks. */
   const SpecClass *req = spec_model_class_named(model, "Requirement");
@@ -695,19 +724,22 @@ static void test_link_readers(Checker *c) {
   ok = spec_annotations_derived_from(
       &spec_class_field_named(req, "abstract")->annotations, &d);
   check(c, "links.LR2.copy", ok && strcmp(d.kind, "copy") == 0, "");
-  if (ok) spec_derivation_free(&d);
+  if (ok)
+    spec_derivation_free(&d);
   ok = spec_annotations_derived_from(
       &spec_class_field_named(req, "prerequisites")->annotations, &d);
   check(c, "links.LR2.map",
         ok && d.map.len == 1 && strcmp(d.map.items[0].key, "PRE.ref") == 0 &&
             strcmp(d.map.items[0].value, "LNK-REF.ref") == 0,
         "");
-  if (ok) spec_derivation_free(&d);
+  if (ok)
+    spec_derivation_free(&d);
   SpecSummaryOf s;
   ok = spec_annotations_summary_of(
       &spec_class_field_named(req, "links")->annotations, &s);
   check(c, "links.LR2.noSummary", !ok, "");
-  if (ok) spec_summary_of_free(&s);
+  if (ok)
+    spec_summary_of_free(&s);
 
   /* LR3: the form-field qualifiers. */
   const SpecDerivation *conflicts =
@@ -717,11 +749,13 @@ static void test_link_readers(Checker *c) {
         conflicts != NULL && conflicts->where != NULL &&
             strcmp(conflicts->where, "LNK.linkType=conflict") == 0,
         "");
-  const SpecInverseOf *sym = lk_form_field(model, "Link", "ref", "ref")->inverse_of;
+  const SpecInverseOf *sym =
+      lk_form_field(model, "Link", "ref", "ref")->inverse_of;
   check(c, "links.LR3.symmetric", sym != NULL && spec_inverse_of_symmetric(sym),
         "");
   const SpecInverseOf *nsym =
-      lk_form_field(model, "Requirement", "trace", "relatedScreens")->inverse_of;
+      lk_form_field(model, "Requirement", "trace", "relatedScreens")
+          ->inverse_of;
   check(c, "links.LR3.notSymmetric",
         nsym != NULL && !spec_inverse_of_symmetric(nsym), "");
   const SpecSummaryOf *focus =
@@ -732,7 +766,8 @@ static void test_link_readers(Checker *c) {
         "");
 
   /* LR4: the real model — S1 has one holder in each document. */
-  SpecModel *real = lk_load_meta("../../tom_som_dart_v0/meta/spec_model.meta.json");
+  SpecModel *real =
+      lk_load_meta("../../tom_som_dart_v0/meta/spec_model.meta.json");
   SpecReflection real_refl = spec_reflection_make(real);
   static const char *const roots[2] = {"D00SolutionBlueprint",
                                        "D10QualityAcceptancePlan"};
@@ -771,12 +806,14 @@ static void test_link_readers(Checker *c) {
   som_json_free(table);
 }
 
-/* ---- the link checks of one document ----------------------------------------- */
+/* ---- the link checks of one document
+ * ----------------------------------------- */
 
 static void test_link_validation(Checker *c) {
   SomJson *table = read_json("link_validation_cases.json");
   const char *meta_name = som_json_str_or(table, "model");
-  if (meta_name[0] == '\0') meta_name = "links.meta.json";
+  if (meta_name[0] == '\0')
+    meta_name = "links.meta.json";
   SpecModel *model = lk_load_meta(meta_name);
   const SomJson *cases = som_json_get(table, "cases");
   check(c, "links.validate.cases", som_json_array_len(cases) > 0,
@@ -796,8 +833,10 @@ static void test_link_validation(Checker *c) {
       for (size_t e = 0; e < som_json_array_len(l); e++) {
         const char *code =
             som_json_as_str(som_json_get(som_json_array_at(l, e), "code"));
-        if (code == NULL) continue;
-        if (!som_strlist_contains(&codes, code)) som_strlist_push_copy(&codes, code);
+        if (code == NULL)
+          continue;
+        if (!som_strlist_contains(&codes, code))
+          som_strlist_push_copy(&codes, code);
         if (k == 0 && !som_strlist_contains(&provoked, code)) {
           som_strlist_push_copy(&provoked, code);
         }
@@ -859,15 +898,18 @@ static void test_link_validation(Checker *c) {
                 strcmp(gp, xp) == 0 && strcmp(gc, xc) == 0;
       }
       snprintf(tag, sizeof(tag), "links.validate[%s].agree", name);
-      check(c, tag, agree, "documentErrors is not phases 1-8, errors, annotations");
+      check(c, tag, agree,
+            "documentErrors is not phases 1-8, errors, annotations");
       spec_validation_errors_free(&annotations);
     }
     const SomJson *intent = som_json_get(cc, "intent");
     for (size_t k = 0; k < som_json_array_len(intent); k++) {
       const char *token = som_json_as_str(som_json_array_at(intent, k));
-      if (token == NULL) continue;
-      int holds = strcmp(token, "clean") == 0 ? codes.len == 0
-                                              : som_strlist_contains(&codes, token);
+      if (token == NULL)
+        continue;
+      int holds = strcmp(token, "clean") == 0
+                      ? codes.len == 0
+                      : som_strlist_contains(&codes, token);
       snprintf(tag, sizeof(tag), "links.validate.intent[%s: %s]", name, token);
       check(c, tag, holds, "");
     }

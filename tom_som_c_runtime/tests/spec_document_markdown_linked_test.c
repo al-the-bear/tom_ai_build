@@ -30,13 +30,14 @@ static char *marker_after(const char *md, const char *anchor) {
       const char *mend = strchr(m, '\n');
       size_t ml = mend != NULL ? (size_t)(mend - m) : strlen(m);
       static const char tail[] = "{.linked}";
-      if (ml >= sizeof(tail) - 1 && memcmp(m + ml - (sizeof(tail) - 1), tail,
-                                           sizeof(tail) - 1) == 0) {
+      if (ml >= sizeof(tail) - 1 &&
+          memcmp(m + ml - (sizeof(tail) - 1), tail, sizeof(tail) - 1) == 0) {
         return som_strdup_n(m, ml);
       }
       return som_strdup("");
     }
-    if (nl == NULL) break;
+    if (nl == NULL)
+      break;
     p = nl + 1;
   }
   return som_strdup("");
@@ -54,28 +55,31 @@ static void marker_entries_on_the_blueprint(void) {
   RenditionFixture f;
   rendition_fixture("copyOf", &f);
   char *md = render_root(f.model, &f.doc, root_with_id(f.model, "BLU"), NULL);
-  check("blueprint: the golden rendition", strcmp(md, rendition_golden(&f)) == 0,
-        NULL);
-  check_marker(md, "CSUM/CRIT", "[Copy of [CRIT](#CRIT), edit it there]{.linked}");
+  check("blueprint: the golden rendition",
+        strcmp(md, rendition_golden(&f)) == 0, NULL);
+  check_marker(md, "CSUM/CRIT",
+               "[Copy of [CRIT](#CRIT), edit it there]{.linked}");
   check_marker(md, "REQ-EXPORT/LNK-ITEM-LST",
                "[Extracted from [REQD](#REQ-EXPORT/REQD)]{.linked}");
   /* An item's entries in the order of SOM §11.11: Also in, Summarised in,
    * Derived from. */
   char *item = marker_after(md, "REQ-EXPORT");
-  const char *also = strstr(item,
-                            "Also in [DET REQ-EXPORT](links.det.tomspecs.md#REQ-"
-                            "EXPORT), held there except REQ.owner");
+  const char *also =
+      strstr(item, "Also in [DET REQ-EXPORT](links.det.tomspecs.md#REQ-"
+                   "EXPORT), held there except REQ.owner");
   const char *summarised = strstr(item, "; Summarised in [KEY-1](#KEY-1)");
   const char *derived = strstr(item, "; Derived from ");
   check("item marker order",
         also == item + 1 && summarised > also && derived > summarised, item);
   free(item);
   char *root_marker = marker_after(md, "BLU");
-  check("the root carries no marker", md[0] != '[' && root_marker[0] == '\0', NULL);
-  free(root_marker);
-  check("anchor below an item", strstr(md, "<a id=\"REQ-EXPORT/REQD\"></a>") != NULL,
+  check("the root carries no marker", md[0] != '[' && root_marker[0] == '\0',
         NULL);
-  check("anchor in a copy", strstr(md, "<a id=\"CSUM/CRIT\"></a>") != NULL, NULL);
+  free(root_marker);
+  check("anchor below an item",
+        strstr(md, "<a id=\"REQ-EXPORT/REQD\"></a>") != NULL, NULL);
+  check("anchor in a copy", strstr(md, "<a id=\"CSUM/CRIT\"></a>") != NULL,
+        NULL);
   check("with markers: round trip", round_trips(md, f.model, &f.doc), NULL);
   free(md);
   rendition_fixture_free(&f);
@@ -99,7 +103,8 @@ static void markers_off(void) {
   SpecMarkdownImport imp;
   spec_document_from_markdown(without, f.model, &imp);
   char *again = render_root(f.model, imp.document, blu, NULL);
-  check("markers off: restored on the next export", strcmp(again, md) == 0, NULL);
+  check("markers off: restored on the next export", strcmp(again, md) == 0,
+        NULL);
   free(again);
   spec_markdown_import_free(&imp);
   free(md);
@@ -111,9 +116,11 @@ static void a_hand_edited_marker_is_discarded(void) {
   RenditionFixture f;
   rendition_fixture("copyOf", &f);
   char *md = render_root(f.model, &f.doc, root_with_id(f.model, "BLU"), NULL);
-  char *edited = replace_first(md, "[Copy of [CRIT](#CRIT), edit it there]{.linked}",
-                               "[Copy of [X](#X), edit it there]{.linked}");
-  check("edited marker: round trip", round_trips(edited, f.model, &f.doc), NULL);
+  char *edited =
+      replace_first(md, "[Copy of [CRIT](#CRIT), edit it there]{.linked}",
+                    "[Copy of [X](#X), edit it there]{.linked}");
+  check("edited marker: round trip", round_trips(edited, f.model, &f.doc),
+        NULL);
   free(edited);
   free(md);
   rendition_fixture_free(&f);
@@ -143,7 +150,8 @@ static void text_after_the_marker_is_a_value(void) {
 static void the_empty_marker_before_a_linked_value(void) {
   RenditionFixture f;
   rendition_fixture("emptyMarker", &f);
-  char *md = render_root(f.model, &f.doc, populated_root(f.model, &f.doc), NULL);
+  char *md =
+      render_root(f.model, &f.doc, populated_root(f.model, &f.doc), NULL);
   check("the empty marker before the linked value",
         strstr(md, "[]{.linked}\n\n[To be chosen") != NULL, md);
   check("no placeholder is left", strchr(md, '\x1f') == NULL, NULL);
@@ -155,11 +163,13 @@ static void the_empty_marker_before_a_linked_value(void) {
 static void a_summary_row_links_its_detail_element(void) {
   RenditionFixture f;
   rendition_fixture("summaryRowLink", &f);
-  char *md = render_root(f.model, &f.doc, populated_root(f.model, &f.doc), NULL);
-  check("summary rows: the golden rendition", strcmp(md, rendition_golden(&f)) == 0,
-        NULL);
+  char *md =
+      render_root(f.model, &f.doc, populated_root(f.model, &f.doc), NULL);
+  check("summary rows: the golden rendition",
+        strcmp(md, rendition_golden(&f)) == 0, NULL);
   check("the summary row's Id cell is a link",
-        strstr(md, "| <a id=\"TOP-BETA\"></a>[TOP-BETA](#TOP-BETA) |") != NULL, NULL);
+        strstr(md, "| <a id=\"TOP-BETA\"></a>[TOP-BETA](#TOP-BETA) |") != NULL,
+        NULL);
   check("summary rows: round trip", round_trips(md, f.model, &f.doc), NULL);
   free(md);
   rendition_fixture_free(&f);
@@ -175,8 +185,8 @@ static void the_file_stem_and_document_files(void) {
   SpecMarkdownExportOptions o;
   memset(&o, 0, sizeof(o));
   char *bare = render_root(f.model, &f.doc, root, &o);
-  check("without a stem", strstr(bare, "](blu.tomspecs.md#REQ-PRESETS)") != NULL,
-        NULL);
+  check("without a stem",
+        strstr(bare, "](blu.tomspecs.md#REQ-PRESETS)") != NULL, NULL);
   SomMap files;
   som_map_init(&files);
   som_map_set(&files, "BLU", "blueprint.md");
@@ -199,8 +209,10 @@ static void strip_with(const RenditionFixture *f, const char *drop,
   som_strlist_init(&d);
   som_strlist_init(&u);
   som_strlist_init(&a);
-  if (drop != NULL) som_strlist_push_copy(&d, drop);
-  if (unmark != NULL) som_strlist_push_copy(&u, unmark);
+  if (drop != NULL)
+    som_strlist_push_copy(&d, drop);
+  if (unmark != NULL)
+    som_strlist_push_copy(&u, unmark);
   SpecStripOptions o;
   char *err = NULL;
   if (!spec_strip_options_from_names(&d, &u, &a, 0, 0, &o, &err)) {
@@ -224,7 +236,8 @@ static void the_strip_kinds_turn_the_marker_off(void) {
   for (int k = 0; k < 2; k++) {
     SpecStripResult r;
     strip_with(&f, k == 0 ? "linked" : NULL, k == 1 ? "linked" : NULL, &r);
-    check(k == 0 ? "drop linked: a readable rendition" : "unmark linked: a readable rendition",
+    check(k == 0 ? "drop linked: a readable rendition"
+                 : "unmark linked: a readable rendition",
           r.readable != NULL, NULL);
     check(k == 0 ? "drop linked: no marker" : "unmark linked: no marker",
           r.readable != NULL && strstr(r.readable, "{.linked}") == NULL, NULL);
@@ -241,11 +254,15 @@ static void the_strip_kinds_turn_the_marker_off(void) {
 /* ---- the module's helpers ------------------------------------------------ */
 
 static void a_linked_paragraph_is_one_linked_span(void) {
-  check("linked paragraph", spec_mdi_is_linked_paragraph("[Also in [X](#X), held here]{.linked}"), NULL);
+  check("linked paragraph",
+        spec_mdi_is_linked_paragraph("[Also in [X](#X), held here]{.linked}"),
+        NULL);
   check("the empty marker", spec_mdi_is_linked_paragraph("[]{.linked}"), NULL);
   check("another kind", !spec_mdi_is_linked_paragraph("[a]{.aside}"), NULL);
-  check("text before the span", !spec_mdi_is_linked_paragraph("text [a]{.linked}"), NULL);
-  check("two spans", !spec_mdi_is_linked_paragraph("[a]{.linked} [b]{.linked}"), NULL);
+  check("text before the span",
+        !spec_mdi_is_linked_paragraph("text [a]{.linked}"), NULL);
+  check("two spans", !spec_mdi_is_linked_paragraph("[a]{.linked} [b]{.linked}"),
+        NULL);
 }
 
 static void placeholders_resolve_to_the_empty_marker_or_go(void) {
@@ -256,7 +273,8 @@ static void placeholders_resolve_to_the_empty_marker_or_go(void) {
   free(kept);
   char *gone = spec_mdi_resolve_linked_placeholders(
       som_strdup("# H\n\n" SPEC_MDI_LINKED_PLACEHOLDER "\n\nText.\n"));
-  check("the placeholder before text goes", strcmp(gone, "# H\n\nText.\n") == 0, gone);
+  check("the placeholder before text goes", strcmp(gone, "# H\n\nText.\n") == 0,
+        gone);
   free(gone);
   char *none = spec_mdi_resolve_linked_placeholders(som_strdup("# H\n"));
   check("a rendition without placeholders", strcmp(none, "# H\n") == 0, none);

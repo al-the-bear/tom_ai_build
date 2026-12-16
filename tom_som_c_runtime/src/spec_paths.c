@@ -43,7 +43,8 @@ char *spec_list_item_path(const char *list_path, long long seq) {
   return som_buf_take(&b);
 }
 
-int spec_split_list_item_segment(const char *segment, char **base, long long *seq) {
+int spec_split_list_item_segment(const char *segment, char **base,
+                                 long long *seq) {
   size_t n = strlen(segment);
   /* rfind('-') */
   size_t dash;

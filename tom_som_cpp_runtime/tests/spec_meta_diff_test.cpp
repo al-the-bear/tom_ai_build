@@ -23,7 +23,8 @@ int g_failures = 0;
 
 void check(const char* name, bool cond, const std::string& detail = "") {
   ++g_checks;
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   std::fprintf(stderr, "FAIL %s%s%s\n", name, detail.empty() ? "" : ": ",
                detail.c_str());
@@ -61,14 +62,16 @@ std::unique_ptr<som::SomMetaTree> build(const som::SpecModel& model) {
 
 som::SomFormFieldMeta* field(som::SomMetaTree& t, const std::string& name) {
   som::SomMetaNode* n = t.byId("DIF-CTL");
-  if (n == nullptr || !n->form.has_value()) return nullptr;
+  if (n == nullptr || !n->form.has_value())
+    return nullptr;
   for (som::SomFormFieldMeta& f : n->form->fields) {
-    if (f.name == name) return &f;
+    if (f.name == name)
+      return &f;
   }
   return nullptr;
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   std::string err;
@@ -91,17 +94,21 @@ int main() {
   std::string same = som::somMetaNodeDiff(*a->root(), *b->root());
   check("MD1: two trees of one model agree", same.empty(), same);
 
-  if (notes != nullptr) notes->multiParagraph = false;
+  if (notes != nullptr)
+    notes->multiParagraph = false;
   std::string d1 = som::somMetaNodeDiff(*a->root(), *b->root());
   check("MD2: a form field differing only in multiParagraph is reported",
         d1.find("form field notes differs") != std::string::npos, d1);
-  if (notes != nullptr) notes->multiParagraph = true;
+  if (notes != nullptr)
+    notes->multiParagraph = true;
 
-  if (pattern != nullptr) pattern->code = false;
+  if (pattern != nullptr)
+    pattern->code = false;
   std::string d2 = som::somMetaNodeDiff(*a->root(), *b->root());
   check("MD3: a form field differing only in code is reported",
         d2.find("form field pattern differs") != std::string::npos, d2);
-  if (pattern != nullptr) pattern->code = true;
+  if (pattern != nullptr)
+    pattern->code = true;
 
   // Embedded content (SOM §11.3): the bridge carries the four arguments.
   som::SomMetaNode* stages = b->byPath("DIF/stages");
@@ -110,8 +117,7 @@ int main() {
           ? &*stages->contentType
           : nullptr;
   check("EC1: an Embedded @ContentType carries its four arguments",
-        ct != nullptr && ct->isEmbedded() &&
-            ct->description == "The stages." &&
+        ct != nullptr && ct->isEmbedded() && ct->description == "The stages." &&
             ct->mediaType == std::optional<std::string>("application/yaml") &&
             ct->schema == std::optional<std::string>("stages.schema.json") &&
             ct->shape == std::optional<std::string>("list") &&

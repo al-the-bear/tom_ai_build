@@ -23,12 +23,12 @@
 
 static int g_failures = 0;
 
-#define CHECK(cond, msg)                                                    \
-  do {                                                                      \
-    if (!(cond)) {                                                          \
-      fprintf(stderr, "FAIL: %s (%s:%d)\n", (msg), __FILE__, __LINE__);     \
-      g_failures++;                                                         \
-    }                                                                       \
+#define CHECK(cond, msg)                                                       \
+  do {                                                                         \
+    if (!(cond)) {                                                             \
+      fprintf(stderr, "FAIL: %s (%s:%d)\n", (msg), __FILE__, __LINE__);        \
+      g_failures++;                                                            \
+    }                                                                          \
   } while (0)
 
 /* The predicate the index must reproduce: a key of one of the five value
@@ -66,11 +66,24 @@ static int scan(const SpecDocument *d, const char *prefix) {
 }
 
 static const char *const PROBES[] = {
-    "DEMO",          "DEMO/TTL",           "DEMO/TT",      "DEMO/SUM",
-    "DEMO/DET",      "DEMO/items",         "DEMO/items-1", "DEMO/items-1/label",
-    "DEMO/items-2",  "DEMO/items-3",       "DEMO/REF-LST", "DEMO/REF",
-    "DEMO/CARD-LST-1", "DEMO/CARD",        "OTHER",        "OTHER/X",
-    "DEM",           "",
+    "DEMO",
+    "DEMO/TTL",
+    "DEMO/TT",
+    "DEMO/SUM",
+    "DEMO/DET",
+    "DEMO/items",
+    "DEMO/items-1",
+    "DEMO/items-1/label",
+    "DEMO/items-2",
+    "DEMO/items-3",
+    "DEMO/REF-LST",
+    "DEMO/REF",
+    "DEMO/CARD-LST-1",
+    "DEMO/CARD",
+    "OTHER",
+    "OTHER/X",
+    "DEM",
+    "",
 };
 
 static void expect_agrees(const SpecDocument *d, const char *when) {
@@ -121,8 +134,8 @@ static void test_index_agrees_after_every_mutator(void) {
   char *second = spec_document_add_list_item(&d, "DEMO/items");
   expect_agrees(&d, "add_list_item");
 
-  char *third = spec_document_add_list_item_with_section_id(
-      &d, "DEMO/items", "ITEM-C", NULL);
+  char *third = spec_document_add_list_item_with_section_id(&d, "DEMO/items",
+                                                            "ITEM-C", NULL);
   CHECK(third != NULL, "add_list_item_with_section_id succeeds");
   expect_agrees(&d, "add_list_item_with_section_id");
 
@@ -138,8 +151,8 @@ static void test_index_agrees_after_every_mutator(void) {
     SpecListMoveError merr;
     spec_list_move_error_init(&merr);
     /* Move the first item (with its label) to the end: every path renumbers. */
-    int ok = spec_document_move_list_item(&d, model, item, 2, NULL, &move,
-                                          &merr);
+    int ok =
+        spec_document_move_list_item(&d, model, item, 2, NULL, &move, &merr);
     CHECK(ok, "move_list_item succeeds");
     expect_agrees(&d, "move_list_item");
     CHECK(spec_document_has_values_under(&d, "DEMO/items-3/label"),

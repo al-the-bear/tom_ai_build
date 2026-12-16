@@ -21,25 +21,31 @@
 #include "spec_validator.h"
 
 const char *const SPEC_STRIP_KIND_NAMES[SPEC_STRIP_KIND_COUNT] = {
-    "provenance", "trace", "editorial", "aside", "linked", "derived", "comments",
+    "provenance", "trace",   "editorial", "aside",
+    "linked",     "derived", "comments",
 };
 
 const char *const SPEC_STRIP_NOTATION_KINDS[SPEC_STRIP_NOTATION_KIND_COUNT] = {
-    "provenance", "trace", "editorial", "aside",
+    "provenance",
+    "trace",
+    "editorial",
+    "aside",
 };
 
 enum { K_LINKED = 4, K_DERIVED = 5, K_COMMENTS = 6 };
 
 int spec_strip_kind_index(const char *name) {
   for (int i = 0; i < SPEC_STRIP_KIND_COUNT; i++) {
-    if (strcmp(SPEC_STRIP_KIND_NAMES[i], name) == 0) return i;
+    if (strcmp(SPEC_STRIP_KIND_NAMES[i], name) == 0)
+      return i;
   }
   return -1;
 }
 
 static int has_kind(unsigned set, int k) { return k >= 0 && (set >> k) & 1u; }
 
-/* ---- options ----------------------------------------------------------------- */
+/* ---- options
+ * ----------------------------------------------------------------- */
 
 /* The names of `list`, each item split on commas and trimmed, empty ones left
  * out. */
@@ -52,13 +58,16 @@ static void option_names(const SomStrList *list, SomStrList *out) {
       const char *e = comma != NULL ? comma : q + strlen(q);
       const char *a = q;
       const char *b = e;
-      while (a < b && (*a == ' ' || *a == '\t' || *a == '\n' || *a == '\r')) a++;
+      while (a < b && (*a == ' ' || *a == '\t' || *a == '\n' || *a == '\r'))
+        a++;
       while (b > a && (b[-1] == ' ' || b[-1] == '\t' || b[-1] == '\n' ||
                        b[-1] == '\r')) {
         b--;
       }
-      if (b > a) som_strlist_push(out, som_strdup_n(a, (size_t)(b - a)));
-      if (comma == NULL) break;
+      if (b > a)
+        som_strlist_push(out, som_strdup_n(a, (size_t)(b - a)));
+      if (comma == NULL)
+        break;
       q = comma + 1;
     }
   }
@@ -70,7 +79,8 @@ static char *usage(const char *a, const char *b, const char *c, const char *d,
   som_buf_init(&buf);
   const char *parts[5] = {a, b, c, d, e};
   for (int i = 0; i < 5; i++) {
-    if (parts[i] != NULL) som_buf_puts(&buf, parts[i]);
+    if (parts[i] != NULL)
+      som_buf_puts(&buf, parts[i]);
   }
   return som_buf_take(&buf);
 }
@@ -139,11 +149,13 @@ int spec_strip_options_from_names(const SomStrList *drop,
   for (int l = 0; l < 3; l++) {
     for (size_t i = 0; i < lists[l].len; i++) {
       int k = spec_strip_kind_index(lists[l].items[i]);
-      if (k >= 0) explicit_set |= 1u << k;
+      if (k >= 0)
+        explicit_set |= 1u << k;
     }
   }
   /* `all` expands to every kind a list can hold that no list names. */
-  unsigned can[3] = {0x7Fu, 0x0Fu | (1u << K_LINKED) | (1u << K_DERIVED), 0x0Fu};
+  unsigned can[3] = {0x7Fu, 0x0Fu | (1u << K_LINKED) | (1u << K_DERIVED),
+                     0x0Fu};
   unsigned sets[3] = {0, 0, 0};
   for (int l = 0; l < 3; l++) {
     for (size_t i = 0; i < lists[l].len; i++) {
@@ -152,14 +164,16 @@ int spec_strip_options_from_names(const SomStrList *drop,
         sets[l] |= can[l] & ~explicit_set;
       } else {
         int k = spec_strip_kind_index(n);
-        if (k >= 0) sets[l] |= 1u << k;
+        if (k >= 0)
+          sets[l] |= 1u << k;
       }
     }
   }
   if (err == NULL && appendix_references && sets[2] == 0) {
     err = som_strdup("appendix references need an appendix: name its kinds");
   }
-  for (int l = 0; l < 3; l++) som_strlist_free(&lists[l]);
+  for (int l = 0; l < 3; l++)
+    som_strlist_free(&lists[l]);
   if (err != NULL) {
     if (error != NULL) {
       *error = err;
@@ -186,8 +200,10 @@ static void put_kinds(SomBuf *b, unsigned set) {
   som_buf_putc(b, '[');
   int first = 1;
   for (int k = 0; k < SPEC_STRIP_KIND_COUNT; k++) {
-    if (!has_kind(set, k)) continue;
-    if (!first) som_buf_putc(b, ',');
+    if (!has_kind(set, k))
+      continue;
+    if (!first)
+      som_buf_putc(b, ',');
     first = 0;
     put_str(b, SPEC_STRIP_KIND_NAMES[k]);
   }
@@ -219,7 +235,8 @@ static SpecStripOptions in_entry(const SpecStripOptions *o) {
   return e;
 }
 
-/* ---- edit scripts --------------------------------------------------------------- */
+/* ---- edit scripts
+ * --------------------------------------------------------------- */
 
 static void ops_push(OpVec *v, int type, char ch, const char *label) {
   if (v->len == v->cap) {
@@ -258,9 +275,10 @@ static void split_lines_keep(const char *s, size_t n, TokVec *out) {
 }
 
 static int token_kind(unsigned char c) {
-  if (c == ' ' || c == '\t' || c == '\n' || c == '\r') return 2;
-  if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
-      c == '_' || c >= 0x80) {
+  if (c == ' ' || c == '\t' || c == '\n' || c == '\r')
+    return 2;
+  if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') ||
+      (c >= 'a' && c <= 'z') || c == '_' || c >= 0x80) {
     return 1;
   }
   return 0;
@@ -272,7 +290,8 @@ static void split_tokens(const char *s, size_t n, TokVec *out) {
     int k = token_kind((unsigned char)s[i]);
     size_t j = i + 1;
     if (k != 0) {
-      while (j < n && token_kind((unsigned char)s[j]) == k) j++;
+      while (j < n && token_kind((unsigned char)s[j]) == k)
+        j++;
     }
     toks_push(out, s + i, j - i);
     i = j;
@@ -294,7 +313,8 @@ static void edits_push(EditVec *v, int type, Tok t) {
 static void myers(const TokVec *a, const TokVec *b, EditVec *out) {
   long n = (long)a->len, m = (long)b->len;
   long max = n + m;
-  if (max == 0) return;
+  if (max == 0)
+    return;
   long cap = 2000;
   long off = max + 1;
   long *v = calloc((size_t)(2 * max + 3), sizeof(long));
@@ -303,7 +323,8 @@ static void myers(const TokVec *a, const TokVec *b, EditVec *out) {
   for (long d = 0; d <= max && d <= cap; d++) {
     if (d > 0) {
       long *snap = malloc((size_t)(2 * d - 1) * sizeof(long));
-      for (long k = -(d - 1); k <= d - 1; k++) snap[k + d - 1] = v[k + off];
+      for (long k = -(d - 1); k <= d - 1; k++)
+        snap[k + d - 1] = v[k + off];
       trace[d - 1] = snap;
     }
     for (long k = -d; k <= d; k += 2) {
@@ -321,11 +342,14 @@ static void myers(const TokVec *a, const TokVec *b, EditVec *out) {
         break;
       }
     }
-    if (found >= 0) break;
+    if (found >= 0)
+      break;
   }
   if (found < 0) {
-    for (long i = 0; i < n; i++) edits_push(out, OP_DEL, a->items[i]);
-    for (long i = 0; i < m; i++) edits_push(out, OP_INS, b->items[i]);
+    for (long i = 0; i < n; i++)
+      edits_push(out, OP_DEL, a->items[i]);
+    for (long i = 0; i < m; i++)
+      edits_push(out, OP_INS, b->items[i]);
   } else {
     EditVec rev = {NULL, 0, 0};
     long x = n, y = m;
@@ -333,7 +357,8 @@ static void myers(const TokVec *a, const TokVec *b, EditVec *out) {
       long *snap = trace[d - 1];
 #define AT(kk) snap[(kk) + d - 1]
       long k = x - y;
-      long prev_k = (k == -d || (k != d && AT(k - 1) < AT(k + 1))) ? k + 1 : k - 1;
+      long prev_k =
+          (k == -d || (k != d && AT(k - 1) < AT(k + 1))) ? k + 1 : k - 1;
 #undef AT
       long prev_x = snap[prev_k + d - 1];
       long prev_y = prev_x - prev_k;
@@ -355,10 +380,12 @@ static void myers(const TokVec *a, const TokVec *b, EditVec *out) {
       x--;
       y--;
     }
-    for (size_t i = rev.len; i-- > 0;) edits_push(out, rev.items[i].type, rev.items[i].tok);
+    for (size_t i = rev.len; i-- > 0;)
+      edits_push(out, rev.items[i].type, rev.items[i].tok);
     free(rev.items);
   }
-  for (long d = 0; d <= max + 1; d++) free(trace[d]);
+  for (long d = 0; d <= max + 1; d++)
+    free(trace[d]);
   free(trace);
   free(v);
 }
@@ -370,7 +397,8 @@ static void chars_push(OpVec *out, int type, Tok t, const char *label) {
 }
 
 /* An edit script from `a` to `b`: Myers by line, then by word token. */
-static void diff_text(const char *a, const char *b, const char *label, OpVec *out) {
+static void diff_text(const char *a, const char *b, const char *label,
+                      OpVec *out) {
   TokVec la = {NULL, 0, 0}, lb = {NULL, 0, 0};
   split_lines_keep(a, strlen(a), &la);
   split_lines_keep(b, strlen(b), &lb);
@@ -419,7 +447,8 @@ static void diff_text(const char *a, const char *b, const char *label, OpVec *ou
   free(lb.items);
 }
 
-/* Composes the scripts original -> middle (`s1`) and middle -> result (`s2`). */
+/* Composes the scripts original -> middle (`s1`) and middle -> result (`s2`).
+ */
 static void compose(const OpVec *s1, const OpVec *s2, OpVec *out) {
   size_t j = 0;
   for (size_t i = 0; i < s1->len; i++) {
@@ -449,13 +478,15 @@ static void compose(const OpVec *s1, const OpVec *s2, OpVec *out) {
   }
 }
 
-/* ---- inline marks ------------------------------------------------------------------ */
+/* ---- inline marks
+ * ------------------------------------------------------------------ */
 
 static const char *mark_closer(const char *t, size_t i) {
   static const char *const open[5] = {"{++", "{--", "{~~", "{==", "{>>"};
   static const char *const close[5] = {"++}", "--}", "~~}", "==}", "<<}"};
   for (int k = 0; k < 5; k++) {
-    if (strncmp(t + i, open[k], 3) == 0) return close[k];
+    if (strncmp(t + i, open[k], 3) == 0)
+      return close[k];
   }
   return NULL;
 }
@@ -473,7 +504,8 @@ static void find_marks(const char *t, MarkAt **out, size_t *out_len) {
     int in_fence = spec_markdown_fence_in_fence(&fence);
     spec_markdown_fence_feed(&fence, line);
     if (in_fence || spec_markdown_fence_in_fence(&fence)) {
-      for (size_t i = s; i < s + len; i++) code[i] = 1;
+      for (size_t i = s; i < s + len; i++)
+        code[i] = 1;
     } else {
       size_t i = 0;
       while (i < len) {
@@ -482,7 +514,8 @@ static void find_marks(const char *t, MarkAt **out, size_t *out_len) {
           continue;
         }
         size_t j = i;
-        while (j < len && line[j] == '`') j++;
+        while (j < len && line[j] == '`')
+          j++;
         size_t ticks = j - i;
         const char *close = NULL;
         for (size_t q = j; q + ticks <= len; q++) {
@@ -496,12 +529,14 @@ static void find_marks(const char *t, MarkAt **out, size_t *out_len) {
           continue;
         }
         size_t c = (size_t)(close - line);
-        for (size_t k = s + i; k < s + c + ticks; k++) code[k] = 1;
+        for (size_t k = s + i; k < s + c + ticks; k++)
+          code[k] = 1;
         i = c + ticks;
       }
     }
     free(line);
-    if (nl == NULL) break;
+    if (nl == NULL)
+      break;
     s += len + 1;
   }
   MarkAt *marks = NULL;
@@ -516,9 +551,11 @@ static void find_marks(const char *t, MarkAt **out, size_t *out_len) {
     /* `/\n[ \t]*\n/` from i: the paragraph's end */
     size_t limit = n;
     for (size_t q = i; q < n; q++) {
-      if (t[q] != '\n') continue;
+      if (t[q] != '\n')
+        continue;
       size_t r = q + 1;
-      while (r < n && (t[r] == ' ' || t[r] == '\t')) r++;
+      while (r < n && (t[r] == ' ' || t[r] == '\t'))
+        r++;
       if (r < n && t[r] == '\n') {
         limit = q;
         break;
@@ -556,7 +593,8 @@ static void find_marks(const char *t, MarkAt **out, size_t *out_len) {
   *out_len = ml;
 }
 
-/* ---- the plan ------------------------------------------------------------------------ */
+/* ---- the plan
+ * ------------------------------------------------------------------------ */
 
 typedef struct {
   size_t at;
@@ -566,13 +604,13 @@ typedef struct {
 } Insert;
 
 typedef struct {
-  const char *o;          /* the original value (borrowed) */
+  const char *o; /* the original value (borrowed) */
   SpecStripOptions options;
-  char *t;                /* owned: the value after the comments' strip */
-  size_t n;               /* strlen(t) */
-  OpVec script1;          /* original -> t, when comments went */
+  char *t;       /* owned: the value after the comments' strip */
+  size_t n;      /* strlen(t) */
+  OpVec script1; /* original -> t, when comments went */
   int has_script1;
-  const char **del;       /* per byte of t: the label that deletes it */
+  const char **del; /* per byte of t: the label that deletes it */
   unsigned char *block_del;
   Insert *ins;
   size_t ins_len, ins_cap;
@@ -582,9 +620,9 @@ typedef struct {
   long long marks_dropped;
   SomStrList entry_kinds;
   SomStrList entry_texts;
-  SomStrList findings;    /* refusing finding codes */
+  SomStrList findings;      /* refusing finding codes */
   SomStrList finding_texts; /* the same as `<code> (line N): <message>` */
-  SomStrList pool;        /* label strings */
+  SomStrList pool;          /* label strings */
 } Plan;
 
 static const char *pool_label(Plan *p, const char *kind, const char *what) {
@@ -609,13 +647,17 @@ static const char *pool_label(Plan *p, const char *kind, const char *what) {
 static int is_space_tab(char c) { return c == ' ' || c == '\t'; }
 
 static int js_space(char c) {
-  return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
+  return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' ||
+         c == '\f';
 }
 
-static void plan_mark(Plan *p, size_t s, size_t e, const char *label, int block) {
+static void plan_mark(Plan *p, size_t s, size_t e, const char *label,
+                      int block) {
   for (size_t i = s; i < e && i < p->n; i++) {
-    if (p->del[i] == NULL) p->del[i] = label;
-    if (block) p->block_del[i] = 1;
+    if (p->del[i] == NULL)
+      p->del[i] = label;
+    if (block)
+      p->block_del[i] = 1;
   }
 }
 
@@ -634,18 +676,20 @@ static void plan_insert(Plan *p, size_t at, const char *label, char *text,
 
 static int plan_has_insert(const Plan *p, size_t at) {
   for (size_t i = 0; i < p->ins_len; i++) {
-    if (p->ins[i].at == at) return 1;
+    if (p->ins[i].at == at)
+      return 1;
   }
   return 0;
 }
 
-static void plan_remove(Plan *p, const SpecNotationElement *e, const char *label,
-                        long entry) {
+static void plan_remove(Plan *p, const SpecNotationElement *e,
+                        const char *label, long entry) {
   const char *t = p->t;
   int reference = entry >= 0 && p->options.appendix_references;
   if (e->type == SPEC_NOTATION_DIV) {
     plan_mark(p, e->start, e->end, label, 1);
-    if (reference) plan_insert(p, e->start, label, NULL, entry);
+    if (reference)
+      plan_insert(p, e->start, label, NULL, entry);
     return;
   }
   size_t s = e->start;
@@ -656,10 +700,12 @@ static void plan_remove(Plan *p, const SpecNotationElement *e, const char *label
     p->del[e->end] = label;
   }
   plan_mark(p, e->start, e->end, label, 0);
-  if (reference) plan_insert(p, e->start, label, NULL, entry);
+  if (reference)
+    plan_insert(p, e->start, label, NULL, entry);
 }
 
-static void plan_unmark(Plan *p, const SpecNotationElement *e, const char *label) {
+static void plan_unmark(Plan *p, const SpecNotationElement *e,
+                        const char *label) {
   if (e->type == SPEC_NOTATION_DIV) {
     if (e->content_start >= e->content_end) {
       plan_mark(p, e->start, e->end, label, 1);
@@ -678,7 +724,8 @@ static void plan_unmark(Plan *p, const SpecNotationElement *e, const char *label
 static void strip_text(const char *value, const SpecStripOptions *options,
                        SpecStripTextResult *out);
 
-static void plan_process(Plan *p, SpecNotationElement *const *list, size_t len) {
+static void plan_process(Plan *p, SpecNotationElement *const *list,
+                         size_t len) {
   for (size_t i = 0; i < len; i++) {
     const SpecNotationElement *e = list[i];
     int k = e->kind != NULL ? spec_strip_kind_index(e->kind) : -1;
@@ -707,7 +754,8 @@ static void plan_process(Plan *p, SpecNotationElement *const *list, size_t len) 
         content = som_strdup_n(p->t + e->start, e->end - e->start);
       } else {
         size_t a = e->content_start, b = e->content_end;
-        while (b > a && p->t[b - 1] == '\n') b--;
+        while (b > a && p->t[b - 1] == '\n')
+          b--;
         content = som_strdup_n(p->t + a, b - a);
       }
       SpecStripOptions eo = in_entry(&p->options);
@@ -732,21 +780,24 @@ static void plan_process(Plan *p, SpecNotationElement *const *list, size_t len) 
 
 static int plan_all_deleted(const Plan *p, size_t s, size_t e) {
   for (size_t i = s; i < e; i++) {
-    if (p->del[i] == NULL) return 0;
+    if (p->del[i] == NULL)
+      return 0;
   }
   return 1;
 }
 
 static int plan_had_text(const Plan *p, size_t s, size_t e) {
   for (size_t i = s; i < e; i++) {
-    if (!js_space(p->t[i])) return 1;
+    if (!js_space(p->t[i]))
+      return 1;
   }
   return 0;
 }
 
 static int plan_survives(const Plan *p, size_t s, size_t e) {
   for (size_t i = s; i < e; i++) {
-    if (p->del[i] == NULL && !js_space(p->t[i])) return 1;
+    if (p->del[i] == NULL && !js_space(p->t[i]))
+      return 1;
   }
   return 0;
 }
@@ -817,7 +868,8 @@ static void plan_normalise(Plan *p) {
     size_t e = nl != NULL ? (size_t)(nl - t) : n;
     int blank = 1;
     for (size_t i = s; i < e; i++) {
-      if (!js_space(t[i])) blank = 0;
+      if (!js_space(t[i]))
+        blank = 0;
     }
     if (!blank) {
       int touched = 0, survives = 0, all_block = 1;
@@ -827,21 +879,26 @@ static void plan_normalise(Plan *p) {
         } else if (!js_space(t[i])) {
           survives = 1;
         }
-        if (!p->block_del[i]) all_block = 0;
+        if (!p->block_del[i])
+          all_block = 0;
       }
       for (size_t i = s; i <= e; i++) {
-        if (plan_has_insert(p, i)) survives = 1;
+        if (plan_has_insert(p, i))
+          survives = 1;
       }
       if (touched && !survives && !all_block) {
         plan_mark(p, s, e, "whitespace", 0);
         if (e < n) {
-          if (del[e] == NULL) del[e] = "whitespace";
+          if (del[e] == NULL)
+            del[e] = "whitespace";
         } else if (s > 0) {
-          if (del[s - 1] == NULL) del[s - 1] = "whitespace";
+          if (del[s - 1] == NULL)
+            del[s - 1] = "whitespace";
         }
       }
     }
-    if (nl == NULL) break;
+    if (nl == NULL)
+      break;
     s = e + 1;
   }
   /* Blank-line runs, read on the text as it now stands. */
@@ -851,7 +908,8 @@ static void plan_normalise(Plan *p) {
   som_buf_init(&bb);
   for (size_t i = 0; i <= n; i++) {
     for (size_t x = 0; x < p->ins_len; x++) {
-      if (p->ins[x].at != i) continue;
+      if (p->ins[x].at != i)
+        continue;
       const char *str = p->ins[x].text != NULL ? p->ins[x].text : "x";
       for (size_t k = 0; str[k] != '\0'; k++) {
         if (kl == kept_cap) {
@@ -875,23 +933,28 @@ static void plan_normalise(Plan *p) {
   size_t bl = kl;
 #define SOLID(c) (!js_space(c))
   size_t first = 0;
-  while (first < bl && !SOLID(b[first])) first++;
+  while (first < bl && !SOLID(b[first]))
+    first++;
   if (first == bl) {
     for (size_t k = 0; k < kl; k++) {
-      if (kept[k] >= 0 && del[kept[k]] == NULL) del[kept[k]] = "whitespace";
+      if (kept[k] >= 0 && del[kept[k]] == NULL)
+        del[kept[k]] = "whitespace";
     }
     free(b);
     free(kept);
     return;
   }
   size_t last = bl - 1;
-  while (!SOLID(b[last])) last--;
+  while (!SOLID(b[last]))
+    last--;
   long lead = -1;
   for (size_t k = 0; k <= first; k++) {
-    if (b[k] == '\n') lead = (long)k;
+    if (b[k] == '\n')
+      lead = (long)k;
   }
   for (long k = 0; k <= lead; k++) {
-    if (kept[k] >= 0 && del[kept[k]] == NULL) del[kept[k]] = "whitespace";
+    if (kept[k] >= 0 && del[kept[k]] == NULL)
+      del[kept[k]] = "whitespace";
   }
   long trail = -1;
   for (size_t k = last; k < bl; k++) {
@@ -902,7 +965,8 @@ static void plan_normalise(Plan *p) {
   }
   if (trail >= 0) {
     for (size_t k = (size_t)trail; k < bl; k++) {
-      if (kept[k] >= 0 && del[kept[k]] == NULL) del[kept[k]] = "whitespace";
+      if (kept[k] >= 0 && del[kept[k]] == NULL)
+        del[kept[k]] = "whitespace";
     }
   }
   size_t k = first;
@@ -912,30 +976,36 @@ static void plan_normalise(Plan *p) {
       continue;
     }
     size_t run_start = k;
-    while (!SOLID(b[k])) k++;
+    while (!SOLID(b[k]))
+      k++;
     size_t run_end = k;
     size_t breaks_n = 0, first_break = 0, last_break = 0;
     for (size_t j = run_start; j < run_end; j++) {
       if (b[j] == '\n') {
-        if (breaks_n == 0) first_break = j;
+        if (breaks_n == 0)
+          first_break = j;
         last_break = j;
         breaks_n++;
       }
     }
-    if (breaks_n <= 2) continue;
+    if (breaks_n <= 2)
+      continue;
     long from = kept[run_start - 1];
     long to = kept[run_end];
     int at_removal = 0;
     if (from >= 0 && to >= 0) {
       for (long i = from + 1; i < to; i++) {
-        if (del[i] != NULL && strcmp(del[i], "whitespace") != 0) at_removal = 1;
+        if (del[i] != NULL && strcmp(del[i], "whitespace") != 0)
+          at_removal = 1;
       }
     } else {
       at_removal = 1;
     }
-    if (!at_removal) continue;
+    if (!at_removal)
+      continue;
     for (size_t j = first_break + 1; j + 1 <= last_break; j++) {
-      if (kept[j] >= 0 && del[kept[j]] == NULL) del[kept[j]] = "whitespace";
+      if (kept[j] >= 0 && del[kept[j]] == NULL)
+        del[kept[j]] = "whitespace";
     }
   }
 #undef SOLID
@@ -992,7 +1062,8 @@ static void plan_init(Plan *p, const char *o, const SpecStripOptions *options) {
   spec_scan_notation(p->t, 1, &s2);
   plan_process(p, s2.elements, s2.elements_len);
   spec_notation_scan_free(&s2);
-  if (!has_kind(options->drop, K_COMMENTS)) plan_marks(p);
+  if (!has_kind(options->drop, K_COMMENTS))
+    plan_marks(p);
   for (size_t i = 0; i < p->n; i++) {
     if (p->del[i] != NULL) {
       plan_normalise(p);
@@ -1006,7 +1077,8 @@ static void plan_free(Plan *p) {
   free(p->script1.items);
   free(p->del);
   free(p->block_del);
-  for (size_t i = 0; i < p->ins_len; i++) free(p->ins[i].text);
+  for (size_t i = 0; i < p->ins_len; i++)
+    free(p->ins[i].text);
   free(p->ins);
   som_strlist_free(&p->entry_kinds);
   som_strlist_free(&p->entry_texts);
@@ -1017,10 +1089,13 @@ static void plan_free(Plan *p) {
 
 /* Whether the plan changes its value (`_Plan.changes`). */
 static int plan_changes(const Plan *p) {
-  if (p->findings.len > 0) return 0;
-  if (p->has_script1 || p->ins_len > 0) return 1;
+  if (p->findings.len > 0)
+    return 0;
+  if (p->has_script1 || p->ins_len > 0)
+    return 1;
   for (size_t i = 0; i < p->n; i++) {
-    if (p->del[i] != NULL) return 1;
+    if (p->del[i] != NULL)
+      return 1;
   }
   return 0;
 }
@@ -1031,7 +1106,8 @@ static int str_cmp_ptr(const void *a, const void *b) {
 
 /* The UTF-16 units a byte adds (0 for a continuation byte). */
 static size_t u16_units(unsigned char c) {
-  if ((c & 0xC0) == 0x80) return 0;
+  if ((c & 0xC0) == 0x80)
+    return 0;
   return c >= 0xF0 ? 2 : 1;
 }
 
@@ -1050,7 +1126,8 @@ static void plan_finish(Plan *p, const long long *numbers,
   OpVec script2 = {NULL, 0, 0};
   for (size_t i = 0; i <= p->n; i++) {
     for (size_t x = 0; x < p->ins_len; x++) {
-      if (p->ins[x].at != i) continue;
+      if (p->ins[x].at != i)
+        continue;
       char *text;
       if (p->ins[x].text != NULL) {
         text = som_strdup(p->ins[x].text);
@@ -1165,13 +1242,15 @@ static void strip_text(const char *value, const SpecStripOptions *options,
   plan_free(&p);
 }
 
-void spec_strip_notation_text(const char *value, const SpecStripOptions *options,
+void spec_strip_notation_text(const char *value,
+                              const SpecStripOptions *options,
                               SpecStripTextResult *out) {
   strip_text(value, options, out);
 }
 
 void spec_strip_text_result_free(SpecStripTextResult *r) {
-  if (r == NULL) return;
+  if (r == NULL)
+    return;
   free(r->text);
   for (size_t i = 0; i < r->pieces_len; i++) {
     free(r->pieces[i].removed);
@@ -1198,8 +1277,10 @@ static void put_counts(SomBuf *b, const long long *counts) {
   som_buf_putc(b, '{');
   int first = 1;
   for (int k = 0; k < SPEC_STRIP_KIND_COUNT; k++) {
-    if (counts[k] == 0) continue;
-    if (!first) som_buf_putc(b, ',');
+    if (counts[k] == 0)
+      continue;
+    if (!first)
+      som_buf_putc(b, ',');
     first = 0;
     put_str(b, SPEC_STRIP_KIND_NAMES[k]);
     som_buf_putc(b, ':');
@@ -1223,7 +1304,8 @@ char *spec_strip_text_result_to_json(const SpecStripTextResult *r) {
   som_buf_puti(&b, r->marks_dropped);
   som_buf_puts(&b, ",\"appendix\":[");
   for (size_t i = 0; i < r->appendix_len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_puts(&b, "{\"number\":");
     som_buf_puti(&b, r->appendix[i].number);
     som_buf_puts(&b, ",\"kind\":");
@@ -1235,7 +1317,8 @@ char *spec_strip_text_result_to_json(const SpecStripTextResult *r) {
   som_buf_puts(&b, "],\"pieces\":[");
   for (size_t i = 0; i < r->pieces_len; i++) {
     const SpecStripPiece *pc = &r->pieces[i];
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_puts(&b, "{\"anchor\":");
     som_buf_puti(&b, (long long)pc->anchor);
     som_buf_puts(&b, ",\"origin\":");
@@ -1246,14 +1329,16 @@ char *spec_strip_text_result_to_json(const SpecStripTextResult *r) {
     put_str(&b, pc->inserted);
     som_buf_puts(&b, ",\"labels\":[");
     for (size_t k = 0; k < pc->labels.len; k++) {
-      if (k > 0) som_buf_putc(&b, ',');
+      if (k > 0)
+        som_buf_putc(&b, ',');
       put_str(&b, pc->labels.items[k]);
     }
     som_buf_puts(&b, "]}");
   }
   som_buf_puts(&b, "],\"refused\":[");
   for (size_t i = 0; i < r->refused.len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     put_str(&b, r->refused.items[i]);
   }
   som_buf_puts(&b, "]}");
@@ -1278,8 +1363,10 @@ SpecStripOptions spec_strip_options_keeping(const SpecStripOptions *o) {
 static void put_kind_names(SomBuf *b, unsigned set) {
   int first = 1;
   for (int k = 0; k < SPEC_STRIP_KIND_COUNT; k++) {
-    if (!has_kind(set, k)) continue;
-    if (!first) som_buf_putc(b, ',');
+    if (!has_kind(set, k))
+      continue;
+    if (!first)
+      som_buf_putc(b, ',');
     first = 0;
     som_buf_puts(b, SPEC_STRIP_KIND_NAMES[k]);
   }
@@ -1292,15 +1379,18 @@ char *spec_readable_header_format(const SpecStripOptions *o,
   const char *keys[3] = {"drop=", "unmark=", "appendix="};
   unsigned sets[3] = {o->drop, o->unmark, o->appendix};
   for (int i = 0; i < 3; i++) {
-    if (sets[i] == 0) continue;
+    if (sets[i] == 0)
+      continue;
     SomBuf b;
     som_buf_init(&b);
     som_buf_puts(&b, keys[i]);
     put_kind_names(&b, sets[i]);
     som_strlist_push(&parts, som_buf_take(&b));
   }
-  if (o->appendix_references) som_strlist_push_copy(&parts, "appendix-references");
-  if (o->heading_divs) som_strlist_push_copy(&parts, "headings=divs");
+  if (o->appendix_references)
+    som_strlist_push_copy(&parts, "appendix-references");
+  if (o->heading_divs)
+    som_strlist_push_copy(&parts, "headings=divs");
   if (s != NULL) {
     SomBuf b;
     som_buf_init(&b);
@@ -1315,7 +1405,8 @@ char *spec_readable_header_format(const SpecStripOptions *o,
       som_buf_init(&b);
       som_buf_puts(&b, "commit=");
       som_buf_puts(&b, s->commit);
-      if (s->dirty) som_buf_puts(&b, "+dirty");
+      if (s->dirty)
+        som_buf_puts(&b, "+dirty");
       som_strlist_push(&parts, som_buf_take(&b));
     }
   }
@@ -1326,7 +1417,8 @@ char *spec_readable_header_format(const SpecStripOptions *o,
   } else {
     som_buf_puts(&out, "<!-- readable: ");
     for (size_t i = 0; i < parts.len; i++) {
-      if (i > 0) som_buf_puts(&out, "; ");
+      if (i > 0)
+        som_buf_puts(&out, "; ");
       som_buf_puts(&out, parts.items[i]);
     }
     som_buf_puts(&out, " -->");
@@ -1343,8 +1435,10 @@ static int js_ws(char c) {
 /* `s[0..n)` trimmed of whitespace on both ends. Owned. */
 static char *trim_n(const char *s, size_t n) {
   size_t a = 0;
-  while (a < n && js_ws(s[a])) a++;
-  while (n > a && js_ws(s[n - 1])) n--;
+  while (a < n && js_ws(s[a]))
+    a++;
+  while (n > a && js_ws(s[n - 1]))
+    n--;
   return som_strdup_n(s + a, n - a);
 }
 
@@ -1359,7 +1453,8 @@ int spec_readable_header_parse(const char *line, SpecReadableHeader *out) {
     return 0;
   }
   p += 4;
-  while (js_ws(*p)) p++;
+  while (js_ws(*p))
+    p++;
   if (strncmp(p, "readable:", 9) != 0 || n < 3 ||
       strcmp(t + n - 3, "-->") != 0 || (size_t)(p + 9 - t) > n - 3) {
     free(t);
@@ -1368,13 +1463,15 @@ int spec_readable_header_parse(const char *line, SpecReadableHeader *out) {
   const char *body = p + 9;
   size_t body_len = (size_t)(t + n - 3 - body);
   SomStrList lists[3];
-  for (int i = 0; i < 3; i++) som_strlist_init(&lists[i]);
+  for (int i = 0; i < 3; i++)
+    som_strlist_init(&lists[i]);
   int refs = 0, divs = 0, dirty = 0, ok = 1;
   char *file = NULL, *revision = NULL, *commit = NULL;
   size_t start = 0;
   while (ok && start <= body_len) {
     size_t end = start;
-    while (end < body_len && body[end] != ';') end++;
+    while (end < body_len && body[end] != ';')
+      end++;
     char *part = trim_n(body + start, end - start);
     start = end + 1;
     if (part[0] == '\0') {
@@ -1382,7 +1479,8 @@ int spec_readable_header_parse(const char *line, SpecReadableHeader *out) {
       continue;
     }
     char *eq = strchr(part, '=');
-    char *key = eq == NULL ? som_strdup(part) : som_strdup_n(part, (size_t)(eq - part));
+    char *key =
+        eq == NULL ? som_strdup(part) : som_strdup_n(part, (size_t)(eq - part));
     const char *value = eq == NULL ? "" : eq + 1;
     if (strcmp(key, "drop") == 0) {
       som_strlist_push_copy(&lists[0], value);
@@ -1398,7 +1496,8 @@ int spec_readable_header_parse(const char *line, SpecReadableHeader *out) {
       const char *at = strrchr(value, '@');
       free(file);
       free(revision);
-      file = at == NULL ? som_strdup(value) : som_strdup_n(value, (size_t)(at - value));
+      file = at == NULL ? som_strdup(value)
+                        : som_strdup_n(value, (size_t)(at - value));
       revision = at == NULL ? NULL : som_strdup(at + 1);
     } else if (strcmp(key, "commit") == 0) {
       size_t vl = strlen(value);
@@ -1412,14 +1511,16 @@ int spec_readable_header_parse(const char *line, SpecReadableHeader *out) {
     free(part);
   }
   free(t);
-  if (ok && file == NULL && commit != NULL) ok = 0;
+  if (ok && file == NULL && commit != NULL)
+    ok = 0;
   if (ok) {
     char *err = NULL;
     ok = spec_strip_options_from_names(&lists[0], &lists[1], &lists[2], refs,
                                        divs, &out->options, &err);
     free(err);
   }
-  for (int i = 0; i < 3; i++) som_strlist_free(&lists[i]);
+  for (int i = 0; i < 3; i++)
+    som_strlist_free(&lists[i]);
   if (ok && file != NULL) {
     out->source = calloc(1, sizeof(SpecReadableSource));
     out->source->file = file;
@@ -1431,12 +1532,14 @@ int spec_readable_header_parse(const char *line, SpecReadableHeader *out) {
   free(file);
   free(revision);
   free(commit);
-  if (!ok) memset(out, 0, sizeof(*out));
+  if (!ok)
+    memset(out, 0, sizeof(*out));
   return ok;
 }
 
 void spec_readable_header_free(SpecReadableHeader *h) {
-  if (h == NULL) return;
+  if (h == NULL)
+    return;
   if (h->source != NULL) {
     free(h->source->file);
     free(h->source->revision);
@@ -1490,7 +1593,8 @@ static void put_ref(SomBuf *b, const SpecStripValueRef *ref) {
     som_buf_puts(b, ",\"field\":");
     put_str(b, ref->field);
   }
-  if (ref->headline) som_buf_puts(b, ",\"headline\":true");
+  if (ref->headline)
+    som_buf_puts(b, ",\"headline\":true");
   som_buf_putc(b, '}');
 }
 
@@ -1502,7 +1606,8 @@ char *spec_strip_value_ref_to_json(const SpecStripValueRef *ref) {
 }
 
 void spec_strip_value_ref_free(SpecStripValueRef *ref) {
-  if (ref == NULL) return;
+  if (ref == NULL)
+    return;
   free(ref->path);
   free(ref->field);
   ref->path = NULL;
@@ -1539,7 +1644,8 @@ static void kp_free(KeyPaths *m) {
 
 static long kp_find(const KeyPaths *m, const char *key) {
   for (size_t i = 0; i < m->keys.len; i++) {
-    if (strcmp(m->keys.items[i], key) == 0) return (long)i;
+    if (strcmp(m->keys.items[i], key) == 0)
+      return (long)i;
   }
   return -1;
 }
@@ -1567,7 +1673,8 @@ static SpecDocument *doc_copy(const SpecDocument *d) {
 }
 
 static void doc_release(SpecDocument *d) {
-  if (d == NULL) return;
+  if (d == NULL)
+    return;
   spec_document_free(d);
   free(d);
 }
@@ -1577,12 +1684,14 @@ static int str_cmp_items(const void *a, const void *b) {
 }
 
 static void sort_list(SomStrList *l) {
-  if (l->len > 1) qsort(l->items, l->len, sizeof(char *), str_cmp_items);
+  if (l->len > 1)
+    qsort(l->items, l->len, sizeof(char *), str_cmp_items);
 }
 
 static int blank(const char *s) {
   for (; *s != '\0'; s++) {
-    if (!js_ws(*s)) return 0;
+    if (!js_ws(*s))
+      return 0;
   }
   return 1;
 }
@@ -1608,7 +1717,8 @@ static void tier_findings(const SpecModel *model, const DocSpecsSchema *schema,
     kp_set(out, som_buf_take(&b), errs.items[i].path);
   }
   spec_validation_errors_free(&errs);
-  if (schema == NULL) return;
+  if (schema == NULL)
+    return;
   DocSpecsViolationList vl;
   docspecs_violation_list_init(&vl);
   char *err = NULL;
@@ -1650,8 +1760,8 @@ typedef struct {
   const SpecStripOptions *options;
   SpecStripValueRef *refs;
   size_t refs_len;
-  char **originals;  /* per ref: its original value (owned) */
-  Plan *plans;       /* per ref, valid where `planned` */
+  char **originals; /* per ref: its original value (owned) */
+  Plan *plans;      /* per ref, valid where `planned` */
   int *planned;
   long long **numbers; /* per planned ref: its entries' numbers */
 } Strip;
@@ -1664,7 +1774,8 @@ static void strip_set_numbers(Strip *s, size_t index) {
 
 static void strip_apply(Strip *s) {
   for (size_t i = 0; i < s->refs_len; i++) {
-    if (!s->planned[i]) continue;
+    if (!s->planned[i])
+      continue;
     SpecStripTextResult r;
     plan_finish(&s->plans[i], s->numbers[i], &r);
     spec_strip_value_ref_write(&s->refs[i], s->copy, r.text);
@@ -1689,15 +1800,18 @@ static void items_above(Strip *s, SomStrList *out) {
   }
   som_strlist_free(&lists);
   for (size_t r = 0; r < s->refs_len; r++) {
-    if (!s->planned[r]) continue;
+    if (!s->planned[r])
+      continue;
     const char *p = s->refs[r].path;
     if (som_strlist_contains(&items, p) && !som_strlist_contains(out, p)) {
       som_strlist_push_copy(out, p);
     }
     for (size_t i = 0; p[i] != '\0'; i++) {
-      if (p[i] != '/') continue;
+      if (p[i] != '/')
+        continue;
       char *pre = som_strdup_n(p, i);
-      if (som_strlist_contains(&items, pre) && !som_strlist_contains(out, pre)) {
+      if (som_strlist_contains(&items, pre) &&
+          !som_strlist_contains(out, pre)) {
         som_strlist_push(out, pre);
       } else {
         free(pre);
@@ -1748,7 +1862,8 @@ static void emptying_rule(Strip *s, const SpecModel *model,
     }
     KeyPaths now;
     tier_findings(model, schema, root_type, scratch, &now);
-    if (scratch != s->copy) doc_release(scratch);
+    if (scratch != s->copy)
+      doc_release(scratch);
     KeyPaths added;
     kp_init(&added);
     for (size_t i = 0; i < now.keys.len; i++) {
@@ -1785,7 +1900,8 @@ static void emptying_rule(Strip *s, const SpecModel *model,
       for (size_t e = 0; e < emptied_len; e++) {
         size_t index = emptied[e];
         const SpecStripValueRef *ref = &s->refs[index];
-        if (kept_refs[index] || !concerns(finding_path, ref->path)) continue;
+        if (kept_refs[index] || !concerns(finding_path, ref->path))
+          continue;
         kept_refs[index] = 1;
         if (*kept_len == kept_cap) {
           kept_cap = kept_cap ? kept_cap * 2 : 4;
@@ -1815,7 +1931,8 @@ static void emptying_rule(Strip *s, const SpecModel *model,
     free(emptied);
     kp_free(&added);
     som_strlist_free(&items);
-    if (!changed) break;
+    if (!changed)
+      break;
   }
   SomStrList items;
   emptied_items(s, &candidates, &keep_items, &items);
@@ -1879,7 +1996,8 @@ static void headings_from(const SpecMarkdownRendition *r, Headings *h) {
     }
     long at = -1;
     for (size_t k = 0; k < h->paths.len; k++) {
-      if (strcmp(h->paths.items[k], r->headings[i].path) == 0) at = (long)k;
+      if (strcmp(h->paths.items[k], r->headings[i].path) == 0)
+        at = (long)k;
     }
     char *title = spec_markdown_heading_title(text);
     free(text);
@@ -1927,8 +2045,10 @@ typedef struct {
 
 static int entry_cmp(const void *a, const void *b) {
   const EntryAt *x = a, *y = b;
-  if (x->line != y->line) return x->line < y->line ? -1 : 1;
-  if (x->index != y->index) return x->index < y->index ? -1 : 1;
+  if (x->line != y->line)
+    return x->line < y->line ? -1 : 1;
+  if (x->index != y->index)
+    return x->index < y->index ? -1 : 1;
   return x->entry < y->entry ? -1 : x->entry > y->entry ? 1 : 0;
 }
 
@@ -1938,12 +2058,14 @@ static int appendix_cmp(const void *a, const void *b) {
 }
 
 /* The rendition with the appendix *Notes* after its marker. Owned. */
-static char *with_appendix(const char *markdown, const SpecAppendixEntry *entries,
-                           size_t n, const Headings *titles, int references) {
+static char *with_appendix(const char *markdown,
+                           const SpecAppendixEntry *entries, size_t n,
+                           const Headings *titles, int references) {
   SomBuf b;
   som_buf_init(&b);
   size_t len = strlen(markdown);
-  while (len > 0 && markdown[len - 1] == '\n') len--;
+  while (len > 0 && markdown[len - 1] == '\n')
+    len--;
   som_buf_putn(&b, markdown, len);
   som_buf_puts(&b, "\n\n" SPEC_MARKDOWN_APPENDIX_MARKER "\n\n## Notes\n");
   char *section = NULL;
@@ -1966,7 +2088,8 @@ static char *with_appendix(const char *markdown, const SpecAppendixEntry *entrie
     som_buf_init(&text);
     const char *line = e->text;
     for (;;) {
-      if (line[0] == '#') som_buf_putc(&text, '\\');
+      if (line[0] == '#')
+        som_buf_putc(&text, '\\');
       const char *nl = strchr(line, '\n');
       if (nl == NULL) {
         som_buf_puts(&text, line);
@@ -2001,7 +2124,6 @@ static char *with_appendix(const char *markdown, const SpecAppendixEntry *entrie
   return som_buf_take(&b);
 }
 
-
 /* `a` + `b` + `c`. Owned. */
 static char *join3(const char *a, const char *b, const char *c) {
   SomBuf buf;
@@ -2023,7 +2145,8 @@ static void compare_read_back(const char *what, const char *prefix,
                               SpecStripResult *out, size_t *cap) {
   SomStrList keys;
   som_strlist_init(&keys);
-  for (size_t i = 0; i < want->len; i++) som_strlist_push_copy(&keys, want->entries[i].key);
+  for (size_t i = 0; i < want->len; i++)
+    som_strlist_push_copy(&keys, want->entries[i].key);
   for (size_t i = 0; i < got->len; i++) {
     if (!som_strlist_contains(&keys, got->entries[i].key)) {
       som_strlist_push_copy(&keys, got->entries[i].key);
@@ -2032,17 +2155,20 @@ static void compare_read_back(const char *what, const char *prefix,
   sort_list(&keys);
   for (size_t i = 0; i < keys.len; i++) {
     const char *k = keys.items[i];
-    if (!in_root(prefix, k)) continue;
+    if (!in_root(prefix, k))
+      continue;
     const char *w = som_map_get(want, k);
     const char *g = som_map_get(got, k);
-    if (w != NULL && g != NULL && strcmp(w, g) == 0) continue;
+    if (w != NULL && g != NULL && strcmp(w, g) == 0)
+      continue;
     /* A wrapped paragraph written in a table cell reads back on one line
      * (SOM §11.4). */
     if (w != NULL && g != NULL) {
       char *joined = spec_markdown_wrapped_paragraph_joined(w);
       int same = joined != NULL && strcmp(joined, g) == 0;
       free(joined);
-      if (same) continue;
+      if (same)
+        continue;
     }
     SomBuf b;
     som_buf_init(&b);
@@ -2109,7 +2235,8 @@ static void check_output(const SpecModel *model, const DocSpecsSchema *schema,
   SomStrList paths;
   spec_document_content_paths(copy, &paths);
   for (size_t i = 0; i < paths.len; i++) {
-    som_map_set(&want, paths.items[i], spec_document_content(copy, paths.items[i]));
+    som_map_set(&want, paths.items[i],
+                spec_document_content(copy, paths.items[i]));
   }
   som_strlist_free(&paths);
   compare_read_back("content", prefix, &want, &parsed.staged.content, out, cap);
@@ -2120,8 +2247,9 @@ static void check_output(const SpecModel *model, const DocSpecsSchema *schema,
     spec_document_form_field_names(copy, paths.items[i], &fields);
     for (size_t f = 0; f < fields.len; f++) {
       char *key = join3(paths.items[i], "/", fields.items[f]);
-      som_map_set(&want, key,
-                  spec_document_form_field(copy, paths.items[i], fields.items[f]));
+      som_map_set(
+          &want, key,
+          spec_document_form_field(copy, paths.items[i], fields.items[f]));
       free(key);
     }
     som_strlist_free(&fields);
@@ -2144,23 +2272,27 @@ static void check_output(const SpecModel *model, const DocSpecsSchema *schema,
   tier_findings(model, schema, root_type, copy, &after);
   for (size_t i = 0; i < after.keys.len; i++) {
     const char *key = after.keys.items[i];
-    if (kp_find(before, key) >= 0) continue;
-    push_finding(out, cap, strncmp(key, "schema", 6) == 0 ? "schema" : "instance",
+    if (kp_find(before, key) >= 0)
+      continue;
+    push_finding(out, cap,
+                 strncmp(key, "schema", 6) == 0 ? "schema" : "instance",
                  som_strdup(key), NULL);
   }
   kp_free(&after);
-  if (schema == NULL) return;
+  if (schema == NULL)
+    return;
   char *err = NULL;
   SpecMarkdownRendition orig;
   char *original = NULL;
-  if (spec_markdown_export_root_with_options(model, document, root, codec, &orig,
-                                             &err)) {
+  if (spec_markdown_export_root_with_options(model, document, root, codec,
+                                             &orig, &err)) {
     original = orig.markdown;
     orig.markdown = NULL;
     spec_markdown_rendition_free(&orig);
   }
   free(err);
-  if (original == NULL) return;
+  if (original == NULL)
+    return;
   DocSpecsValidator val = docspecs_validator_new_with(schema, 1);
   DocSpecsViolationList had, now;
   docspecs_violation_list_init(&had);
@@ -2169,7 +2301,8 @@ static void check_output(const SpecModel *model, const DocSpecsSchema *schema,
   docspecs_validator_validate_markdown(&val, readable, &now);
   SomStrList had_keys;
   som_strlist_init(&had_keys);
-  for (size_t i = 0; i < had.len; i++) som_strlist_push(&had_keys, violation_key(&had.items[i]));
+  for (size_t i = 0; i < had.len; i++)
+    som_strlist_push(&had_keys, violation_key(&had.items[i]));
   for (size_t i = 0; i < now.len; i++) {
     char *k = violation_key(&now.items[i]);
     if (!som_strlist_contains(&had_keys, k)) {
@@ -2195,25 +2328,27 @@ static void value_refs(const SpecDocument *doc, SpecStripValueRef **out,
                        size_t *out_len) {
   size_t cap = 16, n = 0;
   SpecStripValueRef *refs = malloc(cap * sizeof(SpecStripValueRef));
-#define PUSH_REF(P, F, H)                                          \
-  do {                                                             \
-    if (n == cap) {                                                \
-      cap *= 2;                                                    \
-      refs = realloc(refs, cap * sizeof(SpecStripValueRef));       \
-    }                                                              \
-    refs[n].path = som_strdup(P);                                  \
-    refs[n].field = (F) != NULL ? som_strdup(F) : NULL;            \
-    refs[n].headline = (H);                                        \
-    n++;                                                           \
+#define PUSH_REF(P, F, H)                                                      \
+  do {                                                                         \
+    if (n == cap) {                                                            \
+      cap *= 2;                                                                \
+      refs = realloc(refs, cap * sizeof(SpecStripValueRef));                   \
+    }                                                                          \
+    refs[n].path = som_strdup(P);                                              \
+    refs[n].field = (F) != NULL ? som_strdup(F) : NULL;                        \
+    refs[n].headline = (H);                                                    \
+    n++;                                                                       \
   } while (0)
   SomStrList paths;
   spec_document_headline_paths(doc, &paths);
   sort_list(&paths);
-  for (size_t i = 0; i < paths.len; i++) PUSH_REF(paths.items[i], (const char *)NULL, 1);
+  for (size_t i = 0; i < paths.len; i++)
+    PUSH_REF(paths.items[i], (const char *)NULL, 1);
   som_strlist_free(&paths);
   spec_document_content_paths(doc, &paths);
   sort_list(&paths);
-  for (size_t i = 0; i < paths.len; i++) PUSH_REF(paths.items[i], (const char *)NULL, 0);
+  for (size_t i = 0; i < paths.len; i++)
+    PUSH_REF(paths.items[i], (const char *)NULL, 0);
   som_strlist_free(&paths);
   spec_document_form_paths(doc, &paths);
   sort_list(&paths);
@@ -2221,7 +2356,8 @@ static void value_refs(const SpecDocument *doc, SpecStripValueRef **out,
     SomStrList fields;
     spec_document_form_field_names(doc, paths.items[i], &fields);
     sort_list(&fields);
-    for (size_t f = 0; f < fields.len; f++) PUSH_REF(paths.items[i], fields.items[f], 0);
+    for (size_t f = 0; f < fields.len; f++)
+      PUSH_REF(paths.items[i], fields.items[f], 0);
     som_strlist_free(&fields);
   }
   som_strlist_free(&paths);
@@ -2262,7 +2398,8 @@ void spec_document_strip(const SpecDocument *document,
   s.numbers = calloc(nr, sizeof(long long *));
   for (size_t i = 0; i < s.refs_len; i++) {
     const char *text = spec_strip_value_ref_read(&s.refs[i], document);
-    if (text[0] == '\0') continue;
+    if (text[0] == '\0')
+      continue;
     s.originals[i] = som_strdup(text);
     plan_init(&s.plans[i], s.originals[i], options);
     if (s.plans[i].findings.len > 0) {
@@ -2283,9 +2420,11 @@ void spec_document_strip(const SpecDocument *document,
   s.copy = doc_copy(document);
   long long next = 1;
   for (size_t i = 0; i < s.refs_len; i++) {
-    if (!s.planned[i]) continue;
+    if (!s.planned[i])
+      continue;
     strip_set_numbers(&s, i);
-    for (size_t k = 0; k < s.plans[i].entry_kinds.len; k++) s.numbers[i][k] = next++;
+    for (size_t k = 0; k < s.plans[i].entry_kinds.len; k++)
+      s.numbers[i][k] = next++;
   }
   strip_apply(&s);
   KeyPaths base;
@@ -2302,12 +2441,14 @@ void spec_document_strip(const SpecDocument *document,
   /* The appendix, numbered through the rendition. */
   size_t entries_len = 0;
   for (size_t i = 0; i < s.refs_len; i++) {
-    if (s.planned[i]) entries_len += s.plans[i].entry_kinds.len;
+    if (s.planned[i])
+      entries_len += s.plans[i].entry_kinds.len;
   }
   EntryAt *entries = calloc(entries_len + 1, sizeof(EntryAt));
   size_t e = 0;
   for (size_t i = 0; i < s.refs_len; i++) {
-    if (!s.planned[i]) continue;
+    if (!s.planned[i])
+      continue;
     for (size_t k = 0; k < s.plans[i].entry_kinds.len; k++) {
       entries[e].index = i;
       entries[e].entry = k;
@@ -2331,8 +2472,8 @@ void spec_document_strip(const SpecDocument *document,
   if (entries_len > 0 && root != NULL) {
     SpecMarkdownRendition map;
     char *err = NULL;
-    if (spec_markdown_export_root_with_options(model, s.copy, root, &codec, &map,
-                                               &err)) {
+    if (spec_markdown_export_root_with_options(model, s.copy, root, &codec,
+                                               &map, &err)) {
       headings_free(&titles);
       headings_from(&map, &titles);
       for (size_t k = 0; k < entries_len; k++) {
@@ -2342,9 +2483,9 @@ void spec_document_strip(const SpecDocument *document,
       qsort(entries, entries_len, sizeof(EntryAt), entry_cmp);
       spec_markdown_rendition_free(&map);
     } else {
-      push_finding(out, &findings_cap, "parse",
-                   som_strdup(err != NULL ? err : "the document does not render"),
-                   NULL);
+      push_finding(
+          out, &findings_cap, "parse",
+          som_strdup(err != NULL ? err : "the document does not render"), NULL);
     }
     free(err);
   }
@@ -2356,12 +2497,14 @@ void spec_document_strip(const SpecDocument *document,
 
   size_t values_cap = 0, appendix_cap = 0;
   for (size_t i = 0; i < s.refs_len; i++) {
-    if (!s.planned[i]) continue;
+    if (!s.planned[i])
+      continue;
     SpecStripTextResult r;
     plan_finish(&s.plans[i], s.numbers[i], &r);
     if (out->values_len == values_cap) {
       values_cap = values_cap ? values_cap * 2 : 8;
-      out->values = realloc(out->values, values_cap * sizeof(SpecStrippedValue));
+      out->values =
+          realloc(out->values, values_cap * sizeof(SpecStrippedValue));
     }
     SpecStrippedValue *v = &out->values[out->values_len++];
     v->ref = ref_copy(&s.refs[i]);
@@ -2416,19 +2559,18 @@ void spec_document_strip(const SpecDocument *document,
         headings_free(&titles);
         headings_from(&rendition, &titles);
       }
-      out->readable =
-          out->appendix_len == 0
-              ? som_strdup(rendition.markdown)
-              : with_appendix(rendition.markdown, out->appendix,
-                              out->appendix_len, &titles,
-                              options->appendix_references);
+      out->readable = out->appendix_len == 0
+                          ? som_strdup(rendition.markdown)
+                          : with_appendix(rendition.markdown, out->appendix,
+                                          out->appendix_len, &titles,
+                                          options->appendix_references);
       spec_markdown_rendition_free(&rendition);
       check_output(model, schema, root, root_type, &base, document, s.copy,
                    out->readable, &codec, out, &findings_cap);
     } else {
-      push_finding(out, &findings_cap, "parse",
-                   som_strdup(err != NULL ? err : "the document does not render"),
-                   NULL);
+      push_finding(
+          out, &findings_cap, "parse",
+          som_strdup(err != NULL ? err : "the document does not render"), NULL);
     }
     free(err);
   }
@@ -2437,7 +2579,8 @@ void spec_document_strip(const SpecDocument *document,
 
   out->document = s.copy;
   for (size_t i = 0; i < s.refs_len; i++) {
-    if (s.planned[i]) plan_free(&s.plans[i]);
+    if (s.planned[i])
+      plan_free(&s.plans[i]);
     free(s.originals[i]);
     free(s.numbers[i]);
     spec_strip_value_ref_free(&s.refs[i]);
@@ -2450,7 +2593,8 @@ void spec_document_strip(const SpecDocument *document,
 }
 
 void spec_strip_result_free(SpecStripResult *r) {
-  if (r == NULL) return;
+  if (r == NULL)
+    return;
   doc_release(r->document);
   for (size_t i = 0; i < r->values_len; i++) {
     SpecStrippedValue *v = &r->values[i];
@@ -2498,7 +2642,8 @@ void spec_strip_result_report(const SpecStripResult *r, SomStrList *out) {
   som_strlist_init(out);
   for (int k = 0; k < SPEC_STRIP_KIND_COUNT; k++) {
     long long d = r->dropped[k], u = r->unmarked[k], a = r->appended[k];
-    if (d + u + a <= 0) continue;
+    if (d + u + a <= 0)
+      continue;
     SomBuf b;
     som_buf_init(&b);
     som_buf_puts(&b, SPEC_STRIP_KIND_NAMES[k]);
@@ -2558,18 +2703,21 @@ char *spec_strip_result_to_json(const SpecStripResult *r) {
   free(doc);
   som_buf_puts(&b, ",\"kept\":[");
   for (size_t i = 0; i < r->kept_len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     put_ref(&b, &r->kept[i].ref);
   }
   som_buf_puts(&b, "],\"removedItems\":[");
   for (size_t i = 0; i < r->removed_items.len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     put_str(&b, r->removed_items.items[i]);
   }
   som_buf_puts(&b, "],\"appendix\":[");
   for (size_t i = 0; i < r->appendix_len; i++) {
     const SpecAppendixEntry *a = &r->appendix[i];
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     som_buf_puts(&b, "{\"number\":");
     som_buf_puti(&b, a->number);
     som_buf_puts(&b, ",\"kind\":");
@@ -2600,14 +2748,16 @@ char *spec_strip_result_to_json(const SpecStripResult *r) {
   }
   som_buf_puts(&b, ",\"findings\":[");
   for (size_t i = 0; i < r->findings_len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     put_str(&b, r->findings[i].kind);
   }
   som_buf_puts(&b, "]}");
   return som_buf_take(&b);
 }
 
-/* ---- shared with the merge back (spec_document_strip_internal.h) ---------- */
+/* ---- shared with the merge back (spec_document_strip_internal.h) ----------
+ */
 
 void spec_strip_ops_push(OpVec *v, int type, char ch, const char *label) {
   ops_push(v, type, ch, label);

@@ -65,19 +65,19 @@ int som_value_equals(const SomValue *a, const SomValue *b) {
     return 0;
   }
   switch (a->kind) {
-    case SOM_VALUE_NONE:
-      return 1;
-    case SOM_VALUE_STR:
-      return strcmp(a->str != NULL ? a->str : "",
-                    b->str != NULL ? b->str : "") == 0;
-    case SOM_VALUE_INT:
-      return a->integer == b->integer;
-    case SOM_VALUE_DOUBLE:
-      /* Bit-identical comparison is what a conformance replay wants: the
-       * corpus pins exact values, not tolerances. */
-      return a->real == b->real;
-    case SOM_VALUE_BOOL:
-      return (a->boolean != 0) == (b->boolean != 0);
+  case SOM_VALUE_NONE:
+    return 1;
+  case SOM_VALUE_STR:
+    return strcmp(a->str != NULL ? a->str : "", b->str != NULL ? b->str : "") ==
+           0;
+  case SOM_VALUE_INT:
+    return a->integer == b->integer;
+  case SOM_VALUE_DOUBLE:
+    /* Bit-identical comparison is what a conformance replay wants: the
+     * corpus pins exact values, not tolerances. */
+    return a->real == b->real;
+  case SOM_VALUE_BOOL:
+    return (a->boolean != 0) == (b->boolean != 0);
   }
   return 0;
 }
@@ -88,27 +88,27 @@ char *som_value_debug(const SomValue *v) {
   }
   char buf[128];
   switch (v->kind) {
-    case SOM_VALUE_NONE:
-      return som_strdup("none");
-    case SOM_VALUE_STR: {
-      SomBuf b;
-      som_buf_init(&b);
-      som_buf_puts(&b, "str \"");
-      som_buf_puts(&b, v->str != NULL ? v->str : "");
-      som_buf_puts(&b, "\"");
-      return som_buf_take(&b);
-    }
-    case SOM_VALUE_INT:
-      snprintf(buf, sizeof(buf), "int %lld", v->integer);
-      return som_strdup(buf);
-    case SOM_VALUE_DOUBLE: {
-      char *text = som_format_double(v->real);
-      snprintf(buf, sizeof(buf), "double %s", text);
-      free(text);
-      return som_strdup(buf);
-    }
-    case SOM_VALUE_BOOL:
-      return som_strdup(v->boolean ? "bool true" : "bool false");
+  case SOM_VALUE_NONE:
+    return som_strdup("none");
+  case SOM_VALUE_STR: {
+    SomBuf b;
+    som_buf_init(&b);
+    som_buf_puts(&b, "str \"");
+    som_buf_puts(&b, v->str != NULL ? v->str : "");
+    som_buf_puts(&b, "\"");
+    return som_buf_take(&b);
+  }
+  case SOM_VALUE_INT:
+    snprintf(buf, sizeof(buf), "int %lld", v->integer);
+    return som_strdup(buf);
+  case SOM_VALUE_DOUBLE: {
+    char *text = som_format_double(v->real);
+    snprintf(buf, sizeof(buf), "double %s", text);
+    free(text);
+    return som_strdup(buf);
+  }
+  case SOM_VALUE_BOOL:
+    return som_strdup(v->boolean ? "bool true" : "bool false");
   }
   return som_strdup("none");
 }
@@ -123,8 +123,8 @@ char *som_value_debug(const SomValue *v) {
  * `strtod` would let through — is refused, because a spec value is finite. */
 
 static int is_space(char ch) {
-  return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' ||
-         ch == '\v' || ch == '\f';
+  return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\v' ||
+         ch == '\f';
 }
 
 static int is_digit(char ch) { return ch >= '0' && ch <= '9'; }
@@ -239,7 +239,6 @@ int som_is_typed_field(const char *type_name, const SomStrList *enum_values) {
   free(base);
   return typed;
 }
-
 
 int som_parse_int(const char *raw, long long *out) {
   char *reading = som_typed_reading(raw);
@@ -368,8 +367,8 @@ char *som_format_enum_name(const char *name, const SomStrList *values,
     som_buf_puts(&b, "\"");
     som_buf_puts(&b, name);
     som_buf_puts(&b, "\" is not one of the enum values ");
-    char *joined = values != NULL ? som_strlist_join(values, ", ")
-                                  : som_strdup("");
+    char *joined =
+        values != NULL ? som_strlist_join(values, ", ") : som_strdup("");
     som_buf_puts(&b, joined);
     free(joined);
     *err = som_buf_take(&b);

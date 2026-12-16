@@ -16,14 +16,14 @@ std::string joinPath(const std::string& parent, const std::string& segment) {
 /* ---- SomList section-id-aware adds --------------------------------------- */
 
 std::string SomList::addGenerated(long long month, long long day) {
-  std::string id = specGenerateListItemSectionId(pattern_, month, day,
-                                                 doc().listItemSectionIds(path()));
+  std::string id = specGenerateListItemSectionId(
+      pattern_, month, day, doc().listItemSectionIds(path()));
   return doc().addListItemWithSectionId(path(), id);
 }
 
 // Shared append-and-derive-path helper (Dart reference `_addItemPath`): a plain
-// append when the list has no pattern, otherwise an append carrying a section id
-// generated from the pattern for `(month, day)`.
+// append when the list has no pattern, otherwise an append carrying a section
+// id generated from the pattern for `(month, day)`.
 std::string SomList::addItemPath(long long month, long long day) {
   if (pattern_.empty()) {
     return doc().addListItem(path());
@@ -125,7 +125,7 @@ SomVersion tryParseSomVersion(const std::string& raw) {
     return v;
   }
   if (raw.find('.', dot + 1) != std::string::npos) {
-    return v;  // more than two parts
+    return v; // more than two parts
   }
   auto major = tryInt(raw.substr(0, dot));
   auto minor = tryInt(raw.substr(dot + 1));
@@ -138,7 +138,7 @@ SomVersion tryParseSomVersion(const std::string& raw) {
   return v;
 }
 
-}  // namespace
+} // namespace
 
 SomEditability somEditabilityFor(const std::string& generated,
                                  const std::string& documentVersion) {
@@ -167,7 +167,8 @@ SomEditability somEditabilityFor(const std::string& generated,
 std::optional<std::string> somWriteStamp(const std::string& generated,
                                          const std::string& documentVersion,
                                          bool keepStamp) {
-  if (somEditabilityFor(generated, documentVersion) != SomEditability::editable) {
+  if (somEditabilityFor(generated, documentVersion) !=
+      SomEditability::editable) {
     return std::nullopt;
   }
   if (documentVersion.empty() || !keepStamp) {
@@ -179,31 +180,31 @@ std::optional<std::string> somWriteStamp(const std::string& generated,
 void checkSomModelVersion(const std::string& generated,
                           const std::string& documentVersion) {
   switch (somEditabilityFor(generated, documentVersion)) {
-    case SomEditability::editable:
-      return;
-    case SomEditability::invalidVersion:
-      // One outcome, two causes — the message is where they separate, so a
-      // malformed object-model constant does not masquerade as a bad document.
-      if (!tryParseSomVersion(generated).ok) {
-        throw SomVersionError("\"" + generated +
-                              "\" is not a valid major.minor version");
-      }
-      throw SomVersionError("document model version \"" + documentVersion +
-                            "\" is not a valid major.minor");
-    case SomEditability::readOnlyCrossMajor: {
-      SomVersion gen = tryParseSomVersion(generated);
-      SomVersion docv = tryParseSomVersion(documentVersion);
-      throw SomVersionError(
-          "document major version " + formatI64(docv.major) +
-          " differs from the object model major version " +
-          formatI64(gen.major) + "; cross-major documents are read-only");
+  case SomEditability::editable:
+    return;
+  case SomEditability::invalidVersion:
+    // One outcome, two causes — the message is where they separate, so a
+    // malformed object-model constant does not masquerade as a bad document.
+    if (!tryParseSomVersion(generated).ok) {
+      throw SomVersionError("\"" + generated +
+                            "\" is not a valid major.minor version");
     }
-    case SomEditability::rejectedNewerMinor:
-      throw SomVersionError(
-          "document model version " + documentVersion +
-          " is newer than the object model version " + generated +
-          "; an older object model cannot edit a newer document");
+    throw SomVersionError("document model version \"" + documentVersion +
+                          "\" is not a valid major.minor");
+  case SomEditability::readOnlyCrossMajor: {
+    SomVersion gen = tryParseSomVersion(generated);
+    SomVersion docv = tryParseSomVersion(documentVersion);
+    throw SomVersionError("document major version " + formatI64(docv.major) +
+                          " differs from the object model major version " +
+                          formatI64(gen.major) +
+                          "; cross-major documents are read-only");
+  }
+  case SomEditability::rejectedNewerMinor:
+    throw SomVersionError(
+        "document model version " + documentVersion +
+        " is newer than the object model version " + generated +
+        "; an older object model cannot edit a newer document");
   }
 }
 
-}  // namespace som
+} // namespace som

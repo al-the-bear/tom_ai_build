@@ -168,9 +168,9 @@ typedef struct {
   char *emitter;
 } RawEmitter;
 
-/* The path of the unit a mapping or emitter at `mapping_path` belongs to: the longest unit
- * path (of every recognised unit, a skipped duplicate included) that is a proper
- * prefix of it, or NULL. Borrowed from `units`. */
+/* The path of the unit a mapping or emitter at `mapping_path` belongs to: the
+ * longest unit path (of every recognised unit, a skipped duplicate included)
+ * that is a proper prefix of it, or NULL. Borrowed from `units`. */
 static const char *owner_of(const char *mapping_path,
                             const SpecGenerationUnitList *units) {
   const char *best = NULL;
@@ -223,7 +223,8 @@ void spec_generation_units(const SpecModel *model, const SpecDocument *doc,
         continue;
       }
 
-      const SpecField *unit_form = spec_generation_form_declaring(cls, "unitId");
+      const SpecField *unit_form =
+          spec_generation_form_declaring(cls, "unitId");
       if (unit_form != NULL) {
         char *form_path =
             spec_path_join(item, spec_reflection_field_segment(unit_form));

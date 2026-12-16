@@ -15,7 +15,7 @@ std::string rootKey(const SpecRoot& r) {
   return !r.sectionId.empty() ? r.sectionId : r.type;
 }
 
-}  // namespace
+} // namespace
 
 std::set<std::string> specRenditionAnchors(const std::string& markdown) {
   static const std::string kOpen = "<a id=\"";
@@ -42,7 +42,8 @@ std::map<std::string, std::string> renderSpecDocumentSet(
   o.linkedMarkers = linkedMarkers;
   o.generatedParts = generatedParts;
   o.headingDivs = headingDivs;
-  for (const auto& m : members) o.documentFiles[rootKey(*m.root)] = m.file;
+  for (const auto& m : members)
+    o.documentFiles[rootKey(*m.root)] = m.file;
   // The first pass: the anchors each rendition writes.
   std::map<std::string, std::set<std::string>> targets;
   for (const auto& m : members) {
@@ -53,11 +54,12 @@ std::map<std::string, std::string> renderSpecDocumentSet(
   o.linkTargets = std::move(targets);
   std::map<std::string, std::string> out;
   for (const auto& m : members) {
-    if (render.has_value() && render->count(m.file) == 0) continue;
+    if (render.has_value() && render->count(m.file) == 0)
+      continue;
     out[m.file] =
         markdownExportRootWithOptions(model, *m.document, *m.root, o).markdown;
   }
   return out;
 }
 
-}  // namespace som
+} // namespace som

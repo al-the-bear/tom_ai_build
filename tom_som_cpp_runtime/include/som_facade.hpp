@@ -3,15 +3,15 @@
  *
  * The generated classes are a thin editing facade over the generic
  * `SpecDocument`: every typed accessor reads or writes the path-keyed memory
- * representation directly, so a mutation through the typed surface is immediately
- * visible through the generic path and vice-versa.
+ * representation directly, so a mutation through the typed surface is
+ * immediately visible through the generic path and vice-versa.
  *
  * The one document is shared by **borrowed reference** (`SpecDocument&`). Every
  * facade node holds that reference plus the globally-unique section path it
  * lives at (owned). The document must outlive every facade bound to it.
  *
- * This is the idiomatic-C++ form the `som_cpp_emitter` generated code depends on
- * — it is NOT a 1:1 of the C accessor-function signatures.
+ * This is the idiomatic-C++ form the `som_cpp_emitter` generated code depends
+ * on — it is NOT a 1:1 of the C accessor-function signatures.
  */
 #ifndef SOM_FACADE_HPP
 #define SOM_FACADE_HPP
@@ -29,7 +29,7 @@ namespace som {
 /* ---- SomNode — the base every generated facade class derives from ------- */
 
 class SomNode {
- public:
+public:
   SomNode(SpecDocument& doc, std::string path)
       : doc_(doc), path_(std::move(path)) {}
 
@@ -86,20 +86,16 @@ class SomNode {
 
   /* Stores a headline override for this node; an empty value clears it back to
    * the derived default (YRD3). */
-  void setHeadline(const std::string& value) {
-    doc_.setHeadline(path_, value);
-  }
+  void setHeadline(const std::string& value) { doc_.setHeadline(path_, value); }
 
   /* This section's CodeSpecs forward link (codespecs_mapping.md §9.2) as the
    * comma-joined list of code locations, or "" when the section carries no
    * mapping — sparse exactly like the stored headline. */
   std::string codeSpec() const { return doc_.codeSpec(path_); }
 
-  /* Stores this section's CodeSpecs forward link (codespecs_mapping.md §9.2); an empty value clears
-   * it, returning the section to "no code mapping". */
-  void setCodeSpec(const std::string& value) {
-    doc_.setCodeSpec(path_, value);
-  }
+  /* Stores this section's CodeSpecs forward link (codespecs_mapping.md §9.2);
+   * an empty value clears it, returning the section to "no code mapping". */
+  void setCodeSpec(const std::string& value) { doc_.setCodeSpec(path_, value); }
 
   /* This section's generation units (SOM §11.2) as the comma-joined list of
    * generation-unit ids, or "" when the section carries none (the default:
@@ -111,9 +107,9 @@ class SomNode {
    * value clears them, returning the section to the default. */
   void setUnits(const std::string& value) { doc_.setUnits(path_, value); }
 
- private:
-  SpecDocument& doc_;  // borrowed; the document this node edits
-  std::string path_;   // owned; the node's globally-unique section path
+private:
+  SpecDocument& doc_; // borrowed; the document this node edits
+  std::string path_;  // owned; the node's globally-unique section path
 };
 
 /* ---- SomScalar — one item of a scalar list ------------------------------ */
@@ -122,7 +118,7 @@ class SomNode {
  * the string stored at the item's own path. A scalar list's items have no
  * typed facade of their own, so a `SomList` item path is wrapped in this. */
 class SomScalar : public SomNode {
- public:
+public:
   SomScalar(SpecDocument& doc, std::string path)
       : SomNode(doc, std::move(path)) {}
 
@@ -137,7 +133,7 @@ class SomScalar : public SomNode {
 /* ---- SomList — a typed view over a list field --------------------------- */
 
 class SomList : public SomNode {
- public:
+public:
   SomList(SpecDocument& doc, std::string path)
       : SomNode(doc, std::move(path)), pattern_() {}
 
@@ -168,8 +164,8 @@ class SomList : public SomNode {
   }
 
   /* Appends a new item and returns its stable path. When the list has a
-   * `@SectionIdPattern`, the item is assigned a generated section id for today's
-   * date (criteria 3–4, 6); otherwise it is a plain append. */
+   * `@SectionIdPattern`, the item is assigned a generated section id for
+   * today's date (criteria 3–4, 6); otherwise it is a plain append. */
   std::string add();
 
   /* Like add() but for an explicit (month, day) — deterministic, clock-free. */
@@ -181,11 +177,11 @@ class SomList : public SomNode {
    * plainly. Returns the new item's stable path. */
   std::string addWithId(const std::string& sectionId);
 
-  /* Appends a content-only item and sets its nested `<item>/content` leaf in one
-   * call, then returns the new item's stable path. Mirrors add(): when the list
-   * has a `@SectionIdPattern` the item is assigned a generated section id for
-   * today's date, otherwise it is a plain append. (Scalar lists are out of scope
-   * — this targets the nested content leaf.) */
+  /* Appends a content-only item and sets its nested `<item>/content` leaf in
+   * one call, then returns the new item's stable path. Mirrors add(): when the
+   * list has a `@SectionIdPattern` the item is assigned a generated section id
+   * for today's date, otherwise it is a plain append. (Scalar lists are out of
+   * scope — this targets the nested content leaf.) */
   std::string addContent(const std::string& content);
 
   /* Like addContent() but for an explicit (month, day) — deterministic,
@@ -211,7 +207,7 @@ class SomList : public SomNode {
     }
   }
 
- private:
+private:
   std::string pattern_;
 
   /* Generates a section id from the pattern for `(month, day)` and appends an
@@ -222,7 +218,8 @@ class SomList : public SomNode {
    * and their addContent* companions (Dart reference `_addItemPath`): a plain
    * append when the list has no pattern (an explicit id is then ignored),
    * otherwise an append
-   * carrying the derived-or-explicit section id. Returns the new item's path. */
+   * carrying the derived-or-explicit section id. Returns the new item's path.
+   */
   std::string addItemPath(long long month, long long day);
   std::string addItemPathWithId(const std::string& sectionId);
 };
@@ -237,12 +234,12 @@ std::string joinPath(const std::string& parent, const std::string& segment);
 
 /* Thrown by checkSomModelVersion on a rejected model-version check. */
 class SomVersionError : public std::exception {
- public:
+public:
   explicit SomVersionError(std::string message)
       : message_(std::move(message)) {}
   const char* what() const noexcept override { return message_.c_str(); }
 
- private:
+private:
   std::string message_;
 };
 
@@ -303,6 +300,6 @@ std::optional<std::string> somWriteStamp(const std::string& generated,
 void checkSomModelVersion(const std::string& generated,
                           const std::string& documentVersion);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SOM_FACADE_HPP
+#endif // SOM_FACADE_HPP

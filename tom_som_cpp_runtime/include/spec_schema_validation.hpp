@@ -29,10 +29,11 @@ namespace som {
  * A finding about a missing child names the **parent** — the section whose
  * heading its line points at — exactly as its `sectionId` does. Throws as
  * SpecDocument::toMarkdown does when the document cannot be rendered. */
-std::vector<DocSpecsViolation> validateSpecDocument(
-    const SpecModel& model, const SpecDocument& document,
-    const DocSpecsSchema& schema, const std::string& rootType = "");
+std::vector<DocSpecsViolation>
+validateSpecDocument(const SpecModel& model, const SpecDocument& document,
+                     const DocSpecsSchema& schema,
+                     const std::string& rootType = "");
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_SCHEMA_VALIDATION_HPP
+#endif // SPEC_SCHEMA_VALIDATION_HPP

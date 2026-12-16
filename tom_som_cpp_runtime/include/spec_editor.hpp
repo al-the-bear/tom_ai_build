@@ -15,8 +15,8 @@
  *     layer (`high`), because the generic API has no generated enum types —
  *     only the facade layer converts to native constants;
  *   - a null SomValue (or the empty string) clears a value (D4);
- *   - reads are forgiving (unparsable stored text reads as no value), writes are
- *     strict (std::invalid_argument for a wrong type or an out-of-domain enum
+ *   - reads are forgiving (unparsable stored text reads as no value), writes
+ * are strict (std::invalid_argument for a wrong type or an out-of-domain enum
  *     name).
  *
  * Ownership: the editor borrows both the document it edits and the model behind
@@ -38,7 +38,7 @@ namespace som {
 
 /* Generic, typed, meta-validated editing over a SpecDocument. */
 class SpecEditor {
- public:
+public:
   /* Builds the editor over an existing reflection surface. */
   SpecEditor(SpecDocument& document, const SpecReflection& reflection)
       : document_(document), reflection_(reflection) {}
@@ -144,9 +144,9 @@ class SpecEditor {
    * std::invalid_argument for a dangling path. */
   void clearSection(const std::string& path);
 
- private:
+private:
   SpecDocument& document_;    // borrowed; the document this editor edits
-  SpecReflection reflection_;  // borrows the model; value-free
+  SpecReflection reflection_; // borrows the model; value-free
 
   /* Resolves `path` and asserts it is a value leaf. */
   SpecResolution valueLeaf(const std::string& path) const;
@@ -168,6 +168,6 @@ class SpecEditor {
                      const std::string& where = "") const;
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_EDITOR_HPP
+#endif // SPEC_EDITOR_HPP

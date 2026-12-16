@@ -74,7 +74,8 @@ static void split_lines(const char *s, SomStrList *out) {
   for (const char *p = s;; p++) {
     if (*p == '\n' || *p == '\0') {
       som_strlist_push(out, som_strdup_n(st, (size_t)(p - st)));
-      if (*p == '\0') break;
+      if (*p == '\0')
+        break;
       st = p + 1;
     }
   }
@@ -84,20 +85,21 @@ static void split_lines(const char *s, SomStrList *out) {
 
 const char *spec_answer_kind_name(SpecAnswerKind kind) {
   switch (kind) {
-    case SPEC_ANSWER_ANSWERED:
-      return "answered";
-    case SPEC_ANSWER_OPEN:
-      return "open";
-    case SPEC_ANSWER_COMMENT:
-      return "comment";
-    case SPEC_ANSWER_MARK:
-      return "mark";
+  case SPEC_ANSWER_ANSWERED:
+    return "answered";
+  case SPEC_ANSWER_OPEN:
+    return "open";
+  case SPEC_ANSWER_COMMENT:
+    return "comment";
+  case SPEC_ANSWER_MARK:
+    return "mark";
   }
   return "answered";
 }
 
 static void put_key(SomBuf *b, int *first, const char *key) {
-  if (!*first) som_buf_putc(b, ',');
+  if (!*first)
+    som_buf_putc(b, ',');
   *first = 0;
   char *k = som_json_encode_str(key);
   som_buf_puts(b, k);
@@ -176,7 +178,8 @@ static void entry_free(SpecAnswerEntry *e) {
 }
 
 void spec_answer_extract_free(SpecAnswerExtract *x) {
-  for (size_t i = 0; i < x->entries_len; i++) entry_free(&x->entries[i]);
+  for (size_t i = 0; i < x->entries_len; i++)
+    entry_free(&x->entries[i]);
   free(x->entries);
   free(x->label);
   free(x->qualifier);
@@ -187,18 +190,18 @@ SpecAnswerCounts spec_answer_extract_counts(const SpecAnswerExtract *x) {
   SpecAnswerCounts c = {0, 0, 0, 0};
   for (size_t i = 0; i < x->entries_len; i++) {
     switch (x->entries[i].kind) {
-      case SPEC_ANSWER_ANSWERED:
-        c.answered++;
-        break;
-      case SPEC_ANSWER_OPEN:
-        c.open++;
-        break;
-      case SPEC_ANSWER_COMMENT:
-        c.comments++;
-        break;
-      case SPEC_ANSWER_MARK:
-        c.marks++;
-        break;
+    case SPEC_ANSWER_ANSWERED:
+      c.answered++;
+      break;
+    case SPEC_ANSWER_OPEN:
+      c.open++;
+      break;
+    case SPEC_ANSWER_COMMENT:
+      c.comments++;
+      break;
+    case SPEC_ANSWER_MARK:
+      c.marks++;
+      break;
     }
   }
   return c;
@@ -214,7 +217,8 @@ char *spec_answer_extract_to_json(const SpecAnswerExtract *x) {
   put_key(&b, &first, "entries");
   som_buf_putc(&b, '[');
   for (size_t i = 0; i < x->entries_len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     char *e = spec_answer_entry_to_json(&x->entries[i]);
     som_buf_puts(&b, e);
     free(e);
@@ -244,14 +248,19 @@ typedef struct {
 static int match_heading(const char *s, size_t *level, const char **id,
                          size_t *id_len) {
   size_t n = 0;
-  while (s[n] == '#') n++;
-  if (n == 0) return 0;
+  while (s[n] == '#')
+    n++;
+  if (n == 0)
+    return 0;
   const char *p = s + n;
-  if (strncmp(p, " <!--[", 6) != 0) return 0;
+  if (strncmp(p, " <!--[", 6) != 0)
+    return 0;
   p += 6;
   const char *st = p;
-  while (*p != '\0' && *p != ']') p++;
-  if (p == st || strncmp(p, "]-->", 4) != 0) return 0;
+  while (*p != '\0' && *p != ']')
+    p++;
+  if (p == st || strncmp(p, "]-->", 4) != 0)
+    return 0;
   *level = n;
   *id = st;
   *id_len = (size_t)(p - st);
@@ -267,7 +276,8 @@ static void build_chains(Locator *lc) {
   for (size_t i = 0; i < n; i++) {
     size_t level, id_len;
     const char *id;
-    if (!match_heading(lc->lines.items[i], &level, &id, &id_len)) continue;
+    if (!match_heading(lc->lines.items[i], &level, &id, &id_len))
+      continue;
     while (ids.len > 0 && levels[ids.len - 1] >= level) {
       som_strlist_remove_at(&ids, ids.len - 1);
     }
@@ -301,7 +311,8 @@ static size_t heading_line(const Locator *lc, const char *value_path) {
 
 static const char *chain_at(const Locator *lc, size_t line) {
   for (size_t l = line; l >= 1; l--) {
-    if (l <= lc->lines.len && lc->chains[l] != NULL) return lc->chains[l];
+    if (l <= lc->lines.len && lc->chains[l] != NULL)
+      return lc->chains[l];
   }
   return lc->qualifier;
 }
@@ -318,7 +329,8 @@ static size_t locate(Locator *lc, const char *value_path, const char *field,
     SomBuf b;
     som_buf_init(&b);
     char c0 = field[0];
-    if (c0 >= 'a' && c0 <= 'z') c0 = (char)(c0 - 'a' + 'A');
+    if (c0 >= 'a' && c0 <= 'z')
+      c0 = (char)(c0 - 'a' + 'A');
     som_buf_putc(&b, c0);
     som_buf_puts(&b, field + 1);
     som_buf_puts(&b, ": ");
@@ -330,10 +342,11 @@ static size_t locate(Locator *lc, const char *value_path, const char *field,
   size_t found = 0;
   for (size_t i = h; i < lc->lines.len; i++) {
     size_t l = i + 1;
-    if (l <= h || lc->claimed[l]) continue;
+    if (l <= h || lc->claimed[l])
+      continue;
     char *t = dart_trim(lc->lines.items[i]);
-    int hit = strcmp(t, want) == 0 ||
-              (labelled != NULL && strcmp(t, labelled) == 0);
+    int hit =
+        strcmp(t, want) == 0 || (labelled != NULL && strcmp(t, labelled) == 0);
     free(t);
     if (hit) {
       lc->claimed[l] = 1;
@@ -343,12 +356,14 @@ static size_t locate(Locator *lc, const char *value_path, const char *field,
   }
   free(want);
   free(labelled);
-  if (found != 0) return found;
+  if (found != 0)
+    return found;
   return h == 0 ? 1 : h;
 }
 
 static int in_scope(const char *path, const char *p) {
-  if (path == NULL) return 1;
+  if (path == NULL)
+    return 1;
   size_t n = strlen(path);
   return strcmp(p, path) == 0 || (strncmp(p, path, n) == 0 && p[n] == '/');
 }
@@ -361,8 +376,8 @@ typedef struct {
 static SpecAnswerEntry *entry_push(EntryVec *v) {
   if (v->len == v->cap) {
     v->cap = v->cap ? v->cap * 2 : 8;
-    v->items = (SpecAnswerEntry *)realloc(v->items,
-                                          v->cap * sizeof(SpecAnswerEntry));
+    v->items =
+        (SpecAnswerEntry *)realloc(v->items, v->cap * sizeof(SpecAnswerEntry));
   }
   SpecAnswerEntry *e = &v->items[v->len++];
   memset(e, 0, sizeof(*e));
@@ -373,9 +388,11 @@ int spec_extract_answers(const SpecModel *model, SpecDocument *doc,
                          const char *label, const char *path,
                          SpecAnswerExtract *out, char **err) {
   memset(out, 0, sizeof(*out));
-  if (err) *err = NULL;
+  if (err)
+    *err = NULL;
   if (model->roots_len == 0) {
-    if (err) *err = som_strdup("the model has no roots");
+    if (err)
+      *err = som_strdup("the model has no roots");
     return 0;
   }
   const SpecRoot *root = &model->roots[0];
@@ -424,70 +441,72 @@ int spec_extract_answers(const SpecModel *model, SpecDocument *doc,
       m = mark_index < marks.len ? &marks.items[mark_index] : NULL;
       mark_index++;
     }
-    if (!in_scope(path, a->path)) continue;
+    if (!in_scope(path, a->path))
+      continue;
     const char *value = a->field == NULL
                             ? spec_document_content(doc, a->path)
                             : spec_document_form_field(doc, a->path, a->field);
-    if (value == NULL) value = "";
+    if (value == NULL)
+      value = "";
     SomStrList vlines;
     split_lines(value, &vlines);
     const char *first = a->line < vlines.len ? vlines.items[a->line] : "";
     switch (a->kind) {
-      case SPEC_REVIEW_ANNOTATION_QUESTION: {
-        size_t line = locate(&lc, a->path, a->field, a->line, first);
-        SpecAnswerEntry *e = entry_push(&ev);
-        e->kind = spec_review_annotation_is_open(a) ? SPEC_ANSWER_OPEN
-                                                    : SPEC_ANSWER_ANSWERED;
-        e->id = dup_or_null(a->id);
-        e->section = som_strdup(chain_at(&lc, line));
-        e->line = line;
-        e->path = som_strdup(a->path);
-        e->field = dup_or_null(a->field);
-        e->topic = dup_or_null(a->topic);
-        e->combined = a->combined != 0;
-        e->text = som_strdup(a->text ? a->text : "");
-        e->answer = som_strdup(a->answer ? a->answer : "");
-        break;
-      }
-      case SPEC_REVIEW_ANNOTATION_COMMENT: {
-        size_t line = locate(&lc, a->path, a->field, a->line, first);
-        SpecAnswerEntry *e = entry_push(&ev);
-        e->kind = SPEC_ANSWER_COMMENT;
-        e->id = dup_or_null(a->id);
-        e->section = som_strdup(chain_at(&lc, line));
-        e->line = line;
-        e->path = som_strdup(a->path);
-        e->field = dup_or_null(a->field);
-        e->text = som_strdup(a->text ? a->text : "");
-        e->answer = som_strdup("");
-        e->author = dup_or_null(a->author);
-        break;
-      }
-      case SPEC_REVIEW_ANNOTATION_MARK: {
-        size_t line = locate(&lc, a->path, a->field, a->line, first);
-        /* A line holding several marks is found once; later marks on it
-         * share the line. */
-        lc.claimed[line] = 0;
-        SpecAnswerEntry *e = entry_push(&ev);
-        e->kind = SPEC_ANSWER_MARK;
-        e->id = dup_or_null(m ? m->id : NULL);
-        e->section = som_strdup(chain_at(&lc, line));
-        e->line = line;
-        e->path = som_strdup(a->path);
-        e->field = dup_or_null(a->field);
-        e->text = som_strdup(m && m->markup ? m->markup : "");
-        e->answer = som_strdup("");
-        e->has_mark_kind = 1;
-        e->mark_kind = a->mark_kind;
-        e->old_text = dup_or_null(m ? m->old_text : NULL);
-        e->new_text = dup_or_null(m ? m->new_text : NULL);
-        e->comment = dup_or_null(a->comment);
-        break;
-      }
-      case SPEC_REVIEW_ANNOTATION_CONFLICT:
-        /* A conflict block (SOM §11.9.8) is not an answer, a comment or a
-         * mark: the step folder's answers do not list it. */
-        break;
+    case SPEC_REVIEW_ANNOTATION_QUESTION: {
+      size_t line = locate(&lc, a->path, a->field, a->line, first);
+      SpecAnswerEntry *e = entry_push(&ev);
+      e->kind = spec_review_annotation_is_open(a) ? SPEC_ANSWER_OPEN
+                                                  : SPEC_ANSWER_ANSWERED;
+      e->id = dup_or_null(a->id);
+      e->section = som_strdup(chain_at(&lc, line));
+      e->line = line;
+      e->path = som_strdup(a->path);
+      e->field = dup_or_null(a->field);
+      e->topic = dup_or_null(a->topic);
+      e->combined = a->combined != 0;
+      e->text = som_strdup(a->text ? a->text : "");
+      e->answer = som_strdup(a->answer ? a->answer : "");
+      break;
+    }
+    case SPEC_REVIEW_ANNOTATION_COMMENT: {
+      size_t line = locate(&lc, a->path, a->field, a->line, first);
+      SpecAnswerEntry *e = entry_push(&ev);
+      e->kind = SPEC_ANSWER_COMMENT;
+      e->id = dup_or_null(a->id);
+      e->section = som_strdup(chain_at(&lc, line));
+      e->line = line;
+      e->path = som_strdup(a->path);
+      e->field = dup_or_null(a->field);
+      e->text = som_strdup(a->text ? a->text : "");
+      e->answer = som_strdup("");
+      e->author = dup_or_null(a->author);
+      break;
+    }
+    case SPEC_REVIEW_ANNOTATION_MARK: {
+      size_t line = locate(&lc, a->path, a->field, a->line, first);
+      /* A line holding several marks is found once; later marks on it
+       * share the line. */
+      lc.claimed[line] = 0;
+      SpecAnswerEntry *e = entry_push(&ev);
+      e->kind = SPEC_ANSWER_MARK;
+      e->id = dup_or_null(m ? m->id : NULL);
+      e->section = som_strdup(chain_at(&lc, line));
+      e->line = line;
+      e->path = som_strdup(a->path);
+      e->field = dup_or_null(a->field);
+      e->text = som_strdup(m && m->markup ? m->markup : "");
+      e->answer = som_strdup("");
+      e->has_mark_kind = 1;
+      e->mark_kind = a->mark_kind;
+      e->old_text = dup_or_null(m ? m->old_text : NULL);
+      e->new_text = dup_or_null(m ? m->new_text : NULL);
+      e->comment = dup_or_null(a->comment);
+      break;
+    }
+    case SPEC_REVIEW_ANNOTATION_CONFLICT:
+      /* A conflict block (SOM §11.9.8) is not an answer, a comment or a
+       * mark: the step folder's answers do not list it. */
+      break;
     }
     som_strlist_free(&vlines);
   }
@@ -511,7 +530,8 @@ int spec_extract_answers(const SpecModel *model, SpecDocument *doc,
 
   spec_review_annotation_list_free(&list);
   spec_mark_entry_list_free(&marks);
-  for (size_t i = 0; i <= lc.lines.len + 1; i++) free(lc.chains[i]);
+  for (size_t i = 0; i <= lc.lines.len + 1; i++)
+    free(lc.chains[i]);
   free(lc.chains);
   free(lc.claimed);
   som_strlist_free(&lc.lines);
@@ -570,7 +590,8 @@ static void count_part(SomBuf *b, size_t n, const char *noun) {
   som_buf_puti(b, (long long)n);
   som_buf_putc(b, ' ');
   som_buf_puts(b, noun);
-  if (n != 1) som_buf_putc(b, 's');
+  if (n != 1)
+    som_buf_putc(b, 's');
 }
 
 static char *count_line(const SpecAnswerCounts *c,
@@ -597,29 +618,29 @@ static char *entry_heading(const SpecAnswerExtract *x,
   SomBuf b;
   som_buf_init(&b);
   switch (e->kind) {
-    case SPEC_ANSWER_ANSWERED:
-    case SPEC_ANSWER_OPEN:
-      som_buf_puts(&b, str_or_null(e->id));
-      som_buf_puts(&b, " \xE2\x80\x94 ");
-      som_buf_puts(&b, str_or_null(e->topic));
-      break;
-    case SPEC_ANSWER_COMMENT:
-      if (e->id == NULL) {
-        som_buf_puts(&b, "Comment without id (line ");
-        som_buf_puti(&b, (long long)e->line);
-        som_buf_putc(&b, ')');
-      } else {
-        som_buf_puts(&b, x->qualifier);
-        som_buf_putc(&b, ' ');
-        som_buf_puts(&b, e->id);
-      }
-      break;
-    case SPEC_ANSWER_MARK:
-      som_buf_puts(&b, str_or_null(e->id));
-      som_buf_puts(&b, " \xE2\x80\x94 ");
-      som_buf_puts(&b, e->has_mark_kind ? spec_mark_kind_name(e->mark_kind)
-                                        : "null");
-      break;
+  case SPEC_ANSWER_ANSWERED:
+  case SPEC_ANSWER_OPEN:
+    som_buf_puts(&b, str_or_null(e->id));
+    som_buf_puts(&b, " \xE2\x80\x94 ");
+    som_buf_puts(&b, str_or_null(e->topic));
+    break;
+  case SPEC_ANSWER_COMMENT:
+    if (e->id == NULL) {
+      som_buf_puts(&b, "Comment without id (line ");
+      som_buf_puti(&b, (long long)e->line);
+      som_buf_putc(&b, ')');
+    } else {
+      som_buf_puts(&b, x->qualifier);
+      som_buf_putc(&b, ' ');
+      som_buf_puts(&b, e->id);
+    }
+    break;
+  case SPEC_ANSWER_MARK:
+    som_buf_puts(&b, str_or_null(e->id));
+    som_buf_puts(&b, " \xE2\x80\x94 ");
+    som_buf_puts(&b,
+                 e->has_mark_kind ? spec_mark_kind_name(e->mark_kind) : "null");
+    break;
   }
   return som_buf_take(&b);
 }
@@ -635,7 +656,8 @@ static void render_section(SomStrList *out, const SpecAnswerExtract *x,
   size_t count = 0;
   for (size_t i = 0; i < x->entries_len; i++) {
     const SpecAnswerEntry *e = &x->entries[i];
-    if (e->kind != kind) continue;
+    if (e->kind != kind)
+      continue;
     count++;
     som_strlist_push_copy(out, "");
     char *eh = entry_heading(x, e);
@@ -650,23 +672,27 @@ static void render_section(SomStrList *out, const SpecAnswerExtract *x,
     char *ln = som_format_i64((long long)e->line);
     put_item(out, "Line", ln);
     free(ln);
-    if (e->field != NULL) put_item_wrapped(out, "Field", "`", e->field, "`");
+    if (e->field != NULL)
+      put_item_wrapped(out, "Field", "`", e->field, "`");
     switch (kind) {
-      case SPEC_ANSWER_ANSWERED:
-      case SPEC_ANSWER_OPEN:
-        put_item(out, "Question", e->text);
-        if (kind == SPEC_ANSWER_ANSWERED) put_item(out, "Answer", e->answer);
-        break;
-      case SPEC_ANSWER_COMMENT:
-        if (e->author != NULL) put_item(out, "Author", e->author);
-        put_item(out, "Comment", e->text);
-        break;
-      case SPEC_ANSWER_MARK:
-        put_item_wrapped(out, "Markup", "`", e->text, "`");
-        put_item(out, "Old", e->old_text ? e->old_text : "");
-        put_item(out, "New", e->new_text ? e->new_text : "");
-        if (e->comment != NULL) put_item(out, "Note", e->comment);
-        break;
+    case SPEC_ANSWER_ANSWERED:
+    case SPEC_ANSWER_OPEN:
+      put_item(out, "Question", e->text);
+      if (kind == SPEC_ANSWER_ANSWERED)
+        put_item(out, "Answer", e->answer);
+      break;
+    case SPEC_ANSWER_COMMENT:
+      if (e->author != NULL)
+        put_item(out, "Author", e->author);
+      put_item(out, "Comment", e->text);
+      break;
+    case SPEC_ANSWER_MARK:
+      put_item_wrapped(out, "Markup", "`", e->text, "`");
+      put_item(out, "Old", e->old_text ? e->old_text : "");
+      put_item(out, "New", e->new_text ? e->new_text : "");
+      if (e->comment != NULL)
+        put_item(out, "Note", e->comment);
+      break;
     }
   }
   if (count == 0) {
@@ -679,7 +705,8 @@ char *spec_render_answers(const SpecAnswerExtract *extracts, size_t len,
                           const SpecAnswerRenderOptions *options) {
   SpecAnswerRenderOptions o =
       options ? *options : spec_answer_render_options_default();
-  if (o.title == NULL) o.title = "Answers";
+  if (o.title == NULL)
+    o.title = "Answers";
   SpecAnswerCounts total = {0, 0, 0, 0};
   for (size_t i = 0; i < len; i++) {
     SpecAnswerCounts c = spec_answer_extract_counts(&extracts[i]);

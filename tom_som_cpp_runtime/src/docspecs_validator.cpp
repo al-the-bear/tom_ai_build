@@ -101,7 +101,7 @@ struct RxAtom {
 struct Rx {
   std::vector<RxAtom> atoms;
   bool ok = true;
-  std::string pattern;  // retained so class atoms can index into it
+  std::string pattern; // retained so class atoms can index into it
 };
 
 /* Reports whether char `c` is in class token `[...]` (spans '['..']'). */
@@ -158,19 +158,19 @@ Rx rxCompile(const std::string& pattern) {
         j++;
       }
       if (j < n && pattern[j] == ']') {
-        j++;  // a literal ']' as first class member
+        j++; // a literal ']' as first class member
       }
       while (j < n && pattern[j] != ']') {
         j++;
       }
       if (j >= n) {
-        rx.ok = false;  // unterminated class → compile error
+        rx.ok = false; // unterminated class → compile error
         rx.atoms.clear();
         return rx;
       }
       atom.kind = RxKind::Class;
       atom.clsPos = i;
-      atom.clsLen = (j - i) + 1;  // include ']'
+      atom.clsLen = (j - i) + 1; // include ']'
       i = j + 1;
     } else if (c == '\\' && i + 1 < n) {
       atom.kind = RxKind::Literal;
@@ -201,14 +201,14 @@ bool rxAtomCharMatch(const Rx& rx, const RxAtom& a, const std::string& text,
   }
   char c = text[pos];
   switch (a.kind) {
-    case RxKind::Literal:
-      return c == a.literal;
-    case RxKind::Any:
-      return c != '\n';
-    case RxKind::Class:
-      return rxClassMatch(rx.pattern, a.clsPos, a.clsLen, c);
-    default:
-      return false;
+  case RxKind::Literal:
+    return c == a.literal;
+  case RxKind::Any:
+    return c != '\n';
+  case RxKind::Class:
+    return rxClassMatch(rx.pattern, a.clsPos, a.clsLen, c);
+  default:
+    return false;
   }
 }
 
@@ -307,7 +307,7 @@ bool matchDocspecHeader(const std::string& s, std::string* schema) {
     p++;
   }
   if (p == idStart) {
-    return false;  // \S+ requires at least one
+    return false; // \S+ requires at least one
   }
   std::size_t idEnd = p;
   while (p < n && isAsciiWs(s[p])) {
@@ -397,8 +397,9 @@ bool matchFieldLabel(const std::string& s, std::string* label,
   }
   std::size_t i = 1;
   std::size_t n = s.size();
-  while (i < n && ((s[i] >= 'A' && s[i] <= 'Z') || (s[i] >= 'a' && s[i] <= 'z') ||
-                   (s[i] >= '0' && s[i] <= '9') || s[i] == '_')) {
+  while (i < n &&
+         ((s[i] >= 'A' && s[i] <= 'Z') || (s[i] >= 'a' && s[i] <= 'z') ||
+          (s[i] >= '0' && s[i] <= '9') || s[i] == '_')) {
     i++;
   }
   if (i >= n || s[i] != ':') {
@@ -626,7 +627,7 @@ void dvPush(std::vector<DocSpecsViolation>& out, const std::string& rule,
   out.push_back(std::move(v));
 }
 
-}  // namespace
+} // namespace
 
 /* ---- violation ----------------------------------------------------------- */
 
@@ -638,7 +639,7 @@ std::string DocSpecsViolation::display() const {
   if (!path.empty()) {
     out += " (" + path + ")";
   }
-  out += " \xe2\x80\x94 " + message;  // U+2014 em-dash
+  out += " \xe2\x80\x94 " + message; // U+2014 em-dash
   return out;
 }
 
@@ -702,11 +703,14 @@ bool matchStyledDivHeading(const std::string& line, int* level,
                            std::string* rest) {
   static const std::string open = "<div class=\"heading";
   static const std::string close = "</div>";
-  if (line.compare(0, open.size(), open) != 0) return false;
+  if (line.compare(0, open.size(), open) != 0)
+    return false;
   std::size_t p = open.size();
   std::size_t digits = p;
-  while (p < line.size() && line[p] >= '0' && line[p] <= '9') p++;
-  if (p == digits || p >= line.size() || line[p] != '"') return false;
+  while (p < line.size() && line[p] >= '0' && line[p] <= '9')
+    p++;
+  if (p == digits || p >= line.size() || line[p] != '"')
+    return false;
   std::size_t gt = line.find('>', p + 1);
   if (gt == std::string::npos || line.size() < close.size() ||
       line.compare(line.size() - close.size(), close.size(), close) != 0 ||
@@ -714,7 +718,8 @@ bool matchStyledDivHeading(const std::string& line, int* level,
     return false;
   }
   long long n = std::stoll(line.substr(digits, p - digits).substr(0, 9));
-  if (n < 7) return false;
+  if (n < 7)
+    return false;
   std::string text = line.substr(gt + 1, line.size() - close.size() - gt - 1);
   auto replaceAll = [](std::string s, const std::string& from,
                        const std::string& to) {
@@ -737,10 +742,9 @@ bool matchStyledDivHeading(const std::string& line, int* level,
 
 /* `text` with a leading `<a id="X"></a>` removed when X is the section's own
  * anchor: `id`, or `<A>/.../<id>` with no empty segment (Section Anchors). */
-std::string stripOwnAnchorText(const std::string& text,
-                               const std::string& id);
+std::string stripOwnAnchorText(const std::string& text, const std::string& id);
 
-}  // namespace
+} // namespace
 
 std::string docspecsStripOwnAnchor(const std::string& title,
                                    const std::string& id) {
@@ -750,7 +754,8 @@ std::string docspecsStripOwnAnchor(const std::string& title,
 namespace {
 
 std::string stripOwnAnchorText(const std::string& text, const std::string& id) {
-  if (text.compare(0, 7, "<a id=\"") != 0) return text;
+  if (text.compare(0, 7, "<a id=\"") != 0)
+    return text;
   std::size_t q = text.find('"', 7);
   if (q == std::string::npos || text.compare(q + 1, 5, "></a>") != 0) {
     return text;
@@ -762,20 +767,22 @@ std::string stripOwnAnchorText(const std::string& text, const std::string& id) {
       anchor.compare(anchor.size() - tail.size(), tail.size(), tail) == 0) {
     own = anchor.front() != '/' && anchor.find("//") == std::string::npos;
   }
-  if (!own) return text;
+  if (!own)
+    return text;
   std::size_t e = q + 6;
-  while (e < text.size() && isAsciiWs(text[e])) e++;
+  while (e < text.size() && isAsciiWs(text[e]))
+    e++;
   return text.substr(e);
 }
 
-}  // namespace
+} // namespace
 
 DocSpecsDocument docspecsParseDocument(const std::string& text) {
   DocSpecsDocument doc;
   doc.declaredSchema = "";
 
   SpecMarkdownFenceTracker fence;
-  std::vector<DocSpecsSection*> stack;  // borrowed; owned by tree
+  std::vector<DocSpecsSection*> stack; // borrowed; owned by tree
   bool readable = false;
 
   std::size_t idx = 0;
@@ -900,7 +907,7 @@ std::vector<std::string> splitLines(const std::string& text) {
 /* Reports whether `s` is empty or whitespace only (Dart's trim().isEmpty). */
 bool isBlankLine(const std::string& s) { return stripTrailingWs(s).empty(); }
 
-}  // namespace
+} // namespace
 
 std::vector<const DocSpecsSection*> DocSpecsDocument::allSections() const {
   std::vector<const DocSpecsSection*> out;
@@ -927,7 +934,8 @@ std::string DocSpecsDocument::replaceSectionBody(const std::string& text,
   if (matches.size() > 1) {
     std::string lines;
     for (std::size_t i = 0; i < matches.size(); i++) {
-      if (i > 0) lines += ", ";
+      if (i > 0)
+        lines += ", ";
       lines += std::to_string(matches[i]->line);
     }
     throw std::invalid_argument("sectionId \"" + sectionId + "\" names " +
@@ -939,8 +947,10 @@ std::string DocSpecsDocument::replaceSectionBody(const std::string& text,
   std::vector<std::string> all = splitLines(body);
   std::size_t first = 0;
   std::size_t last = all.size();
-  while (first < last && isBlankLine(all[first])) first++;
-  while (last > first && isBlankLine(all[last - 1])) last--;
+  while (first < last && isBlankLine(all[first]))
+    first++;
+  while (last > first && isBlankLine(all[last - 1]))
+    last--;
   std::vector<std::string> bodyLines(all.begin() + static_cast<long>(first),
                                      all.begin() + static_cast<long>(last));
 
@@ -977,7 +987,8 @@ std::string DocSpecsDocument::replaceSectionBody(const std::string& text,
 
   std::string result;
   for (std::size_t i = 0; i < out.size(); i++) {
-    if (i > 0) result.push_back('\n');
+    if (i > 0)
+      result.push_back('\n');
     result += out[i];
   }
   return result;
@@ -991,15 +1002,16 @@ bool DocSpecsPatternCheck::matches(const std::string& value) const {
   // `{n,m}` included). A pattern std::regex refuses falls back to the
   // subset matcher.
   try {
-    return std::regex_search(value, std::regex(pattern, std::regex::ECMAScript));
+    return std::regex_search(value,
+                             std::regex(pattern, std::regex::ECMAScript));
   } catch (const std::regex_error&) {
     Rx rx = rxCompile(pattern);
     return rxSearch(rx, value);
   }
 }
 
-const DocSpecsSubsectionRule* DocSpecsSectionType::subsection(
-    const std::string& name) const {
+const DocSpecsSubsectionRule*
+DocSpecsSectionType::subsection(const std::string& name) const {
   for (const auto& r : subsectionTypes) {
     if (r.name == name) {
       return &r;
@@ -1008,8 +1020,8 @@ const DocSpecsSubsectionRule* DocSpecsSectionType::subsection(
   return nullptr;
 }
 
-const DocSpecsSectionType* DocSpecsSchema::sectionTypeByName(
-    const std::string& name) const {
+const DocSpecsSectionType*
+DocSpecsSchema::sectionTypeByName(const std::string& name) const {
   for (const auto& t : sectionTypes) {
     if (t.name == name) {
       return &t;
@@ -1018,7 +1030,8 @@ const DocSpecsSectionType* DocSpecsSchema::sectionTypeByName(
   return nullptr;
 }
 
-const DocSpecsFormType* DocSpecsSchema::formType(const std::string& name) const {
+const DocSpecsFormType*
+DocSpecsSchema::formType(const std::string& name) const {
   for (const auto& f : formTypes) {
     if (f.name == name) {
       return &f;
@@ -1027,8 +1040,8 @@ const DocSpecsFormType* DocSpecsSchema::formType(const std::string& name) const 
   return nullptr;
 }
 
-const DocSpecsDocumentSection* DocSpecsSchema::documentSection(
-    const std::string& key) const {
+const DocSpecsDocumentSection*
+DocSpecsSchema::documentSection(const std::string& key) const {
   for (const auto& d : documentSections) {
     if (d.key == key) {
       return &d;
@@ -1055,8 +1068,8 @@ std::string DocSpecsSchema::rootSectionId() const {
   return "";
 }
 
-const DocSpecsSectionType* DocSpecsSchema::resolveSectionType(
-    const std::string& id) const {
+const DocSpecsSectionType*
+DocSpecsSchema::resolveSectionType(const std::string& id) const {
   std::string transformed = docspecsIdTransform(id);
   for (const auto& t : sectionTypes) {
     const std::string& prefix = t.prefix;
@@ -1067,8 +1080,8 @@ const DocSpecsSectionType* DocSpecsSchema::resolveSectionType(
   return nullptr;
 }
 
-std::optional<DocSpecsSchema> docspecsSchemaFromYamlText(const std::string& text,
-                                                         std::string* err) {
+std::optional<DocSpecsSchema>
+docspecsSchemaFromYamlText(const std::string& text, std::string* err) {
   YamlPtr data = yamlParse(text);
   bool isMap = data != nullptr && data->type == YamlType::Map;
   /* mirror the Go guard: a non-map root, or an empty parse of a non-blank text
@@ -1120,9 +1133,10 @@ namespace {
  * div never touches the parsed document. */
 struct VNode {
   std::string id;
-  int line = 0;  // the heading's line, or the row's / div's of a virtual one
-  std::vector<std::string> body;  // own lines; a list body or table read is blank
-  const DocSpecsSectionType* type = nullptr;  // a virtual list item's type
+  int line = 0; // the heading's line, or the row's / div's of a virtual one
+  std::vector<std::string>
+      body; // own lines; a list body or table read is blank
+  const DocSpecsSectionType* type = nullptr; // a virtual list item's type
   std::vector<std::unique_ptr<VNode>> children;
   // Form values given by a table row or a list body: label, value, line.
   std::vector<std::tuple<std::string, std::string, int>> values;
@@ -1135,7 +1149,8 @@ struct VNode {
     n->id = s.id;
     n->line = s.line;
     n->body = s.bodyLines;
-    for (const auto& c : s.children) n->children.push_back(of(*c));
+    for (const auto& c : s.children)
+      n->children.push_back(of(*c));
     return n;
   }
 
@@ -1160,11 +1175,14 @@ struct VNode {
     }
     lines.insert(lines.end(), body.begin(), body.end());
     std::size_t a = 0, b = lines.size();
-    while (a < b && trimSpace(lines[a]).empty()) a++;
-    while (b > a && trimSpace(lines[b - 1]).empty()) b--;
+    while (a < b && trimSpace(lines[a]).empty())
+      a++;
+    while (b > a && trimSpace(lines[b - 1]).empty())
+      b--;
     std::string out;
     for (std::size_t i = a; i < b; i++) {
-      if (i > a) out += '\n';
+      if (i > a)
+        out += '\n';
       out += lines[i];
     }
     return out;
@@ -1175,7 +1193,8 @@ struct VNode {
  * qualified form `<A>/.../<id>` whose segments are all non-empty (Section
  * Anchors). */
 bool isOwnAnchor(const std::string& anchor, const std::string& id) {
-  if (anchor == id) return true;
+  if (anchor == id)
+    return true;
   const std::string tail = "/" + id;
   if (anchor.size() < tail.size() ||
       anchor.compare(anchor.size() - tail.size(), tail.size(), tail) != 0) {
@@ -1185,8 +1204,10 @@ bool isOwnAnchor(const std::string& anchor, const std::string& id) {
   for (;;) {
     std::size_t slash = anchor.find('/', from);
     std::size_t to = slash == std::string::npos ? anchor.size() : slash;
-    if (to == from) return false;
-    if (slash == std::string::npos) return true;
+    if (to == from)
+      return false;
+    if (slash == std::string::npos)
+      return true;
     from = slash + 1;
   }
 }
@@ -1194,11 +1215,14 @@ bool isOwnAnchor(const std::string& anchor, const std::string& id) {
 /* `<a id="X"></a>` at `at` followed by whitespace: X and the end. */
 bool matchAnchorAt(const std::string& s, std::size_t at, std::string* id,
                    std::size_t* end) {
-  if (s.compare(at, 7, "<a id=\"") != 0) return false;
+  if (s.compare(at, 7, "<a id=\"") != 0)
+    return false;
   std::size_t q = s.find('"', at + 7);
-  if (q == std::string::npos || s.compare(q + 1, 5, "></a>") != 0) return false;
+  if (q == std::string::npos || s.compare(q + 1, 5, "></a>") != 0)
+    return false;
   std::size_t e = q + 6;
-  while (e < s.size() && isAsciiWs(s[e])) e++;
+  while (e < s.size() && isAsciiWs(s[e]))
+    e++;
   *id = s.substr(at + 7, q - at - 7);
   *end = e;
   return true;
@@ -1210,20 +1234,22 @@ std::vector<std::string> cellParts(const std::string& s) {
   std::size_t from = 0;
   for (;;) {
     std::size_t slash = s.find('/', from);
-    std::string part =
-        s.substr(from, slash == std::string::npos ? std::string::npos
-                                                  : slash - from);
+    std::string part = s.substr(
+        from, slash == std::string::npos ? std::string::npos : slash - from);
     if (slash != std::string::npos) {
       // `\s*` before the slash and after it belong to the separator.
-      while (!part.empty() && isAsciiWs(part.back())) part.pop_back();
+      while (!part.empty() && isAsciiWs(part.back()))
+        part.pop_back();
     }
     if (from > 0) {
       std::size_t k = 0;
-      while (k < part.size() && isAsciiWs(part[k])) k++;
+      while (k < part.size() && isAsciiWs(part[k]))
+        k++;
       part = part.substr(k);
     }
     parts.push_back(part);
-    if (slash == std::string::npos) break;
+    if (slash == std::string::npos)
+      break;
     from = slash + 1;
   }
   return parts;
@@ -1244,7 +1270,8 @@ std::string cellValue(const std::string& cell) {
   if (markdownLinkCell(text, &texts)) {
     std::string out;
     for (std::size_t i = 0; i < texts.size(); i++) {
-      if (i > 0) out += ", ";
+      if (i > 0)
+        out += ", ";
       out += texts[i];
     }
     return out;
@@ -1265,7 +1292,8 @@ std::string cellId(const std::string& raw) {
       if (close != std::string::npos && close > i + 1 &&
           close + 1 < raw.size() && raw[close + 1] == '(') {
         std::size_t k = close + 2;
-        while (k < raw.size() && raw[k] != ')' && !isAsciiWs(raw[k])) k++;
+        while (k < raw.size() && raw[k] != ')' && !isAsciiWs(raw[k]))
+          k++;
         if (k < raw.size() && raw[k] == ')') {
           cell += raw.substr(i + 1, close - i - 1);
           i = k + 1;
@@ -1280,15 +1308,18 @@ std::string cellId(const std::string& raw) {
   std::size_t pos = 0;
   for (std::size_t at = cell.find("<a id=\""); at != std::string::npos;
        at = cell.find("<a id=\"", at + 1)) {
-    if (at < pos) continue;
+    if (at < pos)
+      continue;
     std::string id;
     std::size_t end = 0;
-    if (!matchAnchorAt(cell, at, &id, &end)) continue;
+    if (!matchAnchorAt(cell, at, &id, &end))
+      continue;
     out += cell.substr(pos, at - pos);
     std::vector<std::string> rest = cellParts(cell.substr(end));
     bool own = isOwnAnchor(id, trimSpace(rest.front())) ||
                (at == 0 && isOwnAnchor(id, trimSpace(rest.back())));
-    if (!own) out += cell.substr(at, end - at);
+    if (!own)
+      out += cell.substr(at, end - at);
     pos = end;
   }
   return out + cell.substr(pos);
@@ -1300,33 +1331,40 @@ std::string cellId(const std::string& raw) {
  * the first line after it. */
 std::size_t generatedLead(const std::vector<std::string>& lines) {
   auto skipBlank = [&lines](std::size_t i) {
-    while (i < lines.size() && trimSpace(lines[i]).empty()) i++;
+    while (i < lines.size() && trimSpace(lines[i]).empty())
+      i++;
     return i;
   };
   std::size_t i = skipBlank(0);
   std::size_t end = i;
-  while (end < lines.size() && !trimSpace(lines[end]).empty()) end++;
+  while (end < lines.size() && !trimSpace(lines[end]).empty())
+    end++;
   std::string para;
   for (std::size_t k = i; k < end; k++) {
-    if (k > i) para += ' ';
+    if (k > i)
+      para += ' ';
     para += lines[k];
   }
   para = trimSpace(para);
   // `^\[.*\]\{\.linked\}$`
   static const std::string kLinked = "]{.linked}";
   if (end > i && para.size() > kLinked.size() && para[0] == '[' &&
-      para.compare(para.size() - kLinked.size(), kLinked.size(), kLinked) == 0) {
+      para.compare(para.size() - kLinked.size(), kLinked.size(), kLinked) ==
+          0) {
     i = skipBlank(end);
   }
   if (i < lines.size()) {
     // `^ {0,3}(:{3,})[ \t]*\{\.derived(?=[\s}])`
     const std::string& l = lines[i];
     std::size_t p = 0;
-    while (p < 3 && p < l.size() && l[p] == ' ') p++;
+    while (p < 3 && p < l.size() && l[p] == ' ')
+      p++;
     std::size_t colons = p;
-    while (p < l.size() && l[p] == ':') p++;
+    while (p < l.size() && l[p] == ':')
+      p++;
     std::size_t run = p - colons;
-    while (p < l.size() && (l[p] == ' ' || l[p] == '\t')) p++;
+    while (p < l.size() && (l[p] == ' ' || l[p] == '\t'))
+      p++;
     if (run >= 3 && l.compare(p, 9, "{.derived") == 0 && p + 9 < l.size() &&
         (isAsciiWs(l[p + 9]) || l[p + 9] == '}')) {
       std::size_t k = i + 1;
@@ -1334,14 +1372,20 @@ std::size_t generatedLead(const std::vector<std::string>& lines) {
         // `^ {0,3}:{run,}[ \t]*$`
         const std::string& c = lines[k];
         std::size_t q = 0;
-        while (q < 3 && q < c.size() && c[q] == ' ') q++;
+        while (q < 3 && q < c.size() && c[q] == ' ')
+          q++;
         std::size_t cs = q;
-        while (q < c.size() && c[q] == ':') q++;
-        if (q - cs < run) continue;
-        while (q < c.size() && (c[q] == ' ' || c[q] == '\t')) q++;
-        if (q == c.size()) break;
+        while (q < c.size() && c[q] == ':')
+          q++;
+        if (q - cs < run)
+          continue;
+        while (q < c.size() && (c[q] == ' ' || c[q] == '\t'))
+          q++;
+        if (q == c.size())
+          break;
       }
-      if (k < lines.size()) i = skipBlank(k + 1);
+      if (k < lines.size())
+        i = skipBlank(k + 1);
     }
   }
   return i;
@@ -1353,15 +1397,16 @@ std::string withoutGeneratedText(const std::string& text) {
   std::size_t from = 0;
   for (;;) {
     std::size_t nl = text.find('\n', from);
-    lines.push_back(text.substr(from, nl == std::string::npos
-                                          ? std::string::npos
-                                          : nl - from));
-    if (nl == std::string::npos) break;
+    lines.push_back(text.substr(
+        from, nl == std::string::npos ? std::string::npos : nl - from));
+    if (nl == std::string::npos)
+      break;
     from = nl + 1;
   }
   std::string out;
   for (std::size_t i = generatedLead(lines); i < lines.size(); i++) {
-    if (!out.empty() || i > generatedLead(lines)) out += '\n';
+    if (!out.empty() || i > generatedLead(lines))
+      out += '\n';
     out += lines[i];
   }
   return trimSpace(out);
@@ -1376,13 +1421,13 @@ struct VTable {
 
 /* The walk over a document: virtual sections, tables, list bodies. */
 class Walk {
- public:
+public:
   Walk(const DocSpecsSchema& schema, std::vector<DocSpecsViolation>& v)
       : schema_(schema), v_(v) {}
 
   void documentSections(VNode& root);
 
- private:
+private:
   const DocSpecsSchema& schema_;
   std::vector<DocSpecsViolation>& v_;
 
@@ -1422,7 +1467,7 @@ const DocSpecsSectionType* Walk::resolveChild(const VNode& section) {
     return section.type;
   }
   if (section.id.empty()) {
-    return nullptr;  // already reported malformedHeading by the parse
+    return nullptr; // already reported malformedHeading by the parse
   }
   const DocSpecsSectionType* t = schema_.resolveSectionType(section.id);
   if (t == nullptr) {
@@ -1436,7 +1481,7 @@ const DocSpecsSectionType* Walk::resolveChild(const VNode& section) {
 
 void Walk::validateText(const VNode& section, const DocSpecsSectionType& t) {
   if (!t.format.empty() && schema_.formType(t.format) != nullptr) {
-    return;  // form sections carry fields, not body text
+    return; // form sections carry fields, not body text
   }
   // A list body or section table already read is blanked in the body, so a
   // container written with one counts as empty (`max-text-length: 0`); the
@@ -1447,7 +1492,8 @@ void Walk::validateText(const VNode& section, const DocSpecsSectionType& t) {
            "section requires body text but has none", section.id, "");
     return;
   }
-  if (text.empty()) return;
+  if (text.empty())
+    return;
   std::size_t length = runeCount(text);
   bool hasMin = t.hasMinTextLength;
   bool hasMax = t.hasMaxTextLength;
@@ -1479,7 +1525,8 @@ void Walk::validateForm(const VNode& section, const DocSpecsFormType& form) {
   auto fieldOf = [&form](const std::string& label) -> const DocSpecsFormField* {
     const std::string lower = lowerAscii(label);
     for (const auto& f : form.fields) {
-      if (lowerAscii(f.name) == lower) return &f;
+      if (lowerAscii(f.name) == lower)
+        return &f;
     }
     return nullptr;
   };
@@ -1490,9 +1537,10 @@ void Walk::validateForm(const VNode& section, const DocSpecsFormType& form) {
   int currentLine = 0;
   std::string currentText;
   auto flush = [&]() {
-    if (current == nullptr) return;
-    occurrences.push_back({current->name, trimSpace(currentText), currentLine,
-                           true});
+    if (current == nullptr)
+      return;
+    occurrences.push_back(
+        {current->name, trimSpace(currentText), currentLine, true});
     current = nullptr;
     currentText.clear();
   };
@@ -1510,10 +1558,9 @@ void Walk::validateForm(const VNode& section, const DocSpecsFormType& form) {
             },
             section.id);
         for (const auto& row : table.rows) {
-          occurrences.push_back({row.second[0], cellValue(row.second[1]),
-                                 section.bodyStartLine() +
-                                     static_cast<int>(row.first),
-                                 false});
+          occurrences.push_back(
+              {row.second[0], cellValue(row.second[1]),
+               section.bodyStartLine() + static_cast<int>(row.first), false});
         }
         i = table.end - 1;
         continue;
@@ -1540,8 +1587,8 @@ void Walk::validateForm(const VNode& section, const DocSpecsFormType& form) {
   }
   flush();
   for (const auto& v : section.values) {
-    occurrences.push_back({std::get<0>(v), std::get<1>(v), std::get<2>(v),
-                           false});
+    occurrences.push_back(
+        {std::get<0>(v), std::get<1>(v), std::get<2>(v), false});
   }
   // Source order decides which occurrence is the first; values from a
   // parent's section table stand above the section's own body.
@@ -1559,7 +1606,8 @@ void Walk::validateForm(const VNode& section, const DocSpecsFormType& form) {
              section.id, "");
       continue;
     }
-    if (!o.fromLabel && o.value.empty()) continue;
+    if (!o.fromLabel && o.value.empty())
+      continue;
     if (given.count(field->name) != 0) {
       dvPush(v_, kDocSpecsRuleMalformedBlock, o.line,
              "field \"" + field->name + "\" given twice", section.id, "");
@@ -1567,7 +1615,8 @@ void Walk::validateForm(const VNode& section, const DocSpecsFormType& form) {
     }
     given.insert(field->name);
     fieldLines[field->name] = o.line;
-    if (!o.value.empty()) values[field->name] = o.value;
+    if (!o.value.empty())
+      values[field->name] = o.value;
   }
   for (const auto& field : form.fields) {
     auto it = values.find(field.name);
@@ -1583,11 +1632,11 @@ void Walk::validateForm(const VNode& section, const DocSpecsFormType& form) {
         !field.patternCheck->matches(value)) {
       auto ln = fieldLines.find(field.name);
       int line = ln != fieldLines.end() ? ln->second : section.line;
-      std::string message =
-          !field.patternCheck->errorMessage.empty()
-              ? field.patternCheck->errorMessage
-              : "form field \"" + field.name + "\" does not match pattern \"" +
-                    field.patternCheck->pattern + "\"";
+      std::string message = !field.patternCheck->errorMessage.empty()
+                                ? field.patternCheck->errorMessage
+                                : "form field \"" + field.name +
+                                      "\" does not match pattern \"" +
+                                      field.patternCheck->pattern + "\"";
       dvPush(v_, kDocSpecsRuleFieldPatternMismatch, line, message, section.id,
              "");
     }
@@ -1654,8 +1703,8 @@ void Walk::validateSection(VNode& section, const DocSpecsSectionType& t) {
     if (!t.patternCheck->errorMessage.empty()) {
       message = t.patternCheck->errorMessage;
     } else {
-      message = "section id \"" + section.id +
-                "\" does not match pattern \"" + t.patternCheck->pattern + "\"";
+      message = "section id \"" + section.id + "\" does not match pattern \"" +
+                t.patternCheck->pattern + "\"";
     }
     dvPush(v_, kDocSpecsRuleIdPatternMismatch, section.line, message,
            section.id, "");
@@ -1762,7 +1811,8 @@ VTable Walk::readTable(const std::vector<std::string>& lines, std::size_t start,
                        const std::string& sectionId) {
   VTable t;
   t.end = start + 1;
-  while (t.end < lines.size() && markdownTableLine(lines[t.end])) t.end++;
+  while (t.end < lines.size() && markdownTableLine(lines[t.end]))
+    t.end++;
   t.header = markdownTableRowCells(lines[start]);
   bool delimiterOk = false;
   std::vector<std::string> delimiter;
@@ -1837,7 +1887,7 @@ void Walk::expandSectionTables(
           continue;
         }
       } else if (skip) {
-        continue;  // the rejected child's further rows
+        continue; // the rejected child's further rows
       } else if (target == nullptr) {
         dvPush(v_, kDocSpecsRuleUnknownSection, at,
                "section-table row names no section", node.id, "");
@@ -1845,7 +1895,8 @@ void Walk::expandSectionTables(
       }
       target->values.emplace_back(cells[1], cellValue(cells[2]), at);
     }
-    for (std::size_t k = i; k < table.end; k++) body[k].clear();
+    for (std::size_t k = i; k < table.end; k++)
+      body[k].clear();
     i = table.end - 1;
   }
 }
@@ -1858,25 +1909,30 @@ VNode* Walk::sectionTableTarget(
     VNode& node, const std::string& cell,
     const std::function<bool(const DocSpecsSectionType&)>& allowed, int line) {
   std::vector<std::string> parts = cellParts(cell);
-  if (parts.size() > 2) return nullptr;
-  auto child = [this, line](
-                   VNode& parent, const std::string& id,
-                   const std::function<bool(const DocSpecsSectionType&)>& ok)
-      -> VNode* {
+  if (parts.size() > 2)
+    return nullptr;
+  auto child =
+      [this, line](
+          VNode& parent, const std::string& id,
+          const std::function<bool(const DocSpecsSectionType&)>& ok) -> VNode* {
     for (auto& c : parent.children) {
-      if (c->id == id) return c.get();
+      if (c->id == id)
+        return c.get();
     }
     const DocSpecsSectionType* t = schema_.resolveSectionType(id);
-    if (t == nullptr || !ok(*t)) return nullptr;
+    if (t == nullptr || !ok(*t))
+      return nullptr;
     parent.children.push_back(VNode::virtualAt(id, line, nullptr));
     return parent.children.back().get();
   };
   VNode* first = child(node, parts[0], allowed);
-  if (parts.size() == 1 || first == nullptr) return first;
+  if (parts.size() == 1 || first == nullptr)
+    return first;
   const DocSpecsSectionType* listType =
       first->type != nullptr ? first->type
                              : schema_.resolveSectionType(parts[0]);
-  if (listType == nullptr) return nullptr;
+  if (listType == nullptr)
+    return nullptr;
   return child(*first, parts[1], [listType](const DocSpecsSectionType& t) {
     return listType->subsection(t.name) != nullptr;
   });
@@ -1908,7 +1964,7 @@ void Walk::expandListBody(VNode& node, const DocSpecsSectionType& type) {
       }
     }
     if (close == std::string::npos) {
-      reject("unclosed " + kind + " fence");  // its lines stay text
+      reject("unclosed " + kind + " fence"); // its lines stay text
       return;
     }
     const std::size_t lead = generatedLead(body);
@@ -1920,7 +1976,8 @@ void Walk::expandListBody(VNode& node, const DocSpecsSectionType& type) {
     }
     const bool hasItems = !node.children.empty();
     std::vector<std::string> inner(body.begin() + i + 1, body.begin() + close);
-    for (std::size_t k = i; k <= close; k++) body[k].clear();
+    for (std::size_t k = i; k <= close; k++)
+      body[k].clear();
     if (besideText || hasItems) {
       reject("a " + kind + " div beside " +
              (hasItems ? "item headings" : "other text") +
@@ -1951,7 +2008,8 @@ void Walk::expandListBody(VNode& node, const DocSpecsSectionType& type) {
 bool Walk::itemForm(const DocSpecsSectionType& itemType, bool oneField,
                     const DocSpecsFormType** form,
                     const DocSpecsSectionType** childType) const {
-  auto formOf = [this](const DocSpecsSectionType* t) -> const DocSpecsFormType* {
+  auto formOf =
+      [this](const DocSpecsSectionType* t) -> const DocSpecsFormType* {
     return t != nullptr && !t->format.empty() ? schema_.formType(t->format)
                                               : nullptr;
   };
@@ -1985,7 +2043,8 @@ VNode* Walk::addItem(VNode& list, const DocSpecsSectionType& itemType,
                      const std::string& id, int line) {
   list.children.push_back(VNode::virtualAt(id, line, &itemType));
   VNode* item = list.children.back().get();
-  if (childType == nullptr) return item;
+  if (childType == nullptr)
+    return item;
   item->children.push_back(
       VNode::virtualAt(upperAscii(childType->name), line, childType));
   return item->children.back().get();
@@ -2005,12 +2064,14 @@ void Walk::refsItems(VNode& node, const DocSpecsSectionType& itemType,
   std::vector<std::string> ids;
   std::string joined;
   for (std::size_t k = 0; k < inner.size(); k++) {
-    if (k > 0) joined += ' ';
+    if (k > 0)
+      joined += ' ';
     joined += inner[k];
   }
   std::string b;
   auto take = [&]() {
-    if (b.empty()) return;
+    if (b.empty())
+      return;
     std::string text;
     ids.push_back(markdownFirstLinkText(b, &text) ? text : b);
     b.clear();
@@ -2048,7 +2109,8 @@ void Walk::recordItems(VNode& node, const DocSpecsSectionType& itemType,
     dvPush(v_, kDocSpecsRuleMalformedBlock, at, message, node.id, "");
   };
   std::size_t start = 0;
-  while (start < inner.size() && trimSpace(inner[start]).empty()) start++;
+  while (start < inner.size() && trimSpace(inner[start]).empty())
+    start++;
   if (start >= inner.size() || !markdownTableLine(inner[start])) {
     reject("a records div holding no table");
     return;
@@ -2093,7 +2155,8 @@ void Walk::recordItems(VNode& node, const DocSpecsSectionType& itemType,
         addItem(node, itemType, nullptr, cellId(cells[0]), lineOf(row.first));
     for (std::size_t c = 0; c < columns.size(); c++) {
       std::string value = cellValue(cells[(withTitle ? 2 : 1) + c]);
-      if (value.empty()) continue;
+      if (value.empty())
+        continue;
       holder->values.emplace_back(columns[c], value, lineOf(row.first));
     }
   }
@@ -2180,17 +2243,20 @@ std::string fieldLabelOf(const std::string& line) {
   auto letter = [](char c) {
     return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
   };
-  if (line.empty() || !letter(line[0])) return "";
+  if (line.empty() || !letter(line[0]))
+    return "";
   std::size_t i = 1;
   while (i < line.size() &&
          (letter(line[i]) || (line[i] >= '0' && line[i] <= '9') ||
           line[i] == '_')) {
     i++;
   }
-  if (i >= line.size() || line[i] != ':') return "";
+  if (i >= line.size() || line[i] != ':')
+    return "";
   // `(.*)$`: the rest holds no line terminator (\r, U+2028, U+2029).
   for (std::size_t k = i + 1; k < line.size(); k++) {
-    if (line[k] == '\r') return "";
+    if (line[k] == '\r')
+      return "";
     if (static_cast<unsigned char>(line[k]) == 0xE2 && k + 2 < line.size() &&
         static_cast<unsigned char>(line[k + 1]) == 0x80 &&
         (static_cast<unsigned char>(line[k + 2]) == 0xA8 ||
@@ -2204,15 +2270,17 @@ std::string fieldLabelOf(const std::string& line) {
 /* The values of a section's own body as (index of the first line, lines): the
  * whole body, or in a TomSpecs rendition one value per form field of a
  * form-formatted section (its preamble included). */
-std::vector<std::pair<std::size_t, std::vector<std::string>>> notationValues(
-    const DocSpecsSchema& schema, bool tomSpecs, const DocSpecsSection& s) {
+std::vector<std::pair<std::size_t, std::vector<std::string>>>
+notationValues(const DocSpecsSchema& schema, bool tomSpecs,
+               const DocSpecsSection& s) {
   const std::vector<std::string>& body = s.bodyLines;
   const DocSpecsSectionType* type =
       tomSpecs && !s.id.empty() ? schema.resolveSectionType(s.id) : nullptr;
-  const DocSpecsFormType* form =
-      type != nullptr && !type->format.empty() ? schema.formType(type->format)
-                                               : nullptr;
-  if (form == nullptr) return {{0, body}};
+  const DocSpecsFormType* form = type != nullptr && !type->format.empty()
+                                     ? schema.formType(type->format)
+                                     : nullptr;
+  if (form == nullptr)
+    return {{0, body}};
   std::set<std::string> labels;
   for (const DocSpecsFormField& f : form->fields) {
     labels.insert(lowerAscii(f.name));
@@ -2237,8 +2305,8 @@ std::vector<std::pair<std::size_t, std::vector<std::string>>> notationValues(
 }
 
 /* The reading notation of every section's own body: one value per section,
- * and in a TomSpecs rendition (SOM §14) one per form field of a form-formatted section
- * (its preamble included). */
+ * and in a TomSpecs rendition (SOM §14) one per form field of a form-formatted
+ * section (its preamble included). */
 void validateNotation(const DocSpecsSchema& schema, bool tomSpecs,
                       const DocSpecsDocument& doc,
                       std::vector<DocSpecsViolation>& v) {
@@ -2246,7 +2314,8 @@ void validateNotation(const DocSpecsSchema& schema, bool tomSpecs,
     for (const auto& value : notationValues(schema, tomSpecs, *s)) {
       std::string text;
       for (std::size_t i = 0; i < value.second.size(); i++) {
-        if (i > 0) text += "\n";
+        if (i > 0)
+          text += "\n";
         text += value.second[i];
       }
       NotationScan scan = scanNotation(text, tomSpecs);
@@ -2259,7 +2328,7 @@ void validateNotation(const DocSpecsSchema& schema, bool tomSpecs,
   }
 }
 
-}  // namespace
+} // namespace
 
 void DocSpecsValidator::validateMarkdown(
     const std::string& markdown, std::vector<DocSpecsViolation>& out) const {
@@ -2283,7 +2352,8 @@ void DocSpecsValidator::validate(const DocSpecsDocument& doc,
   if (!rootId.empty() && root.id != rootId) {
     dvPush(out, kDocSpecsRuleFormatMismatch, root.line,
            "root heading id \"" + root.id +
-               "\" does not match the schema title-format id \"" + rootId + "\"",
+               "\" does not match the schema title-format id \"" + rootId +
+               "\"",
            root.id, "");
   }
   for (std::size_t i = 1; i < doc.sections.size(); i++) {
@@ -2304,4 +2374,4 @@ SpecMarkdownResult docspecsBindMarkdown(const SpecModel& model,
   return markdownParse(model, text);
 }
 
-}  // namespace som
+} // namespace som

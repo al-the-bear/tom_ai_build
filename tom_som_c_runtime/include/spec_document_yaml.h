@@ -20,8 +20,8 @@
  * exactly. Non-text values (`int` /
  * `double` / `bool`, enum member names) are plain scalars when
  * `spec_yaml_is_plain_scalar` allows them (SOM §12.5) — the rule itself, not a
- * re-parse with this port's reader. The JSON quoting is byte-for-byte identical to
- * JavaScript's JSON.stringify (`som_json_encode_str`) so output is stable
+ * re-parse with this port's reader. The JSON quoting is byte-for-byte identical
+ * to JavaScript's JSON.stringify (`som_json_encode_str`) so output is stable
  * across every language port.
  *
  * Both `encode_yaml` and `decode_yaml` walk the SomMetaTree of the document
@@ -31,8 +31,9 @@
  * `encode_yaml` errors when the document holds values the tree cannot place
  * (nothing is silently dropped).
  *
- * The optional `review:` pass is carried by the runtime uninterpreted, read and written back (`decode_yaml`
- * returns it as a raw mapping for the editor to interpret).
+ * The optional `review:` pass is carried by the runtime uninterpreted, read and
+ * written back (`decode_yaml` returns it as a raw mapping for the editor to
+ * interpret).
  *
  * Divergences shared with the hand-rolled parser (documented in the JS/TS
  * ports too): a bare `key:` parses as an empty mapping (which counts as an
@@ -54,9 +55,10 @@
 
 /* SpecYamlContents is the decoded passes of a `*.tomspecs.yaml` file: the
  * `document:` pass as a populated SpecDocument (its model_version already set
- * from the file stamp), the `review:` pass as a raw mapping (the runtime carries it
- * uninterpreted and writes it back; an owned deep clone, NULL when the file has
- * no `review:` key), and the optional authoring model-version stamp. */
+ * from the file stamp), the `review:` pass as a raw mapping (the runtime
+ * carries it uninterpreted and writes it back; an owned deep clone, NULL when
+ * the file has no `review:` key), and the optional authoring model-version
+ * stamp. */
 typedef struct {
   SpecDocument document;
   /* owned; NULL when the file has no `review:` key, otherwise a YAML_MAP —
@@ -89,9 +91,10 @@ void spec_yaml_contents_free(SpecYamlContents *c);
  * appear). A document with no values still writes its root key, as
  * `document:` + `  <root key>: {}` — never `document: {}` — because the root
  * key is the file's only record of which document root it is (SOM §12.3
- * rule 4); decode keeps accepting `document: {}`. Returns an owned string; when the document holds values `tree`
- * cannot place returns NULL and, when `err` is non-NULL, writes an owned
- * structured message — nothing is silently dropped. */
+ * rule 4); decode keeps accepting `document: {}`. Returns an owned string; when
+ * the document holds values `tree` cannot place returns NULL and, when `err` is
+ * non-NULL, writes an owned structured message — nothing is silently dropped.
+ */
 char *encode_yaml(const SpecDocument *document, const SomMetaTree *tree,
                   const char *model_version, char **err);
 

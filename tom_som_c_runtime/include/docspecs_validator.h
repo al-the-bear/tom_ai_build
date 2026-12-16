@@ -6,8 +6,8 @@
  *
  *  1. DocSpecsDocument — a schema-free structural parse of a DocSpecs markdown
  *     document into a heading tree (fence-aware, never fails).
- *  2. DocSpecsSchema — loader for `*.docspecs-schema.yaml` files with SOM §14-style
- *     warnings for unsupported keys (never fails on extra keys).
+ *  2. DocSpecsSchema — loader for `*.docspecs-schema.yaml` files with SOM
+ * §14-style warnings for unsupported keys (never fails on extra keys).
  *  3. DocSpecsValidator — never-fail-fast validation of a parsed document
  *     against a schema, emitting DocSpecsViolations whose messages are
  *     golden-identical to the Dart implementation.
@@ -89,7 +89,7 @@ extern const char *const DOCSPECS_ALL_RULES[DOCSPECS_ALL_RULES_COUNT];
  * document `path` itself — `validate_spec_document` (spec_schema_validation.h)
  * does, for a SOM document it renders. */
 typedef struct {
-  char *rule;       /* owned; one of the rule literals */
+  char *rule; /* owned; one of the rule literals */
   int line;
   char *message;    /* owned */
   char *section_id; /* owned, "" when none */
@@ -119,8 +119,8 @@ struct DocSpecsSection {
   char *title; /* owned */
   int level;
   int line;
-  SomStrList body_lines;         /* raw body lines between this heading and next */
-  DocSpecsSection **children;    /* owned */
+  SomStrList body_lines;      /* raw body lines between this heading and next */
+  DocSpecsSection **children; /* owned */
   size_t children_len;
   size_t children_cap;
 };
@@ -134,8 +134,8 @@ char *docspecs_section_text(const DocSpecsSection *s);
 /* DocSpecsDocument is a schema-free structural parse of a DocSpecs markdown
  * document. */
 typedef struct {
-  char *declared_schema;       /* owned; the `<!-- docspec: … -->` id, "" absent */
-  DocSpecsSection **sections;  /* owned; top-level (root) sections */
+  char *declared_schema; /* owned; the `<!-- docspec: … -->` id, "" absent */
+  DocSpecsSection **sections; /* owned; top-level (root) sections */
   size_t sections_len;
   size_t sections_cap;
   DocSpecsViolationList violations; /* structural findings from the parse */
@@ -153,8 +153,8 @@ void docspecs_document_free(DocSpecsDocument *doc);
  * Returns a newly allocated array of `*out_len` pointers, which the caller
  * frees with free(); the sections themselves stay owned by `doc` and live as
  * long as it does. NULL (and `*out_len` 0) for a document without sections. */
-const DocSpecsSection **docspecs_document_all_sections(const DocSpecsDocument *doc,
-                                                       size_t *out_len);
+const DocSpecsSection **
+docspecs_document_all_sections(const DocSpecsDocument *doc, size_t *out_len);
 
 /* The DocSpecs id transform: every run of non-alphanumeric/underscore
  * characters becomes a single `_`. Owned result. */
@@ -177,7 +177,8 @@ int docspecs_replace_section_body(const char *text, const char *section_id,
 
 /* ---- schema -------------------------------------------------------------- */
 
-/* A regex pattern check with an optional custom error message ("" when none). */
+/* A regex pattern check with an optional custom error message ("" when none).
+ */
 typedef struct {
   char *pattern;       /* owned */
   char *error_message; /* owned, "" when none */
@@ -197,12 +198,12 @@ typedef struct {
 
 /* One `section-types` entry of a schema. */
 typedef struct {
-  char *name;   /* owned */
-  char *prefix; /* owned */
-  DocSpecsPatternCheck *pattern_check; /* owned, NULL when none */
+  char *name;                               /* owned */
+  char *prefix;                             /* owned */
+  DocSpecsPatternCheck *pattern_check;      /* owned, NULL when none */
   DocSpecsSubsectionRule *subsection_types; /* owned, file order */
   size_t subsection_types_len;
-  char *format;            /* owned, "" when none */
+  char *format; /* owned, "" when none */
   int text_required;
   int has_min_text_length;
   int min_text_length;
@@ -213,20 +214,21 @@ typedef struct {
 } DocSpecsSectionType;
 
 /* Returns the subsection rule named `name`, or NULL. */
-const DocSpecsSubsectionRule *docspecs_section_type_subsection(
-    const DocSpecsSectionType *t, const char *name);
+const DocSpecsSubsectionRule *
+docspecs_section_type_subsection(const DocSpecsSectionType *t,
+                                 const char *name);
 
 /* One field of a `form-types` entry. */
 typedef struct {
-  char *name;        /* owned */
+  char *name; /* owned */
   int required;
-  char *description; /* owned, "" when none */
+  char *description;                   /* owned, "" when none */
   DocSpecsPatternCheck *pattern_check; /* owned, NULL when none */
 } DocSpecsFormField;
 
 /* One `form-types` entry of a schema. */
 typedef struct {
-  char *name; /* owned */
+  char *name;                /* owned */
   DocSpecsFormField *fields; /* owned */
   size_t fields_len;
 } DocSpecsFormType;
@@ -242,7 +244,7 @@ typedef struct {
   char *key;          /* owned; the slot key */
   char *section_type; /* owned */
   int optional;
-  char *position;     /* owned; "relative" or "any" */
+  char *position; /* owned; "relative" or "any" */
 } DocSpecsDocumentSection;
 
 /* Whether the slot's section may stand anywhere among the root's children. */
@@ -250,7 +252,7 @@ int docspecs_document_section_any_position(const DocSpecsDocumentSection *ds);
 
 /* A loaded `*.docspecs-schema.yaml` schema. */
 typedef struct {
-  char *title_format; /* owned, "" when absent */
+  char *title_format;                 /* owned, "" when absent */
   DocSpecsSectionType *section_types; /* owned, file order */
   size_t section_types_len;
   DocSpecsFormType *form_types; /* owned */
@@ -261,24 +263,24 @@ typedef struct {
 } DocSpecsSchema;
 
 /* Returns the section type named `name`, or NULL. */
-const DocSpecsSectionType *docspecs_schema_section_type_by_name(
-    const DocSpecsSchema *s, const char *name);
+const DocSpecsSectionType *
+docspecs_schema_section_type_by_name(const DocSpecsSchema *s, const char *name);
 
 /* Returns the form type named `name`, or NULL. */
 const DocSpecsFormType *docspecs_schema_form_type(const DocSpecsSchema *s,
                                                   const char *name);
 
 /* Returns the document slot keyed `key`, or NULL. */
-const DocSpecsDocumentSection *docspecs_schema_document_section(
-    const DocSpecsSchema *s, const char *key);
+const DocSpecsDocumentSection *
+docspecs_schema_document_section(const DocSpecsSchema *s, const char *key);
 
 /* The section id embedded in title-format, "" when none. Owned result. */
 char *docspecs_schema_root_section_id(const DocSpecsSchema *s);
 
 /* Resolves a section id to its section-type by first-startsWith prefix match
  * over id-transformed ids. Borrowed pointer, or NULL. */
-const DocSpecsSectionType *docspecs_schema_resolve_section_type(
-    const DocSpecsSchema *s, const char *id);
+const DocSpecsSectionType *
+docspecs_schema_resolve_section_type(const DocSpecsSchema *s, const char *id);
 
 /* Loads a schema from YAML text. Unknown keys warn; a non-map root, or a
  * document section whose `position` is not `relative` / `any`, returns 0
@@ -328,8 +330,8 @@ void docspecs_validator_validate(const DocSpecsValidator *val,
 /* ---- bind ---------------------------------------------------------------- */
 
 /* Lands a DocSpecs markdown text in staged values + a rejection report via the
- * SOM markdown codec — the "bind" entry point (SOM §14). Writes `*out` (init by the
- * callee; free with spec_markdown_result_free). */
+ * SOM markdown codec — the "bind" entry point (SOM §14). Writes `*out` (init by
+ * the callee; free with spec_markdown_result_free). */
 void docspecs_bind_markdown(const SpecModel *model, const char *text,
                             SpecMarkdownResult *out);
 

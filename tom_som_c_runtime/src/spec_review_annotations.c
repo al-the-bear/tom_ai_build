@@ -16,44 +16,45 @@
 #include <string.h>
 #include <time.h>
 
-#define ARROW "\xE2\xAC\x86"         /* U+2B06 */
-#define VS16 "\xEF\xB8\x8F"          /* U+FE0F */
-#define QOPEN "**\xE2\x9D\x93"       /* `**❓` */
+#define ARROW "\xE2\xAC\x86"   /* U+2B06 */
+#define VS16 "\xEF\xB8\x8F"    /* U+FE0F */
+#define QOPEN "**\xE2\x9D\x93" /* `**❓` */
 #define COMBINED_OPENER QOPEN " Open questions on these fields**"
 #define ANSWER_LABEL "**Answer:**"
-#define EM_SEP " \xE2\x80\x94 "      /* ` — ` */
-#define STAR "\xE2\x98\x85"          /* U+2605 */
-#define SCALES "\xE2\x9A\x96"        /* U+2696, a conflict block */
+#define EM_SEP " \xE2\x80\x94 " /* ` — ` */
+#define STAR "\xE2\x98\x85"     /* U+2605 */
+#define SCALES "\xE2\x9A\x96"   /* U+2696, a conflict block */
 #define DECISION_LABEL "**Decision:**"
 #define UNRESOLVED_PREFIX "open:"
 
-#define PUSH(arr, len, cap, val)                                         \
-  do {                                                                   \
-    if ((len) == (cap)) {                                                \
-      (cap) = (cap) ? (cap) * 2 : 4;                                     \
-      (arr) = realloc((arr), (cap) * sizeof(*(arr)));                    \
-    }                                                                    \
-    (arr)[(len)++] = (val);                                              \
+#define PUSH(arr, len, cap, val)                                               \
+  do {                                                                         \
+    if ((len) == (cap)) {                                                      \
+      (cap) = (cap) ? (cap) * 2 : 4;                                           \
+      (arr) = realloc((arr), (cap) * sizeof(*(arr)));                          \
+    }                                                                          \
+    (arr)[(len)++] = (val);                                                    \
   } while (0)
 
 /* ---- names, errors ------------------------------------------------------- */
 
 const char *spec_review_annotation_kind_name(SpecReviewAnnotationKind kind) {
   switch (kind) {
-    case SPEC_REVIEW_ANNOTATION_COMMENT:
-      return "comment";
-    case SPEC_REVIEW_ANNOTATION_QUESTION:
-      return "question";
-    case SPEC_REVIEW_ANNOTATION_MARK:
-      return "mark";
-    case SPEC_REVIEW_ANNOTATION_CONFLICT:
-      return "conflict";
+  case SPEC_REVIEW_ANNOTATION_COMMENT:
+    return "comment";
+  case SPEC_REVIEW_ANNOTATION_QUESTION:
+    return "question";
+  case SPEC_REVIEW_ANNOTATION_MARK:
+    return "mark";
+  case SPEC_REVIEW_ANNOTATION_CONFLICT:
+    return "conflict";
   }
   return "";
 }
 
 int spec_review_is_member_id(const char *s) {
-  if (s == NULL || s[0] == '\0') return 0;
+  if (s == NULL || s[0] == '\0')
+    return 0;
   for (; *s; s++) {
     if (!((*s >= 'a' && *s <= 'z') || (*s >= '0' && *s <= '9') || *s == '_')) {
       return 0;
@@ -64,16 +65,16 @@ int spec_review_is_member_id(const char *s) {
 
 const char *spec_mark_kind_name(SpecMarkKind kind) {
   switch (kind) {
-    case SPEC_MARK_COMMENT:
-      return "comment";
-    case SPEC_MARK_HIGHLIGHT:
-      return "highlight";
-    case SPEC_MARK_INSERTION:
-      return "insertion";
-    case SPEC_MARK_DELETION:
-      return "deletion";
-    case SPEC_MARK_SUBSTITUTION:
-      return "substitution";
+  case SPEC_MARK_COMMENT:
+    return "comment";
+  case SPEC_MARK_HIGHLIGHT:
+    return "highlight";
+  case SPEC_MARK_INSERTION:
+    return "insertion";
+  case SPEC_MARK_DELETION:
+    return "deletion";
+  case SPEC_MARK_SUBSTITUTION:
+    return "substitution";
   }
   return "";
 }
@@ -88,7 +89,8 @@ void spec_review_annotation_error_free(SpecReviewAnnotationError *err) {
 }
 
 static void set_error(SpecReviewAnnotationError *err, const char *fmt, ...) {
-  if (err == NULL) return;
+  if (err == NULL)
+    return;
   char buf[2048];
   va_list ap;
   va_start(ap, fmt);
@@ -118,13 +120,15 @@ static int starts_with(const char *s, const char *p) {
 
 /* Strips spaces and tabs from the left. */
 static const char *lstrip(const char *s) {
-  while (*s == ' ' || *s == '\t') s++;
+  while (*s == ' ' || *s == '\t')
+    s++;
   return s;
 }
 
 /* Decodes one UTF-8 code point at `*s` (never past `end`), advancing it.
  * Malformed bytes decode to themselves, one byte at a time. */
-static unsigned long next_cp(const unsigned char **s, const unsigned char *end) {
+static unsigned long next_cp(const unsigned char **s,
+                             const unsigned char *end) {
   const unsigned char *p = *s;
   unsigned long c = p[0];
   size_t n = 1;
@@ -205,14 +209,16 @@ static int is_digit_char(char c) { return c >= '0' && c <= '9'; }
 /* Whether `s[0, n)` are digits. */
 static int digits_n(const char *s, size_t n) {
   for (size_t i = 0; i < n; i++) {
-    if (!is_digit_char(s[i])) return 0;
+    if (!is_digit_char(s[i]))
+      return 0;
   }
   return 1;
 }
 
 /* The length of the `YYYY-MM-DDTHH:MM` at the start of `s`: 16, or 0. */
 static size_t time_minutes_len(const char *s) {
-  if (strlen(s) < 16) return 0;
+  if (strlen(s) < 16)
+    return 0;
   if (!digits_n(s, 4) || s[4] != '-' || !digits_n(s + 5, 2) || s[7] != '-' ||
       !digits_n(s + 8, 2) || s[10] != 'T' || !digits_n(s + 11, 2) ||
       s[13] != ':' || !digits_n(s + 14, 2)) {
@@ -223,13 +229,15 @@ static size_t time_minutes_len(const char *s) {
 
 /* Whether `s` is exactly an offset: `Z`, `+HH:MM` or `-HH:MM`. */
 static int is_time_offset(const char *s) {
-  if (strcmp(s, "Z") == 0) return 1;
-  return (s[0] == '+' || s[0] == '-') && strlen(s) == 6 &&
-         digits_n(s + 1, 2) && s[3] == ':' && digits_n(s + 4, 2);
+  if (strcmp(s, "Z") == 0)
+    return 1;
+  return (s[0] == '+' || s[0] == '-') && strlen(s) == 6 && digits_n(s + 1, 2) &&
+         s[3] == ':' && digits_n(s + 4, 2);
 }
 
 int spec_review_is_time(const char *s) {
-  if (s == NULL) return 0;
+  if (s == NULL)
+    return 0;
   size_t n = time_minutes_len(s);
   return n > 0 && is_time_offset(s + n);
 }
@@ -245,10 +253,12 @@ char *spec_review_normalize_time(const char *at,
       q += 3;
       if (q[0] == '.' && is_digit_char(q[1])) {
         q++;
-        while (is_digit_char(*q)) q++;
+        while (is_digit_char(*q))
+          q++;
       }
     }
-    if (is_time_offset(q)) zone = q;
+    if (is_time_offset(q))
+      zone = q;
   }
   char *out = NULL;
   if (zone != NULL) {
@@ -270,14 +280,16 @@ char *spec_review_system_time(void) {
   /* The offset, from the two broken-down times of the same instant: the day
    * apart (at most one), then hours, minutes and seconds. */
   long days = (long)local.tm_yday - (long)utc.tm_yday;
-  if (local.tm_year != utc.tm_year) days = local.tm_year < utc.tm_year ? -1 : 1;
+  if (local.tm_year != utc.tm_year)
+    days = local.tm_year < utc.tm_year ? -1 : 1;
   long seconds = ((days * 24 + (local.tm_hour - utc.tm_hour)) * 60 +
                   (local.tm_min - utc.tm_min)) *
                      60 +
                  (local.tm_sec - utc.tm_sec);
   long minutes = seconds / 60; /* truncated toward zero, as Dart's inMinutes */
   char sign = minutes < 0 ? '-' : '+';
-  if (minutes < 0) minutes = -minutes;
+  if (minutes < 0)
+    minutes = -minutes;
   char stamp[64];
   if (strftime(stamp, sizeof(stamp), "%Y-%m-%dT%H:%M", &local) == 0) {
     stamp[0] = '\0';
@@ -290,7 +302,8 @@ static long long find(const char *s, size_t len, size_t from,
                       const char *needle) {
   size_t nl = strlen(needle);
   for (size_t i = from; i + nl <= len; i++) {
-    if (memcmp(s + i, needle, nl) == 0) return (long long)i;
+    if (memcmp(s + i, needle, nl) == 0)
+      return (long long)i;
   }
   return -1;
 }
@@ -302,10 +315,14 @@ static long long find(const char *s, size_t len, size_t from,
  * Coptic, fullwidth Latin, circled letters, Roman numerals); a code point
  * outside the BMP is a surrogate pair in Dart and never cased there. */
 static int is_cased(unsigned long c) {
-  if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) return 1;
-  if (c < 0x80) return 0;
-  if (c == 0xB5) return 1;
-  if (c >= 0xC0 && c <= 0xFF) return c != 0xD7 && c != 0xF7;
+  if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))
+    return 1;
+  if (c < 0x80)
+    return 0;
+  if (c == 0xB5)
+    return 1;
+  if (c >= 0xC0 && c <= 0xFF)
+    return c != 0xD7 && c != 0xF7;
   if (c >= 0x100 && c <= 0x24F) {
     return !(c == 0x138 || c == 0x18D || c == 0x1AA || c == 0x1AB ||
              c == 0x1BA || c == 0x1BB || c == 0x1BE ||
@@ -318,28 +335,41 @@ static int is_cased(unsigned long c) {
   if (c >= 0x388 && c <= 0x3FF) {
     return !(c == 0x38B || c == 0x38D || c == 0x3A2 || c == 0x3F6);
   }
-  if ((c >= 0x400 && c <= 0x481) || (c >= 0x48A && c <= 0x52F)) return 1;
-  if ((c >= 0x531 && c <= 0x556) || (c >= 0x561 && c <= 0x587)) return 1;
-  if ((c >= 0x10A0 && c <= 0x10C5) || (c >= 0x10D0 && c <= 0x10FA)) return 1;
-  if ((c >= 0x13A0 && c <= 0x13F5) || (c >= 0x13F8 && c <= 0x13FD)) return 1;
-  if (c >= 0x1E00 && c <= 0x1FFC) return 1;
-  if (c >= 0x2160 && c <= 0x217F) return 1;
-  if (c >= 0x24B6 && c <= 0x24E9) return 1;
-  if (c >= 0x2C00 && c <= 0x2CF3) return 1;
-  if ((c >= 0xA640 && c <= 0xA69B) || (c >= 0xA722 && c <= 0xA7FF)) return 1;
-  if ((c >= 0xFF21 && c <= 0xFF3A) || (c >= 0xFF41 && c <= 0xFF5A)) return 1;
+  if ((c >= 0x400 && c <= 0x481) || (c >= 0x48A && c <= 0x52F))
+    return 1;
+  if ((c >= 0x531 && c <= 0x556) || (c >= 0x561 && c <= 0x587))
+    return 1;
+  if ((c >= 0x10A0 && c <= 0x10C5) || (c >= 0x10D0 && c <= 0x10FA))
+    return 1;
+  if ((c >= 0x13A0 && c <= 0x13F5) || (c >= 0x13F8 && c <= 0x13FD))
+    return 1;
+  if (c >= 0x1E00 && c <= 0x1FFC)
+    return 1;
+  if (c >= 0x2160 && c <= 0x217F)
+    return 1;
+  if (c >= 0x24B6 && c <= 0x24E9)
+    return 1;
+  if (c >= 0x2C00 && c <= 0x2CF3)
+    return 1;
+  if ((c >= 0xA640 && c <= 0xA69B) || (c >= 0xA722 && c <= 0xA7FF))
+    return 1;
+  if ((c >= 0xFF21 && c <= 0xFF3A) || (c >= 0xFF41 && c <= 0xFF5A))
+    return 1;
   return 0;
 }
 
 static int is_word_cp(unsigned long c, size_t bytes) {
-  if (c >= '0' && c <= '9') return 1;
-  if (bytes == 4) return 0;
+  if (c >= '0' && c <= '9')
+    return 1;
+  if (bytes == 4)
+    return 0;
   return is_cased(c);
 }
 
 /* Whether the first character of `s` is a word character. */
 static int word_char_first(const char *s, size_t len) {
-  if (len == 0) return 0;
+  if (len == 0)
+    return 0;
   const unsigned char *p = (const unsigned char *)s;
   const unsigned char *q = p;
   unsigned long c = next_cp(&q, p + len);
@@ -348,9 +378,11 @@ static int word_char_first(const char *s, size_t len) {
 
 /* Whether the last character of `s[0, len)` is a word character. */
 static int word_char_last(const char *s, size_t len) {
-  if (len == 0) return 0;
+  if (len == 0)
+    return 0;
   size_t i = len - 1;
-  while (i > 0 && ((unsigned char)s[i] & 0xC0) == 0x80 && len - i < 4) i--;
+  while (i > 0 && ((unsigned char)s[i] & 0xC0) == 0x80 && len - i < 4)
+    i--;
   const unsigned char *p = (const unsigned char *)s + i;
   const unsigned char *q = p;
   unsigned long c = next_cp(&q, (const unsigned char *)s + len);
@@ -413,9 +445,9 @@ typedef struct {
 } IndividualAnswer;
 
 typedef struct {
-  size_t header;          /* value line of the header */
-  size_t region_end;      /* last value line of the region (inclusive) */
-  long long answer_line;  /* value line of `**Answer:**`, or -1 */
+  size_t header;         /* value line of the header */
+  size_t region_end;     /* last value line of the region (inclusive) */
+  long long answer_line; /* value line of `**Answer:**`, or -1 */
   char *id;
   char *topic;
   int starred;
@@ -523,12 +555,14 @@ typedef struct {
 #define LINE(p, k) ((p)->lines.items[(k)])
 
 static void votes_free(SpecMarkVote *v, size_t len) {
-  for (size_t i = 0; i < len; i++) free(v[i].member);
+  for (size_t i = 0; i < len; i++)
+    free(v[i].member);
   free(v);
 }
 
 static SpecMarkVote *votes_copy(const SpecMarkVote *v, size_t len) {
-  if (len == 0) return NULL;
+  if (len == 0)
+    return NULL;
   SpecMarkVote *out = malloc(len * sizeof(SpecMarkVote));
   for (size_t i = 0; i < len; i++) {
     out[i].member = som_strdup(v[i].member);
@@ -546,9 +580,10 @@ static void alternatives_free(SpecConflictAlternative *a, size_t len) {
   free(a);
 }
 
-static SpecConflictAlternative *alternatives_copy(
-    const SpecConflictAlternative *a, size_t len) {
-  if (len == 0) return NULL;
+static SpecConflictAlternative *
+alternatives_copy(const SpecConflictAlternative *a, size_t len) {
+  if (len == 0)
+    return NULL;
   SpecConflictAlternative *out = malloc(len * sizeof(*out));
   for (size_t i = 0; i < len; i++) {
     out[i].letter = som_strdup(a[i].letter);
@@ -632,7 +667,8 @@ static unsigned char *code_lines(const SomStrList *lines) {
       char c = t[0];
       if (c == '`' || c == '~') {
         size_t n = 0;
-        while (t[n] == c) n++;
+        while (t[n] == c)
+          n++;
         if (n >= 3) {
           fence = c;
           fence_len = n;
@@ -642,8 +678,10 @@ static unsigned char *code_lines(const SomStrList *lines) {
     } else {
       code[i] = 1;
       size_t n = 0;
-      while (t[n] == fence) n++;
-      if (n >= fence_len && is_blank(t + n)) fence = 0;
+      while (t[n] == fence)
+        n++;
+      if (n >= fence_len && is_blank(t + n))
+        fence = 0;
     }
   }
   return code;
@@ -654,15 +692,19 @@ static int is_quote_line(const char *line) { return lstrip(line)[0] == '>'; }
 /* The line inside the quote: after `>` and one following space. */
 static const char *inner_of(const char *line) {
   const char *t = lstrip(line);
-  if (*t != '\0') t++;
-  if (*t == ' ') t++;
+  if (*t != '\0')
+    t++;
+  if (*t == ' ')
+    t++;
   return t;
 }
 
 static char *context_of(const Parsed *p, size_t block_start) {
   long long k = (long long)block_start - 1;
-  while (k >= 0 && (is_blank(LINE(p, k)) || is_quote_line(LINE(p, k)))) k--;
-  if (k < 0) return som_strdup("");
+  while (k >= 0 && (is_blank(LINE(p, k)) || is_quote_line(LINE(p, k))))
+    k--;
+  if (k < 0)
+    return som_strdup("");
   long long end = k;
   while (k - 1 >= 0 && !is_blank(LINE(p, k - 1)) &&
          !is_quote_line(LINE(p, k - 1)))
@@ -671,9 +713,11 @@ static char *context_of(const Parsed *p, size_t block_start) {
 }
 
 static int is_comment_number(const char *n) {
-  if (n[0] < '1' || n[0] > '9') return 0;
+  if (n[0] < '1' || n[0] > '9')
+    return 0;
   for (const char *s = n + 1; *s; s++) {
-    if (*s < '0' || *s > '9') return 0;
+    if (*s < '0' || *s > '9')
+      return 0;
   }
   return 1;
 }
@@ -683,9 +727,11 @@ static int is_comment_number(const char *n) {
  * (owned, when non-NULL); 0 for any other line. */
 static size_t individual_answer_label(const char *line, char **inside) {
   const char *open = "**Answer (";
-  if (!starts_with(line, open)) return 0;
+  if (!starts_with(line, open))
+    return 0;
   const char *close = strchr(line + strlen(open), ')');
-  if (close == NULL || strncmp(close, "):**", 4) != 0) return 0;
+  if (close == NULL || strncmp(close, "):**", 4) != 0)
+    return 0;
   if (inside != NULL) {
     *inside = som_strdup_n(line + strlen(open),
                            (size_t)(close - line) - strlen(open));
@@ -697,10 +743,12 @@ static size_t individual_answer_label(const char *line, char **inside) {
  * owned; NULL when `line` is no such line. */
 static char *team_answer_time(const char *line) {
   char *inside = NULL;
-  if (individual_answer_label(line, &inside) == 0) return NULL;
+  if (individual_answer_label(line, &inside) == 0)
+    return NULL;
   char *t = trim_dup(inside);
   free(inside);
-  if (spec_review_is_time(t)) return t;
+  if (spec_review_is_time(t))
+    return t;
   free(t);
   return NULL;
 }
@@ -708,9 +756,11 @@ static char *team_answer_time(const char *line) {
 /* The length of a team answer's label on `line` (`**Answer:**` or
  * `**Answer (<time>):**`); 0 when `line` does not start with one. */
 static size_t team_answer_label_length(const char *line) {
-  if (starts_with(line, ANSWER_LABEL)) return strlen(ANSWER_LABEL);
+  if (starts_with(line, ANSWER_LABEL))
+    return strlen(ANSWER_LABEL);
   char *t = team_answer_time(line);
-  if (t == NULL) return 0;
+  if (t == NULL)
+    return 0;
   free(t);
   return individual_answer_label(line, NULL);
 }
@@ -730,7 +780,8 @@ static void split_trimmed(const char *s, char sep, int skip_empty,
     } else {
       som_strlist_push(out, piece);
     }
-    if (at == NULL) return;
+    if (at == NULL)
+      return;
     from = at + 1;
   }
 }
@@ -739,7 +790,8 @@ static void parse_comment(Parsed *p, size_t bi) {
   const Block *b = &p->blocks[bi];
   const char *raw0 = LINE(p, b->start);
   const char *rest = inner_of(raw0) + strlen(ARROW);
-  if (starts_with(rest, VS16)) rest += strlen(VS16);
+  if (starts_with(rest, VS16))
+    rest += strlen(VS16);
   size_t marker_end = (size_t)(rest - raw0);
   rest = lstrip(rest);
   char *id = NULL;
@@ -772,7 +824,8 @@ static void parse_comment(Parsed *p, size_t bi) {
       size_t inside_len = (size_t)(close - rest - 1);
       const char *comma = NULL;
       for (const char *q = inside; q < close; q++) {
-        if (*q == ',') comma = q;
+        if (*q == ',')
+          comma = q;
       }
       const char *last = comma != NULL ? comma + 1 : inside;
       char *tail = trim_n(last, (size_t)(close - last));
@@ -790,7 +843,8 @@ static void parse_comment(Parsed *p, size_t bi) {
         author = som_strdup_n(inside, inside_len);
       }
       rest = close + 1;
-      if (rest[0] == ':') rest++;
+      if (rest[0] == ':')
+        rest++;
       rest = lstrip(rest);
     }
   } else if (rest[0] == ':') {
@@ -831,13 +885,18 @@ static void parse_comment(Parsed *p, size_t bi) {
 }
 
 static int is_question_id(const char *s) {
-  if (!(s[0] >= 'A' && s[0] <= 'Z')) return 0;
+  if (!(s[0] >= 'A' && s[0] <= 'Z'))
+    return 0;
   size_t i = 1;
-  while ((s[i] >= 'A' && s[i] <= 'Z') || (s[i] >= '0' && s[i] <= '9')) i++;
-  if (s[i] != '-') return 0;
+  while ((s[i] >= 'A' && s[i] <= 'Z') || (s[i] >= '0' && s[i] <= '9'))
+    i++;
+  if (s[i] != '-')
+    return 0;
   i++;
-  if (!(s[i] >= '0' && s[i] <= '9')) return 0;
-  while (s[i] >= '0' && s[i] <= '9') i++;
+  if (!(s[i] >= '0' && s[i] <= '9'))
+    return 0;
+  while (s[i] >= '0' && s[i] <= '9')
+    i++;
   return s[i] == '\0';
 }
 
@@ -856,15 +915,15 @@ typedef struct {
 static int parse_header(const char *inner, Header *out) {
   const char *h = inner + strlen(QOPEN) + 1;
   const char *sep = strstr(h, EM_SEP);
-  if (sep == NULL || sep == h) return 0;
+  if (sep == NULL || sep == h)
+    return 0;
   char *id = som_strdup_n(h, (size_t)(sep - h));
   char *changed_at = NULL;
   char *open = strstr(id, " (");
   if (open != NULL) {
     size_t n = strlen(open);
     /* ` (<time>)` up to the end, the time holding no `)`. */
-    if (n < 3 || open[n - 1] != ')' ||
-        memchr(open + 2, ')', n - 3) != NULL) {
+    if (n < 3 || open[n - 1] != ')' || memchr(open + 2, ')', n - 3) != NULL) {
       free(id);
       return 0;
     }
@@ -898,7 +957,8 @@ static int parse_header(const char *inner, Header *out) {
   out->topic = som_strdup_n(t, (size_t)(close - t));
   out->starred = starred;
   const char *rest = close + 3;
-  if (*rest == ' ') rest++;
+  if (*rest == ' ')
+    rest++;
   out->rest = rest;
   return 1;
 }
@@ -918,7 +978,8 @@ static char *leading_letter(const char *s) {
     }
   }
   const char *t = (const char *)q;
-  if (starts_with(t, "**")) t += 2;
+  if (starts_with(t, "**"))
+    t += 2;
   if (t[0] == '(' && is_letter(t[1]) && t[2] == ')') {
     return som_strdup_n(t + 1, 1);
   }
@@ -958,8 +1019,10 @@ static int says_recommended(const char *s) {
   size_t n = strlen(w), len = strlen(s);
   for (size_t i = 0; i + n <= len; i++) {
     size_t k = 0;
-    while (k < n && tolower((unsigned char)s[i + k]) == w[k]) k++;
-    if (k == n) return 1;
+    while (k < n && tolower((unsigned char)s[i + k]) == w[k])
+      k++;
+    if (k == n)
+      return 1;
   }
   return 0;
 }
@@ -976,18 +1039,18 @@ static void parse_options(const char **in, long long from, long long to,
   char letter = 0;
   char *text = NULL;
   int bold = 0;
-#define CLOSE_OPTION()                                     \
-  do {                                                     \
-    if (letter) {                                          \
-      SpecQuestionOption o;                                \
-      o.letter = som_strdup_n(&letter, 1);                 \
-      o.text = trim_dup(text);                             \
-      o.bold = bold;                                       \
-      PUSH(opts, len, cap, o);                             \
-    }                                                      \
-    free(text);                                            \
-    text = NULL;                                           \
-    letter = 0;                                            \
+#define CLOSE_OPTION()                                                         \
+  do {                                                                         \
+    if (letter) {                                                              \
+      SpecQuestionOption o;                                                    \
+      o.letter = som_strdup_n(&letter, 1);                                     \
+      o.text = trim_dup(text);                                                 \
+      o.bold = bold;                                                           \
+      PUSH(opts, len, cap, o);                                                 \
+    }                                                                          \
+    free(text);                                                                \
+    text = NULL;                                                               \
+    letter = 0;                                                                \
   } while (0)
   for (long long k = from; k <= to; k++) {
     const char *l = in[k];
@@ -1027,7 +1090,8 @@ static void parse_options(const char **in, long long from, long long to,
   qq->options_len = len;
   qq->recommended = NULL;
   for (size_t i = 0; i < len && !qq->recommended; i++) {
-    if (opts[i].bold) qq->recommended = som_strdup(opts[i].letter);
+    if (opts[i].bold)
+      qq->recommended = som_strdup(opts[i].letter);
   }
   for (size_t i = 0; i < len && !qq->recommended; i++) {
     if (says_recommended(opts[i].text)) {
@@ -1037,7 +1101,8 @@ static void parse_options(const char **in, long long from, long long to,
   const char *label = "*Recommendation:*";
   for (long long k = from; k <= to && !qq->recommended; k++) {
     const char *i = strstr(in[k], label);
-    if (i == NULL) continue;
+    if (i == NULL)
+      continue;
     qq->recommended = leading_letter(i + strlen(label));
   }
 }
@@ -1046,13 +1111,16 @@ static void parse_questions(Parsed *p, size_t bi) {
   Block *b = &p->blocks[bi];
   size_t cnt = b->end - b->start + 1;
   const char **in = malloc(cnt * sizeof(char *));
-  for (size_t k = 0; k < cnt; k++) in[k] = inner_of(LINE(p, b->start + k));
+  for (size_t k = 0; k < cnt; k++)
+    in[k] = inner_of(LINE(p, b->start + k));
   b->combined = starts_with(in[0], COMBINED_OPENER);
   Header *hs = NULL;
   size_t hs_len = 0, hs_cap = 0;
   for (size_t k = 0; k < cnt; k++) {
-    if (!starts_with(in[k], QOPEN " ")) continue;
-    if (starts_with(in[k], COMBINED_OPENER)) continue;
+    if (!starts_with(in[k], QOPEN " "))
+      continue;
+    if (starts_with(in[k], COMBINED_OPENER))
+      continue;
     Header h;
     if (!parse_header(in[k], &h)) {
       som_strlist_push(&p->malformed,
@@ -1137,7 +1205,8 @@ static void parse_questions(Parsed *p, size_t bi) {
         }
       }
       size_t last = a_end;
-      while (last > m && is_blank(in[last])) last--;
+      while (last > m && is_blank(in[last]))
+        last--;
       entry.line = b->start + m;
       entry.end = b->start + last;
       char *aj =
@@ -1148,7 +1217,8 @@ static void parse_questions(Parsed *p, size_t bi) {
     }
     som_strlist_free(&answered);
     free(answer_lines);
-    if (answer < 0) qq.answer = som_strdup("");
+    if (answer < 0)
+      qq.answer = som_strdup("");
     qq.header = b->start + k;
     qq.region_end = b->start + region_end;
     qq.answer_line = answer < 0 ? -1 : (long long)b->start + answer;
@@ -1166,9 +1236,11 @@ static void parse_questions(Parsed *p, size_t bi) {
  * NULL for any other line. */
 static const char *conflict_base_line(const char *l) {
   const char *head = "- (base)";
-  if (!starts_with(l, head)) return NULL;
+  if (!starts_with(l, head))
+    return NULL;
   const char *r = l + strlen(head);
-  if (*r == '\0') return r;
+  if (*r == '\0')
+    return r;
   return *r == ' ' ? r + 1 : NULL;
 }
 
@@ -1177,7 +1249,8 @@ static const char *conflict_base_line(const char *l) {
  * one) and its text (borrowed); 0 for any other line. */
 static int conflict_alternative_line(const char *l, char *letter,
                                      char **members, const char **text) {
-  if (!starts_with(l, "- (") || !is_letter(l[3]) || l[4] != ')') return 0;
+  if (!starts_with(l, "- (") || !is_letter(l[3]) || l[4] != ')')
+    return 0;
   *letter = l[3];
   const char *r = l + 5;
   /* ` **<members>:**`: the members hold no `*`, so the label ends at the
@@ -1191,7 +1264,8 @@ static int conflict_alternative_line(const char *l, char *letter,
       return 1;
     }
   }
-  if (*r != '\0' && *r != ' ') return 0;
+  if (*r != '\0' && *r != ' ')
+    return 0;
   *members = som_strdup("");
   *text = *r == '\0' ? r : r + 1;
   return 1;
@@ -1202,17 +1276,23 @@ static int conflict_alternative_line(const char *l, char *letter,
  * that a `:**` ends at the end of the line or before a space. */
 static int conflict_header(const char *h, char **id, char **topic,
                            char **text) {
-  if (!starts_with(h, "**X-")) return 0;
+  if (!starts_with(h, "**X-"))
+    return 0;
   size_t i = 4;
-  if (h[i] < '1' || h[i] > '9') return 0;
-  while (h[i] >= '0' && h[i] <= '9') i++;
-  if (!starts_with(h + i, EM_SEP)) return 0;
+  if (h[i] < '1' || h[i] > '9')
+    return 0;
+  while (h[i] >= '0' && h[i] <= '9')
+    i++;
+  if (!starts_with(h + i, EM_SEP))
+    return 0;
   size_t topic_start = i + strlen(EM_SEP);
   size_t len = strlen(h);
   for (size_t q = topic_start + 1; q + 3 <= len; q++) {
-    if (strncmp(h + q, ":**", 3) != 0) continue;
+    if (strncmp(h + q, ":**", 3) != 0)
+      continue;
     const char *after = h + q + 3;
-    if (*after != '\0' && *after != ' ') continue;
+    if (*after != '\0' && *after != ' ')
+      continue;
     *id = som_strdup_n(h + 2, i - 2);
     *topic = som_strdup_n(h + topic_start, q - topic_start);
     *text = trim_dup(*after == '\0' ? after : after + 1);
@@ -1225,7 +1305,8 @@ static int conflict_header(const char *h, char **id, char **topic,
  * or an alternative. */
 static void close_conflict_entry(Conflict *c, int *open, char letter,
                                  SomStrList *members, SomStrList *lines) {
-  if (!*open) return;
+  if (!*open)
+    return;
   char *joined = som_strlist_join(lines, "\n");
   char *text = trim_dup(joined);
   free(joined);
@@ -1253,9 +1334,11 @@ static void parse_conflict(Parsed *p, size_t bi) {
   const Block *b = &p->blocks[bi];
   size_t cnt = b->end - b->start + 1;
   const char **in = malloc(cnt * sizeof(char *));
-  for (size_t k = 0; k < cnt; k++) in[k] = inner_of(LINE(p, b->start + k));
+  for (size_t k = 0; k < cnt; k++)
+    in[k] = inner_of(LINE(p, b->start + k));
   const char *rest = in[0] + strlen(SCALES);
-  if (starts_with(rest, VS16)) rest += strlen(VS16);
+  if (starts_with(rest, VS16))
+    rest += strlen(VS16);
   Conflict c;
   memset(&c, 0, sizeof(c));
   c.block = bi;
@@ -1343,7 +1426,8 @@ static const char *const K_CLOSERS[5] = {"<<}", "==}", "++}", "--}", "~~}"};
 
 static int contains_opener(const char *s, size_t len) {
   for (int i = 0; i < 5; i++) {
-    if (find(s, len, 0, K_OPENERS[i]) >= 0) return 1;
+    if (find(s, len, 0, K_OPENERS[i]) >= 0)
+      return 1;
   }
   return 0;
 }
@@ -1355,7 +1439,8 @@ static size_t paragraph_end(const char *t, size_t len, size_t from) {
   while (i >= 0) {
     long long next = find(t, len, (size_t)i + 1, "\n");
     size_t le = next < 0 ? len : (size_t)next;
-    if (blank_n(t + i + 1, le - (size_t)i - 1)) return (size_t)i;
+    if (blank_n(t + i + 1, le - (size_t)i - 1))
+      return (size_t)i;
     i = next;
   }
   return len;
@@ -1364,7 +1449,8 @@ static size_t paragraph_end(const char *t, size_t len, size_t from) {
 static size_t line_of(const size_t *line_start, size_t n, size_t offset) {
   size_t lo = 0;
   for (size_t k = 0; k < n; k++) {
-    if (line_start[k] <= offset) lo = k;
+    if (line_start[k] <= offset)
+      lo = k;
   }
   return lo;
 }
@@ -1452,7 +1538,8 @@ static char *read_token(const char *s, size_t len, Mark *m) {
   while (q < end) {
     char c = (char)*q++;
     som_buf_putc(&joined, c);
-    if (c != ',') continue;
+    if (c != ',')
+      continue;
     for (;;) {
       const unsigned char *st = q;
       if (q >= end || !js_is_space(next_cp(&q, end))) {
@@ -1570,8 +1657,10 @@ enum { QUOTE_NONE = 0, QUOTE_OK = 1, QUOTE_UNCLOSED = 2, QUOTE_NO_ARROW = 3 };
  * QUOTE_OK. */
 static int read_quote(const char *s, size_t len, size_t at, Mark *m) {
   size_t a = 0;
-  while (a < len && strchr(" \t\r\n", s[a]) != NULL) a++;
-  if (a + 3 > len || s[a] != '[') return QUOTE_NONE;
+  while (a < len && strchr(" \t\r\n", s[a]) != NULL)
+    a++;
+  if (a + 3 > len || s[a] != '[')
+    return QUOTE_NONE;
   SpecMarkKind kind;
   if (memcmp(s + a + 1, "++", 2) == 0) {
     kind = SPEC_MARK_INSERTION;
@@ -1586,20 +1675,24 @@ static int read_quote(const char *s, size_t len, size_t at, Mark *m) {
   long long j = find(s, len, a + 3, d);
   while (j >= 0) {
     size_t t = (size_t)j + 2;
-    while (t < len && is_blank_char(s[t])) t++;
+    while (t < len && is_blank_char(s[t]))
+      t++;
     const char *outcome = NULL;
     long long close = -1;
     if (t < len && s[t] == ']') {
       close = (long long)t;
     } else if (t < len && s[t] == '|') {
       t++;
-      while (t < len && is_blank_char(s[t])) t++;
+      while (t < len && is_blank_char(s[t]))
+        t++;
       static const char *const words[2] = {"accepted", "rejected"};
       for (int w = 0; w < 2; w++) {
         size_t wl = strlen(words[w]);
-        if (t + wl > len || memcmp(s + t, words[w], wl) != 0) continue;
+        if (t + wl > len || memcmp(s + t, words[w], wl) != 0)
+          continue;
         size_t u = t + wl;
-        while (u < len && is_blank_char(s[u])) u++;
+        while (u < len && is_blank_char(s[u]))
+          u++;
         if (u < len && s[u] == ']') {
           outcome = words[w];
           close = (long long)u;
@@ -1619,7 +1712,8 @@ static int read_quote(const char *s, size_t len, size_t at, Mark *m) {
         new_text = som_strdup("");
       } else {
         long long arrow = find(body, body_len, 0, "~>");
-        if (arrow < 0) return QUOTE_NO_ARROW;
+        if (arrow < 0)
+          return QUOTE_NO_ARROW;
         old_text = trim_n(body, (size_t)arrow);
         new_text = trim_n(body + arrow + 2, body_len - (size_t)arrow - 2);
       }
@@ -1648,7 +1742,8 @@ static void attach_change_comments(Parsed *p) {
     Mark *c = &p->marks[k - 1];
     if (!q->has_quote || q->q_outcome != NULL || !is_change_mark(c->kind))
       continue;
-    if (c->end != q->start || c->kind != q->q_kind) continue;
+    if (c->end != q->start || c->kind != q->q_kind)
+      continue;
     if (strcmp(mark_replacement(c, 0), q->q_old) != 0 ||
         strcmp(mark_replacement(c, 1), q->q_new) != 0)
       continue;
@@ -1664,14 +1759,16 @@ static void scan_segment(Parsed *p, const char *seg, size_t len, size_t base,
     char c = seg[i];
     if (c == '`') {
       size_t n = 0;
-      while (i + n < len && seg[i + n] == '`') n++;
+      while (i + n < len && seg[i + n] == '`')
+        n++;
       /* Find the next run of exactly n backticks. */
       size_t j = i + n;
       long long close_at = -1;
       while (j < len) {
         if (seg[j] == '`') {
           size_t m = 0;
-          while (j + m < len && seg[j + m] == '`') m++;
+          while (j + m < len && seg[j + m] == '`')
+            m++;
           if (m == n) {
             close_at = (long long)j;
             break;
@@ -1738,76 +1835,75 @@ static void scan_segment(Parsed *p, const char *seg, size_t len, size_t base,
     size_t end = (size_t)close + 3;
     size_t before = p->marks_len;
     switch (oi) {
-      case 0: {
-        add_mark(p, base + i, base + end, line, SPEC_MARK_COMMENT,
-                 som_strdup(""), NULL, trim_n(inner, inner_len));
-        int q = read_quote(inner, inner_len, base + i + 3,
-                           &p->marks[p->marks_len - 1]);
-        if (q == QUOTE_UNCLOSED) {
-          som_strlist_push(&p->malformed,
-                           fmt("line %zu: the quote of a change comment is "
-                               "not closed; it is read as a plain comment "
-                               "(SOM \xC2\xA7"
-                               "11.9.3)",
-                               line));
-        } else if (q == QUOTE_NO_ARROW) {
-          som_strlist_push(&p->malformed,
-                           fmt("line %zu: the quote of a change comment has "
-                               "no \"~>\"; it is read as a plain comment "
-                               "(SOM \xC2\xA7"
-                               "11.9.3)",
-                               line));
-        }
-        break;
+    case 0: {
+      add_mark(p, base + i, base + end, line, SPEC_MARK_COMMENT, som_strdup(""),
+               NULL, trim_n(inner, inner_len));
+      int q = read_quote(inner, inner_len, base + i + 3,
+                         &p->marks[p->marks_len - 1]);
+      if (q == QUOTE_UNCLOSED) {
+        som_strlist_push(&p->malformed,
+                         fmt("line %zu: the quote of a change comment is "
+                             "not closed; it is read as a plain comment "
+                             "(SOM \xC2\xA7"
+                             "11.9.3)",
+                             line));
+      } else if (q == QUOTE_NO_ARROW) {
+        som_strlist_push(&p->malformed,
+                         fmt("line %zu: the quote of a change comment has "
+                             "no \"~>\"; it is read as a plain comment "
+                             "(SOM \xC2\xA7"
+                             "11.9.3)",
+                             line));
       }
-      case 1: {
-        char *comment = NULL;
-        if (end + 3 <= len && memcmp(seg + end, "{>>", 3) == 0) {
-          long long c2 = find(seg, len, end + 3, "<<}");
-          if (c2 >= 0 && (size_t)c2 <= paragraph_end(seg, len, end)) {
-            const char *ci = seg + end + 3;
-            size_t ci_len = (size_t)c2 - end - 3;
-            if (!contains_opener(ci, ci_len)) {
-              comment = trim_n(ci, ci_len);
-              end = (size_t)c2 + 3;
-            }
+      break;
+    }
+    case 1: {
+      char *comment = NULL;
+      if (end + 3 <= len && memcmp(seg + end, "{>>", 3) == 0) {
+        long long c2 = find(seg, len, end + 3, "<<}");
+        if (c2 >= 0 && (size_t)c2 <= paragraph_end(seg, len, end)) {
+          const char *ci = seg + end + 3;
+          size_t ci_len = (size_t)c2 - end - 3;
+          if (!contains_opener(ci, ci_len)) {
+            comment = trim_n(ci, ci_len);
+            end = (size_t)c2 + 3;
           }
         }
-        add_mark(p, base + i, base + end, line, SPEC_MARK_HIGHLIGHT,
-                 trim_n(inner, inner_len), NULL, comment);
-        break;
       }
-      case 2:
-        add_mark(p, base + i, base + end, line, SPEC_MARK_INSERTION,
-                 trim_n(inner, inner_len), NULL, NULL);
-        set_edges(&p->marks[p->marks_len - 1], inner, inner_len, 0);
-        break;
-      case 3:
-        add_mark(p, base + i, base + end, line, SPEC_MARK_DELETION,
-                 trim_n(inner, inner_len), NULL, NULL);
-        set_edges(&p->marks[p->marks_len - 1], inner, inner_len, 0);
-        break;
-      default: {
-        long long arrow = find(inner, inner_len, 0, "~>");
-        if (arrow < 0) {
-          som_strlist_push(&p->malformed,
-                           fmt("line %zu: a substitution has no \"~>\" "
-                               "(SOM \xC2\xA7"
-                               "11.9.3)",
-                               line));
-          add_issue(p, line, "noArrow");
-          i = end;
-          continue;
-        }
-        add_mark(p, base + i, base + end, line, SPEC_MARK_SUBSTITUTION,
-                 trim_n(inner, (size_t)arrow),
-                 trim_n(inner + arrow + 2, inner_len - (size_t)arrow - 2),
-                 NULL);
-        set_edges(&p->marks[p->marks_len - 1], inner, (size_t)arrow, 0);
-        set_edges(&p->marks[p->marks_len - 1], inner + arrow + 2,
-                  inner_len - (size_t)arrow - 2, 1);
-        break;
+      add_mark(p, base + i, base + end, line, SPEC_MARK_HIGHLIGHT,
+               trim_n(inner, inner_len), NULL, comment);
+      break;
+    }
+    case 2:
+      add_mark(p, base + i, base + end, line, SPEC_MARK_INSERTION,
+               trim_n(inner, inner_len), NULL, NULL);
+      set_edges(&p->marks[p->marks_len - 1], inner, inner_len, 0);
+      break;
+    case 3:
+      add_mark(p, base + i, base + end, line, SPEC_MARK_DELETION,
+               trim_n(inner, inner_len), NULL, NULL);
+      set_edges(&p->marks[p->marks_len - 1], inner, inner_len, 0);
+      break;
+    default: {
+      long long arrow = find(inner, inner_len, 0, "~>");
+      if (arrow < 0) {
+        som_strlist_push(&p->malformed,
+                         fmt("line %zu: a substitution has no \"~>\" "
+                             "(SOM \xC2\xA7"
+                             "11.9.3)",
+                             line));
+        add_issue(p, line, "noArrow");
+        i = end;
+        continue;
       }
+      add_mark(p, base + i, base + end, line, SPEC_MARK_SUBSTITUTION,
+               trim_n(inner, (size_t)arrow),
+               trim_n(inner + arrow + 2, inner_len - (size_t)arrow - 2), NULL);
+      set_edges(&p->marks[p->marks_len - 1], inner, (size_t)arrow, 0);
+      set_edges(&p->marks[p->marks_len - 1], inner + arrow + 2,
+                inner_len - (size_t)arrow - 2, 1);
+      break;
+    }
     }
     if (p->marks_len > before && end + 1 < len && seg[end] == '{' &&
         seg[end + 1] == '@') {
@@ -1834,7 +1930,8 @@ static void parse_marks(Parsed *p) {
     }
     /* A run of non-code lines is scanned as one segment. */
     size_t seg_start_line = k;
-    while (k < n && !p->code[k]) k++;
+    while (k < n && !p->code[k])
+      k++;
     size_t seg_start = line_start[seg_start_line];
     size_t seg_end = line_start[k - 1] + strlen(LINE(p, k - 1));
     scan_segment(p, value + seg_start, seg_end - seg_start, seg_start,
@@ -1858,7 +1955,8 @@ static void parse(const char *value, Parsed *p) {
       continue;
     }
     size_t s = i;
-    while (i + 1 < n && !p->code[i + 1] && is_quote_line(LINE(p, i + 1))) i++;
+    while (i + 1 < n && !p->code[i + 1] && is_quote_line(LINE(p, i + 1)))
+      i++;
     size_t e = i;
     const char *first = inner_of(LINE(p, s));
     if (starts_with(first, ARROW)) {
@@ -1932,7 +2030,8 @@ void spec_review_annotation_list_init(SpecReviewAnnotationList *l) {
 }
 
 void spec_review_annotation_list_free(SpecReviewAnnotationList *l) {
-  for (size_t i = 0; i < l->len; i++) spec_review_annotation_free(&l->items[i]);
+  for (size_t i = 0; i < l->len; i++)
+    spec_review_annotation_free(&l->items[i]);
   free(l->items);
   spec_review_annotation_list_init(l);
 }
@@ -1940,7 +2039,8 @@ void spec_review_annotation_list_free(SpecReviewAnnotationList *l) {
 static char *dup_or_null(const char *s) { return s ? som_strdup(s) : NULL; }
 
 static void put_key(SomBuf *b, int *first, const char *key) {
-  if (!*first) som_buf_putc(b, ',');
+  if (!*first)
+    som_buf_putc(b, ',');
   *first = 0;
   char *k = som_json_encode_str(key);
   som_buf_puts(b, k);
@@ -1978,7 +2078,8 @@ char *spec_review_annotation_answer_letter(const SpecReviewAnnotation *a) {
 }
 
 char *spec_review_annotation_decision_letter(const SpecReviewAnnotation *a) {
-  if (a->kind != SPEC_REVIEW_ANNOTATION_CONFLICT) return NULL;
+  if (a->kind != SPEC_REVIEW_ANNOTATION_CONFLICT)
+    return NULL;
   return decision_letter_of(a->answer ? a->answer : "");
 }
 
@@ -1987,7 +2088,8 @@ static void put_str_list(SomBuf *b, int *first, const char *key,
   put_key(b, first, key);
   som_buf_putc(b, '[');
   for (size_t i = 0; i < l->len; i++) {
-    if (i) som_buf_putc(b, ',');
+    if (i)
+      som_buf_putc(b, ',');
     char *e = som_json_encode_str(l->items[i]);
     som_buf_puts(b, e);
     free(e);
@@ -2000,7 +2102,8 @@ static void put_votes(SomBuf *b, int *first, const char *key,
   put_key(b, first, key);
   som_buf_putc(b, '[');
   for (size_t i = 0; i < len; i++) {
-    if (i) som_buf_putc(b, ',');
+    if (i)
+      som_buf_putc(b, ',');
     int f = 1;
     som_buf_putc(b, '{');
     put_str(b, &f, "member", v[i].member);
@@ -2033,109 +2136,111 @@ static char *annotation_json(const SpecReviewAnnotation *a, int team) {
   put_str(&b, &first, "field", a->field);
   put_int(&b, &first, "line", (long long)a->line);
   switch (a->kind) {
-    case SPEC_REVIEW_ANNOTATION_COMMENT:
-      put_str(&b, &first, "id", a->id);
-      put_str(&b, &first, "qualifiedId", a->qualified_id);
-      put_str(&b, &first, "author", a->author);
-      put_str(&b, &first, "text", a->text);
-      put_str(&b, &first, "context", a->context);
-      if (a->changed_at != NULL) {
-        put_str(&b, &first, "changedAt", a->changed_at);
-      }
-      break;
-    case SPEC_REVIEW_ANNOTATION_QUESTION:
-      put_str(&b, &first, "id", a->id);
-      put_str(&b, &first, "topic", a->topic);
-      put_bool(&b, &first, "starred", a->starred);
-      put_bool(&b, &first, "combined", a->combined);
-      put_str(&b, &first, "text", a->text);
-      put_str(&b, &first, "answer", a->answer);
-      put_bool(&b, &first, "open", spec_review_annotation_is_open(a));
-      if (team) {
-        put_bool(&b, &first, "unresolved",
-                 spec_review_annotation_is_unresolved(a));
-      }
-      put_key(&b, &first, "options");
+  case SPEC_REVIEW_ANNOTATION_COMMENT:
+    put_str(&b, &first, "id", a->id);
+    put_str(&b, &first, "qualifiedId", a->qualified_id);
+    put_str(&b, &first, "author", a->author);
+    put_str(&b, &first, "text", a->text);
+    put_str(&b, &first, "context", a->context);
+    if (a->changed_at != NULL) {
+      put_str(&b, &first, "changedAt", a->changed_at);
+    }
+    break;
+  case SPEC_REVIEW_ANNOTATION_QUESTION:
+    put_str(&b, &first, "id", a->id);
+    put_str(&b, &first, "topic", a->topic);
+    put_bool(&b, &first, "starred", a->starred);
+    put_bool(&b, &first, "combined", a->combined);
+    put_str(&b, &first, "text", a->text);
+    put_str(&b, &first, "answer", a->answer);
+    put_bool(&b, &first, "open", spec_review_annotation_is_open(a));
+    if (team) {
+      put_bool(&b, &first, "unresolved",
+               spec_review_annotation_is_unresolved(a));
+    }
+    put_key(&b, &first, "options");
+    som_buf_putc(&b, '[');
+    for (size_t i = 0; i < a->options_len; i++) {
+      if (i)
+        som_buf_putc(&b, ',');
+      char *o = spec_question_option_to_json(&a->options[i]);
+      som_buf_puts(&b, o);
+      free(o);
+    }
+    som_buf_putc(&b, ']');
+    put_str(&b, &first, "recommended", a->recommended);
+    {
+      char *al = spec_review_annotation_answer_letter(a);
+      put_str(&b, &first, "answerLetter", al);
+      free(al);
+    }
+    if (team) {
+      put_key(&b, &first, "answers");
       som_buf_putc(&b, '[');
-      for (size_t i = 0; i < a->options_len; i++) {
-        if (i) som_buf_putc(&b, ',');
-        char *o = spec_question_option_to_json(&a->options[i]);
-        som_buf_puts(&b, o);
-        free(o);
-      }
-      som_buf_putc(&b, ']');
-      put_str(&b, &first, "recommended", a->recommended);
-      {
-        char *al = spec_review_annotation_answer_letter(a);
-        put_str(&b, &first, "answerLetter", al);
-        free(al);
-      }
-      if (team) {
-        put_key(&b, &first, "answers");
-        som_buf_putc(&b, '[');
-        for (size_t i = 0; i < a->answers_len; i++) {
-          if (i) som_buf_putc(&b, ',');
-          int f = 1;
-          som_buf_putc(&b, '{');
-          put_str_list(&b, &f, "members", &a->answers[i].members);
-          put_str(&b, &f, "answer", a->answers[i].answer);
-          char *al = leading_letter(a->answers[i].answer);
-          put_str(&b, &f, "answerLetter", al);
-          free(al);
-          if (a->answers[i].changed_at != NULL) {
-            put_str(&b, &f, "changedAt", a->answers[i].changed_at);
-          }
-          som_buf_putc(&b, '}');
-        }
-        som_buf_putc(&b, ']');
-      }
-      if (a->changed_at != NULL) {
-        put_str(&b, &first, "changedAt", a->changed_at);
-      }
-      if (a->answer_changed_at != NULL) {
-        put_str(&b, &first, "answerChangedAt", a->answer_changed_at);
-      }
-      break;
-    case SPEC_REVIEW_ANNOTATION_CONFLICT: {
-      put_str(&b, &first, "id", a->id);
-      put_str(&b, &first, "qualifiedId", a->qualified_id);
-      put_str(&b, &first, "topic", a->topic);
-      put_str(&b, &first, "text", a->text);
-      put_str(&b, &first, "base", a->base ? a->base : "");
-      put_key(&b, &first, "alternatives");
-      som_buf_putc(&b, '[');
-      for (size_t i = 0; i < a->alternatives_len; i++) {
-        if (i) som_buf_putc(&b, ',');
+      for (size_t i = 0; i < a->answers_len; i++) {
+        if (i)
+          som_buf_putc(&b, ',');
         int f = 1;
         som_buf_putc(&b, '{');
-        put_str(&b, &f, "letter", a->alternatives[i].letter);
-        put_str_list(&b, &f, "members", &a->alternatives[i].members);
-        put_str(&b, &f, "text", a->alternatives[i].text);
+        put_str_list(&b, &f, "members", &a->answers[i].members);
+        put_str(&b, &f, "answer", a->answers[i].answer);
+        char *al = leading_letter(a->answers[i].answer);
+        put_str(&b, &f, "answerLetter", al);
+        free(al);
+        if (a->answers[i].changed_at != NULL) {
+          put_str(&b, &f, "changedAt", a->answers[i].changed_at);
+        }
         som_buf_putc(&b, '}');
       }
       som_buf_putc(&b, ']');
-      put_str(&b, &first, "decision", a->answer);
-      char *dl = spec_review_annotation_decision_letter(a);
-      put_str(&b, &first, "decisionLetter", dl);
-      free(dl);
-      put_bool(&b, &first, "open", spec_review_annotation_is_open(a));
-      put_bool(&b, &first, "unresolved",
-               spec_review_annotation_is_unresolved(a));
-      break;
     }
-    case SPEC_REVIEW_ANNOTATION_MARK:
-      put_str(&b, &first, "markKind", spec_mark_kind_name(a->mark_kind));
-      put_str(&b, &first, "text", a->text);
-      put_str(&b, &first, "newText", a->new_text);
-      put_str(&b, &first, "comment", a->comment);
-      if (a->changed_at != NULL) {
-        put_str(&b, &first, "changedAt", a->changed_at);
-      }
-      if (team) {
-        put_str_list(&b, &first, "authors", &a->authors);
-        put_votes(&b, &first, "votes", a->votes, a->votes_len);
-      }
-      break;
+    if (a->changed_at != NULL) {
+      put_str(&b, &first, "changedAt", a->changed_at);
+    }
+    if (a->answer_changed_at != NULL) {
+      put_str(&b, &first, "answerChangedAt", a->answer_changed_at);
+    }
+    break;
+  case SPEC_REVIEW_ANNOTATION_CONFLICT: {
+    put_str(&b, &first, "id", a->id);
+    put_str(&b, &first, "qualifiedId", a->qualified_id);
+    put_str(&b, &first, "topic", a->topic);
+    put_str(&b, &first, "text", a->text);
+    put_str(&b, &first, "base", a->base ? a->base : "");
+    put_key(&b, &first, "alternatives");
+    som_buf_putc(&b, '[');
+    for (size_t i = 0; i < a->alternatives_len; i++) {
+      if (i)
+        som_buf_putc(&b, ',');
+      int f = 1;
+      som_buf_putc(&b, '{');
+      put_str(&b, &f, "letter", a->alternatives[i].letter);
+      put_str_list(&b, &f, "members", &a->alternatives[i].members);
+      put_str(&b, &f, "text", a->alternatives[i].text);
+      som_buf_putc(&b, '}');
+    }
+    som_buf_putc(&b, ']');
+    put_str(&b, &first, "decision", a->answer);
+    char *dl = spec_review_annotation_decision_letter(a);
+    put_str(&b, &first, "decisionLetter", dl);
+    free(dl);
+    put_bool(&b, &first, "open", spec_review_annotation_is_open(a));
+    put_bool(&b, &first, "unresolved", spec_review_annotation_is_unresolved(a));
+    break;
+  }
+  case SPEC_REVIEW_ANNOTATION_MARK:
+    put_str(&b, &first, "markKind", spec_mark_kind_name(a->mark_kind));
+    put_str(&b, &first, "text", a->text);
+    put_str(&b, &first, "newText", a->new_text);
+    put_str(&b, &first, "comment", a->comment);
+    if (a->changed_at != NULL) {
+      put_str(&b, &first, "changedAt", a->changed_at);
+    }
+    if (team) {
+      put_str_list(&b, &first, "authors", &a->authors);
+      put_votes(&b, &first, "votes", a->votes, a->votes_len);
+    }
+    break;
   }
   som_buf_putc(&b, '}');
   return som_buf_take(&b);
@@ -2169,8 +2274,8 @@ static char *counts_json(const SpecReviewAnnotationCounts *c, int team) {
   return som_buf_take(&b);
 }
 
-char *spec_review_annotation_counts_to_json(
-    const SpecReviewAnnotationCounts *c) {
+char *
+spec_review_annotation_counts_to_json(const SpecReviewAnnotationCounts *c) {
   return counts_json(c, 0);
 }
 
@@ -2189,9 +2294,12 @@ typedef struct {
 static int cmp_ordered(const void *x, const void *y) {
   const Ordered *a = (const Ordered *)x;
   const Ordered *b = (const Ordered *)y;
-  if (a->line != b->line) return a->line < b->line ? -1 : 1;
-  if (a->rank != b->rank) return a->rank < b->rank ? -1 : 1;
-  if (a->seq != b->seq) return a->seq < b->seq ? -1 : 1;
+  if (a->line != b->line)
+    return a->line < b->line ? -1 : 1;
+  if (a->rank != b->rank)
+    return a->rank < b->rank ? -1 : 1;
+  if (a->seq != b->seq)
+    return a->seq < b->seq ? -1 : 1;
   return 0;
 }
 
@@ -2211,7 +2319,8 @@ static SpecReviewAnnotation blank_annotation(SpecReviewAnnotationKind kind,
 /* The annotations of one value, in order: by line, blocks before marks, marks
  * in scan order; appended to `out`. */
 static void annotations_of(const Parsed *p, const char *path, const char *field,
-                           const char *qualifier, SpecReviewAnnotationList *out) {
+                           const char *qualifier,
+                           SpecReviewAnnotationList *out) {
   Ordered *o = NULL;
   size_t len = 0, cap = 0, seq = 0;
   for (size_t bi = 0; bi < p->blocks_len; bi++) {
@@ -2236,7 +2345,8 @@ static void annotations_of(const Parsed *p, const char *path, const char *field,
       PUSH(o, len, cap, e);
     } else if (b->kind == SPEC_REVIEW_ANNOTATION_CONFLICT) {
       const Conflict *c = &p->conflicts[b->conflict];
-      if (c->id == NULL) continue;
+      if (c->id == NULL)
+        continue;
       Ordered e;
       e.line = b->start;
       e.rank = 0;
@@ -2316,8 +2426,10 @@ static void annotations_of(const Parsed *p, const char *path, const char *field,
     e.a.changed_at = dup_or_null(m->changed_at);
     PUSH(o, len, cap, e);
   }
-  if (len > 1) qsort(o, len, sizeof(Ordered), cmp_ordered);
-  for (size_t i = 0; i < len; i++) PUSH(out->items, out->len, out->cap, o[i].a);
+  if (len > 1)
+    qsort(o, len, sizeof(Ordered), cmp_ordered);
+  for (size_t i = 0; i < len; i++)
+    PUSH(out->items, out->len, out->cap, o[i].a);
   free(o);
 }
 
@@ -2341,11 +2453,13 @@ static size_t paragraph_bounds(const SomStrList *lines,
     while (k + 1 < lines->len &&
            !(is_blank(lines->items[k + 1]) && !code[k + 1]))
       k++;
-    if (starts != NULL) PUSH(outs, slen, scap, s);
+    if (starts != NULL)
+      PUSH(outs, slen, scap, s);
     PUSH(out, len, cap, k);
     k++;
   }
-  if (starts != NULL) *starts = outs;
+  if (starts != NULL)
+    *starts = outs;
   *ends = out;
   return len;
 }
@@ -2359,18 +2473,22 @@ static size_t paragraph_ends(const SomStrList *lines, const unsigned char *code,
  * on each side. Owned. */
 static char *insert_after_line(const char *value, long long end,
                                const SomStrList *block) {
-  if (value[0] == '\0') return som_strlist_join(block, "\n");
+  if (value[0] == '\0')
+    return som_strlist_join(block, "\n");
   SomStrList lines;
   split_lines(value, &lines);
   SomStrList out;
   som_strlist_init(&out);
-  for (long long k = 0; k <= end; k++) som_strlist_push_copy(&out, lines.items[k]);
-  if (end + 1 > 0) som_strlist_push_copy(&out, "");
+  for (long long k = 0; k <= end; k++)
+    som_strlist_push_copy(&out, lines.items[k]);
+  if (end + 1 > 0)
+    som_strlist_push_copy(&out, "");
   for (size_t k = 0; k < block->len; k++)
     som_strlist_push_copy(&out, block->items[k]);
   size_t rest = (size_t)(end + 1);
   if (rest < lines.len) {
-    if (!is_blank(lines.items[rest])) som_strlist_push_copy(&out, "");
+    if (!is_blank(lines.items[rest]))
+      som_strlist_push_copy(&out, "");
     for (size_t k = rest; k < lines.len; k++)
       som_strlist_push_copy(&out, lines.items[k]);
   }
@@ -2386,8 +2504,10 @@ static char *join_without(const SomStrList *lines, size_t from, size_t to) {
   som_buf_init(&b);
   int first = 1;
   for (size_t k = 0; k < lines->len; k++) {
-    if (k >= from && k <= to) continue;
-    if (!first) som_buf_putc(&b, '\n');
+    if (k >= from && k <= to)
+      continue;
+    if (!first)
+      som_buf_putc(&b, '\n');
     first = 0;
     som_buf_puts(&b, lines->items[k]);
   }
@@ -2429,7 +2549,8 @@ static void replace_range(SomStrList *lines, size_t from, size_t to,
                           const SomStrList *with) {
   SomStrList out;
   som_strlist_init(&out);
-  for (size_t k = 0; k < from; k++) som_strlist_push_copy(&out, lines->items[k]);
+  for (size_t k = 0; k < from; k++)
+    som_strlist_push_copy(&out, lines->items[k]);
   for (size_t k = 0; k < with->len; k++)
     som_strlist_push_copy(&out, with->items[k]);
   for (size_t k = to + 1; k < lines->len; k++)
@@ -2442,7 +2563,8 @@ static void replace_range(SomStrList *lines, size_t from, size_t to,
  * alone, or NULL when there is neither (SOM §11.9.10). Owned. */
 static char *author_and_time(const char *author, const char *changed_at) {
   const char *a = author != NULL && author[0] != '\0' ? author : NULL;
-  if (a == NULL) return dup_or_null(changed_at);
+  if (a == NULL)
+    return dup_or_null(changed_at);
   return changed_at == NULL ? som_strdup(a) : fmt("%s, %s", a, changed_at);
 }
 
@@ -2486,7 +2608,8 @@ char *spec_review_format_attribution_token(const SomStrList *authors,
     som_strlist_push(&parts,
                      fmt("%c%s", votes[i].accept ? '+' : '-', votes[i].member));
   }
-  if (changed_at != NULL) som_strlist_push_copy(&parts, changed_at);
+  if (changed_at != NULL)
+    som_strlist_push_copy(&parts, changed_at);
   char *out;
   if (parts.len == 0) {
     out = som_strdup("");
@@ -2528,8 +2651,8 @@ void spec_format_question_block(const SpecQuestionDraft *q,
       som_strlist_push(out, fmt("> *Recommendation:* %s", q->recommendation));
     }
     if (has_asm) {
-      som_strlist_push(out, fmt("> *Working assumption until answered:* %s",
-                                q->assumption));
+      som_strlist_push(
+          out, fmt("> *Working assumption until answered:* %s", q->assumption));
     }
   }
   som_strlist_push_copy(out, ">");
@@ -2572,10 +2695,12 @@ static char *replace_mark(const char *value, const Mark *m,
   int pre = 0, post = 0;
   if (rlen == 0) {
     size_t tb = blen;
-    while (tb > 0 && is_sp(value[tb - 1])) tb--;
+    while (tb > 0 && is_sp(value[tb - 1]))
+      tb--;
     int line_start = tb == 0 || value[tb - 1] == '\n';
     size_t as = 0;
-    while (is_sp(after[as])) as++;
+    while (is_sp(after[as]))
+      as++;
     int line_end = after[as] == '\0' || after[as] == '\n';
     if (line_start && line_end) {
       /* The mark was the whole line: the line goes, and with it one of the
@@ -2593,17 +2718,21 @@ static char *replace_mark(const char *value, const Mark *m,
         after++;
       }
       if (after[0] == '\0') {
-        while (blen > 0 && value[blen - 1] == '\n') blen--;
+        while (blen > 0 && value[blen - 1] == '\n')
+          blen--;
       }
     } else if (blen > 0 && is_sp(value[blen - 1])) {
       if (is_sp(after[0])) {
-        while (is_sp(after[0])) after++;
+        while (is_sp(after[0]))
+          after++;
       } else if (after[0] == '\0' || after[0] == '\n' ||
                  strchr(CLOSING_PUNCTUATION, after[0]) != NULL) {
-        while (blen > 0 && is_sp(value[blen - 1])) blen--;
+        while (blen > 0 && is_sp(value[blen - 1]))
+          blen--;
       }
     } else if ((blen == 0 || value[blen - 1] == '\n') && is_sp(after[0])) {
-      while (is_sp(after[0])) after++;
+      while (is_sp(after[0]))
+        after++;
     }
   } else {
     size_t alen = strlen(after);
@@ -2612,38 +2741,41 @@ static char *replace_mark(const char *value, const Mark *m,
      * the text the decision keeps, is kept after punctuation and before a
      * word or an opening bracket. */
     int lead = 0, trail = 0;
-    if (decision >= 0) kept_edges(m, decision, &lead, &trail);
+    if (decision >= 0)
+      kept_edges(m, decision, &lead, &trail);
     pre = (word_char_last(value, blen) && word_char_first(replacement, rlen)) ||
           (lead && blen > 0 &&
            strchr(CLOSING_PUNCTUATION, value[blen - 1]) != NULL);
-    post = alen > 0 &&
-           ((word_char_last(replacement, rlen) &&
-             word_char_first(after, alen)) ||
-            (trail && (word_char_first(after, alen) || after[0] == '(' ||
-                       after[0] == '[')));
+    post =
+        alen > 0 &&
+        ((word_char_last(replacement, rlen) && word_char_first(after, alen)) ||
+         (trail && (word_char_first(after, alen) || after[0] == '(' ||
+                    after[0] == '[')));
   }
   SomBuf b;
   som_buf_init(&b);
   som_buf_putn(&b, value, blen);
-  if (pre) som_buf_putc(&b, ' ');
+  if (pre)
+    som_buf_putc(&b, ' ');
   som_buf_puts(&b, replacement);
-  if (post) som_buf_putc(&b, ' ');
+  if (post)
+    som_buf_putc(&b, ' ');
   som_buf_puts(&b, after);
   return som_buf_take(&b);
 }
 
 static const char *mark_replacement(const Mark *m, int accept) {
   switch (m->kind) {
-    case SPEC_MARK_INSERTION:
-      return accept ? m->text : "";
-    case SPEC_MARK_DELETION:
-      return accept ? "" : m->text;
-    case SPEC_MARK_SUBSTITUTION:
-      return accept ? m->new_text : m->text;
-    case SPEC_MARK_HIGHLIGHT:
-      return m->text;
-    case SPEC_MARK_COMMENT:
-      return "";
+  case SPEC_MARK_INSERTION:
+    return accept ? m->text : "";
+  case SPEC_MARK_DELETION:
+    return accept ? "" : m->text;
+  case SPEC_MARK_SUBSTITUTION:
+    return accept ? m->new_text : m->text;
+  case SPEC_MARK_HIGHLIGHT:
+    return m->text;
+  case SPEC_MARK_COMMENT:
+    return "";
   }
   return "";
 }
@@ -2654,8 +2786,7 @@ char *spec_apply_inline_marks_text(const char *value, int accept) {
   parse(value, &p);
   for (size_t k = p.marks_len; k-- > 0;) {
     const Mark *m = &p.marks[k];
-    char *next = replace_mark(v, m, mark_replacement(m, accept),
-                              accept != 0);
+    char *next = replace_mark(v, m, mark_replacement(m, accept), accept != 0);
     free(v);
     v = next;
   }
@@ -2696,7 +2827,8 @@ char *spec_decide_all_marks_text(const char *value, int accept) {
   parse(value, &p);
   char *v = som_strdup(value);
   for (size_t k = p.marks_len; k-- > 0;) {
-    if (p.marks[k].has_quote) continue;
+    if (p.marks[k].has_quote)
+      continue;
     char *next = decide_mark(v, &p, k, accept);
     free(v);
     v = next;
@@ -2718,9 +2850,11 @@ static char *check_inline_comment(const char *text,
   }
   int bad = contains_opener(t, len) || find(t, len, 0, "<<}") >= 0;
   for (size_t i = 0; !bad && i < len; i++) {
-    if (t[i] != '\n') continue;
+    if (t[i] != '\n')
+      continue;
     size_t j = i + 1;
-    while (j < len && (t[j] == ' ' || t[j] == '\t' || t[j] == '\r')) j++;
+    while (j < len && (t[j] == ' ' || t[j] == '\t' || t[j] == '\r'))
+      j++;
     bad = j < len && t[j] == '\n';
   }
   if (bad) {
@@ -2739,7 +2873,8 @@ static int is_anchor_space(char c) {
 static size_t non_space_count(const char *s, size_t len) {
   size_t n = 0;
   for (size_t i = 0; i < len; i++) {
-    if (!is_anchor_space(s[i])) n++;
+    if (!is_anchor_space(s[i]))
+      n++;
   }
   return n;
 }
@@ -2749,7 +2884,8 @@ static size_t non_space_count(const char *s, size_t len) {
  * count to k (deletions and substitutions count their text, insertions
  * nothing); the end of `r` when it is never reached. */
 static size_t anchor_place(const char *r, const Parsed *rm, size_t k) {
-  if (k == 0) return 0;
+  if (k == 0)
+    return 0;
   size_t len = strlen(r);
   size_t n = 0, i = 0, mi = 0;
   while (i < len) {
@@ -2759,12 +2895,15 @@ static size_t anchor_place(const char *r, const Parsed *rm, size_t k) {
                ? 0
                : non_space_count(m->text, strlen(m->text));
       i = m->end;
-      if (n >= k) return i;
+      if (n >= k)
+        return i;
       continue;
     }
-    if (!is_anchor_space(r[i])) n++;
+    if (!is_anchor_space(r[i]))
+      n++;
     i++;
-    if (n >= k) return i;
+    if (n >= k)
+      return i;
   }
   return len;
 }
@@ -2781,11 +2920,13 @@ static char *stamp_marks(const char *before, const char *after,
   unsigned char *used = calloc(bp.marks_len ? bp.marks_len : 1, 1);
   size_t old_len = 0;
   for (size_t k = 0; k < bp.marks_len; k++) {
-    if (is_change_mark(bp.marks[k].kind)) old[old_len++] = k;
+    if (is_change_mark(bp.marks[k].kind))
+      old[old_len++] = k;
   }
   SomStrList who;
   som_strlist_init(&who);
-  if (author != NULL) som_strlist_push_copy(&who, author);
+  if (author != NULL)
+    som_strlist_push_copy(&who, author);
   char *fresh = spec_review_format_attribution_token(&who, NULL, 0, time);
   som_strlist_free(&who);
   Parsed ap;
@@ -2795,7 +2936,8 @@ static char *stamp_marks(const char *before, const char *after,
   size_t from = 0;
   for (size_t k = 0; k < ap.marks_len; k++) {
     const Mark *m = &ap.marks[k];
-    if (!is_change_mark(m->kind) || m->end > m->body_end) continue;
+    if (!is_change_mark(m->kind) || m->end > m->body_end)
+      continue;
     const char *token = fresh;
     size_t token_len = strlen(fresh);
     for (size_t i = 0; i < old_len; i++) {
@@ -2810,7 +2952,8 @@ static char *stamp_marks(const char *before, const char *after,
       token_len = o->end - o->body_end;
       break;
     }
-    if (token_len == 0) continue;
+    if (token_len == 0)
+      continue;
     som_buf_putn(&b, after + from, m->body_end - from);
     som_buf_putn(&b, token, token_len);
     from = m->body_end;
@@ -2835,7 +2978,8 @@ static SpecMarkedChange mark_keeping_change_comments(const char *current,
     Parsed p;
     parse(current, &p);
     for (size_t k = p.marks_len; k-- > 0;) {
-      if (p.marks[k].has_quote) continue;
+      if (p.marks[k].has_quote)
+        continue;
       char *next = replace_mark(original, &p.marks[k],
                                 mark_replacement(&p.marks[k], 0), 0);
       free(original);
@@ -2847,14 +2991,16 @@ static SpecMarkedChange mark_keeping_change_comments(const char *current,
   Parsed op;
   parse(original, &op);
   size_t kept = 0;
-  for (size_t k = 0; k < op.marks_len; k++) kept += op.marks[k].has_quote;
+  for (size_t k = 0; k < op.marks_len; k++)
+    kept += op.marks[k].has_quote;
   char **markups = calloc(kept ? kept : 1, sizeof(char *));
   size_t *anchors = calloc(kept ? kept : 1, sizeof(size_t));
   int *spaces = calloc(kept ? kept : 1, sizeof(int));
   size_t counted = 0, from = 0, a = 0;
   for (size_t k = 0; k < op.marks_len; k++) {
     const Mark *m = &op.marks[k];
-    if (!m->has_quote) continue;
+    if (!m->has_quote)
+      continue;
     counted += non_space_count(original + from, m->start - from);
     from = m->end;
     markups[a] = som_strdup_n(original + m->start, m->end - m->start);
@@ -2865,7 +3011,8 @@ static SpecMarkedChange mark_keeping_change_comments(const char *current,
   /* 3. Removed, compared. */
   char *base = som_strdup(original);
   for (size_t k = op.marks_len; k-- > 0;) {
-    if (!op.marks[k].has_quote) continue;
+    if (!op.marks[k].has_quote)
+      continue;
     char *next = replace_mark(base, &op.marks[k], "", -1);
     free(base);
     base = next;
@@ -2887,7 +3034,8 @@ static SpecMarkedChange mark_keeping_change_comments(const char *current,
       SomBuf b;
       som_buf_init(&b);
       som_buf_putn(&b, out, at[j]);
-      if (spaces[j]) som_buf_putc(&b, ' ');
+      if (spaces[j])
+        som_buf_putc(&b, ' ');
       som_buf_puts(&b, markups[j]);
       som_buf_puts(&b, out + at[j]);
       free(out);
@@ -2897,7 +3045,8 @@ static SpecMarkedChange mark_keeping_change_comments(const char *current,
     free(result.text);
     result.text = out;
   }
-  for (size_t j = 0; j < kept; j++) free(markups[j]);
+  for (size_t j = 0; j < kept; j++)
+    free(markups[j]);
   free(markups);
   free(anchors);
   free(spaces);
@@ -2983,7 +3132,8 @@ static void values_of(const SpecDocument *doc, Values *out) {
   memset(out, 0, sizeof(*out));
   SomStrList paths;
   spec_document_content_paths(doc, &paths);
-  if (paths.len > 1) qsort(paths.items, paths.len, sizeof(char *), cmp_str);
+  if (paths.len > 1)
+    qsort(paths.items, paths.len, sizeof(char *), cmp_str);
   for (size_t i = 0; i < paths.len; i++) {
     const char *t = spec_document_content(doc, paths.items[i]);
     Value v = {som_strdup(paths.items[i]), NULL, som_strdup(t ? t : "")};
@@ -2991,11 +3141,13 @@ static void values_of(const SpecDocument *doc, Values *out) {
   }
   som_strlist_free(&paths);
   spec_document_form_paths(doc, &paths);
-  if (paths.len > 1) qsort(paths.items, paths.len, sizeof(char *), cmp_str);
+  if (paths.len > 1)
+    qsort(paths.items, paths.len, sizeof(char *), cmp_str);
   for (size_t i = 0; i < paths.len; i++) {
     SomStrList fields;
     spec_document_form_field_names(doc, paths.items[i], &fields);
-    if (fields.len > 1) qsort(fields.items, fields.len, sizeof(char *), cmp_str);
+    if (fields.len > 1)
+      qsort(fields.items, fields.len, sizeof(char *), cmp_str);
     for (size_t f = 0; f < fields.len; f++) {
       const char *t =
           spec_document_form_field(doc, paths.items[i], fields.items[f]);
@@ -3011,12 +3163,14 @@ static void values_of(const SpecDocument *doc, Values *out) {
   spec_document_headline_paths(doc, &paths);
   for (size_t i = 0; i < paths.len; i++) {
     const char *t = spec_document_headline(doc, paths.items[i]);
-    if (t == NULL || strchr(t, '{') == NULL) continue;
+    if (t == NULL || strchr(t, '{') == NULL)
+      continue;
     Parsed p;
     parse(t, &p);
     size_t marks = p.marks_len;
     parsed_free(&p);
-    if (marks == 0) continue;
+    if (marks == 0)
+      continue;
     Value v = {som_strdup(paths.items[i]), som_strdup(SPEC_HEADLINE_FIELD),
                som_strdup(t)};
     PUSH(out->items, out->len, out->cap, v);
@@ -3081,10 +3235,12 @@ SpecReviewAnnotations spec_review_annotations_make_with_clock(
  * not a time. */
 static char *review_time(const SpecReviewAnnotations *r, const char *at,
                          SpecReviewAnnotationError *err) {
-  if (at != NULL) return spec_review_normalize_time(at, err);
+  if (at != NULL)
+    return spec_review_normalize_time(at, err);
   if (r->clock != NULL) {
     char *t = r->clock(r->clock_context);
-    if (t != NULL) return t;
+    if (t != NULL)
+      return t;
   }
   return spec_review_system_time();
 }
@@ -3112,23 +3268,25 @@ spec_review_annotations_counts(const SpecReviewAnnotations *r) {
   spec_review_annotations_list(r, &l);
   for (size_t i = 0; i < l.len; i++) {
     switch (l.items[i].kind) {
-      case SPEC_REVIEW_ANNOTATION_QUESTION:
-        c.questions++;
-        if (spec_review_annotation_is_open(&l.items[i])) c.open_questions++;
-        if (spec_review_annotation_is_unresolved(&l.items[i])) {
-          c.unresolved_questions++;
-        }
-        break;
-      case SPEC_REVIEW_ANNOTATION_CONFLICT:
-        c.conflicts++;
-        if (spec_review_annotation_is_open(&l.items[i])) c.open_conflicts++;
-        break;
-      case SPEC_REVIEW_ANNOTATION_COMMENT:
-        c.comments++;
-        break;
-      case SPEC_REVIEW_ANNOTATION_MARK:
-        c.marks++;
-        break;
+    case SPEC_REVIEW_ANNOTATION_QUESTION:
+      c.questions++;
+      if (spec_review_annotation_is_open(&l.items[i]))
+        c.open_questions++;
+      if (spec_review_annotation_is_unresolved(&l.items[i])) {
+        c.unresolved_questions++;
+      }
+      break;
+    case SPEC_REVIEW_ANNOTATION_CONFLICT:
+      c.conflicts++;
+      if (spec_review_annotation_is_open(&l.items[i]))
+        c.open_conflicts++;
+      break;
+    case SPEC_REVIEW_ANNOTATION_COMMENT:
+      c.comments++;
+      break;
+    case SPEC_REVIEW_ANNOTATION_MARK:
+      c.marks++;
+      break;
     }
   }
   c.answered_questions = c.questions - c.open_questions;
@@ -3144,7 +3302,8 @@ static long long highest_comment_number(const SpecReviewAnnotations *r) {
     const SpecReviewAnnotation *a = &l.items[i];
     if (a->kind == SPEC_REVIEW_ANNOTATION_COMMENT && a->id != NULL) {
       long long n = strtoll(a->id + 2, NULL, 10);
-      if (n > high) high = n;
+      if (n > high)
+        high = n;
     }
   }
   spec_review_annotation_list_free(&l);
@@ -3173,7 +3332,8 @@ void spec_review_annotations_assign_comment_ids(const SpecReviewAnnotations *r,
     split_lines(vals.items[i].text, &lines);
     for (size_t ci = 0; ci < p.comments_len; ci++) {
       const Comment *c = &p.comments[ci];
-      if (c->id != NULL) continue;
+      if (c->id != NULL)
+        continue;
       any = 1;
       char *id = fmt("C-%lld", next++);
       size_t line = p.blocks[c->block].start;
@@ -3218,7 +3378,7 @@ static int paragraph_last_line(const char *value, long long after_paragraph,
   int ok = 1;
   if (value[0] == '\0' || (unsigned long long)after_paragraph >= n) {
     set_error(err, "the value has %zu paragraph(s); there is no paragraph %lld",
-          value[0] == '\0' ? (size_t)0 : n, after_paragraph);
+              value[0] == '\0' ? (size_t)0 : n, after_paragraph);
     ok = 0;
   } else {
     *out = (long long)ends[after_paragraph];
@@ -3250,7 +3410,8 @@ void spec_paragraph_list_init(SpecParagraphList *l) {
 }
 
 void spec_paragraph_list_free(SpecParagraphList *l) {
-  for (size_t i = 0; i < l->len; i++) free(l->items[i].text);
+  for (size_t i = 0; i < l->len; i++)
+    free(l->items[i].text);
   free(l->items);
   spec_paragraph_list_init(l);
 }
@@ -3283,7 +3444,8 @@ int spec_review_annotations_paragraphs(const SpecReviewAnnotations *r,
     SomBuf t;
     som_buf_init(&t);
     for (size_t k = starts[i]; k <= ends[i]; k++) {
-      if (k > starts[i]) som_buf_putc(&t, '\n');
+      if (k > starts[i])
+        som_buf_putc(&t, '\n');
       som_buf_puts(&t, LINE(&p, k));
     }
     para.text = som_buf_take(&t);
@@ -3302,16 +3464,13 @@ int spec_review_annotations_paragraphs(const SpecReviewAnnotations *r,
   return 1;
 }
 
-char *spec_review_annotations_insert_comment(const SpecReviewAnnotations *r,
-                                             const char *path,
-                                             const char *field,
-                                             long long after_paragraph,
-                                             const char *text,
-                                             const char *author,
-                                             const char *id, const char *at,
-                                             SpecReviewAnnotationError *err) {
+char *spec_review_annotations_insert_comment(
+    const SpecReviewAnnotations *r, const char *path, const char *field,
+    long long after_paragraph, const char *text, const char *author,
+    const char *id, const char *at, SpecReviewAnnotationError *err) {
   char *time = review_time(r, at, err);
-  if (time == NULL) return NULL;
+  if (time == NULL)
+    return NULL;
   char *cid = id != NULL ? som_strdup(id)
                          : spec_review_annotations_next_comment_id(r, 0);
   if (!refuse_block_in(field, err)) {
@@ -3339,14 +3498,14 @@ char *spec_review_annotations_insert_comment(const SpecReviewAnnotations *r,
 }
 
 int spec_review_annotations_insert_question(const SpecReviewAnnotations *r,
-                                            const char *path,
-                                            const char *field,
+                                            const char *path, const char *field,
                                             long long after_paragraph,
                                             const SpecQuestionDraft *question,
                                             const char *at,
                                             SpecReviewAnnotationError *err) {
   char *time = review_time(r, at, err);
-  if (time == NULL) return 0;
+  if (time == NULL)
+    return 0;
   if (!refuse_block_in(field, err)) {
     free(time);
     return 0;
@@ -3424,7 +3583,8 @@ static int find_question(const SpecReviewAnnotations *r, const char *id,
     parse(vals.items[i].text, &p);
     for (size_t bi = 0; bi < p.blocks_len; bi++) {
       const Block *b = &p.blocks[bi];
-      if (b->kind != SPEC_REVIEW_ANNOTATION_QUESTION) continue;
+      if (b->kind != SPEC_REVIEW_ANNOTATION_QUESTION)
+        continue;
       for (size_t qi = 0; qi < b->q_len; qi++) {
         if (strcmp(p.questions[b->q_first + qi].id, id) == 0) {
           take_value(&vals, i, &out->value);
@@ -3448,7 +3608,8 @@ int spec_review_annotations_insert_question_after_comment(
     const SpecQuestionDraft *question, const char *at,
     SpecReviewAnnotationError *err) {
   char *time = review_time(r, at, err);
-  if (time == NULL) return 0;
+  if (time == NULL)
+    return 0;
   Found f;
   if (!find_comment(r, comment_id, &f, err)) {
     free(time);
@@ -3473,7 +3634,8 @@ int spec_review_annotations_insert_question_after_comment(
  * not; an answer that starts with no letter is. */
 static int is_commented_answer(const char *answer, const Question *q) {
   char *letter = leading_letter(answer);
-  if (letter == NULL) return 1;
+  if (letter == NULL)
+    return 1;
   const char *t = trim_left(answer);
   size_t tl = strlen(t);
   int bold = starts_with(t, "**(") && tl >= 7 && strncmp(t + 4, ")**", 3) == 0;
@@ -3503,7 +3665,8 @@ static void push_individual_answer_lines(SomStrList *out,
   split_lines(answer, &a);
   SomStrList who;
   som_strlist_copy(&who, members);
-  if (changed_at != NULL) som_strlist_push_copy(&who, changed_at);
+  if (changed_at != NULL)
+    som_strlist_push_copy(&who, changed_at);
   char *names = som_strlist_join(&who, ", ");
   som_strlist_free(&who);
   char *head = fmt("> **Answer (%s):** %s", names, a.items[0]);
@@ -3564,11 +3727,10 @@ static char *set_individual_answer(const char *value, const Question *q,
     AnswerEntry *join = NULL;
     if (!is_commented_answer(text, q)) {
       for (size_t i = 0; i < kept_len && join == NULL; i++) {
-        int same_time =
-            kept[i].changed_at == NULL
-                ? changed_at == NULL
-                : changed_at != NULL &&
-                      strcmp(kept[i].changed_at, changed_at) == 0;
+        int same_time = kept[i].changed_at == NULL
+                            ? changed_at == NULL
+                            : changed_at != NULL &&
+                                  strcmp(kept[i].changed_at, changed_at) == 0;
         if (strcmp(kept[i].answer, text) == 0 && same_time &&
             !is_commented_answer(kept[i].answer, q)) {
           join = &kept[i];
@@ -3623,7 +3785,8 @@ static char *set_individual_answer(const char *value, const Question *q,
       som_strlist_push_copy(&with, ">");
     } else {
       size_t last = q->region_end;
-      while (last > q->header && is_blank(inner_of(lines.items[last]))) last--;
+      while (last > q->header && is_blank(inner_of(lines.items[last])))
+        last--;
       at = last + 1;
       som_strlist_push_copy(&with, ">");
       for (size_t k = 0; k < run.len; k++)
@@ -3632,7 +3795,8 @@ static char *set_individual_answer(const char *value, const Question *q,
     /* Insert at `at`: replace the empty range [at, at - 1]. */
     SomStrList out;
     som_strlist_init(&out);
-    for (size_t k = 0; k < at; k++) som_strlist_push_copy(&out, lines.items[k]);
+    for (size_t k = 0; k < at; k++)
+      som_strlist_push_copy(&out, lines.items[k]);
     for (size_t k = 0; k < with.len; k++)
       som_strlist_push_copy(&out, with.items[k]);
     for (size_t k = at; k < lines.len; k++)
@@ -3648,12 +3812,9 @@ static char *set_individual_answer(const char *value, const Question *q,
   return joined;
 }
 
-int spec_review_annotations_set_member_answer(const SpecReviewAnnotations *r,
-                                              const char *question_id,
-                                              const char *author,
-                                              const char *answer,
-                                              const char *at,
-                                              SpecReviewAnnotationError *err) {
+int spec_review_annotations_set_member_answer(
+    const SpecReviewAnnotations *r, const char *question_id, const char *author,
+    const char *answer, const char *at, SpecReviewAnnotationError *err) {
   if (!spec_review_is_member_id(author)) {
     set_error(err,
               "\"%s\" is not a member id (lowercase letters, digits and _)",
@@ -3661,7 +3822,8 @@ int spec_review_annotations_set_member_answer(const SpecReviewAnnotations *r,
     return 0;
   }
   Found f;
-  if (!find_question(r, question_id, &f, err)) return 0;
+  if (!find_question(r, question_id, &f, err))
+    return 0;
   char *time = NULL;
   if (!is_blank(answer)) {
     time = review_time(r, at, err);
@@ -3684,7 +3846,8 @@ int spec_review_annotations_set_answer(const SpecReviewAnnotations *r,
                                        const char *answer, const char *at,
                                        SpecReviewAnnotationError *err) {
   Found f;
-  if (!find_question(r, question_id, &f, err)) return 0;
+  if (!find_question(r, question_id, &f, err))
+    return 0;
   char *time = NULL;
   if (answer[0] != '\0') {
     time = review_time(r, at, err);
@@ -3703,14 +3866,14 @@ int spec_review_annotations_set_answer(const SpecReviewAnnotations *r,
   if (answer[0] == '\0') {
     som_strlist_push_copy(&written, "> " ANSWER_LABEL);
   } else {
-    som_strlist_push(&written,
-                     fmt("> **Answer (%s):** %s", time, a.items[0]));
+    som_strlist_push(&written, fmt("> **Answer (%s):** %s", time, a.items[0]));
     push_quoted(&written, &a, 1);
   }
   free(time);
   /* The answer runs to the region's last non-empty line. */
   size_t last = q->region_end;
-  while (last > q->header && is_blank(inner_of(lines.items[last]))) last--;
+  while (last > q->header && is_blank(inner_of(lines.items[last])))
+    last--;
   if (q->answer_line >= 0) {
     size_t from = (size_t)q->answer_line;
     size_t to = last < from ? from : last;
@@ -3724,8 +3887,10 @@ int spec_review_annotations_set_answer(const SpecReviewAnnotations *r,
     /* Insert after `last`: replace the empty range [last+1, last]. */
     SomStrList out;
     som_strlist_init(&out);
-    for (size_t k = 0; k <= last; k++) som_strlist_push_copy(&out, lines.items[k]);
-    for (size_t k = 0; k < with.len; k++) som_strlist_push_copy(&out, with.items[k]);
+    for (size_t k = 0; k <= last; k++)
+      som_strlist_push_copy(&out, lines.items[k]);
+    for (size_t k = 0; k < with.len; k++)
+      som_strlist_push_copy(&out, with.items[k]);
     for (size_t k = last + 1; k < lines.len; k++)
       som_strlist_push_copy(&out, lines.items[k]);
     som_strlist_free(&lines);
@@ -3747,7 +3912,8 @@ int spec_review_annotations_edit_comment(const SpecReviewAnnotations *r,
                                          const char *text, const char *at,
                                          SpecReviewAnnotationError *err) {
   char *time = review_time(r, at, err);
-  if (time == NULL) return 0;
+  if (time == NULL)
+    return 0;
   Found f;
   if (!find_comment(r, comment_id, &f, err)) {
     free(time);
@@ -3789,7 +3955,8 @@ int spec_review_annotations_resolve(const SpecReviewAnnotations *r,
   const char *bare = space != NULL ? space + 1 : id;
   Found f;
   if (starts_with(bare, "C-")) {
-    if (!find_comment(r, bare, &f, err)) return 0;
+    if (!find_comment(r, bare, &f, err))
+      return 0;
     const Block *b = &f.parsed.blocks[f.block];
     char *updated = remove_lines(f.value.text, b->start, b->end);
     set_value(r->doc, f.value.path, f.value.field, updated);
@@ -3797,7 +3964,8 @@ int spec_review_annotations_resolve(const SpecReviewAnnotations *r,
     found_free(&f);
     return 1;
   }
-  if (!find_question(r, bare, &f, err)) return 0;
+  if (!find_question(r, bare, &f, err))
+    return 0;
   const Block *b = &f.parsed.blocks[f.block];
   const Question *q = &f.parsed.questions[f.index];
   char *updated;
@@ -3809,7 +3977,8 @@ int spec_review_annotations_resolve(const SpecReviewAnnotations *r,
     SomStrList kept;
     som_strlist_init(&kept);
     for (size_t k = 0; k < lines.len; k++) {
-      if (k >= q->header && k <= q->region_end) continue;
+      if (k >= q->header && k <= q->region_end)
+        continue;
       som_strlist_push_copy(&kept, lines.items[k]);
     }
     /* A last question leaves the separator `>` lines of the one before it. */
@@ -3837,7 +4006,7 @@ int spec_review_annotations_apply_mark(const SpecReviewAnnotations *r,
   parse(value, &p);
   if (index < 0 || (unsigned long long)index >= p.marks_len) {
     set_error(err, "no inline mark %lld at %s%s%s", index, path,
-          field == NULL ? "" : " / ", field == NULL ? "" : field);
+              field == NULL ? "" : " / ", field == NULL ? "" : field);
     parsed_free(&p);
     free(value);
     return 0;
@@ -3914,10 +4083,12 @@ void spec_review_annotations_validate(const SpecReviewAnnotations *r,
       const Block *b = &p.blocks[bi];
       if (b->kind == SPEC_REVIEW_ANNOTATION_CONFLICT) {
         const char *cid = p.conflicts[b->conflict].id;
-        if (cid != NULL) som_strlist_push_copy(&ids, cid);
+        if (cid != NULL)
+          som_strlist_push_copy(&ids, cid);
         continue;
       }
-      if (b->kind != SPEC_REVIEW_ANNOTATION_QUESTION) continue;
+      if (b->kind != SPEC_REVIEW_ANNOTATION_QUESTION)
+        continue;
       for (size_t qi = 0; qi < b->q_len; qi++)
         som_strlist_push_copy(&ids, p.questions[b->q_first + qi].id);
     }
@@ -3952,18 +4123,19 @@ void spec_review_annotations_validate(const SpecReviewAnnotations *r,
 
 const char *spec_mark_decision_name(SpecMarkDecision d) {
   switch (d) {
-    case SPEC_MARK_DECISION_ACCEPT:
-      return "accept";
-    case SPEC_MARK_DECISION_REJECT:
-      return "reject";
-    case SPEC_MARK_DECISION_LEAVE:
-      return "leave";
+  case SPEC_MARK_DECISION_ACCEPT:
+    return "accept";
+  case SPEC_MARK_DECISION_REJECT:
+    return "reject";
+  case SPEC_MARK_DECISION_LEAVE:
+    return "leave";
   }
   return "";
 }
 
 int spec_mark_decision_parse(const char *name, SpecMarkDecision *out) {
-  if (name == NULL) return 0;
+  if (name == NULL)
+    return 0;
   if (strcmp(name, "accept") == 0) {
     *out = SPEC_MARK_DECISION_ACCEPT;
   } else if (strcmp(name, "reject") == 0) {
@@ -4025,9 +4197,12 @@ static char *mark_entry_json(const SpecMarkEntry *e, int team) {
     put_str(&b, &qfirst, "outcome", q->outcome);
     som_buf_putc(&b, '}');
   }
-  if (e->comment_id != NULL) put_str(&b, &first, "commentId", e->comment_id);
-  if (e->change_id != NULL) put_str(&b, &first, "changeId", e->change_id);
-  if (e->changed_at != NULL) put_str(&b, &first, "changedAt", e->changed_at);
+  if (e->comment_id != NULL)
+    put_str(&b, &first, "commentId", e->comment_id);
+  if (e->change_id != NULL)
+    put_str(&b, &first, "changeId", e->change_id);
+  if (e->changed_at != NULL)
+    put_str(&b, &first, "changedAt", e->changed_at);
   if (team) {
     put_str_list(&b, &first, "authors", &e->authors);
     put_votes(&b, &first, "votes", e->votes, e->votes_len);
@@ -4051,7 +4226,8 @@ void spec_mark_entry_list_init(SpecMarkEntryList *l) {
 }
 
 void spec_mark_entry_list_free(SpecMarkEntryList *l) {
-  for (size_t i = 0; i < l->len; i++) spec_mark_entry_free(&l->items[i]);
+  for (size_t i = 0; i < l->len; i++)
+    spec_mark_entry_free(&l->items[i]);
   free(l->items);
   spec_mark_entry_list_init(l);
 }
@@ -4092,7 +4268,8 @@ static char *mark_report_json(const SpecMarkReport *r, int team) {
   som_buf_puts(&b, "{\"applied\":[");
   for (size_t i = 0; i < r->applied_len; i++) {
     const SpecMarkOutcome *o = &r->applied[i];
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     int first = 1;
     som_buf_putc(&b, '{');
     put_str(&b, &first, "id", o->id);
@@ -4108,7 +4285,8 @@ static char *mark_report_json(const SpecMarkReport *r, int team) {
   som_buf_puts(&b, "],\"malformed\":[");
   for (size_t i = 0; i < r->malformed_len; i++) {
     const SpecMarkIssue *m = &r->malformed[i];
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     int first = 1;
     som_buf_putc(&b, '{');
     put_str(&b, &first, "path", m->path);
@@ -4122,7 +4300,8 @@ static char *mark_report_json(const SpecMarkReport *r, int team) {
     som_buf_puts(&b, ",\"conflicts\":[");
     for (size_t i = 0; i < r->conflicts_len; i++) {
       const SpecConflictOutcome *c = &r->conflicts[i];
-      if (i > 0) som_buf_putc(&b, ',');
+      if (i > 0)
+        som_buf_putc(&b, ',');
       int first = 1;
       som_buf_putc(&b, '{');
       put_str(&b, &first, "id", c->id);
@@ -4168,7 +4347,8 @@ char *spec_review_annotations_revision(const SpecReviewAnnotations *r) {
 }
 
 static int path_under(const char *path, const char *under) {
-  if (under == NULL) return 1;
+  if (under == NULL)
+    return 1;
   size_t n = strlen(under);
   return strcmp(path, under) == 0 ||
          (strncmp(path, under, n) == 0 && path[n] == '/');
@@ -4214,7 +4394,8 @@ void spec_review_annotations_list_marks(const SpecReviewAnnotations *r,
     for (size_t mi = 0; mi < p.marks_len; mi++) {
       const Mark *m = &p.marks[mi];
       ++n;
-      if (!path_under(v->path, path)) continue;
+      if (!path_under(v->path, path))
+        continue;
       size_t from, to;
       paragraph_of(&p, m->line, &from, &to);
       SpecMarkEntry e;
@@ -4267,7 +4448,8 @@ typedef struct {
 static int decide(const Decider *d, const char *id, const Mark *m,
                   SpecMarkDecision *out) {
   if (d->items == NULL) {
-    if (d->skip_quoted && m->has_quote) return 0;
+    if (d->skip_quoted && m->has_quote)
+      return 0;
     *out = d->all;
     return 1;
   }
@@ -4314,14 +4496,15 @@ static void apply_marks(const SpecReviewAnnotations *r, const Decider *d,
     for (size_t k = 0; k < p.marks_len; k++) {
       char *id = fmt("M-%zu", first_id + k);
       SpecMarkDecision dec;
-      decided[k] = decide(d, id, &p.marks[k], &dec) &&
-                           dec != SPEC_MARK_DECISION_LEAVE
-                       ? (int)dec
-                       : -1;
+      decided[k] =
+          decide(d, id, &p.marks[k], &dec) && dec != SPEC_MARK_DECISION_LEAVE
+              ? (int)dec
+              : -1;
       free(id);
     }
     for (size_t k = p.marks_len; k-- > 0;) {
-      if (decided[k] < 0) continue;
+      if (decided[k] < 0)
+        continue;
       SpecMarkDecision dec = (SpecMarkDecision)decided[k];
       char *id = fmt("M-%zu", first_id + k);
       const Mark *m = &p.marks[k];
@@ -4354,7 +4537,8 @@ static void apply_marks(const SpecReviewAnnotations *r, const Decider *d,
       out->applied[a] = out->applied[b - 1];
       out->applied[b - 1] = t;
     }
-    if (strcmp(text, v->text) != 0) set_value(r->doc, v->path, v->field, text);
+    if (strcmp(text, v->text) != 0)
+      set_value(r->doc, v->path, v->field, text);
     free(text);
     parsed_free(&p);
   }
@@ -4441,7 +4625,8 @@ static int find_mark(const SpecReviewAnnotations *r, const char *mark_id,
       char *id = fmt("M-%zu", ++n);
       int hit = strcmp(id, mark_id) == 0;
       free(id);
-      if (!hit) continue;
+      if (!hit)
+        continue;
       take_value(&vals, i, value);
       *parsed = p;
       *index = k;
@@ -4455,15 +4640,13 @@ static int find_mark(const SpecReviewAnnotations *r, const char *mark_id,
   return 0;
 }
 
-char *spec_review_annotations_comment_change(const SpecReviewAnnotations *r,
-                                             const char *mark_id,
-                                             const char *text,
-                                             const char *author,
-                                             const char *revision,
-                                             const char *at,
-                                             SpecReviewAnnotationError *err) {
+char *spec_review_annotations_comment_change(
+    const SpecReviewAnnotations *r, const char *mark_id, const char *text,
+    const char *author, const char *revision, const char *at,
+    SpecReviewAnnotationError *err) {
   char *time = review_time(r, at, err);
-  if (time == NULL) return NULL;
+  if (time == NULL)
+    return NULL;
   Value v;
   Parsed p;
   size_t k;
@@ -4485,7 +4668,8 @@ char *spec_review_annotations_comment_change(const SpecReviewAnnotations *r,
     goto done;
   }
   comment = check_inline_comment(text, err);
-  if (comment == NULL) goto done;
+  if (comment == NULL)
+    goto done;
   if (author != NULL && !spec_review_is_member_id(author)) {
     set_error(err, "\"%s\" is not a member id", author);
     goto done;
@@ -4519,7 +4703,8 @@ char *spec_review_annotations_comment_change(const SpecReviewAnnotations *r,
   {
     SomStrList who;
     som_strlist_init(&who);
-    if (author != NULL) som_strlist_push_copy(&who, author);
+    if (author != NULL)
+      som_strlist_push_copy(&who, author);
     char *token = spec_review_format_attribution_token(&who, NULL, 0, time);
     som_buf_puts(&b, token);
     free(token);
@@ -4541,14 +4726,12 @@ done:
   return result;
 }
 
-int spec_review_annotations_edit_mark_comment(const SpecReviewAnnotations *r,
-                                              const char *mark_id,
-                                              const char *text,
-                                              const char *revision,
-                                              const char *at,
-                                              SpecReviewAnnotationError *err) {
+int spec_review_annotations_edit_mark_comment(
+    const SpecReviewAnnotations *r, const char *mark_id, const char *text,
+    const char *revision, const char *at, SpecReviewAnnotationError *err) {
   char *time = review_time(r, at, err);
-  if (time == NULL) return 0;
+  if (time == NULL)
+    return 0;
   Value v;
   Parsed p;
   size_t k;
@@ -4568,7 +4751,8 @@ int spec_review_annotations_edit_mark_comment(const SpecReviewAnnotations *r,
       if (m->has_quote) {
         /* The quote as written, from its `[` to its `]`. */
         size_t open = m->start + 3;
-        while (open < m->q_end && is_anchor_space(v.text[open])) open++;
+        while (open < m->q_end && is_anchor_space(v.text[open]))
+          open++;
         som_buf_putn(&b, v.text + open, m->q_end - open);
         som_buf_putc(&b, ' ');
       }
@@ -4584,8 +4768,8 @@ int spec_review_annotations_edit_mark_comment(const SpecReviewAnnotations *r,
       som_buf_puts(&b, " <<}");
       /* The token keeps its authors and votes and records the time (SOM
        * §11.9.10). */
-      char *token = spec_review_format_attribution_token(
-          &m->authors, m->votes, m->votes_len, time);
+      char *token = spec_review_format_attribution_token(&m->authors, m->votes,
+                                                         m->votes_len, time);
       som_buf_puts(&b, token);
       free(token);
       som_buf_puts(&b, v.text + m->end);
@@ -4636,7 +4820,8 @@ static const char *chosen_text(const Conflict *c) {
 /* Whether a paragraph starting at `start` opens an annotation block. */
 static int opens_block(const Parsed *p, size_t start) {
   for (size_t i = 0; i < p->blocks_len; i++) {
-    if (p->blocks[i].start == start) return 1;
+    if (p->blocks[i].start == start)
+      return 1;
   }
   return 0;
 }
@@ -4697,9 +4882,11 @@ static char *replace_text_run(const char *value, size_t block_start,
   size_t *starts = NULL, *ends = NULL;
   size_t n = paragraph_bounds(&p.lines, p.code, &starts, &ends);
   size_t before = 0;
-  while (before < n && ends[before] < block_start) before++;
+  while (before < n && ends[before] < block_start)
+    before++;
   size_t k = before;
-  while (k > 0 && !opens_block(&p, starts[k - 1])) k--;
+  while (k > 0 && !opens_block(&p, starts[k - 1]))
+    k--;
   char *out = k == before
                   ? insert_before_block(value, block_start, text)
                   : replace_lines(value, starts[k], ends[before - 1], text);
@@ -4731,12 +4918,14 @@ static int split_path_field(const char *s, char **a, char **b) {
 /* Whether `s` reads as a document path: no whitespace, no comma, and a `/`
  * with text on both sides. */
 static int looks_like_path(const char *s) {
-  if (strchr(s, ',') != NULL || s[0] == '\0') return 0;
+  if (strchr(s, ',') != NULL || s[0] == '\0')
+    return 0;
   SomStrList words;
   split_words(s, strlen(s), &words);
   int one = words.len == 1 && strcmp(words.items[0], s) == 0;
   som_strlist_free(&words);
-  if (!one) return 0;
+  if (!one)
+    return 0;
   const char *slash = strchr(s + 1, '/');
   return slash != NULL && slash[1] != '\0';
 }
@@ -4753,7 +4942,8 @@ typedef struct {
 } DecidedConflict;
 
 static void decided_free(DecidedConflict *d, size_t len) {
-  for (size_t i = 0; i < len; i++) free(d[i].decision);
+  for (size_t i = 0; i < len; i++)
+    free(d[i].decision);
   free(d);
 }
 
@@ -4779,7 +4969,8 @@ static int decided_conflicts(const Values *vals, DecidedConflict **out,
     size_t index = 0;
     for (size_t bi = 0; ok && bi < p.blocks_len; bi++) {
       const Block *b = &p.blocks[bi];
-      if (b->kind != SPEC_REVIEW_ANNOTATION_CONFLICT) continue;
+      if (b->kind != SPEC_REVIEW_ANNOTATION_CONFLICT)
+        continue;
       const Conflict *c = &p.conflicts[b->conflict];
       char *where = v->field == NULL
                         ? fmt("%s, line %zu", v->path, b->start)
@@ -4856,7 +5047,8 @@ static char *apply_conflicts(const SpecReviewAnnotations *r, const Value *v,
     o.decision = som_strdup(d->decision);
     o.result = som_strdup(result);
     PUSH(out->conflicts, out->conflicts_len, out->conflicts_cap, o);
-    if (is_structural_topic(c->topic)) continue;
+    if (is_structural_topic(c->topic))
+      continue;
     size_t block_start = p.blocks[c->block].start;
     char *tp = NULL, *tf = NULL;
     char *next = NULL;
@@ -4927,7 +5119,8 @@ int spec_review_annotations_remove_all_annotations(
       free(t);
       t = next;
     }
-    if (strcmp(t, v->text) != 0) set_value(r->doc, v->path, v->field, t);
+    if (strcmp(t, v->text) != 0)
+      set_value(r->doc, v->path, v->field, t);
     free(t);
   }
   values_free(&vals);
@@ -4952,7 +5145,8 @@ typedef struct {
 } Toks;
 
 static void toks_free(Toks *t) {
-  for (size_t i = 0; i < t->len; i++) free(t->items[i].text);
+  for (size_t i = 0; i < t->len; i++)
+    free(t->items[i].text);
   free(t->items);
   memset(t, 0, sizeof(*t));
 }
@@ -4960,7 +5154,8 @@ static void toks_free(Toks *t) {
 static int is_mark_ws(char c) { return c == ' ' || c == '\t' || c == '\n'; }
 
 static void tok_add(Toks *out, const char *s, size_t n, int space) {
-  if (n == 0) return;
+  if (n == 0)
+    return;
   if (space && out->len > 0 && out->items[out->len - 1].space) {
     Tok *last = &out->items[out->len - 1];
     last->text = realloc(last->text, last->len + n + 1);
@@ -4978,7 +5173,8 @@ static void tok_words(Toks *out, const char *s, size_t len) {
   while (i < len) {
     if (is_mark_ws(s[i])) {
       size_t st = i;
-      while (i < len && is_mark_ws(s[i])) i++;
+      while (i < len && is_mark_ws(s[i]))
+        i++;
       tok_add(out, s + st, i - st, 1);
       continue;
     }
@@ -4986,14 +5182,16 @@ static void tok_words(Toks *out, const char *s, size_t len) {
     while (i < len && !is_mark_ws(s[i])) {
       if (s[i] == '`') {
         size_t n = 0;
-        while (i + n < len && s[i + n] == '`') n++;
+        while (i + n < len && s[i + n] == '`')
+          n++;
         /* The matching run of exactly n backticks ends the span. */
         size_t j = i + n;
         long long close = -1;
         while (j < len) {
           if (s[j] == '`') {
             size_t m = 0;
-            while (j + m < len && s[j + m] == '`') m++;
+            while (j + m < len && s[j + m] == '`')
+              m++;
             if (m == n) {
               close = (long long)j;
               break;
@@ -5019,14 +5217,17 @@ static void tokens_of(const char *value, Toks *out) {
   unsigned char *code = code_lines(&lines);
   size_t k = 0;
   while (k < lines.len) {
-    if (k > 0) tok_add(out, "\n", 1, 1);
+    if (k > 0)
+      tok_add(out, "\n", 1, 1);
     size_t st = k;
     unsigned char is_code = code[k];
-    while (k + 1 < lines.len && code[k + 1] == is_code) k++;
+    while (k + 1 < lines.len && code[k + 1] == is_code)
+      k++;
     SomBuf run;
     som_buf_init(&run);
     for (size_t q = st; q <= k; q++) {
-      if (q > st) som_buf_putc(&run, '\n');
+      if (q > st)
+        som_buf_putc(&run, '\n');
       som_buf_puts(&run, lines.items[q]);
     }
     if (is_code) {
@@ -5096,16 +5297,20 @@ static void diff_toks(const Toks *a, const Toks *b, DiffOps *out) {
  * newlines) removed. Owned. */
 static char *trim_ws_n(const char *s, size_t len) {
   size_t a = 0, b = len;
-  while (a < b && is_mark_ws(s[a])) a++;
-  while (b > a && is_mark_ws(s[b - 1])) b--;
+  while (a < b && is_mark_ws(s[a]))
+    a++;
+  while (b > a && is_mark_ws(s[b - 1]))
+    b--;
   return som_strdup_n(s + a, b - a);
 }
 
 /* The markup for one region whose old text is `o` and new text is `n` (both
  * trimmed, not both empty). Owned. */
 static char *markup_of(const char *o, const char *n) {
-  if (o[0] == '\0') return fmt("{++ %s ++}", n);
-  if (n[0] == '\0') return fmt("{-- %s --}", o);
+  if (o[0] == '\0')
+    return fmt("{++ %s ++}", n);
+  if (n[0] == '\0')
+    return fmt("{-- %s --}", o);
   return fmt("{~~ %s ~> %s ~~}", o, n);
 }
 
@@ -5125,7 +5330,8 @@ static int round_trips(const char *marked_new, const char *want_new,
   char *acc = spec_apply_inline_marks_text(marked_new, 1);
   int ok = strcmp(acc, want_new) == 0;
   free(acc);
-  if (!ok) return 0;
+  if (!ok)
+    return 0;
   char *rej = spec_apply_inline_marks_text(marked_old, 0);
   ok = strcmp(rej, want_old) == 0;
   free(rej);
@@ -5257,12 +5463,14 @@ static char *mark_tokens(const char *o, const char *n, const char *ob,
       continue;
     }
     size_t s = k;
-    while (k < ops.len && ops.items[k].kind != 0) k++;
+    while (k < ops.len && ops.items[k].kind != 0)
+      k++;
     /* Changes separated by at most two unchanged words are one mark. */
     if (runs_len > 0) {
       size_t words = 0;
       for (size_t q = runs[runs_len - 1].e; q < s; q++) {
-        if (!ops.items[q].tok->space) words++;
+        if (!ops.items[q].tok->space)
+          words++;
       }
       if (words <= 2) {
         runs[runs_len - 1].e = k;
@@ -5282,7 +5490,8 @@ static char *mark_tokens(const char *o, const char *n, const char *ob,
   int failed = 0;
   for (size_t ri = 0; ri < runs_len; ri++) {
     size_t r0 = runs[ri].s, r1 = runs[ri].e;
-    if (r0 < pos) r0 = pos;
+    if (r0 < pos)
+      r0 = pos;
     char *emission = NULL;
     for (;;) {
       char *sb_o = ops_side(&ops, 0, r0, 2), *sb_n = ops_side(&ops, 0, r0, 1);
@@ -5299,9 +5508,12 @@ static char *mark_tokens(const char *o, const char *n, const char *ob,
       free(c_nb);
       free(c_oa);
       free(c_na);
-      if (emission != NULL || (r0 <= pos && r1 >= end)) break;
-      if (r0 > pos) r0--;
-      if (r1 < end) r1++;
+      if (emission != NULL || (r0 <= pos && r1 >= end))
+        break;
+      if (r0 > pos)
+        r0--;
+      if (r1 < end)
+        r1++;
     }
     if (emission == NULL) {
       failed = 1;
@@ -5313,7 +5525,8 @@ static char *mark_tokens(const char *o, const char *n, const char *ob,
     free(before);
     free(emission);
     pos = r1;
-    while (ri + 1 < runs_len && runs[ri + 1].e <= pos) ri++;
+    while (ri + 1 < runs_len && runs[ri + 1].e <= pos)
+      ri++;
   }
   char *text = NULL;
   if (!failed) {
@@ -5346,14 +5559,14 @@ static char *line_mark(const char *line, const char *d) {
   size_t len = strlen(line);
   size_t b, e;
   trim_bounds(line, len, &b, &e);
-  if (b == e) return som_strdup(line);
+  if (b == e)
+    return som_strdup(line);
   return fmt("%.*s{%s %.*s %s}", (int)b, line, d, (int)(e - b), line + b, d);
 }
 
 /* Joins up to three line ranges with `\n` between every two lines. Owned. */
-static char *join_ranges(const char *const *a, size_t an,
-                         const char *const *b, size_t bn,
-                         const char *const *c, size_t cn) {
+static char *join_ranges(const char *const *a, size_t an, const char *const *b,
+                         size_t bn, const char *const *c, size_t cn) {
   SomBuf buf;
   som_buf_init(&buf);
   som_buf_puts(&buf, "");
@@ -5362,7 +5575,8 @@ static char *join_ranges(const char *const *a, size_t an,
   size_t lens[3] = {an, bn, cn};
   for (int p = 0; p < 3; p++) {
     for (size_t i = 0; i < lens[p]; i++) {
-      if (!first) som_buf_putc(&buf, '\n');
+      if (!first)
+        som_buf_putc(&buf, '\n');
       som_buf_puts(&buf, parts[p][i]);
       first = 0;
     }
@@ -5382,15 +5596,18 @@ static void lines_to_toks(const SomStrList *l, Toks *out) {
 static void without_blank(const SomStrList *src, SomStrList *dst) {
   som_strlist_init(dst);
   for (size_t i = 0; i < src->len; i++) {
-    if (!is_blank(src->items[i])) som_strlist_push_copy(dst, src->items[i]);
+    if (!is_blank(src->items[i]))
+      som_strlist_push_copy(dst, src->items[i]);
   }
 }
 
 static void concat_lists(const SomStrList *a, const SomStrList *b,
                          SomStrList *out) {
   som_strlist_init(out);
-  for (size_t i = 0; i < a->len; i++) som_strlist_push_copy(out, a->items[i]);
-  for (size_t i = 0; i < b->len; i++) som_strlist_push_copy(out, b->items[i]);
+  for (size_t i = 0; i < a->len; i++)
+    som_strlist_push_copy(out, a->items[i]);
+  for (size_t i = 0; i < b->len; i++)
+    som_strlist_push_copy(out, b->items[i]);
 }
 
 void spec_marked_change_free(SpecMarkedChange *c) {
@@ -5451,8 +5668,10 @@ SpecMarkedChange spec_mark_change_text(const char *old_value,
     }
     size_t deln = oi - d0, insn = ni - n0;
     int in_code = 0;
-    for (size_t q = d0; q < oi; q++) in_code |= oc[q];
-    for (size_t q = n0; q < ni; q++) in_code |= nc[q];
+    for (size_t q = d0; q < oi; q++)
+      in_code |= oc[q];
+    for (size_t q = n0; q < ni; q++)
+      in_code |= nc[q];
     SomStrList emitted;
     int have = 0;
     if (!in_code) {
@@ -5522,7 +5741,8 @@ SpecMarkedChange spec_mark_change_text(const char *old_value,
     }
     if (!have) {
       exact = 0;
-      for (size_t q = n0; q < ni; q++) som_strlist_push_copy(&out, nl.items[q]);
+      for (size_t q = n0; q < ni; q++)
+        som_strlist_push_copy(&out, nl.items[q]);
     } else {
       for (size_t q = 0; q < emitted.len; q++)
         som_strlist_push_copy(&out, emitted.items[q]);
@@ -5583,11 +5803,11 @@ int spec_review_annotations_set_marked(const SpecReviewAnnotations *r,
   out->text = NULL;
   out->exact = 0;
   char *time = marked_write_time(r, author, at, err);
-  if (time == NULL) return 0;
+  if (time == NULL)
+    return 0;
   char *current = som_strdup(get_value(r->doc, path, field));
   write_stamped(r, path, field, current,
-                mark_keeping_change_comments(current, text), author, time,
-                out);
+                mark_keeping_change_comments(current, text), author, time, out);
   free(current);
   free(time);
   return 1;
@@ -5602,7 +5822,8 @@ int spec_review_annotations_mark_against(const SpecReviewAnnotations *r,
   out->text = NULL;
   out->exact = 0;
   char *time = marked_write_time(r, author, at, err);
-  if (time == NULL) return 0;
+  if (time == NULL)
+    return 0;
   char *current = som_strdup(get_value(r->doc, path, field));
   write_stamped(r, path, field, current,
                 spec_mark_change_text(earlier, current), author, time, out);
@@ -5615,7 +5836,8 @@ int spec_review_annotations_mark_against(const SpecReviewAnnotations *r,
 
 void spec_review_pieces(const char *value, SpecReviewPieces *out) {
   memset(out, 0, sizeof(*out));
-  if (value[0] == '\0') return;
+  if (value[0] == '\0')
+    return;
   Parsed p;
   parse(value, &p);
   size_t *starts = NULL, *ends = NULL;
@@ -5630,7 +5852,8 @@ void spec_review_pieces(const char *value, SpecReviewPieces *out) {
                   (long long)starts[i] + 1, (long long)ends[i]);
     for (size_t bi = 0; bi < p.blocks_len; bi++) {
       const Block *b = &p.blocks[bi];
-      if (b->start != starts[i]) continue;
+      if (b->start != starts[i])
+        continue;
       piece.is_text = 0;
       piece.kind = b->kind;
       if (b->kind == SPEC_REVIEW_ANNOTATION_COMMENT) {
@@ -5649,7 +5872,8 @@ void spec_review_pieces(const char *value, SpecReviewPieces *out) {
       }
       break;
     }
-    if (piece.comment_text == NULL) piece.comment_text = som_strdup("");
+    if (piece.comment_text == NULL)
+      piece.comment_text = som_strdup("");
     PUSH(out->items, out->len, out->cap, piece);
   }
   free(starts);
@@ -5714,7 +5938,8 @@ char *spec_review_decide_marks_text(const char *value, const int *decisions,
   parse(value, &p);
   char *v = som_strdup(value);
   for (size_t k = p.marks_len; k-- > 0;) {
-    if (k >= len || decisions[k] < 0) continue;
+    if (k >= len || decisions[k] < 0)
+      continue;
     char *next = replace_mark(v, &p.marks[k],
                               mark_replacement(&p.marks[k], decisions[k]),
                               decisions[k] != 0);
@@ -5747,7 +5972,8 @@ void spec_review_team_answers(const char *value, SomStrList *ids,
   Parsed p;
   parse(value, &p);
   for (size_t i = 0; i < p.questions_len; i++) {
-    if (som_strlist_contains(ids, p.questions[i].id)) continue;
+    if (som_strlist_contains(ids, p.questions[i].id))
+      continue;
     som_strlist_push_copy(ids, p.questions[i].id);
     som_strlist_push_copy(answers, p.questions[i].answer);
   }
@@ -5762,7 +5988,8 @@ void spec_review_team_answer_times(const char *value, SomStrList *ids,
   Parsed p;
   parse(value, &p);
   for (size_t i = 0; i < p.questions_len; i++) {
-    if (som_strlist_contains(ids, p.questions[i].id)) continue;
+    if (som_strlist_contains(ids, p.questions[i].id))
+      continue;
     if (ids->len == cap) {
       cap = cap ? cap * 2 : 4;
       *times = realloc(*times, cap * sizeof(char *));
@@ -5774,7 +6001,8 @@ void spec_review_team_answer_times(const char *value, SomStrList *ids,
 }
 
 void spec_review_team_answer_times_free(char **times, size_t n) {
-  for (size_t i = 0; i < n; i++) free(times[i]);
+  for (size_t i = 0; i < n; i++)
+    free(times[i]);
   free(times);
 }
 
@@ -5841,7 +6069,8 @@ void spec_review_format_conflict_block(
 static int landing(const long long *to_b, size_t n, size_t x0, size_t x1,
                    size_t b_len, size_t *from, size_t *to) {
   for (size_t k = x0; k < x1; k++) {
-    if (to_b[k] < 0 || (k > x0 && to_b[k] != to_b[k - 1] + 1)) return 0;
+    if (to_b[k] < 0 || (k > x0 && to_b[k] != to_b[k - 1] + 1))
+      return 0;
   }
   if (x1 > x0) {
     *from = (size_t)to_b[x0];
@@ -5850,8 +6079,10 @@ static int landing(const long long *to_b, size_t n, size_t x0, size_t x1,
   }
   long long left = x0 == 0 ? -1 : to_b[x0 - 1];
   long long right = x1 == n ? (long long)b_len : to_b[x1];
-  if ((x0 > 0 && left < 0) || (x1 < n && right < 0)) return 0;
-  if (right != left + 1) return 0;
+  if ((x0 > 0 && left < 0) || (x1 < n && right < 0))
+    return 0;
+  if (right != left + 1)
+    return 0;
   *from = *to = (size_t)(left + 1);
   return 1;
 }
@@ -5870,7 +6101,8 @@ char *spec_review_transplant_edits(const char *x, const char *y,
   tokens_of(y, &yt);
   /* Where each token of x is in b (-1: x and b differ there). */
   long long *to_b = malloc((xt.len ? xt.len : 1) * sizeof(long long));
-  for (size_t k = 0; k < xt.len; k++) to_b[k] = -1;
+  for (size_t k = 0; k < xt.len; k++)
+    to_b[k] = -1;
   DiffOps ops;
   diff_toks(&xt, &bt, &ops);
   size_t i = 0;
@@ -5894,7 +6126,8 @@ char *spec_review_transplant_edits(const char *x, const char *y,
   i = 0;
   for (size_t k = 0; k < ops.len; k++) {
     if (ops.items[k].kind == 0) {
-      if (open) PUSH(hunks, hunks_len, hunks_cap, cur);
+      if (open)
+        PUSH(hunks, hunks_len, hunks_cap, cur);
       open = 0;
       i++;
       continue;
@@ -5911,7 +6144,8 @@ char *spec_review_transplant_edits(const char *x, const char *y,
                    ops.items[k].tok->len);
     }
   }
-  if (open) PUSH(hunks, hunks_len, hunks_cap, cur);
+  if (open)
+    PUSH(hunks, hunks_len, hunks_cap, cur);
   free(ops.items);
   /* The output as b's token texts, each edit replacing the tokens it lands
    * on: `gone[k]` drops token k, `before[k]` is inserted in front of it
@@ -5929,7 +6163,8 @@ char *spec_review_transplant_edits(const char *x, const char *y,
     }
     const char *ins = hunks[h].inserted.data ? hunks[h].inserted.data : "";
     /* Splice: the landed tokens go, `ins` takes their place. */
-    for (size_t k = from; k < to; k++) gone[k] = 1;
+    for (size_t k = from; k < to; k++)
+      gone[k] = 1;
     char *prev = before[from];
     before[from] = fmt("%s%s", ins, prev ? prev : "");
     free(prev);
@@ -5939,17 +6174,20 @@ char *spec_review_transplant_edits(const char *x, const char *y,
     SomBuf out;
     som_buf_init(&out);
     for (size_t k = 0; k <= n; k++) {
-      if (before[k]) som_buf_puts(&out, before[k]);
+      if (before[k])
+        som_buf_puts(&out, before[k]);
       if (k < n && !gone[k])
         som_buf_putn(&out, bt.items[k].text, bt.items[k].len);
     }
     result = out.data ? som_buf_take(&out) : som_strdup("");
     som_buf_free(&out);
   }
-  for (size_t k = 0; k <= n; k++) free(before[k]);
+  for (size_t k = 0; k <= n; k++)
+    free(before[k]);
   free(before);
   free(gone);
-  for (size_t h = 0; h < hunks_len; h++) som_buf_free(&hunks[h].inserted);
+  for (size_t h = 0; h < hunks_len; h++)
+    som_buf_free(&hunks[h].inserted);
   free(hunks);
   free(to_b);
   toks_free(&xt);

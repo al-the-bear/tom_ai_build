@@ -15,7 +15,8 @@
 static int is_set(const char *s) { return s != NULL && s[0] != '\0'; }
 static const char *or_empty(const char *s) { return s == NULL ? "" : s; }
 
-/* ---- state filter --------------------------------------------------------- */
+/* ---- state filter ---------------------------------------------------------
+ */
 
 int spec_state_filter_parse(const char *name, SpecStateFilter *out) {
   if (name == NULL) {
@@ -36,7 +37,8 @@ const char *spec_state_filter_name(SpecStateFilter s) {
   return s == SPEC_STATE_NON_EMPTY ? "nonEmpty" : "empty";
 }
 
-/* ---- projections ---------------------------------------------------------- */
+/* ---- projections ----------------------------------------------------------
+ */
 
 void spec_node_projection_free(SpecNodeProjection *p) {
   free(p->path);
@@ -81,7 +83,8 @@ void spec_node_projection_list_free(SpecNodeProjectionList *l) {
   spec_node_projection_list_init(l);
 }
 
-/* ---- matches -------------------------------------------------------------- */
+/* ---- matches --------------------------------------------------------------
+ */
 
 void spec_query_match_free(SpecQueryMatch *m) {
   free(m->path);
@@ -120,7 +123,8 @@ void spec_query_match_list_free(SpecQueryMatchList *l) {
   spec_query_match_list_init(l);
 }
 
-/* ---- the query ------------------------------------------------------------ */
+/* ---- the query ------------------------------------------------------------
+ */
 
 void spec_query_init(SpecQuery *q) {
   q->text = NULL;
@@ -146,7 +150,8 @@ SpecQueryEngine spec_query_engine_make(const SpecModel *model,
   return e;
 }
 
-/* ---- node descriptors ----------------------------------------------------- */
+/* ---- node descriptors -----------------------------------------------------
+ */
 
 /* The section id a node is known by — the one its markdown heading carries and
  * a reader sees (llm_and_d4rt_tools.md §6). Owned result, or NULL when nothing
@@ -289,7 +294,8 @@ static void searchable_strings(const SpecQueryEngine *e,
   }
 }
 
-/* ---- structural-closure enumeration --------------------------------------- */
+/* ---- structural-closure enumeration ---------------------------------------
+ */
 
 static void walk(const SpecQueryEngine *e, const char *path,
                  const SpecClass *cls, const SomStrList *ancestor_types,
@@ -323,7 +329,8 @@ static void walk(const SpecQueryEngine *e, const char *path,
     }
     if (strcmp(field->kind, SPEC_FIELD_KIND_LIST) == 0) {
       som_strlist_push_copy(out, field_path); /* the list container node */
-      const SomStrList *items = spec_document_list_items(e->document, field_path);
+      const SomStrList *items =
+          spec_document_list_items(e->document, field_path);
       size_t j;
       for (j = 0; items != NULL && j < items->len; j++) {
         const char *item_path = items->items[j];
@@ -376,7 +383,8 @@ static void enumerate_paths(const SpecQueryEngine *e, SomStrList *out) {
   }
 }
 
-/* ---- glob ----------------------------------------------------------------- */
+/* ---- glob -----------------------------------------------------------------
+ */
 
 /* Greedy wildcard walk with backtracking: at a `*`/`**` try the longest
  * remaining span first and give characters back until the tail fits.
@@ -398,7 +406,8 @@ static int glob_at(const char *glob, size_t gl, size_t g, const char *path,
       p++;
       continue;
     }
-    int crosses_segments = g + 1 < gl && (unsigned char)glob[g + 1] == K_ASTERISK;
+    int crosses_segments =
+        g + 1 < gl && (unsigned char)glob[g + 1] == K_ASTERISK;
     size_t after_wildcard = g + (crosses_segments ? 2 : 1);
     /* Longest first, so `*` behaves greedily exactly as the regex did. */
     size_t limit = pl;
@@ -429,9 +438,11 @@ static int glob_matches(const char *glob, const char *path) {
   return glob_at(glob, strlen(glob), 0, path, strlen(path), 0);
 }
 
-/* ---- predicates ----------------------------------------------------------- */
+/* ---- predicates -----------------------------------------------------------
+ */
 
-/* The model-fixed dimensions (kind / class / id / path / mapsTo / detailedIn). */
+/* The model-fixed dimensions (kind / class / id / path / mapsTo / detailedIn).
+ */
 static int matches_structural(const SpecQueryEngine *e, const SpecQuery *q,
                               const SpecResolution *r) {
   if (q->kinds != NULL && !som_strlist_contains(q->kinds, r->kind)) {
@@ -473,7 +484,8 @@ static int matches_structural(const SpecQueryEngine *e, const SpecQuery *q,
     }
   }
   if (q->detailed_in != NULL) {
-    const char *v = r->target_class == NULL ? NULL : r->target_class->detailed_in;
+    const char *v =
+        r->target_class == NULL ? NULL : r->target_class->detailed_in;
     if (!is_set(v) || strcmp(v, q->detailed_in) != 0) {
       return 0;
     }
@@ -481,7 +493,8 @@ static int matches_structural(const SpecQueryEngine *e, const SpecQuery *q,
   return 1;
 }
 
-/* ---- path liveness (cursor stability) ------------------------------------- */
+/* ---- path liveness (cursor stability) -------------------------------------
+ */
 
 /* Whether `path` still exists in the live document: every `-<seq>` list-item
  * segment must still be present in its parent list. Model-fixed segments (root,
@@ -526,7 +539,8 @@ static int is_live_path(const SpecQueryEngine *e, const char *path) {
   return live;
 }
 
-/* ---- live evaluation ------------------------------------------------------ */
+/* ---- live evaluation ------------------------------------------------------
+ */
 
 /* The value-reading dimensions (text / state), re-evaluated against the live
  * document. Returns 1 and fills `*out` with the built match (snippet/spans), or
@@ -588,7 +602,8 @@ static int evaluate_live(const SpecQueryEngine *e, const SpecQuery *q,
   return 1;
 }
 
-/* ---- engine entry points -------------------------------------------------- */
+/* ---- engine entry points --------------------------------------------------
+ */
 
 int spec_query_engine_query(const SpecQueryEngine *e, const SpecQuery *q,
                             SpecQueryCursor *out, SomPatternError *err) {
@@ -648,8 +663,8 @@ void spec_query_cursor_free(SpecQueryCursor *c) {
 int spec_query_cursor_next(SpecQueryCursor *c, SpecQueryMatch *out) {
   while (c->position < c->candidate_paths.len) {
     const char *path = c->candidate_paths.items[c->position++];
-    if (evaluate_live(c->engine, &c->query,
-                      c->has_pattern ? &c->pattern : NULL, path, out)) {
+    if (evaluate_live(c->engine, &c->query, c->has_pattern ? &c->pattern : NULL,
+                      path, out)) {
       return 1;
     }
   }
@@ -689,7 +704,8 @@ size_t spec_query_cursor_count(const SpecQueryCursor *c) {
   return remaining;
 }
 
-/* ---- flat node projection ------------------------------------------------- */
+/* ---- flat node projection -------------------------------------------------
+ */
 
 int spec_query_engine_project_node(const SpecQueryEngine *e, const char *path,
                                    SpecNodeProjection *out) {

@@ -52,8 +52,8 @@ typedef struct {
 
 struct SomPatternTerm {
   AtomKind kind;
-  uint16_t literal;  /* ATOM_LITERAL */
-  PatRange *ranges;  /* ATOM_CHAR_CLASS; owned */
+  uint16_t literal; /* ATOM_LITERAL */
+  PatRange *ranges; /* ATOM_CHAR_CLASS; owned */
   size_t ranges_len;
   int negated; /* ATOM_CHAR_CLASS `[^…]` */
   Repeat repeat;
@@ -65,7 +65,8 @@ static int term_is_anchor(const SomPatternTerm *t) {
   return t->kind == ATOM_START_ANCHOR || t->kind == ATOM_END_ANCHOR;
 }
 
-/* ---- UTF-16 view ---------------------------------------------------------- */
+/* ---- UTF-16 view ----------------------------------------------------------
+ */
 
 /* Spans are UTF-16 code-unit offsets because the Dart reference indexes
  * `String.codeUnits`. The runtime's strings are UTF-8, so every entry point
@@ -174,7 +175,8 @@ static void utf16_unit_to_utf8(uint16_t unit, char out[5]) {
   out[n] = '\0';
 }
 
-/* ---- span list ------------------------------------------------------------ */
+/* ---- span list ------------------------------------------------------------
+ */
 
 void spec_match_span_list_init(SpecMatchSpanList *l) {
   l->items = NULL;
@@ -199,7 +201,8 @@ void spec_match_span_list_free(SpecMatchSpanList *l) {
   spec_match_span_list_init(l);
 }
 
-/* ---- pattern error -------------------------------------------------------- */
+/* ---- pattern error --------------------------------------------------------
+ */
 
 void som_pattern_error_init(SomPatternError *err) {
   err->pattern = NULL;
@@ -222,7 +225,8 @@ char *som_pattern_error_string(const SomPatternError *err) {
   return som_buf_take(&b);
 }
 
-/* ---- compilation ---------------------------------------------------------- */
+/* ---- compilation ----------------------------------------------------------
+ */
 
 /* The compile-time scratch state, standing in for the Dart closure `bad`. */
 typedef struct {
@@ -306,8 +310,8 @@ static void range_push(PatRange **items, size_t *len, size_t *cap, uint16_t lo,
  * reading anyone intends: nobody writes `\w` meaning the letter `w`. Accepting
  * them as literals would make `slip\w+` quietly mean "slip, then one or more
  * `w`", which matches nothing and reports no error. Escapes of
- * *non*-alphanumerics stay legal, so `\.` `\[` `\(` still write those characters
- * literally. */
+ * *non*-alphanumerics stay legal, so `\.` `\[` `\(` still write those
+ * characters literally. */
 static void reject_class_escape(Compiler *c, uint16_t escaped) {
   int is_alpha = (escaped >= K_UPPER_A && escaped <= K_UPPER_Z) ||
                  (escaped >= K_LOWER_A && escaped <= K_LOWER_Z);
@@ -440,52 +444,52 @@ int spec_text_pattern_compile(SomTextPattern *out, const char *source,
     SomPatternTerm term;
     term_init(&term, ATOM_LITERAL);
     switch (ch) {
-      case K_DOT:
-        term_init(&term, ATOM_ANY);
-        i++;
-        break;
-      case K_CARET:
-        term_init(&term, ATOM_START_ANCHOR);
-        i++;
-        break;
-      case K_DOLLAR:
-        term_init(&term, ATOM_END_ANCHOR);
-        i++;
-        break;
-      case K_BACKSLASH:
-        if (i + 1 >= v.len) {
-          bad(&c, "pattern ends with a dangling escape");
-          break;
-        }
-        reject_class_escape(&c, v.units[i + 1]);
-        if (c.failed) {
-          break;
-        }
-        term_init(&term, ATOM_LITERAL);
-        term.literal = v.units[i + 1];
-        i += 2;
-        break;
-      case K_OPENBRACKET: {
-        size_t next = parse_class(&c, v.units, v.len, i, &term);
-        if (c.failed) {
-          break;
-        }
-        i = next;
+    case K_DOT:
+      term_init(&term, ATOM_ANY);
+      i++;
+      break;
+    case K_CARET:
+      term_init(&term, ATOM_START_ANCHOR);
+      i++;
+      break;
+    case K_DOLLAR:
+      term_init(&term, ATOM_END_ANCHOR);
+      i++;
+      break;
+    case K_BACKSLASH:
+      if (i + 1 >= v.len) {
+        bad(&c, "pattern ends with a dangling escape");
         break;
       }
-      case K_STAR:
-      case K_PLUS:
-      case K_QUESTION: {
-        char q[5];
-        utf16_unit_to_utf8(ch, q);
-        bad(&c, "quantifier \"%s\" at offset %zu has nothing to repeat", q, i);
+      reject_class_escape(&c, v.units[i + 1]);
+      if (c.failed) {
         break;
       }
-      default:
-        term_init(&term, ATOM_LITERAL);
-        term.literal = ch;
-        i++;
+      term_init(&term, ATOM_LITERAL);
+      term.literal = v.units[i + 1];
+      i += 2;
+      break;
+    case K_OPENBRACKET: {
+      size_t next = parse_class(&c, v.units, v.len, i, &term);
+      if (c.failed) {
         break;
+      }
+      i = next;
+      break;
+    }
+    case K_STAR:
+    case K_PLUS:
+    case K_QUESTION: {
+      char q[5];
+      utf16_unit_to_utf8(ch, q);
+      bad(&c, "quantifier \"%s\" at offset %zu has nothing to repeat", q, i);
+      break;
+    }
+    default:
+      term_init(&term, ATOM_LITERAL);
+      term.literal = ch;
+      i++;
+      break;
     }
     if (c.failed) {
       free(term.ranges);
@@ -495,17 +499,17 @@ int spec_text_pattern_compile(SomTextPattern *out, const char *source,
     if (i < v.len) {
       Repeat repeat = REPEAT_ONE;
       switch (v.units[i]) {
-        case K_STAR:
-          repeat = REPEAT_ZERO_OR_MORE;
-          break;
-        case K_PLUS:
-          repeat = REPEAT_ONE_OR_MORE;
-          break;
-        case K_QUESTION:
-          repeat = REPEAT_ZERO_OR_ONE;
-          break;
-        default:
-          break;
+      case K_STAR:
+        repeat = REPEAT_ZERO_OR_MORE;
+        break;
+      case K_PLUS:
+        repeat = REPEAT_ONE_OR_MORE;
+        break;
+      case K_QUESTION:
+        repeat = REPEAT_ZERO_OR_ONE;
+        break;
+      default:
+        break;
       }
       if (repeat != REPEAT_ONE) {
         if (term_is_anchor(&term)) {
@@ -547,7 +551,8 @@ void spec_text_pattern_free(SomTextPattern *p) {
   p->case_insensitive = 0;
 }
 
-/* ---- matching ------------------------------------------------------------- */
+/* ---- matching -------------------------------------------------------------
+ */
 
 static uint16_t to_lower_ascii(uint16_t unit) {
   return (unit >= K_UPPER_A && unit <= K_UPPER_Z) ? (uint16_t)(unit + 0x20)
@@ -568,11 +573,12 @@ static uint16_t fold(const SomTextPattern *p, uint16_t unit) {
   return p->case_insensitive ? to_lower_ascii(unit) : unit;
 }
 
-/* Whether `unit` falls in `r`, honouring ASCII-only case folding: an insensitive
- * `[a-z]` must also admit `Q`, which a single folded comparison of the code unit
- * cannot express (folding `Q` to `q` would also make `[A-Z]` admit `q`, which is
- * the same answer — but folding the *bounds* would break `[A-z]`). So both cases
- * of the unit are tried against the raw range. */
+/* Whether `unit` falls in `r`, honouring ASCII-only case folding: an
+ * insensitive
+ * `[a-z]` must also admit `Q`, which a single folded comparison of the code
+ * unit cannot express (folding `Q` to `q` would also make `[A-Z]` admit `q`,
+ * which is the same answer — but folding the *bounds* would break `[A-z]`). So
+ * both cases of the unit are tried against the raw range. */
 static int in_range(const SomTextPattern *p, const PatRange *r, uint16_t unit) {
   if (unit >= r->lo && unit <= r->hi) {
     return 1;
@@ -587,24 +593,24 @@ static int in_range(const SomTextPattern *p, const PatRange *r, uint16_t unit) {
 static int accepts(const SomTextPattern *p, const SomPatternTerm *term,
                    uint16_t unit) {
   switch (term->kind) {
-    case ATOM_ANY:
-      return 1;
-    case ATOM_LITERAL:
-      return fold(p, unit) == fold(p, term->literal);
-    case ATOM_CHAR_CLASS: {
-      int inside = 0;
-      size_t i;
-      for (i = 0; i < term->ranges_len; i++) {
-        if (in_range(p, &term->ranges[i], unit)) {
-          inside = 1;
-          break;
-        }
+  case ATOM_ANY:
+    return 1;
+  case ATOM_LITERAL:
+    return fold(p, unit) == fold(p, term->literal);
+  case ATOM_CHAR_CLASS: {
+    int inside = 0;
+    size_t i;
+    for (i = 0; i < term->ranges_len; i++) {
+      if (in_range(p, &term->ranges[i], unit)) {
+        inside = 1;
+        break;
       }
-      return term->negated ? !inside : inside;
     }
-    case ATOM_START_ANCHOR:
-    case ATOM_END_ANCHOR:
-      break;
+    return term->negated ? !inside : inside;
+  }
+  case ATOM_START_ANCHOR:
+  case ATOM_END_ANCHOR:
+    break;
   }
   return 0;
 }
@@ -621,49 +627,49 @@ static long long match_at(const SomTextPattern *p, const uint16_t *units,
   const SomPatternTerm *term = &p->terms[term_index];
 
   switch (term->kind) {
-    case ATOM_START_ANCHOR:
-      return at == 0 ? match_at(p, units, len, term_index + 1, at) : -1;
-    case ATOM_END_ANCHOR:
-      return at == len ? match_at(p, units, len, term_index + 1, at) : -1;
-    case ATOM_LITERAL:
-    case ATOM_ANY:
-    case ATOM_CHAR_CLASS:
-      break;
+  case ATOM_START_ANCHOR:
+    return at == 0 ? match_at(p, units, len, term_index + 1, at) : -1;
+  case ATOM_END_ANCHOR:
+    return at == len ? match_at(p, units, len, term_index + 1, at) : -1;
+  case ATOM_LITERAL:
+  case ATOM_ANY:
+  case ATOM_CHAR_CLASS:
+    break;
   }
 
   switch (term->repeat) {
-    case REPEAT_ONE:
-      if (at < len && accepts(p, term, units[at])) {
-        return match_at(p, units, len, term_index + 1, at + 1);
-      }
-      return -1;
-    case REPEAT_ZERO_OR_ONE:
-      if (at < len && accepts(p, term, units[at])) {
-        long long with_one = match_at(p, units, len, term_index + 1, at + 1);
-        if (with_one >= 0) {
-          return with_one;
-        }
-      }
-      return match_at(p, units, len, term_index + 1, at);
-    case REPEAT_ZERO_OR_MORE:
-    case REPEAT_ONE_OR_MORE: {
-      size_t minimum = term->repeat == REPEAT_ONE_OR_MORE ? 1 : 0;
-      size_t consumed = at;
-      while (consumed < len && accepts(p, term, units[consumed])) {
-        consumed++;
-      }
-      while (consumed - at >= minimum) {
-        long long rest = match_at(p, units, len, term_index + 1, consumed);
-        if (rest >= 0) {
-          return rest;
-        }
-        if (consumed == at) {
-          break;
-        }
-        consumed--;
-      }
-      return -1;
+  case REPEAT_ONE:
+    if (at < len && accepts(p, term, units[at])) {
+      return match_at(p, units, len, term_index + 1, at + 1);
     }
+    return -1;
+  case REPEAT_ZERO_OR_ONE:
+    if (at < len && accepts(p, term, units[at])) {
+      long long with_one = match_at(p, units, len, term_index + 1, at + 1);
+      if (with_one >= 0) {
+        return with_one;
+      }
+    }
+    return match_at(p, units, len, term_index + 1, at);
+  case REPEAT_ZERO_OR_MORE:
+  case REPEAT_ONE_OR_MORE: {
+    size_t minimum = term->repeat == REPEAT_ONE_OR_MORE ? 1 : 0;
+    size_t consumed = at;
+    while (consumed < len && accepts(p, term, units[consumed])) {
+      consumed++;
+    }
+    while (consumed - at >= minimum) {
+      long long rest = match_at(p, units, len, term_index + 1, consumed);
+      if (rest >= 0) {
+        return rest;
+      }
+      if (consumed == at) {
+        break;
+      }
+      consumed--;
+    }
+    return -1;
+  }
   }
   return -1;
 }

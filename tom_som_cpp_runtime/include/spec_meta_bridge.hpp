@@ -39,6 +39,6 @@ std::unique_ptr<SomMetaTree> somBuildMetaTree(const SpecModel& model,
                                               const std::string& rootType,
                                               std::string* err);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_META_BRIDGE_HPP
+#endif // SPEC_META_BRIDGE_HPP

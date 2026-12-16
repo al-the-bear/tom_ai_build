@@ -14,10 +14,12 @@ namespace som {
 using namespace setdetail;
 
 const char* specPrefillErrorCodeName(SpecPrefillErrorCode code) {
-  return code == SpecPrefillErrorCode::UnknownRoot ? "unknownRoot" : "noBlueprint";
+  return code == SpecPrefillErrorCode::UnknownRoot ? "unknownRoot"
+                                                   : "noBlueprint";
 }
 
-SpecPrefillError::SpecPrefillError(SpecPrefillErrorCode code_, std::string message_)
+SpecPrefillError::SpecPrefillError(SpecPrefillErrorCode code_,
+                                   std::string message_)
     : code(code_), message(std::move(message_)) {
   what_ = std::string("SpecPrefillError(") + specPrefillErrorCodeName(code) +
           "): " + message;
@@ -27,17 +29,20 @@ std::string SpecPrefillResult::toJson() const {
   auto strs = [](const std::vector<std::string>& v) {
     std::string b = "[";
     for (std::size_t i = 0; i < v.size(); i++) {
-      if (i > 0) b += ",";
+      if (i > 0)
+        b += ",";
       b += jsonEncodeStr(v[i]);
     }
     return b + "]";
   };
-  std::string b = "{\"name\":" + jsonEncodeStr(name) + ",\"created\":" +
-                  (created ? "true" : "false") + ",\"filledPairs\":" +
-                  strs(filledPairs) + ",\"skippedPairs\":" + strs(skippedPairs) +
+  std::string b = "{\"name\":" + jsonEncodeStr(name) +
+                  ",\"created\":" + (created ? "true" : "false") +
+                  ",\"filledPairs\":" + strs(filledPairs) +
+                  ",\"skippedPairs\":" + strs(skippedPairs) +
                   ",\"derived\":{\"changes\":[";
   for (std::size_t i = 0; i < derived.changes.size(); i++) {
-    if (i > 0) b += ",";
+    if (i > 0)
+      b += ",";
     b += derived.changes[i].toJson();
   }
   b += "],\"unresolved\":" + specValidationErrorsJson(derived.unresolved) +
@@ -51,8 +56,9 @@ namespace {
 /* The concrete detail anchor of `pattern` in `doc` for a Blueprint anchor
  * whose list items carry `ids` (`a/b`, in order): each `<list>-*` taken as the
  * item of that id, created with it when missing. */
-std::string anchorIn(SpecSetCheck& c, SpecDocument& doc, const std::string& pattern,
-                     const std::string& ids, std::vector<std::string>& created) {
+std::string anchorIn(SpecSetCheck& c, SpecDocument& doc,
+                     const std::string& pattern, const std::string& ids,
+                     std::vector<std::string>& created) {
   const std::vector<std::string> want =
       ids.empty() ? std::vector<std::string>() : splitOn(ids, '/');
   std::size_t k = 0;
@@ -64,7 +70,8 @@ std::string anchorIn(SpecSetCheck& c, SpecDocument& doc, const std::string& patt
     }
     const std::string lst = cur + "/" + seg.substr(0, seg.size() - 2);
     std::string id;
-    if (k < want.size()) id = want[k++];
+    if (k < want.size())
+      id = want[k++];
     std::optional<std::string> hit;
     for (const std::string& i : doc.listItems(lst)) {
       if (c.itemId(doc, i) == id) {
@@ -88,7 +95,8 @@ std::string anchorIn(SpecSetCheck& c, SpecDocument& doc, const std::string& patt
 bool copyInto(SpecSetCheck& c, const SpecDocument& bp, const SpecSetSide& side,
               SpecDocument& doc, const std::string& anchor) {
   bool wrote = false;
-  std::vector<std::pair<std::string, std::string>> mapped = {{side.anchor, anchor}};
+  std::vector<std::pair<std::string, std::string>> mapped = {
+      {side.anchor, anchor}};
   auto into = [&](const std::string& bpPath) -> std::optional<std::string> {
     const std::pair<std::string, std::string>* best = nullptr;
     for (const auto& m : mapped) {
@@ -97,7 +105,8 @@ bool copyInto(SpecSetCheck& c, const SpecDocument& bp, const SpecSetSide& side,
         best = &m;
       }
     }
-    if (best == nullptr) return std::nullopt;
+    if (best == nullptr)
+      return std::nullopt;
     return best->second + bpPath.substr(best->first.size());
   };
 
@@ -109,7 +118,8 @@ bool copyInto(SpecSetCheck& c, const SpecDocument& bp, const SpecSetSide& side,
     itemPaths.insert(item);
     if (item != side.anchor) {
       const std::string lst = listOfItem(item);
-      if (!contains(lists, lst)) lists.push_back(lst);
+      if (!contains(lists, lst))
+        lists.push_back(lst);
     }
   }
   std::stable_sort(lists.begin(), lists.end(),
@@ -118,9 +128,11 @@ bool copyInto(SpecSetCheck& c, const SpecDocument& bp, const SpecSetSide& side,
                    });
   for (const std::string& lst : lists) {
     const std::optional<std::string> target = into(lst);
-    if (!target) continue;
+    if (!target)
+      continue;
     for (const std::string& item : bp.listItems(lst)) {
-      if (itemPaths.count(item) == 0) continue;
+      if (itemPaths.count(item) == 0)
+        continue;
       const std::string id = c.itemId(bp, item);
       const std::string newItem = specSetAddItem(doc, *target, id);
       mapped.emplace_back(item, newItem);
@@ -129,24 +141,28 @@ bool copyInto(SpecSetCheck& c, const SpecDocument& bp, const SpecSetSide& side,
   }
   for (const auto& kv : side.values) {
     const SpecSetValue& v = kv.second;
-    if (v.value.empty()) continue;
+    if (v.value.empty())
+      continue;
     const std::optional<std::string> p = into(v.path);
-    if (!p) continue;
+    if (!p)
+      continue;
     specSetSetValue(doc, *p, v.field, v.value);
     wrote = true;
   }
   return wrote;
 }
 
-}  // namespace
+} // namespace
 
 SpecPrefillResult prefill(SpecDocumentSet& set, const std::string& rootType,
                           const SpecPrefillOptions& options) {
-  const std::optional<std::set<std::string>> scope = specSetPairScope(options.pairs);
+  const std::optional<std::set<std::string>> scope =
+      specSetPairScope(options.pairs);
   const std::string bpRoot = set.blueprintRoot();
   const std::optional<std::string> bpName = set.nameOf(bpRoot);
   if (!bpName || bpRoot.empty()) {
-    throw SpecPrefillError(SpecPrefillErrorCode::NoBlueprint, "the set holds no Blueprint");
+    throw SpecPrefillError(SpecPrefillErrorCode::NoBlueprint,
+                           "the set holds no Blueprint");
   }
   const SpecRoot* root = nullptr;
   for (const SpecRoot& r : set.model().roots) {
@@ -164,7 +180,8 @@ SpecPrefillResult prefill(SpecDocumentSet& set, const std::string& rootType,
       existing ? *existing : (options.name.empty() ? root->type : options.name);
   SpecDocument doc;
   if (existing) {
-    if (const SpecDocument* d = set.get(*existing)) doc = *d;
+    if (const SpecDocument* d = set.get(*existing))
+      doc = *d;
   }
 
   SpecPrefillResult result;
@@ -172,8 +189,10 @@ SpecPrefillResult prefill(SpecDocumentSet& set, const std::string& rootType,
     const SpecDocument& bp = *set.get(*bpName);
     SpecSetCheck c(set);
     for (const SpecSyncPair& pair : set.pairs()) {
-      if (pair.detailRoot != root->type) continue;
-      if (scope && scope->count(pair.sectionId) == 0) continue;
+      if (pair.detailRoot != root->type)
+        continue;
+      if (scope && scope->count(pair.sectionId) == 0)
+        continue;
       // Nested pairs are filled on their own (when they are this root's).
       std::vector<std::string> nested;
       for (const SpecSyncPair& other : set.pairs()) {
@@ -188,7 +207,8 @@ SpecPrefillResult prefill(SpecDocumentSet& set, const std::string& rootType,
       for (const std::string& ba : c.expand(bp, pair.blueprintAnchor)) {
         const std::string ids = c.anchorKey(bp, ba);
         std::vector<std::string> createdItems;
-        const std::string da = anchorIn(c, doc, pair.detailAnchor, ids, createdItems);
+        const std::string da =
+            anchorIn(c, doc, pair.detailAnchor, ids, createdItems);
         if (doc.hasValuesUnder(da) && createdItems.empty()) {
           held = true;
           continue;
@@ -196,34 +216,41 @@ SpecPrefillResult prefill(SpecDocumentSet& set, const std::string& rootType,
         const std::string prefix = ba + "/";
         std::vector<std::string> beneath;
         for (const std::string& p : nested) {
-          if (startsWith(p, prefix)) beneath.push_back(p);
+          if (startsWith(p, prefix))
+            beneath.push_back(p);
         }
-        const SpecSetSide side = c.collect(*bpName, bp, bpRoot, ba, pair, beneath, true);
+        const SpecSetSide side =
+            c.collect(*bpName, bp, bpRoot, ba, pair, beneath, true);
         if (copyInto(c, bp, side, doc, da)) {
           wrote = true;
         } else {
           // Nothing to copy: the anchor items made for it go again.
-          for (auto it = createdItems.rbegin(); it != createdItems.rend(); ++it) {
+          for (auto it = createdItems.rbegin(); it != createdItems.rend();
+               ++it) {
             doc.removeListItem(*it);
           }
         }
       }
-      if (wrote) result.filledPairs.push_back(pair.sectionId);
-      if (held && !wrote) result.skippedPairs.push_back(pair.sectionId);
+      if (wrote)
+        result.filledPairs.push_back(pair.sectionId);
+      if (held && !wrote)
+        result.skippedPairs.push_back(pair.sectionId);
     }
   }
 
   result.created =
       !existing && doc.hasValuesUnder(SpecReflection::rootSegment(*root));
-  if (result.created) set.put(docName, doc);
+  if (result.created)
+    set.put(docName, doc);
   SpecDeriveOptions plain;
   plain.at = options.date;
   result.derived = deriveFields(set.model(), doc, plain);
-  if (existing || result.created) set.replace(docName, doc);
+  if (existing || result.created)
+    set.replace(docName, doc);
   result.findings = validateDocument(set.model(), doc);
   result.document = std::move(doc);
   result.name = docName;
   return result;
 }
 
-}  // namespace som
+} // namespace som

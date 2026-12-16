@@ -31,19 +31,25 @@
 namespace som {
 
 /* What a resolved place is. */
-inline constexpr const char* kSpecPlaceKindSection = "section";      // a section, whole
-inline constexpr const char* kSpecPlaceKindList = "list";            // a `-LST` container
-inline constexpr const char* kSpecPlaceKindForm = "form";            // a form member
-inline constexpr const char* kSpecPlaceKindFormField = "formField";  // one field of a form
-inline constexpr const char* kSpecPlaceKindHeadline = "headline";    // `.@headline`
-inline constexpr const char* kSpecPlaceKindContent = "content";      // `.@content` / a content member
-inline constexpr const char* kSpecPlaceKindSectionId = "sectionId";  // `.@sectionId`
+inline constexpr const char* kSpecPlaceKindSection =
+    "section";                                            // a section, whole
+inline constexpr const char* kSpecPlaceKindList = "list"; // a `-LST` container
+inline constexpr const char* kSpecPlaceKindForm = "form"; // a form member
+inline constexpr const char* kSpecPlaceKindFormField =
+    "formField"; // one field of a form
+inline constexpr const char* kSpecPlaceKindHeadline =
+    "headline"; // `.@headline`
+inline constexpr const char* kSpecPlaceKindContent =
+    "content"; // `.@content` / a content member
+inline constexpr const char* kSpecPlaceKindSectionId =
+    "sectionId"; // `.@sectionId`
 
 /* Why a place or filter does not parse or resolve. */
 /* The text is not a place (or not a filter) of the grammar. */
 inline constexpr const char* kSpecPlaceProblemMalformed = "malformed";
 /* The anchor path resolves to no section of the model. */
-inline constexpr const char* kSpecPlaceProblemAnchorUnresolved = "anchorUnresolved";
+inline constexpr const char* kSpecPlaceProblemAnchorUnresolved =
+    "anchorUnresolved";
 /* The place is `./`-scoped, but no list element lies at or above the anchor. */
 inline constexpr const char* kSpecPlaceProblemNotScoped = "notScoped";
 /* No section with the place's id (and `/` path) lies in the scope. */
@@ -66,7 +72,7 @@ inline constexpr const char* kSpecPlaceProblemReservedSlot = "reservedSlot";
  * problem: an ancestor of the anchor that resolves to no class (the reference
  * fails on it with a null check). */
 class SpecPlaceError : public std::exception {
- public:
+public:
   SpecPlaceError(std::string problem, std::string text, std::string message);
 
   /* What went wrong (a kSpecPlaceProblem* constant), "" when no place
@@ -83,7 +89,7 @@ class SpecPlaceError : public std::exception {
    * when no place problem. */
   const char* what() const noexcept override { return what_.c_str(); }
 
- private:
+private:
   std::string problem_;
   std::string text_;
   std::string message_;
@@ -129,9 +135,9 @@ struct SpecPlace {
   SpecPlaceResolution resolve(const SpecReflection& refl,
                               const std::string& anchor) const;
   /* resolve(), unset (and `*err` filled when given) instead of throwing. */
-  std::optional<SpecPlaceResolution> tryResolve(const SpecReflection& refl,
-                                                const std::string& anchor,
-                                                SpecPlaceError* err = nullptr) const;
+  std::optional<SpecPlaceResolution>
+  tryResolve(const SpecReflection& refl, const std::string& anchor,
+             SpecPlaceError* err = nullptr) const;
 };
 
 /* Where a place is stored in a document. */
@@ -153,7 +159,9 @@ struct SpecPlaceResolution {
   std::optional<FormFieldSpec> formField;
 
   /* The form field name for kSpecPlaceKindFormField, else "". */
-  std::string field() const { return formField ? formField->name : std::string(); }
+  std::string field() const {
+    return formField ? formField->name : std::string();
+  }
   /* The canonical JSON form the corpus compares: `{kind, path[, field]}`. */
   std::string toJson() const;
 };
@@ -210,11 +218,12 @@ struct SpecPlaceFilter {
   SpecPlaceResolution resolve(const SpecReflection& refl,
                               const std::string& anchor) const;
   /* resolve(), unset (and `*err` filled when given) instead of throwing. */
-  std::optional<SpecPlaceResolution> tryResolve(const SpecReflection& refl,
-                                                const std::string& anchor,
-                                                SpecPlaceError* err = nullptr) const;
+  std::optional<SpecPlaceResolution>
+  tryResolve(const SpecReflection& refl, const std::string& anchor,
+             SpecPlaceError* err = nullptr) const;
 
-  /* The parsed parts, for the corpus: `{scoped, sectionId[, field, values]}`. */
+  /* The parsed parts, for the corpus: `{scoped, sectionId[, field, values]}`.
+   */
   std::string toJson() const;
 };
 
@@ -270,13 +279,14 @@ struct SpecSectionPosition {
 /* Every section position of the document root `rootType`, in walk order: a
  * class reached again on its own path is not descended into, and a
  * `@Reference` member's target is not walked. */
-std::vector<SpecSectionPosition> specSectionPositions(const SpecReflection& refl,
-                                                      const std::string& rootType);
+std::vector<SpecSectionPosition>
+specSectionPositions(const SpecReflection& refl, const std::string& rootType);
 
 /* The class a complex or section member reaches (its `type` without `?`), or
  * null. */
-const SpecClass* specPlaceClassOf(const SpecReflection& refl, const SpecField& f);
+const SpecClass* specPlaceClassOf(const SpecReflection& refl,
+                                  const SpecField& f);
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_PLACE_HPP
+#endif // SPEC_PLACE_HPP

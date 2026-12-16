@@ -1,4 +1,5 @@
-/* spec_codespecs_gate — Stage A of `codespecs_prompt.md` §4 (see the header). */
+/* spec_codespecs_gate — Stage A of `codespecs_prompt.md` §4 (see the header).
+ */
 #include "spec_codespecs_gate.h"
 
 #include <stdlib.h>
@@ -130,8 +131,8 @@ CodeSpecsGate spec_codespecs_gate_make(const SpecModel *model,
 /* ---- helpers ------------------------------------------------------------- */
 
 /* Appends a finding; `code`, `location` and `message` become owned by `r`. */
-static void add_finding(CodeSpecsGateCheckResult *r, char *code,
-                        char *location, char *message) {
+static void add_finding(CodeSpecsGateCheckResult *r, char *code, char *location,
+                        char *message) {
   if (r->findings_len == r->findings_cap) {
     r->findings_cap = r->findings_cap ? r->findings_cap * 2 : 4;
     r->findings = (CodeSpecsGateFinding *)realloc(
@@ -200,7 +201,8 @@ static int is_blank(const char *value) {
 /* Everything before the last `/`, or "" when there is none. Owned. */
 static char *parent_path(const char *path) {
   const char *slash = strrchr(path, '/');
-  return slash == NULL ? som_strdup("") : som_strdup_n(path, (size_t)(slash - path));
+  return slash == NULL ? som_strdup("")
+                       : som_strdup_n(path, (size_t)(slash - path));
 }
 
 /* ---- A1 ------------------------------------------------------------------ */
@@ -469,7 +471,8 @@ static void run_a5(const CodeSpecsGate *g, CodeSpecsGateCheckResult *r) {
   const CodeSpecsAreaCatalog *cat = g->catalog;
   for (size_t i = 0; i < cat->carriers_len; i++) {
     const CodeSpecsCarrier *c = &cat->carriers[i];
-    const SpecClass *cls = spec_model_class_named(g->model, c->field.class_name);
+    const SpecClass *cls =
+        spec_model_class_named(g->model, c->field.class_name);
     const SpecField *field =
         cls == NULL ? NULL : spec_class_field_named(cls, c->field.member);
     int present = field != NULL;

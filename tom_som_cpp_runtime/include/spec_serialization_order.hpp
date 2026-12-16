@@ -11,9 +11,9 @@
  * each field crossed on the way down (plus the numeric sequence for a list
  * item), mirroring the walk `SpecReflection::resolve` performs. Comparing those
  * tuples lexicographically reproduces a depth-first, member-order traversal.
- * Form fields (sub-keys, not path segments) are ordered by their position in the
- * owning `@Form`'s field list. Unannotated members sort after annotated ones
- * (fallback ordinal), then by path/name, so ordering is always total.
+ * Form fields (sub-keys, not path segments) are ordered by their position in
+ * the owning `@Form`'s field list. Unannotated members sort after annotated
+ * ones (fallback ordinal), then by path/name, so ordering is always total.
  */
 #ifndef SPEC_SERIALIZATION_ORDER_HPP
 #define SPEC_SERIALIZATION_ORDER_HPP
@@ -31,7 +31,7 @@ constexpr long long kSpecSerializationUnorderedFallback = 1LL << 30;
 
 /* A thin, borrowing wrapper over a model (like SpecReflection). */
 class SpecSerializationOrder {
- public:
+public:
   explicit SpecSerializationOrder(const SpecModel& model) : model_(&model) {}
 
   /* The member-order tuple of `path` (TS and Dart `orderKey`): one entry per
@@ -41,20 +41,20 @@ class SpecSerializationOrder {
 
   /* Orders `paths` by their member-order tuple (lexicographically), breaking
    * ties by the path string. */
-  std::vector<std::string> orderPaths(
-      const std::vector<std::string>& paths) const;
+  std::vector<std::string>
+  orderPaths(const std::vector<std::string>& paths) const;
 
   /* Orders the form-field names of the `@Form` at `formPath` by their declared
    * position in the form's field list; names not found in the model sort after,
    * alphabetically. */
-  std::vector<std::string> orderFormFields(
-      const std::string& formPath,
-      const std::vector<std::string>& fieldNames) const;
+  std::vector<std::string>
+  orderFormFields(const std::string& formPath,
+                  const std::vector<std::string>& fieldNames) const;
 
- private:
+private:
   const SpecModel* model_;
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_SERIALIZATION_ORDER_HPP
+#endif // SPEC_SERIALIZATION_ORDER_HPP

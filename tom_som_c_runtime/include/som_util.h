@@ -3,13 +3,14 @@
  * and the small string/int helpers the other modules share.
  *
  * The C standard library ships no growable string/collection types, so these
- * stand in for the Vec/String/BTreeMap the Rust reference (tom_som_rust_runtime)
- * leans on. Maps keep keys in strcmp (byte) order so the document codecs are
- * byte-stable across every language port (matching Rust's BTreeMap iteration).
+ * stand in for the Vec/String/BTreeMap the Rust reference
+ * (tom_som_rust_runtime) leans on. Maps keep keys in strcmp (byte) order so the
+ * document codecs are byte-stable across every language port (matching Rust's
+ * BTreeMap iteration).
  *
  * Ownership: every container owns the heap memory it holds and frees it in its
- * `*_free`. `som_buf_take` transfers the buffer's bytes to the caller; pushing a
- * char* into a list/map transfers ownership of that char*.
+ * `*_free`. `som_buf_take` transfers the buffer's bytes to the caller; pushing
+ * a char* into a list/map transfers ownership of that char*.
  */
 #ifndef SOM_UTIL_H
 #define SOM_UTIL_H
@@ -47,8 +48,8 @@ void som_buf_putc(SomBuf *b, char c);
 void som_buf_puts(SomBuf *b, const char *s);
 void som_buf_putn(SomBuf *b, const char *s, size_t n);
 void som_buf_puti(SomBuf *b, long long v);
-/* Returns the accumulated bytes (NUL-terminated) and resets the buffer to empty,
- * transferring ownership of the returned pointer to the caller. */
+/* Returns the accumulated bytes (NUL-terminated) and resets the buffer to
+ * empty, transferring ownership of the returned pointer to the caller. */
 char *som_buf_take(SomBuf *b);
 void som_buf_free(SomBuf *b);
 
@@ -89,7 +90,8 @@ typedef struct {
 } SomMap;
 
 void som_map_init(SomMap *m);
-/* Inserts or replaces `key`→`val` (both copied), keeping entries strcmp-sorted. */
+/* Inserts or replaces `key`→`val` (both copied), keeping entries strcmp-sorted.
+ */
 void som_map_set(SomMap *m, const char *key, const char *val);
 /* Returns the value for `key`, or NULL when absent. */
 const char *som_map_get(const SomMap *m, const char *key);

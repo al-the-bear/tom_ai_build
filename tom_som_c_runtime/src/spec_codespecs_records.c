@@ -81,14 +81,21 @@ static int fail(CodeSpecsRecordError *err, const char *fmt, ...) {
 /* ---- YAML access --------------------------------------------------------- */
 
 /* How a YAML node reads under the core schema the Dart reader uses. */
-typedef enum { NODE_NULL, NODE_STR, NODE_INT, NODE_MAP, NODE_SEQ, NODE_OTHER } NodeKind;
+typedef enum {
+  NODE_NULL,
+  NODE_STR,
+  NODE_INT,
+  NODE_MAP,
+  NODE_SEQ,
+  NODE_OTHER
+} NodeKind;
 
 /* A plain scalar YAML 1.2's core schema reads as a float (`2.5`, `1e3`,
  * `.inf`, `.nan`). Plain integers are already integers in the reader. */
 static int plain_is_float(const char *s) {
-  static const char *const special[] = {".inf", "+.inf", "-.inf", ".Inf",
-                                        "+.Inf", "-.Inf", ".INF", "+.INF",
-                                        "-.INF", ".nan", ".NaN", ".NAN"};
+  static const char *const special[] = {".inf",  "+.inf", "-.inf", ".Inf",
+                                        "+.Inf", "-.Inf", ".INF",  "+.INF",
+                                        "-.INF", ".nan",  ".NaN",  ".NAN"};
   for (size_t i = 0; i < sizeof(special) / sizeof(special[0]); i++) {
     if (strcmp(s, special[i]) == 0) {
       return 1;
@@ -135,32 +142,32 @@ static NodeKind node_kind(const YamlValue *v) {
     return NODE_NULL;
   }
   switch (v->type) {
-    case YAML_MAP:
-      return v->as.map.len == 0 ? NODE_NULL : NODE_MAP;
-    case YAML_SEQ:
-      return NODE_SEQ;
-    case YAML_INT:
-      return NODE_INT;
-    case YAML_NULL:
-      return NODE_NULL;
-    case YAML_STR:
-      if (v->plain) {
-        const char *s = v->as.str;
-        if (strcmp(s, "null") == 0 || strcmp(s, "Null") == 0 ||
-            strcmp(s, "NULL") == 0 || strcmp(s, "~") == 0 || s[0] == '\0') {
-          return NODE_NULL;
-        }
-        if (strcmp(s, "true") == 0 || strcmp(s, "True") == 0 ||
-            strcmp(s, "TRUE") == 0 || strcmp(s, "false") == 0 ||
-            strcmp(s, "False") == 0 || strcmp(s, "FALSE") == 0 ||
-            plain_is_float(s)) {
-          return NODE_OTHER;
-        }
+  case YAML_MAP:
+    return v->as.map.len == 0 ? NODE_NULL : NODE_MAP;
+  case YAML_SEQ:
+    return NODE_SEQ;
+  case YAML_INT:
+    return NODE_INT;
+  case YAML_NULL:
+    return NODE_NULL;
+  case YAML_STR:
+    if (v->plain) {
+      const char *s = v->as.str;
+      if (strcmp(s, "null") == 0 || strcmp(s, "Null") == 0 ||
+          strcmp(s, "NULL") == 0 || strcmp(s, "~") == 0 || s[0] == '\0') {
+        return NODE_NULL;
       }
-      return NODE_STR;
-    case YAML_BOOL:
-    case YAML_FLOAT:
-      return NODE_OTHER;
+      if (strcmp(s, "true") == 0 || strcmp(s, "True") == 0 ||
+          strcmp(s, "TRUE") == 0 || strcmp(s, "false") == 0 ||
+          strcmp(s, "False") == 0 || strcmp(s, "FALSE") == 0 ||
+          plain_is_float(s)) {
+        return NODE_OTHER;
+      }
+    }
+    return NODE_STR;
+  case YAML_BOOL:
+  case YAML_FLOAT:
+    return NODE_OTHER;
   }
   return NODE_OTHER;
 }
@@ -328,12 +335,14 @@ static int yaml_text_is_empty(const char *text) {
 }
 
 /* `_rootMapping`: parses `text` and returns its `key:` mapping (borrowed from
- * `*doc`, which the caller frees). NULL on failure, with `*doc` already freed. */
+ * `*doc`, which the caller frees). NULL on failure, with `*doc` already freed.
+ */
 static const YamlValue *root_mapping(const char *text, const char *name,
                                      const char *key, YamlValue **doc,
                                      CodeSpecsRecordError *err) {
   *doc = yaml_parse(text != NULL ? text : "");
-  if ((*doc)->type != YAML_MAP || yaml_text_is_empty(text != NULL ? text : "")) {
+  if ((*doc)->type != YAML_MAP ||
+      yaml_text_is_empty(text != NULL ? text : "")) {
     yaml_value_free(*doc);
     *doc = NULL;
     fail(err, "%s does not hold a YAML mapping", name);
@@ -369,8 +378,8 @@ static int read_entry(const YamlValue *raw, const char *name, const char *code,
                   &e->section_id, err) &&
          read_opt_str(yaml_get(raw, "headline"), name, "entries[].headline",
                       &e->headline, err) &&
-         read_opt_str(yaml_get(raw, "instanceId"), name,
-                      "entries[].instanceId", &e->instance_id, err) &&
+         read_opt_str(yaml_get(raw, "instanceId"), name, "entries[].instanceId",
+                      &e->instance_id, err) &&
          read_str(yaml_get(raw, "path"), name, "entries[].path", &e->path,
                   err) &&
          read_str(yaml_get(raw, "className"), name, "entries[].className",
@@ -516,12 +525,12 @@ int spec_codespecs_extract_from_yaml(const char *text, const char *source,
 
 const char *spec_codespecs_gate_verdict_word(CodeSpecsGateVerdict v) {
   switch (v) {
-    case CODESPECS_GATE_SUFFICIENT:
-      return "sufficient";
-    case CODESPECS_GATE_NOT_APPLICABLE:
-      return "not applicable";
-    case CODESPECS_GATE_INSUFFICIENT:
-      return "insufficient";
+  case CODESPECS_GATE_SUFFICIENT:
+    return "sufficient";
+  case CODESPECS_GATE_NOT_APPLICABLE:
+    return "not applicable";
+  case CODESPECS_GATE_INSUFFICIENT:
+    return "insufficient";
   }
   return "";
 }
@@ -587,7 +596,9 @@ void spec_codespecs_gate_entry_free(CodeSpecsGateEntry *e) {
 
 static char *dup_opt(const char *s) { return s == NULL ? NULL : som_strdup(s); }
 
-static char *dup_or_empty(const char *s) { return som_strdup(s != NULL ? s : ""); }
+static char *dup_or_empty(const char *s) {
+  return som_strdup(s != NULL ? s : "");
+}
 
 static CodeSpecsGateEntry gate_entry_copy(const CodeSpecsGateEntry *e) {
   CodeSpecsGateEntry c;
@@ -697,7 +708,8 @@ static int gate_check(const CodeSpecsGateRecord *r, const char *source,
       return fail(err,
                   "%s gives %s gap lines on verdict `%s` — only an "
                   "insufficient area has missing inputs",
-                  source, e->area, spec_codespecs_gate_verdict_word(e->verdict));
+                  source, e->area,
+                  spec_codespecs_gate_verdict_word(e->verdict));
     }
     for (size_t g = 0; g < e->gaps_len; g++) {
       const CodeSpecsGateGap *gap = &e->gaps[g];
@@ -725,7 +737,8 @@ static int gate_check(const CodeSpecsGateRecord *r, const char *source,
       return fail(err,
                   "%s gives %s a `resolution:` on verdict `%s` — only an "
                   "insufficient area has an L0 decision to resolve",
-                  source, e->area, spec_codespecs_gate_verdict_word(e->verdict));
+                  source, e->area,
+                  spec_codespecs_gate_verdict_word(e->verdict));
     }
     if (strcmp(e->resolution, SPEC_CODESPECS_GATE_DESCOPED) != 0) {
       return fail(err,
@@ -746,7 +759,8 @@ static int gate_adopt(CodeSpecsGateEntry *entries, size_t len,
                       CodeSpecsRecordError *err) {
   out->verdicts = entries;
   out->verdicts_len = len;
-  if (!gate_check(out, source != NULL ? source : SPEC_CODESPECS_GATE_RECORD_FILE,
+  if (!gate_check(out,
+                  source != NULL ? source : SPEC_CODESPECS_GATE_RECORD_FILE,
                   err)) {
     spec_codespecs_gate_record_free(out);
     return 0;
@@ -782,7 +796,8 @@ static int read_gaps(const YamlValue *raw, const char *source,
   if (raw->as.seq.len == 0) {
     return 1;
   }
-  e->gaps = (CodeSpecsGateGap *)calloc(raw->as.seq.len, sizeof(CodeSpecsGateGap));
+  e->gaps =
+      (CodeSpecsGateGap *)calloc(raw->as.seq.len, sizeof(CodeSpecsGateGap));
   for (size_t i = 0; i < raw->as.seq.len; i++) {
     const YamlValue *g = raw->as.seq.items[i];
     if (node_kind(g) != NODE_MAP) {
@@ -931,10 +946,9 @@ spec_codespecs_gate_record_verdict_for(const CodeSpecsGateRecord *r,
   return NULL;
 }
 
-int spec_codespecs_gate_record_check_against(const CodeSpecsGateRecord *r,
-                                             const CodeSpecsAreaCatalog *catalog,
-                                             const char *source,
-                                             CodeSpecsRecordError *err) {
+int spec_codespecs_gate_record_check_against(
+    const CodeSpecsGateRecord *r, const CodeSpecsAreaCatalog *catalog,
+    const char *source, CodeSpecsRecordError *err) {
   const char *name = source != NULL ? source : SPEC_CODESPECS_GATE_RECORD_FILE;
   for (size_t i = 0; i < r->verdicts_len; i++) {
     const CodeSpecsArea *area =
@@ -1046,8 +1060,8 @@ void spec_codespecs_extract_set_free(CodeSpecsExtractSet *s) {
 static void set_push_extract(CodeSpecsExtractList *l, CodeSpecsExtract *x) {
   if (l->len == l->cap) {
     l->cap = l->cap ? l->cap * 2 : 8;
-    l->items =
-        (CodeSpecsExtract *)realloc(l->items, l->cap * sizeof(CodeSpecsExtract));
+    l->items = (CodeSpecsExtract *)realloc(l->items,
+                                           l->cap * sizeof(CodeSpecsExtract));
   }
   l->items[l->len++] = *x;
   memset(x, 0, sizeof(*x));
@@ -1088,8 +1102,8 @@ static int scope_by_gate(const CodeSpecsGateRecord *gate, const char *gate_name,
                          CodeSpecsExtractList *all, const SomStrList *sources,
                          CodeSpecsExtractSet *out, CodeSpecsRecordError *err) {
   for (size_t i = 0; i < all->len; i++) {
-    if (spec_codespecs_gate_record_verdict_for(gate, all->items[i].area->code) ==
-        NULL) {
+    if (spec_codespecs_gate_record_verdict_for(
+            gate, all->items[i].area->code) == NULL) {
       return fail(err,
                   "%s carries no verdict for %s (%s) — the gate record must "
                   "be total over the supplied extracts",
@@ -1102,35 +1116,35 @@ static int scope_by_gate(const CodeSpecsGateRecord *gate, const char *gate_name,
     CodeSpecsExtract *x = i < 0 ? NULL : &all->items[i];
     const char *src = i < 0 ? "" : sources->items[i];
     switch (e->verdict) {
-      case CODESPECS_GATE_SUFFICIENT:
-        if (x != NULL) {
-          som_strlist_push_copy(&out->sources, src);
-          set_push_extract(&out->extracts, x);
-        }
-        break;
-      case CODESPECS_GATE_NOT_APPLICABLE:
-        if (x != NULL && x->entries_len > 0) {
-          size_t n = x->entries_len;
-          return fail(err,
-                      "%s marks %s `not applicable`, but %s carries %zu "
-                      "routed entr%s — a routed value is evidence the area "
-                      "applies (codespecs_prompt.md §6.4)",
-                      gate_name, e->area, src, n, n == 1 ? "y" : "ies");
-        }
-        set_push_excluded(out, e->area, e->verdict, 0, x, src);
-        break;
-      case CODESPECS_GATE_INSUFFICIENT:
-        if (!spec_codespecs_gate_entry_descoped(e)) {
-          return fail(err,
-                      "%s marks %s `insufficient` without `resolution: "
-                      "descoped` — codespecs_prompt.md §6.2 says the run does "
-                      "not continue past an unresolved insufficient area; "
-                      "recording the descope is what legitimizes a partial "
-                      "pass",
-                      gate_name, e->area);
-        }
-        set_push_excluded(out, e->area, e->verdict, 1, x, src);
-        break;
+    case CODESPECS_GATE_SUFFICIENT:
+      if (x != NULL) {
+        som_strlist_push_copy(&out->sources, src);
+        set_push_extract(&out->extracts, x);
+      }
+      break;
+    case CODESPECS_GATE_NOT_APPLICABLE:
+      if (x != NULL && x->entries_len > 0) {
+        size_t n = x->entries_len;
+        return fail(err,
+                    "%s marks %s `not applicable`, but %s carries %zu "
+                    "routed entr%s — a routed value is evidence the area "
+                    "applies (codespecs_prompt.md §6.4)",
+                    gate_name, e->area, src, n, n == 1 ? "y" : "ies");
+      }
+      set_push_excluded(out, e->area, e->verdict, 0, x, src);
+      break;
+    case CODESPECS_GATE_INSUFFICIENT:
+      if (!spec_codespecs_gate_entry_descoped(e)) {
+        return fail(err,
+                    "%s marks %s `insufficient` without `resolution: "
+                    "descoped` — codespecs_prompt.md §6.2 says the run does "
+                    "not continue past an unresolved insufficient area; "
+                    "recording the descope is what legitimizes a partial "
+                    "pass",
+                    gate_name, e->area);
+      }
+      set_push_excluded(out, e->area, e->verdict, 1, x, src);
+      break;
     }
   }
   return 1;
@@ -1311,10 +1325,11 @@ int spec_codespecs_extract_set_from_directory(const char *path,
     qsort(names.items, names.len, sizeof(char *), name_cmp);
   }
   CodeSpecsRecordFile *files =
-      names.len > 0
-          ? (CodeSpecsRecordFile *)calloc(names.len, sizeof(CodeSpecsRecordFile))
-          : NULL;
-  char **texts = names.len > 0 ? (char **)calloc(names.len, sizeof(char *)) : NULL;
+      names.len > 0 ? (CodeSpecsRecordFile *)calloc(names.len,
+                                                    sizeof(CodeSpecsRecordFile))
+                    : NULL;
+  char **texts =
+      names.len > 0 ? (char **)calloc(names.len, sizeof(char *)) : NULL;
   int ok = 1;
   for (size_t i = 0; i < names.len; i++) {
     SomBuf full;
@@ -1376,8 +1391,8 @@ static size_t collect_entries(const CodeSpecsExtractSet *s, const char *want,
       }
       if (len == cap) {
         cap = cap ? cap * 2 : 8;
-        items = (const CodeSpecsExtractEntry **)realloc(
-            (void *)items, cap * sizeof(*items));
+        items = (const CodeSpecsExtractEntry **)realloc((void *)items,
+                                                        cap * sizeof(*items));
       }
       items[len++] = e;
     }
@@ -1392,8 +1407,9 @@ size_t spec_codespecs_extract_set_entries_for_section(
   return collect_entries(s, section_id, 1, out);
 }
 
-size_t spec_codespecs_extract_set_entries_at_path(
-    const CodeSpecsExtractSet *s, const char *path,
-    const CodeSpecsExtractEntry ***out) {
+size_t
+spec_codespecs_extract_set_entries_at_path(const CodeSpecsExtractSet *s,
+                                           const char *path,
+                                           const CodeSpecsExtractEntry ***out) {
   return collect_entries(s, path, 0, out);
 }

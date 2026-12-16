@@ -10,9 +10,9 @@
 
 #include "../src/spec_document_markdown_internal.h"
 
-static const char TRACE_OPEN[] =
-    "::: {.derived label=\"Generated from each requirement's traceability; edit "
-    "it there\"}";
+static const char TRACE_OPEN[] = "::: {.derived label=\"Generated from each "
+                                 "requirement's traceability; edit "
+                                 "it there\"}";
 
 static char *render_rsp(const RenditionFixture *f, int generated) {
   SpecMarkdownExportOptions o;
@@ -37,7 +37,8 @@ static void lines_of(const char *md, SomStrList *out) {
   }
 }
 
-static void generated_tables_on_the_requirements_specification(RenditionFixture *f) {
+static void
+generated_tables_on_the_requirements_specification(RenditionFixture *f) {
   char *md = render_rsp(f, 1);
   check("the golden rendition", strcmp(md, rendition_golden(f)) == 0, NULL);
   char want[512];
@@ -46,9 +47,12 @@ static void generated_tables_on_the_requirements_specification(RenditionFixture 
            "| --- | --- | --- | --- | --- |\n",
            TRACE_OPEN);
   check("the traceability matrix", strstr(md, want) != NULL, NULL);
-  check("the coverage", strstr(md, "| Requirement | Covered | By |") != NULL, NULL);
+  check("the coverage", strstr(md, "| Requirement | Covered | By |") != NULL,
+        NULL);
   check("the relationships",
-        strstr(md, "| Requirement | Dependency | Related requirement |") != NULL, NULL);
+        strstr(md, "| Requirement | Dependency | Related requirement |") !=
+            NULL,
+        NULL);
   check("no placeholder is left", strchr(md, '\x1f') == NULL, NULL);
   /* The block opens its section, after the heading (and its marker). */
   SomStrList lines;
@@ -64,15 +68,16 @@ static void generated_tables_on_the_requirements_specification(RenditionFixture 
   }
   check("the block is written", seen, NULL);
   som_strlist_free(&lines);
-  check("with generated parts: round trip", round_trips(md, f->model, &f->doc), NULL);
+  check("with generated parts: round trip", round_trips(md, f->model, &f->doc),
+        NULL);
   free(md);
 }
 
 static void generated_parts_off(RenditionFixture *f) {
   char *plain = render_rsp(f, 0);
   check("parts off: no block", strstr(plain, "{.derived") == NULL, NULL);
-  check("parts off: no forced heading", strstr(plain, "<!--[RSP-TRAC]-->") == NULL,
-        NULL);
+  check("parts off: no forced heading",
+        strstr(plain, "<!--[RSP-TRAC]-->") == NULL, NULL);
   check("parts off: round trip", round_trips(plain, f->model, &f->doc), NULL);
   free(plain);
 }
@@ -81,7 +86,8 @@ static void an_edited_block_is_discarded(RenditionFixture *f) {
   char *md = render_rsp(f, 1);
   char *edited = replace_first(md, "| Requirement | Covered | By |",
                                "| Requirement | Covered |");
-  check("edited block: round trip", round_trips(edited, f->model, &f->doc), NULL);
+  check("edited block: round trip", round_trips(edited, f->model, &f->doc),
+        NULL);
   free(edited);
   free(md);
 }
@@ -91,15 +97,19 @@ static void a_removed_block_is_a_missing_value(RenditionFixture *f) {
   SomStrList lines;
   lines_of(md, &lines);
   size_t i = 0, j = 0;
-  while (i < lines.len && strcmp(lines.items[i], TRACE_OPEN) != 0) i++;
+  while (i < lines.len && strcmp(lines.items[i], TRACE_OPEN) != 0)
+    i++;
   j = i;
-  while (j < lines.len && strcmp(lines.items[j], ":::") != 0) j++;
+  while (j < lines.len && strcmp(lines.items[j], ":::") != 0)
+    j++;
   SomBuf b;
   som_buf_init(&b);
   int first = 1;
   for (size_t k = 0; k < lines.len; k++) {
-    if (k >= i && k < j + 2) continue;
-    if (!first) som_buf_putc(&b, '\n');
+    if (k >= i && k < j + 2)
+      continue;
+    if (!first)
+      som_buf_putc(&b, '\n');
     som_buf_puts(&b, lines.items[k]);
     first = 0;
   }
@@ -109,7 +119,8 @@ static void a_removed_block_is_a_missing_value(RenditionFixture *f) {
   const SpecMarkdownResult *r = &imp.result;
   check("a removed block is a missing value",
         r->rejections_len == 1 &&
-            strcmp(r->rejections[0].reason, SPEC_MARKDOWN_REJECT_MISSING_VALUE) == 0 &&
+            strcmp(r->rejections[0].reason,
+                   SPEC_MARKDOWN_REJECT_MISSING_VALUE) == 0 &&
             strcmp(r->rejections[0].anchor, "RSP/RSP-TRAC") == 0,
         NULL);
   spec_markdown_import_free(&imp);
@@ -128,16 +139,16 @@ static void only_a_closed_derived_block_is_removed(RenditionFixture *f) {
   SpecMarkdownImport imp;
   spec_document_from_markdown(indented, f->model, &imp);
   const char *v = spec_document_content(imp.document, "RSP/RSP-TRAC");
-  check("indented lines are the value", v != NULL && strstr(v, "Generated from") != NULL,
-        v);
+  check("indented lines are the value",
+        v != NULL && strstr(v, "Generated from") != NULL, v);
   spec_markdown_import_free(&imp);
   free(indented);
   /* A block of another kind is the value's too. */
   char *other = replace_first(md, TRACE_OPEN, "::: {.derivedX}");
   spec_document_from_markdown(other, f->model, &imp);
   v = spec_document_content(imp.document, "RSP/RSP-TRAC");
-  check("a block of another kind is the value", v != NULL && strstr(v, "{.derivedX}") != NULL,
-        v);
+  check("a block of another kind is the value",
+        v != NULL && strstr(v, "{.derivedX}") != NULL, v);
   spec_markdown_import_free(&imp);
   free(other);
   free(md);
@@ -174,25 +185,31 @@ static void derived_fences_open_and_close(void) {
   check("opens", spec_mdi_opens_derived("::: {.derived}"), NULL);
   check("opens indented, longer, with a label",
         spec_mdi_opens_derived("   :::: {.derived label=\"x\"}"), NULL);
-  check("four spaces open nothing", !spec_mdi_opens_derived("    ::: {.derived}"), NULL);
+  check("four spaces open nothing",
+        !spec_mdi_opens_derived("    ::: {.derived}"), NULL);
   check("another kind", !spec_mdi_opens_derived("::: {.derivedX}"), NULL);
   check("two colons", !spec_mdi_opens_derived(":: {.derived}"), NULL);
   check("closes", spec_mdi_closes_derived(":::: {.derived}", "::::"), NULL);
-  check("closes longer", spec_mdi_closes_derived("::: {.derived}", ":::::  "), NULL);
-  check("shorter does not close", !spec_mdi_closes_derived(":::: {.derived}", ":::"), NULL);
-  check("text does not close", !spec_mdi_closes_derived("::: {.derived}", "::: x"), NULL);
+  check("closes longer", spec_mdi_closes_derived("::: {.derived}", ":::::  "),
+        NULL);
+  check("shorter does not close",
+        !spec_mdi_closes_derived(":::: {.derived}", ":::"), NULL);
+  check("text does not close",
+        !spec_mdi_closes_derived("::: {.derived}", "::: x"), NULL);
 }
 
 static void derived_placeholders_resolve_to_the_empty_block_or_go(void) {
   char *kept = spec_mdi_resolve_derived_placeholders(som_strdup(
       "# H\n\n" SPEC_MDI_DERIVED_PLACEHOLDER "\n\n::: {.derived}\nx\n:::\n"));
   check("the placeholder before a derived block",
-        strcmp(kept, "# H\n\n::: {.derived}\n:::\n\n::: {.derived}\nx\n:::\n") == 0,
+        strcmp(kept,
+               "# H\n\n::: {.derived}\n:::\n\n::: {.derived}\nx\n:::\n") == 0,
         kept);
   free(kept);
   char *gone = spec_mdi_resolve_derived_placeholders(
       som_strdup("# H\n\n" SPEC_MDI_DERIVED_PLACEHOLDER "\n\nText.\n"));
-  check("the placeholder before text goes", strcmp(gone, "# H\n\nText.\n") == 0, gone);
+  check("the placeholder before text goes", strcmp(gone, "# H\n\nText.\n") == 0,
+        gone);
   free(gone);
 }
 

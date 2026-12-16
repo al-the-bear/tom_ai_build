@@ -76,7 +76,8 @@ std::string readFile(const std::string& path) {
 std::string joined(const std::vector<std::string>& v) {
   std::string out;
   for (std::size_t i = 0; i < v.size(); i++) {
-    if (i > 0) out += ",";
+    if (i > 0)
+      out += ",";
     out += v[i];
   }
   return out;
@@ -155,8 +156,7 @@ void testStore() {
     back.loadJson(som::documentJsonFromJson(parsed));
     check("snapshot.roundTrip", canonical(back) == json, canonical(back));
     // No units, no key.
-    check("snapshot.noKey",
-          !contains(canonical(som::SpecDocument()), "units"));
+    check("snapshot.noKey", !contains(canonical(som::SpecDocument()), "units"));
     // An empty value in a snapshot is no units at all.
     som::DocumentJson j;
     j.units["DEMO/TTL"] = "";
@@ -224,7 +224,9 @@ void testMarkdown() {
                    "## <!--[TTL] codeSpec=\"DemoTitle\" units=\"u_a,u_b\"--> "
                    "<a id=\"TTL\"></a> Document Title\n"),
           md);
-    check("md.emitAlone", contains(md, "## <!--[SUM] units=\"u_a\"--> <a id=\"SUM\"></a> Summary\n"),
+    check("md.emitAlone",
+          contains(
+              md, "## <!--[SUM] units=\"u_a\"--> <a id=\"SUM\"></a> Summary\n"),
           md);
   }
   {
@@ -243,9 +245,9 @@ void testMarkdown() {
           u.size() == 3 && u.count("DEMO") && u.at("DEMO") == "u_root" &&
               u.count("DEMO/TTL") && u.at("DEMO/TTL") == "u_a,u_b" &&
               u.count("DEMO/SUM") && u.at("DEMO/SUM") == "u_c");
-    check("md.parse.codeSpec", r.staged.codeSpecs.count("DEMO/TTL") &&
-                                   r.staged.codeSpecs.at("DEMO/TTL") ==
-                                       "DemoTitle");
+    check("md.parse.codeSpec",
+          r.staged.codeSpecs.count("DEMO/TTL") &&
+              r.staged.codeSpecs.at("DEMO/TTL") == "DemoTitle");
     // A `units=` inside a quoted codeSpec value is not the key.
     check("md.parse.quotedNotKey",
           r.staged.codeSpecs.count("DEMO/CNT") &&
@@ -280,7 +282,8 @@ void testMarkdown() {
     d.setContent("DEMO/notes/NOTE-BDY", "Body");
     d.setUnits("DEMO/notes", "u_a,u_b");
     const std::string md = d.toMarkdown(*g_model);
-    som::SpecDocument back = som::SpecDocument::fromMarkdown(md, *g_model).document;
+    som::SpecDocument back =
+        som::SpecDocument::fromMarkdown(md, *g_model).document;
     check("md.roundTrip.TTL", back.units("DEMO/TTL") == "u_a");
     check("md.roundTrip.notes", back.units("DEMO/notes") == "u_a,u_b");
     check("md.roundTrip.bytes", back.toMarkdown(*g_model) == md);
@@ -334,22 +337,21 @@ void testYaml() {
     d.setUnits("DEMO/notes", "u_a,u_b");
     const std::string yaml = encode(d);
     check("yaml.scalarPromotion",
-          contains(yaml,
-                   "    TTL title:\n"
-                   "      headline: |2-\n        Title\n"
-                   "      codeSpec: |2-\n        DemoTitle\n"
-                   "      units: |2-\n        u_a\n"
-                   "      content: |2-\n        Hello\n"),
+          contains(yaml, "    TTL title:\n"
+                         "      headline: |2-\n        Title\n"
+                         "      codeSpec: |2-\n        DemoTitle\n"
+                         "      units: |2-\n        u_a\n"
+                         "      content: |2-\n        Hello\n"),
           yaml);
     // A non-text scalar keeps its plain content inside the mapping.
     check("yaml.plainScalar",
-          contains(yaml,
-                   "    CNT count:\n      units: |2-\n        u_b\n"
-                   "      content: 3\n"),
+          contains(yaml, "    CNT count:\n      units: |2-\n        u_b\n"
+                         "      content: 3\n"),
           yaml);
-    check("yaml.section",
-          contains(yaml, "    NOTE notes:\n      units: |2-\n        u_a,u_b\n"),
-          yaml);
+    check(
+        "yaml.section",
+        contains(yaml, "    NOTE notes:\n      units: |2-\n        u_a,u_b\n"),
+        yaml);
     som::SpecDocument back = decode(yaml);
     check("yaml.roundTrip.json", canonical(back) == canonical(d),
           canonical(back));
@@ -435,17 +437,17 @@ void testAssemblyAndMerge() {
     a.setUnits("DEMO/TTL", "u_a");
     som::SpecDocument b;
     b.setUnits("DEMO/SUM", "u_b");
-    som::SpecDocumentAssembly ok = som::SpecDocument::assemble({{"a", a}, {"b", b}});
+    som::SpecDocumentAssembly ok =
+        som::SpecDocument::assemble({{"a", a}, {"b", b}});
     check("assembly.ok", ok.ok() && ok.document.has_value() &&
                              ok.document->units("DEMO/SUM") == "u_b");
     som::SpecDocument c;
     c.setUnits("DEMO/TTL", "u_b");
     som::SpecDocumentAssembly clash =
         som::SpecDocument::assemble({{"a", a}, {"c", c}});
-    check("assembly.clash",
-          !clash.ok() && clash.overlaps.size() == 1 &&
-              clash.overlaps[0].store == "units" &&
-              clash.overlaps[0].path == "DEMO/TTL");
+    check("assembly.clash", !clash.ok() && clash.overlaps.size() == 1 &&
+                                clash.overlaps[0].store == "units" &&
+                                clash.overlaps[0].path == "DEMO/TTL");
   }
   {
     // A review merge carries the units of an item a copy added.
@@ -487,7 +489,8 @@ std::vector<Finding> validate(const som::SpecDocument& d) {
 std::string show(const std::vector<Finding>& fs) {
   std::string out;
   for (const Finding& f : fs) {
-    out += "\n  " + std::get<0>(f) + " " + std::get<1>(f) + " " + std::get<2>(f);
+    out +=
+        "\n  " + std::get<0>(f) + " " + std::get<1>(f) + " " + std::get<2>(f);
   }
   return out;
 }
@@ -584,11 +587,11 @@ void testValidation() {
     // Phase 8 follows the derived values and precedes the annotations.
     som::SpecDocument d = registerDoc();
     d.setUnits("DEMO/TTL", "u_x");
-    d.setContent("DEMO/SUM",
-                 "> \xe2\xac\x86\xef\xb8\x8f **C-1** a\n\n"
-                 "> \xe2\xac\x86\xef\xb8\x8f **C-1** b");
+    d.setContent("DEMO/SUM", "> \xe2\xac\x86\xef\xb8\x8f **C-1** a\n\n"
+                             "> \xe2\xac\x86\xef\xb8\x8f **C-1** b");
     std::vector<std::string> codes;
-    for (const som::SpecValidationError& e : som::validateDocument(*g_model, d)) {
+    for (const som::SpecValidationError& e :
+         som::validateDocument(*g_model, d)) {
       codes.push_back(e.code);
     }
     check("phase8.order", joined(codes) == "unknownUnit,duplicateAnnotationId",
@@ -602,10 +605,10 @@ void testRegister() {
   {
     som::SpecDocument d = registerDoc();
     d.setFormField("DEMO/DLV-LST-1/content", "kind", "client");
-    const std::vector<std::tuple<std::string, std::string, std::string>> routes =
-        {{"DEMO/DLV-LST-1", "CE-NV", "dart-tom"},
-         {"DEMO/DLV-LST-1", "CE-TX", " ts-react "},
-         {"DEMO/DLV-LST-2", "CE-NV", "dart-tom"}};
+    const std::vector<std::tuple<std::string, std::string, std::string>>
+        routes = {{"DEMO/DLV-LST-1", "CE-NV", "dart-tom"},
+                  {"DEMO/DLV-LST-1", "CE-TX", " ts-react "},
+                  {"DEMO/DLV-LST-2", "CE-NV", "dart-tom"}};
     for (const auto& [unit, area, mapping] : routes) {
       const std::string r = d.addListItem(unit + "/DLR-LST");
       d.setFormField(r + "/content", "area", area);
@@ -614,20 +617,22 @@ void testRegister() {
     const std::vector<som::SpecGenerationUnit> units =
         som::specGenerationUnits(*g_model, d);
     std::vector<std::string> ids;
-    for (const som::SpecGenerationUnit& u : units) ids.push_back(u.unitId);
+    for (const som::SpecGenerationUnit& u : units)
+      ids.push_back(u.unitId);
     check("register.ids", joined(ids) == "u_a,u_b", joined(ids));
     if (units.size() == 2) {
-      check("register.kind", units.front().kind == "client", units.front().kind);
+      check("register.kind", units.front().kind == "client",
+            units.front().kind);
       check("register.path", units.front().path == "DEMO/DLV-LST-1",
             units.front().path);
       std::vector<std::string> pairs;
       for (const som::SpecGenerationUnitMapping& m : units.front().mappings) {
         pairs.push_back(m.area + "=" + m.mapping);
       }
-      check("register.mappings", joined(pairs) == "CE-NV=dart-tom,CE-TX=ts-react",
-            joined(pairs));
-      check("register.mappingFor",
-            units.front().mappingFor("CE-TX") == std::optional<std::string>("ts-react"));
+      check("register.mappings",
+            joined(pairs) == "CE-NV=dart-tom,CE-TX=ts-react", joined(pairs));
+      check("register.mappingFor", units.front().mappingFor("CE-TX") ==
+                                       std::optional<std::string>("ts-react"));
       check("register.mappingFor.absent",
             !units.back().mappingFor("CE-TX").has_value());
     }
@@ -679,7 +684,8 @@ void testRegister() {
     const std::string dup = d.addListItem("DEMO/DLV-LST");
     d.setFormField(dup + "/content", "unitId", "u_a");
     std::vector<std::string> ids;
-    for (const som::SpecGenerationUnit& u : som::specGenerationUnits(*g_model, d)) {
+    for (const som::SpecGenerationUnit& u :
+         som::specGenerationUnits(*g_model, d)) {
       ids.push_back(u.unitId);
     }
     check("register.skipped", joined(ids) == "u_a,u_b", joined(ids));
@@ -691,7 +697,7 @@ void testRegister() {
   }
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   std::string err;

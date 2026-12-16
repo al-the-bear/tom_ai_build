@@ -117,7 +117,8 @@ size_t spec_codespecs_gate_report_finding_count(const CodeSpecsGateReport *r);
 const CodeSpecsGateFinding *
 spec_codespecs_gate_report_finding_at(const CodeSpecsGateReport *r, size_t i);
 
-/* Releases everything the report owns and zeroes it. Safe on a zeroed report. */
+/* Releases everything the report owns and zeroes it. Safe on a zeroed report.
+ */
 void spec_codespecs_gate_report_free(CodeSpecsGateReport *r);
 
 /* Stage A of `codespecs_prompt.md` §4. Borrows every input. */

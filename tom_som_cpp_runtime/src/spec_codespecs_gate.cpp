@@ -84,20 +84,20 @@ std::string parentPath(const std::string& path) {
   return i == std::string::npos ? std::string() : path.substr(0, i);
 }
 
-}  // namespace
+} // namespace
 
 const char* codeSpecsGateCheckLabel(CodeSpecsGateCheck check) {
   switch (check) {
-    case CodeSpecsGateCheck::A1:
-      return "A1";
-    case CodeSpecsGateCheck::A2:
-      return "A2";
-    case CodeSpecsGateCheck::A3:
-      return "A3";
-    case CodeSpecsGateCheck::A4:
-      return "A4";
-    case CodeSpecsGateCheck::A5:
-      return "A5";
+  case CodeSpecsGateCheck::A1:
+    return "A1";
+  case CodeSpecsGateCheck::A2:
+    return "A2";
+  case CodeSpecsGateCheck::A3:
+    return "A3";
+  case CodeSpecsGateCheck::A4:
+    return "A4";
+  case CodeSpecsGateCheck::A5:
+    return "A5";
   }
   return "";
 }
@@ -107,8 +107,8 @@ std::string CodeSpecsGateFinding::display() const {
          location + ": " + message;
 }
 
-const CodeSpecsGateCheckResult& CodeSpecsGateReport::operator[](
-    CodeSpecsGateCheck check) const {
+const CodeSpecsGateCheckResult&
+CodeSpecsGateReport::operator[](CodeSpecsGateCheck check) const {
   for (const CodeSpecsGateCheckResult& r : results) {
     if (r.check == check) {
       return r;
@@ -135,13 +135,11 @@ std::vector<CodeSpecsGateFinding> CodeSpecsGateReport::findings() const {
   return out;
 }
 
-CodeSpecsGate::CodeSpecsGate(const SpecModel& model, const SpecDocument& document,
+CodeSpecsGate::CodeSpecsGate(const SpecModel& model,
+                             const SpecDocument& document,
                              const CodeSpecsAreaCatalog& catalog,
                              const DocSpecsSchema* schema, std::string rootType)
-    : model_(&model),
-      document_(&document),
-      catalog_(&catalog),
-      schema_(schema),
+    : model_(&model), document_(&document), catalog_(&catalog), schema_(schema),
       rootType_(std::move(rootType)) {}
 
 CodeSpecsGateReport CodeSpecsGate::run() const {
@@ -228,8 +226,8 @@ CodeSpecsGateCheckResult CodeSpecsGate::a3(
  * non-empty, every instance of the obligation's class that the extract carries
  * must carry the source value, populated (non-blank); a `resolvesTo`
  * obligation's value must also equal a value the run carries at the target. */
-CodeSpecsGateCheckResult CodeSpecsGate::a4(
-    const std::vector<CodeSpecsExtract>& extracts) const {
+CodeSpecsGateCheckResult
+CodeSpecsGate::a4(const std::vector<CodeSpecsExtract>& extracts) const {
   CodeSpecsGateCheckResult r;
   r.check = CodeSpecsGateCheck::A4;
   for (const CodeSpecsRequiredArgument& o : catalog_->requiredArguments) {
@@ -281,11 +279,11 @@ CodeSpecsGateCheckResult CodeSpecsGate::a4(
         continue;
       }
       if (!inst.value.has_value()) {
-        r.findings.push_back(finding(
-            CodeSpecsGateCheck::A4, "missingSource", inst.path,
-            o.marker + "." + o.argument + " (" + o.area +
-                ") is required, and its source " + o.source() +
-                " is empty here"));
+        r.findings.push_back(
+            finding(CodeSpecsGateCheck::A4, "missingSource", inst.path,
+                    o.marker + "." + o.argument + " (" + o.area +
+                        ") is required, and its source " + o.source() +
+                        " is empty here"));
         continue;
       }
       if (!o.resolvesTo.has_value()) {
@@ -306,12 +304,12 @@ CodeSpecsGateCheckResult CodeSpecsGate::a4(
         }
       }
       if (!known) {
-        r.findings.push_back(finding(
-            CodeSpecsGateCheck::A4, "unresolvedReference", inst.path,
-            o.source() + " names `" + *inst.value + "`, which no " +
-                target.source() + " in this document carries — " + o.marker +
-                "." + o.argument + " (" + o.area +
-                ") has nothing to resolve against"));
+        r.findings.push_back(
+            finding(CodeSpecsGateCheck::A4, "unresolvedReference", inst.path,
+                    o.source() + " names `" + *inst.value + "`, which no " +
+                        target.source() + " in this document carries — " +
+                        o.marker + "." + o.argument + " (" + o.area +
+                        ") has nothing to resolve against"));
       }
     }
   }
@@ -348,4 +346,4 @@ CodeSpecsGateCheckResult CodeSpecsGate::a5() const {
   return r;
 }
 
-}  // namespace som
+} // namespace som

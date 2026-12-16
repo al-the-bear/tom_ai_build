@@ -14,7 +14,8 @@
 #include "spec_review_annotations.h"
 #include "spec_section_id.h"
 
-/* ---- small helpers ----------------------------------------------------------- */
+/* ---- small helpers
+ * ----------------------------------------------------------- */
 
 static char *scat(const char *first, ...) {
   SomBuf b;
@@ -66,16 +67,17 @@ static void jstr(SomBuf *b, const char *s) {
   free(q);
 }
 
-/* ---- changes and results ------------------------------------------------------ */
+/* ---- changes and results
+ * ------------------------------------------------------ */
 
 const char *spec_derive_change_kind_name(SpecDeriveChangeKind kind) {
   switch (kind) {
-    case SPEC_DERIVE_CHANGE_VALUE:
-      return "value";
-    case SPEC_DERIVE_CHANGE_ROW_ADDED:
-      return "rowAdded";
-    case SPEC_DERIVE_CHANGE_ROW_REMOVED:
-      return "rowRemoved";
+  case SPEC_DERIVE_CHANGE_VALUE:
+    return "value";
+  case SPEC_DERIVE_CHANGE_ROW_ADDED:
+    return "rowAdded";
+  case SPEC_DERIVE_CHANGE_ROW_REMOVED:
+    return "rowRemoved";
   }
   return "";
 }
@@ -114,7 +116,8 @@ void spec_derive_result_free(SpecDeriveResult *r) {
     spec_document_free(r->document);
     free(r->document);
   }
-  for (size_t i = 0; i < r->changes_len; i++) spec_derive_change_free(&r->changes[i]);
+  for (size_t i = 0; i < r->changes_len; i++)
+    spec_derive_change_free(&r->changes[i]);
   free(r->changes);
   spec_validation_errors_free(&r->unresolved);
   som_map_free(&r->renamed);
@@ -132,7 +135,8 @@ char *spec_derive_result_to_json(const SpecDeriveResult *r,
   som_buf_init(&b);
   som_buf_puts(&b, "{\"changes\":[");
   for (size_t i = 0; i < r->changes_len; i++) {
-    if (i > 0) som_buf_putc(&b, ',');
+    if (i > 0)
+      som_buf_putc(&b, ',');
     char *c = spec_derive_change_to_json(&r->changes[i]);
     som_buf_puts(&b, c);
     free(c);
@@ -149,7 +153,8 @@ char *spec_derive_result_to_json(const SpecDeriveResult *r,
   return som_buf_take(&b);
 }
 
-/* ---- the deriver ----------------------------------------------------------------- */
+/* ---- the deriver
+ * ----------------------------------------------------------------- */
 
 typedef struct {
   const SpecModel *model;
@@ -175,8 +180,8 @@ static void push_change(Deriver *d, size_t at, long long step,
   SpecDeriveResult *r = d->out;
   if (r->changes_len == r->changes_cap) {
     r->changes_cap = r->changes_cap ? r->changes_cap * 2 : 8;
-    r->changes = (SpecDeriveChange *)realloc(r->changes,
-                                             r->changes_cap * sizeof(SpecDeriveChange));
+    r->changes = (SpecDeriveChange *)realloc(
+        r->changes, r->changes_cap * sizeof(SpecDeriveChange));
   }
   memmove(&r->changes[at + 1], &r->changes[at],
           (r->changes_len - at) * sizeof(SpecDeriveChange));
@@ -209,7 +214,8 @@ static void add_unresolved(Deriver *d, const char *path, const char *code,
  * the value there (compared from its original, so a change already proposed is
  * not proposed again). */
 static void write_value(Deriver *d, SpecDocument *doc, long long step,
-                        const char *path, const char *field, const char *value) {
+                        const char *path, const char *field,
+                        const char *value) {
   char *current = som_strdup(spec_set_get_value(doc, path, field));
   if (!d->marked) {
     if (trimmed_equal(current, value)) {
@@ -247,8 +253,9 @@ static void write_value(Deriver *d, SpecDocument *doc, long long step,
     SpecMarkedChange written;
     SpecReviewAnnotationError err;
     memset(&err, 0, sizeof(err));
-    spec_review_annotations_set_marked(&ra, path, field[0] == '\0' ? NULL : field,
-                                       value, d->author, d->at, &written, &err);
+    spec_review_annotations_set_marked(&ra, path,
+                                       field[0] == '\0' ? NULL : field, value,
+                                       d->author, d->at, &written, &err);
     spec_marked_change_free(&written);
     spec_review_annotation_error_free(&err);
   }
@@ -265,17 +272,20 @@ static void write_value(Deriver *d, SpecDocument *doc, long long step,
  * their order beneath it. */
 /* Whether `s` is a `YYYY-MM-DD` date: `*month` and `*day` set. */
 static int parse_day(const char *s, long long *month, long long *day) {
-  if (s == NULL || strlen(s) < 10) return 0;
+  if (s == NULL || strlen(s) < 10)
+    return 0;
   for (int i = 0; i < 10; i++) {
     if (i == 4 || i == 7) {
-      if (s[i] != '-') return 0;
+      if (s[i] != '-')
+        return 0;
     } else if (s[i] < '0' || s[i] > '9') {
       return 0;
     }
   }
   long long m = (s[5] - '0') * 10 + (s[6] - '0');
   long long dd = (s[8] - '0') * 10 + (s[9] - '0');
-  if (m < 1 || m > 12 || dd < 1 || dd > 31) return 0;
+  if (m < 1 || m > 12 || dd < 1 || dd > 31)
+    return 0;
   *month = m;
   *day = dd;
   return 1;
@@ -288,16 +298,18 @@ static int parse_day(const char *s, long long *month, long long *day) {
  * insert moves; NULL for a list without a section-id pattern. Owned. */
 static char *new_row_id(Deriver *d, const SpecDocument *doc, const char *lst) {
   SpecResolution r;
-  if (!spec_reflection_resolve(&d->refl, lst, &r)) return NULL;
-  const char *pattern =
-      r.field != NULL && r.field->section_id_pattern != NULL &&
-              r.field->section_id_pattern[0] != '\0'
-          ? r.field->section_id_pattern
-          : NULL;
+  if (!spec_reflection_resolve(&d->refl, lst, &r))
+    return NULL;
+  const char *pattern = r.field != NULL &&
+                                r.field->section_id_pattern != NULL &&
+                                r.field->section_id_pattern[0] != '\0'
+                            ? r.field->section_id_pattern
+                            : NULL;
   char *out = NULL;
   if (pattern != NULL) {
     long long month = 0, day = 0;
-    if (!parse_day(d->at, &month, &day)) spec_today_month_day(&month, &day);
+    if (!parse_day(d->at, &month, &day))
+      spec_today_month_day(&month, &day);
     SomStrList ids;
     som_strlist_init(&ids);
     const SomStrList *items = spec_document_list_items(doc, lst);
@@ -321,24 +333,30 @@ static void report_required_gaps(Deriver *d, const SpecDocument *doc,
   size_t n = strlen(item);
   for (size_t i = 0; i < forms.len; i++) {
     const char *form = forms.items[i];
-    if (strncmp(form, item, n) != 0 || form[n] != '/') continue;
+    if (strncmp(form, item, n) != 0 || form[n] != '/')
+      continue;
     SpecResolution r;
-    if (!spec_reflection_resolve(&d->refl, form, &r)) continue;
+    if (!spec_reflection_resolve(&d->refl, form, &r))
+      continue;
     const SpecField *field = r.field;
     for (size_t k = 0; field != NULL && k < field->form_fields_len; k++) {
       const FormFieldSpec *ff = &field->form_fields[k];
-      if (!ff->required) continue;
+      if (!ff->required)
+        continue;
       const char *v = spec_document_form_field(doc, form, ff->name);
       int empty = 1;
       for (const char *q = v != NULL ? v : ""; *q != '\0' && empty; q++) {
-        if (!(*q == ' ' || (*q >= '\t' && *q <= '\r'))) empty = 0;
+        if (!(*q == ' ' || (*q >= '\t' && *q <= '\r')))
+          empty = 0;
       }
-      if (!empty) continue;
+      if (!empty)
+        continue;
       char *message = scat("form field \"", ff->name,
                            "\" is required, but no source gives it for the row "
                            "deriveFields added: fill it",
                            NULL);
-      add_unresolved(d, form, SPEC_VALIDATION_CODE_MISSING_REQUIRED_FIELD, message);
+      add_unresolved(d, form, SPEC_VALIDATION_CODE_MISSING_REQUIRED_FIELD,
+                     message);
       free(message);
     }
     spec_resolution_free(&r);
@@ -355,7 +373,8 @@ static void add_row(Deriver *d, SpecDocument *doc, long long step,
   for (size_t i = 0; i < values->len; i++) {
     const char *k = values->items[i].key;
     const char *hash = strchr(k, '#');
-    char *rel = hash != NULL ? som_strdup_n(k, (size_t)(hash - k)) : som_strdup(k);
+    char *rel =
+        hash != NULL ? som_strdup_n(k, (size_t)(hash - k)) : som_strdup(k);
     const char *field = hash != NULL ? hash + 1 : "";
     char *path = scat(item, "/", rel, NULL);
     write_value(d, doc, step, path, field,
@@ -370,7 +389,8 @@ static void add_row(Deriver *d, SpecDocument *doc, long long step,
 static void remove_row(Deriver *d, SpecDocument *doc, long long step,
                        const char *row, int empty) {
   if (!d->marked || empty) {
-    if (!spec_document_remove_list_item(doc, row)) return;
+    if (!spec_document_remove_list_item(doc, row))
+      return;
     push_row(d, step, SPEC_DERIVE_CHANGE_ROW_REMOVED, row);
     return;
   }
@@ -388,7 +408,8 @@ static void remove_row(Deriver *d, SpecDocument *doc, long long step,
   som_strlist_free(&paths);
   spec_document_form_paths(doc, &paths);
   for (size_t i = 0; i < paths.len; i++) {
-    if (!under_path(paths.items[i], row_copy)) continue;
+    if (!under_path(paths.items[i], row_copy))
+      continue;
     SomStrList names;
     spec_document_form_field_names(doc, paths.items[i], &names);
     for (size_t n = 0; n < names.len; n++) {
@@ -409,7 +430,8 @@ static char *tuple_key(const SomStrList *places, const SpecStringPairs *t) {
   SomBuf b;
   som_buf_init(&b);
   for (size_t i = 0; i < places->len; i++) {
-    if (i > 0) som_buf_puts(&b, " | ");
+    if (i > 0)
+      som_buf_puts(&b, " | ");
     som_buf_puts(&b, or_empty(spec_string_pairs_get(t, places->items[i])));
   }
   return som_buf_take(&b);
@@ -464,7 +486,8 @@ static void apply_list(Deriver *d, SpecDocument *doc, const SpecLinkFix *f,
   size_t probe_len = strlen(probe);
   for (size_t p = 0; p < places->len; p++) {
     SpecPlaceResolution r;
-    if (!spec_resolve_place_at(&v->refl, places->items[p], probe, &r)) continue;
+    if (!spec_resolve_place_at(&v->refl, places->items[p], probe, &r))
+      continue;
     const char *tail = strlen(r.path) > probe_len ? r.path + probe_len + 1 : "";
     const char *field = spec_place_resolution_field(&r);
     rels[p] = has_text(field) ? scat(tail, "#", field, NULL) : som_strdup(tail);
@@ -482,18 +505,22 @@ static void apply_list(Deriver *d, SpecDocument *doc, const SpecLinkFix *f,
     char *k = tuple_key(places, t);
     int kept = remove_first(&keep, k);
     free(k);
-    if (kept) continue;
+    if (kept)
+      continue;
     SpecStringPairs values;
     spec_string_pairs_init(&values);
     for (size_t p = 0; p < places->len; p++) {
-      if (rels[p] == NULL) continue;
-      spec_string_pairs_put(&values, rels[p],
-                            or_empty(spec_string_pairs_get(t, places->items[p])));
+      if (rels[p] == NULL)
+        continue;
+      spec_string_pairs_put(
+          &values, rels[p],
+          or_empty(spec_string_pairs_get(t, places->items[p])));
     }
     add_row(d, doc, 2, f->path, &values);
     spec_string_pairs_free(&values);
   }
-  for (size_t p = 0; p < places->len; p++) free(rels[p]);
+  for (size_t p = 0; p < places->len; p++)
+    free(rels[p]);
   free(rels);
   som_strlist_free(&element_keys);
   som_strlist_free(&elements);
@@ -507,7 +534,8 @@ static void apply_list(Deriver *d, SpecDocument *doc, const SpecLinkFix *f,
 static char *copy_item_id(Deriver *d, SpecLinkValidator *v,
                           const SpecDocument *doc, const char *item) {
   const char *hit = som_map_get(&v->item_ids, item);
-  if (hit != NULL) return som_strdup(hit);
+  if (hit != NULL)
+    return som_strdup(hit);
   char *id = spec_set_effective_item_id(&d->refl, doc, item);
   som_map_set(&v->item_ids, item, id);
   return id;
@@ -518,7 +546,8 @@ static char *copy_item_id(Deriver *d, SpecLinkValidator *v,
 static char *path_in(Deriver *d, SpecLinkValidator *v, SpecDocument *doc,
                      const char *copy_path, const char *rel, int create) {
   char *cur = som_strdup(copy_path);
-  if (rel[0] == '\0') return cur;
+  if (rel[0] == '\0')
+    return cur;
   const char *s = rel;
   for (;;) {
     const char *slash = strchr(s, '/');
@@ -537,9 +566,11 @@ static char *path_in(Deriver *d, SpecLinkValidator *v, SpecDocument *doc,
       char *id = som_strdup_n(bracket + 1, sl - (size_t)(bracket - seg) - 2);
       char *found = NULL;
       const SomStrList *items = spec_document_list_items(doc, lst);
-      for (size_t i = 0; items != NULL && i < items->len && found == NULL; i++) {
+      for (size_t i = 0; items != NULL && i < items->len && found == NULL;
+           i++) {
         char *item_id = copy_item_id(d, v, doc, items->items[i]);
-        if (strcmp(item_id, id) == 0) found = som_strdup(items->items[i]);
+        if (strcmp(item_id, id) == 0)
+          found = som_strdup(items->items[i]);
         free(item_id);
       }
       free(cur);
@@ -556,7 +587,8 @@ static char *path_in(Deriver *d, SpecLinkValidator *v, SpecDocument *doc,
       free(lst);
     }
     free(seg);
-    if (cur == NULL || slash == NULL) break;
+    if (cur == NULL || slash == NULL)
+      break;
     s = slash + 1;
   }
   return cur;
@@ -567,23 +599,24 @@ static char *path_in(Deriver *d, SpecLinkValidator *v, SpecDocument *doc,
 static int split_key(const char *key, char **rel, const char **field) {
   const char *body = key + 2;
   switch (key[0]) {
-    case 'f': {
-      const char *hash = strchr(body, '#');
-      if (hash == NULL) return 0;
-      *rel = som_strdup_n(body, (size_t)(hash - body));
-      *field = hash + 1;
-      return 1;
-    }
-    case 'c':
-      *rel = som_strdup(body);
-      *field = "";
-      return 1;
-    case 'h':
-      *rel = som_strdup(body);
-      *field = SPEC_HEADLINE_FIELD;
-      return 1;
-    default:
+  case 'f': {
+    const char *hash = strchr(body, '#');
+    if (hash == NULL)
       return 0;
+    *rel = som_strdup_n(body, (size_t)(hash - body));
+    *field = hash + 1;
+    return 1;
+  }
+  case 'c':
+    *rel = som_strdup(body);
+    *field = "";
+    return 1;
+  case 'h':
+    *rel = som_strdup(body);
+    *field = SPEC_HEADLINE_FIELD;
+    return 1;
+  default:
+    return 0;
   }
 }
 
@@ -605,12 +638,15 @@ static void apply_copy(Deriver *d, SpecDocument *doc, const char *copy_path,
       free(p);
       continue;
     }
-    if (som_map_get(&mine, k) != NULL) continue;
+    if (som_map_get(&mine, k) != NULL)
+      continue;
     char *rel;
     const char *field;
-    if (!split_key(k, &rel, &field)) continue;
+    if (!split_key(k, &rel, &field))
+      continue;
     char *path = path_in(d, v, doc, copy_path, rel, 1);
-    if (path != NULL) write_value(d, doc, 2, path, field, theirs.entries[i].val);
+    if (path != NULL)
+      write_value(d, doc, 2, path, field, theirs.entries[i].val);
     free(path);
     free(rel);
   }
@@ -623,7 +659,8 @@ static void apply_copy(Deriver *d, SpecDocument *doc, const char *copy_path,
 /* Whether `path` is at or below one of the scope's paths (no scope: every
  * path). */
 static int in_scope(const Deriver *d, const char *path) {
-  if (d->scope == NULL) return 1;
+  if (d->scope == NULL)
+    return 1;
   for (size_t i = 0; i < d->scope->len; i++) {
     const char *s = d->scope->items[i];
     size_t n = strlen(s);
@@ -636,10 +673,12 @@ static int in_scope(const Deriver *d, const char *path) {
 
 static void apply_fix(Deriver *d, SpecDocument *doc, const SpecLinkFix *f,
                       SpecLinkValidator *v) {
-  if (!in_scope(d, f->path)) return;
+  if (!in_scope(d, f->path))
+    return;
   const char *kind = f->kind;
   if (strcmp(kind, SPEC_LINK_FIX_SET) == 0) {
-    write_value(d, doc, f->step, f->path, or_empty(f->field), or_empty(f->value));
+    write_value(d, doc, f->step, f->path, or_empty(f->field),
+                or_empty(f->value));
   } else if (strcmp(kind, SPEC_LINK_FIX_APPEND) == 0) {
     char *now = spec_link_validator_form_value(v, f->path, or_empty(f->field));
     SomStrList ids;
@@ -675,7 +714,8 @@ static void run(Deriver *d, SpecDocument *doc) {
   for (size_t i = 0; i < n; i++) {
     const SpecLinkFix *f = &v.fixes.items[i];
     if (f->step == 1 && strcmp(f->kind, SPEC_LINK_FIX_REMOVE_ROW) == 0) {
-      if (!in_scope(d, f->path)) continue;
+      if (!in_scope(d, f->path))
+        continue;
       remove_row(d, doc, 1, f->path, f->empty);
     }
   }
@@ -703,7 +743,8 @@ static void run(Deriver *d, SpecDocument *doc) {
         apply_fix(d, doc, &v.fixes.items[i], &v);
       }
     }
-    if (d->out->changes_len == before) break;
+    if (d->out->changes_len == before)
+      break;
   }
 
   /* Step 2: derived values and lists, then (reading them) the repeats and the
@@ -712,7 +753,8 @@ static void run(Deriver *d, SpecDocument *doc) {
   memset(&last, 0, sizeof(last));
   for (size_t i = 0; i < v.errors.len; i++) {
     spec_validation_errors_push(&last, v.errors.items[i].path,
-                                v.errors.items[i].code, v.errors.items[i].message);
+                                v.errors.items[i].code,
+                                v.errors.items[i].message);
   }
   spec_link_validator_free(&v);
   for (int round = 0; round < 4; round++) {
@@ -749,12 +791,15 @@ static void run(Deriver *d, SpecDocument *doc) {
       }
     }
     spec_link_validator_free(&v3);
-    if (d->out->changes_len == before) break;
+    if (d->out->changes_len == before)
+      break;
   }
   for (size_t i = 0; i < last.len; i++) {
-    if (strcmp(last.items[i].code, SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS) == 0 ||
+    if (strcmp(last.items[i].code, SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS) ==
+            0 ||
         (d->no_unbacked_rows &&
-         strcmp(last.items[i].code, SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED) == 0 &&
+         strcmp(last.items[i].code,
+                SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED) == 0 &&
          in_scope(d, last.items[i].path))) {
       add_unresolved(d, last.items[i].path, last.items[i].code,
                      last.items[i].message);
@@ -766,7 +811,8 @@ static void run(Deriver *d, SpecDocument *doc) {
   SpecDerivedNumbers numbers;
   spec_derived_numbers(d->model, doc, d->marked, &numbers);
   for (size_t i = 0; i < numbers.len; i++) {
-    if (!in_scope(d, numbers.items[i].path)) continue;
+    if (!in_scope(d, numbers.items[i].path))
+      continue;
     write_value(d, doc, 3, numbers.items[i].path, numbers.items[i].field,
                 numbers.items[i].value);
   }
@@ -776,7 +822,8 @@ static void run(Deriver *d, SpecDocument *doc) {
 /* Whether `path` is an item of the list it names. */
 static int is_item(const SpecDocument *doc, const char *path) {
   const char *dash = strrchr(path, '-');
-  if (dash == NULL || dash == path) return 0;
+  if (dash == NULL || dash == path)
+    return 0;
   char *list = som_strdup_n(path, (size_t)(dash - path));
   const SomStrList *items = spec_document_list_items(doc, list);
   free(list);
@@ -824,7 +871,8 @@ static char *holder_list_of(Deriver *d, const SpecDocument *doc,
       free(id);
     }
     free(seg);
-    if (slash == NULL) break;
+    if (slash == NULL)
+      break;
     rel = slash + 1;
   }
   free(c);
@@ -851,9 +899,11 @@ static void renumber(Deriver *d, SpecDocument *doc, SomMap *renamed) {
     spec_document_list_paths(doc, &lists);
     for (size_t l = 0; l < lists.len; l++) {
       const char *list = lists.items[l];
-      if (strncmp(list, copy, copy_len) != 0 || list[copy_len] != '/') continue;
+      if (strncmp(list, copy, copy_len) != 0 || list[copy_len] != '/')
+        continue;
       char *theirs = holder_list_of(d, doc, copy, holder, list);
-      if (theirs == NULL) continue;
+      if (theirs == NULL)
+        continue;
       SomMap rank; /* id -> its index in the holder's list */
       som_map_init(&rank);
       const SomStrList *their_items = spec_document_list_items(doc, theirs);
@@ -873,7 +923,8 @@ static void renumber(Deriver *d, SpecDocument *doc, SomMap *renamed) {
         char *id = spec_list_item_id(&d->refl, doc, items->items[k]);
         const char *r = som_map_get(&rank, id);
         long long value = (long long)rank.len;
-        if (r != NULL) som_parse_i64(r, &value);
+        if (r != NULL)
+          som_parse_i64(r, &value);
         ranks[k] = value;
         idx[k] = k;
         free(id);
@@ -889,18 +940,22 @@ static void renumber(Deriver *d, SpecDocument *doc, SomMap *renamed) {
         idx[b] = cur;
       }
       int differs = 0;
-      for (size_t k = 0; k < n; k++) differs |= idx[k] != k;
+      for (size_t k = 0; k < n; k++)
+        differs |= idx[k] != k;
       if (differs) {
         SomStrList order;
         som_strlist_init(&order);
-        for (size_t k = 0; k < n; k++) som_strlist_push_copy(&order, items->items[idx[k]]);
+        for (size_t k = 0; k < n; k++)
+          som_strlist_push_copy(&order, items->items[idx[k]]);
         size_t at = order_lists.len;
         for (size_t o = 0; o < order_lists.len; o++) {
-          if (strcmp(order_lists.items[o], list) == 0) at = o;
+          if (strcmp(order_lists.items[o], list) == 0)
+            at = o;
         }
         if (at == order_lists.len) {
           som_strlist_push_copy(&order_lists, list);
-          orders = (SomStrList *)realloc(orders, order_lists.len * sizeof(SomStrList));
+          orders = (SomStrList *)realloc(orders,
+                                         order_lists.len * sizeof(SomStrList));
         } else {
           som_strlist_free(&orders[at]);
         }
@@ -919,13 +974,15 @@ static void renumber(Deriver *d, SpecDocument *doc, SomMap *renamed) {
   } else {
     spec_list_renumber(d->model, doc, &order_lists, orders, renamed);
   }
-  for (size_t o = 0; o < order_lists.len; o++) som_strlist_free(&orders[o]);
+  for (size_t o = 0; o < order_lists.len; o++)
+    som_strlist_free(&orders[o]);
   free(orders);
   som_strlist_free(&order_lists);
 }
 
 static void derive_into(const SpecModel *model, SpecDocument *doc,
-                        const SpecDeriveOptions *options, SpecDeriveResult *out) {
+                        const SpecDeriveOptions *options,
+                        SpecDeriveResult *out) {
   Deriver d;
   d.model = model;
   d.refl = spec_reflection_make(model);
@@ -942,7 +999,8 @@ static void derive_into(const SpecModel *model, SpecDocument *doc,
     som_map_init(&bv.derived_values);
     spec_link_validator_free(&bv);
   }
-  d.author = options != NULL && has_text(options->author) ? options->author : NULL;
+  d.author =
+      options != NULL && has_text(options->author) ? options->author : NULL;
   d.at = options != NULL && has_text(options->at) ? options->at : NULL;
   d.out = out;
   som_map_init(&d.unresolved_keys);
@@ -955,7 +1013,8 @@ static void derive_into(const SpecModel *model, SpecDocument *doc,
       out->changes[i].path = path;
     }
     for (size_t i = 0; i < out->unresolved.len; i++) {
-      char *path = spec_list_renamed_path(&out->renamed, out->unresolved.items[i].path);
+      char *path =
+          spec_list_renamed_path(&out->renamed, out->unresolved.items[i].path);
       free(out->unresolved.items[i].path);
       out->unresolved.items[i].path = path;
     }

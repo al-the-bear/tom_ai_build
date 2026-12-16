@@ -55,8 +55,12 @@ static int is_upper(char c) { return c >= 'A' && c <= 'Z'; }
 static int is_lower(char c) { return c >= 'a' && c <= 'z'; }
 static int is_digit(char c) { return c >= '0' && c <= '9'; }
 static int is_alpha(char c) { return is_upper(c) || is_lower(c); }
-static char to_lower_c(char c) { return is_upper(c) ? (char)(c - 'A' + 'a') : c; }
-static char to_upper_c(char c) { return is_lower(c) ? (char)(c - 'a' + 'A') : c; }
+static char to_lower_c(char c) {
+  return is_upper(c) ? (char)(c - 'A' + 'a') : c;
+}
+static char to_upper_c(char c) {
+  return is_lower(c) ? (char)(c - 'a' + 'A') : c;
+}
 
 /* Go's unicode.IsSpace for the ASCII bytes the regexps `\s` matches. */
 static int is_ws(char c) {
@@ -266,8 +270,7 @@ static int match_headline_comment(const char *s, char **id, char **region,
 static char *md_key_value_of(const char *region, const char *key,
                              bool at_boundary) {
   size_t key_len = strlen(key);
-  for (const char *p = strstr(region, key); p != NULL;
-       p = strstr(p + 1, key)) {
+  for (const char *p = strstr(region, key); p != NULL; p = strstr(p + 1, key)) {
     if (at_boundary && p != region && !is_ws(p[-1])) {
       continue;
     }
@@ -367,10 +370,13 @@ static int match_escaped_heading(const char *s) {
 static char *replace_all(const char *s, const char *from, const char *to);
 
 int spec_markdown_is_readable_comment(const char *line) {
-  if (strncmp(line, "<!--", 4) != 0) return 0;
+  if (strncmp(line, "<!--", 4) != 0)
+    return 0;
   const char *p = line + 4;
-  while (is_ws(*p)) p++;
-  if (strncmp(p, "readable:", 9) != 0) return 0;
+  while (is_ws(*p))
+    p++;
+  if (strncmp(p, "readable:", 9) != 0)
+    return 0;
   size_t n = strlen(line);
   return n >= 7 && (size_t)(p + 9 - line) <= n - 3 &&
          strcmp(line + n - 3, "-->") == 0;
@@ -378,23 +384,32 @@ int spec_markdown_is_readable_comment(const char *line) {
 
 int spec_markdown_heading_div(const char *line, int *level, char **inner) {
   static const char open[] = "<div class=\"heading";
-  if (strncmp(line, open, sizeof(open) - 1) != 0) return 0;
+  if (strncmp(line, open, sizeof(open) - 1) != 0)
+    return 0;
   const char *p = line + sizeof(open) - 1;
-  if (!(*p >= '0' && *p <= '9')) return 0;
+  if (!(*p >= '0' && *p <= '9'))
+    return 0;
   long n = 0;
   while (*p >= '0' && *p <= '9') {
-    if (n < 100000) n = n * 10 + (*p - '0');
+    if (n < 100000)
+      n = n * 10 + (*p - '0');
     p++;
   }
-  if (*p != '"') return 0;
+  if (*p != '"')
+    return 0;
   p++;
-  while (*p != '\0' && *p != '>') p++; /* `[^>]*` */
-  if (*p != '>') return 0;
+  while (*p != '\0' && *p != '>')
+    p++; /* `[^>]*` */
+  if (*p != '>')
+    return 0;
   p++;
   size_t len = strlen(p);
-  if (len < 6 || strcmp(p + len - 6, "</div>") != 0) return 0;
-  if (n < 7) return 0;
-  if (level != NULL) *level = (int)n;
+  if (len < 6 || strcmp(p + len - 6, "</div>") != 0)
+    return 0;
+  if (n < 7)
+    return 0;
+  if (level != NULL)
+    *level = (int)n;
   if (inner != NULL) {
     /* `&lt;`, `&gt;`, then `&amp;` decoded. */
     char *raw = som_strdup_n(p, len - 6);
@@ -410,7 +425,8 @@ int spec_markdown_heading_div(const char *line, int *level, char **inner) {
 
 int spec_markdown_escapable_div(const char *line) {
   size_t k = 0;
-  while (line[k] == '\\') k++;
+  while (line[k] == '\\')
+    k++;
   char *rest = strip_trailing_ws(line + k);
   int out = spec_markdown_heading_div(rest, NULL, NULL);
   free(rest);
@@ -569,7 +585,7 @@ void spec_markdown_fence_feed(SpecMarkdownFenceTracker *t, const char *line) {
 }
 
 /* ======================================================================== */
-/* Naming helpers (SOM §11.2 / §11.5)                                          */
+/* Naming helpers (SOM §11.2 / §11.5) */
 /* ======================================================================== */
 
 char *spec_markdown_title_case(const char *name) {
@@ -659,7 +675,6 @@ char *spec_markdown_form_label(const char *field_name) {
 /* Codec object                                                              */
 /* ======================================================================== */
 
-
 static void codec_init(MdCodec *c, const SpecModel *model,
                        const SpecDocument *document) {
   c->model = model;
@@ -711,14 +726,16 @@ static void codec_free(MdCodec *c) {
   free(c->reach);
   spec_mdi_gen_free(c->gen);
   spec_mdi_nav_free(c->nav);
-  if (c->sync_ok) spec_document_set_free(&c->sync_set);
+  if (c->sync_ok)
+    spec_document_set_free(&c->sync_set);
   if (c->empty_document != NULL) {
     spec_document_free(c->empty_document);
     free(c->empty_document);
   }
 }
 
-/* Returns the cached / newly-built tree for `root_type`, or NULL writing `*err`. */
+/* Returns the cached / newly-built tree for `root_type`, or NULL writing
+ * `*err`. */
 static SomMetaTree *codec_tree_for(MdCodec *c, const char *root_type,
                                    char **err) {
   for (size_t i = 0; i < c->trees_len; i++) {
@@ -824,8 +841,8 @@ static void body_slots_collect(MdCodec *c, const SomMetaNode *n,
       continue;
     }
     const char *seg = som_meta_node_segment(child);
-    char *rel = prefix[0] != '\0' ? spec_path_join(prefix, seg)
-                                  : som_strdup(seg);
+    char *rel =
+        prefix[0] != '\0' ? spec_path_join(prefix, seg) : som_strdup(seg);
     if (is_transparent_value(child)) {
       nrv_push(out, child, rel);
     } else if (is_transparent_section(c, child)) {
@@ -853,8 +870,8 @@ static void effective_children_collect(MdCodec *c, const SomMetaNode *n,
       continue;
     }
     const char *seg = som_meta_node_segment(child);
-    char *rel = prefix[0] != '\0' ? spec_path_join(prefix, seg)
-                                  : som_strdup(seg);
+    char *rel =
+        prefix[0] != '\0' ? spec_path_join(prefix, seg) : som_strdup(seg);
     if (is_transparent_value(child)) {
       free(rel);
       continue;
@@ -922,11 +939,12 @@ static char *heading_title(MdCodec *c, const char *path,
 
 static char *md_anchor_of(MdCodec *c, const char *path);
 
-/* Emits `#{depth} <!--[id]{ codeSpec="…"}{ units="…"}--> <a id="ANCHOR"></a> title`, recording `path` (the
- * document path the heading renders) when the codec keeps a heading map. When `code_spec` is
- * non-NULL and non-empty it is written as a ` codeSpec="…"` key inside the
- * headline comment (codespecs_mapping.md §9.2); byte-identical to before when empty/NULL.
- * A non-empty `units` follows as a second key, ` units="…"` (SOM §11.2). */
+/* Emits `#{depth} <!--[id]{ codeSpec="…"}{ units="…"}--> <a id="ANCHOR"></a>
+ * title`, recording `path` (the document path the heading renders) when the
+ * codec keeps a heading map. When `code_spec` is non-NULL and non-empty it is
+ * written as a ` codeSpec="…"` key inside the headline comment
+ * (codespecs_mapping.md §9.2); byte-identical to before when empty/NULL. A
+ * non-empty `units` follows as a second key, ` units="…"` (SOM §11.2). */
 /* The `linked` marker follows the heading (SOM §11.11), then a generated table
  * opening its section (SOM §11.12). `section_table`: the heading's children
  * are written as a section table. */
@@ -991,7 +1009,8 @@ static void md_write_heading(MdCodec *c, SomBuf *b, int depth, const char *id,
       som_buf_putc(b, *q);
     }
   }
-  if (div) som_buf_puts(b, "</div>");
+  if (div)
+    som_buf_puts(b, "</div>");
   som_buf_putc(b, '\n');
   som_buf_putc(b, '\n');
   if (c->nav != NULL && c->linked_markers) {
@@ -1025,7 +1044,8 @@ static int md_forced(MdCodec *c, const char *path) {
  * outside fences.
  * Returns 1 writing owned `*out`; on an unterminated fence returns 0 writing
  * `*err`. */
-/* `^ *\|\s*(?:Section\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$`
+/* `^
+ * *\|\s*(?:Section\s*\|\s*)?(?:TomSpecField|DocSpecsField)\s*\|\s*Value\s*\|?\s*$`
  * (any case):
  * a value line shaped like a layout table header (SOM §11.4), which the
  * emitter escapes with one space and the parser unescapes. Defined with the
@@ -1066,8 +1086,7 @@ static int prepare_value(const char *value, const char *path, char **out,
   char *joined = som_buf_take(&b);
   if (in_fence) {
     free(joined);
-    set_err(err,
-            vcat_path_fence_err(path));
+    set_err(err, vcat_path_fence_err(path));
     return 0;
   }
   *out = joined;
@@ -1135,19 +1154,23 @@ static char *first_undeclared_form_field(MdCodec *c, const SomMetaNode *node,
  * a block (a list item, a quote, a fence, a fenced div). */
 static int md_block_start(const char *s) {
   size_t i = 0;
-  while (is_ws(s[i])) i++;
+  while (is_ws(s[i]))
+    i++;
   char c = s[i];
-  if ((c == '-' || c == '*' || c == '+') && is_ws(s[i + 1]) && s[i + 1] != '\0') {
+  if ((c == '-' || c == '*' || c == '+') && is_ws(s[i + 1]) &&
+      s[i + 1] != '\0') {
     return 1;
   }
   if (is_digit(c)) {
     size_t k = i;
-    while (is_digit(s[k])) k++;
+    while (is_digit(s[k]))
+      k++;
     if ((s[k] == '.' || s[k] == ')') && s[k + 1] != '\0' && is_ws(s[k + 1])) {
       return 1;
     }
   }
-  if (c == '>') return 1;
+  if (c == '>')
+    return 1;
   return strncmp(s + i, "```", 3) == 0 || strncmp(s + i, "~~~", 3) == 0 ||
          strncmp(s + i, ":::", 3) == 0;
 }
@@ -1155,20 +1178,26 @@ static int md_block_start(const char *s) {
 /* `^(?:\||#{1,6}(?:\s|$)|=+$|(?:[-*_]\s*){3,}$|<)`: a line that is a block of
  * its own, or would make the line above one. */
 static int md_wrapped_line_block(const char *s) {
-  if (s[0] == '|' || s[0] == '<') return 1;
+  if (s[0] == '|' || s[0] == '<')
+    return 1;
   size_t h = 0;
-  while (s[h] == '#') h++;
-  if (h >= 1 && h <= 6 && (s[h] == '\0' || is_ws(s[h]))) return 1;
+  while (s[h] == '#')
+    h++;
+  if (h >= 1 && h <= 6 && (s[h] == '\0' || is_ws(s[h])))
+    return 1;
   if (s[0] == '=') {
     size_t k = 0;
-    while (s[k] == '=') k++;
-    if (s[k] == '\0') return 1;
+    while (s[k] == '=')
+      k++;
+    if (s[k] == '\0')
+      return 1;
   }
   size_t marks = 0, k = 0;
   while (s[k] == '-' || s[k] == '*' || s[k] == '_') {
     marks++;
     k++;
-    while (s[k] != '\0' && is_ws(s[k])) k++;
+    while (s[k] != '\0' && is_ws(s[k]))
+      k++;
   }
   return marks >= 3 && s[k] == '\0';
 }
@@ -1178,7 +1207,8 @@ static int md_wrapped_line_block(const char *s) {
  * with whitespace): its soft breaks become spaces (SOM §11.4). NULL for any
  * other value, a one-line value among them. Owned. */
 static char *md_wrapped_paragraph_joined(const char *value) {
-  if (strchr(value, '\n') == NULL) return NULL;
+  if (strchr(value, '\n') == NULL)
+    return NULL;
   LineVec lines;
   split_lines(value, &lines);
   int ok = 1;
@@ -1195,7 +1225,8 @@ static char *md_wrapped_paragraph_joined(const char *value) {
     SomBuf b;
     som_buf_init(&b);
     for (size_t i = 0; i < lines.len; i++) {
-      if (i > 0) som_buf_putc(&b, ' ');
+      if (i > 0)
+        som_buf_putc(&b, ' ');
       som_buf_puts(&b, lines.items[i]);
     }
     out = som_buf_take(&b);
@@ -1209,12 +1240,16 @@ static char *md_wrapped_paragraph_joined(const char *value) {
  * the soft breaks of one wrapped paragraph (a `code` value keeps every line
  * break), is a block of Markdown, holds `\|` or holds `<!--`. */
 static int md_is_cell_value(const SomFormFieldMeta *f, const char *value) {
-  if (f->multi_paragraph) return 0;
-  if (strstr(value, "\\|") != NULL || strstr(value, "<!--") != NULL) return 0;
+  if (f->multi_paragraph)
+    return 0;
+  if (strstr(value, "\\|") != NULL || strstr(value, "<!--") != NULL)
+    return 0;
   if (strchr(value, '\n') != NULL) {
-    if (f->code) return 0;
+    if (f->code)
+      return 0;
     char *joined = md_wrapped_paragraph_joined(value);
-    if (joined == NULL) return 0;
+    if (joined == NULL)
+      return 0;
     free(joined);
   }
   return !md_block_start(value);
@@ -1225,7 +1260,8 @@ static char *md_escape_pipes(const char *s) {
   SomBuf b;
   som_buf_init(&b);
   for (const char *q = s; *q != '\0'; q++) {
-    if (*q == '|') som_buf_putc(&b, '\\');
+    if (*q == '|')
+      som_buf_putc(&b, '\\');
     som_buf_putc(&b, *q);
   }
   return som_buf_take(&b);
@@ -1236,7 +1272,8 @@ static char *md_escape_pipes(const char *s) {
 static char *md_cell_text(const SomFormFieldMeta *f, const char *value) {
   char *joined = md_wrapped_paragraph_joined(value);
   const char *v = joined != NULL ? joined : value;
-  char *text = f->code && is_inline_code(v) ? encode_code_span(v) : som_strdup(v);
+  char *text =
+      f->code && is_inline_code(v) ? encode_code_span(v) : som_strdup(v);
   char *out = md_escape_pipes(text);
   free(text);
   free(joined);
@@ -1245,28 +1282,37 @@ static char *md_cell_text(const SomFormFieldMeta *f, const char *value) {
 
 /* `^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$`: a section id as a reference holds it. */
 static int md_id_shape(const char *s) {
-  if (!is_upper(s[0])) return 0;
+  if (!is_upper(s[0]))
+    return 0;
   size_t i = 1;
   for (;;) {
-    while (is_upper(s[i]) || is_digit(s[i])) i++;
-    if (s[i] == '\0') return 1;
-    if (s[i] != '-') return 0;
+    while (is_upper(s[i]) || is_digit(s[i]))
+      i++;
+    if (s[i] == '\0')
+      return 1;
+    if (s[i] != '-')
+      return 0;
     i++;
-    if (!(is_upper(s[i]) || is_digit(s[i]))) return 0;
+    if (!(is_upper(s[i]) || is_digit(s[i])))
+      return 0;
   }
 }
 
 /* The class names the meta tree of `root_type` reaches, as a set (cached). */
 static void md_reach_walk(const SomMetaNode *n, SomMap *found) {
   som_map_set(found, n->class_name, "1");
-  if (n->recursive) return;
-  for (size_t i = 0; i < n->children_len; i++) md_reach_walk(n->children[i], found);
-  if (n->element_node != NULL) md_reach_walk(n->element_node, found);
+  if (n->recursive)
+    return;
+  for (size_t i = 0; i < n->children_len; i++)
+    md_reach_walk(n->children[i], found);
+  if (n->element_node != NULL)
+    md_reach_walk(n->element_node, found);
 }
 
 static const SomMap *md_reached_by(MdCodec *c, const char *root_type) {
   for (size_t i = 0; i < c->reach_len; i++) {
-    if (strcmp(c->reach[i].root_type, root_type) == 0) return &c->reach[i].names;
+    if (strcmp(c->reach[i].root_type, root_type) == 0)
+      return &c->reach[i].names;
   }
   char *err = NULL;
   SomMetaTree *tree = codec_tree_for(c, root_type, &err);
@@ -1278,14 +1324,16 @@ static const SomMap *md_reached_by(MdCodec *c, const char *root_type) {
   MdReach *r = &c->reach[c->reach_len++];
   r->root_type = som_strdup(root_type);
   som_map_init(&r->names);
-  if (tree != NULL) md_reach_walk(tree->root, &r->names);
+  if (tree != NULL)
+    md_reach_walk(tree->root, &r->names);
   return &r->names;
 }
 
 static const char *md_class_by_section_id(const MdCodec *c, const char *sid) {
   for (size_t i = 0; i < c->model->classes_len; i++) {
     const SpecClass *cls = c->model->classes_in_order[i];
-    if (strcmp(cls->section_id, sid) == 0) return cls->name;
+    if (strcmp(cls->section_id, sid) == 0)
+      return cls->name;
   }
   return NULL;
 }
@@ -1298,8 +1346,10 @@ static char *md_file_of_root(MdCodec *c, const SpecRoot *root) {
   const char *id = root->section_id[0] != '\0' ? root->section_id : root->type;
   if (c->document_files != NULL) {
     const char *mapped = som_map_get(c->document_files, id);
-    if (mapped == NULL) mapped = som_map_get(c->document_files, root->type);
-    if (mapped != NULL) return som_strdup(mapped);
+    if (mapped == NULL)
+      mapped = som_map_get(c->document_files, root->type);
+    if (mapped != NULL)
+      return som_strdup(mapped);
   }
   char *lower = lower_dup(id);
   char *out = vcat3(lower, ".tomspecs", ".md");
@@ -1316,21 +1366,24 @@ static char *md_file_of_root(MdCodec *c, const SpecRoot *root) {
  * current one that reaches the class, the most specific (fewest classes)
  * first; never the CodeSpecs projection. NULL when none. */
 static const SpecRoot *md_root_for(MdCodec *c, const char *class_name) {
-  if (class_name == NULL) return NULL;
+  if (class_name == NULL)
+    return NULL;
   const SpecRoot *best = NULL;
   size_t best_size = 0;
   for (size_t i = 0; i < c->model->roots_len; i++) {
     const SpecRoot *r = &c->model->roots[i];
-    if (c->current_root != NULL && strcmp(r->type, c->current_root->type) == 0) {
+    if (c->current_root != NULL &&
+        strcmp(r->type, c->current_root->type) == 0) {
       continue;
     }
     const SpecClass *cls = spec_model_class_named(c->model, r->type);
-    if (cls != NULL &&
-        spec_annotations_named(&cls->annotations, "CodeSpecsProjection") != NULL) {
+    if (cls != NULL && spec_annotations_named(&cls->annotations,
+                                              "CodeSpecsProjection") != NULL) {
       continue;
     }
     const SomMap *reach = md_reached_by(c, r->type);
-    if (som_map_get(reach, class_name) == NULL) continue;
+    if (som_map_get(reach, class_name) == NULL)
+      continue;
     if (best == NULL || reach->len < best_size) {
       best = r;
       best_size = reach->len;
@@ -1388,7 +1441,8 @@ static char *md_link(MdCodec *c, const SomFormFieldMeta *f, const char *id) {
       som_buf_puts(&b, "[");
       som_buf_puts(&b, id);
       som_buf_puts(&b, "](");
-      if (file != NULL) som_buf_puts(&b, file);
+      if (file != NULL)
+        som_buf_puts(&b, file);
       som_buf_puts(&b, "#");
       som_buf_puts(&b, id);
       som_buf_puts(&b, ")");
@@ -1404,7 +1458,8 @@ static char *md_link(MdCodec *c, const SomFormFieldMeta *f, const char *id) {
  * as a link to its section (DI-14). Owned. */
 static char *md_linked_cell_text(MdCodec *c, const SomFormFieldMeta *f,
                                  const char *value) {
-  if (f->refers_to_len == 0 || f->code) return md_cell_text(f, value);
+  if (f->refers_to_len == 0 || f->code)
+    return md_cell_text(f, value);
   char *joined = md_wrapped_paragraph_joined(value);
   const char *v = joined != NULL ? joined : value;
   SomStrList ids;
@@ -1416,11 +1471,13 @@ static char *md_linked_cell_text(MdCodec *c, const SomFormFieldMeta *f,
     char *raw = som_strdup_n(q, (size_t)(e - q));
     som_strlist_push(&ids, trim_space(raw));
     free(raw);
-    if (comma == NULL) break;
+    if (comma == NULL)
+      break;
     q = comma + 1;
   }
   int all = ids.len > 0;
-  for (size_t i = 0; i < ids.len && all; i++) all = md_id_shape(ids.items[i]);
+  for (size_t i = 0; i < ids.len && all; i++)
+    all = md_id_shape(ids.items[i]);
   char *out = NULL;
   if (all) {
     SomBuf b;
@@ -1432,13 +1489,16 @@ static char *md_linked_cell_text(MdCodec *c, const SomFormFieldMeta *f,
         all = 0;
         break;
       }
-      if (i > 0) som_buf_puts(&b, ", ");
+      if (i > 0)
+        som_buf_puts(&b, ", ");
       som_buf_puts(&b, link);
       free(link);
     }
-    if (all) out = som_buf_take(&b);
+    if (all)
+      out = som_buf_take(&b);
   }
-  if (out == NULL) out = md_cell_text(f, v);
+  if (out == NULL)
+    out = md_cell_text(f, v);
   som_strlist_free(&ids);
   free(joined);
   return out;
@@ -1457,8 +1517,10 @@ static int md_has_under(const SomStrList *keys, const char *prefix,
   size_t pl = strlen(prefix);
   for (size_t i = 0; i < keys->len; i++) {
     const char *k = keys->items[i];
-    if (strncmp(k, prefix, pl) != 0 || (k[pl] != '\0' && k[pl] != '/')) continue;
-    if (except != NULL && strcmp(k, except) == 0) continue;
+    if (strncmp(k, prefix, pl) != 0 || (k[pl] != '\0' && k[pl] != '/'))
+      continue;
+    if (except != NULL && strcmp(k, except) == 0)
+      continue;
     return 1;
   }
   return 0;
@@ -1477,15 +1539,20 @@ static int md_has_keys(MdCodec *c, const char *path) {
 static int md_is_form_only_item(MdCodec *c, const SomMetaNode *form,
                                 const char *item_path, const char *form_path,
                                 int allow_headline) {
-  if (md_has_under(&c->content_paths, item_path, NULL)) return 0;
-  if (md_has_under(&c->list_paths, item_path, NULL)) return 0;
-  if (md_has_under(&c->units_paths, item_path, NULL)) return 0;
-  if (md_has_under(&c->form_paths, item_path, form_path)) return 0;
+  if (md_has_under(&c->content_paths, item_path, NULL))
+    return 0;
+  if (md_has_under(&c->list_paths, item_path, NULL))
+    return 0;
+  if (md_has_under(&c->units_paths, item_path, NULL))
+    return 0;
+  if (md_has_under(&c->form_paths, item_path, form_path))
+    return 0;
   if (md_has_under(&c->headline_paths, item_path,
                    allow_headline ? item_path : NULL)) {
     return 0;
   }
-  if (md_has_keys(c, item_path) || md_has_keys(c, form_path)) return 0;
+  if (md_has_keys(c, item_path) || md_has_keys(c, form_path))
+    return 0;
   char *undeclared = first_undeclared_form_field(c, form, form_path);
   if (undeclared != NULL) {
     free(undeclared);
@@ -1494,9 +1561,12 @@ static int md_is_form_only_item(MdCodec *c, const SomMetaNode *form,
   int any = 0;
   for (size_t i = 0; form->form != NULL && i < form->form->fields_len; i++) {
     const SomFormFieldMeta *f = &form->form->fields[i];
-    const char *value = spec_document_form_field(c->document, form_path, f->name);
-    if (value == NULL) continue;
-    if (!md_is_cell_value(f, value)) return 0;
+    const char *value =
+        spec_document_form_field(c->document, form_path, f->name);
+    if (value == NULL)
+      continue;
+    if (!md_is_cell_value(f, value))
+      return 0;
     any = 1;
   }
   return any;
@@ -1520,7 +1590,8 @@ static const SomMetaNode *md_item_form(MdCodec *c, const SomMetaNode *element,
   }
   nrv_free(&slots);
   if (count != 1) {
-    if (count > 1) free(*rel);
+    if (count > 1)
+      free(*rel);
     *rel = NULL;
     return NULL;
   }
@@ -1544,9 +1615,11 @@ static char *md_anchored(MdCodec *c, const char *path, const char *text) {
  * of links in list order (BP-11). All or nothing; returns whether written. */
 static int md_write_reference_line(MdCodec *c, SomBuf *b,
                                    const SomMetaNode *node,
-                                   const SomStrList *items, const char *pattern) {
+                                   const SomStrList *items,
+                                   const char *pattern) {
   const SomMetaNode *element = node->element_node;
-  if (element == NULL || element->recursive) return 0;
+  if (element == NULL || element->recursive)
+    return 0;
   const SomMetaNode *ref = NULL;
   char *ref_rel = NULL;
   NodeRelVec eff;
@@ -1558,7 +1631,8 @@ static int md_write_reference_line(MdCodec *c, SomBuf *b,
         child->form->fields[0].refers_to_len > 0) {
       int is_ref = 0;
       for (size_t k = 0; k < child->extra_len; k++) {
-        if (strcmp(child->extra[k].annotation, "Reference") == 0) is_ref = 1;
+        if (strcmp(child->extra[k].annotation, "Reference") == 0)
+          is_ref = 1;
       }
       if (is_ref) {
         ref = child;
@@ -1567,10 +1641,12 @@ static int md_write_reference_line(MdCodec *c, SomBuf *b,
     }
   }
   nrv_free(&eff);
-  if (ref == NULL) return 0;
+  if (ref == NULL)
+    return 0;
   const SomFormFieldMeta *field = &ref->form->fields[0];
-  const char *member = node->member_name[0] != '\0' ? node->member_name
-                                                    : som_meta_node_segment(node);
+  const char *member = node->member_name[0] != '\0'
+                           ? node->member_name
+                           : som_meta_node_segment(node);
   SomStrList links;
   som_strlist_init(&links);
   int ok = 1;
@@ -1580,7 +1656,8 @@ static int md_write_reference_line(MdCodec *c, SomBuf *b,
     const char *stored = spec_document_item_section_id(c->document, item_path);
     char *positional = spec_effective_list_item_section_id(
         NULL, pattern[0] != '\0' ? pattern : NULL, (long long)i + 1, member);
-    if (stored != NULL && strcmp(stored, positional) != 0) ok = 0;
+    if (stored != NULL && strcmp(stored, positional) != 0)
+      ok = 0;
     if (ok && (md_has_under(&c->content_paths, item_path, NULL) ||
                md_has_under(&c->list_paths, item_path, NULL) ||
                md_has_under(&c->units_paths, item_path, NULL) ||
@@ -1592,11 +1669,13 @@ static int md_write_reference_line(MdCodec *c, SomBuf *b,
     if (ok) {
       SomStrList names;
       spec_document_form_field_names(c->document, ref_path, &names);
-      if (names.len != 1 || strcmp(names.items[0], field->name) != 0) ok = 0;
+      if (names.len != 1 || strcmp(names.items[0], field->name) != 0)
+        ok = 0;
       som_strlist_free(&names);
     }
     if (ok) {
-      const char *raw = spec_document_form_field(c->document, ref_path, field->name);
+      const char *raw =
+          spec_document_form_field(c->document, ref_path, field->name);
       char *id = trim_space(raw != NULL ? raw : "");
       if (!md_id_shape(id)) {
         ok = 0;
@@ -1628,10 +1707,12 @@ static int md_write_reference_line(MdCodec *c, SomBuf *b,
 static int md_write_record_table(MdCodec *c, SomBuf *b, const SomMetaNode *node,
                                  const SomStrList *items, const char *pattern) {
   const SomMetaNode *element = node->element_node;
-  if (element == NULL || element->recursive) return 0;
+  if (element == NULL || element->recursive)
+    return 0;
   char *rel = NULL;
   const SomMetaNode *form = md_item_form(c, element, &rel);
-  if (form == NULL) return 0;
+  if (form == NULL)
+    return 0;
   for (size_t i = 0; i < items->len; i++) {
     char *fp = vcat3(items->items[i], "/", rel);
     int only = md_is_form_only_item(c, form, items->items[i], fp, 1);
@@ -1647,13 +1728,14 @@ static int md_write_record_table(MdCodec *c, SomBuf *b, const SomMetaNode *node,
   for (size_t i = 0; i < items->len; i++) {
     char *fp = vcat3(items->items[i], "/", rel);
     for (size_t f = 0; f < nf; f++) {
-      if (spec_document_form_field(c->document, fp, form->form->fields[f].name) !=
-          NULL) {
+      if (spec_document_form_field(c->document, fp,
+                                   form->form->fields[f].name) != NULL) {
         column[f] = 1;
       }
     }
     free(fp);
-    if (spec_document_headline(c->document, items->items[i]) != NULL) with_title = 1;
+    if (spec_document_headline(c->document, items->items[i]) != NULL)
+      with_title = 1;
   }
   SomBuf header;
   som_buf_init(&header);
@@ -1664,7 +1746,8 @@ static int md_write_record_table(MdCodec *c, SomBuf *b, const SomMetaNode *node,
     ncols++;
   }
   for (size_t f = 0; f < nf; f++) {
-    if (!column[f]) continue;
+    if (!column[f])
+      continue;
     char *label = spec_markdown_form_label(form->form->fields[f].name);
     som_buf_puts(&header, " | ");
     som_buf_puts(&header, label);
@@ -1677,10 +1760,12 @@ static int md_write_record_table(MdCodec *c, SomBuf *b, const SomMetaNode *node,
   som_buf_puts(b, h);
   free(h);
   som_buf_puts(b, "\n|");
-  for (size_t k = 0; k < ncols; k++) som_buf_puts(b, " --- |");
+  for (size_t k = 0; k < ncols; k++)
+    som_buf_puts(b, " --- |");
   som_buf_putc(b, '\n');
-  const char *member = node->member_name[0] != '\0' ? node->member_name
-                                                    : som_meta_node_segment(node);
+  const char *member = node->member_name[0] != '\0'
+                           ? node->member_name
+                           : som_meta_node_segment(node);
   for (size_t i = 0; i < items->len; i++) {
     const char *item_path = items->items[i];
     char *id = spec_effective_list_item_section_id(
@@ -1691,12 +1776,15 @@ static int md_write_record_table(MdCodec *c, SomBuf *b, const SomMetaNode *node,
     char *id_cell = NULL;
     if (c->nav != NULL) {
       const char *dash = strrchr(item_path, '-');
-      char *list_path = dash != NULL ? som_strdup_n(item_path, (size_t)(dash - item_path))
-                                     : som_strdup(item_path);
-      id_cell = spec_mdi_nav_summary_id_cell(c->nav, c, item_path, list_path, id);
+      char *list_path =
+          dash != NULL ? som_strdup_n(item_path, (size_t)(dash - item_path))
+                       : som_strdup(item_path);
+      id_cell =
+          spec_mdi_nav_summary_id_cell(c->nav, c, item_path, list_path, id);
       free(list_path);
     }
-    if (id_cell == NULL) id_cell = md_anchored(c, item_path, id);
+    if (id_cell == NULL)
+      id_cell = md_anchored(c, item_path, id);
     som_buf_puts(b, "| ");
     som_buf_puts(b, id_cell);
     free(id_cell);
@@ -1712,7 +1800,8 @@ static int md_write_record_table(MdCodec *c, SomBuf *b, const SomMetaNode *node,
     }
     char *fp = vcat3(item_path, "/", rel);
     for (size_t f = 0; f < nf; f++) {
-      if (!column[f]) continue;
+      if (!column[f])
+        continue;
       const SomFormFieldMeta *fm = &form->form->fields[f];
       const char *v = spec_document_form_field(c->document, fp, fm->name);
       char *cell = v == NULL ? som_strdup("") : md_linked_cell_text(c, fm, v);
@@ -1731,13 +1820,16 @@ static int md_write_record_table(MdCodec *c, SomBuf *b, const SomMetaNode *node,
 
 /* The rows of one form for a section table (`| <cell> | Label | Value |`, the
  * section cell on the first row only). */
-static void md_section_rows(MdCodec *c, SomStrList *rows, const char *section_cell,
-                            const SomMetaNode *form, const char *form_path) {
+static void md_section_rows(MdCodec *c, SomStrList *rows,
+                            const char *section_cell, const SomMetaNode *form,
+                            const char *form_path) {
   int first = 1;
   for (size_t i = 0; form->form != NULL && i < form->form->fields_len; i++) {
     const SomFormFieldMeta *f = &form->form->fields[i];
-    const char *value = spec_document_form_field(c->document, form_path, f->name);
-    if (value == NULL) continue;
+    const char *value =
+        spec_document_form_field(c->document, form_path, f->name);
+    if (value == NULL)
+      continue;
     char *label = spec_markdown_form_label(f->name);
     char *cell = md_linked_cell_text(c, f, value);
     SomBuf row;
@@ -1761,8 +1853,8 @@ static void md_section_rows(MdCodec *c, SomStrList *rows, const char *section_ce
  * `| Section | TomSpecField | Value |` table after its own body; the
  * children's headings are not written. All or nothing; returns whether
  * written. */
-static int md_write_section_table(MdCodec *c, SomBuf *b, const SomMetaNode *node,
-                                  const char *path) {
+static int md_write_section_table(MdCodec *c, SomBuf *b,
+                                  const SomMetaNode *node, const char *path) {
   SomStrList rows;
   som_strlist_init(&rows);
   size_t children = 0;
@@ -1796,9 +1888,11 @@ static int md_write_section_table(MdCodec *c, SomBuf *b, const SomMetaNode *node
           (form = md_item_form(c, element, &rel2)) == NULL) {
         ok = 0;
       } else {
-        const SomStrList *items = spec_document_list_items(c->document, child_path);
+        const SomStrList *items =
+            spec_document_list_items(c->document, child_path);
         const char *pattern = child->section_id_pattern;
-        if (pattern[0] == '\0') pattern = element->section_id_pattern;
+        if (pattern[0] == '\0')
+          pattern = element->section_id_pattern;
         const char *member = child->member_name[0] != '\0'
                                  ? child->member_name
                                  : som_meta_node_segment(child);
@@ -1829,9 +1923,11 @@ static int md_write_section_table(MdCodec *c, SomBuf *b, const SomMetaNode *node
     free(child_path);
   }
   nrv_free(&eff);
-  if (ok && (children == 0 || rows.len == 0)) ok = 0;
+  if (ok && (children == 0 || rows.len == 0))
+    ok = 0;
   if (ok) {
-    som_buf_puts(b, "| Section | TomSpecField | Value |\n| --- | --- | --- |\n");
+    som_buf_puts(b,
+                 "| Section | TomSpecField | Value |\n| --- | --- | --- |\n");
     for (size_t i = 0; i < rows.len; i++) {
       som_buf_puts(b, rows.items[i]);
       som_buf_putc(b, '\n');
@@ -1903,11 +1999,11 @@ static char *first_undeclared_form_field(MdCodec *c, const SomMetaNode *node,
  * the model does not declare (SOM §9, "Form-field order" — md refuses, matching
  * yaml).
  *
- * Emitting it is impossible: the DocSpecs markdown grammar has no spelling for a
- * field outside the model, and omitting it would lose a stored value in a file
- * that looks complete. On import a partial document is normal and the codec
- * reports-and-skips (SOM §11.7); on export the document is complete and a lossy
- * rendering is a trap, so the codec refuses instead. */
+ * Emitting it is impossible: the DocSpecs markdown grammar has no spelling for
+ * a field outside the model, and omitting it would lose a stored value in a
+ * file that looks complete. On import a partial document is normal and the
+ * codec reports-and-skips (SOM §11.7); on export the document is complete and a
+ * lossy rendering is a trap, so the codec refuses instead. */
 static int check_form_declared(MdCodec *c, const SomMetaNode *node,
                                const char *path, char **err) {
   char *name = first_undeclared_form_field(c, node, path);
@@ -1931,8 +2027,8 @@ static int check_form_declared(MdCodec *c, const SomMetaNode *node,
  *
  * An undeclared stored field counts too — not because it can be emitted, but so
  * the section is still *visited* and `write_form` refuses. Without it a form
- * holding nothing but undeclared fields would vanish unseen, which is the silent
- * drop this check exists to prevent. */
+ * holding nothing but undeclared fields would vanish unseen, which is the
+ * silent drop this check exists to prevent. */
 static int form_has_values(MdCodec *c, const SomMetaNode *node,
                            const char *path) {
   if (spec_document_content(c->document, path) != NULL) {
@@ -2024,7 +2120,8 @@ static int write_form(MdCodec *c, SomBuf *b, const SomMetaNode *node,
       /* A continuation line that could be mistaken for a field-label line
        * gains one leading space; parse strips it. */
       som_buf_putc(&g, '\n');
-      if (match_label_shaped(plines.items[li])) som_buf_putc(&g, ' ');
+      if (match_label_shaped(plines.items[li]))
+        som_buf_putc(&g, ' ');
       som_buf_puts(&g, plines.items[li]);
     }
     som_strlist_push(&groups, som_buf_take(&g));
@@ -2064,7 +2161,8 @@ static int write_form(MdCodec *c, SomBuf *b, const SomMetaNode *node,
     free(prepared);
   }
   for (size_t i = 0; i < groups.len; i++) {
-    if (i > 0) som_buf_putc(b, '\n');
+    if (i > 0)
+      som_buf_putc(b, '\n');
     som_buf_puts(b, groups.items[i]);
     som_buf_putc(b, '\n');
   }
@@ -2237,11 +2335,11 @@ static int write_section_body(MdCodec *c, SomBuf *b, const SomMetaNode *node,
   return ok;
 }
 
-/* Emits list `node` as its `-LST` container heading (SOM §11.2/§11.5) at `depth`,
-   wrapping the numbered item headings one level deeper. The container is a real
-   section — the id the generated schema keys its container type by — but carries no
-   content of its own (schema content min/max-text-length 0). Item identity is
-   purely positional. */
+/* Emits list `node` as its `-LST` container heading (SOM §11.2/§11.5) at
+   `depth`, wrapping the numbered item headings one level deeper. The container
+   is a real section — the id the generated schema keys its container type by —
+   but carries no content of its own (schema content min/max-text-length 0).
+   Item identity is purely positional. */
 static int write_list_items(MdCodec *c, SomBuf *b, const SomMetaNode *node,
                             const char *list_path, int depth, char **err) {
   const SomStrList *items = spec_document_list_items(c->document, list_path);
@@ -2250,7 +2348,8 @@ static int write_list_items(MdCodec *c, SomBuf *b, const SomMetaNode *node,
     return 1;
   }
   static const SomStrList no_items = {NULL, 0, 0};
-  if (items == NULL) items = &no_items;
+  if (items == NULL)
+    items = &no_items;
   /* The container heading: its id is the list's `-LST` @SectionId (else the
      member segment for a pattern-less list); its title is the member name
      (or the stored headline, YRD3). */
@@ -2264,12 +2363,13 @@ static int write_list_items(MdCodec *c, SomBuf *b, const SomMetaNode *node,
     free(ctitle);
   }
   /* Item heading stem. Complex lists derive it from the element class name
-     (SOM §11.5, `Entry` dropped). A scalar list (shape 6) has no element class —
-     its element type_name is literally `String`, which would render
-     "String 1", "String 2". Derive the stem from the list FIELD instead (its
-     member name, Title-Cased like the container heading) so a populated scalar
-     list gets meaningful per-item headings (YRC5). An element-class @Headline
-     default wins over both derivations (YRD4). Owned buffer freed once below. */
+     (SOM §11.5, `Entry` dropped). A scalar list (shape 6) has no element class
+     — its element type_name is literally `String`, which would render "String
+     1", "String 2". Derive the stem from the list FIELD instead (its member
+     name, Title-Cased like the container heading) so a populated scalar list
+     gets meaningful per-item headings (YRC5). An element-class @Headline
+     default wins over both derivations (YRD4). Owned buffer freed once below.
+   */
   const SomMetaNode *element = node->element_node;
   char *stem = md_item_stem_of(node);
   const char *pattern = node->section_id_pattern;
@@ -2293,8 +2393,8 @@ static int write_list_items(MdCodec *c, SomBuf *b, const SomMetaNode *node,
        id; the positional derivation is only the fallback. Shared with the
        instance-tier reference check, which must resolve `@sectionId`
        references against exactly this id. */
-    const char *stored_id = spec_document_item_section_id(c->document,
-                                                          item_path);
+    const char *stored_id =
+        spec_document_item_section_id(c->document, item_path);
     char *item_id = spec_effective_list_item_section_id(stored_id, pattern, pos,
                                                         member_stem);
     /* YRD3: a stored per-item headline overrides the derived "stem pos"
@@ -2365,7 +2465,8 @@ static int write_children(MdCodec *c, SomBuf *b, const SomMetaNode *node,
         strcmp(kind, SOM_META_KIND_SCALAR) == 0 ||
         strcmp(kind, SOM_META_KIND_ENUM_VALUE) == 0) {
       const char *value = spec_document_content(c->document, path);
-      if (value == NULL && md_forced(c, path)) value = "";
+      if (value == NULL && md_forced(c, path))
+        value = "";
       if (value == NULL) {
         free(path);
         continue;
@@ -2443,9 +2544,8 @@ static char *export_root_impl(MdCodec *c, const SpecRoot *root, char **err) {
   SomBuf b;
   som_buf_init(&b);
   char *kebab = spec_markdown_kebab_case(root->title);
-  char *version =
-      som_model_version_string(c->model->model_version,
-                               c->model->model_version_label);
+  char *version = som_model_version_string(c->model->model_version,
+                                           c->model->model_version_label);
   som_buf_puts(&b, "<!-- docspec: ");
   som_buf_puts(&b, kebab);
   som_buf_putc(&b, '/');
@@ -2461,13 +2561,13 @@ static char *export_root_impl(MdCodec *c, const SpecRoot *root, char **err) {
   /* YRD3: a stored headline at the root path overrides the root title; the
      root class's @Headline default (YRD4) sits between the two. */
   const char *root_headline = spec_document_headline(c->document, root_seg);
-  md_write_heading(c, &b, 1, root_seg,
-                   (root_headline != NULL && root_headline[0] != '\0')
-                       ? root_headline
-                       : (node->headline[0] != '\0' ? node->headline
-                                                    : root->title),
-                   root_seg, spec_document_code_spec(c->document, root_seg),
-                   spec_document_units(c->document, root_seg), 0);
+  md_write_heading(
+      c, &b, 1, root_seg,
+      (root_headline != NULL && root_headline[0] != '\0')
+          ? root_headline
+          : (node->headline[0] != '\0' ? node->headline : root->title),
+      root_seg, spec_document_code_spec(c->document, root_seg),
+      spec_document_units(c->document, root_seg), 0);
   int ok = write_section_body(c, &b, node, root_seg, err) &&
            write_children(c, &b, node, root_seg, 2, err);
   spec_mdi_gen_free(c->gen);
@@ -2498,25 +2598,30 @@ char *spec_markdown_export_root(const SpecModel *model,
  * matches outside a fence — heading-like body lines are escaped (SOM §11.3). */
 static int is_emitted_heading(const char *line, size_t len) {
   size_t i = 0;
-  while (i < len && line[i] == '#') i++;
-  if (i > 0) return len - i >= 6 && memcmp(line + i, " <!--[", 6) == 0;
+  while (i < len && line[i] == '#')
+    i++;
+  if (i > 0)
+    return len - i >= 6 && memcmp(line + i, " <!--[", 6) == 0;
   /* `<div class="heading[0-9]+"[^>]*><!--\[` (SOM §11.2). */
   static const char open[] = "<div class=\"heading";
   size_t k = sizeof(open) - 1;
-  if (len < k || memcmp(line, open, k) != 0) return 0;
+  if (len < k || memcmp(line, open, k) != 0)
+    return 0;
   size_t d = k;
-  while (d < len && line[d] >= '0' && line[d] <= '9') d++;
-  if (d == k || d >= len || line[d] != '"') return 0;
+  while (d < len && line[d] >= '0' && line[d] <= '9')
+    d++;
+  if (d == k || d >= len || line[d] != '"')
+    return 0;
   d++;
-  while (d < len && line[d] != '>') d++;
+  while (d < len && line[d] != '>')
+    d++;
   return len - d >= 6 && memcmp(line + d, "><!--[", 6) == 0;
 }
 
 int spec_markdown_export_root_with_map(const SpecModel *model,
                                        const SpecDocument *document,
                                        const SpecRoot *root,
-                                       SpecMarkdownRendition *out,
-                                       char **err) {
+                                       SpecMarkdownRendition *out, char **err) {
   return spec_markdown_export_root_with_options(model, document, root, NULL,
                                                 out, err);
 }
@@ -2564,7 +2669,8 @@ int spec_markdown_export_root_with_options(
     const char *nl = strchr(p, '\n');
     size_t len = nl != NULL ? (size_t)(nl - p) : strlen(p);
     char *line = som_strdup_n(p, len);
-    if (!spec_markdown_fence_in_fence(&fence) && is_emitted_heading(line, len)) {
+    if (!spec_markdown_fence_in_fence(&fence) &&
+        is_emitted_heading(line, len)) {
       out->headings[out->headings_len].line = line_no;
       out->headings[out->headings_len].path = paths.items[next];
       paths.items[next] = NULL; /* ownership moved into the rendition */
@@ -2573,7 +2679,8 @@ int spec_markdown_export_root_with_options(
     }
     spec_markdown_fence_feed(&fence, line);
     free(line);
-    if (nl == NULL) break;
+    if (nl == NULL)
+      break;
     p = nl + 1;
     line_no++;
   }
@@ -2581,13 +2688,14 @@ int spec_markdown_export_root_with_options(
   return 1;
 }
 
-const char *spec_markdown_rendition_path_at_line(
-    const SpecMarkdownRendition *r, int line) {
+const char *spec_markdown_rendition_path_at_line(const SpecMarkdownRendition *r,
+                                                 int line) {
   /* Headings are stored in ascending line order: the last one at or above
    * `line` is the section the line belongs to. */
   const char *found = NULL;
   for (size_t i = 0; i < r->headings_len; i++) {
-    if (r->headings[i].line > line) break;
+    if (r->headings[i].line > line)
+      break;
     found = r->headings[i].path;
   }
   return found;
@@ -2671,16 +2779,16 @@ typedef struct {
 } MdBlockList;
 
 typedef struct {
-  size_t at;          /* the body index the block stands before */
+  size_t at; /* the body index the block stands before */
   MdKeptBlock *block;
-  size_t end;         /* the end of the body lines it replaces (`at`: none) */
+  size_t end; /* the end of the body lines it replaces (`at`: none) */
 } MdKeptMark;
 
 /* mdListState: per-list bookkeeping while parsing. */
 typedef struct {
-  char *list_path;    /* owned */
-  SomStrList items;   /* item paths, insertion order */
-  SomMap ids;         /* item path → stored id */
+  char *list_path;  /* owned */
+  SomStrList items; /* item paths, insertion order */
+  SomMap ids;       /* item path → stored id */
   long long max_n;
 } MdListState;
 
@@ -2796,8 +2904,8 @@ static MdListState *parser_list_state(MdParser *p, const char *list_path) {
   }
   if (p->lists_len == p->lists_cap) {
     p->lists_cap = p->lists_cap ? p->lists_cap * 2 : 4;
-    p->lists = (MdListState *)realloc(p->lists,
-                                      p->lists_cap * sizeof(MdListState));
+    p->lists =
+        (MdListState *)realloc(p->lists, p->lists_cap * sizeof(MdListState));
   }
   MdListState *s = &p->lists[p->lists_len++];
   s->list_path = som_strdup(list_path);
@@ -2888,7 +2996,8 @@ static char *decode_code_span(char *value) {
 /* Whether `s` is blank (whitespace only). */
 static int trim_is_blank(const char *s) {
   for (const char *q = s; *q != '\0'; q++) {
-    if (!is_ws(*q)) return 0;
+    if (!is_ws(*q))
+      return 0;
   }
   return 1;
 }
@@ -2899,7 +3008,7 @@ static int trim_is_blank(const char *s) {
  * it held and what its `rejected` div records for a resolution. The parser
  * owns every block (`all_blocks`); frames, the hold and keepers borrow them. */
 struct MdKeptBlock {
-  char *reason;  /* owned copy of the rejection's */
+  char *reason; /* owned copy of the rejection's */
   size_t line;
   char *message; /* owned */
   LineVec lines; /* the source lines of the block, as written */
@@ -2938,7 +3047,8 @@ static void kept_block_set_lines(MdKeptBlock *b, char *const *lines,
                                  size_t from, size_t to) {
   lv_free(&b->lines);
   lv_init(&b->lines);
-  for (size_t k = from; k < to; k++) lv_push(&b->lines, som_strdup(lines[k]));
+  for (size_t k = from; k < to; k++)
+    lv_push(&b->lines, som_strdup(lines[k]));
 }
 
 static void block_list_push(MdBlockList *l, MdKeptBlock *b) {
@@ -3007,10 +3117,12 @@ static void parser_mark_pending(MdParser *p, MdFrame *frame, size_t at,
   free(taken.items);
 }
 
-/* Whether `a` becomes `b` by at most one insertion, deletion or substitution. */
+/* Whether `a` becomes `b` by at most one insertion, deletion or substitution.
+ */
 static int one_edit(const char *a, const char *b) {
   size_t la = strlen(a), lb = strlen(b);
-  if ((la > lb ? la - lb : lb - la) > 1) return 0;
+  if ((la > lb ? la - lb : lb - la) > 1)
+    return 0;
   size_t i = 0, j = 0;
   int edits = 0;
   while (i < la && j < lb) {
@@ -3019,7 +3131,8 @@ static int one_edit(const char *a, const char *b) {
       j++;
       continue;
     }
-    if (++edits > 1) return 0;
+    if (++edits > 1)
+      return 0;
     if (la > lb) {
       i++;
     } else if (lb > la) {
@@ -3037,7 +3150,8 @@ static char *near_norm(const char *s) {
   SomBuf b;
   som_buf_init(&b);
   for (const char *q = s; *q != '\0'; q++) {
-    if (is_ws(*q) || *q == '_' || *q == '-') continue;
+    if (is_ws(*q) || *q == '_' || *q == '-')
+      continue;
     som_buf_putc(&b, to_lower_c(*q));
   }
   return som_buf_take(&b);
@@ -3054,12 +3168,15 @@ static char *near_miss(const char *label, const char *const *names,
   int count = 0;
   for (size_t i = 0; i < names_len; i++) {
     const char *n = names[i];
-    if (strcmp(n, label) == 0) continue;
+    if (strcmp(n, label) == 0)
+      continue;
     int dup = 0;
     for (size_t k = 0; k < i; k++) {
-      if (strcmp(names[k], n) == 0) dup = 1;
+      if (strcmp(names[k], n) == 0)
+        dup = 1;
     }
-    if (dup) continue;
+    if (dup)
+      continue;
     char *nn = near_norm(n);
     char *nlow = lower_dup(n);
     int match = strcmp(nn, nl) == 0 || one_edit(nlow, ll);
@@ -3078,50 +3195,63 @@ static char *near_miss(const char *label, const char *const *names,
 /* `^ {0,3}:{3,}`: the length of the colon run, 0 when none. */
 static size_t kd_colons(const char *s) {
   size_t i = 0;
-  while (i < 3 && s[i] == ' ') i++;
+  while (i < 3 && s[i] == ' ')
+    i++;
   size_t n = 0;
-  while (s[i + n] == ':') n++;
+  while (s[i + n] == ':')
+    n++;
   return n >= 3 ? n : 0;
 }
 
 /* `^ {0,3}:{3,}[ \t]*$`. */
 static int kd_div_close(const char *s) {
   size_t i = 0;
-  while (i < 3 && s[i] == ' ') i++;
+  while (i < 3 && s[i] == ' ')
+    i++;
   size_t n = 0;
   while (s[i] == ':') {
     i++;
     n++;
   }
-  if (n < 3) return 0;
-  while (s[i] == ' ' || s[i] == '\t') i++;
+  if (n < 3)
+    return 0;
+  while (s[i] == ' ' || s[i] == '\t')
+    i++;
   return s[i] == '\0';
 }
 
 /* `^ {0,3}:{3,}[ \t]*(?:\{.*\}|[A-Za-z][A-Za-z0-9_-]*)[ \t]*$`. */
 static int kd_div_open(const char *s) {
   size_t i = 0;
-  while (i < 3 && s[i] == ' ') i++;
+  while (i < 3 && s[i] == ' ')
+    i++;
   size_t n = 0;
   while (s[i] == ':') {
     i++;
     n++;
   }
-  if (n < 3) return 0;
-  while (s[i] == ' ' || s[i] == '\t') i++;
+  if (n < 3)
+    return 0;
+  while (s[i] == ' ' || s[i] == '\t')
+    i++;
   size_t len = strlen(s);
   size_t e = len;
-  while (e > i && (s[e - 1] == ' ' || s[e - 1] == '\t')) e--;
+  while (e > i && (s[e - 1] == ' ' || s[e - 1] == '\t'))
+    e--;
   if (s[i] == '{') {
-    if (e < i + 2 || s[e - 1] != '}') return 0;
+    if (e < i + 2 || s[e - 1] != '}')
+      return 0;
     for (size_t k = i + 1; k < e - 1; k++) {
-      if (s[k] == '\r') return 0;
+      if (s[k] == '\r')
+        return 0;
     }
     return 1;
   }
-  if (!is_alpha(s[i])) return 0;
+  if (!is_alpha(s[i]))
+    return 0;
   size_t k = i + 1;
-  while (k < e && (is_alpha(s[k]) || is_digit(s[k]) || s[k] == '_' || s[k] == '-')) {
+  while (k < e &&
+         (is_alpha(s[k]) || is_digit(s[k]) || s[k] == '_' || s[k] == '-')) {
     k++;
   }
   return k == e;
@@ -3131,7 +3261,8 @@ static int kd_div_open(const char *s) {
 static char *single_quoted(const char *s) {
   char *out = som_strdup(s);
   for (char *q = out; *q != '\0'; q++) {
-    if (*q == '"') *q = '\'';
+    if (*q == '"')
+      *q = '\'';
   }
   return out;
 }
@@ -3144,11 +3275,14 @@ static char *single_quoted(const char *s) {
 static void kept_block_div(const MdKeptBlock *b, LineVec *out) {
   lv_init(out);
   size_t s = 0, e = b->lines.len;
-  while (s < e && trim_is_blank(b->lines.items[s])) s++;
-  while (e > s && trim_is_blank(b->lines.items[e - 1])) e--;
+  while (s < e && trim_is_blank(b->lines.items[s]))
+    s++;
+  while (e > s && trim_is_blank(b->lines.items[e - 1]))
+    e--;
   size_t n = e - s;
   char **inner = calloc(n ? n : 1, sizeof(char *));
-  for (size_t k = 0; k < n; k++) inner[k] = som_strdup(b->lines.items[s + k]);
+  for (size_t k = 0; k < n; k++)
+    inner[k] = som_strdup(b->lines.items[s + k]);
   unsigned char *unpaired = calloc(n ? n : 1, 1);
   size_t *open = calloc(n ? n : 1, sizeof(size_t));
   size_t open_len = 0;
@@ -3168,13 +3302,15 @@ static void kept_block_div(const MdKeptBlock *b, LineVec *out) {
     }
     spec_markdown_fence_feed(&fence, inner[k]);
   }
-  for (size_t k = 0; k < open_len; k++) unpaired[open[k]] = 1;
+  for (size_t k = 0; k < open_len; k++)
+    unpaired[open[k]] = 1;
   size_t longest = 0;
   for (size_t k = 0; k < n; k++) {
     if (unpaired[k]) {
       /* `^( {0,3}):` -> `$1\:` */
       size_t sp = 0;
-      while (sp < 3 && inner[k][sp] == ' ') sp++;
+      while (sp < 3 && inner[k][sp] == ' ')
+        sp++;
       if (inner[k][sp] == ':') {
         SomBuf x;
         som_buf_init(&x);
@@ -3187,12 +3323,14 @@ static void kept_block_div(const MdKeptBlock *b, LineVec *out) {
       continue;
     }
     size_t run = kd_colons(inner[k]);
-    if (run > longest) longest = run;
+    if (run > longest)
+      longest = run;
   }
   size_t ncolons = longest >= 3 ? longest + 1 : 3;
   SomBuf colons;
   som_buf_init(&colons);
-  for (size_t k = 0; k < ncolons; k++) som_buf_putc(&colons, ':');
+  for (size_t k = 0; k < ncolons; k++)
+    som_buf_putc(&colons, ':');
   char *fence_s = som_buf_take(&colons);
   SomBuf head;
   som_buf_init(&head);
@@ -3205,7 +3343,8 @@ static void kept_block_div(const MdKeptBlock *b, LineVec *out) {
   const char *names[3] = {"field", "section", "kept"};
   const char *vals[3] = {b->field, b->section, b->kept};
   for (int k = 0; k < 3; k++) {
-    if (vals[k] == NULL) continue;
+    if (vals[k] == NULL)
+      continue;
     char *q = single_quoted(vals[k]);
     som_buf_putc(&head, ' ');
     som_buf_puts(&head, names[k]);
@@ -3220,7 +3359,8 @@ static void kept_block_div(const MdKeptBlock *b, LineVec *out) {
   som_buf_puts(&head, "\"}");
   free(label);
   lv_push(out, som_buf_take(&head));
-  for (size_t k = 0; k < n; k++) lv_push(out, inner[k]);
+  for (size_t k = 0; k < n; k++)
+    lv_push(out, inner[k]);
   lv_push(out, fence_s);
   free(inner);
   free(unpaired);
@@ -3239,7 +3379,8 @@ typedef struct {
   size_t len, cap;
 } MdInserts;
 
-static void inserts_add(MdInserts *v, size_t part, size_t at, const MdKeptBlock *b) {
+static void inserts_add(MdInserts *v, size_t part, size_t at,
+                        const MdKeptBlock *b) {
   if (v->len == v->cap) {
     v->cap = v->cap ? v->cap * 2 : 4;
     v->items = realloc(v->items, v->cap * sizeof(MdInsert));
@@ -3251,7 +3392,8 @@ static void inserts_add(MdInserts *v, size_t part, size_t at, const MdKeptBlock 
 }
 
 static void inserts_free(MdInserts *v) {
-  for (size_t i = 0; i < v->len; i++) lv_free(&v->items[i].div);
+  for (size_t i = 0; i < v->len; i++)
+    lv_free(&v->items[i].div);
   free(v->items);
 }
 
@@ -3259,12 +3401,14 @@ static void inserts_free(MdInserts *v) {
  * blank line between a div and the text around it; the lines whose
  * `replaced` flag is set are left out. Writes `out` (init by the callee). */
 static void kept_merge(char *const *part, size_t part_len, const MdInserts *ins,
-                       size_t key, const unsigned char *replaced, LineVec *out) {
+                       size_t key, const unsigned char *replaced,
+                       LineVec *out) {
   lv_init(out);
   int blank_due = 0;
   for (size_t k = 0; k <= part_len; k++) {
     for (size_t i = 0; ins != NULL && i < ins->len; i++) {
-      if (ins->items[i].part != key || ins->items[i].at != k) continue;
+      if (ins->items[i].part != key || ins->items[i].at != k)
+        continue;
       if (out->len > 0 && !trim_is_blank(out->items[out->len - 1])) {
         lv_push(out, som_strdup(""));
       }
@@ -3273,8 +3417,10 @@ static void kept_merge(char *const *part, size_t part_len, const MdInserts *ins,
       }
       blank_due = 1;
     }
-    if (k == part_len || (replaced != NULL && replaced[k])) continue;
-    if (blank_due && !trim_is_blank(part[k])) lv_push(out, som_strdup(""));
+    if (k == part_len || (replaced != NULL && replaced[k]))
+      continue;
+    if (blank_due && !trim_is_blank(part[k]))
+      lv_push(out, som_strdup(""));
     blank_due = 0;
     lv_push(out, som_strdup(part[k]));
   }
@@ -3292,7 +3438,8 @@ typedef struct {
 static void keeper_init(MdKeeper *k, const MdFrame *frame) {
   k->marks_len = frame->kept_len;
   k->marks = k->marks_len ? malloc(k->marks_len * sizeof(MdKeptMark)) : NULL;
-  for (size_t i = 0; i < k->marks_len; i++) k->marks[i] = frame->kept[i];
+  for (size_t i = 0; i < k->marks_len; i++)
+    k->marks[i] = frame->kept[i];
   for (size_t i = 1; i < k->marks_len; i++) {
     MdKeptMark m = k->marks[i];
     size_t j = i;
@@ -3314,7 +3461,8 @@ static void keeper_free(MdKeeper *k) {
 }
 
 /* Writes `b` into part `key` (currently `len` lines) at its end. */
-static void keeper_keep(MdKeeper *k, size_t key, size_t len, const MdKeptBlock *b) {
+static void keeper_keep(MdKeeper *k, size_t key, size_t len,
+                        const MdKeptBlock *b) {
   inserts_add(&k->inserts, key, len, b);
 }
 
@@ -3329,7 +3477,8 @@ static void keeper_drain(MdKeeper *k, size_t up_to, size_t key, size_t len) {
 
 static int keeper_has(const MdKeeper *k, size_t key) {
   for (size_t i = 0; i < k->inserts.len; i++) {
-    if (k->inserts.items[i].part == key) return 1;
+    if (k->inserts.items[i].part == key)
+      return 1;
   }
   return 0;
 }
@@ -3337,7 +3486,8 @@ static int keeper_has(const MdKeeper *k, size_t key) {
 /* The restored value of one part with the kept divs written in. Owned. */
 static char *keeper_part_value(const MdKeeper *k, size_t key, char *const *part,
                                size_t part_len) {
-  if (!keeper_has(k, key)) return restore_value(part, part_len);
+  if (!keeper_has(k, key))
+    return restore_value(part, part_len);
   LineVec merged;
   kept_merge(part, part_len, &k->inserts, key, NULL, &merged);
   char *v = restore_value(merged.items, merged.len);
@@ -3402,7 +3552,8 @@ static char *parser_open_item(MdParser *p, int level, const char *list_path,
 static int ci_word_at(const char *s, size_t *i, const char *word) {
   size_t k = 0;
   while (word[k] != '\0') {
-    if (to_lower_c(s[*i + k]) != to_lower_c(word[k])) return 0;
+    if (to_lower_c(s[*i + k]) != to_lower_c(word[k]))
+      return 0;
     k++;
   }
   *i += k;
@@ -3410,45 +3561,58 @@ static int ci_word_at(const char *s, size_t *i, const char *word) {
 }
 
 static void skip_ws(const char *s, size_t *i) {
-  while (s[*i] != '\0' && is_ws(s[*i])) (*i)++;
+  while (s[*i] != '\0' && is_ws(s[*i]))
+    (*i)++;
 }
 
 static int header_rest(const char *s, size_t i, int with_section) {
   skip_ws(s, &i);
   if (with_section) {
-    if (!ci_word_at(s, &i, "Section")) return 0;
+    if (!ci_word_at(s, &i, "Section"))
+      return 0;
     skip_ws(s, &i);
-    if (s[i] != '|') return 0;
+    if (s[i] != '|')
+      return 0;
     i++;
     skip_ws(s, &i);
   }
-  if (!ci_word_at(s, &i, "TomSpecField") && !ci_word_at(s, &i, "DocSpecsField")) {
+  if (!ci_word_at(s, &i, "TomSpecField") &&
+      !ci_word_at(s, &i, "DocSpecsField")) {
     return 0;
   }
   skip_ws(s, &i);
-  if (s[i] != '|') return 0;
+  if (s[i] != '|')
+    return 0;
   i++;
   skip_ws(s, &i);
-  if (!ci_word_at(s, &i, "Value")) return 0;
+  if (!ci_word_at(s, &i, "Value"))
+    return 0;
   skip_ws(s, &i);
-  if (s[i] == '|') i++;
+  if (s[i] == '|')
+    i++;
   skip_ws(s, &i);
   return s[i] == '\0';
 }
 
 static int match_layout_header(const char *line, int mode, int *is_section) {
   size_t i = 0;
-  while (line[i] == ' ') i++;
-  if (mode == 0 && i != 0) return 0;
-  if (mode == 2 && i == 0) return 0;
-  if (line[i] != '|') return 0;
+  while (line[i] == ' ')
+    i++;
+  if (mode == 0 && i != 0)
+    return 0;
+  if (mode == 2 && i == 0)
+    return 0;
+  if (line[i] != '|')
+    return 0;
   i++;
   if (header_rest(line, i, 1)) {
-    if (is_section) *is_section = 1;
+    if (is_section)
+      *is_section = 1;
     return 1;
   }
   if (header_rest(line, i, 0)) {
-    if (is_section) *is_section = 0;
+    if (is_section)
+      *is_section = 0;
     return 1;
   }
   return 0;
@@ -3457,19 +3621,24 @@ static int match_layout_header(const char *line, int mode, int *is_section) {
 /* `^ {0,3}\|`: a line that continues a table. */
 static int match_table_line(const char *line) {
   size_t i = 0;
-  while (i < 3 && line[i] == ' ') i++;
+  while (i < 3 && line[i] == ' ')
+    i++;
   return line[i] == '|';
 }
 
 /* `^:?-+:?$`. */
 static int is_delimiter_cell(const char *c) {
   size_t n = strlen(c), i = 0;
-  if (n > 0 && c[0] == ':') i++;
+  if (n > 0 && c[0] == ':')
+    i++;
   size_t e = n;
-  if (e > i && c[e - 1] == ':') e--;
-  if (e <= i) return 0;
+  if (e > i && c[e - 1] == ':')
+    e--;
+  if (e <= i)
+    return 0;
   for (size_t k = i; k < e; k++) {
-    if (c[k] != '-') return 0;
+    if (c[k] != '-')
+      return 0;
   }
   return 1;
 }
@@ -3481,8 +3650,10 @@ static void row_cells(const char *line, SomStrList *out) {
   char *t = trim_space(line);
   size_t n = strlen(t);
   size_t a = 0;
-  if (n > 0 && t[0] == '|') a = 1;
-  if (n > a && t[n - 1] == '|' && !(n >= 2 && t[n - 2] == '\\')) n--;
+  if (n > 0 && t[0] == '|')
+    a = 1;
+  if (n > a && t[n - 1] == '|' && !(n >= 2 && t[n - 2] == '\\'))
+    n--;
   SomBuf b;
   som_buf_init(&b);
   for (size_t i = a; i < n; i++) {
@@ -3519,7 +3690,8 @@ typedef struct {
 
 static void md_table_free(MdTable *t) {
   som_strlist_free(&t->header);
-  for (size_t i = 0; i < t->rows_len; i++) som_strlist_free(&t->rows[i].cells);
+  for (size_t i = 0; i < t->rows_len; i++)
+    som_strlist_free(&t->rows[i].cells);
   free(t->rows);
   t->rows = NULL;
   t->rows_len = 0;
@@ -3533,7 +3705,8 @@ static void read_table(MdParser *p, char *const *lines, size_t len,
                        size_t start, size_t line_base, const char *anchor,
                        MdTable *out) {
   size_t end = start + 1;
-  while (end < len && match_table_line(lines[end])) end++;
+  while (end < len && match_table_line(lines[end]))
+    end++;
   out->end = end;
   out->rows = NULL;
   out->rows_len = 0;
@@ -3545,21 +3718,23 @@ static void read_table(MdParser *p, char *const *lines, size_t len,
     row_cells(lines[start + 1], &d);
     is_delimiter = 1;
     for (size_t i = 0; i < d.len; i++) {
-      if (!is_delimiter_cell(d.items[i])) is_delimiter = 0;
+      if (!is_delimiter_cell(d.items[i]))
+        is_delimiter = 0;
     }
     delimiter_len = d.len;
     som_strlist_free(&d);
   }
   if (!is_delimiter || delimiter_len != out->header.len) {
     parser_reject(p, line_base + start, SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK,
-                          !is_delimiter
-                              ? "table without its delimiter row"
-                              : "table whose delimiter row does not match its "
-                                "header",
-                          anchor, lines, start, end);
+                  !is_delimiter
+                      ? "table without its delimiter row"
+                      : "table whose delimiter row does not match its "
+                        "header",
+                  anchor, lines, start, end);
     return;
   }
-  if (end > start + 2) out->rows = calloc(end - start - 2, sizeof(MdRow));
+  if (end > start + 2)
+    out->rows = calloc(end - start - 2, sizeof(MdRow));
   for (size_t i = start + 2; i < end; i++) {
     SomStrList cells;
     row_cells(lines[i], &cells);
@@ -3603,17 +3778,23 @@ static char *replace_all(const char *s, const char *from, const char *to) {
  * past the link. */
 static int link_at(const char *s, size_t *i, size_t *ta, size_t *tb) {
   size_t k = *i;
-  if (s[k] != '[') return 0;
+  if (s[k] != '[')
+    return 0;
   k++;
   size_t a = k;
-  while (s[k] != '\0' && s[k] != ']') k++;
-  if (s[k] != ']' || k == a) return 0;
+  while (s[k] != '\0' && s[k] != ']')
+    k++;
+  if (s[k] != ']' || k == a)
+    return 0;
   size_t b = k;
   k++;
-  if (s[k] != '(') return 0;
+  if (s[k] != '(')
+    return 0;
   k++;
-  while (s[k] != '\0' && s[k] != ')') k++;
-  if (s[k] != ')') return 0;
+  while (s[k] != '\0' && s[k] != ')')
+    k++;
+  if (s[k] != ')')
+    return 0;
   *ta = a;
   *tb = b;
   *i = k + 1;
@@ -3631,9 +3812,11 @@ static int link_cell(const char *s, char **texts) {
       som_buf_free(&b);
       return 0;
     }
-    if (b.len > 0) som_buf_puts(&b, ", ");
+    if (b.len > 0)
+      som_buf_puts(&b, ", ");
     som_buf_putn(&b, s + ta, tb - ta);
-    if (s[i] == '\0') break;
+    if (s[i] == '\0')
+      break;
     if (s[i] != ',' || s[i + 1] != ' ') {
       som_buf_free(&b);
       return 0;
@@ -3664,7 +3847,8 @@ static char *cell_id(const char *cell) {
     const char *q = strchr(cell + 7, '"');
     if (q != NULL && strncmp(q, "\"></a>", 6) == 0) {
       r = q + 6;
-      while (*r != '\0' && is_ws(*r)) r++;
+      while (*r != '\0' && is_ws(*r))
+        r++;
     }
   }
   /* `^\[([^\]]+)\]\([^)\s]*\)$` */
@@ -3672,8 +3856,10 @@ static char *cell_id(const char *cell) {
     const char *close = strchr(r + 1, ']');
     if (close != NULL && close > r + 1 && close[1] == '(') {
       const char *e = close + 2;
-      while (*e != '\0' && *e != ')' && !is_ws(*e)) e++;
-      if (*e == ')' && e[1] == '\0') return som_strdup_n(r + 1, (size_t)(close - r - 1));
+      while (*e != '\0' && *e != ')' && !is_ws(*e))
+        e++;
+      if (*e == ')' && e[1] == '\0')
+        return som_strdup_n(r + 1, (size_t)(close - r - 1));
     }
   }
   return som_strdup(r);
@@ -3714,7 +3900,8 @@ static void stage_row(MdParser *p, const char *form_path,
   char *lower = lower_dup(label);
   for (size_t i = 0; i < fields_len && f == NULL; i++) {
     char *fl = lower_dup(fields[i]->name);
-    if (strcmp(fl, lower) == 0) f = fields[i];
+    if (strcmp(fl, lower) == 0)
+      f = fields[i];
     free(fl);
   }
   free(lower);
@@ -3723,7 +3910,8 @@ static void stage_row(MdParser *p, const char *form_path,
     MdKeptBlock *b = parser_reject(p, line, SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD,
                                    msg, form_path, NULL, 0, 0);
     const char **names = malloc((fields_len ? fields_len : 1) * sizeof(char *));
-    for (size_t i = 0; i < fields_len; i++) names[i] = fields[i]->name;
+    for (size_t i = 0; i < fields_len; i++)
+      names[i] = fields[i]->name;
     b->field = near_miss(label, names, fields_len);
     free((void *)names);
     free(msg);
@@ -3741,9 +3929,11 @@ static void stage_row(MdParser *p, const char *form_path,
 static const SomFormFieldMeta **form_fields_of(const SomMetaNode *node,
                                                size_t *len) {
   *len = node != NULL && node->form != NULL ? node->form->fields_len : 0;
-  if (*len == 0) return NULL;
+  if (*len == 0)
+    return NULL;
   const SomFormFieldMeta **out = malloc(*len * sizeof(*out));
-  for (size_t i = 0; i < *len; i++) out[i] = &node->form->fields[i];
+  for (size_t i = 0; i < *len; i++)
+    out[i] = &node->form->fields[i];
   return out;
 }
 
@@ -3768,7 +3958,8 @@ static const SomMetaNode *item_form(MdCodec *c, const SomMetaNode *element,
   }
   nrv_free(&slots);
   if (count != 1) {
-    if (count > 1) free(*rel);
+    if (count > 1)
+      free(*rel);
     *rel = NULL;
     return NULL;
   }
@@ -3800,7 +3991,8 @@ static void item_identity(const SomMetaNode *list_node, const char *id,
 
 static MdListState *parser_find_list_state(MdParser *p, const char *list_path) {
   for (size_t i = 0; i < p->lists_len; i++) {
-    if (strcmp(p->lists[i].list_path, list_path) == 0) return &p->lists[i];
+    if (strcmp(p->lists[i].list_path, list_path) == 0)
+      return &p->lists[i];
   }
   return NULL;
 }
@@ -3829,14 +4021,17 @@ static int section_table_target(MdParser *p, MdFrame *frame,
       char *raw = som_strdup_n(q, len);
       size_t a = 0, b = strlen(raw);
       if (parts.len > 0) {
-        while (a < b && is_ws(raw[a])) a++;
+        while (a < b && is_ws(raw[a]))
+          a++;
       }
       if (slash != NULL) {
-        while (b > a && is_ws(raw[b - 1])) b--;
+        while (b > a && is_ws(raw[b - 1]))
+          b--;
       }
       som_strlist_push(&parts, som_strdup_n(raw + a, b - a));
       free(raw);
-      if (slash == NULL) break;
+      if (slash == NULL)
+        break;
       q = slash + 1;
     }
   }
@@ -3873,10 +4068,11 @@ static int section_table_target(MdParser *p, MdFrame *frame,
         for (size_t k = 0; k < state->items.len && item_path == NULL; k++) {
           const char *ip = state->items.items[k];
           const char *sid = som_map_get(&state->ids, ip);
-          const char *have = sid != NULL ? sid
+          const char *have = sid != NULL       ? sid
                              : strlen(ip) > lp ? ip + lp + 1
                                                : "";
-          if (strcmp(have, parts.items[1]) == 0) item_path = som_strdup(ip);
+          if (strcmp(have, parts.items[1]) == 0)
+            item_path = som_strdup(ip);
         }
       }
       if (item_path == NULL) {
@@ -3910,14 +4106,17 @@ static char *near_section(MdParser *p, const SomMetaNode *node,
     const char *e = slash != NULL ? slash : q + strlen(q);
     const char *a = q;
     if (parts.len > 0) {
-      while (a < e && is_ws(*a)) a++;
+      while (a < e && is_ws(*a))
+        a++;
     }
     const char *b = e;
     if (slash != NULL) {
-      while (b > a && is_ws(b[-1])) b--;
+      while (b > a && is_ws(b[-1]))
+        b--;
     }
     som_strlist_push(&parts, som_strdup_n(a, (size_t)(b - a)));
-    if (slash == NULL) break;
+    if (slash == NULL)
+      break;
     q = slash + 1;
   }
   char *out = NULL;
@@ -3932,7 +4131,8 @@ static char *near_section(MdParser *p, const SomMetaNode *node,
         som_strlist_push(&ids, heading_id_of(p->codec, eff.items[i].node));
       }
     }
-    char *hit = near_miss(parts.items[0], (const char *const *)ids.items, ids.len);
+    char *hit =
+        near_miss(parts.items[0], (const char *const *)ids.items, ids.len);
     if (hit != NULL && parts.len == 2) {
       out = vcat3(hit, " / ", parts.items[1]);
       free(hit);
@@ -3992,9 +4192,9 @@ static void extract_section_tables(MdParser *p, MdFrame *frame,
         if (!ok) {
           char *msg = vcat3("section-table row names no child section of \"",
                             frame->path, "\"");
-          skipped = parser_reject(p, line_no, SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION,
-                                  msg, section, frame->body.items, row->index,
-                                  row->index + 1);
+          skipped = parser_reject(
+              p, line_no, SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION, msg, section,
+              frame->body.items, row->index, row->index + 1);
           skipped->section = near_section(p, node, section);
           free(msg);
           free(section);
@@ -4008,13 +4208,15 @@ static void extract_section_tables(MdParser *p, MdFrame *frame,
         continue;
       }
       free(section);
-      if (skip) continue;
+      if (skip)
+        continue;
       stage_row(p, form_path, fields, fields_len, row->cells.items[1],
                 row->cells.items[2], line_no);
     }
     free(form_path);
     free((void *)fields);
-    for (size_t k = i; k < table.end; k++) blank_body_line(frame, k);
+    for (size_t k = i; k < table.end; k++)
+      blank_body_line(frame, k);
     /* What the table rejected is kept where the table stood. */
     parser_mark_pending(p, frame, i, i);
     i = table.end - 1;
@@ -4027,8 +4229,10 @@ static void extract_section_tables(MdParser *p, MdFrame *frame,
 /* `^:{3,}\s*(?:\{\.(refs|records)\}|(refs|records))\s*$`: writes the kind. */
 static int match_list_div_open(const char *line, const char **kind) {
   size_t i = 0;
-  while (line[i] == ':') i++;
-  if (i < 3) return 0;
+  while (line[i] == ':')
+    i++;
+  if (i < 3)
+    return 0;
   skip_ws(line, &i);
   int braced = 0;
   if (line[i] == '{' && line[i + 1] == '.') {
@@ -4045,7 +4249,8 @@ static int match_list_div_open(const char *line, const char **kind) {
     return 0;
   }
   if (braced) {
-    if (line[i] != '}') return 0;
+    if (line[i] != '}')
+      return 0;
     i++;
   }
   skip_ws(line, &i);
@@ -4055,15 +4260,18 @@ static int match_list_div_open(const char *line, const char **kind) {
 /* `^:{3,}\s*$`. */
 static int match_list_div_close(const char *line) {
   size_t i = 0;
-  while (line[i] == ':') i++;
-  if (i < 3) return 0;
+  while (line[i] == ':')
+    i++;
+  if (i < 3)
+    return 0;
   skip_ws(line, &i);
   return line[i] == '\0';
 }
 
 static int has_extra(const SomMetaNode *n, const char *annotation) {
   for (size_t i = 0; i < n->extra_len; i++) {
-    if (strcmp(n->extra[i].annotation, annotation) == 0) return 1;
+    if (strcmp(n->extra[i].annotation, annotation) == 0)
+      return 1;
   }
   return 0;
 }
@@ -4076,9 +4284,8 @@ static int is_reference_form(const SomMetaNode *n) {
 
 /* The reference field of `element`'s items, with the rel of its form
  * (owned); NULL when its items are no references. */
-static const SomFormFieldMeta *reference_field(MdCodec *c,
-                                               const SomMetaNode *element,
-                                               char **rel) {
+static const SomFormFieldMeta *
+reference_field(MdCodec *c, const SomMetaNode *element, char **rel) {
   const SomFormFieldMeta *found = NULL;
   NodeRelVec slots;
   nrv_init(&slots);
@@ -4090,7 +4297,8 @@ static const SomFormFieldMeta *reference_field(MdCodec *c,
     }
   }
   nrv_free(&slots);
-  if (found != NULL) return found;
+  if (found != NULL)
+    return found;
   NodeRelVec eff;
   effective_children(c, element, &eff);
   for (size_t i = 0; i < eff.len && found == NULL; i++) {
@@ -4123,7 +4331,8 @@ static void stage_reference_line(MdParser *p, MdFrame *frame,
   SomBuf joined;
   som_buf_init(&joined);
   for (size_t k = 0; k < inner_len; k++) {
-    if (k > 0) som_buf_putc(&joined, ' ');
+    if (k > 0)
+      som_buf_putc(&joined, ' ');
     som_buf_puts(&joined, inner[k]);
   }
   char *all = som_buf_take(&joined);
@@ -4131,16 +4340,19 @@ static void stage_reference_line(MdParser *p, MdFrame *frame,
   som_strlist_init(&ids);
   size_t i = 0;
   while (all[i] != '\0') {
-    while (all[i] != '\0' && (all[i] == ',' || is_ws(all[i]))) i++;
+    while (all[i] != '\0' && (all[i] == ',' || is_ws(all[i])))
+      i++;
     size_t a = i;
-    while (all[i] != '\0' && all[i] != ',' && !is_ws(all[i])) i++;
+    while (all[i] != '\0' && all[i] != ',' && !is_ws(all[i]))
+      i++;
     if (i > a) {
       char *token = som_strdup_n(all + a, i - a);
       /* `_LINK_TEXT.exec(token)`: the first link anywhere in the token. */
       char *id = NULL;
       for (size_t k = 0; token[k] != '\0' && id == NULL; k++) {
         size_t at_k = k, ta, tb;
-        if (link_at(token, &at_k, &ta, &tb)) id = som_strdup_n(token + ta, tb - ta);
+        if (link_at(token, &at_k, &ta, &tb))
+          id = som_strdup_n(token + ta, tb - ta);
       }
       som_strlist_push(&ids, id != NULL ? id : som_strdup(token));
       free(token);
@@ -4156,7 +4368,8 @@ static void stage_reference_line(MdParser *p, MdFrame *frame,
     return;
   }
   const char *pattern = list_node->section_id_pattern;
-  if (pattern[0] == '\0' && element != NULL) pattern = element->section_id_pattern;
+  if (pattern[0] == '\0' && element != NULL)
+    pattern = element->section_id_pattern;
   const char *member = list_node->member_name[0] != '\0'
                            ? list_node->member_name
                            : som_meta_node_segment(list_node);
@@ -4183,9 +4396,8 @@ static void stage_reference_line(MdParser *p, MdFrame *frame,
 
 /* A `records` div: one table, `Id` first, `Title` optionally second. */
 static void stage_record_table(MdParser *p, MdFrame *frame,
-                               const SomMetaNode *list_node,
-                               char *const *inner, size_t inner_len,
-                               size_t at, size_t close) {
+                               const SomMetaNode *list_node, char *const *inner,
+                               size_t inner_len, size_t at, size_t close) {
   size_t open_line = frame->line + 1 + at;
   size_t base = open_line + 1; /* inner line k is source line base + k */
   size_t start = 0;
@@ -4193,7 +4405,8 @@ static void stage_record_table(MdParser *p, MdFrame *frame,
     char *t = trim_space(inner[start]);
     int empty = t[0] == '\0';
     free(t);
-    if (!empty) break;
+    if (!empty)
+      break;
     start++;
   }
   if (start >= inner_len || !match_table_line(inner[start])) {
@@ -4224,18 +4437,20 @@ static void stage_record_table(MdParser *p, MdFrame *frame,
   }
   int with_title = header.len > 1 && strcmp(header.items[1], "Title") == 0;
   size_t first_column = with_title ? 2 : 1;
-  size_t columns_len = header.len > first_column ? header.len - first_column : 0;
+  size_t columns_len =
+      header.len > first_column ? header.len - first_column : 0;
   const SomFormFieldMeta **columns =
       columns_len ? malloc(columns_len * sizeof(*columns)) : NULL;
   for (size_t c = 0; c < columns_len; c++) {
-    const SomFormFieldMeta *f = form_field_ci(form, header.items[first_column + c]);
+    const SomFormFieldMeta *f =
+        form_field_ci(form, header.items[first_column + c]);
     if (f == NULL) {
       char *msg = vcat3("records column \"", header.items[first_column + c],
                         "\" names no field of the items");
       /* The table is skipped whole, so the whole div is kept. */
       MdKeptBlock *b =
-          parser_reject(p, base + start, SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD, msg,
-                        frame->path, frame->body.items, at, close + 1);
+          parser_reject(p, base + start, SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD,
+                        msg, frame->path, frame->body.items, at, close + 1);
       const char **names =
           malloc((form->form->fields_len ? form->form->fields_len : 1) *
                  sizeof(char *));
@@ -4281,7 +4496,8 @@ static void stage_record_table(MdParser *p, MdFrame *frame,
     char *form_path = vcat3(item_path, "/", form_rel);
     for (size_t c = 0; c < columns_len; c++) {
       char *value = cell_value(row->cells.items[first_column + c], columns[c]);
-      if (value[0] != '\0') staged_set_form(p, form_path, columns[c]->name, value);
+      if (value[0] != '\0')
+        staged_set_form(p, form_path, columns[c]->name, value);
       free(value);
     }
     free(form_path);
@@ -4302,7 +4518,8 @@ static void finalize_list_body(MdParser *p, MdFrame *frame,
   for (size_t i = 0; i < frame->body.len; i++) {
     const char *line = frame->body.items[i];
     const char *kind = NULL;
-    if (spec_markdown_fence_in_fence(&fence) || !match_list_div_open(line, &kind)) {
+    if (spec_markdown_fence_in_fence(&fence) ||
+        !match_list_div_open(line, &kind)) {
       spec_markdown_fence_feed(&fence, line);
       continue;
     }
@@ -4326,9 +4543,11 @@ static void finalize_list_body(MdParser *p, MdFrame *frame,
     }
     int beside_text = 0;
     for (size_t k = 0; k < frame->body.len; k++) {
-      if (k >= i && k <= close) continue;
+      if (k >= i && k <= close)
+        continue;
       char *t = trim_space(frame->body.items[k]);
-      if (t[0] != '\0') beside_text = 1;
+      if (t[0] != '\0')
+        beside_text = 1;
       free(t);
     }
     MdListState *state = parser_find_list_state(p, frame->path);
@@ -4345,7 +4564,8 @@ static void finalize_list_body(MdParser *p, MdFrame *frame,
       parser_reject(p, line_no, SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK, m,
                     frame->path, frame->body.items, i, close + 1);
       free(m);
-      for (size_t k = i; k <= close; k++) blank_body_line(frame, k);
+      for (size_t k = i; k <= close; k++)
+        blank_body_line(frame, k);
       parser_mark_pending(p, frame, close + 1, close + 1);
       return;
     }
@@ -4356,7 +4576,8 @@ static void finalize_list_body(MdParser *p, MdFrame *frame,
     } else {
       stage_record_table(p, frame, list_node, inner, inner_len, i, close);
     }
-    for (size_t k = i; k <= close; k++) blank_body_line(frame, k);
+    for (size_t k = i; k <= close; k++)
+      blank_body_line(frame, k);
     /* What the div rejected is kept after it. */
     parser_mark_pending(p, frame, close + 1, close + 1);
     return;
@@ -4402,27 +4623,27 @@ static void finalize_form(MdParser *p, MdFrame *frame, const SomMetaNode *node,
   size_t discard_start = 0;
   size_t at = 0;
 
-#define FORM_FLUSH()                                                          \
-  do {                                                                        \
-    if (current_field != NULL && !discard) {                                  \
-      char *value = restore_value(current.items, current.len);               \
-      if (current_field->code) {                                              \
-        value = decode_code_span(value);                                      \
-      }                                                                       \
-      if (value[0] != '\0') {                                                 \
-        staged_set_form(p, path, current_field->name, value);                \
-      }                                                                       \
-      free(value);                                                            \
-    }                                                                         \
-    if (discard && discarded != NULL) {                                       \
-      kept_block_set_lines(discarded, frame->body.items, discard_start, at);  \
-      keeper_keep(&keeper, parts_len - 1, parts[parts_len - 1].len,           \
-                  discarded);                                                 \
-      discarded = NULL;                                                       \
-    }                                                                         \
-    lv_free(&current);                                                        \
-    lv_init(&current);                                                        \
-    discard = 0;                                                              \
+#define FORM_FLUSH()                                                           \
+  do {                                                                         \
+    if (current_field != NULL && !discard) {                                   \
+      char *value = restore_value(current.items, current.len);                 \
+      if (current_field->code) {                                               \
+        value = decode_code_span(value);                                       \
+      }                                                                        \
+      if (value[0] != '\0') {                                                  \
+        staged_set_form(p, path, current_field->name, value);                  \
+      }                                                                        \
+      free(value);                                                             \
+    }                                                                          \
+    if (discard && discarded != NULL) {                                        \
+      kept_block_set_lines(discarded, frame->body.items, discard_start, at);   \
+      keeper_keep(&keeper, parts_len - 1, parts[parts_len - 1].len,            \
+                  discarded);                                                  \
+      discarded = NULL;                                                        \
+    }                                                                          \
+    lv_free(&current);                                                         \
+    lv_init(&current);                                                         \
+    discard = 0;                                                               \
   } while (0)
 
   for (size_t i = 0; i < frame->body.len; i++) {
@@ -4437,7 +4658,8 @@ static void finalize_form(MdParser *p, MdFrame *frame, const SomMetaNode *node,
         parts = realloc(parts, (parts_len + 1) * sizeof(LineVec));
         lv_init(&parts[parts_len++]);
         MdTable table;
-        read_table(p, frame->body.items, frame->body.len, i, base, path, &table);
+        read_table(p, frame->body.items, frame->body.len, i, base, path,
+                   &table);
         for (size_t r = 0; r < table.rows_len; r++) {
           stage_row(p, path, declared, declared_len,
                     table.rows[r].cells.items[0], table.rows[r].cells.items[1],
@@ -4500,19 +4722,22 @@ static void finalize_form(MdParser *p, MdFrame *frame, const SomMetaNode *node,
   som_buf_init(&kb);
   int any_kept = 0;
   for (size_t k = 0; k < parts_len; k++) {
-    if (keeper_has(&keeper, k)) any_kept = 1;
+    if (keeper_has(&keeper, k))
+      any_kept = 1;
   }
   for (size_t k = 0; k < parts_len; k++) {
     char *v = restore_value(parts[k].items, parts[k].len);
     if (v[0] != '\0') {
-      if (b.len > 0) som_buf_puts(&b, "\n\n");
+      if (b.len > 0)
+        som_buf_puts(&b, "\n\n");
       som_buf_puts(&b, v);
     }
     free(v);
     if (any_kept) {
       char *kv = keeper_part_value(&keeper, k, parts[k].items, parts[k].len);
       if (kv[0] != '\0') {
-        if (kb.len > 0) som_buf_puts(&kb, "\n\n");
+        if (kb.len > 0)
+          som_buf_puts(&kb, "\n\n");
         som_buf_puts(&kb, kv);
       }
       free(kv);
@@ -4521,10 +4746,12 @@ static void finalize_form(MdParser *p, MdFrame *frame, const SomMetaNode *node,
   }
   free(parts);
   char *preamble = som_buf_take(&b);
-  if (preamble[0] != '\0') staged_set_content(p, path, preamble);
+  if (preamble[0] != '\0')
+    staged_set_content(p, path, preamble);
   free(preamble);
   char *kept = som_buf_take(&kb);
-  if (any_kept && kept[0] != '\0') som_map_set(&p->kept_content, path, kept);
+  if (any_kept && kept[0] != '\0')
+    som_map_set(&p->kept_content, path, kept);
   free(kept);
   keeper_free(&keeper);
   free((void *)declared);
@@ -4596,7 +4823,8 @@ static const SomFormFieldMeta *find_slot_field(MdParser *p,
   for (size_t k = 0; k < forms->len && found == NULL; k++) {
     size_t at = ((size_t)p->current_form_idx + k) % forms->len;
     const SomMetaNode *fn = forms->items[at].node;
-    if (fn->form == NULL) continue;
+    if (fn->form == NULL)
+      continue;
     for (size_t fi = 0; fi < fn->form->fields_len; fi++) {
       char *fl = lower_dup(fn->form->fields[fi].name);
       int hit = strcmp(fl, lower) == 0;
@@ -4623,7 +4851,8 @@ static const SomFormFieldMeta *find_slot_field(MdParser *p,
  * the text on its own path. In a region with any form, a label-shaped text
  * line has its one escape space stripped. A target opened more than once gets
  * its parts joined by one blank line. */
-static void finalize_body_slots(MdParser *p, MdFrame *frame, NodeRelVec *slots) {
+static void finalize_body_slots(MdParser *p, MdFrame *frame,
+                                NodeRelVec *slots) {
   /* form slots (borrowed nodes, copied rels), in slot order */
   NodeRelVec forms;
   nrv_init(&forms);
@@ -4644,10 +4873,10 @@ static void finalize_body_slots(MdParser *p, MdFrame *frame, NodeRelVec *slots) 
   LineVec current;
   lv_init(&current);
   MdTextParts parts = {NULL, 0, 0};
-  size_t content_part = text_parts_open(
-      &parts, strcmp(default_rel, ".") == 0
-                  ? som_strdup(frame->path)
-                  : spec_path_join(frame->path, default_rel));
+  size_t content_part =
+      text_parts_open(&parts, strcmp(default_rel, ".") == 0
+                                  ? som_strdup(frame->path)
+                                  : spec_path_join(frame->path, default_rel));
 
   p->current_form_idx = 0;
   /* Rejected blocks go to the unlabelled text at their place (RN-11); a
@@ -4658,27 +4887,27 @@ static void finalize_body_slots(MdParser *p, MdFrame *frame, NodeRelVec *slots) 
   size_t discard_start = 0;
   size_t at = 0;
 
-#define SLOTS_FLUSH()                                                         \
-  do {                                                                        \
-    if (have_field && !discard) {                                             \
-      char *v = restore_value(current.items, current.len);                   \
-      if (current_code) {                                                     \
-        v = decode_code_span(v);                                              \
-      }                                                                       \
-      if (v[0] != '\0') {                                                     \
-        staged_set_form(p, current_form_path, current_field, v);             \
-      }                                                                       \
-      free(v);                                                                \
-    }                                                                         \
-    if (discard && discarded != NULL) {                                       \
-      kept_block_set_lines(discarded, frame->body.items, discard_start, at);  \
-      keeper_keep(&keeper, content_part, parts.items[content_part].lines.len, \
-                  discarded);                                                 \
-      discarded = NULL;                                                       \
-    }                                                                         \
-    lv_free(&current);                                                        \
-    lv_init(&current);                                                        \
-    discard = 0;                                                              \
+#define SLOTS_FLUSH()                                                          \
+  do {                                                                         \
+    if (have_field && !discard) {                                              \
+      char *v = restore_value(current.items, current.len);                     \
+      if (current_code) {                                                      \
+        v = decode_code_span(v);                                               \
+      }                                                                        \
+      if (v[0] != '\0') {                                                      \
+        staged_set_form(p, current_form_path, current_field, v);               \
+      }                                                                        \
+      free(v);                                                                 \
+    }                                                                          \
+    if (discard && discarded != NULL) {                                        \
+      kept_block_set_lines(discarded, frame->body.items, discard_start, at);   \
+      keeper_keep(&keeper, content_part, parts.items[content_part].lines.len,  \
+                  discarded);                                                  \
+      discarded = NULL;                                                        \
+    }                                                                          \
+    lv_free(&current);                                                         \
+    lv_init(&current);                                                         \
+    discard = 0;                                                               \
   } while (0)
 
   for (size_t i = 0; i < frame->body.len; i++) {
@@ -4742,10 +4971,10 @@ static void finalize_body_slots(MdParser *p, MdFrame *frame, NodeRelVec *slots) 
           if (hit == NULL) {
             char *msg =
                 vcat3("row \"", row_label, "\" names no field of this form");
-            MdKeptBlock *kb = parser_reject(
-                p, row_line, SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD, msg,
-                frame->path, frame->body.items, table.rows[r].index,
-                table.rows[r].index + 1);
+            MdKeptBlock *kb =
+                parser_reject(p, row_line, SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD,
+                              msg, frame->path, frame->body.items,
+                              table.rows[r].index, table.rows[r].index + 1);
             SomStrList names;
             som_strlist_init(&names);
             for (size_t fs = 0; fs < forms.len; fs++) {
@@ -4870,8 +5099,8 @@ static void finalize_body_slots(MdParser *p, MdFrame *frame, NodeRelVec *slots) 
       if (strcmp(parts.items[k].path, parts.items[i].path) != 0) {
         continue;
       }
-      char *v = restore_value(parts.items[k].lines.items,
-                              parts.items[k].lines.len);
+      char *v =
+          restore_value(parts.items[k].lines.items, parts.items[k].lines.len);
       if (v[0] != '\0') {
         if (b.len > 0) {
           som_buf_puts(&b, "\n\n");
@@ -4897,17 +5126,20 @@ static void finalize_body_slots(MdParser *p, MdFrame *frame, NodeRelVec *slots) 
       SomBuf kb;
       som_buf_init(&kb);
       for (size_t k = i; k < parts.len; k++) {
-        if (strcmp(parts.items[k].path, parts.items[i].path) != 0) continue;
+        if (strcmp(parts.items[k].path, parts.items[i].path) != 0)
+          continue;
         char *kv = keeper_part_value(&keeper, k, parts.items[k].lines.items,
                                      parts.items[k].lines.len);
         if (kv[0] != '\0') {
-          if (kb.len > 0) som_buf_puts(&kb, "\n\n");
+          if (kb.len > 0)
+            som_buf_puts(&kb, "\n\n");
           som_buf_puts(&kb, kv);
         }
         free(kv);
       }
       char *kept = som_buf_take(&kb);
-      if (kept[0] != '\0') som_map_set(&p->kept_content, parts.items[i].path, kept);
+      if (kept[0] != '\0')
+        som_map_set(&p->kept_content, parts.items[i].path, kept);
       free(kept);
     }
   }
@@ -4978,16 +5210,20 @@ static MdNav *parser_nav_for(MdParser *p, const char *path) {
   for (size_t i = 0; i < model->roots_len && root == NULL; i++) {
     const SpecRoot *r = &model->roots[i];
     const char *id = r->section_id[0] != '\0' ? r->section_id : r->type;
-    if (strlen(id) == n && strncmp(id, path, n) == 0) root = r;
+    if (strlen(id) == n && strncmp(id, path, n) == 0)
+      root = r;
   }
-  if (root == NULL) return NULL;
+  if (root == NULL)
+    return NULL;
   for (size_t i = 0; i < p->navs_len; i++) {
-    if (strcmp(p->nav_roots[i]->type, root->type) == 0) return p->navs[i];
+    if (strcmp(p->nav_roots[i]->type, root->type) == 0)
+      return p->navs[i];
   }
   char *err = NULL;
   SomMetaTree *tree = codec_tree_for(p->codec, root->type, &err);
   free(err);
-  if (tree == NULL) return NULL;
+  if (tree == NULL)
+    return NULL;
   p->navs = realloc(p->navs, (p->navs_len + 1) * sizeof(MdNav *));
   p->nav_roots = realloc(p->nav_roots, (p->navs_len + 1) * sizeof(SpecRoot *));
   p->navs[p->navs_len] = spec_mdi_nav_new(model, root, tree);
@@ -5000,24 +5236,31 @@ static MdNav *parser_nav_for(MdParser *p, const char *path) {
  * not removed, so the body indices kept blocks refer to hold. */
 static void strip_linked_marker(MdParser *p, MdFrame *frame) {
   MdNav *nav = parser_nav_for(p, frame->path);
-  if (nav == NULL || !spec_mdi_nav_markable(nav, p->codec, frame->path)) return;
+  if (nav == NULL || !spec_mdi_nav_markable(nav, p->codec, frame->path))
+    return;
   LineVec *body = &frame->body;
   size_t k = 0;
-  while (k < body->len && trim_is_blank(body->items[k])) k++;
+  while (k < body->len && trim_is_blank(body->items[k]))
+    k++;
   size_t end = k;
-  while (end < body->len && !trim_is_blank(body->items[end])) end++;
-  if (end == k) return;
+  while (end < body->len && !trim_is_blank(body->items[end]))
+    end++;
+  if (end == k)
+    return;
   SomBuf para;
   som_buf_init(&para);
   for (size_t i = k; i < end; i++) {
-    if (i > k) som_buf_putc(&para, '\n');
+    if (i > k)
+      som_buf_putc(&para, '\n');
     som_buf_puts(&para, body->items[i]);
   }
   char *text = som_buf_take(&para);
   int linked = spec_mdi_is_linked_paragraph(text);
   free(text);
-  if (!linked) return;
-  for (size_t i = k; i < end; i++) body->items[i][0] = '\0';
+  if (!linked)
+    return;
+  for (size_t i = k; i < end; i++)
+    body->items[i][0] = '\0';
 }
 
 /* Removes a generated part (SOM §11.12): the first block of a generated
@@ -5030,14 +5273,19 @@ static void strip_generated(MdParser *p, MdFrame *frame) {
   }
   LineVec *body = &frame->body;
   size_t k = 0;
-  while (k < body->len && trim_is_blank(body->items[k])) k++;
-  if (k >= body->len || !spec_mdi_opens_derived(body->items[k])) return;
+  while (k < body->len && trim_is_blank(body->items[k]))
+    k++;
+  if (k >= body->len || !spec_mdi_opens_derived(body->items[k]))
+    return;
   size_t end = k + 1;
-  while (end < body->len && !spec_mdi_closes_derived(body->items[k], body->items[end])) {
+  while (end < body->len &&
+         !spec_mdi_closes_derived(body->items[k], body->items[end])) {
     end++;
   }
-  if (end >= body->len) return; /* unclosed: the value's, reported there */
-  for (size_t i = k + 1; i <= end; i++) body->items[i][0] = '\0';
+  if (end >= body->len)
+    return; /* unclosed: the value's, reported there */
+  for (size_t i = k + 1; i <= end; i++)
+    body->items[i][0] = '\0';
   body->items[k][0] = '\0';
   frame->generated = 1;
 }
@@ -5088,7 +5336,8 @@ static void finalize_frame(MdParser *p, MdFrame *frame) {
                    &merged);
         char *own = restore_value(merged.items, merged.len);
         lv_free(&merged);
-        if (strcmp(own, value) != 0) som_map_set(&p->kept_content, frame->path, own);
+        if (strcmp(own, value) != 0)
+          som_map_set(&p->kept_content, frame->path, own);
         free(own);
         for (size_t m = 0; m < frame->kept_len; m++) {
           frame_keep(parent, parent->body.len, frame->kept[m].block,
@@ -5104,7 +5353,8 @@ static void finalize_frame(MdParser *p, MdFrame *frame) {
                    &merged);
         char *kept = restore_value(merged.items, merged.len);
         lv_free(&merged);
-        if (kept[0] != '\0') som_map_set(&p->kept_content, frame->path, kept);
+        if (kept[0] != '\0')
+          som_map_set(&p->kept_content, frame->path, kept);
         free(kept);
         inserts_free(&ins);
       }
@@ -5210,7 +5460,8 @@ static char *parser_open_item(MdParser *p, int level, const char *list_path,
     free(deflt);
     free(stem);
   }
-  /* codespecs_mapping.md §9.2: stage the item codeSpec mapping whenever present (no default). */
+  /* codespecs_mapping.md §9.2: stage the item codeSpec mapping whenever present
+   * (no default). */
   if (code_spec != NULL && code_spec[0] != '\0') {
     som_map_set(&p->staged.code_specs, item_path, code_spec);
   }
@@ -5260,8 +5511,8 @@ static void parser_open_item_heading(MdParser *p, int level,
   int has_n = 0;
   const char *stored = "";
   item_identity(list_node, id, &n, &has_n, &stored);
-  free(parser_open_item(p, level, list_path, list_node, n, stored, has_n,
-                        title, code_spec, line, 1));
+  free(parser_open_item(p, level, list_path, list_node, n, stored, has_n, title,
+                        code_spec, line, 1));
 }
 
 /* The anchor of heading `id` below a frame with anchor `scope` and section
@@ -5270,7 +5521,8 @@ static void parser_open_item_heading(MdParser *p, int level,
  * `@SameAs` copy starts one from the section, anything else adds its id when
  * there is a scope. Both owned; `*new_scope` may be NULL. */
 static char *join_scope(const char *scope, const char *id) {
-  if (scope == NULL || scope[0] == '\0') return som_strdup(id);
+  if (scope == NULL || scope[0] == '\0')
+    return som_strdup(id);
   return vcat3(scope, "/", id);
 }
 
@@ -5299,9 +5551,12 @@ static void qualify_anchor(const char *scope, const char *section,
 
 /* Whether `n` is a `@SameAs` copy: its member carries the annotation. */
 static int is_copy_node(const MdCodec *c, const SomMetaNode *n) {
-  if (n->member_name[0] == '\0' || n->parent == NULL) return 0;
-  const SpecClass *cls = spec_model_class_named(c->model, n->parent->class_name);
-  if (cls == NULL) return 0;
+  if (n->member_name[0] == '\0' || n->parent == NULL)
+    return 0;
+  const SpecClass *cls =
+      spec_model_class_named(c->model, n->parent->class_name);
+  if (cls == NULL)
+    return 0;
   const SpecField *f = spec_class_field_named(cls, n->member_name);
   return f != NULL && spec_annotations_named(&f->annotations, "SameAs") != NULL;
 }
@@ -5323,14 +5578,16 @@ static char *heading_title_with(const char *rest, const char *id,
   const char *t = title;
   const char *ids[2] = {id, anchor};
   for (int k = 0; k < 2; k++) {
-    if (ids[k] == NULL) continue;
+    if (ids[k] == NULL)
+      continue;
     char *a = vcat3("<a id=\"", ids[k], "\"></a>");
     size_t al = strlen(a);
     int hit = strncmp(t, a, al) == 0;
     free(a);
     if (hit) {
       t += al;
-      while (*t != '\0' && is_ws(*t)) t++;
+      while (*t != '\0' && is_ws(*t))
+        t++;
       break;
     }
   }
@@ -5363,7 +5620,8 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
     size_t al = strlen(anchor);
     if (strncmp(title, anchor, al) == 0) {
       const char *rest_title = title + al;
-      while (*rest_title != '\0' && is_ws(*rest_title)) rest_title++;
+      while (*rest_title != '\0' && is_ws(*rest_title))
+        rest_title++;
       char *t = som_strdup(rest_title);
       free(title);
       title = t;
@@ -5384,7 +5642,8 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
     }
     *w = '\0';
   }
-  /* codespecs_mapping.md §9.2: the optional key=value region (group 2) carries the codeSpec. */
+  /* codespecs_mapping.md §9.2: the optional key=value region (group 2) carries
+   * the codeSpec. */
   char *code_spec = spec_markdown_code_spec_of(region);
   /* SOM §11.2: the same region may carry the section's `units`. */
   char *units = spec_markdown_units_of(region);
@@ -5429,8 +5688,8 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
 
   char *parent_path = som_strdup(parent->path); /* stable across pushes */
 
-  /* 1. Under a `-LST` container frame (SOM §11.2), every child heading is one of
-     that list's items — resolved positionally, not by the schema tree. */
+  /* 1. Under a `-LST` container frame (SOM §11.2), every child heading is one
+     of that list's items — resolved positionally, not by the schema tree. */
   if (strcmp(p_node->kind, SOM_META_KIND_LIST) == 0) {
     char *anchor = NULL, *scope = NULL;
     qualify_anchor(parent->anchor_scope, parent->anchor_section, id, 0, 1, 0,
@@ -5471,11 +5730,10 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
                      container, 0, !container && is_copy_node(p->codec, en),
                      &anchor, &scope);
       char *child_title = heading_title_with(rest, id, anchor);
-      char *section = container
-                          ? (parent->anchor_section != NULL
-                                 ? som_strdup(parent->anchor_section)
-                                 : NULL)
-                          : som_strdup(id);
+      char *section = container ? (parent->anchor_section != NULL
+                                       ? som_strdup(parent->anchor_section)
+                                       : NULL)
+                                : som_strdup(id);
       /* SOM §11.7: stage the heading title as a stored headline only when it
          differs from the derived default title of this node. */
       if (child_title[0] != '\0') {
@@ -5487,7 +5745,8 @@ static void parser_open_heading(MdParser *p, int level, const char *rest,
       }
       free(child_title);
       free(anchor);
-      /* codespecs_mapping.md §9.2: stage the codeSpec mapping whenever present (no default). */
+      /* codespecs_mapping.md §9.2: stage the codeSpec mapping whenever present
+       * (no default). */
       if (code_spec[0] != '\0') {
         som_map_set(&p->staged.code_specs, path, code_spec);
       }
@@ -5537,8 +5796,8 @@ static void parser_open_root(MdParser *p, int level, const char *id,
   const SpecModel *model = p->codec->model;
   for (size_t i = 0; i < model->roots_len; i++) {
     const SpecRoot *root = &model->roots[i];
-    const char *seg = root->section_id[0] != '\0' ? root->section_id
-                                                   : root->type;
+    const char *seg =
+        root->section_id[0] != '\0' ? root->section_id : root->type;
     if (strcmp(seg, id) == 0) {
       char *err = NULL;
       SomMetaTree *tree = codec_tree_for(p->codec, root->type, &err);
@@ -5550,14 +5809,14 @@ static void parser_open_root(MdParser *p, int level, const char *id,
       /* SOM §11.7: stage the root heading title as a stored headline only
          when it differs from the effective default (YRD4: `@Headline`
          default, else the root's declared title). */
-      const char *root_default = tree->root->headline[0] != '\0'
-                                     ? tree->root->headline
-                                     : root->title;
+      const char *root_default =
+          tree->root->headline[0] != '\0' ? tree->root->headline : root->title;
       if (title != NULL && title[0] != '\0' &&
           strcmp(title, root_default) != 0) {
         som_map_set(&p->staged.headlines, seg, title);
       }
-      /* codespecs_mapping.md §9.2: stage the root codeSpec mapping whenever present. */
+      /* codespecs_mapping.md §9.2: stage the root codeSpec mapping whenever
+       * present. */
       if (code_spec != NULL && code_spec[0] != '\0') {
         som_map_set(&p->staged.code_specs, seg, code_spec);
       }
@@ -5587,8 +5846,8 @@ static void parser_open_root(MdParser *p, int level, const char *id,
     som_buf_puts(&known, seg);
   }
   char *known_str = som_buf_take(&known);
-  char *msg = vcat3("no document root with this section id (known: ",
-                    known_str, ")");
+  char *msg =
+      vcat3("no document root with this section id (known: ", known_str, ")");
   parser_push_rejection(p, line, SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION, msg, id);
   free(msg);
   free(known_str);
@@ -5705,9 +5964,9 @@ void spec_markdown_parse(const SpecModel *model, const char *text,
     } else if (trimmed[0] != '\0') {
       parser_push_rejection(&p, line_no, SPEC_MARKDOWN_REJECT_ORPHAN_CONTENT,
                             "text before the document root heading", "");
-      MdKeptBlock *ob = kept_block_new(&p, line_no,
-                                       SPEC_MARKDOWN_REJECT_ORPHAN_CONTENT,
-                                       "text before the document root heading");
+      MdKeptBlock *ob =
+          kept_block_new(&p, line_no, SPEC_MARKDOWN_REJECT_ORPHAN_CONTENT,
+                         "text before the document root heading");
       lv_push(&ob->lines, som_strdup(raw));
       block_list_push(&p.orphans, ob);
     }
@@ -5731,7 +5990,8 @@ void spec_markdown_parse(const SpecModel *model, const char *text,
   out->root_prefixes = p.root_prefixes;
   out->kept_content = p.kept_content;
   out->readable_header = readable_header;
-  for (size_t i = 0; i < p.all_blocks_len; i++) kept_block_free(p.all_blocks[i]);
+  for (size_t i = 0; i < p.all_blocks_len; i++)
+    kept_block_free(p.all_blocks[i]);
   free(p.all_blocks);
   free(p.pending.items);
   free(p.orphans.items);
@@ -5745,7 +6005,8 @@ void spec_markdown_parse(const SpecModel *model, const char *text,
   free(p.lists);
   free(p.stack);
   som_map_free(&p.given);
-  for (size_t i = 0; i < p.navs_len; i++) spec_mdi_nav_free(p.navs[i]);
+  for (size_t i = 0; i < p.navs_len; i++)
+    spec_mdi_nav_free(p.navs[i]);
   free(p.navs);
   free(p.nav_roots);
   codec_free(&codec);
@@ -5762,9 +6023,9 @@ static const SpecRoot *single_populated_root(const SpecModel *model,
   size_t count = 0;
   for (size_t i = 0; i < model->roots_len; i++) {
     const SpecRoot *r = &model->roots[i];
-    const char *seg =
-        (r->section_id != NULL && r->section_id[0] != '\0') ? r->section_id
-                                                            : r->type;
+    const char *seg = (r->section_id != NULL && r->section_id[0] != '\0')
+                          ? r->section_id
+                          : r->type;
     if (spec_document_has_values_under(document, seg)) {
       count++;
       if (found == NULL) {
@@ -5789,9 +6050,9 @@ static const SpecRoot *single_populated_root(const SpecModel *model,
       int first = 1;
       for (size_t i = 0; i < model->roots_len; i++) {
         const SpecRoot *r = &model->roots[i];
-        const char *seg =
-            (r->section_id != NULL && r->section_id[0] != '\0') ? r->section_id
-                                                                : r->type;
+        const char *seg = (r->section_id != NULL && r->section_id[0] != '\0')
+                              ? r->section_id
+                              : r->type;
         if (spec_document_has_values_under(document, seg)) {
           if (!first) {
             som_buf_puts(&b, ", ");
@@ -5861,8 +6122,7 @@ char *spec_document_to_markdown(const SpecDocument *document,
 int spec_document_to_markdown_with_map(const SpecDocument *document,
                                        const SpecModel *model,
                                        const char *root_type,
-                                       SpecMarkdownRendition *out,
-                                       char **err) {
+                                       SpecMarkdownRendition *out, char **err) {
   out->markdown = NULL;
   out->headings = NULL;
   out->headings_len = 0;
@@ -6035,7 +6295,8 @@ const SpecDocumentSet *spec_mdi_sync(MdCodec *c) {
 }
 
 const SpecDocument *spec_mdi_document(MdCodec *c) {
-  if (c->document != NULL) return c->document;
+  if (c->document != NULL)
+    return c->document;
   if (c->empty_document == NULL) {
     c->empty_document = malloc(sizeof(SpecDocument));
     spec_document_init(c->empty_document);

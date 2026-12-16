@@ -187,8 +187,8 @@ typedef enum {
 
 typedef struct {
   SpecDocumentSetLoadErrorKind kind;
-  char *file;    /* READ / DECODE: the file */
-  char *message; /* READ / DECODE: why */
+  char *file;               /* READ / DECODE: the file */
+  char *message;            /* READ / DECODE: why */
   SpecDocumentSetError set; /* SET */
 } SpecDocumentSetLoadError;
 
@@ -218,7 +218,8 @@ void spec_sync_pair_free(SpecSyncPair *p);
 /* `{pair, className, blueprint, detail, detailRoot}`. Owned. */
 char *spec_sync_pair_to_json(const SpecSyncPair *p);
 
-/* ---- the set --------------------------------------------------------------- */
+/* ---- the set ---------------------------------------------------------------
+ */
 
 /* A document of the set, or a fragment given to it: a name and a document,
  * both borrowed for the call. */
@@ -229,8 +230,8 @@ typedef struct {
 
 /* One document the set holds. */
 typedef struct {
-  char *name;           /* the file name the tools use */
-  char *root;           /* its root's class name */
+  char *name;             /* the file name the tools use */
+  char *root;             /* its root's class name */
   SpecDocument *document; /* owned heap document */
 } SpecDocumentSetEntry;
 
@@ -304,14 +305,14 @@ int spec_document_set_put(SpecDocumentSet *set, const char *name,
 const SpecDocument *spec_document_set_get(const SpecDocumentSet *set,
                                           const char *name);
 /* The document named `name` to write, or NULL. */
-SpecDocument *spec_document_set_get_mut(SpecDocumentSet *set,
-                                        const char *name);
+SpecDocument *spec_document_set_get_mut(SpecDocumentSet *set, const char *name);
 /* The root class name of the document named `name`, "" when the set has none
  * of that name. Borrowed. */
 const char *spec_document_set_root_of(const SpecDocumentSet *set,
                                       const char *name);
 
-/* ---- findings and the report ----------------------------------------------- */
+/* ---- findings and the report -----------------------------------------------
+ */
 
 /* One side of a finding: where the place is and what it holds. */
 typedef struct {
@@ -402,7 +403,8 @@ char *spec_sync_report_to_json(const SpecSyncReport *r);
 void spec_sync_report(const SpecDocumentSet *set, const SomStrList *pairs,
                       SpecSyncReport *out);
 
-/* ---- the comparison helpers -------------------------------------------------- */
+/* ---- the comparison helpers
+ * -------------------------------------------------- */
 
 /* `raw` with every pending mark rejected, trimmed. Owned. */
 char *spec_set_reviewed(const char *raw);
@@ -415,7 +417,8 @@ int spec_set_same_typed(const char *a, const char *b,
 /* A value key (`c:` / `f:` / `h:` / `i:`) without its kind and field. Owned. */
 char *spec_set_strip_kind(const char *key);
 
-/* ---- the global rename ---------------------------------------------------------- */
+/* ---- the global rename
+ * ---------------------------------------------------------- */
 
 /* Why `spec_rename_id` refuses. */
 typedef struct {
@@ -460,7 +463,8 @@ char *spec_rename_change_to_json(const SpecRenameChange *c);
 int spec_rename_id(SpecDocumentSet *set, const char *from, const char *to,
                    SpecRenameChanges *out, SpecRenameError *err);
 
-/* ---- small shared writers --------------------------------------------------- */
+/* ---- small shared writers ---------------------------------------------------
+ */
 
 /* `errors` as `[{path, code, message}]`. Owned. */
 char *spec_validation_errors_json(const SpecValidationErrors *errors);

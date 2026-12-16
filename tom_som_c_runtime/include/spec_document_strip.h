@@ -38,7 +38,8 @@ extern const char *const SPEC_STRIP_KIND_NAMES[SPEC_STRIP_KIND_COUNT];
 /* The notation kinds a strip can drop, unmark or move to the appendix (the
  * first four of SPEC_STRIP_KIND_NAMES). */
 #define SPEC_STRIP_NOTATION_KIND_COUNT 4
-extern const char *const SPEC_STRIP_NOTATION_KINDS[SPEC_STRIP_NOTATION_KIND_COUNT];
+extern const char *const
+    SPEC_STRIP_NOTATION_KINDS[SPEC_STRIP_NOTATION_KIND_COUNT];
 
 /* The index of `name` in SPEC_STRIP_KIND_NAMES, or -1. */
 int spec_strip_kind_index(const char *name);
@@ -51,7 +52,7 @@ typedef struct {
   unsigned unmark;   /* the kinds whose markers go and whose content stays */
   unsigned appendix; /* the kinds moved, with their content, to the appendix */
   int appendix_references; /* each moved element leaves a link `[n]` */
-  int heading_divs;  /* sections deeper than level 6 as styled-div headings */
+  int heading_divs; /* sections deeper than level 6 as styled-div headings */
 } SpecStripOptions;
 
 /* The options from the names a user gives, each item possibly comma-joined
@@ -136,21 +137,21 @@ typedef struct {
 /* One entry of a stripped rendition's appendix *Notes*. */
 typedef struct {
   long long number;
-  char *kind; /* owned */
-  char *text; /* owned */
+  char *kind;               /* owned */
+  char *text;               /* owned */
   SpecStripValueRef *value; /* owned; the value it came from, NULL for the
                              * strip of one value */
 } SpecAppendixEntry;
 
 /* The result of stripping one value. */
 typedef struct {
-  char *text;                            /* owned */
+  char *text; /* owned */
   SpecStripPiece *pieces;
   size_t pieces_len;
-  long long dropped[SPEC_STRIP_KIND_COUNT];  /* per kind, 0 when none */
+  long long dropped[SPEC_STRIP_KIND_COUNT]; /* per kind, 0 when none */
   long long unmarked[SPEC_STRIP_KIND_COUNT];
   long long appended[SPEC_STRIP_KIND_COUNT];
-  long long marks_dropped;               /* inline marks gone with a removal */
+  long long marks_dropped; /* inline marks gone with a removal */
   SpecAppendixEntry *appendix;
   size_t appendix_len;
   SomStrList refused; /* the finding codes the value was refused for */
@@ -161,7 +162,8 @@ typedef struct {
  * Appendix entries are numbered from 1. A value whose notation has an error
  * finding (other than `rejectedBlock`) is refused and returned unchanged.
  * Writes `*out` (free with spec_strip_text_result_free). */
-void spec_strip_notation_text(const char *value, const SpecStripOptions *options,
+void spec_strip_notation_text(const char *value,
+                              const SpecStripOptions *options,
                               SpecStripTextResult *out);
 
 void spec_strip_text_result_free(SpecStripTextResult *r);
@@ -173,7 +175,8 @@ int spec_strip_text_result_refused(const SpecStripTextResult *r);
  * `appended`, `marksDropped`, `appendix`, `pieces`, `refused`). Owned JSON. */
 char *spec_strip_text_result_to_json(const SpecStripTextResult *r);
 
-/* ---- the strip of a document ---------------------------------------------- */
+/* ---- the strip of a document ----------------------------------------------
+ */
 
 /* One value a strip changed, with what went. */
 typedef struct {
@@ -204,7 +207,7 @@ typedef struct {
   size_t values_len;
   SpecStripKept *kept;
   size_t kept_len;
-  SomStrList removed_items; /* the list items left empty and removed */
+  SomStrList removed_items;    /* the list items left empty and removed */
   SpecAppendixEntry *appendix; /* numbered through the rendition */
   size_t appendix_len;
   long long dropped[SPEC_STRIP_KIND_COUNT];
@@ -220,18 +223,19 @@ typedef struct {
 /* What spec_document_strip takes beyond the switches; every member may be
  * NULL. */
 typedef struct {
-  const SpecModel *model;          /* the emptying rule, the rendition */
-  const DocSpecsSchema *schema;    /* the schema tier of both checks */
-  const char *root_type;           /* the root rendered; default the single
-                                    * populated one */
+  const SpecModel *model;           /* the emptying rule, the rendition */
+  const DocSpecsSchema *schema;     /* the schema tier of both checks */
+  const char *root_type;            /* the root rendered; default the single
+                                     * populated one */
   const SpecReadableSource *source; /* named in the readable header */
-  const char *file_stem;           /* the codec's file stem: the files a link
-                                    * to another document root names
-                                    * (SpecMarkdownExportOptions.file_stem) */
-  const SomMap *document_files;    /* the codec's document files
-                                    * (SpecMarkdownExportOptions.document_files) */
-  const SpecLinkTargets *link_targets; /* the codec's link targets
-                                    * (SpecMarkdownExportOptions.link_targets) */
+  const char *file_stem;            /* the codec's file stem: the files a link
+                                     * to another document root names
+                                     * (SpecMarkdownExportOptions.file_stem) */
+  const SomMap *document_files;     /* the codec's document files
+                                     * (SpecMarkdownExportOptions.document_files) */
+  const SpecLinkTargets
+      *link_targets; /* the codec's link targets
+                      * (SpecMarkdownExportOptions.link_targets) */
 } SpecDocumentStripOptions;
 
 /* Strips every value of `document` — content, form-field values and stored

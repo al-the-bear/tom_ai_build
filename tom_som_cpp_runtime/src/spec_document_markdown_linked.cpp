@@ -40,20 +40,24 @@ std::string listPatternOf(const std::string& itemPattern) {
 }
 
 void addUnique(std::vector<std::string>& out, const std::string& v) {
-  if (std::find(out.begin(), out.end(), v) == out.end()) out.push_back(v);
+  if (std::find(out.begin(), out.end(), v) == out.end())
+    out.push_back(v);
 }
 
 /* The `@SectionIdPattern` of a list's items: the list's, else its element's. */
 std::string itemPatternOf(const SomMetaNode& listNode) {
-  if (!listNode.sectionIdPattern.empty()) return listNode.sectionIdPattern;
-  return listNode.elementNode != nullptr ? listNode.elementNode->sectionIdPattern
-                                         : std::string();
+  if (!listNode.sectionIdPattern.empty())
+    return listNode.sectionIdPattern;
+  return listNode.elementNode != nullptr
+             ? listNode.elementNode->sectionIdPattern
+             : std::string();
 }
 
 /* The stem of a pattern-less list's item ids: its member name, else its
  * segment. */
 std::string memberStemOf(const SomMetaNode& listNode) {
-  return !listNode.memberName.empty() ? listNode.memberName : listNode.segment();
+  return !listNode.memberName.empty() ? listNode.memberName
+                                      : listNode.segment();
 }
 
 /* The part of `path` before its last `/` (the whole path without one). */
@@ -78,7 +82,8 @@ std::vector<std::string> splitOn(const std::string& s, char sep) {
     const std::size_t at = s.find(sep, from);
     out.push_back(s.substr(from, at == std::string::npos ? std::string::npos
                                                          : at - from));
-    if (at == std::string::npos) return out;
+    if (at == std::string::npos)
+      return out;
     from = at + 1;
   }
 }
@@ -86,7 +91,8 @@ std::vector<std::string> splitOn(const std::string& s, char sep) {
 std::string joinWith(const std::vector<std::string>& parts, const char* sep) {
   std::string out;
   for (std::size_t i = 0; i < parts.size(); i++) {
-    if (i > 0) out += sep;
+    if (i > 0)
+      out += sep;
     out += parts[i];
   }
   return out;
@@ -108,14 +114,17 @@ std::string trimmed(const std::string& s) {
     return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || ch == '\f' ||
            ch == '\v';
   };
-  while (a < b && ws(s[a])) a++;
-  while (b > a && ws(s[b - 1])) b--;
+  while (a < b && ws(s[a]))
+    a++;
+  while (b > a && ws(s[b - 1]))
+    b--;
   return s.substr(a, b - a);
 }
 
-}  // namespace
+} // namespace
 
-MdNav::MdNav(const SpecModel& model, const SpecRoot& root, const SomMetaTree& tree)
+MdNav::MdNav(const SpecModel& model, const SpecRoot& root,
+             const SomMetaTree& tree)
     : model_(&model), root_(&root), tree_(&tree) {}
 
 /* ---- anchors ------------------------------------------------------------- */
@@ -147,7 +156,8 @@ std::string MdNav::itemId(const SpecDocument* d, const SomMetaNode& listNode,
     }
     stored = d->itemSectionIdOpt(itemPath);
   }
-  if (pos == 0) pos = seq > 0 ? seq : 0;
+  if (pos == 0)
+    pos = seq > 0 ? seq : 0;
   return effectiveListItemSectionId(stored, itemPatternOf(listNode), pos,
                                     memberStemOf(listNode));
 }
@@ -158,7 +168,8 @@ std::shared_ptr<const MdWalk> MdNav::walk(MdCodec& c, const std::string& path,
   const bool cacheable = other == nullptr && ids.empty();
   if (cacheable) {
     auto hit = walks_.find(path);
-    if (hit != walks_.end()) return hit->second;
+    if (hit != walks_.end())
+      return hit->second;
   }
   const SpecDocument* d = other == nullptr ? &c.doc() : nullptr;
   const SomMetaTree& t = other != nullptr ? *other : *tree_;
@@ -186,7 +197,7 @@ std::shared_ptr<const MdWalk> MdNav::walk(MdCodec& c, const std::string& path,
       }
       const std::string id = mdHeadingIdOf(c, *child);
       const bool container = std::string(child->kind) == kSomMetaKindList;
-      const AnchorKind kind = container ? AnchorKind::kContainer
+      const AnchorKind kind = container                 ? AnchorKind::kContainer
                               : mdIsCopyNode(c, *child) ? AnchorKind::kCopy
                                                         : AnchorKind::kPlain;
       auto q = mdQualifyAnchor(scope, section, id, kind);
@@ -194,10 +205,12 @@ std::shared_ptr<const MdWalk> MdNav::walk(MdCodec& c, const std::string& path,
       scope = q.second;
       w->headingId = id;
       w->headingPath = cur;
-      if (!container) section = id;
+      if (!container)
+        section = id;
       continue;
     }
-    const bool star = seg.size() >= 2 && seg.compare(seg.size() - 2, 2, "-*") == 0;
+    const bool star =
+        seg.size() >= 2 && seg.compare(seg.size() - 2, 2, "-*") == 0;
     std::string base;
     long long seq = 0;
     bool hasBase = false;
@@ -207,15 +220,18 @@ std::shared_ptr<const MdWalk> MdNav::walk(MdCodec& c, const std::string& path,
     } else {
       hasBase = specSplitListItemSegment(seg, &base, &seq);
     }
-    const SomMetaNode* listNode = hasBase ? node->childBySegment(base) : nullptr;
-    if (listNode == nullptr || std::string(listNode->kind) != kSomMetaKindList) {
+    const SomMetaNode* listNode =
+        hasBase ? node->childBySegment(base) : nullptr;
+    if (listNode == nullptr ||
+        std::string(listNode->kind) != kSomMetaKindList) {
       reached = nullptr;
       break;
     }
     const std::string itemPath = cur + "/" + seg;
     std::string id;
     if (star) {
-      if (next < ids.size()) id = ids[next++];
+      if (next < ids.size())
+        id = ids[next++];
     } else {
       id = itemId(d, *listNode, itemPath);
     }
@@ -238,7 +254,8 @@ std::shared_ptr<const MdWalk> MdNav::walk(MdCodec& c, const std::string& path,
   }
   w->pattern = pattern;
   w->node = reached;
-  if (cacheable) walks_[path] = w;
+  if (cacheable)
+    walks_[path] = w;
   return w;
 }
 
@@ -250,28 +267,35 @@ std::string MdNav::anchorOf(MdCodec& c, const std::string& path) {
 
 const SpecRoot* MdNav::rootOfType(const std::string& type) const {
   for (const SpecRoot& r : model_->roots) {
-    if (r.type == type) return &r;
+    if (r.type == type)
+      return &r;
   }
   return nullptr;
 }
 
 /* Every `@SyncedWith` pair this root is a side of. */
 const std::vector<MdNav::Side>& MdNav::allSides(MdCodec& c) {
-  if (sides_.has_value()) return *sides_;
+  if (sides_.has_value())
+    return *sides_;
   std::vector<Side> out;
   const auto& sync = c.syncPairs();
   const std::string& bp = sync.first;
   if (!bp.empty()) {
     for (const SpecSyncPair& p : sync.second) {
-      if (!p.sync.has_value()) continue;
+      if (!p.sync.has_value())
+        continue;
       if (root_->type == bp) {
         const SpecRoot* other = rootOfType(p.detailRoot);
-        if (other == nullptr) continue;
-        out.push_back(Side{p.blueprintAnchor, other, p.detailAnchor, false, *p.sync});
+        if (other == nullptr)
+          continue;
+        out.push_back(
+            Side{p.blueprintAnchor, other, p.detailAnchor, false, *p.sync});
       } else if (root_->type == p.detailRoot) {
         const SpecRoot* other = rootOfType(bp);
-        if (other == nullptr) continue;
-        out.push_back(Side{p.detailAnchor, other, p.blueprintAnchor, true, *p.sync});
+        if (other == nullptr)
+          continue;
+        out.push_back(
+            Side{p.detailAnchor, other, p.blueprintAnchor, true, *p.sync});
       }
     }
   }
@@ -281,15 +305,16 @@ const std::vector<MdNav::Side>& MdNav::allSides(MdCodec& c) {
 
 /* The `@SameAs` copies of this root with their holders. */
 const std::vector<SpecSameAsBinding>& MdNav::sameAsBindings() {
-  if (!sameAs_.has_value()) sameAs_ = specSameAsBindings(refl(), root_->type);
+  if (!sameAs_.has_value())
+    sameAs_ = specSameAsBindings(refl(), root_->type);
   return *sameAs_;
 }
 
 bool MdNav::underCopy(const std::string& pattern) {
   for (const SpecSameAsBinding& b : sameAsBindings()) {
-    if (pattern == b.copyPath ||
-        (startsWith(pattern, b.copyPath) && pattern.size() > b.copyPath.size() &&
-         pattern[b.copyPath.size()] == '/')) {
+    if (pattern == b.copyPath || (startsWith(pattern, b.copyPath) &&
+                                  pattern.size() > b.copyPath.size() &&
+                                  pattern[b.copyPath.size()] == '/')) {
       return true;
     }
   }
@@ -299,38 +324,49 @@ bool MdNav::underCopy(const std::string& pattern) {
 /* The side whose shared list `listPattern` is: the innermost pair anchor
  * holding it, when the list lies directly beneath it (not below an item of
  * it), outside a copy and outside the pair's `detailOnly` places. */
-const MdNav::Side* MdNav::sharedListSide(MdCodec& c, const std::string& listPattern,
+const MdNav::Side* MdNav::sharedListSide(MdCodec& c,
+                                         const std::string& listPattern,
                                          const std::string& concreteList) {
-  if (underCopy(listPattern)) return nullptr;
+  if (underCopy(listPattern))
+    return nullptr;
   const Side* best = nullptr;
   for (const Side& s : allSides(c)) {
-    if (!startsWith(listPattern, s.mine + "/")) continue;
-    if (best == nullptr || s.mine.size() > best->mine.size()) best = &s;
+    if (!startsWith(listPattern, s.mine + "/"))
+      continue;
+    if (best == nullptr || s.mine.size() > best->mine.size())
+      best = &s;
   }
-  if (best == nullptr) return nullptr;
+  if (best == nullptr)
+    return nullptr;
   const std::string rel = listPattern.substr(best->mine.size() + 1);
-  if (rel.find("-*") != std::string::npos) return nullptr;
+  if (rel.find("-*") != std::string::npos)
+    return nullptr;
   // The anchor's concrete path: the list's as long as the anchor is.
   const std::size_t depth = splitOn(best->mine, '/').size();
   const std::vector<std::string> parts = splitOn(concreteList, '/');
   const std::string anchor = joinWith(
-      std::vector<std::string>(parts.begin(),
-                               parts.begin() + (long)std::min(depth, parts.size())),
+      std::vector<std::string>(
+          parts.begin(), parts.begin() + (long)std::min(depth, parts.size())),
       "/");
   const SpecReflection r = refl();
   for (const std::string& place : best->sync.detailOnly) {
-    const std::optional<SpecPlaceResolution> res = specResolvePlaceAt(r, place, anchor);
-    if (!res.has_value()) continue;
+    const std::optional<SpecPlaceResolution> res =
+        specResolvePlaceAt(r, place, anchor);
+    if (!res.has_value())
+      continue;
     const std::string p = walk(c, res->path)->pattern;
-    if (listPattern == p || startsWith(listPattern, p + "/")) return nullptr;
+    if (listPattern == p || startsWith(listPattern, p + "/"))
+      return nullptr;
   }
   return best;
 }
 
 /* The `@SummaryOf` of the list member at `listPath`. */
-std::optional<SpecSummaryOf> MdNav::summaryOfList(const std::string& listPath) const {
+std::optional<SpecSummaryOf>
+MdNav::summaryOfList(const std::string& listPath) const {
   const std::optional<SpecResolution> r = refl().resolve(listPath);
-  if (!r.has_value() || r->field == nullptr) return std::nullopt;
+  if (!r.has_value() || r->field == nullptr)
+    return std::nullopt;
   return r->field->summaryOf();
 }
 
@@ -343,20 +379,25 @@ bool MdNav::sameDocument(const SpecSummaryOf& s) const {
 /* Detail-list pattern -> the summary lists (patterns) of this document naming
  * its elements, and the patterns in insertion order. */
 void MdNav::loadDetailLists(MdCodec& c) {
-  if (detailLoaded_) return;
+  if (detailLoaded_)
+    return;
   detailLoaded_ = true;
   const SpecReflection r = refl();
   const std::string seg = rootSeg();
   for (const SomMetaNode* node : tree_->allNodes()) {
     const std::string np = node->hasPath ? node->path : std::string();
-    if (std::string(node->kind) != kSomMetaKindList || np.empty()) continue;
+    if (std::string(node->kind) != kSomMetaKindList || np.empty())
+      continue;
     const std::optional<SpecSummaryOf> s = summaryOfList(np);
-    if (!s.has_value() || !sameDocument(*s)) continue;
+    if (!s.has_value() || !sameDocument(*s))
+      continue;
     const std::optional<SpecPlaceResolution> res =
         specResolveLinkPlace(r, nullptr, s->detail, seg, ownerOf(np));
-    if (!res.has_value()) continue;
+    if (!res.has_value())
+      continue;
     const std::string key = walk(c, cutPattern(res->path))->pattern;
-    if (detailLists_.find(key) == detailLists_.end()) detailKeys_.push_back(key);
+    if (detailLists_.find(key) == detailLists_.end())
+      detailKeys_.push_back(key);
     detailLists_[key].push_back(np);
   }
 }
@@ -365,7 +406,8 @@ void MdNav::loadDetailLists(MdCodec& c) {
 
 bool MdNav::markable(MdCodec& c, const std::string& path) {
   auto hit = markables_.find(path);
-  if (hit != markables_.end()) return hit->second;
+  if (hit != markables_.end())
+    return hit->second;
   const bool v = computeMarkable(c, path);
   markables_[path] = v;
   return v;
@@ -373,39 +415,50 @@ bool MdNav::markable(MdCodec& c, const std::string& path) {
 
 bool MdNav::computeMarkable(MdCodec& c, const std::string& path) {
   const std::shared_ptr<const MdWalk> w = walk(c, path);
-  if (w->node == nullptr || w->headingPath != path) return false;
+  if (w->node == nullptr || w->headingPath != path)
+    return false;
   const SomMetaNode& node = *w->node;
   const std::string& pattern = w->pattern;
   for (const Side& s : allSides(c)) {
-    if (s.mine == pattern) return true;
+    if (s.mine == pattern)
+      return true;
   }
   if (const std::optional<std::string> listPath = itemListPath(path)) {
     const std::string listPattern = listPatternOf(pattern);
-    if (sharedListSide(c, listPattern, *listPath) != nullptr) return true;
-    if (summaryOfList(*listPath).has_value()) return true;
+    if (sharedListSide(c, listPattern, *listPath) != nullptr)
+      return true;
+    if (summaryOfList(*listPath).has_value())
+      return true;
     loadDetailLists(c);
-    if (detailLists_.count(listPattern) != 0) return true;
+    if (detailLists_.count(listPattern) != 0)
+      return true;
   }
-  if (!derivedSources(c, path, node, true, false).empty()) return true;
-  if (std::string(node.kind) == kSomMetaKindList && !extractFrom(c, path).empty()) {
+  if (!derivedSources(c, path, node, true, false).empty())
+    return true;
+  if (std::string(node.kind) == kSomMetaKindList &&
+      !extractFrom(c, path).empty()) {
     return true;
   }
   for (const SpecSameAsBinding& b : sameAsBindings()) {
-    if (b.copyPath == pattern || b.holderPath == pattern) return true;
+    if (b.copyPath == pattern || b.holderPath == pattern)
+      return true;
   }
   return false;
 }
 
 std::optional<std::string> MdNav::itemListPath(const std::string& path) const {
   const std::size_t slash = path.rfind('/');
-  if (slash == std::string::npos) return std::nullopt;
+  if (slash == std::string::npos)
+    return std::nullopt;
   const std::string seg = path.substr(slash + 1);
   std::string base;
   long long seq = 0;
-  if (!specSplitListItemSegment(seg, &base, &seq)) return std::nullopt;
+  if (!specSplitListItemSegment(seg, &base, &seq))
+    return std::nullopt;
   const std::string parent = path.substr(0, slash);
   if (const SomMetaNode* node = tree_->byPath(parent)) {
-    if (node->childBySegment(seg) != nullptr) return std::nullopt;
+    if (node->childBySegment(seg) != nullptr)
+      return std::nullopt;
   }
   const std::string listPath = parent + "/" + base;
   const SomMetaNode* listNode = tree_->byPath(listPath);
@@ -420,37 +473,46 @@ std::optional<std::string> MdNav::itemListPath(const std::string& path) const {
 /* A link to `anchor` in `other` (null: this document), its text `id`
  * prefixed by the other root's id; the text alone when the set's link
  * targets say `other` has no such anchor. */
-std::string MdNav::link(MdCodec& c, const std::string& id, const std::string& anchor,
+std::string MdNav::link(MdCodec& c, const std::string& id,
+                        const std::string& anchor,
                         const SpecRoot* other) const {
-  if (other == nullptr) return "[" + id + "](#" + anchor + ")";
+  if (other == nullptr)
+    return "[" + id + "](#" + anchor + ")";
   const std::string text = rootName(*other) + " " + id;
-  if (!mdHasTarget(c, *other, anchor)) return text;
+  if (!mdHasTarget(c, *other, anchor))
+    return text;
   return "[" + text + "](" + mdFileOfRoot(c, *other) + "#" + anchor + ")";
 }
 
 std::vector<std::string> MdNav::entries(MdCodec& c, const std::string& path,
                                         bool sectionTable) {
   std::vector<std::string> out;
-  if (!markable(c, path)) return out;
+  if (!markable(c, path))
+    return out;
   const std::shared_ptr<const MdWalk> w = walk(c, path);
-  if (w->node == nullptr) return out;
+  if (w->node == nullptr)
+    return out;
   const SomMetaNode& node = *w->node;
   const std::string& pattern = w->pattern;
 
   // Also in (@SyncedWith).
   auto note = [](const Side& s) {
     const std::string held = s.holder ? "held here" : "held there";
-    if (s.sync.heldHere.empty()) return held;
+    if (s.sync.heldHere.empty())
+      return held;
     return held + " except " + joinWith(s.sync.heldHere, ", ");
   };
   for (const Side& s : allSides(c)) {
-    if (s.mine != pattern) continue;
+    if (s.mine != pattern)
+      continue;
     std::string err;
     const SomMetaTree* otherTree = c.treeFor(s.other->type, &err);
-    if (otherTree == nullptr) continue;
-    const std::shared_ptr<const MdWalk> there = walk(c, s.theirs, otherTree, w->itemIds);
-    out.push_back("Also in " + link(c, w->headingId, there->anchor, s.other) + ", " +
-                  note(s));
+    if (otherTree == nullptr)
+      continue;
+    const std::shared_ptr<const MdWalk> there =
+        walk(c, s.theirs, otherTree, w->itemIds);
+    out.push_back("Also in " + link(c, w->headingId, there->anchor, s.other) +
+                  ", " + note(s));
   }
   if (const std::optional<std::string> listPath = itemListPath(path)) {
     const std::string listPattern = listPatternOf(pattern);
@@ -460,8 +522,9 @@ std::vector<std::string> MdNav::entries(MdCodec& c, const std::string& path,
         const std::string rel = listPattern.substr(side->mine.size());
         const std::shared_ptr<const MdWalk> there =
             walk(c, side->theirs + rel + "-*", otherTree, w->itemIds);
-        out.push_back("Also in " + link(c, w->headingId, there->anchor, side->other) +
-                      ", " + note(*side));
+        out.push_back("Also in " +
+                      link(c, w->headingId, there->anchor, side->other) + ", " +
+                      note(*side));
       }
     }
 
@@ -472,13 +535,15 @@ std::vector<std::string> MdNav::entries(MdCodec& c, const std::string& path,
            summaryTargets(c, path, *listPath, w->headingId, *summary)) {
         links.push_back(link(c, t.id, t.anchor, t.other));
       }
-      if (!links.empty()) out.push_back("Summary of " + joinWith(links, ", "));
+      if (!links.empty())
+        out.push_back("Summary of " + joinWith(links, ", "));
     }
 
     // Summarised in: the summary elements of this document naming it.
     const auto& named = summaryLinks(c);
     auto it = named.find(*listPath + "#" + w->headingId);
-    if (it != named.end()) out.push_back("Summarised in " + joinWith(it->second, ", "));
+    if (it != named.end())
+      out.push_back("Summarised in " + joinWith(it->second, ", "));
   }
 
   // Derived from.
@@ -488,12 +553,15 @@ std::vector<std::string> MdNav::entries(MdCodec& c, const std::string& path,
     std::vector<std::string> dlinks;
     std::vector<std::string> fields;
     for (const DerivedSource& d : derived) {
-      if (!d.link.empty()) addUnique(dlinks, d.link);
-      if (!d.field.empty()) addUnique(fields, d.field);
+      if (!d.link.empty())
+        addUnique(dlinks, d.link);
+      if (!d.field.empty())
+        addUnique(fields, d.field);
     }
     if (!dlinks.empty()) {
       std::string entry = "Derived from " + joinWith(dlinks, ", ");
-      if (!fields.empty()) entry += ": " + joinWith(fields, ", ");
+      if (!fields.empty())
+        entry += ": " + joinWith(fields, ", ");
       out.push_back(entry);
     }
   }
@@ -501,35 +569,44 @@ std::vector<std::string> MdNav::entries(MdCodec& c, const std::string& path,
   // Extracted from (@ExtractsLinks, generate).
   if (std::string(node.kind) == kSomMetaKindList) {
     const std::vector<std::string> from = extractFrom(c, path);
-    if (!from.empty()) out.push_back("Extracted from " + joinWith(from, ", "));
+    if (!from.empty())
+      out.push_back("Extracted from " + joinWith(from, ", "));
   }
 
   // Copy of / Copied to (@SameAs).
   for (const SpecSameAsBinding& b : sameAsBindings()) {
-    if (b.copyPath != pattern || b.holderPath.empty()) continue;
-    const std::shared_ptr<const MdWalk> h = walk(c, b.holderPath, nullptr, w->itemIds);
+    if (b.copyPath != pattern || b.holderPath.empty())
+      continue;
+    const std::shared_ptr<const MdWalk> h =
+        walk(c, b.holderPath, nullptr, w->itemIds);
     out.push_back("Copy of " + link(c, h->headingId, h->anchor, nullptr) +
                   ", edit it there");
   }
   std::vector<std::string> copies;
   for (const SpecSameAsBinding& b : sameAsBindings()) {
-    if (b.holderPath != pattern) continue;
-    const std::shared_ptr<const MdWalk> cw = walk(c, b.copyPath, nullptr, w->itemIds);
+    if (b.holderPath != pattern)
+      continue;
+    const std::shared_ptr<const MdWalk> cw =
+        walk(c, b.copyPath, nullptr, w->itemIds);
     copies.push_back(link(c, cw->headingId, cw->anchor, nullptr));
   }
-  if (!copies.empty()) out.push_back("Copied to " + joinWith(copies, ", "));
+  if (!copies.empty())
+    out.push_back("Copied to " + joinWith(copies, ", "));
   return out;
 }
 
 /* `<detail list path>#<element id>` -> the links to the summary elements of
  * this document naming that element, in document order. */
-const std::map<std::string, std::vector<std::string>>& MdNav::summaryLinks(MdCodec& c) {
-  if (summaryMap_.has_value()) return *summaryMap_;
+const std::map<std::string, std::vector<std::string>>&
+MdNav::summaryLinks(MdCodec& c) {
+  if (summaryMap_.has_value())
+    return *summaryMap_;
   std::map<std::string, std::vector<std::string>> out;
   loadDetailLists(c);
   std::vector<std::string> summaries;
   for (const std::string& k : detailKeys_) {
-    for (const std::string& l : detailLists_[k]) addUnique(summaries, l);
+    for (const std::string& l : detailLists_[k])
+      addUnique(summaries, l);
   }
   const SpecDocument& doc = c.doc();
   const SpecReflection r = refl();
@@ -537,15 +614,18 @@ const std::map<std::string, std::vector<std::string>>& MdNav::summaryLinks(MdCod
   for (const std::string& summaryList : summaries) {
     for (const std::string& concrete : specExpandPattern(doc, summaryList)) {
       const std::optional<SpecSummaryOf> s = summaryOfList(concrete);
-      if (!s.has_value()) continue;
+      if (!s.has_value())
+        continue;
       const std::optional<SpecPlaceResolution> res =
           specResolveLinkPlace(r, &doc, s->detail, seg, ownerOf(concrete));
-      if (!res.has_value()) continue;
+      if (!res.has_value())
+        continue;
       const std::string detail = cutPattern(res->path);
       for (const std::string& e : doc.listItems(concrete)) {
         const std::shared_ptr<const MdWalk> ew = walk(c, e);
         for (const std::string& id : summaryIds(c, e, *s, ew->headingId)) {
-          addUnique(out[detail + "#" + id], link(c, ew->headingId, ew->anchor, nullptr));
+          addUnique(out[detail + "#" + id],
+                    link(c, ew->headingId, ew->anchor, nullptr));
         }
       }
     }
@@ -556,45 +636,54 @@ const std::map<std::string, std::vector<std::string>>& MdNav::summaryLinks(MdCod
 
 /* The ids summary element `element` names: its `match` field's ids, else its
  * own `ownId`. */
-std::vector<std::string> MdNav::summaryIds(MdCodec& c, const std::string& element,
+std::vector<std::string> MdNav::summaryIds(MdCodec& c,
+                                           const std::string& element,
                                            const SpecSummaryOf& s,
                                            const std::string& ownId) {
-  if (!s.match.has_value() || s.match->empty()) return {ownId};
-  const std::optional<SpecPlaceResolution> r = specResolvePlaceAt(refl(), *s.match, element);
-  if (!r.has_value() || r->field().empty()) return {};
+  if (!s.match.has_value() || s.match->empty())
+    return {ownId};
+  const std::optional<SpecPlaceResolution> r =
+      specResolvePlaceAt(refl(), *s.match, element);
+  if (!r.has_value() || r->field().empty())
+    return {};
   const std::string* raw = c.doc().formFieldOpt(r->path, r->field());
-  if (raw == nullptr) return {};
+  if (raw == nullptr)
+    return {};
   std::vector<std::string> out;
   for (const std::string& part : splitOn(*raw, ',')) {
     const std::string id = trimmed(part);
-    if (!id.empty()) out.push_back(id);
+    if (!id.empty())
+      out.push_back(id);
   }
   return out;
 }
 
 /* The detail elements summary element `element` of `listPath` names. */
-std::vector<MdNav::SummaryTarget> MdNav::summaryTargets(MdCodec& c,
-                                                        const std::string& element,
-                                                        const std::string& listPath,
-                                                        const std::string& ownId,
-                                                        const SpecSummaryOf& s) {
+std::vector<MdNav::SummaryTarget>
+MdNav::summaryTargets(MdCodec& c, const std::string& element,
+                      const std::string& listPath, const std::string& ownId,
+                      const SpecSummaryOf& s) {
   std::vector<SummaryTarget> out;
   const std::vector<std::string> ids = summaryIds(c, element, s, ownId);
-  if (ids.empty()) return out;
+  if (ids.empty())
+    return out;
   const std::string owner = ownerOf(listPath);
   const SpecReflection r = refl();
   if (sameDocument(s)) {
     const std::optional<SpecPlaceResolution> res =
         specResolveLinkPlace(r, &c.doc(), s.detail, rootSeg(), owner);
-    if (!res.has_value()) return out;
+    if (!res.has_value())
+      return out;
     const std::string list = cutPattern(res->path) + "-*";
     for (const std::string& id : ids) {
-      out.push_back(SummaryTarget{id, walk(c, list, nullptr, {id})->anchor, nullptr});
+      out.push_back(
+          SummaryTarget{id, walk(c, list, nullptr, {id})->anchor, nullptr});
     }
     return out;
   }
   const SpecRoot* other = rootOfType(*s.document);
-  if (other == nullptr) return out;
+  if (other == nullptr)
+    return out;
   const std::string otherSeg = SpecReflection::rootSegment(*other);
   const std::optional<SpecPlaceResolution> res =
       specResolveLinkPlace(r, nullptr, s.detail, otherSeg, otherSeg);
@@ -613,7 +702,8 @@ std::vector<MdNav::SummaryTarget> MdNav::summaryTargets(MdCodec& c,
   return out;
 }
 
-std::optional<std::string> MdNav::summaryIdCell(MdCodec& c, const std::string& item,
+std::optional<std::string> MdNav::summaryIdCell(MdCodec& c,
+                                                const std::string& item,
                                                 const std::string& listPath,
                                                 const std::string& id) {
   const std::optional<SpecSummaryOf> s = summaryOfList(listPath);
@@ -621,8 +711,10 @@ std::optional<std::string> MdNav::summaryIdCell(MdCodec& c, const std::string& i
     return std::nullopt;
   }
   // Without `match` a summary element names exactly one detail element.
-  const std::vector<SummaryTarget> targets = summaryTargets(c, item, listPath, id, *s);
-  if (targets.empty()) return std::nullopt;
+  const std::vector<SummaryTarget> targets =
+      summaryTargets(c, item, listPath, id, *s);
+  if (targets.empty())
+    return std::nullopt;
   const SummaryTarget& t = targets.front();
   if (t.other != nullptr && !mdHasTarget(c, *t.other, t.anchor)) {
     return "<a id=\"" + anchorOf(c, item) + "\"></a>" + id;
@@ -643,7 +735,8 @@ std::string MdNav::linkTo(MdCodec& c, const std::string& target) {
  * probing or when it does not resolve. */
 std::string MdNav::sourceLink(MdCodec& c, const std::string& place,
                               const std::string& owner, bool probe) {
-  if (probe) return "";
+  if (probe)
+    return "";
   const std::optional<SpecPlaceResolution> r =
       specResolveLinkPlace(refl(), &c.doc(), place, rootSeg(), owner);
   return r.has_value() ? linkTo(c, r->path) : std::string();
@@ -655,27 +748,32 @@ void MdNav::derivedForm(MdCodec& c, const std::string& formPath,
                         std::vector<DerivedSource>& out) {
   const std::string owner = ownerOf(formPath);
   const std::optional<SpecResolution> res = refl().resolve(formPath);
-  if (!res.has_value() || res->field == nullptr) return;
+  if (!res.has_value() || res->field == nullptr)
+    return;
   for (const FormFieldSpec& ff : res->field->formFields) {
     const std::string name = prefix.empty() ? ff.name : prefix + "." + ff.name;
     if (ff.derivedFrom.has_value()) {
-      out.push_back(DerivedSource{sourceLink(c, ff.derivedFrom->source, owner, probe), name});
+      out.push_back(DerivedSource{
+          sourceLink(c, ff.derivedFrom->source, owner, probe), name});
     }
     for (const std::string& t : ff.countOf) {
-      const std::optional<SpecPlaceFilter> f = SpecPlaceFilter::tryParseCount(t);
-      if (!f.has_value()) continue;
+      const std::optional<SpecPlaceFilter> f =
+          SpecPlaceFilter::tryParseCount(t);
+      if (!f.has_value())
+        continue;
       // `../X` is `./X` read from the parent of the form's section.
       const std::optional<std::string> within = f->within(owner);
       const std::string place = within ? "./" + f->sectionId : f->sectionId;
-      out.push_back(
-          DerivedSource{sourceLink(c, place, within.value_or(owner), probe), name});
+      out.push_back(DerivedSource{
+          sourceLink(c, place, within.value_or(owner), probe), name});
     }
     for (const std::string& operand : ff.productOf) {
       std::string l;
       if (!probe) {
         const std::size_t dot = operand.find('.');
-        l = dot == std::string::npos ? linkTo(c, formPath)
-                                     : linkTo(c, owner + "/" + operand.substr(0, dot));
+        l = dot == std::string::npos
+                ? linkTo(c, formPath)
+                : linkTo(c, owner + "/" + operand.substr(0, dot));
       }
       out.push_back(DerivedSource{l, name});
     }
@@ -696,24 +794,26 @@ void MdNav::derivedMember(MdCodec& c, const std::string& memberPath,
                           const std::string& name, bool probe,
                           std::vector<DerivedSource>& out) {
   const std::optional<SpecResolution> res = refl().resolve(memberPath);
-  if (!res.has_value() || res->field == nullptr) return;
+  if (!res.has_value() || res->field == nullptr)
+    return;
   const std::optional<SpecDerivation> d = res->field->derivedFrom();
-  if (!d.has_value()) return;
-  out.push_back(DerivedSource{sourceLink(c, d->source, ownerOf(memberPath), probe), name});
+  if (!d.has_value())
+    return;
+  out.push_back(DerivedSource{
+      sourceLink(c, d->source, ownerOf(memberPath), probe), name});
 }
 
 /* The derived values at the heading `path`: a link to a source ("" none) and
  * the derived field's name ("" a derived section) per source. `probe`:
  * answer whether there is any, structurally (no links built). */
-std::vector<MdNav::DerivedSource> MdNav::derivedSources(MdCodec& c,
-                                                        const std::string& path,
-                                                        const SomMetaNode& node,
-                                                        bool probe,
-                                                        bool sectionTable) {
+std::vector<MdNav::DerivedSource>
+MdNav::derivedSources(MdCodec& c, const std::string& path,
+                      const SomMetaNode& node, bool probe, bool sectionTable) {
   std::vector<DerivedSource> out;
   const bool isItem = itemListPath(path).has_value();
   const std::string kind = node.kind;
-  if (kind == kSomMetaKindForm) derivedForm(c, path, "", probe, out);
+  if (kind == kSomMetaKindForm)
+    derivedForm(c, path, "", probe, out);
   if (!isItem && path.find('/') != std::string::npos) {
     derivedMember(c, path, "", probe, out);
   }
@@ -731,7 +831,8 @@ std::vector<MdNav::DerivedSource> MdNav::derivedSources(MdCodec& c,
     }
     if (sectionTable || probe) {
       for (const NodeRel& child : mdEffectiveChildren(c, node)) {
-        if (std::string(child.node->kind) != kSomMetaKindForm) continue;
+        if (std::string(child.node->kind) != kSomMetaKindForm)
+          continue;
         const std::string childPath = path + "/" + child.rel;
         if (probe || c.doc().hasValuesUnder(childPath)) {
           derivedForm(c, childPath, mdHeadingIdOf(c, *child.node), probe, out);
@@ -744,26 +845,31 @@ std::vector<MdNav::DerivedSource> MdNav::derivedSources(MdCodec& c,
 
 /* The `Extracted from` links of the link-row list at `path`: the text places
  * of its `@ExtractsLinks` in `generate` mode. */
-std::vector<std::string> MdNav::extractFrom(MdCodec& c, const std::string& path) {
+std::vector<std::string> MdNav::extractFrom(MdCodec& c,
+                                            const std::string& path) {
   std::vector<std::string> out;
   const SpecReflection r = refl();
   const std::optional<SpecResolution> res = r.resolve(path);
-  if (!res.has_value() || res->field == nullptr) return out;
+  if (!res.has_value() || res->field == nullptr)
+    return out;
   const std::string owner = ownerOf(path);
   const std::string seg = rootSeg();
   for (const SpecExtractsLinks& e : res->field->extractsLinks()) {
-    if (e.mode != "generate") continue;
+    if (e.mode != "generate")
+      continue;
     for (const std::string& place : e.from) {
       const std::optional<SpecPlaceResolution> p =
           specResolveLinkPlace(r, &c.doc(), place, seg, owner);
-      if (!p.has_value()) continue;
+      if (!p.has_value())
+        continue;
       addUnique(out, linkTo(c, p->path));
     }
   }
   return out;
 }
 
-/* ---- the marker text ------------------------------------------------------ */
+/* ---- the marker text ------------------------------------------------------
+ */
 
 bool isLinkedParagraph(const std::string& paragraph) {
   const std::string text = trimmed(paragraph);
@@ -773,14 +879,16 @@ bool isLinkedParagraph(const std::string& paragraph) {
     return false;
   }
   const NotationScan scan = scanNotation(text, false);
-  if (scan.elements.size() != 1) return false;
+  if (scan.elements.size() != 1)
+    return false;
   const NotationElement& e = scan.elements[0];
   return e.type == "span" && e.kind.has_value() && *e.kind == "linked" &&
          e.start == 0 && e.end == (long long)somUtf16Units(text).size();
 }
 
 std::string resolveLinkedPlaceholders(const std::string& markdown) {
-  if (markdown.find(kLinkedPlaceholder) == std::string::npos) return markdown;
+  if (markdown.find(kLinkedPlaceholder) == std::string::npos)
+    return markdown;
   const std::vector<std::string> lines = splitOn(markdown, '\n');
   std::vector<std::string> out;
   out.reserve(lines.size());
@@ -793,21 +901,23 @@ std::string resolveLinkedPlaceholders(const std::string& markdown) {
     }
     // The placeholder, its blank line, then the paragraph that follows.
     std::size_t k = i + 1;
-    while (k < lines.size() && isBlank(lines[k])) k++;
+    while (k < lines.size() && isBlank(lines[k]))
+      k++;
     std::size_t j = k;
-    while (j < lines.size() && !isBlank(lines[j])) j++;
-    if (j > k &&
-        isLinkedParagraph(joinWith(std::vector<std::string>(lines.begin() + (long)k,
-                                                            lines.begin() + (long)j),
-                                   "\n"))) {
+    while (j < lines.size() && !isBlank(lines[j]))
+      j++;
+    if (j > k && isLinkedParagraph(
+                     joinWith(std::vector<std::string>(lines.begin() + (long)k,
+                                                       lines.begin() + (long)j),
+                              "\n"))) {
       out.push_back("[]{.linked}");
       i++;
     } else {
-      i += 2;  // the blank line after the placeholder goes with it
+      i += 2; // the blank line after the placeholder goes with it
     }
   }
   return joinWith(out, "\n");
 }
 
-}  // namespace mdi
-}  // namespace som
+} // namespace mdi
+} // namespace som

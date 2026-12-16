@@ -3,9 +3,9 @@
  * `tom_som_c_runtime/tests/docspecs_validator_test.c` (itself a 1:1 port of the
  * Go / TypeScript / Python / Dart reference suites): the generic schema-free
  * parse, schema loading (with warnings for unsupported features), the
- * structured violation list, and the acceptance criterion — the markdown-codec-emitted
- * Solution Blueprint sample validates cleanly against the generated
- * `solution-blueprint` schema.
+ * structured violation list, and the acceptance criterion — the
+ * markdown-codec-emitted Solution Blueprint sample validates cleanly against
+ * the generated `solution-blueprint` schema.
  *
  * Check names byte-match the reference suites. Exit status is the number of
  * failed checks (0 = green).
@@ -87,7 +87,8 @@ std::string readFile(const std::string& path) {
 
 /* ---- fixtures ------------------------------------------------------------ */
 
-/* Fixture schema (hand-written in the exact schema-generator output shape , SOM §13). */
+/* Fixture schema (hand-written in the exact schema-generator output shape , SOM
+ * §13). */
 const char* dvSchemaYaml =
     "title-format: \"# <!--[D00]--> Demo Document\"\n"
     "section-types:\n"
@@ -138,30 +139,29 @@ const char* dvSchemaYaml =
     "      section-type: diag\n"
     "      optional: true\n";
 
-const char* dvValidDoc =
-    "<!-- docspec: demo-document/1.0 -->\n"
-    "# <!--[D00]--> Demo Document\n"
-    "\n"
-    "Intro text.\n"
-    "\n"
-    "## <!--[D00-OVR]--> Overview\n"
-    "\n"
-    "Some overview text.\n"
-    "\n"
-    "## <!--[D00-HDR]--> Header\n"
-    "\n"
-    "Author: Alice\n"
-    "Reviewer: Bob\n"
-    "\n"
-    "## <!--[GOALS]--> Goals\n"
-    "\n"
-    "### <!--[GOAL-ITEM-1]--> Goal 1\n"
-    "\n"
-    "First goal.\n"
-    "\n"
-    "### <!--[GOAL-ITEM-2]--> Goal 2\n"
-    "\n"
-    "Second goal.\n";
+const char* dvValidDoc = "<!-- docspec: demo-document/1.0 -->\n"
+                         "# <!--[D00]--> Demo Document\n"
+                         "\n"
+                         "Intro text.\n"
+                         "\n"
+                         "## <!--[D00-OVR]--> Overview\n"
+                         "\n"
+                         "Some overview text.\n"
+                         "\n"
+                         "## <!--[D00-HDR]--> Header\n"
+                         "\n"
+                         "Author: Alice\n"
+                         "Reviewer: Bob\n"
+                         "\n"
+                         "## <!--[GOALS]--> Goals\n"
+                         "\n"
+                         "### <!--[GOAL-ITEM-1]--> Goal 1\n"
+                         "\n"
+                         "First goal.\n"
+                         "\n"
+                         "### <!--[GOAL-ITEM-2]--> Goal 2\n"
+                         "\n"
+                         "Second goal.\n";
 
 /* ---- shared derived helpers ---------------------------------------------- */
 
@@ -176,7 +176,8 @@ som::DocSpecsSchema dvSchema() {
 }
 
 /* dvValidate — schema-load + validate `md`, writing findings to `out`. */
-void dvValidate(const std::string& md, std::vector<som::DocSpecsViolation>& out) {
+void dvValidate(const std::string& md,
+                std::vector<som::DocSpecsViolation>& out) {
   som::DocSpecsSchema schema = dvSchema();
   som::DocSpecsValidator val(schema);
   val.validateMarkdown(md, out);
@@ -224,7 +225,8 @@ void TestDocspecsParseTree() {
   som::DocSpecsDocument doc = som::docspecsParseDocument(dvValidDoc);
   mdCheck("parse.declaredSchema", doc.declaredSchema == "demo-document/1.0",
           doc.declaredSchema);
-  mdCheck("parse.noViolations", doc.violations.empty(), dvDetail(doc.violations));
+  mdCheck("parse.noViolations", doc.violations.empty(),
+          dvDetail(doc.violations));
   mdCheck("parse.oneRoot", doc.sections.size() == 1,
           std::to_string(doc.sections.size()));
   const som::DocSpecsSection& root = *doc.sections[0];
@@ -235,35 +237,35 @@ void TestDocspecsParseTree() {
   mdCheck("parse.root.children", dvChildIDs(root) == "D00-OVR,D00-HDR,GOALS",
           dvChildIDs(root));
   const som::DocSpecsSection& goals = *root.children[root.children.size() - 1];
-  mdCheck("parse.goals.children", dvChildIDs(goals) == "GOAL-ITEM-1,GOAL-ITEM-2",
-          dvChildIDs(goals));
+  mdCheck("parse.goals.children",
+          dvChildIDs(goals) == "GOAL-ITEM-1,GOAL-ITEM-2", dvChildIDs(goals));
   mdCheck("parse.goal1.text", goals.children[0]->text() == "First goal.",
           goals.children[0]->text());
 }
 
 void TestDocspecsParseFenceShield() {
-  som::DocSpecsDocument doc = som::docspecsParseDocument(
-      "# <!--[D00]--> Demo Document\n"
-      "\n"
-      "```md\n"
-      "## <!--[NOT-A-SECTION]--> shielded\n"
-      "```\n");
+  som::DocSpecsDocument doc =
+      som::docspecsParseDocument("# <!--[D00]--> Demo Document\n"
+                                 "\n"
+                                 "```md\n"
+                                 "## <!--[NOT-A-SECTION]--> shielded\n"
+                                 "```\n");
   mdCheck("parse.fence.noChildren", doc.sections[0]->children.empty());
   mdCheck("parse.fence.bodyKept",
           contains(doc.sections[0]->text(), "NOT-A-SECTION"));
 }
 
 void TestDocspecsParseMalformedHeading() {
-  som::DocSpecsDocument doc = som::docspecsParseDocument(
-      "# <!--[D00]--> Demo Document\n"
-      "\n"
-      "## Plain Heading\n");
+  som::DocSpecsDocument doc =
+      som::docspecsParseDocument("# <!--[D00]--> Demo Document\n"
+                                 "\n"
+                                 "## Plain Heading\n");
   mdCheck("parse.malformed.count", doc.violations.size() == 1,
           dvDetail(doc.violations));
   if (!doc.violations.empty()) {
     const som::DocSpecsViolation& v = doc.violations[0];
-    mdCheck("parse.malformed.rule", v.rule == som::kDocSpecsRuleMalformedHeading,
-            v.display());
+    mdCheck("parse.malformed.rule",
+            v.rule == som::kDocSpecsRuleMalformedHeading, v.display());
     mdCheck("parse.malformed.line", v.line == 3, std::to_string(v.line));
   }
 }
@@ -335,21 +337,21 @@ void TestDocspecsSchemaResolution() {
 
 void TestDocspecsSchemaWarnings() {
   std::string err;
-  auto schemaOpt = som::docspecsSchemaFromYamlText(
-      "title-format: \"# <!--[D00]--> Demo\"\n"
-      "generators:\n"
-      "  something: true\n"
-      "section-types:\n"
-      "  d00-ovr:\n"
-      "    prefix: D00_OVR\n"
-      "    database-schema:\n"
-      "      table: t\n"
-      "document:\n"
-      "  sections:\n"
-      "    d00-ovr:\n"
-      "      section-type: d00-ovr\n"
-      "  custom-tag: x\n",
-      &err);
+  auto schemaOpt =
+      som::docspecsSchemaFromYamlText("title-format: \"# <!--[D00]--> Demo\"\n"
+                                      "generators:\n"
+                                      "  something: true\n"
+                                      "section-types:\n"
+                                      "  d00-ovr:\n"
+                                      "    prefix: D00_OVR\n"
+                                      "    database-schema:\n"
+                                      "      table: t\n"
+                                      "document:\n"
+                                      "  sections:\n"
+                                      "    d00-ovr:\n"
+                                      "      section-type: d00-ovr\n"
+                                      "  custom-tag: x\n",
+                                      &err);
   if (!schemaOpt.has_value()) {
     fatal("DocSpecsSchemaFromYamlText", err);
   }
@@ -375,7 +377,8 @@ void TestDocspecsValidateValid() {
 
 void TestDocspecsValidateMissingRequiredSection() {
   std::string md = strReplaceFirst(
-      dvValidDoc, "## <!--[D00-OVR]--> Overview\n\nSome overview text.\n\n", "");
+      dvValidDoc, "## <!--[D00-OVR]--> Overview\n\nSome overview text.\n\n",
+      "");
   std::vector<som::DocSpecsViolation> v;
   dvValidate(md, v);
   mdCheck("validate.missingSection.count", v.size() == 1, dvDetail(v));
@@ -409,9 +412,9 @@ void TestDocspecsValidateIdPatternMismatch() {
 }
 
 void TestDocspecsValidateUnknownSection() {
-  std::string md = strReplaceFirst(dvValidDoc,
-                                   "### <!--[GOAL-ITEM-2]--> Goal 2",
-                                   "### <!--[XYZ-2]--> Goal 2");
+  std::string md =
+      strReplaceFirst(dvValidDoc, "### <!--[GOAL-ITEM-2]--> Goal 2",
+                      "### <!--[XYZ-2]--> Goal 2");
   std::vector<som::DocSpecsViolation> v;
   dvValidate(md, v);
   mdCheck("validate.unknown.count", v.size() == 1, dvDetail(v));
@@ -423,9 +426,9 @@ void TestDocspecsValidateUnknownSection() {
 }
 
 void TestDocspecsValidateDisallowedPosition() {
-  std::string md = strReplaceFirst(dvValidDoc,
-                                   "### <!--[GOAL-ITEM-2]--> Goal 2",
-                                   "### <!--[DIAG]--> Diagram");
+  std::string md =
+      strReplaceFirst(dvValidDoc, "### <!--[GOAL-ITEM-2]--> Goal 2",
+                      "### <!--[DIAG]--> Diagram");
   std::vector<som::DocSpecsViolation> v;
   dvValidate(md, v);
   mdCheck("validate.disallowed.count", v.size() == 1, dvDetail(v));
@@ -444,7 +447,8 @@ void TestDocspecsValidateMissingRequiredField() {
   mdCheck("validate.missingField.count", v.size() == 1, dvDetail(v));
   if (!v.empty()) {
     mdCheck("validate.missingField.rule",
-            v[0].rule == som::kDocSpecsRuleMissingRequiredField, v[0].display());
+            v[0].rule == som::kDocSpecsRuleMissingRequiredField,
+            v[0].display());
     mdCheck("validate.missingField.id", v[0].sectionId == "D00-HDR",
             v[0].sectionId);
     mdCheck("validate.missingField.msg", contains(v[0].message, "author"),
@@ -453,13 +457,15 @@ void TestDocspecsValidateMissingRequiredField() {
 }
 
 void TestDocspecsValidateFieldPatternMismatch() {
-  std::string md = strReplaceFirst(dvValidDoc, "Reviewer: Bob", "Reviewer: bob");
+  std::string md =
+      strReplaceFirst(dvValidDoc, "Reviewer: Bob", "Reviewer: bob");
   std::vector<som::DocSpecsViolation> v;
   dvValidate(md, v);
   mdCheck("validate.fieldPattern.count", v.size() == 1, dvDetail(v));
   if (!v.empty()) {
     mdCheck("validate.fieldPattern.rule",
-            v[0].rule == som::kDocSpecsRuleFieldPatternMismatch, v[0].display());
+            v[0].rule == som::kDocSpecsRuleFieldPatternMismatch,
+            v[0].display());
     mdCheck("validate.fieldPattern.msg",
             v[0].message == "Reviewer must start with an uppercase letter",
             v[0].message);
@@ -498,8 +504,8 @@ void TestDocspecsValidateTooManyItems() {
 }
 
 void TestDocspecsValidateFormatMismatch() {
-  std::string md = std::string(dvValidDoc) +
-                   "\n## <!--[DIAG]--> Diagram\n\nno fence here\n";
+  std::string md =
+      std::string(dvValidDoc) + "\n## <!--[DIAG]--> Diagram\n\nno fence here\n";
   std::vector<som::DocSpecsViolation> v;
   dvValidate(md, v);
   mdCheck("validate.format.count", v.size() == 1, dvDetail(v));
@@ -550,20 +556,24 @@ void TestDocspecsValidateNeverFailFast() {
   bool equal = got == want;
   std::string detail;
   for (std::size_t i = 0; i < got.size(); ++i) {
-    if (i > 0) detail += ',';
+    if (i > 0)
+      detail += ',';
     detail += got[i];
   }
   detail += " != ";
   for (std::size_t i = 0; i < want.size(); ++i) {
-    if (i > 0) detail += ',';
+    if (i > 0)
+      detail += ',';
     detail += want[i];
   }
   mdCheck("validate.neverFailFast", equal, detail);
 }
 
-/* --- BindDocspecsMarkdown -------------------------------------------------- */
+/* --- BindDocspecsMarkdown --------------------------------------------------
+ */
 
-/* --- order and id paths ---------------------------------------------------- */
+/* --- order and id paths ----------------------------------------------------
+ */
 
 void TestDocspecsValidateSectionOutOfOrder() {
   std::string md =
@@ -584,8 +594,8 @@ void TestDocspecsValidateSectionOutOfOrder() {
 
 void TestDocspecsValidatePositionAny() {
   std::string yaml =
-      strReplaceFirst(dvSchemaYaml, "form-types:",
-                      "  note:\n    prefix: NOTE\nform-types:") +
+      strReplaceFirst(dvSchemaYaml,
+                      "form-types:", "  note:\n    prefix: NOTE\nform-types:") +
       "    note:\n      section-type: note\n      optional: true\n"
       "      position: any\n";
   std::string err;
@@ -599,11 +609,10 @@ void TestDocspecsValidatePositionAny() {
   const som::DocSpecsDocumentSection* goals = schema->documentSection("goals");
   mdCheck("positionAny.goalsRelative",
           goals != nullptr && goals->position == "relative");
-  std::string md =
-      strReplaceFirst(dvValidDoc, "## <!--[D00-OVR]--> Overview\n",
-                      "## <!--[NOTE-1]--> Note\n\nFirst.\n\n"
-                      "## <!--[D00-OVR]--> Overview\n") +
-      "\n## <!--[NOTE-2]--> Note\n\nLast.\n";
+  std::string md = strReplaceFirst(dvValidDoc, "## <!--[D00-OVR]--> Overview\n",
+                                   "## <!--[NOTE-1]--> Note\n\nFirst.\n\n"
+                                   "## <!--[D00-OVR]--> Overview\n") +
+                   "\n## <!--[NOTE-2]--> Note\n\nLast.\n";
   som::DocSpecsValidator val(*schema);
   std::vector<som::DocSpecsViolation> v;
   val.validateMarkdown(md, v);
@@ -631,8 +640,7 @@ void TestDocspecsValidateDuplicateIdPath() {
             v[0].rule == som::kDocSpecsRuleDuplicateIdPath, v[0].display());
     mdCheck("validate.duplicateIdPath.id", v[0].sectionId == "GOAL-ITEM-2",
             v[0].sectionId);
-    mdCheck("validate.duplicateIdPath.line", v[0].line == 25,
-            v[0].display());
+    mdCheck("validate.duplicateIdPath.line", v[0].line == 25, v[0].display());
   }
 }
 
@@ -659,15 +667,16 @@ void TestDocspecsValidateSameIdUnderTwoParents() {
 }
 
 void TestDocspecsBindDocspecsMarkdown() {
-  std::string modelText = readFile(std::string(DV_SIBLINGS) +
-                                   "/tom_som_conformance/corpus/model.meta.json");
+  std::string modelText = readFile(
+      std::string(DV_SIBLINGS) + "/tom_som_conformance/corpus/model.meta.json");
   std::string err;
   auto model = som::SpecModel::fromJsonStr(modelText, &err);
   if (model == nullptr) {
     fatal("SpecModelFromJSON", err);
   }
   std::string mdText =
-      readFile(std::string(DV_SIBLINGS) + "/tom_som_conformance/corpus/expected.tomspecs.md");
+      readFile(std::string(DV_SIBLINGS) +
+               "/tom_som_conformance/corpus/expected.tomspecs.md");
   som::SpecMarkdownResult result = som::docspecsBindMarkdown(*model, mdText);
   std::string rej;
   for (std::size_t i = 0; i < result.rejections.size(); ++i) {
@@ -681,7 +690,8 @@ void TestDocspecsBindDocspecsMarkdown() {
           std::to_string(result.appliedCount()));
 }
 
-/* --- acceptance: emitted sample vs generated schema ------------------------ */
+/* --- acceptance: emitted sample vs generated schema ------------------------
+ */
 
 void TestDocspecsDr7Acceptance() {
   std::string metaText = readFile(std::string(DV_SIBLINGS) +
@@ -707,10 +717,9 @@ void TestDocspecsDr7Acceptance() {
 
   std::string md = som::documentToMarkdown(*document, *model, "");
 
-  std::string schemaText =
-      readFile(std::string(DV_SIBLINGS) +
-               "/tom_som_dart_v0/schemas/solution-blueprint/"
-               "solution-blueprint.1.0.docspecs-schema.yaml");
+  std::string schemaText = readFile(
+      std::string(DV_SIBLINGS) + "/tom_som_dart_v0/schemas/solution-blueprint/"
+                                 "solution-blueprint.1.0.docspecs-schema.yaml");
   auto schemaOpt = som::docspecsSchemaFromYamlText(schemaText, &err);
   if (!schemaOpt.has_value()) {
     fatal("DocSpecsSchemaFromYamlText", err);
@@ -731,7 +740,7 @@ void TestDocspecsDr7Acceptance() {
   mdCheck("dr7.violationsEmpty", v.empty(), detail);
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   TestDocspecsParseTree();

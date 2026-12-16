@@ -16,16 +16,16 @@
  * the result depend on fragment order, and two parts writing one place is an
  * authoring conflict the parts' authors have to settle.
  *
- *   - content / headlines / codeSpecs / units: one value per path; a path written by
- *     two or more fragments is an overlap.
+ *   - content / headlines / codeSpecs / units: one value per path; a path
+ * written by two or more fragments is an overlap.
  *   - forms: merged field by field — two fragments may fill different fields
  *     of one form; a (path, field) written by two or more is an overlap.
  *   - lists: a list path held by two or more fragments is an overlap (the
  *     whole list — seq, items, ids — comes from one fragment).
  *
  * Overlaps are reported in store order content, forms, lists, headlines,
- * codeSpecs, units, then by path (and field) byte-sorted, each naming its fragments
- * in the order they were given.
+ * codeSpecs, units, then by path (and field) byte-sorted, each naming its
+ * fragments in the order they were given.
  *
  * Ownership: the fragments (names and documents) are borrowed for the call
  * only. The result owns its document and overlaps; release it with
@@ -51,8 +51,8 @@ typedef struct {
    * "units" — a
    * static string, not owned. */
   const char *store;
-  char *path;           /* the document path, owned */
-  char *field;          /* the form field for the `forms` store, else NULL; owned */
+  char *path;  /* the document path, owned */
+  char *field; /* the form field for the `forms` store, else NULL; owned */
   SomStrList fragments; /* the fragments that write it, in the given order */
 } SpecAssemblyOverlap;
 

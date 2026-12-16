@@ -24,8 +24,9 @@
  * `*err` (a `SpecReviewAnnotationError`, when non-NULL) with an owned message.
  *
  * Ownership: `SpecReviewAnnotations` borrows its document, qualifier and
- * clock context; they must outlive it, and it owns nothing. Every listed annotation, list, id and
- * string returned is owned by the caller and released as documented below.
+ * clock context; they must outlive it, and it owns nothing. Every listed
+ * annotation, list, id and string returned is owned by the caller and released
+ * as documented below.
  */
 #ifndef SPEC_REVIEW_ANNOTATIONS_H
 #define SPEC_REVIEW_ANNOTATIONS_H
@@ -242,10 +243,11 @@ typedef struct {
 } SpecReviewAnnotationCounts;
 
 /* `{questions, openQuestions, answeredQuestions, comments, marks}`. Owned. */
-char *spec_review_annotation_counts_to_json(const SpecReviewAnnotationCounts *c);
+char *
+spec_review_annotation_counts_to_json(const SpecReviewAnnotationCounts *c);
 /* The same with `unresolvedQuestions`, `conflicts` and `openConflicts`. */
-char *spec_review_annotation_counts_to_team_json(
-    const SpecReviewAnnotationCounts *c);
+char *
+spec_review_annotation_counts_to_team_json(const SpecReviewAnnotationCounts *c);
 
 /* A question to insert (SOM §11.9.2). Every pointer is borrowed. */
 typedef struct {
@@ -335,14 +337,14 @@ typedef struct {
    * document order. Stable for one `spec_review_annotations_revision`. */
   char *id;
   char *path;
-  char *field;          /* NULL for content */
-  size_t line;          /* 0-based line within the value where it opens */
+  char *field; /* NULL for content */
+  size_t line; /* 0-based line within the value where it opens */
   SpecMarkKind mark_kind;
-  char *old_text;       /* the text after rejecting the mark */
-  char *new_text;       /* the text after accepting the mark */
-  char *comment;        /* a comment mark's / commented highlight's comment */
-  char *markup; /* the mark as written, its attribution token included */
-  char *context;        /* the paragraph holding the mark, verbatim */
+  char *old_text; /* the text after rejecting the mark */
+  char *new_text; /* the text after accepting the mark */
+  char *comment;  /* a comment mark's / commented highlight's comment */
+  char *markup;   /* the mark as written, its attribution token included */
+  char *context;  /* the paragraph holding the mark, verbatim */
   /* The authors its attribution token names (SOM §11.9.8); empty without. */
   SomStrList authors;
   /* The votes its attribution token records; none without one. */
@@ -451,7 +453,8 @@ char *spec_decide_all_marks_text(const char *value, int accept);
 
 /* ---- writing changes as inline marks (SOM §11.9.3) ---------------------- */
 
-/* A value written as a marked change. Release with `spec_marked_change_free`. */
+/* A value written as a marked change. Release with `spec_marked_change_free`.
+ */
 typedef struct {
   /* The value with every difference marked. Owned. */
   char *text;
@@ -622,14 +625,10 @@ int spec_review_annotations_paragraphs(const SpecReviewAnnotations *r,
  * (`spec_review_normalize_time`) when non-NULL, else the clock's. Returns
  * NULL (filling `*err`) when the paragraph does not exist or `at` is not a
  * time; nothing changes then. */
-char *spec_review_annotations_insert_comment(const SpecReviewAnnotations *r,
-                                             const char *path,
-                                             const char *field,
-                                             long long after_paragraph,
-                                             const char *text,
-                                             const char *author,
-                                             const char *id, const char *at,
-                                             SpecReviewAnnotationError *err);
+char *spec_review_annotations_insert_comment(
+    const SpecReviewAnnotations *r, const char *path, const char *field,
+    long long after_paragraph, const char *text, const char *author,
+    const char *id, const char *at, SpecReviewAnnotationError *err);
 
 /* Inserts a question block after paragraph `after_paragraph` (0-based; -1: at
  * the start) of the value at `path` / `field`; its header carries the change
@@ -637,8 +636,7 @@ char *spec_review_annotations_insert_comment(const SpecReviewAnnotations *r,
  * Returns 1, or 0 (filling `*err`, nothing changes) when the paragraph does
  * not exist or `at` is not a time. */
 int spec_review_annotations_insert_question(const SpecReviewAnnotations *r,
-                                            const char *path,
-                                            const char *field,
+                                            const char *path, const char *field,
                                             long long after_paragraph,
                                             const SpecQuestionDraft *question,
                                             const char *at,
@@ -671,12 +669,9 @@ int spec_review_annotations_set_answer(const SpecReviewAnnotations *r,
  * member out; `at` is then not read). Refused — 0, `*err` filled, nothing
  * changes — when `author` is not a member id, the question does not exist or
  * `at` is not a time. */
-int spec_review_annotations_set_member_answer(const SpecReviewAnnotations *r,
-                                              const char *question_id,
-                                              const char *author,
-                                              const char *answer,
-                                              const char *at,
-                                              SpecReviewAnnotationError *err);
+int spec_review_annotations_set_member_answer(
+    const SpecReviewAnnotations *r, const char *question_id, const char *author,
+    const char *answer, const char *at, SpecReviewAnnotationError *err);
 
 /* Replaces a comment's text; its marker, id and author stay as written, and
  * the header records the change time (SOM §11.9.10): `at` normalized when
@@ -747,13 +742,10 @@ void spec_review_annotations_reject_all_marks(const SpecReviewAnnotations *r,
  * already has an attached comment, a change its quote cannot hold, a `text`
  * that is empty or holds a mark delimiter or a blank line, an `author` that is
  * not a member id, and an `at` that is not a time. */
-char *spec_review_annotations_comment_change(const SpecReviewAnnotations *r,
-                                             const char *mark_id,
-                                             const char *text,
-                                             const char *author,
-                                             const char *revision,
-                                             const char *at,
-                                             SpecReviewAnnotationError *err);
+char *spec_review_annotations_comment_change(
+    const SpecReviewAnnotations *r, const char *mark_id, const char *text,
+    const char *author, const char *revision, const char *at,
+    SpecReviewAnnotationError *err);
 
 /* Replaces the comment of the comment mark, change comment or commented
  * highlight `mark_id` with `text` (SOM §11.9.3). A change comment keeps its
@@ -763,12 +755,9 @@ char *spec_review_annotations_comment_change(const SpecReviewAnnotations *r,
  * id, a stale `revision` (when non-NULL), a mark that holds no comment, a
  * `text` that is empty or holds a mark delimiter or a blank line, and an `at`
  * that is not a time. */
-int spec_review_annotations_edit_mark_comment(const SpecReviewAnnotations *r,
-                                              const char *mark_id,
-                                              const char *text,
-                                              const char *revision,
-                                              const char *at,
-                                              SpecReviewAnnotationError *err);
+int spec_review_annotations_edit_mark_comment(
+    const SpecReviewAnnotations *r, const char *mark_id, const char *text,
+    const char *revision, const char *at, SpecReviewAnnotationError *err);
 
 /* Removes every annotation and writes the result back: every inline mark
  * accepted, every conflict's decision applied (SOM §11.9.8), every comment,
@@ -865,8 +854,8 @@ typedef struct {
   SomStrList authors;
   SpecMarkVote *votes;
   size_t votes_len;
-  char *accepted; /* the text accepting it leaves */
-  char *rejected; /* the text rejecting it leaves */
+  char *accepted;   /* the text accepting it leaves */
+  char *rejected;   /* the text rejecting it leaves */
   char *changed_at; /* its token's change time (SOM §11.9.10); NULL without */
 } SpecReviewMark;
 

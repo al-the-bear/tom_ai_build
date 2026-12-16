@@ -198,8 +198,7 @@ static DocFormEntry *form_get_or_create(DocFormEntry **arr, size_t *len,
     *cap = *cap ? *cap * 2 : 4;
     *arr = (DocFormEntry *)realloc(*arr, *cap * sizeof(DocFormEntry));
   }
-  memmove(&(*arr)[pos + 1], &(*arr)[pos],
-          (*len - pos) * sizeof(DocFormEntry));
+  memmove(&(*arr)[pos + 1], &(*arr)[pos], (*len - pos) * sizeof(DocFormEntry));
   (*arr)[pos].key = som_strdup(key);
   som_map_init(&(*arr)[pos].fields);
   (*len)++;
@@ -379,8 +378,8 @@ void document_json_from_json(const SomJson *v, DocumentJson *out) {
       if (m->value->type != SOM_JSON_OBJECT) {
         continue;
       }
-      DocFormEntry *e =
-          form_get_or_create(&out->forms, &out->forms_len, &out->forms_cap, m->key);
+      DocFormEntry *e = form_get_or_create(&out->forms, &out->forms_len,
+                                           &out->forms_cap, m->key);
       for (size_t j = 0; j < m->value->as.object.len; j++) {
         const SomJsonMember *fm = &m->value->as.object.members[j];
         const char *s = som_json_as_str(fm->value);
@@ -766,7 +765,8 @@ char *spec_document_add_list_item(SpecDocument *d, const char *list_path) {
 /* --- section ids --- */
 
 /* Returns the list_items key that owns `item_path`, or NULL when none does. */
-static const char *owning_list_of(const SpecDocument *d, const char *item_path) {
+static const char *owning_list_of(const SpecDocument *d,
+                                  const char *item_path) {
   for (size_t i = 0; i < d->list_items_len; i++) {
     if (som_strlist_contains(&d->list_items[i].items, item_path)) {
       return d->list_items[i].key;
@@ -785,7 +785,8 @@ static int assert_section_id_free(const SpecDocument *d, const char *list_path,
   if (e != NULL) {
     for (size_t i = 0; i < e->items.len; i++) {
       const char *item_path = e->items.items[i];
-      if (except_item_path != NULL && strcmp(item_path, except_item_path) == 0) {
+      if (except_item_path != NULL &&
+          strcmp(item_path, except_item_path) == 0) {
         continue;
       }
       const char *cur = som_map_get(&d->item_section_id, item_path);
@@ -836,7 +837,8 @@ int spec_document_set_item_section_id(SpecDocument *d, const char *item_path,
     return 1;
   }
   /* `owning` points into the store, which assert_section_id_free only reads;
-   * copy defensively is unnecessary since no mutation happens before the set. */
+   * copy defensively is unnecessary since no mutation happens before the set.
+   */
   if (!assert_section_id_free(d, owning, id, item_path, err)) {
     return 0;
   }
@@ -906,7 +908,8 @@ static void purge_under(SpecDocument *d, const char *prefix) {
     if (is_under(d->item_section_id.entries[i].key, prefix)) {
       free(d->item_section_id.entries[i].key);
       free(d->item_section_id.entries[i].val);
-      memmove(&d->item_section_id.entries[i], &d->item_section_id.entries[i + 1],
+      memmove(&d->item_section_id.entries[i],
+              &d->item_section_id.entries[i + 1],
               (d->item_section_id.len - i - 1) * sizeof(SomMapEntry));
       d->item_section_id.len--;
     } else {
@@ -956,7 +959,8 @@ void spec_document_remove_values_under(SpecDocument *d, const char *prefix) {
 int spec_document_remove_list_item(SpecDocument *d, const char *item_path) {
   drop_value_index(d);
   size_t owning = d->list_items_len;
-  for (size_t i = 0; i < d->list_items_len && owning == d->list_items_len; i++) {
+  for (size_t i = 0; i < d->list_items_len && owning == d->list_items_len;
+       i++) {
     if (som_strlist_contains(&d->list_items[i].items, item_path)) {
       owning = i;
     }
@@ -1051,8 +1055,7 @@ void spec_document_units_paths(const SpecDocument *d, SomStrList *out) {
 
 int spec_document_is_empty(const SpecDocument *d) {
   return d->content.len == 0 && d->forms_len == 0 && d->list_items_len == 0 &&
-         d->headline.len == 0 && d->code_spec.len == 0 &&
-         d->units.len == 0;
+         d->headline.len == 0 && d->code_spec.len == 0 && d->units.len == 0;
 }
 
 int spec_document_has_values_under(const SpecDocument *d, const char *prefix) {
@@ -1112,18 +1115,16 @@ void spec_document_to_json(const SpecDocument *d, DocumentJson *out) {
                 d->content.entries[i].val);
   }
   for (size_t i = 0; i < d->forms_len; i++) {
-    DocFormEntry *e =
-        form_get_or_create(&out->forms, &out->forms_len, &out->forms_cap,
-                           d->forms[i].key);
+    DocFormEntry *e = form_get_or_create(&out->forms, &out->forms_len,
+                                         &out->forms_cap, d->forms[i].key);
     for (size_t j = 0; j < d->forms[i].fields.len; j++) {
       som_map_set(&e->fields, d->forms[i].fields.entries[j].key,
                   d->forms[i].fields.entries[j].val);
     }
   }
   for (size_t i = 0; i < d->list_items_len; i++) {
-    DocListEntry *e =
-        le_insert(&out->lists, &out->lists_len, &out->lists_cap,
-                  d->list_items[i].key);
+    DocListEntry *e = le_insert(&out->lists, &out->lists_len, &out->lists_cap,
+                                d->list_items[i].key);
     long long seq = 0;
     const char *cur = som_map_get(&d->list_seq, d->list_items[i].key);
     if (cur != NULL) {
@@ -1150,8 +1151,7 @@ void spec_document_to_json(const SpecDocument *d, DocumentJson *out) {
                 d->code_spec.entries[i].val);
   }
   for (size_t i = 0; i < d->units.len; i++) {
-    som_map_set(&out->units, d->units.entries[i].key,
-                d->units.entries[i].val);
+    som_map_set(&out->units, d->units.entries[i].key, d->units.entries[i].val);
   }
 }
 
@@ -1183,9 +1183,8 @@ void spec_document_load_json(SpecDocument *d, const DocumentJson *j) {
     if (j->forms[i].fields.len == 0) {
       continue;
     }
-    DocFormEntry *e =
-        form_get_or_create(&d->forms, &d->forms_len, &d->forms_cap,
-                           j->forms[i].key);
+    DocFormEntry *e = form_get_or_create(&d->forms, &d->forms_len,
+                                         &d->forms_cap, j->forms[i].key);
     for (size_t k = 0; k < j->forms[i].fields.len; k++) {
       som_map_set(&e->fields, j->forms[i].fields.entries[k].key,
                   j->forms[i].fields.entries[k].val);
@@ -1244,14 +1243,14 @@ void spec_list_move_error_free(SpecListMoveError *err) {
 
 const char *spec_list_move_error_name(SpecListMoveErrorKind kind) {
   switch (kind) {
-    case SPEC_LIST_MOVE_ARGUMENT:
-      return "argument";
-    case SPEC_LIST_MOVE_RANGE:
-      return "range";
-    case SPEC_LIST_MOVE_COLLISION:
-      return "collision";
-    case SPEC_LIST_MOVE_OK:
-      break;
+  case SPEC_LIST_MOVE_ARGUMENT:
+    return "argument";
+  case SPEC_LIST_MOVE_RANGE:
+    return "range";
+  case SPEC_LIST_MOVE_COLLISION:
+    return "collision";
+  case SPEC_LIST_MOVE_OK:
+    break;
   }
   return "";
 }
@@ -1325,7 +1324,8 @@ static int pattern_tail_matches(const SomStrList *segs, size_t i,
     if (s[k - 1] == '\n' || s[k - 1] == '\r') {
       return 0;
     }
-    if (strncmp(s + k, seg, n) == 0 && pattern_tail_matches(segs, i + 1, s + k + n)) {
+    if (strncmp(s + k, seg, n) == 0 &&
+        pattern_tail_matches(segs, i + 1, s + k + n)) {
       return 1;
     }
   }
@@ -1472,8 +1472,8 @@ int spec_document_move_list_item(SpecDocument *d, const SpecModel *model,
                  "toList \"%s\": not a list of the model", to);
     goto done;
   }
-  if (cross && (from_field == NULL ||
-                strcmp(to_field->element_type, from_field->element_type) != 0)) {
+  if (cross && (from_field == NULL || strcmp(to_field->element_type,
+                                             from_field->element_type) != 0)) {
     set_move_err(err, SPEC_LIST_MOVE_ARGUMENT,
                  "toList \"%s\": holds %s, but the item is a %s — an item "
                  "moves only between lists of its own element class",
@@ -1514,8 +1514,8 @@ int spec_document_move_list_item(SpecDocument *d, const SpecModel *model,
   }
   SomStrList *to_items = cross ? &to_own : &from_items;
   if (to_index < 0 || to_index > (long long)to_items->len) {
-    set_move_err(err, SPEC_LIST_MOVE_RANGE,
-                 "toIndex %lld: not in range 0..%zu", to_index, to_items->len);
+    set_move_err(err, SPEC_LIST_MOVE_RANGE, "toIndex %lld: not in range 0..%zu",
+                 to_index, to_items->len);
     goto done;
   }
   strlist_insert(to_items, (size_t)to_index, som_strdup(item));
@@ -1640,8 +1640,8 @@ done:
 
 /* --- one-call loading (SOM §21) --- */
 
-SpecDocument *spec_document_from_yaml(const char *yaml,
-                                      const SomMetaTree *tree, char **err) {
+SpecDocument *spec_document_from_yaml(const char *yaml, const SomMetaTree *tree,
+                                      char **err) {
   SpecYamlContents decoded;
   if (!decode_yaml(yaml, tree, &decoded, err)) {
     return NULL;
@@ -1653,8 +1653,8 @@ SpecDocument *spec_document_from_yaml(const char *yaml,
   return d;
 }
 
-SpecDocument *spec_document_from_file(const char *path,
-                                      const SomMetaTree *tree, char **err) {
+SpecDocument *spec_document_from_file(const char *path, const SomMetaTree *tree,
+                                      char **err) {
   FILE *f = fopen(path, "rb");
   if (f == NULL) {
     if (err != NULL) {

@@ -18,25 +18,30 @@ static int is_alnum(char c) { return is_alpha(c) || is_digit(c); }
 
 /* `^[A-Za-z0-9][A-Za-z0-9-]*$` over `s[0..n)`. */
 static int is_segment_n(const char *s, size_t n) {
-  if (n == 0 || !is_alnum(s[0])) return 0;
+  if (n == 0 || !is_alnum(s[0]))
+    return 0;
   for (size_t i = 1; i < n; i++) {
-    if (!is_alnum(s[i]) && s[i] != '-') return 0;
+    if (!is_alnum(s[i]) && s[i] != '-')
+      return 0;
   }
   return 1;
 }
 
 /* `^[A-Za-z_][A-Za-z0-9_]*$` over `s[0..n)`. */
 static int is_field_n(const char *s, size_t n) {
-  if (n == 0 || !(is_alpha(s[0]) || s[0] == '_')) return 0;
+  if (n == 0 || !(is_alpha(s[0]) || s[0] == '_'))
+    return 0;
   for (size_t i = 1; i < n; i++) {
-    if (!is_alnum(s[i]) && s[i] != '_') return 0;
+    if (!is_alnum(s[i]) && s[i] != '_')
+      return 0;
   }
   return 1;
 }
 
 /* `^@?[A-Za-z_][A-Za-z0-9_]*$` over `s[0..n)`. */
 static int is_slot_n(const char *s, size_t n) {
-  if (n > 0 && s[0] == '@') return is_field_n(s + 1, n - 1);
+  if (n > 0 && s[0] == '@')
+    return is_field_n(s + 1, n - 1);
   return is_field_n(s, n);
 }
 
@@ -63,7 +68,8 @@ static void put_str(SomBuf *b, const char *s) {
 static void put_list(SomBuf *b, const SomStrList *l) {
   som_buf_putc(b, '[');
   for (size_t i = 0; i < l->len; i++) {
-    if (i > 0) som_buf_putc(b, ',');
+    if (i > 0)
+      som_buf_putc(b, ',');
     put_str(b, l->items[i]);
   }
   som_buf_putc(b, ']');
@@ -93,12 +99,14 @@ void spec_place_error_free(SpecPlaceError *e) {
   spec_place_error_init(e);
 }
 
-/* ---- SpecPlace -------------------------------------------------------------- */
+/* ---- SpecPlace --------------------------------------------------------------
+ */
 
 int spec_place_try_parse(const char *text, SpecPlace *out) {
   int scoped = strncmp(text, "./", 2) == 0;
   const char *body = scoped ? text + 2 : text;
-  if (body[0] == '\0') return 0;
+  if (body[0] == '\0')
+    return 0;
   const char *last = strrchr(body, '/');
   const char *last_start = last == NULL ? body : last + 1;
   /* The prefix segments, each a section id. */
@@ -130,7 +138,8 @@ int spec_place_try_parse(const char *text, SpecPlace *out) {
 }
 
 int spec_place_parse(const char *text, SpecPlace *out, SpecPlaceError *err) {
-  if (spec_place_try_parse(text, out)) return 1;
+  if (spec_place_try_parse(text, out))
+    return 1;
   set_error(err, SPEC_PLACE_PROBLEM_MALFORMED, text,
             som_strdup("is not a place (`<SECTIONID>[.<field>|.@headline|"
                        ".@content|.@sectionId]`, optionally `./`-scoped or a "
@@ -163,7 +172,8 @@ char *spec_place_to_json(const SpecPlace *p) {
   return som_buf_take(&b);
 }
 
-/* ---- resolutions ------------------------------------------------------------ */
+/* ---- resolutions ------------------------------------------------------------
+ */
 
 void spec_place_resolution_init(SpecPlaceResolution *r) {
   memset(r, 0, sizeof(*r));
@@ -253,11 +263,13 @@ static void ids_with(SomStrList *out, const SomStrList *ids, const char *id) {
 /* The class a complex or section member reaches. */
 static const SpecClass *member_class(const SpecReflection *refl,
                                      const SpecField *f) {
-  if (f->type == NULL) return NULL;
+  if (f->type == NULL)
+    return NULL;
   SomBuf b;
   som_buf_init(&b);
   for (const char *c = f->type; *c; c++) {
-    if (*c != '?') som_buf_putc(&b, *c);
+    if (*c != '?')
+      som_buf_putc(&b, *c);
   }
   char *name = som_buf_take(&b);
   const SpecClass *cls = spec_reflection_class_named(refl, name);
@@ -271,7 +283,8 @@ static void walk(const SpecReflection *refl, const SpecClass *cls,
                  const char *path, const SomStrList *ids, int is_item,
                  const SpecField *via, SomStrList *on_path,
                  PlacePositions *out) {
-  if (som_strlist_contains(on_path, cls->name)) return;
+  if (som_strlist_contains(on_path, cls->name))
+    return;
   som_strlist_push_copy(on_path, cls->name);
   const SpecField *content = spec_class_field_named(cls, "content");
   SomStrList here;
@@ -340,7 +353,8 @@ static void walk(const SpecReflection *refl, const SpecClass *cls,
     }
     if (!spec_annotations_have(&f->annotations, "Reference")) {
       if (strcmp(f->kind, SPEC_FIELD_KIND_LIST) == 0 && f->element_is_complex) {
-        const SpecClass *el = spec_reflection_class_named(refl, f->element_type);
+        const SpecClass *el =
+            spec_reflection_class_named(refl, f->element_type);
         if (el != NULL) {
           char *item = concat3(member_path, "-*", "");
           walk(refl, el, item, &below, 1, f, on_path, out);
@@ -369,8 +383,8 @@ static void walk(const SpecReflection *refl, const SpecClass *cls,
 
 /* Every addressable position beneath (and including) `scope`, in model
  * order. */
-static void place_positions(const SpecReflection *refl,
-                            const PlaceScope *scope, PlacePositions *out) {
+static void place_positions(const SpecReflection *refl, const PlaceScope *scope,
+                            PlacePositions *out) {
   memset(out, 0, sizeof(*out));
   SomStrList on_path, ids;
   som_strlist_init(&on_path);
@@ -399,17 +413,20 @@ static int path_matches_from(const SomStrList *path, size_t n,
 
 static int path_matches(const SomStrList *path, size_t n,
                         const SomStrList *segments) {
-  if (segments->len == 0) return 1;
+  if (segments->len == 0)
+    return 1;
   return path_matches_from(path, n, segments, 0) ||
          (n > 0 && path_matches_from(path, n, segments, 1));
 }
 
 /* Whether `path` ends with exactly the ids of `tail`. */
 static int ends_with_ids(const SomStrList *path, const SomStrList *tail) {
-  if (path->len < tail->len) return 0;
+  if (path->len < tail->len)
+    return 0;
   size_t off = path->len - tail->len;
   for (size_t i = 0; i < tail->len; i++) {
-    if (strcmp(path->items[off + i], tail->items[i]) != 0) return 0;
+    if (strcmp(path->items[off + i], tail->items[i]) != 0)
+      return 0;
   }
   return 1;
 }
@@ -423,25 +440,28 @@ static int scope_of(const SpecReflection *refl, const char *anchor, int scoped,
     SomBuf b;
     som_buf_init(&b);
     for (size_t i = 0; i < n; i++) {
-      if (i > 0) som_buf_putc(&b, '/');
+      if (i > 0)
+        som_buf_putc(&b, '/');
       som_buf_puts(&b, segs.items[i]);
     }
     char *path = som_buf_take(&b);
     SpecResolution r;
     int ok = spec_reflection_resolve(refl, path, &r);
     if (n == segs.len && (!ok || r.target_class == NULL)) {
-      if (ok) spec_resolution_free(&r);
+      if (ok)
+        spec_resolution_free(&r);
       free(path);
       som_strlist_free(&segs);
-      set_error(err, SPEC_PLACE_PROBLEM_ANCHOR_UNRESOLVED, text,
-                concat3("has the anchor ", anchor,
-                        ", which resolves to no section"));
+      set_error(
+          err, SPEC_PLACE_PROBLEM_ANCHOR_UNRESOLVED, text,
+          concat3("has the anchor ", anchor, ", which resolves to no section"));
       return 0;
     }
     int is_item = ok && strcmp(r.kind, SPEC_NODE_KIND_LIST_ITEM_COMPLEX) == 0;
     if (!scoped || is_item) {
       const SpecClass *cls = ok ? r.target_class : NULL;
-      if (ok) spec_resolution_free(&r);
+      if (ok)
+        spec_resolution_free(&r);
       som_strlist_free(&segs);
       if (cls == NULL) {
         /* An ancestor that resolves to no class cannot be a scope (the
@@ -455,7 +475,8 @@ static int scope_of(const SpecReflection *refl, const char *anchor, int scoped,
       out->is_list_element = is_item;
       return 1;
     }
-    if (ok) spec_resolution_free(&r);
+    if (ok)
+      spec_resolution_free(&r);
     free(path);
   }
   som_strlist_free(&segs);
@@ -533,8 +554,7 @@ static int with_slot(const SpecPlace *p, const PlacePosition *pos,
     som_buf_puts(&b, slot);
     som_buf_puts(&b, " \xE2\x80\x94 \"@\" is reserved for @headline, "
                      "@content and @sectionId");
-    set_error(err, SPEC_PLACE_PROBLEM_RESERVED_SLOT, p->text,
-              som_buf_take(&b));
+    set_error(err, SPEC_PLACE_PROBLEM_RESERVED_SLOT, p->text, som_buf_take(&b));
     return 0;
   }
   const FormFieldSpec *ff = NULL;
@@ -552,8 +572,7 @@ static int with_slot(const SpecPlace *p, const PlacePosition *pos,
     som_buf_putc(&b, '.');
     som_buf_puts(&b, slot);
     som_buf_puts(&b, ", which is no form field");
-    set_error(err, SPEC_PLACE_PROBLEM_NO_SUCH_FIELD, p->text,
-              som_buf_take(&b));
+    set_error(err, SPEC_PLACE_PROBLEM_NO_SUCH_FIELD, p->text, som_buf_take(&b));
     return 0;
   }
   fill_result(pos, SPEC_PLACE_KIND_FORM_FIELD, pos->form_path, ff, out);
@@ -579,7 +598,8 @@ int spec_place_resolve(const SpecPlace *place, const SpecReflection *refl,
       continue;
     }
     size_t k = 0;
-    while (k < hits_len && strcmp(all.items[hits[k]].path, pos->path) != 0) k++;
+    while (k < hits_len && strcmp(all.items[hits[k]].path, pos->path) != 0)
+      k++;
     if (k < hits_len) {
       hits[k] = i;
     } else {
@@ -592,7 +612,8 @@ int spec_place_resolve(const SpecPlace *place, const SpecReflection *refl,
               concat3("resolves to no section beneath ", scope.path, ""));
   } else if (hits_len > 1) {
     const char **paths = (const char **)calloc(hits_len, sizeof(char *));
-    for (size_t k = 0; k < hits_len; k++) paths[k] = all.items[hits[k]].path;
+    for (size_t k = 0; k < hits_len; k++)
+      paths[k] = all.items[hits[k]].path;
     qsort(paths, hits_len, sizeof(char *), cmp_str);
     SomBuf b;
     som_buf_init(&b);
@@ -600,13 +621,13 @@ int spec_place_resolve(const SpecPlace *place, const SpecReflection *refl,
     som_buf_puts(&b, place->section_id);
     som_buf_puts(&b, " is reached at ");
     for (size_t k = 0; k < hits_len; k++) {
-      if (k > 0) som_buf_puts(&b, ", ");
+      if (k > 0)
+        som_buf_puts(&b, ", ");
       som_buf_puts(&b, paths[k]);
     }
     som_buf_puts(&b, " \xE2\x80\x94 write it as a `/` path");
     free(paths);
-    set_error(err, SPEC_PLACE_PROBLEM_AMBIGUOUS, place->text,
-              som_buf_take(&b));
+    set_error(err, SPEC_PLACE_PROBLEM_AMBIGUOUS, place->text, som_buf_take(&b));
   } else {
     ok = with_slot(place, &all.items[hits[0]], out, err);
   }
@@ -616,14 +637,16 @@ int spec_place_resolve(const SpecPlace *place, const SpecReflection *refl,
   return ok;
 }
 
-/* ---- SpecPlaceFilter -------------------------------------------------------- */
+/* ---- SpecPlaceFilter --------------------------------------------------------
+ */
 
 int spec_place_filter_try_parse(const char *text, SpecPlaceFilter *out) {
   int scoped = strncmp(text, "./", 2) == 0;
   const char *body = scoped ? text + 2 : text;
   const char *dot = strchr(body, '.');
   size_t id_len = dot == NULL ? strlen(body) : (size_t)(dot - body);
-  if (!is_segment_n(body, id_len)) return 0;
+  if (!is_segment_n(body, id_len))
+    return 0;
   if (dot == NULL) {
     out->text = som_strdup(text);
     out->scoped = scoped;
@@ -634,8 +657,10 @@ int spec_place_filter_try_parse(const char *text, SpecPlaceFilter *out) {
     return 1;
   }
   const char *eq = strchr(dot, '=');
-  if (eq == NULL) return 0;
-  if (!is_field_n(dot + 1, (size_t)(eq - dot - 1))) return 0;
+  if (eq == NULL)
+    return 0;
+  if (!is_field_n(dot + 1, (size_t)(eq - dot - 1)))
+    return 0;
   SomStrList values;
   som_strlist_init(&values);
   const char *v = eq + 1;
@@ -647,7 +672,8 @@ int spec_place_filter_try_parse(const char *text, SpecPlaceFilter *out) {
       return 0;
     }
     som_strlist_push(&values, som_strdup_n(v, n));
-    if (bar == NULL) break;
+    if (bar == NULL)
+      break;
     v = bar + 1;
   }
   out->text = som_strdup(text);
@@ -660,9 +686,11 @@ int spec_place_filter_try_parse(const char *text, SpecPlaceFilter *out) {
 }
 
 int spec_place_filter_try_parse_count(const char *text, SpecPlaceFilter *out) {
-  if (strncmp(text, "../", 3) != 0) return spec_place_filter_try_parse(text, out);
+  if (strncmp(text, "../", 3) != 0)
+    return spec_place_filter_try_parse(text, out);
   SpecPlaceFilter f;
-  if (!spec_place_filter_try_parse(text + 3, &f)) return 0;
+  if (!spec_place_filter_try_parse(text + 3, &f))
+    return 0;
   if (f.scoped) {
     spec_place_filter_free(&f);
     return 0;
@@ -675,8 +703,10 @@ int spec_place_filter_try_parse_count(const char *text, SpecPlaceFilter *out) {
 }
 
 char *spec_place_filter_within(const SpecPlaceFilter *f, const char *owner) {
-  if (f->scoped) return som_strdup(owner);
-  if (!f->parent) return NULL;
+  if (f->scoped)
+    return som_strdup(owner);
+  if (!f->parent)
+    return NULL;
   const char *slash = strrchr(owner, '/');
   return slash == NULL ? som_strdup("")
                        : som_strdup_n(owner, (size_t)(slash - owner));
@@ -684,7 +714,8 @@ char *spec_place_filter_within(const SpecPlaceFilter *f, const char *owner) {
 
 int spec_place_filter_parse(const char *text, SpecPlaceFilter *out,
                             SpecPlaceError *err) {
-  if (spec_place_filter_try_parse(text, out)) return 1;
+  if (spec_place_filter_try_parse(text, out))
+    return 1;
   set_error(err, SPEC_PLACE_PROBLEM_MALFORMED, text,
             som_strdup("is not a filter (`<SECTIONID>[.<field>=<value>[|"
                        "<value>\xE2\x80\xA6]]`, optionally `./`-scoped)"));
@@ -706,12 +737,15 @@ static int is_space(char c) {
 
 int spec_place_filter_matches(const SpecPlaceFilter *f,
                               const char *const *stored, size_t stored_len) {
-  if (f->field == NULL) return 1;
+  if (f->field == NULL)
+    return 1;
   for (size_t i = 0; i < stored_len; i++) {
     const char *s = stored[i];
-    while (is_space(*s)) s++;
+    while (is_space(*s))
+      s++;
     size_t n = strlen(s);
-    while (n > 0 && is_space(s[n - 1])) n--;
+    while (n > 0 && is_space(s[n - 1]))
+      n--;
     for (size_t k = 0; k < f->values.len; k++) {
       if (strlen(f->values.items[k]) == n &&
           strncmp(f->values.items[k], s, n) == 0) {
@@ -730,8 +764,8 @@ int spec_place_filter_matches_list(const SpecPlaceFilter *f,
 }
 
 void spec_place_filter_place(const SpecPlaceFilter *f, SpecPlace *out) {
-  out->text = f->scoped ? concat3("./", f->section_id, "")
-                        : som_strdup(f->section_id);
+  out->text =
+      f->scoped ? concat3("./", f->section_id, "") : som_strdup(f->section_id);
   out->scoped = f->scoped;
   som_strlist_init(&out->prefix);
   out->section_id = som_strdup(f->section_id);
@@ -760,9 +794,11 @@ int spec_place_filter_resolve(const SpecPlaceFilter *f,
     if (strcmp(out->kind, SPEC_PLACE_KIND_SECTION) == 0 && cls != NULL) {
       for (size_t i = 0; i < cls->fields_len && !found; i++) {
         const SpecField *field = &cls->fields[i];
-        if (strcmp(field->kind, SPEC_FIELD_KIND_FORM) != 0) continue;
+        if (strcmp(field->kind, SPEC_FIELD_KIND_FORM) != 0)
+          continue;
         for (size_t k = 0; k < field->form_fields_len; k++) {
-          if (strcmp(field->form_fields[k].name, f->field) == 0) found = 1;
+          if (strcmp(field->form_fields[k].name, f->field) == 0)
+            found = 1;
         }
       }
     }
@@ -816,7 +852,8 @@ static int root_scope(const SpecReflection *refl, const char *root_type,
     }
   }
   const SpecClass *cls = spec_reflection_class_named(refl, root_type);
-  if (root == NULL || cls == NULL) return 0;
+  if (root == NULL || cls == NULL)
+    return 0;
   out->path = som_strdup(spec_reflection_root_segment(root));
   out->cls = cls;
   out->is_list_element = 0;
@@ -859,7 +896,8 @@ char *spec_same_as_binding_to_json(const SpecSameAsBinding *b) {
 }
 
 static int is_copy(const PlacePosition *p) {
-  return p->member != NULL && spec_annotations_has_same_as(&p->member->annotations);
+  return p->member != NULL &&
+         spec_annotations_has_same_as(&p->member->annotations);
 }
 
 void spec_same_as_bindings(const SpecReflection *refl, const char *root_type,
@@ -867,14 +905,17 @@ void spec_same_as_bindings(const SpecReflection *refl, const char *root_type,
   out->items = NULL;
   out->len = 0;
   PlaceScope scope;
-  if (!root_scope(refl, root_type, &scope)) return;
+  if (!root_scope(refl, root_type, &scope))
+    return;
   PlacePositions all;
   place_positions(refl, &scope, &all);
   size_t cap = 0;
   for (size_t c = 0; c < all.len; c++) {
     const PlacePosition *copy = &all.items[c];
-    if (strcmp(copy->shape, "section") != 0 || !copy->own_node) continue;
-    if (copy->member == NULL) continue;
+    if (strcmp(copy->shape, "section") != 0 || !copy->own_node)
+      continue;
+    if (copy->member == NULL)
+      continue;
     SpecSameAs same_as;
     if (!spec_annotations_same_as(&copy->member->annotations, &same_as)) {
       continue;
@@ -892,11 +933,16 @@ void spec_same_as_bindings(const SpecReflection *refl, const char *root_type,
     const PlacePosition *holder = NULL;
     for (size_t h = 0; h < all.len; h++) {
       const PlacePosition *p = &all.items[h];
-      if (strcmp(p->shape, "section") != 0 || !p->own_node) continue;
-      if (strcmp(p->class_name, type) != 0) continue;
-      if (is_copy(p)) continue;
-      if (with_tail && !ends_with_ids(&p->ids, &tail)) continue;
-      if (holders == 0) holder = p;
+      if (strcmp(p->shape, "section") != 0 || !p->own_node)
+        continue;
+      if (strcmp(p->class_name, type) != 0)
+        continue;
+      if (is_copy(p))
+        continue;
+      if (with_tail && !ends_with_ids(&p->ids, &tail))
+        continue;
+      if (holders == 0)
+        holder = p;
       holders++;
     }
     if (out->len == cap) {
@@ -942,12 +988,13 @@ void spec_section_positions(const SpecReflection *refl, const char *root_type,
   out->items = NULL;
   out->len = 0;
   PlaceScope scope;
-  if (!root_scope(refl, root_type, &scope)) return;
+  if (!root_scope(refl, root_type, &scope))
+    return;
   PlacePositions all;
   place_positions(refl, &scope, &all);
   if (all.len > 0) {
-    out->items = (SpecSectionPosition *)calloc(all.len,
-                                               sizeof(SpecSectionPosition));
+    out->items =
+        (SpecSectionPosition *)calloc(all.len, sizeof(SpecSectionPosition));
   }
   for (size_t i = 0; i < all.len; i++) {
     SpecSectionPosition *p = &out->items[out->len++];

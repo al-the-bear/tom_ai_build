@@ -10,16 +10,16 @@ namespace som {
 namespace {
 
 /* The pattern metacharacters, named so the parser reads like the grammar. */
-constexpr char16_t kDot = 0x2E;           // .
-constexpr char16_t kCaret = 0x5E;         // ^
-constexpr char16_t kDollar = 0x24;        // $
-constexpr char16_t kBackslash = 0x5C;     // backslash
-constexpr char16_t kOpenBracket = 0x5B;   // [
-constexpr char16_t kCloseBracket = 0x5D;  // ]
-constexpr char16_t kStar = 0x2A;          // *
-constexpr char16_t kPlus = 0x2B;          // +
-constexpr char16_t kQuestion = 0x3F;      // ?
-constexpr char16_t kDash = 0x2D;          // -
+constexpr char16_t kDot = 0x2E;          // .
+constexpr char16_t kCaret = 0x5E;        // ^
+constexpr char16_t kDollar = 0x24;       // $
+constexpr char16_t kBackslash = 0x5C;    // backslash
+constexpr char16_t kOpenBracket = 0x5B;  // [
+constexpr char16_t kCloseBracket = 0x5D; // ]
+constexpr char16_t kStar = 0x2A;         // *
+constexpr char16_t kPlus = 0x2B;         // +
+constexpr char16_t kQuestion = 0x3F;     // ?
+constexpr char16_t kDash = 0x2D;         // -
 constexpr char16_t kUpperA = 0x41;
 constexpr char16_t kUpperZ = 0x5A;
 constexpr char16_t kLowerA = 0x61;
@@ -62,12 +62,11 @@ char16_t swapCase(char16_t unit) {
   return unit;
 }
 
-}  // namespace
+} // namespace
 
 std::u16string somUtf16Units(const std::string& text) {
   std::u16string out;
-  const unsigned char* p =
-      reinterpret_cast<const unsigned char*>(text.data());
+  const unsigned char* p = reinterpret_cast<const unsigned char*>(text.data());
   const std::size_t n = text.size();
   std::size_t i = 0;
   while (i < n) {
@@ -131,8 +130,7 @@ std::string SpecMatchSpan::display() const {
 }
 
 SomPatternError::SomPatternError(std::string pattern, std::string message)
-    : pattern_(std::move(pattern)),
-      message_(std::move(message)),
+    : pattern_(std::move(pattern)), message_(std::move(message)),
       rendered_("SomPatternError(\"" + pattern_ + "\"): " + message_) {}
 
 namespace {
@@ -164,7 +162,7 @@ void rejectClassEscape(const std::string& source, char16_t escaped) {
                   charText(escaped) + "\" would not be what was meant");
 }
 
-}  // namespace
+} // namespace
 
 SomTextPattern SomTextPattern::literal(const std::string& text,
                                        bool caseInsensitive) {
@@ -303,8 +301,8 @@ SomTextPattern SomTextPattern::compile(const std::string& source,
   return SomTextPattern(std::move(terms), caseInsensitive);
 }
 
-std::vector<SpecMatchSpan> SomTextPattern::allMatches(
-    const std::string& text) const {
+std::vector<SpecMatchSpan>
+SomTextPattern::allMatches(const std::string& text) const {
   const std::u16string units = somUtf16Units(text);
   std::vector<SpecMatchSpan> spans;
   long long start = 0;
@@ -335,74 +333,74 @@ long long SomTextPattern::matchAt(const std::u16string& units,
   const long long length = static_cast<long long>(units.size());
 
   switch (term.kind) {
-    case AtomKind::StartAnchor:
-      return at == 0 ? matchAt(units, termIndex + 1, at) : -1;
-    case AtomKind::EndAnchor:
-      return at == length ? matchAt(units, termIndex + 1, at) : -1;
-    case AtomKind::Literal:
-    case AtomKind::Any:
-    case AtomKind::CharClass:
-      break;
+  case AtomKind::StartAnchor:
+    return at == 0 ? matchAt(units, termIndex + 1, at) : -1;
+  case AtomKind::EndAnchor:
+    return at == length ? matchAt(units, termIndex + 1, at) : -1;
+  case AtomKind::Literal:
+  case AtomKind::Any:
+  case AtomKind::CharClass:
+    break;
   }
 
   switch (term.repeat) {
-    case Repeat::One:
-      if (at < length && accepts(term, units[static_cast<std::size_t>(at)])) {
-        return matchAt(units, termIndex + 1, at + 1);
-      }
-      return -1;
-    case Repeat::ZeroOrOne: {
-      if (at < length && accepts(term, units[static_cast<std::size_t>(at)])) {
-        const long long withOne = matchAt(units, termIndex + 1, at + 1);
-        if (withOne >= 0) {
-          return withOne;
-        }
-      }
-      return matchAt(units, termIndex + 1, at);
+  case Repeat::One:
+    if (at < length && accepts(term, units[static_cast<std::size_t>(at)])) {
+      return matchAt(units, termIndex + 1, at + 1);
     }
-    case Repeat::ZeroOrMore:
-    case Repeat::OneOrMore: {
-      const long long minimum = term.repeat == Repeat::OneOrMore ? 1 : 0;
-      long long consumed = at;
-      while (consumed < length &&
-             accepts(term, units[static_cast<std::size_t>(consumed)])) {
-        consumed++;
+    return -1;
+  case Repeat::ZeroOrOne: {
+    if (at < length && accepts(term, units[static_cast<std::size_t>(at)])) {
+      const long long withOne = matchAt(units, termIndex + 1, at + 1);
+      if (withOne >= 0) {
+        return withOne;
       }
-      while (consumed - at >= minimum) {
-        const long long rest = matchAt(units, termIndex + 1, consumed);
-        if (rest >= 0) {
-          return rest;
-        }
-        if (consumed == at) {
-          break;
-        }
-        consumed--;
-      }
-      return -1;
     }
+    return matchAt(units, termIndex + 1, at);
+  }
+  case Repeat::ZeroOrMore:
+  case Repeat::OneOrMore: {
+    const long long minimum = term.repeat == Repeat::OneOrMore ? 1 : 0;
+    long long consumed = at;
+    while (consumed < length &&
+           accepts(term, units[static_cast<std::size_t>(consumed)])) {
+      consumed++;
+    }
+    while (consumed - at >= minimum) {
+      const long long rest = matchAt(units, termIndex + 1, consumed);
+      if (rest >= 0) {
+        return rest;
+      }
+      if (consumed == at) {
+        break;
+      }
+      consumed--;
+    }
+    return -1;
+  }
   }
   return -1;
 }
 
 bool SomTextPattern::accepts(const Term& term, char16_t unit) const {
   switch (term.kind) {
-    case AtomKind::Any:
-      return true;
-    case AtomKind::Literal:
-      return fold(unit) == fold(term.literal);
-    case AtomKind::CharClass: {
-      bool inside = false;
-      for (const Range& r : term.ranges) {
-        if (inRange(r, unit)) {
-          inside = true;
-          break;
-        }
+  case AtomKind::Any:
+    return true;
+  case AtomKind::Literal:
+    return fold(unit) == fold(term.literal);
+  case AtomKind::CharClass: {
+    bool inside = false;
+    for (const Range& r : term.ranges) {
+      if (inRange(r, unit)) {
+        inside = true;
+        break;
       }
-      return term.negated ? !inside : inside;
     }
-    case AtomKind::StartAnchor:
-    case AtomKind::EndAnchor:
-      return false;
+    return term.negated ? !inside : inside;
+  }
+  case AtomKind::StartAnchor:
+  case AtomKind::EndAnchor:
+    return false;
   }
   return false;
 }
@@ -427,4 +425,4 @@ char16_t SomTextPattern::fold(char16_t unit) const {
   return caseInsensitive_ ? toLowerAscii(unit) : unit;
 }
 
-}  // namespace som
+} // namespace som

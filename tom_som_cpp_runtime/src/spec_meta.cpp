@@ -102,8 +102,7 @@ static bool patternMatchFrom(const std::string& pat, const std::string& id) {
     return pat == id;
   }
   std::string prefix = pat.substr(0, x);
-  if (id.size() < prefix.size() ||
-      id.compare(0, prefix.size(), prefix) != 0) {
+  if (id.size() < prefix.size() || id.compare(0, prefix.size(), prefix) != 0) {
     return false;
   }
   std::string restPat = pat.substr(x + 3);
@@ -124,14 +123,15 @@ static bool patternMatchFrom(const std::string& pat, const std::string& id) {
   return false;
 }
 
-bool matchesSectionIdPattern(const std::string& pattern, const std::string& id) {
+bool matchesSectionIdPattern(const std::string& pattern,
+                             const std::string& id) {
   return patternMatchFrom(pattern, id);
 }
 
 /* ---- SomMetaTree --------------------------------------------------------- */
 
-std::unique_ptr<SomMetaTree> SomMetaTree::create(
-    std::unique_ptr<SomMetaNode> root) {
+std::unique_ptr<SomMetaTree>
+SomMetaTree::create(std::unique_ptr<SomMetaNode> root) {
   if (!root->document.has_value()) {
     throw std::invalid_argument(
         "the tree root must carry @Document metadata (SomMetaNode.document): " +
@@ -163,8 +163,8 @@ void SomMetaTree::wire(SomMetaNode* node, SomMetaNode* parent, std::string path,
   }
 }
 
-std::vector<SomMetaNode*> SomMetaTree::allById(
-    const std::string& sectionId) const {
+std::vector<SomMetaNode*>
+SomMetaTree::allById(const std::string& sectionId) const {
   std::vector<SomMetaNode*> out;
   for (SomMetaNode* node : allNodes_) {
     if (node->sectionId == sectionId) {
@@ -208,10 +208,10 @@ SomMetaNode* SomMetaTree::byPath(const std::string& path) const {
     SomMetaNode* child = node->childBySegment(seg);
     if (child != nullptr) {
       if (child->kind == std::string(kSomMetaKindList) && !last) {
-        return nullptr;  // a list path needs a `-<seq>` item suffix
+        return nullptr; // a list path needs a `-<seq>` item suffix
       }
       if (child->recursive && !last) {
-        return nullptr;  // chains terminate at recursive re-entries
+        return nullptr; // chains terminate at recursive re-entries
       }
       node = child;
       continue;
@@ -241,10 +241,10 @@ SomMetaNode* SomMetaTree::byPath(const std::string& path) const {
 const SomMetaNode* SomMetaRef::meta() const {
   const SomMetaNode* node = tree->byPath(path);
   if (node == nullptr) {
-    throw std::runtime_error(
-        "no metadata node at \"" + path +
-        "\" \xE2\x80\x94 the position lies beyond a recursive re-entry; use the "
-        "dynamic tree lookups instead");
+    throw std::runtime_error("no metadata node at \"" + path +
+                             "\" \xE2\x80\x94 the position lies beyond a "
+                             "recursive re-entry; use the "
+                             "dynamic tree lookups instead");
   }
   return node;
 }
@@ -254,4 +254,4 @@ void* SomListMetaRef::item(long long seq) const {
   return element(ref.tree, itemPath);
 }
 
-}  // namespace som
+} // namespace som

@@ -144,7 +144,8 @@ int spec_impact_walk(const SpecModel *model, const char *const *types,
  * Owned result. */
 char *spec_impact_walk_to_json(const SpecImpactWalk *w);
 
-/* ---- the project's level -------------------------------------------------- */
+/* ---- the project's level --------------------------------------------------
+ */
 
 /* A folder the caller passed for tests or code, and whether it exists. Owns
  * `path`. */
@@ -236,7 +237,8 @@ char *spec_impact_level_to_json(const SpecImpactLevel *l);
  * specification. Writes into `out` (initialised by the callee). */
 void spec_impact_document_files(const SomStrList *listing, SomStrList *out);
 
-/* ---- the Markdown table --------------------------------------------------- */
+/* ---- the Markdown table ---------------------------------------------------
+ */
 
 /* The walk as Markdown, for a round folder's `walk/` (one table per root,
  * then § Level when `level` is non-NULL): the table the change analyst gives

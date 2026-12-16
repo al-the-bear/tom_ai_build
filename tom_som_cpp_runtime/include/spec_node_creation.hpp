@@ -3,18 +3,18 @@
  * idiomatic-C++ port of the Dart `spec_node_creation` library.
  *
  * Every node a script or tool adds passes through this single gate, so the
- * document can only grow in ways the SpecModel permits for the parent. The rules
- * are the `tom_specs_model_rules.md` §10.2 *structural* rules — but read from the
- * model meta-data the runtime already carries (SpecField::kind,
- * SpecField::sectionIdPattern, SpecField::min), **not** from the analyzer-backed
- * authoring validator in `tom_specs_clitool`. The clitool validates the
- * *authored model graph*; this validates a *document mutation against that
- * model*. They are different layers.
+ * document can only grow in ways the SpecModel permits for the parent. The
+ * rules are the `tom_specs_model_rules.md` §10.2 *structural* rules — but read
+ * from the model meta-data the runtime already carries (SpecField::kind,
+ * SpecField::sectionIdPattern, SpecField::min), **not** from the
+ * analyzer-backed authoring validator in `tom_specs_clitool`. The clitool
+ * validates the *authored model graph*; this validates a *document mutation
+ * against that model*. They are different layers.
  *
  * checkAddNode is the single, value-aware rule-check entry point (exported for
- * reuse by editors and the engine); SpecNodeCreator::add applies it and performs
- * the mutation only when it comes back clean, so an illegal add never touches
- * the tree.
+ * reuse by editors and the engine); SpecNodeCreator::add applies it and
+ * performs the mutation only when it comes back clean, so an illegal add never
+ * touches the tree.
  */
 #ifndef SPEC_NODE_CREATION_HPP
 #define SPEC_NODE_CREATION_HPP
@@ -55,17 +55,15 @@ const char* specCreationCodeName(SpecCreationCode code);
 /* Every code, in declaration order — lets a conformance replay assert that a
  * table exercises the whole set rather than a convenient subset. */
 inline constexpr SpecCreationCode kSpecCreationCodeAll[] = {
-    SpecCreationCode::NotAContainer,
-    SpecCreationCode::UnknownChild,
-    SpecCreationCode::PatternMismatch,
-    SpecCreationCode::DuplicateSectionId,
+    SpecCreationCode::NotAContainer,       SpecCreationCode::UnknownChild,
+    SpecCreationCode::PatternMismatch,     SpecCreationCode::DuplicateSectionId,
     SpecCreationCode::CardinalityExceeded,
 };
 
 /* A rejected node-creation attempt. Thrown by SpecNodeCreator::add and returned
  * (rather than thrown) by checkAddNode. */
 class SpecCreationError : public std::exception {
- public:
+public:
   SpecCreationError(std::string parentPath, std::string childSegment,
                     SpecCreationCode code, std::string message);
 
@@ -82,7 +80,7 @@ class SpecCreationError : public std::exception {
    * `SpecCreationError(<code>) under "<parent>" -> "<child>": <message>`. */
   const char* what() const noexcept override { return rendered_.c_str(); }
 
- private:
+private:
   std::string parentPath_;
   std::string childSegment_;
   SpecCreationCode code_;
@@ -113,7 +111,7 @@ std::optional<SpecCreationError> checkAddNode(const SpecModel& model,
  * creator — so callers add children by parent path and child segment without
  * re-supplying the context each time. */
 class SpecNodeCreator {
- public:
+public:
   SpecNodeCreator(const SpecModel& model, SpecDocument& document)
       : model_(&model), document_(&document) {}
 
@@ -126,10 +124,10 @@ class SpecNodeCreator {
    * (override), otherwise one generated from the field's `@SectionIdPattern`
    * dated `month`/`day` — both defaulting to today, the same month/day pair
    * SpecEditor::addListItem takes and for the same reason (the shared id
-   * generator is language-neutral and takes exactly that). Lists with no pattern
-   * (scalar lists) get no section id. For a single-valued field it returns the
-   * child path without mutating the sparse store (the caller then sets its
-   * value).
+   * generator is language-neutral and takes exactly that). Lists with no
+   * pattern (scalar lists) get no section id. For a single-valued field it
+   * returns the child path without mutating the sparse store (the caller then
+   * sets its value).
    *
    * Throws SpecCreationError — leaving the document untouched — when the add
    * violates a structural rule (see SpecCreationCode). */
@@ -139,11 +137,11 @@ class SpecNodeCreator {
                   std::optional<long long> month = std::nullopt,
                   std::optional<long long> day = std::nullopt);
 
- private:
+private:
   const SpecModel* model_;
   SpecDocument* document_;
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_NODE_CREATION_HPP
+#endif // SPEC_NODE_CREATION_HPP

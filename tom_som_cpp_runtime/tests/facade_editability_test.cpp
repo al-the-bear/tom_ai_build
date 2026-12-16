@@ -18,7 +18,8 @@ namespace {
 // stand-in for the model version stamped into the real generated root.
 struct GeneratedRootFacade {
   static constexpr const char* kModelVersion = "1.2";
-  static som::SomEditability editabilityFor(const std::string& documentVersion) {
+  static som::SomEditability
+  editabilityFor(const std::string& documentVersion) {
     return som::somEditabilityFor(kModelVersion, documentVersion);
   }
 };
@@ -35,7 +36,7 @@ void check(const char* name, bool cond) {
   }
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   using E = som::SomEditability;

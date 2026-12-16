@@ -21,7 +21,8 @@
 static int g_failures = 0;
 
 static void check(const char *name, int cond, const char *detail) {
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   fprintf(stderr, "FAIL %s%s%s\n", name, detail != NULL ? ": " : "",
           detail != NULL ? detail : "");
@@ -109,9 +110,10 @@ static void deep_document(SpecDocument *d) {
   char *seven = path_to(7, 0);
   spec_document_set_headline(d, seven, "Seven & <more>\nsecond line");
   free(seven);
-  set_content(d, 8,
-              "Before.\n\n<div class=\"heading9\" style=\"x\">Not a heading</div>"
-              "\n\n\\<div class=\"heading7\" style=\"x\">Escaped once</div>");
+  set_content(
+      d, 8,
+      "Before.\n\n<div class=\"heading9\" style=\"x\">Not a heading</div>"
+      "\n\n\\<div class=\"heading7\" style=\"x\">Escaped once</div>");
 }
 
 static char *doc_json(const SpecDocument *d) {
@@ -127,7 +129,8 @@ static int has_line(const char *md, const char *line) {
   for (const char *p = md; p != NULL && *p != '\0';) {
     const char *nl = strchr(p, '\n');
     size_t len = nl != NULL ? (size_t)(nl - p) : strlen(p);
-    if (len == n && strncmp(p, line, n) == 0) return 1;
+    if (len == n && strncmp(p, line, n) == 0)
+      return 1;
     p = nl != NULL ? nl + 1 : NULL;
   }
   return 0;
@@ -156,25 +159,29 @@ static void test_heading_divs(const SpecModel *model, const SpecRoot *root) {
   SpecMarkdownExportOptions mo = {1, NULL, NULL, NULL, NULL, 0, 0};
   SpecMarkdownRendition r;
   char *err = NULL;
-  check("divs: export", spec_markdown_export_root_with_options(
-                            model, &doc, root, &mo, &r, &err),
-        err);
+  check(
+      "divs: export",
+      spec_markdown_export_root_with_options(model, &doc, root, &mo, &r, &err),
+      err);
   int deep_hash = 0;
   for (const char *p = r.markdown; p != NULL && *p != '\0';) {
-    if (strncmp(p, "#######", 7) == 0) deep_hash = 1;
+    if (strncmp(p, "#######", 7) == 0)
+      deep_hash = 1;
     const char *nl = strchr(p, '\n');
     p = nl != NULL ? nl + 1 : NULL;
   }
   check("divs: no # heading deeper than 6", !deep_hash, NULL);
   check("divs: level 7 with the title escaped",
-        has_line(r.markdown,
-                 "<div class=\"heading7\" style=\"margin:1em 0 0.5em;padding-left:"
-                 "0.75em;font-weight:bold\"><!--[L7]--> <a id=\"L7\"></a> "
-                 "Seven &amp; &lt;more&gt;<br>second line</div>"),
+        has_line(
+            r.markdown,
+            "<div class=\"heading7\" style=\"margin:1em 0 0.5em;padding-left:"
+            "0.75em;font-weight:bold\"><!--[L7]--> <a id=\"L7\"></a> "
+            "Seven &amp; &lt;more&gt;<br>second line</div>"),
         r.markdown);
-  check("divs: level 10 indent", strstr(r.markdown, "<div class=\"heading10\" style="
-                                                    "\"margin:1em 0 0.5em;padding-"
-                                                    "left:3em;") != NULL,
+  check("divs: level 10 indent",
+        strstr(r.markdown, "<div class=\"heading10\" style="
+                           "\"margin:1em 0 0.5em;padding-"
+                           "left:3em;") != NULL,
         NULL);
   check("divs: a div-shaped value line is escaped",
         has_line(r.markdown,
@@ -191,8 +198,10 @@ static void test_heading_divs(const SpecModel *model, const SpecRoot *root) {
     int line = 1;
     size_t at = 0;
     for (const char *p = r.markdown; p != NULL && *p != '\0'; line++) {
-      if (strncmp(p, "#", 1) == 0 || strncmp(p, "<div class=\"heading", 19) == 0) {
-        if (strstr(p, "<!--[") != NULL) headings++;
+      if (strncmp(p, "#", 1) == 0 ||
+          strncmp(p, "<div class=\"heading", 19) == 0) {
+        if (strstr(p, "<!--[") != NULL)
+          headings++;
         if (at < r.headings_len && r.headings[at].line == line) {
           mapped++;
           at++;
@@ -209,11 +218,13 @@ static void test_heading_divs(const SpecModel *model, const SpecRoot *root) {
   spec_markdown_rendition_free(&r);
 
   char *plain = spec_markdown_export_root(model, &doc, root, &err);
-  check("no divs: # headings", strstr(plain, "####### <!--[L7]-->") != NULL &&
-                                   strstr(plain, "\n<div class=\"heading7\"") == NULL,
+  check("no divs: # headings",
+        strstr(plain, "####### <!--[L7]-->") != NULL &&
+            strstr(plain, "\n<div class=\"heading7\"") == NULL,
         NULL);
   check("no divs: the value line is still escaped",
-        has_line(plain, "\\<div class=\"heading9\" style=\"x\">Not a heading</div>"),
+        has_line(plain,
+                 "\\<div class=\"heading9\" style=\"x\">Not a heading</div>"),
         NULL);
   check_reads_back("no divs", plain, model, &doc);
   free(plain);
@@ -225,9 +236,10 @@ static void test_heading_divs(const SpecModel *model, const SpecRoot *root) {
     check("divs: indent", strcmp(got, want[d - 7]) == 0, got);
     free(got);
   }
-  check("divs: a heading6 div is content",
-        !spec_markdown_heading_div("<div class=\"heading6\">x</div>", NULL, NULL),
-        NULL);
+  check(
+      "divs: a heading6 div is content",
+      !spec_markdown_heading_div("<div class=\"heading6\">x</div>", NULL, NULL),
+      NULL);
   int level = 0;
   char *inner = NULL;
   check("divs: a heading7 div is a heading",
@@ -241,7 +253,7 @@ static void test_heading_divs(const SpecModel *model, const SpecRoot *root) {
 static void test_readable(const SpecModel *model) {
   SpecReadableSource source = {"deep.tomspecs.yaml", "r3", "8e1d2a7", 1};
   SpecDocumentStripOptions extra = {model, NULL, NULL, &source,
-                                    NULL, NULL, NULL};
+                                    NULL,  NULL, NULL};
   SomStrList drop, none;
   som_strlist_init(&drop);
   som_strlist_init(&none);
@@ -301,7 +313,8 @@ static void test_readable(const SpecModel *model) {
     int n = (int)i + 1 + (i >= 7 ? 1 : 0); /* T8 holds no aside */
     char *p = path_to(n, 1);
     check("appendix: numbered in order, one value each",
-          r.appendix[i].number == (long long)i + 1 && r.appendix[i].value != NULL &&
+          r.appendix[i].number == (long long)i + 1 &&
+              r.appendix[i].value != NULL &&
               strcmp(r.appendix[i].value->path, p) == 0,
           p);
     free(p);
@@ -310,8 +323,8 @@ static void test_readable(const SpecModel *model) {
   check("appendix: after the marker", notes != NULL, NULL);
   if (notes != NULL) {
     notes += strlen(SPEC_MARKDOWN_APPENDIX_MARKER "\n");
-    check("appendix: the Notes heading", strncmp(notes, "\n## Notes\n", 10) == 0,
-          notes);
+    check("appendix: the Notes heading",
+          strncmp(notes, "\n## Notes\n", 10) == 0, notes);
     int sections = 0;
     for (const char *q = strstr(notes, "### Text\n"); q != NULL;
          q = strstr(q + 1, "### Text\n")) {
@@ -333,7 +346,8 @@ static void test_readable(const SpecModel *model) {
   const DocSpecsSection **secs = docspecs_document_all_sections(dd, &all);
   int notes_section = 0;
   for (size_t i = 0; i < all; i++) {
-    if (strcmp(secs[i]->title, "Notes") == 0) notes_section = 1;
+    if (strcmp(secs[i]->title, "Notes") == 0)
+      notes_section = 1;
   }
   check("appendix: the validator does not read it", !notes_section, NULL);
   free(secs);
@@ -364,13 +378,13 @@ static void test_readable(const SpecModel *model) {
   check("no model: no rendition", r.readable == NULL, NULL);
   check("no model: stripped", strcmp(content(r.document, 1), "Text 1.") == 0,
         content(r.document, 1));
-  check("no model: counted",
-        r.dropped[spec_strip_kind_index("aside")] == 8, NULL);
+  check("no model: counted", r.dropped[spec_strip_kind_index("aside")] == 8,
+        NULL);
   SomStrList report;
   spec_strip_result_report(&r, &report);
   check("no model: the report",
-        report.len == 1 &&
-            strcmp(report.items[0], "aside: 8 dropped, 0 unmarked, 0 moved") == 0,
+        report.len == 1 && strcmp(report.items[0],
+                                  "aside: 8 dropped, 0 unmarked, 0 moved") == 0,
         report.len > 0 ? report.items[0] : "none");
   som_strlist_free(&report);
   spec_strip_result_free(&r);
@@ -384,8 +398,9 @@ static void test_readable(const SpecModel *model) {
 static void test_stripped(void) {
   SpecDocument doc;
   spec_document_init(&doc);
-  spec_document_set_content(&doc, "L1/T1",
-                            "Keep {++this++}.\n\n> \xe2\xac\x86\xef\xb8\x8f **C-1** (Al): ok");
+  spec_document_set_content(
+      &doc, "L1/T1",
+      "Keep {++this++}.\n\n> \xe2\xac\x86\xef\xb8\x8f **C-1** (Al): ok");
   spec_document_set_headline(&doc, "L1/L2", "Two {--old--}");
   SpecReviewAnnotations ra = spec_review_annotations_make(&doc, NULL);
   SpecDocument *s = spec_review_annotations_stripped(&ra);
@@ -410,6 +425,7 @@ int main(void) {
   test_readable(model);
   test_stripped();
   spec_model_free(model);
-  if (g_failures == 0) printf("spec_document_strip_test: OK\n");
+  if (g_failures == 0)
+    printf("spec_document_strip_test: OK\n");
   return g_failures;
 }

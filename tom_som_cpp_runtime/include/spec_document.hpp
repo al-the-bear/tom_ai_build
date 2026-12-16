@@ -3,8 +3,8 @@
  *
  * Three sparse stores cover the writable field kinds, all byte-sorted by key
  * (std::map<std::string,...> iterates in byte order for std::string keys, which
- * is exactly the strcmp ordering the C SomMap kept — the byte-stable codecs rely
- * on it):
+ * is exactly the strcmp ordering the C SomMap kept — the byte-stable codecs
+ * rely on it):
  *   - content     — content/scalar leaves: path -> string value;
  *   - forms       — `@Form` sections: path -> (form-field name -> value);
  *   - listItems   — lists: list path -> ordered item paths.
@@ -27,11 +27,11 @@
 
 namespace som {
 
-class SpecModel;    // fwd (spec_model.hpp), used by SpecDocument::toMarkdown
-class SomMetaTree;  // fwd (spec_meta.hpp), used by SpecDocument::fromYaml
-struct SpecMarkdownResult;  // fwd (spec_document_markdown.hpp)
-struct SpecMarkdownImport;  // fwd (spec_document_markdown.hpp)
-struct SpecMarkdownRendition;  // fwd (spec_document_markdown.hpp)
+class SpecModel;   // fwd (spec_model.hpp), used by SpecDocument::toMarkdown
+class SomMetaTree; // fwd (spec_meta.hpp), used by SpecDocument::fromYaml
+struct SpecMarkdownResult;    // fwd (spec_document_markdown.hpp)
+struct SpecMarkdownImport;    // fwd (spec_document_markdown.hpp)
+struct SpecMarkdownRendition; // fwd (spec_document_markdown.hpp)
 struct SpecDocumentAssembly;  // fwd (spec_document_assembly.hpp)
 class SpecDocument;
 
@@ -48,15 +48,17 @@ struct DocListEntry {
 /* The byte-sorted std::maps give the deterministic iteration order the C port
  * achieved with sorted dynamic arrays. */
 struct DocumentJson {
-  std::map<std::string, std::string> content;             // path -> value
-  std::map<std::string, std::map<std::string, std::string>> forms;  // path -> fields
-  std::map<std::string, DocListEntry> lists;              // listPath -> entry
+  std::map<std::string, std::string> content; // path -> value
+  std::map<std::string, std::map<std::string, std::string>>
+      forms;                                 // path -> fields
+  std::map<std::string, DocListEntry> lists; // listPath -> entry
   /* path -> stored headline (YRD3). Emitted in canonical JSON only when
    * non-empty, after `lists`. */
   std::map<std::string, std::string> headlines;
-  /* path -> stored codeSpec mapping (codespecs_mapping.md §9.2), the comma-joined list of code
-   * locations. Byte-for-byte structural mirror of `headlines`: emitted in
-   * canonical JSON only when non-empty, after `headlines`. */
+  /* path -> stored codeSpec mapping (codespecs_mapping.md §9.2), the
+   * comma-joined list of code locations. Byte-for-byte structural mirror of
+   * `headlines`: emitted in canonical JSON only when non-empty, after
+   * `headlines`. */
   std::map<std::string, std::string> codeSpecs;
   /* path -> stored generation units (SOM §11.2 `units`), the comma-joined list
    * of generation-unit ids. Emitted in canonical JSON only when non-empty,
@@ -104,7 +106,7 @@ std::string specRekeyPath(const std::string& key, const SpecPathPairs& renamed);
 using SpecAssemblyFragments = std::vector<std::pair<std::string, SpecDocument>>;
 
 class SpecDocument {
- public:
+public:
   SpecDocument() = default;
 
   /* The authoring object-model version (major.minor) this document was loaded
@@ -119,17 +121,15 @@ class SpecDocument {
    * the sparse stores, and retain the parsed model version on the document (SOM
    * §21). Returns std::nullopt on a format error and, when `err` is
    * non-null, writes a message — nothing is silently dropped. */
-  static std::optional<SpecDocument> fromYaml(const std::string& yaml,
-                                              const SomMetaTree& tree,
-                                              std::string* err);
+  static std::optional<SpecDocument>
+  fromYaml(const std::string& yaml, const SomMetaTree& tree, std::string* err);
 
   /* Loads a `*.tomspecs.yaml` document from the file at `path` — the file
    * companion to fromYaml the generated loadFile static delegates to. Returns
    * std::nullopt (writing `*err`) when the file cannot be read or fails to
    * decode. */
-  static std::optional<SpecDocument> fromFile(const std::string& path,
-                                              const SomMetaTree& tree,
-                                              std::string* err);
+  static std::optional<SpecDocument>
+  fromFile(const std::string& path, const SomMetaTree& tree, std::string* err);
 
   /* Renders this document to Markdown in one call (SOM §21).
    *
@@ -145,8 +145,9 @@ class SpecDocument {
 
   /* toMarkdown, plus the document path behind every heading
    * (markdownExportRootWithMap). Same root selection and failures. */
-  SpecMarkdownRendition toMarkdownWithMap(const SpecModel& model,
-                                          const std::string& rootType = "") const;
+  SpecMarkdownRendition
+  toMarkdownWithMap(const SpecModel& model,
+                    const std::string& rootType = "") const;
 
   /* Loads a SOM-rendered Markdown document (SOM §11.7) into a fresh document
    * in one call: parse, then applyMarkdownResult (rejections allowed).
@@ -182,9 +183,9 @@ class SpecDocument {
   static SpecDocumentAssembly assemble(const SpecAssemblyFragments& fragments);
 
   // content leaves
-  std::string content(const std::string& path) const;  // "" when unset
+  std::string content(const std::string& path) const; // "" when unset
   void setContent(const std::string& path,
-                  const std::string& value);  // empty clears
+                  const std::string& value); // empty clears
 
   /* Distinguish "unset" from "set to empty": the C API returned a NULL pointer
    * for unset. The conformance harness needs that distinction (op[].content
@@ -200,7 +201,7 @@ class SpecDocument {
 
   // form fields
   std::string formField(const std::string& path,
-                        const std::string& fieldName) const;  // "" unset
+                        const std::string& fieldName) const; // "" unset
   const std::string* formFieldOpt(const std::string& path,
                                   const std::string& fieldName) const;
   void setFormField(const std::string& path, const std::string& fieldName,
@@ -209,9 +210,10 @@ class SpecDocument {
   // lists
   std::vector<std::string> listItems(const std::string& listPath) const;
   /* Borrowed pointer to the live item vector, or nullptr when none. */
-  const std::vector<std::string>* listItemsPtr(const std::string& listPath) const;
+  const std::vector<std::string>*
+  listItemsPtr(const std::string& listPath) const;
   std::size_t listItemCount(const std::string& listPath) const;
-  std::string addListItem(const std::string& listPath);  // returns new item path
+  std::string addListItem(const std::string& listPath); // returns new item path
   bool removeListItem(const std::string& itemPath);
 
   /* Moves the list item at `itemPath` to position `toIndex` (0-based) of its
@@ -234,9 +236,10 @@ class SpecDocument {
    * SomSectionIdError (Collision) when that id is already used in the
    * destination; std::out_of_range when `toIndex` lies outside 0..n, n being
    * the destination's length once the item has left it. */
-  SpecListItemMove moveListItem(
-      const SpecModel& model, const std::string& itemPath, long long toIndex,
-      const std::optional<std::string>& toList = std::nullopt);
+  SpecListItemMove
+  moveListItem(const SpecModel& model, const std::string& itemPath,
+               long long toIndex,
+               const std::optional<std::string>& toList = std::nullopt);
 
   // section ids (criteria 3–6)
   /* Appends a new item to `listPath` carrying `sectionId`. Throws
@@ -247,12 +250,14 @@ class SpecDocument {
   /* The document section id assigned to `itemPath`, or "" when none. */
   std::string itemSectionId(const std::string& itemPath) const;
   const std::string* itemSectionIdOpt(const std::string& itemPath) const;
-  /* Sets `itemPath`'s section id. Throws SomSectionIdError: NotLiveItem when the
-   * path is not a live list item; Collision when `id` is used by a sibling. */
+  /* Sets `itemPath`'s section id. Throws SomSectionIdError: NotLiveItem when
+   * the path is not a live list item; Collision when `id` is used by a sibling.
+   */
   void setItemSectionId(const std::string& itemPath, const std::string& id);
-  /* The section ids assigned to `listPath`'s items, in item order (items with no
-   * assigned id are skipped). */
-  std::vector<std::string> listItemSectionIds(const std::string& listPath) const;
+  /* The section ids assigned to `listPath`'s items, in item order (items with
+   * no assigned id are skipped). */
+  std::vector<std::string>
+  listItemSectionIds(const std::string& listPath) const;
 
   // stored headlines (YRD3)
   /* The stored headline at `path`, or "" when unset. */
@@ -291,8 +296,8 @@ class SpecDocument {
    * headlines, codeSpecs, units) is `prefix` itself or continues it after a `/`
    * or a `-`. Answered from a lazily built prefix index (one set lookup), not
    * a scan: the markdown emitter, the validator and the query engine ask it
-   * once per model node. Building the index on the first query mutates a cache, so
-   * concurrent const calls on one document need external synchronisation. */
+   * once per model node. Building the index on the first query mutates a cache,
+   * so concurrent const calls on one document need external synchronisation. */
   bool hasValuesUnder(const std::string& prefix) const;
 
   /* Removes every value at `prefix` and beneath it — content leaves, form
@@ -317,15 +322,15 @@ class SpecDocument {
   DocumentJson toJson() const;
   void loadJson(const DocumentJson& j);
 
- private:
+private:
   std::map<std::string, std::string> content_;
   std::map<std::string, std::map<std::string, std::string>> forms_;
   std::map<std::string, std::vector<std::string>> listItems_;
   std::map<std::string, long long> listSeq_;
-  std::map<std::string, std::string> itemSectionId_;  // item path -> section id
-  std::map<std::string, std::string> headline_;       // path -> stored headline
-  std::map<std::string, std::string> codeSpec_;       // path -> stored codeSpec
-  std::map<std::string, std::string> units_;          // path -> stored units
+  std::map<std::string, std::string> itemSectionId_; // item path -> section id
+  std::map<std::string, std::string> headline_;      // path -> stored headline
+  std::map<std::string, std::string> codeSpec_;      // path -> stored codeSpec
+  std::map<std::string, std::string> units_;         // path -> stored units
 
   /* The hasValuesUnder index: every stored key of every store plus every
    * prefix of one that ends right before a `/` or a `-`. Built on the first
@@ -364,6 +369,6 @@ class SpecDocument {
                            const std::string& exceptItemPath) const;
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_DOCUMENT_HPP
+#endif // SPEC_DOCUMENT_HPP

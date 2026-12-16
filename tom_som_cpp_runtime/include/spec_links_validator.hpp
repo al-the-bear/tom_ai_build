@@ -47,9 +47,9 @@ std::vector<std::string> specExpandPattern(const SpecDocument& doc,
                                            const std::string& pattern);
 
 /* `place` resolved under `anchor`, unset when it does not parse or resolve. */
-std::optional<SpecPlaceResolution> specResolvePlaceAt(const SpecReflection& refl,
-                                                      const std::string& place,
-                                                      const std::string& anchor);
+std::optional<SpecPlaceResolution>
+specResolvePlaceAt(const SpecReflection& refl, const std::string& place,
+                   const std::string& anchor);
 
 /* `place` resolved for a link annotated at `anchor`, as the link checks and
  * the rendition's `linked` marker (SOM §11.11) read it: a `./` place beneath
@@ -58,9 +58,10 @@ std::optional<SpecPlaceResolution> specResolvePlaceAt(const SpecReflection& refl
  * bare id wherever it is reached once, a `/` path from the section its first
  * segment names, through the first item `doc` holds of a list there (`doc`
  * null: such a path does not resolve). Unset when it does not resolve. */
-std::optional<SpecPlaceResolution> specResolveLinkPlace(
-    const SpecReflection& refl, const SpecDocument* doc, const std::string& place,
-    const std::string& root, const std::string& anchor);
+std::optional<SpecPlaceResolution>
+specResolveLinkPlace(const SpecReflection& refl, const SpecDocument* doc,
+                     const std::string& place, const std::string& root,
+                     const std::string& anchor);
 
 /* The comma-separated ids of `value`, trimmed, empty ones dropped. */
 std::vector<std::string> specLinkIds(const std::string& value);
@@ -124,8 +125,9 @@ struct SpecLinkFix {
   static SpecLinkFix removeRow(const std::string& path, bool empty);
   /* Makes the list at `path` hold one element per tuple (target place ->
    * value). */
-  static SpecLinkFix list(const std::string& path,
-                          std::vector<std::map<std::string, std::string>> tuples);
+  static SpecLinkFix
+  list(const std::string& path,
+       std::vector<std::map<std::string, std::string>> tuples);
   /* Writes the copy at `path` from the holder. */
   static SpecLinkFix copy(const std::string& path, const std::string& holder);
 
@@ -155,7 +157,7 @@ struct SpecSubtreeValue {
 /* The link checker of one document: validateLinks runs it, derive-fields
  * reads its `fixes` and value readers. */
 class SpecLinkValidator {
- public:
+public:
   /* The link checker of `doc` against `model`; `readProposed` reads values
    * with their pending marks accepted (the proposal), as derive-fields does
    * in a document under review, instead of the reviewed state — no value is
@@ -226,8 +228,8 @@ class SpecLinkValidator {
   /* The entries a reference field names, by its `refersTo` registries: id ->
    * item path. An entry of `<X>.@sectionId` is named by its section id, one of
    * `<X>.<field>` by the value its own forms hold in that field. */
-  std::map<std::string, std::string> entries(
-      const std::vector<std::string>& refersTo);
+  std::map<std::string, std::string>
+  entries(const std::vector<std::string>& refersTo);
   /* How a text names the entries of a registry (`aliases`). */
   struct Aliases {
     /* Every word that names an entry -> the entry's id. */
@@ -257,7 +259,7 @@ class SpecLinkValidator {
    * order). */
   std::vector<std::pair<std::string, std::string>> sameAsPairs() const;
 
- private:
+private:
   struct Instance;
   struct Scalar;
 
@@ -290,8 +292,9 @@ class SpecLinkValidator {
   void checkDerivedList(const Instance& i, const std::string& listPath,
                         const SpecDerivation& d);
 
-  std::optional<std::vector<std::pair<std::string, std::string>>> detailElements(
-      const SpecSummaryOf& s, const std::string& root, const std::string& anchor);
+  std::optional<std::vector<std::pair<std::string, std::string>>>
+  detailElements(const SpecSummaryOf& s, const std::string& root,
+                 const std::string& anchor);
   void checkSummary(const Instance& i, const SpecField& f);
   void checkRepeats(const SpecSummaryOf& s, const std::string& row,
                     const std::string& detail);
@@ -300,8 +303,9 @@ class SpecLinkValidator {
 
   std::optional<std::string> owner(const std::string& path,
                                    const std::set<std::string>& classes);
-  std::optional<std::string> firstIdentity(const std::string& owner,
-                                           const std::vector<std::string>& refersTo);
+  std::optional<std::string>
+  firstIdentity(const std::string& owner,
+                const std::vector<std::string>& refersTo);
   void checkInverse(const std::string& form, const FormFieldSpec& ff,
                     const SpecInverseOf& inv);
   void checkSymmetric(const std::string& form, const FormFieldSpec& ff,
@@ -343,6 +347,6 @@ class SpecLinkValidator {
   std::optional<std::unordered_set<std::string>> valued_;
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_LINKS_VALIDATOR_HPP
+#endif // SPEC_LINKS_VALIDATOR_HPP

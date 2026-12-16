@@ -22,7 +22,8 @@ static int g_failures = 0;
 
 static void check(const char *name, int cond, const char *detail) {
   ++g_checks;
-  if (cond) return;
+  if (cond)
+    return;
   ++g_failures;
   fprintf(stderr, "FAIL %s%s%s\n", name, detail != NULL ? ": " : "",
           detail != NULL ? detail : "");
@@ -102,10 +103,11 @@ static void test_fixes(void) {
   check("fixes.notYet.clean", errs.len == 0, NULL);
   spec_validation_errors_free(&errs);
   spec_document_free(&doc);
-  check_text("fixes.notYet", case_fixes("a derived value not written yet", 0),
-             "{\"step\":2,\"kind\":\"set\",\"path\":\"BLU/requirements/"
-             "REQ-ITEM-LST-1/REQAB\",\"field\":null,\"value\":\"Exports use the "
-             "formats of REQ-IMPORT and never run with REQ-PURGE.\"}\n");
+  check_text(
+      "fixes.notYet", case_fixes("a derived value not written yet", 0),
+      "{\"step\":2,\"kind\":\"set\",\"path\":\"BLU/requirements/"
+      "REQ-ITEM-LST-1/REQAB\",\"field\":null,\"value\":\"Exports use the "
+      "formats of REQ-IMPORT and never run with REQ-PURGE.\"}\n");
   /* A one-way link not named back: the other end gets the id appended. */
   check_text("fixes.inverse", case_fixes("a one-way link not named back", 0),
              "{\"step\":1,\"kind\":\"append\",\"path\":\"BLU/acceptance/"
@@ -154,8 +156,9 @@ static void test_findings(void) {
   int sorted = 1;
   for (size_t i = 1; i < errs.len; i++) {
     int c = strcmp(errs.items[i - 1].path, errs.items[i].path);
-    if (c > 0 || (c == 0 && spec_validation_code_index(errs.items[i - 1].code) >
-                                spec_validation_code_index(errs.items[i].code))) {
+    if (c > 0 ||
+        (c == 0 && spec_validation_code_index(errs.items[i - 1].code) >
+                       spec_validation_code_index(errs.items[i].code))) {
       sorted = 0;
     }
   }
@@ -168,7 +171,8 @@ static void test_findings(void) {
   spec_validate_links(g_model, &doc, &errs);
   size_t pending = 0;
   for (size_t i = 0; i < errs.len; i++) {
-    if (strcmp(errs.items[i].code, SPEC_VALIDATION_CODE_LINK_VALUE_PENDING) == 0) {
+    if (strcmp(errs.items[i].code, SPEC_VALIDATION_CODE_LINK_VALUE_PENDING) ==
+        0) {
       pending++;
     }
   }
@@ -179,8 +183,8 @@ static void test_findings(void) {
   spec_link_validator_run(&v);
   int proposal_pending = 0;
   for (size_t i = 0; i < v.errors.len; i++) {
-    if (strcmp(v.errors.items[i].code, SPEC_VALIDATION_CODE_LINK_VALUE_PENDING) ==
-        0) {
+    if (strcmp(v.errors.items[i].code,
+               SPEC_VALIDATION_CODE_LINK_VALUE_PENDING) == 0) {
       proposal_pending = 1;
     }
   }
@@ -201,7 +205,8 @@ static void test_expand_and_ids(void) {
   som_strlist_free(&paths);
   spec_expand_pattern(&doc, "BLU/requirements", &paths);
   check("expand.plain",
-        paths.len == 1 && strcmp(paths.items[0], "BLU/requirements") == 0, NULL);
+        paths.len == 1 && strcmp(paths.items[0], "BLU/requirements") == 0,
+        NULL);
   som_strlist_free(&paths);
   spec_document_free(&doc);
   SomStrList ids;
@@ -237,7 +242,8 @@ static void test_derived_numbers(void) {
   spec_document_init(&d);
   static const char *const statuses[3] = {"approved", "done", "draft"};
   for (size_t i = 0; i < 3; i++) {
-    char *item = spec_document_add_list_item(&d, "BLU/requirements/REQ-ITEM-LST");
+    char *item =
+        spec_document_add_list_item(&d, "BLU/requirements/REQ-ITEM-LST");
     char form[256];
     snprintf(form, sizeof(form), "%s/content", item);
     spec_document_set_form_field(&d, form, "status", statuses[i]);
@@ -287,12 +293,15 @@ static void test_typed_reading(void) {
   som_strlist_push_copy(&values, "high");
   char *e = NULL;
   check("typed.enum",
-        som_parse_enum_name("{~~high~>low~~}", &values, &e) && str_is(e, "high"),
+        som_parse_enum_name("{~~high~>low~~}", &values, &e) &&
+            str_is(e, "high"),
         NULL);
   free(e);
-  check("typed.readable", som_typed_text_readable("int", "{~~30~>lots~~}"), NULL);
+  check("typed.readable", som_typed_text_readable("int", "{~~30~>lots~~}"),
+        NULL);
   check("typed.isTyped",
-        som_is_typed_field("String", &values) && som_is_typed_field("int?", NULL) &&
+        som_is_typed_field("String", &values) &&
+            som_is_typed_field("int?", NULL) &&
             !som_is_typed_field("String", NULL),
         NULL);
   som_strlist_free(&values);
@@ -306,22 +315,24 @@ static char *fixed_clock(void *context) {
 static void test_headline_field(void) {
   SpecDocument d;
   spec_document_init(&d);
-  spec_document_set_headline(&d, "BLU/requirements", "Requirements {++and links++}");
+  spec_document_set_headline(&d, "BLU/requirements",
+                             "Requirements {++and links++}");
   SpecReviewAnnotations api =
       spec_review_annotations_make_with_clock(&d, NULL, fixed_clock, NULL);
   SpecMarkEntryList marks;
   spec_review_annotations_list_marks(&api, NULL, &marks);
   check("headline.listed",
-        marks.len == 1 && strcmp(marks.items[0].path, "BLU/requirements") == 0 &&
+        marks.len == 1 &&
+            strcmp(marks.items[0].path, "BLU/requirements") == 0 &&
             marks.items[0].field != NULL &&
             strcmp(marks.items[0].field, SPEC_HEADLINE_FIELD) == 0,
         NULL);
   spec_mark_entry_list_free(&marks);
   SpecReviewAnnotationError err;
   spec_review_annotation_error_init(&err);
-  char *id = spec_review_annotations_insert_comment(
-      &api, "BLU/requirements", SPEC_HEADLINE_FIELD, 0, "x", NULL, NULL, NULL,
-      &err);
+  char *id = spec_review_annotations_insert_comment(&api, "BLU/requirements",
+                                                    SPEC_HEADLINE_FIELD, 0, "x",
+                                                    NULL, NULL, NULL, &err);
   check("headline.noComment", id == NULL && err.message != NULL, NULL);
   free(id);
   spec_review_annotation_error_free(&err);
@@ -342,7 +353,8 @@ int main(void) {
     fprintf(stderr, "fatal: %s\n", err != NULL ? err : "load links.meta.json");
     return 2;
   }
-  char *cases = read_file("../tom_som_conformance/corpus/link_validation_cases.json");
+  char *cases =
+      read_file("../tom_som_conformance/corpus/link_validation_cases.json");
   g_cases = som_json_parse(cases, &err);
   free(cases);
   if (g_cases == NULL) {

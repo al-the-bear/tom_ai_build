@@ -17,9 +17,9 @@
  * reuses the just-freed id.
  *
  * The C version returned errors through an out-param struct; this port uses the
- * exception idiom the rest of the C++ runtime uses (cf. SomVersionError), so the
- * document write paths throw `SomSectionIdError` on a uniqueness collision or a
- * write to a non-live item.
+ * exception idiom the rest of the C++ runtime uses (cf. SomVersionError), so
+ * the document write paths throw `SomSectionIdError` on a uniqueness collision
+ * or a write to a non-live item.
  */
 #ifndef SPEC_SECTION_ID_HPP
 #define SPEC_SECTION_ID_HPP
@@ -42,11 +42,12 @@ std::string specEncodeTwoLetterDate(long long month, long long day);
 std::string specSectionIdPatternPrefix(const std::string& pattern);
 
 /* Builds the generated section id for a new list item (criteria 3–4, 6).
- * `existingIds` are the ids already assigned to the list's items; the within-day
- * number is max(existing ids that share this day's prefix) + 1. */
-std::string specGenerateListItemSectionId(const std::string& pattern,
-                                          long long month, long long day,
-                                          const std::vector<std::string>& existingIds);
+ * `existingIds` are the ids already assigned to the list's items; the
+ * within-day number is max(existing ids that share this day's prefix) + 1. */
+std::string
+specGenerateListItemSectionId(const std::string& pattern, long long month,
+                              long long day,
+                              const std::vector<std::string>& existingIds);
 
 /* Returns today's (month, day) in UTC civil terms (standard library only). */
 std::pair<long long, long long> specTodayMonthDay();
@@ -65,10 +66,10 @@ inline constexpr const char* kSectionIdSlot = "@sectionId";
  *
  * An item acquires a stored id when it is created through the editor (an AA1
  * generated id) or when a document overrides one (criterion 5). Items authored
- * without one are **anonymous** and are identified by their 1-based `position` —
- * the pattern with its `xxx` placeholder replaced (`GOAL-ITEM-xxx` →
- * `GOAL-ITEM-1`), falling back to `<fallbackStem>-<position>` for a pattern-less
- * list. An empty `pattern` counts as absent.
+ * without one are **anonymous** and are identified by their 1-based `position`
+ * — the pattern with its `xxx` placeholder replaced (`GOAL-ITEM-xxx` →
+ * `GOAL-ITEM-1`), falling back to `<fallbackStem>-<position>` for a
+ * pattern-less list. An empty `pattern` counts as absent.
  *
  * Named once because two consumers must agree on it exactly: the markdown
  * writer, which emits it as the heading id, and the instance-tier reference
@@ -84,10 +85,10 @@ std::string effectiveListItemSectionId(const std::string* storedId,
 
 /* Thrown by the section-id write paths (criterion 5). */
 class SomSectionIdError : public std::exception {
- public:
+public:
   enum class Kind {
-    Collision,     // the requested id is already used by another item
-    NotLiveItem,   // the path is not (or no longer) a live list item
+    Collision,   // the requested id is already used by another item
+    NotLiveItem, // the path is not (or no longer) a live list item
   };
 
   static SomSectionIdError collision(std::string id, std::string listPath) {
@@ -95,8 +96,9 @@ class SomSectionIdError : public std::exception {
     e.kind_ = Kind::Collision;
     e.id_ = std::move(id);
     e.listPath_ = std::move(listPath);
-    e.message_ = "section id \"" + e.id_ + "\" is already used by another item of \"" +
-                 e.listPath_ + "\"";
+    e.message_ = "section id \"" + e.id_ +
+                 "\" is already used by another item of \"" + e.listPath_ +
+                 "\"";
     return e;
   }
 
@@ -115,7 +117,7 @@ class SomSectionIdError : public std::exception {
   const std::string& itemPath() const { return itemPath_; }
   const char* what() const noexcept override { return message_.c_str(); }
 
- private:
+private:
   Kind kind_ = Kind::Collision;
   std::string id_;
   std::string listPath_;
@@ -123,6 +125,6 @@ class SomSectionIdError : public std::exception {
   std::string message_;
 };
 
-}  // namespace som
+} // namespace som
 
-#endif  // SPEC_SECTION_ID_HPP
+#endif // SPEC_SECTION_ID_HPP

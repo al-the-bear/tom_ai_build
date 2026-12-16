@@ -1,6 +1,7 @@
 /* Tests for the SOM §21 one-line export, mirroring the Dart reference groups:
  *   - SpecModel::rootByType  (spec_model_test.dart / 'SpecModel.rootByType')
- *   - SpecDocument::toMarkdown (spec_document_markdown_test.dart / 'toMarkdown')
+ *   - SpecDocument::toMarkdown (spec_document_markdown_test.dart /
+ * 'toMarkdown')
  *
  * The full generated model is not regenerated here; the two class graphs are
  * hand-built from JSON strings via SpecModel::fromJsonStr, exactly as the Dart
@@ -80,7 +81,7 @@ bool contains(const std::string& hay, const std::string& needle) {
   return hay.find(needle) != std::string::npos;
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   // ---- SpecModel::rootByType (one-line export, SOM §21) ----
@@ -100,9 +101,12 @@ int main() {
       msg = e.what();
     }
     check("rootByType throws std::invalid_argument for a missing type", threw);
-    check("rootByType message names the requested type", contains(msg, "Gamma"));
-    check("rootByType message lists available type Alpha", contains(msg, "Alpha"));
-    check("rootByType message lists available type Beta", contains(msg, "Beta"));
+    check("rootByType message names the requested type",
+          contains(msg, "Gamma"));
+    check("rootByType message lists available type Alpha",
+          contains(msg, "Alpha"));
+    check("rootByType message lists available type Beta",
+          contains(msg, "Beta"));
   }
 
   // ---- SpecDocument::toMarkdown (one-line export, SOM §21) ----
@@ -123,7 +127,8 @@ int main() {
   {
     som::SpecDocument doc;
     doc.setContent("D00/D00-OVR", "An overview paragraph.");
-    check("toMarkdown() default equals toMarkdown(rootType) for one populated root",
+    check("toMarkdown() default equals toMarkdown(rootType) for one populated "
+          "root",
           doc.toMarkdown(*demo) == doc.toMarkdown(*demo, "DemoDoc"));
   }
 

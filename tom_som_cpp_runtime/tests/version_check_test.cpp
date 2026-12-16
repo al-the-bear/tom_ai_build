@@ -27,7 +27,8 @@ void check(const std::string& name, bool cond) {
 }
 
 // Runs checkSomModelVersion and reports whether it threw SomVersionError.
-bool checkThrows(const std::string& generated, const std::string& documentVersion) {
+bool checkThrows(const std::string& generated,
+                 const std::string& documentVersion) {
   try {
     som::checkSomModelVersion(generated, documentVersion);
     return false;
@@ -48,7 +49,7 @@ som::SomEditability classify(const std::string& generated,
   }
 }
 
-}  // namespace
+} // namespace
 
 int main() {
   using E = som::SomEditability;
@@ -63,7 +64,8 @@ int main() {
 
   // Same major, older minor -> editable (upgraded on edit).
   check("same major older minor editable", classify(gen, "1.0") == E::editable);
-  check("same major older minor editable 1", classify(gen, "1.1") == E::editable);
+  check("same major older minor editable 1",
+        classify(gen, "1.1") == E::editable);
 
   // Same major, equal minor -> editable.
   check("same major equal minor editable", classify(gen, "1.2") == E::editable);
@@ -74,9 +76,12 @@ int main() {
   check("same major far newer minor rejected",
         classify(gen, "1.99") == E::rejectedNewerMinor);
 
-  // Different major (lower or higher) -> readOnlyCrossMajor, regardless of minor.
-  check("lower major cross-major", classify(gen, "0.9") == E::readOnlyCrossMajor);
-  check("higher major cross-major", classify(gen, "2.0") == E::readOnlyCrossMajor);
+  // Different major (lower or higher) -> readOnlyCrossMajor, regardless of
+  // minor.
+  check("lower major cross-major",
+        classify(gen, "0.9") == E::readOnlyCrossMajor);
+  check("higher major cross-major",
+        classify(gen, "2.0") == E::readOnlyCrossMajor);
   check("higher major newer minor still cross-major",
         classify(gen, "2.5") == E::readOnlyCrossMajor);
 
@@ -104,7 +109,8 @@ int main() {
   check("check throws on invalid", checkThrows(gen, "garbage"));
 
   // Where checkSomModelVersion throws, somEditabilityFor must return the
-  // matching non-editable value without throwing (the classifier's core property).
+  // matching non-editable value without throwing (the classifier's core
+  // property).
   check("no throw where check throws (newer minor)",
         classify(gen, "1.3") == E::rejectedNewerMinor);
   check("no throw where check throws (cross-major)",

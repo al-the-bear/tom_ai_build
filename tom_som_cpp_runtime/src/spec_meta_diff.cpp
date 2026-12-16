@@ -22,9 +22,9 @@ enum class MetaValueKind { Null, Str, Bool, Int };
 
 struct MetaValue {
   MetaValueKind kind = MetaValueKind::Null;
-  std::string str;        // Str only
-  bool boolean = false;   // Bool only
-  long long integer = 0;  // Int only
+  std::string str;       // Str only
+  bool boolean = false;  // Bool only
+  long long integer = 0; // Int only
 };
 
 MetaValue mvNull() { return MetaValue{MetaValueKind::Null, "", false, 0}; }
@@ -32,10 +32,14 @@ MetaValue mvStr(const std::string& s) {
   return MetaValue{MetaValueKind::Str, s, false, 0};
 }
 MetaValue mvBool(bool b) { return MetaValue{MetaValueKind::Bool, "", b, 0}; }
-MetaValue mvInt(long long n) { return MetaValue{MetaValueKind::Int, "", false, n}; }
+MetaValue mvInt(long long n) {
+  return MetaValue{MetaValueKind::Int, "", false, n};
+}
 
 /* optIntRepr: absent → Null, else the int value. */
-MetaValue optIntRepr(bool has, long long v) { return has ? mvInt(v) : mvNull(); }
+MetaValue optIntRepr(bool has, long long v) {
+  return has ? mvInt(v) : mvNull();
+}
 
 /* contentTypeField: absent content type → Null, else the type/description
  * string. */
@@ -49,9 +53,9 @@ MetaValue contentTypeField(const std::optional<SomContentTypeMeta>& ct,
 
 /* The embedded fields of a content type (SOM §11.3): absent content type or
  * absent argument → Null, else the string. */
-MetaValue contentTypeOpt(
-    const std::optional<SomContentTypeMeta>& ct,
-    std::optional<std::string> SomContentTypeMeta::*member) {
+MetaValue
+contentTypeOpt(const std::optional<SomContentTypeMeta>& ct,
+               std::optional<std::string> SomContentTypeMeta::* member) {
   if (!ct.has_value() || !((*ct).*member).has_value()) {
     return mvNull();
   }
@@ -70,14 +74,14 @@ bool mvEq(const MetaValue& a, const MetaValue& b) {
     return false;
   }
   switch (a.kind) {
-    case MetaValueKind::Null:
-      return true;
-    case MetaValueKind::Str:
-      return a.str == b.str;
-    case MetaValueKind::Bool:
-      return a.boolean == b.boolean;
-    default:
-      return false;
+  case MetaValueKind::Null:
+    return true;
+  case MetaValueKind::Str:
+    return a.str == b.str;
+  case MetaValueKind::Bool:
+    return a.boolean == b.boolean;
+  default:
+    return false;
   }
 }
 
@@ -85,19 +89,20 @@ bool mvEq(const MetaValue& a, const MetaValue& b) {
  * bool, the decimal for an int. */
 std::string mvRepr(const MetaValue& v) {
   switch (v.kind) {
-    case MetaValueKind::Null:
-      return "null";
-    case MetaValueKind::Str:
-      return v.str;
-    case MetaValueKind::Bool:
-      return v.boolean ? "true" : "false";
-    case MetaValueKind::Int:
-      return formatI64(v.integer);
+  case MetaValueKind::Null:
+    return "null";
+  case MetaValueKind::Str:
+    return v.str;
+  case MetaValueKind::Bool:
+    return v.boolean ? "true" : "false";
+  case MetaValueKind::Int:
+    return formatI64(v.integer);
   }
   return "";
 }
 
-/* ---- compact JSON rendering (mirrors the sibling ports' marshalling) ------ */
+/* ---- compact JSON rendering (mirrors the sibling ports' marshalling) ------
+ */
 
 void jsonWrite(std::string& out, const JsonRef& v) {
   if (!v) {
@@ -105,57 +110,57 @@ void jsonWrite(std::string& out, const JsonRef& v) {
     return;
   }
   switch (v->type) {
-    case JsonType::Null:
-      out += "null";
-      break;
-    case JsonType::Bool:
-      out += v->boolean ? "true" : "false";
-      break;
-    case JsonType::Int:
-      out += formatI64(v->integer);
-      break;
-    case JsonType::Float: {
-      /* Integral floats render without a decimal point. */
-      double r = v->real;
-      long long asInt = static_cast<long long>(r);
-      if (static_cast<double>(asInt) == r) {
-        out += formatI64(asInt);
-      } else {
-        char tmp[64];
-        int n = std::snprintf(tmp, sizeof(tmp), "%g", r);
-        if (n > 0) {
-          out.append(tmp, static_cast<std::size_t>(n));
-        }
+  case JsonType::Null:
+    out += "null";
+    break;
+  case JsonType::Bool:
+    out += v->boolean ? "true" : "false";
+    break;
+  case JsonType::Int:
+    out += formatI64(v->integer);
+    break;
+  case JsonType::Float: {
+    /* Integral floats render without a decimal point. */
+    double r = v->real;
+    long long asInt = static_cast<long long>(r);
+    if (static_cast<double>(asInt) == r) {
+      out += formatI64(asInt);
+    } else {
+      char tmp[64];
+      int n = std::snprintf(tmp, sizeof(tmp), "%g", r);
+      if (n > 0) {
+        out.append(tmp, static_cast<std::size_t>(n));
       }
-      break;
     }
-    case JsonType::Str:
-      out += jsonEncodeStr(v->str);
-      break;
-    case JsonType::Array: {
-      out += '[';
-      for (std::size_t i = 0; i < v->array.size(); i++) {
-        if (i > 0) {
-          out += ',';
-        }
-        jsonWrite(out, std::const_pointer_cast<const Json>(v->array[i]));
+    break;
+  }
+  case JsonType::Str:
+    out += jsonEncodeStr(v->str);
+    break;
+  case JsonType::Array: {
+    out += '[';
+    for (std::size_t i = 0; i < v->array.size(); i++) {
+      if (i > 0) {
+        out += ',';
       }
-      out += ']';
-      break;
+      jsonWrite(out, std::const_pointer_cast<const Json>(v->array[i]));
     }
-    case JsonType::Object: {
-      out += '{';
-      for (std::size_t i = 0; i < v->object.size(); i++) {
-        if (i > 0) {
-          out += ',';
-        }
-        out += jsonEncodeStr(v->object[i].first);
-        out += ':';
-        jsonWrite(out, std::const_pointer_cast<const Json>(v->object[i].second));
+    out += ']';
+    break;
+  }
+  case JsonType::Object: {
+    out += '{';
+    for (std::size_t i = 0; i < v->object.size(); i++) {
+      if (i > 0) {
+        out += ',';
       }
-      out += '}';
-      break;
+      out += jsonEncodeStr(v->object[i].first);
+      out += ':';
+      jsonWrite(out, std::const_pointer_cast<const Json>(v->object[i].second));
     }
+    out += '}';
+    break;
+  }
   }
 }
 
@@ -268,14 +273,14 @@ bool jsonValueEq(const JsonRef& a, const JsonRef& b) {
     return false;
   }
   switch (a->type) {
-    case JsonType::Null:
-      return true;
-    case JsonType::Bool:
-      return a->boolean == b->boolean;
-    case JsonType::Str:
-      return a->str == b->str;
-    default:
-      return false;
+  case JsonType::Null:
+    return true;
+  case JsonType::Bool:
+    return a->boolean == b->boolean;
+  case JsonType::Str:
+    return a->str == b->str;
+  default:
+    return false;
   }
 }
 
@@ -284,14 +289,15 @@ bool jsonValueEq(const JsonRef& a, const JsonRef& b) {
 /* The em-dash separator used in every difference message. */
 const char* kDash = "\xE2\x80\x94";
 
-/* diff(field, va, vb): "" when equal, else `at: field differs — repr != repr`. */
+/* diff(field, va, vb): "" when equal, else `at: field differs — repr != repr`.
+ */
 std::string diffField(const std::string& at, const std::string& field,
                       const MetaValue& va, const MetaValue& vb) {
   if (mvEq(va, vb)) {
     return "";
   }
-  return at + ": " + field + " differs " + kDash + " " + mvRepr(va) + " != " +
-         mvRepr(vb);
+  return at + ": " + field + " differs " + kDash + " " + mvRepr(va) +
+         " != " + mvRepr(vb);
 }
 
 /* ---- sub-diffs ----------------------------------------------------------- */
@@ -310,8 +316,8 @@ std::string metaFormDiff(const std::string& at,
   }
   if (a->fields.size() != b->fields.size()) {
     return at + ": form field count differs " + kDash + " " +
-           formatI64(static_cast<long long>(a->fields.size())) + " != " +
-           formatI64(static_cast<long long>(b->fields.size()));
+           formatI64(static_cast<long long>(a->fields.size())) +
+           " != " + formatI64(static_cast<long long>(b->fields.size()));
   }
   for (std::size_t i = 0; i < a->fields.size(); i++) {
     const SomFormFieldMeta& fa = a->fields[i];
@@ -340,8 +346,8 @@ std::string metaDocumentDiff(const std::string& at,
     return "";
   }
   if (a->name != b->name) {
-    return at + ": document.name differs " + kDash + " " + a->name + " != " +
-           b->name;
+    return at + ": document.name differs " + kDash + " " + a->name +
+           " != " + b->name;
   }
   if (a->description != b->description) {
     return at + ": document.description differs";
@@ -360,18 +366,21 @@ std::string metaExtraDiff(const std::string& at,
     std::vector<std::string> an, bn;
     an.reserve(a.size());
     bn.reserve(b.size());
-    for (const auto& e : a) an.push_back(e.annotation);
-    for (const auto& e : b) bn.push_back(e.annotation);
+    for (const auto& e : a)
+      an.push_back(e.annotation);
+    for (const auto& e : b)
+      bn.push_back(e.annotation);
     return at + ": extra annotation count differs " + kDash + " " +
-           formatI64(static_cast<long long>(a.size())) + " != " +
-           formatI64(static_cast<long long>(b.size())) + " (" +
+           formatI64(static_cast<long long>(a.size())) +
+           " != " + formatI64(static_cast<long long>(b.size())) + " (" +
            jsonReprNames(an) + " vs " + jsonReprNames(bn) + ")";
   }
   for (std::size_t i = 0; i < a.size(); i++) {
     if (a[i].annotation != b[i].annotation ||
         !jsonValueEq(a[i].args, b[i].args)) {
-      return at + ": extra annotation " + a[i].annotation + " differs " + kDash +
-             " " + jsonReprArgs(a[i].args) + " != " + jsonReprArgs(b[i].args);
+      return at + ": extra annotation " + a[i].annotation + " differs " +
+             kDash + " " + jsonReprArgs(a[i].args) +
+             " != " + jsonReprArgs(b[i].args);
     }
   }
   return "";
@@ -383,10 +392,11 @@ std::string diffAt(const SomMetaNode& a, const SomMetaNode& b,
                    const std::string& at);
 
 /* Runs one field check; a non-empty result short-circuits the caller. */
-#define CHECK(expr)                     \
-  do {                                  \
-    std::string d_ = (expr);            \
-    if (!d_.empty()) return d_;         \
+#define CHECK(expr)                                                            \
+  do {                                                                         \
+    std::string d_ = (expr);                                                   \
+    if (!d_.empty())                                                           \
+      return d_;                                                               \
   } while (0)
 
 std::string diffAt(const SomMetaNode& a, const SomMetaNode& b,
@@ -409,9 +419,10 @@ std::string diffAt(const SomMetaNode& a, const SomMetaNode& b,
   CHECK(diffField(at, "contentType.description",
                   contentTypeField(a.contentType, false),
                   contentTypeField(b.contentType, false)));
-  CHECK(diffField(at, "contentType.mediaType",
-                  contentTypeOpt(a.contentType, &SomContentTypeMeta::mediaType),
-                  contentTypeOpt(b.contentType, &SomContentTypeMeta::mediaType)));
+  CHECK(
+      diffField(at, "contentType.mediaType",
+                contentTypeOpt(a.contentType, &SomContentTypeMeta::mediaType),
+                contentTypeOpt(b.contentType, &SomContentTypeMeta::mediaType)));
   CHECK(diffField(at, "contentType.schema",
                   contentTypeOpt(a.contentType, &SomContentTypeMeta::schema),
                   contentTypeOpt(b.contentType, &SomContentTypeMeta::schema)));
@@ -421,16 +432,15 @@ std::string diffAt(const SomMetaNode& a, const SomMetaNode& b,
   CHECK(diffField(at, "contentType.itemKey",
                   contentTypeOpt(a.contentType, &SomContentTypeMeta::itemKey),
                   contentTypeOpt(b.contentType, &SomContentTypeMeta::itemKey)));
-  CHECK(diffField(at, "contentHelp", mvStr(a.contentHelp),
-                  mvStr(b.contentHelp)));
+  CHECK(
+      diffField(at, "contentHelp", mvStr(a.contentHelp), mvStr(b.contentHelp)));
   CHECK(diffField(at, "headline", mvStr(a.headline), mvStr(b.headline)));
   CHECK(diffField(at, "comment", mvStr(a.comment), mvStr(b.comment)));
   CHECK(diffField(at, "docComment", mvStr(a.docComment), mvStr(b.docComment)));
   CHECK(diffField(at, "classDocComment", mvStr(a.classDocComment),
                   mvStr(b.classDocComment)));
   CHECK(diffField(at, "mapsTo", mvStr(a.mapsTo), mvStr(b.mapsTo)));
-  CHECK(diffField(at, "detailedIn", mvStr(a.detailedIn),
-                  mvStr(b.detailedIn)));
+  CHECK(diffField(at, "detailedIn", mvStr(a.detailedIn), mvStr(b.detailedIn)));
   CHECK(diffField(at, "recursive", mvBool(a.recursive), mvBool(b.recursive)));
   CHECK(metaFormDiff(at, a.form, b.form));
   CHECK(metaDocumentDiff(at, a.document, b.document));
@@ -440,12 +450,14 @@ std::string diffAt(const SomMetaNode& a, const SomMetaNode& b,
     std::vector<std::string> an, bn;
     an.reserve(a.children.size());
     bn.reserve(b.children.size());
-    for (const auto& c : a.children) an.push_back(c->memberName);
-    for (const auto& c : b.children) bn.push_back(c->memberName);
+    for (const auto& c : a.children)
+      an.push_back(c->memberName);
+    for (const auto& c : b.children)
+      bn.push_back(c->memberName);
     return at + ": children count differs " + kDash + " " +
-           formatI64(static_cast<long long>(a.children.size())) + " != " +
-           formatI64(static_cast<long long>(b.children.size())) + " (" +
-           jsonReprNames(an) + " vs " + jsonReprNames(bn) + ")";
+           formatI64(static_cast<long long>(a.children.size())) +
+           " != " + formatI64(static_cast<long long>(b.children.size())) +
+           " (" + jsonReprNames(an) + " vs " + jsonReprNames(bn) + ")";
   }
   for (std::size_t i = 0; i < a.children.size(); i++) {
     const SomMetaNode& ca = *a.children[i];
@@ -467,7 +479,9 @@ std::string diffAt(const SomMetaNode& a, const SomMetaNode& b,
            (aElem ? "true" : "false") + " != " + (bElem ? "true" : "false");
   }
   if (aElem) {
-    std::string childAt = at + "/" + "\xC2\xA7" "element";
+    std::string childAt = at + "/" +
+                          "\xC2\xA7"
+                          "element";
     return diffAt(*a.elementNode, *b.elementNode, childAt);
   }
   return "";
@@ -475,10 +489,10 @@ std::string diffAt(const SomMetaNode& a, const SomMetaNode& b,
 
 #undef CHECK
 
-}  // namespace
+} // namespace
 
 std::string somMetaNodeDiff(const SomMetaNode& a, const SomMetaNode& b) {
   return diffAt(a, b, "<root>");
 }
 
-}  // namespace som
+} // namespace som

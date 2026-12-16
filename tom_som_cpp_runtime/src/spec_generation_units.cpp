@@ -36,8 +36,8 @@ struct RawEmitter {
   std::string emitter;
 };
 
-/* The path of the unit a mapping or emitter at `mappingPath` belongs to: the longest unit
- * path that is a proper prefix of it, or "" when none is. */
+/* The path of the unit a mapping or emitter at `mappingPath` belongs to: the
+ * longest unit path that is a proper prefix of it, or "" when none is. */
 std::string ownerOf(const std::string& mappingPath,
                     const std::vector<RawUnit>& units) {
   std::string best;
@@ -53,26 +53,29 @@ std::string ownerOf(const std::string& mappingPath,
   return best;
 }
 
-}  // namespace
+} // namespace
 
 bool specIsStandardEmitter(const std::string& id) {
   for (const char* known : kSpecStandardEmitters) {
-    if (id == known) return true;
+    if (id == known)
+      return true;
   }
   return false;
 }
 
 bool SpecGenerationUnit::maps(const std::string& areaCode) const {
   for (const SpecGenerationUnitMapping& m : mappings) {
-    if (m.area == areaCode) return true;
+    if (m.area == areaCode)
+      return true;
   }
   return false;
 }
 
-std::optional<std::string> SpecGenerationUnit::mappingFor(
-    const std::string& areaCode) const {
+std::optional<std::string>
+SpecGenerationUnit::mappingFor(const std::string& areaCode) const {
   for (const SpecGenerationUnitMapping& m : mappings) {
-    if (m.area == areaCode) return m.mapping;
+    if (m.area == areaCode)
+      return m.mapping;
   }
   return std::nullopt;
 }
@@ -80,9 +83,11 @@ std::optional<std::string> SpecGenerationUnit::mappingFor(
 const SpecField* specFormDeclaring(const SpecClass& cls,
                                    const std::string& name) {
   for (const SpecField& f : cls.fields) {
-    if (f.kind != kSpecFieldKindForm) continue;
+    if (f.kind != kSpecFieldKindForm)
+      continue;
     for (const FormFieldSpec& ff : f.formFields) {
-      if (ff.name == name) return &f;
+      if (ff.name == name)
+        return &f;
     }
   }
   return nullptr;
@@ -99,7 +104,8 @@ std::vector<SpecGenerationUnit> specGenerationUnits(const SpecModel& model,
     for (const std::string& item : doc.listItems(listPath)) {
       std::optional<SpecResolution> res = refl.resolve(item);
       const SpecClass* cls = res.has_value() ? res->targetClass : nullptr;
-      if (cls == nullptr) continue;
+      if (cls == nullptr)
+        continue;
       std::optional<NoArtifactLink> noArtifact =
           specNoArtifact(cls->annotations);
       if (!noArtifact.has_value() || noArtifact->reason != "generation") {
@@ -136,7 +142,8 @@ std::vector<SpecGenerationUnit> specGenerationUnits(const SpecModel& model,
   std::vector<SpecGenerationUnit> out;
   std::set<std::string> seen;
   for (const RawUnit& u : units) {
-    if (!seen.insert(u.id).second) continue;
+    if (!seen.insert(u.id).second)
+      continue;
     SpecGenerationUnit unit;
     unit.unitId = u.id;
     unit.kind = u.kind;
@@ -156,13 +163,15 @@ std::vector<SpecGenerationUnit> specGenerationUnits(const SpecModel& model,
   return out;
 }
 
-std::vector<std::string> specDefaultUnits(
-    const std::vector<SpecGenerationUnit>& units, const std::string& areaCode) {
+std::vector<std::string>
+specDefaultUnits(const std::vector<SpecGenerationUnit>& units,
+                 const std::string& areaCode) {
   std::vector<std::string> out;
   for (const SpecGenerationUnit& u : units) {
-    if (u.maps(areaCode)) out.push_back(u.unitId);
+    if (u.maps(areaCode))
+      out.push_back(u.unitId);
   }
   return out;
 }
 
-}  // namespace som
+} // namespace som

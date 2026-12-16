@@ -1,11 +1,11 @@
-/* spec_model — in-memory representation of the exported TomSpecs class graph (the
- * spec-model meta-data file), a faithful port of the Rust `spec_model.rs`.
+/* spec_model — in-memory representation of the exported TomSpecs class graph
+ * (the spec-model meta-data file), a faithful port of the Rust `spec_model.rs`.
  *
  * The model is a class graph, not an expanded tree: each class appears once and
  * field `elementType`/`type` references are followed on demand by a traversal.
  *
- * Ownership: the model owns its whole structure plus the parsed source JSON tree
- * (annotation argument objects are borrowed pointers into it). Free with
+ * Ownership: the model owns its whole structure plus the parsed source JSON
+ * tree (annotation argument objects are borrowed pointers into it). Free with
  * `spec_model_free`.
  */
 #ifndef SPEC_MODEL_H
@@ -28,8 +28,9 @@
 const char *spec_parse_field_kind(const char *raw);
 
 typedef struct {
-  char *name;               /* owned */
-  const SomJson *arguments; /* borrowed object node into the model source (or NULL) */
+  char *name; /* owned */
+  const SomJson
+      *arguments; /* borrowed object node into the model source (or NULL) */
 } SpecAnnotation;
 
 typedef struct {
@@ -38,7 +39,8 @@ typedef struct {
 } SpecAnnotationList;
 
 /* Returns the argument value for `key` on `ann`, or NULL. */
-const SomJson *spec_annotation_argument(const SpecAnnotation *ann, const char *key);
+const SomJson *spec_annotation_argument(const SpecAnnotation *ann,
+                                        const char *key);
 
 /* ---- annotation lookups shared by classes and fields --------------------- */
 
@@ -111,7 +113,8 @@ typedef struct {
    * `overview`, `view`; `container` when the argument is absent. Owned. */
   char *reason;
   /* The annotation's free-text `note`. On an `overview` this customarily names
-   * the routed section that states the material normatively. NULL when absent. */
+   * the routed section that states the material normatively. NULL when absent.
+   */
   char *note;
 } SpecNoArtifactLink;
 
@@ -199,7 +202,8 @@ typedef struct {
   char *kind;
   char *doc;
   char *help;
-  char *headline; /* @Headline(text) default headline (YRD4), "" when unannotated */
+  char *headline; /* @Headline(text) default headline (YRD4), "" when
+                     unannotated */
   char *section_id;
   char *section_id_pattern;
   char *element_type;
@@ -226,7 +230,8 @@ typedef struct {
   char *section_id;
   char *doc;
   char *help;
-  char *headline; /* class-level @Headline(text) default (YRD4), "" when unannotated */
+  char *headline; /* class-level @Headline(text) default (YRD4), "" when
+                     unannotated */
   char *maps_to;
   char *detailed_in;
   SpecField *fields;
@@ -376,10 +381,10 @@ const SpecClass *spec_model_class_named(const SpecModel *m, const char *name);
 int spec_model_is_generation_input(const SpecModel *m, const SpecRoot *root);
 
 /* Returns the document root whose `type` equals `type` (SOM §21), or NULL when
- * no root carries that type. On the NULL path, when `err` is non-NULL, writes an
- * owned message naming the missing type and the ones that do exist (caller frees
- * with `free`); on success `*err` is left untouched. Replaces the recurring
- * `roots.firstWhere((r) => r.type == …)` boilerplate. */
+ * no root carries that type. On the NULL path, when `err` is non-NULL, writes
+ * an owned message naming the missing type and the ones that do exist (caller
+ * frees with `free`); on success `*err` is left untouched. Replaces the
+ * recurring `roots.firstWhere((r) => r.type == …)` boilerplate. */
 const SpecRoot *spec_model_root_by_type(const SpecModel *m, const char *type,
                                         char **err);
 

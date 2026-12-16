@@ -15,8 +15,8 @@
 
 /* The requirement classes whose elements are the rows of the requirement
  * views: every element `INTR.relatedRequirements` may name. */
-static const char *const REQUIREMENT_CLASSES[] = {"FRE", "TERQ", "SECRQ", "ORRQ",
-                                                  NULL};
+static const char *const REQUIREMENT_CLASSES[] = {"FRE", "TERQ", "SECRQ",
+                                                  "ORRQ", NULL};
 static const char *const DEPENDENCY_ROWS[] = {"RQDEP", NULL};
 static const char *const USE_CASE_ROWS[] = {"INEN", NULL};
 static const char *const NO_CLASSES[] = {NULL};
@@ -77,8 +77,10 @@ static const GenColumn USE_CASE_COLUMNS[] = {
 static const GenTable GENERATED_TABLES[] = {
     {AT_TRACE, "Generated from each requirement's traceability; edit it there",
      REQUIREMENT_CLASSES, NO_CLASSES, TRACE_COLUMNS, COUNT(TRACE_COLUMNS)},
-    {AT_COVERAGE, "Generated from each requirement's test cases; edit them there",
-     REQUIREMENT_CLASSES, NO_CLASSES, COVERAGE_COLUMNS, COUNT(COVERAGE_COLUMNS)},
+    {AT_COVERAGE,
+     "Generated from each requirement's test cases; edit them there",
+     REQUIREMENT_CLASSES, NO_CLASSES, COVERAGE_COLUMNS,
+     COUNT(COVERAGE_COLUMNS)},
     {AT_RELATIONSHIPS,
      "Generated from each requirement's dependencies; edit them there",
      DEPENDENCY_ROWS, REQUIREMENT_CLASSES, RELATIONSHIP_COLUMNS,
@@ -89,7 +91,8 @@ static const GenTable GENERATED_TABLES[] = {
 
 static int in_set(const char *const *set, const char *s) {
   for (size_t i = 0; set[i] != NULL; i++) {
-    if (strcmp(set[i], s) == 0) return 1;
+    if (strcmp(set[i], s) == 0)
+      return 1;
   }
   return 0;
 }
@@ -97,7 +100,8 @@ static int in_set(const char *const *set, const char *s) {
 /* The generated table opening a heading with section id `id`, or NULL. */
 static const GenTable *table_at(const char *id) {
   for (size_t i = 0; i < COUNT(GENERATED_TABLES); i++) {
-    if (in_set(GENERATED_TABLES[i].at, id)) return &GENERATED_TABLES[i];
+    if (in_set(GENERATED_TABLES[i].at, id))
+      return &GENERATED_TABLES[i];
   }
   return NULL;
 }
@@ -113,8 +117,10 @@ static char *cat3(const char *a, const char *b, const char *c) {
 
 int spec_mdi_is_generated_place(MdNav *nav, MdCodec *c, const char *path) {
   const SomMetaNode *node = som_meta_tree_by_path(spec_mdi_nav_tree(nav), path);
-  if (node == NULL) return 0;
-  if (strcmp(spec_mdi_nav_walk(nav, c, path)->heading_path, path) != 0) return 0;
+  if (node == NULL)
+    return 0;
+  if (strcmp(spec_mdi_nav_walk(nav, c, path)->heading_path, path) != 0)
+    return 0;
   char *id = spec_mdi_heading_id_of(c, node);
   int yes = table_at(id) != NULL;
   free(id);
@@ -140,7 +146,8 @@ MdGen *spec_mdi_gen_new(MdNav *nav) {
 }
 
 void spec_mdi_gen_free(MdGen *gen) {
-  if (gen == NULL) return;
+  if (gen == NULL)
+    return;
   som_map_free(&gen->blocks);
   som_strlist_free(&gen->items);
   free(gen);
@@ -192,7 +199,8 @@ static const SomStrList *items_of(MdGen *g, MdCodec *c) {
  * resolve (borrowed from the model). */
 static const char *class_id(MdGen *g, const char *item) {
   SpecResolution r;
-  if (!spec_reflection_resolve(spec_mdi_nav_refl(g->nav), item, &r)) return "";
+  if (!spec_reflection_resolve(spec_mdi_nav_refl(g->nav), item, &r))
+    return "";
   const char *id = r.target_class != NULL && r.target_class->section_id != NULL
                        ? r.target_class->section_id
                        : "";
@@ -203,17 +211,20 @@ static const char *class_id(MdGen *g, const char *item) {
 /* The element a row names: itself, or its nearest owner of the table's owner
  * classes ("": none). Owned. */
 static char *row_owner(MdGen *g, const char *item, const GenTable *table) {
-  if (table->owner[0] == NULL) return som_strdup(item);
+  if (table->owner[0] == NULL)
+    return som_strdup(item);
   char *p = som_strdup(item);
   for (;;) {
     char *slash = strrchr(p, '/');
-    if (slash == NULL) break;
+    if (slash == NULL)
+      break;
     *slash = '\0';
     char *list_path = spec_mdi_nav_item_list_path(g->nav, p);
     if (list_path != NULL) {
       free(list_path);
       const char *id = class_id(g, p);
-      if (id[0] != '\0' && in_set(table->owner, id)) return p;
+      if (id[0] != '\0' && in_set(table->owner, id))
+        return p;
     }
   }
   free(p);
@@ -222,7 +233,8 @@ static char *row_owner(MdGen *g, const char *item, const GenTable *table) {
 
 /* A link to the element at `item` by its id and anchor. Owned. */
 static char *id_cell(MdGen *g, MdCodec *c, const char *item) {
-  if (item[0] == '\0') return som_strdup("");
+  if (item[0] == '\0')
+    return som_strdup("");
   const MdWalk *w = spec_mdi_nav_walk(g->nav, c, item);
   SomBuf b;
   som_buf_init(&b);
@@ -236,7 +248,8 @@ static char *id_cell(MdGen *g, MdCodec *c, const char *item) {
 
 /* `s` trimmed of surrounding whitespace. Owned. */
 static char *trimmed(const char *s) {
-  while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r') s++;
+  while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r')
+    s++;
   size_t n = strlen(s);
   while (n > 0 && (s[n - 1] == ' ' || s[n - 1] == '\t' || s[n - 1] == '\n' ||
                    s[n - 1] == '\r')) {
@@ -257,7 +270,8 @@ static char *block_of(MdGen *g, MdCodec *c, const GenTable *table) {
   for (size_t i = 0; i < items->len; i++) {
     const char *item = items->items[i];
     const char *cid = class_id(g, item);
-    if (cid[0] == '\0' || !in_set(table->rows, cid)) continue;
+    if (cid[0] == '\0' || !in_set(table->rows, cid))
+      continue;
     som_buf_putc(&rows, '\n');
     som_buf_puts(&rows, "|");
     for (size_t k = 0; k < table->columns_len; k++) {
@@ -296,7 +310,8 @@ static char *block_of(MdGen *g, MdCodec *c, const GenTable *table) {
             SomBuf e;
             som_buf_init(&e);
             for (const char *q = value; *q != '\0'; q++) {
-              if (*q == '|') som_buf_putc(&e, '\\');
+              if (*q == '|')
+                som_buf_putc(&e, '\\');
               som_buf_putc(&e, *q);
             }
             cell = som_buf_take(&e);
@@ -327,7 +342,8 @@ static char *block_of(MdGen *g, MdCodec *c, const GenTable *table) {
     som_buf_puts(&b, " |");
   }
   som_buf_puts(&b, "\n|");
-  for (size_t k = 0; k < table->columns_len; k++) som_buf_puts(&b, " --- |");
+  for (size_t k = 0; k < table->columns_len; k++)
+    som_buf_puts(&b, " --- |");
   char *r = som_buf_take(&rows);
   som_buf_puts(&b, r);
   free(r);
@@ -338,19 +354,22 @@ static char *block_of(MdGen *g, MdCodec *c, const GenTable *table) {
 /* The blocks of this document, by heading path: only the places whose table
  * has rows. */
 static const SomMap *blocks_of(MdGen *g, MdCodec *c) {
-  if (g->blocks_loaded) return &g->blocks;
+  if (g->blocks_loaded)
+    return &g->blocks;
   g->blocks_loaded = 1;
   const SomMetaTree *tree = spec_mdi_nav_tree(g->nav);
   for (size_t i = 0; i < tree->all_nodes_len; i++) {
     const SomMetaNode *n = tree->all_nodes[i];
     if (!n->has_path || n->path == NULL || n->path[0] == '\0' ||
-        spec_mdi_is_transparent_section(c, n) || spec_mdi_is_transparent_value(n)) {
+        spec_mdi_is_transparent_section(c, n) ||
+        spec_mdi_is_transparent_value(n)) {
       continue;
     }
     char *id = spec_mdi_heading_id_of(c, n);
     const GenTable *table = table_at(id);
     free(id);
-    if (table == NULL) continue;
+    if (table == NULL)
+      continue;
     char *block = block_of(g, c, table);
     if (block != NULL) {
       som_map_set(&g->blocks, n->path, block);
@@ -369,7 +388,8 @@ int spec_mdi_gen_forces(MdGen *gen, MdCodec *c, const char *path) {
   size_t n = strlen(path);
   for (size_t i = 0; i < blocks->len; i++) {
     const char *p = blocks->entries[i].key;
-    if (strncmp(p, path, n) == 0 && (p[n] == '\0' || p[n] == '/')) return 1;
+    if (strncmp(p, path, n) == 0 && (p[n] == '\0' || p[n] == '/'))
+      return 1;
   }
   return 0;
 }
@@ -380,16 +400,22 @@ int spec_mdi_gen_forces(MdGen *gen, MdCodec *c, const char *path) {
  * (`^ {0,3}:{3,}[ \t]*\{\.derived[\s}]`), 0 when it opens none. */
 static size_t derived_fence(const char *line) {
   size_t indent = 0;
-  while (line[indent] == ' ') indent++;
-  if (indent > 3) return 0;
+  while (line[indent] == ' ')
+    indent++;
+  if (indent > 3)
+    return 0;
   const char *rest = line + indent;
   size_t colons = 0;
-  while (rest[colons] == ':') colons++;
-  if (colons < 3) return 0;
+  while (rest[colons] == ':')
+    colons++;
+  if (colons < 3)
+    return 0;
   rest += colons;
-  while (*rest == ' ' || *rest == '\t') rest++;
+  while (*rest == ' ' || *rest == '\t')
+    rest++;
   static const char open[] = "{.derived";
-  if (strncmp(rest, open, sizeof(open) - 1) != 0) return 0;
+  if (strncmp(rest, open, sizeof(open) - 1) != 0)
+    return 0;
   char ch = rest[sizeof(open) - 1];
   if (ch == '}' || ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' ||
       ch == '\f' || ch == '\v') {
@@ -402,16 +428,22 @@ int spec_mdi_opens_derived(const char *line) { return derived_fence(line) > 0; }
 
 int spec_mdi_closes_derived(const char *open, const char *line) {
   size_t n = derived_fence(open);
-  if (n == 0) return 0;
+  if (n == 0)
+    return 0;
   size_t indent = 0;
-  while (line[indent] == ' ') indent++;
-  if (indent > 3) return 0;
+  while (line[indent] == ' ')
+    indent++;
+  if (indent > 3)
+    return 0;
   const char *rest = line + indent;
   size_t colons = 0;
-  while (rest[colons] == ':') colons++;
-  if (colons < n) return 0;
+  while (rest[colons] == ':')
+    colons++;
+  if (colons < n)
+    return 0;
   for (const char *q = rest + colons; *q != '\0'; q++) {
-    if (*q != ' ' && *q != '\t') return 0;
+    if (*q != ' ' && *q != '\t')
+      return 0;
   }
   return 1;
 }
@@ -427,7 +459,8 @@ static int blank(const char *s) {
 }
 
 char *spec_mdi_resolve_derived_placeholders(char *markdown) {
-  if (strstr(markdown, SPEC_MDI_DERIVED_PLACEHOLDER) == NULL) return markdown;
+  if (strstr(markdown, SPEC_MDI_DERIVED_PLACEHOLDER) == NULL)
+    return markdown;
   SomStrList lines;
   som_strlist_init(&lines);
   const char *p = markdown;
@@ -447,16 +480,19 @@ char *spec_mdi_resolve_derived_placeholders(char *markdown) {
   size_t i = 0;
   while (i < lines.len) {
     if (strcmp(lines.items[i], SPEC_MDI_DERIVED_PLACEHOLDER) != 0) {
-      if (!first) som_buf_putc(&b, '\n');
+      if (!first)
+        som_buf_putc(&b, '\n');
       som_buf_puts(&b, lines.items[i]);
       first = 0;
       i++;
       continue;
     }
     size_t k = i + 1;
-    while (k < lines.len && blank(lines.items[k])) k++;
+    while (k < lines.len && blank(lines.items[k]))
+      k++;
     if (k < lines.len && spec_mdi_opens_derived(lines.items[k])) {
-      if (!first) som_buf_putc(&b, '\n');
+      if (!first)
+        som_buf_putc(&b, '\n');
       som_buf_puts(&b, "::: {.derived}\n:::");
       first = 0;
       i++;

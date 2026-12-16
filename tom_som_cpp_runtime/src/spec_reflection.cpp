@@ -43,29 +43,31 @@ std::string SpecReflection::fieldSegment(const SpecField& field) {
   return field.name;
 }
 
-const std::vector<SpecField>& SpecReflection::fieldsOf(
-    const std::string& className) const {
+const std::vector<SpecField>&
+SpecReflection::fieldsOf(const std::string& className) const {
   static const std::vector<SpecField> kNone;
   const SpecClass* cls = model_->classNamed(className);
   return cls != nullptr ? cls->fields : kNone;
 }
 
-const std::vector<SpecAnnotation>& SpecReflection::annotationsOf(
-    const std::string& className) const {
+const std::vector<SpecAnnotation>&
+SpecReflection::annotationsOf(const std::string& className) const {
   static const std::vector<SpecAnnotation> kNone;
   const SpecClass* cls = model_->classNamed(className);
   return cls != nullptr ? cls->annotations : kNone;
 }
 
-const std::vector<SpecAnnotation>& SpecReflection::fieldAnnotations(
-    const std::string& className, const std::string& fieldName) const {
+const std::vector<SpecAnnotation>&
+SpecReflection::fieldAnnotations(const std::string& className,
+                                 const std::string& fieldName) const {
   static const std::vector<SpecAnnotation> kNone;
   const SpecClass* cls = model_->classNamed(className);
   const SpecField* f = cls != nullptr ? cls->fieldNamed(fieldName) : nullptr;
   return f != nullptr ? f->annotations : kNone;
 }
 
-const SpecRoot* SpecReflection::rootForSegment(const std::string& segment) const {
+const SpecRoot*
+SpecReflection::rootForSegment(const std::string& segment) const {
   for (const SpecRoot& root : model_->roots) {
     if (rootSegment(root) == segment) {
       return &root;
@@ -74,8 +76,8 @@ const SpecRoot* SpecReflection::rootForSegment(const std::string& segment) const
   return nullptr;
 }
 
-std::set<std::string> SpecReflection::reachableClassNames(
-    const std::string& typeName) const {
+std::set<std::string>
+SpecReflection::reachableClassNames(const std::string& typeName) const {
   std::set<std::string> seen;
   std::vector<std::string> stack{typeName};
   while (!stack.empty()) {
@@ -114,8 +116,8 @@ static const SpecField* matchField(const SpecClass& cls,
   return nullptr;
 }
 
-std::optional<SpecResolution> SpecReflection::resolve(
-    const std::string& path) const {
+std::optional<SpecResolution>
+SpecReflection::resolve(const std::string& path) const {
   std::vector<std::string> segs = specPathSegments(path);
 
   if (segs.empty() || segs[0].empty()) {
@@ -145,7 +147,7 @@ std::optional<SpecResolution> SpecReflection::resolve(
 
   for (std::size_t i = 1; i < segs.size(); i++) {
     if (curClass == nullptr) {
-      break;  // cannot descend into a non-class
+      break; // cannot descend into a non-class
     }
     const SpecClass* cls = curClass;
     const std::string& seg = segs[i];
@@ -163,13 +165,13 @@ std::optional<SpecResolution> SpecReflection::resolve(
                                  : kSpecNodeKindComplex;
           return make(kind, field, curClass);
         }
-        continue;  // descend into the collapsed class
+        continue; // descend into the collapsed class
       }
       if (field->kind == kSpecFieldKindList) {
         if (last) {
           return make(kSpecNodeKindList, field, nullptr);
         }
-        break;  // a non-final list path needs a -<seq> item suffix
+        break; // a non-final list path needs a -<seq> item suffix
       }
       // form / content / enum / scalar leaves
       if (last) {
@@ -178,7 +180,7 @@ std::optional<SpecResolution> SpecReflection::resolve(
           return make(kind, field, nullptr);
         }
       }
-      break;  // a leaf cannot have further segments
+      break; // a leaf cannot have further segments
     }
 
     std::string base;
@@ -207,4 +209,4 @@ std::optional<SpecResolution> SpecReflection::resolve(
   return std::nullopt;
 }
 
-}  // namespace som
+} // namespace som
