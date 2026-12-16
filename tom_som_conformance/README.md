@@ -234,7 +234,7 @@ carries is read identically nine ways, byte for byte. Outside it, a construct
 is proven to a **weaker, tiered** degree, because the sample set is wider than
 the harness's diet:
 
-* **Instantiated somewhere in the sample set, Dart-decoded.** The samples
+- **Instantiated somewhere in the sample set, Dart-decoded.** The samples
   under [`samples/`](samples/) together instantiate the *full* SBP-reachable
   model — the `sample_coverage` gate
   ([`tool/check_sample_coverage.dart`](tool/check_sample_coverage.dart), run
@@ -265,7 +265,7 @@ the harness's diet:
   project. That is a *single-language* guarantee: the structure round-trips in Dart, and
   exists in all nine ports — the generators compile against it — but is not
   proven to behave identically in the other eight.
-* **Loaded by the golden harness, byte-compared nine ways.** Only what the
+- **Loaded by the golden harness, byte-compared nine ways.** Only what the
   Meridian sample (and the corpus tables) exercise gets this. Joining the
   harness is a per-sample opt-in: widening the parity bound means pointing the
   nine golden generators at a further sample and regenerating, not growing
@@ -727,7 +727,6 @@ fixture:
 - the four refusals, as the error words `argument` / `range` / `collision`;
 - the review pass re-keyed after a swap.
 
-
 ##### …and the generation-unit register (SOM §11.2)
 
 [`corpus/generation_unit_cases.json`](corpus/generation_unit_cases.json)
@@ -835,15 +834,15 @@ annotation, so phases 9 and 10 report nothing over it. Findings are
 `SpecDocumentSet`, `syncReport` and `renameId` over a set of three documents
 of the same model (`blueprint`, `detail`, `screens`) that agree everywhere:
 
-* `construction`: the set built — its pairs, its roots and the roots with no
+- `construction`: the set built — its pairs, its roots and the roots with no
   document yet — from documents or from fragments, and every refusal, the
   last over an inline model whose synced class is reached twice;
-* `reports`: the base set with one edit each, one case per finding of the
+- `reports`: the base set with one edit each, one case per finding of the
   set and per comparison rule (trimmed text, `2` and `2.0` in a double, list
   order ignored), a missing document as `notStarted`, the `pairs` filter and
   the order of findings; each expectation is the report's `toJson()`, its
   per-document findings included;
-* `renames`: an id renamed in every document, and a rename onto an id that
+- `renames`: an id renamed in every document, and a rename onto an id that
   exists, refused.
 
 [`corpus/derive_cases.json`](corpus/derive_cases.json) pins `deriveFields`
@@ -960,6 +959,7 @@ add one on the `typedCases`.
 Every run `GATE PASSED`: the suite went red on the mutated expectation and the
 corpus was restored.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Table | `--from` (matched once) | `--to` |
 | ----- | ----------------------- | ------ |
@@ -971,7 +971,7 @@ corpus was restored.
 | `prefill_cases.json` | `(?<="filledPairs": \[\n {12})"REQS"(?=,\s*"CRIT"\s*\])` | `"ACC"` |
 | `link_rendition_cases.json` | `\[\]\{\.linked\}` (the empty marker) | `[Summary of [X](#X)]{.linked}` |
 | `inline_mark_cases.json` (`typedCases`, TypeScript, JavaScript, Python, Go, Java, Rust, C and C++) | `(?<="results": \[\n {10})"high"(?=,\n\s*\[\],)` (the enum read as its old value) | `"low"` |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 `--to` is replaced literally (no `$1`), so a mutation that has to keep
 surrounding whitespace names it with lookarounds, as the backfill and prefill
@@ -999,6 +999,7 @@ case; the dependency changes and the todo schemas come from the copies bundled
 in each runtime. Each case has a `name`, a `kind`, its inputs and the
 `expect` the reference replays it to:
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Kind | Inputs | `expect` |
 | ---- | ------ | -------- |
@@ -1018,7 +1019,7 @@ in each runtime. Each case has a `name`, a `kind`, its inputs and the
 | `resolve` | `schema`, `overrideDirs`? | `found`, `source`, `uri` / `file` |
 | `boundWrite` | `content` (stored before the binding), `writes` (`path`, `text`) | `results`: `text`, or `refused` (the code) and `message` |
 | `review` | `content` (stored before the binding), `op` (`acceptAll`, `rejectAll`, `removeAll`) | `applied` (paths), `refused` (`path`, `code`, `message`), `content` |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 `boundWrite` and `review` run on a document bound to the model
 (`embeddedBinding`): every write of an embedded member — a typed facade
@@ -1084,6 +1085,7 @@ bundled schemas), `changes` (`setChanges`), `clear` (`removeValuesUnder`),
 `yes`, `urgent`, `fixSized` or `notBlocked`; a category a kind does not list
 is not accepted), which a test holds equal to the runtime's constant.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Kind | Inputs | `expect` |
 | ---- | ------ | -------- |
@@ -1095,7 +1097,7 @@ is not accepted), which a test holds equal to the runtime's constant.
 | `changes` | `document`, `edits` | `changes` (path → items), `yaml`, `markdown`, `again` (YAML → Markdown → YAML byte-equal) |
 | `parseChanges` | `markdown` | `changes`, `yaml` |
 | `validate` | `document`, `edits` | `errors` (`path`, `code`, `message`): the `changesMalformed` ones |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 A finding is `{code, severity, document, path, field, concerns, message}`:
 `severity` is `finding` or `info`, `path` the `PRM` path it is at, `concerns`
@@ -1132,7 +1134,7 @@ marks*: an insert, delete or substitute mark followed by a change-item token
 `{#CHI-ITEM-3,1.4.1:CHI-ITEM-2}`, after its attribution token) and the write
 path every writer of a release in work goes through:
 
-* [`corpus/release_mark_cases.json`](corpus/release_mark_cases.json) — the
+- [`corpus/release_mark_cases.json`](corpus/release_mark_cases.json) — the
   notation read: the token parsed and kept through YAML → Markdown → YAML,
   listed with the kind `change` and its `changeItems`, validated
   (`changeTokenWithoutMark`, `changeTokenMalformed`, `changeItemInvalid`,
@@ -1141,7 +1143,7 @@ path every writer of a release in work goes through:
   decision is refused; remove all keeps its change), a reviewer's proposal
   beside one decided on its own, and the conformance cases SOM §11.9.6 lists
   under *Release change marks*;
-* [`corpus/change_write_cases.json`](corpus/change_write_cases.json) — the
+- [`corpus/change_write_cases.json`](corpus/change_write_cases.json) — the
   write path: `changeMarkText` (the clean text marked against the round
   original, the items of the release change marks it overlaps merged in, a
   proposal kept as a mark of its own or the write refused), `specChangeMode`
@@ -1169,6 +1171,7 @@ own, so the cases do not depend on the bundled ones. A case's `edits` set
 the document up plainly first (`content`, `formField`, `headline`,
 `changes`, `embedded`, `removeItem`).
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | File | Kind | Inputs | `expect` |
 | ---- | ---- | ------ | -------- |
@@ -1185,7 +1188,7 @@ the document up plainly first (`content`, `formField`, `headline`,
 | | `annotations` | `document`, `edits`, `context`, `ops` (`setMarked`, `markAgainst`) | `outcomes`, `diff` |
 | | `adopt` | `document`, `edits`, `context`, `viewOps`, `renamed` | `refused` (when), `diff` |
 | | `renameId` | `edits` (by document), `context`, `from`, `to` | `changes`, `diffs` |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 A `diff` lists every store entry of the document the case changed as
 `[key, before, after]`, in key order: `content|<path>`,
@@ -1239,12 +1242,13 @@ file read from YAML, named `name`, with its `edits` applied in order:
 (`addListItem` with a `sectionId`). A release of `releases` is read from its
 one document, named in its set by `name`.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Kind | Inputs | `expect` |
 | ---- | ------ | -------- |
 | `versions` | `pairs` (`[base, version]`) | `rows`: `[base, version, order, bump]` — `order` `below`, `equal` or `above` (`compareReleaseVersions(version, base)`), `bump` `major`, `minor`, `patch` or `null` (`releaseVersionBump`) |
 | `create` | `request` (`product`, `version`, `kind`, `line`, `prmName`), `base` (`prm`, `documents`) or `null`, `releases` | `refused` (`code`, `concerns`, `set`, `message`) or `null`; `folder` (`SpecReleaseFolder.toJson`: `prm`, `release`, `documents`, `stripped`, `carried`, `left`) or `null`; `documents` (name → YAML); `prm` (YAML) |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 The YAML is `SpecDocumentYaml.encode` with the root's tree and no model
 version stamp. The refusal codes are `kindInvalid`, `productMissing`,
@@ -1302,6 +1306,7 @@ It uses the release change marks' model, document and schemas
 `markEmbedded`; change items `items`, default `CHI-ITEM-3`, author `alice`,
 time `2027-03-01T10:00+01:00`).
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Kind | Inputs | `expect` |
 | ---- | ------ | -------- |
@@ -1309,7 +1314,7 @@ time `2027-03-01T10:00+01:00`).
 | `embeddedDiff` | `from`, `to` (JSON values), `itemKey` | `changes` (`kind`, `key`, `pointer`, `old`, `new`) |
 | `compare` | `from`, `to` (documents), `view` (`release` / `raw`), `model` | `comparison` (`SpecVersionComparison.toJson`: `changes`, `renamed`) |
 | `roundEnd` | `prm` (document), `from`, `to` (documents), `round`, `step`, `fromCommit`, `toCommit`, `reportOnly` | `refused` (`code`, `concerns`, `set`, `message`) or `null`; `result` (`SpecRoundEnd.toJson`) or `null`; `report` (the Markdown); `documents` (file name → YAML of each document whose marks were removed) |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 The YAML is `SpecDocumentYaml.encode` with the root's tree and no model
 version stamp. The refusal codes are `prmInvalid`, `notInWork`,
@@ -1376,13 +1381,14 @@ block — and four variants (a `base-to-release` report, one of another
 version, one without its `CHANGES` block, one failing its schema). Cases name
 reports by their index.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Kind | Inputs | `expect` |
 | ---- | ------ | -------- |
 | `marks` | `texts` | `rows`: `[text, marks (kind, removed, added, changeItems), conflict blocks]` |
 | `read` | `report` (index) | `refused` (`code`, `concerns`, `message`) or `null`; `report` (`name`, `data`, `sections`) or `null` |
 | `history` | `reports` (indexes, in round order), `section`, `chain`, `document` | `refused` or `null`; `result` (`SpecSectionHistory.toJson`) or `null`; `markdown` (the history document) or `null` |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/section_history/dart.log`](golden/section_history/dart.log) and
@@ -1417,11 +1423,12 @@ Its documents are the release change marks' (`corpus/change_marks.meta.json`,
 `corpus/change_marks/`, `corpus/change_schemas/`), built as the round end's
 are (`{name, file, edits}`; a `file` of null starts from an empty document).
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `from`, `to` (documents), `marks`, `path` | `refused` (`code`, `set`, `message`) or `null`; `result` (`SpecDiff.toJson`: `from`, `to`, `documents`, `counts`) or `null`; `markdown` (the report) or `null` |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/diff/dart.log`](golden/diff/dart.log) and
@@ -1457,11 +1464,12 @@ of [`corpus/codespecs_extract_cases.json`](corpus/codespecs_extract_cases.json)
 and, when it says `extracts: true`, that file's extracts of the same
 document.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `verdicts` (YAML text), `extracts` (bool), `backlinks` (a `codespecs-backlinks` index or `null`), `tests` (YAML text or `null`), `product`, `version` | `refused` (`code`, `message`) or `null`; `result` (`SpecImpactSet.toJson`: `findings`, `set`) or `null`; `evaluation` (the Markdown) or `null` |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/impact_set/dart.log`](golden/impact_set/dart.log) and
@@ -1503,11 +1511,12 @@ the document as the third round left it,
 written by the Dart builder. Documents are built as the round-end tier
 builds them (`{name, file, edits}`).
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `rounds` (report indexes), `base` (documents, or `null` for an initial development), `release` (documents), `kind`, `baseVersion` | `refused` (`code`, `message`) or `null`; `result` (`SpecReleaseReport.toJson`) or `null`; `files` (the round files' names) or `null`; `baseToRelease` (its report) or `null`; `index` or `null` |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/release_report/dart.log`](golden/release_report/dart.log) and
@@ -1542,11 +1551,12 @@ Every case runs over the release tier's documents
 ([`corpus/release/`](corpus/release/), the model `release.meta.json`): a
 minor release in work whose items stand in every status, and its Blueprint.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `edits` (the release tier's edits on the `PRM`), `blueprint` (bool), `ops` (`SpecChangeSetOp.toJson` each) | `refused` (`code`, `message`: the whole call) or `null`; `result` (`SpecChangeSetResult.toJson`) or `null`; `changeSet` (the new `PRM`'s items, without `path` and `defect`) or `null` |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/change_set/dart.log`](golden/change_set/dart.log) and
@@ -1579,11 +1589,12 @@ until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the
 other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 `partial_suites`.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `kind` (`merge`, or `split`: `ours` given as fragments `{name, file, edits}`), `base`, `ours`, `theirs` (`{file, edits}`), `path` | `result` (`SpecThreeWayReport.toJson` with `clean`); `yaml` (the merged document's YAML) or, with `split`, `fragments` ({name: YAML}) |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/three_way_merge/dart.log`](golden/three_way_merge/dart.log) and
@@ -1615,11 +1626,12 @@ included). It is replayed by the Dart and TypeScript runtimes only, until
 seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 `partial_suites`.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `release`, `from`, `base` (each `{sbp, prm}` as `{file, edits}`), `others` (release documents), `impact` (or null), `phase` (or null) | `refused` (`code`, `message`) or `null`; `result` (`SpecTakeInResult.toJson`) or `null`; `documents` ({name: YAML} of the changed documents) and `prm` (YAML) or `null` |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/take_in/dart.log`](golden/take_in/dart.log) and
@@ -1652,13 +1664,14 @@ and documents. It is replayed by the Dart and TypeScript runtimes only, until
 seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 `partial_suites`.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Kind | Inputs | `expect` |
 | ---- | ------ | -------- |
 | `replay` | `items` (a release document as `{name, file, edits}`), `onto` (`{prm, documents}`), `request` (`version`, `line`, `select`), `releases` | `refused` (`source` `replay` or `folder`, `code`, `concerns`, `message`) or `null`; `result` (`SpecReplayResult.toJson`) or `null`; `prm` (YAML) or `null` |
 | `owe` | `release`, `items` (release documents), `date` | `refused` or `null`; `result` (`SpecOweReplayResult.toJson`) or `null`; `prm` (YAML) or `null` |
 | `states` | `release`, `product` (release documents) | `states` (`SpecOwedReplayState.toJson` each) |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/replay/dart.log`](golden/replay/dart.log) and
@@ -1695,11 +1708,12 @@ replayed by the Dart and TypeScript runtimes only, until
 seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 `partial_suites`.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `ours`, `partner` (each `{product, model, documents}`, the partner `null` when not given; `model` `release` or `partner`; documents `{name, file, edits}`), `partnerProduct`, `agreed` (`{<entry id>: {document, path}}`), `only` (or null) | the result (`SpecSyncResult.toJson`): per section its verdict, reason, differences (`path`, `old`, `new`), the places not comparable and the heading change ids of both copies |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/sync_check/dart.log`](golden/sync_check/dart.log) and
@@ -1733,11 +1747,12 @@ only, until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to
 the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 `partial_suites`.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `releases`: each `{name, edits}` (the corpus `PRM` edited: release part, change set, delivery record) | the result (`SpecConsolidation.toJson`): `product`, `major`, `releases`, `leftOut`, `features`, `requirements`, `stages`, `items`, `notDelivered`, `openDependencyChanges`, `findings` |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/consolidate/dart.log`](golden/consolidate/dart.log) and
@@ -1777,11 +1792,12 @@ It is replayed by the Dart and TypeScript runtimes only, until
 other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 `partial_suites`.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `documents`, `edits` (as the release tier applies them); `todos` (the snapshot: `ref`, `status`, `source`, `change_item`, `body`, `body_type`, `deleted`, `processes`, `members`); `options`: `unreadable`, `excused`, `gate`, `prmFile`, `otherReleases` [{documents, edits}], `integrationAt` {commit: {documents, edits}} | `findings` (`SpecDepCheckFinding.toJson`: `code`, `entry`, `item`, `todo`, `side`, `detail`, each present when it applies) |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/dep_check/dart.log`](golden/dep_check/dart.log) and
@@ -1826,11 +1842,12 @@ only, until `14_rcy4_alkt-dependency-double-check-other-seven-runtimes` ports
 it to the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it
 in `partial_suites`.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `documents`, `edits`; `todos` (the snapshot, `due` included); `options`: `ownerQuest`, `prmSource`, `interfaceBodies` (`DEP-<n>` → extract), `providerReleases` (`<product>@<version>` → status), `phaseDates` (`phase<n>` → date), `integrationAt` {commit: {documents, edits}}, `gate`, `applied` (the extension's record), `rawDepch` (the dependency changes stored as this text) | `refused` {code}, or `plan` (`SpecDepUpdatePlan.toJson`, format `dependency-update-plan/1.0`) and `depch` (the dependency changes' text after the write) |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/dep_update/dart.log`](golden/dep_update/dart.log) and
@@ -1878,11 +1895,12 @@ It is replayed by the Dart and TypeScript runtimes only, until
 seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 `partial_suites`.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `documents`, `edits` (the Blueprint); `releases` [{documents, edits}] (each a `PRM`); `todos` (the snapshot, with `title`, `description`, `product`, `group_kind`, `blocked_by`); `options`: `quest`, `product`, `blueprintSource` | `plan` (`SpecCandidatesSyncPlan.toJson`, format `candidates-sync-plan/1.0`) |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/candidates_sync/dart.log`](golden/candidates_sync/dart.log) and
@@ -1919,11 +1937,12 @@ documents' renditions and the merge reports. The demo model has no review team,
 so the guest question is reported and not written into the document, the same
 in both forms.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `state` (the fixture); `ops` (the annotation ops of `annotation_cases.json`, plus `setContent` and `setFormField` for a reviewer's plain edits); a team round: `team` and `copies` [{memberId, displayName, role, ops}] | `results` (the ops' results), or `report` (the merge report); `yaml` (the YAML form of the result); `rendition` (its Markdown rendition); `sameAsMarkdown` (the Markdown side gave the same) |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 The Dart reference writes the file (`UPDATE_CORPUS=1 dart test
 test/conformance_test.dart` in `tom_som_dart_runtime`); the Dart and
@@ -1955,11 +1974,12 @@ until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to the
 other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 `partial_suites`.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `release`, `previous` (version, kind, status, tag), `reachable`, `deliveryRecord`, `date`, `author`, `edits` to the two documents | the result (`SpecMajorBaseline.toJson`: `major`, `release`, `previous`, `tag`, `deliveryRecord`, `entry`, `documents`) and `written` (each written document's revision list), or `refused` |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/major_baseline/dart.log`](golden/major_baseline/dart.log) and
@@ -1993,12 +2013,13 @@ runtimes only, until `14_rcy3_alfj-round-end-section-history-diff-merge`
 ports it to the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh)
 lists it in `partial_suites`.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `kind: view`: `features`, `later`, `path` | the view (`SpecReleaseView.toJson`) and per document the items kept with their headlines |
 | `kind: trace`: `item` or `section`, `routes`, `extracts`, `backlinks`, `tests`, `runs` (each null when not given), `phase`, `changeItems` | the trace (`SpecTrace.toJson`) |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/release_views/dart.log`](golden/release_views/dart.log) and
@@ -2031,11 +2052,12 @@ only, until `14_rcy3_alfj-round-end-section-history-diff-merge` ports it to
 the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 `partial_suites`.
 
+<!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
 | Inputs | `expect` |
 | ------ | -------- |
 | `edits`: `formField` (`path`, `field`, `value`) or `clear` (`path`) applied to the document first | `criteria` (each `SpecCriterion.toJson`) |
-<!-- markdownlint-enable MD013 -->
+<!-- markdownlint-restore -->
 
 Both runners write one log —
 [`golden/defect_criteria/dart.log`](golden/defect_criteria/dart.log) and

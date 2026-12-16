@@ -831,7 +831,7 @@
 
 - YAML plain scalars by one rule (SOM §12.5): a non-text value is written plain
   exactly when the new public `isPlainYamlScalar` holds — no indicator first,
-  no `: `, ` #` or trailing `:`, no control character or edge space, no YAML
+  no `: `, ` #` or trailing `:`, no control character or edge space, no YAML <!-- markdownlint-disable-line MD038 -- the spaces in the code span are its content -->
   1.1 special, and a core-schema null/bool/number only in a canonical form
   (`true`/`false`, decimal ints up to 15 digits, canonical decimal fractions).
   The decision no longer re-parses with package:yaml, so all nine runtimes
@@ -1088,7 +1088,7 @@
   (SOM §9). Enum fields keep their forgiving read and `enumValueUnknown`.
   Pinned by `validation_cases.json` and `editor_cases.json`.
 - An empty document encodes as `document:` with its root key and an empty
-  mapping (`  SBP D00SolutionBlueprint: {}`) instead of `document: {}`, so the
+  mapping (`  SBP D00SolutionBlueprint: {}`) instead of `document: {}`, so the <!-- markdownlint-disable-line MD038 -- the spaces in the code span are its content -->
   file still records which document root it is (SOM §12.3 rule 4). Decode still
   accepts `document: {}`. Pinned by a new `yaml_review_cases.json` case.
 - A list item is known by its own section id in `SpecQueryEngine`: the
