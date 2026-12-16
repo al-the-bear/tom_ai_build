@@ -298,8 +298,7 @@ void main() {
       [for (final x in refs['../../quest/notes.md'] as List) x['kind']],
       ['link', 'link', 'mention', 'mention', 'mention'],
     );
-    // A link out of the moved folders is reported: the moved file stays as
-    // it was.
+    // A link out of the moved folders is reported and relinked.
     expect(j['outwardLinks'], [
       {
         'file': 'releases/1.0.0/phase1_project_idea/project_idea.shop.md',
@@ -307,6 +306,135 @@ void main() {
         'target': '../README.md',
       },
     ]);
+    expect(j['relinked'], [
+      {
+        'file': 'releases/1.0.0/phase1_project_idea/project_idea.shop.md',
+        'line': 5,
+        'from': '../README.md',
+        'to': '../../../README.md',
+      },
+    ]);
+  });
+
+  group('links out of the moved folders', () {
+    const moved =
+        'shop/tom_specs/releases/1.0.0/phase1_project_idea/'
+        'project_idea.shop.md';
+    const original = 'shop/tom_specs/phase1_project_idea/project_idea.shop.md';
+
+    test('the dry run lists the relinked links and writes nothing', () async {
+      final (code, out, err) = await run(['--dry-run', '--json']);
+      expect(code, 0, reason: '$out$err');
+      final j = jsonDecode(out) as Map<String, dynamic>;
+      expect(
+        [for (final l in j['relinked'] as List) l['to']],
+        ['../../../README.md'],
+      );
+      expect(git(['status', '--porcelain']), isEmpty);
+    });
+
+    test('the second step is left in the working tree, the first staged as '
+        'pure renames', () async {
+      final (code, out, err) = await run([]);
+      expect(code, 0, reason: '$out$err');
+      expect(
+        out,
+        contains(
+          'RELINK   releases/1.0.0/phase1_project_idea/project_idea.shop.md:5 '
+          '../README.md -> ../../../README.md',
+        ),
+      );
+      // The index holds the moved file as it was.
+      expect(
+        git([
+          'diff',
+          '--cached',
+          '-M100%',
+          '--name-status',
+          '--',
+          original,
+          moved,
+        ]),
+        startsWith('R100\t$original\t$moved'),
+      );
+      // The working tree holds it relinked, and nothing else unstaged.
+      expect(git(['diff', '--name-only']).trim(), moved);
+      expect(
+        read(moved),
+        contains('described in [the README](../../../README.md).'),
+      );
+      expect(
+        read(moved),
+        contains('[shop.sbp.tomspecs.md](../documents/shop.sbp.tomspecs.md)'),
+      );
+      expect(git(['log', '--oneline']).trim().split('\n'), hasLength(1));
+      // The two commits the caller makes.
+      git(['commit', '-q', '-m', 'move']);
+      git(['commit', '-q', '-m', 'relink', '--', moved]);
+      expect(git(['status', '--porcelain']), isEmpty);
+    });
+
+    test(
+      '--commit makes the two commits: pure renames, then the links',
+      () async {
+        final (code, out, err) = await run(['--commit', '--json']);
+        expect(code, 0, reason: '$out$err');
+        final j = jsonDecode(out) as Map<String, dynamic>;
+        expect(j['passed'], isTrue, reason: '${j['failures']}');
+        expect(
+          [for (final c in j['commits'] as List) c['message']],
+          [
+            'spec-root-migrate: move shop/tom_specs into releases/1.0.0',
+            'spec-root-migrate: relink the links out of the moved folders',
+          ],
+        );
+        expect(git(['status', '--porcelain']), isEmpty);
+        expect(git(['log', '--oneline']).trim().split('\n'), hasLength(3));
+        // The first commit: every moved file a pure rename.
+        final first = const LineSplitter().convert(
+          git(['show', '--format=', '-M100%', '--name-status', 'HEAD~1']),
+        );
+        expect(first.where((l) => l.startsWith('R100\t')), hasLength(14));
+        expect(
+          first.where((l) => !l.startsWith('R100\t')),
+          unorderedEquals([
+            'M\tquest/notes.md',
+            'M\tquest/todos.yaml',
+            'M\tshop/tom_specs/README.md',
+            'A\tshop/tom_specs/releases/1.0.0/shop.prm.tomspecs.md',
+            'A\tshop/tom_specs/releases/1.0.0/shop.prm.tomspecs.yaml',
+          ]),
+        );
+        // The second: the relinked file alone.
+        expect(
+          git(['show', '--format=', '--name-status', 'HEAD']).trim(),
+          'M\t$moved',
+        );
+        expect(read(moved), contains('](../../../README.md)'));
+      },
+    );
+
+    test('--commit with --dry-run commits nothing', () async {
+      final (code, out, err) = await run(['--commit', '--dry-run', '--json']);
+      expect(code, 0, reason: '$out$err');
+      expect((jsonDecode(out) as Map<String, dynamic>)['commits'], isEmpty);
+      expect(git(['log', '--oneline']).trim().split('\n'), hasLength(1));
+    });
+
+    test(
+      'a failed after-check writes no second step and commits nothing',
+      () async {
+        final (code, _, _) = await run(
+          ['--commit'],
+          onMoved: (release) => File(
+            p.join(release, 'gates', 'G1.checklist.yaml'),
+          ).writeAsStringSync('changed\n', mode: FileMode.append),
+        );
+        expect(code, 1);
+        expect(git(['log', '--oneline']).trim().split('\n'), hasLength(1));
+        expect(read(moved), contains('](../README.md)'));
+      },
+    );
   });
 
   test('a README with the layout markers has its table replaced', () async {

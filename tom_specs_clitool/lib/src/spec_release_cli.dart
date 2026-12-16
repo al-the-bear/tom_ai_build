@@ -9224,8 +9224,8 @@ const String kSpecRootLayoutEnd = '<!-- /spec-root-migrate:layout -->';
 typedef SpecRootMigrateHook = void Function(String releaseFolder);
 
 /// `:spec-root-migrate` `--spec-root <folder> --version <version>`
-/// `--product <id> [--refs <folder>…] [--providers <file>] [--dry-run]`
-/// `[--json]`.
+/// `--product <id> [--refs <folder>…] [--providers <file>] [--commit]`
+/// `[--dry-run] [--json]`.
 ArgParser specRootMigrateParser() => ArgParser()
   ..addOption(
     'spec-root',
@@ -9264,10 +9264,20 @@ ArgParser specRootMigrateParser() => ArgParser()
     valueHelp: 'file',
   )
   ..addFlag(
+    'commit',
+    help:
+        'Commit the two steps: the moves, the release document and the '
+        'rewritten references first, then the links out of the moved '
+        'folders. Without it the first step is staged and the second left '
+        'in the working tree.',
+    negatable: false,
+  )
+  ..addFlag(
     'dry-run',
     help:
-        'Run the before-checks and list the moves, the release document and '
-        'the rewritten references; move and write nothing.',
+        'Run the before-checks and list the moves, the release document, '
+        'the rewritten references and the relinked links; move and write '
+        'nothing.',
     negatable: false,
   )
   ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
@@ -9280,7 +9290,7 @@ ArgParser specRootMigrateParser() => ArgParser()
 
 const _rootMigrateUsage =
     'spec-root-migrate --spec-root <folder> --version <version> '
-    '--product <id> [--refs <folder>…] [--providers <file>]';
+    '--product <id> [--refs <folder>…] [--providers <file>] [--commit]';
 
 /// The folders of a spec root in today's layout that move, in this order:
 /// `documents/`, every phase folder, `gates/`, `quality/` and `checks/`.
@@ -9324,7 +9334,9 @@ Future<int> runSpecRootMigrate(
           "Move a spec root in today's layout into releases/<version>/ (git "
           'mv, history follows), write its release document (PRM), rewrite '
           'the references to the moved paths, and check that nothing but '
-          'the paths changed. Stages; commits nothing.',
+          'the paths changed; then, as a second step, relink the moved '
+          "files' links out of the moved folders. Stages the first step and "
+          'leaves the second in the working tree; --commit commits both.',
         )
         ..writeln()
         ..writeln(parser.usage);
@@ -9360,6 +9372,7 @@ Future<int> _rootMigrate(
   final version = _required(r, 'version');
   final product = _required(r, 'product');
   final dryRun = r.flag('dry-run');
+  final commit = r.flag('commit') && !dryRun;
   if (!Directory(rootArg).existsSync()) {
     throw _UsageError('no such folder: $rootArg');
   }
@@ -9543,20 +9556,44 @@ Future<int> _rootMigrate(
     entries,
   );
 
-  // Links out of the moved folders: the moved files stay byte for byte, so
-  // these no longer resolve after the move and are fixed in a change of
-  // their own.
+  // Links out of the moved folders: the moved files stay byte for byte in
+  // the first step, so these no longer resolve after the move. The second
+  // step writes them relative to the moved file, to the same target.
   final outward = <Map<String, Object?>>[];
+  final relinked = <Map<String, Object?>>[];
+  final relinkedText = <String, String>{};
+  final relinkedTargets = <String, Set<String>>{};
   for (final f in fileMoves) {
     if (!f.from.endsWith('.md')) continue;
-    for (final l in readMdLinks(File(p.join(root, f.from)))) {
-      if (underOld(p.normalize(l.resolved))) continue;
+    final old = File(p.join(root, f.from));
+    final targets = <String>{};
+    for (final l in readMdLinks(old)) {
+      final resolved = p.normalize(l.resolved);
+      if (underOld(resolved)) continue;
       outward.add({'file': f.to, 'line': l.line, 'target': l.target});
+      targets.add(resolved);
     }
+    if (targets.isEmpty) continue;
+    final changes = <MdRelinked>[];
+    final text = relinkMarkdown(
+      old,
+      old.readAsStringSync(),
+      [for (final t in targets) MdRelinkMapping.move(t, t)],
+      changes: changes,
+      movedTo: File(p.join(root, f.to)),
+    ).$1;
+    if (changes.isEmpty) continue;
+    relinkedText[p.join(root, f.to)] = text;
+    relinkedTargets[p.join(root, f.to)] = targets;
+    relinked.addAll([
+      for (final c in changes)
+        {'file': f.to, 'line': c.line, 'from': c.from, 'to': c.to},
+    ]);
   }
 
   // ---- Moving --------------------------------------------------------------
   final failures = <String>[];
+  final commits = <Map<String, String>>[];
   Map<String, Object?>? after;
   if (!dryRun) {
     Directory(releaseDir).createSync(recursive: true);
@@ -9600,6 +9637,55 @@ Future<int> _rootMigrate(
         }
       }
     }
+
+    // ---- First commit ------------------------------------------------------
+    if (failures.isEmpty && commit) {
+      final paths = [
+        for (final m in fileMoves) ...[
+          p.join(root, m.from),
+          p.join(root, m.to),
+        ],
+        for (final rel in prmFiles.keys) p.join(releaseDir, rel),
+        ...rewritten.keys,
+      ];
+      failures.addAll(
+        _commitByRepository(
+          paths,
+          'spec-root-migrate: move ${p.basename(p.dirname(root))}/'
+          '${p.basename(root)} into $relRelease',
+          commits,
+        ),
+      );
+    }
+
+    // ---- The second step: links out of the moved folders -----------------
+    if (failures.isEmpty) {
+      for (final MapEntry(key: path, value: text) in relinkedText.entries) {
+        File(path).writeAsStringSync(text, flush: true);
+      }
+      for (final MapEntry(key: path, value: targets)
+          in relinkedTargets.entries) {
+        final now = {
+          for (final l in readMdLinks(File(path))) p.normalize(l.resolved),
+        };
+        for (final t in targets.difference(now)) {
+          failures.add(
+            '${p.relative(path, from: repo)}: a link to '
+            '${p.relative(t, from: repo)} was not relinked',
+          );
+        }
+      }
+      if (failures.isEmpty && commit && relinkedText.isNotEmpty) {
+        failures.addAll(
+          _commitByRepository(
+            relinkedText.keys.toList(),
+            'spec-root-migrate: relink the links out of the moved folders',
+            commits,
+            add: true,
+          ),
+        );
+      }
+    }
   }
 
   String rel(String path) => p.relative(path, from: root);
@@ -9634,6 +9720,8 @@ Future<int> _rootMigrate(
         },
         'readme': 'README.md',
         'outwardLinks': outward,
+        'relinked': relinked,
+        'commits': commits,
         'before': before['normalised'],
         'after': after?['normalised'],
         'passed': failures.isEmpty,
@@ -9661,11 +9749,14 @@ Future<int> _rootMigrate(
       }
     }
     o.writeln('README   README.md: layout table between its markers');
-    for (final l in outward) {
+    for (final l in relinked) {
       o.writeln(
-        'OUTWARD  ${l['file']}:${l['line']} ${l['target']} (a link out of the '
-        'moved folders; it no longer resolves after the move)',
+        'RELINK   ${l['file']}:${l['line']} ${l['from']} -> ${l['to']} (a '
+        'link out of the moved folders; the second step)',
       );
+    }
+    for (final c in commits) {
+      o.writeln('COMMIT   ${c['repository']} ${c['commit']} ${c['message']}');
     }
     if (migration.changedSources.isNotEmpty) {
       o.writeln(
@@ -9682,12 +9773,63 @@ Future<int> _rootMigrate(
       'reference(s) in ${references.length} file(s); '
       '${dryRun
           ? 'dry run, nothing moved'
+          : failures.isEmpty && commit
+          ? 'committed in $repo, after-checks passed'
           : failures.isEmpty
-          ? 'staged in $repo, after-checks passed; commit it'
-          : 'staged in $repo, an after-check FAILED; inspect or undo the staged moves'}',
+          ? 'staged in $repo, after-checks passed; commit the staged moves, '
+                'then the ${relinkedText.length} relinked file(s) in a '
+                'second commit'
+          : 'an after-check FAILED in $repo; inspect or undo the staged moves'}',
     );
   }
   return failures.isEmpty ? 0 : 1;
+}
+
+/// Commits [paths] with `git commit --only` in each repository holding
+/// them (after `git add` with [add]), one commit each, recorded in
+/// [commits]; the failures, if any.
+List<String> _commitByRepository(
+  List<String> paths,
+  String message,
+  List<Map<String, String>> commits, {
+  bool add = false,
+}) {
+  final byRepo = <String, List<String>>{};
+  for (final path in paths) {
+    var dir = p.dirname(path);
+    while (!Directory(dir).existsSync()) {
+      dir = p.dirname(dir);
+    }
+    final top = _gitAt(dir, ['rev-parse', '--show-toplevel']);
+    if (top.exitCode != 0) continue;
+    byRepo
+        .putIfAbsent((top.stdout as String).trim(), () => [])
+        .add(p.relative(path, from: (top.stdout as String).trim()));
+  }
+  final failures = <String>[];
+  for (final MapEntry(key: repo, value: rels) in byRepo.entries) {
+    if (add) _gitAt(repo, ['add', '--', ...rels]);
+    final c = _gitAt(repo, [
+      'commit',
+      '-q',
+      '--only',
+      '-m',
+      message,
+      '--',
+      ...rels,
+    ]);
+    if (c.exitCode != 0) {
+      failures.add('git commit in $repo: ${(c.stderr as String).trim()}');
+      continue;
+    }
+    final head = _gitAt(repo, ['rev-parse', '--short', 'HEAD']);
+    commits.add({
+      'repository': repo,
+      'commit': (head.stdout as String).trim(),
+      'message': message,
+    });
+  }
+  return failures;
 }
 
 /// The files whose references [_rootMigrate] rewrites, sorted: the spec

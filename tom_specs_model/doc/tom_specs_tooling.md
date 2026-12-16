@@ -339,7 +339,7 @@ release document (`tom_specs_release_cycles.md`); the files of §8 lie in that
 folder from then on, and the README stays at the spec root. The move is made
 once, by a tool rather than by hand: `tomspecs :spec-root-migrate --spec-root
 <folder> --version 1.0.0 --product <id> [--refs <folder>…] [--providers
-<file>]` (the version is the initial development's, `<major>.0.0`; the
+<file>] [--commit]` (the version is the initial development's, `<major>.0.0`; the
 command assumes none).
 
 - The folders move with `git mv`, so their history follows, and stay byte for
@@ -352,11 +352,17 @@ command assumes none).
   records a commit and is left alone.
 - The command checks that the documents give the same findings before and
   after, that every moved file is a pure rename, and that no reference to an
-  old path is left; it lists the links of moved files that leave the moved
-  folders, which no longer resolve.
-- It stages and commits nothing: whoever runs it commits each repository
-  once. A repository whose working tree is
-  not clean is refused, so the commit holds the migration alone.
+  old path is left.
+- The links of moved Markdown files that leave the moved folders no longer
+  resolve once the files move. Once the checks pass, a second step writes
+  them relative to the moved file, to the same target, in a change of its
+  own, so the migration's history stays pure renames.
+- It makes two commits: the migration, then the relinked links. With
+  `--commit` the command makes them, by path in each repository it changed;
+  without it the first step is staged and the second left in the working
+  tree, for whoever runs it to commit in that order. A repository whose
+  working tree is not clean is refused, so the first commit holds the
+  migration alone.
 
 ## 5. The processes the tools run
 

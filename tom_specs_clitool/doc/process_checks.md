@@ -41,7 +41,7 @@ package folder does the same.
 | `:spec-derivation-check` | `(--release <folder> \| --files <file>…) --backlinks <file> [--tests-map <file>] [--out <file.md>] [--result <file>] [--json]` | Every criterion and example has a mapped test, every mapped id exists, every category F item's clarification its regression test; see [The defect tools](#the-defect-tools). |
 | `:spec-red-green` | `--release <folder> --item <id> --repo <dir> --base-ref <tag> [--release-ref <ref>] [--worktrees <dir>] [--package <path>] [--repeat <n>] [--runner testkit\|command] [--test-command <template>] [--tests <id>…] [--backlinks <file>] [--tests-map <file>] [--dry-run] [--json]` | A defect item's regression tests on the base and on the release, the evidence recorded; see [The defect tools](#the-defect-tools). |
 | `:spec-suite-check` | `(--release <folder> \| --files <file>…) --backlinks <file> --suite <baseline>… [--result <file>] [--json]` | Every test mapped to a clarification is in the suite and passes; see [The defect tools](#the-defect-tools). |
-| `:spec-root-migrate` | `--spec-root <folder> --version <version> --product <id> [--refs <folder>…] [--providers <file>] [--dry-run] [--json]` | Moves a spec root in today's layout into `releases/<version>/` with its release document, the references rewritten; see [Moving a spec root into the release layout](#moving-a-spec-root-into-the-release-layout). |
+| `:spec-root-migrate` | `--spec-root <folder> --version <version> --product <id> [--refs <folder>…] [--providers <file>] [--commit] [--dry-run] [--json]` | Moves a spec root in today's layout into `releases/<version>/` with its release document, the references rewritten, then relinks the links out of the moved folders as a second step; see [Moving a spec root into the release layout](#moving-a-spec-root-into-the-release-layout). |
 | `:spec-release-view` | `--release <folder> [--later marked\|omitted] [--path <doc path>] [--out <file.md>] [--json]` | The release's documents filtered by the features it delivers; see [Release views, notes and traces](#release-views-notes-and-traces). |
 | `:spec-release-notes` | `--release <folder> [--base <folder>] [--out <file.md>] [--json]` | The release's change set, delivery and diff summary (DocSpecs `release-notes/1.0`); see [Release views, notes and traces](#release-views-notes-and-traces). |
 | `:spec-trace` | `--release <folder> (--item <id> \| --section <path>) [--extracts <dir>] [--backlinks <file>] [--tests-map <file>] [--evidence <dir>] [--phase <n>] [--out <file.md>] [--json]` | From a change item to its sections, areas, code and tests, with the trace strip; see [Release views, notes and traces](#release-views-notes-and-traces). |
@@ -735,11 +735,17 @@ dart run tom_specs_clitool:tomspecs :spec-root-migrate \
   file is a pure rename (`git diff --cached -M100%`); no reference to an old
   path is left. A failed check exits `1` and leaves the moves staged for you
   to inspect or undo by path.
-- **Reports** the links of moved Markdown files that leave the moved folders
-  (to the README, another repository, `_ai`): the moved files stay byte for
-  byte, so these no longer resolve, and are fixed in a change of their own.
-- **Commits nothing:** every repository it staged in is committed by the
-  caller, once.
+- **Relinks**, as a second step once the checks pass, the links of moved
+  Markdown files that leave the moved folders (to the README, another
+  repository, `_ai`): the moves stay pure renames, so these links are written
+  relative to the moved file, to the same target, in a change of their own.
+  `--dry-run` lists them (`relinked`) and writes nothing.
+- **Commits** with `--commit`: the moves, the release document and the
+  rewritten references first (every moved file a pure rename), then the
+  relinked files, each by path in each repository it changed. Without it the
+  first step is staged and the second left in the working tree: commit the
+  staged changes, then the relinked files. A failed check writes no second
+  step and commits nothing.
 
 ## The defect tools
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.37.0
+
+- `:spec-root-migrate` relinks the links out of the moved folders as a second
+  step: once the after-checks pass, the moved Markdown files' links that leave
+  the moved folders are written relative to the moved file, to the same target
+  (`relinked`). The first step stays staged as pure renames and the second is
+  left in the working tree; `--commit` makes the two commits itself, by path in
+  each repository (`commits`). `relinkMarkdown` takes `movedTo`.
+- The C, C++, Go, Java, Python and Rust meta emitters write a form field's
+  deprecated reason into the generated facades.
+- The embedded SDK summary is rebuilt for analyzer 14.8; `tom_analyzer_shared`
+  is taken at `^0.16.0`.
+
 ## 0.36.0
 
 - Requires `tom_specs_model` and `tom_som_dart_v0` `^1.24.0`: the protocol

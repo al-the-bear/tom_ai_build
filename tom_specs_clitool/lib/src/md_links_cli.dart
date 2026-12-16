@@ -239,12 +239,18 @@ typedef MdRelinked = ({int line, String from, String to});
 /// A target is matched decoded (`%20` read as a space); a rewritten target
 /// keeps the original's spelling of spaces and its trailing `/`. Each
 /// rewrite is added to [changes] when given.
+///
+/// Links are resolved from [file]'s folder. With [movedTo] they are written
+/// relative to that file's folder instead: [text] is what [file] holds, and
+/// the text returned is for [movedTo], the place it moves to.
 (String, int) relinkMarkdown(
   File file,
   String text,
   List<MdRelinkMapping> mappings, {
   List<MdRelinked>? changes,
+  File? movedTo,
 }) {
+  final writtenFrom = p.normalize((movedTo ?? file).parent.absolute.path);
   var count = 0;
   var inFence = false;
   final lines = text.split('\n');
@@ -272,10 +278,7 @@ typedef MdRelinked = ({int line, String from, String to});
       );
       for (final map in mappings) {
         if (!map.matches(link)) continue;
-        final rel = p.relative(
-          map.to,
-          from: p.normalize(file.parent.absolute.path),
-        );
+        final rel = p.relative(map.to, from: writtenFrom);
         if (rel == p.normalize(decoded)) return m.group(0)!;
         var written = p.posix.joinAll(p.split(rel));
         if (target.contains('%')) written = written.replaceAll(' ', '%20');
