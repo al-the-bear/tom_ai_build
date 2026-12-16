@@ -126,10 +126,6 @@ unpublished_drift:
     and a Blueprint text that says more (tom_som_dart_runtime 1.32.0);
     som_toolchains.md states the conformance driver's formatting checks.
     Published with the model's next release.
-  tom_som_dart_runtime: >-
-    Since 1.32.0: CHANGELOG.md only — two older entries turn markdownlint's
-    MD038 off for their line in an HTML comment, which renders nothing.
-    Published with the runtime's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
