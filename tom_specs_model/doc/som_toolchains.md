@@ -344,6 +344,34 @@ belongs to.
 Both drivers add `~/.cargo/bin` to `PATH` when needed, because rustup wires
 cargo into the interactive profile only.
 
+### Formatting checks
+
+After a suite passes, `run_all_suites.sh` checks that the package's code is in
+its formatter's style, so an agent can format its own edit without rewriting
+the rest of the package. Code that is not fails the step and names the files,
+and running the formatter on them is the repair.
+
+| Package | Check | Scope |
+| --- | --- | --- |
+| `tom_som_rust_runtime` | `cargo fmt --check` | the whole crate |
+| `tom_som_rust_v0` | `rustfmt --check --edition 2021` | `examples/` and `tests/`; the generated `src/lib.rs` and `src/meta.rs` are excluded |
+| `tom_som_go_runtime` | `gofmt -l` | the whole module |
+| `tom_som_go_v0` | `gofmt -l` | every file but the generated `tom_som_go_v0.go` and `tom_som_go_v0_meta.go` |
+| `tom_som_c_runtime` | `clang-format --dry-run -Werror` | `src/`, `include/`, `tests/`, against the runtime's `.clang-format` (LLVM, include order as written) |
+| `tom_som_cpp_runtime` | `clang-format --dry-run -Werror` | the same, with the pointer bound to the type (`const char*`) |
+
+The generated facades are left out of the checks because the emitters do not
+write formatter-clean code: the Rust emitter writes long lines rustfmt would
+wrap, and Go doc comments copied from the model carry list indentation gofmt
+would change. A check that the next generation fails would not be kept, so the
+facade code is held to its emitter instead. The C and C++ facades are not
+checked for the same reason.
+
+A host without the formatter still runs the suite; the row then says `format
+not checked`. `clang-format` is the one formatter that does not come with its
+language's toolchain: `brew install clang-format` on macOS, `apt install
+clang-format` on Linux.
+
 ## Documentation generation
 
 `tom_specs_documentation_standard.md` §5 puts a **generated API reference** in

@@ -82,6 +82,13 @@ if ! command -v go > /dev/null 2>&1; then
   done
 fi
 
+# clang-format, which the C/C++ format check needs, is a Homebrew formula on
+# macOS and so has the same quirk.
+if ! command -v clang-format > /dev/null 2>&1 && [ -x /opt/homebrew/bin/clang-format ]; then
+  PATH="$PATH:/opt/homebrew/bin"
+  export PATH
+fi
+
 # Flutter is usually an SDK checkout that bundles the `dart` on PATH, and — like
 # cargo — it is often wired into the interactive profile only. So when
 # `flutter` does not resolve: FLUTTER_ROOT when set, else the SDK the resolved
@@ -146,6 +153,46 @@ passed=0
 failed=0
 skipped=0
 declare -a RESULTS=()
+
+# format_check NAME DIR — after a suite passes, whether the package's code is in
+# its formatter's style, so an agent can format its own edit without rewriting
+# the rest. Prints the unformatted files and returns 1 when it is not; prints
+# nothing and returns 2 when the formatter is absent (the row says so); returns
+# 0 when clean or when the package has no format check. What is checked:
+#
+#   * rust_runtime: `cargo fmt --check` over the whole crate.
+#   * rust_v0, go_v0: the HAND-WRITTEN files only (examples, tests). The
+#     generated facade (`src/lib.rs`, `src/meta.rs`; `tom_som_go_v0.go`,
+#     `tom_som_go_v0_meta.go`) is excluded: the Rust emitter writes long lines
+#     rustfmt would wrap, and Go doc comments copied from the model carry list
+#     indentation gofmt would change, and a check the next generation fails
+#     would be one nobody keeps.
+#   * go_runtime: `gofmt -l` over the module.
+#   * c_runtime, cpp_runtime: `clang-format --dry-run -Werror` against each
+#     runtime's own `.clang-format`. The generated C/C++ facades are not checked.
+format_check() {
+  local name="$1" dir="$2" out
+  case "$name" in
+    rust_runtime)
+      command -v cargo > /dev/null 2>&1 || return 2
+      out="$(cd "$dir" && cargo fmt --check -- -l 2>&1)" || { echo "$out"; return 1; } ;;
+    rust_v0)
+      command -v rustfmt > /dev/null 2>&1 || return 2
+      out="$(cd "$dir" && rustfmt --check -l --edition 2021 examples/*.rs tests/*.rs 2>&1)" \
+        || { echo "$out"; return 1; } ;;
+    go_runtime | go_v0)
+      command -v gofmt > /dev/null 2>&1 || return 2
+      out="$(cd "$dir" && gofmt -l . | grep -v -x -e tom_som_go_v0.go -e tom_som_go_v0_meta.go)"
+      [ -z "$out" ] || { echo "$out"; return 1; } ;;
+    c_runtime | cpp_runtime)
+      command -v clang-format > /dev/null 2>&1 || return 2
+      out="$(cd "$dir" && find src include tests \( -name '*.c' -o -name '*.h' \
+        -o -name '*.cpp' -o -name '*.hpp' \) -print0 \
+        | xargs -0 clang-format --dry-run -Werror 2>&1 | grep -o '^[^:]*' | sort -u)"
+      [ -z "$out" ] || { echo "$out"; return 1; } ;;
+  esac
+  return 0
+}
 
 # With no names given every step runs; otherwise exactly the named ones.
 is_selected() {
@@ -264,11 +311,17 @@ for entry in "${SUITES[@]}"; do
 
   log="$LOG_DIR/$name.log"
   echo "== $name =="
-  if "$script" > "$log" 2>&1; then
-    record_pass "$name"
-  else
+  if ! "$script" > "$log" 2>&1; then
     record_fail "$name" "$log"
+    continue
   fi
+  fmt_log="$LOG_DIR/$name.format.log"
+  format_check "$name" "$ROOT/tom_som_$name" > "$fmt_log" 2>&1
+  case $? in
+    0) record_pass "$name" ;;
+    2) record_pass "$name" "format not checked: formatter not on PATH" ;;
+    *) record_fail "$name" "$fmt_log" "not formatted: run the formatter on the files listed" ;;
+  esac
 done
 
 # The spec-authoring app's Flutter suite. It is not a SOM package, and it rides

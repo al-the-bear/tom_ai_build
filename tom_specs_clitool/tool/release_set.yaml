@@ -123,7 +123,8 @@ unpublished_drift:
     Since 1.24.0: documentation only — tom_specs_model_rules.md §9.7 states
     the document set's rules for content only the Blueprint holds and the
     whitespace- and notation-only differences (tom_som_dart_runtime 1.31.0),
-    and a Blueprint text that says more (tom_som_dart_runtime 1.32.0).
+    and a Blueprint text that says more (tom_som_dart_runtime 1.32.0);
+    som_toolchains.md states the conformance driver's formatting checks.
     Published with the model's next release.
   tom_som_dart_runtime: >-
     Since 1.32.0: CHANGELOG.md only — two older entries turn markdownlint's
