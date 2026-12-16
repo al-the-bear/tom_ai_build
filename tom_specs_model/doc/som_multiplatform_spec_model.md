@@ -2095,9 +2095,10 @@ in:
   (`| accepted`), until the annotations are removed.
 - **Removing every annotation** (`removeAllAnnotations`,
   `tomAi_specRemoveAllAnnotations`) accepts every mark and removes every
-  comment, question and conflict block as well. The tom_specs process does
-  it in the result step of every step plan, so it happens more often than at
-  a gate.
+  comment, question and conflict block as well; in a release in work it keeps
+  the release change marks, which the round's end removes (§11.9.3). The
+  tom_specs process does it in the result step of every step plan, so it
+  happens more often than at a gate.
 - **A document that passes gate 3** (G3.1 and G3.2,
   `tom_specs_project_flow.md` PF-GAT-G3-1, PF-GAT-G3-2) holds none: a final
   specification has no review annotations.
@@ -2532,6 +2533,21 @@ marked, and every mark names the change items it serves
   after the round's change report: the change is kept and the marker goes.
 - **A reviewer's proposal** on a passage a release change mark holds stays a
   separate mark, without a token; deciding it leaves the release change mark.
+- **Accepting a proposal in a release in work** changes the release's text, so
+  it is written as a release change mark naming the change items.
+  `SpecReviewAnnotations` with a change writer (`SpecChangeWriter`, the
+  context's change items) does this in `decideMarks`, `acceptAllMarks` and
+  `removeAllAnnotations`:
+  - the proposal is rejected;
+  - its value is written through the writer as it reads with the proposal
+    accepted, every other proposal rejected and the release's own marks
+    accepted;
+  - the writer marks it against the round original, keeps the other
+    proposals and adds the items to the heading change ids.
+
+  A rejection, and a comment or highlight removed, are applied as without a
+  writer. `removeAllAnnotations` with a writer keeps the release change marks
+  and refuses a conflict block, whose decided text is a change of its own.
 - **Embedded values.** Release change marks may stand inside the text fields
   of an embedded YAML value (§11.3 rule 7), never in its keys or non-text
   values.
@@ -2748,7 +2764,12 @@ of §11.9.3 *Release change marks* and §11.2 `changes`:
    at the round's end keeps its change.
 4. **A proposal inside.** A reviewer's mark on a passage a release change mark
    holds is listed and decided on its own; the release change mark stays.
-5. **Embedded text.** A release change mark inside a text field of an
+5. **Deciding in a release in work.** With a change writer, an accepted
+   proposal becomes a release change mark naming the context's items and the
+   section's heading change ids gain them; a rejected one is removed plainly;
+   accept all writes every proposal so; remove all keeps the release change
+   marks.
+6. **Embedded text.** A release change mark inside a text field of an
    embedded YAML value is listed and round-trips; one in a key or a non-text
    value is a finding.
 

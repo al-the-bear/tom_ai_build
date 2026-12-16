@@ -22,6 +22,12 @@
   with resolution `agent`, and `backfill` never overwrites it. Numbers,
   booleans and enums are not text; a value the Blueprint holds (heldHere) is
   the agent's already.
+- In a release in work, accepting a reviewer's proposal writes it as a
+  release change mark (SOM §11.9.3): `SpecReviewAnnotations` with a
+  `changeWriter` does so in `decideMarks`, `acceptAllMarks` and
+  `removeAllAnnotations`, and `removeAllAnnotations` keeps the release change
+  marks and refuses a conflict block. As tom_som_dart_runtime 1.33.0; the
+  conformance tier `release_mark_cases.json` holds the cases.
 
 ## 1.23.3
 

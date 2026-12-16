@@ -338,7 +338,16 @@ export function runReleaseMarkCase(c: Case, ctx: ChangeMarksContext): Outcome {
     case 'decide': {
       const d = doc();
       const before = changeMarksStores(d);
-      const api = new SpecReviewAnnotations(d);
+      const context = _get(c, 'context');
+      const api = new SpecReviewAnnotations(d, {
+        changeWriter:
+          context === undefined || context === null
+            ? null
+            : new SpecChangeWriter(d, _context(context), {
+                model: ctx.model,
+                schemas: ctx.schemas,
+              }),
+      });
       let outcome: Outcome;
       try {
         let report: SpecMarkReport;

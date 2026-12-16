@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.33.0
+
+- In a release in work, accepting a reviewer's proposal writes it as a
+  release change mark (SOM §11.9.3): `SpecReviewAnnotations` with a
+  `changeWriter` rejects the proposal and writes its value through the writer
+  as it reads with the proposal accepted, so the writer marks it against the
+  round original, keeps the other proposals and adds the change items to the
+  heading change ids. This holds for `decideMarks`, `acceptAllMarks` and
+  `removeAllAnnotations`; a rejection, and a comment or highlight removed, are
+  applied as before. `removeAllAnnotations` with a writer keeps the release
+  change marks and refuses a conflict block. Without a writer nothing
+  changes. The conformance tier `release_mark_cases.json` gains the cases.
+
 ## 1.32.1
 
 - `markChangeText` marks a change from or to a value of white space alone:

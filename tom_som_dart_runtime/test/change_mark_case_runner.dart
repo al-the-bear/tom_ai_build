@@ -45,7 +45,7 @@
 // | list | document, edits | marks, annotations, counts |
 // | roundTrip | document, edits | yaml, markdown, again |
 // | validate | document, edits | errors [{path, code, message}] |
-// | decide | document, edits, op (acceptAll, rejectAll, removeAll, decideMarks + decisions, applyMark + path/field/index/accept) | report or error, diff |
+// | decide | document, edits, context? (a release in work: the annotations write through a SpecChangeWriter), op (acceptAll, rejectAll, removeAll, decideMarks + decisions, applyMark + path/field/index/accept) | report or error, diff |
 // | propose | document, edits, path, field, text, author, at | text or error, marks |
 //
 // `change_write_cases.json` case kinds:
@@ -453,7 +453,18 @@ Map<String, Object?> runReleaseMarkCase(
     case 'decide':
       final d = doc();
       final before = changeMarksStores(d);
-      final api = SpecReviewAnnotations(d);
+      final context = c['context'] as Map?;
+      final api = SpecReviewAnnotations(
+        d,
+        changeWriter: context == null
+            ? null
+            : SpecChangeWriter(
+                d,
+                _context(context),
+                model: ctx.model,
+                schemas: ctx.schemas,
+              ),
+      );
       Map<String, Object?> outcome;
       try {
         final report = switch (c['op']) {
@@ -1098,6 +1109,67 @@ List<Map<String, Object?>> releaseMarkCaseInputs() {
       {
         'document': changeMarksSbpFile,
         'edits': [_scopeEdit],
+        'op': 'removeAll',
+      },
+    ),
+    // Deciding in a release in work: the annotations write through a change
+    // writer, so an accepted proposal becomes a release change mark.
+    _c(
+      'in a release in work an accepted proposal becomes a release change mark',
+      'decide',
+      {
+        'document': changeMarksSbpFile,
+        'edits': [_scopeEdit],
+        'context': {
+          'changeItems': ['CHI-ITEM-3'],
+          'author': 'agent_spec_author',
+          'at': '2026-12-05T10:00+01:00',
+        },
+        'op': 'decideMarks',
+        'decisions': {'M-4': 'accept'},
+      },
+    ),
+    _c(
+      'in a release in work a rejected proposal is removed plainly',
+      'decide',
+      {
+        'document': changeMarksSbpFile,
+        'edits': [_scopeEdit],
+        'context': {
+          'changeItems': ['CHI-ITEM-3'],
+          'author': 'agent_spec_author',
+          'at': '2026-12-05T10:00+01:00',
+        },
+        'op': 'decideMarks',
+        'decisions': {'M-4': 'reject'},
+      },
+    ),
+    _c(
+      'in a release in work accept all writes the proposals as release '
+          'change marks',
+      'decide',
+      {
+        'document': changeMarksSbpFile,
+        'edits': [_scopeEdit],
+        'context': {
+          'changeItems': ['CHI-ITEM-3'],
+          'author': 'agent_spec_author',
+          'at': '2026-12-05T10:00+01:00',
+        },
+        'op': 'acceptAll',
+      },
+    ),
+    _c(
+      'in a release in work remove all keeps the release change marks',
+      'decide',
+      {
+        'document': changeMarksSbpFile,
+        'edits': [_scopeEdit],
+        'context': {
+          'changeItems': ['CHI-ITEM-3'],
+          'author': 'agent_spec_author',
+          'at': '2026-12-05T10:00+01:00',
+        },
         'op': 'removeAll',
       },
     ),

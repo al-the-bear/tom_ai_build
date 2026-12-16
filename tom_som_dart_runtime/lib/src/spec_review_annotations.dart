@@ -3784,17 +3784,162 @@ class SpecReviewAnnotations {
         throw SpecReviewAnnotationError(_releaseRefusal(id, m.changeItems));
       }
     }
+    final writer = changeWriter;
+    if (writer != null) return _decideWithWriter(decisions, writer);
     return _applyMarks((id, _) => decisions[id]);
+  }
+
+  /// Whether [kind] is a change a reviewer proposes: an insertion, a deletion
+  /// or a substitution.
+  static bool _isChangeKind(SpecMarkKind kind) =>
+      kind == SpecMarkKind.insertion ||
+      kind == SpecMarkKind.deletion ||
+      kind == SpecMarkKind.substitution;
+
+  /// [decisions] in a release in work (SOM §11.9.3, *Release change marks*):
+  /// an accepted change proposal becomes a release change mark through
+  /// [writer]. The proposal is rejected, then its value is written through
+  /// the writer as it reads with the proposal accepted — every other proposal
+  /// rejected, the release's own marks accepted — so the writer marks it
+  /// against the round original, keeps the other proposals and records the
+  /// section's heading change ids. Every other decision (a rejection, a
+  /// comment or highlight removed) is applied as without a writer. With
+  /// [skipReleaseChanges] the release change marks are reported as skipped.
+  SpecMarkReport _decideWithWriter(
+    Map<String, SpecMarkDecision> decisions,
+    SpecChangeWriter writer, {
+    String? under,
+    bool skipReleaseChanges = false,
+  }) {
+    final marks = listMarks();
+    final byId = {for (final m in marks) m.id: m};
+    final plain = <String, SpecMarkDecision>{};
+    final accepted = <String, (String, String?, Set<String>)>{};
+    for (final MapEntry(key: id, value: d) in decisions.entries) {
+      final m = byId[id]!;
+      if (d == SpecMarkDecision.accept &&
+          _isChangeKind(m.markKind) &&
+          !m.releaseChange) {
+        final key = '${m.path}\u0000${m.field ?? ''}';
+        accepted
+            .putIfAbsent(key, () => (m.path, m.field, <String>{}))
+            .$3
+            .add(id);
+        plain[id] = SpecMarkDecision.reject;
+      } else {
+        plain[id] = d;
+      }
+    }
+    // What each value reads with its accepted proposals taken, on a scratch
+    // copy of the value, before anything changes.
+    final targets = <(String, String?, String)>[];
+    for (final (path, field, ids) in accepted.values) {
+      final scratch = SpecDocument();
+      _setOn(scratch, path, field, _getOn(doc, path, field));
+      final own = [
+        for (final m in marks)
+          if (m.path == path && m.field == field) m,
+      ];
+      final local = SpecReviewAnnotations(scratch);
+      final localMarks = local.listMarks();
+      local.decideMarks({
+        for (var k = 0; k < own.length; k++)
+          localMarks[k].id: ids.contains(own[k].id)
+              ? SpecMarkDecision.accept
+              : SpecMarkDecision.leave,
+      }, revision: local.revision());
+      targets.add((
+        path,
+        field,
+        releaseCleanText(_getOn(scratch, path, field)),
+      ));
+    }
+    final report = _applyMarks(
+      (id, _) => plain[id],
+      under: under,
+      skipReleaseChanges: skipReleaseChanges,
+    );
+    for (final (path, field, text) in targets) {
+      writer.setValue(path, field, text);
+    }
+    final taken = {for (final v in accepted.values) ...v.$3};
+    return SpecMarkReport(
+      applied: [
+        for (final o in report.applied)
+          if (taken.contains(o.id))
+            SpecMarkOutcome(
+              id: o.id,
+              path: o.path,
+              field: o.field,
+              line: o.line,
+              markKind: o.markKind,
+              decision: SpecMarkDecision.accept,
+              markup: o.markup,
+              result: o.markKind == SpecMarkKind.deletion
+                  ? ''
+                  : byId[o.id]!.newText,
+            )
+          else
+            o,
+      ],
+      malformed: report.malformed,
+      conflicts: report.conflicts,
+      refused: report.refused,
+      skipped: report.skipped,
+    );
+  }
+
+  /// A value of [doc]: content ([field] null), the headline
+  /// ([kSpecHeadlineField]) or a form field.
+  static String _getOn(SpecDocument doc, String path, String? field) =>
+      (field == null
+          ? doc.content(path)
+          : field == kSpecHeadlineField
+          ? doc.headline(path)
+          : doc.formField(path, field)) ??
+      '';
+
+  static void _setOn(
+    SpecDocument doc,
+    String path,
+    String? field,
+    String text,
+  ) {
+    if (field == null) {
+      doc.setContent(path, text);
+    } else if (field == kSpecHeadlineField) {
+      doc.setHeadline(path, text);
+    } else {
+      doc.setFormField(path, field, text);
+    }
   }
 
   /// Accepts every inline mark under [path] (null: the whole document),
   /// except change comments and release change marks, which stay (SOM
-  /// §11.9.3); the release change marks are reported as skipped.
-  SpecMarkReport acceptAllMarks({String? path}) => _applyMarks(
-    (_, m) => m.quote == null && !m.release ? SpecMarkDecision.accept : null,
-    under: path,
-    skipReleaseChanges: true,
-  );
+  /// §11.9.3); the release change marks are reported as skipped. With a
+  /// [changeWriter] (a release in work) every accepted change proposal
+  /// becomes a release change mark, as [decideMarks] writes it.
+  SpecMarkReport acceptAllMarks({String? path}) {
+    final writer = changeWriter;
+    if (writer == null) {
+      return _applyMarks(
+        (_, m) =>
+            m.quote == null && !m.release ? SpecMarkDecision.accept : null,
+        under: path,
+        skipReleaseChanges: true,
+      );
+    }
+    return _decideWithWriter(
+      {
+        for (final m in listMarks(path: path))
+          if (m.quotedChange == null && !m.releaseChange)
+            m.id: SpecMarkDecision.accept,
+      },
+      writer,
+      under: path,
+      skipReleaseChanges: true,
+    );
+  }
 
   /// Rejects every inline mark under [path] (null: the whole document),
   /// except change comments and release change marks, which stay (SOM
@@ -3929,6 +4074,8 @@ class SpecReviewAnnotations {
   /// unresolved (`open:`), malformed, or decided for a letter it has no
   /// alternative for.
   SpecMarkReport removeAllAnnotations() {
+    final writer = changeWriter;
+    if (writer != null) return _removeAllInRelease(writer);
     final decided = _decidedConflicts();
     final marks = _applyMarks((_, _) => SpecMarkDecision.accept);
     final outcomes = <SpecConflictOutcome>[];
@@ -3960,6 +4107,51 @@ class SpecReviewAnnotations {
       applied: marks.applied,
       malformed: marks.malformed,
       conflicts: outcomes,
+      refused: refused,
+    );
+  }
+
+  /// [removeAllAnnotations] in a release in work: the release change marks
+  /// stay (the round end removes them, after its report), every other mark is
+  /// accepted — a change proposal as a release change mark through [writer],
+  /// as [decideMarks] writes it — and every comment and question block is
+  /// removed. A conflict block is refused, nothing removed: applying its
+  /// decision is a change of the release's text, written with the change
+  /// writer as a value of its own.
+  SpecMarkReport _removeAllInRelease(SpecChangeWriter writer) {
+    final conflicts = [
+      for (final a in list())
+        if (a.kind == SpecReviewAnnotationKind.conflict) a.id ?? a.path,
+    ];
+    if (conflicts.isNotEmpty) {
+      throw SpecReviewAnnotationError(
+        'the document holds conflict blocks (${conflicts.join(', ')}): in a '
+        'release in work a decided conflict is not applied by removing the '
+        'annotations; write the decided text and remove the block',
+      );
+    }
+    final marks = _decideWithWriter({
+      for (final m in listMarks())
+        if (!m.releaseChange) m.id: SpecMarkDecision.accept,
+    }, writer);
+    final refused = [...marks.refused];
+    for (final (path, field, text) in _values()) {
+      var v = text;
+      while (true) {
+        final p = _parse(v);
+        if (p.blocks.isEmpty) break;
+        final b = p.blocks.last;
+        v = _removeLines(v, b.start, b.end);
+      }
+      if (v != text) {
+        final written = _writable(path, field, v, refused);
+        if (written != null) _set(path, field, written);
+      }
+    }
+    return SpecMarkReport(
+      applied: marks.applied,
+      malformed: marks.malformed,
+      conflicts: const [],
       refused: refused,
     );
   }
