@@ -594,7 +594,7 @@ sequenceDiagram
 | 2 Solution Blueprint | VS Code extension: spec tools, MD Browser review, team review, process checks, gates | Runtime, quest application; reviewers in Webwork's Review area; the reading view; set validation (section_automation) |
 | 3 Detailed Specifications | as Phase 2, over twelve documents; the Blueprint kept level by hand | as Phase 2; prefill and backfill (section_automation) |
 | 4 CodeSpecs | VS Code extension: the CodeSpecs tools over the bundled `tomspecs` | Runtime with `tomspecs`; extract and IR comparison for changes (`tom_spec_change6_akin-codespecs-extract-comparison`) |
-| 5 Test Derivation | steps defined; `testkit` from the agent; no TomSpecs tool | expected-to-fail tests for changes (`tom_spec_change7_akin-expected-to-fail-tests`); otherwise open |
+| 5 Test Derivation | steps defined; `testkit` from the agent, with its expected-to-fail convention for the tests a change makes false (`(FAIL <change-id>)`, `testkit :expected-fail`, the archive `test/archived/<change-id>/`); no TomSpecs tool | open |
 | 6 Implementation | steps defined; agent work; no TomSpecs tool | open |
 | 7 Application Candidate | steps defined; no TomSpecs tool | open |
 | 8 / 8C Release, or regression and pull request | steps defined; `gh` for the pull request | open |

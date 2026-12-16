@@ -133,7 +133,8 @@ unpublished_drift:
     states :spec-root-migrate's second step (tom_specs_clitool 0.37.0);
     llm_and_d4rt_tools.md, the editor specification, the documentation
     standard, tom_specs_tooling.md and index.md name the scripting plane's own
-    package, tom_spec_engine_scripting.
+    package, tom_spec_engine_scripting; tom_specs_tooling.md's tool per phase
+    names testkit's expected-to-fail convention for Phase 5.
     Published with the model's next release.
 
 published_from:
