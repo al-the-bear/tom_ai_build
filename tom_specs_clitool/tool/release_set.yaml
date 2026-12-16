@@ -71,7 +71,13 @@ allow:
     reason: >-
       Published to pub.dev; hosted dependency of tom_specs_clitool (the todo
       file codec and pointer resolver `tomspecs :spec-dep-check` reads the
-      quests' todo files with). Its own dependencies are third-party.
+      quests' todo files with). Its own dependencies are third-party, but for
+      tom_query.
+  tom_query:
+    path: tom_ai/basics/tom_query
+    reason: >-
+      Published to pub.dev; hosted dependency of tom_todo_model from 7.3.0 (the
+      item index and its condition evaluator). It has no runtime dependencies.
 
 # Never reachable, allowlisted or not. Exact names, or `prefix*`.
 forbid:
@@ -119,6 +125,10 @@ unpublished_drift:
     whitespace- and notation-only differences (tom_som_dart_runtime 1.31.0),
     and a Blueprint text that says more (tom_som_dart_runtime 1.32.0).
     Published with the model's next release.
+  tom_som_dart_runtime: >-
+    Since 1.32.0: CHANGELOG.md only — two older entries turn markdownlint's
+    MD038 off for their line in an HTML comment, which renders nothing.
+    Published with the runtime's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
