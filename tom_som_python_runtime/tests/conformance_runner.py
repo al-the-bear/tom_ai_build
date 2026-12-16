@@ -137,6 +137,7 @@ from tom_som_runtime import (  # noqa: E402
     decide_all_marks_text,
     mark_change_text,
     validate_document,
+    deprecated_field_findings,
     validate_spec_document,
     rekey_review,
     stale_review_paths,
@@ -778,6 +779,52 @@ def test_editor(model: SpecModel) -> None:
                    doc.has_values_under(s["prefix"]) == s["expect"])
         else:  # pragma: no cover
             _check(f"editor[{n}].unknown", False, kind)
+
+
+def test_deprecated_fields() -> None:
+    """Deprecated form fields (``Field.deprecated``): the editor refuses a
+    non-empty value and writes nothing, clearing stays allowed,
+    :func:`deprecated_field_findings` lists the filled ones in path then field
+    order, and :func:`validate_document` never reports them. One ordered
+    script on one document, against the corpus model the table names."""
+    table = _read_json("deprecated_field_cases.json")
+    m = SpecModel.from_json(_read_json(table["model"]))
+    doc = SpecDocument()
+    ed = SpecEditor.for_model(doc, m)
+    for n, s in enumerate(table["steps"]):
+        kind = s["op"]
+        at = f"deprecated[{n}].{kind} {s.get('path', '')} {s.get('field', '')}"
+        if kind == "formFieldDeprecated":
+            spec = next(f for f in ed.form_fields(s["path"])
+                        if f.name == s["field"])
+            _check(at, spec.deprecated == s["expect"], str(spec.deprecated))
+        elif kind == "setFormValueThrows":
+            try:
+                ed.set_form_value(s["path"], s["field"], s["value"])
+            except ValueError as e:
+                missing = [t for t in s["messageContains"] if t not in str(e)]
+                _check(at, not missing, f"message {str(e)!r} lacks {missing}")
+            else:
+                _check(at, False, "did not raise")
+        elif kind == "setFormValue":
+            ed.set_form_value(s["path"], s["field"], s["value"])
+        elif kind == "setRawFormField":
+            doc.set_form_field(s["path"], s["field"], s["value"])
+        elif kind == "rawFormField":
+            got = doc.form_field(s["path"], s["field"])
+            _check(at, got == s["expect"], str(got))
+        elif kind == "deprecatedFieldFindings":
+            got = [
+                {"path": f.path, "field": f.field, "value": f.value,
+                 "reason": f.reason}
+                for f in deprecated_field_findings(m, doc)
+            ]
+            _check(at, got == s["expect"], json.dumps(got))
+        elif kind == "validateDocument":
+            got = [str(v) for v in validate_document(m, doc)]
+            _check(at, got == s["expect"], json.dumps(got))
+        else:
+            _check(at, False, f"unknown op {kind}")
 
 
 def test_operations() -> None:
@@ -3973,6 +4020,7 @@ def main() -> int:
     test_validation(model)
     test_operations()
     test_editor(model)
+    test_deprecated_fields()
     test_section_id()
     test_serialization_order()
     test_docspecs()

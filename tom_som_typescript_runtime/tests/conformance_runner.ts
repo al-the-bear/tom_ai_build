@@ -235,6 +235,7 @@ import {
   encodeTwoLetterDate,
   generateListItemSectionId,
   validateDocument,
+  deprecatedFieldFindings,
   yamlDecode,
   yamlEncode,
   staleReviewPaths,
@@ -1808,6 +1809,61 @@ function _expectThrows(name: string, fn: () => unknown): void {
     return;
   }
   _check(name, false, 'expected an error, none thrown');
+}
+
+/**
+ * `deprecated_field_cases.json`: deprecated form fields (`Field.deprecated`,
+ * tom_specs_model_rules.md §6.2) on the corpus model with two fields marked.
+ * One ordered script on one document, like the editor script.
+ */
+function testDeprecatedFields(): void {
+  const table = _readJson('deprecated_field_cases.json');
+  const model = SpecModel.fromJson(_readJson(table.model));
+  const doc = new SpecDocument();
+  const ed = SpecEditor.forModel(doc, model);
+  const steps: any[] = table.steps;
+  for (let n = 0; n < steps.length; n++) {
+    const s = steps[n];
+    const at = `deprecated[${n}].${s.op} ${s.path ?? ''}#${s.field ?? ''}`;
+    if (s.op === 'formFieldDeprecated') {
+      const spec = ed.formFields(s.path).find((f) => f.name === s.field);
+      const got = spec ? spec.deprecated : undefined;
+      _check(at, got === s.expect, String(got));
+    } else if (s.op === 'setFormValueThrows') {
+      let message: string | null = null;
+      try {
+        ed.setFormValue(s.path, s.field, s.value);
+      } catch (e) {
+        message = e instanceof Error ? e.message : String(e);
+      }
+      _check(
+        at,
+        message !== null &&
+          (s.messageContains as string[]).every((t) => message!.includes(t)),
+        String(message),
+      );
+    } else if (s.op === 'setFormValue') {
+      ed.setFormValue(s.path, s.field, s.value);
+    } else if (s.op === 'setRawFormField') {
+      doc.setFormField(s.path, s.field, s.value);
+    } else if (s.op === 'rawFormField') {
+      const got = doc.formField(s.path, s.field);
+      _check(at, (got ?? null) === s.expect, String(got));
+    } else if (s.op === 'deprecatedFieldFindings') {
+      const got = deprecatedFieldFindings(model, doc).map((f) => ({
+        path: f.path,
+        field: f.field,
+        value: f.value,
+        reason: f.reason,
+      }));
+      _check(at, _deepEqual(got, s.expect), JSON.stringify(got));
+    } else if (s.op === 'validateDocument') {
+      const got = validateDocument(model, doc).map((v) => String(v));
+      _check(at, _deepEqual(got, s.expect), JSON.stringify(got));
+    } else {
+      _check(at, false, `unknown op ${s.op}`);
+    }
+  }
 }
 
 /**
@@ -4629,6 +4685,7 @@ export function main(): number {
   testValidation(model);
   testOperations();
   testEditor(model);
+  testDeprecatedFields();
   testSectionId();
   testSerializationOrder();
   testDocSpecs();

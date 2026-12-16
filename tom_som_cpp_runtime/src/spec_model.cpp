@@ -315,6 +315,9 @@ static SpecField fieldFromJson(const JsonRef& f) {
     ffs_out.multiple = jsonBoolOr(ff, "multiple");
     ffs_out.multiParagraph = jsonBoolOr(ff, "multiParagraph");
     specFormFieldLinksFromJson(ff, ffs_out);
+    if (const std::string* deprecated = jsonAsStr(jsonGet(ff, "deprecated"))) {
+      ffs_out.deprecated = *deprecated;
+    }
     out.formFields.push_back(std::move(ffs_out));
   }
 

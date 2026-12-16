@@ -1034,6 +1034,14 @@ class SomCMetaEmitter {
       if (ff.multiParagraph) {
         b.writeln('\tn->form->fields[$i].multi_paragraph = 1;');
       }
+      // Field.deprecated: the reason a deprecated field carries; zero-inited
+      // (NULL) for a live field.
+      if (ff.deprecated != null) {
+        b.writeln(
+          '\tn->form->fields[$i].deprecated = som_strdup('
+          '"${_cStr(ff.deprecated!)}");',
+        );
+      }
     }
   }
 

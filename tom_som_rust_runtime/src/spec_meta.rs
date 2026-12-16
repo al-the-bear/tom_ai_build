@@ -117,6 +117,9 @@ pub struct SomFormFieldMeta {
     /// (`Field.multiParagraph`): the markdown renderer writes them as a
     /// `Field:` paragraph, never as a row of the form table (SOM §11.4).
     pub multi_paragraph: bool,
+    /// Why the field is deprecated and where its value belongs now
+    /// (`Field.deprecated`); `None` for a live field.
+    pub deprecated: Option<String>,
 }
 
 /// The form metadata of a `@Form` node (SOM §7.1 FormMeta).

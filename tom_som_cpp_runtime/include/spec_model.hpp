@@ -226,6 +226,14 @@ struct FormFieldSpec {
   // The detailed list this multi-valued reference field summarises
   // (`Field.summaryOf`), unset when it states none.
   std::optional<SpecSummaryOf> summaryOf;
+  // Why the field is deprecated and where its value belongs now
+  // (`Field.deprecated`), unset for a live field. The writers refuse a
+  // non-empty value for a deprecated field (`SpecEditor::setFormValue`) and
+  // `deprecatedFieldFindings` reports a filled one as a warning.
+  std::optional<std::string> deprecated;
+
+  /* Whether the field is closed to new values (`deprecated` is set). */
+  bool isDeprecated() const { return deprecated.has_value(); }
 };
 
 struct SpecField {

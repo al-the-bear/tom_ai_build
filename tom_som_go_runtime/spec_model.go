@@ -231,6 +231,11 @@ type FormFieldSpec struct {
 	// `Field:` paragraph, never as a row of the form table (SOM §11.4).
 	// Omitted from the export when false.
 	MultiParagraph bool `json:"multiParagraph"`
+	// Deprecated is why the field is deprecated and where its value belongs
+	// now (`Field.deprecated`), or "" for a live field. The writers refuse a
+	// non-empty value for a deprecated field (SpecEditor.SetFormValue) and
+	// DeprecatedFieldFindings reports a filled one as a warning.
+	Deprecated string `json:"deprecated"`
 	// DerivedFrom is the derivation this field's value follows
 	// (`Field.derivedFrom`, `tom_specs_model_rules.md` §9.7), or nil when it
 	// states none.

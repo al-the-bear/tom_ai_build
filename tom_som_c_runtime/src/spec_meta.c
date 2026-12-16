@@ -99,6 +99,7 @@ static void free_node_contents(SomMetaNode *n) {
       free(f->type_name);
       free(f->description);
       free(f->hint);
+      free(f->deprecated);
       for (size_t j = 0; j < f->enum_values_len; j++) {
         free(f->enum_values[j]);
       }

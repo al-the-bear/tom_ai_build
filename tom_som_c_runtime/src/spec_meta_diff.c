@@ -153,6 +153,14 @@ static int strarr_eq(char *const *a, size_t an, char *const *b, size_t bn) {
   return 1;
 }
 
+/* Equality of two optional strings: both NULL, or both set and equal. */
+static int opt_str_eq(const char *a, const char *b) {
+  if (a == NULL || b == NULL) {
+    return a == b;
+  }
+  return strcmp(a, b) == 0;
+}
+
 static char *concat_at(const char *at, const char *suffix) {
   SomBuf b;
   som_buf_init(&b);
@@ -449,7 +457,8 @@ static char *meta_form_diff(const char *at, const SomFormMeta *a,
         !strarr_eq(fa->refers_to, fa->refers_to_len, fb->refers_to,
                    fb->refers_to_len) ||
         (fa->code != 0) != (fb->code != 0) ||
-        (fa->multi_paragraph != 0) != (fb->multi_paragraph != 0)) {
+        (fa->multi_paragraph != 0) != (fb->multi_paragraph != 0) ||
+        !opt_str_eq(fa->deprecated, fb->deprecated)) {
       SomBuf buf;
       som_buf_init(&buf);
       som_buf_puts(&buf, at);

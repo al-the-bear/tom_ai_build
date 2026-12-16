@@ -54,6 +54,12 @@ public final class SomFormFieldMeta {
    */
   public final boolean multiParagraph;
 
+  /**
+   * Why the field is deprecated and where its value belongs now
+   * ({@code Field.deprecated}); {@code null} for a live field.
+   */
+  public final String deprecated;
+
   public SomFormFieldMeta(
       String name,
       String typeName,
@@ -113,6 +119,23 @@ public final class SomFormFieldMeta {
       java.util.List<String> refersTo,
       boolean code,
       boolean multiParagraph) {
+    this(name, typeName, description, required, hint, order, enumValues, refersTo, code,
+        multiParagraph, null);
+  }
+
+  public SomFormFieldMeta(
+      String name,
+      String typeName,
+      String description,
+      boolean required,
+      String hint,
+      int order,
+      java.util.List<String> enumValues,
+      java.util.List<String> refersTo,
+      boolean code,
+      boolean multiParagraph,
+      String deprecated) {
+    this.deprecated = deprecated;
     this.name = name;
     this.typeName = typeName;
     this.description = description;

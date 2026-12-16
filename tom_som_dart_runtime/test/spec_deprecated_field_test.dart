@@ -1,8 +1,8 @@
-// `Field.deprecated`: a form field closed to new values. The model JSON's
-// `deprecated` key reaches `FormFieldSpec` and the meta tree, `SpecEditor`
-// refuses a non-empty value for the field (clearing stays allowed), and
-// `deprecatedFieldFindings` lists a filled one — a warning, never a finding of
-// `validateDocument`.
+// `Field.deprecated` in the meta tree: the model JSON's `deprecated` key
+// reaches `FormFieldSpec` and the bridge copies it into `SomFormFieldMeta`.
+// The writers' refusal and the `deprecatedFieldFindings` warnings are the
+// shared corpus's (`deprecated_field_cases.json`, run by every runtime's
+// conformance runner); the meta tree is this runtime's own.
 library;
 
 import 'dart:convert';
@@ -41,39 +41,5 @@ void main() {
     final det = buildSomMetaTree(model).byId('DET');
     final meta = det!.form!.fields.firstWhere((f) => f.name == 'contact');
     expect(meta.deprecated, _reason);
-  });
-
-  test('the writer refuses a new value and writes nothing', () {
-    final d = SpecDocument();
-    expect(
-      () => editor(d).setFormValue('DEMO/DET', 'contact', 'ann@example.org'),
-      throwsA(
-        isA<ArgumentError>().having(
-          (e) => e.message,
-          'message',
-          allOf(contains('deprecated'), contains(_reason)),
-        ),
-      ),
-    );
-    expect(d.formField('DEMO/DET', 'contact'), isNull);
-    editor(d).setFormValue('DEMO/DET', 'owner', 'Bob');
-    expect(d.formField('DEMO/DET', 'owner'), 'Bob');
-  });
-
-  test('a filled field is a warning, never a finding, until cleared', () {
-    final d = SpecDocument()
-      ..setFormField('DEMO/DET', 'owner', 'Bob')
-      ..setFormField('DEMO/DET', 'contact', 'ann@example.org');
-    final warnings = deprecatedFieldFindings(model, d);
-    expect(warnings, hasLength(1));
-    expect(warnings.single.path, 'DEMO/DET');
-    expect(warnings.single.field, 'contact');
-    expect(warnings.single.value, 'ann@example.org');
-    expect(warnings.single.reason, _reason);
-    expect(validateDocument(model, d), isEmpty);
-
-    editor(d).setFormValue('DEMO/DET', 'contact', null);
-    expect(d.formField('DEMO/DET', 'contact'), isNull);
-    expect(deprecatedFieldFindings(model, d), isEmpty);
   });
 }

@@ -210,7 +210,9 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
     /// (`None` clears), converting through the shared boundary helpers.
     ///
     /// Errors for a wrong value type, an out-of-domain enum name, or a string
-    /// the declared type cannot read (`"lots"` for an `int`).
+    /// the declared type cannot read (`"lots"` for an `int`), and for a
+    /// non-empty value of a deprecated field (`FormFieldSpec::deprecated`): it
+    /// is closed to new values, though it may still be cleared.
     pub fn set_form_value(
         &mut self,
         path: &str,
@@ -218,6 +220,15 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
         v: Option<SomValue>,
     ) -> Result<(), String> {
         let ff = self.form_field(path, field)?;
+        if let Some(reason) = &ff.deprecated {
+            let empty = v.is_none() || matches!(&v, Some(SomValue::Str(s)) if s.is_empty());
+            if !empty {
+                return Err(format!(
+                    "form field \"{}\" of {} is deprecated: {}",
+                    field, path, reason
+                ));
+            }
+        }
         let stored = if !ff.enum_values.is_empty() {
             som_format_enum_name(string_or_none(v.as_ref(), path, field)?, &ff.enum_values)?
         } else {

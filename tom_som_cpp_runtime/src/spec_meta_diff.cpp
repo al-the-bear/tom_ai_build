@@ -326,7 +326,8 @@ std::string metaFormDiff(const std::string& at,
         fa.description != fb.description || fa.required != fb.required ||
         fa.hint != fb.hint || fa.order != fb.order ||
         fa.enumValues != fb.enumValues || fa.refersTo != fb.refersTo ||
-        fa.code != fb.code || fa.multiParagraph != fb.multiParagraph) {
+        fa.code != fb.code || fa.multiParagraph != fb.multiParagraph ||
+        fa.deprecated != fb.deprecated) {
       return at + ": form field " + fa.name + " differs";
     }
   }

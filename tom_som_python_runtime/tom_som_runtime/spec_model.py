@@ -114,6 +114,18 @@ class FormFieldSpec:
     #: The detailed list this multi-valued reference field summarises
     #: (``Field.summaryOf``), or ``None`` when it states none.
     summary_of: Optional["SpecSummaryOf"] = None
+    #: Why the field is deprecated and where its value belongs now
+    #: (``Field.deprecated``), or ``None`` for a live field. The editor refuses
+    #: a non-empty value for a deprecated field
+    #: (:meth:`SpecEditor.set_form_value`) and
+    #: :func:`deprecated_field_findings` reports a filled one as a warning.
+    deprecated: Optional[str] = None
+
+    @property
+    def is_deprecated(self) -> bool:
+        """Whether the field is closed to new values (:attr:`deprecated` is
+        set)."""
+        return self.deprecated is not None
 
     @staticmethod
     def from_json(j: dict[str, Any]) -> "FormFieldSpec":
@@ -145,6 +157,9 @@ class FormFieldSpec:
                 SpecSummaryOf.from_arguments(_object_map(j["summaryOf"]))
                 if isinstance(j.get("summaryOf"), dict)
                 else None
+            ),
+            deprecated=(
+                str(j["deprecated"]) if j.get("deprecated") is not None else None
             ),
         )
 

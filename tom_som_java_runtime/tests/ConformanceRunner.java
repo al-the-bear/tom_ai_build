@@ -55,6 +55,7 @@ import tom_som_runtime.SpecClass;
 import tom_som_runtime.SpecBackfill;
 import tom_som_runtime.SpecBackfillError;
 import tom_som_runtime.SpecBackfillOptions;
+import tom_som_runtime.SpecDeprecatedField;
 import tom_som_runtime.SpecDeriveFields;
 import tom_som_runtime.SpecDeriveOptions;
 import tom_som_runtime.SpecDeriveResult;
@@ -2077,6 +2078,93 @@ public final class ConformanceRunner {
         }
         default:
           check("editor[" + n + "].unknown", false, kind);
+      }
+    }
+  }
+
+  /**
+   * Deprecated form fields ({@code deprecated_field_cases.json},
+   * {@code Field.deprecated}): one ordered script on one document against the
+   * table's own model — the writer refuses a non-empty value, a raw write
+   * stands in for a document written before the deprecation,
+   * {@link SpecValidator#deprecatedFieldFindings} lists the filled fields and
+   * {@link SpecValidator#validateDocument} never reports them.
+   */
+  @SuppressWarnings("unchecked")
+  private static void testDeprecatedFields() throws IOException {
+    Map<String, Object> table = readJsonObject("deprecated_field_cases.json");
+    SpecModel m = SpecModel.fromJson(readJsonObject((String) table.get("model")));
+    SpecDocument doc = new SpecDocument();
+    SpecEditor ed = SpecEditor.forModel(doc, m);
+    List<Object> steps = (List<Object>) table.get("steps");
+    for (int n = 0; n < steps.size(); n++) {
+      Map<String, Object> s = (Map<String, Object>) steps.get(n);
+      String kind = (String) s.get("op");
+      String path = (String) s.get("path");
+      String field = (String) s.get("field");
+      String at = "deprecated[" + n + "]." + kind + " " + path + "#" + field;
+      switch (kind) {
+        case "formFieldDeprecated": {
+          FormFieldSpec spec = null;
+          for (FormFieldSpec ff : ed.formFields(path)) {
+            if (ff.name.equals(field)) {
+              spec = ff;
+            }
+          }
+          String got = spec == null ? "<no field>" : spec.deprecated;
+          check(at, spec != null && Objects.equals(got, s.get("expect")), String.valueOf(got));
+          break;
+        }
+        case "setFormValueThrows": {
+          String message = null;
+          try {
+            ed.setFormValue(path, field, s.get("value"));
+          } catch (IllegalArgumentException e) {
+            message = String.valueOf(e.getMessage());
+          }
+          boolean ok = message != null;
+          for (String t : stringList(s.get("messageContains"))) {
+            ok = ok && message.contains(t);
+          }
+          check(at, ok, String.valueOf(message));
+          break;
+        }
+        case "setFormValue":
+          ed.setFormValue(path, field, s.get("value"));
+          break;
+        case "setRawFormField":
+          doc.setFormField(path, field, (String) s.get("value"));
+          break;
+        case "rawFormField":
+          check(
+              at,
+              Objects.equals(doc.formField(path, field), s.get("expect")),
+              String.valueOf(doc.formField(path, field)));
+          break;
+        case "deprecatedFieldFindings": {
+          List<Map<String, Object>> got = new ArrayList<>();
+          for (SpecDeprecatedField f : SpecValidator.deprecatedFieldFindings(m, doc)) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("path", f.path);
+            row.put("field", f.field);
+            row.put("value", f.value);
+            row.put("reason", f.reason);
+            got.add(row);
+          }
+          check(at, got.equals(s.get("expect")), got + " != " + s.get("expect"));
+          break;
+        }
+        case "validateDocument": {
+          List<String> got = new ArrayList<>();
+          for (SpecValidationError e : SpecValidator.validateDocument(m, doc)) {
+            got.add(e.toString());
+          }
+          List<String> want = stringList(s.get("expect"));
+          check(at, got.equals(want), got + " != " + want);
+          break;
+        }
+        default:
+          check("deprecated[" + n + "].unknown", false, kind);
       }
     }
   }
@@ -5370,6 +5458,7 @@ public final class ConformanceRunner {
     testValidation(model);
     testOperations();
     testEditor(model);
+    testDeprecatedFields();
     testSectionId();
     testSerializationOrder();
     testDocSpecs();

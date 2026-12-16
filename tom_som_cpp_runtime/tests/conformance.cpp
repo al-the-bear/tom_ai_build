@@ -1152,6 +1152,111 @@ static void test_editor(Checker& c, const som::SpecModel& model) {
   }
 }
 
+/* deprecated_field_cases.json: deprecated form fields (`Field.deprecated`).
+ * One ordered script on one document, like editor_cases.json, on the model the
+ * table names (the corpus model with two fields deprecated). */
+static void test_deprecated_fields(Checker& c) {
+  som::JsonPtr table = read_json("deprecated_field_cases.json");
+  std::string err;
+  auto m = som::SpecModel::fromJsonStr(
+      read_corpus(som::jsonStrOr(table, "model")), &err);
+  c.check("deprecated.model", m != nullptr, err);
+  if (m == nullptr)
+    return;
+  som::SpecDocument doc;
+  som::SpecEditor ed(doc, *m);
+  som::JsonRef steps = som::jsonGet(table, "steps");
+  std::size_t n = som::jsonArrayLen(steps);
+  c.check("deprecated.steps", n > 0, "no steps");
+  for (std::size_t i = 0; i < n; i++) {
+    som::JsonRef s = som::jsonArrayAt(steps, i);
+    std::string op = som::jsonStrOr(s, "op");
+    std::string path = som::jsonStrOr(s, "path");
+    std::string field = som::jsonStrOr(s, "field");
+    std::string tag = "deprecated[" + std::to_string(i) + "]." + op + " " +
+                      path + "#" + field;
+    try {
+      if (op == "formFieldDeprecated") {
+        std::optional<std::string> got;
+        bool found = false;
+        for (const som::FormFieldSpec& ff : ed.formFields(path)) {
+          if (ff.name == field) {
+            got = ff.deprecated;
+            found = true;
+          }
+        }
+        const std::string* want = som::jsonAsStr(som::jsonGet(s, "expect"));
+        bool ok = found && (want == nullptr ? !got.has_value()
+                                            : got.has_value() && *got == *want);
+        c.check(tag, ok, got.value_or("(unset)"));
+      } else if (op == "setFormValueThrows") {
+        som::SomValue v = json_value(som::jsonGet(s, "value"));
+        std::vector<std::string> wants =
+            json_str_list(som::jsonGet(s, "messageContains"));
+        try {
+          ed.setFormValue(path, field, v);
+          c.check(tag, false, "did not throw");
+        } catch (const std::invalid_argument& e) {
+          std::string what = e.what();
+          bool ok = true;
+          for (const std::string& w : wants) {
+            if (what.find(w) == std::string::npos)
+              ok = false;
+          }
+          c.check(tag, ok, what);
+        }
+      } else if (op == "setFormValue") {
+        ed.setFormValue(path, field, json_value(som::jsonGet(s, "value")));
+      } else if (op == "setRawFormField") {
+        doc.setFormField(path, field, som::jsonStrOr(s, "value"));
+      } else if (op == "rawFormField") {
+        const std::string* got = doc.formFieldOpt(path, field);
+        const std::string* want = som::jsonAsStr(som::jsonGet(s, "expect"));
+        if (want == nullptr) {
+          c.check(tag, got == nullptr, got != nullptr ? *got : std::string());
+        } else {
+          c.check(tag, got != nullptr && *got == *want,
+                  got != nullptr ? *got : "(unset)");
+        }
+      } else if (op == "deprecatedFieldFindings") {
+        std::vector<som::SpecDeprecatedField> got =
+            som::deprecatedFieldFindings(*m, doc);
+        som::JsonRef want = som::jsonGet(s, "expect");
+        std::size_t wn = som::jsonArrayLen(want);
+        bool ok = got.size() == wn;
+        std::string detail;
+        for (const som::SpecDeprecatedField& f : got) {
+          detail += "[" + f.path + " " + f.field + " " + f.value + ": " +
+                    f.reason + "]";
+        }
+        for (std::size_t k = 0; ok && k < wn; k++) {
+          som::JsonRef w = som::jsonArrayAt(want, k);
+          ok = got[k].path == som::jsonStrOr(w, "path") &&
+               got[k].field == som::jsonStrOr(w, "field") &&
+               got[k].value == som::jsonStrOr(w, "value") &&
+               got[k].reason == som::jsonStrOr(w, "reason");
+        }
+        c.check(tag, ok, detail);
+      } else if (op == "validateDocument") {
+        std::vector<som::SpecValidationError> got =
+            som::validateDocument(*m, doc);
+        std::vector<std::string> want =
+            json_str_list(som::jsonGet(s, "expect"));
+        std::vector<std::string> gotText;
+        for (const som::SpecValidationError& e : got) {
+          gotText.push_back("[" + e.code + "] " + e.path + ": " + e.message);
+        }
+        c.check(tag, want.empty() ? gotText.empty() : gotText == want,
+                join(gotText));
+      } else {
+        c.check(tag + ".unknown", false, op);
+      }
+    } catch (const std::exception& e) {
+      c.check(tag, false, std::string("threw: ") + e.what());
+    }
+  }
+}
+
 /* A JSON string array as a vector; non-string / missing entries drop out. */
 static std::vector<std::string> json_str_list(const som::JsonRef& arr) {
   std::vector<std::string> out;
@@ -4452,6 +4557,7 @@ int main(int argc, char** argv) {
   test_validation(c, *model);
   test_operations(c);
   test_editor(c, *model);
+  test_deprecated_fields(c);
   test_section_id(c);
   test_serialization_order(c);
   test_docspecs(c);

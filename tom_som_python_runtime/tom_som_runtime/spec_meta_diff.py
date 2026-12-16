@@ -150,6 +150,7 @@ def _form_diff(
             or list(fa.refers_to) != list(fb.refers_to)
             or bool(fa.code) != bool(fb.code)
             or bool(fa.multi_paragraph) != bool(fb.multi_paragraph)
+            or fa.deprecated != fb.deprecated
         ):
             return f"{at}: form field {fa.name} differs"
     return None

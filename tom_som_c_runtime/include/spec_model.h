@@ -195,7 +195,16 @@ typedef struct {
   /* The detailed list this multi-valued reference field summarises
      (`Field.summaryOf`), NULL when it states none. Owned. */
   SpecSummaryOf *summary_of;
+  /* Why the field is deprecated and where its value belongs now
+     (`Field.deprecated`), NULL for a live field. Read from the `deprecated`
+     key. The writers refuse a non-empty value for a deprecated field
+     (`spec_editor_set_form_value`) and `spec_deprecated_field_findings`
+     reports a filled one as a warning. Owned. */
+  char *deprecated;
 } FormFieldSpec;
+
+/* Whether the form field is closed to new values (`deprecated` is set). */
+int spec_form_field_is_deprecated(const FormFieldSpec *ff);
 
 typedef struct {
   char *name;

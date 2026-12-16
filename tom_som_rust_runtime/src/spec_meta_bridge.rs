@@ -263,6 +263,7 @@ fn bridge_field_node(
                 refers_to: ff.refers_to.clone(),
                 code: ff.code,
                 multi_paragraph: ff.multi_paragraph,
+                deprecated: ff.deprecated.clone(),
                 order: i as i64,
             })
             .collect();

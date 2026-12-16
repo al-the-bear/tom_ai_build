@@ -165,10 +165,16 @@ public final class SpecEditor {
    *
    * <p>Throws {@link IllegalArgumentException} for a wrong value type, an
    * out-of-domain enum name, or a string the declared type cannot read
-   * ({@code "lots"} for an {@code int}).
+   * ({@code "lots"} for an {@code int}), and for a non-empty value of a
+   * deprecated field ({@link FormFieldSpec#deprecated}): it is closed to new
+   * values, though it may still be cleared.
    */
   public void setFormValue(String path, String field, Object v) {
     FormFieldSpec ff = formFieldSpec(path, field);
+    if (ff.deprecated != null && v != null && !"".equals(v)) {
+      throw new IllegalArgumentException(
+          "form field \"" + field + "\" of " + path + " is deprecated: " + ff.deprecated);
+    }
     String stored;
     if (!ff.enumValues.isEmpty()) {
       stored = SpecTypedValues.somFormatEnumName(

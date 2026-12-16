@@ -1,0 +1,106 @@
+{
+  "description": "Deprecated form fields (tom_specs_model_rules.md §6.2, Field.deprecated): the corpus model with DEMO/DET's contact and pattern fields deprecated (deprecated_fields.meta.json; model.meta.json with the two `deprecated` keys added). One ordered script on one document, like editor_cases.json. formFieldDeprecated reads the form field spec's reason (null for a live field); setFormValueThrows refuses a non-empty value with a message containing every messageContains text and writes nothing; setRawFormField writes the document directly, as a document written before the field was deprecated; deprecatedFieldFindings lists the filled deprecated fields in path order, then field order; validateDocument never reports them; clearing (null or empty) stays allowed.",
+  "model": "deprecated_fields.meta.json",
+  "steps": [
+    {
+      "op": "formFieldDeprecated",
+      "path": "DEMO/DET",
+      "field": "contact",
+      "expect": "the contact belongs to the team register now"
+    },
+    {
+      "op": "formFieldDeprecated",
+      "path": "DEMO/DET",
+      "field": "owner",
+      "expect": null
+    },
+    {
+      "op": "setFormValueThrows",
+      "path": "DEMO/DET",
+      "field": "contact",
+      "value": "ann@example.org",
+      "messageContains": [
+        "contact",
+        "DEMO/DET",
+        "the contact belongs to the team register now"
+      ]
+    },
+    {
+      "op": "rawFormField",
+      "path": "DEMO/DET",
+      "field": "contact",
+      "expect": null
+    },
+    {
+      "op": "setFormValue",
+      "path": "DEMO/DET",
+      "field": "owner",
+      "value": "Bob"
+    },
+    {
+      "op": "rawFormField",
+      "path": "DEMO/DET",
+      "field": "owner",
+      "expect": "Bob"
+    },
+    {
+      "op": "deprecatedFieldFindings",
+      "expect": []
+    },
+    {
+      "op": "setRawFormField",
+      "path": "DEMO/DET",
+      "field": "pattern",
+      "value": "^[A-Z]+$"
+    },
+    {
+      "op": "setRawFormField",
+      "path": "DEMO/DET",
+      "field": "contact",
+      "value": "ann@example.org"
+    },
+    {
+      "op": "deprecatedFieldFindings",
+      "expect": [
+        {
+          "path": "DEMO/DET",
+          "field": "contact",
+          "value": "ann@example.org",
+          "reason": "the contact belongs to the team register now"
+        },
+        {
+          "path": "DEMO/DET",
+          "field": "pattern",
+          "value": "^[A-Z]+$",
+          "reason": "patterns are stated in the validation rules now"
+        }
+      ]
+    },
+    {
+      "op": "validateDocument",
+      "expect": []
+    },
+    {
+      "op": "setFormValue",
+      "path": "DEMO/DET",
+      "field": "contact",
+      "value": null
+    },
+    {
+      "op": "rawFormField",
+      "path": "DEMO/DET",
+      "field": "contact",
+      "expect": null
+    },
+    {
+      "op": "setFormValue",
+      "path": "DEMO/DET",
+      "field": "pattern",
+      "value": ""
+    },
+    {
+      "op": "deprecatedFieldFindings",
+      "expect": []
+    }
+  ]
+}

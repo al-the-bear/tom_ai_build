@@ -1071,6 +1071,37 @@ public final class SpecValidator {
     return ids;
   }
 
+  // --- deprecated form fields --------------------------------------------------
+
+  /**
+   * The filled form fields of {@code doc} that {@code model} declares deprecated
+   * ({@link FormFieldSpec#deprecated}), in path order, then field order.
+   *
+   * <p>A warning, never a finding of {@link #validateDocument}: a document
+   * written before a field was deprecated stays valid until it is migrated, and
+   * the writers refuse new values ({@link SpecEditor#setFormValue}), so the list
+   * only shrinks.
+   */
+  public static List<SpecDeprecatedField> deprecatedFieldFindings(
+      SpecModel model, SpecDocument doc) {
+    SpecReflection refl = new SpecReflection(model);
+    List<SpecDeprecatedField> out = new ArrayList<>();
+    for (FormInstance form : resolvedForms(refl, doc)) {
+      for (FormFieldSpec ff : form.field.formFields) {
+        String reason = ff.deprecated;
+        if (reason == null) {
+          continue;
+        }
+        String value = doc.formField(form.path, ff.name);
+        if (value == null || value.isEmpty()) {
+          continue;
+        }
+        out.add(new SpecDeprecatedField(form.path, ff.name, value, reason));
+      }
+    }
+    return out;
+  }
+
   // --- the derived numbers (deriveFields step 3) -----------------------------
 
   /**

@@ -258,6 +258,8 @@ static SomMetaNode *bridge_field_node(const SpecModel *model,
         copy_strlist(&ff->refers_to, &out->refers_to, &out->refers_to_len);
         out->code = ff->code;
         out->multi_paragraph = ff->multi_paragraph;
+        out->deprecated =
+            ff->deprecated != NULL ? som_strdup(ff->deprecated) : NULL;
       }
     }
   }

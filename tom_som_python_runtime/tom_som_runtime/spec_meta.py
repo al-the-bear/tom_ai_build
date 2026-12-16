@@ -111,6 +111,7 @@ class SomFormFieldMeta:
         refers_to: Optional[list[str]] = None,
         code: bool = False,
         multi_paragraph: bool = False,
+        deprecated: Optional[str] = None,
     ) -> None:
         #: The exact model field name (``approvedBy``).
         self.name = name
@@ -143,6 +144,9 @@ class SomFormFieldMeta:
         #: (``Field.multiParagraph``): the markdown renderer writes them as a
         #: ``Field:`` paragraph, never as a row of the form table (SOM §11.4).
         self.multi_paragraph = multi_paragraph
+        #: Why the field is deprecated and where its value belongs now
+        #: (``Field.deprecated``); ``None`` for a live field.
+        self.deprecated = deprecated
 
 
 class SomFormMeta:

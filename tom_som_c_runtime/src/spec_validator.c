@@ -2484,3 +2484,50 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
   free(products.digits);
   form_instances_free(forms, forms_len);
 }
+
+void spec_deprecated_field_findings(const SpecModel *model,
+                                    const SpecDocument *doc,
+                                    SpecDeprecatedFields *out) {
+  out->items = NULL;
+  out->len = 0;
+  out->cap = 0;
+  SpecReflection refl = spec_reflection_make(model);
+  FormInstance *forms = NULL;
+  size_t forms_len = 0;
+  resolved_forms(&refl, doc, &forms, &forms_len);
+  for (size_t i = 0; i < forms_len; i++) {
+    for (size_t j = 0; j < forms[i].field->form_fields_len; j++) {
+      const FormFieldSpec *ff = &forms[i].field->form_fields[j];
+      if (ff->deprecated == NULL)
+        continue;
+      const char *value =
+          spec_document_form_field(doc, forms[i].path, ff->name);
+      if (value == NULL || value[0] == '\0')
+        continue;
+      if (out->len == out->cap) {
+        out->cap = out->cap ? out->cap * 2 : 4;
+        out->items = (SpecDeprecatedField *)realloc(
+            out->items, out->cap * sizeof(SpecDeprecatedField));
+      }
+      out->items[out->len].path = som_strdup(forms[i].path);
+      out->items[out->len].field = som_strdup(ff->name);
+      out->items[out->len].value = som_strdup(value);
+      out->items[out->len].reason = som_strdup(ff->deprecated);
+      out->len++;
+    }
+  }
+  form_instances_free(forms, forms_len);
+}
+
+void spec_deprecated_fields_free(SpecDeprecatedFields *f) {
+  for (size_t i = 0; i < f->len; i++) {
+    free(f->items[i].path);
+    free(f->items[i].field);
+    free(f->items[i].value);
+    free(f->items[i].reason);
+  }
+  free(f->items);
+  f->items = NULL;
+  f->len = 0;
+  f->cap = 0;
+}

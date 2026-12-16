@@ -1805,3 +1805,60 @@ fn to_string_as_fixed(v: f64, digits: usize) -> String {
         text
     }
 }
+
+/// One filled form field the model declares deprecated (`Field.deprecated`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpecDeprecatedField {
+    /// The form's document path.
+    pub path: String,
+    /// The form field's name.
+    pub field: String,
+    /// The value the document holds in it.
+    pub value: String,
+    /// Why the field is deprecated and where its value belongs now.
+    pub reason: String,
+}
+
+impl std::fmt::Display for SpecDeprecatedField {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "[deprecatedField] {} {}: {}",
+            self.path, self.field, self.reason
+        )
+    }
+}
+
+/// The filled form fields of `doc` that `model` declares deprecated, in path
+/// order, then field order.
+///
+/// A warning, never a finding of [`validate_document`]: a document written
+/// before a field was deprecated stays valid until it is migrated, and the
+/// writers refuse new values (`SpecEditor::set_form_value`), so the list only
+/// shrinks.
+pub fn deprecated_field_findings(
+    model: &SpecModel,
+    doc: &SpecDocument,
+) -> Vec<SpecDeprecatedField> {
+    let refl = SpecReflection::new(model);
+    let mut out = Vec::new();
+    for form in resolved_forms(&refl, doc) {
+        for ff in &form.field.form_fields {
+            let reason = match &ff.deprecated {
+                Some(r) => r,
+                None => continue,
+            };
+            let value = match doc.form_field(&form.path, &ff.name) {
+                Some(v) if !v.is_empty() => v.clone(),
+                _ => continue,
+            };
+            out.push(SpecDeprecatedField {
+                path: form.path.clone(),
+                field: ff.name.clone(),
+                value,
+                reason: reason.clone(),
+            });
+        }
+    }
+    out
+}

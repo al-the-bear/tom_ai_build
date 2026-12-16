@@ -191,11 +191,18 @@ func (e *SpecEditor) FormValue(path, field string) (any, error) {
 // (nil clears), converting through the shared boundary helpers.
 //
 // Returns an error for a wrong value type, an out-of-domain enum name, or a
-// string the declared type cannot read (`"lots"` for an `int`).
+// string the declared type cannot read (`"lots"` for an `int`), and for a
+// non-empty value of a deprecated field (FormFieldSpec.Deprecated): it is
+// closed to new values, though it may still be cleared. Nothing is written
+// then.
 func (e *SpecEditor) SetFormValue(path, field string, v any) error {
 	ff, err := e.formField(path, field)
 	if err != nil {
 		return err
+	}
+	if ff.Deprecated != "" && v != nil && v != "" {
+		return errors.New("form field \"" + field + "\" of " + path +
+			" is deprecated: " + ff.Deprecated)
 	}
 	var stored string
 	if len(ff.EnumValues) > 0 {

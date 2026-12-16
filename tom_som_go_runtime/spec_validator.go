@@ -1363,6 +1363,52 @@ func resolvedForms(refl *SpecReflection, doc *SpecDocument) []formInstance {
 	return forms
 }
 
+// SpecDeprecatedField is one filled form field the model declares deprecated
+// (`Field.deprecated`).
+type SpecDeprecatedField struct {
+	// Path is the form's document path.
+	Path string
+	// Field is the form field's name.
+	Field string
+	// Value is the value the document holds in it.
+	Value string
+	// Reason is why the field is deprecated and where its value belongs now.
+	Reason string
+}
+
+func (f SpecDeprecatedField) String() string {
+	return "[deprecatedField] " + f.Path + " " + f.Field + ": " + f.Reason
+}
+
+// DeprecatedFieldFindings returns the filled form fields of doc that model
+// declares deprecated, in path order, then field order.
+//
+// A warning, never a finding of ValidateDocument: a document written before a
+// field was deprecated stays valid until it is migrated, and the writers refuse
+// new values (SpecEditor.SetFormValue), so the list only shrinks.
+func DeprecatedFieldFindings(model *SpecModel, doc *SpecDocument) []SpecDeprecatedField {
+	refl := NewSpecReflection(model)
+	out := []SpecDeprecatedField{}
+	for _, form := range resolvedForms(refl, doc) {
+		for _, ff := range form.field.FormFields {
+			if ff.Deprecated == "" {
+				continue
+			}
+			value, ok := doc.FormField(form.path, ff.Name)
+			if !ok || value == "" {
+				continue
+			}
+			out = append(out, SpecDeprecatedField{
+				Path:   form.path,
+				Field:  ff.Name,
+				Value:  value,
+				Reason: ff.Deprecated,
+			})
+		}
+	}
+	return out
+}
+
 // registrySectionID returns the section id part of a registry key written
 // `<SECTIONID>.<slot>`. A key with no dot is malformed — the static tier reports
 // it — and is treated whole here so it simply fails to match any section id.

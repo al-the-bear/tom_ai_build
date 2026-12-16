@@ -269,6 +269,18 @@ pub struct FormFieldSpec {
     /// The detailed list this multi-valued reference field summarises
     /// (`Field.summaryOf`), or `None` when it states none.
     pub summary_of: Option<SpecSummaryOf>,
+    /// Why the field is deprecated and where its value belongs now
+    /// (`Field.deprecated`), or `None` for a live field. The writers refuse a
+    /// non-empty value for a deprecated field (`SpecEditor::set_form_value`)
+    /// and `deprecated_field_findings` reports a filled one as a warning.
+    pub deprecated: Option<String>,
+}
+
+impl FormFieldSpec {
+    /// Whether the field is closed to new values (`deprecated` is set).
+    pub fn is_deprecated(&self) -> bool {
+        self.deprecated.is_some()
+    }
 }
 
 /// A single field of a [`SpecClass`].
@@ -888,6 +900,10 @@ fn field_from_json(f: &Json) -> SpecField {
                 derived_from,
                 inverse_of,
                 summary_of,
+                deprecated: ff
+                    .get("deprecated")
+                    .and_then(|v| v.as_str())
+                    .map(|s| s.to_string()),
             });
         }
     }

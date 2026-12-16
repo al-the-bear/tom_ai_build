@@ -1515,4 +1515,21 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
   return out;
 }
 
+std::vector<SpecDeprecatedField>
+deprecatedFieldFindings(const SpecModel& model, const SpecDocument& doc) {
+  const SpecReflection refl(model);
+  std::vector<SpecDeprecatedField> out;
+  for (const FormInstance& form : resolvedForms(refl, doc)) {
+    for (const FormFieldSpec& ff : form.field->formFields) {
+      if (!ff.deprecated.has_value())
+        continue;
+      const std::string* value = doc.formFieldOpt(form.path, ff.name);
+      if (value == nullptr || value->empty())
+        continue;
+      out.push_back({form.path, ff.name, *value, *ff.deprecated});
+    }
+  }
+  return out;
+}
+
 } // namespace som

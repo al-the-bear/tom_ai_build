@@ -80,6 +80,20 @@ public final class FormFieldSpec {
    * ({@code Field.summaryOf}), or {@code null} when it states none.
    */
   public final SpecSummaryOf summaryOf;
+  /**
+   * Why the field is deprecated and where its value belongs now
+   * ({@code Field.deprecated}), or {@code null} for a live field. The writers
+   * refuse a non-empty value for a deprecated field
+   * ({@link SpecEditor#setFormValue}) and
+   * {@link SpecValidator#deprecatedFieldFindings} reports a filled one as a
+   * warning.
+   */
+  public final String deprecated;
+
+  /** Whether the field is closed to new values ({@link #deprecated} is set). */
+  public boolean isDeprecated() {
+    return deprecated != null;
+  }
 
   public FormFieldSpec(
       String name, String label, String type, String hint, boolean required) {
@@ -189,6 +203,29 @@ public final class FormFieldSpec {
       SpecDerivation derivedFrom,
       SpecInverseOf inverseOf,
       SpecSummaryOf summaryOf) {
+    this(name, label, type, hint, required, enumValues, refersTo, countOf, code, productOf, rankOf,
+        multiple, multiParagraph, derivedFrom, inverseOf, summaryOf, null);
+  }
+
+  public FormFieldSpec(
+      String name,
+      String label,
+      String type,
+      String hint,
+      boolean required,
+      List<String> enumValues,
+      List<String> refersTo,
+      List<String> countOf,
+      boolean code,
+      List<String> productOf,
+      String rankOf,
+      boolean multiple,
+      boolean multiParagraph,
+      SpecDerivation derivedFrom,
+      SpecInverseOf inverseOf,
+      SpecSummaryOf summaryOf,
+      String deprecated) {
+    this.deprecated = deprecated;
     this.derivedFrom = derivedFrom;
     this.inverseOf = inverseOf;
     this.summaryOf = summaryOf;
@@ -227,7 +264,8 @@ public final class FormFieldSpec {
         Boolean.TRUE.equals(j.get("multiParagraph")),
         derivation(j.get("derivedFrom")),
         inverse(j.get("inverseOf")),
-        summary(j.get("summaryOf")));
+        summary(j.get("summaryOf")),
+        j.get("deprecated") instanceof String ? (String) j.get("deprecated") : null);
   }
 
   /** The {@code derivedFrom} qualifier read typed; {@code null} when it is no object. */

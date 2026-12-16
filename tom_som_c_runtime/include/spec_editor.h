@@ -109,8 +109,10 @@ int spec_editor_form_value(const SpecEditor *e, const char *path,
 
 /* Sets form `field` at the `@Form` section `path` to the typed value `v`
  * (SOM_VALUE_NONE / NULL clears), converting through the shared boundary
- * helpers. Returns 0 for a wrong value kind, an out-of-domain enum name, or a
- * string the declared type cannot read. */
+ * helpers. Returns 0 for a wrong value kind, an out-of-domain enum name, a
+ * string the declared type cannot read, or a non-empty value of a deprecated
+ * field (`FormFieldSpec.deprecated`: closed to new values, though it may still
+ * be cleared); nothing is written then. */
 int spec_editor_set_form_value(SpecEditor *e, const char *path,
                                const char *field, const SomValue *v,
                                char **err);

@@ -341,9 +341,11 @@ from .spec_typed_values import (
     som_typed_text_readable,
 )
 from .spec_validator import (
+    SpecDeprecatedField,
     SpecDerivedNumber,
     SpecValidationCode,
     SpecValidationError,
+    deprecated_field_findings,
     spec_derived_numbers,
     validate_document,
 )
@@ -648,6 +650,8 @@ __all__ = [
     "spec_section_positions",
     "SpecDerivedNumber",
     "spec_derived_numbers",
+    "SpecDeprecatedField",
+    "deprecated_field_findings",
     "validate_links",
     "SpecDeriveChange",
     "SpecDeriveResult",

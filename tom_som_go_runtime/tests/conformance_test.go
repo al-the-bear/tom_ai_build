@@ -227,6 +227,7 @@ func TestConformance(t *testing.T) {
 	testValidation(c, t, model)
 	testOperations(c, t)
 	testEditor(c, t, model)
+	testDeprecatedFields(c, t)
 	testSectionId(c, t)
 	testSerializationOrder(c, t)
 	testDocSpecs(c, t)
@@ -1372,6 +1373,113 @@ func asFloat64(v any) (float64, bool) {
 func str(v any) string {
 	b, _ := json.Marshal(v)
 	return string(b)
+}
+
+// deprecatedFieldCase is one step of deprecated_field_cases.json.
+type deprecatedFieldCase struct {
+	Op              string          `json:"op"`
+	Path            string          `json:"path"`
+	Field           string          `json:"field"`
+	Value           json.RawMessage `json:"value"`
+	Expect          json.RawMessage `json:"expect"`
+	MessageContains []string        `json:"messageContains"`
+}
+
+// testDeprecatedFields replays deprecated_field_cases.json: the corpus model
+// with deprecated form fields, one ordered script on one document. The
+// editor refuses a non-empty value for a deprecated field (and writes
+// nothing), DeprecatedFieldFindings lists the filled ones, ValidateDocument
+// never reports them, and clearing stays allowed.
+func testDeprecatedFields(c *checker, t *testing.T) {
+	var table struct {
+		Model string                `json:"model"`
+		Steps []deprecatedFieldCase `json:"steps"`
+	}
+	readJSON(t, "deprecated_field_cases.json", &table)
+	model, err := som.SpecModelFromJSON([]byte(readCorpus(t, table.Model)))
+	if err != nil {
+		t.Fatalf("load model %s: %v", table.Model, err)
+	}
+	doc := som.NewSpecDocument()
+	ed := som.NewSpecEditorForModel(doc, model)
+	for n, s := range table.Steps {
+		tag := "deprecatedFields[" + itoa(n) + "]." + s.Op + " " + s.Path + "#" + s.Field
+		switch s.Op {
+		case "formFieldDeprecated":
+			fields, err := ed.FormFields(s.Path)
+			var spec *som.FormFieldSpec
+			for _, ff := range fields {
+				if ff.Name == s.Field {
+					spec = ff
+				}
+			}
+			exp := jsonStringPtr(t, s.Expect)
+			if err != nil || spec == nil {
+				c.check(tag, false, "no such form field")
+			} else if exp == nil {
+				c.check(tag, spec.Deprecated == "", spec.Deprecated)
+			} else {
+				c.check(tag, spec.Deprecated == *exp, spec.Deprecated)
+			}
+		case "setFormValueThrows":
+			err := ed.SetFormValue(s.Path, s.Field, jsonAny(t, s.Value))
+			if err == nil {
+				c.check(tag, false, "expected an error")
+				break
+			}
+			ok := true
+			for _, want := range s.MessageContains {
+				if !strings.Contains(err.Error(), want) {
+					ok = false
+				}
+			}
+			c.check(tag, ok, err.Error())
+		case "setFormValue":
+			if err := ed.SetFormValue(s.Path, s.Field, jsonAny(t, s.Value)); err != nil {
+				c.check(tag, false, err.Error())
+			}
+		case "setRawFormField":
+			doc.SetFormField(s.Path, s.Field, jsonString(t, s.Value))
+		case "rawFormField":
+			val, ok := doc.FormField(s.Path, s.Field)
+			exp := jsonStringPtr(t, s.Expect)
+			if exp == nil {
+				c.check(tag, !ok, "expected unset, got "+val)
+			} else {
+				c.check(tag, ok && val == *exp, val)
+			}
+		case "deprecatedFieldFindings":
+			got := []map[string]string{}
+			for _, f := range som.DeprecatedFieldFindings(model, doc) {
+				got = append(got, map[string]string{
+					"path": f.Path, "field": f.Field, "value": f.Value, "reason": f.Reason,
+				})
+			}
+			var exp []map[string]string
+			if err := json.Unmarshal(s.Expect, &exp); err != nil {
+				t.Fatalf("decode %s expect: %v", tag, err)
+			}
+			if exp == nil {
+				exp = []map[string]string{}
+			}
+			c.check(tag, canonJSON(t, got) == canonJSON(t, exp), canonJSON(t, got))
+		case "validateDocument":
+			got := []string{}
+			for _, v := range som.ValidateDocument(model, doc) {
+				got = append(got, v.String())
+			}
+			var exp []string
+			if err := json.Unmarshal(s.Expect, &exp); err != nil {
+				t.Fatalf("decode %s expect: %v", tag, err)
+			}
+			if exp == nil {
+				exp = []string{}
+			}
+			c.check(tag, sliceEq(got, exp), join(got))
+		default:
+			c.check(tag+".unknown", false, s.Op)
+		}
+	}
 }
 
 // testEditor replays the shared editor script: YRD7's generic, meta-validated

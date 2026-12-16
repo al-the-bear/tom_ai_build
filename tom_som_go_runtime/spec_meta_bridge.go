@@ -268,6 +268,7 @@ func bridgeFieldNode(
 				RefersTo:       ff.RefersTo,
 				Code:           ff.Code,
 				MultiParagraph: ff.MultiParagraph,
+				Deprecated:     ff.Deprecated,
 			})
 		}
 		form = &SomFormMeta{Fields: fields}

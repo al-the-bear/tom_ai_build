@@ -796,6 +796,69 @@ void main() {
     }
   });
 
+  test('deprecated_field_cases.json (deprecated form fields) replays', () {
+    final table =
+        jsonDecode(read('deprecated_field_cases.json')) as Map<String, dynamic>;
+    final m = SpecModel.fromJson(
+      jsonDecode(read(table['model'] as String)) as Map<String, dynamic>,
+    );
+    final d = SpecDocument();
+    final ed = SpecEditor.forModel(d, m);
+    for (final s in (table['steps'] as List).cast<Map<String, dynamic>>()) {
+      final path = s['path'] as String?;
+      final field = s['field'] as String?;
+      final at = '${s['op']} ${path ?? ''} ${field ?? ''}';
+      switch (s['op']) {
+        case 'formFieldDeprecated':
+          final spec = ed.formFields(path!).firstWhere((f) => f.name == field);
+          expect(spec.deprecated, s['expect'], reason: at);
+        case 'setFormValueThrows':
+          expect(
+            () => ed.setFormValue(path!, field!, s['value']),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message.toString(),
+                'message',
+                allOf([
+                  for (final t in (s['messageContains'] as List).cast<String>())
+                    contains(t),
+                ]),
+              ),
+            ),
+            reason: at,
+          );
+        case 'setFormValue':
+          ed.setFormValue(path!, field!, s['value']);
+        case 'setRawFormField':
+          d.setFormField(path!, field!, s['value'] as String);
+        case 'rawFormField':
+          expect(d.formField(path!, field!), s['expect'], reason: at);
+        case 'deprecatedFieldFindings':
+          expect(
+            [
+              for (final f in deprecatedFieldFindings(m, d))
+                {
+                  'path': f.path,
+                  'field': f.field,
+                  'value': f.value,
+                  'reason': f.reason,
+                },
+            ],
+            s['expect'],
+            reason: at,
+          );
+        case 'validateDocument':
+          expect(
+            [for (final v in validateDocument(m, d)) v.toString()],
+            s['expect'],
+            reason: at,
+          );
+        default:
+          fail('unknown op ${s['op']}');
+      }
+    }
+  });
+
   test('editor script replays with the committed results', () {
     final steps = jsonDecode(read('editor_cases.json')) as List;
     final d = SpecDocument();

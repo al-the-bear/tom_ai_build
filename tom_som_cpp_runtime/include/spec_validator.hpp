@@ -263,6 +263,25 @@ std::vector<SpecDerivedNumber> specDerivedNumbers(const SpecModel& model,
                                                   const SpecDocument& doc,
                                                   bool readProposed);
 
+/* One filled form field the model declares deprecated (`Field.deprecated`):
+ * the form's path, the field's name, the value the document holds in it, and
+ * why the field is deprecated and where its value belongs now. */
+struct SpecDeprecatedField {
+  std::string path;
+  std::string field;
+  std::string value;
+  std::string reason;
+};
+
+/* The filled form fields of `doc` that `model` declares deprecated, in path
+ * order, then field order.
+ *
+ * A warning, never a finding of `validateDocument`: a document written before
+ * a field was deprecated stays valid until it is migrated, and the writers
+ * refuse new values (`SpecEditor::setFormValue`), so the list only shrinks. */
+std::vector<SpecDeprecatedField>
+deprecatedFieldFindings(const SpecModel& model, const SpecDocument& doc);
+
 } // namespace som
 
 #endif // SPEC_VALIDATOR_HPP

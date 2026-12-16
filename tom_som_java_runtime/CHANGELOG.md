@@ -22,6 +22,15 @@
   with resolution `agent`, and `backfill` never overwrites it. Numbers,
   booleans and enums are not text; a value the Blueprint holds (heldHere) is
   the agent's already.
+- Deprecated form fields (`tom_specs_model_rules.md` §6.2, `Field.deprecated`):
+  the form field spec and the form field meta carry the reason (the meta
+  bridge copies it, the meta diff compares it); `SpecEditor.setFormValue`
+  refuses a non-empty value for a deprecated field with a message naming the
+  field, the path and the reason, and writes nothing (clearing stays allowed);
+  `SpecValidator.deprecatedFieldFindings` lists the filled ones, in path order and then field
+  order, as warnings, never as findings of the validator. The generated
+  facade's meta carries the key. The conformance tier
+  `deprecated_field_cases.json` holds the cases.
 
 ## 1.23.0
 

@@ -103,6 +103,9 @@ struct SomFormFieldMeta {
                                // blocks (`Field.multiParagraph`): the markdown
                                // renderer writes it as a `Field:` paragraph,
                                // never as a row of the form table.
+  std::optional<std::string> deprecated =
+      std::nullopt; // why the field is deprecated and where its value belongs
+                    // now (`Field.deprecated`); unset for a live field.
 };
 
 /* The form metadata of a @Form node (SOM §7.1 FormMeta). */

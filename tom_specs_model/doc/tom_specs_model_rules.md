@@ -1095,12 +1095,13 @@ Field(
 ```
 
 The field stays in the model, so a document that fills it still reads and
-validates. Nothing new is written to it: the writer of the Dart, the
-TypeScript and the JavaScript runtime (`SpecEditor.setFormValue`) refuses a
-non-empty value and still clears one, and `tomspecs :spec-validate` reports a
-filled field as a warning (`deprecatedFieldFindings`), never as a finding of a
-tier. The other six runtimes read the meta's `deprecated` key and do not act on
-it yet. A migration moves
+validates. Nothing new is written to it: the writer of every runtime (the
+nine runtimes' `SpecEditor.setFormValue` or its equivalent) refuses a
+non-empty value, naming the field, the path and the reason, and still clears
+one. Every runtime's `deprecatedFieldFindings` lists the filled fields, in path
+order and then field order, as warnings, never as findings of a tier;
+`tomspecs :spec-validate` reports them so. The shared conformance cases are
+`tom_som_conformance/corpus/deprecated_field_cases.json`. A migration moves
 the values to their new home; once every document that filled the field is
 migrated, the field is removed from the model.
 

@@ -1554,6 +1554,137 @@ static void test_editor(Checker *c, const SpecModel *model) {
   spec_document_free(&doc);
 }
 
+/* Deprecated form fields (`Field.deprecated`): the corpus model with DEMO/DET's
+ * `contact` and `pattern` fields deprecated. One ordered script on one
+ * document, like editor_cases.json: the form field spec's reason, the editor
+ * refusing a non-empty value (and writing nothing) while clearing stays
+ * allowed, `spec_deprecated_field_findings` listing the filled deprecated
+ * fields, and `validate_document` never reporting them. */
+static void test_deprecated_fields(Checker *c) {
+  SomJson *table = read_json("deprecated_field_cases.json");
+  char *model_text = read_corpus(som_json_str_or(table, "model"));
+  char *merr = NULL;
+  SpecModel *model = spec_model_from_json_str(model_text, &merr);
+  free(model_text);
+  if (model == NULL) {
+    check(c, "deprecatedFields.model", 0, merr != NULL ? merr : "");
+    free(merr);
+    som_json_free(table);
+    return;
+  }
+  SpecDocument doc;
+  spec_document_init(&doc);
+  SpecEditor ed = spec_editor_for_model(&doc, model);
+  const SomJson *steps = som_json_get(table, "steps");
+  size_t n = som_json_array_len(steps);
+  for (size_t i = 0; i < n; i++) {
+    const SomJson *s = som_json_array_at(steps, i);
+    const char *op = som_json_str_or(s, "op");
+    const char *path = som_json_str_or(s, "path");
+    const char *field = som_json_str_or(s, "field");
+    char tag[640];
+    snprintf(tag, sizeof(tag), "deprecatedFields[%zu].%s %s#%s", i, op, path,
+             field);
+    char *err = NULL;
+    if (strcmp(op, "formFieldDeprecated") == 0) {
+      const FormFieldSpec *ffs = NULL;
+      size_t ffs_len = 0;
+      if (!spec_editor_form_fields(&ed, path, &ffs, &ffs_len, &err)) {
+        check(c, tag, 0, err != NULL ? err : "");
+        free(err);
+        continue;
+      }
+      const FormFieldSpec *ff = NULL;
+      for (size_t k = 0; k < ffs_len; k++) {
+        if (strcmp(ffs[k].name, field) == 0) {
+          ff = &ffs[k];
+        }
+      }
+      if (ff == NULL) {
+        check(c, tag, 0, "no such form field");
+        continue;
+      }
+      check_opt_str(c, tag, ff->deprecated, s, "expect");
+      check(c, tag,
+            spec_form_field_is_deprecated(ff) == (ff->deprecated != NULL), "");
+    } else if (strcmp(op, "setFormValueThrows") == 0) {
+      SomValue v = json_som_value(som_json_get(s, "value"));
+      int ok = spec_editor_set_form_value(&ed, path, field, &v, &err);
+      som_value_free(&v);
+      check(c, tag, !ok, "did not fail");
+      const SomJson *contains = som_json_get(s, "messageContains");
+      size_t cn = som_json_array_len(contains);
+      for (size_t k = 0; k < cn; k++) {
+        const char *want = som_json_as_str(som_json_array_at(contains, k));
+        char detail[1024];
+        snprintf(detail, sizeof(detail), "message \"%s\" lacks \"%s\"",
+                 err != NULL ? err : "", want != NULL ? want : "");
+        check(c, tag, err != NULL && want != NULL && strstr(err, want) != NULL,
+              detail);
+      }
+      free(err);
+    } else if (strcmp(op, "setFormValue") == 0) {
+      SomValue v = json_som_value(som_json_get(s, "value"));
+      int ok = spec_editor_set_form_value(&ed, path, field, &v, &err);
+      check(c, tag, ok, err != NULL ? err : "");
+      free(err);
+      som_value_free(&v);
+    } else if (strcmp(op, "setRawFormField") == 0) {
+      /* raw form write — a document written before the field was
+         deprecated */
+      spec_document_set_form_field(&doc, path, field,
+                                   som_json_str_or(s, "value"));
+    } else if (strcmp(op, "rawFormField") == 0) {
+      check_opt_str(c, tag, spec_document_form_field(&doc, path, field), s,
+                    "expect");
+    } else if (strcmp(op, "deprecatedFieldFindings") == 0) {
+      SpecDeprecatedFields got;
+      spec_deprecated_field_findings(model, &doc, &got);
+      const SomJson *want = som_json_get(s, "expect");
+      size_t wn = som_json_array_len(want);
+      char detail[256];
+      snprintf(detail, sizeof(detail), "%zu findings != %zu", got.len, wn);
+      check(c, tag, got.len == wn, detail);
+      for (size_t k = 0; k < got.len && k < wn; k++) {
+        const SomJson *w = som_json_array_at(want, k);
+        const SpecDeprecatedField *g = &got.items[k];
+        char line[2048];
+        snprintf(line, sizeof(line), "%s %s %s %s", g->path, g->field, g->value,
+                 g->reason);
+        check(c, tag,
+              strcmp(g->path, som_json_str_or(w, "path")) == 0 &&
+                  strcmp(g->field, som_json_str_or(w, "field")) == 0 &&
+                  strcmp(g->value, som_json_str_or(w, "value")) == 0 &&
+                  strcmp(g->reason, som_json_str_or(w, "reason")) == 0,
+              line);
+      }
+      spec_deprecated_fields_free(&got);
+    } else if (strcmp(op, "validateDocument") == 0) {
+      SpecValidationErrors errs;
+      validate_document(model, &doc, &errs);
+      const SomJson *want = som_json_get(s, "expect");
+      size_t wn = som_json_array_len(want);
+      char detail[1024];
+      snprintf(detail, sizeof(detail), "%zu findings != %zu: %s", errs.len, wn,
+               errs.len > 0 ? errs.items[0].message : "");
+      check(c, tag, errs.len == wn, detail);
+      for (size_t k = 0; k < errs.len && k < wn; k++) {
+        const char *w = som_json_as_str(som_json_array_at(want, k));
+        check(c, tag,
+              w != NULL && strstr(w, errs.items[k].message) != NULL &&
+                  strstr(w, errs.items[k].path) != NULL,
+              errs.items[k].message);
+      }
+      spec_validation_errors_free(&errs);
+    } else {
+      check(c, tag, 0, "unknown op");
+    }
+  }
+  spec_document_free(&doc);
+  spec_model_free(model);
+  som_json_free(table);
+}
+
 static void test_operations(Checker *c) {
   SpecDocument doc;
   spec_document_init(&doc);
@@ -6766,6 +6897,7 @@ int main(int argc, char **argv) {
   test_validation(&c, model);
   test_operations(&c);
   test_editor(&c, model);
+  test_deprecated_fields(&c);
   test_section_id(&c);
   test_serialization_order(&c);
   test_docspecs(&c);

@@ -105,6 +105,9 @@ typedef struct {
                            * (`Field.multiParagraph`): the reading view writes
                            * it as a `Field:` block rather than a table cell
                            * (SOM §11.4) */
+  char *deprecated;       /* why the field is deprecated and where its value
+                           * belongs now (`Field.deprecated`); NULL for a live
+                           * field */
 } SomFormFieldMeta;
 
 /* SomFormMeta is the form metadata of a @Form node (SOM §7.1 FormMeta). */

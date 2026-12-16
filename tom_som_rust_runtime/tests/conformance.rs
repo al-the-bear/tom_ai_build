@@ -108,7 +108,7 @@ use tom_som_rust_runtime::spec_section_id::{
 };
 use tom_som_rust_runtime::spec_serialization_order::SpecSerializationOrder;
 use tom_som_rust_runtime::spec_text_pattern::SomTextPattern;
-use tom_som_rust_runtime::spec_validator::validate_document;
+use tom_som_rust_runtime::spec_validator::{deprecated_field_findings, validate_document};
 use tom_som_rust_runtime::yaml::{YamlMap, YamlValue};
 use tom_som_rust_runtime::{
     merge_stripped_value, scan_notation, spec_default_units, spec_generation_units,
@@ -248,6 +248,7 @@ fn conformance() {
     test_answers(&mut c, &model);
     test_operations(&mut c);
     test_editor(&mut c, &model);
+    test_deprecated_fields(&mut c);
     test_section_id(&mut c);
     test_serialization_order(&mut c);
     test_text_pattern(&mut c);
@@ -1996,6 +1997,94 @@ fn test_operations(c: &mut Checker) {
                         );
                     }
                 }
+            }
+            other => c.check(&format!("{}.unknown", tag), false, other),
+        }
+    }
+}
+
+/// Deprecated form fields (`Field.deprecated`): one ordered script on one
+/// document, replayed against the model the table names — the editor refuses
+/// a non-empty value for a deprecated field and writes nothing, clearing stays
+/// allowed, `deprecated_field_findings` lists the filled ones in path order,
+/// then field order, and `validate_document` never reports them.
+fn test_deprecated_fields(c: &mut Checker) {
+    let table = read_json("deprecated_field_cases.json");
+    let model = SpecModel::from_json(&read_json(&table.str_or("model")));
+    let mut doc = SpecDocument::new();
+    let steps = table.get("steps").and_then(|v| v.as_array()).unwrap_or(&[]);
+    for (n, s) in steps.iter().enumerate() {
+        let op = s.str_or("op");
+        let path = s.str_or("path");
+        let field = s.str_or("field");
+        let expect = s.get("expect");
+        let tag = format!("deprecatedFields[{}].{} {}#{}", n, op, path, field);
+        match op.as_str() {
+            "formFieldDeprecated" => {
+                let ed = SpecEditor::for_model(&mut doc, &model);
+                match ed.form_fields(&path) {
+                    Ok(specs) => {
+                        let got = specs
+                            .iter()
+                            .find(|f| f.name == field)
+                            .and_then(|f| f.deprecated.clone());
+                        let want = expect.and_then(|v| v.as_str()).map(|s| s.to_string());
+                        c.check(&tag, got == want, &format!("{:?} != {:?}", got, want));
+                    }
+                    Err(e) => c.check(&tag, false, &e),
+                }
+            }
+            "setFormValueThrows" => {
+                let mut ed = SpecEditor::for_model(&mut doc, &model);
+                match ed.set_form_value(&path, &field, som_value_of(s.get("value"))) {
+                    Ok(()) => c.check(&tag, false, "did not error"),
+                    Err(e) => {
+                        let wanted = str_list(s.get("messageContains"));
+                        let missing: Vec<&String> =
+                            wanted.iter().filter(|t| !e.contains(t.as_str())).collect();
+                        c.check(&tag, missing.is_empty(), &e);
+                    }
+                }
+            }
+            "setFormValue" => {
+                let mut ed = SpecEditor::for_model(&mut doc, &model);
+                if let Err(e) = ed.set_form_value(&path, &field, som_value_of(s.get("value"))) {
+                    c.check(&tag, false, &e);
+                }
+            }
+            "setRawFormField" => doc.set_form_field(&path, &field, &s.str_or("value")),
+            "rawFormField" => {
+                let got = doc.form_field(&path, &field);
+                c.check(&tag, raw_matches(got, expect), &format!("{:?}", got));
+            }
+            "deprecatedFieldFindings" => {
+                let got: Vec<(String, String, String, String)> =
+                    deprecated_field_findings(&model, &doc)
+                        .into_iter()
+                        .map(|f| (f.path, f.field, f.value, f.reason))
+                        .collect();
+                let want: Vec<(String, String, String, String)> = expect
+                    .and_then(|v| v.as_array())
+                    .unwrap_or(&[])
+                    .iter()
+                    .map(|e| {
+                        (
+                            e.str_or("path"),
+                            e.str_or("field"),
+                            e.str_or("value"),
+                            e.str_or("reason"),
+                        )
+                    })
+                    .collect();
+                c.check(&tag, got == want, &format!("{:?} != {:?}", got, want));
+            }
+            "validateDocument" => {
+                let got: Vec<String> = validate_document(&model, &doc)
+                    .iter()
+                    .map(|v| v.to_string())
+                    .collect();
+                let want = str_list(expect);
+                c.check(&tag, got == want, &format!("{:?} != {:?}", got, want));
             }
             other => c.check(&format!("{}.unknown", tag), false, other),
         }

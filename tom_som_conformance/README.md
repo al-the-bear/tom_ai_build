@@ -469,6 +469,25 @@ reported nine-way parity, because `editor_cases.json` resolved at exactly one
 site in the repo. A corpus binds only the runners that read it — so wiring a new
 table into all nine runners is part of adding it, not a follow-up.
 
+##### …and so do deprecated form fields
+
+A form field declared `deprecated` (`tom_specs_model_rules.md` §6.2) is closed
+to new values. [`corpus/deprecated_field_cases.json`](corpus/deprecated_field_cases.json)
+holds the cases for it, on its own model
+[`corpus/deprecated_fields.meta.json`](corpus/deprecated_fields.meta.json): the
+corpus model with `DEMO/DET`'s `contact` and `pattern` fields deprecated. Like
+the editor script it is one ordered script on one document:
+
+- the form field spec carries the reason, and a live field has none;
+- the editor refuses a non-empty value with a message naming the field, the
+  path and the reason, and writes nothing;
+- a document written before the deprecation (a raw write) gets warnings from
+  `deprecatedFieldFindings`, in path order and then field order, and no
+  finding from `validateDocument`;
+- clearing, with null or an empty value, stays allowed and ends the warning.
+
+All nine runners run it.
+
 ##### …and so does the scripting tier (SOM §15)
 
 The query facility and the constrained-creation gate are nine-language for the

@@ -43660,10 +43660,10 @@ public final class TomSomV0Meta {
         n.docComment = "Status.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("prioritizationStatus", "String", "Prioritization Status", true, "Draft / UnderReview / Prioritized / Deferred / Dropped", 0),
-            new SomFormFieldMeta("deliveryStatus", "String", "Delivery Status", false, "Backlog / Planned / InDevelopment / InTest / Delivered", 1),
+            new SomFormFieldMeta("deliveryStatus", "String", "Delivery Status", false, "Backlog / Planned / InDevelopment / InTest / Delivered", 1, java.util.List.of(), java.util.List.of(), false, false, "what a release delivers belongs to its release document: the feature's status is in the PRM's delivery record (DLR, featureStatus); tomspecs :spec-prm-migrate moves it"),
             new SomFormFieldMeta("confidenceLevel", "ImportanceBand", "Confidence Level", false, "Qualitative confidence band.", 2, java.util.List.of("critical", "high", "medium", "low")),
             new SomFormFieldMeta("lastReviewedDate", "String", "Last Reviewed Date", false, "When last reviewed in prioritization", 3),
-            new SomFormFieldMeta("changeHistory", "String", "Change History", false, "Brief log of priority/stage changes", 4)));
+            new SomFormFieldMeta("changeHistory", "String", "Change History", false, "Brief log of priority/stage changes", 4, java.util.List.of(), java.util.List.of(), false, false, "history is not kept in the specification: it is in the release change reports and git; tomspecs :spec-prm-migrate lists the value and clears it")));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("PMBOK Guide 7th edition 2021 — the PMI project life-cycle guidance covers scope prioritization and dependency management", "ISO 21502:2020 — the guidance on project management defines scope, dependency, and delivery-sequence management"), "connotation", "Records the prioritization and delivery status, confidence, and change history for a feature priority entry.")));
         out.add(n);
       }
@@ -92514,14 +92514,14 @@ public final class TomSomV0Meta {
         n.serializationOrder = 2;
         n.docComment = "Planning baseline and revision history.";
         n.form = new SomFormMeta(Arrays.asList(
-            new SomFormFieldMeta("baselineVersion", "String", "Baseline Version", false, "Version identifier of the current baseline plan, e.g. v2.1", 0),
-            new SomFormFieldMeta("baselineApprovalDate", "String", "Baseline Approval Date", false, "Date the current baseline was formally approved, e.g. 2026-03-15", 1),
-            new SomFormFieldMeta("baselineApprovedBy", "String", "Baseline Approved By", false, "Name or role of the person/board who approved the baseline", 2),
-            new SomFormFieldMeta("plannedStartDate", "String", "Planned Start Date", false, "Overall programme start date from baseline, e.g. 2026-04-01", 3),
-            new SomFormFieldMeta("plannedEndDate", "String", "Planned End Date", false, "Overall programme end date from baseline, e.g. 2027-09-30", 4),
-            new SomFormFieldMeta("lastPlanRevisionDate", "String", "Last Plan Revision Date", false, "Date the staging plan was last revised, e.g. 2026-06-01", 5),
-            new SomFormFieldMeta("revisionCount", "String", "Revision Count", false, "Number of baseline revisions since initial approval", 6),
-            new SomFormFieldMeta("nextScheduledReview", "String", "Next Scheduled Review", false, "Date of the next formal plan review, e.g. 2026-07-15", 7)));
+            new SomFormFieldMeta("baselineVersion", "String", "Baseline Version", false, "Version identifier of the current baseline plan, e.g. v2.1", 0, java.util.List.of(), java.util.List.of(), false, false, "a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it"),
+            new SomFormFieldMeta("baselineApprovalDate", "String", "Baseline Approval Date", false, "Date the current baseline was formally approved, e.g. 2026-03-15", 1, java.util.List.of(), java.util.List.of(), false, false, "a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it"),
+            new SomFormFieldMeta("baselineApprovedBy", "String", "Baseline Approved By", false, "Name or role of the person/board who approved the baseline", 2, java.util.List.of(), java.util.List.of(), false, false, "a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it"),
+            new SomFormFieldMeta("plannedStartDate", "String", "Planned Start Date", false, "Overall programme start date from baseline, e.g. 2026-04-01", 3, java.util.List.of(), java.util.List.of(), false, false, "the planned start belongs to the release it plans: the release document's release part (PRM, REL plannedStart); tomspecs :spec-prm-migrate moves it"),
+            new SomFormFieldMeta("plannedEndDate", "String", "Planned End Date", false, "Overall programme end date from baseline, e.g. 2027-09-30", 4, java.util.List.of(), java.util.List.of(), false, false, "the planned end belongs to the release it plans: the release document's release part (PRM, REL plannedRelease); tomspecs :spec-prm-migrate moves it"),
+            new SomFormFieldMeta("lastPlanRevisionDate", "String", "Last Plan Revision Date", false, "Date the staging plan was last revised, e.g. 2026-06-01", 5, java.util.List.of(), java.util.List.of(), false, false, "a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it"),
+            new SomFormFieldMeta("revisionCount", "String", "Revision Count", false, "Number of baseline revisions since initial approval", 6, java.util.List.of(), java.util.List.of(), false, false, "a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it"),
+            new SomFormFieldMeta("nextScheduledReview", "String", "Next Scheduled Review", false, "Date of the next formal plan review, e.g. 2026-07-15", 7, java.util.List.of(), java.util.List.of(), false, false, "the next plan review belongs to the release it plans: the release document's release part (PRM, REL nextReview); tomspecs :spec-prm-migrate moves it")));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("PMBOK Guide 7th edition 2021 — the PMI project life-cycle guidance frames division of delivery work into sequential phases and stage gates", "ISO 21502:2020 — the guidance on project management defines project life-cycle phases, stage gates, and phase reviews"), "connotation", "Captures the baseline version, approval details, planned start and end dates, revision history, and next scheduled review of the staging plan.")));
         out.add(n);
       }

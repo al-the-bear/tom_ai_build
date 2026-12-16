@@ -257,6 +257,7 @@ fn meta_form_diff(at: &str, a: &Option<SomFormMeta>, b: &Option<SomFormMeta>) ->
             || x.refers_to != y.refers_to
             || x.code != y.code
             || x.multi_paragraph != y.multi_paragraph
+            || x.deprecated != y.deprecated
         {
             return format!("{}: form field {} differs", at, x.name);
         }

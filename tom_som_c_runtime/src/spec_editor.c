@@ -367,6 +367,13 @@ int spec_editor_set_form_value(SpecEditor *e, const char *path,
   if (ff == NULL) {
     return 0;
   }
+  /* A deprecated field is closed to new values, though it may be cleared. */
+  if (ff->deprecated != NULL && v != NULL && v->kind != SOM_VALUE_NONE &&
+      !(v->kind == SOM_VALUE_STR && (v->str == NULL || v->str[0] == '\0'))) {
+    set_err(err, "form field \"%s\" of %s is deprecated: %s", field, path,
+            ff->deprecated);
+    return 0;
+  }
   char *stored = NULL;
   if (ff->enum_values.len > 0) {
     const char *name = NULL;

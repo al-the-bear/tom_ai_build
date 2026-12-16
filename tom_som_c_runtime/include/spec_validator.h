@@ -216,4 +216,32 @@ void spec_derived_numbers(const SpecModel *model, const SpecDocument *doc,
                           int read_proposed, SpecDerivedNumbers *out);
 void spec_derived_numbers_free(SpecDerivedNumbers *n);
 
+/* One filled form field the model declares deprecated (`Field.deprecated`):
+ * the form's document path, the field's name, the value the document holds in
+ * it and why the field is deprecated (where its value belongs now). Strings
+ * owned. */
+typedef struct {
+  char *path;
+  char *field;
+  char *value;
+  char *reason;
+} SpecDeprecatedField;
+
+typedef struct {
+  SpecDeprecatedField *items;
+  size_t len;
+  size_t cap;
+} SpecDeprecatedFields;
+
+/* The filled (non-empty) form fields of `doc` that `model` declares
+ * deprecated, in path order, then field order. A warning, never a finding of
+ * `validate_document`: a document written before a field was deprecated stays
+ * valid until it is migrated, and the writers refuse new values
+ * (`spec_editor_set_form_value`), so the list only shrinks. `*out` initialised
+ * by the callee; release with `spec_deprecated_fields_free`. */
+void spec_deprecated_field_findings(const SpecModel *model,
+                                    const SpecDocument *doc,
+                                    SpecDeprecatedFields *out);
+void spec_deprecated_fields_free(SpecDeprecatedFields *f);
+
 #endif /* SPEC_VALIDATOR_H */

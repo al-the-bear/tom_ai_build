@@ -156,9 +156,15 @@ class SpecEditor:
         *v* (``None`` clears), converting through the shared boundary helpers.
 
         Raises :class:`ValueError` for a wrong value type, an out-of-domain
-        enum name, or a string the declared type cannot read.
+        enum name, or a string the declared type cannot read, and for a
+        non-empty value of a deprecated field (:attr:`FormFieldSpec.deprecated`):
+        it is closed to new values, though it may still be cleared.
         """
         ff = self._form_field(path, field)
+        if ff.deprecated is not None and v is not None and v != "":
+            raise ValueError(
+                f'form field "{field}" of {path} is deprecated: {ff.deprecated}'
+            )
         if ff.enum_values:
             stored = som_format_enum_name(
                 self._string_or_none(v, path, field), ff.enum_values

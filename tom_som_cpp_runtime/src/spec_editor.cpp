@@ -176,6 +176,11 @@ SomValue SpecEditor::formValue(const std::string& path,
 void SpecEditor::setFormValue(const std::string& path, const std::string& field,
                               const SomValue& v) {
   FormFieldSpec ff = formFieldSpec(path, field);
+  if (ff.deprecated.has_value() && !v.isNull() &&
+      !(v.isString() && v.stringValue().empty())) {
+    throw std::invalid_argument("form field \"" + field + "\" of " + path +
+                                " is deprecated: " + *ff.deprecated);
+  }
   std::string stored;
   if (!ff.enumValues.empty()) {
     stored = somFormatEnumName(stringOrNull(v, path, field), ff.enumValues);

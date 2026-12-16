@@ -208,7 +208,8 @@ func metaFormDiff(at string, a, b *SomFormMeta) string {
 			!stringListEq(fa.EnumValues, fb.EnumValues) ||
 			!stringListEq(fa.RefersTo, fb.RefersTo) ||
 			fa.Code != fb.Code ||
-			fa.MultiParagraph != fb.MultiParagraph {
+			fa.MultiParagraph != fb.MultiParagraph ||
+			fa.Deprecated != fb.Deprecated {
 			return at + ": form field " + fa.Name + " differs"
 		}
 	}

@@ -1262,6 +1262,48 @@ def _resolved_forms(
     return forms
 
 
+class SpecDeprecatedField(NamedTuple):
+    """One filled form field the model declares deprecated
+    (``Field.deprecated``): the place, the value it would lose and where the
+    value goes instead."""
+
+    #: The form's document path.
+    path: str
+    #: The form field's name.
+    field: str
+    #: The value the document holds in it.
+    value: str
+    #: Why the field is deprecated and where its value belongs now.
+    reason: str
+
+    def __str__(self) -> str:
+        return f"[deprecatedField] {self.path} {self.field}: {self.reason}"
+
+
+def deprecated_field_findings(
+    model: SpecModel, doc: SpecDocument
+) -> list[SpecDeprecatedField]:
+    """The filled form fields of *doc* that *model* declares deprecated, in
+    path order, then field order.
+
+    A warning, never a finding of :func:`validate_document`: a document
+    written before a field was deprecated stays valid until it is migrated,
+    and the editor refuses new values (:meth:`SpecEditor.set_form_value`), so
+    the list only shrinks."""
+    refl = SpecReflection(model)
+    out: list[SpecDeprecatedField] = []
+    for path, _cls, field in _resolved_forms(refl, doc):
+        for ff in field.form_fields:
+            reason = ff.deprecated
+            if reason is None:
+                continue
+            value = doc.form_field(path, ff.name)
+            if value is None or value == "":
+                continue
+            out.append(SpecDeprecatedField(path, ff.name, value, reason))
+    return out
+
+
 class SpecDerivedNumber(NamedTuple):
     """One derived number :func:`spec_derived_numbers` computes: the value the
     form field *field* of the form at *path* should hold."""

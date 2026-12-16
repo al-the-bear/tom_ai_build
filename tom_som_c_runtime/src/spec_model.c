@@ -141,6 +141,10 @@ const SpecField *spec_class_field_named(const SpecClass *cls,
   return NULL;
 }
 
+int spec_form_field_is_deprecated(const FormFieldSpec *ff) {
+  return ff != NULL && ff->deprecated != NULL;
+}
+
 const SpecClass *spec_model_class_named(const SpecModel *m, const char *name) {
   if (name == NULL || name[0] == '\0') {
     return NULL;
@@ -300,6 +304,12 @@ static void field_from_json(const SomJson *f, SpecField *out) {
       out->form_fields[i].multi_paragraph =
           som_json_bool_or(ff, "multiParagraph");
       out->form_fields[i].multiple = som_json_bool_or(ff, "multiple");
+      {
+        const char *deprecated =
+            som_json_as_str(som_json_get(ff, "deprecated"));
+        out->form_fields[i].deprecated =
+            deprecated != NULL ? som_strdup(deprecated) : NULL;
+      }
       spec_form_field_links_from_json(ff, &out->form_fields[i]);
     }
     out->form_fields_len = fn;
@@ -653,6 +663,7 @@ static void field_free(SpecField *f) {
     som_strlist_free(&f->form_fields[i].count_of);
     som_strlist_free(&f->form_fields[i].product_of);
     free(f->form_fields[i].rank_of);
+    free(f->form_fields[i].deprecated);
     spec_form_field_links_free(&f->form_fields[i]);
   }
   free(f->form_fields);

@@ -867,12 +867,17 @@ class SomCppMetaEmitter {
       final codeArg = ', ${ff.code}';
       // The multiParagraph flag (`Field.multiParagraph`), the member after it.
       final multiParagraphArg = ', ${ff.multiParagraph}';
+      // The deprecation reason (`Field.deprecated`), the last member: always
+      // emitted, `std::nullopt` for a live field.
+      final deprecatedArg = ff.deprecated == null
+          ? ', std::nullopt'
+          : ', std::optional<std::string>{"${_cppStr(ff.deprecated!)}"}';
       b.writeln(
         '$indent$recv.form->fields.push_back(som::SomFormFieldMeta{'
         '"${_cppStr(ff.name)}", "${_cppStr(ff.type)}", '
         '"${_cppStr(ff.label)}", ${ff.required}, '
         '"${_cppStr(ff.hint ?? '')}", $i'
-        '$enumArg$refersToArg$codeArg$multiParagraphArg});',
+        '$enumArg$refersToArg$codeArg$multiParagraphArg$deprecatedArg});',
       );
     }
   }

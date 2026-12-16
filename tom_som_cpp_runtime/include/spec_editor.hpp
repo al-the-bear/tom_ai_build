@@ -106,7 +106,9 @@ public:
    *
    * Throws std::invalid_argument for a wrong value kind, an out-of-domain
    * enum name, or a string the declared type cannot read (`"lots"` for an
-   * `int`). */
+   * `int`), and for a non-empty value of a deprecated field
+   * (`FormFieldSpec::deprecated`): it is closed to new values, though it may
+   * still be cleared. */
   void setFormValue(const std::string& path, const std::string& field,
                     const SomValue& v);
 

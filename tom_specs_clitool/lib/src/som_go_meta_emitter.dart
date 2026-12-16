@@ -505,6 +505,7 @@ class SomGoMetaEmitter {
             'RefersTo: []string{${ff.refersTo.map(_str).join(', ')}}',
           if (ff.code) 'Code: true',
           if (ff.multiParagraph) 'MultiParagraph: true',
+          if (ff.deprecated != null) 'Deprecated: ${_str(ff.deprecated!)}',
         ];
         fields.add('{${ffArgs.join(', ')}}');
       }

@@ -477,11 +477,20 @@ class SomJavaMetaEmitter {
         // enum-typed one (YRD7), and the 8-arg form once a reference target is
         // present (csrb3) — which must then also pass the (possibly empty)
         // enum domain positionally — the 9-arg form for a code field, and the
-        // 10-arg form for a multi-paragraph one (`Field.multiParagraph`).
+        // 10-arg form for a multi-paragraph one (`Field.multiParagraph`), and
+        // the 11-arg form for a deprecated one (`Field.deprecated`).
         final enums =
             'java.util.List.of(${ff.enumValues.map(_str).join(', ')})';
         final refs = 'java.util.List.of(${ff.refersTo.map(_str).join(', ')})';
-        if (ff.multiParagraph) {
+        if (ff.deprecated != null) {
+          // The 11-arg form carries the deprecation reason after the
+          // multiParagraph flag, so it passes every trailing member
+          // positionally.
+          fields.add(
+            '$head$i, $enums, $refs, ${ff.code ? 'true' : 'false'}, '
+            '${ff.multiParagraph ? 'true' : 'false'}, ${_str(ff.deprecated!)})',
+          );
+        } else if (ff.multiParagraph) {
           // The 10-arg form carries the multiParagraph flag after the code
           // flag, so it passes every trailing member positionally.
           fields.add(

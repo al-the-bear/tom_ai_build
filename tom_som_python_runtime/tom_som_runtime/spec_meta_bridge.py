@@ -200,6 +200,7 @@ def _field_node(
                     refers_to=ff.refers_to,
                     code=ff.code,
                     multi_paragraph=ff.multi_paragraph,
+                    deprecated=ff.deprecated,
                 )
                 for i, ff in enumerate(field.form_fields)
             ]
