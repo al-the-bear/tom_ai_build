@@ -152,8 +152,10 @@ pub fn node_key(node: &SomMetaNode) -> String {
         &node.member_name
     };
     let id = if node.section_id.is_empty()
-        && matches!(node.kind.as_str(), SOM_META_KIND_SECTION | SOM_META_KIND_COMPLEX)
-    {
+        && matches!(
+            node.kind.as_str(),
+            SOM_META_KIND_SECTION | SOM_META_KIND_COMPLEX
+        ) {
         &node.class_section_id
     } else {
         &node.section_id
@@ -742,12 +744,14 @@ fn write_review_value(b: &mut YamlBuffer, indent: usize, rendered_key: &str, val
                 }
             }
         }
-        YamlValue::Null | YamlValue::Bool(_) | YamlValue::Int(_) | YamlValue::Float(_) => {
-            b.writeln(&format!("{}{}: {}", pad, rendered_key, review_scalar(value)))
-        }
-        YamlValue::Seq(_) => {
-            b.writeln(&format!("{}{}: {}", pad, rendered_key, review_json(value)))
-        }
+        YamlValue::Null | YamlValue::Bool(_) | YamlValue::Int(_) | YamlValue::Float(_) => b
+            .writeln(&format!(
+                "{}{}: {}",
+                pad,
+                rendered_key,
+                review_scalar(value)
+            )),
+        YamlValue::Seq(_) => b.writeln(&format!("{}{}: {}", pad, rendered_key, review_json(value))),
         YamlValue::Str(s) => {
             if is_review_token(s) && !is_yaml_word(s) {
                 b.writeln(&format!("{}{}: {}", pad, rendered_key, s));
@@ -831,7 +835,11 @@ pub fn format_yaml_float(x: f64) -> String {
         out.push('.');
         out.push_str(&digits[1..]);
     }
-    out.push_str(&format!("e{}{}", if exp < 0 { '-' } else { '+' }, exp.abs()));
+    out.push_str(&format!(
+        "e{}{}",
+        if exp < 0 { '-' } else { '+' },
+        exp.abs()
+    ));
     out
 }
 
@@ -865,7 +873,10 @@ fn review_json(value: &YamlValue) -> String {
 pub fn rekey_review(review: &YamlMap, renamed: &[(String, String)]) -> YamlMap {
     let mut out = YamlMap::new();
     for (key, value) in review.iter() {
-        out.insert(crate::spec_document::remap_path(key, renamed), value.clone());
+        out.insert(
+            crate::spec_document::remap_path(key, renamed),
+            value.clone(),
+        );
     }
     out
 }
@@ -1322,7 +1333,11 @@ impl<'a> YamlEncoder<'a> {
                         plain_key(item_key)
                     ));
                 } else {
-                    b.writeln(&format!("{}{}:", " ".repeat(indent + 2), plain_key(item_key)));
+                    b.writeln(&format!(
+                        "{}{}:",
+                        " ".repeat(indent + 2),
+                        plain_key(item_key)
+                    ));
                     b.write(&sub);
                 }
             }
@@ -1340,7 +1355,12 @@ impl<'a> YamlEncoder<'a> {
     /// text path.
     fn write_value(&self, b: &mut YamlBuffer, indent: usize, key: &str, value: &str) {
         if let Some(plain) = plain_scalar(value) {
-            b.writeln(&format!("{}{}: {}", " ".repeat(indent), plain_key(key), plain));
+            b.writeln(&format!(
+                "{}{}: {}",
+                " ".repeat(indent),
+                plain_key(key),
+                plain
+            ));
         } else {
             self.write_text(b, indent, key, value);
         }
@@ -1761,7 +1781,10 @@ impl YamlDecoder<'_> {
 /// Reports whether `key` is an anonymous positional item key
 /// (`^<member>-[0-9]+$`).
 fn is_anonymous_item_key(member_name: &str, key: &str) -> bool {
-    match key.strip_prefix(member_name).and_then(|r| r.strip_prefix('-')) {
+    match key
+        .strip_prefix(member_name)
+        .and_then(|r| r.strip_prefix('-'))
+    {
         Some(digits) => !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()),
         None => false,
     }

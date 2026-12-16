@@ -77,6 +77,7 @@ use std::rc::Rc;
 
 use crate::docspecs_validator::DocSpecsDocument;
 use crate::spec_document::{DocumentJson, ListJson, SpecDocument};
+use crate::spec_document_set::{SpecDocumentSet, SpecSyncPair};
 use crate::spec_meta::{
     SomFormFieldMeta, SomMetaNode, SomMetaTree, SOM_META_KIND_COMPLEX, SOM_META_KIND_CONTENT,
     SOM_META_KIND_ENUM_VALUE, SOM_META_KIND_FORM, SOM_META_KIND_LIST, SOM_META_KIND_SCALAR,
@@ -85,7 +86,6 @@ use crate::spec_meta::{
 use crate::spec_meta_bridge::build_som_meta_tree;
 use crate::spec_model::{SpecModel, SpecRoot};
 use crate::spec_section_id::effective_list_item_section_id;
-use crate::spec_document_set::{SpecDocumentSet, SpecSyncPair};
 
 #[path = "spec_document_markdown_generated.rs"]
 mod generated;
@@ -96,7 +96,9 @@ use generated::{
     md_closes_derived, md_is_generated_place, md_opens_derived, md_resolve_derived_placeholders,
     MdGenerated, MD_DERIVED_PLACEHOLDER,
 };
-use linked::{md_is_linked_paragraph, md_resolve_linked_placeholders, MdNavigation, MD_LINKED_PLACEHOLDER};
+use linked::{
+    md_is_linked_paragraph, md_resolve_linked_placeholders, MdNavigation, MD_LINKED_PLACEHOLDER,
+};
 
 // Why an imported Markdown block was rejected (SOM §11.7 rejection protocol).
 
@@ -372,7 +374,7 @@ pub(crate) fn md_headline_comment(rest: &str) -> Option<(&str, &str, &str)> {
     }
     let id = &r[..close];
     let after = &r[close + 1..]; // skip the `]`.
-    // g2 = `[^>]*` up to the closing `-->`. The region cannot contain `>`.
+                                 // g2 = `[^>]*` up to the closing `-->`. The region cannot contain `>`.
     let end = after.find("-->")?;
     let region = &after[..end];
     if region.contains('>') {
@@ -679,8 +681,7 @@ fn md_layout_header_rest(b: &[u8], mut p: usize) -> Option<bool> {
             p = q;
         }
     }
-    if !md_match_word_ci(b, &mut p, "TomSpecField")
-        && !md_match_word_ci(b, &mut p, "DocSpecsField")
+    if !md_match_word_ci(b, &mut p, "TomSpecField") && !md_match_word_ci(b, &mut p, "DocSpecsField")
     {
         return None;
     }
@@ -778,7 +779,8 @@ pub(crate) fn md_link_cell(s: &str) -> Option<Vec<String>> {
 
 /// The text of the first `\[([^\]]+)\]\([^)]*\)` anywhere in `s`.
 pub(crate) fn md_find_link_text(s: &str) -> Option<&str> {
-    s.match_indices('[').find_map(|(p, _)| md_link_at(s, p).map(|(t, _)| t))
+    s.match_indices('[')
+        .find_map(|(p, _)| md_link_at(s, p).map(|(t, _)| t))
 }
 
 /// `^:{3,}\s*(?:\{\.(refs|records)\}|(refs|records))\s*$`: the opening fence
@@ -893,10 +895,7 @@ fn md_cell_id(cell: &str) -> String {
     // `^\[([^\]]+)\]\([^)\s]*\)$`
     if id.starts_with('[') && id.ends_with(')') {
         if let Some(close) = id.find(']') {
-            if close > 1
-                && id.as_bytes().get(close + 1) == Some(&b'(')
-                && close + 2 < id.len()
-            {
+            if close > 1 && id.as_bytes().get(close + 1) == Some(&b'(') && close + 2 < id.len() {
                 let target = &id[close + 2..id.len() - 1];
                 if !target.contains(')') && !target.chars().any(is_go_space) {
                     return id[1..close].to_string();
@@ -1026,7 +1025,10 @@ fn md_default_body_rel(slots: &[MdNodeRel]) -> String {
     if slots.iter().any(|s| s.rel == "content") {
         return "content".to_string();
     }
-    slots.first().map(|s| s.rel.clone()).unwrap_or_else(|| ".".to_string())
+    slots
+        .first()
+        .map(|s| s.rel.clone())
+        .unwrap_or_else(|| ".".to_string())
 }
 
 /// A slot marker line (SOM §11.6): `<!-- slot: <rel> -->`, `<rel>` a body
@@ -1144,7 +1146,10 @@ impl<'a> SpecDocumentMarkdown<'a> {
 
     /// The codec with `options` for every export it makes (styled-div
     /// headings, the readable header of a stripped rendition).
-    pub fn with_export_options(self, options: SpecMarkdownExportOptions) -> SpecDocumentMarkdown<'a> {
+    pub fn with_export_options(
+        self,
+        options: SpecMarkdownExportOptions,
+    ) -> SpecDocumentMarkdown<'a> {
         *self.export_options.borrow_mut() = options;
         self
     }
@@ -1171,7 +1176,10 @@ impl<'a> SpecDocumentMarkdown<'a> {
 
     /// The codec with `document_files` naming the rendition file of a
     /// document root (keyed by its section id or type).
-    pub fn with_document_files(mut self, document_files: HashMap<String, String>) -> SpecDocumentMarkdown<'a> {
+    pub fn with_document_files(
+        mut self,
+        document_files: HashMap<String, String>,
+    ) -> SpecDocumentMarkdown<'a> {
         self.document_files = document_files;
         self
     }
@@ -1207,7 +1215,11 @@ impl<'a> SpecDocumentMarkdown<'a> {
 
     /// The codec writing the `linked` markers (SOM §11.11) and the generated
     /// parts (SOM §11.12), or not.
-    pub fn with_navigation(mut self, linked_markers: bool, generated_parts: bool) -> SpecDocumentMarkdown<'a> {
+    pub fn with_navigation(
+        mut self,
+        linked_markers: bool,
+        generated_parts: bool,
+    ) -> SpecDocumentMarkdown<'a> {
         self.linked_markers = linked_markers;
         self.generated_parts = generated_parts;
         self
@@ -1216,10 +1228,11 @@ impl<'a> SpecDocumentMarkdown<'a> {
     /// The Blueprint's root and the model's anchor pairs, from the model
     /// alone; none when the model's synced positions cannot be paired.
     fn sync_pairs(&self) -> &(String, Vec<SpecSyncPair>) {
-        self.sync.get_or_init(|| match SpecDocumentSet::new(self.model, Vec::new()) {
-            Ok(set) => (set.blueprint_root.clone(), set.pairs().to_vec()),
-            Err(_) => (String::new(), Vec::new()),
-        })
+        self.sync
+            .get_or_init(|| match SpecDocumentSet::new(self.model, Vec::new()) {
+                Ok(set) => (set.blueprint_root.clone(), set.pairs().to_vec()),
+                Err(_) => (String::new(), Vec::new()),
+            })
     }
 
     /// The rendition file of `root`: `<file_stem>.<root id in lower
@@ -1531,10 +1544,10 @@ impl<'a> SpecDocumentMarkdown<'a> {
         }
 
         let text = |b: &mut MdBuffer,
-                        written: &mut bool,
-                        rel: &str,
-                        value: Option<&String>,
-                        value_path: &str|
+                    written: &mut bool,
+                    rel: &str,
+                    value: Option<&String>,
+                    value_path: &str|
          -> Result<(), String> {
             let value = match value {
                 Some(v) => v,
@@ -1656,7 +1669,8 @@ impl<'a> SpecDocumentMarkdown<'a> {
                     self.write_form(b, child, &path)?;
                 }
                 SOM_META_KIND_SECTION | SOM_META_KIND_COMPLEX => {
-                    let section_table = self.write_section_table(&mut MdBuffer::new(), child, &path)?;
+                    let section_table =
+                        self.write_section_table(&mut MdBuffer::new(), child, &path)?;
                     self.write_heading(
                         b,
                         depth,
@@ -1801,7 +1815,9 @@ impl<'a> SpecDocumentMarkdown<'a> {
                 item_title = format!("{} {}", stem, pos);
             }
             let section_table = match element {
-                Some(e) if !e.recursive => self.write_section_table(&mut MdBuffer::new(), e, item_path)?,
+                Some(e) if !e.recursive => {
+                    self.write_section_table(&mut MdBuffer::new(), e, item_path)?
+                }
                 _ => false,
             };
             self.write_heading(
@@ -1920,7 +1936,10 @@ impl<'a> SpecDocumentMarkdown<'a> {
             return false;
         }
         let forms = self.sorted("forms");
-        if md_keys_under(&forms, item_path).iter().any(|k| k.as_str() != form_path) {
+        if md_keys_under(&forms, item_path)
+            .iter()
+            .any(|k| k.as_str() != form_path)
+        {
             return false;
         }
         let headlines = self.sorted("headlines");
@@ -1996,7 +2015,10 @@ impl<'a> SpecDocumentMarkdown<'a> {
                 return Ok(false);
             }
             let forms = self.sorted("forms");
-            if md_keys_under(&forms, item_path).iter().any(|k| **k != ref_path) {
+            if md_keys_under(&forms, item_path)
+                .iter()
+                .any(|k| **k != ref_path)
+            {
                 return Ok(false);
             }
             if self.document.form_field_names(&ref_path) != [field.name.clone()] {
@@ -2077,8 +2099,9 @@ impl<'a> SpecDocumentMarkdown<'a> {
                 let list_path = &item_path[..item_path.rfind('-').unwrap_or(item_path.len())];
                 nav.summary_id_cell(self, item_path, list_path, &id)
             });
-            let cell =
-                linked.unwrap_or_else(|| format!("<a id=\"{}\"></a>{}", self.anchor_for(item_path, &id), id));
+            let cell = linked.unwrap_or_else(|| {
+                format!("<a id=\"{}\"></a>{}", self.anchor_for(item_path, &id), id)
+            });
             let mut cells = vec![cell];
             if with_title {
                 let title = doc.headline_or(item_path);
@@ -2451,7 +2474,11 @@ impl<'a> SpecDocumentMarkdown<'a> {
                     }
                 };
                 table = Some(at);
-                groups[at].push(format!("| {} | {} |", label, self.linked_cell_text(f, &value)));
+                groups[at].push(format!(
+                    "| {} | {} |",
+                    label,
+                    self.linked_cell_text(f, &value)
+                ));
                 continue;
             }
             table = None;
@@ -3312,7 +3339,8 @@ impl<'c, 'a> MdParser<'c, 'a> {
                     anchor: String::new(),
                 };
                 self.rejections.push(r.clone());
-                self.orphans.push(MdKeptBlock::new(r, vec![raw.to_string()]));
+                self.orphans
+                    .push(MdKeptBlock::new(r, vec![raw.to_string()]));
             }
             self.fence.feed(raw);
         }
@@ -3344,8 +3372,7 @@ impl<'c, 'a> MdParser<'c, 'a> {
                 self.rejections.push(SpecMarkdownRejection {
                     line: line_no,
                     reason: SPEC_MARKDOWN_REJECT_MALFORMED_HEADING.to_string(),
-                    message: "heading carries no <!--[SECTION-ID]--> headline comment"
-                        .to_string(),
+                    message: "heading carries no <!--[SECTION-ID]--> headline comment".to_string(),
                     anchor: rest.trim().to_string(),
                 });
                 self.stack.push(MdFrame::ignored(level, line_no));
@@ -3467,14 +3494,22 @@ position (under \"{}\")",
     /// default).
     fn stage_keys(&mut self, path: &str, keys: &MdHeadingKeys) {
         if !keys.code_spec.is_empty() {
-            self.code_specs.insert(path.to_string(), keys.code_spec.clone());
+            self.code_specs
+                .insert(path.to_string(), keys.code_spec.clone());
         }
         if !keys.units.is_empty() {
             self.units.insert(path.to_string(), keys.units.clone());
         }
     }
 
-    fn open_root(&mut self, level: usize, id: &str, title: &str, keys: &MdHeadingKeys, line_no: usize) {
+    fn open_root(
+        &mut self,
+        level: usize,
+        id: &str,
+        title: &str,
+        keys: &MdHeadingKeys,
+        line_no: usize,
+    ) {
         for root in &self.codec.model.roots {
             let seg = if root.section_id.is_empty() {
                 root.type_.as_str()
@@ -3507,7 +3542,11 @@ position (under \"{}\")",
                 // Text before the root heading is kept at the start of its
                 // text.
                 for block in self.orphans.drain(..) {
-                    frame.kept.push(MdKeptMark { at: 0, block, end: 0 });
+                    frame.kept.push(MdKeptMark {
+                        at: 0,
+                        block,
+                        end: 0,
+                    });
                 }
                 self.stack.push(frame);
                 return;
@@ -3552,7 +3591,9 @@ position (under \"{}\")",
         line_no: usize,
     ) {
         let (n, stored_id, has_n) = md_item_identity(&list_node, id);
-        self.open_item(level, list_path, list_node, n, &stored_id, has_n, title, keys, line_no, true);
+        self.open_item(
+            level, list_path, list_node, n, &stored_id, has_n, title, keys, line_no, true,
+        );
     }
 
     /// Opens a list item and returns its path; with `push` its frame goes on
@@ -3575,7 +3616,8 @@ position (under \"{}\")",
         push: bool,
     ) -> String {
         if !self.lists.contains_key(list_path) {
-            self.lists.insert(list_path.to_string(), MdListState::default());
+            self.lists
+                .insert(list_path.to_string(), MdListState::default());
             self.list_order.push(list_path.to_string());
         }
         let state = self.lists.get_mut(list_path).unwrap();
@@ -3752,7 +3794,12 @@ position (under \"{}\")",
             }
             if !value.is_empty() {
                 self.content.insert(frame.path.clone(), value);
-            } else if !frame.generated && frame.node.as_ref().is_some_and(|n| md_is_value_leaf(&n.kind)) {
+            } else if !frame.generated
+                && frame
+                    .node
+                    .as_ref()
+                    .is_some_and(|n| md_is_value_leaf(&n.kind))
+            {
                 self.rejections.push(SpecMarkdownRejection {
                     line: frame.line,
                     reason: SPEC_MARKDOWN_REJECT_MISSING_VALUE.to_string(),
@@ -3986,9 +4033,7 @@ position (under \"{}\")",
                         current_form_path = String::new();
                         if let Some(slot) = slot {
                             if slot.node.kind == SOM_META_KIND_FORM {
-                                if let Some(k) =
-                                    form_slots.iter().position(|f| f.rel == slot.rel)
-                                {
+                                if let Some(k) = form_slots.iter().position(|f| f.rel == slot.rel) {
                                     current_form_idx = k;
                                 }
                             }
@@ -4031,8 +4076,12 @@ position (under \"{}\")",
                     current_field = String::new();
                     current_form_path = String::new();
                     let frame_line = frame.line;
-                    let table =
-                        self.read_table(&frame.body, i, &|k| md_body_line(frame_line, k), &frame.path);
+                    let table = self.read_table(
+                        &frame.body,
+                        i,
+                        &|k| md_body_line(frame_line, k),
+                        &frame.path,
+                    );
                     for (row, cells) in &table.rows {
                         let row_line = md_body_line(frame_line, *row);
                         match find_field(current_form_idx, &cells[0]) {
@@ -4051,7 +4100,13 @@ position (under \"{}\")",
                             Some((idx, field)) => {
                                 current_form_idx = idx;
                                 let form_path = format!("{}/{}", frame.path, form_slots[idx].rel);
-                                self.stage_row(&form_path, &[field], &cells[0], &cells[1], row_line);
+                                self.stage_row(
+                                    &form_path,
+                                    &[field],
+                                    &cells[0],
+                                    &cells[1],
+                                    row_line,
+                                );
                             }
                         }
                     }
@@ -4130,7 +4185,14 @@ position (under \"{}\")",
             );
         }
         let end = frame.body.len();
-        md_keep_discarded(&mut keeper, &mut discarded, &frame.body, end, cur, parts[cur].len());
+        md_keep_discarded(
+            &mut keeper,
+            &mut discarded,
+            &frame.body,
+            end,
+            cur,
+            parts[cur].len(),
+        );
         keeper.drain(end, cur, parts[cur].len());
         for (target, ids) in text_parts {
             let value = ids
@@ -4155,8 +4217,11 @@ position (under \"{}\")",
     /// §11.4); the text that belongs to no field — before the first field, or
     /// after a table — is the form's preamble, its own content (rule 7).
     fn finalize_form(&mut self, frame: &MdFrame, node: &SomMetaNode, path: &str) {
-        let declared: Vec<SomFormFieldMeta> =
-            node.form.as_ref().map(|f| f.fields.clone()).unwrap_or_default();
+        let declared: Vec<SomFormFieldMeta> = node
+            .form
+            .as_ref()
+            .map(|f| f.fields.clone())
+            .unwrap_or_default();
         let mut fence = MarkdownFenceTracker::new();
         let mut current_field: Option<SomFormFieldMeta> = None;
         let mut discard = false;
@@ -4439,7 +4504,12 @@ position (under \"{}\")",
                 continue;
             }
             let frame_line = frame.line;
-            let table = self.read_table(&frame.body, i, &|k| md_body_line(frame_line, k), &frame.path);
+            let table = self.read_table(
+                &frame.body,
+                i,
+                &|k| md_body_line(frame_line, k),
+                &frame.path,
+            );
             let mut target: Option<(String, Vec<SomFormFieldMeta>)> = None;
             let mut skip = false;
             // The rejected section's block (its index in the hold): its row
@@ -4462,7 +4532,10 @@ position (under \"{}\")",
                         skipped = Some(self.reject_block(
                             line_no,
                             SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION,
-                            format!("section-table row names no child section of \"{}\"", frame.path),
+                            format!(
+                                "section-table row names no child section of \"{}\"",
+                                frame.path
+                            ),
                             &section,
                             Some(vec![frame.body[*row].clone()]),
                             None,
@@ -4518,11 +4591,18 @@ position (under \"{}\")",
             let child = &entry.node;
             let child_id = self.codec.heading_id_of(child);
             if parts.len() == 1 && child.kind == SOM_META_KIND_FORM && child_id == section {
-                let fields = child.form.as_ref().map(|f| f.fields.clone()).unwrap_or_default();
+                let fields = child
+                    .form
+                    .as_ref()
+                    .map(|f| f.fields.clone())
+                    .unwrap_or_default();
                 return Some((format!("{}/{}", frame_path, entry.rel), fields));
             }
             if parts.len() == 2 && child.kind == SOM_META_KIND_LIST && child_id == parts[0] {
-                let form = child.element_node.as_ref().and_then(|e| self.item_form(e))?;
+                let form = child
+                    .element_node
+                    .as_ref()
+                    .and_then(|e| self.item_form(e))?;
                 let (n, stored_id, has_n) = md_item_identity(child, parts[1]);
                 let list_path = format!("{}/{}", frame_path, entry.rel);
                 let existing = self.lists.get(&list_path).and_then(|state| {
@@ -4554,7 +4634,12 @@ position (under \"{}\")",
                         false,
                     ),
                 };
-                let fields = form.node.form.as_ref().map(|f| f.fields.clone()).unwrap_or_default();
+                let fields = form
+                    .node
+                    .form
+                    .as_ref()
+                    .map(|f| f.fields.clone())
+                    .unwrap_or_default();
                 return Some((format!("{}/{}", item_path, form.rel), fields));
             }
         }
@@ -4575,7 +4660,8 @@ position (under \"{}\")",
                     continue;
                 }
             };
-            let Some(close) = (i + 1..frame.body.len()).find(|&k| md_div_close_line(&frame.body[k]))
+            let Some(close) =
+                (i + 1..frame.body.len()).find(|&k| md_div_close_line(&frame.body[k]))
             else {
                 // The fence's lines read as text; kept, they are the rejected
                 // div (the container's parent holds it, see `finalize`).
@@ -4599,7 +4685,10 @@ position (under \"{}\")",
                 .iter()
                 .enumerate()
                 .any(|(k, l)| (k < i || k > close) && !l.trim().is_empty());
-            let has_items = self.lists.get(&frame.path).is_some_and(|s| !s.items.is_empty());
+            let has_items = self
+                .lists
+                .get(&frame.path)
+                .is_some_and(|s| !s.items.is_empty());
             if beside_text || has_items {
                 self.reject_block(
                     md_body_line(frame.line, i),
@@ -4607,7 +4696,11 @@ position (under \"{}\")",
                     format!(
                         "a {} div beside {} in a list container",
                         kind,
-                        if has_items { "item headings" } else { "other text" }
+                        if has_items {
+                            "item headings"
+                        } else {
+                            "other text"
+                        }
                     ),
                     &frame.path,
                     Some(div_lines),
@@ -4737,24 +4830,56 @@ position (under \"{}\")",
         let frame_line = frame.line;
         let line_of = |k: usize| md_body_line(frame_line, at + 1 + k);
         let Some(start) = inner.iter().position(|l| !l.trim().is_empty()) else {
-            self.reject_div(frame, at, SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK, "a records div holding no table", div_lines);
+            self.reject_div(
+                frame,
+                at,
+                SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK,
+                "a records div holding no table",
+                div_lines,
+            );
             return;
         };
         if !md_table_line(&inner[start]) {
-            self.reject_div(frame, at, SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK, "a records div holding no table", div_lines);
+            self.reject_div(
+                frame,
+                at,
+                SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK,
+                "a records div holding no table",
+                div_lines,
+            );
             return;
         }
         let header = md_row_cells(&inner[start]);
         if header[0] != "Id" {
-            self.reject_div(frame, at, SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK, "a records table whose first column is not Id", div_lines);
+            self.reject_div(
+                frame,
+                at,
+                SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK,
+                "a records table whose first column is not Id",
+                div_lines,
+            );
             return;
         }
-        let Some(form) = list_node.element_node.as_ref().and_then(|e| self.item_form(e)) else {
-            self.reject_div(frame, at, SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK, "a records div in a list whose items have no single form", div_lines);
+        let Some(form) = list_node
+            .element_node
+            .as_ref()
+            .and_then(|e| self.item_form(e))
+        else {
+            self.reject_div(
+                frame,
+                at,
+                SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK,
+                "a records div in a list whose items have no single form",
+                div_lines,
+            );
             return;
         };
-        let fields: Vec<SomFormFieldMeta> =
-            form.node.form.as_ref().map(|f| f.fields.clone()).unwrap_or_default();
+        let fields: Vec<SomFormFieldMeta> = form
+            .node
+            .form
+            .as_ref()
+            .map(|f| f.fields.clone())
+            .unwrap_or_default();
         let with_title = header.len() > 1 && header[1] == "Title";
         let first_column = if with_title { 2 } else { 1 };
         let mut columns: Vec<SomFormFieldMeta> = Vec::new();
@@ -4820,7 +4945,14 @@ position (under \"{}\")",
 
     /// Rejects a `refs` / `records` div whole: reported at its opening line
     /// (body index `at`), held as its lines `div_lines` (RN-11).
-    fn reject_div(&mut self, frame: &MdFrame, at: usize, reason: &str, message: &str, div_lines: &[String]) {
+    fn reject_div(
+        &mut self,
+        frame: &MdFrame,
+        at: usize,
+        reason: &str,
+        message: &str,
+        div_lines: &[String],
+    ) {
         self.reject_block(
             md_body_line(frame.line, at),
             reason,
@@ -4896,20 +5028,14 @@ fn md_item_identity(list_node: &SomMetaNode, id: &str) -> (i64, String, bool) {
 fn md_is_js_space(c: char) -> bool {
     matches!(
         c,
-        '\t' | '\n'
-            | '\u{0B}'
-            | '\u{0C}'
-            | '\r'
-            | ' '
-            | '\u{A0}'
-            | '\u{1680}'
-            | '\u{2000}'..='\u{200A}'
-            | '\u{2028}'
-            | '\u{2029}'
-            | '\u{202F}'
-            | '\u{205F}'
-            | '\u{3000}'
-            | '\u{FEFF}'
+        '\t' | '\n' | '\u{0B}' | '\u{0C}' | '\r' | ' ' | '\u{A0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200A}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202F}'
+                | '\u{205F}'
+                | '\u{3000}'
+                | '\u{FEFF}'
     )
 }
 
@@ -5072,7 +5198,9 @@ fn md_item_pattern(list_node: &SomMetaNode) -> String {
 }
 
 fn md_is_value_leaf(kind: &str) -> bool {
-    kind == SOM_META_KIND_CONTENT || kind == SOM_META_KIND_SCALAR || kind == SOM_META_KIND_ENUM_VALUE
+    kind == SOM_META_KIND_CONTENT
+        || kind == SOM_META_KIND_SCALAR
+        || kind == SOM_META_KIND_ENUM_VALUE
 }
 
 /// The parse-side value restoration (SOM §11.3): trim leading/trailing blank
@@ -5126,7 +5254,11 @@ fn md_decode_code_span(value: &str) -> String {
         return value.to_string();
     }
     let inner = &value[lead..value.len() - trail];
-    if inner.len() >= 2 && inner.starts_with(' ') && inner.ends_with(' ') && !inner.trim().is_empty() {
+    if inner.len() >= 2
+        && inner.starts_with(' ')
+        && inner.ends_with(' ')
+        && !inner.trim().is_empty()
+    {
         return inner[1..inner.len() - 1].to_string();
     }
     inner.to_string()

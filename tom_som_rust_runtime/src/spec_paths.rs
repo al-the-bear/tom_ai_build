@@ -25,7 +25,9 @@ pub fn spec_path_join(parent: &str, segment: &str) -> String {
 /// Splits `path` into its `/`-separated segments. A list-item sequence suffix
 /// (`<segment>-3`) stays attached to its segment.
 pub fn spec_path_segments(path: &str) -> Vec<String> {
-    path.split(SPEC_PATH_SEPARATOR).map(|s| s.to_string()).collect()
+    path.split(SPEC_PATH_SEPARATOR)
+        .map(|s| s.to_string())
+        .collect()
 }
 
 /// The parent path of `path` — everything before the final `/`-separated

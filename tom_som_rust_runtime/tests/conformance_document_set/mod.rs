@@ -35,7 +35,11 @@ pub fn table_model(table: &Json) -> SpecModel {
 
 /// The model a case runs against: an inline one, the real one, or the
 /// fixture.
-pub fn model_of<'a>(fixture: &'a SpecModel, inline: &'a Option<SpecModel>, c: &Json) -> &'a SpecModel {
+pub fn model_of<'a>(
+    fixture: &'a SpecModel,
+    inline: &'a Option<SpecModel>,
+    c: &Json,
+) -> &'a SpecModel {
     if let Some(m) = inline {
         return m;
     }
@@ -462,9 +466,7 @@ fn derive_intent_holds(token: &str, cc: &Json) -> Option<bool> {
                     .any(|s| p == *s || p.starts_with(&format!("{}/", s)))
             })
         }
-        "precise" => {
-            !changes.is_empty() && changes.iter().all(|x| !noisy_number(&x.str_or("new")))
-        }
+        "precise" => !changes.is_empty() && changes.iter().all(|x| !noisy_number(&x.str_or("new"))),
         _ => return None,
     })
 }

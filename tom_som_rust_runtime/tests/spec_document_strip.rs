@@ -13,11 +13,10 @@ use tom_som_rust_runtime::json::Json;
 use tom_som_rust_runtime::spec_review_annotations::SpecReviewAnnotations;
 use tom_som_rust_runtime::{
     count_annotations_text, markdown_heading_div, markdown_heading_div_indent,
-    parse_docspecs_document, spec_strip_kind_names, spec_strip_notation_kinds,
-    strip_notation_text, SpecDocument, SpecDocumentMarkdown, SpecDocumentStrip,
-    SpecDocumentStripOptions, SpecMarkdownExportOptions, SpecModel, SpecReadableHeader,
-    SpecReadableSource, SpecStripFinding, SpecStripOptions, SpecStripTextResult,
-    SpecStripValueRef, SPEC_MARKDOWN_APPENDIX_MARKER,
+    parse_docspecs_document, spec_strip_kind_names, spec_strip_notation_kinds, strip_notation_text,
+    SpecDocument, SpecDocumentMarkdown, SpecDocumentStrip, SpecDocumentStripOptions,
+    SpecMarkdownExportOptions, SpecModel, SpecReadableHeader, SpecReadableSource, SpecStripFinding,
+    SpecStripOptions, SpecStripTextResult, SpecStripValueRef, SPEC_MARKDOWN_APPENDIX_MARKER,
 };
 
 fn names(list: &[&str]) -> Vec<String> {
@@ -39,7 +38,15 @@ fn counts(pairs: &[(&str, i64)]) -> Vec<(String, i64)> {
 fn pieces(r: &SpecStripTextResult) -> Vec<(usize, usize, String, String, Vec<String>)> {
     r.pieces
         .iter()
-        .map(|p| (p.anchor, p.origin, p.removed.clone(), p.inserted.clone(), p.labels.clone()))
+        .map(|p| {
+            (
+                p.anchor,
+                p.origin,
+                p.removed.clone(),
+                p.inserted.clone(),
+                p.labels.clone(),
+            )
+        })
         .collect()
 }
 
@@ -50,7 +57,13 @@ fn piece(
     inserted: &str,
     label: &str,
 ) -> (usize, usize, String, String, Vec<String>) {
-    (anchor, origin, removed.to_string(), inserted.to_string(), vec![label.to_string()])
+    (
+        anchor,
+        origin,
+        removed.to_string(),
+        inserted.to_string(),
+        vec![label.to_string()],
+    )
 }
 
 #[test]
@@ -58,7 +71,10 @@ fn astral_before_a_dropped_span() {
     let r = strip("😀 [x]{.aside} end", &["aside"], &[], false);
     assert_eq!(r.text, "😀 end");
     assert_eq!(r.dropped, counts(&[("aside", 1)]));
-    assert_eq!(pieces(&r), vec![piece(2, 2, " [x]{.aside}", "", "aside:drop")]);
+    assert_eq!(
+        pieces(&r),
+        vec![piece(2, 2, " [x]{.aside}", "", "aside:drop")]
+    );
 }
 
 #[test]
@@ -91,7 +107,13 @@ fn astral_with_comments_dropped_and_appendix_references() {
     assert_eq!(
         pieces(&r),
         vec![
-            piece(6, 6, "::: {.provenance}\n𝔸 p\n:::", note1, "provenance:appendix"),
+            piece(
+                6,
+                6,
+                "::: {.provenance}\n𝔸 p\n:::",
+                note1,
+                "provenance:appendix"
+            ),
             piece(47, 34, "> ⬆️ **C-1** (al): 𝔹 note\n\n", "", "comments"),
             piece(49, 64, "{++", "", "comments"),
             piece(51, 69, "++}", "", "comments"),
@@ -102,7 +124,12 @@ fn astral_with_comments_dropped_and_appendix_references() {
 
 #[test]
 fn astral_inside_review_marks() {
-    let r = strip("x {--😀 [y]{.aside}--} z {~~𝔸 [q]{.aside}~>new~~}", &["aside"], &[], false);
+    let r = strip(
+        "x {--😀 [y]{.aside}--} z {~~𝔸 [q]{.aside}~>new~~}",
+        &["aside"],
+        &[],
+        false,
+    );
     assert_eq!(r.text, "x {--😀--} z {~~𝔸~>new~~}");
     assert_eq!(r.dropped, counts(&[("aside", 2)]));
     assert_eq!(
@@ -139,27 +166,46 @@ fn options() {
     assert!(o.writes_no_linked_markers());
     assert!(o.writes_no_generated_parts());
     let k = o.keeping();
-    assert_eq!(k.drop.iter().cloned().collect::<Vec<_>>(), names(&["comments"]));
+    assert_eq!(
+        k.drop.iter().cloned().collect::<Vec<_>>(),
+        names(&["comments"])
+    );
     assert_eq!(
         k.unmark.iter().cloned().collect::<Vec<_>>(),
-        names(&["aside", "derived", "editorial", "linked", "provenance", "trace"])
+        names(&[
+            "aside",
+            "derived",
+            "editorial",
+            "linked",
+            "provenance",
+            "trace"
+        ])
     );
     assert!(k.appendix.is_empty());
     let e = o.in_entry();
     assert!(!e.drop.contains("comments"));
-    assert_eq!(e.unmark.iter().cloned().collect::<Vec<_>>(), names(&["aside", "trace"]));
+    assert_eq!(
+        e.unmark.iter().cloned().collect::<Vec<_>>(),
+        names(&["aside", "trace"])
+    );
     assert!(!SpecStripOptions::default().writes_no_linked_markers());
     let err = SpecStripOptions::from_names(&[] as &[&str], &[], &["linked"], false, false)
         .expect_err("linked to the appendix");
     assert!(err.to_string().starts_with("linked cannot"));
     let err = SpecStripOptions::from_names(&[] as &[&str], &[], &[], true, false)
         .expect_err("references without an appendix");
-    assert_eq!(err.message, "appendix references need an appendix: name its kinds");
+    assert_eq!(
+        err.message,
+        "appendix references need an appendix: name its kinds"
+    );
 }
 
 #[test]
 fn count_annotations() {
-    assert_eq!(count_annotations_text("> ⬆️ **C-1** (al): n\n\nx {++a++} {>>c<<}"), 3);
+    assert_eq!(
+        count_annotations_text("> ⬆️ **C-1** (al): n\n\nx {++a++} {>>c<<}"),
+        3
+    );
     assert_eq!(count_annotations_text("plain"), 0);
 }
 
@@ -215,7 +261,10 @@ fn path_to(n: usize, text: bool) -> String {
 fn deep_document() -> SpecDocument {
     let mut d = SpecDocument::new();
     for n in 1..=9 {
-        d.set_content(&path_to(n, true), &format!("Text {n} [an aside]{{.aside}}."));
+        d.set_content(
+            &path_to(n, true),
+            &format!("Text {n} [an aside]{{.aside}}."),
+        );
     }
     d.set_headline(&path_to(7, false), "Seven & <more>\nsecond line");
     d.set_content(
@@ -237,8 +286,16 @@ fn has_line(md: &str, line: &str) -> bool {
 /// `md` reads back as `want` without a rejection.
 fn assert_reads_back(name: &str, md: &str, model: &SpecModel, want: &SpecDocument) {
     let back = SpecDocument::from_markdown(md, model);
-    assert!(back.rejections().is_empty(), "{name}: rejections {:?}", back.rejections());
-    assert_eq!(doc_json(&back.document), doc_json(want), "{name}: reads back");
+    assert!(
+        back.rejections().is_empty(),
+        "{name}: rejections {:?}",
+        back.rejections()
+    );
+    assert_eq!(
+        doc_json(&back.document),
+        doc_json(want),
+        "{name}: reads back"
+    );
 }
 
 #[test]
@@ -253,7 +310,10 @@ fn heading_divs() {
     let r = SpecDocumentMarkdown::new(&model, &doc)
         .export_root_with_options(root, &options)
         .expect("export");
-    assert!(!r.markdown.split('\n').any(|l| l.starts_with("#######")), "no # heading deeper than 6");
+    assert!(
+        !r.markdown.split('\n').any(|l| l.starts_with("#######")),
+        "no # heading deeper than 6"
+    );
     assert!(
         has_line(
             &r.markdown,
@@ -266,8 +326,14 @@ fn heading_divs() {
     assert!(r
         .markdown
         .contains("<div class=\"heading10\" style=\"margin:1em 0 0.5em;padding-left:3em;"));
-    assert!(has_line(&r.markdown, "\\<div class=\"heading9\" style=\"x\">Not a heading</div>"));
-    assert!(has_line(&r.markdown, "\\\\<div class=\"heading7\" style=\"x\">Escaped once</div>"));
+    assert!(has_line(
+        &r.markdown,
+        "\\<div class=\"heading9\" style=\"x\">Not a heading</div>"
+    ));
+    assert!(has_line(
+        &r.markdown,
+        "\\\\<div class=\"heading7\" style=\"x\">Escaped once</div>"
+    ));
     // Every heading is in the map, the div ones included.
     let mut headings = 0;
     let mut mapped = 0;
@@ -282,16 +348,24 @@ fn heading_divs() {
     assert!(headings > 9 && mapped == headings && mapped == r.heading_paths.len());
     assert_reads_back("divs", &r.markdown, &model, &doc);
 
-    let plain = SpecDocumentMarkdown::new(&model, &doc).export_root(root).expect("export");
+    let plain = SpecDocumentMarkdown::new(&model, &doc)
+        .export_root(root)
+        .expect("export");
     assert!(plain.contains("####### <!--[L7]-->") && !plain.contains("\n<div class=\"heading7\""));
-    assert!(has_line(&plain, "\\<div class=\"heading9\" style=\"x\">Not a heading</div>"));
+    assert!(has_line(
+        &plain,
+        "\\<div class=\"heading9\" style=\"x\">Not a heading</div>"
+    ));
     assert_reads_back("no divs", &plain, &model, &doc);
 
     let want = ["0.75", "1.5", "2.25", "3", "3.75", "4.5"];
     for (d, w) in (7..=12).zip(want) {
         assert_eq!(markdown_heading_div_indent(d), w);
     }
-    assert_eq!(markdown_heading_div("<div class=\"heading6\">x</div>"), None);
+    assert_eq!(
+        markdown_heading_div("<div class=\"heading6\">x</div>"),
+        None
+    );
     assert_eq!(
         markdown_heading_div("<div class=\"heading7\">a &amp;lt;</div>"),
         Some((7, "a &lt;".to_string()))
@@ -324,14 +398,26 @@ fn readable_header_appendix_and_checks() {
     let readable = r.readable.clone().unwrap_or_default();
     let mut lines = readable.split('\n');
     assert!(lines.next().unwrap_or("").starts_with("<!-- docspec: "));
-    assert_eq!(lines.next(), Some(r.readable_header.as_str()), "the header follows the docspec line");
+    assert_eq!(
+        lines.next(),
+        Some(r.readable_header.as_str()),
+        "the header follows the docspec line"
+    );
     assert!(readable.contains("<div class=\"heading8\"") && !readable.contains("{.aside}"));
     let empty = SpecDocument::new();
     let parsed = SpecDocumentMarkdown::new(&model, &empty).parse(&readable);
-    assert_eq!(parsed.readable_header.as_deref(), Some(r.readable_header.as_str()));
+    assert_eq!(
+        parsed.readable_header.as_deref(),
+        Some(r.readable_header.as_str())
+    );
     let h = SpecReadableHeader::parse(&r.readable_header).expect("the header parses");
-    assert_eq!(SpecReadableHeader::format(&h.options, h.source.as_ref()), r.readable_header);
-    assert!(h.options.drop.contains("aside") && h.options.drop.len() == 1 && h.options.heading_divs);
+    assert_eq!(
+        SpecReadableHeader::format(&h.options, h.source.as_ref()),
+        r.readable_header
+    );
+    assert!(
+        h.options.drop.contains("aside") && h.options.drop.len() == 1 && h.options.heading_divs
+    );
     assert!(h.source.as_ref().is_some_and(|s| s.dirty));
     assert_reads_back("readable", &readable, &model, &r.document);
 
@@ -344,7 +430,10 @@ fn readable_header_appendix_and_checks() {
     for (i, e) in r.appendix.iter().enumerate() {
         let n = i + 1 + usize::from(i >= 7); // T8 holds no aside
         assert_eq!(e.number, i as i64 + 1);
-        assert_eq!(e.value.as_ref().map(|v| v.path.clone()), Some(path_to(n, true)));
+        assert_eq!(
+            e.value.as_ref().map(|v| v.path.clone()),
+            Some(path_to(n, true))
+        );
     }
     let text = r.readable.clone().unwrap_or_default();
     let marker = format!("{SPEC_MARKDOWN_APPENDIX_MARKER}\n");
@@ -370,20 +459,33 @@ fn readable_header_appendix_and_checks() {
     assert_eq!(r.findings.len(), 1);
     assert_eq!(r.findings[0].kind, "notation");
     assert!(r.findings[0].value.is_some());
-    assert_eq!(r.document.content_or(&path_to(2, true)), "::: {.aside}\nopen");
+    assert_eq!(
+        r.document.content_or(&path_to(2, true)),
+        "::: {.aside}\nopen"
+    );
 
     // Without a model nothing is rendered or checked.
     let every = SpecStripOptions::from_names(&["all"], &[], &[], false, false).expect("options");
-    let r = SpecDocumentStrip::strip(&deep_document(), &every, &SpecDocumentStripOptions::default());
+    let r = SpecDocumentStrip::strip(
+        &deep_document(),
+        &every,
+        &SpecDocumentStripOptions::default(),
+    );
     assert!(r.readable.is_none());
     assert_eq!(r.document.content_or(&path_to(1, true)), "Text 1.");
-    assert_eq!(r.report(), vec!["aside: 8 dropped, 0 unmarked, 0 moved".to_string()]);
+    assert_eq!(
+        r.report(),
+        vec!["aside: 8 dropped, 0 unmarked, 0 moved".to_string()]
+    );
 }
 
 #[test]
 fn stripped_goes_through_the_strip() {
     let mut doc = SpecDocument::new();
-    doc.set_content("L1/T1", "Keep {++this++}.\n\n> \u{2b06}\u{fe0f} **C-1** (Al): ok");
+    doc.set_content(
+        "L1/T1",
+        "Keep {++this++}.\n\n> \u{2b06}\u{fe0f} **C-1** (Al): ok",
+    );
     doc.set_headline("L1/L2", "Two {--old--}");
     let s = SpecReviewAnnotations::new(&mut doc).stripped();
     assert_eq!(s.content_or("L1/T1"), "Keep this.");

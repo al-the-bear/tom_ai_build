@@ -38,7 +38,8 @@ fn root_and_parity() {
     assert_eq!(doc.borrow().content_or("SBP/content"), "A clear vision");
 
     // Generic write → typed read.
-    doc.borrow_mut().set_content("SBP/content", "Revised vision");
+    doc.borrow_mut()
+        .set_content("SBP/content", "Revised vision");
     assert_eq!(pd.content(), "Revised vision");
 
     // Unset leaf reads as empty string.
@@ -99,8 +100,14 @@ fn section_ids() {
 
     // Generation: consecutive same-day items number CE1, CE2 (criteria 3–4).
     let metrics = fresh_metrics();
-    assert_eq!(metrics.add_on(MAR, DAY).node.section_id(), "CUOPME-OPER-CE1");
-    assert_eq!(metrics.add_on(MAR, DAY).node.section_id(), "CUOPME-OPER-CE2");
+    assert_eq!(
+        metrics.add_on(MAR, DAY).node.section_id(),
+        "CUOPME-OPER-CE1"
+    );
+    assert_eq!(
+        metrics.add_on(MAR, DAY).node.section_id(),
+        "CUOPME-OPER-CE2"
+    );
 
     // Override to an arbitrary suffix, then a duplicate override raises a
     // collision (criterion 5).
@@ -112,7 +119,9 @@ fn section_ids() {
         .set_section_id("CUOPME-OPER-ZZ9")
         .expect("override should succeed");
     assert!(
-        metrics.section_ids().contains(&"CUOPME-OPER-ZZ9".to_string()),
+        metrics
+            .section_ids()
+            .contains(&"CUOPME-OPER-ZZ9".to_string()),
         "override not applied: {:?}",
         metrics.section_ids()
     );
@@ -143,7 +152,10 @@ fn section_ids() {
         metrics.section_ids(),
         vec!["CUOPME-OPER-CE1".to_string(), "CUOPME-OPER-CE3".to_string()]
     );
-    assert_eq!(metrics.add_on(MAR, DAY).node.section_id(), "CUOPME-OPER-CE4");
+    assert_eq!(
+        metrics.add_on(MAR, DAY).node.section_id(),
+        "CUOPME-OPER-CE4"
+    );
 
     // Delete the last item: a new same-day item reuses the just-freed number
     // (criterion 6).
@@ -152,7 +164,10 @@ fn section_ids() {
     metrics.add_on(MAR, DAY); // CE2
     metrics.add_on(MAR, DAY); // CE3
     metrics.remove_at(2); // drop CE3 (the max)
-    assert_eq!(metrics.add_on(MAR, DAY).node.section_id(), "CUOPME-OPER-CE3");
+    assert_eq!(
+        metrics.add_on(MAR, DAY).node.section_id(),
+        "CUOPME-OPER-CE3"
+    );
 }
 
 /// The facade's own model version, and the two stamps SOM §4.2 classifies
@@ -200,7 +215,10 @@ fn model_version() {
 #[test]
 fn version_check() {
     // New / equal-stamp document → accepted.
-    assert!(D00SolutionBlueprint::new(new_doc(), "").is_ok(), "empty stamp");
+    assert!(
+        D00SolutionBlueprint::new(new_doc(), "").is_ok(),
+        "empty stamp"
+    );
     assert!(
         D00SolutionBlueprint::new(new_doc(), D00_SOLUTION_BLUEPRINT_MODEL_VERSION).is_ok(),
         "equal stamp"
@@ -286,7 +304,10 @@ fn has_content_matches_typed_content() {
 
     // Typed '' and generic has_content(false) agree the leaf is empty.
     assert_eq!(sbp.requirements().content(), "");
-    assert!(!doc.borrow().has_content(&leaf), "empty leaf has no content");
+    assert!(
+        !doc.borrow().has_content(&leaf),
+        "empty leaf has no content"
+    );
 
     sbp.requirements().set_content("Filled");
     assert_eq!(
@@ -404,8 +425,7 @@ fn load_yaml_collapses_three_step() {
     let tree = meta::d00_solution_blueprint_meta_tree();
     let manual_doc = som::SpecDocument::from_yaml(&yaml, &tree).expect("SpecDocument::from_yaml");
     let manual_version = manual_doc.model_version.clone();
-    let manual =
-        D00SolutionBlueprint::new(som::doc_ref(manual_doc), &manual_version).unwrap();
+    let manual = D00SolutionBlueprint::new(som::doc_ref(manual_doc), &manual_version).unwrap();
 
     // The one-call convenience.
     let one_call = D00SolutionBlueprint::load_yaml(&yaml).expect("load_yaml");
@@ -458,8 +478,7 @@ fn build_v2_yaml(model_version: &str) -> String {
 #[test]
 fn from_yaml_retains_model_version() {
     let tree = meta::d00_solution_blueprint_meta_tree();
-    let doc =
-        som::SpecDocument::from_yaml(&build_v2_yaml("1.0"), &tree).expect("from_yaml");
+    let doc = som::SpecDocument::from_yaml(&build_v2_yaml("1.0"), &tree).expect("from_yaml");
     assert_eq!(doc.model_version, "1.0");
     assert_eq!(doc.content_or("SBP/content"), "Hello");
 }
@@ -515,7 +534,10 @@ fn live_document_case() {
     orig_content.sort();
     let mut rt_content = round_tripped.content_paths();
     rt_content.sort();
-    assert_eq!(rt_content, orig_content, "content-path set changed across round-trip");
+    assert_eq!(
+        rt_content, orig_content,
+        "content-path set changed across round-trip"
+    );
     for p in &orig_content {
         assert_eq!(
             round_tripped.content_or(p),
@@ -529,7 +551,10 @@ fn live_document_case() {
     orig_lists.sort();
     let mut rt_lists = round_tripped.list_paths();
     rt_lists.sort();
-    assert_eq!(rt_lists, orig_lists, "list-path set changed across round-trip");
+    assert_eq!(
+        rt_lists, orig_lists,
+        "list-path set changed across round-trip"
+    );
     for p in &orig_lists {
         assert_eq!(
             round_tripped.list_items(p),
@@ -548,7 +573,11 @@ fn live_document_case() {
     let violations = som::DocSpecsValidator::new(schema).validate_markdown(&sample_md);
     assert_eq!(root_id, "SBP", "schema root section id");
     assert_eq!(warnings, 0, "generated schema carries warnings");
-    assert_eq!(violations.len(), 0, "sample markdown violates the generated schema");
+    assert_eq!(
+        violations.len(),
+        0,
+        "sample markdown violates the generated schema"
+    );
 
     // 2b) Validation, instance tier: the sample's *values* are admissible.
     // Disjoint from the schema tier above — that asks whether every required
@@ -597,7 +626,11 @@ fn live_document_case() {
     let sbp_id = meta::SBP(&tree);
     let id_item = sbp_id.RVENT_REVS_LST().item(0);
     let nav_item = nav.document_control().revision_history().item(0);
-    assert_eq!(id_item.path(), nav_item.path(), "id item path vs nav item path");
+    assert_eq!(
+        id_item.path(),
+        nav_item.path(),
+        "id item path vs nav item path"
+    );
     let id_node = id_item.meta().expect("id item meta");
     let nav_item_node = nav_item.meta().expect("nav item meta");
     assert!(
@@ -624,10 +657,12 @@ fn markdown_import_lands_on_yaml() {
     let original = som::SpecDocument::from_yaml(&yaml_text, &tree).expect("from_yaml");
     let sample_md = std::fs::read_to_string(SAMPLE_MD).expect("read sample md");
     let imported = som::SpecDocument::from_markdown(&sample_md, &model);
-    assert!(imported.rejections().is_empty(), "markdown import rejections");
+    assert!(
+        imported.rejections().is_empty(),
+        "markdown import rejections"
+    );
     let mut document = imported.document;
-    let encoded =
-        som::encode_yaml(&document, &tree, &original.model_version).expect("encode_yaml");
+    let encoded = som::encode_yaml(&document, &tree, &original.model_version).expect("encode_yaml");
     assert!(
         encoded == yaml_text,
         "imported markdown does not encode to the sample .tomspecs.yaml"

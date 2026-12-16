@@ -91,7 +91,10 @@ pub struct SpecEditor<'d, 'm> {
 
 impl<'d, 'm> SpecEditor<'d, 'm> {
     /// Binds an editor to a document and a reflection surface.
-    pub fn new(document: &'d mut SpecDocument, reflection: SpecReflection<'m>) -> SpecEditor<'d, 'm> {
+    pub fn new(
+        document: &'d mut SpecDocument,
+        reflection: SpecReflection<'m>,
+    ) -> SpecEditor<'d, 'm> {
         SpecEditor {
             document,
             reflection,
@@ -388,7 +391,10 @@ fn format_for_store(
     if kind == SPEC_NODE_KIND_ENUM_VALUE {
         let empty: Vec<String> = Vec::new();
         let values = field.map(|f| &f.enum_values).unwrap_or(&empty);
-        return som_format_enum_name(string_or_none(Some(v), path, where_.unwrap_or(path))?, values);
+        return som_format_enum_name(
+            string_or_none(Some(v), path, where_.unwrap_or(path))?,
+            values,
+        );
     }
     let declared = type_name.unwrap_or_else(|| field.map(|f| f.type_.as_str()).unwrap_or(""));
     let base = scalar_base(declared);

@@ -65,6 +65,9 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
 
 use tom_som_rust_runtime::json::Json;
+use tom_som_rust_runtime::som_facade::{
+    check_som_model_version, doc_ref, som_editability_for, som_write_stamp, SomEditability, SomList,
+};
 use tom_som_rust_runtime::spec_answers::{
     extract_answers, render_answers, SpecAnswerExtract, SpecAnswerRenderOptions,
 };
@@ -88,9 +91,6 @@ use tom_som_rust_runtime::spec_model::{
     SpecModel, DEFAULT_MAX_SNAPSHOT_AGE_SECONDS, SECONDS_PER_DAY,
 };
 use tom_som_rust_runtime::spec_node_creation::{check_add_node, SpecNodeCreator};
-use tom_som_rust_runtime::som_facade::{
-    check_som_model_version, doc_ref, som_editability_for, som_write_stamp, SomEditability, SomList,
-};
 use tom_som_rust_runtime::spec_query::{
     SpecQuery, SpecQueryCursor, SpecQueryEngine, SpecQueryMatch, SpecStateFilter,
 };
@@ -111,14 +111,13 @@ use tom_som_rust_runtime::spec_text_pattern::SomTextPattern;
 use tom_som_rust_runtime::spec_validator::validate_document;
 use tom_som_rust_runtime::yaml::{YamlMap, YamlValue};
 use tom_som_rust_runtime::{
-    spec_default_units, spec_generation_units, spec_impact_document_files, spec_impact_level,
-    spec_impact_walk, spec_impact_walk_markdown, SpecImpactFolder, SPEC_STANDARD_EMITTERS,
-    validate_spec_document, DocSpecsDocument, DocSpecsSchema, DocSpecsValidator, DOCSPECS_ALL_RULES,
-    DOCSPECS_RULE_REJECTED_BLOCK,
-    scan_notation, NotationFindingCode,
-    strip_annotations_text, strip_notation_text, SpecStripOptions, SpecStripTextResult,
-    SpecStripUsageError, SpecDocumentStrip, SpecDocumentStripOptions, SpecReadableHeader,
-    SpecReadableSource, merge_stripped_value, SpecStripMerge, SpecStripMergeOptions,
+    merge_stripped_value, scan_notation, spec_default_units, spec_generation_units,
+    spec_impact_document_files, spec_impact_level, spec_impact_walk, spec_impact_walk_markdown,
+    strip_annotations_text, strip_notation_text, validate_spec_document, DocSpecsDocument,
+    DocSpecsSchema, DocSpecsValidator, NotationFindingCode, SpecDocumentStrip,
+    SpecDocumentStripOptions, SpecImpactFolder, SpecReadableHeader, SpecReadableSource,
+    SpecStripMerge, SpecStripMergeOptions, SpecStripOptions, SpecStripTextResult,
+    SpecStripUsageError, DOCSPECS_ALL_RULES, DOCSPECS_RULE_REJECTED_BLOCK, SPEC_STANDARD_EMITTERS,
 };
 
 mod conformance_document_set;
@@ -216,7 +215,11 @@ fn byte_diff(label: &str, actual: &str, expected: &str) -> String {
 
 #[test]
 fn conformance() {
-    assert!(corpus_dir().is_dir(), "corpus not found at {}", corpus_dir().display());
+    assert!(
+        corpus_dir().is_dir(),
+        "corpus not found at {}",
+        corpus_dir().display()
+    );
     let mut c = Checker::new();
     let model = load_model();
     let tree = build_som_meta_tree(&model, "").expect("meta tree");
@@ -279,7 +282,11 @@ fn conformance() {
 
 fn test_model_meta(c: &mut Checker, model: &SpecModel) {
     let root = &model.roots[0];
-    c.check("model.root.sectionId", root.section_id == "DEMO", &root.section_id);
+    c.check(
+        "model.root.sectionId",
+        root.section_id == "DEMO",
+        &root.section_id,
+    );
     c.check("model.root.type", root.type_ == "Demo", &root.type_);
     c.check(
         "model.classCount",
@@ -341,7 +348,11 @@ fn test_stamp(c: &mut Checker, model: &SpecModel) {
         model.root_count == Some(model.roots.len() as i64),
         "",
     );
-    c.check("stamp.meta.containerRoot", model.container_root.is_empty(), "");
+    c.check(
+        "stamp.meta.containerRoot",
+        model.container_root.is_empty(),
+        "",
+    );
 
     let table = read_json("stamp_cases.json");
     c.check(
@@ -350,11 +361,7 @@ fn test_stamp(c: &mut Checker, model: &SpecModel) {
             == Some(DEFAULT_MAX_SNAPSHOT_AGE_SECONDS / SECONDS_PER_DAY),
         "",
     );
-    for kase in table
-        .get("cases")
-        .and_then(|v| v.as_array())
-        .unwrap_or(&[])
-    {
+    for kase in table.get("cases").and_then(|v| v.as_array()).unwrap_or(&[]) {
         let name = kase.str_or("name");
         let loaded = SpecModel::from_json(kase.get("model").expect("case.model"));
         let want = kase.get("expect").expect("case.expect");
@@ -482,7 +489,9 @@ fn test_editability(c: &mut Checker) {
         );
         // A JSON null ("may not be written") is this port's `None`.
         let want_stamp = |key: &str| -> Option<String> {
-            kase.get(key).and_then(|v| v.as_str()).map(|s| s.to_string())
+            kase.get(key)
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string())
         };
         let stamp = som_write_stamp(&generated, &document_version, false);
         c.check(
@@ -589,7 +598,11 @@ fn test_markdown_round_trip(c: &mut Checker, model: &SpecModel) {
     let state = DocumentJson::from_json(&read_json("state.json"));
     let doc = doc_from_state(&state);
     let parsed = SpecDocumentMarkdown::new(model, &doc).parse(&golden);
-    c.check("md.parse.clean", parsed.rejections.is_empty(), &rej_detail(&parsed));
+    c.check(
+        "md.parse.clean",
+        parsed.rejections.is_empty(),
+        &rej_detail(&parsed),
+    );
     let mut re_doc = SpecDocument::new();
     re_doc.load_json(&parsed.to_document_json());
     // YRD3: the stored item id and stored headline round-trip through md.
@@ -620,7 +633,10 @@ fn test_markdown_round_trip(c: &mut Checker, model: &SpecModel) {
 fn test_markdown_memory_landing(c: &mut Checker, model: &SpecModel) {
     let canonical = DocumentJson::from_json(&read_json("state.json"));
     let want = canonical.to_canonical_json();
-    for (label, golden) in [("tables", "expected.tables.md"), ("fields", "expected.tomspecs.md")] {
+    for (label, golden) in [
+        ("tables", "expected.tables.md"),
+        ("fields", "expected.tomspecs.md"),
+    ] {
         let imported = SpecDocument::from_markdown(&read_corpus(golden), model);
         c.check(
             &format!("md.land.{}.clean", label),
@@ -655,9 +671,18 @@ fn test_assembly(c: &mut Checker) {
         let tag = format!("assembly[{}]", kase.str_or("name"));
         let mut names = Vec::new();
         let mut docs = Vec::new();
-        for pair in kase.get("fragments").and_then(|v| v.as_array()).unwrap_or(&[]) {
+        for pair in kase
+            .get("fragments")
+            .and_then(|v| v.as_array())
+            .unwrap_or(&[])
+        {
             let pair = pair.as_array().unwrap_or(&[]);
-            names.push(pair.first().and_then(|v| v.as_str()).unwrap_or("").to_string());
+            names.push(
+                pair.first()
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string(),
+            );
             docs.push(doc_from_state(&DocumentJson::from_json(
                 pair.get(1).unwrap_or(&Json::Null),
             )));
@@ -706,7 +731,11 @@ fn test_assembly(c: &mut Checker) {
         );
         if index == 0 {
             let whole = canonical(table.get("whole"));
-            c.check("assembly.whole", got == whole, &format!("got {} want {}", got, whole));
+            c.check(
+                "assembly.whole",
+                got == whole,
+                &format!("got {} want {}", got, whole),
+            );
         }
     }
 }
@@ -740,8 +769,14 @@ fn test_list_move(c: &mut Checker, model: &SpecModel) {
                 let want = obj(vec![
                     ("ok", expect.get("ok").cloned().unwrap_or(Json::Null)),
                     ("path", expect.get("path").cloned().unwrap_or(Json::Null)),
-                    ("renamed", expect.get("renamed").cloned().unwrap_or(Json::Null)),
-                    ("pinnedIds", expect.get("pinnedIds").cloned().unwrap_or(Json::Null)),
+                    (
+                        "renamed",
+                        expect.get("renamed").cloned().unwrap_or(Json::Null),
+                    ),
+                    (
+                        "pinnedIds",
+                        expect.get("pinnedIds").cloned().unwrap_or(Json::Null),
+                    ),
                 ]);
                 c.check(
                     &format!("{}.result", tag),
@@ -789,7 +824,11 @@ fn test_list_move(c: &mut Checker, model: &SpecModel) {
             .collect();
         let got = yaml_to_json(&YamlValue::Map(rekey_review(&review, &renamed)));
         let want = kase.get("expect").unwrap_or(&Json::Null);
-        c.check(&tag, json_eq(&got, want), &format!("got {:?} want {:?}", got, want));
+        c.check(
+            &tag,
+            json_eq(&got, want),
+            &format!("got {:?} want {:?}", got, want),
+        );
     }
 }
 
@@ -817,7 +856,9 @@ fn json_to_yaml(v: &Json) -> YamlValue {
 fn yaml_to_json(v: &YamlValue) -> Json {
     match v {
         YamlValue::Map(m) => Json::Object(
-            m.iter().map(|(k, x)| (k.clone(), yaml_to_json(x))).collect(),
+            m.iter()
+                .map(|(k, x)| (k.clone(), yaml_to_json(x)))
+                .collect(),
         ),
         YamlValue::Seq(items) => Json::Array(items.iter().map(yaml_to_json).collect()),
         YamlValue::Int(n) => Json::Int(*n),
@@ -844,12 +885,19 @@ fn test_markdown_apply(c: &mut Checker, model: &SpecModel) {
         let markdown = kase.str_or("markdown");
         let (refused, rejection_count, document) = if kase.str_or("op") == "fromMarkdown" {
             let imported = SpecDocument::from_markdown(&markdown, model);
-            (false, imported.rejections().len(), imported.document.to_json())
+            (
+                false,
+                imported.rejections().len(),
+                imported.document.to_json(),
+            )
         } else {
             let base = DocumentJson::from_json(kase.get("base").unwrap_or(&Json::Null));
             let mut document = doc_from_state(&base);
             let parsed = SpecDocumentMarkdown::new(model, &document).parse(&markdown);
-            let allow = kase.get("allowRejections").and_then(|v| v.as_bool()).unwrap_or(false);
+            let allow = kase
+                .get("allowRejections")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
             let refused = document.apply_markdown_result(&parsed, allow).is_err();
             (refused, parsed.rejections.len(), document.to_json())
         };
@@ -916,7 +964,11 @@ fn typed_review_map(m: &YamlMap) -> String {
         .iter()
         .map(|k| {
             let v = m.get(k).expect("a key of the map");
-            format!("[{},{}]", tom_som_rust_runtime::json::encode_str(k), typed_review(v))
+            format!(
+                "[{},{}]",
+                tom_som_rust_runtime::json::encode_str(k),
+                typed_review(v)
+            )
         })
         .collect();
     format!("{{\"type\":\"map\",\"value\":[{}]}}", pairs.join(","))
@@ -965,7 +1017,11 @@ fn test_yaml_review(c: &mut Checker, model: &SpecModel, tree: &SomMetaTree) {
             };
             let got = Json::parse(&got_text).expect("typed review JSON");
             let want = kase.get("expect").expect("an expect");
-            c.check(&tag, json_eq(&got, want), &format!("got {:?} want {:?}", got, want));
+            c.check(
+                &tag,
+                json_eq(&got, want),
+                &format!("got {:?} want {:?}", got, want),
+            );
             continue;
         }
         if kase.str_or("op") == "roundTrip" {
@@ -981,8 +1037,14 @@ fn test_yaml_review(c: &mut Checker, model: &SpecModel, tree: &SomMetaTree) {
             }
             continue;
         }
-        for item in kase.get("removeItems").and_then(|v| v.as_array()).unwrap_or(&[]) {
-            contents.document.remove_list_item(item.as_str().unwrap_or(""));
+        for item in kase
+            .get("removeItems")
+            .and_then(|v| v.as_array())
+            .unwrap_or(&[])
+        {
+            contents
+                .document
+                .remove_list_item(item.as_str().unwrap_or(""));
         }
         let empty = YamlMap::new();
         let review = contents.review.as_ref().unwrap_or(&empty);
@@ -1127,7 +1189,11 @@ fn test_reflection(c: &mut Checker, model: &SpecModel) {
             res.kind == want_kind,
             &format!("{} != {}", res.kind, want_kind),
         );
-        let field_name = res.field.as_ref().map(|f| f.name.clone()).unwrap_or_default();
+        let field_name = res
+            .field
+            .as_ref()
+            .map(|f| f.name.clone())
+            .unwrap_or_default();
         let want_field = opt_str(cc.get("field"));
         c.check(
             &format!("reflect[{}].field", path),
@@ -1160,8 +1226,10 @@ fn test_validation(c: &mut Checker, model: &SpecModel) {
         let state = DocumentJson::from_json(cc.get("state").unwrap());
         let doc = doc_from_state(&state);
         let errs = validate_document(model, &doc);
-        let got: Vec<(String, String)> =
-            errs.iter().map(|e| (e.path.clone(), e.code.clone())).collect();
+        let got: Vec<(String, String)> = errs
+            .iter()
+            .map(|e| (e.path.clone(), e.code.clone()))
+            .collect();
         let mut want: Vec<(String, String)> = Vec::new();
         if let Some(arr) = cc.get("errors").and_then(|v| v.as_array()) {
             for e in arr {
@@ -1293,7 +1361,11 @@ fn test_strip(c: &mut Checker, model: &SpecModel) {
         let r = strip_notation_text(&text, &options);
         let got = r.to_json();
         let want = kase.get("expect").cloned().unwrap_or(Json::Null);
-        c.check(&tag, json_eq(&got, &want), &format!("{:?} != {:?}", got, want));
+        c.check(
+            &tag,
+            json_eq(&got, &want),
+            &format!("{:?} != {:?}", got, want),
+        );
         let back = strip_unstrip(&r.text, &r);
         c.check(&format!("{}.pieces", tag), back == text, &back);
         let drop = str_list(kase.get("drop"));
@@ -1314,7 +1386,11 @@ fn test_strip(c: &mut Checker, model: &SpecModel) {
             Err(e) => obj(vec![("error", jstr(&e.message))]),
         };
         let want = kase.get("expect").cloned().unwrap_or(Json::Null);
-        c.check(&tag, json_eq(&got, &want), &format!("{:?} != {:?}", got, want));
+        c.check(
+            &tag,
+            json_eq(&got, &want),
+            &format!("{:?} != {:?}", got, want),
+        );
     }
 
     // headerCases: the readable header's parse, and format and parse are
@@ -1325,7 +1401,11 @@ fn test_strip(c: &mut Checker, model: &SpecModel) {
         let tag = format!("strip.header[{}]", kase.str_or("name"));
         let got = strip_header_json(&kase.str_or("line"));
         let want = kase.get("expect").cloned().unwrap_or(Json::Null);
-        c.check(&tag, json_eq(&got, &want), &format!("got {:?} want {:?}", got, want));
+        c.check(
+            &tag,
+            json_eq(&got, &want),
+            &format!("got {:?} want {:?}", got, want),
+        );
         if let Some(format) = got.get("format").and_then(|f| f.as_str()) {
             let again = strip_header_json(format);
             c.check(
@@ -1351,12 +1431,20 @@ fn test_strip(c: &mut Checker, model: &SpecModel) {
                 continue;
             }
         };
-        let doc = doc_from_state(&DocumentJson::from_json(kase.get("state").unwrap_or(&Json::Null)));
+        let doc = doc_from_state(&DocumentJson::from_json(
+            kase.get("state").unwrap_or(&Json::Null),
+        ));
         let with_model = kase.get("model").and_then(|v| v.as_bool()) != Some(false);
         let source = kase.get("source").map(|sj| SpecReadableSource {
             file: sj.str_or("file"),
-            revision: sj.get("revision").and_then(|v| v.as_str()).map(str::to_string),
-            commit: sj.get("commit").and_then(|v| v.as_str()).map(str::to_string),
+            revision: sj
+                .get("revision")
+                .and_then(|v| v.as_str())
+                .map(str::to_string),
+            commit: sj
+                .get("commit")
+                .and_then(|v| v.as_str())
+                .map(str::to_string),
             dirty: sj.get("dirty").and_then(|v| v.as_bool()) == Some(true),
         });
         let root_type = kase.get("rootType").and_then(|v| v.as_str());
@@ -1382,7 +1470,10 @@ fn test_strip(c: &mut Checker, model: &SpecModel) {
             "readable",
             "findings",
         ] {
-            let (g, w) = (got.get(key).unwrap_or(&Json::Null), want.get(key).unwrap_or(&Json::Null));
+            let (g, w) = (
+                got.get(key).unwrap_or(&Json::Null),
+                want.get(key).unwrap_or(&Json::Null),
+            );
             let detail = match (g.as_str(), w.as_str()) {
                 (Some(gs), Some(ws)) => byte_diff(key, gs, ws),
                 _ => format!("got {:?} want {:?}", g, w),
@@ -1390,8 +1481,13 @@ fn test_strip(c: &mut Checker, model: &SpecModel) {
             c.check(&format!("{}.{}", tag, key), json_eq(g, w), &detail);
         }
         let g = r.document.to_json().to_canonical_json();
-        let w = DocumentJson::from_json(want.get("document").unwrap_or(&Json::Null)).to_canonical_json();
-        c.check(&format!("{}.document", tag), g == w, &format!("got {} want {}", g, w));
+        let w = DocumentJson::from_json(want.get("document").unwrap_or(&Json::Null))
+            .to_canonical_json();
+        c.check(
+            &format!("{}.document", tag),
+            g == w,
+            &format!("got {} want {}", g, w),
+        );
         // The readable rendition reads back with its header (SOM §11.1).
         if let Some(readable) = &r.readable {
             let empty = SpecDocument::new();
@@ -1458,7 +1554,11 @@ fn test_strip_merge(c: &mut Checker, model: &SpecModel) {
     let schema = DocSpecsSchema::from_yaml_text(&read_corpus("docspecs_schema.yaml"))
         .expect("docspecs_schema.yaml");
     let values = cases(&table, "valueCases");
-    c.check("stripMerge.valueCases", values.len() == 23, &values.len().to_string());
+    c.check(
+        "stripMerge.valueCases",
+        values.len() == 23,
+        &values.len().to_string(),
+    );
     for kase in values {
         let tag = format!("stripMerge.value[{}]", kase.str_or("name"));
         let options = match strip_case_options(kase) {
@@ -1479,18 +1579,32 @@ fn test_strip_merge(c: &mut Checker, model: &SpecModel) {
         };
         let got = merge_stripped_value(&original, &s.text, &edited, &s.pieces).to_json();
         let want = kase.get("expect").cloned().unwrap_or(Json::Null);
-        c.check(&tag, json_eq(&got, &want), &format!("{:?} != {:?}", got, want));
+        c.check(
+            &tag,
+            json_eq(&got, &want),
+            &format!("{:?} != {:?}", got, want),
+        );
     }
     let doc = |j: Option<&Json>| doc_from_state(&DocumentJson::from_json(j.unwrap_or(&Json::Null)));
     let docs = cases(&table, "documentCases");
-    c.check("stripMerge.documentCases", docs.len() == 20, &docs.len().to_string());
+    c.check(
+        "stripMerge.documentCases",
+        docs.len() == 20,
+        &docs.len().to_string(),
+    );
     for kase in docs {
         let tag = format!("stripMerge.document[{}]", kase.str_or("name"));
         let state = doc(kase.get("state"));
         let source = kase.get("source").map(|sj| SpecReadableSource {
             file: sj.str_or("file"),
-            revision: sj.get("revision").and_then(|v| v.as_str()).map(str::to_string),
-            commit: sj.get("commit").and_then(|v| v.as_str()).map(str::to_string),
+            revision: sj
+                .get("revision")
+                .and_then(|v| v.as_str())
+                .map(str::to_string),
+            commit: sj
+                .get("commit")
+                .and_then(|v| v.as_str())
+                .map(str::to_string),
             dirty: sj.get("dirty").and_then(|v| v.as_bool()) == Some(true),
         });
         let strip_options = match strip_case_options(kase) {
@@ -1551,7 +1665,11 @@ fn test_strip_merge(c: &mut Checker, model: &SpecModel) {
         match SpecStripMerge::merge(current.as_ref().unwrap_or(&state), &edited, &extra) {
             Err(e) => {
                 let w = want.get("error").unwrap_or(&none);
-                c.check(&tag, json_eq(&jstr(&e.message), w), &format!("error {:?} != {:?}", e.message, w));
+                c.check(
+                    &tag,
+                    json_eq(&jstr(&e.message), w),
+                    &format!("error {:?} != {:?}", e.message, w),
+                );
             }
             Ok(r) => {
                 let got = obj(vec![
@@ -1563,7 +1681,10 @@ fn test_strip_merge(c: &mut Checker, model: &SpecModel) {
                 let mut same = true;
                 let mut detail = String::new();
                 for key in ["exitCode", "stale", "report", "error"] {
-                    let (g, w) = (got.get(key).unwrap_or(&none), want.get(key).unwrap_or(&none));
+                    let (g, w) = (
+                        got.get(key).unwrap_or(&none),
+                        want.get(key).unwrap_or(&none),
+                    );
                     if !json_eq(g, w) {
                         same = false;
                         detail = format!("{}: {:?} != {:?}", key, g, w);
@@ -1616,7 +1737,11 @@ fn strip_header_json(line: &str) -> Json {
 fn test_notation(c: &mut Checker) {
     let table = read_json("notation_cases.json");
     let mut codes: Vec<String> = Vec::new();
-    for cc in table.get("cases").and_then(|v| v.as_array()).expect("cases") {
+    for cc in table
+        .get("cases")
+        .and_then(|v| v.as_array())
+        .expect("cases")
+    {
         let name = cc.str_or("name");
         let text = cc.str_or("text");
         let tom_specs = cc.get("tomSpecs").and_then(|v| v.as_bool()) == Some(true);
@@ -1702,7 +1827,11 @@ fn test_docspecs_replace(c: &mut Checker) {
             (Ok(text), false) => *text == expect.str_or("text"),
             _ => false,
         };
-        c.check(&format!("docspecsReplace[{}]", name), ok, &format!("{:?}", got));
+        c.check(
+            &format!("docspecsReplace[{}]", name),
+            ok,
+            &format!("{:?}", got),
+        );
     }
 }
 
@@ -1788,7 +1917,11 @@ fn test_operations(c: &mut Checker) {
                     Some(Json::Null) | None => c.check(&tag, val.is_none(), "expected unset"),
                     Some(e) => {
                         let exp = e.as_str().unwrap_or("").to_string();
-                        c.check(&tag, val.as_deref() == Some(exp.as_str()), &val.unwrap_or_default());
+                        c.check(
+                            &tag,
+                            val.as_deref() == Some(exp.as_str()),
+                            &val.unwrap_or_default(),
+                        );
                     }
                 }
             }
@@ -1803,7 +1936,11 @@ fn test_operations(c: &mut Checker) {
                     Some(Json::Null) | None => c.check(&tag, val.is_none(), "expected unset"),
                     Some(e) => {
                         let exp = e.as_str().unwrap_or("").to_string();
-                        c.check(&tag, val.as_deref() == Some(exp.as_str()), &val.unwrap_or_default());
+                        c.check(
+                            &tag,
+                            val.as_deref() == Some(exp.as_str()),
+                            &val.unwrap_or_default(),
+                        );
                     }
                 }
             }
@@ -1816,7 +1953,11 @@ fn test_operations(c: &mut Checker) {
                 let exp: Vec<String> = op
                     .get("expect")
                     .and_then(|v| v.as_array())
-                    .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+                    .map(|a| {
+                        a.iter()
+                            .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                            .collect()
+                    })
                     .unwrap_or_default();
                 let got = doc.list_items(&op.str_or("listPath"));
                 c.check(&tag, got == exp, &got.join(","));
@@ -1832,7 +1973,11 @@ fn test_operations(c: &mut Checker) {
             }
             "removeListItem" => {
                 let exp = op.get("expect").and_then(|v| v.as_bool()).unwrap_or(false);
-                c.check(&tag, doc.remove_list_item(&op.str_or("itemPath")) == exp, "");
+                c.check(
+                    &tag,
+                    doc.remove_list_item(&op.str_or("itemPath")) == exp,
+                    "",
+                );
             }
             "setHeadline" => {
                 doc.set_headline(&op.str_or("path"), &op.str_or("value"));
@@ -1844,7 +1989,11 @@ fn test_operations(c: &mut Checker) {
                     Some(Json::Null) | None => c.check(&tag, val.is_none(), "expected unset"),
                     Some(e) => {
                         let exp = e.as_str().unwrap_or("").to_string();
-                        c.check(&tag, val.as_deref() == Some(exp.as_str()), &val.unwrap_or_default());
+                        c.check(
+                            &tag,
+                            val.as_deref() == Some(exp.as_str()),
+                            &val.unwrap_or_default(),
+                        );
                     }
                 }
             }
@@ -1936,7 +2085,9 @@ fn test_editor(c: &mut Checker, model: &SpecModel) {
             // Raw store write, bypassing the typed boundary.
             "setContent" => ed.document.set_content(&path, &s.str_or("value")),
             // Raw form write (bypasses the typed boundary).
-            "setRawFormField" => ed.document.set_form_field(&path, &field, &s.str_or("value")),
+            "setRawFormField" => ed
+                .document
+                .set_form_field(&path, &field, &s.str_or("value")),
             // Stored text the declared type cannot read: the typed read refuses
             // it rather than answering None.
             "valueUnreadable" => c.check(
@@ -2107,7 +2258,11 @@ fn test_editor(c: &mut Checker, model: &SpecModel) {
 
 fn str_list(v: Option<&Json>) -> Vec<String> {
     v.and_then(|j| j.as_array())
-        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                .collect()
+        })
         .unwrap_or_default()
 }
 
@@ -2115,7 +2270,11 @@ fn test_section_id(c: &mut Checker) {
     let cases = read_json("section_id_cases.json");
 
     // Criterion 4: the two-letter day code.
-    for tc in cases.get("twoLetterDate").and_then(|v| v.as_array()).unwrap_or(&[]) {
+    for tc in cases
+        .get("twoLetterDate")
+        .and_then(|v| v.as_array())
+        .unwrap_or(&[])
+    {
         let month = tc.get("month").and_then(|v| v.as_i64()).unwrap_or(0);
         let day = tc.get("day").and_then(|v| v.as_i64()).unwrap_or(0);
         let expect = tc.str_or("expect");
@@ -2128,7 +2287,11 @@ fn test_section_id(c: &mut Checker) {
     }
 
     // Criteria 3 & 6: generated id = prefix + day + (max-for-day + 1).
-    for tc in cases.get("generate").and_then(|v| v.as_array()).unwrap_or(&[]) {
+    for tc in cases
+        .get("generate")
+        .and_then(|v| v.as_array())
+        .unwrap_or(&[])
+    {
         let pattern = tc.str_or("pattern");
         let month = tc.get("month").and_then(|v| v.as_i64()).unwrap_or(0);
         let day = tc.get("day").and_then(|v| v.as_i64()).unwrap_or(0);
@@ -2144,7 +2307,13 @@ fn test_section_id(c: &mut Checker) {
 
     // Criteria 5 & 6 at the document level.
     let mut doc = SpecDocument::new();
-    for (i, s) in cases.get("documentOps").and_then(|v| v.as_array()).unwrap_or(&[]).iter().enumerate() {
+    for (i, s) in cases
+        .get("documentOps")
+        .and_then(|v| v.as_array())
+        .unwrap_or(&[])
+        .iter()
+        .enumerate()
+    {
         let op = s.str_or("op");
         let tag = format!("sectionId.op[{}].{}", i, op);
         match op.as_str() {
@@ -2180,7 +2349,11 @@ fn test_section_id(c: &mut Checker) {
             "sectionIds" => {
                 let exp = str_list(s.get("expect"));
                 let got = doc.list_item_section_ids(&s.str_or("listPath"));
-                c.check(&tag, got == exp, &format!("{} != {}", got.join(","), exp.join(",")));
+                c.check(
+                    &tag,
+                    got == exp,
+                    &format!("{} != {}", got.join(","), exp.join(",")),
+                );
             }
             "removeListItem" => {
                 let exp = s.get("expect").and_then(|v| v.as_bool()).unwrap_or(false);
@@ -2218,13 +2391,25 @@ fn test_section_id(c: &mut Checker) {
         .and_then(|v| v.get("steps"))
         .and_then(|v| v.as_array())
         .unwrap_or(&[]);
-    c.check("sectionId.listAdd.steps", !steps.is_empty(), "no listAdd steps");
+    c.check(
+        "sectionId.listAdd.steps",
+        !steps.is_empty(),
+        "no listAdd steps",
+    );
     for (i, s) in steps.iter().enumerate() {
         let op = s.str_or("op");
         let list_path = s.str_or("listPath");
-        let pattern = s.get("pattern").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let list: SomList<String> =
-            SomList::new(list_doc.clone(), list_path.clone(), Box::new(|_d, p| p), pattern);
+        let pattern = s
+            .get("pattern")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let list: SomList<String> = SomList::new(
+            list_doc.clone(),
+            list_path.clone(),
+            Box::new(|_d, p| p),
+            pattern,
+        );
         let section_id = s.get("sectionId").and_then(|v| v.as_str());
         let date = s
             .get("month")
@@ -2241,16 +2426,28 @@ fn test_section_id(c: &mut Checker) {
         };
         let mut got: Vec<(String, Json)> = match added {
             Ok(p) => {
-                let leaf = list_doc.borrow().content(&format!("{}/content", p)).cloned();
-                vec![("path".to_string(), jstr(&p)), ("content".to_string(), jopt(&leaf))]
+                let leaf = list_doc
+                    .borrow()
+                    .content(&format!("{}/content", p))
+                    .cloned();
+                vec![
+                    ("path".to_string(), jstr(&p)),
+                    ("content".to_string(), jopt(&leaf)),
+                ]
             }
             Err(ref e) if is_collision(e) => vec![("error".to_string(), jstr("collision"))],
             Err(e) => vec![("error".to_string(), jstr(&e.to_string()))],
         };
         let ids = list_doc.borrow().list_item_section_ids(&list_path);
         let items = list_doc.borrow().list_items(&list_path);
-        got.push(("sectionIds".to_string(), Json::Array(ids.iter().map(|x| jstr(x)).collect())));
-        got.push(("items".to_string(), Json::Array(items.iter().map(|x| jstr(x)).collect())));
+        got.push((
+            "sectionIds".to_string(),
+            Json::Array(ids.iter().map(|x| jstr(x)).collect()),
+        ));
+        got.push((
+            "items".to_string(),
+            Json::Array(items.iter().map(|x| jstr(x)).collect()),
+        ));
         let got = Json::Object(got);
         let want = s.get("expect").cloned().unwrap_or(Json::Null);
         c.check(
@@ -2283,7 +2480,11 @@ fn test_serialization_order(c: &mut Checker) {
     c.check(
         "serialOrder.orderFormFields",
         got_fields == expected_form_order,
-        &format!("{} != {}", got_fields.join(","), expected_form_order.join(",")),
+        &format!(
+            "{} != {}",
+            got_fields.join(","),
+            expected_form_order.join(",")
+        ),
     );
 }
 
@@ -2528,8 +2729,11 @@ fn codespecs_step_cases(catalog_json: &Json) -> Json {
                 .areas
                 .iter()
                 .map(|a| {
-                    let numbers =
-                        catalog.steps_for(a).iter().map(|s| Json::Int(s.number)).collect();
+                    let numbers = catalog
+                        .steps_for(a)
+                        .iter()
+                        .map(|s| Json::Int(s.number))
+                        .collect();
                     (a.code.clone(), Json::Array(numbers))
                 })
                 .collect(),
@@ -2579,7 +2783,9 @@ fn codespecs_step_cases(catalog_json: &Json) -> Json {
 fn test_codespecs_extract(c: &mut Checker, model: &SpecModel) {
     let table = read_json("codespecs_extract_cases.json");
     let catalog = CodeSpecsAreaCatalog::from_json(
-        table.get("catalog").expect("codespecs_extract_cases has a catalog"),
+        table
+            .get("catalog")
+            .expect("codespecs_extract_cases has a catalog"),
     )
     .expect("the catalogue loads");
     let state = DocumentJson::from_json(&read_json("state.json"));
@@ -2590,9 +2796,13 @@ fn test_codespecs_extract(c: &mut Checker, model: &SpecModel) {
     // 0. the catalogue's §4.4.6 authoring steps read back as committed — and a
     // catalogue written before the step table was transcribed still loads.
     let got_steps = codespecs_step_cases(
-        table.get("catalog").expect("codespecs_extract_cases has a catalog"),
+        table
+            .get("catalog")
+            .expect("codespecs_extract_cases has a catalog"),
     );
-    let want_steps = table.get("stepCases").expect("codespecs_extract_cases has stepCases");
+    let want_steps = table
+        .get("stepCases")
+        .expect("codespecs_extract_cases has stepCases");
     c.check(
         "codespecs.stepCases",
         &got_steps == want_steps,
@@ -2613,7 +2823,11 @@ fn test_codespecs_extract(c: &mut Checker, model: &SpecModel) {
     for (i, expected) in want.iter().enumerate() {
         let Some(r) = got.get(i) else { break };
         let tag = format!("codespecs.routing[{}] {}", i, expected.str_or("path"));
-        c.check(&format!("{}.path", tag), r.path == expected.str_or("path"), &r.path);
+        c.check(
+            &format!("{}.path", tag),
+            r.path == expected.str_or("path"),
+            &r.path,
+        );
         c.check(
             &format!("{}.className", tag),
             r.class_name == expected.str_or("className"),
@@ -2663,7 +2877,11 @@ fn test_codespecs_extract(c: &mut Checker, model: &SpecModel) {
     for (i, expected) in want_extracts.iter().enumerate() {
         let Some(x) = extracts.get(i) else { break };
         let tag = format!("codespecs.extract[{}]", expected.str_or("area"));
-        c.check(&format!("{}.area", tag), x.area.code == expected.str_or("area"), &x.area.code);
+        c.check(
+            &format!("{}.area", tag),
+            x.area.code == expected.str_or("area"),
+            &x.area.code,
+        );
         c.check(
             &format!("{}.canonicalId", tag),
             x.area.canonical_id == expected.str_or("canonicalId"),
@@ -2726,7 +2944,11 @@ fn test_codespecs_extract(c: &mut Checker, model: &SpecModel) {
                 e.instance_id == want_instance_id,
                 &format!("{:?} != {:?}", e.instance_id, want_instance_id),
             );
-            c.check(&format!("{}.path", etag), e.path == we.str_or("path"), &e.path);
+            c.check(
+                &format!("{}.path", etag),
+                e.path == we.str_or("path"),
+                &e.path,
+            );
             c.check(
                 &format!("{}.className", etag),
                 e.class_name == we.str_or("className"),
@@ -2975,7 +3197,11 @@ fn test_codespecs_extract(c: &mut Checker, model: &SpecModel) {
         let want_verdicts: Vec<String> = want
             .get("routingVerdicts")
             .and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(String::from))
+                    .collect()
+            })
             .unwrap_or_default();
         c.check(
             &format!("codespecs.root[{}].routingVerdicts", name),
@@ -2995,7 +3221,11 @@ fn test_codespecs_extract(c: &mut Checker, model: &SpecModel) {
         let want_paths: Vec<String> = want
             .get("paths")
             .and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(String::from))
+                    .collect()
+            })
             .unwrap_or_default();
         c.check(
             &format!("codespecs.root[{}].paths", name),
@@ -3446,7 +3676,10 @@ fn test_node_creation_cases(c: &mut Checker, model: &SpecModel) {
         let parent_path = tc.str_or("parentPath");
         let child_segment = tc.str_or("childSegment");
         let item_id = opt_str(tc.get("itemId"));
-        let accepted = tc.get("accepted").and_then(|v| v.as_bool()).unwrap_or(false);
+        let accepted = tc
+            .get("accepted")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
 
         let doc = doc_from_state(&state);
         let err = check_add_node(
@@ -3574,10 +3807,11 @@ fn query_from_json(j: &Json) -> SpecQuery {
             .get("caseInsensitive")
             .and_then(|v| v.as_bool())
             .unwrap_or(false),
-        kinds: j
-            .get("kinds")
-            .and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|k| k.as_str().map(String::from)).collect()),
+        kinds: j.get("kinds").and_then(|v| v.as_array()).map(|a| {
+            a.iter()
+                .filter_map(|k| k.as_str().map(String::from))
+                .collect()
+        }),
         class_name: opt_str(j.get("className")),
         section_id_exact: opt_str(j.get("sectionIdExact")),
         section_id_prefix: opt_str(j.get("sectionIdPrefix")),
@@ -3639,7 +3873,11 @@ fn test_codespecs_gate(c: &mut Checker) {
         let at = format!("codespecsGate[{}]", case.str_or("name"));
         let want = case.get("expect").expect("a gate case has an expect");
         match run_gate_case(&table, case, &meta) {
-            Ok(got) => c.check(&at, json_eq(&got, want), &format!("{:?} != {:?}", got, want)),
+            Ok(got) => c.check(
+                &at,
+                json_eq(&got, want),
+                &format!("{:?} != {:?}", got, want),
+            ),
             Err(e) => c.check(&at, false, &e),
         }
     }
@@ -4022,7 +4260,11 @@ fn test_answers(c: &mut Checker, model: &SpecModel) {
         let path = cc.get("path").and_then(|p| p.as_str());
         let mut extracts = Vec::new();
         let mut error = None;
-        for d in cc.get("documents").and_then(|d| d.as_array()).unwrap_or(&[]) {
+        for d in cc
+            .get("documents")
+            .and_then(|d| d.as_array())
+            .unwrap_or(&[])
+        {
             let doc = doc_from_state(&DocumentJson::from_json(
                 d.get("state").expect("answer case state"),
             ));
@@ -4143,7 +4385,10 @@ fn run_annotation_case(
     let mut doc = doc_from_state(&DocumentJson::from_json(
         cc.get("state").expect("annotation case state"),
     ));
-    let qualifier = cc.get("qualifier").and_then(|q| q.as_str()).map(str::to_string);
+    let qualifier = cc
+        .get("qualifier")
+        .and_then(|q| q.as_str())
+        .map(str::to_string);
     // A fixed clock, so a write's change time (SOM §11.9.10) is the same in
     // every runtime: the case's `now`, else the corpus default.
     let now = cc
@@ -4171,20 +4416,26 @@ fn run_annotation_case(
                 .insert_comment(
                     s("path").unwrap_or(""),
                     s("field"),
-                    op.get("afterParagraph").and_then(|v| v.as_i64()).unwrap_or(0),
+                    op.get("afterParagraph")
+                        .and_then(|v| v.as_i64())
+                        .unwrap_or(0),
                     s("text").unwrap_or(""),
                     s("author"),
                     s("id"),
                     s("at"),
                 )
                 .map(|id| jstr(&id)),
-            "insertQuestion" => unit(api.insert_question(
-                s("path").unwrap_or(""),
-                s("field"),
-                op.get("afterParagraph").and_then(|v| v.as_i64()).unwrap_or(0),
-                &draft(),
-                s("at"),
-            )),
+            "insertQuestion" => unit(
+                api.insert_question(
+                    s("path").unwrap_or(""),
+                    s("field"),
+                    op.get("afterParagraph")
+                        .and_then(|v| v.as_i64())
+                        .unwrap_or(0),
+                    &draft(),
+                    s("at"),
+                ),
+            ),
             "insertQuestionAfterComment" => unit(api.insert_question_after_comment(
                 s("commentId").unwrap_or(""),
                 &draft(),
@@ -4286,7 +4537,10 @@ fn run_annotation_case(
                 .map(|m| m.to_json()),
             // The instance tier's findings as `{path, code}`: a marked typed
             // value is read as its old value (SOM §11.9.3).
-            "validate" => Ok(conformance_links::validation_pairs(&validate_document(model, api.doc()))),
+            "validate" => Ok(conformance_links::validation_pairs(&validate_document(
+                model,
+                api.doc(),
+            ))),
             // The typed reading of one value, as the typed accessors read it.
             "typedRead" => Ok(conformance_links::typed_read(model, api.doc(), op)),
             "strip" => Json::parse(&api.stripped().to_json().to_canonical_json())
@@ -4306,7 +4560,10 @@ fn run_annotation_case(
                         imp.rejections().is_empty()
                             && imp.document.to_json().to_canonical_json() == current
                     });
-                Ok(obj(vec![("yaml", Json::Bool(yaml_ok)), ("markdown", Json::Bool(md_ok))]))
+                Ok(obj(vec![
+                    ("yaml", Json::Bool(yaml_ok)),
+                    ("markdown", Json::Bool(md_ok)),
+                ]))
             }
             other => panic!("unknown annotation op {}", other),
         };
@@ -4349,7 +4606,10 @@ fn test_generation_units(c: &mut Checker, model: &SpecModel) {
                                 u.mappings
                                     .iter()
                                     .map(|m| {
-                                        obj(vec![("area", jstr(&m.area)), ("mapping", jstr(&m.mapping))])
+                                        obj(vec![
+                                            ("area", jstr(&m.area)),
+                                            ("mapping", jstr(&m.mapping)),
+                                        ])
                                     })
                                     .collect(),
                             ),
@@ -4383,7 +4643,12 @@ fn test_generation_units(c: &mut Checker, model: &SpecModel) {
         let section_units = Json::Object(
             str_list(kase.get("sections"))
                 .iter()
-                .map(|p| (p.clone(), doc.units(p).map(|s| jstr(s)).unwrap_or(Json::Null)))
+                .map(|p| {
+                    (
+                        p.clone(),
+                        doc.units(p).map(|s| jstr(s)).unwrap_or(Json::Null),
+                    )
+                })
                 .collect(),
         );
         let got = obj(vec![
@@ -4393,7 +4658,11 @@ fn test_generation_units(c: &mut Checker, model: &SpecModel) {
             ("sectionUnits", section_units),
         ]);
         let want = kase.get("expect").unwrap_or(&Json::Null);
-        c.check(&tag, json_eq(&got, want), &format!("got {:?} want {:?}", got, want));
+        c.check(
+            &tag,
+            json_eq(&got, want),
+            &format!("got {:?} want {:?}", got, want),
+        );
     }
 }
 
@@ -4408,8 +4677,13 @@ fn test_typed_values(c: &mut Checker) {
         som_parse_num, som_typed_text_readable,
     };
     let table = read_json("typed_value_cases.json");
-    let cases = table.get("cases").and_then(|v| v.as_array()).expect("cases");
-    let want = |c: &Json, key: &str| -> Option<String> { c.get(key).and_then(|v| v.as_str()).map(str::to_string) };
+    let cases = table
+        .get("cases")
+        .and_then(|v| v.as_array())
+        .expect("cases");
+    let want = |c: &Json, key: &str| -> Option<String> {
+        c.get(key).and_then(|v| v.as_str()).map(str::to_string)
+    };
     for case in cases {
         let input = case.str_or("input");
         let name = format!("typedValues[{:?}]", input);
@@ -4417,7 +4691,11 @@ fn test_typed_values(c: &mut Checker) {
         let got_double = som_parse_double(Some(&input)).map(|d| som_format_double(Some(d)));
         let want_int = want(case, "int");
         let want_double = want(case, "double");
-        c.check(&format!("{}.int", name), got_int == want_int, &format!("{:?} != {:?}", got_int, want_int));
+        c.check(
+            &format!("{}.int", name),
+            got_int == want_int,
+            &format!("{:?} != {:?}", got_int, want_int),
+        );
         c.check(
             &format!("{}.double", name),
             got_double == want_double,
@@ -4426,13 +4704,21 @@ fn test_typed_values(c: &mut Checker) {
         if case.get("num").is_some() {
             let got_num = som_parse_num(Some(&input)).map(|n| som_format_num(Some(n)));
             let want_num = want(case, "num");
-            c.check(&format!("{}.num", name), got_num == want_num, &format!("{:?} != {:?}", got_num, want_num));
+            c.check(
+                &format!("{}.num", name),
+                got_num == want_num,
+                &format!("{:?} != {:?}", got_num, want_num),
+            );
         }
         let readable = case.get("readable").expect("readable");
         for (key, ty) in [("int", "int"), ("double", "double"), ("num", "num?")] {
             let expected = readable.bool_or(key);
             let got = som_typed_text_readable(Some(ty), Some(&input));
-            c.check(&format!("{}.readable.{}", name, key), got == expected, &format!("{}", got));
+            c.check(
+                &format!("{}.readable.{}", name, key),
+                got == expected,
+                &format!("{}", got),
+            );
         }
     }
 }
@@ -4461,7 +4747,11 @@ fn test_impact_walk(c: &mut Checker) {
             None => SpecModel::from_json(model_json),
         };
         let mut documents = HashMap::new();
-        for (ty, state) in kase.get("documents").and_then(|d| d.as_object()).unwrap_or(&[]) {
+        for (ty, state) in kase
+            .get("documents")
+            .and_then(|d| d.as_object())
+            .unwrap_or(&[])
+        {
             let state = match state.as_str() {
                 Some(file) => read_json(file),
                 None => state.clone(),
@@ -4493,7 +4783,11 @@ fn test_impact_walk(c: &mut Checker) {
                 .map(Json::Str)
                 .collect(),
         );
-        for (key, got) in [("walk", &got_walk), ("level", &got_level), ("documentFiles", &got_files)] {
+        for (key, got) in [
+            ("walk", &got_walk),
+            ("level", &got_level),
+            ("documentFiles", &got_files),
+        ] {
             let want = expect.get(key).unwrap_or(&null);
             c.check(
                 &format!("impactWalk[{}].{}", name, key),
@@ -4502,7 +4796,10 @@ fn test_impact_walk(c: &mut Checker) {
             );
         }
         let markdown = spec_impact_walk_markdown(&walk, Some(&level));
-        let want_markdown = expect.get("markdown").and_then(|m| m.as_str()).unwrap_or("");
+        let want_markdown = expect
+            .get("markdown")
+            .and_then(|m| m.as_str())
+            .unwrap_or("");
         c.check(
             &format!("impactWalk[{}].markdown", name),
             markdown == want_markdown,

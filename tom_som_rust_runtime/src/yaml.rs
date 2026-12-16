@@ -493,7 +493,11 @@ pub fn yaml_typed_plain(t: &str) -> YamlValue {
     }
     let unsigned = t.strip_prefix(['-', '+']).unwrap_or(t);
     if matches!(unsigned, ".inf" | ".Inf" | ".INF") {
-        let inf = if t.starts_with('-') { f64::NEG_INFINITY } else { f64::INFINITY };
+        let inf = if t.starts_with('-') {
+            f64::NEG_INFINITY
+        } else {
+            f64::INFINITY
+        };
         return YamlValue::Float(inf);
     }
     if yaml_is_integer(t) {
@@ -610,7 +614,12 @@ pub fn yaml_parse_raw_scalars(text: &str) -> YamlValue {
 
 fn yaml_parse_with(text: &str, raw: bool, typed: bool) -> YamlValue {
     let lines: Vec<String> = text.split('\n').map(|s| s.to_string()).collect();
-    let mut y = YamlReader { lines, idx: 0, raw, typed };
+    let mut y = YamlReader {
+        lines,
+        idx: 0,
+        raw,
+        typed,
+    };
     if y.next_significant(0).is_none() {
         return YamlValue::empty_map();
     }

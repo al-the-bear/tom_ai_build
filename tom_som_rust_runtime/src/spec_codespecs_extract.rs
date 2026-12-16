@@ -236,7 +236,11 @@ pub struct CodeSpecsExtractEntry {
 
 impl fmt::Display for CodeSpecsExtractEntry {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "CodeSpecsExtractEntry({}, {})", self.area_code, self.path)
+        write!(
+            f,
+            "CodeSpecsExtractEntry({}, {})",
+            self.area_code, self.path
+        )
     }
 }
 
@@ -359,7 +363,10 @@ impl CodeSpecsFieldRef {
         Ok(CodeSpecsFieldRef {
             class_name: gate_required_string(j, "className", &label)?,
             member: gate_required_string(j, "member", &label)?,
-            form_field: j.get("formField").and_then(|v| v.as_str()).map(str::to_string),
+            form_field: j
+                .get("formField")
+                .and_then(|v| v.as_str())
+                .map(str::to_string),
         })
     }
 
@@ -709,7 +716,11 @@ impl CodeSpecsAreaCatalog {
         let mut required_arguments = Vec::new();
         let mut carriers = Vec::new();
         if let Some(g) = gate {
-            for row in g.get("requiredArguments").and_then(|v| v.as_array()).unwrap_or(&[]) {
+            for row in g
+                .get("requiredArguments")
+                .and_then(|v| v.as_array())
+                .unwrap_or(&[])
+            {
                 required_arguments.push(CodeSpecsRequiredArgument::from_json(row)?);
             }
             for row in g.get("carriers").and_then(|v| v.as_array()).unwrap_or(&[]) {
@@ -735,7 +746,10 @@ impl CodeSpecsAreaCatalog {
     /// The steps that author `area`, in authoring order. Steps the catalogue
     /// does not carry are skipped, so an older catalogue answers empty.
     pub fn steps_for(&self, area: &CodeSpecsArea) -> Vec<&CodeSpecsStep> {
-        area.authoring_steps.iter().filter_map(|n| self.step_numbered(*n)).collect()
+        area.authoring_steps
+            .iter()
+            .filter_map(|n| self.step_numbered(*n))
+            .collect()
     }
 
     /// The active areas, in catalogue order — one extract each.
@@ -863,17 +877,29 @@ impl CodeSpecsExtract {
         );
         writeln_to(
             &mut b,
-            &format!("  catalogSource: {}", code_specs_yaml_string(&self.catalog_source)),
+            &format!(
+                "  catalogSource: {}",
+                code_specs_yaml_string(&self.catalog_source)
+            ),
         );
         writeln_to(&mut b, "  area:");
-        writeln_to(&mut b, &format!("    code: {}", code_specs_yaml_string(&self.area.code)));
         writeln_to(
             &mut b,
-            &format!("    canonicalId: {}", code_specs_yaml_string(&self.area.canonical_id)),
+            &format!("    code: {}", code_specs_yaml_string(&self.area.code)),
         );
         writeln_to(
             &mut b,
-            &format!("    part: {}", code_specs_yaml_string(&self.area.kind_value())),
+            &format!(
+                "    canonicalId: {}",
+                code_specs_yaml_string(&self.area.canonical_id)
+            ),
+        );
+        writeln_to(
+            &mut b,
+            &format!(
+                "    part: {}",
+                code_specs_yaml_string(&self.area.kind_value())
+            ),
         );
         writeln_to(
             &mut b,
@@ -884,7 +910,10 @@ impl CodeSpecsExtract {
         );
         writeln_to(
             &mut b,
-            &format!("    builtOn: {}", code_specs_yaml_string(&self.area.built_on)),
+            &format!(
+                "    builtOn: {}",
+                code_specs_yaml_string(&self.area.built_on)
+            ),
         );
         writeln_to(
             &mut b,
@@ -920,10 +949,7 @@ impl CodeSpecsExtract {
             &mut b,
             &format!("    root: {}", code_specs_yaml_string(&self.document_root)),
         );
-        writeln_to(
-            &mut b,
-            &format!("    entryCount: {}", self.entries.len()),
-        );
+        writeln_to(&mut b, &format!("    entryCount: {}", self.entries.len()));
         if self.entries.is_empty() {
             writeln_to(&mut b, "  entries: []");
             return b;
@@ -948,7 +974,10 @@ impl CodeSpecsExtract {
                     yaml_nullable_string(e.instance_id.as_deref())
                 ),
             );
-            writeln_to(&mut b, &format!("      path: {}", code_specs_yaml_string(&e.path)));
+            writeln_to(
+                &mut b,
+                &format!("      path: {}", code_specs_yaml_string(&e.path)),
+            );
             writeln_to(
                 &mut b,
                 &format!("      className: {}", code_specs_yaml_string(&e.class_name)),
@@ -985,7 +1014,10 @@ impl CodeSpecsExtract {
                     &format!("      units: {}", yaml_string_list(&e.units)),
                 );
             }
-            writeln_to(&mut b, &format!("      value: {}", code_specs_yaml_string(&e.value)));
+            writeln_to(
+                &mut b,
+                &format!("      value: {}", code_specs_yaml_string(&e.value)),
+            );
         }
         b
     }
@@ -1028,10 +1060,7 @@ impl CodeSpecsExtract {
         );
         writeln_to(
             &mut b,
-            &format!(
-                "| `@CodeSpecKind` value | `{}` |",
-                self.area.kind_value()
-            ),
+            &format!("| `@CodeSpecKind` value | `{}` |", self.area.kind_value()),
         );
         writeln_to(
             &mut b,
@@ -1096,7 +1125,10 @@ impl CodeSpecsExtract {
             };
             writeln_to(
                 &mut b,
-                &format!("### {}. `{}` — `{}.{}`", n, e.section_id, e.class_name, member),
+                &format!(
+                    "### {}. `{}` — `{}.{}`",
+                    n, e.section_id, e.class_name, member
+                ),
             );
             writeln_to(&mut b, "");
             if let Some(headline) = &e.headline {

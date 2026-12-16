@@ -94,9 +94,7 @@ fn check_error_messages_match_the_classification() {
 
     // Invalid-version message.
     let invalid = check_som_model_version("1.0", "not-a-version").unwrap_err();
-    assert!(invalid
-        .message
-        .contains("is not a valid major.minor"));
+    assert!(invalid.message.contains("is not a valid major.minor"));
     assert!(invalid.message.contains("not-a-version"));
 }
 
@@ -110,8 +108,7 @@ fn check_error_messages_match_the_classification() {
 #[test]
 fn generated_root_editability_for_delegates() {
     const ROOT_MODEL_VERSION: &str = "1.0";
-    let editability_for =
-        |doc_ver: &str| som_editability_for(ROOT_MODEL_VERSION, doc_ver);
+    let editability_for = |doc_ver: &str| som_editability_for(ROOT_MODEL_VERSION, doc_ver);
 
     assert_eq!(editability_for(""), SomEditability::Editable);
     assert_eq!(editability_for("1.0"), SomEditability::Editable);

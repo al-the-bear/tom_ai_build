@@ -1729,7 +1729,9 @@ fn parse_header(inn: &str) -> Option<Header> {
 }
 
 fn parse_questions(p: &mut Parsed, start: usize, end: usize) -> (Vec<Question>, bool) {
-    let inn: Vec<String> = (start..=end).map(|k| inner(&p.lines[k]).to_string()).collect();
+    let inn: Vec<String> = (start..=end)
+        .map(|k| inner(&p.lines[k]).to_string())
+        .collect();
     let combined = inn[0].starts_with(COMBINED_OPENER);
     let header_prefix = format!("{} ", QUESTION_OPEN);
     let mut headers: Vec<(usize, Header)> = Vec::new();
@@ -2144,8 +2146,10 @@ fn scan_segment(p: &mut Parsed, seg: &str, base: usize, line_start: &[usize]) {
         };
         let inn = &seg[i + 3..close];
         if has_opener(inn) {
-            p.malformed
-                .push(format!("line {}: inline marks do not nest (SOM §11.9.3)", line));
+            p.malformed.push(format!(
+                "line {}: inline marks do not nest (SOM §11.9.3)",
+                line
+            ));
             p.mark_issues.push((line, "nested"));
             i = close + 3;
             continue;
@@ -2219,13 +2223,25 @@ fn scan_segment(p: &mut Parsed, seg: &str, base: usize, line_start: &[usize]) {
                 p.marks.push(m);
             }
             "{++" => {
-                let mut m = mark(SpecMarkKind::Insertion, inn.trim().to_string(), None, None, end);
+                let mut m = mark(
+                    SpecMarkKind::Insertion,
+                    inn.trim().to_string(),
+                    None,
+                    None,
+                    end,
+                );
                 m.text_lead = ws_edge(inn, true);
                 m.text_trail = ws_edge(inn, false);
                 p.marks.push(m);
             }
             "{--" => {
-                let mut m = mark(SpecMarkKind::Deletion, inn.trim().to_string(), None, None, end);
+                let mut m = mark(
+                    SpecMarkKind::Deletion,
+                    inn.trim().to_string(),
+                    None,
+                    None,
+                    end,
+                );
                 m.text_lead = ws_edge(inn, true);
                 m.text_trail = ws_edge(inn, false);
                 p.marks.push(m);
@@ -3269,7 +3285,9 @@ pub(crate) fn spec_review_annotation_list(doc: &SpecDocument) -> Vec<SpecReviewA
 fn list_of(doc: &SpecDocument, qualifier: Option<&str>) -> Vec<SpecReviewAnnotation> {
     values_of(doc)
         .iter()
-        .flat_map(|(path, field, text)| annotations_of(&parse(text), path, field.as_deref(), qualifier))
+        .flat_map(|(path, field, text)| {
+            annotations_of(&parse(text), path, field.as_deref(), qualifier)
+        })
         .collect()
 }
 
@@ -3716,7 +3734,11 @@ impl<'a> SpecReviewAnnotations<'a> {
         }
         let (path, field, value, b, q) = self.find_question(bare)?;
         if b.questions.len() == 1 {
-            self.set(&path, field.as_deref(), &remove_lines(&value, b.start, b.end));
+            self.set(
+                &path,
+                field.as_deref(),
+                &remove_lines(&value, b.start, b.end),
+            );
             return Ok(());
         }
         let mut lines = split_lines(&value);
@@ -3766,8 +3788,12 @@ impl<'a> SpecReviewAnnotations<'a> {
             drop: ["comments".to_string()].into_iter().collect(),
             ..Default::default()
         };
-        crate::spec_document_strip::SpecDocumentStrip::strip(self.doc, &options, &Default::default())
-            .document
+        crate::spec_document_strip::SpecDocumentStrip::strip(
+            self.doc,
+            &options,
+            &Default::default(),
+        )
+        .document
     }
 
     /// The instance-tier findings on annotations (SOM §11.9.5), ordered by

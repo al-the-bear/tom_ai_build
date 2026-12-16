@@ -27,10 +27,10 @@ use std::collections::{HashMap, HashSet};
 
 use crate::spec_document::SpecDocument;
 use crate::spec_document_markdown::{
-    md_delimiter_cell, md_div_close_line, md_find_link_text, md_heading_line, md_layout_table_header,
-    md_link_cell, md_list_div_open, md_row_cells, md_table_line, markdown_is_readable_comment,
-    MarkdownFenceTracker, SPEC_MARKDOWN_APPENDIX_MARKER,
-    SpecDocumentMarkdown, SpecMarkdownResult,
+    markdown_is_readable_comment, md_delimiter_cell, md_div_close_line, md_find_link_text,
+    md_heading_line, md_layout_table_header, md_link_cell, md_list_div_open, md_row_cells,
+    md_table_line, MarkdownFenceTracker, SpecDocumentMarkdown, SpecMarkdownResult,
+    SPEC_MARKDOWN_APPENDIX_MARKER,
 };
 use crate::spec_model::SpecModel;
 use crate::spec_notation::scan_notation;
@@ -343,7 +343,11 @@ pub struct DocSpecsDocument {
 }
 
 /// Pops (and attaches) every open frame at `level` or deeper.
-fn dv_close_to(stack: &mut Vec<DocSpecsSection>, sections: &mut Vec<DocSpecsSection>, level: usize) {
+fn dv_close_to(
+    stack: &mut Vec<DocSpecsSection>,
+    sections: &mut Vec<DocSpecsSection>,
+    level: usize,
+) {
     while stack.last().is_some_and(|t| t.level >= level) {
         let done = stack.pop().unwrap();
         match stack.last_mut() {
@@ -478,10 +482,17 @@ impl DocSpecsDocument {
     /// blank line. Returns `Err` when `section_id` names no section or more
     /// than one, and when `body` would change the document's structure: a
     /// heading outside a fenced block, or a fence it opens and never closes.
-    pub fn replace_section_body(text: &str, section_id: &str, body: &str) -> Result<String, String> {
+    pub fn replace_section_body(
+        text: &str,
+        section_id: &str,
+        body: &str,
+    ) -> Result<String, String> {
         let doc = parse_docspecs_document(text);
-        let matches: Vec<&DocSpecsSection> =
-            doc.all_sections().into_iter().filter(|s| s.id == section_id).collect();
+        let matches: Vec<&DocSpecsSection> = doc
+            .all_sections()
+            .into_iter()
+            .filter(|s| s.id == section_id)
+            .collect();
         if matches.is_empty() {
             return Err(format!("sectionId \"{}\" names no section", section_id));
         }
@@ -754,9 +765,10 @@ impl DocSpecsSchema {
                 "schema" | "version" | "name" | "description" => {
                     // informational keys — accepted, unused
                 }
-                _ => schema
-                    .warnings
-                    .push(format!("unsupported top-level schema key \"{}\" ignored", k)),
+                _ => schema.warnings.push(format!(
+                    "unsupported top-level schema key \"{}\" ignored",
+                    k
+                )),
             }
         }
         Ok(schema)
@@ -1224,8 +1236,7 @@ impl DocSpecsValidator {
             self.validate_section(child, t, v);
         }
         for (slot_key, slot) in &self.schema.document_sections {
-            if !slot.optional && counts.get(slot.section_type.as_str()).copied().unwrap_or(0) == 0
-            {
+            if !slot.optional && counts.get(slot.section_type.as_str()).copied().unwrap_or(0) == 0 {
                 v.push(DocSpecsViolation {
                     rule: DOCSPECS_RULE_MISSING_REQUIRED_SECTION.to_string(),
                     line: root.line,
@@ -1493,7 +1504,8 @@ impl DocSpecsValidator {
                 if let Some((label, first)) = dv_field_label(line) {
                     if let Some(field) = by_lower.get(&label.to_lowercase()) {
                         flush(&mut current, &mut occurrences);
-                        current = Some((field.name.clone(), start_line + i, vec![first.to_string()]));
+                        current =
+                            Some((field.name.clone(), start_line + i, vec![first.to_string()]));
                         fence.feed(line);
                         i += 1;
                         continue;
@@ -1565,7 +1577,10 @@ impl DocSpecsValidator {
             }
             if let Some(pc) = &field.pattern_check {
                 if !value.is_empty() && !pc.matches(value) {
-                    let line = field_lines.get(&field.name).copied().unwrap_or(section.line);
+                    let line = field_lines
+                        .get(&field.name)
+                        .copied()
+                        .unwrap_or(section.line);
                     let message = if pc.error_message.is_empty() {
                         format!(
                             "form field \"{}\" does not match pattern \"{}\"",
@@ -1713,7 +1728,9 @@ impl DocSpecsValidator {
         if !ok(t) {
             return None;
         }
-        parent.children.push(DvNode::new(id.to_string(), line, None));
+        parent
+            .children
+            .push(DvNode::new(id.to_string(), line, None));
         Some(parent.children.len() - 1)
     }
 
@@ -1754,7 +1771,11 @@ impl DocSpecsValidator {
                 line.clear();
             }
             if beside_text || has_items {
-                let what = if has_items { "item headings" } else { "other text" };
+                let what = if has_items {
+                    "item headings"
+                } else {
+                    "other text"
+                };
                 dv_malformed(
                     &node.id,
                     at,
@@ -1879,7 +1900,12 @@ impl DocSpecsValidator {
         let start = match inner.iter().position(|l| !l.trim().is_empty()) {
             Some(s) if md_table_line(&inner[s]) => s,
             _ => {
-                dv_malformed(&node.id, at, "a records div holding no table".to_string(), v);
+                dv_malformed(
+                    &node.id,
+                    at,
+                    "a records div holding no table".to_string(),
+                    v,
+                );
                 return;
             }
         };
@@ -1899,7 +1925,11 @@ impl DocSpecsValidator {
         // (DocSpecs specification, The record table): unlike a `refs`
         // reference they never go to a child's form.
         let own = self.form_of(Some(item_type));
-        let first_column = if header.len() > 1 && header[1] == "Title" { 2 } else { 1 };
+        let first_column = if header.len() > 1 && header[1] == "Title" {
+            2
+        } else {
+            1
+        };
         let mut columns: Vec<String> = Vec::new();
         for label in &header[first_column..] {
             let name = match own {
@@ -2215,7 +2245,10 @@ fn dv_generated_lead<S: AsRef<str>>(lines: &[S]) -> usize {
 /// `text` without its [`dv_generated_lead`]: what the text rules read.
 fn dv_without_generated_text(text: &str) -> String {
     let lines: Vec<&str> = text.split('\n').collect();
-    lines[dv_generated_lead(&lines)..].join("\n").trim().to_string()
+    lines[dv_generated_lead(&lines)..]
+        .join("\n")
+        .trim()
+        .to_string()
 }
 
 /// A value cell's value: `\|` unescaped, a cell of links read as their

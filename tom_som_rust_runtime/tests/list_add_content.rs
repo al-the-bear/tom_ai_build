@@ -103,7 +103,8 @@ fn add_content_accepts_id_override() {
 fn explicit_id_collision_and_pattern_less_list() {
     let doc = doc_ref(SpecDocument::new());
     let list = content_list(doc.clone(), "DEMO/CARD-LST", "CARD-xxx");
-    list.add_content_with_id("alpha", "CARD-ALPHA").expect("unique");
+    list.add_content_with_id("alpha", "CARD-ALPHA")
+        .expect("unique");
     assert!(list.add_content_with_id("again", "CARD-ALPHA").is_err());
     assert!(list.add_with_id("CARD-ALPHA").is_err());
     assert_eq!(list.length(), 1);
@@ -150,8 +151,5 @@ fn contents_reads_empty_for_missing_leaf() {
     list.add_content("present");
     list.add();
 
-    assert_eq!(
-        list.contents(),
-        vec!["present".to_string(), String::new()],
-    );
+    assert_eq!(list.contents(), vec!["present".to_string(), String::new()],);
 }

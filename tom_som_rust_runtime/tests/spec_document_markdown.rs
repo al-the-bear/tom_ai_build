@@ -107,7 +107,8 @@ const DEMO_MODEL_JSON: &str = r#"{
 
 /// A d4rt-flutter body that is multi-line and embeds a run of three backticks
 /// mid-line — must pass through the plain-text body verbatim.
-const MD_D4RT_BODY: &str = "Column(\n  children: [\n    Text(\"hi\"),\n  ],\n) // not a fence: ``` still inside the body";
+const MD_D4RT_BODY: &str =
+    "Column(\n  children: [\n    Text(\"hi\"),\n  ],\n) // not a fence: ``` still inside the body";
 
 /// Exercises embedded markdown formatting: emphasis, a bullet list, a fenced
 /// code block containing heading-like lines, and a leading `#` line at column
@@ -175,7 +176,9 @@ fn md_shallow_equal(a: Option<&BTreeMap<String, String>>, b: &[(&str, &str)]) ->
     match a {
         None => false,
         Some(m) => {
-            m.len() == b.len() && b.iter().all(|(k, v)| m.get(*k).map(String::as_str) == Some(*v))
+            m.len() == b.len()
+                && b.iter()
+                    .all(|(k, v)| m.get(*k).map(String::as_str) == Some(*v))
         }
     }
 }
@@ -235,15 +238,27 @@ fn test_markdown_export_format(c: &mut Checker) {
         }
     }
     c.check("export.content.noFence", no_fence, "");
-    c.check("export.content.noFieldAnchor", !md.contains("<!-- field:"), "");
-    c.check("export.content.noPathHeading", !md.contains("D00/D00-OVR"), "");
+    c.check(
+        "export.content.noFieldAnchor",
+        !md.contains("<!-- field:"),
+        "",
+    );
+    c.check(
+        "export.content.noPathHeading",
+        !md.contains("D00/D00-OVR"),
+        "",
+    );
 
     c.check(
         "export.form.sparse.author",
         md.contains("| Author | Ada Lovelace |"),
         "",
     );
-    c.check("export.form.sparse.noReviewer", !md.contains("Reviewer"), "");
+    c.check(
+        "export.form.sparse.noReviewer",
+        !md.contains("Reviewer"),
+        "",
+    );
 
     // The list container heads (SOM §11.2): `D00-ITM` at the owner's child
     // level, its numbered items one level below it, item fields one deeper.
@@ -370,7 +385,9 @@ fn test_markdown_to_markdown(c: &mut Checker) {
     let one_liner = doc
         .to_markdown(&model, Some("DemoDoc"))
         .expect("to_markdown(DemoDoc)");
-    let root = model.root_by_type("DemoDoc").expect("root_by_type(DemoDoc)");
+    let root = model
+        .root_by_type("DemoDoc")
+        .expect("root_by_type(DemoDoc)");
     let explicit = SpecDocumentMarkdown::new(&model, &doc)
         .export_root(root)
         .expect("export_root(DemoDoc)");
@@ -426,7 +443,11 @@ fn test_markdown_round_trip_values(c: &mut Checker) {
         target.content_or("D00/D00-OVR") == "An overview paragraph.\nWith two lines.",
         "",
     );
-    c.check("roundTrip.status", target.content_or("D00/D00-ST") == "final", "");
+    c.check(
+        "roundTrip.status",
+        target.content_or("D00/D00-ST") == "final",
+        "",
+    );
     c.check(
         "roundTrip.author",
         target.form_field_or("D00/D00-HDR", "author") == "Ada Lovelace",
@@ -510,7 +531,11 @@ fn test_markdown_round_trip_stored_item_id(c: &mut Checker) {
     let (reloaded, report) = md_reload(&md1);
     c.check("storedId.clean", report.is_clean(), &md_rej_str(&report));
     let items = reloaded.list_items("D00/D00-ITM");
-    c.check("storedId.itemCount", items.len() == 1, &format!("{:?}", items));
+    c.check(
+        "storedId.itemCount",
+        items.len() == 1,
+        &format!("{:?}", items),
+    );
     if items.len() == 1 {
         c.check(
             "storedId.sectionId",
@@ -561,7 +586,11 @@ fn test_markdown_wrapped_paragraph_is_one_cell(c: &mut Checker) {
     // soft breaks spaces; a block, a hard break or a blank line is no
     // wrapped paragraph.
     let j = SpecDocumentMarkdown::wrapped_paragraph_joined;
-    c.check("wrapped.joined", j("one\ntwo\nthree").as_deref() == Some("one two three"), "");
+    c.check(
+        "wrapped.joined",
+        j("one\ntwo\nthree").as_deref() == Some("one two three"),
+        "",
+    );
     c.check("wrapped.oneLine", j("one line").is_none(), "");
     c.check("wrapped.blankLine", j("one\n\ntwo").is_none(), "");
     c.check("wrapped.hardBreak", j("one  \ntwo").is_none(), "");
@@ -573,7 +602,11 @@ fn test_markdown_wrapped_paragraph_is_one_cell(c: &mut Checker) {
     let mut doc = SpecDocument::new();
     doc.set_form_field("D00/D00-HDR", "author", "Ada\nLovelace");
     let md = md_export(&doc);
-    c.check("wrapped.cell", md.contains("| Author | Ada Lovelace |\n"), &md);
+    c.check(
+        "wrapped.cell",
+        md.contains("| Author | Ada Lovelace |\n"),
+        &md,
+    );
     let (reloaded, report) = md_reload(&md);
     c.check("wrapped.clean", report.is_clean(), &md_rej_str(&report));
     c.check(
@@ -590,7 +623,11 @@ fn test_markdown_table_header_shaped_line_escaped(c: &mut Checker) {
     let mut doc = SpecDocument::new();
     doc.set_content("D00/D00-OVR", value);
     let md1 = md_export(&doc);
-    c.check("tableHdr.escaped", md1.contains("\n | TomSpecField | Value |\n"), &md1);
+    c.check(
+        "tableHdr.escaped",
+        md1.contains("\n | TomSpecField | Value |\n"),
+        &md1,
+    );
     let (reloaded, report) = md_reload(&md1);
     c.check("tableHdr.clean", report.is_clean(), &md_rej_str(&report));
     c.check(
@@ -657,10 +694,18 @@ fn test_markdown_form_table_rejections(c: &mut Checker) {
 | Author | Ada |\n\
 | Author | Again |\n";
     let report = md_parse(md);
-    let reasons: Vec<&str> = report.rejections.iter().map(|r| r.reason.as_str()).collect();
+    let reasons: Vec<&str> = report
+        .rejections
+        .iter()
+        .map(|r| r.reason.as_str())
+        .collect();
     c.check(
         "formTableRej.reasons",
-        reasons == [SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD, SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK],
+        reasons
+            == [
+                SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD,
+                SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK,
+            ],
         &format!("{:?}", reasons),
     );
     c.check(
@@ -687,7 +732,10 @@ Author: Ada Lovelace\n";
     );
     c.check(
         "formPre.fieldParsed",
-        md_shallow_equal(report.forms.get("D00/D00-HDR"), &[("author", "Ada Lovelace")]),
+        md_shallow_equal(
+            report.forms.get("D00/D00-HDR"),
+            &[("author", "Ada Lovelace")],
+        ),
         &format!("{:?}", report.forms),
     );
 }
@@ -868,9 +916,10 @@ fn test_markdown_reject_missing_value(c: &mut Checker) {
 ## <!--[D00-ST]--> Status\n\n\
 final\n";
     let report = md_parse(md);
-    let found = report.rejections.iter().any(|r| {
-        r.reason == SPEC_MARKDOWN_REJECT_MISSING_VALUE && r.anchor == "D00/D00-OVR"
-    });
+    let found = report
+        .rejections
+        .iter()
+        .any(|r| r.reason == SPEC_MARKDOWN_REJECT_MISSING_VALUE && r.anchor == "D00/D00-OVR");
     c.check("reject.missingValue.reason", found, &md_rej_str(&report));
     c.check(
         "reject.missingValue.statusKept",

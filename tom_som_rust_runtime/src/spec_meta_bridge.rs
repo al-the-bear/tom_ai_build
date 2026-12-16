@@ -25,8 +25,8 @@ use crate::spec_meta::{
     SomMetaTree, SOM_META_KIND_COMPLEX, SOM_META_KIND_SECTION,
 };
 use crate::spec_model::{
-    SpecAnnotation, SpecClass, SpecField, SpecModel, SPEC_FIELD_KIND_COMPLEX,
-    SPEC_FIELD_KIND_FORM, SPEC_FIELD_KIND_LIST, SPEC_FIELD_KIND_SECTION,
+    SpecAnnotation, SpecClass, SpecField, SpecModel, SPEC_FIELD_KIND_COMPLEX, SPEC_FIELD_KIND_FORM,
+    SPEC_FIELD_KIND_LIST, SPEC_FIELD_KIND_SECTION,
 };
 
 /// Reports whether an annotation name has a dedicated [`SomMetaNode`] slot;

@@ -199,7 +199,11 @@ fn yaml_test_encode(c: &mut Checker, tree: &SomMetaTree) {
         yaml.contains("\n    D00-REQ requirements:\n      REQ-AB1:\n"),
         "",
     );
-    c.check("encode.anonItem", yaml.contains("\n      requirements-2:\n"), "");
+    c.check(
+        "encode.anonItem",
+        yaml.contains("\n      requirements-2:\n"),
+        "",
+    );
     c.check("encode.noFlatPaths", !yaml.contains("\"D00/"), "");
 
     // sibling order follows @SerializationOrder, sparse emission
@@ -293,7 +297,11 @@ fn yaml_test_encode(c: &mut Checker, tree: &SomMetaTree) {
     let mut ghost = SpecDocument::new();
     ghost.set_content("D00/ghost", "x");
     let err_ghost = encode_yaml(&ghost, tree, "");
-    c.check("encode.leftoverError", yaml_throws_format(&err_ghost, ""), "");
+    c.check(
+        "encode.leftoverError",
+        yaml_throws_format(&err_ghost, ""),
+        "",
+    );
 
     // an unknown form field is a structured error
     let mut bogus = SpecDocument::new();
@@ -325,7 +333,11 @@ fn byte_diff(actual: &str, expected: &str) -> String {
 fn yaml_test_round_trip(c: &mut Checker, tree: &SomMetaTree) {
     // every value survives verbatim
     let out = yaml_round_trip(tree, &yaml_populated());
-    c.check("rt.root", out.content_or("D00") == "Preamble body text.", "");
+    c.check(
+        "rt.root",
+        out.content_or("D00") == "Preamble body text.",
+        "",
+    );
     c.check(
         "rt.overview",
         out.content_or("D00/D00-OVR") == "line one\nline two\nline three",
@@ -397,7 +409,11 @@ fn yaml_test_round_trip(c: &mut Checker, tree: &SomMetaTree) {
     // the model-version stamp lands on the decoded document
     let decoded = yaml_dec(tree, &yaml_enc(tree, &yaml_populated(), "2.5"));
     c.check("rt.stamp.contents", decoded.model_version == "2.5", "");
-    c.check("rt.stamp.document", decoded.document.model_version == "2.5", "");
+    c.check(
+        "rt.stamp.document",
+        decoded.document.model_version == "2.5",
+        "",
+    );
 
     // markdown edge cases survive
     let cases = [
@@ -450,7 +466,11 @@ fn yaml_test_round_trip(c: &mut Checker, tree: &SomMetaTree) {
 fn yaml_test_strict_decode(c: &mut Checker, tree: &SomMetaTree) {
     // version 1 files are rejected with a clear error
     let err_v1 = decode_yaml("version: 1\ndocument: {}\n", tree);
-    c.check("decode.v1Rejected", yaml_throws_format(&err_v1, "version 1"), "");
+    c.check(
+        "decode.v1Rejected",
+        yaml_throws_format(&err_v1, "version 1"),
+        "",
+    );
 
     // a missing version is rejected
     let err_no_version = decode_yaml("document: {}\n", tree);
@@ -493,7 +513,9 @@ fn yaml_test_strict_decode(c: &mut Checker, tree: &SomMetaTree) {
     );
     c.check(
         "decode.emptyDoc",
-        yaml_dec(tree, "version: 2\ndocument: {}\n").document.is_empty(),
+        yaml_dec(tree, "version: 2\ndocument: {}\n")
+            .document
+            .is_empty(),
         "",
     );
 
@@ -509,7 +531,9 @@ fn yaml_test_strict_decode(c: &mut Checker, tree: &SomMetaTree) {
     // an empty map.
     c.check(
         "decode.review.absent",
-        yaml_dec(tree, "version: 2\ndocument: {}\n").review.is_none(),
+        yaml_dec(tree, "version: 2\ndocument: {}\n")
+            .review
+            .is_none(),
         "",
     );
     c.check(
@@ -540,7 +564,11 @@ fn yaml_test_class_level_only_key(c: &mut Checker, tree: &SomMetaTree) {
     let yaml = yaml_enc(tree, &doc, "");
 
     // the complex node's key gains the target class id; the path stays field-level
-    c.check("classKey.section", yaml.contains("\n    CTRL control:\n"), &yaml);
+    c.check(
+        "classKey.section",
+        yaml.contains("\n    CTRL control:\n"),
+        &yaml,
+    );
     c.check(
         "classKey.idLeaf",
         yaml.contains("\n      CTRL-SUM summary:"),

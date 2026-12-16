@@ -24,10 +24,7 @@ use tom_som_rust_runtime as som;
 fn main() {
     // `CARGO_MANIFEST_DIR` is the crate root (which holds `meta/`), so the
     // sample is runnable from any cwd.
-    let meta_path = format!(
-        "{}/meta/spec_model.meta.json",
-        env!("CARGO_MANIFEST_DIR")
-    );
+    let meta_path = format!("{}/meta/spec_model.meta.json", env!("CARGO_MANIFEST_DIR"));
     let data = fs::read_to_string(&meta_path).expect("read meta-data");
     let model = som::SpecModel::from_json_str(&data).expect("parse meta-data");
     let reflection = som::SpecReflection::new(&model);

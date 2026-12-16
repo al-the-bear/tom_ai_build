@@ -53,7 +53,10 @@ pub struct SpecAnnotation {
 impl SpecAnnotation {
     /// Returns the resolved value of a named annotation argument.
     pub fn argument(&self, key: &str) -> Option<&Json> {
-        self.arguments.iter().find(|(k, _)| k == key).map(|(_, v)| v)
+        self.arguments
+            .iter()
+            .find(|(k, _)| k == key)
+            .map(|(_, v)| v)
     }
 }
 
@@ -493,10 +496,8 @@ pub fn parse_stamp_timestamp(raw: &str) -> Option<i64> {
         }
     }
 
-    let mut epoch = epoch_day(year, month, day) * SECONDS_PER_DAY
-        + hour * 3600
-        + minute * 60
-        + second;
+    let mut epoch =
+        epoch_day(year, month, day) * SECONDS_PER_DAY + hour * 3600 + minute * 60 + second;
     if idx < b.len() {
         let sign = b[idx];
         if sign == b'Z' || sign == b'z' {
@@ -693,11 +694,7 @@ impl SpecModel {
     ///
     /// `now_epoch_seconds` is injectable so callers (and tests) can evaluate age
     /// against a fixed instant instead of the wall clock.
-    pub fn check_stamp(
-        &self,
-        max_age_seconds: i64,
-        now_epoch_seconds: i64,
-    ) -> SpecModelStampCheck {
+    pub fn check_stamp(&self, max_age_seconds: i64, now_epoch_seconds: i64) -> SpecModelStampCheck {
         SpecModelStampCheck {
             age_seconds: self.generated_at.map(|at| now_epoch_seconds - at),
             max_age_seconds,
@@ -737,7 +734,10 @@ impl SpecModel {
             }
         }
 
-        let model_version = root.get("modelVersion").and_then(|v| v.as_i64()).unwrap_or(0);
+        let model_version = root
+            .get("modelVersion")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
         let model_version_label = root.str_or("modelVersionLabel");
 
         // The counts stay `None` when the key is absent rather than becoming
@@ -959,7 +959,10 @@ mod tests {
     fn root_by_type_errors_naming_the_missing_and_available_types() {
         let model = two_root_model();
         let err = model.root_by_type("Gamma").unwrap_err();
-        assert!(err.contains("Gamma"), "message names the missing type: {err}");
+        assert!(
+            err.contains("Gamma"),
+            "message names the missing type: {err}"
+        );
         assert!(err.contains("Alpha"), "message lists Alpha: {err}");
         assert!(err.contains("Beta"), "message lists Beta: {err}");
     }

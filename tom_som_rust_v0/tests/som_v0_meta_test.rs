@@ -85,10 +85,9 @@ fn count_multi_paragraph(
     if !seen.insert(Rc::as_ptr(node)) {
         return 0;
     }
-    let mut n = node
-        .form
-        .as_ref()
-        .map_or(0, |f| f.fields.iter().filter(|ff| ff.multi_paragraph).count());
+    let mut n = node.form.as_ref().map_or(0, |f| {
+        f.fields.iter().filter(|ff| ff.multi_paragraph).count()
+    });
     for c in &node.children {
         n += count_multi_paragraph(c, seen);
     }
@@ -137,8 +136,14 @@ fn multi_paragraph_reaches_both_trees() {
         seen_acprde = true;
     }
     assert!(seen_acprde, "no tree holds ACPRDE");
-    assert!(generated > 0, "the generated trees carry no multi_paragraph flag");
-    assert_eq!(bridged, generated, "bridge != generated multi_paragraph count");
+    assert!(
+        generated > 0,
+        "the generated trees carry no multi_paragraph flag"
+    );
+    assert_eq!(
+        bridged, generated,
+        "bridge != generated multi_paragraph count"
+    );
 }
 
 /// Proves each registry entry describes itself consistently: both access roots

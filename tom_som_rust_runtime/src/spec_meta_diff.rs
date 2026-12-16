@@ -19,9 +19,7 @@
 //! decoder yields `Float` where generated literals may be integral).
 
 use crate::json::{encode_str, Json};
-use crate::spec_meta::{
-    SomContentTypeMeta, SomDocMeta, SomFormMeta, SomMetaExtra, SomMetaNode,
-};
+use crate::spec_meta::{SomContentTypeMeta, SomDocMeta, SomFormMeta, SomMetaExtra, SomMetaNode};
 
 /// Compares the `a` and `b` subtrees field by field (annotations, names,
 /// kinds, form/document metadata, children and list element subtrees).
@@ -83,12 +81,7 @@ fn diff_at(a: &SomMetaNode, b: &SomMetaNode, at: &str) -> String {
         return str_diff(at, "min", &opt_int_repr(a.min), &opt_int_repr(b.min));
     }
     if a.unused != b.unused {
-        return str_diff(
-            at,
-            "unused",
-            &a.unused.to_string(),
-            &b.unused.to_string(),
-        );
+        return str_diff(at, "unused", &a.unused.to_string(), &b.unused.to_string());
     }
     let (a_ct_type, a_ct_desc) = content_type_fields(&a.content_type);
     let (b_ct_type, b_ct_desc) = content_type_fields(&b.content_type);
@@ -275,10 +268,7 @@ fn meta_document_diff(at: &str, a: &Option<SomDocMeta>, b: &Option<SomDocMeta>) 
     let a_set = a.is_some();
     let b_set = b.is_some();
     if a_set != b_set {
-        return format!(
-            "{}: document presence differs — {} != {}",
-            at, a_set, b_set
-        );
+        return format!("{}: document presence differs — {} != {}", at, a_set, b_set);
     }
     let (Some(da), Some(db)) = (a, b) else {
         return String::new();
@@ -351,8 +341,7 @@ fn meta_value_eq(a: &Json, b: &Json) -> bool {
     }
     match (a, b) {
         (Json::Array(al), Json::Array(bl)) => {
-            al.len() == bl.len()
-                && al.iter().zip(bl.iter()).all(|(x, y)| meta_value_eq(x, y))
+            al.len() == bl.len() && al.iter().zip(bl.iter()).all(|(x, y)| meta_value_eq(x, y))
         }
         (Json::Object(am), Json::Object(bm)) => args_eq(am, bm),
         _ => a == b,

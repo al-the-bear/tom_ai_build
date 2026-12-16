@@ -384,7 +384,12 @@ impl SpecStripTextResult {
             ("marksDropped".to_string(), Json::Int(self.marks_dropped)),
             (
                 "appendix".to_string(),
-                Json::Array(self.appendix.iter().map(SpecAppendixEntry::to_json).collect()),
+                Json::Array(
+                    self.appendix
+                        .iter()
+                        .map(SpecAppendixEntry::to_json)
+                        .collect(),
+                ),
             ),
             (
                 "pieces".to_string(),
@@ -541,7 +546,9 @@ fn compose(s1: &[Op], s2: &[Op]) -> Vec<Op> {
 
 /// `s` split after every line break.
 pub(crate) fn lines(s: &[u16]) -> Vec<U16> {
-    s.split_inclusive(|&c| c == NL).map(<[u16]>::to_vec).collect()
+    s.split_inclusive(|&c| c == NL)
+        .map(<[u16]>::to_vec)
+        .collect()
 }
 
 fn token_kind(c: u16) -> u8 {
@@ -594,12 +601,12 @@ pub(crate) fn myers(a: &[U16], b: &[U16]) -> Vec<(OpType, U16)> {
         }
         let mut k = -d;
         while k <= d {
-            let mut x = if k == -d || (k != d && v[(k - 1 + off) as usize] < v[(k + 1 + off) as usize])
-            {
-                v[(k + 1 + off) as usize]
-            } else {
-                v[(k - 1 + off) as usize] + 1
-            };
+            let mut x =
+                if k == -d || (k != d && v[(k - 1 + off) as usize] < v[(k + 1 + off) as usize]) {
+                    v[(k + 1 + off) as usize]
+                } else {
+                    v[(k - 1 + off) as usize] + 1
+                };
             let mut y = x - k;
             while x < n && y < m && a[x as usize] == b[y as usize] {
                 x += 1;
@@ -866,9 +873,7 @@ impl Plan {
             findings: scan_notation(o, true)
                 .findings
                 .into_iter()
-                .filter(|f| {
-                    f.severity() == "error" && f.code != NotationFindingCode::RejectedBlock
-                })
+                .filter(|f| f.severity() == "error" && f.code != NotationFindingCode::RejectedBlock)
                 .collect(),
         };
         if !p.findings.is_empty() {
@@ -906,7 +911,9 @@ impl Plan {
     /// document asks of each value).
     pub(crate) fn changes(&self) -> bool {
         self.findings.is_empty()
-            && (self.script1.is_some() || self.del.iter().any(Option::is_some) || !self.ins.is_empty())
+            && (self.script1.is_some()
+                || self.del.iter().any(Option::is_some)
+                || !self.ins.is_empty())
     }
 
     fn mark(&mut self, s: usize, e: usize, label: &str, block: bool) {
@@ -965,9 +972,11 @@ impl Plan {
                     }
                     c
                 };
-                let text =
-                    strip_notation_text(&from_units(content), &self.options.in_entry()).text;
-                self.entries.push(Entry { kind: k.clone(), text });
+                let text = strip_notation_text(&from_units(content), &self.options.in_entry()).text;
+                self.entries.push(Entry {
+                    kind: k.clone(),
+                    text,
+                });
                 let entry = self.entries.len() - 1;
                 self.remove(e, &format!("{}:appendix", k), Some(entry));
                 count(&mut self.appended, &k);
@@ -1118,7 +1127,11 @@ impl Plan {
             let mut touched = false;
             let mut surv = false;
             let mut all_block = true;
-            for ((c, d), block) in t[s..e].iter().zip(&self.del[s..e]).zip(&self.block_del[s..e]) {
+            for ((c, d), block) in t[s..e]
+                .iter()
+                .zip(&self.del[s..e])
+                .zip(&self.block_del[s..e])
+            {
                 if d.is_some() {
                     touched = true;
                 } else if !js_space(*c) {
@@ -1441,7 +1454,8 @@ impl SpecReadableHeader {
         if file.is_none() && commit.is_some() {
             return None;
         }
-        let options = SpecStripOptions::from_names(&lists[0], &lists[1], &lists[2], refs, divs).ok()?;
+        let options =
+            SpecStripOptions::from_names(&lists[0], &lists[1], &lists[2], refs, divs).ok()?;
         Some(SpecReadableHeader {
             options,
             source: file.map(|file| SpecReadableSource {
@@ -1586,7 +1600,11 @@ impl SpecStripResult {
         };
         let mut out = Vec::new();
         for k in SPEC_STRIP_KIND_NAMES {
-            let (d, u, a) = (get(&self.dropped, k), get(&self.unmarked, k), get(&self.appended, k));
+            let (d, u, a) = (
+                get(&self.dropped, k),
+                get(&self.unmarked, k),
+                get(&self.appended, k),
+            );
             if d + u + a <= 0 {
                 continue;
             }
@@ -1613,7 +1631,8 @@ impl SpecStripResult {
     /// `unmarked`, `appended`, `marksDropped`, `readableHeader`, `readable`,
     /// `findings` by kind).
     pub fn to_json(&self) -> Json {
-        let document = Json::parse(&self.document.to_json().to_canonical_json()).unwrap_or(Json::Null);
+        let document =
+            Json::parse(&self.document.to_json().to_canonical_json()).unwrap_or(Json::Null);
         Json::Object(vec![
             ("document".to_string(), document),
             (
@@ -1626,7 +1645,12 @@ impl SpecStripResult {
             ),
             (
                 "appendix".to_string(),
-                Json::Array(self.appendix.iter().map(SpecAppendixEntry::to_json).collect()),
+                Json::Array(
+                    self.appendix
+                        .iter()
+                        .map(SpecAppendixEntry::to_json)
+                        .collect(),
+                ),
             ),
             ("dropped".to_string(), counts_json(&self.dropped)),
             ("unmarked".to_string(), counts_json(&self.unmarked)),
@@ -1642,7 +1666,12 @@ impl SpecStripResult {
             ),
             (
                 "findings".to_string(),
-                Json::Array(self.findings.iter().map(|f| Json::Str(f.kind.clone())).collect()),
+                Json::Array(
+                    self.findings
+                        .iter()
+                        .map(|f| Json::Str(f.kind.clone()))
+                        .collect(),
+                ),
             ),
         ])
     }
@@ -1673,7 +1702,11 @@ pub struct SpecDocumentStripOptions<'a> {
 impl<'a> SpecDocumentStripOptions<'a> {
     /// The codec over `doc` with the file stem, document files and link
     /// targets given.
-    pub(crate) fn codec<'d>(&self, model: &'d SpecModel, doc: &'d SpecDocument) -> SpecDocumentMarkdown<'d> {
+    pub(crate) fn codec<'d>(
+        &self,
+        model: &'d SpecModel,
+        doc: &'d SpecDocument,
+    ) -> SpecDocumentMarkdown<'d> {
         let mut c = SpecDocumentMarkdown::new(model, doc);
         if let Some(stem) = self.file_stem {
             c.file_stem = stem.to_string();
@@ -1769,7 +1802,14 @@ impl SpecDocumentStrip {
         let mut base: KeyPaths = Vec::new();
         if let Some(model) = model {
             base = tier_findings(model, schema, root_type, document);
-            s.emptying_rule(model, schema, root_type, &base, &mut out.kept, &mut out.removed_items);
+            s.emptying_rule(
+                model,
+                schema,
+                root_type,
+                &base,
+                &mut out.kept,
+                &mut out.removed_items,
+            );
         }
 
         // The appendix, numbered through the rendition: (ref, entry, line).
@@ -1860,7 +1900,8 @@ impl SpecDocumentStrip {
             }
             if let Some(readable) = out.readable.clone() {
                 check_output(
-                    model, schema, root, root_type, &base, document, &s.copy, &readable, extra, &mut out,
+                    model, schema, root, root_type, &base, document, &s.copy, &readable, extra,
+                    &mut out,
                 );
             }
         }
@@ -1968,11 +2009,15 @@ pub(crate) fn value_refs(doc: &SpecDocument) -> Vec<SpecStripValueRef> {
             headline: true,
         })
         .collect();
-    refs.extend(doc.content_paths().into_iter().map(|path| SpecStripValueRef {
-        path,
-        field: None,
-        headline: false,
-    }));
+    refs.extend(
+        doc.content_paths()
+            .into_iter()
+            .map(|path| SpecStripValueRef {
+                path,
+                field: None,
+                headline: false,
+            }),
+    );
     for path in doc.form_paths() {
         for f in doc.form_field_names(&path) {
             refs.push(SpecStripValueRef {
@@ -2086,7 +2131,9 @@ impl Strip<'_> {
             }
             let emptied: Vec<usize> = (0..self.refs.len())
                 .filter(|&i| {
-                    self.plans[i].is_some() && !kept_refs[i] && blank(&self.refs[i].read(&self.copy))
+                    self.plans[i].is_some()
+                        && !kept_refs[i]
+                        && blank(&self.refs[i].read(&self.copy))
                 })
                 .collect();
             let mut changed = false;
@@ -2144,9 +2191,11 @@ impl Headings {
         let mut h = Headings::default();
         let text: Vec<&str> = r.markdown.split('\n').collect();
         for (&line, path) in &r.heading_paths {
-            let title = markdown_heading_title(
-                if line >= 1 && line <= text.len() { text[line - 1] } else { "" },
-            );
+            let title = markdown_heading_title(if line >= 1 && line <= text.len() {
+                text[line - 1]
+            } else {
+                ""
+            });
             match h.paths.iter().position(|p| p == path) {
                 Some(at) => {
                     h.titles[at] = title;
@@ -2211,7 +2260,13 @@ fn with_appendix(
         let text: Vec<String> = e
             .text
             .split('\n')
-            .map(|l| if l.starts_with('#') { format!("\\{}", l) } else { l.to_string() })
+            .map(|l| {
+                if l.starts_with('#') {
+                    format!("\\{}", l)
+                } else {
+                    l.to_string()
+                }
+            })
             .collect();
         let text = text.join("\n");
         let n = e.number;
@@ -2286,7 +2341,12 @@ fn check_output(
     let empty = SpecDocument::new();
     let parsed = extra.codec(model, &empty).parse(readable);
     for r in &parsed.rejections {
-        push_finding(out, "parse", format!("the rendition rejects: {}", r.to_display()), None);
+        push_finding(
+            out,
+            "parse",
+            format!("the rendition rejects: {}", r.to_display()),
+            None,
+        );
     }
     let prefix = if root.section_id.is_empty() {
         root.type_.as_str()
@@ -2320,7 +2380,11 @@ fn check_output(
         if key_has(before, &key) {
             continue;
         }
-        let kind = if key.starts_with("schema") { "schema" } else { "instance" };
+        let kind = if key.starts_with("schema") {
+            "schema"
+        } else {
+            "instance"
+        };
         push_finding(out, kind, key, None);
     }
     let Some(schema) = schema else {
@@ -2335,7 +2399,12 @@ fn check_output(
     for v in val.validate_markdown(readable) {
         let k = key(&v);
         if !had.contains(&k) {
-            push_finding(out, "schema", format!("the rendition: line {}: {}", v.line, k), None);
+            push_finding(
+                out,
+                "schema",
+                format!("the rendition: line {}: {}", v.line, k),
+                None,
+            );
         }
     }
 }

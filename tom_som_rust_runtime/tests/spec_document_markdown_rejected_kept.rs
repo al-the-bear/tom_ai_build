@@ -10,8 +10,8 @@
 use std::path::PathBuf;
 
 use tom_som_rust_runtime::{
-    validate_spec_document, DocSpecsSchema, SpecDocument, SpecDocumentMarkdown,
-    SpecMarkdownResult, SpecModel, DOCSPECS_RULE_REJECTED_BLOCK,
+    validate_spec_document, DocSpecsSchema, SpecDocument, SpecDocumentMarkdown, SpecMarkdownResult,
+    SpecModel, DOCSPECS_RULE_REJECTED_BLOCK,
 };
 
 struct Checker {
@@ -43,7 +43,8 @@ impl Fixture {
             .join("tom_som_conformance")
             .join("corpus");
         let read = |name: &str| {
-            std::fs::read_to_string(corpus.join(name)).unwrap_or_else(|e| panic!("read {}: {}", name, e))
+            std::fs::read_to_string(corpus.join(name))
+                .unwrap_or_else(|e| panic!("read {}: {}", name, e))
         };
         Fixture {
             model: SpecModel::from_json_str(&read("model.meta.json")).expect("the corpus model"),
@@ -57,7 +58,12 @@ impl Fixture {
             .golden
             .find(source)
             .unwrap_or_else(|| panic!("the golden has no {:?}", source));
-        format!("{}{}{}", &self.golden[..at], target, &self.golden[at + source.len()..])
+        format!(
+            "{}{}{}",
+            &self.golden[..at],
+            target,
+            &self.golden[at + source.len()..]
+        )
     }
 
     fn parse(&self, markdown: &str) -> SpecMarkdownResult {
@@ -75,10 +81,19 @@ impl Fixture {
         vec![
             (
                 "unknown section",
-                format!("{}\n## <!--[NOPE]--> Not A Section\n\nText with no home.\n", self.golden),
+                format!(
+                    "{}\n## <!--[NOPE]--> Not A Section\n\nText with no home.\n",
+                    self.golden
+                ),
             ),
-            ("near-miss row", self.sub("| Owner | Bob |", "| Owner | Bob |\n| Ownr | Carol |")),
-            ("row given twice", self.sub("| Estimate | 8 |", "| Estimate | 8 |\n| Owner | Carol |")),
+            (
+                "near-miss row",
+                self.sub("| Owner | Bob |", "| Owner | Bob |\n| Ownr | Carol |"),
+            ),
+            (
+                "row given twice",
+                self.sub("| Estimate | 8 |", "| Estimate | 8 |\n| Owner | Carol |"),
+            ),
             (
                 "paragraph given twice",
                 self.sub(
@@ -93,7 +108,10 @@ impl Fixture {
                     "| TomSpecField | Value |\n| Owner | Bob |",
                 ),
             ),
-            ("records column", self.sub("| Id | Title | Note |", "| Id | Title | Nte |")),
+            (
+                "records column",
+                self.sub("| Id | Title | Note |", "| Id | Title | Nte |"),
+            ),
             (
                 "records row",
                 self.sub(
@@ -101,7 +119,10 @@ impl Fixture {
                     "| <a id=\"CARD-2\"></a>CARD-2 | second card |",
                 ),
             ),
-            ("unclosed records fence", self.sub("| second card |\n:::\n", "| second card |\n")),
+            (
+                "unclosed records fence",
+                self.sub("| second card |\n:::\n", "| second card |\n"),
+            ),
             (
                 "section-table row",
                 self.sub(
@@ -166,11 +187,15 @@ fn test_every_variant(c: &mut Checker, f: &Fixture) {
         f.parse(&f.golden).kept_content.is_empty(),
         "",
     );
-    let schema =
-        DocSpecsSchema::from_yaml_text("title-format: \"# <!--[DEMO]--> Demo\"\n").expect("the schema");
+    let schema = DocSpecsSchema::from_yaml_text("title-format: \"# <!--[DEMO]--> Demo\"\n")
+        .expect("the schema");
     for (name, markdown) in f.variants() {
         let result = f.parse(&markdown);
-        c.check(&format!("{}: rejected", name), !result.rejections.is_empty(), "");
+        c.check(
+            &format!("{}: rejected", name),
+            !result.rejections.is_empty(),
+            "",
+        );
         let doc = f.kept(&markdown);
         let values: Vec<String> = doc.to_json().content.into_values().collect();
         let divs = rejected_divs(&values.join("\n"));
@@ -185,9 +210,15 @@ fn test_every_variant(c: &mut Checker, f: &Fixture) {
             &format!("{:?} != {:?}", divs, want),
         );
 
-        let rendition = doc.to_markdown(&f.model, Some("Demo")).expect("the kept document exports");
+        let rendition = doc
+            .to_markdown(&f.model, Some("Demo"))
+            .expect("the kept document exports");
         let again = f.parse(&rendition);
-        let messages: Vec<&str> = again.rejections.iter().map(|r| r.message.as_str()).collect();
+        let messages: Vec<&str> = again
+            .rejections
+            .iter()
+            .map(|r| r.message.as_str())
+            .collect();
         c.check(
             &format!("{}: re-imports clean", name),
             again.rejections.is_empty(),
@@ -220,8 +251,13 @@ fn test_refused(c: &mut Checker, f: &Fixture) {
     let mut doc = SpecDocument::new();
     doc.set_content("DEMO/TTL", "base");
     let before = canonical(&doc);
-    let unknown = format!("{}\n## <!--[NOPE]--> Not A Section\n\nText with no home.\n", f.golden);
-    let refused = doc.apply_markdown_result(&f.parse(&unknown), false).is_err();
+    let unknown = format!(
+        "{}\n## <!--[NOPE]--> Not A Section\n\nText with no home.\n",
+        f.golden
+    );
+    let refused = doc
+        .apply_markdown_result(&f.parse(&unknown), false)
+        .is_err();
     c.check("a refused import refuses", refused, "");
     c.check(
         "a refused import never reads the kept blocks",
@@ -237,7 +273,11 @@ fn content_of(doc: &SpecDocument, path: &str) -> String {
 fn test_attributes(c: &mut Checker, f: &Fixture) {
     let variants = f.variants();
     let of = |name: &str| -> &str {
-        &variants.iter().find(|(n, _)| *n == name).expect("a variant").1
+        &variants
+            .iter()
+            .find(|(n, _)| *n == name)
+            .expect("a variant")
+            .1
     };
     let row = content_of(&f.kept(of("near-miss row")), "DEMO/DET");
     c.check(
@@ -267,7 +307,11 @@ fn test_attributes(c: &mut Checker, f: &Fixture) {
 fn test_parents(c: &mut Checker, f: &Fixture) {
     let variants = f.variants();
     let of = |name: &str| -> &str {
-        &variants.iter().find(|(n, _)| *n == name).expect("a variant").1
+        &variants
+            .iter()
+            .find(|(n, _)| *n == name)
+            .expect("a variant")
+            .1
     };
     let doc = f.kept(of("unclosed records fence"));
     c.check(
@@ -276,7 +320,11 @@ fn test_parents(c: &mut Checker, f: &Fixture) {
         &format!("{:?}", doc.content("DEMO/CARD-LST")),
     );
     let root = content_of(&doc, "DEMO");
-    c.check("the unclosed fence is escaped", root.contains("\n\\::: {.records}\n"), &root);
+    c.check(
+        "the unclosed fence is escaped",
+        root.contains("\n\\::: {.records}\n"),
+        &root,
+    );
     c.check("the div closes", root.trim_end().ends_with("\n:::"), &root);
     let records = content_of(&f.kept(of("records column")), "DEMO");
     c.check(
@@ -284,13 +332,21 @@ fn test_parents(c: &mut Checker, f: &Fixture) {
         records.starts_with(":::: {.rejected reason=\"unknownField\""),
         &records,
     );
-    c.check("its own div stays inside", records.contains("\n::: {.records}\n"), &records);
+    c.check(
+        "its own div stays inside",
+        records.contains("\n::: {.records}\n"),
+        &records,
+    );
 }
 
 fn test_place(c: &mut Checker, f: &Fixture) {
     let variants = f.variants();
     let of = |name: &str| -> &str {
-        &variants.iter().find(|(n, _)| *n == name).expect("a variant").1
+        &variants
+            .iter()
+            .find(|(n, _)| *n == name)
+            .expect("a variant")
+            .1
     };
     let doc = f.kept(of("paragraph given twice"));
     c.check(
@@ -334,6 +390,11 @@ fn rejected_blocks_kept_for_review() {
     for failure in &c.failed {
         eprintln!("  - {}", failure);
     }
-    assert!(c.failed.is_empty(), "{}/{} checks failed", c.failed.len(), total);
+    assert!(
+        c.failed.is_empty(),
+        "{}/{} checks failed",
+        c.failed.len(),
+        total
+    );
     println!("OK: {} checks passed", total);
 }

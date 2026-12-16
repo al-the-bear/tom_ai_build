@@ -36,7 +36,10 @@ fn main() {
     // `operationalMetrics` accessor.
     let list_path = "SBP/currentLandscape/CUOPME-OPER-LST";
     let item0 = doc.add_list_item(list_path);
-    doc.set_content(&format!("{}/content", item0), "Average order turnaround: 4.2 days.");
+    doc.set_content(
+        &format!("{}/content", item0),
+        "Average order turnaround: 4.2 days.",
+    );
     let item1 = doc.add_list_item(list_path);
     doc.set_content(
         &format!("{}/content", item1),

@@ -26,9 +26,7 @@ fn scan(d: &SpecDocument, query: &str) -> bool {
         .chain(j.headlines.keys())
         .chain(j.code_specs.keys());
     for k in keys {
-        if k == query
-            || k.starts_with(&format!("{query}/"))
-            || k.starts_with(&format!("{query}-"))
+        if k == query || k.starts_with(&format!("{query}/")) || k.starts_with(&format!("{query}-"))
         {
             return true;
         }
@@ -109,7 +107,8 @@ fn vi1_the_index_agrees_with_a_full_scan_after_every_mutator() {
     d.set_content(&format!("{item}/label"), "First");
     d.add_list_item("DEMO/items");
     expect_agrees(&d, "add_list_item");
-    d.add_list_item_with_section_id("DEMO/items", "ITEM-C").unwrap();
+    d.add_list_item_with_section_id("DEMO/items", "ITEM-C")
+        .unwrap();
     expect_agrees(&d, "add_list_item_with_section_id");
     d.set_item_section_id(&item, "ITEM-A").unwrap();
     expect_agrees(&d, "set_item_section_id");

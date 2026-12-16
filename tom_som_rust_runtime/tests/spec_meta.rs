@@ -33,9 +33,8 @@ use std::rc::Rc;
 use tom_som_rust_runtime::json::Json;
 use tom_som_rust_runtime::spec_meta::{
     SomContentTypeMeta, SomDocMeta, SomFormFieldMeta, SomFormMeta, SomMetaExtra, SomMetaNode,
-    SomMetaTree, SOM_META_KIND_COMPLEX, SOM_META_KIND_CONTENT,
-    SOM_META_KIND_ENUM_VALUE, SOM_META_KIND_FORM, SOM_META_KIND_LIST, SOM_META_KIND_SCALAR,
-    SOM_META_KIND_SECTION,
+    SomMetaTree, SOM_META_KIND_COMPLEX, SOM_META_KIND_CONTENT, SOM_META_KIND_ENUM_VALUE,
+    SOM_META_KIND_FORM, SOM_META_KIND_LIST, SOM_META_KIND_SCALAR, SOM_META_KIND_SECTION,
 };
 
 struct Checker {
@@ -302,7 +301,11 @@ fn meta_test_wiring(c: &mut Checker) {
     let root_path = meta_path_of(&tree.root);
     c.check("wiring.root.path", root_path == "DEMO", &root_path);
     c.check("wiring.root.segment", tree.root.segment() == "DEMO", "");
-    c.check("wiring.root.parent", meta_parent_of(&tree.root).is_none(), "");
+    c.check(
+        "wiring.root.parent",
+        meta_parent_of(&tree.root).is_none(),
+        "",
+    );
     let doc = tree.root.document.as_ref().expect("root document");
     c.check("wiring.root.doc.name", doc.name == "Demo Document", "");
     c.check(
@@ -344,7 +347,10 @@ fn meta_test_wiring(c: &mut Checker) {
     let entries_element = entries.element_node.as_ref().expect("element");
     c.check(
         "wiring.element.parent",
-        same(&meta_parent_of(entries_element).expect("element parent"), entries),
+        same(
+            &meta_parent_of(entries_element).expect("element parent"),
+            entries,
+        ),
         "",
     );
     c.check(
@@ -382,9 +388,17 @@ fn meta_test_wiring(c: &mut Checker) {
             .map(|i| i as i64)
             .unwrap_or(-1)
     };
-    c.check("wiring.allNodes.first", names[0] == "D99DemoDocument", &names[0]);
+    c.check(
+        "wiring.allNodes.first",
+        names[0] == "D99DemoDocument",
+        &names[0],
+    );
     c.check("wiring.allNodes.goalEntry", index_of("GoalEntry") >= 0, "");
-    c.check("wiring.allNodes.taskNote", index_of("TaskEntry.note") >= 0, "");
+    c.check(
+        "wiring.allNodes.taskNote",
+        index_of("TaskEntry.note") >= 0,
+        "",
+    );
     c.check(
         "wiring.allNodes.fallbackRisk",
         index_of("Risk.fallbackRisk") >= 0,
@@ -441,7 +455,11 @@ fn meta_test_metadata_slots(c: &mut Checker) {
 
     // content node carries @Min, @ContentType and doc comment
     let summary = tree.by_path("DEMO/INSC/summary").expect("summary");
-    c.check("slots.summary.kind", summary.kind == SOM_META_KIND_CONTENT, "");
+    c.check(
+        "slots.summary.kind",
+        summary.kind == SOM_META_KIND_CONTENT,
+        "",
+    );
     c.check("slots.summary.min", summary.min == Some(1), "");
     let ct = summary.content_type.as_ref().expect("content type");
     c.check("slots.summary.ct.type", ct.type_ == "diagram", "");
@@ -468,14 +486,22 @@ fn meta_test_metadata_slots(c: &mut Checker) {
     let version = form.field_named("version").expect("version field");
     c.check("slots.form.version.required", version.required, "");
     c.check("slots.form.version.hint", version.hint == "e.g. 1.0", "");
-    c.check("slots.form.version.desc", version.description == "Version", "");
+    c.check(
+        "slots.form.version.desc",
+        version.description == "Version",
+        "",
+    );
     c.check("slots.form.version.order", version.order == 1, "");
     c.check(
         "slots.form.approvedBy.required",
         !form.field_named("approvedBy").expect("approvedBy").required,
         "",
     );
-    c.check("slots.form.missing", form.field_named("missing").is_none(), "");
+    c.check(
+        "slots.form.missing",
+        form.field_named("missing").is_none(),
+        "",
+    );
 
     // list node carries @Min plus the lossless extra list (@Max)
     let entries = tree.by_id("GOAL-ITEM-LST").expect("entries");
@@ -495,7 +521,11 @@ fn meta_test_metadata_slots(c: &mut Checker) {
     );
 
     // @Unused and recursive flags are carried
-    c.check("slots.old.unused", tree.by_id("OLD").expect("OLD").unused, "");
+    c.check(
+        "slots.old.unused",
+        tree.by_id("OLD").expect("OLD").unused,
+        "",
+    );
     let related = tree.root.child_by_member("related").expect("related");
     c.check("slots.related.recursive", related.recursive, "");
     c.check("slots.related.children", related.children.is_empty(), "");
@@ -592,7 +622,10 @@ fn meta_test_by_path(c: &mut Checker) {
     // a list container resolves only as the final segment
     c.check(
         "byPath.list.final",
-        tree.by_path("DEMO/INSC/GOAL/GOAL-ITEM-LST").expect("list").kind == SOM_META_KIND_LIST,
+        tree.by_path("DEMO/INSC/GOAL/GOAL-ITEM-LST")
+            .expect("list")
+            .kind
+            == SOM_META_KIND_LIST,
         "",
     );
     c.check(
@@ -615,9 +648,8 @@ fn meta_test_by_path(c: &mut Checker) {
     let task = tree.by_path("DEMO/INSC/GOAL/GOAL-ITEM-LST-1/subTasks-3/note");
     c.check(
         "byPath.nested",
-        task.as_ref().is_some_and(|t| {
-            t.class_name == "TaskEntry" && t.kind == SOM_META_KIND_CONTENT
-        }),
+        task.as_ref()
+            .is_some_and(|t| t.class_name == "TaskEntry" && t.kind == SOM_META_KIND_CONTENT),
         "",
     );
 
@@ -672,7 +704,8 @@ fn meta_test_by_path(c: &mut Checker) {
     );
     c.check(
         "byPath.itemMissing",
-        tree.by_path("DEMO/INSC/GOAL/GOAL-ITEM-LST-2/missing").is_none(),
+        tree.by_path("DEMO/INSC/GOAL/GOAL-ITEM-LST-2/missing")
+            .is_none(),
         "",
     );
 
@@ -741,7 +774,11 @@ fn meta_test_item_path(c: &mut Checker) {
         .map(Rc::clone)
         .expect("element node");
     let nested_sub_tasks = nested.child_by_member("subTasks").expect("subTasks");
-    c.check("itemPath.nestedList", nested_sub_tasks.item_path(1).is_err(), "");
+    c.check(
+        "itemPath.nestedList",
+        nested_sub_tasks.item_path(1).is_err(),
+        "",
+    );
 }
 
 /// Runs the shared metadata-core suite (SOM §7) (87 checks).

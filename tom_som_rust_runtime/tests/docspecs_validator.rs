@@ -16,8 +16,8 @@ use tom_som_rust_runtime::spec_document_yaml::decode_yaml;
 use tom_som_rust_runtime::spec_meta_bridge::build_som_meta_tree;
 use tom_som_rust_runtime::spec_model::SpecModel;
 use tom_som_rust_runtime::{
-    bind_docspecs_markdown, parse_docspecs_document, DocSpecsDocument, DocSpecsSchema, DocSpecsSection,
-    DocSpecsValidator, DocSpecsViolation, DOCSPECS_RULE_DUPLICATE_ID_PATH,
+    bind_docspecs_markdown, parse_docspecs_document, DocSpecsDocument, DocSpecsSchema,
+    DocSpecsSection, DocSpecsValidator, DocSpecsViolation, DOCSPECS_RULE_DUPLICATE_ID_PATH,
     DOCSPECS_RULE_FIELD_PATTERN_MISMATCH, DOCSPECS_RULE_FORMAT_MISMATCH,
     DOCSPECS_RULE_ID_PATTERN_MISMATCH, DOCSPECS_RULE_MALFORMED_HEADING,
     DOCSPECS_RULE_MISSING_REQUIRED_FIELD, DOCSPECS_RULE_MISSING_REQUIRED_SECTION,
@@ -185,7 +185,11 @@ fn test_docspecs_parse_tree(c: &mut Checker) {
     );
     let root = &doc.sections[0];
     c.check("parse.root.id", root.id == "D00", &root.id);
-    c.check("parse.root.title", root.title == "Demo Document", &root.title);
+    c.check(
+        "parse.root.title",
+        root.title == "Demo Document",
+        &root.title,
+    );
     c.check("parse.root.level", root.level == 1, &root.level.to_string());
     c.check(
         "parse.root.text",
@@ -283,7 +287,11 @@ fn test_docspecs_schema_loading(c: &mut Checker) {
     );
     c.check(
         "schema.goals.maxInfinite",
-        goals.subsection_rule("goal-item").unwrap().max_count.is_none(),
+        goals
+            .subsection_rule("goal-item")
+            .unwrap()
+            .max_count
+            .is_none(),
         "",
     );
     c.check(
@@ -324,9 +332,21 @@ fn test_docspecs_schema_resolution(c: &mut Checker) {
         name_of("GOAL-ITEM-7") == "goal-item",
         &name_of("GOAL-ITEM-7"),
     );
-    c.check("resolve.goals", name_of("GOALS") == "goals", &name_of("GOALS"));
-    c.check("resolve.ovr", name_of("D00-OVR") == "d00-ovr", &name_of("D00-OVR"));
-    c.check("resolve.none", name_of("NOPE-1") == "<nil>", &name_of("NOPE-1"));
+    c.check(
+        "resolve.goals",
+        name_of("GOALS") == "goals",
+        &name_of("GOALS"),
+    );
+    c.check(
+        "resolve.ovr",
+        name_of("D00-OVR") == "d00-ovr",
+        &name_of("D00-OVR"),
+    );
+    c.check(
+        "resolve.none",
+        name_of("NOPE-1") == "<nil>",
+        &name_of("NOPE-1"),
+    );
 }
 
 fn test_docspecs_schema_warnings(c: &mut Checker) {
@@ -352,7 +372,11 @@ fn test_docspecs_schema_warnings(c: &mut Checker) {
         &schema.warnings.join("; "),
     );
     let joined = schema.warnings.join("\n");
-    c.check("warnings.generators", joined.contains("generators"), &joined);
+    c.check(
+        "warnings.generators",
+        joined.contains("generators"),
+        &joined,
+    );
     c.check(
         "warnings.databaseSchema",
         joined.contains("database-schema"),
@@ -375,9 +399,17 @@ fn test_docspecs_validate_valid(c: &mut Checker) {
 }
 
 fn test_docspecs_validate_missing_required_section(c: &mut Checker) {
-    let md = DV_VALID_DOC.replacen("## <!--[D00-OVR]--> Overview\n\nSome overview text.\n\n", "", 1);
+    let md = DV_VALID_DOC.replacen(
+        "## <!--[D00-OVR]--> Overview\n\nSome overview text.\n\n",
+        "",
+        1,
+    );
     let v = dv_validate(&md);
-    c.check("validate.missingSection.count", v.len() == 1, &dv_detail(&v));
+    c.check(
+        "validate.missingSection.count",
+        v.len() == 1,
+        &dv_detail(&v),
+    );
     if !v.is_empty() {
         c.check(
             "validate.missingSection.rule",
@@ -417,7 +449,11 @@ fn test_docspecs_validate_id_pattern_mismatch(c: &mut Checker) {
             v[0].message == "IDs of this section must match GOAL-ITEM-xxx",
             &v[0].message,
         );
-        c.check("validate.idPattern.line", v[0].line == 21, &v[0].line.to_string());
+        c.check(
+            "validate.idPattern.line",
+            v[0].line == 21,
+            &v[0].line.to_string(),
+        );
     }
 }
 
@@ -435,7 +471,11 @@ fn test_docspecs_validate_unknown_section(c: &mut Checker) {
             v[0].rule == DOCSPECS_RULE_UNKNOWN_SECTION,
             &v[0].to_display(),
         );
-        c.check("validate.unknown.id", v[0].section_id == "XYZ-2", &v[0].section_id);
+        c.check(
+            "validate.unknown.id",
+            v[0].section_id == "XYZ-2",
+            &v[0].section_id,
+        );
     }
 }
 
@@ -538,12 +578,19 @@ fn test_docspecs_validate_too_many_items(c: &mut Checker) {
             v[0].rule == DOCSPECS_RULE_TOO_MANY_ITEMS,
             &v[0].to_display(),
         );
-        c.check("validate.tooMany.msg", v[0].message.contains("gsum"), &v[0].message);
+        c.check(
+            "validate.tooMany.msg",
+            v[0].message.contains("gsum"),
+            &v[0].message,
+        );
     }
 }
 
 fn test_docspecs_validate_format_mismatch(c: &mut Checker) {
-    let md = format!("{}\n## <!--[DIAG]--> Diagram\n\nno fence here\n", DV_VALID_DOC);
+    let md = format!(
+        "{}\n## <!--[DIAG]--> Diagram\n\nno fence here\n",
+        DV_VALID_DOC
+    );
     let v = dv_validate(&md);
     c.check("validate.format.count", v.len() == 1, &dv_detail(&v));
     if !v.is_empty() {
@@ -558,7 +605,11 @@ fn test_docspecs_validate_format_mismatch(c: &mut Checker) {
         DV_VALID_DOC
     );
     let v_ok = dv_validate(&ok);
-    c.check("validate.format.fencedOk", v_ok.is_empty(), &dv_detail(&v_ok));
+    c.check(
+        "validate.format.fencedOk",
+        v_ok.is_empty(),
+        &dv_detail(&v_ok),
+    );
 }
 
 fn test_docspecs_validate_root_mismatch(c: &mut Checker) {
@@ -750,7 +801,11 @@ fn test_docspecs_reading_view_form_table(c: &mut Checker) {
     let v = dv_validate(&md.replacen("| --- | --- |\n", "", 1));
     c.check(
         "readingView.formTable.noDelimiterRow",
-        dv_rule_lines(&v) == ["malformedBlock|D00-HDR|12", "missingRequiredField|D00-HDR|10"],
+        dv_rule_lines(&v)
+            == [
+                "malformedBlock|D00-HDR|12",
+                "missingRequiredField|D00-HDR|10",
+            ],
         &dv_detail(&v),
     );
 }
@@ -772,7 +827,11 @@ fn test_docspecs_reading_view_refs_list_body(c: &mut Checker) {
     let v = lists.validate_markdown(&md);
     c.check(
         "readingView.refs.virtualItems",
-        dv_rule_lines(&v) == ["idPatternMismatch|GOALS-1|17", "idPatternMismatch|GOALS-2|17"],
+        dv_rule_lines(&v)
+            == [
+                "idPatternMismatch|GOALS-1|17",
+                "idPatternMismatch|GOALS-2|17",
+            ],
         &dv_detail(&v),
     );
 
@@ -812,11 +871,16 @@ fn test_docspecs_reading_view_styled_div_headings(c: &mut Checker) {
     let Some(a) = root.children.first() else {
         return;
     };
-    c.check("readingView.styledDiv.level", a.level == 7, &a.level.to_string());
+    c.check(
+        "readingView.styledDiv.level",
+        a.level == 7,
+        &a.level.to_string(),
+    );
     c.check("readingView.styledDiv.title", a.title == "A & B", &a.title);
     c.check(
         "readingView.styledDiv.heading6IsContent",
-        a.text().ends_with("<div class=\"heading6\"><!--[A-2]--> No heading</div>"),
+        a.text()
+            .ends_with("<div class=\"heading6\"><!--[A-2]--> No heading</div>"),
         &a.text(),
     );
     c.check(
@@ -838,7 +902,8 @@ fn test_docspecs_bind_docspecs_markdown(c: &mut Checker) {
     let model_text =
         std::fs::read_to_string(corpus.join("model.meta.json")).expect("read model.meta.json");
     let model = SpecModel::from_json(&Json::parse(&model_text).expect("parse model.meta.json"));
-    let md_text = std::fs::read_to_string(corpus.join("expected.tomspecs.md")).expect("read expected.tomspecs.md");
+    let md_text = std::fs::read_to_string(corpus.join("expected.tomspecs.md"))
+        .expect("read expected.tomspecs.md");
     let result = bind_docspecs_markdown(&model, &SpecDocument::new(), &md_text);
     let rej = result
         .rejections

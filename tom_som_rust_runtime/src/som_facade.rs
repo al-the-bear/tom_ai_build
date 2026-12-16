@@ -516,7 +516,10 @@ pub fn som_write_stamp(
 ///     rejected;
 ///   - a different major version is always rejected (cross-major is
 ///     read/convert only, never in-place edit).
-pub fn check_som_model_version(generated: &str, document_version: &str) -> Result<(), SomVersionError> {
+pub fn check_som_model_version(
+    generated: &str,
+    document_version: &str,
+) -> Result<(), SomVersionError> {
     match som_editability_for(generated, document_version) {
         SomEditability::Editable => Ok(()),
         // One outcome, two causes — the message is where they separate, so a

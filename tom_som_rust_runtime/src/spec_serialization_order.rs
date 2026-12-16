@@ -22,8 +22,10 @@
 
 use std::cmp::Ordering;
 
-use crate::spec_model::{SpecClass, SpecField, SpecModel, SPEC_FIELD_KIND_COMPLEX,
-    SPEC_FIELD_KIND_LIST, SPEC_FIELD_KIND_SECTION};
+use crate::spec_model::{
+    SpecClass, SpecField, SpecModel, SPEC_FIELD_KIND_COMPLEX, SPEC_FIELD_KIND_LIST,
+    SPEC_FIELD_KIND_SECTION,
+};
 use crate::spec_paths::{spec_path_segments, split_list_item_segment};
 use crate::spec_reflection::SpecReflection;
 
@@ -104,8 +106,10 @@ impl<'a> SpecSerializationOrder<'a> {
     /// total, stable order.
     pub fn order_paths(&self, paths: &[String]) -> Vec<String> {
         let mut items: Vec<String> = paths.to_vec();
-        let keys: Vec<(String, Vec<i64>)> =
-            items.iter().map(|p| (p.clone(), self.order_key(p))).collect();
+        let keys: Vec<(String, Vec<i64>)> = items
+            .iter()
+            .map(|p| (p.clone(), self.order_key(p)))
+            .collect();
         items.sort_by(|a, b| {
             let ka = keys.iter().find(|(p, _)| p == a).map(|(_, k)| k).unwrap();
             let kb = keys.iter().find(|(p, _)| p == b).map(|(_, k)| k).unwrap();
@@ -156,7 +160,9 @@ impl<'a> SpecSerializationOrder<'a> {
 }
 
 fn order_of(field: &SpecField) -> i64 {
-    field.serialization_order.unwrap_or(SERIALIZATION_UNORDERED_FALLBACK)
+    field
+        .serialization_order
+        .unwrap_or(SERIALIZATION_UNORDERED_FALLBACK)
 }
 
 /// Reproduces the Go `compareOrderKeys` total order: shorter/equal-prefix tuples

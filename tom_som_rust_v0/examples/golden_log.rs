@@ -73,7 +73,12 @@ fn main() {
         let mut fields = doc.form_field_names(p);
         fields.sort();
         for f in &fields {
-            out.push(format!("F\t{}\t{}\t{}", p, f, esc(&doc.form_field_or(p, f))));
+            out.push(format!(
+                "F\t{}\t{}\t{}",
+                p,
+                f,
+                esc(&doc.form_field_or(p, f))
+            ));
         }
     }
 
@@ -128,7 +133,10 @@ fn main() {
         }
     };
 
-    let typed_frs = sbp.introduction_and_scope().requirements().functional_requirements();
+    let typed_frs = sbp
+        .introduction_and_scope()
+        .requirements()
+        .functional_requirements();
     typed_code_spec(&typed_frs.node);
     typed_code_spec(&typed_frs.requirements().at(0).node);
 
@@ -182,7 +190,10 @@ fn main() {
     let metrics = cl.operational_metrics();
     let metric_item_paths = doc.list_items(metrics.list_path());
     if metrics.length() != metric_item_paths.len() {
-        die(&format!("TYPED LIST LENGTH MISMATCH at {}", metrics.list_path()));
+        die(&format!(
+            "TYPED LIST LENGTH MISMATCH at {}",
+            metrics.list_path()
+        ));
     }
     out.push(format!("TL\t{}\t{}", metrics.list_path(), metrics.length()));
     for i in 0..metrics.length() {
@@ -202,9 +213,8 @@ fn main() {
     // -> constant name). The emitted value is the raw stored string, so the
     // lines are byte-identical across languages regardless of native types. ---
     out.push("SECTION\ttyped-form".to_string());
-    let som_format_int = |v: Option<i64>| -> String {
-        v.map(|x| x.to_string()).unwrap_or_default()
-    };
+    let som_format_int =
+        |v: Option<i64>| -> String { v.map(|x| x.to_string()).unwrap_or_default() };
     let som_format_bool = |v: Option<bool>| -> String {
         v.map(|x| if x { "true" } else { "false" }.to_string())
             .unwrap_or_default()
@@ -226,14 +236,26 @@ fn main() {
         .actor_overview()
         .overview();
     let ao_path = actor_overview.node.path().to_string();
-    out.push(typed_form(&ao_path, "totalActorCount",
-        &som_format_int(actor_overview.total_actor_count())));
-    out.push(typed_form(&ao_path, "humanActorCount",
-        &som_format_int(actor_overview.human_actor_count())));
-    out.push(typed_form(&ao_path, "systemActorCount",
-        &som_format_int(actor_overview.system_actor_count())));
-    out.push(typed_form(&ao_path, "externalActorCount",
-        &som_format_int(actor_overview.external_actor_count())));
+    out.push(typed_form(
+        &ao_path,
+        "totalActorCount",
+        &som_format_int(actor_overview.total_actor_count()),
+    ));
+    out.push(typed_form(
+        &ao_path,
+        "humanActorCount",
+        &som_format_int(actor_overview.human_actor_count()),
+    ));
+    out.push(typed_form(
+        &ao_path,
+        "systemActorCount",
+        &som_format_int(actor_overview.system_actor_count()),
+    ));
+    out.push(typed_form(
+        &ao_path,
+        "externalActorCount",
+        &som_format_int(actor_overview.external_actor_count()),
+    ));
 
     let accessibility_overview = sbp
         .experience_and_interface_design()
@@ -241,14 +263,21 @@ fn main() {
         .accessibility()
         .accessibility_overview_content();
     let acc_path = accessibility_overview.node.path().to_string();
-    out.push(typed_form(&acc_path, "accessibilityStatement",
-        &som_format_bool(accessibility_overview.accessibility_statement())));
+    out.push(typed_form(
+        &acc_path,
+        "accessibilityStatement",
+        &som_format_bool(accessibility_overview.accessibility_statement()),
+    ));
 
     let coverage = sbp
         .quality_and_acceptance_model()
         .iso25010_coverage()
         .characteristics();
-    out.push(format!("TL\t{}\t{}", coverage.list_path(), coverage.length()));
+    out.push(format!(
+        "TL\t{}\t{}",
+        coverage.list_path(),
+        coverage.length()
+    ));
     for i in 0..coverage.length() {
         let cform = coverage.at(i).content();
         let cpath = cform.node.path().to_string();
@@ -322,9 +351,7 @@ fn main() {
     // for non-enum fields) and the refersTo column (FORMAT 9, csrb3 —
     // comma-joined registry keys, empty for non-reference fields).
     let mut meta_form = |list_path: &str| {
-        let element = tree
-            .by_path(list_path)
-            .and_then(|n| n.element_node.clone());
+        let element = tree.by_path(list_path).and_then(|n| n.element_node.clone());
         let mut content_node: Option<std::rc::Rc<som::SomMetaNode>> = None;
         if let Some(element) = &element {
             for child in &element.children {
@@ -469,8 +496,8 @@ fn main() {
     let schema = som::DocSpecsSchema::from_yaml_text(&schema_text)
         .unwrap_or_else(|e| die(&format!("from_yaml_text: {}", e)));
     let sample_md_path = "../tom_som_dart_v0/documents/meridian_order_management.tomspecs.md";
-    let sample_md =
-        fs::read_to_string(sample_md_path).unwrap_or_else(|e| die(&format!("read sample md: {}", e)));
+    let sample_md = fs::read_to_string(sample_md_path)
+        .unwrap_or_else(|e| die(&format!("read sample md: {}", e)));
     let root_id = schema.root_section_id();
     let warnings_len = schema.warnings.len();
     let violations = som::DocSpecsValidator::new(schema).validate_markdown(&sample_md);
@@ -478,7 +505,12 @@ fn main() {
     out.push(format!("DS\twarnings\t{}", warnings_len));
     out.push(format!("DS\tviolations\t{}", violations.len()));
     for v in &violations {
-        out.push(format!("DV\t{}\t{}\t{}", v.rule, esc(&v.section_id), v.line));
+        out.push(format!(
+            "DV\t{}\t{}\t{}",
+            v.rule,
+            esc(&v.section_id),
+            v.line
+        ));
     }
 
     // --- DocSpecs validation, invalid fixture (FORMAT 10): the deliberately
@@ -494,9 +526,8 @@ fn main() {
     // vocabulary later without a matching fixture section aborts all nine
     // generators instead of going quietly unexercised. ---
     out.push("SECTION\tdocspecs-invalid".to_string());
-    let demo_schema_text =
-        fs::read_to_string("../tom_som_conformance/corpus/docspecs_schema.yaml")
-            .unwrap_or_else(|e| die(&format!("read demo schema: {}", e)));
+    let demo_schema_text = fs::read_to_string("../tom_som_conformance/corpus/docspecs_schema.yaml")
+        .unwrap_or_else(|e| die(&format!("read demo schema: {}", e)));
     let demo_schema = som::DocSpecsSchema::from_yaml_text(&demo_schema_text)
         .unwrap_or_else(|e| die(&format!("from_yaml_text: {}", e)));
     let invalid_md =
@@ -537,7 +568,12 @@ fn main() {
     out.push(format!("DS\tvocabulary\t{}", vocabulary.len()));
     out.push(format!("DS\trules\t{}", reached.len()));
     for v in &invalid_violations {
-        out.push(format!("DV\t{}\t{}\t{}", v.rule, esc(&v.section_id), v.line));
+        out.push(format!(
+            "DV\t{}\t{}\t{}",
+            v.rule,
+            esc(&v.section_id),
+            v.line
+        ));
     }
 
     if let Some(parent) = Path::new(&output).parent() {

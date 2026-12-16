@@ -163,10 +163,7 @@ pub fn check_add_node(
                     parent_path,
                     child_segment,
                     SpecCreationCode::NotAContainer,
-                    &format!(
-                        "parent path is a {} and cannot own child nodes",
-                        res.kind
-                    ),
+                    &format!("parent path is a {} and cannot own child nodes", res.kind),
                 ))
             }
         },

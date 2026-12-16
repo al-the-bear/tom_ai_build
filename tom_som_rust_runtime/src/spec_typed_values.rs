@@ -80,7 +80,10 @@ fn typed_reading_opt(raw: Option<&str>) -> Option<String> {
 /// old value while marked.
 pub fn som_is_typed_field(type_name: &str, enum_values: &[String]) -> bool {
     !enum_values.is_empty()
-        || matches!(som_scalar_base(Some(type_name)), Some("int" | "double" | "num" | "bool"))
+        || matches!(
+            som_scalar_base(Some(type_name)),
+            Some("int" | "double" | "num" | "bool")
+        )
 }
 
 /// Whether `text` is an optional sign followed by one or more decimal digits.
@@ -324,7 +327,10 @@ mod tests {
     #[test]
     fn enum_names_read_forgivingly_and_write_strictly() {
         let values = vec!["low".to_string(), "high".to_string()];
-        assert_eq!(som_parse_enum_name(Some("high"), &values), Some("high".to_string()));
+        assert_eq!(
+            som_parse_enum_name(Some("high"), &values),
+            Some("high".to_string())
+        );
         assert_eq!(som_parse_enum_name(Some("urgent"), &values), None);
         assert_eq!(som_format_enum_name(Some("high"), &values).unwrap(), "high");
         assert_eq!(som_format_enum_name(None, &values).unwrap(), "");

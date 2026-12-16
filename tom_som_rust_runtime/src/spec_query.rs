@@ -508,7 +508,8 @@ impl<'d, 'm> SpecQueryEngine<'d, 'm> {
             }
         }
         if let Some(class_name) = &query.class_name {
-            if resolution.target_class.as_ref().map(|c| c.name.as_str()) != Some(class_name.as_str())
+            if resolution.target_class.as_ref().map(|c| c.name.as_str())
+                != Some(class_name.as_str())
             {
                 return false;
             }

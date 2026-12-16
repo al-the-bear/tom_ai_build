@@ -62,6 +62,7 @@ fn main() {
     );
     println!(
         "  {}",
-        doc.borrow().content_or(&format!("{}/content", csa.node.path()))
+        doc.borrow()
+            .content_or(&format!("{}/content", csa.node.path()))
     );
 }

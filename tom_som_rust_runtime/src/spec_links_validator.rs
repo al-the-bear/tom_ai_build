@@ -2545,4 +2545,3 @@ mod tests {
         assert_eq!(link_num_try_parse("abc"), None);
     }
 }
-

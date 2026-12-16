@@ -214,7 +214,10 @@ impl SomTextPattern {
     /// Returns [`SomPatternError`] when `source` is not in the grammar: an
     /// unterminated or reversed character class, a trailing `\`, an escape of an
     /// ASCII letter or digit, or a quantifier with nothing to quantify.
-    pub fn compile(source: &str, case_insensitive: bool) -> Result<SomTextPattern, SomPatternError> {
+    pub fn compile(
+        source: &str,
+        case_insensitive: bool,
+    ) -> Result<SomTextPattern, SomPatternError> {
         let units: Vec<u16> = source.encode_utf16().collect();
         let bad = |why: String| SomPatternError {
             pattern: source.to_string(),
@@ -369,7 +372,11 @@ impl SomTextPattern {
                 self.match_at(units, term_index + 1, at)
             }
             Repeat::ZeroOrMore | Repeat::OneOrMore => {
-                let minimum = if term.repeat == Repeat::OneOrMore { 1 } else { 0 };
+                let minimum = if term.repeat == Repeat::OneOrMore {
+                    1
+                } else {
+                    0
+                };
                 let mut consumed = at;
                 while consumed < units.len() && self.accepts(term, units[consumed]) {
                     consumed += 1;

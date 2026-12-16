@@ -64,23 +64,22 @@ pub use docspecs_validator::{
     bind_docspecs_markdown, docspecs_id_transform, parse_docspecs_document, DocSpecsDocument,
     DocSpecsDocumentSection, DocSpecsFormField, DocSpecsFormType, DocSpecsPatternCheck,
     DocSpecsSchema, DocSpecsSection, DocSpecsSectionType, DocSpecsSubsectionRule,
-    DocSpecsValidator, DocSpecsViolation, DOCSPECS_ALL_RULES,
+    DocSpecsValidator, DocSpecsViolation, DOCSPECS_ALL_RULES, DOCSPECS_RULE_ANNOTATION_INSIDE_DIV,
+    DOCSPECS_RULE_DIV_INSIDE_ANNOTATION, DOCSPECS_RULE_DIV_WITHOUT_KIND,
     DOCSPECS_RULE_DUPLICATE_ID_PATH, DOCSPECS_RULE_FIELD_PATTERN_MISMATCH,
     DOCSPECS_RULE_FORMAT_MISMATCH, DOCSPECS_RULE_ID_PATTERN_MISMATCH,
-    DOCSPECS_RULE_MALFORMED_HEADING, DOCSPECS_RULE_MISSING_REQUIRED_FIELD,
-    DOCSPECS_RULE_MISSING_REQUIRED_SECTION, DOCSPECS_RULE_SECTION_OUT_OF_ORDER,
+    DOCSPECS_RULE_MALFORMED_BLOCK, DOCSPECS_RULE_MALFORMED_HEADING,
+    DOCSPECS_RULE_MARK_ACROSS_NOTATION, DOCSPECS_RULE_MISSING_REQUIRED_FIELD,
+    DOCSPECS_RULE_MISSING_REQUIRED_SECTION, DOCSPECS_RULE_REJECTED_BLOCK,
+    DOCSPECS_RULE_SECTION_OUT_OF_ORDER, DOCSPECS_RULE_STRAY_CLOSING_FENCE,
     DOCSPECS_RULE_TEXT_LENGTH_OUT, DOCSPECS_RULE_TEXT_REQUIRED, DOCSPECS_RULE_TOO_FEW_ITEMS,
-    DOCSPECS_RULE_TOO_MANY_ITEMS, DOCSPECS_RULE_UNKNOWN_SECTION,
-    DOCSPECS_RULE_ANNOTATION_INSIDE_DIV, DOCSPECS_RULE_DIV_INSIDE_ANNOTATION,
-    DOCSPECS_RULE_DIV_WITHOUT_KIND, DOCSPECS_RULE_MARK_ACROSS_NOTATION,
-    DOCSPECS_RULE_MALFORMED_BLOCK, DOCSPECS_RULE_REJECTED_BLOCK, DOCSPECS_RULE_STRAY_CLOSING_FENCE,
-    DOCSPECS_RULE_UNCLOSED_DIV, DOCSPECS_RULE_UNKNOWN_FIELD,
-    DOCSPECS_RULE_UNCLOSED_SPAN, DOCSPECS_RULE_UNKNOWN_KIND,
+    DOCSPECS_RULE_TOO_MANY_ITEMS, DOCSPECS_RULE_UNCLOSED_DIV, DOCSPECS_RULE_UNCLOSED_SPAN,
+    DOCSPECS_RULE_UNKNOWN_FIELD, DOCSPECS_RULE_UNKNOWN_KIND, DOCSPECS_RULE_UNKNOWN_SECTION,
 };
 pub use json::Json;
 pub use som_facade::{
-    check_som_model_version, doc_ref, som_editability_for, som_write_stamp, DocRef,
-    SomEditability, SomList, SomNode, SomScalar, SomVersionError,
+    check_som_model_version, doc_ref, som_editability_for, som_write_stamp, DocRef, SomEditability,
+    SomList, SomNode, SomScalar, SomVersionError,
 };
 pub use spec_answers::{
     extract_answers, render_answers, SpecAnswerCounts, SpecAnswerEntry, SpecAnswerExtract,
@@ -92,12 +91,12 @@ pub use spec_backfill::{
     SpecBackfillResult,
 };
 pub use spec_codespecs_extract::{
-    code_specs_class_routing, code_specs_field_routing, code_specs_yaml_string,
-    CodeSpecsArea, CodeSpecsAreaCatalog, CodeSpecsCarrier, CodeSpecsExtract,
-    CodeSpecsExtractEntry, CodeSpecsExtractError, CodeSpecsExtractor, CodeSpecsFieldRef,
-    CodeSpecsRequiredArgument, CodeSpecsRouting, CodeSpecsRoutingVerdict, CodeSpecsSlice,
-    CodeSpecsStep, CODE_SPECS_EXTRACT_FORMAT, CODE_SPEC_KIND_ANNOTATION,
-    FOLLOW_UP_KIND_ANNOTATION, NO_ARTIFACT_ANNOTATION,
+    code_specs_class_routing, code_specs_field_routing, code_specs_yaml_string, CodeSpecsArea,
+    CodeSpecsAreaCatalog, CodeSpecsCarrier, CodeSpecsExtract, CodeSpecsExtractEntry,
+    CodeSpecsExtractError, CodeSpecsExtractor, CodeSpecsFieldRef, CodeSpecsRequiredArgument,
+    CodeSpecsRouting, CodeSpecsRoutingVerdict, CodeSpecsSlice, CodeSpecsStep,
+    CODE_SPECS_EXTRACT_FORMAT, CODE_SPEC_KIND_ANNOTATION, FOLLOW_UP_KIND_ANNOTATION,
+    NO_ARTIFACT_ANNOTATION,
 };
 pub use spec_codespecs_gate::{
     CodeSpecsGate, CodeSpecsGateCheck, CodeSpecsGateCheckResult, CodeSpecsGateFinding,
@@ -121,19 +120,19 @@ pub use spec_document_assembly::{
 };
 pub use spec_document_markdown::{
     markdown_escapable_div, markdown_heading_div, markdown_heading_div_indent,
-    markdown_heading_title, markdown_is_readable_comment, SpecMarkdownExportOptions,
-    SPEC_MARKDOWN_APPENDIX_MARKER,
-    spec_markdown_form_label, spec_markdown_item_title_stem, spec_markdown_kebab_case,
-    spec_markdown_title_case, MarkdownFenceTracker, SpecDocumentMarkdown, SpecMarkdownRejection,
-    SpecMarkdownResult, SPEC_MARKDOWN_REJECT_KIND_MISMATCH, SPEC_MARKDOWN_REJECT_MALFORMED_HEADING,
-    SpecMarkdownImport, SpecMarkdownRendition, SPEC_MARKDOWN_REJECT_MISSING_VALUE, SPEC_MARKDOWN_REJECT_ORPHAN_CONTENT,
-    SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK, SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD,
-    SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION,
+    markdown_heading_title, markdown_is_readable_comment, spec_markdown_form_label,
+    spec_markdown_item_title_stem, spec_markdown_kebab_case, spec_markdown_title_case,
+    MarkdownFenceTracker, SpecDocumentMarkdown, SpecMarkdownExportOptions, SpecMarkdownImport,
+    SpecMarkdownRejection, SpecMarkdownRendition, SpecMarkdownResult,
+    SPEC_MARKDOWN_APPENDIX_MARKER, SPEC_MARKDOWN_REJECT_KIND_MISMATCH,
+    SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK, SPEC_MARKDOWN_REJECT_MALFORMED_HEADING,
+    SPEC_MARKDOWN_REJECT_MISSING_VALUE, SPEC_MARKDOWN_REJECT_ORPHAN_CONTENT,
+    SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD, SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION,
 };
 pub use spec_document_merge::{
-    merge_stripped_value, spec_strip_merge_label, SpecStripMerge, SpecStripMergeConflict,
-    SpecStripMergeOptions, SpecStripMergePlaced, SpecStripMergeRefusal, SpecStripMergeResult,
-    SpecStripMergedValue, SpecStripBaseLoader, SpecStripValueMerge,
+    merge_stripped_value, spec_strip_merge_label, SpecStripBaseLoader, SpecStripMerge,
+    SpecStripMergeConflict, SpecStripMergeOptions, SpecStripMergePlaced, SpecStripMergeRefusal,
+    SpecStripMergeResult, SpecStripMergedValue, SpecStripValueMerge,
 };
 pub use spec_document_set::{
     rename_id, spec_set_is_pending, spec_set_reviewed, spec_set_same_typed, spec_set_strip_kind,
@@ -155,9 +154,9 @@ pub use spec_document_strip::{
     SPEC_STRIP_KIND_NAMES, SPEC_STRIP_NOTATION_KINDS,
 };
 pub use spec_document_yaml::{
-    format_yaml_float, review_scalar, write_header, write_scalar, yaml_key,
-    decode_yaml, dedup_empty_lines, encode_yaml, encode_yaml_with_review, is_plain_yaml_scalar, js_json_string,
-    node_key, plain_key, rekey_review, stale_review_paths, write_review_pass, SpecYamlContents,
+    decode_yaml, dedup_empty_lines, encode_yaml, encode_yaml_with_review, format_yaml_float,
+    is_plain_yaml_scalar, js_json_string, node_key, plain_key, rekey_review, review_scalar,
+    stale_review_paths, write_header, write_review_pass, write_scalar, yaml_key, SpecYamlContents,
     SpecYamlError, SpecYamlFormatException, FORMAT_VERSION,
 };
 pub use spec_editor::{SomValue, SpecEditor};
@@ -170,53 +169,42 @@ pub use spec_impact_walk::{
     SpecImpactFolder, SpecImpactLevel, SpecImpactLevelDocument, SpecImpactRootWalk, SpecImpactRow,
     SpecImpactRowKind,
 };
-pub use spec_meta::{
-    SomContentTypeMeta, SomDocMeta, SomFormFieldMeta, SomFormMeta, SomListMetaRef, SomMetaExtra,
-    SomMetaNode, SomMetaRef, SomMetaTree, SOM_META_KIND_COMPLEX,
-    SOM_META_KIND_CONTENT, SOM_META_KIND_ENUM_VALUE, SOM_META_KIND_FORM, SOM_META_KIND_LIST,
-    SOM_META_KIND_SCALAR, SOM_META_KIND_SECTION,
-};
-pub use spec_meta_bridge::build_som_meta_tree;
-pub use spec_meta_diff::{som_meta_node_diff, som_meta_node_diff_at};
-pub use spec_model::{
-    SPEC_FIELD_KIND_COMPLEX, SPEC_FIELD_KIND_CONTENT, SPEC_FIELD_KIND_ENUM, SPEC_FIELD_KIND_FORM,
-    SPEC_FIELD_KIND_LIST, SPEC_FIELD_KIND_SCALAR, SPEC_FIELD_KIND_SECTION,
-    annotation_named, code_spec_kind, follow_up_kind, no_artifact, parse_field_kind,
-    parse_stamp_timestamp, som_model_version_string, strip_enum_prefix, FormFieldSpec, KindLink,
-    NoArtifactLink, SpecAnnotation, SpecClass, SpecField, SpecModel, SpecModelStampCheck, SpecRoot,
-    DEFAULT_MAX_SNAPSHOT_AGE_SECONDS, SECONDS_PER_DAY,
-};
-pub use spec_node_creation::{
-    check_add_node, SpecCreationCode, SpecCreationError, SpecNodeCreator,
-};
-pub use spec_notation::{
-    notation_severity, registered_notation_kinds, scan_notation, NotationElement,
-    NotationFinding, NotationFindingCode, NotationScan, REGISTERED_NOTATION_KINDS,
-};
-pub use spec_paths::{
-    SPEC_PATH_SEPARATOR,
-    list_item_path, spec_parent_path, spec_path_join, spec_path_segments, split_list_item_segment,
-    ListItemSegment,
-};
-pub use spec_query::{
-    glob_matches, SpecNodeProjection, SpecQuery, SpecQueryCursor, SpecQueryEngine, SpecQueryMatch,
-    SpecStateFilter,
-};
-pub use spec_reflection::{
-    SpecReflection, SpecResolution, SPEC_NODE_KIND_COMPLEX, SPEC_NODE_KIND_CONTENT,
-    SPEC_NODE_KIND_ENUM_VALUE, SPEC_NODE_KIND_FORM, SPEC_NODE_KIND_LIST,
-    SPEC_NODE_KIND_LIST_ITEM_COMPLEX, SPEC_NODE_KIND_LIST_ITEM_SCALAR, SPEC_NODE_KIND_ROOT,
-    SPEC_NODE_KIND_SCALAR, SPEC_NODE_KIND_SECTION,
-};
 pub use spec_links_validator::{
     spec_expand_pattern, spec_link_field_of, spec_link_ids, spec_resolve_link_place,
     spec_resolve_place_at, validate_links, SpecLinkFix, SpecLinkValidator, SpecSubtreeValue,
     SPEC_LINK_FIX_ADD_ROW, SPEC_LINK_FIX_APPEND, SPEC_LINK_FIX_COPY, SPEC_LINK_FIX_LIST,
     SPEC_LINK_FIX_REMOVE_ROW, SPEC_LINK_FIX_SET,
 };
+pub use spec_meta::{
+    SomContentTypeMeta, SomDocMeta, SomFormFieldMeta, SomFormMeta, SomListMetaRef, SomMetaExtra,
+    SomMetaNode, SomMetaRef, SomMetaTree, SOM_META_KIND_COMPLEX, SOM_META_KIND_CONTENT,
+    SOM_META_KIND_ENUM_VALUE, SOM_META_KIND_FORM, SOM_META_KIND_LIST, SOM_META_KIND_SCALAR,
+    SOM_META_KIND_SECTION,
+};
+pub use spec_meta_bridge::build_som_meta_tree;
+pub use spec_meta_diff::{som_meta_node_diff, som_meta_node_diff_at};
+pub use spec_model::{
+    annotation_named, code_spec_kind, follow_up_kind, no_artifact, parse_field_kind,
+    parse_stamp_timestamp, som_model_version_string, strip_enum_prefix, FormFieldSpec, KindLink,
+    NoArtifactLink, SpecAnnotation, SpecClass, SpecField, SpecModel, SpecModelStampCheck, SpecRoot,
+    DEFAULT_MAX_SNAPSHOT_AGE_SECONDS, SECONDS_PER_DAY, SPEC_FIELD_KIND_COMPLEX,
+    SPEC_FIELD_KIND_CONTENT, SPEC_FIELD_KIND_ENUM, SPEC_FIELD_KIND_FORM, SPEC_FIELD_KIND_LIST,
+    SPEC_FIELD_KIND_SCALAR, SPEC_FIELD_KIND_SECTION,
+};
 pub use spec_model_links::{
     annotations_named, spec_string_pair_value, SpecDerivation, SpecExtractsLinks, SpecInverseOf,
     SpecListRelation, SpecSameAs, SpecStringPair, SpecSummaryOf, SpecSync,
+};
+pub use spec_node_creation::{
+    check_add_node, SpecCreationCode, SpecCreationError, SpecNodeCreator,
+};
+pub use spec_notation::{
+    notation_severity, registered_notation_kinds, scan_notation, NotationElement, NotationFinding,
+    NotationFindingCode, NotationScan, REGISTERED_NOTATION_KINDS,
+};
+pub use spec_paths::{
+    list_item_path, spec_parent_path, spec_path_join, spec_path_segments, split_list_item_segment,
+    ListItemSegment, SPEC_PATH_SEPARATOR,
 };
 pub use spec_place::{
     spec_same_as_bindings, spec_section_positions, SpecPlace, SpecPlaceError, SpecPlaceFilter,
@@ -231,17 +219,26 @@ pub use spec_place::{
 pub use spec_prefill::{
     prefill, SpecPrefillError, SpecPrefillErrorCode, SpecPrefillOptions, SpecPrefillResult,
 };
+pub use spec_query::{
+    glob_matches, SpecNodeProjection, SpecQuery, SpecQueryCursor, SpecQueryEngine, SpecQueryMatch,
+    SpecStateFilter,
+};
+pub use spec_reflection::{
+    SpecReflection, SpecResolution, SPEC_NODE_KIND_COMPLEX, SPEC_NODE_KIND_CONTENT,
+    SPEC_NODE_KIND_ENUM_VALUE, SPEC_NODE_KIND_FORM, SPEC_NODE_KIND_LIST,
+    SPEC_NODE_KIND_LIST_ITEM_COMPLEX, SPEC_NODE_KIND_LIST_ITEM_SCALAR, SPEC_NODE_KIND_ROOT,
+    SPEC_NODE_KIND_SCALAR, SPEC_NODE_KIND_SECTION,
+};
 pub use spec_review_annotations::{
-    K_SPEC_HEADLINE_FIELD,
-    annotation_issues_text, apply_inline_marks_text, count_annotations_text, decide_all_marks_text, format_comment_block,
-    format_conflict_block,
-    format_question_block, is_review_member_id, is_review_time, mark_change_text,
-    normalize_review_time, strip_annotations_text, system_review_time, validate_review_annotations,
-    SpecConflictAlternative, SpecConflictOutcome, SpecIndividualAnswer, SpecMarkDecision,
-    SpecMarkEntry, SpecMarkIssue, SpecMarkKind, SpecMarkOutcome, SpecMarkReport, SpecMarkVote,
-    SpecMarkedChange, SpecParagraph, SpecQuestionDraft, SpecQuestionOption, SpecReviewAnnotation,
-    SpecReviewAnnotationCounts, SpecReviewAnnotationError, SpecReviewAnnotationKind,
-    SpecReviewAnnotations, SpecReviewJsonOptions,
+    annotation_issues_text, apply_inline_marks_text, count_annotations_text, decide_all_marks_text,
+    format_comment_block, format_conflict_block, format_question_block, is_review_member_id,
+    is_review_time, mark_change_text, normalize_review_time, strip_annotations_text,
+    system_review_time, validate_review_annotations, SpecConflictAlternative, SpecConflictOutcome,
+    SpecIndividualAnswer, SpecMarkDecision, SpecMarkEntry, SpecMarkIssue, SpecMarkKind,
+    SpecMarkOutcome, SpecMarkReport, SpecMarkVote, SpecMarkedChange, SpecParagraph,
+    SpecQuestionDraft, SpecQuestionOption, SpecReviewAnnotation, SpecReviewAnnotationCounts,
+    SpecReviewAnnotationError, SpecReviewAnnotationKind, SpecReviewAnnotations,
+    SpecReviewJsonOptions, K_SPEC_HEADLINE_FIELD,
 };
 pub use spec_review_merge::{
     merge_reviews, merge_reviews_markdown, SpecMergeAddition, SpecMergeAnswers, SpecMergeComment,
@@ -251,38 +248,35 @@ pub use spec_review_merge::{
 };
 pub use spec_schema_validation::validate_spec_document;
 pub use spec_section_id::{
-    effective_list_item_section_id, K_SECTION_ID_SLOT,
-    encode_two_letter_date, generate_list_item_section_id, is_collision, section_id_pattern_prefix,
-    today_month_day, SpecSectionIdCollision, SpecSectionIdError,
+    effective_list_item_section_id, encode_two_letter_date, generate_list_item_section_id,
+    is_collision, section_id_pattern_prefix, today_month_day, SpecSectionIdCollision,
+    SpecSectionIdError, K_SECTION_ID_SLOT,
 };
 pub use spec_serialization_order::{SpecSerializationOrder, SERIALIZATION_UNORDERED_FALLBACK};
 pub use spec_text_pattern::{SomPatternError, SomTextPattern, SpecMatchSpan};
 pub use spec_typed_values::{
-    som_is_typed_field, som_typed_reading,
     som_format_bool, som_format_double, som_format_enum_name, som_format_int, som_format_num,
-    som_parse_bool, som_parse_double, som_parse_enum_name, som_parse_int, som_parse_num,
-    som_scalar_base, som_typed_text_readable, SomNum,
+    som_is_typed_field, som_parse_bool, som_parse_double, som_parse_enum_name, som_parse_int,
+    som_parse_num, som_scalar_base, som_typed_reading, som_typed_text_readable, SomNum,
 };
 pub use spec_validator::{
-    spec_derived_numbers, spec_validation_code_index, SpecDerivedNumber,
-    SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS, SPEC_VALIDATION_CODE_DETAIL_NOT_IN_SUMMARY,
-    SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING, SPEC_VALIDATION_CODE_DERIVED_ITEM_UNBACKED,
-    SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED,
-    SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW, SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING,
-    SPEC_VALIDATION_CODE_EXTRACTED_LINK_STALE, SPEC_VALIDATION_CODE_INVERSE_MISSING,
-    SPEC_VALIDATION_CODE_LINK_VALUE_PENDING, SPEC_VALIDATION_CODE_SAME_AS_MISMATCH,
-    SPEC_VALIDATION_CODE_SUMMARY_DUPLICATE, SPEC_VALIDATION_CODE_SUMMARY_NOT_IN_DETAIL,
-    SPEC_VALIDATION_CODE_UNMARKABLE,
-    validate_document, SpecValidationError, SPEC_VALIDATION_CODE_ANNOTATION_MALFORMED,
+    spec_derived_numbers, spec_validation_code_index, validate_document, SpecDerivedNumber,
+    SpecValidationError, SPEC_VALIDATION_ALL_CODES, SPEC_VALIDATION_CODE_ANNOTATION_MALFORMED,
     SPEC_VALIDATION_CODE_ANNOTATION_MISPLACED, SPEC_VALIDATION_CODE_COUNT_MISMATCH,
-    SPEC_VALIDATION_ALL_CODES, SPEC_VALIDATION_CODE_DANGLING_PATH,
-    SPEC_VALIDATION_CODE_DANGLING_REFERENCE,
-    SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH, SPEC_VALIDATION_CODE_DUPLICATE_ANNOTATION_ID,
+    SPEC_VALIDATION_CODE_DANGLING_PATH, SPEC_VALIDATION_CODE_DANGLING_REFERENCE,
+    SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING, SPEC_VALIDATION_CODE_DERIVED_ITEM_UNBACKED,
+    SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS, SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH,
+    SPEC_VALIDATION_CODE_DERIVED_VALUE_UNBACKED, SPEC_VALIDATION_CODE_DETAIL_NOT_IN_SUMMARY,
+    SPEC_VALIDATION_CODE_DUPLICATE_ANNOTATION_ID, SPEC_VALIDATION_CODE_DUPLICATE_LINK_ROW,
     SPEC_VALIDATION_CODE_DUPLICATE_UNIT_ID, SPEC_VALIDATION_CODE_ENUM_VALUE_UNKNOWN,
-    SPEC_VALIDATION_CODE_KIND_MISMATCH, SPEC_VALIDATION_CODE_MIN_ITEMS,
+    SPEC_VALIDATION_CODE_EXTRACTED_LINK_MISSING, SPEC_VALIDATION_CODE_EXTRACTED_LINK_STALE,
+    SPEC_VALIDATION_CODE_INVERSE_MISSING, SPEC_VALIDATION_CODE_KIND_MISMATCH,
+    SPEC_VALIDATION_CODE_LINK_VALUE_PENDING, SPEC_VALIDATION_CODE_MIN_ITEMS,
     SPEC_VALIDATION_CODE_MISSING_REQUIRED_FIELD, SPEC_VALIDATION_CODE_MULTIPLE_REFERENCES,
-    SPEC_VALIDATION_CODE_ONE_OF_CASE_MISMATCH, SPEC_VALIDATION_CODE_UNITS_UNROUTED,
-    SPEC_VALIDATION_CODE_UNIT_AREA_MALFORMED, SPEC_VALIDATION_CODE_UNIT_BUILDS_NOTHING,
-    SPEC_VALIDATION_CODE_UNIT_EMITTER_UNKNOWN, SPEC_VALIDATION_CODE_UNKNOWN_FORM_FIELD,
-    SPEC_VALIDATION_CODE_UNKNOWN_UNIT, SPEC_VALIDATION_CODE_VALUE_TYPE_MISMATCH,
+    SPEC_VALIDATION_CODE_ONE_OF_CASE_MISMATCH, SPEC_VALIDATION_CODE_SAME_AS_MISMATCH,
+    SPEC_VALIDATION_CODE_SUMMARY_DUPLICATE, SPEC_VALIDATION_CODE_SUMMARY_NOT_IN_DETAIL,
+    SPEC_VALIDATION_CODE_UNITS_UNROUTED, SPEC_VALIDATION_CODE_UNIT_AREA_MALFORMED,
+    SPEC_VALIDATION_CODE_UNIT_BUILDS_NOTHING, SPEC_VALIDATION_CODE_UNIT_EMITTER_UNKNOWN,
+    SPEC_VALIDATION_CODE_UNKNOWN_FORM_FIELD, SPEC_VALIDATION_CODE_UNKNOWN_UNIT,
+    SPEC_VALIDATION_CODE_UNMARKABLE, SPEC_VALIDATION_CODE_VALUE_TYPE_MISMATCH,
 };

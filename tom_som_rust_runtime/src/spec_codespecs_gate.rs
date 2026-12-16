@@ -175,7 +175,10 @@ impl CodeSpecsGateReport {
 
     /// Every finding, in check order.
     pub fn findings(&self) -> Vec<&CodeSpecsGateFinding> {
-        self.results.iter().flat_map(|r| r.findings.iter()).collect()
+        self.results
+            .iter()
+            .flat_map(|r| r.findings.iter())
+            .collect()
     }
 }
 

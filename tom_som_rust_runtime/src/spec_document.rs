@@ -136,14 +136,22 @@ impl DocumentJson {
     /// reads): empty stores left out, a list's `ids` only when it carries any.
     pub fn to_json(&self) -> Json {
         let text = |m: &BTreeMap<String, String>| {
-            Json::Object(m.iter().map(|(k, v)| (k.clone(), Json::Str(v.clone()))).collect())
+            Json::Object(
+                m.iter()
+                    .map(|(k, v)| (k.clone(), Json::Str(v.clone())))
+                    .collect(),
+            )
         };
         let mut out: Vec<(String, Json)> = Vec::new();
         if !self.content.is_empty() {
             out.push(("content".to_string(), text(&self.content)));
         }
         if !self.forms.is_empty() {
-            let forms = self.forms.iter().map(|(k, f)| (k.clone(), text(f))).collect();
+            let forms = self
+                .forms
+                .iter()
+                .map(|(k, f)| (k.clone(), text(f)))
+                .collect();
             out.push(("forms".to_string(), Json::Object(forms)));
         }
         if !self.lists.is_empty() {
@@ -557,8 +565,10 @@ impl SpecDocument {
             .collect();
         match populated.len() {
             1 => Ok(populated[0]),
-            0 => Err("document has no populated root to export; pass root_type to choose one"
-                .to_string()),
+            0 => Err(
+                "document has no populated root to export; pass root_type to choose one"
+                    .to_string(),
+            ),
             n => {
                 let types: Vec<&str> = populated.iter().map(|r| r.type_.as_str()).collect();
                 Err(format!(
@@ -603,7 +613,9 @@ impl SpecDocument {
 
     /// Returns form `field_name` at `path`, or `None` when unset.
     pub fn form_field(&self, path: &str, field_name: &str) -> Option<&String> {
-        self.form.get(path).and_then(|fields| fields.get(field_name))
+        self.form
+            .get(path)
+            .and_then(|fields| fields.get(field_name))
     }
 
     /// Returns form `field_name` at `path`, or `""` when unset.
@@ -681,7 +693,10 @@ impl SpecDocument {
 
     /// Returns the section id assigned to `item_path`, or `""` when none.
     pub fn item_section_id_or(&self, item_path: &str) -> String {
-        self.item_section_id.get(item_path).cloned().unwrap_or_default()
+        self.item_section_id
+            .get(item_path)
+            .cloned()
+            .unwrap_or_default()
     }
 
     /// Overrides the section id of the list item at `item_path` (AA1 criterion
@@ -689,7 +704,11 @@ impl SpecDocument {
     /// same owning list; a collision returns [`SpecSectionIdError::Collision`].
     /// Assigning an id equal to the item's current id is a no-op. Returns
     /// [`SpecSectionIdError::NotLiveItem`] if `item_path` is not a live list item.
-    pub fn set_item_section_id(&mut self, item_path: &str, id: &str) -> Result<(), SpecSectionIdError> {
+    pub fn set_item_section_id(
+        &mut self,
+        item_path: &str,
+        id: &str,
+    ) -> Result<(), SpecSectionIdError> {
         self.drop_value_index();
         let owning_list = match self.owning_list_of(item_path) {
             Some(k) => k,
@@ -705,7 +724,8 @@ impl SpecDocument {
             }
         }
         self.assert_section_id_free(&owning_list, id, item_path)?;
-        self.item_section_id.insert(item_path.to_string(), id.to_string());
+        self.item_section_id
+            .insert(item_path.to_string(), id.to_string());
         Ok(())
     }
 
@@ -817,7 +837,9 @@ impl SpecDocument {
             Some(k) => k,
             None => return Err(SpecListMoveError::NotLiveItem { item_path: item }),
         };
-        let to = to_list.map(|t| t.to_string()).unwrap_or_else(|| from.clone());
+        let to = to_list
+            .map(|t| t.to_string())
+            .unwrap_or_else(|| from.clone());
         let cross = to != from;
         let refl = SpecReflection::new(model);
         let from_field = refl.resolve(&from).and_then(|r| r.field);
@@ -860,7 +882,11 @@ impl SpecDocument {
         };
         let mut from_items: Vec<String> =
             held_from.iter().filter(|p| **p != item).cloned().collect();
-        let dest_len = if cross { held_to.len() } else { from_items.len() };
+        let dest_len = if cross {
+            held_to.len()
+        } else {
+            from_items.len()
+        };
         if to_index < 0 || to_index as usize > dest_len {
             return Err(SpecListMoveError::IndexOutOfRange {
                 index: to_index,
@@ -950,7 +976,10 @@ impl SpecDocument {
         lists.retain(|_, v| !v.is_empty());
 
         let path = remap(&item);
-        let pinned_ids = pinned.iter().map(|(old, id)| (remap(old), id.clone())).collect();
+        let pinned_ids = pinned
+            .iter()
+            .map(|(old, id)| (remap(old), id.clone()))
+            .collect();
 
         self.content = content;
         self.form = form;
@@ -1181,11 +1210,7 @@ impl SpecDocument {
             out.forms.insert(k.clone(), fields.clone());
         }
         for (k, items) in &self.list_items {
-            let seq = self
-                .list_seq
-                .get(k)
-                .copied()
-                .unwrap_or(items.len() as i64);
+            let seq = self.list_seq.get(k).copied().unwrap_or(items.len() as i64);
             let mut ids = BTreeMap::new();
             for item_path in items {
                 if let Some(id) = self.item_section_id.get(item_path) {

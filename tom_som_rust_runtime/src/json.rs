@@ -76,7 +76,10 @@ impl Json {
 
     /// Convenience: the string at `key`, or `""`.
     pub fn str_or(&self, key: &str) -> String {
-        self.get(key).and_then(|v| v.as_str()).unwrap_or("").to_string()
+        self.get(key)
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string()
     }
 
     /// Convenience: the bool at `key`, or `false`.
@@ -191,7 +194,12 @@ impl Parser {
                     self.idx += 1;
                     break;
                 }
-                other => return Err(format!("expected ',' or '}}' at {}, got {:?}", self.idx, other)),
+                other => {
+                    return Err(format!(
+                        "expected ',' or '}}' at {}, got {:?}",
+                        self.idx, other
+                    ))
+                }
             }
         }
         Ok(Json::Object(pairs))
@@ -217,7 +225,12 @@ impl Parser {
                     self.idx += 1;
                     break;
                 }
-                other => return Err(format!("expected ',' or ']' at {}, got {:?}", self.idx, other)),
+                other => {
+                    return Err(format!(
+                        "expected ',' or ']' at {}, got {:?}",
+                        self.idx, other
+                    ))
+                }
             }
         }
         Ok(Json::Array(items))
@@ -259,18 +272,14 @@ impl Parser {
                                         self.idx += 1;
                                         let low = self.parse_hex4()?;
                                         if (0xDC00..=0xDFFF).contains(&low) {
-                                            let combined = 0x10000
-                                                + ((cp - 0xD800) << 10)
-                                                + (low - 0xDC00);
+                                            let combined =
+                                                0x10000 + ((cp - 0xD800) << 10) + (low - 0xDC00);
                                             out.push(
-                                                char::from_u32(combined)
-                                                    .unwrap_or('\u{FFFD}'),
+                                                char::from_u32(combined).unwrap_or('\u{FFFD}'),
                                             );
                                         } else {
                                             out.push('\u{FFFD}');
-                                            out.push(
-                                                char::from_u32(low).unwrap_or('\u{FFFD}'),
-                                            );
+                                            out.push(char::from_u32(low).unwrap_or('\u{FFFD}'));
                                         }
                                     } else {
                                         out.push('\u{FFFD}');
@@ -298,7 +307,9 @@ impl Parser {
                 Some(c) => c,
                 None => return Err("unterminated \\u escape".to_string()),
             };
-            let d = c.to_digit(16).ok_or_else(|| format!("bad hex digit {}", c))?;
+            let d = c
+                .to_digit(16)
+                .ok_or_else(|| format!("bad hex digit {}", c))?;
             v = v * 16 + d;
             self.idx += 1;
         }

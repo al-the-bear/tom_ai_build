@@ -28,8 +28,8 @@ use std::path::Path;
 
 use crate::json::Json;
 use crate::spec_codespecs_extract::{
-    code_specs_yaml_string, CodeSpecsArea, CodeSpecsAreaCatalog, CodeSpecsExtract, CodeSpecsExtractEntry,
-    CODE_SPECS_EXTRACT_FORMAT,
+    code_specs_yaml_string, CodeSpecsArea, CodeSpecsAreaCatalog, CodeSpecsExtract,
+    CodeSpecsExtractEntry, CODE_SPECS_EXTRACT_FORMAT,
 };
 use crate::yaml::{yaml_parse_raw_scalars, YamlValue};
 
@@ -598,7 +598,10 @@ impl CodeSpecsGateRecord {
                         "          required: {}\n",
                         code_specs_yaml_string(&g.required)
                     ));
-                    b.push_str(&format!("          carrier: {}\n", code_specs_yaml_string(&g.carrier)));
+                    b.push_str(&format!(
+                        "          carrier: {}\n",
+                        code_specs_yaml_string(&g.carrier)
+                    ));
                 }
             }
             if let Some(n) = &e.note {

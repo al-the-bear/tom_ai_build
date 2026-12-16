@@ -2957,7 +2957,9 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
                     code = SpecSyncCode::SharedValueBlueprintSaysMore;
                 }
                 let how = match code {
-                    SpecSyncCode::SharedValueDiffersInWhitespace => " in whitespace only".to_string(),
+                    SpecSyncCode::SharedValueDiffersInWhitespace => {
+                        " in whitespace only".to_string()
+                    }
                     SpecSyncCode::SharedValueDiffersInNotation => " in notation only".to_string(),
                     SpecSyncCode::SharedValueBlueprintSaysMore => {
                         format!(", and the text in {} says more", b.name)
@@ -4085,7 +4087,11 @@ fn section_paths_to_last(s: &str) -> String {
                     && parts
                         .iter()
                         .all(|p| !p.is_empty() && !p.bytes().any(is_ascii_space));
-                out.push_str(if is_path { parts[parts.len() - 1] } else { inner });
+                out.push_str(if is_path {
+                    parts[parts.len() - 1]
+                } else {
+                    inner
+                });
                 i = close + 1;
                 copied = i;
                 continue;

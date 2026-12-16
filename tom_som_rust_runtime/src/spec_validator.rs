@@ -13,13 +13,13 @@ use crate::spec_model::{
     FormFieldSpec, SpecClass, SpecField, SpecModel, SPEC_FIELD_KIND_FORM, SPEC_FIELD_KIND_LIST,
 };
 use crate::spec_paths::spec_path_join;
-use crate::spec_reflection::{
-    SpecReflection, SpecResolution, SPEC_NODE_KIND_FORM, SPEC_NODE_KIND_LIST, SPEC_NODE_KIND_SCALAR,
-    SPEC_NODE_KIND_SECTION,
-};
-use crate::spec_section_id::{effective_list_item_section_id, K_SECTION_ID_SLOT};
 use crate::spec_place::SpecPlaceFilter;
+use crate::spec_reflection::{
+    SpecReflection, SpecResolution, SPEC_NODE_KIND_FORM, SPEC_NODE_KIND_LIST,
+    SPEC_NODE_KIND_SCALAR, SPEC_NODE_KIND_SECTION,
+};
 use crate::spec_review_annotations::apply_inline_marks_text;
+use crate::spec_section_id::{effective_list_item_section_id, K_SECTION_ID_SLOT};
 use crate::spec_typed_values::{
     is_int_text, som_format_double, som_is_typed_field, som_scalar_base, som_typed_reading,
     som_typed_text_readable,
@@ -381,7 +381,10 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
             if !ff.required {
                 continue;
             }
-            if typed_value(doc.form_field_or(&path, &ff.name), ff).trim().is_empty() {
+            if typed_value(doc.form_field_or(&path, &ff.name), ff)
+                .trim()
+                .is_empty()
+            {
                 errors.push(SpecValidationError {
                     path: path.clone(),
                     code: SPEC_VALIDATION_CODE_MISSING_REQUIRED_FIELD.to_string(),
@@ -420,10 +423,7 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
                 errors.push(SpecValidationError {
                     path: path.clone(),
                     code: SPEC_VALIDATION_CODE_MIN_ITEMS.to_string(),
-                    message: format!(
-                        "list holds {} item(s) but requires at least {}",
-                        count, min
-                    ),
+                    message: format!("list holds {} item(s) but requires at least {}", count, min),
                 });
             }
         }
@@ -468,7 +468,9 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
     // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
     // comment blocks, question blocks and inline marks. Findings, never parse
     // rejections — the rest of the document still validates.
-    errors.extend(crate::spec_review_annotations::validate_review_annotations(doc));
+    errors.extend(crate::spec_review_annotations::validate_review_annotations(
+        doc,
+    ));
 
     errors
 }
@@ -511,7 +513,10 @@ fn document_section_paths(doc: &SpecDocument) -> BTreeSet<String> {
 /// Instance-tier `@OneOf`/`@Case` check (csmb6): for every `@OneOf` container
 /// instance present in `doc`, verifies the populated case subsections match the
 /// chosen discriminator value.
-fn validate_one_of_instances(refl: &SpecReflection, doc: &SpecDocument) -> Vec<SpecValidationError> {
+fn validate_one_of_instances(
+    refl: &SpecReflection,
+    doc: &SpecDocument,
+) -> Vec<SpecValidationError> {
     let mut errors = Vec::new();
 
     for path in document_section_paths(doc) {
@@ -519,7 +524,10 @@ fn validate_one_of_instances(refl: &SpecReflection, doc: &SpecDocument) -> Vec<S
             Some(c) => c,
             None => continue,
         };
-        let discriminator = match cls.annotation("OneOf").and_then(|a| a.argument("discriminator")) {
+        let discriminator = match cls
+            .annotation("OneOf")
+            .and_then(|a| a.argument("discriminator"))
+        {
             Some(v) => match v.as_str() {
                 Some(s) if !s.is_empty() => s.to_string(),
                 _ => continue,
@@ -529,7 +537,8 @@ fn validate_one_of_instances(refl: &SpecReflection, doc: &SpecDocument) -> Vec<S
 
         // Read the chosen discriminator value from the container's own @Form.
         let form_holder: &SpecField = match cls.fields.iter().find(|f| {
-            f.kind == SPEC_FIELD_KIND_FORM && f.form_fields.iter().any(|ff| ff.name == discriminator)
+            f.kind == SPEC_FIELD_KIND_FORM
+                && f.form_fields.iter().any(|ff| ff.name == discriminator)
         }) {
             Some(f) => f,
             None => continue, // static tier flagged the mismatch
@@ -652,7 +661,9 @@ fn validate_reference_instances(
             continue;
         }
         for ff in &form.field.form_fields {
-            let value = typed_value(doc.form_field_or(&form.path, &ff.name), ff).trim().to_string();
+            let value = typed_value(doc.form_field_or(&form.path, &ff.name), ff)
+                .trim()
+                .to_string();
             if value.is_empty() {
                 continue;
             }
@@ -675,9 +686,16 @@ fn validate_reference_instances(
             .as_ref()
             .map(|f| f.section_id_pattern.clone())
             .unwrap_or_default();
-        let mut stem = list_field.as_ref().map(|f| f.name.clone()).unwrap_or_default();
+        let mut stem = list_field
+            .as_ref()
+            .map(|f| f.name.clone())
+            .unwrap_or_default();
         if stem.is_empty() {
-            stem = list_path.rsplit('/').next().unwrap_or(&list_path).to_string();
+            stem = list_path
+                .rsplit('/')
+                .next()
+                .unwrap_or(&list_path)
+                .to_string();
         }
         for (i, item_path) in doc.list_items(&list_path).iter().enumerate() {
             let section_id = match refl.resolve(item_path).and_then(|r| r.target_class) {
@@ -703,7 +721,9 @@ fn validate_reference_instances(
             if ff.refers_to.is_empty() {
                 continue;
             }
-            let value = typed_value(doc.form_field_or(&form.path, &ff.name), ff).trim().to_string();
+            let value = typed_value(doc.form_field_or(&form.path, &ff.name), ff)
+                .trim()
+                .to_string();
             if value.is_empty() {
                 continue;
             }
@@ -811,8 +831,7 @@ fn validate_count_instances(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Sp
             entries_by_id.entry(id).or_default().push(item);
         }
     }
-    let mut values_by_item: BTreeMap<String, BTreeMap<String, BTreeSet<String>>> =
-        BTreeMap::new();
+    let mut values_by_item: BTreeMap<String, BTreeMap<String, BTreeSet<String>>> = BTreeMap::new();
     for path in doc.form_paths() {
         let slash = match path.rfind('/') {
             Some(s) if s > 0 => s,
@@ -824,7 +843,9 @@ fn validate_count_instances(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Sp
             None => continue,
         };
         for ff in &field.form_fields {
-            let v = typed_value(doc.form_field_or(&path, &ff.name), ff).trim().to_string();
+            let v = typed_value(doc.form_field_or(&path, &ff.name), ff)
+                .trim()
+                .to_string();
             if v.is_empty() {
                 continue;
             }
@@ -850,7 +871,9 @@ fn validate_count_instances(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Sp
             if ff.count_of.is_empty() {
                 continue;
             }
-            let stated = typed_value(doc.form_field_or(&form.path, &ff.name), ff).trim().to_string();
+            let stated = typed_value(doc.form_field_or(&form.path, &ff.name), ff)
+                .trim()
+                .to_string();
             if stated.is_empty() {
                 continue;
             }
@@ -873,7 +896,8 @@ fn validate_count_instances(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Sp
                         ff.name, stated, targets, counted
                     ),
                 });
-            } else if stated.trim_start_matches('0') != counted.to_string().trim_start_matches('0') {
+            } else if stated.trim_start_matches('0') != counted.to_string().trim_start_matches('0')
+            {
                 errors.push(SpecValidationError {
                     path: form.path.clone(),
                     code: SPEC_VALIDATION_CODE_COUNT_MISMATCH.to_string(),
@@ -914,7 +938,11 @@ fn count_filter_entries(
     entries_by_id.get(&target.section_id).map_or(0, |items| {
         items
             .iter()
-            .filter(|item| prefix.as_ref().map_or(true, |p| item.starts_with(p.as_str())))
+            .filter(|item| {
+                prefix
+                    .as_ref()
+                    .map_or(true, |p| item.starts_with(p.as_str()))
+            })
             .filter(|item| {
                 if target.field.is_empty() {
                     return true;
@@ -974,7 +1002,9 @@ fn validate_derived_values(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Spe
     // The number a filled form field contributes, or `None` when it is empty or
     // unreadable.
     let number_of = |form_path: &str, spec: &FormFieldSpec| -> Option<f64> {
-        let v = typed_value(doc.form_field_or(form_path, &spec.name), spec).trim().to_string();
+        let v = typed_value(doc.form_field_or(form_path, &spec.name), spec)
+            .trim()
+            .to_string();
         if v.is_empty() {
             return None;
         }
@@ -997,7 +1027,10 @@ fn validate_derived_values(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Spe
         if res.kind != SPEC_NODE_KIND_FORM {
             return None;
         }
-        res.field?.form_fields.into_iter().find(|ff| ff.name == name)
+        res.field?
+            .form_fields
+            .into_iter()
+            .find(|ff| ff.name == name)
     };
 
     struct Ranked {
@@ -1013,12 +1046,17 @@ fn validate_derived_values(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Spe
         let owner = &form.path[..form.path.rfind('/').unwrap_or(0)];
         for ff in &form.field.form_fields {
             if !ff.product_of.is_empty() {
-                let stated = typed_value(doc.form_field_or(&form.path, &ff.name), ff).trim().to_string();
+                let stated = typed_value(doc.form_field_or(&form.path, &ff.name), ff)
+                    .trim()
+                    .to_string();
                 if !stated.is_empty() {
                     let mut product: Option<f64> = Some(1.0);
                     for operand in &ff.product_of {
                         let (path, name) = match operand.find('.') {
-                            Some(dot) => (format!("{}/{}", owner, &operand[..dot]), &operand[dot + 1..]),
+                            Some(dot) => (
+                                format!("{}/{}", owner, &operand[..dot]),
+                                &operand[dot + 1..],
+                            ),
                             None => (form.path.clone(), operand.as_str()),
                         };
                         let n = spec_at(&path, name).and_then(|spec| number_of(&path, &spec));
@@ -1061,7 +1099,9 @@ fn validate_derived_values(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Spe
                 }
             }
             if let Some(by) = &ff.rank_of {
-                let stated = typed_value(doc.form_field_or(&form.path, &ff.name), ff).trim().to_string();
+                let stated = typed_value(doc.form_field_or(&form.path, &ff.name), ff)
+                    .trim()
+                    .to_string();
                 let score = spec_at(&form.path, by).and_then(|spec| number_of(&form.path, &spec));
                 if let (false, Some(score)) = (stated.is_empty(), score) {
                     let key = format!("{}#{}#{}", form.cls.name, form.field.name, ff.name);
@@ -1095,21 +1135,26 @@ fn validate_derived_values(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Spe
         }
         for e in group {
             let problem = match rank_of.get(e.path.as_str()) {
-                None => Some(format!("states \"{}\", which is not a whole number", e.stated)),
+                None => Some(format!(
+                    "states \"{}\", which is not a whole number",
+                    e.stated
+                )),
                 Some(&r) if r < 1 || r > n || seen[&r] > 1 => Some(format!(
                     "states rank {}, but the {} ranked entries take the ranks 1 to {}, each once",
                     r, n, n
                 )),
-                Some(&r) => group.iter().find_map(|o| match rank_of.get(o.path.as_str()) {
-                    Some(&ro) if o.score < e.score && ro < r => Some(format!(
+                Some(&r) => group
+                    .iter()
+                    .find_map(|o| match rank_of.get(o.path.as_str()) {
+                        Some(&ro) if o.score < e.score && ro < r => Some(format!(
                         "ranks {} with score {}, below an entry ranked {} with the lower score {}",
                         r,
                         format_number(e.score),
                         ro,
                         format_number(o.score)
                     )),
-                    _ => None,
-                }),
+                        _ => None,
+                    }),
             };
             if let Some(problem) = problem {
                 errors.push(SpecValidationError {
@@ -1143,7 +1188,10 @@ fn validate_derived_values(refl: &SpecReflection, doc: &SpecDocument) -> Vec<Spe
 /// `unitAreaMalformed`, `unitEmitterUnknown`, then per section carrying
 /// `units` one `unknownUnit` per undeclared id (in the order written) and `unitsUnrouted`. The group is
 /// sorted by path, stably, like every phase's.
-fn validate_generation_units(refl: &SpecReflection, doc: &SpecDocument) -> Vec<SpecValidationError> {
+fn validate_generation_units(
+    refl: &SpecReflection,
+    doc: &SpecDocument,
+) -> Vec<SpecValidationError> {
     let mut errors: Vec<SpecValidationError> = Vec::new();
     let mut declared: BTreeSet<String> = BTreeSet::new();
     for list_path in doc.list_paths() {
@@ -1236,7 +1284,8 @@ fn validate_generation_units(refl: &SpecReflection, doc: &SpecDocument) -> Vec<S
                 errors.push(SpecValidationError {
                     path: path.clone(),
                     code: SPEC_VALIDATION_CODE_UNITS_UNROUTED.to_string(),
-                    message: "units is set on a section that routes nothing to CodeSpecs".to_string(),
+                    message: "units is set on a section that routes nothing to CodeSpecs"
+                        .to_string(),
                 });
             }
         }
@@ -1293,10 +1342,15 @@ pub(crate) fn form_declaring<'c>(cls: &'c SpecClass, name: &str) -> Option<&'c S
 fn routes_to_code_specs(refl: &SpecReflection, res: &SpecResolution) -> bool {
     let routes = |name: &str| {
         refl.class_named(name).is_some_and(|cls| {
-            cls.code_spec_kind().is_some() || cls.fields.iter().any(|f| f.code_spec_kind().is_some())
+            cls.code_spec_kind().is_some()
+                || cls.fields.iter().any(|f| f.code_spec_kind().is_some())
         })
     };
-    let reach_routes = |type_name: &str| refl.reachable_class_names(type_name).iter().any(|n| routes(n));
+    let reach_routes = |type_name: &str| {
+        refl.reachable_class_names(type_name)
+            .iter()
+            .any(|n| routes(n))
+    };
 
     if let Some(target) = &res.target_class {
         return reach_routes(&target.name);
@@ -1309,7 +1363,9 @@ fn routes_to_code_specs(refl: &SpecReflection, res: &SpecResolution) -> bool {
         return true;
     }
     let owner = match res.path.rfind('/') {
-        Some(slash) if slash > 0 => refl.resolve(&res.path[..slash]).and_then(|r| r.target_class),
+        Some(slash) if slash > 0 => refl
+            .resolve(&res.path[..slash])
+            .and_then(|r| r.target_class),
         _ => None,
     };
     if owner.is_some_and(|o| o.code_spec_kind().is_some()) {
@@ -1466,7 +1522,11 @@ pub fn spec_derived_numbers(
         if !raw.contains('{') {
             return Some(raw.trim().to_string());
         }
-        Some(apply_inline_marks_text(raw, read_proposed).trim().to_string())
+        Some(
+            apply_inline_marks_text(raw, read_proposed)
+                .trim()
+                .to_string(),
+        )
     };
 
     let mut out = Vec::new();
@@ -1543,24 +1603,25 @@ pub fn spec_derived_numbers(
         }
     };
     // The fraction digits of the operand `spec` at `path` (0 for an enum).
-    let fraction_digits_of = |product_digits: &BTreeMap<String, usize>,
-                              path: &str,
-                              spec: &FormFieldSpec|
-     -> usize {
-        if let Some(derived) = product_digits.get(&format!("{}#{}", path, spec.name)) {
-            return *derived;
-        }
-        if !spec.enum_values.is_empty() {
-            return 0;
-        }
-        digits_of(&read(path, &spec.name).unwrap_or_default())
-    };
+    let fraction_digits_of =
+        |product_digits: &BTreeMap<String, usize>, path: &str, spec: &FormFieldSpec| -> usize {
+            if let Some(derived) = product_digits.get(&format!("{}#{}", path, spec.name)) {
+                return *derived;
+            }
+            if !spec.enum_values.is_empty() {
+                return 0;
+            }
+            digits_of(&read(path, &spec.name).unwrap_or_default())
+        };
     let spec_at = |path: &str, name: &str| -> Option<FormFieldSpec> {
         let res = refl.resolve(path)?;
         if res.kind != SPEC_NODE_KIND_FORM {
             return None;
         }
-        res.field?.form_fields.into_iter().find(|ff| ff.name == name)
+        res.field?
+            .form_fields
+            .into_iter()
+            .find(|ff| ff.name == name)
     };
     let number_of =
         |products: &BTreeMap<String, f64>, path: &str, spec: &FormFieldSpec| -> Option<f64> {
@@ -1572,7 +1633,11 @@ pub fn spec_derived_numbers(
                 return None;
             }
             if !spec.enum_values.is_empty() {
-                return spec.enum_values.iter().position(|e| *e == v).map(|i| (i + 1) as f64);
+                return spec
+                    .enum_values
+                    .iter()
+                    .position(|e| *e == v)
+                    .map(|i| (i + 1) as f64);
             }
             if !is_decimal_number(&v) {
                 return None;
@@ -1590,7 +1655,10 @@ pub fn spec_derived_numbers(
             let mut digits = 0usize;
             for operand in &ff.product_of {
                 let (path, name) = match operand.find('.') {
-                    Some(dot) => (format!("{}/{}", owner, &operand[..dot]), &operand[dot + 1..]),
+                    Some(dot) => (
+                        format!("{}/{}", owner, &operand[..dot]),
+                        &operand[dot + 1..],
+                    ),
                     None => (form.path.clone(), operand.as_str()),
                 };
                 let spec = spec_at(&path, name);
@@ -1600,7 +1668,8 @@ pub fn spec_derived_numbers(
                 {
                     Some(n) => {
                         product = product.map(|p| p * n);
-                        digits += fraction_digits_of(&product_digits, &path, spec.as_ref().unwrap());
+                        digits +=
+                            fraction_digits_of(&product_digits, &path, spec.as_ref().unwrap());
                     }
                     None => {
                         product = None;

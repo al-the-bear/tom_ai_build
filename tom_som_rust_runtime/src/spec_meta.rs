@@ -32,7 +32,9 @@ use std::collections::HashMap;
 use std::rc::{Rc, Weak};
 
 use crate::json::Json;
-use crate::spec_paths::{list_item_path, spec_path_join, spec_path_segments, split_list_item_segment};
+use crate::spec_paths::{
+    list_item_path, spec_path_join, spec_path_segments, split_list_item_segment,
+};
 
 /// [`SomMetaNode::kind`] value: a `List<T>` field; items are addressed by
 /// `-<seq>` path suffixes and described by [`SomMetaNode::element_node`].
@@ -464,7 +466,10 @@ impl SomMetaTree {
     /// document order. A shared class instantiated at several positions yields
     /// several nodes (ids resolve within their parent chain, SOM §11.2).
     pub fn all_by_id(&self, section_id: &str) -> &[Rc<SomMetaNode>] {
-        self.by_id.get(section_id).map(|v| v.as_slice()).unwrap_or(&[])
+        self.by_id
+            .get(section_id)
+            .map(|v| v.as_slice())
+            .unwrap_or(&[])
     }
 
     /// Returns the first node whose effective section id equals `section_id`.
@@ -613,9 +618,6 @@ impl<'a, T> SomListMetaRef<'a, T> {
 
     /// Returns the accessor at the item position `<path>-<seq>`.
     pub fn item(&self, seq: i64) -> T {
-        (self.element)(
-            self.meta_ref.tree,
-            list_item_path(&self.meta_ref.path, seq),
-        )
+        (self.element)(self.meta_ref.tree, list_item_path(&self.meta_ref.path, seq))
     }
 }
