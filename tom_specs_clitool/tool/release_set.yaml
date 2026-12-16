@@ -135,11 +135,6 @@ unpublished_drift:
     standard, tom_specs_tooling.md and index.md name the scripting plane's own
     package, tom_spec_engine_scripting.
     Published with the model's next release.
-  tom_specs_clitool: >-
-    Since 0.37.0: the citation gates' scan sets and the scan-set coverage list
-    take in the new package tom_spec_engine_scripting (its README, doc/, lib/
-    and test/); the format, API-signature, dartdoc and doc-coverage sets name
-    it. Published with the clitool's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
