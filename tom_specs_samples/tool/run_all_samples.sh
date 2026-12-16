@@ -34,6 +34,17 @@
 # its own `expected_output.txt` when it has one (its output differs from the
 # Dart sample's, and its README says why), else against the Dart sample's.
 #
+# Release-dependent values in an expected output are written as MARKERS, so a
+# model release does not turn the samples red over a line that only says which
+# release ran. A marker stands for a value of one shape, and the output line
+# must have that shape around the literal text of the expected line:
+#
+#   {{model-version}}  a model version: `1.24`, `1.24.0` or `1.24.0+62.87f25b6e`
+#   {{timestamp}}      an ISO-8601 UTC timestamp: `2026-12-15T14:11:44.671603Z`
+#
+# An output line that matches its expected line this way counts as equal; any
+# other difference is shown in the diff as before.
+#
 # Usage:  ./tool/run_all_samples.sh [--strict] [--log-dir DIR] [sample ...]
 #         sample names are directory names, e.g. `author_solution_blueprint`,
 #         or `author_solution_blueprint/python` for one port.
@@ -122,6 +133,31 @@ fi
 PASSED=(); FAILED=(); SKIPPED=()
 JAVA_RUNTIMES_INSTALLED=0
 
+# masked_output EXPECTED LOG — LOG with every line that matches the marker line
+# at the same position of EXPECTED replaced by that expected line, so `diff`
+# reports only real differences.
+masked_output() {
+  perl -e '
+    my %shape = (
+      "model-version" => q{\d+\.\d+(?:\.\d+)?(?:\+\d+\.[0-9a-f]+)?},
+      "timestamp"     => q{\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z},
+    );
+    open(my $e, "<", $ARGV[0]) or die "$ARGV[0]: $!";
+    my @exp = <$e>;
+    open(my $l, "<", $ARGV[1]) or die "$ARGV[1]: $!";
+    my $i = 0;
+    while (my $line = <$l>) {
+      my $want = $exp[$i++];
+      if (defined $want && $want =~ /\{\{(?:model-version|timestamp)\}\}/) {
+        my $re = join "", map {
+          /^\{\{(model-version|timestamp)\}\}$/ ? $shape{$1} : quotemeta
+        } split /(\{\{(?:model-version|timestamp)\}\})/, $want;
+        if ($line =~ /^$re$/) { print $want; next; }
+      }
+      print $line;
+    }' "$1" "$2"
+}
+
 run_one() {
   local name="$1"
   local dir="$SAMPLES/$name"
@@ -173,7 +209,14 @@ run_one() {
       echo "  SKIP     $name — go not on PATH"
       SKIPPED+=("$name"); return
     fi
-    cmd=(go run .)
+    # The port requires the checkout's modules at the placeholder v0.0.0; a
+    # workspace over the checkout supplies them, so a facade that requires a
+    # newer runtime at a model release needs no edit of the port's go.mod. The
+    # workspace file lives in the log folder: go.work is never committed.
+    local gowork="$LOG_DIR/${name//\//__}.go.work"
+    printf 'go 1.21\n\nuse (\n\t%s\n\t%s\n\t%s\n)\n' \
+      "$dir" "$ROOT/tom_som_go_runtime" "$ROOT/tom_som_go_v0" > "$gowork"
+    cmd=(env "GOWORK=$gowork" go run .)
   elif [ -f "$dir/Cargo.toml" ]; then
     if ! command -v cargo > /dev/null 2>&1; then
       echo "  SKIP     $name — cargo not on PATH"
@@ -197,7 +240,14 @@ run_one() {
       echo "  SKIP     $name — mvn not on PATH"
       SKIPPED+=("$name"); return
     fi
-    cmd=(mvn -q -B compile exec:java)
+    # The port takes the runtime and facade at `tom.som.version` (by default
+    # the newest installed). The driver pins the checkout's own version, the
+    # one it `mvn install`s below, so a jar an earlier run left in the local
+    # repository can never stand in for it.
+    local som_version
+    som_version="$(sed -n '/<artifactId>tom_som_java_v0<\/artifactId>/,/<version>/s/.*<version>\(.*\)<\/version>.*/\1/p' \
+      "$ROOT/tom_som_java_v0/pom.xml" | head -n 1)"
+    cmd=(mvn -q -B "-Dtom.som.version=$som_version" compile exec:java)
   elif [ -f "$dir/package.json" ]; then
     if ! command -v node > /dev/null 2>&1; then
       echo "  SKIP     $name — node not on PATH"
@@ -295,7 +345,9 @@ run_one() {
     FAILED+=("$name"); return
   fi
 
-  if diff -q "$expected" "$log" > /dev/null 2>&1; then
+  local compared="$log.compared"
+  masked_output "$expected" "$log" > "$compared"
+  if diff -q "$expected" "$compared" > /dev/null 2>&1; then
     # A sample whose output records something a workspace tool produced needs a
     # second gate: the stdout diff proves the sample still prints its record,
     # not that the record is still true. `tool/validate.sh` is the convention
@@ -318,7 +370,7 @@ run_one() {
     PASSED+=("$name")
   else
     echo "  FAIL     $name — output differs from expected_output.txt"
-    diff -u "$expected" "$log" | head -n 30 \
+    diff -u "$expected" "$compared" | head -n 30 \
       | sed 's/^/             /'
     FAILED+=("$name")
   fi

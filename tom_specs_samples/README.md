@@ -17,7 +17,7 @@ sample.* Read top to bottom — the ordering is a learning path, not an
 alphabet.
 
 | # | Sample | Teaches | Phase | Language | Run |
-|---|--------|---------|-------|----------|-----|
+| --- | --- | --- | --- | --- | --- |
 | 1 | [`author_solution_blueprint`](author_solution_blueprint/README.md) | Author a specification end to end: write through the typed facade, serialise both renditions, round-trip, validate, and read a real diagnostic | 2 — Solution Blueprint | Dart, [Python](author_solution_blueprint/python/README.md), [JavaScript](author_solution_blueprint/javascript/README.md), [TypeScript](author_solution_blueprint/typescript/README.md), [Go](author_solution_blueprint/go/README.md), [Rust](author_solution_blueprint/rust/README.md), [Java](author_solution_blueprint/java/README.md), [C](author_solution_blueprint/c/README.md), [C++](author_solution_blueprint/cpp/README.md) | `cd author_solution_blueprint && dart pub get && dart run` |
 | 2 | [`phase4_codespecs_run`](phase4_codespecs_run/README.md) | Run Phase 4 end to end: the starting prompt's quality gate (passing and rejecting), the extract generator, the authoring agent, and validation of the emitted trio — with every step marked mechanical or judgment | 4 — CodeSpecs | Dart, [Python](phase4_codespecs_run/python/README.md), [JavaScript](phase4_codespecs_run/javascript/README.md), [TypeScript](phase4_codespecs_run/typescript/README.md), [Go](phase4_codespecs_run/go/README.md), [Rust](phase4_codespecs_run/rust/README.md), [Java](phase4_codespecs_run/java/README.md), [C](phase4_codespecs_run/c/README.md), [C++](phase4_codespecs_run/cpp/README.md) (stages 1–2) | `cd phase4_codespecs_run && dart pub get && dart run` |
 | 3 | [`build_a_specification_tool`](build_a_specification_tool/README.md) | Build tooling *on* TomSpecs: reflective access to the model, generic access to a document, the generated schema, the three validation tiers and which two are reachable at runtime, and a completeness report built on all of it | any — tooling | Dart, [Python](build_a_specification_tool/python/README.md), [JavaScript](build_a_specification_tool/javascript/README.md), [TypeScript](build_a_specification_tool/typescript/README.md), [Go](build_a_specification_tool/go/README.md), [Rust](build_a_specification_tool/rust/README.md), [Java](build_a_specification_tool/java/README.md), [C](build_a_specification_tool/c/README.md), [C++](build_a_specification_tool/cpp/README.md) | `cd build_a_specification_tool && dart pub get && dart run` |
@@ -78,6 +78,13 @@ command, and what you should see), the runnable source, and an
 makes a sample a test rather than a demo — a sample nobody would notice
 breaking is documentation that will quietly stop being true.
 
+**A value that changes with every model release is written as a marker** in
+the expected output, so a release does not turn the samples red over a line
+that only says which release ran: `{{model-version}}` (`1.24`, `1.24.0` or
+`1.24.0+62.87f25b6e`) and `{{timestamp}}` (an ISO-8601 UTC timestamp). The
+driver counts an output line as equal when it has that shape around the
+expected line's literal text; every other difference fails as before.
+
 **A sample whose output records a workspace tool's result also carries a
 `tool/validate.sh`.** The output diff proves the sample still *prints* its
 record; it says nothing about whether the record is still *true*. A workspace
@@ -118,10 +125,12 @@ checkout's packages, through a source install its README gives (Python:
 `pip install -e` of the runtime and the facade, or `PYTHONPATH`; JavaScript:
 `file:` dependencies and `npm install`; TypeScript: the same, then
 `npm run build`, which builds both packages — their `dist/` is not committed —
-and compiles the port with `tsc`; Go: `replace` directives onto the checkout's
-modules and `go run`; Rust: `path` dependencies on the checkout's crates and
+and compiles the port with `tsc`; Go: `require`s of the checkout's modules at the
+placeholder `v0.0.0`, a Go workspace over them (`go work init`, not committed)
+and `go run`; Rust: `path` dependencies on the checkout's crates and
 `cargo run`; Java: `mvn install` of the checkout's runtime and facade into the
-local Maven repository, then `mvn compile exec:java`; C and C++: a vendored-source build — the sample
+local Maven repository, then `mvn compile exec:java`, which takes the newest
+version installed (the driver passes the checkout's exact one); C and C++: a vendored-source build — the sample
 compiles the checkout's runtime and facade sources itself, which is the
 intended integration path, since those planes ship as source only). That is
 the
@@ -134,7 +143,7 @@ mapping and its validation are Dart tools, and the port says so where they
 would be. `full_lifecycle_walkthrough` stays Dart-only.
 
 | Sample | Python | JavaScript | TypeScript | Go | Rust | Java | C | C++ |
-|--------|--------|------------|------------|----|------|------|---|-----|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `author_solution_blueprint` | [`python/`](author_solution_blueprint/python/README.md) — the Dart output | [`javascript/`](author_solution_blueprint/javascript/README.md) — the Dart output | [`typescript/`](author_solution_blueprint/typescript/README.md) — the Dart output; a mis-typed section fails to compile (`tool/validate.sh`) | [`go/`](author_solution_blueprint/go/README.md) — the Dart output | [`rust/`](author_solution_blueprint/rust/README.md) — the Dart output | [`java/`](author_solution_blueprint/java/README.md) — the Dart output | [`c/`](author_solution_blueprint/c/README.md) — the Dart output; leak-checked | [`cpp/`](author_solution_blueprint/cpp/README.md) — the Dart output; leak-checked |
 | `phase4_codespecs_run` | [`python/`](phase4_codespecs_run/python/README.md) — stages 1–2 | [`javascript/`](phase4_codespecs_run/javascript/README.md) — stages 1–2 | [`typescript/`](phase4_codespecs_run/typescript/README.md) — stages 1–2 | [`go/`](phase4_codespecs_run/go/README.md) — stages 1–2 | [`rust/`](phase4_codespecs_run/rust/README.md) — stages 1–2 | [`java/`](phase4_codespecs_run/java/README.md) — stages 1–2 | [`c/`](phase4_codespecs_run/c/README.md) — stages 1–2; leak-checked | [`cpp/`](phase4_codespecs_run/cpp/README.md) — stages 1–2; leak-checked |
 | `build_a_specification_tool` | [`python/`](build_a_specification_tool/python/README.md) — own output (Dart-only names) | [`javascript/`](build_a_specification_tool/javascript/README.md) — own output (Dart-only names) | [`typescript/`](build_a_specification_tool/typescript/README.md) — own output (Dart-only names) | [`go/`](build_a_specification_tool/go/README.md) — own output (Dart-only and Go names) | [`rust/`](build_a_specification_tool/rust/README.md) — own output (Dart-only and Rust names) | [`java/`](build_a_specification_tool/java/README.md) — own output (Dart-only and Java names) | [`c/`](build_a_specification_tool/c/README.md) — own output (Dart-only and C names); leak-checked | [`cpp/`](build_a_specification_tool/cpp/README.md) — own output (Dart-only and C++ names); leak-checked |

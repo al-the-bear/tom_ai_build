@@ -13,6 +13,10 @@
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- The runtime and facade version: by default the newest one installed,
+         so a model release needs no edit here; the sample driver passes the
+         checkout's exact version (-Dtom.som.version=<version>). -->
+    <tom.som.version>[1.0.0,)</tom.som.version>
   </properties>
 
   <!-- The non-Dart runtimes are not published to a registry: both artifacts
@@ -22,12 +26,12 @@
     <dependency>
       <groupId>io.github.al-the-bear</groupId>
       <artifactId>tom_som_java_runtime</artifactId>
-      <version>1.24.0</version>
+      <version>${tom.som.version}</version>
     </dependency>
     <dependency>
       <groupId>io.github.al-the-bear</groupId>
       <artifactId>tom_som_java_v0</artifactId>
-      <version>1.24.0</version>
+      <version>${tom.som.version}</version>
     </dependency>
   </dependencies>
 

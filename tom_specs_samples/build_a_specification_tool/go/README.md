@@ -14,16 +14,21 @@ A port of `../bin/build_a_specification_tool.dart`, over the same fixture.
 * A checkout of `tom_ai/ai_build`. The Go modules, `tom_som_go_runtime` and
   `tom_som_go_v0`, are **not updated on the module proxy** (the non-Dart
   runtimes are not published; the proxy holds v1.0.0, which predates this
-  model), so `go.mod` points both module paths at the checkout with `replace`
-  directives (`../../../tom_som_go_runtime`, `../../../tom_som_go_v0`).
-  `go run` builds them from there and downloads nothing; neither module has
-  dependencies of its own.
+  model), so the sample runs on the checkout's modules: `go.mod` requires both
+  at the placeholder `v0.0.0`, and a Go workspace over the checkout supplies
+  them. `go run` builds them from there and downloads nothing; neither module
+  has dependencies of its own.
 
 ## Run it
 
 ```bash
+go work init . ../../../tom_som_go_runtime ../../../tom_som_go_v0   # once
 go run .
 ```
+
+The workspace file `go.work` stays local (it is not committed). Without it, Go
+asks for the placeholder requirements to be raised to the version the facade
+requires of the runtime.
 
 ## What you should see
 
