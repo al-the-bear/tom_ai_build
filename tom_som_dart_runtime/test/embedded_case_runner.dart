@@ -1529,12 +1529,16 @@ Map<String, String> _contentOf(SpecDocument doc) => {
   for (final p in doc.contentPaths.toList()..sort()) p: doc.content(p)!,
 };
 
+/// [file] below [dir], written with `/` on every platform as the corpus
+/// writes it (on Windows the file system answers a backslash).
 String _relative(String file, String dir) {
   final base = Directory(dir).absolute.path;
   final abs = File(file).absolute.path;
   final normalized = Uri.file(abs).normalizePath().toFilePath();
   final b = Uri.file('$base/').normalizePath().toFilePath();
-  return normalized.startsWith(b) ? normalized.substring(b.length) : abs;
+  return normalized.startsWith(b)
+      ? normalized.substring(b.length).replaceAll(r'\\', '/')
+      : abs;
 }
 
 // ---------------------------------------------------------------------------

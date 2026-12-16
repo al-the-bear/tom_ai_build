@@ -98,8 +98,9 @@ String? bridgeRegenerationFailure({
 /// Deletes every bridge output under [projectRoot]'s `lib/` (`*.b.dart`), so
 /// that the generator writes each one again and [bridgeRegenerationFailure]
 /// can tell a file this run wrote from one a skipped write left behind.
-/// Answers the deleted paths. A failed run leaves them deleted: `git restore`
-/// brings back the committed bridges.
+/// Answers the deleted files, relative to [projectRoot] and written with `/`
+/// on every platform (`lib/src/bridges/som_v0_bridges.b.dart`). A failed run
+/// leaves them deleted: `git restore` brings back the committed bridges.
 List<String> clearBridgeOutputs(String projectRoot) {
   final lib = Directory('$projectRoot/lib');
   if (!lib.existsSync()) return const [];
@@ -107,7 +108,10 @@ List<String> clearBridgeOutputs(String projectRoot) {
   for (final f in lib.listSync(recursive: true).whereType<File>()) {
     if (!f.path.endsWith('.b.dart')) continue;
     f.deleteSync();
-    deleted.add(f.path);
+    // Why: `listSync` answers the platform's separator, so on Windows the part
+    // below lib/ comes back with `\`.
+    final relative = f.path.substring(lib.path.length + 1);
+    deleted.add('lib/${relative.replaceAll(r'\\', '/')}');
   }
   deleted.sort();
   return deleted;
