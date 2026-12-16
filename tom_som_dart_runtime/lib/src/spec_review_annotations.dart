@@ -4334,9 +4334,11 @@ class SpecMarkedChange {
   final String text;
 
   /// Whether accepting the marks gives exactly the new value and rejecting
-  /// them exactly the old one. False when a difference cannot be marked — a
-  /// change inside fenced code, or text that holds mark delimiters — and the
-  /// new value was written unmarked instead.
+  /// them exactly the old one. A value of white space alone reads as empty:
+  /// a mark alone on its line is a whole line (SOM §11.9.3), so that side
+  /// comes back empty. False when a difference cannot be marked — a change
+  /// inside fenced code, or text that holds mark delimiters — and the new
+  /// value was written unmarked instead.
   final bool exact;
 
   /// Creates a result.
@@ -4739,9 +4741,46 @@ SpecMarkedChange markChangeText(String oldValue, String newValue) {
   if (exact &&
       (applyInlineMarksText(text, accept: true) != newValue ||
           applyInlineMarksText(text, accept: false) != oldValue)) {
-    return SpecMarkedChange(newValue, exact: false);
+    return _whitespaceSideChange(oldValue, newValue) ??
+        SpecMarkedChange(newValue, exact: false);
+  }
+  if (!exact) {
+    return _whitespaceSideChange(oldValue, newValue) ??
+        SpecMarkedChange(text, exact: false);
   }
   return SpecMarkedChange(text, exact: exact);
+}
+
+/// The change from or to a value of white space alone: every line of the
+/// other side marked whole, its white space outside the mark. Null when
+/// neither side is white space alone, when both are, or when the marks do
+/// not give the other side back.
+///
+/// A line holding nothing but a mark is a whole line (SOM §11.9.3): taking
+/// the mark away removes the line with its spaces, so the white-space side
+/// comes back empty. A value of white space alone reads as empty, so the
+/// change is exact all the same.
+SpecMarkedChange? _whitespaceSideChange(String oldValue, String newValue) {
+  final oldBlank = oldValue.trim().isEmpty, newBlank = newValue.trim().isEmpty;
+  if (oldBlank == newBlank) return null;
+  final added = oldBlank;
+  final side = added ? newValue : oldValue;
+  final lines = side.split('\n');
+  if (_codeLines(lines).any((c) => c)) return null;
+  final d = added ? '++' : '--';
+  final text = [
+    for (final l in lines)
+      if (l.trim().isEmpty)
+        l
+      else
+        '${l.substring(0, l.length - l.trimLeft().length)}'
+            '{$d ${l.trim()} $d}'
+            '${l.substring(l.trimRight().length)}',
+  ].join('\n');
+  final kept = applyInlineMarksText(text, accept: added);
+  final gone = applyInlineMarksText(text, accept: !added);
+  if (kept != side || gone.trim().isNotEmpty) return null;
+  return SpecMarkedChange(text, exact: true);
 }
 
 // ---------------------------------------------------------------------------

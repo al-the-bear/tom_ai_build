@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.32.1
+
+- `markChangeText` marks a change from or to a value of white space alone:
+  `markChangeText(' ', ' each')` gives `' {++ each ++}'` and
+  `markChangeText(' each ', ' ')` gives `' {-- each --} '`, each line of the
+  other side one mark with its white space outside, and `exact` is true. They
+  were written unmarked with `exact: false`. A mark alone on its line is a
+  whole line (SOM §11.9.3), so the white-space side comes back empty; a value
+  of white space alone reads as empty, as `SpecMarkedChange.exact` now says.
+
 ## 1.32.0
 
 - The document set (`tom_specs_model_rules.md` §9.7): a text value the
