@@ -130,17 +130,13 @@ unpublished_drift:
     tom_specs_model_rules.md §6.2 and the meta schema document state that all
     nine runtimes act on deprecated form fields.
     Published with the model's next release.
-  tom_som_dart_runtime: >-
-    Since 1.32.1: tests only — spec_deprecated_field_test.dart keeps only the
-    meta-tree check; the refusal and the warnings moved to the shared corpus
-    tier deprecated_field_cases.json. Published with the runtime's next
-    release.
   tom_specs_clitool: >-
     Since 0.36.0: the C, C++, Go, Java, Python and Rust meta emitters write a
     form field's deprecated reason into the generated facades. The facades of
     those six languages are generated in this repository and not published,
-    so nothing published depends on it yet. Published with the clitool's next
-    release.
+    so nothing published depends on it yet. The embedded SDK summary is rebuilt
+    for analyzer 14.8, and tom_analyzer_shared is taken at ^0.16.0. Published
+    with the clitool's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
