@@ -128,20 +128,13 @@ unpublished_drift:
     SOM §11.9 states comment threads and that annotations last one review
     round, and the gate-3 checklists (3.1.0) check that none is left;
     tom_specs_model_rules.md §6.2 and the meta schema document state that all
-    nine runtimes act on deprecated form fields.
+    nine runtimes act on deprecated form fields; tom_specs_tooling.md §4.5
+    states :spec-root-migrate's second step (tom_specs_clitool 0.37.0).
     Published with the model's next release.
-  tom_specs_clitool: >-
-    Since 0.36.0: the C, C++, Go, Java, Python and Rust meta emitters write a
-    form field's deprecated reason into the generated facades. The facades of
-    those six languages are generated in this repository and not published,
-    so nothing published depends on it yet. The embedded SDK summary is rebuilt
-    for analyzer 14.8, and tom_analyzer_shared is taken at ^0.16.0. Published
-    with the clitool's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
   tom_doc_scanner: {version: '0.3.2', commit: '5fae638f'}
   tom_doc_specs: {version: '0.5.4', commit: '6edadfb1'}
-  tom_specs_clitool: {version: '0.34.0', commit: '48b50914'}
   tom_code_specs: {version: '0.19.3', commit: 'e19a08c5'}
   tom_core_codespecs: {version: '0.14.3', commit: '5fae638f'}
