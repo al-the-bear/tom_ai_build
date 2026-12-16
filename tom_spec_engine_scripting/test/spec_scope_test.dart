@@ -1,7 +1,7 @@
 import 'package:test/test.dart';
 import 'package:tom_d4rt/tom_d4rt.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
-import 'package:tom_spec_engine/tom_spec_engine.dart';
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 
 /// `llm_and_d4rt_tools.md` §5: the `spec` base scope binds the
 /// document editing API to the **live controller**, so a script mutation is

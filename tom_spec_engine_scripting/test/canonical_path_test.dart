@@ -3,7 +3,7 @@
 // absolute `C:\…` path counted as relative and was glued onto the workspace root
 // (`/C:/ws/C:/ws/agent/scratchpad`), so every file-facade test failed there.
 import 'package:test/test.dart';
-import 'package:tom_spec_engine/src/scope/canonical_path.dart';
+import 'package:tom_spec_engine_scripting/src/scope/canonical_path.dart';
 
 void main() {
   group('CP-1 POSIX', () {

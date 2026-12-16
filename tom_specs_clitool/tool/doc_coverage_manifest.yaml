@@ -64,6 +64,9 @@ packages:
   tom_ai/ai_build/tom_spec_engine:
     floor: 100
     target: 95
+  tom_ai/ai_build/tom_spec_engine_scripting:
+    floor: 100
+    target: 95
   tom_ai/ai_build/tom_doc_scanner:
     floor: 100
     target: 95

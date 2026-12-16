@@ -18,14 +18,13 @@
 /// `recall` / `refresh` are asynchronous (the vector tier is a `Future`), so
 /// those bridged methods return `Future`s the procedure `await`s and the host
 /// auto-awaits off `main()`.
-/// @docImport '../scope/spec_controller.dart';
+/// @docImport 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 library;
 
 import 'package:tom_d4rt/tom_d4rt.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart' show SpecQuery;
 
-import '../tools/doc_tools.dart';
-import '../tools/file_tools.dart';
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 import '../tools/memory_tools.dart';
 
 /// The library URI a procedure imports to bring the injected `agent` global (and

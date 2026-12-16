@@ -9,7 +9,7 @@
 library;
 
 import '../../dartscript.b.dart';
-import 'scope.dart';
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 
 /// The canonical name of the `tom_som` bridged-library block.
 const String somLibraryName = 'tom_som';

@@ -33,7 +33,7 @@ import 'agent_tools_api.dart';
 import 'brain_agent_substrate.dart';
 import 'brain_session_envelope.dart';
 import '../memory/memory_scope.dart';
-import '../scope/scope_registry.dart';
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 
 /// The four agent toolset families (`llm_and_d4rt_tools.md` §8) an
 /// [AgentContext] can expose.

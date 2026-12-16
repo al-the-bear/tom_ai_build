@@ -17,7 +17,7 @@ import 'package:tom_d4rt/tom_d4rt.dart';
 
 import 'agent_procedure.dart';
 import 'agent_substrate.dart';
-import '../scope/scope_registry.dart';
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 
 /// Runs [procedure] under the [scopeNames] granted by [registry], passing [task]
 /// as the procedure's single `Map` argument (`goal` plus the task's `inputs`).

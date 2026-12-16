@@ -24,6 +24,13 @@ dependencies:
   # (`llm_and_d4rt_tools.md` §7) wraps. Pinned to the latest published line
   # (^1.1.6 — the versions decision, `llm_and_d4rt_tools.md` §14).
   tom_d4rt_dcli: ">=1.15.0"
+  # The scripting plane (`llm_and_d4rt_tools.md` §4–§8: the scopes, the scope
+  # registry, the spec API, search and the doc / file / script tools), a
+  # package of its own so a host that needs only it resolves no Tom Brain
+  # package. This package adds the memory plane and the agent substrate on top
+  # and re-exports it. publish_to: none → path.
+  tom_spec_engine_scripting:
+    path: ../tom_spec_engine_scripting
   # The generic SOM runtime — the document memory representation + reflection +
   # validator the `spec` scope (`llm_and_d4rt_tools.md` §5) exposes to D4rt.
   # publish_to: none → consumed by path per the workspace convention for

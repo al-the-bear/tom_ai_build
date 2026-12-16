@@ -1,0 +1,33 @@
+name: tom_spec_engine_scripting
+# One line, and the README repeats it word for word
+# (tom_specs_documentation_standard.md §2.1, row 3).
+description: >-
+  TomSpecs scripting plane — the D4rt scopes over the live specification
+  document, the scope registry, search and the doc, file and script tools,
+  without the memory plane.
+version: 0.1.0
+# Internal engine package consumed by path from the editors; depends by path
+# on the unpublished-in-step SOM runtime. Never published to pub.dev.
+publish_to: none
+
+environment:
+  sdk: ^3.11.4
+
+# No Tom Brain package and nothing that reaches tom_core_agentic: a host of
+# this package — the TomSpecs document editor on desktop, web, iOS and
+# Android — resolves the scripting plane alone. The RAG memory plane and the
+# agent substrate are tom_spec_engine, which depends on this package and
+# re-exports it.
+dependencies:
+  # The sandboxed D4rt interpreter the scope host runs scripts on. Floored at
+  # its first analyzer ^14 release, as tom_spec_engine is.
+  tom_d4rt: ^1.231.1
+  # The SOM runtime: the document, the model ("reflection") classes and the
+  # validator the `spec` scope exposes (`llm_and_d4rt_tools.md` §5). By path,
+  # as every other consumer in this workspace takes it.
+  tom_som_dart_runtime:
+    path: ../tom_som_dart_runtime
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

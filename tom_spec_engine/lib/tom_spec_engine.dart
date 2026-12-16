@@ -1,45 +1,39 @@
 /// TomSpecs scripting/engine plane.
 ///
-/// The pure-Dart host behind the TomSpecs editor's D4rt scripting & LLM
+/// The pure-Dart host behind the TomSpecs editor's D4rt scripting and LLM
 /// tooling, specified by
 /// `tom_ai/ai_build/tom_specs_model/doc/llm_and_d4rt_tools.md`. The package
 /// owns:
 ///
-///   * the D4rt **scope registry** and the three base scopes
-///     (`spec` / `files` / `memory`);
-///   * the restricted **`dcli` file facade** (read-any / write-`agent/scratchpad`);
+///   * the `memory` base scope and the generated SOM bridges the `spec` scope
+///     registers (`somBridgedLibrary`);
 ///   * the structural/lexical **search index** + cursor iteration;
-///   * the **tool surface** behind the `script_*` / `doc_*` / `mem_*` /
-///     `file_*` MCP tools;
+///   * the `mem_*` tools;
 ///   * the **RAG memory**, the **agent substrate** and the per-application
 ///     **agent context**, all built on the embeddable Tom Brain (profiles /
 ///     named sessions / named memory).
 ///
+/// The scripting plane — the scope model and registry, the `spec` and
+/// `files` scopes, and the `script_*` / `doc_*` / `file_*` tools — is the
+/// package `tom_spec_engine_scripting`, which this barrel re-exports. A host
+/// that needs only the scripting plane depends on that package and resolves
+/// no Tom Brain package.
+///
 /// It is factored as its own pure-Dart project so it stays reusable headless
 /// (CLI, tests), and is linked **in-process** by the Flutter editor.
 ///
-/// This barrel is the **full** surface, memory plane included. An editor that
-/// must keep `tom_brain_memory` (sqlite3 FFI / `vec0`) out of its Flutter
-/// compile links the memory-free scripting subset through `scripting.dart`
-/// instead. The exports:
+/// This barrel is the **full** surface, memory plane included. The exports:
+///   * the scripting plane, `tom_spec_engine_scripting`: the scope model
+///     (`ScriptScope` / `ScopeRegistry` / `RunEnvironment` / `ScopeProfile`),
+///     the `spec` scope over the `SpecController` port with `SpecApi`, the
+///     `files` scope over `SpecFileFacade`, and `ScriptTools` / `DocTools` /
+///     `FileTools` (`llm_and_d4rt_tools.md` §4, §5, §7, §8);
 ///   * package metadata (`engine_meta.dart`);
 ///   * the **Tom Brain memory façade** (`memory/`) — `SpecMemory` /
 ///     `MemoryScope` over the embeddable, profile-isolated, in-process memory
 ///     plane (`llm_and_d4rt_tools.md` §9);
-///   * the **D4rt scripting scope model** (`scope/`) — `ScriptScope` /
-///     `ScopeRegistry` / `RunEnvironment` / `ScopeProfile` and the reusable
-///     `tom_som` bridged-library block (`llm_and_d4rt_tools.md` §4);
-///   * the **`spec` base scope** (`scope/`) — `SpecController` (the live-document
-///     controller port), the `SpecApi` script facade + its D4rt bridge, and the
-///     `specScope()` factory that binds document editing to the live controller
-///     so a script edit shares the change log + undo stack with a tool edit
-///     (`llm_and_d4rt_tools.md` §5);
-///   * the **`files` base scope** (`scope/`) — `SpecFileFacade` (the audited
-///     read-anywhere / write-whitelist file surface, default writable
-///     `agent/scratchpad`) plus the `filesScope()` factory that bridges only the
-///     facade (raw `dcli` / `dart:io` writes stay unbridged) and grants the D4rt
-///     permission system `read=any` + `write=<whitelist>` as a backstop
-///     (`llm_and_d4rt_tools.md` §7);
+///   * the reusable `tom_som` bridged-library block
+///     (`scope/som_library.dart`, `llm_and_d4rt_tools.md` §4);
 ///   * the **tier-1 structural/lexical index** (`index/`) —
 ///     `StructuralLexicalIndex`, an inverted BM25 text index + structural
 ///     facets built directly from the object model (`SpecNodeProjection`s),
@@ -65,24 +59,11 @@
 ///     `memoryScope()` factory that injects a single recall-bound `memory`
 ///     global and grants no permission, so a sandboxed script can recall but
 ///     has no mutation path at all (`llm_and_d4rt_tools.md` §4 / §9);
-///   * the **script tools** (`tools/`) — `ScriptTools` (the engine logic behind
-///     the `script_author` / `script_validate` / `script_run` / `script_list` /
-///     `script_get` MCP tools) over a `ScopeRegistry` + a `ScriptStore`
-///     (`FileScriptStore` persists `*.d4rt.dart` under `agent/scripts/`):
-///     author a named script recording its scopes, validate it against the
-///     granted scope without running, and run it under named scopes capturing
-///     stdout + the auto-awaited `main()` return + error/stack
-///     (`llm_and_d4rt_tools.md` §8.1);
-///   * the **in-memory read/write/search tools** (`tools/`) — the engine logic
-///     behind the `llm_and_d4rt_tools.md` §8.2 `doc_*` / `mem_*` / `file_*` MCP
-///     tools: `DocTools` (`doc_search` + `doc_search_iterate` over the
-///     `llm_and_d4rt_tools.md` §6 cursor, `doc_reflect` meta-model facts, and
-///     `doc_add_node` routed through the `SpecController` so it lands in the
-///     one change log), `MemoryTools` (`mem_recall` over the fused `SpecRecall`
-///     with an optional per-mode filter, `mem_refresh` over an injected
-///     re-index callback), and `FileTools` (`file_read` / `file_find` /
-///     `file_write` over the audited `SpecFileFacade`). Every result is a typed
-///     value with a compact `toJson` (`llm_and_d4rt_tools.md` §8.2);
+///   * the **memory tools** (`tools/`) — `MemoryTools`, the engine logic
+///     behind the `mem_*` MCP tools of `llm_and_d4rt_tools.md` §8.2:
+///     `mem_recall` over the fused `SpecRecall` with an optional per-mode
+///     filter, `mem_refresh` over an injected re-index callback. Every
+///     result is a typed value with a compact `toJson`;
 ///   * the **agent substrate** (`agent/`) — the `llm_and_d4rt_tools.md` §10
 ///     pluggable [AgentSubstrate] (`AgentTask` / `AgentRunResult`) and its
 ///     **mode (a)** implementation `DirectAgentSubstrate`: a headless procedure
@@ -123,6 +104,7 @@
 /// @docImport 'src/agent/agent_substrate.dart';
 library;
 
+export 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 export 'src/agent/agent_context.dart';
 export 'src/agent/agent_procedure.dart';
 export 'src/agent/agent_procedure_host.dart';
@@ -142,18 +124,7 @@ export 'src/memory/spec_memory.dart';
 export 'src/memory/spec_rag_graph.dart';
 export 'src/memory/spec_recall.dart';
 export 'src/index/structural_lexical_index.dart';
-export 'src/scope/files_scope.dart';
 export 'src/scope/memory_api.dart';
 export 'src/scope/memory_scope.dart';
-export 'src/scope/scope.dart';
-export 'src/scope/scope_registry.dart';
 export 'src/scope/som_library.dart';
-export 'src/scope/spec_api.dart';
-export 'src/scope/spec_controller.dart';
-export 'src/scope/spec_file_facade.dart';
-export 'src/scope/spec_scope.dart';
-export 'src/tools/doc_tools.dart';
-export 'src/tools/file_tools.dart';
 export 'src/tools/memory_tools.dart';
-export 'src/tools/script_store.dart';
-export 'src/tools/script_tools.dart';

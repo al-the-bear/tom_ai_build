@@ -24,7 +24,7 @@ import 'agent_substrate.dart';
 import 'agent_tools_api.dart';
 import 'brain_session_envelope.dart';
 import '../memory/memory_scope.dart';
-import '../scope/scope_registry.dart';
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 
 /// Runs the complex agent procedure wrapped by a Tom Brain session —
 /// `llm_and_d4rt_tools.md` §10 mode (b).

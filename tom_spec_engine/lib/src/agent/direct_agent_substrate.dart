@@ -24,7 +24,7 @@ import 'agent_procedure_host.dart';
 import 'agent_scope.dart';
 import 'agent_tools_api.dart';
 import 'agent_substrate.dart';
-import '../scope/scope_registry.dart';
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 
 /// Runs the complex agent procedure directly — `llm_and_d4rt_tools.md` §10 mode
 /// (a).

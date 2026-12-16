@@ -76,6 +76,7 @@ packages:
   - tom_ai/ai_build/tom_specs_core
   - tom_ai/ai_build/tom_specs_model
   - tom_ai/ai_build/tom_spec_engine
+  - tom_ai/ai_build/tom_spec_engine_scripting
   - tom_ai/ai_build/tom_som_dart_runtime
   - tom_ai/ai_build/tom_code_specs
   - tom_ai/ai_build/tom_doc_scanner

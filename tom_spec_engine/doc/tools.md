@@ -18,7 +18,7 @@ this guide states the API and cites that.
   - [FileTools — `file_*`](#filetools--file_)
   - [MemoryTools — `mem_*`](#memorytools--mem_)
 - [Results are values, not exceptions](#results-are-values-not-exceptions)
-- [What each barrel exposes](#what-each-barrel-exposes)
+- [What each package exposes](#what-each-package-exposes)
 - [Error Handling](#error-handling)
 - [Best Practices](#best-practices)
 
@@ -152,18 +152,19 @@ name, a `get(name)` for a script that does not exist. The line is whether the
 tool was asked something malformed (throw) or asked something reasonable that
 did not work out (value).
 
-## What each barrel exposes
+## What each package exposes
 
-| Tool | `scripting.dart` (Flutter) | `tom_spec_engine.dart` (full) |
-|------|---------------------------|-------------------------------|
+| Tool | `tom_spec_engine_scripting` | `tom_spec_engine` (full) |
+|------|-----------------------------|--------------------------|
 | `ScriptTools` | yes | yes |
 | `DocTools` | yes | yes |
 | `FileTools` | yes | yes |
 | `MemoryTools` | **no** | yes |
 
-`MemoryTools` is out of the Flutter door because it depends on the memory plane,
-which is sqlite3 FFI. Everything else a host needs to give an agent a working
-tool surface is available behind `scripting.dart`.
+`MemoryTools` is not in the scripting package because it depends on the memory
+plane, which is sqlite3 FFI and reaches `tom_core_agentic`. Everything else a
+host needs to give an agent a working tool surface is in
+`tom_spec_engine_scripting`; `tom_spec_engine` re-exports it.
 
 ## Error Handling
 

@@ -18,11 +18,11 @@
 /// document and memory access are in-memory operations gated by the toolsets,
 /// not filesystem/network capabilities. (The file surface, when bound, is itself
 /// whitelist-gated inside [AgentToolsApi.files]'s facade.)
-/// @docImport '../tools/doc_tools.dart';
+/// @docImport 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 library;
 
 import 'agent_tools_api.dart';
-import '../scope/scope.dart';
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 
 /// The conventional name of the `agent` scope.
 const String agentScopeName = 'agent';

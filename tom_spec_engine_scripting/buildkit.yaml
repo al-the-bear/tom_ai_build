@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+project_id: SPECSCR
+name: tom_spec_engine_scripting
+natures: [tom-framework]
+description: >-
+  TomSpecs scripting plane — the D4rt scopes over the live specification
+  document, the scope registry, search and the doc, file and script tools,
+  without the memory plane.
+license: BSD-3-Clause

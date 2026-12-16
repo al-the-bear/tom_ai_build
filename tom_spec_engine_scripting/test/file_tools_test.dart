@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:test/test.dart';
-import 'package:tom_spec_engine/tom_spec_engine.dart';
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 
 /// `llm_and_d4rt_tools.md` §8.2 — the **file** tools: `file_read(path)`,
 /// `file_find(glob)`, and `file_write(path, content)` over the audited

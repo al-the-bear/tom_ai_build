@@ -93,6 +93,16 @@ Three planes, one mutation authority:
 - **Engine factoring.** `tom_spec_engine` is a separate pure-Dart project (the
   `tom_brain_procedure` host pattern) so the host, scopes, file facade, and memory
   are usable headless (CLI, tests, server). The editor **consumes it in-process**.
+  The scripting plane — the scope model and registry (§4), the `spec` scope and
+  document API (§5), search (§6), the `files` scope (§7) and the `script_*` /
+  `doc_*` / `file_*` tools (§8) — is a package of its own,
+  `tom_spec_engine_scripting`, on `tom_d4rt` and `tom_som_dart_runtime` alone;
+  `tom_spec_engine` depends on it, adds the memory plane (§9) and the agent
+  substrate (§10, §11), and re-exports it. A host of the scripting plane alone
+  (the document editor) depends on `tom_spec_engine_scripting` and resolves no
+  Tom Brain package and nothing that reaches `tom_core_agentic`. The D4rt
+  library URIs a script imports keep the engine's names
+  (`package:tom_spec_engine/spec_api.dart`, …) whichever package binds them.
   The contract below is the seam should a future plane ever require an
   out-of-process transport.
 
@@ -405,8 +415,8 @@ useful, still exact).
   the `vec0` binary from `tom_binaries/sqlite_vec`, **degrading to tier-1-only** when
   the binary is absent or the store cannot boot. The fused `SpecRecall` is exposed
   both as the read-only `memory` script scope and behind the `mem_recall` /
-  `mem_refresh` MCP tools. The memory-free `scripting.dart` façade remains available
-  for hosts that link only the editing/file/script surface.
+  `mem_refresh` MCP tools. A host that links only the editing/file/script surface
+  depends on `tom_spec_engine_scripting`, which carries no memory plane.
 
 ---
 
@@ -521,7 +531,8 @@ prompt, MCP surface, and scope profile bound to the running Tom Brain instance.
 | Project | Plane | Role |
 | --- | --- | --- |
 | `tom_specs_editor` (Flutter) | Editor (Flutter) | Owns the document/controller/change-log/undo + UI + Agent-SDK loop; registers the §8 tools; hosts the **in-process** engine. |
-| **`tom_spec_engine`** (new, pure Dart, `tom_ai/ai_build`) | Engine | D4rt host + `ScopeRegistry` (§4) + `SpecFileFacade` (§7) + search index (§6) + RAG memory (§9, on `tom_brain_memory`) + the `AgentSubstrate` abstraction (§10). Built on the `tom_brain_procedure` host pattern; a standalone pure-Dart project (reusable headless) linked **in-process** by the editor. |
+| **`tom_spec_engine_scripting`** (pure Dart, `tom_ai/ai_build`) | Engine | The scripting plane: `ScopeRegistry` (§4) + the `spec` scope (§5) + `SpecFileFacade` (§7) + the `script_*` / `doc_*` / `file_*` tools (§8), on `tom_d4rt` and `tom_som_dart_runtime` only — what a host of the scripting plane alone links. |
+| **`tom_spec_engine`** (new, pure Dart, `tom_ai/ai_build`) | Engine | Over `tom_spec_engine_scripting`, which it re-exports: the generated SOM bridges + search index (§6) + RAG memory (§9, on `tom_brain_memory`) + the `AgentSubstrate` abstraction (§10). Built on the `tom_brain_procedure` host pattern; a standalone pure-Dart project (reusable headless) linked **in-process** by the editor. |
 | `tom_som_dart_runtime` / `tom_som_dart_v0` | Shared (pure Dart) | The document API exposed to D4rt (§5); generated D4rt bridges (§13.1). |
 | `tom_d4rt`, `tom_d4rt_dcli`, `tom_d4rt_generator` | Engine | Interpreter (`analyzer ^14`, `^1.231.1`), dcli source for the facade, bridge generation (from path). |
 | `tom_brain_memory`, `tom_brain_procedure` | Engine | Memory + procedure-host reuse (§9, §10), free-time off. |

@@ -221,6 +221,7 @@ click away from it.
 | [`tom_code_specs`](../../tom_code_specs/README.md) | [`doc/`](../../tom_code_specs/doc/index.md) | The `Cs*` marker family, the typed cross-part references, the closed catalogues |
 | [`tom_core_codespecs`](../../tom_core_codespecs/README.md) | [`doc/`](../../tom_core_codespecs/doc/index.md) | The concrete `tom_core`-family gap classes a CodeSpec is built on |
 | [`tom_specs_clitool`](../../tom_specs_clitool/README.md) | [`doc/`](../../tom_specs_clitool/doc/index.md) | Generating, inspecting the model, running the gates, and the process checks: renditions, readable renditions and their merge back, secondary prose marked |
+| [`tom_spec_engine_scripting`](../../tom_spec_engine_scripting/README.md) | [`doc/`](../../tom_spec_engine_scripting/doc/index.md) | The scripting plane alone: the scopes, the registry, search and the `doc_*` / `file_*` / `script_*` tools, without the memory plane |
 | [`tom_spec_engine`](../../tom_spec_engine/README.md) | [`doc/`](../../tom_spec_engine/doc/index.md) | The D4rt scripting plane: scopes, search, memory, the tool surface |
 | [`tom_som_conformance`](../../tom_som_conformance/README.md) | [`doc/`](../../tom_som_conformance/doc/index.md) | Running the cross-language harness and reading a failure |
 | [`tom_specs_reviewer`](../../tom_specs_reviewer/README.md) | [`doc/review_workflow.md`](../../tom_specs_reviewer/doc/review_workflow.md) | Reviewing the object model — the workflow, one file |

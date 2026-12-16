@@ -262,17 +262,21 @@ it is registered but not looked at.
 
 ## Choosing which barrel to import
 
-The engine has **two public doors**, and picking the wrong one is the most
-common integration mistake:
+The scripting plane is a **package of its own**, and picking the wrong
+dependency is the most common integration mistake:
 
-| Barrel | Carries | Use when |
-|--------|---------|----------|
-| `package:tom_spec_engine/scripting.dart` | The scopes, the registry, the script tools, `DocTools`, `FileTools` | Linking into **Flutter** — it keeps the memory plane out of the compile |
-| `package:tom_spec_engine/tom_spec_engine.dart` | All of the above **plus** the RAG memory plane | Headless: CLI, tests, server |
+| Depend on | Import | Carries | Use when |
+| --- | --- | --- | --- |
+| `tom_spec_engine_scripting` | `package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart` | The scopes, the registry, the script tools, `DocTools`, `FileTools` | The host needs the scripting plane only — the document editor on any platform, the browser included |
+| `tom_spec_engine` | `package:tom_spec_engine/tom_spec_engine.dart` | All of the above **plus** the RAG memory plane and the agent substrate | The host runs the agent: the TomSpecs editor, CLI, tests, server |
 
-The memory plane depends on `tom_brain_memory`, which is sqlite3 FFI with a
-`vec0` extension — a server-only surface. `scripting.dart` exists so a Flutter
-host can link the engine in-process without pulling it in.
+The memory plane depends on `tom_brain_memory` — sqlite3 FFI with a `vec0`
+extension — and through it on `tom_core_agentic`. A dependency on
+`tom_spec_engine` resolves them whatever the host imports, which is why the
+scripting plane is a package rather than only a library: a host of
+`tom_spec_engine_scripting` resolves none of them.
+`package:tom_spec_engine/scripting.dart` re-exports the scripting plane for a
+host that depends on both.
 
 ## Storing and re-running a script
 
@@ -368,8 +372,9 @@ any I/O, and the `files` scope additionally grants D4rt `read=any` +
   safe, but an explicit list makes the run's authority legible at the call site.
 - **Import the scope's library in every script.** A missing import fails at run
   time with `Undefined variable`, which reads like a document problem and is not.
-- **Link `scripting.dart` from Flutter, `tom_spec_engine.dart` elsewhere.** The
-  split exists to keep sqlite3 FFI out of the Flutter compile.
+- **Depend on `tom_spec_engine_scripting` when the host needs only the
+  scripting plane, on `tom_spec_engine` when it runs the agent.** The split
+  keeps the memory plane's packages out of the scripting host's resolution.
 - **Register a new scope rather than mutating one.** Scopes are immutable so
   that a scope name fully describes an authority; mutating one would make the
   name a lie.

@@ -17,12 +17,11 @@
 /// is pure value data (plus opaque registrar callbacks), so an application's
 /// *profile* — which scopes it enables — is declarative data, not code.
 ///
-/// This `ScriptScope` is deliberately distinct from [MemoryScope] (the Tom
-/// Brain memory-addressing key) and from `tom_brain`'s own `Scope`: it names a
+/// This `ScriptScope` is deliberately distinct from `tom_spec_engine`'s
+/// `MemoryScope` (the Tom Brain memory-addressing key) and from `tom_brain`'s own `Scope`: it names a
 /// *D4rt scripting surface*, not a memory partition. See
 /// `llm_and_d4rt_tools.md` §4.
 /// @docImport 'scope_registry.dart';
-/// @docImport '../memory/memory_scope.dart';
 library;
 
 import 'package:tom_d4rt/tom_d4rt.dart';

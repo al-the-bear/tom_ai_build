@@ -19,7 +19,7 @@ library;
 
 import '../memory/spec_recall.dart';
 import 'memory_api.dart';
-import 'scope.dart';
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 
 /// The conventional name of the `memory` base scope.
 const String memoryScopeName = 'memory';

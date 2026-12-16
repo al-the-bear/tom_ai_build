@@ -265,7 +265,7 @@ two different things and a reader unable to tell which tier a file is in.
 | Package kind | `doc/` | Rationale |
 |--------------|--------|-----------|
 | Library (`tom_specs_core`, `tom_specs_model`, `tom_code_specs`, `tom_core_codespecs`, `tom_doc_scanner`, `tom_doc_specs`) | yes | Consumed as an API; a README cannot carry the depth. |
-| Tool (`tom_specs_clitool`, `tom_spec_engine`, `tom_som_conformance`) | yes | Command surfaces and scripting planes need per-capability guides. |
+| Tool (`tom_specs_clitool`, `tom_spec_engine`, `tom_spec_engine_scripting`, `tom_som_conformance`) | yes | Command surfaces and scripting planes need per-capability guides. |
 | SOM runtime (`tom_som_<lang>_runtime`, nine) | yes | The generic access API, per language. See §4. |
 | SOM facade (`tom_som_<lang>_v0`, nine, generated) | yes | The tutorial and the API reference. See §4. |
 | `tom_specs_reviewer` | yes, one file | See §6. |

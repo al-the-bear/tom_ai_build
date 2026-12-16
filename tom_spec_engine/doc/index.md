@@ -14,10 +14,10 @@ here cite it rather than restating it
 
 | Document | Covers |
 |----------|--------|
-| [scripting.md](scripting.md) | Running a script end to end: the `SpecController` port you supply, the scope registry, `ScriptTools`, **the import a script needs**, choosing between the two barrels, and storing a script for re-use |
+| [scripting.md](scripting.md) | Running a script end to end: the `SpecController` port you supply, the scope registry, `ScriptTools`, **the import a script needs**, choosing between this package and `tom_spec_engine_scripting`, and storing a script for re-use |
 | [searching.md](searching.md) | The free tier-1 index: building it from node projections, text and structural queries, refreshing it, and when a question needs the memory plane instead |
 | [memory.md](memory.md) | The two-tier RAG plane: `SpecRecall` and its fusion, the graph tier, **the vector-runtime precondition**, and how to tell a degraded result from a full one |
-| [tools.md](tools.md) | The four tool families an agent calls, why results are values rather than exceptions, and which barrel exposes each |
+| [tools.md](tools.md) | The four tool families an agent calls, why results are values rather than exceptions, and which package exposes each |
 
 ## API reference
 
@@ -32,8 +32,9 @@ here cite it rather than restating it
 
 ## Where to start
 
-- **Embedding the engine?** [scripting.md](scripting.md) — and settle the barrel
-  question first: `scripting.dart` for Flutter, `tom_spec_engine.dart` elsewhere.
+- **Embedding the engine?** [scripting.md](scripting.md) — and settle the
+  package question first: `tom_spec_engine_scripting` for a host of the
+  scripting plane alone, `tom_spec_engine` for a host of the agent.
 - **A script fails with `Undefined variable: spec`?**
   [scripting.md § The import a script needs](scripting.md#the-import-a-script-needs).
   The scope grants the authority; the import brings the names into lexical scope.

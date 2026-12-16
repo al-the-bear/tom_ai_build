@@ -285,8 +285,9 @@ result unexplainable.
 - **Never substitute a presence check for the probe.** The file being there is
   not the same as it registering, and that difference is exactly where the bug
   lives.
-- **Keep the memory plane out of Flutter.** Link `scripting.dart` there; the
-  store's FFI has no place in that compile.
+- **Keep the memory plane out of a scripting host.** Depend on
+  `tom_spec_engine_scripting` there; the store's FFI and its packages have no
+  place in that resolution.
 
 ---
 

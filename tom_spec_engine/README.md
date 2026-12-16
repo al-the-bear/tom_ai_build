@@ -81,21 +81,28 @@ dependencies:
     path: ../tom_spec_engine
 ```
 
-Then pick the door you need. There are two, and the choice is load-bearing:
+The scripting plane — the scope registry, the `spec` and `files` scopes and
+the memory-free tools (`DocTools`, `FileTools`, `ScriptTools`) — is the package
+[`tom_spec_engine_scripting`](../tom_spec_engine_scripting), which depends only
+on `tom_d4rt` and `tom_som_dart_runtime`. This package depends on it, adds the
+memory plane and the agent substrate, and re-exports it. The choice of package
+is load-bearing:
 
 ```dart
-// Flutter hosts (the editor): scripting only — no sqlite3 FFI in the compile.
-import 'package:tom_spec_engine/scripting.dart';
+// A host of the scripting plane alone (the document editor): depend on
+// tom_spec_engine_scripting — it resolves no Tom Brain package and nothing
+// that reaches tom_core_agentic.
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 
-// Headless hosts (CLI, tests): the full surface, memory plane included.
+// Hosts of the agent (the TomSpecs editor, CLI, tests): the full surface,
+// memory plane included.
 import 'package:tom_spec_engine/tom_spec_engine.dart';
 ```
 
-`scripting.dart` re-exports the scope registry, the `spec` and `files` scopes,
-and the memory-free tools (`DocTools`, `FileTools`, `ScriptTools`). Everything
-reachable from it depends only on `tom_d4rt` and `tom_som_dart_runtime`, both
-already on the editor's resolved graph. The full barrel adds the memory plane,
-which pulls `tom_brain_memory` — sqlite3 FFI and `vec0`, a server-only surface.
+A dependency on this package resolves the memory plane's packages —
+`tom_brain_memory` (sqlite3 FFI and `vec0`) and through it `tom_core_agentic` —
+whatever its host imports. `package:tom_spec_engine/scripting.dart` still
+re-exports the scripting plane for the hosts that depend on both.
 
 ## Features
 
@@ -205,18 +212,17 @@ empty vector result degrades to tier 1 instead of failing.
 
 ```
 tom_spec_engine
-├── lib/scripting.dart          the Flutter-safe door — no memory plane
+├── lib/scripting.dart          re-exports tom_spec_engine_scripting
 ├── lib/tom_spec_engine.dart    the full door — memory plane included
 └── lib/src/
-    ├── scope/     ScriptScope · ScopeRegistry · SpecController · SpecApi
-    │              SpecFileFacade · SpecSearchApi · MemoryApi
+    ├── scope/     MemoryApi · the memory scope · the SOM bridged library
     ├── index/     StructuralLexicalIndex — BM25/FTS + facets, incremental
-    ├── tools/     ScriptTools · DocTools · FileTools · MemoryTools
+    ├── tools/     MemoryTools
     ├── memory/    SpecMemory · SpecRagGraph · SpecRecall · embedder + indexer
     ├── agent/     AgentSubstrate (direct | brain | conversational) · AgentContext
     └── bridges/   generated D4rt bridges over the two SOM packages
 
-   editor ──links in-process──▶ scripting.dart ──▶ SpecController (port)
+   editor ──links in-process──▶ the scripting plane ──▶ SpecController (port)
                                      │                      ▲
                                      ▼                      │ implemented by the editor
                               tom_d4rt sandbox
@@ -224,12 +230,12 @@ tom_spec_engine
 
 | Type | Responsibility |
 | --- | --- |
-| `ScriptScope` / `ScopeRegistry` | A named, immutable bundle of bridged libraries, globals and permission grants; the registry is the only place a run's authority is assembled. |
+| `ScriptScope` / `ScopeRegistry` (scripting package) | A named, immutable bundle of bridged libraries, globals and permission grants; the registry is the only place a run's authority is assembled. |
 | `SpecController` | The abstract port onto the live document. The engine never owns the document — the host does, which is what makes a script edit and a UI edit share one undo stack. |
 | `SpecApi` / `SpecModelApi` / `SpecSearchApi` | The script-facing document surface: values, model reflection, and search. |
 | `SpecFileFacade` | Read-anywhere / write-whitelist file access, audited. The `files` scope bridges this and nothing lower. |
 | `StructuralLexicalIndex` | Zero-LLM structural and lexical retrieval, refreshed incrementally per edit. |
-| `DocTools` / `FileTools` / `ScriptTools` / `MemoryTools` | The engine logic behind the MCP tools; each returns a typed result with a compact `toJson`. |
+| `DocTools` / `FileTools` / `ScriptTools` (scripting package) / `MemoryTools` | The engine logic behind the MCP tools; each returns a typed result with a compact `toJson`. |
 | `SpecMemory` / `SpecRagGraph` / `SpecRecall` | Section-level RAG nodes in Tom Brain named memory, and the fused two-tier recall over them. |
 | `AgentSubstrate` (+ three implementations) | The pluggable model port — direct, Tom Brain, or multi-turn conversational over either. |
 | `AgentContext` / `AgentContextRegistry` | The per-application `{guidelines, toolset, scope profile}` triple, with *toolset ⊆ scopes* enforced at construction, swapped as one unit. |
@@ -313,14 +319,14 @@ than as a red suite.
           │                        │
           └──────────┬─────────────┘
                      ▼
-              tom_spec_engine   ◀── tom_d4rt · tom_d4rt_dcli   (the sandbox)
+     tom_spec_engine_scripting  ◀── tom_d4rt   (the sandbox, the scripting plane)
+                     │          ◀── linked by tom_specs_document_editor
+                     ▼
+              tom_spec_engine   ◀── tom_d4rt_dcli
                      │          ◀── tom_brain_{shared,memory,substrate}
-                     │
-        ┌────────────┴─────────────┐
-        ▼                          ▼
-  scripting.dart              tom_spec_engine.dart
-  linked in-process by        headless hosts: CLI, tests,
-  tom_ai/modules_forge/tom_specs_editor  the full memory + agent plane
+                     ▼
+        tom_spec_engine.dart: linked in-process by tom_specs_editor,
+        and by headless hosts (CLI, tests) — the full memory + agent plane
 ```
 
 ## Further documentation
@@ -350,6 +356,7 @@ than as a red suite.
 
 | Package | What it is |
 |---------|-----------|
+| [tom_spec_engine_scripting](../tom_spec_engine_scripting) | The scripting plane this package re-exports: the scopes, the registry, search and the `doc_*` / `file_*` / `script_*` tools |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The generic SOM runtime — document memory model, reflection, validator |
 | [tom_som_dart_v0](../tom_som_dart_v0) | The generated typed Dart facade over it |
 | [tom_specs_clitool](../tom_specs_clitool) | The generator that produces both, plus the model validator and citation gates |
@@ -360,6 +367,7 @@ than as a red suite.
 
 Version **0.0.1**, `publish_to: none` — consumed by path within this workspace.
 
-**221 tests passing**, plus 16 vector-store tests that skip — with the reason
-stated — on a host where `vec0` cannot register (see "Vector runtime
-precondition" above). Run them with `dart test` or `testkit :test`.
+**189 tests passing** on a host where `vec0` registers; on one where it
+cannot, the vector-store tests skip with the reason stated (see "Vector runtime
+precondition" above). The scripting plane's own tests are
+`tom_spec_engine_scripting`'s. Run them with `dart test` or `testkit :test`.

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 import 'package:tom_d4rt/tom_d4rt.dart';
-import 'package:tom_spec_engine/tom_spec_engine.dart';
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart';
 
 /// `llm_and_d4rt_tools.md` §7: the `files` base scope and its
 /// audited [SpecFileFacade].

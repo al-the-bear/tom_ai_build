@@ -2,6 +2,12 @@
 
 ## 0.0.1 (unreleased)
 
+- The scripting plane moves into the package `tom_spec_engine_scripting`
+  (the scope model and registry, the `spec` and `files` scopes, the
+  `script_*` / `doc_*` / `file_*` tools). This package depends on it and
+  re-exports it from `tom_spec_engine.dart` and `scripting.dart`, so existing
+  imports keep compiling; a host that needs only the scripting plane depends
+  on `tom_spec_engine_scripting` and resolves no Tom Brain package.
 - Tom Brain memory façade (`d4rt_and_llm_tools_plan.md` step 2): `lib/src/memory/`
   wraps the embeddable, profile-isolated, in-process Tom Brain memory plane
   (`SqliteTomBrainMemory` + bundled sqlite-vec vec0). `MemoryScope`

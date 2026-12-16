@@ -3,8 +3,9 @@
 #
 # This is the committed record of the release-1 scope: the Dart chain plus the
 # eight non-Dart runtime/v0 pairs and the conformance assets. The editor,
-# tom_spec_engine and tom_specs_reviewer are out of scope — excluding the
-# engine is what removes the tom_assistant / tom_brain / tom_d4rt links — and
+# tom_spec_engine with tom_spec_engine_scripting, and tom_specs_reviewer are
+# out of scope — excluding the engine is what removes the tom_assistant /
+# tom_brain / tom_d4rt links — and
 # the `forbid` list is that exclusion made mechanical: red wherever reached,
 # allowlisted or not.
 
@@ -81,7 +82,7 @@ allow:
 
 # Never reachable, allowlisted or not. Exact names, or `prefix*`.
 forbid:
-  - tom_spec_engine
+  - tom_spec_engine*
   - tom_specs_editor
   - tom_specs_reviewer
   - tom_brain_*
@@ -129,8 +130,16 @@ unpublished_drift:
     round, and the gate-3 checklists (3.1.0) check that none is left;
     tom_specs_model_rules.md §6.2 and the meta schema document state that all
     nine runtimes act on deprecated form fields; tom_specs_tooling.md §4.5
-    states :spec-root-migrate's second step (tom_specs_clitool 0.37.0).
+    states :spec-root-migrate's second step (tom_specs_clitool 0.37.0);
+    llm_and_d4rt_tools.md, the editor specification, the documentation
+    standard, tom_specs_tooling.md and index.md name the scripting plane's own
+    package, tom_spec_engine_scripting.
     Published with the model's next release.
+  tom_specs_clitool: >-
+    Since 0.37.0: the citation gates' scan sets and the scan-set coverage list
+    take in the new package tom_spec_engine_scripting (its README, doc/, lib/
+    and test/); the format, API-signature, dartdoc and doc-coverage sets name
+    it. Published with the clitool's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
