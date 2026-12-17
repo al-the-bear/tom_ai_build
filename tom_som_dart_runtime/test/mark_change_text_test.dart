@@ -1,4 +1,5 @@
-// markChangeText against a value that is white space alone (SOM §11.9.3).
+// markChangeText against a value that is white space alone (SOM §11.9.3),
+// and before leading punctuation.
 //
 // A line holding nothing but a mark is a whole line: rejecting an insertion
 // there (or accepting a deletion) removes the line, spaces and all, so the
@@ -35,6 +36,67 @@ void main() {
       expect(r.exact, isTrue);
       expect(applyInlineMarksText(r.text, accept: true), 'a b ');
       expect(applyInlineMarksText(r.text, accept: false), 'a ');
+    });
+  });
+
+  // An old text that starts with punctuation, words inserted in front of it:
+  // marking whole words cannot round-trip (` only.` against `.`), so the
+  // punctuation is split off and only the inserted words are marked. A line
+  // break in neither text is never written: the value may be a stretch inside
+  // a line (track changes mark the text after another author's mark).
+  group('markChangeText before leading punctuation', () {
+    final cases = <(String, String, String)>[
+      ('. Next', ' only. Next', ' {++ only ++}. Next'),
+      ('.\nA line.', ' only.\nA line.', ' {++ only ++}.\nA line.'),
+      // Whole words round-trip here, so they stay the mark.
+      ('x. Next', 'x only. Next', '{~~ x. ~> x only. ~~} Next'),
+    ];
+    for (final (oldValue, newValue, marked) in cases) {
+      test('${_show(oldValue)} -> ${_show(newValue)}', () {
+        final r = markChangeText(oldValue, newValue);
+        expect(r.text, marked);
+        expect(r.exact, isTrue);
+        expect(applyInlineMarksText(r.text, accept: true), newValue);
+        expect(applyInlineMarksText(r.text, accept: false), oldValue);
+      });
+    }
+
+    // Closing punctuation as the tidy rules know it (`.,;:!?)]`): a space
+    // before it goes when the mark in front is rejected.
+    test('every punctuation-led change round-trips and adds no line', () {
+      const leads = ['.', ',', ';', ':', '!', '?', ')', ']', '."', '.)'];
+      const inserted = [' only', ' and more', 'x', ' (see)', ' — so'];
+      const tails = ['', ' Next', ' Next.', '\nA line.', ' a b c.'];
+      var count = 0;
+      for (final lead in leads) {
+        for (final ins in inserted) {
+          for (final tail in tails) {
+            final oldValue = '$lead$tail';
+            for (final newValue in ['$ins$lead$tail', '$lead$ins$tail']) {
+              final r = markChangeText(oldValue, newValue);
+              final what = '${_show(oldValue)} -> ${_show(newValue)}';
+              expect(r.exact, isTrue, reason: what);
+              expect(
+                applyInlineMarksText(r.text, accept: true),
+                newValue,
+                reason: what,
+              );
+              expect(
+                applyInlineMarksText(r.text, accept: false),
+                oldValue,
+                reason: what,
+              );
+              expect(
+                '\n'.allMatches(r.text).length,
+                '\n'.allMatches(newValue).length,
+                reason: '$what wrote ${_show(r.text)}',
+              );
+              count++;
+            }
+          }
+        }
+      }
+      expect(count, 500);
     });
   });
 }

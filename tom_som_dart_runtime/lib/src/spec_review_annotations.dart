@@ -4542,6 +4542,8 @@ class SpecMarkedChange {
 
 /// One token of a value: a run of whitespace, a word (a run of non-whitespace
 /// with inline code spans kept whole) or a fenced code block (its lines).
+/// With punctuation split, each punctuation mark at a word's start or end is
+/// a token of its own.
 class _Tok {
   final String text;
   final bool space;
@@ -4550,7 +4552,11 @@ class _Tok {
 
 bool _isWs(String c) => c == ' ' || c == '\t' || c == '\n';
 
-List<_Tok> _tokens(String value) {
+/// The punctuation a word's ends are split at when [_tokens] splits
+/// punctuation (never a mark delimiter, an emphasis marker or a backtick).
+bool _isEdgePunct(String c) => '.,;:!?()[]"\'«»…'.contains(c);
+
+List<_Tok> _tokens(String value, {bool splitPunct = false}) {
   final out = <_Tok>[];
   void add(String t, bool space) {
     if (t.isEmpty) return;
@@ -4602,7 +4608,26 @@ List<_Tok> _tokens(String value) {
         }
         i++;
       }
-      add(s.substring(st, i), false);
+      final w = s.substring(st, i);
+      if (!splitPunct || w.contains('`')) {
+        add(w, false);
+        continue;
+      }
+      var a = 0, b = w.length;
+      while (a < b && _isEdgePunct(w[a])) {
+        a++;
+      }
+      while (b > a && _isEdgePunct(w[b - 1])) {
+        b--;
+      }
+      // Each punctuation mark is a token, so `).` still keeps its `.`.
+      for (var q = 0; q < a; q++) {
+        add(w[q], false);
+      }
+      add(w.substring(a, b), false);
+      for (var q = b; q < w.length; q++) {
+        add(w[q], false);
+      }
     }
   }
 
@@ -4748,8 +4773,30 @@ String? _emitRegion(
 
 /// Marks the token-level differences of [o] → [n], where the text before
 /// them is [ob] (old) / [nb] (new) and after them [oa] / [na]. Null when the
-/// marks do not round-trip.
+/// marks do not round-trip. [splitPunct] splits a word's punctuation off
+/// (see [_tokens]).
 String? _markTokens(
+  String o,
+  String n,
+  String ob,
+  String nb,
+  String oa,
+  String na, {
+  bool splitPunct = false,
+}) {
+  final a = _tokens(o, splitPunct: splitPunct);
+  final b = _tokens(n, splitPunct: splitPunct);
+  final forward = _markOps(_diff(a, b), o, n, ob, nb, oa, na);
+  if (forward != null || !splitPunct) return forward;
+  // Split punctuation repeats: `)` against ` (see))` keeps the first `)` and
+  // cuts the insertion around it, where keeping the last marks it whole.
+  final fromEnd = _diff(a.reversed.toList(), b.reversed.toList()).reversed;
+  return _markOps(fromEnd.toList(), o, n, ob, nb, oa, na);
+}
+
+/// [_markTokens] for one alignment [ops] of [o] → [n].
+String? _markOps(
+  List<(int, _Tok)> ops,
   String o,
   String n,
   String ob,
@@ -4757,7 +4804,6 @@ String? _markTokens(
   String oa,
   String na,
 ) {
-  final ops = _diff(_tokens(o), _tokens(n));
   var runs = <(int, int)>[];
   var k = 0;
   while (k < ops.length) {
@@ -4848,8 +4894,11 @@ String _lineMark(String line, String d) {
 /// [newValue] with its differences from [oldValue] marked, so that accepting
 /// every mark gives exactly [newValue] and rejecting every mark exactly
 /// [oldValue] (SOM §11.9.3). The diff runs by line, then by word inside a
-/// changed run of lines; words are never split, changes separated by at most
-/// two unchanged words are one mark, and nothing inside code is marked.
+/// changed run of lines; changes separated by at most two unchanged words are
+/// one mark, and nothing inside code is marked. Words are kept whole; only
+/// when no mark of whole words round-trips is a word's punctuation split off
+/// (`. Next` → ` only. Next` marks ` {++ only ++}. Next`), before a changed
+/// line is marked whole.
 SpecMarkedChange markChangeText(String oldValue, String newValue) {
   if (oldValue == newValue) {
     return SpecMarkedChange(newValue, exact: true);
@@ -4897,14 +4946,17 @@ SpecMarkedChange markChangeText(String oldValue, String newValue) {
     if (!inCode) {
       final candidates = <List<String>>[];
       if (del.isNotEmpty && ins.isNotEmpty) {
-        final t = _markTokens(
+        String? tokens({required bool splitPunct}) => _markTokens(
           join(del),
           join(ins),
           ob.isEmpty ? '' : '${join(ob)}\n',
           nb.isEmpty ? '' : '${join(nb)}\n',
           oa.isEmpty ? '' : '\n${join(oa)}',
           na.isEmpty ? '' : '\n${join(na)}',
+          splitPunct: splitPunct,
         );
+        // Whole words first, so every change they mark keeps its marks.
+        final t = tokens(splitPunct: false) ?? tokens(splitPunct: true);
         if (t != null) candidates.add(t.split('\n'));
       }
       final dm = [for (final l in del) _lineMark(l, '--')];

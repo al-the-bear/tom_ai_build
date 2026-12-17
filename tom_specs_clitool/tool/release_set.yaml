@@ -146,10 +146,10 @@ unpublished_drift:
     Published with the clitool's next release.
 
   tom_som_dart_runtime: >-
-    Since 1.33.0: test only — the embedded case runner writes a schema file's
-    path below the corpus with `/` on every platform, so the corpus case
-    passes on Windows; VI-2 takes the fastest of three timed runs. Published
-    with the runtime's next release.
+    Since 1.34.0: markChangeText splits a word's punctuation off when whole
+    words do not round-trip, so words inserted before leading punctuation are
+    marked alone instead of as whole lines (with mark_change_text_test.dart).
+    Published with the runtime's next release.
 
   tom_code_specs: >-
     Since 0.20.0: documentation only — the README and doc/ formatted with

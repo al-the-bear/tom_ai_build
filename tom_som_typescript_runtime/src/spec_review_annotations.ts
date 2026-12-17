@@ -4514,6 +4514,8 @@ export class SpecMarkedChange {
 /**
  * One token of a value: a run of whitespace, a word (a run of non-whitespace
  * with inline code spans kept whole) or a fenced code block (its lines).
+ * With punctuation split, each punctuation mark at a word's start or end is
+ * a token of its own.
  */
 interface _Tok {
   readonly text: string;
@@ -4527,7 +4529,15 @@ function _isWs(c: string): boolean {
   return c === ' ' || c === '\t' || c === '\n';
 }
 
-function _tokens(value: string): _Tok[] {
+/**
+ * The punctuation a word's ends are split at when `_tokens` splits
+ * punctuation (never a mark delimiter, an emphasis marker or a backtick).
+ */
+function _isEdgePunct(c: string): boolean {
+  return '.,;:!?()[]"\'«»…'.includes(c);
+}
+
+function _tokens(value: string, splitPunct = false): _Tok[] {
   const out: _Tok[] = [];
   const add = (t: string, space: boolean): void => {
     if (t.length === 0) return;
@@ -4572,7 +4582,19 @@ function _tokens(value: string): _Tok[] {
         }
         i++;
       }
-      add(s.substring(st, i), false);
+      const w = s.substring(st, i);
+      if (!splitPunct || w.includes('`')) {
+        add(w, false);
+        continue;
+      }
+      let a = 0;
+      let b = w.length;
+      while (a < b && _isEdgePunct(w[a])) a++;
+      while (b > a && _isEdgePunct(w[b - 1])) b--;
+      // Each punctuation mark is a token, so `).` still keeps its `.`.
+      for (let q = 0; q < a; q++) add(w[q], false);
+      add(w.substring(a, b), false);
+      for (let q = b; q < w.length; q++) add(w[q], false);
     }
   };
   const lines = value.split('\n');
@@ -4715,7 +4737,8 @@ function _emitRegion(
 /**
  * Marks the token-level differences of `o` → `n`, where the text before them
  * is `ob` (old) / `nb` (new) and after them `oa` / `na`. Null when the marks
- * do not round-trip.
+ * do not round-trip. `splitPunct` splits a word's punctuation off (see
+ * `_tokens`).
  */
 function _markTokens(
   o: string,
@@ -4724,8 +4747,28 @@ function _markTokens(
   nb: string,
   oa: string,
   na: string,
+  splitPunct = false,
 ): string | null {
-  const ops = _diff(_tokens(o), _tokens(n));
+  const a = _tokens(o, splitPunct);
+  const b = _tokens(n, splitPunct);
+  const forward = _markOps(_diff(a, b), o, n, ob, nb, oa, na);
+  if (forward !== null || !splitPunct) return forward;
+  // Split punctuation repeats: `)` against ` (see))` keeps the first `)` and
+  // cuts the insertion around it, where keeping the last marks it whole.
+  const fromEnd = _diff([...a].reverse(), [...b].reverse()).reverse();
+  return _markOps(fromEnd, o, n, ob, nb, oa, na);
+}
+
+/** `_markTokens` for one alignment `ops` of `o` → `n`. */
+function _markOps(
+  ops: _Op[],
+  o: string,
+  n: string,
+  ob: string,
+  nb: string,
+  oa: string,
+  na: string,
+): string | null {
   const runs: Array<[number, number]> = [];
   let k = 0;
   while (k < ops.length) {
@@ -4814,8 +4857,11 @@ function _lineMark(line: string, d: string): string {
  * `newValue` with its differences from `oldValue` marked, so that accepting
  * every mark gives exactly `newValue` and rejecting every mark exactly
  * `oldValue` (SOM §11.9.3). The diff runs by line, then by word inside a
- * changed run of lines; words are never split, changes separated by at most
- * two unchanged words are one mark, and nothing inside code is marked.
+ * changed run of lines; changes separated by at most two unchanged words are
+ * one mark, and nothing inside code is marked. Words are kept whole; only
+ * when no mark of whole words round-trips is a word's punctuation split off
+ * (`. Next` → ` only. Next` marks ` {++ only ++}. Next`), before a changed
+ * line is marked whole.
  */
 export function markChangeText(oldValue: string, newValue: string): SpecMarkedChange {
   if (oldValue === newValue) return new SpecMarkedChange(newValue, { exact: true });
@@ -4866,14 +4912,18 @@ export function markChangeText(oldValue: string, newValue: string): SpecMarkedCh
     if (!inCode) {
       const candidates: string[][] = [];
       if (del.length > 0 && ins.length > 0) {
-        const t = _markTokens(
-          join(del),
-          join(ins),
-          ob.length === 0 ? '' : `${join(ob)}\n`,
-          nb.length === 0 ? '' : `${join(nb)}\n`,
-          oa.length === 0 ? '' : `\n${join(oa)}`,
-          na.length === 0 ? '' : `\n${join(na)}`,
-        );
+        const tokens = (splitPunct: boolean): string | null =>
+          _markTokens(
+            join(del),
+            join(ins),
+            ob.length === 0 ? '' : `${join(ob)}\n`,
+            nb.length === 0 ? '' : `${join(nb)}\n`,
+            oa.length === 0 ? '' : `\n${join(oa)}`,
+            na.length === 0 ? '' : `\n${join(na)}`,
+            splitPunct,
+          );
+        // Whole words first, so every change they mark keeps its marks.
+        const t = tokens(false) ?? tokens(true);
         if (t !== null) candidates.push(t.split('\n'));
       }
       const dm = del.map((l) => _lineMark(l, '--'));
