@@ -108,7 +108,7 @@ void main() {
 
   test('VI-2: hasValuesUnder is not a scan of every stored key', () {
     // 20,000 stored values and 20,000 queries. A per-query scan costs
-    // 4 * 10^8 key comparisons — tens of seconds; the index answers in
+    // 4 * 10^8 key comparisons — seconds at the least; the index answers in
     // milliseconds. The bound is generous, so only the complexity class can
     // fail it.
     const n = 20000;
@@ -116,14 +116,22 @@ void main() {
     for (var i = 0; i < n; i++) {
       d.setContent('ROOT/S${i ~/ 100}/F$i', 'v$i');
     }
-    final watch = Stopwatch()..start();
-    var hits = 0;
-    for (var i = 0; i < n; i++) {
-      if (d.hasValuesUnder('ROOT/S${i ~/ 100}/F$i')) hits++;
-      if (d.hasValuesUnder('ROOT/S${i ~/ 100}/G$i')) hits--;
+    // The fastest of three runs: a wall-clock bound measured once fails on a
+    // loaded host (a Windows run once took 2.09 s for what takes 8 ms
+    // elsewhere), and a scan is slow in every run, so the minimum still
+    // tells the complexity classes apart.
+    var fastest = const Duration(days: 1);
+    for (var run = 0; run < 3; run++) {
+      final watch = Stopwatch()..start();
+      var hits = 0;
+      for (var i = 0; i < n; i++) {
+        if (d.hasValuesUnder('ROOT/S${i ~/ 100}/F$i')) hits++;
+        if (d.hasValuesUnder('ROOT/S${i ~/ 100}/G$i')) hits--;
+      }
+      watch.stop();
+      expect(hits, n);
+      if (watch.elapsed < fastest) fastest = watch.elapsed;
     }
-    watch.stop();
-    expect(hits, n);
-    expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+    expect(fastest, lessThan(const Duration(seconds: 2)));
   });
 }

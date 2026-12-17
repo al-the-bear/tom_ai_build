@@ -140,7 +140,8 @@ unpublished_drift:
   tom_som_dart_runtime: >-
     Since 1.33.0: test only — the embedded case runner writes a schema file's
     path below the corpus with `/` on every platform, so the corpus case
-    passes on Windows. Published with the runtime's next release.
+    passes on Windows; VI-2 takes the fastest of three timed runs. Published
+    with the runtime's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}
