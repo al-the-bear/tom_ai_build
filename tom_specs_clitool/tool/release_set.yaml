@@ -121,24 +121,14 @@ workspace_prefixes:
 # no longer drifts the package that holds it.
 unpublished_drift:
   tom_specs_model: >-
-    Since 1.24.0: documentation only — tom_specs_model_rules.md §9.7 states
-    the document set's rules for content only the Blueprint holds and the
-    whitespace- and notation-only differences (tom_som_dart_runtime 1.31.0),
-    and a Blueprint text that says more (tom_som_dart_runtime 1.32.0);
-    som_toolchains.md states the conformance driver's formatting checks;
-    SOM §11.9 states comment threads and that annotations last one review
-    round, and the gate-3 checklists (3.1.0) check that none is left;
-    tom_specs_model_rules.md §6.2 and the meta schema document state that all
-    nine runtimes act on deprecated form fields; tom_specs_tooling.md §4.5
-    states :spec-root-migrate's second step (tom_specs_clitool 0.37.0);
-    llm_and_d4rt_tools.md, the editor specification, the documentation
-    standard, tom_specs_tooling.md and index.md name the scripting plane's own
-    package, tom_spec_engine_scripting; tom_specs_tooling.md's tool per phase
-    names testkit's expected-to-fail convention for Phase 5;
-    tom_specs_release_cycles.md and tom_specs_project_flow.md state the test
-    mapping quality/tests_map.yaml, and the G5.1 checklist (3.1.0) checks it;
-    SOM §11.9.3 states what a write in a release in work leaves alone.
-    Published with the model's next release.
+    1.24.1 is not published yet: the dependency-change schema 1.3
+    (`spec.neededBy.release`, the later release that needs an entry), with
+    the documentation changes made since 1.24.0 — tom_specs_model_rules.md
+    §9.7 on the document set, SOM §11.9 comment threads and §11.9.3 what a
+    write in a release in work leaves alone, deprecated form fields, the
+    scripting plane's own package, testkit's expected-to-fail convention, and
+    Phase 5's test mapping with the G5.1 checklist 3.1.0. Published with the
+    model's next release.
 
   tom_specs_clitool: >-
     Since 0.38.0: :spec-release-create copies the base's test mapping
