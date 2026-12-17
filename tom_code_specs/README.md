@@ -313,7 +313,7 @@ class CustomerRepository {}
 
 ## Architecture
 
-```
+```text
 tom_code_specs                       (depends only on tom_specs_core)
 └── lib/src/annotations/
     ├── code_spec.dart               @CodeSpec — identity + forward trace
@@ -381,7 +381,7 @@ annotation, so it lives in [`tom_specs_model`](../tom_specs_model) /
 
 ## Ecosystem
 
-```
+```text
               tom_specs_core            @CodeSpecKind + CodeSpecPart
                      │
                      ▼

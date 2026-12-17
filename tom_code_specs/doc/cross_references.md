@@ -63,7 +63,7 @@ void main() {
 
 Output:
 
-```
+```text
 login
 customer.save
 true
@@ -116,7 +116,7 @@ void main() {
 
 Output:
 
-```
+```text
 CsOperationRef: customer.save
 CsMessageKey: customer.form.title
 CsErrorCode: CUSTOMER_NOT_FOUND
@@ -162,7 +162,7 @@ void main() {
 
 Output:
 
-```
+```text
 searchBox -> searchBox
 email in customerForm -> customerForm.email
 true
@@ -233,7 +233,7 @@ void main() {
 
 Output:
 
-```
+```text
 IMO-014: Order entity fields and constraints
 RSP-042: total must be non-negative
 0.0

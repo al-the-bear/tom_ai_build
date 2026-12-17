@@ -101,7 +101,7 @@ Of the forty-five markers, **sixteen carry a single optional `note`** and
 
 ## Class Hierarchy
 
-```
+```text
 Object
 ├── Client / UI markers
 │   ├── CsElement
@@ -173,6 +173,7 @@ reader match the wrong one by subtype.
 CE-EL — a UI element by semantic type (the generic element part, `codespecs_mapping.md` §5.18).
 
 ##### Constructors
+
 ```dart
 const CsElement({required this.kind, this.note});
 ```
@@ -189,6 +190,7 @@ const CsElement({required this.kind, this.note});
 CE-EL — the concrete `tom_flutter_ui` widget realising a [CsElement]'s semantic type (`codespecs_mapping.md` §5.7.1, §5.18).
 
 ##### Constructors
+
 ```dart
 const CsWidget({this.note});
 ```
@@ -204,6 +206,7 @@ const CsWidget({this.note});
 CE-FM — a form: the grouping of elements into forms and subforms.
 
 ##### Constructors
+
 ```dart
 const CsForm({this.note});
 ```
@@ -219,6 +222,7 @@ const CsForm({this.note});
 CE-LO — a screen layout (structural arrangement of elements, `codespecs_mapping.md` §5.2, §5.12).
 
 ##### Constructors
+
 ```dart
 const CsLayout(this.nodeId, {this.note});
 ```
@@ -235,6 +239,7 @@ const CsLayout(this.nodeId, {this.note});
 CE-TX — a text element (labels, copy, messages).
 
 ##### Constructors
+
 ```dart
 const CsText({
   required this.baseCopy,
@@ -258,6 +263,7 @@ const CsText({
 CE-VA — a client-side validation rule.
 
 ##### Constructors
+
 ```dart
 const CsValidation({this.rules = '', this.note});
 ```
@@ -274,6 +280,7 @@ const CsValidation({this.rules = '', this.note});
 CE-VA — a **single-field** validation rule (`codespecs_mapping.md` §5.19).
 
 ##### Constructors
+
 ```dart
 const CsFieldRule({required this.errorKey, this.note});
 ```
@@ -290,6 +297,7 @@ const CsFieldRule({required this.errorKey, this.note});
 CE-VA — a **cross-field** validation rule (`codespecs_mapping.md` §5.19).
 
 ##### Constructors
+
 ```dart
 const CsFormRule({required this.errorKey, this.note});
 ```
@@ -306,6 +314,7 @@ const CsFormRule({required this.errorKey, this.note});
 CE-AC — a user action (a command the user can invoke).
 
 ##### Constructors
+
 ```dart
 const CsAction({this.note});
 ```
@@ -321,6 +330,7 @@ const CsAction({this.note});
 CE-AC — a trigger: the event that fires a [CsAction] (`codespecs_mapping.md` §5.10, §5.20).
 
 ##### Constructors
+
 ```dart
 const CsTrigger({
   required this.kind,
@@ -360,6 +370,7 @@ const CsTrigger({
 CE-SC — a server call made from the client.
 
 ##### Constructors
+
 ```dart
 const CsServerCall(this.operation, {this.note});
 ```
@@ -376,6 +387,7 @@ const CsServerCall(this.operation, {this.note});
 CE-ST — a view model: client-side presentation state.
 
 ##### Constructors
+
 ```dart
 const CsViewModel({this.scope = CsLifecycleScope.screen, this.note});
 ```
@@ -392,6 +404,7 @@ const CsViewModel({this.scope = CsLifecycleScope.screen, this.note});
 CE-NV — a route: one navigable screen, identified by a stable route id (`codespecs_mapping.md` §5.11).
 
 ##### Constructors
+
 ```dart
 const CsRoute({this.note});
 ```
@@ -407,6 +420,7 @@ const CsRoute({this.note});
 CE-NV — the screen-flow model: how screens are reached from one another (`codespecs_mapping.md` §5.11).
 
 ##### Constructors
+
 ```dart
 const CsScreenFlow({this.note});
 ```
@@ -424,6 +438,7 @@ const CsScreenFlow({this.note});
 CE-API — a server endpoint: an operation name plus its request/response and error contract (`codespecs_mapping.md` §5.6.1).
 
 ##### Constructors
+
 ```dart
 const CsEndpoint(this.operation, {this.note});
 ```
@@ -440,6 +455,7 @@ const CsEndpoint(this.operation, {this.note});
 CE-API — a protocol binding of one of the application's own operations: a standard HTTP shape third-party callers reach the operation through (`codespecs_mapping.md` §5.30, `codespecs_derivation_contract.md` §3.4.5). Marks a top-level const `TomOperationBinding` in the server project; the binding's attributes are that const's constructor arguments.
 
 ##### Constructors
+
 ```dart
 const CsOperationBinding(this.operation, {this.note});
 ```
@@ -456,6 +472,7 @@ const CsOperationBinding(this.operation, {this.note});
 CE-SU — a service unit (a cohesive server-side service).
 
 ##### Constructors
+
 ```dart
 const CsServiceUnit({
   required this.rootAggregate,
@@ -477,6 +494,7 @@ const CsServiceUnit({
 CE-SU — the class implementing one hook of a framework protocol feature (`codespecs_mapping.md` §5.30, `codespecs_derivation_contract.md` §3.4.6). The class implementing the framework contract is the CodeSpec; its body is a form-3b body calling named operations and repositories.
 
 ##### Constructors
+
 ```dart
 const CsFeatureHook(this.feature, this.hook, {this.note});
 ```
@@ -494,6 +512,7 @@ const CsFeatureHook(this.feature, this.hook, {this.note});
 CE-DB — a persistent table (a stored entity type, `codespecs_mapping.md` §5.13).
 
 ##### Constructors
+
 ```dart
 const CsTable(
   this.table, {
@@ -523,6 +542,7 @@ CE-DB — a **file-reference** column facet (`codespecs_mapping.md` §5.13).
 **Not a marker** — a facet value class passed as a marker argument.
 
 ##### Constructors
+
 ```dart
 const CsFileReference({
   required this.keyPrefix,
@@ -550,6 +570,7 @@ const CsFileReference({
 CE-DB — a table column: a stored field of a [CsTable] (`codespecs_mapping.md` §5.13).
 
 ##### Constructors
+
 ```dart
 const CsColumn({
   this.column,
@@ -581,6 +602,7 @@ const CsColumn({
 CE-DB — a key of a [CsTable]: its primary key, an alternate key or a foreign key, repeatable on the `@CsTable` class, one per `KEATT` entry (`codespecs_mapping.md` §5.13).
 
 ##### Constructors
+
 ```dart
 const CsTableKey(
   this.name, {
@@ -620,6 +642,7 @@ const CsTableKey(
 CE-DB — an index of a [CsTable], repeatable on the `@CsTable` class, one per `ENIDX` entry (`codespecs_mapping.md` §5.13).
 
 ##### Constructors
+
 ```dart
 const CsTableIndex(
   this.name, {
@@ -651,6 +674,7 @@ const CsTableIndex(
 CE-DB — a repository: the data-access surface over one or more [CsTable]s.
 
 ##### Constructors
+
 ```dart
 const CsRepository({this.note});
 ```
@@ -668,6 +692,7 @@ CE-AZ — the **graded** requirement facet: a three-slot requirement tree (`code
 **Not a marker** — a facet value class passed as a marker argument.
 
 ##### Constructors
+
 ```dart
 const CsGradedAccess({this.full, this.read, this.disabled});
 ```
@@ -685,6 +710,7 @@ const CsGradedAccess({this.full, this.read, this.disabled});
 CE-AZ — an authorization rule: a **modifier** applied to the [CsEndpoint] it gates (`codespecs_mapping.md` §5.6.3, §5.15).
 
 ##### Constructors
+
 ```dart
 const CsAuthorize({
   required this.requirement,
@@ -718,6 +744,7 @@ const CsAuthorize({
 CE-CF — server configuration (per-server settings).
 
 ##### Constructors
+
 ```dart
 const CsServerConfig(
   this.key, {
@@ -745,6 +772,7 @@ const CsServerConfig(
 CE-MG — a schema-migration artifact set (`codespecs_mapping.md` §5.27).
 
 ##### Constructors
+
 ```dart
 const CsMigration({
   required this.datasource,
@@ -768,6 +796,7 @@ const CsMigration({
 CE-JB — a background-job definition (`codespecs_mapping.md` §5.29).
 
 ##### Constructors
+
 ```dart
 const CsJob({
   required this.trigger,
@@ -807,6 +836,7 @@ const CsJob({
 CE-LG — an audited element: an entity or endpoint whose access is recorded in the audit trail (`codespecs_mapping.md` §4.3).
 
 ##### Constructors
+
 ```dart
 const CsAudited({this.note});
 ```
@@ -822,6 +852,7 @@ const CsAudited({this.note});
 CE-NT — a notification type: an outbound communication a system event emits (`codespecs_mapping.md` §4.3).
 
 ##### Constructors
+
 ```dart
 const CsNotification({required this.body, this.note});
 ```
@@ -838,6 +869,7 @@ const CsNotification({required this.body, this.note});
 CE-NT — a notification channel: a declared delivery route (`codespecs_mapping.md` §4.3).
 
 ##### Constructors
+
 ```dart
 const CsNotificationChannel({this.note});
 ```
@@ -853,6 +885,7 @@ const CsNotificationChannel({this.note});
 CE-RP — a report: a grouped projection over the domain model, delivered as a rendered artifact (`codespecs_mapping.md` §5.28).
 
 ##### Constructors
+
 ```dart
 const CsReport({this.note});
 ```
@@ -868,6 +901,7 @@ const CsReport({this.note});
 CE-RP — one projected output column of a [CsReport] (`codespecs_mapping.md` §5.28).
 
 ##### Constructors
+
 ```dart
 const CsReportColumn({this.note});
 ```
@@ -883,6 +917,7 @@ const CsReportColumn({this.note});
 CE-RP — a chart declared over a [CsReport]'s projected columns (`codespecs_mapping.md` §5.28).
 
 ##### Constructors
+
 ```dart
 const CsReportChart({this.note});
 ```
@@ -898,6 +933,7 @@ const CsReportChart({this.note});
 CE-RP — a runtime input a [CsReport] takes when it is run (`codespecs_mapping.md` §5.28).
 
 ##### Constructors
+
 ```dart
 const CsReportParameter({this.note});
 ```
@@ -915,6 +951,7 @@ const CsReportParameter({this.note});
 CE-ER — a processing error (a shared error type crossing the wire).
 
 ##### Constructors
+
 ```dart
 const CsError({this.severity = CsErrorSeverity.error, this.note});
 ```
@@ -931,6 +968,7 @@ const CsError({this.severity = CsErrorSeverity.error, this.note});
 A domain enum — a **member marker**, not a part marker (`codespecs_mapping.md` §4.1): annotates a plain Dart `enum` declaration authored within its owning part (a data-access entity, a configuration/settings holder, a view model, or an API contract type).
 
 ##### Constructors
+
 ```dart
 const CsEnum({this.note});
 ```
@@ -948,6 +986,7 @@ const CsEnum({this.note});
 CE-CL — a client application (which clients exist: Flutter app, CLI, other server).
 
 ##### Constructors
+
 ```dart
 const CsClient(this.clientId, {required this.kind, this.note});
 ```
@@ -965,6 +1004,7 @@ const CsClient(this.clientId, {required this.kind, this.note});
 CE-CC — client configuration: per-machine settings of a client app (API base URL, device options, per-install toggles), keyed by (client app, machine).
 
 ##### Constructors
+
 ```dart
 const CsClientConfig(
   this.key, {
@@ -988,6 +1028,7 @@ const CsClientConfig(
 CE-DS — a device setting: a *user-specific* setting of a user-owned device, keyed by (user, device) and persisted on the device (window layout, last-opened, machine-local cache preferences).
 
 ##### Constructors
+
 ```dart
 const CsDeviceSetting(this.key, {this.note});
 ```
@@ -1004,6 +1045,7 @@ const CsDeviceSetting(this.key, {this.note});
 CE-UP — a user setting / profile value, keyed by the **user** and persisted **server-side**, so it follows the user onto any device they sign into (theme, language, notification prefs).
 
 ##### Constructors
+
 ```dart
 const CsUserSetting(this.key, {required this.overridableBy, this.note});
 ```
@@ -1021,6 +1063,7 @@ const CsUserSetting(this.key, {required this.overridableBy, this.note});
 CE-ID — the app's identity-extension declaration holder (`codespecs_mapping.md` §5.24).
 
 ##### Constructors
+
 ```dart
 const CsIdentity({this.note});
 ```
@@ -1036,6 +1079,7 @@ const CsIdentity({this.note});
 CE-ID — one declared identity-extension attribute; a **member marker** on a [CsIdentity] holder, the same pattern as `@CsColumn` (`codespecs_mapping.md` §5.24).
 
 ##### Constructors
+
 ```dart
 const CsIdentityAttribute({
   required this.placement,
@@ -1061,6 +1105,7 @@ const CsIdentityAttribute({
 CE-AU — authentication / session: credential exchange, token, session.
 
 ##### Constructors
+
 ```dart
 const CsAuth({this.note});
 ```
@@ -1078,6 +1123,7 @@ const CsAuth({this.note});
 The abstract collaborator a form-3b body calls (`codespecs_derivation_contract.md` §3.0.1).
 
 ##### Constructors
+
 ```dart
 const CsCollaborator({this.note});
 ```
@@ -1097,6 +1143,7 @@ a value the authoring agent completed under a rule of the register, written
 beside the code it shaped. Repeatable. **Not a part marker.**
 
 ##### Constructors
+
 ```dart
 const CsCompletion(this.rule, {required this.fact, required this.value, this.note});
 ```
@@ -1119,6 +1166,7 @@ The CodeSpecs identity + forward-trace annotation (CE-TR).
 **Not a part marker** — identity / traceability.
 
 ##### Constructors
+
 ```dart
 const CodeSpec(
   this.id, {
@@ -1144,6 +1192,7 @@ The code-side back-trace half of the DocSpecs ↔ CodeSpecs link (`codespecs_map
 **Not a part marker** — identity / traceability.
 
 ##### Constructors
+
 ```dart
 const DocSpec(this.refs);
 ```
@@ -1161,6 +1210,7 @@ A single (sectionId, description) back-trace entry held by [DocSpec].
 **Not a part marker** — identity / traceability.
 
 ##### Constructors
+
 ```dart
 const DocRef(this.sectionId, this.description);
 ```

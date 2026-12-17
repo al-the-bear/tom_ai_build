@@ -46,7 +46,7 @@ family's shorthand, not a naming rule.
 
 ## Class Hierarchy
 
-```
+```text
 Object
 ├── CsOperationRef   (Shared)
 ├── CsCallRef   (Client)
@@ -69,205 +69,217 @@ family exists to rule out.
 
 ## Classes
 
-#### CsOperationRef
+### CsOperationRef
 
 A reference to a **CE-API operation** (shared locus).
 
 **Locus:** Shared
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsOperationRef(this.id);
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `id` | `String` | The operation name, verbatim from the specification. |
 
-#### CsCallRef
+### CsCallRef
 
 A reference to a **CE-SC server call** (client locus).
 
 **Locus:** Client
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsCallRef(this.id);
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `id` | `String` | The camelCase declaration name of the `@CsServerCall` (N9). |
 
-#### CsActionRef
+### CsActionRef
 
 A reference to a **CE-AC action** (client locus).
 
 **Locus:** Client
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsActionRef(this.id);
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `id` | `String` | The camelCase declaration name of the `@CsAction` (N9). |
 
-#### CsRouteRef
+### CsRouteRef
 
 A reference to a **CE-NV route** (client locus).
 
 **Locus:** Client
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsRouteRef(this.id);
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `id` | `String` | The route id, verbatim from the specification. |
 
-#### CsMessageKey
+### CsMessageKey
 
 A reference to a **CE-TX message key** (shared locus).
 
 **Locus:** Shared
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsMessageKey(this.id);
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `id` | `String` | The message key, verbatim from the specification (e.g. |
 
-#### CsErrorCode
+### CsErrorCode
 
 A reference to a **CE-ER error code** (shared locus).
 
 **Locus:** Shared
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsErrorCode(this.id);
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `id` | `String` | The error code, verbatim from the specification. |
 
-#### CsRoleRef
+### CsRoleRef
 
 A reference to a **CE-AZ role** (shared locus).
 
 **Locus:** Shared
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsRoleRef(this.id);
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `id` | `String` | The camelCase declaration name of the role in the CE-AZ role catalogue. |
 
-#### CsResourceKeyRef
+### CsResourceKeyRef
 
 A reference to a **CE-AZ resource key** (shared locus).
 
 **Locus:** Shared
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsResourceKeyRef(this.id);
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `id` | `String` | The resource key, verbatim from the specification. |
 
-#### CsServiceUnitRef
+### CsServiceUnitRef
 
 A reference to a **CE-SU service unit** (server locus).
 
 **Locus:** Server
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsServiceUnitRef(this.id);
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `id` | `String` | The camelCase declaration name of the `@CsServiceUnit` (N9). |
 
-#### CsReportRef
+### CsReportRef
 
 A reference to a **CE-RP report definition** (server locus).
 
 **Locus:** Server
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsReportRef(this.id);
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `id` | `String` | The camelCase declaration name of the `@CsReport` (N9). |
 
-#### CsJobRef
+### CsJobRef
 
 A reference to a **CE-JB background job** (server locus).
 
 **Locus:** Server
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsJobRef(this.id);
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `id` | `String` | The camelCase declaration name of the `@CsJob` (N9). |
 
-#### CsElementRef
+### CsElementRef
 
 A reference to a **CE-EL screen element** (client locus).
 
 **Locus:** Client
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsElementRef(this.id, {this.form});
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -275,18 +287,19 @@ const CsElementRef(this.id, {this.form});
 | `form` | `String?` | The camelCase declaration name of the owning `@CsForm`, when the element is a form member. |
 | `path` | `String get` | The N9 const-string form: `<form>.<element>` for a form member, the bare [id] for a standalone element. |
 
-#### CsFormRef
+### CsFormRef
 
 A reference to a **CE-FM form** (client locus).
 
 **Locus:** Client
 
-##### Constructors
+#### Constructors
+
 ```dart
 const CsFormRef(this.id);
 ```
 
-##### Properties
+#### Properties
 
 | Property | Type | Description |
 |----------|------|-------------|

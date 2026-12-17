@@ -60,7 +60,7 @@ void main() {
 
 Output:
 
-```
+```text
 dateInput
 Order date [generic/uiCopy]
 11
@@ -119,7 +119,7 @@ void main() {
 
 Output:
 
-```
+```text
 CsElementKind:   textInput, number, toggle, dateInput, choice, multiChoice, fileInput, label, button, menuEntry, formHost
 CsAuthRequirement: 10 values
 CsMigrationKind: initialDdl, baseData, iteration
@@ -179,7 +179,7 @@ void main() {
 
 Output:
 
-```
+```text
 userGesture: tap on orderForm.submitButton
 lifecycle: screen/enter
 lifecycle trigger fills no gesture slot: true
@@ -230,7 +230,7 @@ void main() {
 
 Output:
 
-```
+```text
 orders.retentionDays <- ORDERS_RETENTION_DAYS (none)
 user.preferredLanguage (device)
 secret by default: false

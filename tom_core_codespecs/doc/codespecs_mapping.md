@@ -1105,8 +1105,8 @@ enforceable only if every entry has a carrier.
   5-op delta grammar needs stable node ids, and the ACL substrate has **native
   string id-addressing**: `AclComponent.id` (l. 174), `AclRow.id` (l. 329),
   `AclContainer.aclId` + `parentIdPath` + `idScope`; every slot hint the grammar
-  sets (`preferredSize`/`minimumSize`/`maximumSize`, `alignXToKey`/`alignYToKey`
-  + axis points and gaps, `group`) is a public final. The delta grammar is
+  sets (`preferredSize`/`minimumSize`/`maximumSize`, `alignXToKey`/`alignYToKey` +
+  axis points and gaps, `group`) is a public final. The delta grammar is
   therefore realisable over the shipped substrate. **The kind set is four** —
   *row*, *column*, *wrap*, *grid* — and four is exactly what a driving SOM can
   author: D09 XDS `ssel-form.layoutDirection` is the closed enum
@@ -2113,7 +2113,7 @@ the three bodies could only throw the issuing step's one sentence apiece.
 the stable id lives inside the const; never a string, never an embedded
 definition), mirroring the CE-LO slot→element separation (§5.2):
 
-```
+```text
 CE-AC @CsAction ──triggers──▶ CE-SC @CsServerCall ──operation──▶ CE-API @CsEndpoint
      (client)                       (client)                           (shared)
 ```
@@ -2357,7 +2357,7 @@ conceptual model, not collapsed into one type (§11). The unification is
 *conceptual* (one config-value model — typed key, default, source) realised as
 **four owner-keyed, single-moded annotations**:
 
-```
+```text
                      one "configuration value" concept
                         (typed key · default · source)
                                     │
@@ -3430,7 +3430,7 @@ tooling supply them out-of-band.
    **most-specific-owner-wins**, but only for keys
    explicitly declared **overridable** at the narrower scope. Effective value =
 
-   ```
+   ```text
    CE-DS (user+device, if declared device-overridable and set on this device)
      ▸ else CE-UP (user, if declared user-overridable and set)
        ▸ else CE-CC (client-install, if declared client-overridable and present)
@@ -4109,8 +4109,8 @@ is compilable Dart, so endpoint existence and `TContext` type compatibility are
   trigger classification is documented over the reused `tom_flutter_ui` action
   classes (§5.10).
 
-**SOM feed.** CE-AC derives from **D05 ISC** (scenarios / processes name the actions
-+ their triggers + transitions) + **D02 TOM**, per §8.
+**SOM feed.** CE-AC derives from **D05 ISC** (scenarios / processes name the actions +
+their triggers + transitions) + **D02 TOM**, per §8.
 
 ### 5.21 CE-TX message-key / i18n attribute surface + error copy keyed by CE-ER codes
 
@@ -6356,3 +6356,7 @@ are integral to it:
 > *contract* — the exact Dart Phase 4 emits, the deterministic naming
 > rules, each annotation's argument shape, and the validator checks. Where the
 > two appear to disagree about emitted code, the derivation contract wins.
+
+<!-- A table cell has no Markdown line break: `<br>` is the one way to break a
+line inside one, so it is the only HTML element these tables use. -->
+<!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["br"] } } -->

@@ -82,7 +82,7 @@ void main() {
 
 Output:
 
-```
+```text
 orders
 DB-ORDER <- [IMO-014] satisfies [RC-ORD-010]
 IMO-014: Order entity fields
@@ -127,7 +127,7 @@ void main() {
 
 Output:
 
-```
+```text
 2
 true
 RC-ORD-010 + RC-ORD-011
@@ -185,7 +185,7 @@ void main() {
 
 Output:
 
-```
+```text
 null
 CustomerActionController
 ```
@@ -220,7 +220,7 @@ void main() {
 
 Output:
 
-```
+```text
 AC-1 datasource=main
 ```
 
@@ -263,7 +263,7 @@ void main() {
 
 Output:
 
-```
+```text
 Customer master form.
 orders in sales
 textInput
@@ -312,7 +312,7 @@ void main() {
 
 Output:
 
-```
+```text
 orders/attachments cascadeDelete=true
 application/pdf, image/png
 full roles: [salesManager]

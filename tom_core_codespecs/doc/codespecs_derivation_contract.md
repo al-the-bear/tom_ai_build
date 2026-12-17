@@ -177,7 +177,7 @@ or `n` (camel) is prefixed: `3dView` → `N3dView`.
 
 **N7 — file layout.** One file per top-level CodeSpec declaration:
 
-```
+```text
 lib/src/<canonical id, snake_case>/<identifier, snake_case>.dart
 ```
 
@@ -211,7 +211,7 @@ whose identity is owned by the **model** instead — §3.3.6's fixed shape, wher
 the SOM names the setting and the author supplies only its value — has no
 authored key, so its key is **derived**:
 
-```
+```text
 <band>.<field>                     fixed band
 <band>.<entryName>.<field>         repeating fixed band
 ```
@@ -902,7 +902,7 @@ the list container is a real section with its own id and content
 (`tom_specs_model_rules.md` §7.5), so C1 applies to the holder unchanged. Where
 it genuinely is not, and only there, P1 emits the single permitted template:
 
-```
+```text
 /// <Part name, from `codespecs_mapping.md` §4.1> for <document root name>.
 ```
 
@@ -911,7 +911,7 @@ the output.
 
 **C4 — shape and escaping.**
 
-1. Each line of the source text becomes one comment line: `/// ` plus the line,
+1. Each line of the source text becomes one comment line: `///`, a space, then the line,
    or `///` alone where the line is empty. No emitted line carries trailing
    whitespace.
 2. **No re-wrapping and no truncation.** The source's line structure is preserved
@@ -1640,8 +1640,6 @@ its own optional column as a bare `DateTime? updatedAt`.
 
 #### 3.3.6 `@CsServerConfig` — CE-CF server configuration
 
-| Point | Contract |
-|-------|----------|
 CE-CF has **two derivation paths**, discriminated by **who owns the setting's
 identity** (`codespecs_mapping.md` §5.16). They are not two spellings of one
 input: the two answer different questions, and the discriminator decides which
@@ -2277,7 +2275,7 @@ positions a declarative part can carry, and the no-fabricated-values stub rule.
 Two SOM sections in the D06 information model. Shown as the outliner renders
 them, with the field values the derivation reads:
 
-```
+```text
 DataEntityEntry <!--[IMO-014]--> Customer
   entityName ......... "Customer"
   table .............. "customer"
@@ -2446,7 +2444,7 @@ emits a **second declaration in order to make the first one compile**.
 An ISC main scenario and the screen action that realises it, as the outliner
 renders them:
 
-```
+```text
 MainScenarioEntry <!--[ISC-021]--> Save an edited customer
   content ............ "The clerk corrects a customer record and saves it."
 
@@ -3071,3 +3069,7 @@ correctly — which is exactly the class of defect no other check can see. When
 no second run is supplied the check raises nothing and
 `tomspecs :codespecs-validate` **writes that on stdout**: a silent pass would read as
 a verified one.
+
+<!-- A table cell has no Markdown line break: `<br>` is the one way to break a
+line inside one, so it is the only HTML element these tables use. -->
+<!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["br"] } } -->

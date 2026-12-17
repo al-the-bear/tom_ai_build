@@ -540,7 +540,6 @@ An emitter never drops a fact silently: each one below is a line of
 | AsyncAPI | the channels a notification goes out on, and its body copy key | `TomNotificationType` constructor values, not marker arguments; a message has no copy key |
 | AsyncAPI | a job's retries, backoff and timeout; a cron, calendar or interval trigger | job policy and schedules, not messages |
 
-
 ### 10.3 The Markdown rendering
 
 A read-only rendering of the IR for agents, processes and tools outside the

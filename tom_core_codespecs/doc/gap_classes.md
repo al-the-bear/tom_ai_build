@@ -64,7 +64,7 @@ void main() {
 
 Output:
 
-```
+```text
 admin_console: Admin Console
 web, macos
 2 screens, entry = dashboard
@@ -89,7 +89,7 @@ void main() {
 
 Output:
 
-```
+```text
 [web]
 []
 false
@@ -171,7 +171,7 @@ void main() {
 
 Output:
 
-```
+```text
 customerForm
 2
 emailSlot
@@ -219,7 +219,7 @@ void main() {
 
 Output:
 
-```
+```text
 1
 true
 ```
@@ -257,7 +257,7 @@ void main() {
 
 Output:
 
-```
+```text
 2
 Kunde
 Customer
@@ -304,7 +304,7 @@ void main() {
 
 Output:
 
-```
+```text
 2
 true
 popup
@@ -335,7 +335,7 @@ void main() {
 
 Output:
 
-```
+```text
 {customerEdit}
 ```
 
@@ -385,7 +385,7 @@ void main() {
 
 Output:
 
-```
+```text
 true
 [email, push]
 [push, email]
@@ -457,7 +457,7 @@ void main() {
 
 Output:
 
-```
+```text
 sales.byRegion
 region_code
 sum
