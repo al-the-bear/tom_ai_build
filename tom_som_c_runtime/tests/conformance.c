@@ -5531,6 +5531,16 @@ static void test_inline_marks(Checker *c, const SpecModel *model,
   run_annotation_cases(c, model, tree, "inline_mark_cases.json", "inlineMarks");
 }
 
+/* `v`, or "" when it is white space alone (a value of white space alone
+ * reads as empty). Borrowed. */
+static const char *read_blank(const char *v) {
+  for (const char *p = v; *p != '\0'; p++) {
+    if (strchr(" \t\n\r\v\f", *p) == NULL)
+      return v;
+  }
+  return "";
+}
+
 /* change_mark_cases.json: `textCases` pin `spec_mark_change_text` (the
  * marked text, `exact`, and accepting / rejecting it); `cases` run like
  * annotation_cases.json. */
@@ -5565,6 +5575,15 @@ static void test_change_marks(Checker *c, const SpecModel *model,
       check(c, tag, strcmp(got, w) == 0, dd);
       free(dd);
       free(got);
+      /* An exact case gives the new value back on accepting and the old one
+       * on rejecting; a value of white space alone reads as empty. */
+      if (r.exact) {
+        const char *v = som_json_str_or(t, accept ? "new" : "old");
+        snprintf(tag, sizeof(tag), "changeMarks.text[%s].%s.roundTrip", name,
+                 accept ? "accept" : "reject");
+        check(c, tag, strcmp(read_blank(w), read_blank(v)) == 0,
+              accept ? "accept differs from new" : "reject differs from old");
+      }
     }
     spec_marked_change_free(&r);
   }

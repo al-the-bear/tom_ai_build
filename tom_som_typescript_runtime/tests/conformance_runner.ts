@@ -1470,6 +1470,11 @@ function testInlineMarks(model: SpecModel, tree: SomMetaTree): void {
   }
 }
 
+/** A value of white space alone reads as empty; any other as written. */
+function _readBlank(v: string): string {
+  return v.trim().length === 0 ? '' : v;
+}
+
 // Writing changes as marks (SOM §11.9.3): the text table pins
 // `markChangeText`, the scripted cases run like `annotation_cases.json` with
 // the `setMarked` / `markAgainst` ops.
@@ -1487,7 +1492,9 @@ function testChangeMarks(model: SpecModel, tree: SomMetaTree): void {
           r.exact === c.exact &&
           acc === c.accept &&
           rej === c.reject &&
-          (!r.exact || (c.accept === c.new && c.reject === c.old)),
+          // A value of white space alone reads as empty.
+          (!r.exact || (_readBlank(c.accept) === _readBlank(c.new) &&
+            _readBlank(c.reject) === _readBlank(c.old))),
         `marked ${JSON.stringify(r.text)} vs ${JSON.stringify(c.marked)}; ` +
           `exact ${r.exact} vs ${c.exact}; ` +
           `accept ${JSON.stringify(acc)} vs ${JSON.stringify(c.accept)}; ` +

@@ -3321,9 +3321,11 @@ class SpecMarkedChange:
     #: The value with every difference marked.
     text: str
     #: Whether accepting the marks gives exactly the new value and rejecting
-    #: them exactly the old one. False when a difference cannot be marked — a
-    #: change inside fenced code, or text that holds mark delimiters — and the
-    #: new value was written unmarked instead.
+    #: them exactly the old one. A value of white space alone reads as empty:
+    #: a mark alone on its line is a whole line (SOM §11.9.3), so that side
+    #: comes back empty. False when a difference cannot be marked — a change
+    #: inside fenced code, or text that holds mark delimiters — and the new
+    #: value was written unmarked instead.
     exact: bool
 
     def to_json(self) -> dict[str, Any]:
@@ -3335,7 +3337,8 @@ class SpecMarkedChange:
 class _Tok:
     """One token of a value: a run of whitespace, a word (a run of
     non-whitespace with inline code spans kept whole) or a fenced code block
-    (its lines)."""
+    (its lines). With punctuation split, each punctuation mark at a word's
+    start or end is a token of its own."""
 
     text: str
     space: bool
@@ -3345,7 +3348,13 @@ def _is_ws(c: str) -> bool:
     return c == " " or c == "\t" or c == "\n"
 
 
-def _tokens(value: str) -> list[_Tok]:
+def _is_edge_punct(c: str) -> bool:
+    """The punctuation a word's ends are split at when :func:`_tokens` splits
+    punctuation (never a mark delimiter, an emphasis marker or a backtick)."""
+    return c in ".,;:!?()[]\"'«»…"
+
+
+def _tokens(value: str, split_punct: bool = False) -> list[_Tok]:
     out: list[_Tok] = []
 
     def add(t: str, space: bool) -> None:
@@ -3388,7 +3397,21 @@ def _tokens(value: str) -> list[_Tok]:
                     i = i + n if close < 0 else close + n
                     continue
                 i += 1
-            add(s[st:i], False)
+            w = s[st:i]
+            if not split_punct or "`" in w:
+                add(w, False)
+                continue
+            a, b = 0, len(w)
+            while a < b and _is_edge_punct(w[a]):
+                a += 1
+            while b > a and _is_edge_punct(w[b - 1]):
+                b -= 1
+            # Each punctuation mark is a token, so `).` still keeps its `.`.
+            for q in range(a):
+                add(w[q], False)
+            add(w[a:b], False)
+            for q in range(b, len(w)):
+                add(w[q], False)
 
     lines = value.split("\n")
     code = _code_lines(lines)
@@ -3529,11 +3552,28 @@ def _emit_region(
     return None
 
 
-def _mark_tokens(o: str, n: str, ob: str, nb: str, oa: str, na: str) -> Optional[str]:
+def _mark_tokens(
+    o: str, n: str, ob: str, nb: str, oa: str, na: str, split_punct: bool = False
+) -> Optional[str]:
     """Marks the token-level differences of *o* → *n*, where the text before
     them is *ob* (old) / *nb* (new) and after them *oa* / *na*. ``None`` when
-    the marks do not round-trip."""
-    ops = _diff(_tokens(o), _tokens(n))
+    the marks do not round-trip. *split_punct* splits a word's punctuation off
+    (see :func:`_tokens`)."""
+    a = _tokens(o, split_punct=split_punct)
+    b = _tokens(n, split_punct=split_punct)
+    forward = _mark_ops(_diff(a, b), o, n, ob, nb, oa, na)
+    if forward is not None or not split_punct:
+        return forward
+    # Split punctuation repeats: `)` against ` (see))` keeps the first `)` and
+    # cuts the insertion around it, where keeping the last marks it whole.
+    from_end = list(reversed(_diff(list(reversed(a)), list(reversed(b)))))
+    return _mark_ops(from_end, o, n, ob, nb, oa, na)
+
+
+def _mark_ops(
+    ops: list[tuple[int, _Tok]], o: str, n: str, ob: str, nb: str, oa: str, na: str
+) -> Optional[str]:
+    """:func:`_mark_tokens` for one alignment *ops* of *o* → *n*."""
     runs: list[tuple[int, int]] = []
     k = 0
     while k < len(ops):
@@ -3615,9 +3655,11 @@ def mark_change_text(old_value: str, new_value: str) -> SpecMarkedChange:
     """*new_value* with its differences from *old_value* marked, so that
     accepting every mark gives exactly *new_value* and rejecting every mark
     exactly *old_value* (SOM §11.9.3). The diff runs by line, then by word
-    inside a changed run of lines; words are never split, changes separated by
-    at most two unchanged words are one mark, and nothing inside code is
-    marked."""
+    inside a changed run of lines; changes separated by at most two unchanged
+    words are one mark, and nothing inside code is marked. Words are kept
+    whole; only when no mark of whole words round-trips is a word's
+    punctuation split off (``. Next`` → `` only. Next`` marks
+    `` {++ only ++}. Next``), before a changed line is marked whole."""
     if old_value == new_value:
         return SpecMarkedChange(new_value, exact=True)
     ol, nl = old_value.split("\n"), new_value.split("\n")
@@ -3655,14 +3697,21 @@ def mark_change_text(old_value: str, new_value: str) -> SpecMarkedChange:
         if not in_code:
             candidates: list[list[str]] = []
             if dele and ins:
-                t = _mark_tokens(
-                    join(dele),
-                    join(ins),
-                    f"{join(ob)}\n" if ob else "",
-                    f"{join(nb)}\n" if nb else "",
-                    f"\n{join(oa)}" if oa else "",
-                    f"\n{join(na)}" if na else "",
-                )
+                def tokens(split_punct: bool) -> Optional[str]:
+                    return _mark_tokens(
+                        join(dele),
+                        join(ins),
+                        f"{join(ob)}\n" if ob else "",
+                        f"{join(nb)}\n" if nb else "",
+                        f"\n{join(oa)}" if oa else "",
+                        f"\n{join(na)}" if na else "",
+                        split_punct=split_punct,
+                    )
+
+                # Whole words first, so every change they mark keeps its marks.
+                t = tokens(split_punct=False)
+                if t is None:
+                    t = tokens(split_punct=True)
                 if t is not None:
                     candidates.append(t.split("\n"))
             dm = [_line_mark(x, "--") for x in dele]
@@ -3686,8 +3735,45 @@ def mark_change_text(old_value: str, new_value: str) -> SpecMarkedChange:
     text = join(out)
     if exact and (apply_inline_marks_text(text, accept=True) != new_value
                   or apply_inline_marks_text(text, accept=False) != old_value):
-        return SpecMarkedChange(new_value, exact=False)
+        return (_whitespace_side_change(old_value, new_value)
+                or SpecMarkedChange(new_value, exact=False))
+    if not exact:
+        return (_whitespace_side_change(old_value, new_value)
+                or SpecMarkedChange(text, exact=False))
     return SpecMarkedChange(text, exact=exact)
+
+
+def _whitespace_side_change(old_value: str, new_value: str) -> Optional[SpecMarkedChange]:
+    """The change from or to a value of white space alone: every line of the
+    other side marked whole, its white space outside the mark. ``None`` when
+    neither side is white space alone, when both are, or when the marks do
+    not give the other side back.
+
+    A line holding nothing but a mark is a whole line (SOM §11.9.3): taking
+    the mark away removes the line with its spaces, so the white-space side
+    comes back empty. A value of white space alone reads as empty, so the
+    change is exact all the same."""
+    old_blank, new_blank = _trim(old_value) == "", _trim(new_value) == ""
+    if old_blank == new_blank:
+        return None
+    added = old_blank
+    side = new_value if added else old_value
+    lines = side.split("\n")
+    if any(_code_lines(lines)):
+        return None
+    d = "++" if added else "--"
+    text = "\n".join(
+        line if _trim(line) == ""
+        else (f"{line[:len(line) - len(_trim_left(line))]}"
+              f"{{{d} {_trim(line)} {d}}}"
+              f"{line[len(_trim_right(line)):]}")
+        for line in lines
+    )
+    kept = apply_inline_marks_text(text, accept=added)
+    gone = apply_inline_marks_text(text, accept=not added)
+    if kept != side or _trim(gone) != "":
+        return None
+    return SpecMarkedChange(text, exact=True)
 
 
 # ---------------------------------------------------------------------------

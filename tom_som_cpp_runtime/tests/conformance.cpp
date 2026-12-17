@@ -4380,6 +4380,12 @@ static void test_inline_marks(Checker& c, const som::SpecModel& model,
 /* change_mark_cases.json: `textCases` pin `markChangeText` (the marked text,
  * `exact`, and accepting / rejecting it); `cases` run like
  * annotation_cases.json. */
+/* `v`, or "" when it is white space alone: such a value reads as empty (a
+ * mark alone on its line is a whole line, SOM §11.9.3). */
+static std::string read_blank(const std::string& v) {
+  return v.find_first_not_of(" \t\n\r\f\v") == std::string::npos ? "" : v;
+}
+
 static void test_change_marks(Checker& c, const som::SpecModel& model,
                               const som::SomMetaTree& tree) {
   som::JsonPtr table = read_json("change_mark_cases.json");
@@ -4403,6 +4409,13 @@ static void test_change_marks(Checker& c, const som::SpecModel& model,
       const std::string got = som::applyInlineMarksText(r.text, accept);
       const std::string atag = tag + "." + (accept ? "accept" : "reject");
       c.check(atag, got == w, byte_diff(atag, got, w));
+      // An exact change gives the new (old) value back; a value of white
+      // space alone reads as empty.
+      if (r.exact) {
+        const std::string side = som::jsonStrOr(t, accept ? "new" : "old");
+        c.check(atag + ".exactSide", read_blank(got) == read_blank(side),
+                byte_diff(atag + ".exactSide", got, side));
+      }
     }
   }
   // Typed values and headlines written as marks (SOM §11.9.3).

@@ -5132,7 +5132,9 @@ int spec_review_annotations_remove_all_annotations(
 /* ---- writing changes as inline marks (SOM §11.9.3, annot5) --------------- */
 
 /* One token of a value: a run of whitespace, a word (a run of non-whitespace
- * with inline code spans kept whole) or a fenced code block (its lines). */
+ * with inline code spans kept whole) or a fenced code block (its lines). With
+ * punctuation split, each punctuation mark at a word's start or end is a
+ * token of its own. */
 typedef struct {
   char *text; /* owned */
   size_t len;
@@ -5168,7 +5170,58 @@ static void tok_add(Toks *out, const char *s, size_t n, int space) {
   PUSH(out->items, out->len, out->cap, t);
 }
 
-static void tok_words(Toks *out, const char *s, size_t len) {
+/* The punctuation a word's ends are split at when the tokens split
+ * punctuation (never a mark delimiter, an emphasis marker or a backtick):
+ * `.,;:!?()[]"'` and the multi-byte `«`, `»`, `…`, each one character. The
+ * byte length of the mark `s[0, avail)` starts with, 0 when none. */
+static size_t edge_punct_at(const char *s, size_t avail) {
+  const unsigned char *u = (const unsigned char *)s;
+  if (avail >= 1 && u[0] < 0x80)
+    return u[0] != '\0' && strchr(".,;:!?()[]\"'", u[0]) != NULL ? 1 : 0;
+  if (avail >= 2 && u[0] == 0xC2 && (u[1] == 0xAB || u[1] == 0xBB))
+    return 2;
+  if (avail >= 3 && u[0] == 0xE2 && u[1] == 0x80 && u[2] == 0xA6)
+    return 3;
+  return 0;
+}
+
+/* The byte length of the edge punctuation mark `s[0, len)` ends with, 0 when
+ * none. */
+static size_t edge_punct_before(const char *s, size_t len) {
+  if (len >= 1 && edge_punct_at(s + len - 1, 1) == 1)
+    return 1;
+  if (len >= 2 && edge_punct_at(s + len - 2, 2) == 2)
+    return 2;
+  if (len >= 3 && edge_punct_at(s + len - 3, 3) == 3)
+    return 3;
+  return 0;
+}
+
+/* Adds the word `w[0, n)`; with `split_punct` each punctuation mark at its
+ * start or end a token of its own, unless it holds a backtick. */
+static void tok_word(Toks *out, const char *w, size_t n, int split_punct) {
+  if (!split_punct || memchr(w, '`', n) != NULL) {
+    tok_add(out, w, n, 0);
+    return;
+  }
+  size_t a = 0, b = n, k;
+  while (a < b && (k = edge_punct_at(w + a, b - a)) > 0)
+    a += k;
+  while (b > a && (k = edge_punct_before(w + a, b - a)) > 0)
+    b -= k;
+  /* Each punctuation mark is a token, so `).` still keeps its `.`. */
+  for (size_t q = 0; q < a; q += k) {
+    k = edge_punct_at(w + q, a - q);
+    tok_add(out, w + q, k, 0);
+  }
+  tok_add(out, w + a, b - a, 0);
+  for (size_t q = b; q < n; q += k) {
+    k = edge_punct_at(w + q, n - q);
+    tok_add(out, w + q, k, 0);
+  }
+}
+
+static void tok_words(Toks *out, const char *s, size_t len, int split_punct) {
   size_t i = 0;
   while (i < len) {
     if (is_mark_ws(s[i])) {
@@ -5206,11 +5259,11 @@ static void tok_words(Toks *out, const char *s, size_t len) {
       }
       i++;
     }
-    tok_add(out, s + st, i - st, 0);
+    tok_word(out, s + st, i - st, split_punct);
   }
 }
 
-static void tokens_of(const char *value, Toks *out) {
+static void tokens_of(const char *value, int split_punct, Toks *out) {
   memset(out, 0, sizeof(*out));
   SomStrList lines;
   split_lines(value, &lines);
@@ -5233,7 +5286,7 @@ static void tokens_of(const char *value, Toks *out) {
     if (is_code) {
       tok_add(out, run.data ? run.data : "", run.len, 0);
     } else {
-      tok_words(out, run.data ? run.data : "", run.len);
+      tok_words(out, run.data ? run.data : "", run.len, split_punct);
     }
     som_buf_free(&run);
     k++;
@@ -5444,16 +5497,9 @@ typedef struct {
   size_t s, e;
 } Run;
 
-/* Marks the token-level differences of `o` → `n`, where the text before them
- * is `ob` (old) / `nb` (new) and after them `oa` / `na`. NULL when the marks
- * do not round-trip. Owned. */
-static char *mark_tokens(const char *o, const char *n, const char *ob,
-                         const char *nb, const char *oa, const char *na) {
-  Toks to, tn;
-  tokens_of(o, &to);
-  tokens_of(n, &tn);
-  DiffOps ops;
-  diff_toks(&to, &tn, &ops);
+/* `mark_tokens` for one alignment `ops` of `o` → `n`. Owned. */
+static char *mark_ops(DiffOps ops, const char *o, const char *n, const char *ob,
+                      const char *nb, const char *oa, const char *na) {
   Run *runs = NULL;
   size_t runs_len = 0, runs_cap = 0;
   size_t k = 0;
@@ -5547,7 +5593,50 @@ static char *mark_tokens(const char *o, const char *n, const char *ob,
   }
   som_buf_free(&out);
   free(runs);
+  return text;
+}
+
+/* `t` in reverse order, its tokens borrowed: free only `items`. */
+static Toks toks_reversed(const Toks *t) {
+  Toks r = {NULL, t->len, t->len};
+  if (t->len > 0) {
+    r.items = malloc(t->len * sizeof(Tok));
+    for (size_t i = 0; i < t->len; i++)
+      r.items[i] = t->items[t->len - 1 - i];
+  }
+  return r;
+}
+
+/* Marks the token-level differences of `o` → `n`, where the text before them
+ * is `ob` (old) / `nb` (new) and after them `oa` / `na`. NULL when the marks
+ * do not round-trip. `split_punct` splits a word's punctuation off (see
+ * `tok_word`). Owned. */
+static char *mark_tokens(const char *o, const char *n, const char *ob,
+                         const char *nb, const char *oa, const char *na,
+                         int split_punct) {
+  Toks to, tn;
+  tokens_of(o, split_punct, &to);
+  tokens_of(n, split_punct, &tn);
+  DiffOps ops;
+  diff_toks(&to, &tn, &ops);
+  char *text = mark_ops(ops, o, n, ob, nb, oa, na);
   free(ops.items);
+  if (text == NULL && split_punct) {
+    /* Split punctuation repeats: `)` against ` (see))` keeps the first `)`
+     * and cuts the insertion around it, where keeping the last marks it
+     * whole. */
+    Toks ro = toks_reversed(&to), rn = toks_reversed(&tn);
+    diff_toks(&ro, &rn, &ops);
+    for (size_t i = 0, j = ops.len; i + 1 < j; i++, j--) {
+      DiffOp tmp = ops.items[i];
+      ops.items[i] = ops.items[j - 1];
+      ops.items[j - 1] = tmp;
+    }
+    text = mark_ops(ops, o, n, ob, nb, oa, na);
+    free(ops.items);
+    free(ro.items);
+    free(rn.items);
+  }
   toks_free(&to);
   toks_free(&tn);
   return text;
@@ -5626,6 +5715,74 @@ char *spec_marked_change_to_json(const SpecMarkedChange *c) {
   return som_buf_take(&b);
 }
 
+/* The change from or to a value of white space alone: every line of the
+ * other side marked whole, its white space outside the mark. 0 (nothing
+ * written to `*res`) when neither side is white space alone, when both are,
+ * or when the marks do not give the other side back.
+ *
+ * A line holding nothing but a mark is a whole line (SOM §11.9.3): taking the
+ * mark away removes the line with its spaces, so the white-space side comes
+ * back empty. A value of white space alone reads as empty, so the change is
+ * exact all the same. */
+static int whitespace_side_change(const char *old_value, const char *new_value,
+                                  SpecMarkedChange *res) {
+  int old_blank = is_blank(old_value), new_blank = is_blank(new_value);
+  if (old_blank == new_blank)
+    return 0;
+  int added = old_blank;
+  const char *side = added ? new_value : old_value;
+  SomStrList lines;
+  split_lines(side, &lines);
+  unsigned char *code = code_lines(&lines);
+  int any_code = 0;
+  for (size_t i = 0; i < lines.len; i++)
+    any_code |= code[i];
+  free(code);
+  if (any_code) {
+    som_strlist_free(&lines);
+    return 0;
+  }
+  const char *d = added ? "++" : "--";
+  SomBuf b;
+  som_buf_init(&b);
+  som_buf_puts(&b, "");
+  for (size_t i = 0; i < lines.len; i++) {
+    const char *l = lines.items[i];
+    size_t lb, le;
+    trim_bounds(l, strlen(l), &lb, &le);
+    if (i > 0)
+      som_buf_putc(&b, '\n');
+    if (lb == le) {
+      som_buf_puts(&b, l);
+      continue;
+    }
+    /* Its white space stays outside the mark. */
+    som_buf_putn(&b, l, lb);
+    som_buf_putc(&b, '{');
+    som_buf_puts(&b, d);
+    som_buf_putc(&b, ' ');
+    som_buf_putn(&b, l + lb, le - lb);
+    som_buf_putc(&b, ' ');
+    som_buf_puts(&b, d);
+    som_buf_putc(&b, '}');
+    som_buf_puts(&b, l + le);
+  }
+  som_strlist_free(&lines);
+  char *text = som_buf_take(&b);
+  char *kept = spec_apply_inline_marks_text(text, added);
+  char *gone = spec_apply_inline_marks_text(text, !added);
+  int ok = strcmp(kept, side) == 0 && is_blank(gone);
+  free(kept);
+  free(gone);
+  if (!ok) {
+    free(text);
+    return 0;
+  }
+  res->text = text;
+  res->exact = 1;
+  return 1;
+}
+
 SpecMarkedChange spec_mark_change_text(const char *old_value,
                                        const char *new_value) {
   SpecMarkedChange res;
@@ -5688,7 +5845,10 @@ SpecMarkedChange spec_mark_change_text(const char *old_value,
         char *cnb = n0 == 0 ? som_strdup("") : cat3(jnb, "\n", "");
         char *coa = oi == ol.len ? som_strdup("") : cat3("\n", joa, "");
         char *cna = ni == nl.len ? som_strdup("") : cat3("\n", jna, "");
-        char *t = mark_tokens(jd, jn, cob, cnb, coa, cna);
+        /* Whole words first, so every change they mark keeps its marks. */
+        char *t = mark_tokens(jd, jn, cob, cnb, coa, cna, 0);
+        if (t == NULL)
+          t = mark_tokens(jd, jn, cob, cnb, coa, cna, 1);
         if (t != NULL) {
           split_lines(t, &cands[cn++]);
           free(t);
@@ -5760,8 +5920,14 @@ SpecMarkedChange spec_mark_change_text(const char *old_value,
   som_strlist_free(&nl);
   if (exact && !round_trips(text, new_value, text, old_value)) {
     free(text);
+    if (whitespace_side_change(old_value, new_value, &res))
+      return res;
     res.text = som_strdup(new_value);
     res.exact = 0;
+    return res;
+  }
+  if (!exact && whitespace_side_change(old_value, new_value, &res)) {
+    free(text);
     return res;
   }
   res.text = text;
@@ -6096,9 +6262,9 @@ typedef struct {
 char *spec_review_transplant_edits(const char *x, const char *y,
                                    const char *b) {
   Toks xt, bt, yt;
-  tokens_of(x, &xt);
-  tokens_of(b, &bt);
-  tokens_of(y, &yt);
+  tokens_of(x, 0, &xt);
+  tokens_of(b, 0, &bt);
+  tokens_of(y, 0, &yt);
   /* Where each token of x is in b (-1: x and b differ there). */
   long long *to_b = malloc((xt.len ? xt.len : 1) * sizeof(long long));
   for (size_t k = 0; k < xt.len; k++)

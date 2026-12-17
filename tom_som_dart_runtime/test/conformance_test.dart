@@ -1377,8 +1377,10 @@ void main() {
         expect(applyInlineMarksText(r.text, accept: true), c['accept']);
         expect(applyInlineMarksText(r.text, accept: false), c['reject']);
         if (r.exact) {
-          expect(c['accept'], c['new']);
-          expect(c['reject'], c['old']);
+          // A value of white space alone reads as empty.
+          String read(Object? v) => (v as String).trim().isEmpty ? '' : v;
+          expect(read(c['accept']), read(c['new']));
+          expect(read(c['reject']), read(c['old']));
         }
       });
     }
@@ -13329,6 +13331,26 @@ Map<String, dynamic> _changeMarkCases(SpecModel model, SomMetaTree tree) {
       'Before\n```\ncode b\n```\nAfter',
     ),
     'unchanged text': ('Same.', 'Same.'),
+    // A value of white space alone reads as empty: the white-space side
+    // comes back empty, and the change is exact all the same.
+    'an insertion into white space alone': (' ', ' each'),
+    'an insertion with white space on both sides': (' ', ' eachone '),
+    'a deletion down to white space alone': (' each ', ' '),
+    'an insertion into a tab': ('\t', '\tb'),
+    'an insertion into nothing, white space before it': ('', ' each'),
+    'a deletion down to nothing, white space before it': (' each', ''),
+    // Words inserted before leading punctuation: the punctuation is split
+    // off when whole words do not round-trip.
+    'words inserted before leading punctuation': ('. Next', ' only. Next'),
+    'words inserted before leading punctuation, a line after it': (
+      '.\nA line.',
+      ' only.\nA line.',
+    ),
+    'words inserted before punctuation after a word': (
+      'x. Next',
+      'x only. Next',
+    ),
+    'punctuation that repeats: aligned from the end': (')', ' (see))'),
   };
   final textCases = [
     for (final e in pairs.entries)

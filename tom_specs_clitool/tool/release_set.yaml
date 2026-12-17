@@ -153,8 +153,10 @@ unpublished_drift:
     changeMarkText keeps the lines a write does not change as written, their
     release change marks with their own items, and marks only the changed
     lines again (with spec_change_marks_test.dart and the change-mark corpus
-    tier); doc/review_annotations.md says so. Published with the runtime's
-    next release.
+    tier); doc/review_annotations.md says so; the conformance test holds the
+    white-space and punctuation cases of change_mark_cases.json and reads a
+    value of white space alone as empty. Published with the runtime's next
+    release.
 
   tom_code_specs: >-
     Since 0.20.0: documentation only — the README and doc/ formatted with

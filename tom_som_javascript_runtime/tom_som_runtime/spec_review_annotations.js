@@ -3434,7 +3434,9 @@ class SpecMarkedChange {
   /**
    * @param {string} text The value with every difference marked.
    * @param {{exact: boolean}} options Whether accepting the marks gives
-   *   exactly the new value and rejecting them exactly the old one. False when
+   *   exactly the new value and rejecting them exactly the old one. A value of
+   *   white space alone reads as empty: a mark alone on its line is a whole
+   *   line (SOM §11.9.3), so that side comes back empty. False when
    *   a difference cannot be marked — a change inside fenced code, or text that
    *   holds mark delimiters — and the new value was written unmarked instead.
    */
@@ -3452,6 +3454,8 @@ class SpecMarkedChange {
 
 // One token of a value: a run of whitespace, a word (a run of non-whitespace
 // with inline code spans kept whole) or a fenced code block (its lines).
+// With punctuation split, each punctuation mark at a word's start or end is
+// a token of its own.
 function _tok(text, space) {
   return { text, space };
 }
@@ -3460,7 +3464,13 @@ function _isWs(c) {
   return c === ' ' || c === '\t' || c === '\n';
 }
 
-function _tokens(value) {
+// The punctuation a word's ends are split at when `_tokens` splits
+// punctuation (never a mark delimiter, an emphasis marker or a backtick).
+function _isEdgePunct(c) {
+  return '.,;:!?()[]"\'«»…'.includes(c);
+}
+
+function _tokens(value, splitPunct = false) {
   const out = [];
   const add = (t, space) => {
     if (t.length === 0) return;
@@ -3505,7 +3515,19 @@ function _tokens(value) {
         }
         i++;
       }
-      add(s.substring(st, i), false);
+      const w = s.substring(st, i);
+      if (!splitPunct || w.includes('`')) {
+        add(w, false);
+        continue;
+      }
+      let a = 0;
+      let b = w.length;
+      while (a < b && _isEdgePunct(w[a])) a++;
+      while (b > a && _isEdgePunct(w[b - 1])) b--;
+      // Each punctuation mark is a token, so `).` still keeps its `.`.
+      for (let q = 0; q < a; q++) add(w[q], false);
+      add(w.substring(a, b), false);
+      for (let q = b; q < w.length; q++) add(w[q], false);
     }
   };
   const lines = value.split('\n');
@@ -3637,9 +3659,21 @@ function _emitRegion(ops, r0, r1, oldBefore, newBefore, oldAfter, newAfter) {
 
 // Marks the token-level differences of `o` → `n`, where the text before them
 // is `ob` (old) / `nb` (new) and after them `oa` / `na`. Null when the marks
-// do not round-trip.
-function _markTokens(o, n, ob, nb, oa, na) {
-  const ops = _diff(_tokens(o), _tokens(n));
+// do not round-trip. `splitPunct` splits a word's punctuation off (see
+// `_tokens`).
+function _markTokens(o, n, ob, nb, oa, na, splitPunct = false) {
+  const a = _tokens(o, splitPunct);
+  const b = _tokens(n, splitPunct);
+  const forward = _markOps(_diff(a, b), o, n, ob, nb, oa, na);
+  if (forward !== null || !splitPunct) return forward;
+  // Split punctuation repeats: `)` against ` (see))` keeps the first `)` and
+  // cuts the insertion around it, where keeping the last marks it whole.
+  const fromEnd = _diff([...a].reverse(), [...b].reverse()).reverse();
+  return _markOps(fromEnd, o, n, ob, nb, oa, na);
+}
+
+// `_markTokens` for one alignment `ops` of `o` → `n`.
+function _markOps(ops, o, n, ob, nb, oa, na) {
   const runs = [];
   let k = 0;
   while (k < ops.length) {
@@ -3726,8 +3760,11 @@ function _lineMark(line, d) {
  * `newValue` with its differences from `oldValue` marked, so that accepting
  * every mark gives exactly `newValue` and rejecting every mark exactly
  * `oldValue` (SOM §11.9.3). The diff runs by line, then by word inside a
- * changed run of lines; words are never split, changes separated by at most
- * two unchanged words are one mark, and nothing inside code is marked.
+ * changed run of lines; changes separated by at most two unchanged words are
+ * one mark, and nothing inside code is marked. Words are kept whole; only
+ * when no mark of whole words round-trips is a word's punctuation split off
+ * (`. Next` → ` only. Next` marks ` {++ only ++}. Next`), before a changed
+ * line is marked whole.
  *
  * @param {string} oldValue
  * @param {string} newValue
@@ -3782,14 +3819,18 @@ function markChangeText(oldValue, newValue) {
     if (!inCode) {
       const candidates = [];
       if (del.length > 0 && ins.length > 0) {
-        const t = _markTokens(
-          join(del),
-          join(ins),
-          ob.length === 0 ? '' : `${join(ob)}\n`,
-          nb.length === 0 ? '' : `${join(nb)}\n`,
-          oa.length === 0 ? '' : `\n${join(oa)}`,
-          na.length === 0 ? '' : `\n${join(na)}`,
-        );
+        const tokens = (splitPunct) =>
+          _markTokens(
+            join(del),
+            join(ins),
+            ob.length === 0 ? '' : `${join(ob)}\n`,
+            nb.length === 0 ? '' : `${join(nb)}\n`,
+            oa.length === 0 ? '' : `\n${join(oa)}`,
+            na.length === 0 ? '' : `\n${join(na)}`,
+            splitPunct,
+          );
+        // Whole words first, so every change they mark keeps its marks.
+        const t = tokens(false) ?? tokens(true);
         if (t !== null) candidates.push(t.split('\n'));
       }
       const dm = del.map((l) => _lineMark(l, '--'));
@@ -3820,9 +3861,56 @@ function markChangeText(oldValue, newValue) {
     (applyInlineMarksText(text, { accept: true }) !== newValue ||
       applyInlineMarksText(text, { accept: false }) !== oldValue)
   ) {
-    return new SpecMarkedChange(newValue, { exact: false });
+    return (
+      _whitespaceSideChange(oldValue, newValue) ??
+      new SpecMarkedChange(newValue, { exact: false })
+    );
+  }
+  if (!exact) {
+    return (
+      _whitespaceSideChange(oldValue, newValue) ??
+      new SpecMarkedChange(text, { exact: false })
+    );
   }
   return new SpecMarkedChange(text, { exact });
+}
+
+/**
+ * The change from or to a value of white space alone: every line of the
+ * other side marked whole, its white space outside the mark. Null when
+ * neither side is white space alone, when both are, or when the marks do not
+ * give the other side back.
+ *
+ * A line holding nothing but a mark is a whole line (SOM §11.9.3): taking the
+ * mark away removes the line with its spaces, so the white-space side comes
+ * back empty. A value of white space alone reads as empty, so the change is
+ * exact all the same.
+ *
+ * @param {string} oldValue
+ * @param {string} newValue
+ * @returns {SpecMarkedChange | null}
+ */
+function _whitespaceSideChange(oldValue, newValue) {
+  const oldBlank = oldValue.trim().length === 0;
+  const newBlank = newValue.trim().length === 0;
+  if (oldBlank === newBlank) return null;
+  const added = oldBlank;
+  const side = added ? newValue : oldValue;
+  const lines = side.split('\n');
+  if (_codeLines(lines).some((c) => c)) return null;
+  const d = added ? '++' : '--';
+  const text = lines
+    .map((l) => {
+      if (l.trim().length === 0) return l;
+      const lead = l.substring(0, l.length - l.trimStart().length);
+      const trail = l.substring(l.trimEnd().length);
+      return `${lead}{${d} ${l.trim()} ${d}}${trail}`;
+    })
+    .join('\n');
+  const kept = applyInlineMarksText(text, { accept: added });
+  const gone = applyInlineMarksText(text, { accept: !added });
+  if (kept !== side || gone.trim().length !== 0) return null;
+  return new SpecMarkedChange(text, { exact: true });
 }
 
 // ---------------------------------------------------------------------------

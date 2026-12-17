@@ -959,6 +959,12 @@ function testInlineMarks(model, tree) {
   }
 }
 
+// A value of white space alone reads as empty (SOM §11.9.3): a mark alone on
+// its line is a whole line, so that side of an exact change comes back empty.
+function _readBlank(v) {
+  return v.trim().length === 0 ? '' : v;
+}
+
 // Writing changes as marks (SOM §11.9.3): the text table pins
 // `markChangeText`, the scripted cases run like `annotation_cases.json` with
 // the `setMarked` / `markAgainst` ops.
@@ -976,7 +982,9 @@ function testChangeMarks(model, tree) {
           r.exact === c.exact &&
           acc === c.accept &&
           rej === c.reject &&
-          (!r.exact || (c.accept === c.new && c.reject === c.old)),
+          (!r.exact ||
+            (_readBlank(c.accept) === _readBlank(c.new) &&
+              _readBlank(c.reject) === _readBlank(c.old))),
         `marked ${JSON.stringify(r.text)} vs ${JSON.stringify(c.marked)}; ` +
           `exact ${r.exact} vs ${c.exact}; ` +
           `accept ${JSON.stringify(acc)} vs ${JSON.stringify(c.accept)}; ` +

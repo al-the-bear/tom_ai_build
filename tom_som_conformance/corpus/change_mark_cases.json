@@ -197,6 +197,96 @@
       "exact": true,
       "accept": "Same.",
       "reject": "Same."
+    },
+    {
+      "name": "an insertion into white space alone",
+      "old": " ",
+      "new": " each",
+      "marked": " {++ each ++}",
+      "exact": true,
+      "accept": " each",
+      "reject": ""
+    },
+    {
+      "name": "an insertion with white space on both sides",
+      "old": " ",
+      "new": " eachone ",
+      "marked": " {++ eachone ++} ",
+      "exact": true,
+      "accept": " eachone ",
+      "reject": ""
+    },
+    {
+      "name": "a deletion down to white space alone",
+      "old": " each ",
+      "new": " ",
+      "marked": " {-- each --} ",
+      "exact": true,
+      "accept": "",
+      "reject": " each "
+    },
+    {
+      "name": "an insertion into a tab",
+      "old": "\t",
+      "new": "\tb",
+      "marked": "\t{++ b ++}",
+      "exact": true,
+      "accept": "\tb",
+      "reject": ""
+    },
+    {
+      "name": "an insertion into nothing, white space before it",
+      "old": "",
+      "new": " each",
+      "marked": " {++ each ++}",
+      "exact": true,
+      "accept": " each",
+      "reject": ""
+    },
+    {
+      "name": "a deletion down to nothing, white space before it",
+      "old": " each",
+      "new": "",
+      "marked": " {-- each --}",
+      "exact": true,
+      "accept": "",
+      "reject": " each"
+    },
+    {
+      "name": "words inserted before leading punctuation",
+      "old": ". Next",
+      "new": " only. Next",
+      "marked": " {++ only ++}. Next",
+      "exact": true,
+      "accept": " only. Next",
+      "reject": ". Next"
+    },
+    {
+      "name": "words inserted before leading punctuation, a line after it",
+      "old": ".\nA line.",
+      "new": " only.\nA line.",
+      "marked": " {++ only ++}.\nA line.",
+      "exact": true,
+      "accept": " only.\nA line.",
+      "reject": ".\nA line."
+    },
+    {
+      "name": "words inserted before punctuation after a word",
+      "old": "x. Next",
+      "new": "x only. Next",
+      "marked": "{~~ x. ~> x only. ~~} Next",
+      "exact": true,
+      "accept": "x only. Next",
+      "reject": "x. Next"
+    },
+    {
+      "name": "punctuation that repeats: aligned from the end",
+      "old": ")",
+      "new": " (see))",
+      "marked": " {++ (see) ++})",
+      "exact": true,
+      "accept": " (see))",
+      "reject": ")"
     }
   ],
   "cases": [

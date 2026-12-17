@@ -4509,9 +4509,11 @@ pub struct SpecMarkedChange {
     /// The value with every difference marked.
     pub text: String,
     /// Whether accepting the marks gives exactly the new value and rejecting
-    /// them exactly the old one. False when a difference cannot be marked — a
-    /// change inside fenced code, or text that holds mark delimiters — and the
-    /// new value was written unmarked instead.
+    /// them exactly the old one. A value of white space alone reads as empty:
+    /// a mark alone on its line is a whole line (SOM §11.9.3), so that side
+    /// comes back empty. False when a difference cannot be marked — a change
+    /// inside fenced code, or text that holds mark delimiters — and the new
+    /// value was written unmarked instead.
     pub exact: bool,
 }
 
@@ -4527,6 +4529,8 @@ impl SpecMarkedChange {
 
 /// One token of a value: a run of whitespace, a word (a run of non-whitespace
 /// with inline code spans kept whole) or a fenced code block (its lines).
+/// With punctuation split, each punctuation mark at a word's start or end is
+/// a token of its own.
 #[derive(Debug, Clone)]
 struct Tok {
     text: String,
@@ -4535,6 +4539,12 @@ struct Tok {
 
 fn is_ws(c: u8) -> bool {
     c == b' ' || c == b'\t' || c == b'\n'
+}
+
+/// The punctuation a word's ends are split at when [`tokens_split`] splits
+/// punctuation (never a mark delimiter, an emphasis marker or a backtick).
+fn is_edge_punct(c: char) -> bool {
+    ".,;:!?()[]\"'«»…".contains(c)
 }
 
 fn tok_add(out: &mut Vec<Tok>, t: &str, space: bool) {
@@ -4555,7 +4565,7 @@ fn tok_add(out: &mut Vec<Tok>, t: &str, space: bool) {
     });
 }
 
-fn tok_words(out: &mut Vec<Tok>, s: &str) {
+fn tok_words(out: &mut Vec<Tok>, s: &str, split_punct: bool) {
     let b = s.as_bytes();
     let mut i = 0;
     while i < b.len() {
@@ -4600,11 +4610,33 @@ fn tok_words(out: &mut Vec<Tok>, s: &str) {
             }
             i += 1;
         }
-        tok_add(out, &s[st..i], false);
+        let w = &s[st..i];
+        if !split_punct || w.contains('`') {
+            tok_add(out, w, false);
+            continue;
+        }
+        let rest = w.trim_start_matches(is_edge_punct);
+        let lead = &w[..w.len() - rest.len()];
+        let core = rest.trim_end_matches(is_edge_punct);
+        let trail = &rest[core.len()..];
+        // Each punctuation mark is a token, so `).` still keeps its `.`.
+        for (q, c) in lead.char_indices() {
+            tok_add(out, &lead[q..q + c.len_utf8()], false);
+        }
+        tok_add(out, core, false);
+        for (q, c) in trail.char_indices() {
+            tok_add(out, &trail[q..q + c.len_utf8()], false);
+        }
     }
 }
 
 fn tokens(value: &str) -> Vec<Tok> {
+    tokens_split(value, false)
+}
+
+/// [`tokens`], with each punctuation mark at a word's start or end a token
+/// of its own when `split_punct` is set.
+fn tokens_split(value: &str, split_punct: bool) -> Vec<Tok> {
     let mut out = Vec::new();
     let lines = split_lines(value);
     let code = code_lines(&lines);
@@ -4622,7 +4654,7 @@ fn tokens(value: &str) -> Vec<Tok> {
         if is_code {
             tok_add(&mut out, &run, false);
         } else {
-            tok_words(&mut out, &run);
+            tok_words(&mut out, &run, split_punct);
         }
         k += 1;
     }
@@ -4761,9 +4793,44 @@ fn emit_region(
 
 /// Marks the token-level differences of `o` → `n`, where the text before
 /// them is `ob` (old) / `nb` (new) and after them `oa` / `na`. `None` when
-/// the marks do not round-trip.
-fn mark_tokens(o: &str, n: &str, ob: &str, nb: &str, oa: &str, na: &str) -> Option<String> {
-    let ops = diff(&tokens(o), &tokens(n));
+/// the marks do not round-trip. `split_punct` splits a word's punctuation
+/// off (see [`tokens_split`]).
+#[allow(clippy::too_many_arguments)]
+fn mark_tokens(
+    o: &str,
+    n: &str,
+    ob: &str,
+    nb: &str,
+    oa: &str,
+    na: &str,
+    split_punct: bool,
+) -> Option<String> {
+    let a = tokens_split(o, split_punct);
+    let b = tokens_split(n, split_punct);
+    let forward = mark_ops(&diff(&a, &b), o, n, ob, nb, oa, na);
+    if forward.is_some() || !split_punct {
+        return forward;
+    }
+    // Split punctuation repeats: `)` against ` (see))` keeps the first `)` and
+    // cuts the insertion around it, where keeping the last marks it whole.
+    let ra: Vec<Tok> = a.into_iter().rev().collect();
+    let rb: Vec<Tok> = b.into_iter().rev().collect();
+    let mut from_end = diff(&ra, &rb);
+    from_end.reverse();
+    mark_ops(&from_end, o, n, ob, nb, oa, na)
+}
+
+/// [`mark_tokens`] for one alignment `ops` of `o` → `n`.
+#[allow(clippy::too_many_arguments)]
+fn mark_ops(
+    ops: &[(u8, Tok)],
+    o: &str,
+    n: &str,
+    ob: &str,
+    nb: &str,
+    oa: &str,
+    na: &str,
+) -> Option<String> {
     let mut runs: Vec<(usize, usize)> = Vec::new();
     let mut k = 0;
     while k < ops.len() {
@@ -4814,7 +4881,7 @@ fn mark_tokens(o: &str, n: &str, ob: &str, nb: &str, oa: &str, na: &str) -> Opti
         }
         let emission = loop {
             let e = emit_region(
-                &ops,
+                ops,
                 r0,
                 r1,
                 &format!("{}{}", ob, side(0, r0, 2)),
@@ -4866,9 +4933,11 @@ fn line_mark(line: &str, d: &str) -> String {
 /// `new_value` with its differences from `old_value` marked, so that
 /// accepting every mark gives exactly `new_value` and rejecting every mark
 /// exactly `old_value` (SOM §11.9.3). The diff runs by line, then by word
-/// inside a changed run of lines; words are never split, changes separated
-/// by at most two unchanged words are one mark, and nothing inside code is
-/// marked.
+/// inside a changed run of lines; changes separated by at most two unchanged
+/// words are one mark, and nothing inside code is marked. Words are kept
+/// whole; only when no mark of whole words round-trips is a word's
+/// punctuation split off (`. Next` → ` only. Next` marks
+/// ` {++ only ++}. Next`), before a changed line is marked whole.
 pub fn mark_change_text(old_value: &str, new_value: &str) -> SpecMarkedChange {
     if old_value == new_value {
         return SpecMarkedChange {
@@ -4936,14 +5005,19 @@ pub fn mark_change_text(old_value: &str, new_value: &str) -> SpecMarkedChange {
                         format!("\n{}", ls.join("\n"))
                     }
                 };
-                if let Some(t) = mark_tokens(
-                    &del.join("\n"),
-                    &ins.join("\n"),
-                    &before(ob),
-                    &before(nb),
-                    &after(oa),
-                    &after(na),
-                ) {
+                let tokens = |split_punct: bool| {
+                    mark_tokens(
+                        &del.join("\n"),
+                        &ins.join("\n"),
+                        &before(ob),
+                        &before(nb),
+                        &after(oa),
+                        &after(na),
+                        split_punct,
+                    )
+                };
+                // Whole words first, so every change they mark keeps its marks.
+                if let Some(t) = tokens(false).or_else(|| tokens(true)) {
                     candidates.push(split_lines(&t));
                 }
             }
@@ -4970,12 +5044,56 @@ pub fn mark_change_text(old_value: &str, new_value: &str) -> SpecMarkedChange {
         && (apply_inline_marks_text(&text, true) != new_value
             || apply_inline_marks_text(&text, false) != old_value)
     {
-        return SpecMarkedChange {
+        return whitespace_side_change(old_value, new_value).unwrap_or(SpecMarkedChange {
             text: new_value.to_string(),
             exact: false,
-        };
+        });
+    }
+    if !exact {
+        return whitespace_side_change(old_value, new_value)
+            .unwrap_or(SpecMarkedChange { text, exact: false });
     }
     SpecMarkedChange { text, exact }
+}
+
+/// The change from or to a value of white space alone: every line of the
+/// other side marked whole, its white space outside the mark. `None` when
+/// neither side is white space alone, when both are, or when the marks do
+/// not give the other side back.
+///
+/// A line holding nothing but a mark is a whole line (SOM §11.9.3): taking
+/// the mark away removes the line with its spaces, so the white-space side
+/// comes back empty. A value of white space alone reads as empty, so the
+/// change is exact all the same.
+fn whitespace_side_change(old_value: &str, new_value: &str) -> Option<SpecMarkedChange> {
+    let (old_blank, new_blank) = (is_blank(old_value), is_blank(new_value));
+    if old_blank == new_blank {
+        return None;
+    }
+    let added = old_blank;
+    let side = if added { new_value } else { old_value };
+    let lines = split_lines(side);
+    if code_lines(&lines).iter().any(|&c| c) {
+        return None;
+    }
+    let d = if added { "++" } else { "--" };
+    let text = lines
+        .iter()
+        .map(|l| {
+            if is_blank(l) {
+                l.clone()
+            } else {
+                format!("{}{{{} {} {}}}{}", lead_ws(l), d, l.trim(), d, trail_ws(l))
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let kept = apply_inline_marks_text(&text, added);
+    let gone = apply_inline_marks_text(&text, !added);
+    if kept != side || !is_blank(&gone) {
+        return None;
+    }
+    Some(SpecMarkedChange { text, exact: true })
 }
 
 // ---------------------------------------------------------------------------

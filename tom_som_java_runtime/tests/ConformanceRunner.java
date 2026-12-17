@@ -1200,6 +1200,11 @@ public final class ConformanceRunner {
     }
   }
 
+  /** A value of white space alone reads as empty; any other as written. */
+  private static String readBlank(String v) {
+    return v.strip().isEmpty() ? "" : v;
+  }
+
   /**
    * {@code change_mark_cases.json}: writing a change as inline marks (SOM §11.9.3). The text cases
    * pin {@code markChangeText}; the scripted cases run like the annotation cases.
@@ -1233,7 +1238,9 @@ public final class ConformanceRunner {
       if (r.exact) {
         check(
             name + ".exactRoundTrip",
-            c.get("accept").equals(c.get("new")) && c.get("reject").equals(c.get("old")),
+            // A value of white space alone reads as empty.
+            readBlank((String) c.get("accept")).equals(readBlank((String) c.get("new")))
+                && readBlank((String) c.get("reject")).equals(readBlank((String) c.get("old"))),
             "accept/reject do not give new/old");
       }
     }

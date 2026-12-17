@@ -3841,6 +3841,14 @@ func testAnswers(c *checker, t *testing.T, model *som.SpecModel) {
 	}
 }
 
+// readBlank reads a value of white space alone as empty.
+func readBlank(v string) string {
+	if strings.TrimSpace(v) == "" {
+		return ""
+	}
+	return v
+}
+
 // testChangeMarks replays change_mark_cases.json: writing a change as inline
 // marks in one text (textCases), and the scripted setMarked / markAgainst
 // ops (cases).
@@ -3873,6 +3881,15 @@ func testChangeMarks(c *checker, t *testing.T, model *som.SpecModel, tree *som.S
 		rej := som.ApplyInlineMarksText(tc.Marked, false)
 		c.check("changeMarks.text["+tc.Name+"].reject", rej == tc.Reject,
 			"got "+strconv.Quote(rej)+" want "+strconv.Quote(tc.Reject))
+		// An exact change gives the new value back on accept and the old one
+		// on reject; a value of white space alone reads as empty (a mark
+		// alone on its line is a whole line, SOM §11.9.3).
+		if tc.Exact {
+			c.check("changeMarks.text["+tc.Name+"].acceptIsNew", readBlank(acc) == readBlank(tc.New),
+				"got "+strconv.Quote(acc)+" want "+strconv.Quote(tc.New))
+			c.check("changeMarks.text["+tc.Name+"].rejectIsOld", readBlank(rej) == readBlank(tc.Old),
+				"got "+strconv.Quote(rej)+" want "+strconv.Quote(tc.Old))
+		}
 	}
 	// Typed values and headlines written as marks (SOM §11.9.3).
 	runTypedMarkCases(c, t, "typedChangeMark", model, tree, table.TypedCases)

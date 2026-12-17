@@ -1904,8 +1904,14 @@ def test_change_marks(model: SpecModel, tree) -> None:
             _check(f"{name}.{key}", got == c[key],
                    f"got {got!r}, want {c[key]!r}")
         if r.exact:
+            # A value of white space alone reads as empty (a mark alone on
+            # its line is a whole line, SOM §11.9.3).
+            def read(v: str) -> str:
+                return v if v.strip(" \t\n") else ""
+
             _check(f"{name}.exactRoundTrip",
-                   c["accept"] == c["new"] and c["reject"] == c["old"])
+                   read(c["accept"]) == read(c["new"])
+                   and read(c["reject"]) == read(c["old"]))
     # Typed values and headlines written as marks (SOM §11.9.3).
     _run_typed_mark_cases("typedChangeMark", model, tree, table["typedCases"])
     for case in table["cases"]:

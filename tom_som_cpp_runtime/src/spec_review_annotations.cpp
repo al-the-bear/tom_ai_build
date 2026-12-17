@@ -3677,7 +3677,9 @@ std::string SpecMarkedChange::toJson() const {
 namespace {
 
 /* One token of a value: a run of whitespace, a word (a run of non-whitespace
- * with inline code spans kept whole) or a fenced code block (its lines). */
+ * with inline code spans kept whole) or a fenced code block (its lines).
+ * With punctuation split, each punctuation mark at a word's start or end is
+ * a token of its own. */
 struct Tok {
   std::string text;
   bool space = false;
@@ -3685,7 +3687,37 @@ struct Tok {
 
 bool isMarkWs(char c) { return c == ' ' || c == '\t' || c == '\n'; }
 
-std::vector<Tok> tokensOf(const std::string& value) {
+/* The punctuation a word's ends are split at when `tokensOf` splits
+ * punctuation (never a mark delimiter, an emphasis marker or a backtick):
+ * `.,;:!?()[]"'«»…`, each one character (`«»…` multi-byte in UTF-8). */
+const char* const kEdgePunct[] = {
+    ".", ",", ";",  ":", "!",        "?",        "(",           ")",
+    "[", "]", "\"", "'", "\xC2\xAB", "\xC2\xBB", "\xE2\x80\xA6"};
+
+/* The byte length of the punctuation mark of `kEdgePunct` starting at `i`
+ * in `w` (ending not after `e`), 0 when there is none. */
+std::size_t edgePunctAt(const std::string& w, std::size_t i, std::size_t e) {
+  for (const char* p : kEdgePunct) {
+    const std::size_t len = std::char_traits<char>::length(p);
+    if (i + len <= e && w.compare(i, len, p) == 0)
+      return len;
+  }
+  return 0;
+}
+
+/* The byte length of the punctuation mark of `kEdgePunct` ending at `e` in
+ * `w` (starting not before `from`), 0 when there is none. */
+std::size_t edgePunctBefore(const std::string& w, std::size_t from,
+                            std::size_t e) {
+  for (const char* p : kEdgePunct) {
+    const std::size_t len = std::char_traits<char>::length(p);
+    if (e >= from + len && w.compare(e - len, len, p) == 0)
+      return len;
+  }
+  return 0;
+}
+
+std::vector<Tok> tokensOf(const std::string& value, bool splitPunct = false) {
   std::vector<Tok> out;
   auto add = [&](const std::string& t, bool space) {
     if (t.empty())
@@ -3734,7 +3766,36 @@ std::vector<Tok> tokensOf(const std::string& value) {
         }
         i++;
       }
-      add(s.substr(st, i - st), false);
+      const std::string w = s.substr(st, i - st);
+      if (!splitPunct || w.find('`') != std::string::npos) {
+        add(w, false);
+        continue;
+      }
+      std::size_t a = 0, b = w.size();
+      while (a < b) {
+        const std::size_t len = edgePunctAt(w, a, b);
+        if (len == 0)
+          break;
+        a += len;
+      }
+      while (b > a) {
+        const std::size_t len = edgePunctBefore(w, a, b);
+        if (len == 0)
+          break;
+        b -= len;
+      }
+      // Each punctuation mark is a token, so `).` still keeps its `.`.
+      for (std::size_t q = 0; q < a;) {
+        const std::size_t len = edgePunctAt(w, q, a);
+        add(w.substr(q, len), false);
+        q += len;
+      }
+      add(w.substr(a, b - a), false);
+      for (std::size_t q = b; q < w.size();) {
+        const std::size_t len = edgePunctAt(w, q, w.size());
+        add(w.substr(q, len), false);
+        q += len;
+      }
     }
   };
 
@@ -3886,14 +3947,12 @@ emitRegion(const std::vector<DiffOp>& ops, std::size_t r0, std::size_t r1,
   return std::nullopt;
 }
 
-/* Marks the token-level differences of `o` → `n`, where the text before them
- * is `ob` (old) / `nb` (new) and after them `oa` / `na`. nullopt when the
- * marks do not round-trip. */
-std::optional<std::string>
-markTokens(const std::string& o, const std::string& n, const std::string& ob,
-           const std::string& nb, const std::string& oa,
-           const std::string& na) {
-  const std::vector<DiffOp> ops = diffTokens(tokensOf(o), tokensOf(n));
+/* `markTokens` for one alignment `ops` of `o` → `n`. */
+std::optional<std::string> markOps(const std::vector<DiffOp>& ops,
+                                   const std::string& o, const std::string& n,
+                                   const std::string& ob, const std::string& nb,
+                                   const std::string& oa,
+                                   const std::string& na) {
   std::vector<std::pair<std::size_t, std::size_t>> runs;
   std::size_t k = 0;
   while (k < ops.size()) {
@@ -3970,6 +4029,29 @@ markTokens(const std::string& o, const std::string& n, const std::string& ob,
   return out;
 }
 
+/* Marks the token-level differences of `o` → `n`, where the text before them
+ * is `ob` (old) / `nb` (new) and after them `oa` / `na`. nullopt when the
+ * marks do not round-trip. `splitPunct` splits a word's punctuation off (see
+ * `tokensOf`). */
+std::optional<std::string>
+markTokens(const std::string& o, const std::string& n, const std::string& ob,
+           const std::string& nb, const std::string& oa, const std::string& na,
+           bool splitPunct) {
+  std::vector<Tok> a = tokensOf(o, splitPunct);
+  std::vector<Tok> b = tokensOf(n, splitPunct);
+  std::optional<std::string> forward =
+      markOps(diffTokens(a, b), o, n, ob, nb, oa, na);
+  if (forward || !splitPunct)
+    return forward;
+  // Split punctuation repeats: `)` against ` (see))` keeps the first `)` and
+  // cuts the insertion around it, where keeping the last marks it whole.
+  std::reverse(a.begin(), a.end());
+  std::reverse(b.begin(), b.end());
+  std::vector<DiffOp> fromEnd = diffTokens(a, b);
+  std::reverse(fromEnd.begin(), fromEnd.end());
+  return markOps(fromEnd, o, n, ob, nb, oa, na);
+}
+
 /* A whole line marked as inserted (`++`) or deleted (`--`): its indentation
  * stays outside the mark; a blank line stays blank. */
 std::string lineMark(const std::string& line, const std::string& d) {
@@ -3999,6 +4081,44 @@ std::vector<std::string> withoutBlank(const std::vector<std::string>& v) {
       out.push_back(l);
   }
   return out;
+}
+
+/* The change from or to a value of white space alone: every line of the
+ * other side marked whole, its white space outside the mark. nullopt when
+ * neither side is white space alone, when both are, or when the marks do not
+ * give the other side back.
+ *
+ * A line holding nothing but a mark is a whole line (SOM §11.9.3): taking
+ * the mark away removes the line with its spaces, so the white-space side
+ * comes back empty. A value of white space alone reads as empty, so the
+ * change is exact all the same. */
+std::optional<SpecMarkedChange>
+whitespaceSideChange(const std::string& oldValue, const std::string& newValue) {
+  const bool oldBlank = isBlank(oldValue), newBlank = isBlank(newValue);
+  if (oldBlank == newBlank)
+    return std::nullopt;
+  const bool added = oldBlank;
+  const std::string& side = added ? newValue : oldValue;
+  const std::vector<std::string> lines = splitLines(side);
+  for (const bool c : codeLines(lines)) {
+    if (c)
+      return std::nullopt;
+  }
+  std::vector<std::string> marked;
+  for (const auto& l : lines) {
+    if (isBlank(l)) {
+      marked.push_back(l);
+    } else {
+      marked.push_back(lineMark(l, added ? "++" : "--") +
+                       l.substr(trimBounds(l).second));
+    }
+  }
+  const std::string text = joinLines(marked);
+  const std::string kept = applyInlineMarksText(text, added);
+  const std::string gone = applyInlineMarksText(text, !added);
+  if (kept != side || !isBlank(gone))
+    return std::nullopt;
+  return SpecMarkedChange{text, true};
 }
 
 } // namespace
@@ -4054,11 +4174,17 @@ SpecMarkedChange markChangeText(const std::string& oldValue,
     if (!inCode) {
       std::vector<std::vector<std::string>> candidates;
       if (!del.empty() && !ins.empty()) {
-        const auto t = markTokens(joinLines(del), joinLines(ins),
-                                  ob.empty() ? "" : joinLines(ob) + "\n",
-                                  nb.empty() ? "" : joinLines(nb) + "\n",
-                                  oa.empty() ? "" : "\n" + joinLines(oa),
-                                  na.empty() ? "" : "\n" + joinLines(na));
+        auto tokens = [&](bool splitPunct) {
+          return markTokens(joinLines(del), joinLines(ins),
+                            ob.empty() ? "" : joinLines(ob) + "\n",
+                            nb.empty() ? "" : joinLines(nb) + "\n",
+                            oa.empty() ? "" : "\n" + joinLines(oa),
+                            na.empty() ? "" : "\n" + joinLines(na), splitPunct);
+        };
+        // Whole words first, so every change they mark keeps its marks.
+        std::optional<std::string> t = tokens(false);
+        if (!t)
+          t = tokens(true);
         if (t)
           candidates.push_back(splitLines(*t));
       }
@@ -4088,7 +4214,14 @@ SpecMarkedChange markChangeText(const std::string& oldValue,
   const std::string text = joinLines(out);
   if (exact && (applyInlineMarksText(text, true) != newValue ||
                 applyInlineMarksText(text, false) != oldValue)) {
+    if (auto w = whitespaceSideChange(oldValue, newValue))
+      return *w;
     return {newValue, false};
+  }
+  if (!exact) {
+    if (auto w = whitespaceSideChange(oldValue, newValue))
+      return *w;
+    return {text, false};
   }
   return {text, exact};
 }

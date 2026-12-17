@@ -459,9 +459,11 @@ typedef struct {
   /* The value with every difference marked. Owned. */
   char *text;
   /* Whether accepting the marks gives exactly the new value and rejecting
-   * them exactly the old one. 0 when a difference cannot be marked — a change
-   * inside fenced code, or text that holds mark delimiters — and the new value
-   * was written unmarked instead. */
+   * them exactly the old one. A value of white space alone reads as empty: a
+   * mark alone on its line is a whole line (SOM §11.9.3), so that side comes
+   * back empty. 0 when a difference cannot be marked — a change inside fenced
+   * code, or text that holds mark delimiters — and the new value was written
+   * unmarked instead. */
   int exact;
 } SpecMarkedChange;
 
@@ -472,8 +474,12 @@ char *spec_marked_change_to_json(const SpecMarkedChange *c);
 /* `new_value` with its differences from `old_value` marked, so that accepting
  * every mark gives exactly `new_value` and rejecting every mark exactly
  * `old_value`. The diff runs by line, then by word inside a changed run of
- * lines; words are never split, changes separated by at most two unchanged
- * words are one mark, and nothing inside code is marked. */
+ * lines; changes separated by at most two unchanged words are one mark, and
+ * nothing inside code is marked. Words are kept whole; only when no mark of
+ * whole words round-trips is a word's punctuation split off (`. Next` →
+ * ` only. Next` marks ` {++ only ++}. Next`), before a changed line is marked
+ * whole. A change from or to white space alone marks every line of the other
+ * side whole, its white space outside the mark. */
 SpecMarkedChange spec_mark_change_text(const char *old_value,
                                        const char *new_value);
 

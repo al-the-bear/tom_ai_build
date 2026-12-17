@@ -3812,7 +3812,8 @@ public final class SpecReviewAnnotations {
 
   /**
    * One token of a value: a run of whitespace, a word (a run of non-whitespace with inline code
-   * spans kept whole) or a fenced code block (its lines).
+   * spans kept whole) or a fenced code block (its lines). With punctuation split, each punctuation
+   * mark at a word's start or end is a token of its own.
    */
   private static final class Tok {
     final String text;
@@ -3851,7 +3852,15 @@ public final class SpecReviewAnnotations {
     }
   }
 
-  private static void addWords(List<Tok> out, String s) {
+  /**
+   * The punctuation a word's ends are split at when {@link #tokens(String, boolean)} splits
+   * punctuation (never a mark delimiter, an emphasis marker or a backtick).
+   */
+  private static boolean isEdgePunct(char c) {
+    return ".,;:!?()[]\"'\u00ab\u00bb\u2026".indexOf(c) >= 0;
+  }
+
+  private static void addWords(List<Tok> out, String s, boolean splitPunct) {
     int i = 0;
     int len = s.length();
     while (i < len) {
@@ -3893,11 +3902,35 @@ public final class SpecReviewAnnotations {
         }
         i++;
       }
-      addTok(out, s.substring(st, i), false);
+      String w = s.substring(st, i);
+      if (!splitPunct || w.indexOf('`') >= 0) {
+        addTok(out, w, false);
+        continue;
+      }
+      int a = 0;
+      int b = w.length();
+      while (a < b && isEdgePunct(w.charAt(a))) {
+        a++;
+      }
+      while (b > a && isEdgePunct(w.charAt(b - 1))) {
+        b--;
+      }
+      // Each punctuation mark is a token, so `).` still keeps its `.`.
+      for (int q = 0; q < a; q++) {
+        addTok(out, w.substring(q, q + 1), false);
+      }
+      addTok(out, w.substring(a, b), false);
+      for (int q = b; q < w.length(); q++) {
+        addTok(out, w.substring(q, q + 1), false);
+      }
     }
   }
 
   private static List<Tok> tokens(String value) {
+    return tokens(value, false);
+  }
+
+  private static List<Tok> tokens(String value, boolean splitPunct) {
     List<Tok> out = new ArrayList<>();
     List<String> lines = splitLines(value);
     boolean[] code = codeLines(lines);
@@ -3915,7 +3948,7 @@ public final class SpecReviewAnnotations {
       if (isCode) {
         addTok(out, run, false);
       } else {
-        addWords(out, run);
+        addWords(out, run, splitPunct);
       }
       k++;
     }
@@ -4077,11 +4110,31 @@ public final class SpecReviewAnnotations {
   /**
    * Marks the token-level differences of {@code o} → {@code n}, where the text before them is
    * {@code ob} (old) / {@code nb} (new) and after them {@code oa} / {@code na}. Null when the marks
-   * do not round-trip.
+   * do not round-trip. {@code splitPunct} splits a word's punctuation off (see {@link
+   * #tokens(String, boolean)}).
    */
   private static String markTokens(
-      String o, String n, String ob, String nb, String oa, String na) {
-    List<Op> ops = diff(tokens(o), tokens(n));
+      String o, String n, String ob, String nb, String oa, String na, boolean splitPunct) {
+    List<Tok> a = tokens(o, splitPunct);
+    List<Tok> b = tokens(n, splitPunct);
+    String forward = markOps(diff(a, b), o, n, ob, nb, oa, na);
+    if (forward != null || !splitPunct) {
+      return forward;
+    }
+    // Split punctuation repeats: `)` against ` (see))` keeps the first `)` and cuts the insertion
+    // around it, where keeping the last marks it whole.
+    List<Tok> ar = new ArrayList<>(a);
+    Collections.reverse(ar);
+    List<Tok> br = new ArrayList<>(b);
+    Collections.reverse(br);
+    List<Op> fromEnd = diff(ar, br);
+    Collections.reverse(fromEnd);
+    return markOps(fromEnd, o, n, ob, nb, oa, na);
+  }
+
+  /** {@link #markTokens} for one alignment {@code ops} of {@code o} → {@code n}. */
+  private static String markOps(
+      List<Op> ops, String o, String n, String ob, String nb, String oa, String na) {
     int end = ops.size();
     List<int[]> runs = new ArrayList<>();
     int k = 0;
@@ -4203,9 +4256,10 @@ public final class SpecReviewAnnotations {
   /**
    * {@code newValue} with its differences from {@code oldValue} marked, so that accepting every mark
    * gives exactly {@code newValue} and rejecting every mark exactly {@code oldValue} (SOM §11.9.3).
-   * The diff runs by line, then by word inside a changed run of lines; words are never split,
-   * changes separated by at most two unchanged words are one mark, and nothing inside code is
-   * marked.
+   * The diff runs by line, then by word inside a changed run of lines; changes separated by at
+   * most two unchanged words are one mark, and nothing inside code is marked. Words are kept whole;
+   * only when no mark of whole words round-trips is a word's punctuation split off ({@code . Next}
+   * → {@code  only. Next} marks {@code  {++ only ++}. Next}), before a changed line is marked whole.
    */
   public static SpecMarkedChange markChangeText(String oldValue, String newValue) {
     if (oldValue.equals(newValue)) {
@@ -4264,14 +4318,17 @@ public final class SpecReviewAnnotations {
       if (!inCode) {
         List<List<String>> candidates = new ArrayList<>();
         if (!del.isEmpty() && !ins.isEmpty()) {
-          String t =
-              markTokens(
-                  String.join("\n", del),
-                  String.join("\n", ins),
-                  ob.isEmpty() ? "" : String.join("\n", ob) + "\n",
-                  nb.isEmpty() ? "" : String.join("\n", nb) + "\n",
-                  oa.isEmpty() ? "" : "\n" + String.join("\n", oa),
-                  na.isEmpty() ? "" : "\n" + String.join("\n", na));
+          String jd = String.join("\n", del);
+          String ji = String.join("\n", ins);
+          String job = ob.isEmpty() ? "" : String.join("\n", ob) + "\n";
+          String jnb = nb.isEmpty() ? "" : String.join("\n", nb) + "\n";
+          String joa = oa.isEmpty() ? "" : "\n" + String.join("\n", oa);
+          String jna = na.isEmpty() ? "" : "\n" + String.join("\n", na);
+          // Whole words first, so every change they mark keeps its marks.
+          String t = markTokens(jd, ji, job, jnb, joa, jna, false);
+          if (t == null) {
+            t = markTokens(jd, ji, job, jnb, joa, jna, true);
+          }
           if (t != null) {
             candidates.add(splitLines(t));
           }
@@ -4308,9 +4365,64 @@ public final class SpecReviewAnnotations {
     if (exact
         && (!applyInlineMarksText(text, true).equals(newValue)
             || !applyInlineMarksText(text, false).equals(oldValue))) {
-      return new SpecMarkedChange(newValue, false);
+      SpecMarkedChange w = whitespaceSideChange(oldValue, newValue);
+      return w != null ? w : new SpecMarkedChange(newValue, false);
+    }
+    if (!exact) {
+      SpecMarkedChange w = whitespaceSideChange(oldValue, newValue);
+      return w != null ? w : new SpecMarkedChange(text, false);
     }
     return new SpecMarkedChange(text, exact);
+  }
+
+  /**
+   * The change from or to a value of white space alone: every line of the other side marked whole,
+   * its white space outside the mark. Null when neither side is white space alone, when both are,
+   * or when the marks do not give the other side back.
+   *
+   * <p>A line holding nothing but a mark is a whole line (SOM §11.9.3): taking the mark away removes
+   * the line with its spaces, so the white-space side comes back empty. A value of white space
+   * alone reads as empty, so the change is exact all the same.
+   */
+  private static SpecMarkedChange whitespaceSideChange(String oldValue, String newValue) {
+    boolean oldBlank = trim(oldValue).isEmpty();
+    boolean newBlank = trim(newValue).isEmpty();
+    if (oldBlank == newBlank) {
+      return null;
+    }
+    boolean added = oldBlank;
+    String side = added ? newValue : oldValue;
+    List<String> lines = splitLines(side);
+    for (boolean c : codeLines(lines)) {
+      if (c) {
+        return null;
+      }
+    }
+    String d = added ? "++" : "--";
+    List<String> marked = new ArrayList<>();
+    for (String l : lines) {
+      if (trim(l).isEmpty()) {
+        marked.add(l);
+      } else {
+        marked.add(
+            l.substring(0, l.length() - trimLeft(l).length())
+                + "{"
+                + d
+                + " "
+                + trim(l)
+                + " "
+                + d
+                + "}"
+                + l.substring(trimRight(l).length()));
+      }
+    }
+    String text = String.join("\n", marked);
+    String kept = applyInlineMarksText(text, added);
+    String gone = applyInlineMarksText(text, !added);
+    if (!kept.equals(side) || !trim(gone).isEmpty()) {
+      return null;
+    }
+    return new SpecMarkedChange(text, true);
   }
 
   // -------------------------------------------------------------------------

@@ -3972,9 +3972,11 @@ type SpecMarkedChange struct {
 	// Text is the value with every difference marked.
 	Text string
 	// Exact is whether accepting the marks gives exactly the new value and
-	// rejecting them exactly the old one. False when a difference cannot be
-	// marked — a change inside fenced code, or text that holds mark
-	// delimiters — and the new value was written unmarked instead.
+	// rejecting them exactly the old one. A value of white space alone reads
+	// as empty: a mark alone on its line is a whole line (SOM §11.9.3), so
+	// that side comes back empty. False when a difference cannot be marked —
+	// a change inside fenced code, or text that holds mark delimiters — and
+	// the new value was written unmarked instead.
 	Exact bool
 }
 
@@ -3985,7 +3987,8 @@ func (c SpecMarkedChange) ToJSON() map[string]any {
 
 // annTok is one token of a value: a run of whitespace, a word (a run of
 // non-whitespace with inline code spans kept whole) or a fenced code block
-// (its lines).
+// (its lines). With punctuation split, each punctuation mark at a word's
+// start or end is a token of its own.
 type annTok struct {
 	text  string
 	space bool
@@ -3993,7 +3996,12 @@ type annTok struct {
 
 func annIsWs(c byte) bool { return c == ' ' || c == '\t' || c == '\n' }
 
-func annTokens(value string) []annTok {
+// annIsEdgePunct is whether c is punctuation a word's ends are split at when
+// annTokens splits punctuation (never a mark delimiter, an emphasis marker
+// or a backtick).
+func annIsEdgePunct(c rune) bool { return strings.ContainsRune(".,;:!?()[]\"'«»…", c) }
+
+func annTokens(value string, splitPunct bool) []annTok {
 	var out []annTok
 	add := func(t string, space bool) {
 		if t == "" {
@@ -4050,7 +4058,27 @@ func annTokens(value string) []annTok {
 				}
 				i++
 			}
-			add(s[st:i], false)
+			w := s[st:i]
+			if !splitPunct || strings.Contains(w, "`") {
+				add(w, false)
+				continue
+			}
+			r := []rune(w)
+			a, b := 0, len(r)
+			for a < b && annIsEdgePunct(r[a]) {
+				a++
+			}
+			for b > a && annIsEdgePunct(r[b-1]) {
+				b--
+			}
+			// Each punctuation mark is a token, so `).` still keeps its `.`.
+			for q := 0; q < a; q++ {
+				add(string(r[q]), false)
+			}
+			add(string(r[a:b]), false)
+			for q := b; q < len(r); q++ {
+				add(string(r[q]), false)
+			}
 		}
 	}
 	lines := strings.Split(value, "\n")
@@ -4205,9 +4233,35 @@ func annEmitRegion(ops []annOp, r0, r1 int, oldBefore, newBefore, oldAfter, newA
 
 // annMarkTokens marks the token-level differences of o → n, where the text
 // before them is ob (old) / nb (new) and after them oa / na; ok false when
-// the marks do not round-trip.
-func annMarkTokens(o, n, ob, nb, oa, na string) (string, bool) {
-	ops := annDiff(annTokens(o), annTokens(n))
+// the marks do not round-trip. splitPunct splits a word's punctuation off
+// (see annTokens).
+func annMarkTokens(o, n, ob, nb, oa, na string, splitPunct bool) (string, bool) {
+	a := annTokens(o, splitPunct)
+	b := annTokens(n, splitPunct)
+	if forward, ok := annMarkOps(annDiff(a, b), o, n, ob, nb, oa, na); ok || !splitPunct {
+		return forward, ok
+	}
+	// Split punctuation repeats: `)` against ` (see))` keeps the first `)`
+	// and cuts the insertion around it, where keeping the last marks it
+	// whole.
+	fromEnd := annDiff(annReversedToks(a), annReversedToks(b))
+	for i, j := 0, len(fromEnd)-1; i < j; i, j = i+1, j-1 {
+		fromEnd[i], fromEnd[j] = fromEnd[j], fromEnd[i]
+	}
+	return annMarkOps(fromEnd, o, n, ob, nb, oa, na)
+}
+
+// annReversedToks is a copy of ts in reverse order.
+func annReversedToks(ts []annTok) []annTok {
+	out := make([]annTok, len(ts))
+	for i, t := range ts {
+		out[len(ts)-1-i] = t
+	}
+	return out
+}
+
+// annMarkOps is annMarkTokens for one alignment ops of o → n.
+func annMarkOps(ops []annOp, o, n, ob, nb, oa, na string) (string, bool) {
 	var runs [][2]int
 	k := 0
 	for k < len(ops) {
@@ -4310,9 +4364,11 @@ func annLineMark(line, d string) string {
 // MarkChangeText returns newValue with its differences from oldValue marked,
 // so that accepting every mark gives exactly newValue and rejecting every
 // mark exactly oldValue (SOM §11.9.3). The diff runs by line, then by word
-// inside a changed run of lines; words are never split, changes separated by
-// at most two unchanged words are one mark, and nothing inside code is
-// marked.
+// inside a changed run of lines; changes separated by at most two unchanged
+// words are one mark, and nothing inside code is marked. Words are kept
+// whole; only when no mark of whole words round-trips is a word's
+// punctuation split off (`. Next` → ` only. Next` marks
+// ` {++ only ++}. Next`), before a changed line is marked whole.
 func MarkChangeText(oldValue, newValue string) SpecMarkedChange {
 	if oldValue == newValue {
 		return SpecMarkedChange{Text: newValue, Exact: true}
@@ -4395,7 +4451,15 @@ func MarkChangeText(oldValue, newValue string) SpecMarkedChange {
 					}
 					return "\n" + join(ls)
 				}
-				if t, ok := annMarkTokens(join(del), join(ins), before(ob), before(nb), after(oa), after(na)); ok {
+				tokens := func(splitPunct bool) (string, bool) {
+					return annMarkTokens(join(del), join(ins), before(ob), before(nb), after(oa), after(na), splitPunct)
+				}
+				// Whole words first, so every change they mark keeps its marks.
+				t, ok := tokens(false)
+				if !ok {
+					t, ok = tokens(true)
+				}
+				if ok {
 					candidates = append(candidates, strings.Split(t, "\n"))
 				}
 			}
@@ -4434,9 +4498,62 @@ func MarkChangeText(oldValue, newValue string) SpecMarkedChange {
 	text := strings.Join(out, "\n")
 	if exact && (ApplyInlineMarksText(text, true) != newValue ||
 		ApplyInlineMarksText(text, false) != oldValue) {
+		if c, ok := annWhitespaceSideChange(oldValue, newValue); ok {
+			return c
+		}
 		return SpecMarkedChange{Text: newValue, Exact: false}
 	}
+	if !exact {
+		if c, ok := annWhitespaceSideChange(oldValue, newValue); ok {
+			return c
+		}
+		return SpecMarkedChange{Text: text, Exact: false}
+	}
 	return SpecMarkedChange{Text: text, Exact: exact}
+}
+
+// annWhitespaceSideChange is the change from or to a value of white space
+// alone: every line of the other side marked whole, its white space outside
+// the mark. ok false when neither side is white space alone, when both are,
+// or when the marks do not give the other side back.
+//
+// A line holding nothing but a mark is a whole line (SOM §11.9.3): taking
+// the mark away removes the line with its spaces, so the white-space side
+// comes back empty. A value of white space alone reads as empty, so the
+// change is exact all the same.
+func annWhitespaceSideChange(oldValue, newValue string) (SpecMarkedChange, bool) {
+	oldBlank, newBlank := strings.TrimSpace(oldValue) == "", strings.TrimSpace(newValue) == ""
+	if oldBlank == newBlank {
+		return SpecMarkedChange{}, false
+	}
+	added := oldBlank
+	side := oldValue
+	d := "--"
+	if added {
+		side = newValue
+		d = "++"
+	}
+	lines := strings.Split(side, "\n")
+	for _, c := range annCodeLines(lines) {
+		if c {
+			return SpecMarkedChange{}, false
+		}
+	}
+	marked := make([]string, len(lines))
+	for i, l := range lines {
+		if strings.TrimSpace(l) == "" {
+			marked[i] = l
+		} else {
+			marked[i] = annLeadWs(l) + "{" + d + " " + strings.TrimSpace(l) + " " + d + "}" + annTrailWs(l)
+		}
+	}
+	text := strings.Join(marked, "\n")
+	kept := ApplyInlineMarksText(text, added)
+	gone := ApplyInlineMarksText(text, !added)
+	if kept != side || strings.TrimSpace(gone) != "" {
+		return SpecMarkedChange{}, false
+	}
+	return SpecMarkedChange{Text: text, Exact: true}, true
 }
 
 // ---------------------------------------------------------------------------
@@ -4661,8 +4778,8 @@ func FormatConflictBlock(id, topic, text, base string, alternatives []SpecConfli
 // where they differ — the edit overlaps a decided mark. Both diffs are the
 // token diffs of MarkChangeText.
 func transplantEdits(x, y, b string) (string, bool) {
-	xt := annTokens(x)
-	bt := annTokens(b)
+	xt := annTokens(x, false)
+	bt := annTokens(b, false)
 	// Where each token of x is in b (-1: x and b differ there).
 	toB := make([]int, len(xt))
 	for k := range toB {
@@ -4689,7 +4806,7 @@ func transplantEdits(x, y, b string) (string, bool) {
 	var hunks []hunk
 	var open *hunk
 	i = 0
-	for _, op := range annDiff(xt, annTokens(y)) {
+	for _, op := range annDiff(xt, annTokens(y, false)) {
 		if op.kind == 0 {
 			if open != nil {
 				hunks = append(hunks, *open)
