@@ -1194,6 +1194,17 @@ final List<ExemptEnum> _exempt = [
         'nine-language contract, and is already pinned against the shipped '
         'model asset by kRenderedAnnotations. No port will implement it.',
   ),
+  ExemptEnum(
+    enumName: 'NotationReadingMode',
+    reason: ExemptionReason.presentation,
+    note:
+        'How a reader shows a reading-notation element (shown, collapsed, '
+        'compact, marker, dimmed): the MD Browser\'s and the TomSpecs '
+        'editor\'s display modes, kept here so the Flutter readers share one '
+        'kind table. The notation itself (NotationElementType, '
+        'NotationFindingCode) is guarded; how it is shown is no part of the '
+        'nine-language contract, and spec_notation_reading_test pins it.',
+  ),
 ];
 
 // ---------------------------------------------------------------------------

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.34.0
+
+- The reading notation's reading modes (`spec_notation_reading.dart`):
+  `NotationReadingMode` (shown, collapsed, compact, marker, dimmed — the MD
+  Browser's names), the kind table `notationKindReadings` with each kind's
+  block and span modes (the default first; an unknown kind is shown), and
+  `NotationReadingModes`, a reader's choice per kind with the *show all marked
+  text* switch, the mode of a kind or a scanned element (`modeOf`,
+  `modeOfElement`) and its JSON form.
+
 ## 1.33.0
 
 - In a release in work, accepting a reviewer's proposal writes it as a

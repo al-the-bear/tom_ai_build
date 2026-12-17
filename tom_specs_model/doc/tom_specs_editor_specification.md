@@ -500,11 +500,20 @@ All four data models first-class (§3.4), persisted as YAML in the spec workspac
 The document editor walks the `SpecClass` graph for the active root and renders each `SpecField` by `kind`. Everything in this section is the `tom_specs_document_editor` package's (§4.5), so both hosts render a document the same way.
 
 - **Two access layers.** *Structure* comes from the bundled `spec_model.json` (§3.7): the renderer walks the generic `SpecClass`/`SpecField` graph so it can display every kind uniformly without compile-time knowledge of any class. *Typed programmatic access* to the live document — mutation tools (§8), the connect pass (§15.1), validation — uses the **generated `tom_som_dart_v0` facade over `tom_som_dart_runtime`** (§3.8), whose typed classes read/write through the runtime onto the same underlying tree. The two layers agree because both are generated from `tom_specs_model`; the generic graph drives rendering, the typed facade drives correctness-checked edits.
-- **Generic markdown widget (j):** `SpecMarkdown` renders **every** label and content preview through `tom_md_browser_editor`'s renderer, so a value's review notation and Markdown look as they do in the MD Browser (§23.5).
+- **Generic markdown widget (j):** `SpecMarkdown` renders **every** label, help text and read view. Plain prose (headings, bullets, bold, italic and code spans) is drawn by its own lightweight renderer; a source with a fenced code block, a table, math or an image goes to `tom_md_browser_editor`'s renderer (`MdBrowserView`), so its Markdown looks as it does in the MD Browser (§23.5). A source holding the reading notation is read by `SpecNotationView` (below).
 - **Inline Flutter-layout fields (k):** layout-typed `content` renders live via `SourceFlutterD4rt().build<Widget>(source, context)`.
 - **In-document Dart editor (l):** code-typed fields embed `SummaryBackedDartCodeEditor` with **pre-generated, embedded summaries covering `tom_d4rt_flutter`** (B1); phase-2 → `tom_flutter_ui` summaries.
 - **Renderer-only md (m):** `tom_md_browser_editor` supplies the renderer; the document is model-driven, screen scaffolding is Flutter (+ d4rt-flutter for dynamic layout).
 - **Value editors keep the value as typed.** A text field shows the stored text — notation and review marks included, as plain characters — and the controller's `typeContent` / `typeFormField` store exactly what is typed; how a value is written into a rendition (a form-table row or a `Field:` paragraph) is the renderer's rule on export. Every value editor is **multi-line**, so a line break typed or already stored is kept (a one-line field filters line breaks out of its input on the first keystroke): prose `content` opens three lines high and scrolls past eight; a `scalar` starts one line high and grows with its value.
+- **The reading notation is read outside editing.** A text value holding the reading notation (DocSpecs *Reading Notation*: fenced divs `::: {.kind}`, bracketed spans `[text]{.kind}`, citation shapes `(-> ids)`, `(<- source)`, `(<~ source)`) is shown as a **read view** while it is not being edited: the field has no focus, no search hit is highlighted in it, and no tap asked for its source. The read view (`SpecNotationView`) takes every element's extent, kind and nesting from the runtime's scanner (`scanNotation`) and shows it in the mode the reader chose for its kind:
+  - a div `collapsed` is one line `▸ <kind> — <first line>` that opens on a tap; `shown` its content without the fences; `compact` its content in a smaller type;
+  - a span or citation `marker` is a superscript `†` with the kind and text on hover, opened in place on a tap; `dimmed` its text muted; `shown` its text without the markers; `compact` its text smaller;
+  - an unknown kind is shown with its markers hidden; an unclosed div is closed at the end of the value; a text segment needing the rich renderer is shown with its marked text as prose.
+
+  A tap on the read view anywhere but a toggle or marker — or the focus reaching it — focuses the field and shows the **source**, which is what is edited and stored. A value without notation keeps its plain field, and a value edited under track changes (§23.1) keeps its tracked field.
+- **Reading modes are the reader's.** The modes are the runtime's `NotationReadingModes` with the MD Browser's kind and mode names: `provenance`, `trace`, `editorial` and `aside` blocks collapsed or shown and spans marker, dimmed or shown; `linked` and `derived` shown (blocks also collapsed, spans also dimmed); `refs` and `records` compact; `rejected` blocks collapsed or shown and spans marker or shown — the first of each list is the default. The document controller holds them (`readingModes`) with a **show all marked text** switch in the document toolbar (every kind in its fullest mode); `tom_specs_editor` keeps them in its editor preferences (`.tom/editor_preferences.yaml`, `readingModes`), never in the document or its `review:` pass.
+- **Notation findings on the diagnostics badge.** In strict mode (csmc9) the reading notation's findings of a value — an unclosed div, a stray closing fence, an unclosed span, a mark crossing a span, an unknown kind — show on its field's diagnostics badge beside the validator's findings, and the toolbar's count includes them (`notationFindings`).
+- **The Markdown editor reads the notation too.** `tom_md_editor`'s `MdPreviewPanel` takes block syntaxes from its plugins as well as inline ones; `tom_md_docspecs`' `MdNotationPlugin` gives it the notation as a `package:markdown` block syntax (divs) and inline syntaxes (spans, citations) over the same scan and modes.
 - **A form is one grid.** A `form` is edited as one grid (`_formField`): the label in a fixed-width left column (160 logical pixels), the value in the right one, one row per declared form field in model order. Each value cell starts one line high and grows with its value, so a hard-wrapped or multi-paragraph value is edited in its cell.
 
 ### 13.1 Compact, variable-height tree (requirement *d*)
@@ -585,11 +594,13 @@ The document editor walks the `SpecClass` graph for the active root and renders 
 The build is driven by the **`buildkit`** tool (N8), which can run **all** build steps; cross-platform (Linux/Windows/macOS). `buildkit` itself is `tom_build_base`-based, satisfying the workspace policy.
 
 - **Model version stamp (B2, N8):** `tom_specs_model` gains a **`buildkit.yaml`** with a **`versioner:`** block, e.g.:
+
   ```yaml
   versioner:
     variable-prefix: tomSpecsModel   # → TomSpecsModelVersionInfo
     includeGitCommit: true
   ```
+
   `buildkit :versioner` generates `lib/src/version.versioner.dart` (`TomSpecsModelVersionInfo.version/buildNumber/gitCommit/buildTime`); the **build number auto-increments** (counted on from the stamp's own `buildNumber`) and **`version`** is bumped on **official builds**. This single stamp is the source for both the bundled `spec_model.json` version and the schema version (S2).
 - **Build steps (each a buildkit command / script step):**
   1. `buildkit :versioner` in `tom_specs_model` → version stamp.
@@ -655,6 +666,9 @@ the boundary in §4.4 is where document editing stops.
 ---
 
 ## 20. Implementation Plan
+
+<!-- The plan's steps are numbered on through its stages and cited by their number (step 11, step 20) from the code, so a list does not restart at 1 under each stage heading. -->
+<!-- markdownlint-disable MD029 -->
 
 Ordered, numbered steps to build the TomSpecs Editor from scratch. The order follows the dependency graph — each step's foundations are laid by earlier steps. Steps map onto the §18 phases (noted as `[1a]…[2]`). `dart analyze` clean + `testkit :test` green is an implicit gate for every code step. Tests are written **before** the implementation they cover (red→green→refactor).
 
