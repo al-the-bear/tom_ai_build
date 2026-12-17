@@ -110,6 +110,23 @@
       }
     },
     {
+      "name": "an edit in another paragraph keeps a release change mark as written, with its own items",
+      "kind": "text",
+      "current": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.",
+      "text": "The release covers the export and the import.\n\nSessions expire after 20 minutes of inactivity.",
+      "changeItems": [
+        "CHI-ITEM-7"
+      ],
+      "author": null,
+      "at": "2026-12-06T09:30+01:00",
+      "expect": {
+        "text": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 20 ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7} minutes of inactivity.",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
       "name": "an edit undone: the round original again",
       "kind": "text",
       "current": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.",

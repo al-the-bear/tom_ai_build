@@ -5394,6 +5394,12 @@ function _rangesOverlap(a: [number, number], b: [number, number]): boolean {
  *    stay separate marks where they are ({@link transplantEdits}); an edit that
  *    touches or borders one is refused, naming it
  *    ({@link SpecChangeMarkedText.refusedMark}), and nothing changes.
+ * 5. **Lines it leaves alone.** A line of `current` (a fenced code block, or
+ *    lines a mark spans, count as one) whose text the new text still holds
+ *    is kept as written, its marks and their tokens with it; only the runs
+ *    of changed lines are marked again (steps 2–4). When the lines do not
+ *    give the new text and the round original back, the whole value is
+ *    marked again.
  */
 export function changeMarkText(
   current: string,
@@ -5403,11 +5409,159 @@ export function changeMarkText(
   const changeItems = options.changeItems;
   const author = options.author ?? null;
   const changedAt = options.changedAt ?? null;
-  const same = (): SpecChangeMarkedText =>
-    new SpecChangeMarkedText(current, { exact: true, changed: false });
-  if (text === current) return same();
+  if (text === current) {
+    return new SpecChangeMarkedText(current, { exact: true, changed: false });
+  }
   const clean = _decideWhere(text, (m) => m.release);
-  if (clean === _decideWhere(current, (m) => m.release)) return same();
+  if (clean === _decideWhere(current, (m) => m.release)) {
+    return new SpecChangeMarkedText(current, { exact: true, changed: false });
+  }
+  return (
+    _changeMarkByLine(current, clean, changeItems, author, changedAt) ??
+    _changeMarkValue(current, clean, changeItems, author, changedAt)
+  );
+}
+
+/**
+ * The units {@link changeMarkText} keeps or marks again: the lines of
+ * `value`, a line break inside one of `marks` (from to end) or inside a
+ * fenced code block joining two lines into one unit.
+ */
+function _lineUnits(value: string, marks: ReadonlyArray<[number, number]>): string[] {
+  const lines = value.split('\n');
+  const code = _codeLines(lines);
+  const units: string[] = [];
+  let pos = 0;
+  for (let k = 0; k < lines.length; k++) {
+    const joins =
+      k > 0 &&
+      ((code[k] && code[k - 1]) || marks.some(([a, b]) => a < pos - 1 && pos - 1 < b));
+    if (joins) {
+      units[units.length - 1] = `${units[units.length - 1]}\n${lines[k]}`;
+    } else {
+      units.push(lines[k]);
+    }
+    pos += lines[k].length + 1;
+  }
+  return units;
+}
+
+/**
+ * {@link changeMarkText} line by line (its step 5): null when `current` is
+ * one unit, or when its units marked one by one do not read back as `clean`
+ * and the round original.
+ */
+function _changeMarkByLine(
+  current: string,
+  clean: string,
+  changeItems: readonly string[],
+  author: string | null,
+  changedAt: string | null,
+): SpecChangeMarkedText | null {
+  const units = _lineUnits(
+    current,
+    _parse(current).marks.map((m): [number, number] => [m.start, m.end]),
+  );
+  if (units.length < 2) return null;
+  // A unit's text in the release; a whole line that only a mark held is
+  // gone from it (null).
+  const cleans = units.map((u) => {
+    const c = _decideWhere(u, (m) => m.release);
+    return c.length === 0 && u.trim().length > 0 ? null : c;
+  });
+  const shown: number[] = [];
+  for (let k = 0; k < units.length; k++) if (cleans[k] !== null) shown.push(k);
+  if (shown.map((k) => cleans[k]).join('\n') !== _decideWhere(current, (m) => m.release)) {
+    return null;
+  }
+  const target = _lineUnits(clean, []);
+  const ops = _diff(
+    shown.map((k) => ({ text: cleans[k] as string, space: false })),
+    target.map((t) => ({ text: t, space: false })),
+  );
+  // The units kept (a unit index) and the runs marked again (the units of
+  // current, the new lines), in order.
+  const segments: Array<[number[], string[], boolean]> = [];
+  const put = (raw: number[], neu: string[], keep: boolean): void => {
+    const last = segments[segments.length - 1];
+    if (last !== undefined && !last[2] && !keep) {
+      last[0].push(...raw);
+      last[1].push(...neu);
+    } else {
+      segments.push([raw, neu, keep]);
+    }
+  };
+  const lastKept = (): boolean => segments.length > 0 && segments[segments.length - 1][2];
+  let next = 0; // the next unit of current not yet placed
+  let s = 0;
+  let t = 0;
+  for (const [kind] of ops) {
+    if (kind === 2) {
+      put([], [target[t++]], false);
+      continue;
+    }
+    const k = shown[s++];
+    // A gone line before it stays with a change beside it, else as written.
+    const gone: number[] = [];
+    for (let q = next; q < k; q++) gone.push(q);
+    next = k + 1;
+    if (kind === 0) {
+      if (gone.length > 0) put(gone, [], lastKept());
+      put([k], [], true);
+      t++;
+    } else {
+      put([...gone, k], [], false);
+    }
+  }
+  if (next < units.length) {
+    const rest: number[] = [];
+    for (let q = next; q < units.length; q++) rest.push(q);
+    put(rest, [], lastKept());
+  }
+  if (!segments.some((g) => !g[2])) return null;
+  const out: string[] = [];
+  let exact = true;
+  for (const [raw, neu, keep] of segments) {
+    const run = raw.map((k) => units[k]).join('\n');
+    if (keep) {
+      out.push(run);
+      continue;
+    }
+    const r = _changeMarkValue(run, neu.join('\n'), changeItems, author, changedAt);
+    if (r.refused) {
+      return new SpecChangeMarkedText(current, {
+        exact: r.exact,
+        changed: false,
+        refusedMark: r.refusedMark,
+      });
+    }
+    exact = exact && r.exact;
+    // A run whose lines are all gone, marked to nothing, leaves no line.
+    if (r.text.length === 0 && neu.length === 0) continue;
+    out.push(r.text);
+  }
+  const text = out.join('\n');
+  if (
+    _decideWhere(text, (m) => m.release) !== clean ||
+    applyInlineMarksText(text, { accept: false }) !==
+      applyInlineMarksText(current, { accept: false })
+  ) {
+    return null;
+  }
+  return new SpecChangeMarkedText(text, { exact, changed: text !== current });
+}
+
+/**
+ * {@link changeMarkText} for the whole value (its steps 2–4), `clean` the
+ * writer's text read clean.
+ */
+function _changeMarkValue(
+  current: string,
+  clean: string,
+  changeItems: readonly string[],
+  author: string | null,
+  changedAt: string | null,
+): SpecChangeMarkedText {
   const c = _parse(current);
   // A change comment attached to a release change mark travels with it.
   const travels = (m: _Mark): boolean =>

@@ -371,7 +371,7 @@ nine emitters and the schema generator all consume this one tree.
 
 ### 7.1 Node structure
 
-```
+```text
 MetaNode
   className         String    exact model class name
   memberName        String?   exact field name in the parent; null on the root
@@ -899,7 +899,6 @@ The messages of phase 8, identical in all nine:
 | `unitAreaMalformed` | `mapping area "<area>" is not an area code (CE-…)` |
 | `unitEmitterUnknown` | `emitter "<emitter>" is no standard emitter (openapi, jsonschema, icu, asyncapi, markdown)` |
 
-
 Phase 1 has one exemption, and it is not optional: a **form** node may carry
 content. That content is the form's preamble (§11.4 rule 7), stored in the same
 slot a plain section's body uses, so a phase-1 check written as "content only on
@@ -1029,7 +1028,7 @@ headline, the code-spec links, `isEmpty`, `canHaveContent`) — to be
 its own idiomatic way; the names are fixed, not per-generator choices:
 
 | Language | Section-id accessor | Note |
-|----------|---------------------|------|
+| --- | --- | --- |
 | Dart | `SomNode.$sectionId` | `$` prefix — illegal as a generated member name |
 | Python | `spec_section_id` | reserved `spec_` prefix |
 | Java | `$sectionId` | `$` prefix |
@@ -1089,7 +1088,7 @@ render.** Four authored fields, all present in `spec_model.meta.json` (§5.3),
 none of them inferable from the model's structure:
 
 | Meta field | Carried on | Present in the current model | What it says |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `doc` | class, field | 1254/1254 classes, **5153/5153** fields | what the section *is* |
 | `help` (`@ContentHelp`) | class, field | 128 classes, 1147 fields | how to *fill it in* |
 | `label` (`@Form` `Field`) | form field | 10954/10954 | the field's display name |
@@ -1168,7 +1167,7 @@ is typed wherever the language has a name for the type.** Eight of the nine now
 name it, each in the shape its own language calls one:
 
 | Plane | The nominal type | What the accessor returns |
-|---|---|---|
+| --- | --- | --- |
 | Dart, Python, Java | a real `enum` | the enum, `null` for an undeclared token |
 | TypeScript | a frozen object + the value-union alias | the union |
 | **Rust** | a real `enum` with `as_str` / `from_token` | `Option<T>`, `None` for an undeclared token |
@@ -1233,7 +1232,7 @@ thing a generation run ships as data, and each of the others was reached the
 same way and failed the same way:
 
 | Artifact | Shipped as | Dart accessor |
-|---|---|---|
+| --- | --- | --- |
 | the object model | `meta/spec_model.meta.json` | `somSpecModel` in `lib/<package>_model.dart` |
 | the 15 DocSpecs schemas | `schemas/<id>/<id>.<major>.0.docspecs-schema.yaml` | `somDocSpecsSchema(id)` in `lib/<package>_schemas.dart` |
 | the CodeSpecs area catalogue | `tom_specs_model`'s `generated-doc/codespecs/codespecs_areas.json` | `somCodeSpecsAreas` in `tom_specs_model`'s `lib/codespecs_areas.dart` |
@@ -1272,7 +1271,7 @@ payload gets there is decided per language by what that language's packaging can
 actually do:
 
 | Plane | Accessor | Mechanism | Why |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Dart | `somSpecModel` in `lib/<package>_model.dart` | **embedded** minified JSON, parsed on first use | a Dart distribution cannot locate its own data files after AOT — see below |
 | Python | `spec_model()` in `<package>_data.py` | **reads the shipped file** via the §17.3 resolution helpers | a wheel genuinely carries and locates data files, and the resolver already handles wheel *and* checkout |
 
@@ -1289,7 +1288,7 @@ this workspace each bundle their own copy of the model.
 The cost was measured before choosing:
 
 | Form | Size |
-|---|---|
+| --- | --- |
 | `meta/spec_model.meta.json`, pretty-printed as shipped | 10.41 MB |
 | the same JSON minified — what Dart embeds | 6.42 MB |
 
@@ -2175,12 +2174,14 @@ because the ids are unique within one document.
 **Paragraphs.** The API places a new annotation after a paragraph, counted
 from 0, and lists a value's paragraphs so a tool can find the one it means by
 its text. Both use one rule:
+
 - a paragraph is a run of non-blank lines, ended by a blank line;
 - a blank line inside fenced code does not end one;
 - an annotation block is a paragraph of its own, like a list or a quote
   separated by blank lines.
 
 Each listed paragraph carries:
+
 - its index, which is what `afterParagraph` takes;
 - its first and last line within the value;
 - its text, verbatim;
@@ -2287,7 +2288,7 @@ header, body and `**Answer:**` per question, with the field name as the topic:
 Inline marks are the five [CriticMarkup](https://criticmarkup.com) forms:
 
 | Mark | Meaning |
-|------|---------|
+| --- | --- |
 | `{>> comment <<}` | A comment at this point |
 | `{== text ==}{>> comment <<}` | A comment on the highlighted text (`{== text ==}` alone is a highlight) |
 | `{++ added ++}` | Suggested insertion |
@@ -2342,7 +2343,7 @@ comment** is a comment mark whose text starts with a **quote** of the change:
 the change's delimiters without the braces, in square brackets.
 
 | Change | With its comment |
-|--------|------------------|
+| --- | --- |
 | `{++ added ++}` | `{++ added ++}{>> [++ added ++] why add it? <<}` |
 | `{-- removed --}` | `{-- removed --}{>> [-- removed --] still needed? <<}` |
 | `{~~ 30 ~> 15 ~~}` | `{~~ 30 ~> 15 ~~}{>> [~~ 30 ~> 15 ~~] why shorter? <<}` |
@@ -2464,7 +2465,7 @@ mark is not a change, so either decision removes it and leaves the
 highlighted text:
 
 | Mark | Accept | Reject |
-|------|--------|--------|
+| --- | --- | --- |
 | `{++ added ++}` | `added` | (nothing) |
 | `{-- removed --}` | (nothing) | `removed` |
 | `{~~ old ~> new ~~}` | `new` | `old` |
@@ -2525,6 +2526,10 @@ marked, and every mark names the change items it serves
   `<version>:CHI-ITEM-<n>`, a qualified item of a release taken in
   (`{#CHI-ITEM-3,1.4.1:CHI-ITEM-2}`). Two items changing one passage in one
   round make one mark naming both.
+- **What a write leaves alone.** A line of the value whose text a write does
+  not change keeps its marks as written, each with its own items and
+  attribution; only the lines the write changes are marked again (a fenced
+  code block, and lines one mark spans, count as one line).
 - **Not decided in a review.** A mark with a change-item token is a release
   change mark. It is listed with `kind: change` and its items
   (`changeItems`); its old and new text say what it changes. It is never
@@ -2627,7 +2632,7 @@ headlines in its `typedCases` and in those of `corpus/change_mark_cases.json`.
 #### 11.9.4 Placement
 
 | The annotation concerns | Where it goes |
-|-------------------------|---------------|
+| --- | --- |
 | A narrative section | In that section's content, after the paragraph it concerns, or at the end |
 | Fields of a form | In the form's **preamble** (§11.4 rule 7), above the first field. Questions go into one combined block, and comment blocks go beside it |
 | Fields of two or more forms | In the preamble or text of the nearest section that holds all of them |
@@ -2660,7 +2665,7 @@ annotations as findings (annot2, annot3). They never cause a parse rejection.
 The rest of the document still validates and imports.
 
 | Code | When |
-|------|------|
+| --- | --- |
 | `annotationMisplaced` | A comment or question block inside a form field's value, i.e. between or below the form's fields |
 | `annotationMalformed` | An unclosed or nested inline mark, or a substitution without `~>`; a change comment's quote that is never closed, or a substitution quote without `~>` (the comment is read as a plain one); a comment header whose id is not `C-<n>`; a question header that is not `**❓ <ID> — <topic>:**` or `**❓ <ID> (<time>) — <topic>:**`; a `**❓` header or an `**Answer:**` line inside a comment block |
 | `duplicateAnnotationId` | One comment id, or one question id, used twice in the same document. A merged pointer is not a second use of the surviving id |
@@ -2810,7 +2815,7 @@ assigns one.
 
 The command line is `tom_specs_clitool`'s `tomspecs :spec-answers`:
 
-```
+```text
 tomspecs :spec-answers <doc.tomspecs.md|doc.tomspecs.yaml>... -o <step folder>/answers.md [--path <subtree>] [--open] [--marks] [--counts]
 ```
 
@@ -3009,7 +3014,7 @@ also count as answered), `conflicts` and `openConflicts` (empty decisions).
 **Findings** (§11.9.5) extend as follows:
 
 | Code | When |
-|------|------|
+| --- | --- |
 | `annotationMalformed` | A `{@` token that is empty, names an id not of the member-id form, names a member twice or as author and voter, carries a vote after a highlight or comment mark, or does not follow a mark directly; an `**Answer (…):**` line naming a member already answered in the same question, or one inside a comment block; a conflict header that is not `⚖️ **X-<n> — <topic>:**`, a conflict without its `(base)` line or without a lettered alternative |
 | `annotationMisplaced` | A conflict block inside a form field's value |
 | `duplicateAnnotationId` | One conflict id used twice in the same document |
@@ -3229,7 +3234,7 @@ when it was last changed. The time is written where its author is written —
 who and when travel together:
 
 | Annotation | Where the time goes |
-|------------|---------------------|
+| --- | --- |
 | Inline mark (change, highlight, comment, change comment) | the last word of its attribution token (§11.9.8): `{@alice 2026-11-07T14:05+01:00}`; a token may hold the time alone, `{@2026-11-07T14:05+01:00}` |
 | Comment block | the last part of its header's parentheses (§11.9.1): `> ⬆️ **C-12** (Alexis, 2026-11-07T14:05+01:00): …`, or `(2026-11-07T14:05+01:00):` without an author |
 | Individual answer | the last part of its member list (§11.9.8): `**Answer (alice, 2026-11-07T14:05+01:00):**` |
@@ -3249,7 +3254,7 @@ and stay valid.
 writes the time, and every one that edits it replaces the time:
 
 | Operation | Writes the time on |
-|-----------|--------------------|
+| --- | --- |
 | `insertComment` | the new comment block |
 | `editComment` | the comment block (its author stays) |
 | `commentChange` | the new change comment's token |
@@ -3435,6 +3440,7 @@ RN-5). It is written from the model and this document's own values; nothing of
 it is stored.
 
 <!-- markdownlint-disable MD013 -->
+
 ```markdown
 #### <!--[FRE-REQU-TENANT-REACH]--> <a id="FRE-REQU-TENANT-REACH"></a> FR-06 — Tenant identification and reach
 
@@ -3456,6 +3462,7 @@ it is stored.
 | `Extracted from <link>, …` | a list carrying `@ExtractsLinks` in `generate` mode | the text places it reads |
 | `Copy of <link>, edit it there` | a `@SameAs` copy | its holder |
 | `Copied to <link>, …` | the holder of a copy | its copies |
+
 <!-- markdownlint-enable MD013 -->
 
 - **Grammar:** `[<entry>; <entry>…]{.linked}`, the entries separated by a
@@ -3526,6 +3533,7 @@ A generated part is a block of the registered notation kind `derived`
 heading line and the `linked` marker (§11.11), before the section's body:
 
 <!-- markdownlint-disable MD013 -->
+
 ```markdown
 ## <!--[REQCOV]--> <a id="REQCOV"></a> Requirement Coverage
 
@@ -3550,6 +3558,7 @@ the prose. Every view gets one, since the links hold each:
 | `REQCOV` (requirement coverage) | requirement | Requirement · Covered (`yes` when `RETRAR.relatedTestCases` holds a value, else `no`) · By (`RETRAR.relatedTestCases`) |
 | `RERE-REQU-LST` (requirement relationships) | dependency row (`RQDEP`) | Requirement (the requirement holding the row) · Dependency (`RQDEP.dependencyType`) · Related requirement (`RQDEP-RELA-REF.ref`) |
 | `USCATR` (use-case traceability) | interaction (`INEN`) | Use case · Process (`INTR.relatedProcess`) · Requirements (`INTR.relatedRequirements`) · Tests (`INTR.relatedTestCases`) |
+
 <!-- markdownlint-enable MD013 -->
 
 - **Rows** come in rendition order, from this document only. The first column
@@ -3603,6 +3612,7 @@ explicit `review: {}` stay distinct — and `encode` writes back the map it is
 given and nothing for null. A load followed by a save therefore reproduces the
 file in all three cases: a reviewed document, an empty pass, and no pass. The writer is canonical and the same
 in every port:
+
 - entries sorted by path, with JSON-quoted keys;
 - each entry's fields sorted by name;
 - booleans, numbers and identifier-like strings written plain, any other
@@ -3750,7 +3760,7 @@ schema**, as package:yaml (the Dart reference) applies it. Quoted and block
 scalars are always strings; a plain scalar is
 
 | Type | Plain forms |
-|------|-------------|
+| --- | --- |
 | null | `~`, `null`, `Null`, `NULL`, an empty value |
 | bool | `true`, `True`, `TRUE`, `false`, `False`, `FALSE` |
 | int | `[-+]?[0-9]+`, `0o[0-7]+`, `0x[0-9a-fA-F]+` — a decimal integer outside the signed 64-bit range is a **float** |
@@ -3978,7 +3988,7 @@ ordinary content sections (the id-string stored verbatim, never dereferenced).
 
 Violation structure (uniform across the nine languages):
 
-```
+```text
 Violation
   rule      unknownSection | missingRequiredSection | idPatternMismatch |
             tooFewItems | tooManyItems | missingRequiredField |
@@ -4212,7 +4222,7 @@ descriptors, and a reproducible build/pack command. This is the one exception to
 ### 17.3 Per-ecosystem packaging
 
 | Lang | Package form | Add-dependency route | Pack/verify command |
-| ---- | ------------ | -------------------- | ------------------- |
+| --- | --- | --- | --- |
 | Dart | pub package (`pubspec.yaml`) | pub.dev / git / path dep | `dart pub publish --dry-run` |
 | Python | PEP 517 dist (`pyproject.toml`) → wheel + sdist | `pip install` (wheel / git / path) | `python -m build` |
 | Java | Maven artifact (`pom.xml`) + JAR | Maven/Gradle coordinates; JAR drop-in | `mvn -q package` (fallback `build_jar.sh` via `jar`) |

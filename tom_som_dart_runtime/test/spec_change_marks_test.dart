@@ -487,6 +487,49 @@ void main() {
   });
 
   group('the text level', () {
+    test('an edit in another paragraph keeps a release change mark as '
+        'written, with its own items', () {
+      const mark =
+          'The release covers the export{++ and the import ++}'
+          '{@agent_spec_author $_at}{#CHI-ITEM-1}.';
+      const current = '$mark\n\nSessions expire after 30 minutes.';
+      final r = changeMarkText(
+        current,
+        'The release covers the export and the import.\n\n'
+        'Sessions expire after 20 minutes.',
+        changeItems: ['CHI-ITEM-3'],
+        author: 'bob',
+        changedAt: '2026-12-08T09:00+01:00',
+      );
+      expect(r.changed, isTrue);
+      expect(r.exact, isTrue);
+      expect(
+        r.text,
+        '$mark\n\nSessions expire after {~~ 30 ~> 20 ~~}'
+        '{@bob 2026-12-08T09:00+01:00}{#CHI-ITEM-3} minutes.',
+      );
+    });
+
+    test('an edit beside a mark on its line marks the line again, its '
+        'mark keeping its items', () {
+      const current =
+          'The release covers the export{++ and the import ++}'
+          '{#CHI-ITEM-1}. Sessions expire after 30 minutes.';
+      final r = changeMarkText(
+        current,
+        'The release covers the export and the import. Sessions expire '
+        'after 20 minutes.',
+        changeItems: ['CHI-ITEM-3'],
+      );
+      expect(r.exact, isTrue);
+      expect(
+        releaseCleanText(r.text),
+        releaseCleanText(current).replaceAll('30', '20'),
+      );
+      expect(r.text, contains('{#CHI-ITEM-1'));
+      expect(r.text, contains('{#CHI-ITEM-3}'));
+    });
+
     test('accept all and reject all never decide a release change mark, '
         'remove all keeps its change', () {
       const v = 'After {~~ 30 ~> 15 ~~}{#CHI-ITEM-3} minutes{++ x ++}.';

@@ -5469,6 +5469,12 @@ bool _rangesOverlap((int, int) a, (int, int) b) {
 ///    stay separate marks where they are (`transplantEdits`); an edit that
 ///    touches or borders one is refused, naming it
 ///    ([SpecChangeMarkedText.refusedMark]), and nothing changes.
+/// 5. **Lines it leaves alone.** A line of [current] (a fenced code block,
+///    or lines a mark spans, count as one) whose text the new text still
+///    holds is kept as written, its marks and their tokens with it; only the
+///    runs of changed lines are marked again (steps 2–4). When the lines do
+///    not give the new text and the round original back, the whole value is
+///    marked again.
 SpecChangeMarkedText changeMarkText(
   String current,
   String text, {
@@ -5476,11 +5482,163 @@ SpecChangeMarkedText changeMarkText(
   String? author,
   String? changedAt,
 }) {
-  SpecChangeMarkedText same() =>
-      SpecChangeMarkedText(current, exact: true, changed: false);
-  if (text == current) return same();
+  if (text == current) {
+    return SpecChangeMarkedText(current, exact: true, changed: false);
+  }
   final clean = _decideWhere(text, (m) => m.release);
-  if (clean == _decideWhere(current, (m) => m.release)) return same();
+  if (clean == _decideWhere(current, (m) => m.release)) {
+    return SpecChangeMarkedText(current, exact: true, changed: false);
+  }
+  return _changeMarkByLine(current, clean, changeItems, author, changedAt) ??
+      _changeMarkValue(current, clean, changeItems, author, changedAt);
+}
+
+/// The units [changeMarkText] keeps or marks again: the lines of [value],
+/// a line break inside one of [marks] (from to end) or inside a fenced code
+/// block joining two lines into one unit.
+List<String> _lineUnits(String value, List<(int, int)> marks) {
+  final lines = value.split('\n');
+  final code = _codeLines(lines);
+  final units = <String>[];
+  var pos = 0;
+  for (var k = 0; k < lines.length; k++) {
+    final joins =
+        k > 0 &&
+        ((code[k] && code[k - 1]) ||
+            marks.any((m) => m.$1 < pos - 1 && pos - 1 < m.$2));
+    if (joins) {
+      units[units.length - 1] = '${units.last}\n${lines[k]}';
+    } else {
+      units.add(lines[k]);
+    }
+    pos += lines[k].length + 1;
+  }
+  return units;
+}
+
+/// [changeMarkText] line by line (its step 5): null when [current] is one
+/// unit, or when its units marked one by one do not read back as [clean] and
+/// the round original.
+SpecChangeMarkedText? _changeMarkByLine(
+  String current,
+  String clean,
+  List<String> changeItems,
+  String? author,
+  String? changedAt,
+) {
+  final units = _lineUnits(current, [
+    for (final m in _parse(current).marks) (m.start, m.end),
+  ]);
+  if (units.length < 2) return null;
+  // A unit's text in the release; a whole line that only a mark held is
+  // gone from it (null).
+  final cleans = [
+    for (final u in units)
+      () {
+        final c = _decideWhere(u, (m) => m.release);
+        return c.isEmpty && u.trim().isNotEmpty ? null : c;
+      }(),
+  ];
+  final shown = [
+    for (var k = 0; k < units.length; k++)
+      if (cleans[k] != null) k,
+  ];
+  if ([for (final k in shown) cleans[k]].join('\n') !=
+      _decideWhere(current, (m) => m.release)) {
+    return null;
+  }
+  final target = _lineUnits(clean, const []);
+  final ops = _diff(
+    [for (final k in shown) _Tok(cleans[k]!, false)],
+    [for (final t in target) _Tok(t, false)],
+  );
+  // The units kept (a unit index) and the runs marked again (the units of
+  // current, the new lines), in order.
+  final segments = <(List<int>, List<String>, bool)>[];
+  void put(List<int> raw, List<String> neu, {required bool keep}) {
+    if (segments.isNotEmpty && !segments.last.$3 && !keep) {
+      segments.last.$1.addAll(raw);
+      segments.last.$2.addAll(neu);
+    } else {
+      segments.add((raw, neu, keep));
+    }
+  }
+
+  var next = 0; // the next unit of current not yet placed
+  var s = 0, t = 0;
+  for (final (kind, _) in ops) {
+    if (kind == 2) {
+      put([], [target[t++]], keep: false);
+      continue;
+    }
+    final k = shown[s++];
+    // A gone line before it stays with a change beside it, else as written.
+    final gone = [for (var q = next; q < k; q++) q];
+    next = k + 1;
+    if (kind == 0) {
+      if (gone.isNotEmpty) {
+        put(gone, [], keep: segments.isNotEmpty && segments.last.$3);
+      }
+      put([k], [], keep: true);
+      t++;
+    } else {
+      put([...gone, k], [], keep: false);
+    }
+  }
+  if (next < units.length) {
+    put(
+      [for (var q = next; q < units.length; q++) q],
+      [],
+      keep: segments.isNotEmpty && segments.last.$3,
+    );
+  }
+  if (!segments.any((g) => !g.$3)) return null;
+  final out = <String>[];
+  var exact = true;
+  for (final (raw, neu, keep) in segments) {
+    final run = [for (final k in raw) units[k]].join('\n');
+    if (keep) {
+      out.add(run);
+      continue;
+    }
+    final r = _changeMarkValue(
+      run,
+      neu.join('\n'),
+      changeItems,
+      author,
+      changedAt,
+    );
+    if (r.refused) {
+      return SpecChangeMarkedText(
+        current,
+        exact: r.exact,
+        changed: false,
+        refusedMark: r.refusedMark,
+      );
+    }
+    exact = exact && r.exact;
+    // A run whose lines are all gone, marked to nothing, leaves no line.
+    if (r.text.isEmpty && neu.isEmpty) continue;
+    out.add(r.text);
+  }
+  final text = out.join('\n');
+  if (_decideWhere(text, (m) => m.release) != clean ||
+      applyInlineMarksText(text, accept: false) !=
+          applyInlineMarksText(current, accept: false)) {
+    return null;
+  }
+  return SpecChangeMarkedText(text, exact: exact, changed: text != current);
+}
+
+/// [changeMarkText] for the whole value (its steps 2–4), [clean] the
+/// writer's text read clean.
+SpecChangeMarkedText _changeMarkValue(
+  String current,
+  String clean,
+  List<String> changeItems,
+  String? author,
+  String? changedAt,
+) {
   final c = _parse(current);
   // A change comment attached to a release change mark travels with it.
   bool travels(_Mark m) =>

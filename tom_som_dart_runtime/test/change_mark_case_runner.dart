@@ -1268,6 +1268,14 @@ List<Map<String, Object?>> changeWriteCaseInputs() {
       'Sessions expire after 15 minutes. Tokens are rotated by the gateway '
           'every day of the week.',
     ),
+    text(
+      'an edit in another paragraph keeps a release change mark as written, '
+          'with its own items',
+      'The release covers the export{++ and the import ++}'
+          '{@$_author $_at}{#CHI-ITEM-1}.\n\n$first',
+      'The release covers the export and the import.\n\nSessions expire '
+          'after 20 minutes of inactivity.',
+    ),
     text('an edit undone: the round original again', first, s),
     text(
       'an insertion into an empty value',
