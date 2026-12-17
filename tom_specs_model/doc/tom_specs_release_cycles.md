@@ -199,10 +199,19 @@ A release folder holds the release's **whole working state**:
   documents/                       the release's own copy of the specification
   checks/                          the project's data for the process checks
   <phase folders>/<step folders>/  the process's working folders
+  quality/                         the gate reports and their evidence, and
+                                   tests_map.yaml, the Phase 5 test mapping
   impact/                          the impact set and its evaluation
   change_report/                   the release change report, written at the release
   sync/<partner>/                  the agreed versions of shared sections
 ```
+
+**The test mapping.** `quality/tests_map.yaml` maps every test to the sections
+it tests, in the shape `tests: [{test, sections: [<document path or section
+id>]}]`, each `test` written `<package>/<test file>#<test name>`. Phase 5.1's
+derivation steps write it as they write the tests, Phase 6 moves the entries
+of the tests it inverts and archives, and G5.1 checks it. The impact set reads
+it to name the tests a change affects, as do the trace and the defect checks.
 
 Each release folder is what the tools call a spec root. Its `PRM` exists from
 the moment the release is prepared, before its run starts; starting the release
@@ -212,7 +221,11 @@ adds the documents and the step folders.
 
 A release folder is created from its **base release's** folder:
 
-- the documents, `checks/` and `sync/` are copied from the base;
+- the documents, `checks/`, `sync/` and the test mapping
+  `quality/tests_map.yaml` are copied from the base: the base's tests still
+  test the code the release starts from, so Phase 0's impact set can name
+  them. The rest of `quality/`, the gate reports and their evidence, stays the
+  base's record;
 - the copy is **stripped of every heading change id**
   ([RCY-MRK-HDG](#rcy-mrk-hdg-heading-change-ids));
 - a new `PRM` is written with its release part filled in;

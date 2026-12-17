@@ -12,7 +12,7 @@
 formatVersion: 1
 gate: G5.1
 title: Test Suite Derived
-checklistVersion: 3.0.0
+checklistVersion: 3.1.0
 criteria: tom_specs_project_flow.md §PF-GAT-G5-1
 document: the derived test suite, the CodeSpecs trio and RSP, IIS, SAS, QAP
 items:
@@ -101,6 +101,13 @@ items:
     how: SBP/INSC/RIANAS/RISENT-KEYR-LST[] read against SBP/ACDP/ACRG/DEPRE-DEPS-LST[] — each dependency's status now and as G4.1's gate report recorded it, and the risks that name the dependency or its subject.
     evidence: The review record — the risks added, changed and closed since G4.1, each dependency that changed state with the risks re-assessed for it, or "no change".
     pass: The review is recorded, and no dependency that changed state is left without a re-assessment of its risks.
+  - id: G5-MAP-1
+    criterion: Test mapping written
+    inspect: "The Phase 5 test mapping `quality/tests_map.yaml` of the run's folder (the spec root in the initial development, the release folder in a release) maps every test of the phase to the sections it tests."
+    method: tool
+    how: "`tomspecs :spec-derivation-check --tests-map quality/tests_map.yaml` reads it (a file that does not read as `tests: [{test, sections}]` is refused) and reports a section it names that the documents do not have (`mappedIdMissing`); each `test` (`<package>/<test file>#<test name>`, or a whole file) is looked up in the suite's latest testkit baseline, and each test of the phase in the mapping."
+    evidence: The derivation check's result, the tests the mapping lacks and the entries naming no test of the suite.
+    pass: The file reads, every test of the phase is in it, every test it names is in the suite, and no section it names is missing.
   # ── Change limited to its impact (release) ───────────────────────────────
   - id: G5-CHANGE-1
     criterion: "Change limited to its impact *(release)*"

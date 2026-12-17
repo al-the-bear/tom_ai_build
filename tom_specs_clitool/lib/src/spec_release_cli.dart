@@ -12,7 +12,8 @@
 /// writes the results. Every path is an argument: the
 /// command assumes no layout (`tom_specs_release_cycles.md` §RCY-FLD-ARG). In the base folder it reads the
 /// release document `<product>.prm.tomspecs.yaml` (else the one
-/// `*.prm.tomspecs.yaml` there), `documents/`, `checks/` and `sync/`; under
+/// `*.prm.tomspecs.yaml` there), `documents/`, `checks/`, `sync/` and the
+/// test mapping `quality/tests_map.yaml`; under
 /// `--releases`, the `<product>.prm.tomspecs.yaml` of every folder directly
 /// below it.
 ///
@@ -370,8 +371,9 @@ class _Base {
   final Map<String, SpecYamlContents> documents;
 
   /// The paths below the base folder copied byte for byte: every file of
-  /// `checks/` and `sync/`, and the files of `documents/` that are neither
-  /// a document nor its rendition.
+  /// `checks/` and `sync/`, the Phase 5 test mapping
+  /// `quality/tests_map.yaml`, and the files of `documents/` that are
+  /// neither a document nor its rendition.
   final List<String> copies;
 
   SpecRelease? get release {
@@ -422,6 +424,11 @@ class _Base {
       final d = Directory(p.join(folder, sub));
       if (d.existsSync()) copies.addAll(_filesUnder(folder, d));
     }
+    // The base's tests still test the code the new release starts from, so
+    // its Phase 0 impact set can name them; the rest of quality/ (the gate
+    // reports and their evidence) is the base's own record.
+    final testsMap = File(p.join(folder, 'quality', 'tests_map.yaml'));
+    if (testsMap.existsSync()) copies.addAll(_filesUnder(folder, testsMap));
     return _Base(folder, p.basename(prmPath), prm, documents, copies);
   }
 

@@ -109,6 +109,12 @@ void main() {
     File('$base/sync/tom_core/agreed.md')
       ..parent.createSync(recursive: true)
       ..writeAsStringSync('# agreed\n');
+    File('$base/quality/tests_map.yaml')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('tests: []\n');
+    File('$base/quality/evidence/gates/G5.1_x.gate.yaml')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('the base release\'s own record\n');
     File('$base/phase2_solution_blueprint/01_Draft/notes.md')
       ..parent.createSync(recursive: true)
       ..writeAsStringSync('a step folder\n');
@@ -200,6 +206,10 @@ void main() {
       );
       expect(File('$to/checks/coverage_rows.yaml').existsSync(), isTrue);
       expect(File('$to/sync/tom_core/agreed.md').existsSync(), isTrue);
+      // The test mapping goes on to the next release; the gate evidence
+      // stays the base's.
+      expect(File('$to/quality/tests_map.yaml').existsSync(), isTrue);
+      expect(Directory('$to/quality/evidence').existsSync(), isFalse);
       expect(Directory('$to/phase2_solution_blueprint').existsSync(), isFalse);
 
       final prm = _decode('$to/tom_uam.prm.tomspecs.yaml', _prmRoot).document;
@@ -252,6 +262,7 @@ void main() {
         'documents/notes.txt',
         'checks/coverage_rows.yaml',
         'sync/tom_core/agreed.md',
+        'quality/tests_map.yaml',
       ]);
     });
 

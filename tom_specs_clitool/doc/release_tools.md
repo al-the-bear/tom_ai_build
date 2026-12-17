@@ -80,7 +80,8 @@ In the base folder (`--from`):
   product; without it, the one `*.prm.tomspecs.yaml` of the folder);
 - every `*.tomspecs.yaml` directly in `documents/` — the files of one root
   are fragments of one document;
-- `checks/` and `sync/`, when it has them.
+- `checks/` and `sync/`, when it has them;
+- the Phase 5 test mapping `quality/tests_map.yaml`, when it has one.
 
 Under `--releases`, the `<product>.prm.tomspecs.yaml` of every folder
 directly below it: the product's other releases, for the version and line
@@ -94,7 +95,7 @@ Into `--to`, which must not exist:
 | --- | --- |
 | `documents/<file>` | Every base document read, every heading change id stripped (`tom_specs_release_cycles.md` §RCY-MRK-HDG), written canonically with the current model's stamp, decoded again to verify it. A fragment is written back to a file of its own name. |
 | `documents/<file>.md` renditions | Regenerated, never copied: the documents link one another. |
-| Other files of `documents/`, `checks/`, `sync/` | Copied as they are. |
+| Other files of `documents/`, `checks/`, `sync/`, and `quality/tests_map.yaml` | Copied as they are. The test mapping lets the new release's Phase 0 impact set name the base's tests; the rest of `quality/` (gate reports, evidence) stays the base's. |
 | `<product>.prm.tomspecs.yaml` and its rendition | A new release document; see below. |
 
 Step folders, `impact/` and `change_report/` are not copied: the process
@@ -484,7 +485,7 @@ writes and relies on. It is a view: the verdicts are edited, not it.
 | `--documents` | The release's `documents/`. | always |
 | `--extracts` | The release's CodeSpecs extracts (`CE-*.extract.yaml`): each entry counts for the area of the deepest section above its value. | from Phase 4 |
 | `--backlinks` | The back-link index of the generated code (`:codespecs-validate --backlinks`): a declaration cites a section when a token it cites names an extract entry of the section, or the section id of an item or root. | from Phase 4 |
-| `--tests-map` | The Phase 5 test mapping: `tests: [{test, sections: [<document path or section id>]}]`; a test counts for a section when a section it names is the section, holds it, or is the item's or root's section id. | from Phase 5 |
+| `--tests-map` | The Phase 5 test mapping, `quality/tests_map.yaml` of the release folder: `tests: [{test, sections: [<document path or section id>]}]`, `test` written `<package>/<test file>#<test name>` (or `<package>/<test file>` for a whole file); a test counts for a section when a section it names is the section, holds it, or is the item's or root's section id. | from Phase 5 (a new release carries its base's) |
 | `--prm` | The release document: its product and version name the set, and its impact set reference is set to `--out`. | optional |
 
 A release before Phase 4 has no extracts and no back-links: the areas come

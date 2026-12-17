@@ -18,7 +18,7 @@ process continues once the system is in production.
 It is a single consolidated reference covering:
 
 | Aspect | Section |
-|--------|---------|
+| --- | --- |
 | The phase flow and its artifacts | [PF-FLW](#pf-flw-the-flow-at-a-glance), [PF-PHA](#pf-pha-the-phases) |
 | The quality gates between phases | [PF-GAT](#pf-gat-quality-gates) |
 | Quality work *inside* a phase | [PF-ITR](#pf-itr-quality-inside-a-phase) |
@@ -63,7 +63,7 @@ implementer can go wrong is small and well understood.
 ### PF-DOC-PRI Key Principles
 
 | Principle | Description |
-|-----------|-------------|
+| --- | --- |
 | **Traceability** | Every implementation element traces back to a business requirement, and every requirement forward to code and tests |
 | **Test-first** | Tests are derived from the specification *before* implementation begins |
 | **Incremental** | Each piece is implemented and verified before the next is started |
@@ -78,7 +78,7 @@ implementer can go wrong is small and well understood.
 
 ### PF-FLW-OVE Eight Phases and Their Gates
 
-```
+```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                        TOMSPECS PROJECT FLOW                                 │
 └──────────────────────────────────────────────────────────────────────────────┘
@@ -141,7 +141,7 @@ rework loop is the normal case, not the exception.
 ### PF-FLW-ART The Artifact Chain
 
 | # | Phase | Primary artifact | Form |
-|---|-------|-----------------|------|
+| --- | --- | --- | --- |
 | 1 | Project Idea | PI | Free-form — notes, transcripts, sketches |
 | 2 | Solution Blueprint | `SBP` (D00) | One DocSpecs document / SOM tree |
 | 3 | Detailed Specifications | 12 documents (below) | DocSpecs documents / SOM trees |
@@ -157,7 +157,7 @@ Phase 2 produces **one** document; Phase 3 expands it into **twelve**. Each is a
 root of the specification object model with a three-letter section ID.
 
 | ID | Class | Document | Phase |
-|----|-------|----------|-------|
+| --- | --- | --- | --- |
 | `SBP` | `D00SolutionBlueprint` | Solution Blueprint | 2 |
 | `CLA` | `D01CurrentLandscapeAssessment` | Current Landscape Assessment | 3 |
 | `TOM` | `D02TargetOperatingModel` | Target Operating Model | 3 |
@@ -183,7 +183,7 @@ The Solution Blueprint is the hinge of the whole process. It is a single,
 schema-bound document that covers the entire system at overview depth. Every
 Phase-3 document is **derived from a defined region of it**:
 
-```
+```text
                        ┌──────────────────────────┐
                        │   SBP Solution Blueprint │
                        │   (overview depth)       │
@@ -376,7 +376,7 @@ model and no `Cs*` base classes. Every class a CodeSpec instantiates comes from
 **What is specified.**
 
 | Area | Specified as |
-|------|--------------|
+| --- | --- |
 | Screens and navigation | Screen, route and screen-flow CodeSpecs |
 | Forms, fields and types | Form and field CodeSpecs with declared types |
 | Validations | Validation-rule CodeSpecs, shared where both sides need them |
@@ -402,7 +402,7 @@ authoring. It runs in **two passes with a fixed boundary** between them
 the production contract it fixes):
 
 | Pass | Performed by | Produces |
-|------|--------------|----------|
+| --- | --- | --- |
 | **1 · Extract** | The **extract generator** — a `spec_codespecs_extract` surface present in all nine SOM runtimes, so Phase 4 is not a Dart-only phase | One bounded, cited **extract** per CodeSpecs area, holding every SOM field the section's `@CodeSpecKind` routes there, verbatim and with its provenance: `<CE-CODE>.extract.yaml` (the artifact of record) plus a rendered `.extract.md`, under `<spec-root>/generated-doc/codespecs_extracts/` |
 | **2 · Author** | The **authoring agent** — one prompt pass per **authoring step**, working from that step's extract(s) alone and walking the thirty-one steps in [`codespecs_mapping.md`](../../tom_core_codespecs/doc/codespecs_mapping.md) §4.4.6's order, so nothing is written before what it cites | The CodeSpecs **IR** ([`irspecs_ir.md`](../../tom_core_codespecs/doc/irspecs_ir.md)), one document per area, from which each generation unit's mapper (`tomspecs :ir-map`; the Dart + Tom mapper, the TypeScript mappers with a web and a mobile client, and the Go, Java + Spring Boot and C# + ASP.NET Core server mappers today) writes the unit's code — the code [`codespecs_derivation_contract.md`](../../tom_core_codespecs/doc/codespecs_derivation_contract.md) describes, which makes it normative for the IR |
 
@@ -439,7 +439,7 @@ procedure that instantiates them is §1.1.2 of `codespecs_mapping.md`.
 **Output — three generated projects**, split by deployment locus:
 
 | Project | Holds |
-|---------|-------|
+| --- | --- |
 | `<app>_codespec_shared` | The contract both sides depend on: API request/response types, error results, shared enums, message keys, shared validation rules |
 | `<app>_codespec_client` | Client-only: elements, forms, layouts, actions, screens, state, navigation, client config, design system |
 | `<app>_codespec_server` | Server-only: services, database, API handlers, authorization, configuration, migrations, jobs |
@@ -576,7 +576,7 @@ analysis.
 
 **Implementation order.** Dependencies determine the sequence:
 
-```
+```text
     Level 1: Database Schema        (no dependencies)
          ▼
     Level 2: Data Models            (depends on schema)
@@ -604,11 +604,11 @@ analysis.
 **Two test levels.**
 
 | Level | Origin | Verifies | Owner |
-|-------|--------|----------|-------|
+| --- | --- | --- | --- |
 | **Business tests** | Phase 5, derived from the specification | That the system does what the **business** wants | Business / test management |
 | **Unit tests** | Phase 6, written during implementation | That the code does what the **developer** intended | Developer |
 
-```
+```text
                     ┌───────────────────┐
                     │  Business Tests   │  ◄── derived from specs (Phase 5)
                     │  (Acceptance)     │      verify business requirements
@@ -725,7 +725,7 @@ multi-tenancy requirements from the `SBP` / `ATS`.
    plan-specific feature toggles
 3. **Subscriber model** wired up:
 
-```
+```text
     Subscriber (Company)
          ├── Subscription
          │       ├── Plan (features, quotas)
@@ -754,7 +754,7 @@ agent evaluates every gate criterion, collects the evidence, and produces a gate
 report. The gate either passes — work proceeds to the next phase — or fails, and
 work returns to the current phase for rework.
 
-```
+```text
 ┌────────────────────────────────────────────────────────────────────┐
 │                     QUALITY GATE FLOW                              │
 │                                                                    │
@@ -814,7 +814,7 @@ instead — see [PF-ITR-REE](#pf-itr-ree-phase-re-entry).
 ### PF-GAT-OBJ Quality Objectives
 
 | Objective | Target | Measurement |
-|-----------|--------|-------------|
+| --- | --- | --- |
 | Specification completeness | 100% required sections filled | DocSpecs schema validation |
 | Cross-reference integrity | 0 broken references | Link resolution check |
 | Spec → CodeSpec traceability | 100% of spec sections covered | `CGP` projection coverage |
@@ -826,7 +826,7 @@ instead — see [PF-ITR-REE](#pf-itr-ree-phase-re-entry).
 
 ### PF-GAT-AGE Agent Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────┐
 │                    QUALITY AGENT ARCHITECTURE                       │
 │                                                                     │
@@ -868,7 +868,7 @@ Two families of measure run continuously alongside the gates:
 **Transition:** Phase 1 → Phase 2 · **Review type:** business (light)
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | Idea document exists | File existence | A PI document exists with meaningful content |
 | Problem statement present | Content check | What the system solves is stated |
 | Users and stakeholders named | Content check | At least the primary user groups and the owner are identified |
@@ -886,7 +886,7 @@ Two families of measure run continuously alongside the gates:
 **Transition:** Phase 2 → Phase 3 · **Review type:** business (human review of the document)
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | Blueprint schema-valid | DocSpecs validation | `SBP` validates against its schema; no empty required sections |
 | Scope defined | Content check | System boundaries, in/out of scope, and external actors are stated |
 | Stakeholders identified | Content check | Each stakeholder has a role and an interest |
@@ -921,7 +921,7 @@ quest's own todos parked for after G3.1 done. Their generic checklists are
 **Transition:** Phase 3.1 → Phase 3.2 · **Review type:** business (human review of the specification)
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | All required documents present | Document-set check | Every document the project's scope requires exists |
 | All documents schema-valid | DocSpecs validation | Each document validates against its schema |
 | All documents ACCEPTED | Status board | Every document reached ACCEPTED in its own quality sequence |
@@ -943,7 +943,7 @@ quest's own todos parked for after G3.1 done. Their generic checklists are
 documents and reports four classes of defect:
 
 | Class | Example |
-|-------|---------|
+| --- | --- |
 | **Value contradiction** | "supports 1000 users" in one document, "500 users" in another |
 | **Scope contradiction** | a feature declared in scope in one document and out of scope in another |
 | **Missing coverage** | `IIS` lists an external system the `CLA` inventory does not mention |
@@ -959,7 +959,7 @@ what no annotation links.
 **Transition:** Phase 3.2 → Phase 4 · **Review type:** specification quality, AI+script supported
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | Blueprint level with the detailed documents | Document-set validation | No finding of the set validation; the Blueprint reads as a document of its own |
 | Earlier results consistent | Consistency review | Every earlier phase's result Phase 3.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 3.2's backfill step (or "no change") |
 | Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
@@ -984,7 +984,7 @@ quest's own todos parked for after G4.1 done. Their generic checklists are
 **Transition:** Phase 4.1 → Phase 4.2 · **Review type:** software engineering, AI+script supported
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | Skeleton compiles | Build | All three CodeSpec projects compile; static analysis clean |
 | Specification coverage complete | Traceability agent | 100% of spec sections carrying a `@CodeSpecKind` have CodeSpecs code |
 | Back-trace complete | Traceability agent | Every CodeSpec carries a `@DocSpec` back-reference to its source section(s) |
@@ -1018,7 +1018,7 @@ validator and by the determinism the derivation contract obliges it to.
 **Transition:** Phase 4.2 → Phase 5 · **Review type:** specification quality, AI+script supported
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | Blueprint level with the detailed documents | Document-set validation | No finding of the set validation; the Blueprint reads as a document of its own, or the backfill changed nothing in it |
 | Earlier results consistent | Consistency review | Every earlier phase's result Phase 4.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 4.2's backfill step (or "no change") |
 | Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
@@ -1039,7 +1039,7 @@ quest's own todos parked for after G5.1 done. Their generic checklists are
 **Transition:** Phase 5.1 → Phase 5.2 · **Review type:** software engineering, AI+script supported
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | Every CodeSpec has tests | Traceability agent | 100% CodeSpec → test coverage |
 | Every requirement has tests | Traceability agent | Every `RSP` requirement is reachable from at least one test |
 | Boundary conditions covered | Test analysis | Each specified limit and constraint has a test at the boundary |
@@ -1053,6 +1053,7 @@ quest's own todos parked for after G5.1 done. Their generic checklists are
 | Baseline recorded | Baseline check | A test baseline exists for Phase 6 comparison |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
 | Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
+| Test mapping written | Tool check | `quality/tests_map.yaml` of the run's folder reads in the shape `tests: [{test, sections}]` (`tomspecs :spec-derivation-check --tests-map` reads it), names every test of the phase, every test it names is in the suite, and every section it names resolves in the documents |
 | Derivation check passed | Tool check | `tomspecs :spec-derivation-check` reports no `criterionWithoutTest` and no `mappedIdMissing`: every criterion and example has at least one mapped test, every mapped section id exists |
 | Defect regression tests derived *(release)* | Tool check | For every category F item of the release, its regression tests are derived from its clarification (no `clarificationWithoutRegressionTest`); not applicable in the initial development |
 
@@ -1061,7 +1062,7 @@ quest's own todos parked for after G5.1 done. Their generic checklists are
 **Transition:** Phase 5.2 → Phase 6 · **Review type:** specification quality, AI+script supported
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | Blueprint level with the detailed documents | Document-set validation | No finding of the set validation; the Blueprint reads as a document of its own, or the backfill changed nothing in it |
 | Earlier results consistent | Consistency review | Every earlier phase's result Phase 5.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 5.2's backfill step (or "no change") |
 | Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
@@ -1084,7 +1085,7 @@ quest's own todos parked for after G6.1 done. Their generic checklists are
 The most comprehensive gate — it evaluates the actual code.
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | Static analysis clean | Static analysis agent | 0 errors, 0 warnings |
 | Formatting clean | Formatter check | No formatting deviations |
 | All tests pass | Test execution agent | 100% pass rate, business and unit |
@@ -1116,7 +1117,7 @@ business logic can still leak data or bypass a rule.
 **Transition:** Phase 6.2 → Phase 7 · **Review type:** specification quality, AI+script supported
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | Blueprint level with the detailed documents | Document-set validation | No finding of the set validation; the Blueprint reads as a document of its own, or the backfill changed nothing in it |
 | Earlier results consistent | Consistency review | Every earlier phase's result Phase 6.1 changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of Phase 6.2's backfill step (or "no change") |
 | Collected todos filed | Todo review | Every todo collected for another quest that this gate files is filed in its target quest, carried forward, or cancelled with the reason |
@@ -1128,7 +1129,7 @@ business logic can still leak data or bypass a rule.
 **Transition:** Phase 7 → Phase 8 · **Review type:** business, **human sign-off is mandatory**
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | Acceptance criteria met | Acceptance test agent | All `QAP` acceptance scenarios pass |
 | User flows verified | Flow simulation | Every `ISC` scenario executes correctly end to end |
 | Integrations verified | Integration test agent | Every `IIS` external integration verified against the real counterpart |
@@ -1153,7 +1154,7 @@ assemble the evidence and recommend; the business decides.
 **Transition:** Phase 8 → Production
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | Deployment configuration valid | Config validation agent | Every environment configuration present and valid |
 | Rollback tested | Deployment test | Rollback executed successfully in a rehearsal |
 | Data migration verified | Migration test | Forward and backward migration tested with production-like data |
@@ -1232,7 +1233,7 @@ every TomSpecs project. In practice each gate is executed against a **checklist*
 that expands each criterion into the concrete things to inspect.
 
 | Level | Content | Lifecycle |
-|-------|---------|-----------|
+| --- | --- | --- |
 | **Gate criteria** (this document) | What must be true, and how it is measured | Stable across projects |
 | **Generic checklist** | The standard inspection items per criterion | Maintained centrally; the starting point for every project |
 | **Project checklist** | The generic checklist adapted to the project | Created at project start from the generic one, adjusted as the project's specifics emerge |
@@ -1266,7 +1267,7 @@ Every check writes structured evidence. Gate decisions are made from the store,
 never from memory or narrative. The store belongs to the project and is
 committed with its specification, at `<spec-root>/quality/`:
 
-```
+```text
 <spec-root>/quality/
 ├── dashboard.md              # Generated quality dashboard
 ├── evidence/
@@ -1292,7 +1293,7 @@ them for human review.
 **Reporting cadence.**
 
 | Report | Produced by | When |
-|--------|-------------|------|
+| --- | --- | --- |
 | Gate report | Orchestrator agent | After each gate evaluation |
 | Deliverable quality report | Quality role | After each quality loop iteration |
 | Weekly quality report | Metrics agent | Weekly — trends, risks, recommended actions |
@@ -1303,7 +1304,7 @@ them for human review.
 
 Defects are detected, diagnosed and frequently fixed by agents.
 
-```
+```text
   ┌──────────┐   ┌───────────┐   ┌──────────┐   ┌──────────────┐
   │ Detected │──►│ Diagnosed │──►│Auto-Fixed│──►│  Verified    │
   │ by Agent │   │ by Agent  │   │ by Agent │   │  by Re-test  │
@@ -1324,7 +1325,7 @@ Defects are detected, diagnosed and frequently fixed by agents.
 **Escalation rules.**
 
 | Condition | Action |
-|-----------|--------|
+| --- | --- |
 | Diagnosis confidence HIGH | Auto-fix, verify by re-test |
 | Diagnosis confidence MEDIUM | Auto-fix, flag the fix for human review |
 | Diagnosis confidence LOW | Escalate with a diagnostic report; do not guess |
@@ -1363,7 +1364,7 @@ The process operates at three iteration levels:
 Every deliverable — a Blueprint section, a Phase-3 document, a CodeSpecs part, a
 test group, an implementation unit — moves through this state machine:
 
-```
+```text
                      ┌──────────┐
                      │  START   │
                      └────┬─────┘
@@ -1397,7 +1398,7 @@ test group, an implementation unit — moves through this state machine:
 ```
 
 | State | Meaning | Who |
-|-------|---------|-----|
+| --- | --- | --- |
 | IN PROGRESS | Actively being created or updated | Progress role |
 | QUALITY REVIEW | Being reviewed against the quality criteria | Quality role |
 | REWORK | Feedback being addressed | Progress role |
@@ -1407,7 +1408,7 @@ test group, an implementation unit — moves through this state machine:
 **Four quality criteria** apply to every specification deliverable:
 
 | Criterion | Question |
-|-----------|----------|
+| --- | --- |
 | **Correct** | Does it accurately reflect the business intent? |
 | **Consistent** | Does it contradict nothing, inside itself or against related deliverables? |
 | **Comprehensive** | Are all aspects covered — edge cases, error paths, boundaries — with no unstated assumptions? |
@@ -1418,7 +1419,7 @@ test group, an implementation unit — moves through this state machine:
 Within Phase 2 and Phase 3, each **document** passes through four states before
 it can contribute to its phase gate:
 
-```
+```text
   ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────────┐
   │  DRAFT   │──►│ REVIEWED │──►│ VERIFIED │──►│   ACCEPTED   │
   └──────────┘   └─────┬────┘   └─────┬────┘   └──────────────┘
@@ -1433,7 +1434,7 @@ it can contribute to its phase gate:
 ```
 
 | Stage | Trigger | Checks |
-|-------|---------|--------|
+| --- | --- | --- |
 | **1 Draft validation** | Document created or significantly modified | DocSpecs schema validity; section-ID format; required sections present; no placeholder-only required sections; file naming |
 | **2 Content review** | Draft validation passed | Completeness against the source; fidelity to the Blueprint region it expands; ambiguity scan; terminology consistency; specificity (is every statement testable?) |
 | **3 Cross-document verification** | Content review passed | Cross-reference resolution; consistency with related documents; dependency satisfaction (does everything it relies on exist and agree?) |
@@ -1447,7 +1448,7 @@ annotation and a review round ran; verification: instance tier and document
 set clean; acceptance: the phase gate passed after the document's last change).
 `--summary` prints one line per phase for a commit message. The board:
 
-```
+```text
 # Document Status Board — Phase 3
 
 | Document | Status   | Draft | Review | Verify | Accepted | Notes                    |
@@ -1552,7 +1553,7 @@ Deliverables depend on each other, and the dependency is not one-way in
 practice: **creating a derived deliverable regularly reveals a defect in its
 basis**.
 
-```
+```text
   SBP Solution Blueprint
    │
    ├──► RSP Requirements ─────────────────────────────┐
@@ -1585,7 +1586,7 @@ recall.
 When a later phase exposes a defect belonging to an earlier phase, the process
 re-enters that phase.
 
-```
+```text
   Phase 3 (Specs)         Phase 4 (CodeSpecs)        Phase 5/6 (Tests, Impl.)
   ┌─────────────┐         ┌─────────────┐            ┌─────────────┐
   │  specify    │ ──────► │  codespec   │ ─────────► │  build      │
@@ -1644,7 +1645,7 @@ TomSpecs pairs, in every phase, a **progress role** that drives the deliverable
 forward with a **quality role** that reviews, challenges and iterates with it
 until the required quality is reached.
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                    DUAL-ROLE PATTERN (per phase)                            │
 │                                                                             │
@@ -1671,7 +1672,7 @@ The quality role is **not** an external tester and **not** an end-of-phase
 gatekeeper. It is a real-time discussion partner embedded in the work:
 
 | A quality role **is** | A quality role **is not** |
-|-----------------------|---------------------------|
+| --- | --- |
 | A dialogue partner checking quality as work progresses | A gatekeeper who appears only when everything is done |
 | An advocate for correctness, consistency, completeness, structure | An external tester who writes and runs test cases |
 | The decider on whether the current deliverable meets its criteria | A passive commenter who does not drive iteration |
@@ -1684,14 +1685,14 @@ defeats the purpose of independent verification.
 ### PF-ROL-CAT Role Catalogue
 
 | Category | Purpose | Roles |
-|----------|---------|-------|
+| --- | --- | --- |
 | **AI Progress** | Drive deliverable creation | SPEC, DES, DEV |
 | **AI Quality** | Ensure quality through integrated review and iteration | QM-SPEC, QM-DES, QM-DEV |
 | **AI Specialist** | Cross-cutting concerns spanning phases | TM, SEC, CHG |
 | **Human** | Decisions, clarifications, approvals, domain expertise | PM, BA, SA, OPS, USR |
 
 | ID | Name | Category | Phases | Paired with | One-line description |
-|----|------|----------|--------|-------------|----------------------|
+| --- | --- | --- | --- | --- | --- |
 | `SPEC` | Specification Lead | AI Progress | 2–3 | `QM-SPEC` | Creates correct, consistent, comprehensive specifications |
 | `DES` | System Designer | AI Progress | 4 | `QM-DES` | Maps specifications to CodeSpecs with end-to-end traceability |
 | `DEV` | Developer | AI Progress | 5–6 | `QM-DEV` | Derives tests and implements code against them |
@@ -1709,7 +1710,7 @@ defeats the purpose of independent verification.
 
 ### PF-ROL-PHA Phase–Role Matrix
 
-```
+```text
 Phase │ Progress role  │ Quality role │ Specialists │ Human required
 ──────┼────────────────┼──────────────┼─────────────┼───────────────────
   1   │ (human-driven) │ —            │ —           │ PM, BA, USR
@@ -1725,7 +1726,7 @@ Phase │ Progress role  │ Quality role │ Specialists │ Human required
 ### PF-ROL-MAT Responsibility Matrix
 
 | Role | Ph.1 Idea | Ph.2 SBP | Ph.3 Specs | Ph.4 CodeSpec | Ph.5 Tests | Ph.6 Impl. | Ph.7 Accept. | Ph.8 Release |
-|------|-----------|----------|------------|---------------|------------|------------|--------------|--------------|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **SPEC** | — | **R** | **R** | C | — | — | — | — |
 | **DES** | — | — | C | **R** | C | — | — | — |
 | **DEV** | — | — | — | — | **R** | **R** | — | — |
@@ -1747,7 +1748,7 @@ target · — not involved
 ### PF-ROL-GAT Gate Responsibility
 
 | Gate | Evaluator | Approver | Escalation path |
-|------|-----------|----------|-----------------|
+| --- | --- | --- | --- |
 | G1 Idea captured | PM | PM | — |
 | G2 Blueprint complete | QM-SPEC | PM + BA | BA for requirements, PM for scope |
 | G3.1 Specifications complete | QM-SPEC + SEC | PM + BA + SA | BA for business, SA for technical |
@@ -1767,7 +1768,7 @@ Deciding **when to involve a human** is a core function of the quality roles.
 They escalate on:
 
 | Trigger | Description | Target |
-|---------|-------------|--------|
+| --- | --- | --- |
 | Ambiguity | Language that can be read more than one way | BA or PM |
 | Contradiction | Two requirements or specifications that conflict | BA or PM |
 | Technical impossibility | A requirement that cannot be implemented as specified | SA |
@@ -1798,7 +1799,7 @@ flag:
 ### PF-ROL-DEC Decision Authority
 
 | Decision | Authority | AI input |
-|----------|-----------|----------|
+| --- | --- | --- |
 | Phase transition | PM | Quality-role evaluation + specialist reports |
 | Scope change | PM | `SPEC` or `DES` identification |
 | Technical trade-off | SA | `DES` or `DEV` analysis |
@@ -1812,7 +1813,7 @@ flag:
 **Minimum team.**
 
 | Role | Count | Notes |
-|------|-------|-------|
+| --- | --- | --- |
 | AI Progress | 3 agents | `SPEC`, `DES`, `DEV` — may be one model under different prompts |
 | AI Quality | 3 agents | `QM-SPEC`, `QM-DES`, `QM-DEV` — **must be separate agents** from their progress counterparts |
 | AI Specialist | 2 agents | `TM`, `SEC` |
@@ -1823,7 +1824,7 @@ flag:
 **Scaling.**
 
 | Project size | AI agents | Human team |
-|--------------|-----------|------------|
+| --- | --- | --- |
 | Small (< 10 screens) | 8 (3 + 3 + 2) | 2–3 — PM plus a combined BA/SA |
 | Medium (10–50 screens) | the same 8 | 3–5 — PM, BA, SA, OPS, user representative |
 | Large (> 50 screens) | the same 8, parallelized | 5+ — dedicated PM, BA, SA, OPS and a user group |
@@ -1866,7 +1867,7 @@ step.
 
 ### PF-ISS-SEQ The Issue Sequence
 
-```
+```text
   ┌──────────┐  ┌──────────┐  ┌───────────┐  ┌────────┐  ┌────────┐
   │ TRIAGE   │─►│ TEST     │─►│ IMPLEMENT │─►│ VERIFY │─►│ CLOSE  │
   └──────────┘  └──────────┘  └───────────┘  └────────┘  └────────┘
@@ -1887,7 +1888,7 @@ changes.
 **Triage** — trigger: the issue is picked up.
 
 | Check | Pass condition |
-|-------|----------------|
+| --- | --- |
 | Description exists | Non-empty, with expected vs actual behaviour |
 | Reproduction steps present (defects) | Steps to reproduce are documented |
 | Affected component identified | The files or modules are named |
@@ -1898,7 +1899,7 @@ changes.
 **Test** — trigger: after writing the failing test.
 
 | Check | Pass condition |
-|-------|----------------|
+| --- | --- |
 | At least one test exists | A test file references the issue ID |
 | Test references the issue ID | Test name or description contains it, e.g. `[BUG-123]` |
 | Test currently fails | Running it produces a failure — RED |
@@ -1908,7 +1909,7 @@ changes.
 **Implement** — trigger: after the fix (tests should now pass).
 
 | Check | Pass condition |
-|-------|----------------|
+| --- | --- |
 | Issue tests pass | The previously failing tests are GREEN |
 | Existing tests still pass | No regressions |
 | Static analysis clean | 0 errors, 0 warnings in the affected packages |
@@ -1919,7 +1920,7 @@ changes.
 **Verify** — trigger: after the implementation checks pass.
 
 | Check | Pass condition |
-|-------|----------------|
+| --- | --- |
 | Full suite passes | All tests in the project, not just the affected package |
 | Baseline comparison | No regressions against the most recent baseline |
 | Cross-project impact | Dependent projects still compile and pass their tests |
@@ -1927,7 +1928,7 @@ changes.
 **Close** — trigger: after verification passes.
 
 | Check | Pass condition |
-|-------|----------------|
+| --- | --- |
 | Commit references the issue ID | The commit message contains it |
 | Nothing uncommitted | The working tree is clean |
 | Baseline updated | The new baseline reflects the fix |
@@ -1941,7 +1942,7 @@ commit.
 ### PF-ISS-CRO Cross-Project Issues
 
 | Scenario | Handling |
-|----------|----------|
+| --- | --- |
 | Same project group | Full sequence in the original project; inline fix in the related project |
 | Different project group | Triage only in the original project → file a new issue for the other project → a fresh sequence there → resume the original when unblocked |
 | Reassignment | Triage is re-run in the new project — the previous triage may not apply |
@@ -1971,7 +1972,7 @@ reached only some of the phases.
 ### PF-UPG-DIF How an Upgrade Differs
 
 | Aspect | Initial creation | Upgrade cycle |
-|--------|-----------------|---------------|
+| --- | --- | --- |
 | Phase 1 | Project Idea from scratch | The Project Idea is updated in every change, so it stays the true statement of what the system is for |
 | Phase 2 | Full Blueprint | Incremental Blueprint update, scoped to the change |
 | Phase 3 | All twelve documents | Only the affected documents |
@@ -1991,7 +1992,7 @@ appearing in the integration landscape.
 
 ### PF-UPG-CYC The Cycle
 
-```
+```text
 ┌──────────────┐   ┌──────────────┐   ┌──────────────┐   ┌──────────────┐
 │  UC-1        │   │  UC-2        │   │  UC-3        │   │  UC-4        │
 │  Change      │──►│  Impact      │──►│  Spec        │──►│  CodeSpec    │
@@ -2047,7 +2048,7 @@ first step asks whether the run is the initial development or a change. The
 upgrade cycle maps onto the phases as follows:
 
 | Cycle | Change mode |
-|-------|-------------|
+| --- | --- |
 | UC-1 Change Collection, UC-2 Impact Analysis | Phase 0 Change Intent and Impact: `change_intend.md` (intended effect, exclusions); the change analyst's walk over every section, area, test and code unit, with the effort for the specification and for the implementation, the principles the change touches, reductions and completions proposed; your acceptance at G0 |
 | UC-3 Spec Update | Phases 1–3 update the existing documents: the Project Idea, the Blueprint and, through its changed sections and the model's traceability, the Phase-3 documents wave by wave; every step reads the whole document against the change and changes only the impact set |
 | UC-4 CodeSpec Update | Phase 4: the change's own clone; the CodeSpecs and IR delta by token |
@@ -2084,7 +2085,7 @@ G1–G7, Phase 3's waves and Phase 7 as a phase of its own.
 ### PF-UPG-TYP Upgrade Types
 
 | Type | Characteristics |
-|------|-----------------|
+| --- | --- |
 | **Minor** (patch / feature) | No breaking changes; backward-compatible API; additive database changes only; applicable without downtime |
 | **Major** | May break compatibility; requires migration steps; may require API versioning and coordinated client updates; extended testing phase |
 | **Emergency** (hotfix) | Security vulnerability or critical defect; abbreviated process with fast-track approval; **tests are still mandatory**; documentation is updated after the fact |
@@ -2098,7 +2099,7 @@ Every upgrade cycle carries a mandatory regression gate in addition to the
 normal phase gates for the parts it touches:
 
 | Criterion | Check method | Pass condition |
-|-----------|--------------|----------------|
+| --- | --- | --- |
 | Existing tests pass | Full suite execution | 0 regressions |
 | No new static analysis issues | Baseline comparison | No new warnings or errors |
 | No security regressions | Security delta scan | No new vulnerabilities |
@@ -2179,7 +2180,7 @@ User-facing and operational documentation is **derived**, not written in
 parallel. The specification model is the source; the renderings are outputs:
 
 | Output | Derived from |
-|--------|--------------|
+| --- | --- |
 | User manual | `XDS` interaction flows + `ISC` scenarios |
 | API documentation | `IIS` interface definitions + CodeSpecs endpoint parts |
 | Operations runbook | `TOM` operating model + `TRP` rollout plan |
@@ -2199,7 +2200,7 @@ are specified elsewhere; that is the division of labour.
 ### PF-REF-SPC Specification Mechanics
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | `tom_specs_model_rules.md` | The model-authoring authority: object-model layout, field shapes, field classification, form decomposition, section IDs, headlines, annotations — the links between places among them (§9) —, structural invariants, and the outliner tool (§11) |
 | `som_multiplatform_spec_model.md` | The SOM authority: the nine-language generation, the metadata tree, the generated SOM surfaces, markdown and YAML serialization, schema generation, the embedded validator, the document-set operations, and packaging |
 | `_ai/quests/doc_specs/doc_specs_specification.md` | The DocSpecs format itself: schemas, section types, validation |
@@ -2209,14 +2210,14 @@ are specified elsewhere; that is the division of labour.
 CodeSpecs is **two documents, split by question**.
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | `codespecs_mapping.md` | The **grounding** document — *which SOM section feeds which part*: the four pillars and `tom_core`-family basis (§1.1), the neutral vocabulary (§1.2), the parts catalogue and three-project output (§4), the per-part code-basis gap analysis and attribute surfaces (§5), the server contract (§7), the SOM derivation — the four walk questions, the document map, the closed-choice design, the CodeSpecs-versus-follow-up split and its taxonomy, and the per-part walk index in the section-coverage matrix (§8), the bidirectional DocSpecs↔CodeSpecs link (§9), and the open-work index (§10) |
 | `codespecs_derivation_contract.md` | The **derivation contract** — *what code comes out*: one entry per active `Cs*` marker giving its input SOM fields, the exact Dart emitted and its `tom_core`-family superclass, per-argument derivation, locus, cross-references and back-links (§3), plus the universal naming rules N1–N10, the stub-body rules and the comment-derivation rule C1–C6 (§2), a worked end-to-end example (§4), the annotation constructor shapes (§5) and the validator checks (§6). Where the two appear to disagree about emitted code, the derivation contract wins |
 
 ### PF-REF-ENG Engineering Practice
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | `_agent_guidelines/test_driven_development.md` | Red-Green-Refactor discipline |
 | `_agent_guidelines/issue_implementation.md` | The workspace-wide bug and feature workflow that [PF-ISS](#pf-iss-issues-and-bug-fixes) specialises |
 | `_agent_guidelines/dart/coding_guidelines.md` | Naming, structure, error handling |
@@ -2226,7 +2227,7 @@ CodeSpecs is **two documents, split by question**.
 ### PF-REF-PLT Platform
 
 | Component | Role in the process |
-|-----------|--------------------|
+| --- | --- |
 | Tom Core | The runtime foundation every CodeSpec builds on |
 | Tom UAM | Users, roles, permissions — consumed by `SAS` |
 | Tom Deploy | Deployment automation, invoked at Phase 8 |

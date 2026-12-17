@@ -134,8 +134,16 @@ unpublished_drift:
     llm_and_d4rt_tools.md, the editor specification, the documentation
     standard, tom_specs_tooling.md and index.md name the scripting plane's own
     package, tom_spec_engine_scripting; tom_specs_tooling.md's tool per phase
-    names testkit's expected-to-fail convention for Phase 5.
+    names testkit's expected-to-fail convention for Phase 5;
+    tom_specs_release_cycles.md and tom_specs_project_flow.md state the test
+    mapping quality/tests_map.yaml, and the G5.1 checklist (3.1.0) checks it.
     Published with the model's next release.
+
+  tom_specs_clitool: >-
+    Since 0.38.0: :spec-release-create copies the base's test mapping
+    quality/tests_map.yaml into the new release folder, with its test;
+    release_tools.md and process_checks.md name the mapping's place.
+    Published with the clitool's next release.
 
   tom_som_dart_runtime: >-
     Since 1.33.0: test only — the embedded case runner writes a schema file's

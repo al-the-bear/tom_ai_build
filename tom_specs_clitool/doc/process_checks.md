@@ -819,7 +819,8 @@ dart run tom_specs_clitool:tomspecs :spec-release-notes \
 dart run tom_specs_clitool:tomspecs :spec-trace \
   --release products/tom_uam/releases/1.1.0 --item CHI-ITEM-2 \
   --extracts products/tom_uam/releases/1.1.0/generated-doc/codespecs_extracts \
-  --backlinks backlinks.json --tests-map tests_map.yaml --evidence runs/
+  --backlinks backlinks.json \
+  --tests-map products/tom_uam/releases/1.1.0/quality/tests_map.yaml --evidence runs/
 ```
 
 **The view** shows what the documents say for this release. The features
@@ -849,7 +850,7 @@ name it, and from there to:
 | --- | --- | --- |
 | `specified` | the heading change ids | a section names the item |
 | `codeSpecs` | `--extracts`, the extract folder | an extract entry lies at or below a section |
-| `test` | `--tests-map`, the Phase 5 test map | a test is mapped to a section (by path or section id) |
+| `test` | `--tests-map`, the Phase 5 test map (`quality/tests_map.yaml` of the release folder) | a test is mapped to a section (by path or section id) |
 | `implemented` | `--backlinks`, the back-link index | a declaration cites a section id at or below a section, or an extract entry's |
 | `verified` | `--evidence`, the release's recorded runs | every mapped test passed in the newest run; for a category F item, red-green evidence in the `PRM` (a `base` run failed, a `release` run passed) |
 
@@ -908,13 +909,13 @@ it on both sides:
 dart run tom_specs_clitool:tomspecs :spec-major-baseline \
   --release products/tom_uam/releases/2.0.0 \
   --clarifications products/tom_uam/releases/2.0.0/clarifications.md \
-  --tests-map products/tom_uam/tests_map.yaml --change-item CHI-ITEM-7
+  --tests-map products/tom_uam/releases/2.0.0/quality/tests_map.yaml --change-item CHI-ITEM-7
 
 # The check, after it.
 dart run tom_specs_clitool:tomspecs :spec-major-baseline \
   --release products/tom_uam/releases/2.0.0 \
   --check-clarifications products/tom_uam/releases/2.0.0/clarifications.md \
-  --tests-map products/tom_uam/tests_map.yaml
+  --tests-map products/tom_uam/releases/2.0.0/quality/tests_map.yaml
 ```
 
 The worklist is a DocSpecs document `clarification-worklist/1.0` (summary, how
