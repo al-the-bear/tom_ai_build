@@ -488,6 +488,292 @@
       }
     },
     {
+      "name": "file-candidate-for-a-later-release",
+      "documents": [
+        "release/release.sbp.tomspecs.yaml",
+        "dep_update/dep_update.prm.tomspecs.yaml",
+        "dep_check/dep_check.iis.tomspecs.yaml"
+      ],
+      "edits": [
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-1/content",
+          "field": "todo",
+          "value": "tom_uam/ci1"
+        },
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-2/content",
+          "field": "todo",
+          "value": "tom_uam/ci2"
+        },
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-3/content",
+          "field": "todo",
+          "value": "tom_uam/ci3"
+        },
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-5/content",
+          "field": "todo",
+          "value": "tom_uam/ci5"
+        },
+        {
+          "op": "formField",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/CHI-ITEM-LST-6/content",
+          "field": "todo",
+          "value": "tom_uam/ci6"
+        },
+        {
+          "op": "embedded",
+          "document": "dep_update.prm.tomspecs.yaml",
+          "path": "PRM/dependencyChanges/content",
+          "value": [
+            {
+              "id": "DEP-1",
+              "title": "Tenant export API in tom_core",
+              "description": "The export endpoint the tenant export calls.",
+              "status": "in-progress",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-1",
+                "form": "candidate",
+                "interface": "IIS/externalInterfaces/EIE-INTE-LST-1",
+                "neededBy": {
+                  "changeItems": [
+                    "CHI-ITEM-1"
+                  ],
+                  "features": [
+                    "FPE-ITEM-1"
+                  ],
+                  "byContract": "phase4"
+                },
+                "changeItems": [
+                  "tom_uam@1.1.0#CHI-ITEM-1"
+                ],
+                "generated": [
+                  {
+                    "todo": "tom_uam/uamdep110_alma-tenant-export",
+                    "flow": "candidate@tom_core",
+                    "flowStatus": "accepted",
+                    "status": "in-progress"
+                  }
+                ],
+                "state": "in-work",
+                "plannedAvailability": "2027-03-20",
+                "providerRelease": "tom_core@2.3.0",
+                "providerReleaseStatus": "inWork"
+              }
+            },
+            {
+              "id": "DEP-2",
+              "title": "An interface we need",
+              "description": "What DEP-2 needs from its provider.",
+              "status": "in-progress",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-1",
+                "form": "candidate",
+                "interface": "IIS/externalInterfaces/EIE-INTE-LST-1",
+                "neededBy": {
+                  "features": [
+                    "FPE-ITEM-1"
+                  ],
+                  "byContract": "phase4",
+                  "release": "1.2.0"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "todos": [
+        {
+          "ref": "tom_uam/uamdep110_alma-tenant-export",
+          "status": "in-progress",
+          "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-1",
+          "change_item": "tom_core@2.3.0#CHI-ITEM-7",
+          "due": "2027-03-20",
+          "processes": [
+            {
+              "process": "tracking",
+              "owner": "tom_uam",
+              "status": "in-work"
+            },
+            {
+              "process": "candidate",
+              "owner": "tom_core",
+              "status": "accepted"
+            }
+          ]
+        },
+        {
+          "ref": "tom_uam/ci1",
+          "status": "in-progress",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-1"
+        },
+        {
+          "ref": "tom_uam/ci2",
+          "status": "in-progress",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-2"
+        },
+        {
+          "ref": "tom_uam/ci3",
+          "status": "not-started",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-3"
+        },
+        {
+          "ref": "tom_uam/ci5",
+          "status": "completed",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-5"
+        },
+        {
+          "ref": "tom_uam/ci6",
+          "status": "not-started",
+          "change_item": "tom_uam@1.1.0#CHI-ITEM-6"
+        }
+      ],
+      "options": {
+        "ownerQuest": "tom_uam",
+        "prmSource": "tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml",
+        "providerReleases": {
+          "tom_core@2.3.0": "inWork"
+        },
+        "interfaceBodies": {
+          "DEP-1": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nfragment:\n  mediaType: application/vnd.tom.tomspecs.fragment+yaml\n  source: \"dep_check/dep_check.iis.tomspecs.yaml\"\n  path: \"IIS/externalInterfaces/EIE-INTE-LST-1\"\n  commit: \"c0ffee1\"\ndocument:\n  IIS D07IntegrationInterfaceSpecification:\n    EXIN externalInterfaces:\n      EIE-INTE-LST interfaces:\n        EIE-INTE-1:\n          content: |2-\n            The tenant export endpoint the export calls.\n          EIE-IDEN identificationContent:\n            externalSystem: |2-\n              Tom Core export API\n            provider: |2-\n              PRV-PROV-1\n",
+          "DEP-2": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nfragment:\n  mediaType: application/vnd.tom.tomspecs.fragment+yaml\n  source: \"dep_check/dep_check.iis.tomspecs.yaml\"\n  path: \"IIS/externalInterfaces/EIE-INTE-LST-1\"\n  commit: \"c0ffee1\"\ndocument:\n  IIS D07IntegrationInterfaceSpecification:\n    EXIN externalInterfaces:\n      EIE-INTE-LST interfaces:\n        EIE-INTE-1:\n          content: |2-\n            The tenant export endpoint the export calls.\n          EIE-IDEN identificationContent:\n            externalSystem: |2-\n              Tom Core export API\n            provider: |2-\n              PRV-PROV-1\n",
+          "DEP-3": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nfragment:\n  mediaType: application/vnd.tom.tomspecs.fragment+yaml\n  source: \"dep_check/dep_check.iis.tomspecs.yaml\"\n  path: \"IIS/externalInterfaces/EIE-INTE-LST-1\"\n  commit: \"c0ffee1\"\ndocument:\n  IIS D07IntegrationInterfaceSpecification:\n    EXIN externalInterfaces:\n      EIE-INTE-LST interfaces:\n        EIE-INTE-1:\n          content: |2-\n            The tenant export endpoint the export calls.\n          EIE-IDEN identificationContent:\n            externalSystem: |2-\n              Tom Core export API\n            provider: |2-\n              PRV-PROV-1\n",
+          "DEP-4": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nfragment:\n  mediaType: application/vnd.tom.tomspecs.fragment+yaml\n  source: \"dep_check/dep_check.iis.tomspecs.yaml\"\n  path: \"IIS/externalInterfaces/EIE-INTE-LST-1\"\n  commit: \"c0ffee1\"\ndocument:\n  IIS D07IntegrationInterfaceSpecification:\n    EXIN externalInterfaces:\n      EIE-INTE-LST interfaces:\n        EIE-INTE-1:\n          content: |2-\n            The tenant export endpoint the export calls.\n          EIE-IDEN identificationContent:\n            externalSystem: |2-\n              Tom Core export API\n            provider: |2-\n              PRV-PROV-1\n",
+          "DEP-5": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nfragment:\n  mediaType: application/vnd.tom.tomspecs.fragment+yaml\n  source: \"dep_check/dep_check.iis.tomspecs.yaml\"\n  path: \"IIS/externalInterfaces/EIE-INTE-LST-1\"\n  commit: \"c0ffee1\"\ndocument:\n  IIS D07IntegrationInterfaceSpecification:\n    EXIN externalInterfaces:\n      EIE-INTE-LST interfaces:\n        EIE-INTE-1:\n          content: |2-\n            The tenant export endpoint the export calls.\n          EIE-IDEN identificationContent:\n            externalSystem: |2-\n              Tom Core export API\n            provider: |2-\n              PRV-PROV-1\n",
+          "DEP-6": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nfragment:\n  mediaType: application/vnd.tom.tomspecs.fragment+yaml\n  source: \"dep_check/dep_check.iis.tomspecs.yaml\"\n  path: \"IIS/externalInterfaces/EIE-INTE-LST-1\"\n  commit: \"c0ffee1\"\ndocument:\n  IIS D07IntegrationInterfaceSpecification:\n    EXIN externalInterfaces:\n      EIE-INTE-LST interfaces:\n        EIE-INTE-1:\n          content: |2-\n            The tenant export endpoint the export calls.\n          EIE-IDEN identificationContent:\n            externalSystem: |2-\n              Tom Core export API\n            provider: |2-\n              PRV-PROV-1\n"
+        },
+        "phaseDates": {
+          "phase4": "2027-03-01"
+        }
+      },
+      "expect": {
+        "plan": {
+          "format": "dependency-update-plan",
+          "formatVersion": "1.0",
+          "release": "tom_uam@1.1.0",
+          "prm": "tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml",
+          "ownerQuest": "tom_uam",
+          "idStem": "uamdep110",
+          "create": [
+            {
+              "key": "DEP-2/candidate",
+              "entry": "DEP-2",
+              "role": "candidate",
+              "quest": "tom_uam",
+              "file": "todos.tom_uam.todo.yaml",
+              "stem": "uamdep110",
+              "title": "An interface we need",
+              "description": "What DEP-2 needs from its provider.",
+              "body": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nfragment:\n  mediaType: application/vnd.tom.tomspecs.fragment+yaml\n  source: \"dep_check/dep_check.iis.tomspecs.yaml\"\n  path: \"IIS/externalInterfaces/EIE-INTE-LST-1\"\n  commit: \"c0ffee1\"\ndocument:\n  IIS D07IntegrationInterfaceSpecification:\n    EXIN externalInterfaces:\n      EIE-INTE-LST interfaces:\n        EIE-INTE-1:\n          content: |2-\n            The tenant export endpoint the export calls.\n          EIE-IDEN identificationContent:\n            externalSystem: |2-\n              Tom Core export API\n            provider: |2-\n              PRV-PROV-1\n",
+              "body_type": "application/vnd.tom.tomspecs.fragment+yaml",
+              "source": "tomspecs:tom_uam/releases/1.1.0/dep_update.prm.tomspecs.yaml#DEP-2",
+              "category": "A",
+              "primary": true,
+              "processes": [
+                {
+                  "process": "tracking",
+                  "owner": "tom_uam"
+                },
+                {
+                  "process": "candidate",
+                  "owner": "tom_core"
+                }
+              ],
+              "on_event": [
+                {
+                  "when": "status",
+                  "action": "dependency_update"
+                },
+                {
+                  "when": "flow",
+                  "action": "dependency_update"
+                },
+                {
+                  "when": "member_added",
+                  "action": "dependency_update"
+                }
+              ]
+            }
+          ],
+          "update": [],
+          "place": [
+            {
+              "entry": "DEP-2",
+              "kind": "candidatesGroup",
+              "target": "DEP-2/candidate",
+              "quest": "tom_core",
+              "file": "todos.tom_core.todo.yaml",
+              "provider": "PRV-PROV-1",
+              "detail": "a reference todo to the candidate in the candidates group of Tom Core, through its candidates write path"
+            }
+          ],
+          "proposals": [],
+          "messages": [],
+          "derived": {
+            "features": [
+              {
+                "feature": "FPE-ITEM-1",
+                "takeable": false,
+                "entries": [
+                  "DEP-1",
+                  "DEP-2"
+                ],
+                "waitingFor": [
+                  "DEP-2"
+                ]
+              }
+            ],
+            "stages": [
+              {
+                "stage": "STAGE-STAG-2",
+                "ready": false,
+                "features": [
+                  "FPE-ITEM-1"
+                ],
+                "waitingFor": [
+                  "FPE-ITEM-1"
+                ]
+              }
+            ]
+          },
+          "prmWrites": [
+            {
+              "entry": "DEP-2",
+              "field": "spec.state",
+              "old": null,
+              "new": "to-file"
+            }
+          ],
+          "check": {
+            "outcome": "findings",
+            "findings": [
+              {
+                "code": "depNotFiled",
+                "entry": "DEP-2",
+                "detail": "no todo was filed for the dependency change"
+              }
+            ]
+          }
+        },
+        "depch": "- id: DEP-1\n  title: Tenant export API in tom_core\n  description: The export endpoint the tenant export calls.\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-1\n    neededBy:\n      changeItems:\n        - CHI-ITEM-1\n      features:\n        - FPE-ITEM-1\n      byContract: phase4\n    changeItems:\n      - tom_uam@1.1.0#CHI-ITEM-1\n    generated:\n      - todo: tom_uam/uamdep110_alma-tenant-export\n        flow: candidate@tom_core\n        flowStatus: accepted\n        status: in-progress\n    state: in-work\n    plannedAvailability: 2027-03-20\n    providerRelease: tom_core@2.3.0\n    providerReleaseStatus: inWork\n- id: DEP-2\n  title: An interface we need\n  description: What DEP-2 needs from its provider.\n  status: in-progress\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-1\n    neededBy:\n      features:\n        - FPE-ITEM-1\n      byContract: phase4\n      release: 1.2.0\n    state: to-file"
+      }
+    },
+    {
       "name": "file-change",
       "documents": [
         "release/release.sbp.tomspecs.yaml",

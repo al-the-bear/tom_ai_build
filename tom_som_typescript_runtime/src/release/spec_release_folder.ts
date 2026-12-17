@@ -19,7 +19,7 @@ import { SomMetaTree } from '../spec_meta';
 import { buildSomMetaTree } from '../spec_meta_bridge';
 import { SpecModel } from '../spec_model';
 import { K_RELEASE_VERSION_PATTERN } from './spec_change_items';
-import { K_PRM_ROOT_SECTION_ID, SpecRelease } from './spec_release';
+import { K_PRM_ROOT_SECTION_ID, SpecDependencyChange, SpecRelease } from './spec_release';
 import {
   K_RELEASE_KINDS,
   SpecReleaseFindingCode,
@@ -472,7 +472,7 @@ export function createReleaseFolder(
       if (d.status !== null && K_FINISHED_DEPENDENCY_CHANGE_STATUSES.includes(d.status)) {
         leftDeps.push(d.id);
       } else {
-        entries.push(d.entry);
+        entries.push(_ownedBy(d, version));
         carriedDeps.push(d.id);
       }
     }
@@ -491,6 +491,21 @@ export function createReleaseFolder(
     leftSyncPoints: leftSync,
     carriedProviders: providers,
   });
+}
+
+/**
+ * `d`'s entry as the release `version` carries it over: an entry this
+ * release needs (`spec.neededBy.release` naming `version`) becomes its own,
+ * the key dropped; any other unchanged.
+ */
+function _ownedBy(d: SpecDependencyChange, version: string): ReadonlyMap<string, unknown> {
+  if (d.neededByVersion !== version) return d.entry;
+  const spec = d.entry.get('spec');
+  const neededBy = spec instanceof Map ? spec.get('neededBy') : undefined;
+  if (!(spec instanceof Map) || !(neededBy instanceof Map)) return d.entry;
+  const kept = new Map([...neededBy].filter(([k]) => k !== 'release'));
+  const newSpec = new Map([...spec].map(([k, v]) => [k, k === 'neededBy' ? kept : v]));
+  return new Map([...d.entry].map(([k, v]) => [k, k === 'spec' ? newSpec : v]));
 }
 
 /**

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.24.1
+
+- The model 1.24.1, regenerated with it: the release document's dependency
+  changes are checked against dependency-change 1.3 (todo 1.3 bundled).
+  `SpecDependencyChange` reads `spec.neededBy.release`, the later release
+  that needs an entry: the dependency check leaves such an entry out of this
+  release's gate, the dependency update gives its todos no due date from this
+  release's phases, the release checks report another product or a
+  malformed version, and the release folder creation makes an entry for the
+  new release its own, the key dropped.
+- `markChangeText` marks words inserted before leading punctuation alone
+  (the punctuation split off when whole words do not round-trip).
+- `changeMarkText` keeps the lines a write in a release in work does not
+  change as written, their release change marks with their own items, and
+  marks only the changed lines again.
+
 ## 1.24.0
 
 - The model 1.24.0, regenerated with it: the protocol features

@@ -634,8 +634,13 @@ class _Checks {
       final at = d.address;
       provider(at, 'spec.provider', d.provider);
       _interface(at, d.interface);
-      for (final id in d.neededByChangeItems) {
-        item(at, 'spec.neededBy.changeItems', id, 'the change item');
+      final later = d.neededByOtherRelease(rel.version);
+      if (d.neededByRelease != null) _neededByRelease(at, d, rel.product);
+      // A later release's change items are that release's, not this one's.
+      if (!later) {
+        for (final id in d.neededByChangeItems) {
+          item(at, 'spec.neededBy.changeItems', id, 'the change item');
+        }
       }
       registry(
         at,
@@ -704,6 +709,24 @@ class _Checks {
       field: field,
       concerns: version,
     );
+  }
+
+  /// A dependency change's `spec.neededBy.release`: a release version, of
+  /// this product when it names one.
+  void _neededByRelease(String at, SpecDependencyChange d, String? product) {
+    const field = 'spec.neededBy.release';
+    final named = d.neededByProduct;
+    if (named != null && product != null && named != product) {
+      add(
+        SpecReleaseFindingCode.prmReference,
+        at,
+        'the release ${d.neededByRelease} that needs the dependency change '
+        'is one of $named, not of $product',
+        field: field,
+        concerns: d.neededByRelease,
+      );
+    }
+    _version(at, field, d.neededByVersion, 'the release that needs it');
   }
 
   /// A dependency change's interface: a document path whose first segment

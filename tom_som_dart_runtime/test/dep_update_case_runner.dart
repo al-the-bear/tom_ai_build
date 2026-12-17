@@ -409,6 +409,28 @@ List<Map<String, Object?>> depUpdateCaseInputs() {
         'phaseDates': {'phase4': '2027-03-01'},
       },
     ),
+    // An entry a later release needs is filed now, but this release's phase
+    // plan gives it no due date: its phases are that release's.
+    _case(
+      'file-candidate-for-a-later-release',
+      deps: [
+        _dep1(),
+        _dep(
+          'DEP-2',
+          'candidate',
+          'PRV-PROV-1',
+          neededBy: {
+            'features': ['FPE-ITEM-1'],
+            'byContract': 'phase4',
+            'release': '1.2.0',
+          },
+        ),
+      ],
+      options: {
+        'interfaceBodies': bodies,
+        'phaseDates': {'phase4': '2027-03-01'},
+      },
+    ),
     _case(
       'file-change',
       deps: [

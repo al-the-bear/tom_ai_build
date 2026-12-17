@@ -466,7 +466,7 @@ SpecReleaseFolder createReleaseFolder(
       if (kFinishedDependencyChangeStatuses.contains(d.status)) {
         leftDeps.add(d.id);
       } else {
-        entries.add(d.entry);
+        entries.add(_ownedBy(d, version));
         carriedDeps.add(d.id);
       }
     }
@@ -485,6 +485,26 @@ SpecReleaseFolder createReleaseFolder(
     leftSyncPoints: leftSync,
     carriedProviders: providers,
   );
+}
+
+/// [d]'s entry as the release [version] carries it over: an entry this
+/// release needs (`spec.neededBy.release` naming [version]) becomes its own,
+/// the key dropped; any other unchanged.
+Map<String, Object?> _ownedBy(SpecDependencyChange d, String version) {
+  if (d.neededByVersion != version) return d.entry;
+  final spec = d.entry['spec'];
+  final neededBy = spec is Map ? spec['neededBy'] : null;
+  if (neededBy is! Map) return d.entry;
+  return {
+    ...d.entry,
+    'spec': {
+      ...spec as Map<Object?, Object?>,
+      'neededBy': {
+        for (final e in neededBy.entries)
+          if (e.key != 'release') e.key: e.value,
+      },
+    },
+  };
 }
 
 /// Compares two semantic versions by precedence (Semantic Versioning, item 11): the

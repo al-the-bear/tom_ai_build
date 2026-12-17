@@ -59,6 +59,11 @@ const _depch11Id =
 /// dependency update writes (state, planned availability, provider release).
 const _depch12Id =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.2/dependency-change.schema.json';
+
+/// The bundled `$id` of the dependency changes 1.3: `spec.neededBy.release`,
+/// the later release that needs an entry filed ahead of it.
+const _depch13Id =
+    'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.3/dependency-change.schema.json';
 const _todo10 =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.0/todo.schema.json';
 const _todo11 =
@@ -93,6 +98,12 @@ const Map<String, Map<String, Object?>> _contents = {
   'depch12': {
     'mediaType': 'application/vnd.tom.tomspecs.dependency-changes+yaml',
     'schema': _depch12Id,
+    'shape': 'list',
+    'itemKey': 'id',
+  },
+  'depch13': {
+    'mediaType': 'application/vnd.tom.tomspecs.dependency-changes+yaml',
+    'schema': _depch13Id,
     'shape': 'list',
     'itemKey': 'id',
   },
@@ -533,6 +544,25 @@ const _depchPlanning = '''
     providerRelease: tom_core@2.3.0
     providerReleaseStatus: inWork''';
 
+/// A dependency change of dependency-change 1.3 filed ahead of the release
+/// that needs it: `spec.neededBy.release` names the later release, as
+/// `<product>@<version>` (a version alone names one of this product).
+const _depchNextRelease = '''
+- id: DEP-2
+  title: Audit stream in tom_core_server
+  status: not-started
+  item_types:
+    - dependency-change
+  spec:
+    provider: PRV-PROV-1
+    form: candidate
+    interface: IIS/externalInterfaces/EIE-INTE-LST-4
+    neededBy:
+      features:
+        - FPE-AUDIT-STREAM
+      byContract: phase4
+      release: tom_uam@1.3.0''';
+
 /// The planning state with values the schema 1.2 refuses: an unknown state,
 /// a date that is no `YYYY-MM-DD`, a release status and a release that are
 /// not of their forms.
@@ -760,6 +790,24 @@ List<Map<String, Object?>> embeddedCaseInputs() {
       'content': _contents['depch11'],
       'sectionId': 'DEPCH',
       'text': _depchPlanning,
+    }),
+    c('check-valid-depch-needed-by-release', 'check', {
+      'content': _contents['depch13'],
+      'sectionId': 'DEPCH',
+      'text': _depchNextRelease,
+    }),
+    c('check-depch-needed-by-release-invalid', 'check', {
+      'content': _contents['depch13'],
+      'sectionId': 'DEPCH',
+      'text': _depchNextRelease.replaceAll(
+        'release: tom_uam@1.3.0',
+        'release: the next one',
+      ),
+    }),
+    c('check-depch12-has-no-needed-by-release', 'check', {
+      'content': _contents['depch12'],
+      'sectionId': 'DEPCH',
+      'text': _depchNextRelease,
     }),
     c('check-valid-pairs', 'check', {
       'content': _contents['pairs'],

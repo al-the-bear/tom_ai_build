@@ -46,11 +46,11 @@ import 'dart:io';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
 /// The `$id` of the dependency changes' schema (bundled with the runtime):
-/// the model's, 1.2, which carries the planning state the dependency update
-/// writes.
+/// the model's, 1.3, which carries the planning state the dependency update
+/// writes and the later release that needs an entry.
 const _depchSchema =
     'https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/'
-    'dependency-change/1.2/dependency-change.schema.json';
+    'dependency-change/1.3/dependency-change.schema.json';
 
 /// The corpus files of the documents, relative to the corpus folder.
 const releaseSbpFile = 'release/release.sbp.tomspecs.yaml';
@@ -897,6 +897,39 @@ List<Map<String, Object?>> releaseCaseInputs() {
         _dep(
           top: {'id': 'DEP-2'},
           spec: {'interface': 'IIS/externalInterfaces/INTE-LST-1'},
+        ),
+      ]),
+    ]),
+    // `neededBy.release`: a later release's change items are not this
+    // release's (CHI-ITEM-9 is not reported); another product, or a version
+    // that is no release version, is.
+    checks('ref-dependency-change-needed-by-release', [
+      _deps([
+        _dep(
+          spec: {
+            'neededBy': {
+              'changeItems': ['CHI-ITEM-9'],
+              'release': '1.2.0',
+            },
+          },
+        ),
+        _dep(
+          top: {'id': 'DEP-2'},
+          spec: {
+            'neededBy': {
+              'features': ['FPE-ITEM-1'],
+              'release': 'tom_core@2.0.0',
+            },
+          },
+        ),
+        _dep(
+          top: {'id': 'DEP-3'},
+          spec: {
+            'neededBy': {
+              'features': ['FPE-ITEM-1'],
+              'release': '1.2',
+            },
+          },
         ),
       ]),
     ]),

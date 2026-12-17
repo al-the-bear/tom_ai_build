@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.24.1
+
+- The model 1.24.1, regenerated with it: the release document's dependency
+  changes are checked against dependency-change 1.3, whose `spec.neededBy`
+  may name the later release that needs an entry (`release`).
+- `markChangeText` marks a change from or to a value of white space alone
+  (each line of the other side one mark, its white space outside, `exact`),
+  and words inserted before leading punctuation alone (the punctuation split
+  off when whole words do not round-trip); the shared corpus holds the
+  cases.
+
 ## 1.24.0
 
 - The model 1.24.0, regenerated with it: the protocol features
@@ -657,6 +668,7 @@
   them; `setMarked` keeps them. New: `SpecReviewAnnotations::commentChange`,
   `SpecReviewAnnotations::editMarkComment`, `som::decideAllMarksText`. A
   malformed quote is an `annotationMalformed` finding.
+
 ## 1.6.2 – 1.7.1
 
 - Team reviews (SOM §11.9.8), a port of the TypeScript reference:

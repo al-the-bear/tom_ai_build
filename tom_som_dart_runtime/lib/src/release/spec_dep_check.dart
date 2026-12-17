@@ -440,6 +440,9 @@ class _DepCheck {
         _state(d, g, t);
         _drift(d, t);
       }
+      // An entry a later release needs is filed now and checked like the
+      // others, but neither needed by nor counted for this release's gate.
+      if (d.neededByOtherRelease(r.release.version)) continue;
       _needed(d);
       _available(d);
     }

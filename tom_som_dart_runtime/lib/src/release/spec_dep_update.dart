@@ -794,7 +794,10 @@ class _Update {
 
   String _name(SpecProvider? p) => p?.name ?? p?.id ?? 'the provider';
 
-  String? _dueOf(String? phase) {
+  /// The date [phase] of this release's phase plan: null for an entry a
+  /// later release needs, whose phases are that release's.
+  String? _dueOf(SpecDependencyChange d, String? phase) {
+    if (d.neededByOtherRelease(r.release.version)) return null;
     final n = _phaseNumber(phase);
     return n == null ? null : phaseDates['phase$n'];
   }
@@ -852,7 +855,7 @@ class _Update {
       d.title ?? d.id,
       body: true,
       category: 'A',
-      due: _dueOf(d.byContract),
+      due: _dueOf(d, d.byContract),
       primary: true,
       flows: [
         {'process': flow, 'owner': ?quest},
@@ -934,7 +937,7 @@ class _Update {
       d.title ?? d.id,
       body: true,
       group: group,
-      due: _dueOf(d.byImplementation),
+      due: _dueOf(d, d.byImplementation),
       primary: true,
       flows: [
         if (p?.flow != null) {'process': p!.flow, 'owner': ?p.quest},
@@ -957,7 +960,7 @@ class _Update {
 
   void _fork(SpecDependencyChange d, SpecProvider? p) {
     final title = d.title ?? d.id;
-    final due = _dueOf(d.byImplementation);
+    final due = _dueOf(d, d.byImplementation);
     create
       ..add(_todo(d, 'change', title, body: true, primary: true, due: due))
       ..add(
@@ -996,7 +999,7 @@ class _Update {
         body: true,
         userAction: true,
         primary: true,
-        due: _dueOf(d.byContract),
+        due: _dueOf(d, d.byContract),
         flows: [
           {'process': 'negotiation', 'owner': ownerQuest},
         ],

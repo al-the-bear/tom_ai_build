@@ -654,7 +654,12 @@ class _Update {
     return p?.name ?? p?.id ?? 'the provider';
   }
 
-  private dueOf(phase: string | null): string | null {
+  /**
+   * The date `phase` of this release's phase plan: null for an entry a later
+   * release needs, whose phases are that release's.
+   */
+  private dueOf(d: SpecDependencyChange, phase: string | null): string | null {
+    if (d.neededByOtherRelease(this.r.release.version ?? null)) return null;
     const n = _phaseNumber(phase);
     return n === null ? null : (this.phaseDates.get(`phase${n}`) ?? null);
   }
@@ -715,7 +720,7 @@ class _Update {
     const todo = this.todo(d, 'candidate', d.title ?? d.id, {
       body: true,
       category: 'A',
-      due: this.dueOf(d.byContract),
+      due: this.dueOf(d, d.byContract),
       primary: true,
       flows: [this.flow(p?.flow ?? 'candidate', quest)],
     });
@@ -779,7 +784,7 @@ class _Update {
     const member = this.todo(d, 'change', d.title ?? d.id, {
       body: true,
       group,
-      due: this.dueOf(d.byImplementation),
+      due: this.dueOf(d, d.byImplementation),
       primary: true,
       flows: p !== null && p.flow !== null ? [this.flow(p.flow, p.quest)] : [],
     });
@@ -799,7 +804,7 @@ class _Update {
 
   private fork(d: SpecDependencyChange, _p: SpecProvider | null): void {
     const title = d.title ?? d.id;
-    const due = this.dueOf(d.byImplementation);
+    const due = this.dueOf(d, d.byImplementation);
     this.create.push(this.todo(d, 'change', title, { body: true, primary: true, due }));
     this.create.push(
       this.todo(d, 'pullRequest', `File the pull request upstream: ${title}`, {
@@ -822,7 +827,7 @@ class _Update {
         body: true,
         userAction: true,
         primary: true,
-        due: this.dueOf(d.byContract),
+        due: this.dueOf(d, d.byContract),
         flows: [{ process: 'negotiation', owner: this.ownerQuest }],
       }),
     );

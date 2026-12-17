@@ -690,6 +690,11 @@ The codes, which the gate checklists name:
 | `depAddedTodo` | A member of a filed group that no entry lists. |
 | `depNotAvailable` | A taken item needs the entry (by change item or feature), and it is not agreed or available by the gate, or not planned available by the release. |
 | `depUnneeded` | No change item still in the set, feature or stage needs the entry. |
+
+An entry a later release needs (`spec.neededBy.release` naming another
+version, `tom_specs_release_cycles.md` §RCY-TIM-NXT) is checked as filed like
+every entry, but neither `depNotAvailable` nor `depUnneeded` applies to it: it
+counts for that release's dependency gate, not this one's.
 | `depMissing` | An interface of the `IIS` naming a provider (`EIE-IDEN` `provider`) with no dependency change for it and not recorded as offered as is (`providerOffersAsIs`), or naming a provider the `PRM` does not have. |
 | `depRefDeleted` | A filed todo resolving to a deleted record. |
 | `ciNoTodo` | A change item still in the set whose `todo` is empty or does not resolve to a live record. |

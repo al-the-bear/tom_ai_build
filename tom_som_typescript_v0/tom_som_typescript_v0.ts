@@ -15787,8 +15787,9 @@ export class DependenciesAndIntegrations extends SomNode {
 // A YAML list, one entry per change this release needs from a provider:
 // each a todo of the todo schema of item type `dependency-change`, its id
 // `DEP-<n>` the entry's key, the specification's fields under `spec`
-// (provider, form, interface, needed by, change items, the generated
-// todos) and the planning state the dependency update writes (the entry's
+// (provider, form, interface, needed by — with the later release that
+// needs it, for an entry filed ahead of that release —, change items, the
+// generated todos) and the planning state the dependency update writes (the entry's
 // state, its planned availability, and for a candidate a TomSpecs provider
 // took the provider's release with its status). One entry is addressed
 // `DEPCH#DEP-<n>`. The value is written canonically through the runtimes'

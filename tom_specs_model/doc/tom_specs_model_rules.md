@@ -39,7 +39,7 @@ represents TomSpecs specification documents. Two representations coexist and mus
 be kept consistent:
 
 | Representation | Role |
-|----------------|------|
+| --- | --- |
 | **Dart object model** (`tom_specs_model`) | The **source of truth**. Typed classes with analyzer support; every structural rule is checked against it. |
 | **Markdown templates** (e.g. the SBP template) | The **human-readable rendering** of the same structure. Templates follow the model, not the other way round. |
 
@@ -53,7 +53,7 @@ Two documents cover the same object model from opposite ends and must not
 duplicate each other:
 
 | Document | Owns |
-|----------|------|
+| --- | --- |
 | **This document** (`tom_specs_model_rules.md`) | **Authoring.** What an author may write and must write: legal member shapes, class style, naming, field categories, form size targets, how to choose a `@SectionId`, which annotations to reach for, what the validator will reject, how the outline renders. |
 | **[`som_multiplatform_spec_model.md`](som_multiplatform_spec_model.md)** | **Mapping and mechanics.** How the authored model becomes generated code and bytes: the nine-language generation, the metadata tree, the generated SOM surfaces, md serialization, hierarchical yaml, DocSpecs schema generation, the embedded parse/validate API, packaging, the conformance requirements. |
 
@@ -82,7 +82,7 @@ suite maps onto ISO/IEC/IEEE 29148, BABOK, ISO/IEC 25010, ISO/IEC/IEEE 42010,
 ISO 9241, DAMA-DMBOK, PMBOK, and ISO 27001.
 
 | Layer | Public basis |
-|-------|--------------|
+| --- | --- |
 | **L1 Context & Governance** | ISO/IEC/IEEE 29148 §6 front matter; BABOK Strategy Analysis |
 | **L2 Business Analysis** (current + target) | BABOK current-/future-state; DAMA-DMBOK (data) |
 | **L3 Requirements** | ISO/IEC/IEEE 29148 (SRS / SyRS); Cockburn use cases |
@@ -107,7 +107,7 @@ Each of the 12 Phase 3 roots carries a `@SectionId` code, sits in one layer,
 and anchors to a named public standard:
 
 | Document root (class) | Code | Layer | Public anchor |
-|-----------------------|------|-------|---------------|
+| --- | --- | --- | --- |
 | `D01CurrentLandscapeAssessment` | CLA | L2 | BABOK current-state |
 | `D02TargetOperatingModel` | TOM | L2 | BABOK future-state |
 | `D03InformationModel` | IFM | L2 | DAMA-DMBOK |
@@ -141,7 +141,7 @@ standard's wording, appearing as named requirement sub-areas in the
 Requirements section (NFR side), cross-referenced from Quality & Acceptance:
 
 | Concern | Public-standard anchor | Wording |
-|---------|------------------------|---------|
+| --- | --- | --- |
 | Information for Use / documentation | ISO/IEC/IEEE 26511 / 26514 / 26515 | "Information for Use" / user-documentation requirements |
 | Training & enablement | ISO/IEC/IEEE 29148 transition; PMBOK | "Training & Enablement requirements" |
 | Localization & translation | ISO/IEC 25010 *Portability*; ISO 29148 i18n | "Localization & Translation requirements" |
@@ -155,7 +155,7 @@ The SOM exists to serve a defined, gated creation process (authoritative:
 `tom_specs_project_flow.md`):
 
 | # | Phase | Key output | Gate |
-|---|-------|------------|------|
+| --- | --- | --- | --- |
 | 1 | Project Idea (PI) | Free-form vision | G1 |
 | 2 | Solution Blueprint (D00 / SBP) | Structured overview (DocSpec) | G2 |
 | 3 | Detailed Specifications | 12 DocSpec documents (see §2.5) | G3 |
@@ -227,7 +227,7 @@ so no artifact is generated from it (§10.2 `ROUTE-TOTAL`).
 | `ChangeItemEntry.defectDetail` | `DefectDetail` (`DEFDET`) | On a category F item: the root cause (`f1TestNotDerived` … `f5ProviderBehavesOtherwise`), the clarifications, the regression tests and the escape note; the red-green evidence (`EvidenceRun`, `EVIRUN`: side, commit, date, result, its path under `evidence/<change item>/`) and every other place with the same gap (`GapClosure`, `GAPCLO`: the place and the change item that closes it). |
 | `providers` (`PRV-PROV-LST`) | `ProviderEntry` (`PRV`) | One entry per provider, its headline the provider's name: kind (`internalTomSpecs`, `internalOther`, `openSource`, `externalInfluenceable`, `externalProduct`), quest, repository, fork or organisation, product folder, and the process its dependency todos run through. |
 | `synchronizationPoints` (`SYNPOI-SYNC-LST`) | `SyncPointEntry` (`SYNPOI`) | Partner (a provider of this document) and partner release, position (`beforePhase4`, `beforeRelease`), state (`open`, `differences`, `agreed`, `decided`), the agreed date and the decision; the shared sections it covers (`sharedSections`, `SYNPOI-SHAR-REF`, references to the register entries `SHSEC`, §9.7.1). |
-| `dependencyChanges` | `DependencyChanges` (`DEPCH`) | The changes this release needs from its providers, as embedded YAML (§5.6): a list keyed by `id`, media type `application/vnd.tom.tomspecs.dependency-changes+yaml`, schema `dependency-change` 1.2 (`schemas/dependency-change/1.2/`). Each entry is a todo of the todo schema 1.2 of item type `dependency-change`, whose prose fields (`contentMediaType: text/markdown`) are the ones a release writes change marks into: its id `DEP-<n>`, its title, description, status and the other todo fields, `notes` for remarks, and under `spec` the provider (`PRV-PROV-<n>`), the form (`change`, `candidate`, `negotiation`, `fork`, `product`), the interface (a document path), what needs it (`neededBy`: change items, features, stages, `byContract` and `byImplementation` phases), the change items it changed for in this release, the todos the dependency update generated (`generated`: todo, flow, flow status, status), and the planning state the update writes (`state`: to-file, filed, accepted, agreed, in-work, available, refused, withdrawn; `plannedAvailability`, a date; for a candidate a TomSpecs provider took, `providerRelease` and `providerReleaseStatus`). |
+| `dependencyChanges` | `DependencyChanges` (`DEPCH`) | The changes this release needs from its providers, as embedded YAML (§5.6): a list keyed by `id`, media type `application/vnd.tom.tomspecs.dependency-changes+yaml`, schema `dependency-change` 1.3 (`schemas/dependency-change/1.3/`). Each entry is a todo of the todo schema 1.3 of item type `dependency-change`, whose prose fields (`contentMediaType: text/markdown`) are the ones a release writes change marks into: its id `DEP-<n>`, its title, description, status and the other todo fields, `notes` for remarks, and under `spec` the provider (`PRV-PROV-<n>`), the form (`change`, `candidate`, `negotiation`, `fork`, `product`), the interface (a document path), what needs it (`neededBy`: change items, features, stages, `byContract` and `byImplementation` phases, and `release`, the later release that needs an entry filed ahead of it), the change items it changed for in this release, the todos the dependency update generated (`generated`: todo, flow, flow status, status), and the planning state the update writes (`state`: to-file, filed, accepted, agreed, in-work, available, refused, withdrawn; `plannedAvailability`, a date; for a candidate a TomSpecs provider took, `providerRelease` and `providerReleaseStatus`). |
 | `impactSet` | `ImpactSetReference` (`IMPSET`) | The path of the impact set file in the release folder, `impact/impact_set.yaml`. |
 | `deliveryRecord` | `DeliveryRecord` (`DLR`) | Written at the release: the stages delivered and the path of the exported release change report; per change item (`DeliveredItem`, `DELITE`) delivered or not with its five conditions; the features switched off after a late slip (`SwitchedOffFeature`, `SWOFEA`); where each feature the release works on stands (`featureStatus`, `FEDLST-FEAT-LST`, `FeatureDeliveryStatus` `FEDLST`: the feature by reference, its delivery status). |
 
@@ -288,7 +288,7 @@ runtimes; a `PRM` that breaks one is invalid:
 The SOM spans five cooperating projects:
 
 | Project | Location | Role |
-|---------|----------|------|
+| --- | --- | --- |
 | `tom_specs_core` | `tom_ai/ai_build/` | Annotation library (the `@…` vocabulary) **and** the `DocSpecsSection` / `DocSpecsForm` section base types (§5.2). |
 | `tom_specs_model` | `tom_ai/ai_build/` | The typed model itself — the source of truth. |
 | `tom_specs_clitool` | `tom_ai/ai_build/` | Analyzer-based tooling: outliner, validator, JSON exporter, multi-language SOM generator. |
@@ -322,7 +322,7 @@ describable as a DocSpecs schema
 Every document is a tree of **sections**. Always, at every level, a section is
 exactly:
 
-```
+```text
 <headline (with <!--[ID]--> comment)>
 <content (optional body text)>
 <subsections…>
@@ -441,7 +441,7 @@ A model class may contain **only** the following six member shapes — nothing
 else. The validator enforces these as hard errors:
 
 | # | Shape | Meaning |
-|---|-------|---------|
+| --- | --- | --- |
 | **(1)** | `String? content` (plain) | The section's OWN content. The section id comes from the **class**, not the field. |
 | **(2)** | `String? content` with `@Form` | The `content` value is the pre-form narrative, followed by the form's field members. |
 | **(3)** | `DocSpecsSection <name>` with a **field-level `@SectionId`** (optionally `@Form`) | An **inline sub-section** whose content IS this field. A `@Reference` field is this shape (its id is required). |
@@ -545,7 +545,7 @@ Walking a class in serialization order, each member is exactly one of:
 ### 5.4 Remaining type constraints
 
 | Rule | Severity | Detail |
-|------|----------|--------|
+| --- | --- | --- |
 | **No primitive non-String scalars** | error | Form/scalar leaf values are `String`, `String?`, or an enum. No `int`, `double`, `bool`, `num`, `DateTime`. Dates and numbers are `String?` with a type hint on the `@Form` field. |
 | **No `List<primitive>`** | error | A repeated section is `List<SectionClass>` or `List<DocSpecsSection>` (shapes 5/6), never a list of raw scalars. |
 | **`content: String?` required** | error | Every section class carries a `content: String?` override (§5.2) — the section text between the headline and the next headline. The only exemption is the container root (T1), which is a structural node rather than a section. |
@@ -597,7 +597,7 @@ has to work out which instrument an entry uses.
 ### 5.5 Class style and naming
 
 | Rule | Description |
-|------|-------------|
+| --- | --- |
 | No constructors | A default constructor is implied; classes are plain data holders. |
 | No `final` / `const` | Plain mutable instance fields, like nested records. |
 | Non-nullable defaults | Non-nullable fields get a valid default; nullable fields stay null. Lists default to `[]` (each instance owns its own mutable list). |
@@ -614,7 +614,7 @@ field itself**. Four annotations discharge the rule, and exactly one of them
 must be present:
 
 | Annotation on `content` | Says |
-|-------------------------|------|
+| --- | --- |
 | `@ContentHelp('…')` | What an author should write here. This is the field's user-facing help — the editor shows it beside the input — so it names the decisions the prose has to record, not the section's own title. |
 | `@ContentType(type, 'description')` | What shape the text has (`Form`, `DDL`, `SQL`, `Dart`, `ER-Diagram`, `Mermaid`, …) plus a mandatory description. For a `*Section` class (`TextSection`, `DiagramSection`, …) the format is declared here and the human-readable description is the doc-comment on the **using field**. |
 | `@Form([Field(…)])` | The content *is* a packed form; the `Field` labels and hints are the documentation. |
@@ -716,7 +716,7 @@ finding two differing copies has no rule saying which is current.
 A subset takes one of two other shapes, chosen by what the subset actually *is*:
 
 | The subset is… | Shape |
-|----------------|-------|
+| --- | --- |
 | **A property of the element** — its members share an attribute the element itself carries (manual, error-prone, deprecated) | An `@Form` field on the element type. The subset is a **view**, computed by filtering; it is not a section. |
 | **One end of a relation to a *different* owned collection** — its members are picked out by a link to some other section, not by anything intrinsic | A `@Reference` list (§6.1 **ref**) on the section at the other end. |
 
@@ -796,7 +796,7 @@ is gone.
 Every non-`content` textual field falls into exactly one category:
 
 | Category | Meaning | Modelled as |
-|----------|---------|-------------|
+| --- | --- | --- |
 | **form** | short value (a form field) | `String?` inside a `@Form` — a *value*, not a section |
 | **text** | short description, 1–3 sentences | `DocSpecsSection?` with a field-level `@SectionId` (shape (3)) |
 | **long** | multi-paragraph narrative | a `TextSection` (its own section class, shape (4)) |
@@ -1205,7 +1205,7 @@ and is not written.
 document stays readable:
 
 | Size | Action |
-|------|--------|
+| --- | --- |
 | 3–5 | ideal |
 | 6–10 | acceptable, no action |
 | 11–15 | **light split** — add a narrative `TextSection`, split into 3–4 sub-classes (one per comment group), parent keeps one field per sub-class |
@@ -1280,7 +1280,7 @@ its parent `PhaseGateReviews` already holds.
 A `List<T>` field is a distinct document section (§4 rule 2) and needs its
 **own** container id, formed as:
 
-```
+```text
 <elementId>-<FIELDSUFFIX>-LST     (container @SectionId)
 <elementId>-<FIELDSUFFIX>-xxx     (numbering @SectionIdPattern)
 ```
@@ -1412,7 +1412,7 @@ and the hint says so.
 A `List<Foo> field` with `@SectionId('FOO-FLD-LST')` +
 `@SectionIdPattern('FOO-FLD-xxx')` maps to **two** nesting levels:
 
-```
+```text
 <owning section>
 └── FOO-FLD-LST         ← the list CONTAINER section (one per list field)
     ├── FOO-FLD-1       ← item 0, a full Foo sub-tree (1-based)
@@ -1472,7 +1472,7 @@ next same-day item `…-CE2`, etc.
 **The runtime rules (all nine languages behave identically):**
 
 | # | Rule |
-|---|------|
+| --- | --- |
 | 1 | **Max+1 within the day.** A new item takes `max(existing same-day number) + 1`. Ids **never renumber** on delete; deleting the current max frees that number for reuse. |
 | 2 | **Section id and sequence path are decoupled.** The stored section id identifies the item; its position in the list is a separate, positional address. Reordering a list changes positions, never ids. |
 | 3 | **An explicit id override keeps the pattern prefix.** Callers may supply the numbering suffix, but not a different prefix — the prefix is fixed by the `@SectionIdPattern`. |
@@ -1702,7 +1702,7 @@ Two authoring notes with model-wide consequences:
 ### 9.2 Mapping semantics
 
 | Annotation | Applies to | Meaning in the mapping |
-|---|---|---|
+| --- | --- | --- |
 | `@Document(name, description, basedOn:)` | root class | Top-level document section; supplies the schema id (kebab-case `name`) and `major.minor` version. |
 | `@SectionId(id)` | class, `List<T>` field, or `DocSpecsSection` field | §7: class id / `-LST` container id / inline sub-section id. |
 | `@SectionIdPattern(pattern)` | `List<T>` field | Per-item numbering template, mirrors the container id with `-LST` → `-xxx`; validator enforces the pairing. |
@@ -1816,7 +1816,7 @@ failure this rule exists to prevent: two copies of a sentence drift, and the
 reader cannot tell which one is current.
 
 | Carrier | Answers | Reaches |
-|---|---|---|
+| --- | --- | --- |
 | the `///` doc comment | *What is this?* — the section's identity, and how it differs from its siblings | the meta as `doc`, and every generated facade in all nine languages |
 | `@ContentHelp` | *How do I fill it in?* — procedure, checklists, what good looks like | the meta as `help`; rendered beneath the doc comment under an **Authoring guidance** heading |
 | `@Form` `Field(…, 'Label', hint: …)` | *What is this one value?* | the meta as `label`/`hint`, rendered on each generated accessor |
@@ -2174,15 +2174,15 @@ the `PRM` (`SyncPointEntry`, §2.7) names the entries it covers in
 - **The cross-product check** compares our copy, the partner's copy and the
   agreed version, and gives one verdict per shared section:
 
-  | Verdict | Means |
-  | --- | --- |
-  | `equal` | Both copies match the agreed version, or both changed the same way; without an agreed version, the copies agree (for `subset`: our copy is contained in the partner's) |
-  | `changedHere` | Only our copy differs from the agreed version |
-  | `changedThere` | Only the partner's copy differs from the agreed version |
-  | `conflict` | Both copies differ from the agreed version, and from each other; without an agreed version, the copies differ (settled once) |
-  | `oneSided` | The section is declared on one side only, the two declarations do not pair a provider with a consumer, or a path holds nothing |
-  | `notComparable` | The comparable values agree, but a place exists in one side's model version only; never a difference |
-  | `partnerUnavailable` | The partner's specification cannot be read |
+| Verdict | Means |
+| --- | --- |
+| `equal` | Both copies match the agreed version, or both changed the same way; without an agreed version, the copies agree (for `subset`: our copy is contained in the partner's) |
+| `changedHere` | Only our copy differs from the agreed version |
+| `changedThere` | Only the partner's copy differs from the agreed version |
+| `conflict` | Both copies differ from the agreed version, and from each other; without an agreed version, the copies differ (settled once) |
+| `oneSided` | The section is declared on one side only, the two declarations do not pair a provider with a consumer, or a path holds nothing |
+| `notComparable` | The comparable values agree, but a place exists in one side's model version only; never a difference |
+| `partnerUnavailable` | The partner's specification cannot be read |
 
   The values are compared under each section, list items by stored section
   id, derived places left out, texts as the release has them (release change
@@ -2762,7 +2762,7 @@ is easy to scan and validate.
 **Options.** Besides `--package` (mandatory) and `--root-type`:
 
 | Option | Effect |
-|--------|--------|
+| --- | --- |
 | `--output` / `-o` | Override the output path (defaults as above) |
 | `--max-line-length` | Leaf-line wrap width, default `120` |
 | `--show-schema-annotations` | Emit schema-only annotations inline (§11.2.14) |
@@ -2793,7 +2793,7 @@ A member whose type is a single complex object (zero-or-one / exactly-one
 relationship). The type name is rendered in backticks, so it stands out from the
 member name:
 
-```
+```text
 - header: `DocumentHeader`
 ```
 
@@ -2801,7 +2801,7 @@ member name:
 character lowercased, only the **type name** is shown — the member name would be
 redundant:
 
-```
+```text
 - `DocumentControl`
 ```
 
@@ -2825,7 +2825,7 @@ a **section level** in the target document, with each list item as a subsection.
 
 **A `[]` suffix on the type marks every list**, without exception:
 
-```
+```text
 - revisionHistory: `RevisionEntry`[]
 ```
 
@@ -2849,14 +2849,15 @@ defaults to 0, max defaults to ∞). The `[]` says *this is a list*; the bracket
 tag says *how many*, and only where the model constrains it:
 
 | Notation | Meaning |
-|----------|---------|
+| --- | --- |
 | ``- name: `T`[] `` | Default: 0..∞ (no constraints) |
 | ``- [1,] name: `T`[] `` | At least 1, no upper limit |
 | ``- [,5] name: `T`[] `` | At most 5, min 0 |
 | ``- [1,5] name: `T`[] `` | Between 1 and 5 items |
 
 <!-- outline-excerpt: SolutionBlueprint_outline.md -->
-```
+
+```text
         - stakeholders: `StakeholdersAndBeneficiaries`
           - content @description
           - [1,] primaryStakeholders: `StakeholderEntry`[]
@@ -2872,7 +2873,7 @@ bounds tag adds only the count.
 All scalar members (`String?`, `String`, enum types) of a class share a
 **single bullet**, comma-separated:
 
-```
+```text
   - content, systemName, technology, purpose
 ```
 
@@ -2881,7 +2882,7 @@ All scalar members (`String?`, `String`, enum types) of a class share a
 lines indented **one level deeper** than the bullet. The comma stays at the end
 of the broken line, and the continuation carries no bullet:
 
-```
+```text
       - content @Form(systemName, systemAcronym, systemVersion, projectCodeName), classification, scale, status,
         complexity
 ```
@@ -2896,7 +2897,7 @@ meta boundary (§5.2), so the outline is unaffected by the object typing.
 An enum member is shown in place among the other leaf members, with its values
 inline:
 
-```
+```text
   - content, priority: Priority (must, should, could, wontThisTime), status
 ```
 
@@ -2918,7 +2919,7 @@ cannot have other scalar fields (§5.6).
 is suffixed with the shape it declares, so a reader sees the section's data
 fields without opening the class:
 
-```
+```text
 - content @Form(documentId, project, version, date, author, status)
 - content @Dart
 ```
@@ -2948,7 +2949,7 @@ their declared order.
 A member annotated with `@Reference` shows both names — the name-match rule of
 §11.2.2 does not apply — followed by the reference description in parentheses:
 
-```
+```text
   - basedOn: `Requirement` (ref: Source System)
 ```
 
@@ -2961,7 +2962,8 @@ Members or classes annotated with `@Comment("text")` display the comment as a
 trailing marker:
 
 <!-- outline-excerpt: SolutionBlueprint_outline.md -->
-```
+
+```text
     - requirements: `RequirementsOverview` ← (Seeds → RSP)
 ```
 
@@ -2978,7 +2980,7 @@ The default position is **relative** — subsections appear in the order they ar
 declared in the class. When a member has a non-default `@Position` annotation, it
 is shown as a trailing marker in square brackets:
 
-```
+```text
   - preamble: `Item`[] [first]
   - items: `Item`[]
   - appendices: `Item`[] [last]
@@ -2997,7 +2999,7 @@ opposite sides of the member name: `[min,max]` (§11.2.3) precedes it, `[first]`
 A list member annotated with `@ForEach` has a bidirectional relationship with a
 registry section type. This is shown with a `⟷` marker:
 
-```
+```text
   - implementations: `Item`[] ⟷ PRIDN.processId
 ```
 
@@ -3013,7 +3015,7 @@ Not all annotations appear in the outline. Annotations are categorized as
 generation and validation but not shown in the outline):
 
 | Annotation | Visible | Outline rendering |
-|------------|---------|-------------------|
+| --- | --- | --- |
 | `@Min`, `@Max` | Yes | `[min,max]` tag before the member name (§11.2.3) |
 | `@Position` | Yes | `[first]` / `[last]` marker, non-default only (§11.2.11) |
 | `@ForEach` | Yes | `⟷ Type.key` marker (§11.2.12) |
@@ -3067,7 +3069,7 @@ class's members, indented to the same level as the class line — so they sit on
 level *out* from the members below them, which is what makes them read as
 belonging to the class rather than to its first member:
 
-```
+```text
   - general: `Settings`
   <!-- @Prefix('CSA-SYS') -->
   <!-- @MaxDepth(2) -->
@@ -3079,7 +3081,7 @@ member name after the annotation to identify the target — necessary because le
 members share one bullet, so the annotation cannot be positioned against an
 individual member:
 
-```
+```text
   - record: `Entry`
     <!-- @MinLength(50) content -->
     <!-- @AccessKey('systemName') systemName -->
@@ -3101,7 +3103,7 @@ specified and tested, but a reader will not find an example by grepping
 `generated-doc/outlines/`:
 
 | Notation | Why absent |
-|----------|------------|
+| --- | --- |
 | Enum members (§11.2.5) | The model declares enums but no class holds an enum *member* |
 | `content!` (§11.2.13) | `@TextRequired` is used nowhere in the model |
 | `[,5]` / `[1,5]` (§11.2.3) | `@Max` is used nowhere; only `@Min(1)` occurs, so `[1,]` is the only tag emitted |
@@ -3146,7 +3148,8 @@ and its subtree is not expanded. `<DocId>` is the `@SectionId` of the document
 class named in the `@DetailedIn` annotation.
 
 <!-- outline-excerpt: SolutionBlueprint_compact_outline.md -->
-```
+
+```text
     - requirements: `RequirementsOverview` ← (Seeds → RSP)
       - content, requirementsForm, traceabilityMatrix
       - `FunctionalRequirements` → RSP
@@ -3173,7 +3176,8 @@ To refresh it, regenerate the outlines and re-cut the block; do not edit it by
 hand.
 
 <!-- outline-excerpt: SolutionBlueprint_outline.md -->
-```
+
+```text
 # Solution Blueprint Outline
 
   - content
@@ -3346,7 +3350,7 @@ runtime relationship).
 ## 13. Reference index — where each rule is authoritative
 
 | Subject | Authoritative document |
-|---------|------------------------|
+| --- | --- |
 | Model-authoring rules, section-ID scheme, annotations for the author, outline notation | `tom_specs_model_rules.md` (here) |
 | **Mapping — object model ↔ md / yaml / schema, metadata tree, generated surfaces, parse+validate API, the multi-platform SOM component, packaging** | **`som_multiplatform_spec_model.md`** (the single mapping authority) |
 | Per-annotation reference | `tom_specs_core/README.md` |

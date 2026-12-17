@@ -1,3 +1,13 @@
+## 1.24.1
+
+- The release document's dependency changes (`DEPCH`) are checked against
+  `schemas/dependency-change/1.3`: an entry's `spec.neededBy` may name the
+  later release that needs it, `release` (`<version>` of the same product or
+  `<product>@<version>`). Such an entry is filed now, counts for that
+  release's dependency gate rather than this one's, and the creation of that
+  release's folder carries it over as its own. 1.2, 1.1 and 1.0 stay
+  published for documents written against them.
+
 ## 1.24.0
 
 - `ProtocolFeatureKind` gains three values (additive): `saml2ServiceProvider`

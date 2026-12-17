@@ -492,6 +492,84 @@
       }
     },
     {
+      "name": "check-valid-depch-needed-by-release",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.3/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-2\n  title: Audit stream in tom_core_server\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      features:\n        - FPE-AUDIT-STREAM\n      byContract: phase4\n      release: tom_uam@1.3.0",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$[0]: Property \"description\" is required."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-depch-needed-by-release-invalid",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.3/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-2\n  title: Audit stream in tom_core_server\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      features:\n        - FPE-AUDIT-STREAM\n      byContract: phase4\n      release: the next one",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$[0]: Property \"description\" is required."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 14,
+            "message": "$[0].spec.neededBy.release: Text must match the pattern \"^([a-z][a-z0-9_]*@)?v?\\\\d[A-Za-z0-9._+-]*$\"."
+          }
+        ]
+      }
+    },
+    {
+      "name": "check-depch12-has-no-needed-by-release",
+      "kind": "check",
+      "content": {
+        "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+        "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.2/dependency-change.schema.json",
+        "shape": "list",
+        "itemKey": "id"
+      },
+      "sectionId": "DEPCH",
+      "text": "- id: DEP-2\n  title: Audit stream in tom_core_server\n  status: not-started\n  item_types:\n    - dependency-change\n  spec:\n    provider: PRV-PROV-1\n    form: candidate\n    interface: IIS/externalInterfaces/EIE-INTE-LST-4\n    neededBy:\n      features:\n        - FPE-AUDIT-STREAM\n      byContract: phase4\n      release: tom_uam@1.3.0",
+      "expect": {
+        "findings": [
+          {
+            "code": "embeddedSchema",
+            "line": 1,
+            "message": "$[0]: Property \"description\" is required."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 11,
+            "message": "$[0].spec.neededBy: Additional property \"release\" is not allowed."
+          },
+          {
+            "code": "embeddedSchema",
+            "line": 11,
+            "message": "$[0].spec.neededBy: Additional property \"release\" is not allowed."
+          }
+        ]
+      }
+    },
+    {
       "name": "check-valid-pairs",
       "kind": "check",
       "content": {

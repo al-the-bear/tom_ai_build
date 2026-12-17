@@ -349,6 +349,9 @@ class _DepCheck {
         this.state(d, g, t);
         this.drift(d, t);
       }
+      // An entry a later release needs is filed now and checked like the
+      // others, but neither needed by nor counted for this release's gate.
+      if (d.neededByOtherRelease(this.r.release.version ?? null)) continue;
       this.needed(d);
       this.available(d);
     }

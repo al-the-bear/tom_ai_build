@@ -111,7 +111,11 @@ The new release document holds:
   §RCY-FLD-CRE, §RCY-MAJ): its providers, its dependency changes not yet
   finished (every status but `completed` and `cancelled`) and its
   synchronization points not yet reached (state `open` or `differences`),
-  copied as they are with their ids. The others stay in the base.
+  copied as they are with their ids. The others stay in the base. A
+  dependency change the base filed for this release (`spec.neededBy.release`
+  naming its version, `tom_specs_release_cycles.md` §RCY-TIM-NXT) becomes
+  this release's own: it is copied without that key. One for a release after
+  it keeps the key.
 
 The **initial development** (`--kind initial`, no `--from`;
 `tom_specs_release_cycles.md` §RCY-FLD-INI) gets an empty `documents/` and a
@@ -980,14 +984,17 @@ its todo writers, which know ids, locks and events. One run:
 
 1. **Files** what is to be filed: every entry not withdrawn and with nothing
    filed gets its todos in the plan's `create` list, always in the owner's
-   quest (`--owner-quest`), per provider kind (the entry's `spec.form`).
+   quest (`--owner-quest`), per provider kind (the entry's `spec.form`). An
+   entry a later release needs (`spec.neededBy.release`) is filed too, but
+   its todos take no `due` from this release's phase dates: its phases are
+   that release's.
 2. **Back-syncs** every filed todo into its entry: its status, its flow
    status, its `due` (the provider's expected availability) and, for a
    candidate, the provider release that took it with that release's status.
 3. **Double-checks** both sides, as `:spec-dep-check` does
    ([`doc/process_checks.md`](process_checks.md#checking-dependencies-against-the-todos)),
    on the `PRM` as it is after the writes.
-4. **Writes the planning state** into the entries (dependency change 1.2):
+4. **Writes the planning state** into the entries (dependency change 1.2 on):
    `spec.generated`, `spec.state`, `spec.plannedAvailability`,
    `spec.providerRelease`, `spec.providerReleaseStatus`. The write goes through
    `setEmbedded` and the staged write; it carries no change mark. The change

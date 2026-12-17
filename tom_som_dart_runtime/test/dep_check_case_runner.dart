@@ -635,6 +635,44 @@ List<Map<String, Object?>> depCheckCaseInputs() {
         ),
         options: {'gate': gate},
       ),
+    // An entry a later release needs (`neededBy.release`) is filed and
+    // checked, but neither counted at this release's gate nor unneeded here.
+    for (final release in ['1.2.0', 'tom_uam@1.2.0', '1.1.0'])
+      _case(
+        'neededBy-release-$release-at-gate-G3.2',
+        edits: _baseEdits([
+          _dep(
+            neededBy: {
+              'changeItems': ['CHI-ITEM-1'],
+              'features': ['FPE-ITEM-1'],
+              'byContract': 'phase4',
+              'release': release,
+            },
+            generated: [
+              {
+                'todo': 'tom_core/cand_algs-tenant-export',
+                'flow': 'candidate@tom_core',
+                'status': 'in-progress',
+              },
+            ],
+          ),
+        ]),
+        todos: _baseTodos(
+          candidate: _candidate(status: 'in-progress', flow: 'proposed'),
+        ),
+        options: {'gate': 'G3.2'},
+      ),
+    _case(
+      'neededBy-release-later-not-unneeded',
+      edits: _baseEdits([
+        _dep(
+          neededBy: {
+            'changeItems': ['CHI-ITEM-4'],
+            'release': '1.2.0',
+          },
+        ),
+      ]),
+    ),
     _case(
       'depUnneeded',
       edits: _baseEdits([

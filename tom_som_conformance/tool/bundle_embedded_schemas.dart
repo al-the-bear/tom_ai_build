@@ -26,9 +26,11 @@ const List<(String, String)> _bundled = [
   ('dependency-change', '1.0'),
   ('dependency-change', '1.1'),
   ('dependency-change', '1.2'),
+  ('dependency-change', '1.3'),
   ('todo', '1.0'),
   ('todo', '1.1'),
   ('todo', '1.2'),
+  ('todo', '1.3'),
 ];
 
 /// The `$id` prefix of every published schema.

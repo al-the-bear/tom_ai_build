@@ -718,8 +718,13 @@ class _Checks {
       const at = d.address;
       provider(at, 'spec.provider', d.provider);
       this._interface(at, d.interface);
-      for (const id of d.neededByChangeItems) {
-        item(at, 'spec.neededBy.changeItems', id, 'the change item');
+      const later = d.neededByOtherRelease(rel.version ?? null);
+      if (d.neededByRelease !== null) this._neededByRelease(at, d, rel.product ?? null);
+      // A later release's change items are that release's, not this one's.
+      if (!later) {
+        for (const id of d.neededByChangeItems) {
+          item(at, 'spec.neededBy.changeItems', id, 'the change item');
+        }
       }
       registry(at, 'spec.neededBy.features', d.neededByFeatures, K_FEATURE_REGISTRY, 'feature');
       registry(at, 'spec.neededBy.stages', d.neededByStages, K_STAGE_REGISTRY, 'stage');
@@ -765,6 +770,25 @@ class _Checks {
       `${what} "${version}" is no release version (major.minor.patch)`,
       { field, concerns: version },
     );
+  }
+
+  /**
+   * A dependency change's `spec.neededBy.release`: a release version, of
+   * this product when it names one.
+   */
+  private _neededByRelease(at: string, d: SpecDependencyChange, product: string | null): void {
+    const field = 'spec.neededBy.release';
+    const named = d.neededByProduct;
+    if (named !== null && product !== null && named !== product) {
+      this.add(
+        SpecReleaseFindingCode.PRM_REFERENCE,
+        at,
+        `the release ${d.neededByRelease} that needs the dependency change ` +
+          `is one of ${named}, not of ${product}`,
+        { field, concerns: d.neededByRelease },
+      );
+    }
+    this._version(at, field, d.neededByVersion, 'the release that needs it');
   }
 
   /**

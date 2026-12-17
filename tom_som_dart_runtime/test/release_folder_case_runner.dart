@@ -90,6 +90,23 @@ Map<String, Object?> _dep(Map<String, Object?> top) => {
   ...top,
 };
 
+/// The corpus's base dependency change as [id], needed by the later release
+/// [release] (`spec.neededBy.release`).
+Map<String, Object?> _depFor(String id, String release) {
+  final d = _dep({'id': id, 'title': 'Needed by $release'});
+  final spec = (d['spec'] as Map).cast<String, Object?>();
+  return {
+    ...d,
+    'spec': {
+      ...spec,
+      'neededBy': {
+        ...(spec['neededBy'] as Map).cast<String, Object?>(),
+        'release': release,
+      },
+    },
+  };
+}
+
 /// The open state of the base: three dependency changes (in work,
 /// completed, cancelled) and three synchronization points (open, agreed,
 /// differences, the last with a stored id of its own).
@@ -212,6 +229,23 @@ List<Map<String, Object?>> releaseFolderCaseInputs() {
 
     // --- folders created -------------------------------------------------
     create('minor-from-released', minor('1.2.0'), base: base(_openState)),
+    // The base holds entries a later release needs: the new release's own
+    // lose `neededBy.release`, one for a release after it keeps it.
+    create(
+      'minor-carries-the-entries-it-needs',
+      minor('1.2.0'),
+      base: base([
+        {
+          'op': 'embedded',
+          'path': 'PRM/dependencyChanges/content',
+          'value': [
+            _dep({}),
+            _depFor('DEP-5', '1.2.0'),
+            _depFor('DEP-6', 'tom_uam@1.3.0'),
+          ],
+        },
+      ]),
+    ),
     create('major-from-released', {
       'version': '2.0.0',
       'kind': 'major',

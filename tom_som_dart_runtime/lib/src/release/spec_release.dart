@@ -405,6 +405,13 @@ class SpecDependencyChange {
   /// `spec.neededBy.byContract` and `byImplementation`.
   final String? byContract, byImplementation;
 
+  /// `spec.neededBy.release` (dependency change 1.3): the later release that
+  /// needs the change, `<version>` or `<product>@<version>` as written; null
+  /// when it is this release's own. Such an entry is filed now, counts for
+  /// that release's dependency gate, and that release's folder creation
+  /// carries it over as its own; its phases are that release's.
+  final String? neededByRelease;
+
   /// The planning state the dependency update writes (dependency change
   /// 1.2): `spec.state` (to-file, filed, accepted, agreed, in-work,
   /// available, refused, withdrawn), `spec.plannedAvailability` (a date),
@@ -439,6 +446,7 @@ class SpecDependencyChange {
     this.neededByStages = const [],
     this.byContract,
     this.byImplementation,
+    this.neededByRelease,
     this.state,
     this.plannedAvailability,
     this.providerRelease,
@@ -450,6 +458,30 @@ class SpecDependencyChange {
 
   /// The entry's address, `<path>#DEP-<n>`.
   String get address => '$path#$id';
+
+  /// The product [neededByRelease] names, or null when it names a version
+  /// alone (this product) or nothing.
+  String? get neededByProduct {
+    final named = neededByRelease;
+    if (named == null) return null;
+    final at = named.indexOf('@');
+    return at < 0 ? null : named.substring(0, at);
+  }
+
+  /// The version [neededByRelease] names, or null without one.
+  String? get neededByVersion {
+    final named = neededByRelease;
+    if (named == null) return null;
+    return named.substring(named.indexOf('@') + 1);
+  }
+
+  /// Whether the entry is needed by a release other than [version]: it
+  /// names one in [neededByRelease] and that is not [version]. Such an entry
+  /// is filed but counts for that release, not for [version]'s gate.
+  bool neededByOtherRelease(String? version) {
+    final v = neededByVersion;
+    return v != null && v.isNotEmpty && v != version;
+  }
 
   /// The canonical JSON form (without the parsed entry).
   Map<String, Object?> toJson() => {
@@ -466,6 +498,7 @@ class SpecDependencyChange {
       'stages': neededByStages,
       'byContract': byContract,
       'byImplementation': byImplementation,
+      'release': neededByRelease,
     },
     'state': state,
     'plannedAvailability': plannedAvailability,
@@ -1107,6 +1140,7 @@ class _Reader {
       neededByStages: strs(neededBy['stages']),
       byContract: str(neededBy['byContract']),
       byImplementation: str(neededBy['byImplementation']),
+      neededByRelease: str(neededBy['release']),
       state: str(spec['state']),
       plannedAvailability: str(spec['plannedAvailability']),
       providerRelease: str(spec['providerRelease']),

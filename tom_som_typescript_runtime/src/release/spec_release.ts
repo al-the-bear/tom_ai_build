@@ -511,6 +511,14 @@ export class SpecDependencyChange {
   readonly byContract: string | null;
   readonly byImplementation: string | null;
   /**
+   * `spec.neededBy.release` (dependency change 1.3): the later release that
+   * needs the change, `<version>` or `<product>@<version>` as written; null
+   * when it is this release's own. Such an entry is filed now, counts for
+   * that release's dependency gate, and that release's folder creation
+   * carries it over as its own; its phases are that release's.
+   */
+  readonly neededByRelease: string | null;
+  /**
    * The planning state the dependency update writes (dependency change 1.2):
    * `spec.state`, `spec.plannedAvailability`, and for a candidate a TomSpecs
    * provider took `spec.providerRelease` (`<product>@<version>`) with
@@ -541,6 +549,7 @@ export class SpecDependencyChange {
     neededByStages?: readonly string[];
     byContract?: string | null;
     byImplementation?: string | null;
+    neededByRelease?: string | null;
     state?: string | null;
     plannedAvailability?: string | null;
     providerRelease?: string | null;
@@ -562,6 +571,7 @@ export class SpecDependencyChange {
     this.neededByStages = p.neededByStages ?? [];
     this.byContract = p.byContract ?? null;
     this.byImplementation = p.byImplementation ?? null;
+    this.neededByRelease = p.neededByRelease ?? null;
     this.state = p.state ?? null;
     this.plannedAvailability = p.plannedAvailability ?? null;
     this.providerRelease = p.providerRelease ?? null;
@@ -574,6 +584,34 @@ export class SpecDependencyChange {
   /** The entry's address, `<path>#DEP-<n>`. */
   get address(): string {
     return `${this.path}#${this.id}`;
+  }
+
+  /**
+   * The product {@link neededByRelease} names, or null when it names a
+   * version alone (this product) or nothing.
+   */
+  get neededByProduct(): string | null {
+    const named = this.neededByRelease;
+    if (named === null) return null;
+    const at = named.indexOf('@');
+    return at < 0 ? null : named.substring(0, at);
+  }
+
+  /** The version {@link neededByRelease} names, or null without one. */
+  get neededByVersion(): string | null {
+    const named = this.neededByRelease;
+    if (named === null) return null;
+    return named.substring(named.indexOf('@') + 1);
+  }
+
+  /**
+   * Whether the entry is needed by a release other than `version`: it names
+   * one in {@link neededByRelease} and that is not `version`. Such an entry
+   * is filed but counts for that release, not for `version`'s gate.
+   */
+  neededByOtherRelease(version: string | null): boolean {
+    const v = this.neededByVersion;
+    return v !== null && v.length > 0 && v !== version;
   }
 
   /** The canonical JSON form (without the parsed entry). */
@@ -592,6 +630,7 @@ export class SpecDependencyChange {
         stages: this.neededByStages,
         byContract: this.byContract,
         byImplementation: this.byImplementation,
+        release: this.neededByRelease,
       },
       state: this.state,
       plannedAvailability: this.plannedAvailability,
@@ -1302,6 +1341,7 @@ function _dependencyChange(path: string, entry: Map<unknown, unknown>): SpecDepe
     neededByStages: _strs(neededBy.get('stages')),
     byContract: _str(neededBy.get('byContract')),
     byImplementation: _str(neededBy.get('byImplementation')),
+    neededByRelease: _str(neededBy.get('release')),
     state: _str(spec.get('state')),
     plannedAvailability: _str(spec.get('plannedAvailability')),
     providerRelease: _str(spec.get('providerRelease')),

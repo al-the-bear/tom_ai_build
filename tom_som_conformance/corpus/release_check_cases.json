@@ -442,7 +442,8 @@
                   "STAGE-STAG-2"
                 ],
                 "byContract": "phase4",
-                "byImplementation": null
+                "byImplementation": null,
+                "release": null
               },
               "state": null,
               "plannedAvailability": null,
@@ -805,7 +806,8 @@
                   "STAGE-STAG-2"
                 ],
                 "byContract": "phase4",
-                "byImplementation": null
+                "byImplementation": null,
+                "release": null
               },
               "state": "accepted",
               "plannedAvailability": "2027-03-15",
@@ -1194,6 +1196,139 @@
             "field": "spec.interface",
             "concerns": "IIS/externalInterfaces/INTE-LST-1",
             "message": "the interface IIS/externalInterfaces/INTE-LST-1 names no document root of the model"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ref-dependency-change-needed-by-release",
+      "kind": "checks",
+      "documents": [
+        "release/release.sbp.tomspecs.yaml",
+        "release/release.prm.tomspecs.yaml"
+      ],
+      "edits": [
+        {
+          "op": "embedded",
+          "document": "release.prm.tomspecs.yaml",
+          "path": "PRM/dependencyChanges/content",
+          "value": [
+            {
+              "id": "DEP-1",
+              "title": "Tenant export API in tom_core",
+              "description": "The export endpoint the tenant export calls.",
+              "status": "in-progress",
+              "due": "2027-03-15",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-1",
+                "form": "candidate",
+                "interface": "SBP/EXTINT-ITEM-LST-1",
+                "neededBy": {
+                  "changeItems": [
+                    "CHI-ITEM-9"
+                  ],
+                  "release": "1.2.0"
+                },
+                "changeItems": [
+                  "tom_uam@1.1.0#CHI-ITEM-1"
+                ],
+                "generated": [
+                  {
+                    "todo": "tom_core/cand_algs-tenant-export",
+                    "flow": "candidate@tom_core",
+                    "status": "completed"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "DEP-2",
+              "title": "Tenant export API in tom_core",
+              "description": "The export endpoint the tenant export calls.",
+              "status": "in-progress",
+              "due": "2027-03-15",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-1",
+                "form": "candidate",
+                "interface": "SBP/EXTINT-ITEM-LST-1",
+                "neededBy": {
+                  "features": [
+                    "FPE-ITEM-1"
+                  ],
+                  "release": "tom_core@2.0.0"
+                },
+                "changeItems": [
+                  "tom_uam@1.1.0#CHI-ITEM-1"
+                ],
+                "generated": [
+                  {
+                    "todo": "tom_core/cand_algs-tenant-export",
+                    "flow": "candidate@tom_core",
+                    "status": "completed"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "DEP-3",
+              "title": "Tenant export API in tom_core",
+              "description": "The export endpoint the tenant export calls.",
+              "status": "in-progress",
+              "due": "2027-03-15",
+              "item_types": [
+                "dependency-change"
+              ],
+              "spec": {
+                "provider": "PRV-PROV-1",
+                "form": "candidate",
+                "interface": "SBP/EXTINT-ITEM-LST-1",
+                "neededBy": {
+                  "features": [
+                    "FPE-ITEM-1"
+                  ],
+                  "release": "1.2"
+                },
+                "changeItems": [
+                  "tom_uam@1.1.0#CHI-ITEM-1"
+                ],
+                "generated": [
+                  {
+                    "todo": "tom_core/cand_algs-tenant-export",
+                    "flow": "candidate@tom_core",
+                    "status": "completed"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "atGate": false,
+      "expect": {
+        "findings": [
+          {
+            "code": "prmReference",
+            "severity": "finding",
+            "document": "release.prm.tomspecs.yaml",
+            "path": "PRM/dependencyChanges/content#DEP-2",
+            "field": "spec.neededBy.release",
+            "concerns": "tom_core@2.0.0",
+            "message": "the release tom_core@2.0.0 that needs the dependency change is one of tom_core, not of tom_uam"
+          },
+          {
+            "code": "prmReference",
+            "severity": "finding",
+            "document": "release.prm.tomspecs.yaml",
+            "path": "PRM/dependencyChanges/content#DEP-3",
+            "field": "spec.neededBy.release",
+            "concerns": "1.2",
+            "message": "the release that needs it \"1.2\" is no release version (major.minor.patch)"
           }
         ]
       }
