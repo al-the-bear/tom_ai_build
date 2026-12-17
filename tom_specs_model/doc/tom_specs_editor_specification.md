@@ -449,18 +449,23 @@ All mutations go through the **same document controller** the UI uses, are **und
 Faithful re-implementation of the **Anthropic** panel models (§3.4), Agent-SDK transport only.
 
 ### 11.1 Chat composer (bottom)
+
 Profile picker, placeholder-aware multiline input, "Send now"/"Add to queue", streaming output with tool-call/result blocks.
 
 ### 11.2 Prompt/todo queue (Col 2)
+
 `QueuedPrompt`/`QueuedPrePrompt`/`QueuedFollowUpPrompt`, statuses, repeats, pre-prompts, follow-ups; YAML persistence; send-next/reorder/retry; timed/repeated prompts (`TimedRequest`+`ReminderTemplate`).
 
 ### 11.3 Prompt trail (Col 3)
+
 Request/answer **pairs** from SDK exchanges; summary markdown + raw per-round files mirroring `_ai/trail/anthropic/{quest}/`; click → full body.
 
 ### 11.4 Profiles / templates / queue templates / chat variables
+
 All four data models first-class (§3.4), persisted as YAML in the spec workspace. The **profile** model gains one editor-specific field beyond the VS Code set: **`interruptRetryPrefix`** (N10) — the prefix prepended to an auto-resent interrupted prompt (§6.1); seeded to a reasonable default when profiles are copied from the VS Code extension.
 
 ### 11.5 Placeholder engine (port, no JS — *c*, *Q3*)
+
 - Reuse `tom_core_agentic`'s `PlaceholderResolver` for `${name}`, `${name?}`, `${env:NAME}` and the `{{name}}` alias. **`${{ expr }}` is disabled** — no `PlaceholderExpressions` evaluator is wired (resolver runs in sync/lenient mode); encountering `${{…}}` yields a clear "expressions unsupported" error rather than executing JS.
 - **Resolution context (P1):** the **quest = workspace name**; placeholders resolve against **that workspace's `_ai/` folder** (the workspace containing the document). This covers most existing placeholders — file-injection (`${guidelines-*}`, `${role-*}`, `${quest-*}`, `${file-*}`) and `date/time/quest/role/chat/file`. SDK-owned concepts that the Agent SDK manages itself — notably **`${memory}`** — are simply **not used** here. Editor/git/vscode namespaces remain out of scope unless reachable via the bridge.
 - **File-injection folder resolution** (mirrors `tom_vscode_extension`'s `variableResolver.ts` `resolveFileInjectionKey`), with the editor's `_ai/`-relative base:
@@ -559,6 +564,7 @@ The document editor walks the `SpecClass` graph for the active root and renders 
 ## 15. Document Format: YAML Save & Markdown I/O (requirements *n*, *o*, *Q9*, *Q10*)
 
 ### 15.1 Native `*.tomspecs.yaml` (two-pass — *Q10*)
+
 - **Two top-level entries:** `document:` (the object-model instance, serialized; sorted by full section ID for stable diffs/merges) and `review:` (review/UI state keyed by structural path). Load deserializes both passes, restoring full UI state.
 - **Serialization mechanism (N9, N11) — `toYaml` on the model.** Each root class has a `toYaml` method:
   - The **global root's `toYaml` writes only the Solution Blueprint content** — that *is* the native `*.tomspecs.yaml` `document:` pass. Because the 12 Phase 3 roots are **projections** of the same SBP content, this guarantees each section is emitted **exactly once** (no duplicate subtrees).
@@ -571,8 +577,15 @@ The document editor walks the `SpecClass` graph for the active root and renders 
 - **Not serialized:** the **agent change log** does *not* persist — it **resets on save (M2)**, so it is not part of the `review:` pass. The SDK **session id** lives in a **sidecar** (A2), not in `document:`, keeping the document YAML diff-clean.
 
 ### 15.2 Markdown import/export dialog (*Q9*, *o*)
+
 - A dialog offers **scope**: **single** document (one root projection), **multiple** (subset of roots), or **global** (the Solution Blueprint master). Each selected root exports a schema-conformant `*.md` with its `<!-- docspec: -->` header. Before exporting a projection root, the global root runs the **connect pass** (§15.1, N11) so the root's `toYaml`/markdown reflects the **current** SBP content.
 - **Import is a full overwrite (IO1).** Parsing `*.md` via `DocSpecsFactory`→`SpecDoc` maps `SpecSection`→`SpecClass` by section id and **replaces** the covered content wholesale — the **whole document** for a global import, or exactly the **sub-document's covered part** for a single/multiple-root import. The overwrite itself is the runtime's `SpecDocument.applyMarkdownResult` (SOM §11.7), called with rejections allowed so they are reported rather than refusing the import; the editor wraps it in one undo entry. There is **no conflict resolution** in phase 1; an approve-style merge view (human sees and accepts each change) is a **possible later feature**, not now. On unclean parse, a **parse-rejection protocol** lists each rejected/unmapped block, the reason (unknown id, schema violation, type mismatch), and source location.
+- **Export name.** One root's export suggests the name of its rendition, `<root section id>.tomspecs.md` (`SBP.tomspecs.md`); a bundle of several roots is no single document's rendition and keeps `spec_export.md`.
+- **A stripped rendition is not overwritten blindly (DI-11).** Text whose readable header (SOM §11.1, `<!-- readable: drop=…; of=<file>@<revision>; commit=<sha> -->`) has a `drop` list was made without those kinds of the reading notation; imported as a full overwrite it would delete every one of them from the covered sections. Import then offers three ways instead of importing:
+  - **Cancel** imports nothing; the dialog names the merge back on the command line, `tomspecs :spec-render --merge-onto <document.tomspecs.yaml> <rendition.readable.md>`.
+  - **Merge it back** merges the rendition onto the open document with the runtime's `SpecStripMerge.merge` (`mergeStrippedValue` per value, SOM §11.10): every piece the strip removed goes back, the reader's edits are taken, and the result replaces the document as one undo entry. The open document's revision is the sha256 of its `*.docspecs.yaml` text (`documentRevision`); when it is not the header's, the document moved since the export and the merge is three ways from the document as it was then, which the host reads at the header's commit (`readableBase`; `tom_specs_editor`'s file editor runs `git show` in the file's folder). The merge is all or nothing: a conflict (a value changed on both sides, an edit across a marker, …) or a refusal (a structural edit, a moved document without a base) changes nothing, and each is listed with its excerpts as the runtime reports it.
+  - **Import it as it is** is the full overwrite, after the dialog has said which kinds it deletes.
+- **The rejection report is the runtime's.** Each rejection is listed with its reason and location as `SpecDocumentMarkdown.parse` gives it — the form-table and records reasons included (a row naming no field of the form, a field given twice, a marker without its table, an unknown records column).
 - **Round-trip fidelity (IO2):** maintained by the same all-block-scalar discipline — embedded d4rt-flutter and Dart field bodies survive export→import because their text is preserved verbatim.
 
 ---
