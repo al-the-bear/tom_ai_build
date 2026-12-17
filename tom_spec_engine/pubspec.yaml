@@ -45,14 +45,14 @@ dependencies:
   # profile-isolated property graph the RAG memory (`llm_and_d4rt_tools.md` §9.1
   # / §9.2) is built on: SqliteTomBrainMemory + SqliteMemoryProfileRegistry +
   # the bundled sqlite-vec (vec0) vector index. Adopted here behind a thin
-  # engine-side facade. publish_to: none → path (lives in the sibling
-  # tom_assistant repo).
+  # engine-side facade. publish_to: none → path (the Tom Brain Modules,
+  # tom_ai/modules_brain).
   tom_brain_memory:
-    path: ../../../tom_assistant/tom_brain_memory
+    path: ../../modules_brain/tom_brain_memory
   # The wire-capable contracts (MemoryConfig, NodeDraft, Scope, Vec, recall
   # query/result types, MemoryProfileRegistry) the facade speaks in.
   tom_brain_shared:
-    path: ../../../tom_assistant/tom_brain_shared
+    path: ../../modules_brain/tom_brain_shared
   # The LLM/embedding-provider plane (`llm_and_d4rt_tools.md` §9.3). Ends the D7
   # deferral: tier-2 RAG now embeds through the real provider-backed
   # `EmbeddingService` (OllamaEmbeddingService, nomic-embed-text, 768 dims,
@@ -61,7 +61,7 @@ dependencies:
   # the editor needs only tom_spec_engine. publish_to: none → path (see
   # tom_specs_model/doc/llm_and_d4rt_tools.md §9.3).
   tom_brain_substrate:
-    path: ../../../tom_assistant/tom_brain_substrate
+    path: ../../modules_brain/tom_brain_substrate
 
 dev_dependencies:
   lints: ^6.0.0
