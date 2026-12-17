@@ -85,7 +85,7 @@ The module declares **50 classes** across eight source files:
 trace declarations.
 
 | Source file | Holds |
-|-------------|-------|
+| --- | --- |
 | `element_annotations.dart` | Client / UI markers — 14 classes |
 | `service_annotations.dart` | Server markers — 20 classes |
 | `contract_annotations.dart` | Shared-contract markers — 2 classes |
@@ -181,7 +181,7 @@ const CsElement({required this.kind, this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `kind` | `CsElementKind` | The element's semantic type, from the closed ten-kind catalogue. |
 | `note` | `String?` | Optional part-specific note. |
 
@@ -198,7 +198,7 @@ const CsWidget({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 #### CsForm
@@ -214,7 +214,7 @@ const CsForm({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 #### CsLayout
@@ -230,7 +230,7 @@ const CsLayout(this.nodeId, {this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `nodeId` | `String` | The layout node's id. |
 | `note` | `String?` | Optional part-specific note. |
 
@@ -252,7 +252,7 @@ const CsText({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `baseCopy` | `String` | The base-language copy, verbatim from the specification. |
 | `role` | `CsTextRole` | What this copy is *for*, which selects its resolution path. |
 | `category` | `CsTextCategory` | Which catalogue half the key belongs to. |
@@ -271,7 +271,7 @@ const CsValidation({this.rules = '', this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `rules` | `String` | The standard rules constraining the field this marker rides, in the `codespecs_mapping.md` §5.19 declaration grammar. |
 | `note` | `String?` | Optional part-specific note. |
 
@@ -288,7 +288,7 @@ const CsFieldRule({required this.errorKey, this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `errorKey` | `CsMessageKey` | The message key of the copy shown when the rule fails. |
 | `note` | `String?` | Optional part-specific note. |
 
@@ -305,7 +305,7 @@ const CsFormRule({required this.errorKey, this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `errorKey` | `CsMessageKey` | The message key of the cross-field failure copy. |
 | `note` | `String?` | Optional part-specific note. |
 
@@ -322,7 +322,7 @@ const CsAction({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 #### CsTrigger
@@ -351,7 +351,7 @@ const CsTrigger({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `kind` | `CsTriggerKind` | Which of the five closed invocation paths fires the action. |
 | `action` | `CsActionRef` | The action this trigger fires. |
 | `element` | `CsElementRef?` | `userGesture`: the element the gesture acts on. |
@@ -378,7 +378,7 @@ const CsServerCall(this.operation, {this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `operation` | `CsOperationRef` | The shared CE-API operation this call invokes. |
 | `note` | `String?` | Optional part-specific note. |
 
@@ -395,7 +395,7 @@ const CsViewModel({this.scope = CsLifecycleScope.screen, this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `scope` | `CsLifecycleScope` | How long the view state lives. |
 | `note` | `String?` | Optional part-specific note. |
 
@@ -412,7 +412,7 @@ const CsRoute({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 #### CsScreenFlow
@@ -428,7 +428,7 @@ const CsScreenFlow({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 ### Server markers
@@ -446,7 +446,7 @@ const CsEndpoint(this.operation, {this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `operation` | `String` | The operation name, verbatim from the specification. |
 | `note` | `String?` | Optional part-specific note. |
 
@@ -463,7 +463,7 @@ const CsOperationBinding(this.operation, {this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `operation` | `CsOperationRef` | The operation this binding exposes. |
 | `note` | `String?` | Optional part-specific note. |
 
@@ -484,7 +484,7 @@ const CsServiceUnit({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `rootAggregate` | `Type` | The aggregate root the unit owns. |
 | `boundedContext` | `String` | The outer bound the unit sits inside, verbatim. |
 | `note` | `String?` | Optional part-specific note. |
@@ -502,7 +502,7 @@ const CsFeatureHook(this.feature, this.hook, {this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `feature` | `CsProtocolFeature` | The protocol feature whose hook the class implements. |
 | `hook` | `String` | The hook's catalogue name, verbatim from `csFeatureHooks`. |
 | `note` | `String?` | Optional part-specific note. |
@@ -527,7 +527,7 @@ const CsTable(
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `table` | `String` | The physical table name, verbatim. |
 | `datasource` | `String?` | The configured datasource the table lives in. |
 | `schema` | `String?` | The schema within [datasource]. |
@@ -557,7 +557,7 @@ const CsFileReference({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `keyPrefix` | `String` | The retention partition the generated key is filed under. |
 | `store` | `String?` | Name of the configured blob store holding the file. |
 | `cascadeDelete` | `bool` | Whether deleting the row also deletes the stored file. |
@@ -587,7 +587,7 @@ const CsColumn({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `column` | `String?` | The physical column name, verbatim. |
 | `columnType` | `String?` | The physical column type, verbatim. |
 | `length` | `int?` | The maximum stored length. |
@@ -623,7 +623,7 @@ const CsTableKey(
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The constraint name, verbatim — the `KEATT` entry's headline. |
 | `kind` | `CsKeyKind` | What the key is. |
 | `columns` | `List<String>` | The physical columns of the key, in key order. |
@@ -659,7 +659,7 @@ const CsTableIndex(
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The index name, verbatim — the `ENIDX` entry's headline. |
 | `columns` | `List<String>` | The indexed physical columns in order, each with an optional trailing direction. |
 | `indexType` | `CsIndexType?` | The access structure; `null` means the datasource's default. |
@@ -682,7 +682,7 @@ const CsRepository({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 #### CsGradedAccess
@@ -700,7 +700,7 @@ const CsGradedAccess({this.full, this.read, this.disabled});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `full` | `CsAuthorize?` | What a principal must satisfy for interactive access. |
 | `read` | `CsAuthorize?` | What a principal must satisfy to see the value without changing it. |
 | `disabled` | `CsAuthorize?` | What a principal must satisfy to see the element locked. |
@@ -728,7 +728,7 @@ const CsAuthorize({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `requirement` | `CsAuthRequirement` | What a caller must satisfy. |
 | `roles` | `List<CsRoleRef>` | `role`: any one of these roles admits the caller. |
 | `groups` | `List<String>` | `group`: any one of these group names admits the caller. |
@@ -759,7 +759,7 @@ const CsServerConfig(
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `key` | `String` | The setting key, verbatim. |
 | `envAlias` | `String?` | The environment variable this setting may also be read from, verbatim. |
 | `cmdlineAlias` | `String?` | The command-line option this setting may also be read from, verbatim. |
@@ -785,7 +785,7 @@ const CsMigration({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `datasource` | `String` | The datasource whose schema the artifacts migrate. |
 | `schema` | `String` | The schema within [datasource]. |
 | `kind` | `CsMigrationKind` | Which of the three artifact kinds this declaration ships. |
@@ -817,7 +817,7 @@ const CsJob({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `trigger` | `CsJobTrigger` | What starts the job. |
 | `cron` | `String?` | `cron`: the cron expression, verbatim. |
 | `calendar` | `String?` | `calendar`: the calendar date/time rule, verbatim. |
@@ -844,7 +844,7 @@ const CsAudited({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 #### CsNotification
@@ -860,7 +860,7 @@ const CsNotification({required this.body, this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `body` | `CsMessageKey` | The body copy, as a CE-TX message key. |
 | `note` | `String?` | Optional part-specific note. |
 
@@ -877,7 +877,7 @@ const CsNotificationChannel({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 #### CsReport
@@ -893,7 +893,7 @@ const CsReport({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 #### CsReportColumn
@@ -909,7 +909,7 @@ const CsReportColumn({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 #### CsReportChart
@@ -925,7 +925,7 @@ const CsReportChart({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 #### CsReportParameter
@@ -941,7 +941,7 @@ const CsReportParameter({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 ### Shared-contract markers
@@ -959,7 +959,7 @@ const CsError({this.severity = CsErrorSeverity.error, this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `severity` | `CsErrorSeverity` | How severe the code is. |
 | `note` | `String?` | Optional part-specific note. |
 
@@ -976,7 +976,7 @@ const CsEnum({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional note. |
 
 ### Client, settings, identity and auth markers
@@ -994,7 +994,7 @@ const CsClient(this.clientId, {required this.kind, this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `clientId` | `String` | The client's id, verbatim. |
 | `kind` | `CsClientKind` | Which kind of application this is. |
 | `note` | `String?` | Optional part-specific note. |
@@ -1017,7 +1017,7 @@ const CsClientConfig(
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `key` | `String` | The setting key, verbatim. |
 | `envAlias` | `String?` | The environment variable this setting may also be read from, verbatim. |
 | `overridableBy` | `CsOverridableBy` | Which narrower scope, if any, may shadow this key — a per-user setting (CE-UP) or a per-user-per-device one (CE-DS). |
@@ -1036,7 +1036,7 @@ const CsDeviceSetting(this.key, {this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `key` | `String` | The setting key, verbatim. |
 | `note` | `String?` | Optional part-specific note. |
 
@@ -1053,7 +1053,7 @@ const CsUserSetting(this.key, {required this.overridableBy, this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `key` | `String` | The setting key, verbatim. |
 | `overridableBy` | `CsOverridableBy` | Whether a per-user-per-device setting (CE-DS) may shadow this key. |
 | `note` | `String?` | Optional part-specific note. |
@@ -1071,7 +1071,7 @@ const CsIdentity({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 #### CsIdentityAttribute
@@ -1093,7 +1093,7 @@ const CsIdentityAttribute({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `placement` | `CsIdentityAttributePlacement` | Which token payload this attribute rides in. |
 | `accessKey` | `CsResourceKeyRef?` | The resource key gating field-level access to this attribute. |
 | `systemOfRecord` | `String?` | The system the attribute's value is sourced from, verbatim. |
@@ -1113,7 +1113,7 @@ const CsAuth({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional part-specific note. |
 
 ### The collaborator marker
@@ -1131,7 +1131,7 @@ const CsCollaborator({this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `note` | `String?` | Optional note. |
 
 ### The completion marker
@@ -1151,7 +1151,7 @@ const CsCompletion(this.rule, {required this.fact, required this.value, this.not
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `rule` | `String` | The rule of the register, `AC-<n>`. |
 | `fact` | `String` | The fact the rule completes (`datasource`). |
 | `value` | `String` | The completed value, as the code carries it. |
@@ -1178,7 +1178,7 @@ const CodeSpec(
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | Stable identifier for this CodeSpec element. |
 | `source` | `List<String>` | SOM `@SectionId`s of the DocSpecs sections this code realises. |
 | `requirements` | `List<String>` | Requirement ids (RSP / RC) this code satisfies. |
@@ -1200,7 +1200,7 @@ const DocSpec(this.refs);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `refs` | `List<DocRef>` | The sections this code element realises, each with a description of the influence. |
 
 #### DocRef
@@ -1218,7 +1218,7 @@ const DocRef(this.sectionId, this.description);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `sectionId` | `String` | The SOM `@SectionId` of the originating section. |
 | `description` | `String` | What the code takes from the section, and how it is influenced. |
 

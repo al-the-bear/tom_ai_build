@@ -46,7 +46,7 @@ set, it says so here; the rule is general.
 Every entry answers the same seven points, in the same order.
 
 | # | Point | Answers |
-|---|-------|---------|
+| --- | --- | --- |
 | **1** | **Input** | Which SOM class (and `@SectionId`) feeds generation, selected by `@CodeSpecKind`, and which of its fields/subsections are consumed. |
 | **2** | **Output shape** | The exact Dart emitted: the declaration, its `tom_core`-family superclass or instantiated type (`codespecs_mapping.md` §1.1 pillar b — always named), its members, and the `Cs*` annotation with every argument filled. |
 | **3** | **Argument derivation** | Per annotation argument: which SOM field supplies it and how it is transformed — verbatim, slugified, enum-mapped or defaulted. |
@@ -72,7 +72,7 @@ These hold for every entry. An entry states only what it adds or overrides.
 throughout, and they are not interchangeable:
 
 | Role | Does | Bound by |
-|------|------|----------|
+| --- | --- | --- |
 | **The extract generator** | Collects, per CodeSpecs area, every SOM field the `@CodeSpecKind` routing sends there into a bounded, cited **extract** — copying and indexing, never summarising, rephrasing, composing or naming | `codespecs_mapping.md` §1.1.1; the same §2.8 C1 prohibitions this document already states |
 | **The authoring agent** | Writes the CodeSpecs **IR** ([`irspecs_ir.md`](irspecs_ir.md)) from that extract — every declaration, name, argument, comment and body in §3, as the IR records them, one document per area | This whole document |
 | **The mapper** | Writes each generation unit's package from the IR (`tomspecs :ir-map`; the Dart + Tom mapper `dart-tom` writes the code this contract describes) — printing, never adding or dropping a fact | [`irspecs_ir.md`](irspecs_ir.md) §8 |
@@ -675,7 +675,7 @@ Two code-side annotations carry the back-link. They are not redundant; they
 answer different questions, and they are **carried by different things**:
 
 | Annotation | Carried by | Carries | Used for |
-|------------|-----------|---------|----------|
+| --- | --- | --- | --- |
 | `@CodeSpec('<canonical id>.<identifier>', source: [<extract tokens>])` | the **emission unit** — the top-level declaration, never a member | The unit's stable CodeSpec id and the **flat set** of extract tokens that fed it | `codespecs_mapping.md` §8's gap analysis as a set-difference over extract tokens |
 | `@DocSpec([DocRef('<sectionId>', '<description>'), …])` | **every** declaration that consumed a value of its own — the class *and* each such member | One tuple **per contributing extract token**, explaining what the code took from it | `codespecs_mapping.md` §9.3's reverse link, read by a human |
 
@@ -732,7 +732,7 @@ Reference edges use the typed `Cs*Ref` family of `codespecs_mapping.md` §5.23 �
 never id strings. The thirteen types and their edges:
 
 | Ref type | Points at | Declared in |
-|----------|-----------|-------------|
+| --- | --- | --- |
 | `CsOperationRef` | a CE-API operation | shared |
 | `CsMessageKey` | a CE-TX message key | shared |
 | `CsErrorCode` | a CE-ER error code | shared |
@@ -832,7 +832,7 @@ or how it is shaped.
 section**, in dartdoc's own two-part shape:
 
 | Part | Source |
-|------|--------|
+| --- | --- |
 | **Summary** — the first paragraph | The section's **designated description field**: the form field that says what the thing *is* — `DataEntityEntry.description`, `DataAttributeEntry.description`, `ClientApplicationEntry.purpose`. Where it is not obvious, an entry names it in point 1 beside the designated name field. |
 | **Body** — the paragraphs below | The section's own `content` (`tom_specs_model_rules.md` §5.2). For a `@Form` section that is the prose *before* the field lines, which is the only part of a form section's content that is not already an argument. |
 
@@ -863,7 +863,7 @@ two subjects cannot drift the way two rules would.
 **C2 — the four positions.**
 
 | # | Position | Emitted on | Source section | If the text is absent |
-|---|----------|------------|----------------|-----------------------|
+| --- | --- | --- | --- | --- |
 | **P1** | Declaration doc | Every top-level declaration — class, enum, catalogue holder | The section named first in the entry's point 1 | No comment (C3 covers the holder that has no section) |
 | **P2** | Member doc | Every generated member that has a contributing section of its own | That member's section(s), in N8 order | No comment |
 | **P3** | Method doc | Every method of a form-3a or form-3b declaration, and every method of the abstract collaborator a 3b body calls | The section — or promoted step subsection — whose behaviour the method states | **Generation error** |
@@ -980,7 +980,7 @@ so a per-entry prompt would restate §3 rather than add to it.
 design already fixes; none is composed.
 
 | Placeholder | Bound from | Which is |
-|---|---|---|
+| --- | --- | --- |
 | `<TODO>` | the step's `csgen<n>` id | `codespecs_mapping.md` §1.1.1 item 3 |
 | `<STEP>` | the step's number and emission-unit name | `codespecs_mapping.md` §4.4.6, one row |
 | `<PARTS>` | the `CE-*` codes that row's emission unit covers | same row |
@@ -1140,7 +1140,7 @@ step's report, and once the specification states the fact, the next run writes
 the stated value and no completion.
 
 | Rule | Fact | Applies when | Value |
-|------|------|--------------|-------|
+| --- | --- | --- | --- |
 | AC-1 | `datasource` — a `@CsTable` entity's datasource (§3.3.1) | the specification states none for the entity (`DAENT-IDEN.dataSourceName`) | the datasource of the specification's migration targets when they name exactly one (`MIGTG.dataSourceName`, which the trio's `@CsMigration` markers carry); otherwise `main`, the name `tom_core_server`'s tenancy routes by default |
 | AC-3 | `tenancy` — a `@CsTable` entity's tenancy | the solution is multi-tenant (`TDIP` states a `tenantIsolationModel`) and the entity states none (`DAENT-IDEN.tenancy`) | `tenant`: the isolating, fail-safe arm — a table wrongly made a tenant table refuses rows without a tenant, one wrongly made a system table shares every tenant's rows |
 | AC-4 | `tenantColumn` — a tenant table's tenant column | `TDIP` names no `tenantIdentifierColumn` | `tenant_id`, `tom_core_server`'s convention |
@@ -1195,7 +1195,7 @@ coverageGaps:
 ```
 
 | Key | Holds |
-|-----|-------|
+| --- | --- |
 | `id` | `GAP-<n>`, the next free number in the file; never reused |
 | `step` | the authoring step that found it, only with `foundBy: authoring` |
 | `sectionId`, `path` | the extract entry's token and path, verbatim |
@@ -1307,7 +1307,7 @@ name suffix would turn into load-bearing convention.
 #### 3.0.1 `@CsCollaborator` — the abstract collaborator a form-3b body calls
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | No section of its own: the **ordered step list** the calling entry's point 1 already names — or, where the entry emits several bodies from several sources, all of them (§3.5.7's three role-routed sublists of one `SVCST` list are one collaborator's methods, not three collaborators). One method per step that supplies **behaviour text** — what the *system* does. Per step section: `MNSST` → `systemResponse`, `SCNST` → `systemResponse`, `ALST` → `response`, `EXTST` → `response`, `LGFLS` → `LFSEP.description`, `SCJOST` → `systemAction`, `SVCST` → `systemAction`. `LGFLS`'s is a subsection field and not the step's own `content` because that `content` is a `@Form` — `stepOrder`, `stepType`, `actor` — and so carries no prose at all; `LFSEP.description` is the one field of the step that states what happens in it. The **actor-side** fields (`MNSST.actorAction`, `SCNST.actor`/`action`, `ALST.action`, `EXTST.action`, `LGFLS.actor`) are never a behaviour source: they state what the user does, which is the step's trigger, not work the collaborator performs. `SCJOST` and `SVCST` have no such field to exclude, and that is the point of their shape: a job runs off the request thread and a server call's three roles are assembling, applying and surfacing, so in neither does anything outside the system act within a step — which is why their one behaviour field is `required` where every other step section's is optional, and why a `SCJOST` or `SVCST` step never yields "no method". A step with no behaviour text yields **no method and no statement** — it is an actor-only step, and there is nothing for Phase 6 to implement. That is also what §2.4's "empty step source" means concretely: a body all of whose steps are actor-only falls back to 3a, and a declaration all of whose bodies do emits no collaborator. The class's own contributing section is the step list's **container** section (`tom_specs_model_rules.md` §7.5), which is what §2.8 C2 P1 selects anyway. |
 | **2 Output** | An `abstract class` with **no superclass and no substrate** — one of only two declarations in this contract built on nothing (§5.2's `@CsEnum` is the other), and deliberately: `codespecs_mapping.md` §1.1 pillar (b) governs the classes a CodeSpec *instantiates*, and a collaborator is never instantiated in Phase 4. It holds one abstract method per contributing step and **nothing else** — no fields, no constructor, no statics, no implemented member. Coding **form 2**: an abstract method has no body at all, so §2.4's 3a/3b distinction does not reach it and "compiles, does not execute" is structural here rather than stated.<br>**Signatures.** *Parameters* — the calling body's own parameter list, repeated name-for-name and type-for-type. A step operates on what its caller was given; which parameters a given step reads is authored nowhere (`MNSST.dataInvolved` is prose), and an agent that guessed a subset would be inventing signature, which invariant 1 forbids. *Return type* — the calling body's return type on the **last** contributing step in N8 order, `void` (or `Future<void>`) on every earlier one; the last step is what the caller `return`s, which is how invariant 2 holds without a fabricated value. Where the calling body returns `void` / `Future<void>`, every method does and the body has no `return`. *Asynchrony* — `Future`-returning exactly when the calling body is (invariant 3); the caller `await`s each earlier call and `return`s the last one un-awaited, its future *being* the caller's result.<br>**Injection** — one field on the calling declaration:<br>`late final <Name>Collaborator collaborator;`<br>The name is the fixed word `collaborator`, not derived: there is exactly one per declaration, so there is nothing to distinguish, and deriving it would make the caller's call sites depend on the collaborator's name twice over. `late final` is the one place this contract keeps `final` where §2.4 otherwise emits a bare `late`: the seam is plumbing Phase 6 binds exactly once and no reflection ever writes, so the setter §2.4 preserves for reflected members buys nothing here. It is also what makes the "does not execute" claim land at the earliest possible point — the first 3b body to run throws on the unset field *before* it dispatches to an abstract method. The field carries **no doc comment and no `@DocSpec`** (§2.8 P2, §2.5 rule 5): it adds no section of its own.<br>**Not a constructor parameter, and not a locator.** The five declarations that carry 3b bodies sit on different `tom_core`-family substrates whose constructors Phase 4 does not own (§3.4.4's `TomAuthenticationService`, §3.5.5's action controller, §3.7.1's `TomJobBase`), so a constructor parameter would have to thread through a superclass signature it cannot change, and a service locator would be a Phase-4 runtime the artifact is not allowed to have. A settable field is the one shape that works identically on all five; Phase 6 binds it wherever it builds the declaration. |
 | **3 Arguments** | None; `@CsCollaborator({String? note})`. §2.3 test **a**: the method set *is* the declaration. There is no substrate, so test **b** does not arise, and nothing reaches test **c**. It carries nothing and is emitted anyway, for the two reasons §3.0 gives. |
@@ -1357,7 +1357,7 @@ consts that join them second.
 #### 3.1.1 `@CsEnum` — domain enum (member kind, not a part)
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `DomainEnumEntry` (`DMENE`) under `DOMEN`, with its child `DomainEnumValueEntry` (`DMEVA`) list, delivered in the **CE-EN extract** — the member kind's extract home (`codespecs_mapping.md` §4.1), an areas-catalogue entry rather than a part. Consumed: the enum's designated name field, its description (the §2.8 P1 summary source), and each value's name + description (P2). **Value *labels* are not consumed here** — display copy for a domain-enum value is CE-TX, resolved through `TomTextResourceProvider` like every other label (`codespecs_mapping.md` §1.2 consequence 1). It is of `codespecs_mapping.md` §5.21's **derived** shape, not the catalogued one: the key `<scope path>.<enumType>.<value>` is computable from the value, so it gets no message-key entry and no `@CsText` (§3.1.3), exactly as element-slot copy gets none. The carrier is the **option source** the consuming element emits (§3.5.2), so the label reaches code there and not through this entry. |
 | **2 Output** | A **plain Dart `enum`** — no superclass, no `tom_core` basis; §4.1 records `domainEnum` as a *member kind*, so there is nothing to build on. Doc comments carry the descriptions per §2.8 — the enum's at P1, each constant's at P2. **No enhanced-enum members are emitted**: the constant's identifier *is* the value token, the display label is bundle-resolved copy (see point 1) and a default belongs to the enum-typed member, so the enum has no field to hold (`codespecs_mapping.md` §4.1). Emitted only into `shared` **iff** a shared contract type references it (§4.1); otherwise into the single project that does. |
 | **3 Arguments** | None. `@CsEnum({String? note})` is unchanged: the enum's name and its complete value list are the declaration (test **a**). |
@@ -1369,7 +1369,7 @@ consts that join them second.
 #### 3.1.2 `@CsError` — CE-ER error code
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ErrorCodeEntry` (`ERCEN`); the envelope shape comes from `ResultEnvelope` (`RSLTE`). Consumed per entry: the authored error code, the severity, the description. |
 | **2 Output** | One **error-code catalogue holder** per document, marked `@CsError()` plain, holding one `static const CsErrorCode` member per `ERCEN`, each marked with its own `@CsError(severity: …)`. The holder is form 2, a plain annotated model class, authored in `<app>_codespec_shared` alongside the CE-ER envelope + field-error types it references — none of which has a framework counterpart to build on. |
 | **3 Arguments** | `severity` ← `ERCEN`'s severity field, **enum-mapped** onto the closed `CsErrorSeverity {info, warning, error, fatal}` catalogue (§2.3, §5.3); defaults to `error`. The **code itself is not an argument** — it is already the `CsErrorCode` const's string (test **a**). No `messageKey` argument: `codespecs_mapping.md` §5.21 keys error copy *by the error code*, so the message key is derived, not authored. |
@@ -1381,7 +1381,7 @@ consts that join them second.
 #### 3.1.3 `@CsText` — CE-TX message key
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `MessageKeyEntry` (`MSGKE`) and `ValidationMessageTemplate` (`VMT`). Consumed: message key, base copy, role, category. **Derived text is not input** — `codespecs_mapping.md` §5.21's derived source (element `basePath` + role suffix) produces **no** catalogue entry and **no** `@CsText`; only the catalogued source reaches this entry. |
 | **2 Output** | One **message-key catalogue holder** per document, `@CsText`-marked members of type `CsMessageKey`. Built on `TomTextResourceProvider` (`tom_core_kernel`), which resolves the keys at runtime; the catalogue itself is form 2. |
 | **3 Arguments** | `baseCopy` (**required**) ← `MSGKE`'s base copy, verbatim. `role` ← enum-mapped onto `CsTextRole {error, notification, email, report, generic}`, default `generic`. `category` ← `CsTextCategory {uiCopy, errorCopy}`, default `uiCopy`. Key not an argument (test **a** — it is the `CsMessageKey` const's string). Parameters are **not** an argument: `codespecs_mapping.md` §5.21 marks them derived, read out of the base copy's placeholders. A validator asserts `role == error ⇒ category == errorCopy`. |
@@ -1393,7 +1393,7 @@ consts that join them second.
 #### 3.1.4 Role, resource-key and data-classification catalogues — CE-AZ consts, deliberately markerless
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `AuthorizationRoleEntry` (`AZRO`) with its scope subsection (`ARES`) for the role catalogue; `ResourceKeyEntry` (`RESKEY`) for the resource-key catalogue; `DataClassificationEntry` (`DCLSE`) with its identity form (`DCLSE-IDEN`: `classificationLevel`, `description`) for the data-classification catalogue. All three route to CE-AZ, so all three reach the CE-AZ extract; this entry is authored in slice 1 because §3.4.3 point 2 places the catalogues there — every `CsRoleRef` / `CsResourceKeyRef` in the trio bottoms out here. Consumed per role: the role name, its description (§2.8 P2), its scope/inheritance metadata as doc-comment context. Per resource key: the key, its resource type and description. Per classification level: its `classificationLevel`, which names a `CsSensitivityLevel` constant (§5.3) — compared case-insensitively, `Confidential` → `confidential`; a level the closed catalogue does not name is a generation error — and its `description` (§2.8 P2). The level's storage, retention, handling and access-restriction bands are not consumed here: they govern what a level means at runtime and in operations, and `@CsColumn(sensitivityLevel:)` (§3.3.2) is where a column is placed on a level. The permission-set detail (`ROMA` / `ROLPER` / `ENT`) is **not** consumed — it defines what a role means at runtime, which `TomRoleAccess` resolves; the catalogue only names the role. |
 | **2 Output** | One holder per document and catalogue — form 2, a plain class of `static const` members: `static const CsRoleRef orderClerk = CsRoleRef('orderClerk');`, `static const CsResourceKeyRef orderArchive = CsResourceKeyRef('order.archive');`, `static const CsSensitivityLevel confidential = CsSensitivityLevel.confidential;` — the classification scheme as the specification declares it, the levels a column's `sensitivityLevel` is chosen from. The strings live in the `TomRoleAccess.roles` / `TomResourceKeyAccess.key` string spaces (`tom_core_kernel`), which is the substrate relationship — there is no framework holder class to build on. **Holder and members carry no `Cs*` marker, and that is a rule, not an omission**: CE-AZ's one annotation, `@CsAuthorize`, marks a *gate* — its required `requirement` argument names which arm gates a thing — and a catalogue const gates nothing, so a marker here would either invent a fake requirement or need a second, argument-less marker whose only content is what the member's own const type (`CsRoleRef` / `CsResourceKeyRef`, `codespecs_mapping.md` §5.23) already states. §2.3 has no argument to carry (the name is the const's string — test **a**; the meaning is the runtime's — test **b**), and a marker carrying nothing that a type already declares fails the §3.0 emptiness bar that `@CsAuthorize()` plain would set. `@CodeSpec` and `@DocSpec` remain **mandatory** as on every emission unit (§2.5) — markerless means no `Cs*` marker, never no back-link. |
 | **3 Arguments** | None — there is no marker to carry them (point 2). |
@@ -1409,7 +1409,7 @@ Cites slice 1 only.
 #### 3.2.1 `@CsEndpoint` — CE-API, shared half (operation catalogue + DTOs)
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ServerOperationEntry` (`SVOPE`) under the `ServerOperationRegistry` (`SVOPR`) — the application's own operation surface. Consumed: `operationName`, and the `ServerOperationMemberEntry` (`SVOPM`) lists that make up the request and response shapes. `InterfaceOperationEntry` (`IOE`) is **not** an input here: it describes a foreign contract and carries `serverCall` only (`codespecs_mapping.md` §8.5). |
 | **2 Output** | Three things in shared: (i) the **operation-ref catalogue** — one `static const CsOperationRef` per operation; (ii) the **request/response DTOs** — form-2 plain annotated model classes; (iii) where an operation member is typed by a data entity (`SVOPM.dataEntity`), the **entity wire DTO** that types it (§3.2.11). The endpoint declaration itself is built on `TomApiEndpoint<R,Q>` within a `TomApi` (`tom_core_kernel`), with `R` the response type and `Q` the request type. The response type **is** the shared CE-ER result envelope `Result<T>` (§3.1.2, `codespecs_mapping.md` §7); an agent that emits a bare `T` has violated the server contract. |
 | **3 Arguments** | `operation` — **first positional, required** ← `SVOPE.operationName`, **verbatim** (N5). `codespecs_mapping.md` §5.14 drops the HTTP method (fixed POST) and the error-response type (5xx only) as spec inputs, and `SVOPE` authors neither, so neither is an argument. `descriptionKey` → CE-TX (not an argument); `SVOPE.authorization` — the embedded `AZREQ` choice — → the `@CsAuthorize` modifier (§3.4.3). |
@@ -1421,7 +1421,7 @@ Cites slice 1 only.
 #### 3.2.2 `@CsValidation` — CE-VA, the declaration string
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ElementValidationRuleEntry` (`ELVARU`), `DataAttributeConstraintEntry` (`DATAA`), `IntegrityConstraints` (`INCO`). Consumed: which of the ten standard rules apply, and each rule's arguments. |
 | **2 Output** | **No declaration of its own** for the standard rules — the marker rides the field it constrains, carrying the `codespecs_mapping.md` §5.19 declaration string. Built on `Validators` (`tom_flutter_ui`), whose named rules the string selects. A shared rule *library* class also carries a plain `@CsValidation()`. |
 | **3 Arguments** | `rules` — **first positional, optional** (`''`), the `codespecs_mapping.md` §5.19 comma-separated grammar: `<name>` / `<name>:<arg>` / `<name>:<arg1>:<arg2>`, e.g. `'required, minLength:8, pattern:^[A-Z]'`. Rule names are the nine declarable tokens; `compose` is **not** declarable (`codespecs_mapping.md` §5.19) and an agent that emits it has produced an invalid string. Argument values are verbatim from the SOM constraint. Empty on a library holder. |
@@ -1433,7 +1433,7 @@ Cites slice 1 only.
 #### 3.2.3 `@CsFieldRule` — CE-VA, project-specific single-field rule
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ElementValidationRuleEntry` (`ELVARU`) whose rule is **not** one of the ten standard rules. Consumed: the rule's description (which becomes the stub explication) and its error key. |
 | **2 Output** | A standalone `Validator<T>` — `FutureOr<ValidationResult> Function(T)` (`tom_flutter_ui`) — as a **form-3a** function whose entire body is `throw UnsupportedError('<description>')` (§2.4) — the rule's input is prose, so there are no steps to derive statements from — or a registered entry in `TomValidatorRegistry`. The typed value in / `ValidationResult` out signature is what makes it composable into a declaration string. |
 | **3 Arguments** | `errorKey` (**required**) ← the SOM rule's error key, resolved to a `CsMessageKey` const by N9. Rule kind and rule arguments are **not** arguments — the function signature and body are the rule (test **a**). "Async/slow" is marked N in `codespecs_mapping.md` §5.19 and is read off the declared `Future` return type. |
@@ -1445,7 +1445,7 @@ Cites slice 1 only.
 #### 3.2.4 `@CsFormRule` — CE-VA, cross-field rule
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ElementValidationRuleEntry` (`ELVARU`) naming **two or more** fields — the discriminator against §3.2.3. Consumed: the involved fields, the rule description, the cross-field error key. |
 | **2 Output** | A **method on the `TomForm` subclass** (`tom_flutter_ui`) returning `FormValidationError?`, **form 3a**: body `throw UnsupportedError('<description>')` — like §3.2.3, the input is prose. It is deliberately not expressible in the per-field declaration string — the grammar cannot name a second field — which is why the rule is authored on the form. |
 | **3 Arguments** | `errorKey` (**required**) ← the cross-field error key as a `CsMessageKey`. Involved fields are **not** an argument: the method reads them, so the declaration carries them (test **a**). Per-field error keys are marked N in `codespecs_mapping.md` §5.19 — they are derived from `FormValidationError.fieldErrorKeys` at implementation time. |
@@ -1457,7 +1457,7 @@ Cites slice 1 only.
 #### 3.2.5 `@CsIdentity` — CE-ID, the extension declaration holder
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `UserCategoryDefinition` (`USCDF`) for the holder; its `UserAttributeEntry` (`USATE`) children become members (§3.2.6). `UserLifecycleTransitionEntry` (`ULTRE`) contributes to CE-AU, not here. |
 | **2 Output** | An **ordinary class** (form 2) whose members are `@CsIdentityAttribute`-marked. It is **not** a `TomUser` subclass: the principal core — `TomUser` wrapped by `TomPrincipal` (`tom_core_kernel`) — is framework-fixed and not spec input. The extension is carried as JSON via reflection into the user-profile carrier, so the typing comes from this app-authored class. |
 | **3 Arguments** | None; `@CsIdentity({String? note})` unchanged. The attribute set is the class's members (test **a**). |
@@ -1469,7 +1469,7 @@ Cites slice 1 only.
 #### 3.2.6 `@CsIdentityAttribute` — CE-ID, one declared attribute (member marker)
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `UserAttributeEntry` (`USATE`). Consumed: name, type, placement, access guard, system of record, required. |
 | **2 Output** | One **member** of the §3.2.5 holder, typed by the SOM attribute's type. Same member-marker pattern as `@CsColumn`. Carried at runtime by `TomUser.attributes` (public) or `TomPrincipal.currentContext` (encrypted) — the two carriers `tom_core`'s principal already has, so this is a placement decision, not a new mechanism. |
 | **3 Arguments** | `placement` (**required**, unchanged) ← `USATE`'s placement, enum-mapped onto `CsIdentityAttributePlacement {public, encrypted}`; required because `codespecs_mapping.md` §5.16's fail-safe rule forbids broadening a value's blast radius by omission. **Added by this contract:** `accessKey` ← the access guard, as a `CsResourceKeyRef`; `systemOfRecord` ← the source field, verbatim; `required` ← the required flag, default `false`. The attribute's **type** stays on the member declaration (test **a**). |
@@ -1481,7 +1481,7 @@ Cites slice 1 only.
 #### 3.2.7 `@CsAuth` — CE-AU, shared wire/token half
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `AuthenticationMethodEntry` (`ATME`) — **one marked declaration per entry**, which is why the marker needs no method list. `LoginFlowStepEntry` (`LGFLS`) feeds the client and server flow halves (§3.5.10, §3.4.4). |
 | **2 Output** | The reused kernel wire types, declared as the app's binding: `TomServerEndpoint<TomAuthenticationMessage, TomAuthenticationResult>` plus `TomBearerAuthentication` / `TomClientJwtToken` (`tom_core_kernel`). Form 1. `codespecs_mapping.md` §5.25's six framework-fixed mechanics are **not** emitted — they are not spec input. `TomAuthenticationResult`'s enrolment arm (`requires2FAEnrolment`, `availableTwoFactorMethods`, `twoFactorEnrolmentSkippable`) is part of the reused type, so it too is inherited rather than emitted. |
 | **3 Arguments** | None; `@CsAuth({String? note})` unchanged. One declaration per `ATME` means the enabled-method set is the set of declarations (test **a**), which avoids inventing a closed method catalogue the SOM does not carry. Session / token / credential policies are values on the CE-CF holder, not annotation arguments. |
@@ -1493,7 +1493,7 @@ Cites slice 1 only.
 #### 3.2.8 `@CsNotification` — CE-NT notification type
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `NotificationModel` (`NM`) → `NTFTY` for types, `UNP` for user preferences. Consumed: which types exist, their urgency, their default channels, their body copy. |
 | **2 Output** | A `TomNotificationType` (`tom_core_codespecs` **gap class**) const, form 1 — e.g. `TomNotificationType(typeId: 'order.shipped', urgency: high, defaultChannelIds: ['email'])`. Delivery is `TomMessage` / `TomMessageRouter` / `TomMessageOutbox` (`tom_core_server` `messaging`) and is pure reuse; the gap this marker names is *which types exist and how preferences narrow them*. |
 | **3 Arguments** | `body` (**required**) ← the body copy as a `CsMessageKey`, read off `NTFTY`'s `bodyMessageKey` form field (`refersTo: MSGKE.key`, so a key no registry declares is an instance-tier finding) — **never inline text**, and never `contentTemplate`, which describes the copy for a reader, and required because a notification with no body is not a notification. Type id, urgency and default channels are all `TomNotificationType`'s own constructor parameters (test **b**), and `TomNotificationPreferences` / `TomNotificationCatalog` carry the preference narrowing. |
@@ -1505,7 +1505,7 @@ Cites slice 1 only.
 #### 3.2.9 `@CsNotificationChannel` — CE-NT channel
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `NotificationModel` (`NM`) → `NTFCH`. Consumed: which delivery routes the deployment declares. |
 | **2 Output** | A `TomNotificationChannelDeclaration` (`tom_core_codespecs` **gap class**) const, form 1. Kept separate from §3.2.8 because the two are authored independently: the channel catalogue is a property of the *deployment*, the type catalogue a property of the *domain*. |
 | **3 Arguments** | None; `@CsNotificationChannel({String? note})` unchanged. `channelId` rides the gap class's constructor (test **b**) and is the name of a `TomMessageChannel` — an **open** named value, so a deployment can declare a channel the framework never anticipated. That openness is also why no `CsChannelRef` type exists and why a type references channels by id string. |
@@ -1517,7 +1517,7 @@ Cites slice 1 only.
 #### 3.2.10 `@CsReportParameter` — CE-RP runtime parameter
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | The parameter subsections of `ReportEntry` (`REPENT`). Consumed: the parameter's type, bound and presentation. |
 | **2 Output** | A `TomReportParameter` member, form 1. Distinct from a CE-DB row filter authored into the query — a parameter is **supplied per execution**, so it is part of the report's request shape; and distinct from a CE-FM field for the same reason a report column is: a form field belongs to a form the user submits, a parameter to the report's own request contract. |
 | **3 Arguments** | None; unchanged. Type, bound and presentation are `TomReportParameter`'s parameters (test **b**). |
@@ -1537,7 +1537,7 @@ precedent is `TomUserPreference` (server entity, `tom_core_server`) beside
 carries the agreed row shape. Phase 4 follows that split.
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `DataEntityEntry` (`DAENT`) + its `DataAttributeEntry` (`DAATT`) children, with `DataAttributeConstraintEntry` (`DATAA`) supplying nullability and `DAATT`'s enum typing (`DAATT-DTEN`) supplying enum members — all delivered **in the CE-API extract** by dual routing (`@CodeSpecKind` lists `serverApi` beside `dataAccess` on all three section types), because the slice-2 shared emission may not forward-reference slice 3 (§4.4). The DTO is **derived, not authored**: one DTO exists for exactly the distinct entities named by an in-scope operation member's `SVOPM.dataEntity`; an entity no wire member names gets none. |
 | **2 Output** | A **form-2 markerless shared class** — `@CodeSpec` + `@DocSpec`, no `Cs*` marker, like the §3.2.1 request/response DTOs — with one member per stored attribute, typed exactly as the §3.3.2 entity member is typed (SOM value type; enumeration-kind → the §3.1.1 enum, never `String`; `DATAA.nullable` `Yes` → `T?`, `No` → `late T`), and **no storage arguments**: no `@CsColumn`, no column names or types, no sensitivity/PII marking — those are the entity's, not the wire's. |
 | **3 Arguments** | None — there is no marker to argue with. |
@@ -1555,7 +1555,7 @@ Never cites the client.
 #### 3.3.1 `@CsTable` — CE-DB entity
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `DataEntityEntry` (`DAENT`), with `EntityRelationshipEntry` (`ENRLE`) supplying relationship columns, and the entity's keys (§3.3.11). Consumed at entity level (`codespecs_mapping.md` §5.13): entity name, table, row-scope rule, and the entity's placement in `DAENT-IDEN`: `dataSourceName`, `schemaName` and `tenancy` (`Tenant` / `System`). `TenantDataIsolationPolicy` (`TDIP`), routed to CE-DB as well as CE-AZ, says whether the solution is multi-tenant (it states a `tenantIsolationModel`) and names its `tenantIdentifierColumn`. A datasource the entity does not state is completed by AC-1, a multi-tenant entity's tenancy by AC-3, its tenant column and member by AC-4 and AC-5 (§2.10); the schema is written only where the specification states it. |
 | **2 Output** | A **persistent entity class** built on the Tom persistence model (`tom_core_server`), form 1. Its stored fields are `@CsColumn`-marked members (§3.3.2). Beside the markers, the framework's own binding: **`@tomReflector`** and **`@TomDbTable(datasource:, table:, schema:, primaryKeyFields:)`** — `datasource`, `table` and `schema` those of `@CsTable` (`schema` omitted when `@CsTable` has none), `primaryKeyFields` the members holding the columns of the `@CsTableKey` that identifies the row, in key order. A **tenant table** also carries **`@TomTenantTable(field:)`** naming the member that holds its tenant (`@CsTable.tenantField`); a system table, and every table of a solution that is not multi-tenant, carries none. `tom_core_server`'s repository reads `@TomDbTable` and `@TomTenantTable` and nothing else, so this is what makes the entity's repository run, bound to its tenant. The row-scope rule is emitted as the framework's own `@TomDbScope`, carried alongside — the same "framework annotation beside the marker" pattern CE-LG and CE-SU use. Check 45 holds the binding to the markers, `@TomTenantTable` included. |
 | **3 Arguments** | `table` — **first positional, required** ← `DAENT`'s table field, **verbatim** (a physical table name is not derived; an agent that slugified it could rename a table under a running system). `datasource` — written always: ← `DAENT-IDEN.dataSourceName` when stated (no `@CsCompletion` then), else AC-1's value with its `@CsCompletion` (§2.10). `schema` ← `DAENT-IDEN.schemaName`, else none. `tenancy` — in a multi-tenant solution only: ← `DAENT-IDEN.tenancy` onto `CsTableTenancy {system, tenant}`, else AC-3's `tenant` with its `@CsCompletion`; omitted in a solution that is not multi-tenant, where every table is a system table. `tenantField` — on a tenant table only: the member whose `@CsColumn` names the tenant column (`TDIP.tenantIdentifierColumn`, else AC-4's `tenant_id`); an entity with no attribute for that column gets the member `tenantId` (`String?`, `@CsColumn(column: <the tenant column>)`) by AC-5. Each completion is one `@CsCompletion` on the class. The primary key is **not** an argument — it is the identifying `@CsTableKey` (§3.3.11). |
@@ -1567,7 +1567,7 @@ Never cites the client.
 #### 3.3.2 `@CsColumn` — CE-DB column (member marker)
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `DataAttributeEntry` (`DAATT`), with `DataAttributeConstraintEntry` (`DATAA`) supplying length, format and **storage nullability**, the `DAATT-SECU` data-security subform supplying the sensitivity classification, and the `DAATT-DTEN` enumeration-type case supplying the domain enum an enumeration-kind attribute is typed by. Consumed (`codespecs_mapping.md` §5.13 attribute level): name, column, value type, column type, read-only, not-loaded, json-encoded, column-access key, converters, `DATAA.nullable`, `DAATT-SECU.sensitivityLevel`, `DAATT-SECU.isPii`, `DAATT-DTEN.domainEnum`, and the `DataAttributeKind.fileReference` facet. **`DATAA.mandatory` is not read here** — it is already claimed by CE-VA (`DataAttributeConstraintEntry` carries `@CodeSpecKind([CodeSpecPart.validation])`), and it answers a different question. |
 | **2 Output** | One **member** of the §3.3.1 entity, typed by the SOM value type. **An enumeration-kind attribute is typed by its domain enum:** `DAATT-DTEN.domainEnum` names the `DMENE` entry, and the member's Dart type is the §3.1.1 `@CsEnum` enum generated from that entry — never `String`. The SOM makes `domainEnum` **required** on the case precisely because a stringly-typed column would reopen the closed set the registry exists to close; an enumeration-kind attribute that names no authored enum is a **gate rejection** (`codespecs_prompt.md` §4, A4), never a `String` fallback. The `columnType` argument still carries the SOM column type verbatim — how the enum is *stored* is the enum's own `DMENE.backingType` fact, and the two travel independently. **Optionality is the member's own nullability, keyed on `DATAA.nullable`:** `Yes` emits a plain nullable field `T?`; `No` emits `late T` per §2.4 — `late`, never `late final`, since the repository fills the column through the member's setter. It is **never** a `TomN*` observable — `tom_core_kernel`'s nullable observable family belongs to CE-ST (§3.5.1), and an entity is a plain annotated model class. `read-only`, `not-loaded`, `json-encoded` and converters are emitted as the framework's own persistence annotations beside the marker (test **b**), not as marker arguments. |
 | **3 Arguments** | `column` ← `DAATT`'s column field, verbatim; `null` means "same as the member name". `columnType` ← the SOM column type, verbatim. `length` ← the maximum length from `DATAA` — `codespecs_mapping.md` §4.1.1 names maximum lengths as exactly the kind of thing simple code cannot express. `accessKey` ← the column-access key as a `CsResourceKeyRef`. `fileReference` ← a `CsFileReference` value **iff** `DAATT`'s kind is `fileReference` (§3.3.3); its **presence is the column kind**. `sensitivityLevel` ← `DAATT-SECU.sensitivityLevel`, constant-for-constant onto `CsSensitivityLevel {public, internal, confidential, restricted, pii, phi}`; `isPii` ← `DAATT-SECU.isPii` (`Yes`/`No` → `true`/`false`). Both are omitted — `null`, never defaulted — when the attribute authors no `DAATT-SECU` subform: an unauthored classification is not a `public` one. The Dart **value type** is never an argument (test **a**). |
@@ -1605,7 +1605,7 @@ its own optional column as a bare `DateTime? updatedAt`.
 #### 3.3.3 `CsFileReference` — CE-DB file-reference facet (value class)
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `DataAttributeEntry` (`DAATT`) whose kind is `DataAttributeKind.fileReference`, with the `@OneOf` case `fileReferenceOptions` (`DAATT-DTFR`) supplying the facet fields. |
 | **2 Output** | Not a declaration — a **const value** passed to `@CsColumn(fileReference:)`. Built on `TomFileReference` (`tom_core_server`, `object_persistence`), whose four settings it mirrors one-for-one; storage is `TomBlobStore` and key generation `TomFileReferenceKeys`. Per pillar (b) there is no CodeSpecs-local file-reference type. |
 | **3 Arguments** | **Unchanged — already fully shaped by `codespecs_mapping.md` §5.13.1.** `keyPrefix` (**required**) ← the storage group, verbatim; there is no default because a shared prefix would put unrelated retention classes in one partition. `store` ← the file store, `null` = the deployment default. `cascadeDelete` ← *delete with record*, default `true` (the file belongs to the row). `defaultMediaType` ← the default content kind. `acceptedMediaTypes` ← the permitted content kinds, `const []` = unrestricted; it has no `TomFileReference` counterpart by design and is enforced at the CE-API upload endpoint. The **stored address** is derived (`<keyPrefix>/<yyyy>/<mm>/<uuid>`) and never authored. |
@@ -1617,7 +1617,7 @@ its own optional column as a bare `DateTime? updatedAt`.
 #### 3.3.4 `@CsRepository` — CE-DB repository
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `DataEntityEntry` (`DAENT`) for the entity and key type; the named queries come from the operations that read the entity (`SVOPE`, matched by `primaryDataEntity` and by the members typed by the entity). Consumed (`codespecs_mapping.md` §5.13 repository level): entity + key type, named queries, predicates, sort, row cap, distinct, transaction scope. |
 | **2 Output** | A repository over the `tom_core_server` CRUD / MariaDB repositories, form 1, with one method per named query. Each is **form 3b**, and its structured behaviour surface is the query itself: `TomQueryBuilder` is the named substrate (§2.4 statement kind 2), and the `codespecs_mapping.md` §5.13 predicate vocabulary (`eq`, `like`, `between`, `isIn`, `and`, `or`), sort, row cap and distinct are that builder's own surface (test **b**), not annotation arguments — so the body composes the builder and returns its result. A query stated as description only, with no predicates, sort or cap, falls back to **form 3a** (`throw UnsupportedError('<query description>')`). This entry emits no abstract collaborator: `TomQueryBuilder` is the whole vocabulary its bodies need. |
 | **3 Arguments** | None; `@CsRepository({String? note})` unchanged. Entity and key type are the class's generics (test **a**): `TomRepository<E, K>`, `E` the entity and `K` its primary-key type — the type of the member holding the identifying `@CsTableKey`'s column, or `TomCompositeKey` (`tom_core_server`) for a key of several columns, whose by-key methods take a map of those members (check 46); transaction scope is **ambient** rather than threaded through the call — `TomTransactionManager` holds the current transaction in a `Zone` value, and the flow the repository runs in is what opens it: `@TomTransactional` on the calling CE-API endpoint, or the `runInTransactionScope` wrap CE-JB emits around a job body (§3.7.1). A declared unit of work therefore adds no parameter here (test **b**; `codespecs_mapping.md` §5.13). |
@@ -1629,7 +1629,7 @@ its own optional column as a bare `DateTime? updatedAt`.
 #### 3.3.5 `@CsMigration` — CE-MG schema-migration artifacts
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `SCHMG` — its `MIGTG` migration-target list (the datasource/schema placement) and its `SCMST` artifact list (kind, version, environment restriction, and the kind-specific body in `SCMST-BASE` / `SCMST-REFD` / `SCMST-CHNG`). Additional input: the §3.3.1/§3.3.2 entity model, which the cumulative DDL must converge on. |
 | **2 Output** | Two things: (i) **numbered SQL file assets**, not Dart — under `<databaseMigrationsDirectory>/<datasource>/<schema>/`, named `[<version>]-<description>[@<env>[,<env>…]].<ext>` per `codespecs_mapping.md` §5.27's grammar, applied in ascending version order; (ii) the **spec-side declaration** carrying this marker, over the reused `TomDbMigrations` / `TomDbMigrator` / `TomMigrationFileName` / `@TomDbMigrationAdaptor` / `MariadbMigrationAdaptor` engine (`tom_core_server`) — no gap class. |
 | **3 Arguments** | `datasource` and `schema` (**both required**) ← the `MIGTG` entry that `SCMST.migrationTarget` names, verbatim — they are the directory path and cannot be defaulted without silently retargeting a database. Authoring them once per target and referencing the target per artifact is what keeps them required without repeating the pair down a whole chain. `kind` (**required**) ← `CsMigrationKind {initialDdl, baseData, iteration}` from `SCMST.artifactKind`, one-to-one over `codespecs_mapping.md` §5.27's three artifact kinds (`initialDdl` → `initialDdl`, `referenceData` → `baseData`, `schemaChange` → `iteration`; the SOM names stay neutral per `codespecs_mapping.md` §1.2, the marker keeps the CodeSpecs vocabulary). No arm is a safe default, since generating an initial DDL where an iteration was meant would rewrite a live schema. Filenames are **not** arguments — they are file-system facts and one of the four `codespecs_mapping.md` §5.23 string exemptions. |
@@ -1652,7 +1652,7 @@ of a setting's properties can be authored at all.
   supplies only the value, so nothing per-setting is authorable.
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | **Declared:** `ServerConfigurationSettingEntry` (`SCSET`), the declaration list under `SystemConfigurationManagement` (`SYCOMA`) — one entry per application-owned server setting. **Fixed:** the CE-CF-mapped policy and layout bands — the audit sink (`EVATPO` / `LOSTPO` / `LOPRPO` / `LOREPO` under `AULOFO`), encryption at rest and in transit, key management, API and file/storage security, and D09's print-and-export band — one setting per form field; and the tenant data isolation policy (`TDIP`), of whose fields only `tenantIsolationModel` is a setting (*Tenancy* below). The fixed shape is the **majority**: 42 of the 43 CE-CF-mapped sections are fixed, `SCSET` is the single declared one. |
 | **2 Output** | A **configuration holder** (form 2) built on `TomBaseServerConfiguration` with `TomServerConfigResourceProvider` (`tom_core_server`), one `@CsServerConfig`-marked member per setting — **one holder for both paths**, since the discriminator is about authoring, not about runtime. Feature flags take the same shape — `codespecs_mapping.md` §5.5 lists them as a settings sub-case, not a separate mechanism. |
 | **3 Arguments** | **Declared:** `key` — **first positional, required** ← `SCSET`'s setting key, **verbatim** (`codespecs_mapping.md` §5.23 exemption 1). `envAlias` / `cmdlineAlias` ← `SCSET`'s environment variable and command-line option, verbatim (same exemption). `secret` ← the secret mark, default `false` — the safe arm: a setting wrongly marked secret is merely stripped, one wrongly left unmarked ships its value. `overridableBy` (**required**, `CsOverridableBy {none, client, user, device}`) ← `SCSET`'s overridability opt-in; no default, because choosing a value's blast radius by omission is the exact failure `codespecs_mapping.md` §5.16's fail-safe rule prevents. **Fixed:** `key` ← **derived** per N10 — the tenancy setting's is the framework's own (N10, *a framework-owned key*); `envAlias` / `cmdlineAlias` **absent** — `codespecs_mapping.md` §5.16 already makes them `SCSET`-only; `secret` **always `false`** and `overridableBy` **always `none`**, both by the `codespecs_mapping.md` §5.16 rules below, neither authorable. For both paths the setting's **type** is the member type and its **default** the member initialiser (test **a**). *Precedence* is not an argument — `codespecs_mapping.md` §5.16 fixes intra- and cross-scope precedence for everyone; `overridableBy` grants the **permission** to contest, it does not order the contest. |
@@ -1712,7 +1712,7 @@ tables cite for the multi-tenancy `TDIP` states.
 #### 3.3.7 `@CsAudited` — CE-LG audited element
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | The `SecurityEventsDefinition` (`SEEVDE`) band under `AuditAndLogging` (`AUANLO`): `SecurityEventLoggingPolicy` (`SELP`), the four per-category event policies, and `SecurityEventEntry` (`SEVT`). Consumed: which invocations are auditable, whether the type is audited at all, which fields must never appear. A band that says reads count maps to endpoint-level `@TomAudited()` — the substrate audits no repository read. The sibling `AuditLogFormat` (`AULOFO`) band is **not** an input here — it is CE-CF (§3.3.6). |
 | **2 Output** | **No declaration of its own** — a marker on an entity or endpoint, carrying the framework's own `@TomAudited(enabled:, redact:)` beside it. Pure reuse of `tom_core_server`'s `audit` module (`TomAuditTrail` / `TomAuditRecord` / `TomAuditSink`); recording happens automatically at two chokepoints no handler can opt out of — `TomEndpointHandler.handleMethodCall` and `TomSqlDatasourceRepository`'s write path. Repository reads are **never** audited and no annotation turns them on; an invocation-level `@TomAudited()` on the endpoint is the substrate's answer for "record who looked". |
 | **3 Arguments** | None; `@CsAudited({String? note})` unchanged. The authored decisions are **exactly** `@TomAudited`'s parameters (test **b**) — the same pattern CE-SU uses with `@tomService`. Retention and log format are **not** CE-LG: they are sink deployment settings and belong to `@CsServerConfig` (§3.3.6). The compliance report is not CodeSpecs at all — it is an ops/compliance follow-up. |
@@ -1724,7 +1724,7 @@ tables cite for the multi-tenancy `TDIP` states.
 #### 3.3.8 `@CsReport` — CE-RP report definition
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ReportEntry` (`REPENT`) under the `ReportDefinitions` (`REDF`) projection root. Consumed: `codespecs_mapping.md` §5.28's 22-row attribute surface — the grouped projection, dimension by dimension and measure by measure. |
 | **2 Output** | A `TomReportDefinition` with `TomReportDimension` / `TomReportMeasure` members (`tom_core_codespecs` **gap classes**), form 1. Query execution (`TomGroupedSelect`, `TomAggregate`) and rendering (`TomTabularResult` + its CSV / XLSX / PDF renderers) are pure `tom_core_server` reuse. CE-RP is a part and **not** a composition of CE-API + CE-DB + CE-FM: none of those can hold a dimension or a measure. |
 | **3 Arguments** | None; `@CsReport({String? note})` unchanged. The whole 22-row surface maps onto `TomReportDefinition`'s constructor and its dimension/measure members (test **b**) — the gap was the *classes*, and `codespecs_mapping.md` §5.28 closed it, so nothing is left for the annotation to carry. Its outbound references do not change that: the source entity is a `Type` literal and the schedule a recurrence expression, both constructor parameters; authorization rides a separate `@CsAuthorize` beside this marker (point 6). `codespecs_mapping.md` §5.28's three generation-time consistency checks are validator checks, not arguments. |
@@ -1736,7 +1736,7 @@ tables cite for the multi-tenancy `TDIP` states.
 #### 3.3.9 `@CsReportColumn` — CE-RP output column
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ReportColumnEntry` (`REPCOL`). Consumed: which declared dimension or measure the column displays, its aggregate and its format. |
 | **2 Output** | A `TomReportColumn` member of the §3.3.8 definition, form 1. A column **displays** a declared dimension or measure and never introduces data of its own — which is why it names a source key rather than an entity column, and why it is not `@CsColumn` (a stored attribute, a different level entirely). |
 | **3 Arguments** | None; unchanged. Source key, aggregate and format are `TomReportColumn`'s parameters (test **b**). |
@@ -1748,7 +1748,7 @@ tables cite for the multi-tenancy `TDIP` states.
 #### 3.3.10 `@CsReportChart` — CE-RP chart
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ReportChartEntry` (`REPCHA`). Consumed: chart type, series, axes — the SOM carries all three as structured fields. |
 | **2 Output** | A `TomReportChart` member, form 1. **Declared here, rendered by whoever can:** the declaration is authored input, while rendering is implementation-owned — a client draws charts natively, and an export format that cannot express one **omits it rather than failing**. A chart plots columns the report already projects, so it never adds a second query. |
 | **3 Arguments** | None; unchanged. Type, series and axes are `TomReportChart`'s parameters (test **b**). |
@@ -1760,7 +1760,7 @@ tables cite for the multi-tenancy `TDIP` states.
 #### 3.3.11 `@CsTableKey` / `@CsTableIndex` — CE-DB keys and indexes (repeatable class markers)
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | The entity's `keyAttributes` list (`KEATT-KEYA-LST`) of `KeyAttributeEntry` (`KEATT`) — the headline, `keyType` and `keyColumns`, with the generation band `KEAGN` (`generationStrategy`, `sequenceName`, `isNaturalKey`), the reference band `KEARF` (`referencedKey`, `onDeleteAction`, `onUpdateAction`) and its resolved target `KEATT-REFE-REF`, and the governance band `KEAGV` (`deferrable`); and the entity's `indexes` list (`ENIDX-INDE-LST`) of `EntityIndexEntry` (`ENIDX`) — the headline, `indexType`, `columns`, `includeColumns`, `isUnique`, `isClustered`, `filterCondition`. Both classes are routed `@CodeSpecKind([CodeSpecPart.dataAccess])`, so they reach CE-DB's extract. |
 | **2 Output** | No declaration of its own: **one `@CsTableKey` per `KEATT` entry and one `@CsTableIndex` per `ENIDX` entry**, written on the §3.3.1 entity class after `@CsTable`, keys first, each list in the entity's order. A key is a property of the table, not of one column — a composite key spans several columns, two keys may share one, and a foreign key carries a target and cascade rules no column has — so neither marker is a `@CsColumn` argument. The identifying key's columns are also what §3.3.1's `@TomDbTable.primaryKeyFields` names, as the members holding them. |
 | **3 Arguments** | `@CsTableKey`: `name` — **first positional, required** ← the `KEATT` headline, verbatim (a migration addresses a constraint by its name, so it is never derived). `kind` ← `keyType`, constant-for-constant onto `CsKeyKind {primary, foreign, alternate, composite, natural, surrogate}`. `columns` ← `keyColumns`, split at its commas into the list of physical column names, order kept, each trimmed and otherwise verbatim. `generation` ← `KEAGN.generationStrategy` onto `CsKeyGeneration {auto, sequence, uuid, ulid, custom, natural}`; `sequenceName` ← `KEAGN.sequenceName`; `isNaturalKey` ← `KEAGN.isNaturalKey` (`Yes`/`No` → `true`/`false`). For a `foreign` key: `references` ← the entity `KEATT-REFE-REF` resolves to, as the **`Type` literal** of its §3.3.1 class; `referencedColumns` ← `KEARF.referencedKey`, split like `columns` — **absent, it is omitted**, and the key references the target's primary key, as SQL's `REFERENCES t` without columns does; `onDelete` / `onUpdate` ← `KEARF.onDeleteAction` / `onUpdateAction` onto `CsReferentialAction {cascade, setNull, restrict, noAction, setDefault}`. `deferrable` ← `KEAGV.deferrable`. Every argument the specification does not author is **omitted** — `null` or empty, never defaulted. `@CsTableIndex`: `name` ← the `ENIDX` headline, verbatim; `columns` ← `columns`, split at its commas, each entry kept verbatim with its direction (`'placed_at DESC'`); `indexType` ← onto `CsIndexType {bTree, hash, gist, gin, fullText, spatial}`; `includeColumns` split like `columns`; `isUnique` / `isClustered` (`Yes`/`No`); `filterCondition` verbatim. |
@@ -1779,7 +1779,7 @@ emits here too, but authors no marked declaration, so it has no entry of its own
 #### 3.4.1 `@CsServiceUnit` — CE-SU service unit
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `DataEntityEntry` (`DAENT`) — the unit set and its boundary. Consumed (`codespecs_mapping.md` §5.17): `DAENT-CLAS.aggregateRoot`, `DAENT-CLAS.serviceUnitAggregate`, `DAENT-CLAS.boundedContext`, and `DAENT-IDEN.entityName` as the value the first two resolve against. `BoundedContextEntry` (`BCE`) is the registry the third resolves against: `boundedContext` carries `refersTo: ['BCE.contextName']`, so the cap is a declared context and not a spelling. `ArchitectureComponentEntry` (`ARCM`) is a **secondary** input supplying the component narrative only — `codespecs_mapping.md` §8.5 records it as COVERED but **weak**, and nothing in this entry is derived from it. |
 | **2 Output** | An **ordinary abstract class** carrying the framework's own service annotation beside the marker (test **b**). `tom_core_server` offers **two mutually exclusive** forms — `@tomService` and `@TomApiImplementation(apiId: …)` — and its endpoint pipeline rejects a class carrying both, so they are alternatives, never a pair. **The derivation emits `@tomService`**: `TomApiImplementation` is the registry-API-bound variant and its required `apiId` has no authoring SOM field, so emitting it would invent an argument (§2.8 C1). `codespecs_mapping.md` §5.6.2 records CE-SU as reuse with *no new class*. It **co-emits the CE-API handler methods** (§3.4.2), which is why slice 4 emits both together. **One class per distinct effective aggregate**, where an entity's effective aggregate is `DAENT-CLAS.serviceUnitAggregate` if set and `DAENT-CLAS.aggregateRoot` otherwise (`codespecs_mapping.md` §5.1) — so the unit set is a group-by over authored strings, and nothing in Phase 4 decides how many units exist. Its derived ownership lists — owned entities, repositories, operations — are materialised as `Type` literals and `CsOperationRef` consts, never re-authored: an entity is owned by the unit of its effective aggregate, and an operation by the unit of `SVOPE.primaryDataEntity`'s entity. |
 | **3 Arguments** | `rootAggregate` (**required**) ← the unit's effective aggregate, as a **`Type` literal** — the CE-DB entity class (§3.3.1) generated for the `DAENT` whose `entityName` equals it. `boundedContext` (**required**) ← `DAENT-CLAS.boundedContext` of that root entity, verbatim — the `BCE.contextName` it references, copied character-for-character rather than re-cased, so two units in one context carry the identical string. Both are read off named fields, and both are *checked* references (`refersTo`): neither is inferred from lifecycle prose or relationship cardinality, per §2.4 **B8**. The unit id is **not** an argument — it is the class name (test **a**), fixed by §5.1 as `<RootAggregate>Service`. The process-cohesion adjustment is marked **D** (derived) in `codespecs_mapping.md` §5.17: it is authored in the SOM but reaches the code as *which* unit an entity landed in, not as a field on the marker. |
@@ -1791,7 +1791,7 @@ emits here too, but authors no marked declaration, so it has no entry of its own
 #### 3.4.2 `@CsEndpoint` — CE-API, server handler half
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | The same `ServerOperationEntry` (`SVOPE`) as §3.2.1 — one section, two loci. Consumed here: `purpose` (the operation's behaviour, which becomes the stub explication), `primaryDataEntity` (which service unit the handler lands on — it names a `DAENT-IDEN.entityName`, and that entity's effective aggregate *is* the unit, §3.4.1, so the placement is two field reads and no judgment) and `errorCodes` (the `CsErrorCode` cross-refs below). |
 | **2 Output** | A **handler method on the §3.4.1 service unit**, **form 3a**: real signature `Future<Result<T>> <op>(<Request> request)` over the shared CE-ER envelope (§3.1.2), body `throw UnsupportedError('<behaviour description>')`. 3a and not 3b because `SVOPE.purpose` is prose — the operation states *what* it does, and the SOM gives no ordered steps for *how*; the flow that reaches this handler is authored in ISC, on the client side (§3.5.5, §3.5.7). Routed by `TomEndpoint` / `TomEndpointHandler` / `TomEndpointRouting` / `TomServer` (`tom_core_server`). All operations are POST and only 5xx are transport errors (`codespecs_mapping.md` §7); an agent emitting a non-POST verb or a 4xx contract has violated it. |
 | **3 Arguments** | `operation` — first positional, required, **the identical verbatim string** as the shared half's `CsOperationRef` (§3.2.1). A validator asserts the two match; they are one operation named once. |
@@ -1803,7 +1803,7 @@ emits here too, but authors no marked declaration, so it has no entry of its own
 #### 3.4.3 `@CsAuthorize` — CE-AZ authorization requirement (modifier)
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `AuthorizationRequirementSpec` (`AZREQ`) — the one reusable closed choice, read from wherever the gated thing embeds it: `ServerOperationEntry.authorization` (`SVOPE`) for the operation-level case, the `access` member on the XDS screen / screen-element / navigation / tab / utility / deep-link / report / export sections for the field- and element-level cases. Consumed: `requirementKind` (which of the ten arms) plus that arm's payload subsection, and for the graded arm `GradedAuthorizationRequirement` (`AZGRD`) → its `GradedAccessLevelEntry` (`AZLVL`) level list. `RoleMatrix` (`ROMA`), `RolePermissionEntry` (`ROLPER`) and `EntitlementEntry` (`ENT`) are the **catalogues** the payload cites, not the requirement itself — they define what a role or entitlement *means*; `AZREQ` only names one. |
 | **2 Output** | **No declaration of its own** — coding form 4, a modifier on the `@CsEndpoint` it gates (`codespecs_mapping.md` §5.6.3), or on a field for the field-level `authorizer` (slice 5). It feeds `TomEndpointHandler.checkAccess`, over the `TomAccessControl` family + `TomGradedAccess` + `TomPrincipal` (`tom_core_kernel`) and `TomResourceGrant` (`tom_core_server`). Slice 1 separately emits the **role and resource-key catalogues** into shared, since both sides cite them — §3.1.4 is their entry, including why holder and members are deliberately markerless. |
 | **3 Arguments** | `requirement` (**required**) ← `AZREQ.requirementKind`, constant-for-constant onto `CsAuthRequirement {role, group, entitlement, resourceKey, custom, graded, none, public, authenticated, guest}` — `codespecs_mapping.md` §5.15's six requirement kinds plus its four attribute-less presets (`TomNoAccess`, `TomPublicAccess`, `TomAuthenticatedAccess`, `TomGuestAccess`) folded into one closed enum. **One constant is renamed across the boundary: SOM `denied` → `CsAuthRequirement.none`.** The SOM spells the deny preset `denied` because in an authored document "None" reads as *no authorization needed*, the exact fail-open misreading `codespecs_mapping.md` §5.16's fail-safe rule exists to prevent; the code side keeps `none` to match `TomNoAccess`. Required, and no arm is a default, on either side. Per-kind slots, only the declared kind's being non-null (§2.3), each read from that kind's `@Case` subsection: `roles: List<CsRoleRef>` ← `AZREQ-ROLE.roles` (→ `TomRoleAccess.roles`), `groups: List<String>` ← `AZREQ-GRUP.groups`, `entitlements: List<String>` ← `AZREQ-ENTL.patterns`, `resourceKey: CsResourceKeyRef` ← `AZREQ-RKEY.resourceKey`, `handler` + `resourceId: String` ← `AZREQ-CUST`, and `graded: CsGradedAccess` ← `AZGRD`. The graded slot is a nested facet value class holding the three slots `full` / `read` / `disabled`, filled by matching each `AZLVL` entry's `accessLevel` to its slot and lowering that entry's own kind + payload into a nested `@CsAuthorize` by the same rules. Because `AZLVL` ranges over the nine-constant `BasicAuthorizationRequirementKind`, **a nested slot's `requirement` is never `graded`** — the SOM bounds the depth structurally (`codespecs_mapping.md` §5.15) and §6 check 21 holds the code side to the same bound. An omitted level is not an omitted requirement: the four states `none < disabled < read < full` and the monotonic defaults `read ⇐ full`, `disabled ⇐ read` are **derived**, not authored, so authoring only `full` is the common and correct case. |
@@ -1815,7 +1815,7 @@ emits here too, but authors no marked declaration, so it has no entry of its own
 #### 3.4.4 `@CsAuth` — CE-AU server flow + CE-ID population
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `LoginFlowStepEntry` (`LGFLS`) for the flow; `UserAttributeEntry` (`USATE`) for which attributes are populated into which token half; `UserLifecycleTransitionEntry` (`ULTRE`) for the account state transitions; `MfaConfiguration` (`MC`) for the second-factor policy. |
 | **2 Output** | The app's `TomAuthenticationService` bound into `TomAuthenticationServer`, issuing `TomServerJwtToken` (`tom_core_server`), **form 1 + form 3b** — `LGFLS` is an ordered step list, which is 3b's trigger (§2.4): the flow method's body is a statement sequence derived by **§2.4's B1–B6** over those steps. B1 orders it by the list rather than by `stepOrder`; each step with behaviour text contributes one call (B2, B3); a step whose `LFSEB.conditionalTrigger` states a condition is wrapped in place in its own guard `if` (B4, B5's last sentence). Its abstract collaborator is emitted per §3.0.1, and the flow method resolves its calls against the `collaborator` field that entry injects. A flow whose `LGFLS` is empty falls back to form 3a. The **CE-ID population** is part of this flow: it projects the §3.2.5 identity declaration into the public (`TomUser.attributes`) and encrypted (`TomPrincipal.currentContext`) halves, per each attribute's `placement`. CE-AU consumes CE-ID; it never redeclares it.<br>**`MC` emits a second marked declaration**: the deployment's `Tom2FAPolicy` binding, as a `TomRole2FAPolicy` instantiation. `mfaRequired` + `mfaEnforcementScope` become `requirementByRole` / `defaultRequirement` over `Tom2FARequirement {disabled, optional, required}`; `defaultSecondFactor` + `allowedSecondFactors` become the ordered `mechanisms` list, the default first; `enrollmentGracePeriod` becomes `graceLogins`. Form 1 — the constructor call is the whole declaration, so there is no stub body. `mfaRequired: No` emits no policy declaration at all: the framework default is `TomPrincipalFlag2FAPolicy`. |
 | **3 Arguments** | None — `@CsAuth` stays note-only, on a different §2.3 ground per group. The **method/flow set** is test **a**: one marked declaration each, so the set of declarations *is* the enabled set. The **second-factor policy** is test **b**: requirement level, mechanism preference order and grace count are `TomRole2FAPolicy`'s own constructor parameters, which is why `MC` emits a further declaration rather than arguments on the first. Whether declining an enrolment offer is allowed is authorable **nowhere**: `TomAuthenticationServer` derives `twoFactorEnrolmentSkippable` as *optional-or-on-grace*, so a spec-authored flag would be recomputed and overwritten. |
@@ -1827,7 +1827,7 @@ emits here too, but authors no marked declaration, so it has no entry of its own
 #### 3.4.5 `@CsOperationBinding` — CE-API protocol binding
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `OperationBindingEntry` (`SVOBI`), the `bindings` list of a `ServerOperationEntry` (`SVOPE`). Consumed: `httpMethod`, `pathTemplate`, `versionPrefix`, `successStatus`, `responseHeaders`, `consumes`, `produces`, `errorFormat`, and the `parameters` list of `BindingParameterEntry` (`SVOBP`): the entry's headline (the wire name), `source` and `requestMember`. The owning `SVOPE.operationName` names the operation. |
 | **2 Output** | A **top-level `const` of `TomOperationBinding`** (`tom_core_codespecs`), **form 1**: the constructor call is the whole declaration, so there is no body. The operation keeps its §3.2.1 / §3.4.2 contract unchanged; the binding is a second shape of it for third-party callers (`codespecs_mapping.md` §5.30). |
 | **3 Arguments** | The marker: `operation` (**required**, first positional) ← the `CsOperationRef` const §3.2.1 emits for the owning `SVOPE.operationName`. Everything else is a `TomOperationBinding` constructor argument (§2.3 test **b**). The first positional is the operation name verbatim. `method:` ← `httpMethod` upper-cased (`get` → `'GET'`). `path:` ← `pathTemplate` verbatim. `versionPrefix:` ← `versionPrefix`, omitted when empty. `parameters:` ← one `TomBindingParameter(<headline>, source: TomBindingSource.<source>, member: '<requestMember>')` per `SVOBP`, in list order. `successStatus:` ← `successStatus`, omitted when empty (the default 200). `responseHeaders:` ← `responseHeaders` split at commas and trimmed. `consumes:` / `produces:` ← verbatim, each omitted when empty. `errorFormat:` ← `TomBindingErrorFormat.<errorFormat>`, omitted when empty (the default `resultEnvelope`). Nothing is derived that the section does not state: an empty field is an omitted argument, never a guessed one (§2.8 C1). |
@@ -1893,7 +1893,7 @@ three handlers are the §3.4.2 ones, unchanged.
 #### 3.4.6 `@CsFeatureHook` — CE-SU framework protocol-feature hook
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ProtocolFeatureEntry` (`PROTF`) → its `hooks` list of `FeatureHookEntry` (`FEHOK`) → each hook's `methods` list of `HookMethodEntry` (`FEHOM`). Consumed: `PROTF.feature`; `FEHOK.hook`; and per `FEHOM` its headline (the contract member it implements), `callsOperations` (in order), `readsEntities`, `writesEntities` and its content (the behaviour). |
 | **2 Output** | An **ordinary class implementing the hook's framework contract**, the `contract` its `csFeatureHooks` entry names (`codespecs_mapping.md` §5.30). The class **is** the CodeSpec, as §3.4.4's `TomAuthenticationService` implementation is. One method per contract member, each with the contract's own signature. Its body is **form 3b** when the member's `callsOperations` lists operations: one statement per operation, in list order, each `await collaborator.<op>(<the member's parameters>)`, the last one returned when the member returns a value. A member with no listed operation is **form 3a**, `throw UnsupportedError('<FEHOM content>')`. The abstract collaborator is emitted per §3.0.1; it declares one method per called operation, named lowerCamel of the full operation name (`user.create` → `userCreate`), taking the member's parameters and returning the member's return type for the last call and `Future<void>` otherwise. A hook whose catalogue entry is **not available** is not emitted at all: there is no tom_core contract to implement, and Stage B has already ruled the area insufficient (`codespecs_prompt.md` §6.3). |
 | **3 Arguments** | `feature` (**required**, first positional) ← `CsProtocolFeature.<PROTF.feature>`, constant for constant. `hook` (**required**, second positional) ← `FEHOK.hook` verbatim, an authored catalogue key (N5), never re-cased. |
@@ -2020,7 +2020,7 @@ component admits no order in which each reference follows its referent.
 #### 3.5.1 `@CsViewModel` — CE-ST view state
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ScreenStateEntry` (`SCRST`), `ScreenElementDataDisplay` (`SEDD`), `ComponentStateEntry` (`COMSTA`), plus `BusinessObjectAttributeEntry` (`BIOBAT`, itself `@CodeSpecKind([viewState])`) with its detail `BOAED` for the attribute a field mirrors. Consumed (§5.4): the fields as `(name, T, kind)`, their derivation, their binding, the lifecycle scope, and `BOAED.mandatory` for the field's requirement level. |
 | **2 Output** | A view-model class holding `TomObservable` / `TomObject<T>` members — `TomString`, `TomInt`, `TomDouble`, `TomBool`, `TomClass`, `TomList`, `TomMap` (`tom_core_kernel`) — bound in the UI by `TomObservingWidget` / `ValueListenableObserver` (`tom_core_flutter`). Form 1. **An optional field emits the nullable arm of the same family** — `TomNString`, `TomNInt`, `TomNDouble`, `TomNBool`, `TomNDateTime`, initialised to `null` — keyed on `BOAED.mandatory` (`Optional` / `ConditionallyRequired` → nullable, `Required` → the non-nullable type). **Not** on CE-DB's `DATAA.nullable`: what a screen may leave blank is a requirement level, and a field over an attribute the table happens to store as `NULL` may still be mandatory to fill in. **Observable fields are initialised declarations** (`final TomString name = TomString('');`, `final TomNString note = TomNString(null);`) — §2.4's sole exception, because an uninitialised observable would not compile at its use sites. Derived fields are **form-3a** getters that throw — a derivation is stated as prose, so there are no steps to sequence. |
 | **3 Arguments** | `scope` ← the lifecycle scope, enum-mapped onto `CsLifecycleScope {screen, route, app}`, default `screen` — the narrowest arm, so widening a view model's lifetime is a deliberate act. Fields, their types and their binding are the declaration (test **a**); binding to a widget is `TomObservingWidget`'s own surface (test **b**). |
@@ -2032,7 +2032,7 @@ component admits no order in which each reference follows its referent.
 #### 3.5.2 `@CsElement` — CE-EL semantic element
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ScreenElementEntry` (`SCREL`), `UiComponentEntry` (`UICOM`), `ComponentVariantEntry` (`CVE`). Consumed (`codespecs_mapping.md` §5.18 field base): element id, semantic kind, value type; the N-marked rows (initial value, label/hint, validators, authorization, auto-validate) come from other parts and are **not** consumed here. |
 | **2 Output** | A **standalone element declaration** built on the `Tom*` element family through `TomScreenElementsProvider` (`tom_flutter_ui`), form 1. The element id rides `TomField.tomId` (test **b**). Elements that are *members of a form* are emitted by CE-FM instead (`codespecs_mapping.md` §5.7.2): `@CsElement` proper covers standalone elements.<br>**A `choice` / `multiChoice` element additionally emits its option source**, never a literal `TomSelectableSource`: `TomEnumSelectableSource<E>` when the bound member is enum-typed, `TomEnumNameSelectableSource<E>` when it stores `Enum.name` in a `TomString` — the shape a reflected, JSON-carried domain class takes (`tom_flutter_ui` `forms/selection/tom_enum_selectable_source.dart`). This is what makes each option label resolve through `TomTextResourceProvider` (`codespecs_mapping.md` §5.18) and what makes §2.3 test **b** hold for value labels: the substrate carries the resolution, so no annotation argument does.<br>**It is constructed in the element's own field initializer** — inside the owning `@CsForm` class for a form member, at the element declaration for a standalone one. The source captures `TomScope.current` **at construction** and resolves labels later, inside Flutter builder callbacks that run outside the zone which installed the scope; initializing it with the element puts the capture in the same ambient scope the element's `basePath` resolves in, whereas building it lazily inside a builder would capture whatever scope is current *then*. Where the bound member is a `TomObservableEnum`, `TomEnumSelectableSource.of(cell)` is emitted instead, so cell and picker resolve in one scope by construction rather than by coincidence. |
 | **3 Arguments** | `kind` (**required**) ← the semantic kind, enum-mapped onto `CsElementKind {textInput, number, toggle, dateInput, choice, multiChoice, fileInput, label, button, menuEntry, formHost}` — `codespecs_mapping.md` §5.18's closed eleven-kind catalogue, by the **stated total disposition below this table**, never by resemblance. Required because it selects the per-kind attribute set and the default widget; no kind is a sensible default. The value type `T` is the declaration's generic (test **a**); every per-kind extra (`maxLength`, `keyboardType`, `maxLines`, `obscureText`, `variant`, `icon`, `allowedExtensions`, `maxSizeBytes`, `pickKind`, `autoUpload`, …) maps onto a named `tom_flutter_ui` widget property and is therefore carried by the `@CsWidget` instantiation (test **b**), never duplicated here — `fileInput`'s `presentation` included, since like `button`'s `variant` it selects the concrete (`TomFormFileUpload` / `TomFormFileDropzone` / `TomFormFileThumbnail`) rather than configuring one. A SOM field kind with no arm in the catalogue is **not** an error — a **colour value** is resolved *before* this mapping runs (`codespecs_mapping.md` §5.18): free entry becomes `textInput` plus a CE-VA pattern rule, a closed palette becomes `choice` whose source is the token catalogue, so `kind` never sees a colour. |
@@ -2052,7 +2052,7 @@ For a **standalone element**, `SCREL.elementType` (`ScreenElementKind`, 19
 constants) disposes as:
 
 | `ScreenElementKind` | Disposition |
-|---------------------|-------------|
+| --- | --- |
 | `textField` | `CsElementKind.textInput` |
 | `numberField` | `CsElementKind.number` |
 | `dateField` | `CsElementKind.dateInput` |
@@ -2068,7 +2068,7 @@ For a **form member** (emitted by CE-FM, §3.5.4), `SEFS.dataType`
 (`ScreenElementFieldKind`, 16 constants) disposes as:
 
 | `ScreenElementFieldKind` | Disposition |
-|--------------------------|-------------|
+| --- | --- |
 | `string`, `richText` | `CsElementKind.textInput` — the rich-text editor is a widget choice (§3.5.3) |
 | `email`, `phone`, `url`, `password` | `CsElementKind.textInput` **plus** a CE-VA format rule for the first three — the format is validation, not a kind; `password`'s obscuring is the widget's `obscureText` (test **b**) |
 | `integer`, `decimal`, `currency` | `CsElementKind.number` |
@@ -2086,7 +2086,7 @@ their owning structures, not from an element kind an author picks.
 #### 3.5.3 `@CsWidget` — CE-EL concrete widget
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | The same `SCREL` / `UICOM` / `CVE` sections as §3.5.2, plus `ComponentVariantEntry` (`CVE`) for a non-default widget choice. |
 | **2 Output** | The **concrete `tom_flutter_ui` widget instantiation** realising the semantic kind — `TomTextField` for `textInput`, a `TomButtonBase` variant for `button`, and so on down `codespecs_mapping.md` §5.18's per-kind table. Form 1. This is step two of `codespecs_mapping.md` §5.7.1's two-step semantic → widget derivation: the kind is the spec, the widget is the realisation. |
 | **3 Arguments** | None; `@CsWidget({String? note})` unchanged. Every per-kind attribute is a named parameter of the widget constructor (test **b**) — which is the whole reason the two-step split exists: it lets the spec stay at the semantic level while the code stays typed. |
@@ -2098,7 +2098,7 @@ their owning structures, not from an element kind an author picks.
 #### 3.5.4 `@CsForm` — CE-FM form
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ScreenElementFieldSpec` (`SEFS`). Consumed: the form/subform tree **and its member input elements** — `codespecs_mapping.md` §5.7.2 gives CE-FM ownership of both, which is what distinguishes it from §3.5.2. |
 | **2 Output** | A `TomForm<T>` subclass with `TomFormChildContainer` for subforms and `TomField<T>` members (`tom_flutter_ui`), form 1. It mirrors the SOM `@Form` field-group one-for-one — a form section and a form class are the same shape at two resolutions. Member fields carry their own `@CsElement` + `@CsWidget` markers, their kind fixed by §3.5.2's form-member disposition over `SEFS.dataType`.<br>**The value type `T` is emitted with the form.** `TomForm<T extends TomClass>` requires a value class, and no authored section supplies one — the CE-DB entity cannot serve: it is server-locus (§4.2), and a client form may not reference it. So the derivation emits a companion `TomClass` subclass beside the form, one field per form member, each typed by the same §3.5.2 form-member disposition over `SEFS.dataType` that fixed the member's element kind — the one field list read twice, once as input elements and once as values, so the two cannot disagree. The companion is form 1 with no marker of its own: it is part of CE-FM's output, not a separate part. |
 | **3 Arguments** | None; `@CsForm({String? note})` unchanged. The field list, the subform tree and the form's value type are the declaration (test **a**); everything else `TomForm` takes is its own constructor (test **b**). |
@@ -2110,7 +2110,7 @@ their owning structures, not from an element kind an author picks.
 #### 3.5.5 `@CsAction` — CE-AC action
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ScreenActionEntry` (`SCRAC`), `ScreenElementAction` (`SCELAC`), and the ISC step entries `MNSST` / `ALST` / `EXTST` / `SCNST`. Consumed (`codespecs_mapping.md` §5.20): action id, owning controller, context requirement `TContext`. |
 | **2 Output** | A `TomAction` on a `TomActionController`, with `TomActionTransaction` / `TomActionContext` as needed (`tom_flutter_ui`) — **form 1 for the declaration, form 3b for `perform`**. The ISC step entries in point 1 are an ordered step list, so the action's body is a statement sequence derived by **§2.4's B1–B6** over them: the `MNSST` / `SCNST` steps in list order, one call each (B1–B3), then one guarded block per `EXTEN` / `ALFL` branch flow holding that flow's `EXTST` / `ALST` steps (B4–B6). The calls go to the abstract collaborator of §3.0.1, which the owning controller injects as its one `collaborator` field — one collaborator for every action the controller carries. An action with no contributing ISC step falls back to **form 3a** over `SCRAC`'s description. Declared as a named member, since N9 makes the **declaration name** the action's identity. |
 | **3 Arguments** | None; `@CsAction({String? note})` unchanged. The action id is the declaration name (test **a**, and what `CsActionRef` resolves against); the owning controller is the declaration site; `TContext` is the generic. `codespecs_mapping.md` §5.20 marks undoable/`TUndo`, transaction grouping, authorization, copy and the server-bound edge as **N** — the first three are `TomAction`'s own surface, copy is CE-TX, and the server edge is derived from the trigger. |
@@ -2122,7 +2122,7 @@ their owning structures, not from an element kind an author picks.
 #### 3.5.6 `@CsTrigger` — CE-AC trigger
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ScreenElementAction` (`SCELAC`), `ComponentActionEntry` (`CMAC`) and the ISC step entries. The trigger is the **single authoring home of the element→action edge** (`codespecs_mapping.md` §5.10): it names both endpoints, and the element's action edge is derived from it. |
 | **2 Output** | A `TomActionTrigger` (`tom_flutter_ui`) instantiation, form 1. One action may carry several triggers of different kinds. |
 | **3 Arguments** | `kind` (**required**, unchanged) ← `CsTriggerKind {userGesture, inFormEvent, lifecycle, serverEvent, condition}`, read off the `triggerKind` form field of `SCELAC` / `CMAC` (`ActionTriggerKind`, the same five arms by name); it selects which per-kind attribute set applies, so it cannot be inferred and no arm is a default — the free-text `actionTrigger` beside it describes the interaction and is never read for the kind (§2.4 **B8**). **Added by this contract:** `action: CsActionRef` (**required**) — the common head's target endpoint; then one optional slot per kind (§2.3), validated so only the declared kind's are non-null: `element: CsElementRef` + `gesture: CsGesture {tap, press, longPress}` for `userGesture`; `form: CsFormRef` + `formEvent: CsFormEvent {fieldChange, submit, validationPass, validationFail}` + `formField: CsElementRef` for `inFormEvent`; `scope: CsLifecycleScope` + `phase: CsLifecyclePhase {enter, leave, init, dispose}` for `lifecycle`; `channel` + `eventType: String` for `serverEvent`. The `condition` kind carries **no** slot: its predicate over CE-ST state is real Dart, so it is a closure the `TomActionTrigger` constructor takes (test **b**) — as is the optional guard on every kind. |
@@ -2134,7 +2134,7 @@ their owning structures, not from an element kind an author picks.
 #### 3.5.7 `@CsServerCall` — CE-SC server call
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | The ISC step entries `MNSST` / `ALST` / `EXTST` / `SCNST`, and the `ServerCallStepEntry` (`SVCST`) list each of them carries. Consumed (`codespecs_mapping.md` §5.3): the step's `serverOperation` field — the authored citation of `SVOPE.operationName` that names the operation called — plus request assembly, response handling, error handling and call options. **`serverOperation` is also the emission condition:** it is optional, and a step that leaves it empty reaches no server, so `@CsServerCall` is emitted for exactly the steps that carry it. Which steps call the server is therefore read off a member rather than classified from `systemResponse` wording. |
 | **2 Output** | A `TomServerEndpoint<T, R>` call over `TomServerCallSpecs` / `TomServerChannel` (`tom_core_kernel`), **form 1 + form 3b**. Request assembly, response handling and error handling are three methods, and each derives from the steps routed to it.<br>**3b on §2.4's structural selector, because the roles are three ordered step lists.** A `@CsServerCall` is derived from the **one** ISC step whose behaviour states the call — which is what point 7's first back-link says — but the call's *handling* is stated by that step's `SVCST` list, whose **required** `role` field (`ServerCallRole {assembleRequest, handleResponse, handleError}`) says which of the three bodies each step belongs to. Each body reads its own role's steps in document order (B1), emits one statement per step (B2) with the last carrying the result (B3), and reifies a stated `condition` as a guard (B4). The routing is read off a field, so nothing here splits one sentence three ways — which is what B8 forbids.<br>**The three values of `ServerCallRole` are spelled as the three method names of point 4.** The routing word and the emitted identifier are the same token, so renaming one is renaming the other and they cannot drift.<br>**§2.4's fallback applies per body.** A role with no `SVCST` steps has an empty step source and emits 3a over the issuing step's own behaviour text. A call whose issuing step lists no steps at all therefore emits 3a in all three bodies, and no collaborator (§3.0).<br>This is the middle hop of §5.3's chain: `@CsAction ──triggers──▶ @CsServerCall ──operation──▶ @CsEndpoint` (client / client / shared). |
 | **3 Arguments** | `operation` — **first positional, required** ← the `CsOperationRef` const of the shared operation it calls, taken from the issuing step's `serverOperation` field (point 1) and resolved to the `@CsEndpoint` that `SVOPE.operationName` names. It is the one edge the code cannot carry itself: the call site is client, the operation is shared, and nothing in the Dart declaration names the link — so it is required here, and it has an authored source rather than being recovered from the step's prose (§2.4 **B8**). Call options are `TomServerCallSpecs`'s own surface (test **b**); the three handling steps are the methods (test **a**). |
@@ -2146,7 +2146,7 @@ their owning structures, not from an element kind an author picks.
 #### 3.5.8 `@CsRoute` — CE-NV route
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ScreenRouteEntry` (`SCRTEN`) under `SCRTMP` (D09 XDS). `codespecs_mapping.md` §5.11 maps the three registries 1:1, and this is the first: route entries → `TomRouteDefinition`. |
 | **2 Output** | A route declaration built on `TomPageRoute<T>` with `TomNavigationDestination` (`tom_flutter_ui`), registered in the route-id registry `TomRouteDefinition` — a `tom_core_codespecs` **gap class**, because the substrate has no stable route id of its own. Form 1, and the declaration shape is a **top-level `final` variable**:<br>`final TomRouteDefinition orderWorkListRoute = TomRouteDefinition(routeId: 'order-work-list', path: '/orders');`<br>`final` and not `const` because `TomRouteDefinition` is deliberately mutable (non-final fields, non-const constructor — Phase 6 wires builders onto it), so `const` is unavailable; and a top-level variable rather than a holder member because a route is a *declaration in its own right* — it carries its own `@CodeSpec` / `@DocSpec` / `@CsRoute`, which a `static const`-style member of a holder could not do per emission unit. All of a document's routes share one file (point 4). |
 | **3 Arguments** | None; `@CsRoute({String? note})` unchanged. The route id and its parameters ride `TomRouteDefinition`'s constructor (test **b**), and the route id itself is an authored key taken verbatim (N5). |
@@ -2158,7 +2158,7 @@ their owning structures, not from an element kind an author picks.
 #### 3.5.9 `@CsScreenFlow` — CE-NV screen flow
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `FormScreenAssignmentEntry` (`FMSCAS`) and `ScreenTransitionEntry` (`SCTREN`), both under `SCRTMP` — `codespecs_mapping.md` §5.11's second and third 1:1 mappings. Consumed: which form a screen presents and whether it replaces or overlays; which action fires an edge and which outcome selects its target. |
 | **2 Output** | `TomFormScreenAssignment` and `TomScreenFlowEdge` instantiations (`tom_core_codespecs` **gap classes**, §4.1), form 1. Where `@CsRoute` names *a* screen, this records the edges that combine the D05 ISC scenarios into interactions with screens. |
 | **3 Arguments** | None; `@CsScreenFlow({String? note})` unchanged. Both gap classes carry the full surface on their constructors (test **b**): `ScreenPresentationMode {replace, popupOverlay}`, `ScreenFlowOutcome {success, error, validationError}`, and the `outcomeReference` that joins to `SYERCO` (CE-ER) or `VMT` (CE-VA). Adding the same values as marker arguments would create the second, disagreeing source §2.3 exists to prevent. |
@@ -2170,7 +2170,7 @@ their owning structures, not from an element kind an author picks.
 #### 3.5.10 `@CsAuth` — CE-AU, client login flow half
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `LoginFlowStepEntry` (`LGFLS`), read **per client** — `codespecs_mapping.md` §5.25 makes the login flow a per-client decision, so one client's flow is not another's. `MfaConfiguration` (`MC`) where the client must run a second factor. |
 | **2 Output** | The client's login flow over the `TomServerEndpoint<TomAuthenticationMessage, TomAuthenticationResult>` triple (`tom_core_kernel`), **form 3b** — `LGFLS` is an ordered step list, so the flow body is a statement sequence over this client's steps derived by **§2.4's B1–B6**, exactly as §3.4.4's server half derives its own, calling the abstract collaborator §3.0.1 emits for this declaration. The two halves read the same step list and produce different bodies only because they run different clients' steps. A client whose `LGFLS` is empty falls back to **form 3a**.<br>Where `MC` enables a second factor, a **`Tom2FAFlowController` implementation** (`tom_core_flutter`) is emitted beside it, **form 3a** — its five moves (choose, confirm, skip, answer, cancel) over the client's own auth calls. 3a and not 3b: `MC` is a policy, not a step list, so the moves are declared and their behaviour stated, not sequenced. The panel itself is not emitted: `Tom2FAFlowPanel` owns the chooser, attempt counter, error line and skip affordance invariantly, and the skip affordance renders off `twoFactorEnrolmentSkippable` rather than off anything the spec declares. Per-mechanism UI is one `Tom2FAClientMechanism` registration each, emitted only for a mechanism `allowedSecondFactors` names that the framework does not already ship (`TomTotp2FAClientMechanism` is shipped). |
 | **3 Arguments** | None (as §3.2.7 and §3.4.4). The controller carries no marker arguments either: its five moves are its method signatures (test **a**), and which mechanisms it may offer arrives on the wire in `availableTwoFactorMethods` rather than being authored a second time here. |
@@ -2186,7 +2186,7 @@ Cites slice 5 (and 1). Nothing here is referenced by an earlier slice.
 #### 3.6.1 `@CsLayout` — CE-LO layout node
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ScreenSectionEntry` (`SCRSC`), `ScreenResponsiveRuleEntry` (`SCRERU`), `ComponentSlotEntry` (`CMSL`). Consumed (§5.2, `codespecs_mapping.md` §5.22): the container tree, its kinds, the slot hints, and the override deltas. |
 | **2 Output** | Two layers, both id-addressed. The **base** is an `AclContainer` / `AclRow` / `AclFlowContainer` / `AclComponent` tree (`tom_flutter_ui`) rendered through `TomObservingWidget`; when the SOM authors no explicit layout, the default base is **a single `column` of the form's fields in SOM order** — never an empty tree. The **override layer** is a delta list over `codespecs_mapping.md` §5.22's closed five-op grammar: `reparent`, `set-container-prop`, `set-slot-hint`, `insert-container`, `remove-container`. Generated rows are addressable as `<containerId>.r<n>`. |
 | **3 Arguments** | `nodeId` — **first positional, required** ← the section's node id, verbatim. It is the one thing the substrate genuinely lacks: §4.1 records the layout **node model** as a gap, the ACL classes carry no id, and the whole override-delta grammar addresses nodes by id. Container kind is **not** an argument — it is which Acl class is instantiated (test **b**); slot hints are `AclComponent` properties (test **b**). |
@@ -2198,7 +2198,7 @@ Cites slice 5 (and 1). Nothing here is referenced by an earlier slice.
 #### 3.6.2 `@CsClient` — CE-CL client application
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | One `ClientApplicationEntry` **CLIAPP** — an entry of the client-application list under `ClientRequirementsSection` CLRESE (D06 ATS). `clientId` and `clientName` give the identity, `clientKind` the kind, `platformTargets` / `entryRoute` / `includedScreens` the three reference-by-id sets. `purpose` is the reason the client exists: it is CLIAPP's designated description field, so it is the §2.8 P1 summary and not a member. |
 | **2 Output** | A **client descriptor** — a class extending `TomClientApplication` (`tom_core_codespecs`, `client_application.dart`), setting `clientId` / `displayName` / `platforms` / `entryRoute` / `screenIds` in its constructor. `serverBaseUrl` is **not** emitted: the descriptor's own doc records it as wired by CE-CC at runtime, so a generated literal would be a second, staler source. |
 | **3 Arguments** | `clientId` ← CLIAPP `clientId`, **first positional, required**, verbatim (N5). `kind` (**required**) ← CLIAPP `clientKind`, mapped arm-for-arm onto `CsClientKind`: `graphicalApplication → flutterApp`, `commandLine → cli`, `server → server`. The names differ **by design** — the SOM keeps `codespecs_mapping.md` §1.2's neutral vocabulary and names no framework, and the technology choice is exactly the deeper CodeSpecs level the mapping adds. Required because the kind decides which other parts the client can carry (a CLI has no CE-EL) and defaulting it would silently admit impossible combinations. Platforms, entry route and screens are members of the descriptor (test **a**). |
@@ -2210,7 +2210,7 @@ Cites slice 5 (and 1). Nothing here is referenced by an earlier slice.
 #### 3.6.3 `@CsClientConfig` — CE-CC client configuration
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `ClientConfigurationSettingEntry` (`CCSET`), the declaration list under `ClientConfiguration` (`CLICON`) — keyed by **(client app, machine)**, no user in the key, which is the discriminator against CE-DS (`codespecs_mapping.md` §5.16). The client half of that key is `CCSET`'s `client`, a `CLIAPP.clientId`; it groups the settings into one holder per client, and is the reason the owning client is stated on the **setting** rather than listed on the client (a setting belongs to one client, a client to many settings). Empty where the system has a single client. |
 | **2 Output** | A configuration holder built on `TomBaseClientConfiguration` + `TomSetting<T>` + `TomClientConfigurationStore` (`tom_core_flutter`) over `TomConfigResourceProvider` (`tom_core_kernel`), form 2, one marked member per setting. |
 | **3 Arguments** | `key` — **first positional, required**, verbatim (`codespecs_mapping.md` §5.23 exemption 1). `envAlias` ← the environment alias, verbatim. `overridableBy` (**required**, undefaulted) ← `CCSET`'s opt-in, naming which narrower scope may shadow the key — see §3.3.6 for why it has no default. Type and default are the member (test **a**). |
@@ -2222,7 +2222,7 @@ Cites slice 5 (and 1). Nothing here is referenced by an earlier slice.
 #### 3.6.4 `@CsDeviceSetting` — CE-DS device setting
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `DeviceSettingEntry` (`DSSET`), the declaration list under `DeviceSettings` (`DEVSET`) — keyed by **(user, device)** and persisted on the device (`codespecs_mapping.md` §5.16). |
 | **2 Output** | A settings holder over `TomDevicePreferences` (`tom_core_flutter` `tomclient/preferences/device_preferences.dart`), resolved as a bean and reached through its `get` / `getOr` / `set`, form 2, one marked member per setting — §4.1 records CE-DS as reuse with **no new class**. Members are asynchronous, because every operation reaches the store: `TomStoredDevicePreferences` keeps no cache, which is what makes a store swapped at sign-in take effect from the next call with no invalidation step to forget. **Both halves of the scope key are implicit-by-storage.** The device half is the store's presence on the machine; the user half is the store's `location` — the API takes no principal, so the generated holder neither passes nor receives one. Which means the emitted code is correct under both addressings, and **the application, not the CodeSpec, decides which scope it is in** by the location it installs the store at (`codespecs_mapping.md` §5.16, §11). No wire-level device identity exists. |
 | **3 Arguments** | `key` — **first positional, required**, verbatim. Nothing else: type and default are the member. There is **no persistence mode argument** — `codespecs_mapping.md` §11 splits the four scopes by owner key, so the choice is *which marker you use*, never a mode on one of them. There is also **no `overridableBy`**, and `DSSET` authors none: the opt-in is granted by the *wider* scope, and CE-DS is the narrowest, so the lattice bottoms out here and "shadowable by something narrower" is unsayable rather than merely wrong. |
@@ -2234,7 +2234,7 @@ Cites slice 5 (and 1). Nothing here is referenced by an earlier slice.
 #### 3.6.5 `@CsUserSetting` — CE-UP user setting (both loci)
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | `UserSettingEntry` (`USSET`), the declaration list under `UserSettings` (`USRSET`) — keyed by the **user** alone, so the value follows the user onto any device (`codespecs_mapping.md` §5.16). `LanguageCountrySelection` (`LACOSE`, D09 XDS) is **not** an input: it is the language/country picker screen that *edits* a CE-UP preference, and the preference itself is declared in `USSET`. |
 | **2 Output** | Two halves from one declaration, and **neither implements persistence** — the store, its table and its endpoints are the framework's. **Client:** a typed accessor holder over `TomUserPreferencesClient` (`tom_core_flutter`), which reaches the server through `tomUserPreferencesApi`'s four authenticated endpoints carrying `TomUserPreferenceDto` (`tom_core_kernel`). **Server:** the same accessor holder over `TomUserPreferences` (`tom_core_server`), so server code that needs a user's preference reads it through the identical six-method face. Neither half takes a principal: the server binds the user from the request zone (`codespecs_mapping.md` §5.16). Form 2 both sides. |
 | **3 Arguments** | `key` — **first positional, required**, verbatim. `overridableBy` (**required**, undefaulted) ← `USSET`'s opt-in; the only narrower scope it can name is `device`. Single-moded, for the same `codespecs_mapping.md` §11 reason as §3.6.4: a setting that must stay on the machine is `@CsDeviceSetting`, not this marker with a flag. |
@@ -2251,7 +2251,7 @@ of this slice, contracted with its client shape at §3.6.5.
 #### 3.7.1 `@CsJob` — CE-JB background job
 
 | Point | Contract |
-|-------|----------|
+| --- | --- |
 | **1 Input** | One `ScheduledJobEntry` (`SCJOB`) from the per-job declaration list under `BatchJobManagement` (`BAJOMA`). Consumed (`codespecs_mapping.md` §5.29): the head form (`jobName`, `purpose`, `triggerKind`, `primaryDataEntity`, `enabled`, `environments`); the promoted trigger case subsection — `SCJOB-CRON`, `SCJOB-CAL` or `SCJOB-EVNT`; `SCJOB-WORK` (work intent, read/written entities, target reports); the `SCJOST-WORK-LST` step list (`ScheduledJobStepEntry`, `SCJOST`), which is the ordered behaviour surface point 2's body is derived from; `SCJOB-FAIL` (the per-job overrides of the `BJME` defaults). `BAJOMA`'s own policy sections supply the **defaults** an entry may override, never a job. |
 | **2 Output** | A `TomJobDeclaration` (`tom_core_codespecs` **narrow gap class** — the deployment-and-ownership envelope only) on a class that also extends `tom_core_kernel`'s `TomJobBase`, whose work body is **form 3b** over the `SCJOST` step list, dispatched by `TomJobDispatcher` on the `TomCommand` / `TomExecutor` / `TomWorker` isolate-pooling substrate. `TomJobDeclaration` carries `enabled` (opt-out), `environments` (empty = every environment), `serviceUnitId` and its entity targets — `readEntities` / `writtenEntities` as `List<Type>`, with `targetEntities` the deduplicated union — on its constructor (test **b**); everything a job needs to *run* is reused from `tom_core_kernel` `tombase/scheduling/` (`codespecs_mapping.md` §5.29). The work body is wrapped in `TomTransactionManager.runInTransactionScope` (`tom_core_server`), **unconditionally** — a job runs off the request path, so nothing opens a transaction scope for it the way `TomServer` does per request, and under `TomInlineJobDispatcher` two concurrent job bodies would otherwise share the process-wide fallback scope (`codespecs_mapping.md` §5.13). It is a §2.4 **frame**, not a statement, so it wraps the body unchanged — and unchanged in *either* form, since a frame is a property of the entry rather than of the body it encloses. It is not conditioned on a declared unit of work: a step states behaviour rather than persistence calls, so the spec cannot see which runs open a transaction.<br>**Where the body comes from:** the `SCJOST` step list, through the §2.4 behaviour-to-body derivation B1–B8 — one statement per step with `systemAction`, in list order, on the collaborator §3.0.1 emits for this class; a step's `condition` becomes a B4 guard. **The 3a fallback is the common case here, not an edge one:** most jobs are a single action and list no steps, and §2.4's fallback then emits `throw UnsupportedError(<SCJOB-WORK's description>)` and no collaborator at all. The list is optional in the SOM for exactly that reason — a one-action job is not made multi-step by having to number its one step. |
 | **3 Arguments** | `trigger` (**required**) ← `SCJOB.triggerKind` (`ScheduledJobTrigger`) onto `CsJobTrigger {cron, calendar, event, interval}`, `codespecs_mapping.md` §5.29's four trigger kinds; required because a job with no declared trigger is a job that never runs. Per-kind slots (§2.3): `cron` ← `SCJOB-CRON.cronExpression`, `calendar` ← `SCJOB-CAL.calendarRule`, `event` ← `SCJOB-EVNT.eventName` — each a verbatim authored string — and `interval` ← `SCJOB-INTV.period` as a `Duration` const parsed from its ISO 8601 duration, with `intervalAnchor` ← `SCJOB-INTV.anchor` verbatim when set; each slot meaningless for the other kinds; the SOM guarantees only one is present by promoting exactly the `@Case` subsection the discriminator selects. Policy ← `SCJOB-FAIL`, falling back to the `BJME` / `BJMM` defaults where the entry is silent: `maxRetries` (default `0` — a job retries only when the spec says so), `backoff` and `timeout` as `Duration` consts, `failureAlert` ← `SCJOB-FAIL.failureAlertMessage` as a `CsMessageKey`. `targetReports` ← `SCJOB-WORK.targetReports` as `CsReportRef` consts (default `const []` — most jobs produce no report); the CE-DB half of the same SOM form goes to the declaration, not here, since entities are `Type` literals and need no ref const (`codespecs_mapping.md` §5.23). Each lowers onto a reused `tom_core_kernel` class: the trigger onto the matching `TomSchedule` (`TomCronSchedule` / `TomCalendarSchedule` / `TomEventSchedule` / `TomIntervalSchedule`) on `TomJobDefinition.schedule`, the policy onto `TomRetryPolicy` + `TomJobDefinition.timeout`, and `failureAlert` onto the message `TomJobAlert` carries to the deployment's `TomScheduler.onAlert` sink. The trigger is a **wired** schedule, not a name. |
@@ -2310,7 +2310,7 @@ DataEntityEntry <!--[IMO-014]--> Customer
 ### 4.2 The derivation, rule by rule
 
 | Decision | Rule | Result |
-|----------|------|--------|
+| --- | --- | --- |
 | Class name | N1 designated name field `entityName`, N2/N3 | `Customer` — **not** `Cust` or `CustomerEntity`; the SOM name is the domain name |
 | Table argument | §3.3.1, verbatim | `'customer'` — never re-derived from the class name |
 | File path | N7 | `lib/src/data_access/customer.dart` |
@@ -2481,7 +2481,7 @@ ScreenActionEntry <!--[XDS-104]--> Save customer
 #### The derivation, rule by rule
 
 | Decision | Rule | Result |
-|----------|------|--------|
+| --- | --- | --- |
 | Which steps yield methods | §3.0.1 point 1, B2 | steps 2 and 3, and the extension's step. Step 1 states an actor action only, and an actor action is the step's trigger, not work the system performs |
 | Collaborator class name | §3.0.1 point 4 | `CustomerActionControllerCollaborator` — the owning declaration's identifier plus the fixed suffix |
 | Method names | §3.0.1 point 4, N1 | `saveCustomerCheckTheEditedValues`, `saveCustomerStoreTheRecord`, `saveCustomerRefuseTheSave` — the calling body's identifier, then the step's **headline**; `stepNumber` is order, not name |
@@ -2638,7 +2638,7 @@ it is omitted below.
 ### 5.1 Markers that gain arguments (24)
 
 | Marker | Shape decided by §3 |
-|--------|---------------------|
+| --- | --- |
 | `@CsError` | `{CsErrorSeverity severity = CsErrorSeverity.error}` |
 | `@CsText` | `{required String baseCopy, CsTextRole role = CsTextRole.generic, CsTextCategory category = CsTextCategory.uiCopy}` |
 | `@CsValidation` | `({String rules = ''})` — named, not positional: Dart forbids one signature carrying both optional-positional and named parameters, and every marker keeps a named `note` |
@@ -2695,7 +2695,7 @@ classes**, which is the whole of `vocabulary.dart` plus the two structured
 arguments — a marker selects from nothing that is not in this table.
 
 | Type | Values | Mirrors |
-|------|--------|---------|
+| --- | --- | --- |
 | `CsErrorSeverity` | `info, warning, error, fatal` | `codespecs_mapping.md` §7's CE-ER severity |
 | `CsTextRole` | `error, notification, email, report, generic` | `codespecs_mapping.md` §5.21 |
 | `CsTextCategory` | `uiCopy, errorCopy` | `codespecs_mapping.md` §5.21 |
@@ -2831,7 +2831,7 @@ which is worse than no guard, so the enforcement point is the generation-time
 validator's pass over the resolved annotation for **all** forty-seven.
 
 | # | Check | Defined in | Implemented by |
-|---|-------|------------|----------------|
+| --- | --- | --- | --- |
 | 1 | Identifier collisions within a locus project **fail** generation, naming both section ids | §2.1 N4 | `CsIdentifierCollisionCheck` |
 | 2 | Every `Cs*Ref` string resolves to a generated declaration | §2.1 N9 | `CsReferenceResolutionCheck` |
 | 3 | A missing designated name field / headline **fails**, naming the section | §2.1 N1 | `CsMissingNameCheck` |
@@ -3069,7 +3069,3 @@ correctly — which is exactly the class of defect no other check can see. When
 no second run is supplied the check raises nothing and
 `tomspecs :codespecs-validate` **writes that on stdout**: a silent pass would read as
 a verified one.
-
-<!-- A table cell has no Markdown line break: `<br>` is the one way to break a
-line inside one, so it is the only HTML element these tables use. -->
-<!-- markdownlint-configure-file { "MD033": { "allowed_elements": ["br"] } } -->

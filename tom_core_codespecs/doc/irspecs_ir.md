@@ -118,7 +118,7 @@ naming both.
 ### 4.1 Document
 
 | Key | Holds |
-|-----|-------|
+| --- | --- |
 | `format` | `"irspecs-ir"` |
 | `formatVersion` | `1` |
 | `area` | the area code (`"CE-DB"`) or `"package"` |
@@ -128,7 +128,7 @@ naming both.
 ### 4.2 File
 
 | Key | Holds |
-|-----|-------|
+| --- | --- |
 | `locus` | the project the file belongs to |
 | `path` | the package-relative path, `/`-separated (`lib/src/data_access/customer.dart`) |
 | `units` | optional: the generation units the file is written for, by unit id (§8.1); absent, every unit of its locus whose mappings hold the document's area — added for the IR (§6) |
@@ -147,7 +147,7 @@ One record per emitting declaration and per member of one. A member names its
 `owner`; a top-level declaration has none.
 
 | Key | Holds |
-|-----|-------|
+| --- | --- |
 | `name` | the declaration name |
 | `owner` | the owning declaration, for a member |
 | `kind` | `classType`, `enumType`, `mixinType`, `topLevelVariable`, `topLevelFunction`, `field`, `method`, `constructor` |
@@ -179,7 +179,7 @@ of the source) and `line`.
 A value is a mapping with a `kind`:
 
 | `kind` | Further keys | Written for |
-|--------|--------------|-------------|
+| --- | --- | --- |
 | `string` | `value`, `literal` | a string literal; `literal` is the literal as written — adjacent literals joined by one space — because where a long string is split is part of what was written |
 | `bool` | `value` | `true` / `false` |
 | `int` | `value` | an integer literal |
@@ -239,7 +239,7 @@ which is no B-rule's subject, and has no steps.
 `line` and the fields below. Nothing else is a step.
 
 | `step` | Fields | Dart it stands for | From |
-|--------|--------|--------------------|------|
+| --- | --- | --- | --- |
 | `call` | `method`, `arguments` | `await collaborator.<method>(<arguments>);` | B1 (its place in the list is document order), B2 (one contributing step, one call), B3 (every step but the last result-carrying one, and every step of a body returning `void`) |
 | `return` | `method` and `arguments`, or neither | `return collaborator.<method>(<arguments>);` — or `return;` | B3 (the last step of a body returning a value carries its result), B6 (`endFlow` ends a branch block: `return;` in a `void` body, the last step's call returned otherwise) |
 | `guarded` | `guard`, `arguments`, `steps` | `if (await collaborator.<guard>(<arguments>)) { <steps> }` | B4 (a stated condition is a guard method `…Applies` returning `bool` / `Future<bool>`, never a parsed expression), B5 (the block stands before the step it branches from, so its place in the list is its place in the body), B6 (the block holds its flow's own steps and ends with a `return` for `endFlow`, or simply ends for `resumeAtStep`) |
@@ -256,7 +256,7 @@ instead — `rule`, `message` and the `line` of the first statement that is not 
 step:
 
 | `rule` | The statement |
-|--------|---------------|
+| --- | --- |
 | `B2` | calls something other than the collaborator |
 | `B3` | binds a local, or returns a value that no collaborator call produced |
 | `B4` | branches on a condition that is no collaborator call |
@@ -268,7 +268,7 @@ step:
 checks every step body of a document set:
 
 | Rule | Holds | From |
-|------|-------|------|
+| --- | --- | --- |
 | S1 | the body reads into steps — it has `steps`, not `stepsRefused` | B1–B8 |
 | S2 | the declaration's `collaborator` field names a `@CsCollaborator` class of the same project, and every method a step calls is one of its methods | B2, `codespecs_derivation_contract.md` §3.0.1 |
 | S3 | a `guarded` step calls a guard method — named `…Applies`, returning `bool` or `Future<bool>` — and no other step calls one | B4 |
@@ -282,7 +282,7 @@ The IR's content is the CsModel reading of the trio
 CsModel class a trio's reading holds is carried, with one exception:
 
 | Left out | Why |
-|----------|-----|
+| --- | --- |
 | `CsFile.source`, the file's text | The text is what a mapper writes *from* the IR. Carrying it would make the byte-equal proof of the Dart + Tom mapper compare the text with itself. |
 
 The codec names both sets (`irCarriedCsModelFields`, `irOmittedCsModelFields`
@@ -298,7 +298,7 @@ What re-emitting a file needs and the reading had dropped is added to the
 reader, and so to CsModel and to the IR:
 
 | Added | Why |
-|-------|-----|
+| --- | --- |
 | `exports` of a file | A project's barrel library is nothing but its exports. |
 | `arguments` of a call | B3 passes a collaborator method the calling body's parameters; the steps carry them and S5 checks them. |
 | `hasElse` of a statement | `nested` holds both branches of an `if`, so an `else` was invisible; no step has one. |
@@ -511,7 +511,7 @@ and `jsonschema`.
 ### 10.1 Which area feeds which standard
 
 | Standard | File | Areas | What becomes what |
-|----------|------|-------|-------------------|
+| --- | --- | --- | --- |
 | **OpenAPI 3.1** | `openapi.json` | CE-API, CE-SU, CE-ER; the types of CE-EN, CE-DB | Every `@CsEndpoint` operation is a `POST /<operation>` (`codespecs_mapping.md` §7): `operationId` the operation, the request body the handler's parameter type (CE-SU; without a handler, the `<Operation>Request` type), the `200` response the `Result` envelope with `value` the handler's result type, `5XX` the only other response. The description is the handler's doc comment, else the catalogue entry's. The types are `components.schemas`, built as for JSON Schema. |
 | **JSON Schema 2020-12** | `schema.json` | CE-EN, CE-ER, CE-API, CE-DB (with CE-VA's `@CsValidation` rules) | `$defs`, one per type: a domain enum (CE-EN) an `enum` of its constants; the error-code catalogue (`@CsError` class) a string `enum` of its codes; every other class with fields — the envelope, the wire types, the entities — an `object` of its instance fields, a field `required` when its type is not nullable or its rules say `required`. Types: `String` string, `int` integer, `double`/`num` number, `bool` boolean, `DateTime` date-time, `Uri` uri, `Duration` duration, `List`/`Iterable` array, `Set` array of unique items, `Map<String, X>` object, a nullable type also `null`, a type of the IR a `$ref`, a class's type parameter any value, a `Cs…Ref`/`…Key`/`…Code` string. Rules (`codespecs_mapping.md` §5.19): `email` format, `minLength`, `maxLength`, `pattern`, `min` minimum, `max` maximum, `minItems`, `maxItems`. Doc comments are `description`s. |
 | **ICU MessageFormat** | `messages.json` | CE-TX | One JSON object, each `@CsText` message key (its `CsMessageKey`) to its base copy as an ICU message: a `{name}` placeholder stays an argument, every other brace and every apostrophe is quoted (`icuMessageFor`), so the copy reads as written. |
@@ -529,7 +529,7 @@ An emitter never drops a fact silently: each one below is a line of
 `IrEmission.notExpressed`, printed by `tomspecs :ir-emit` under *Not expressed*.
 
 | Standard | Not expressed | Why |
-|----------|---------------|-----|
+| --- | --- | --- |
 | OpenAPI, JSON Schema | an error code's severity (`@CsError(severity:)`) | an `enum` value carries no attributes |
 | OpenAPI, JSON Schema | an entity's table, its columns' SQL types, lengths and sensitivity (`@CsTable`, `@CsColumn`) | storage, not wire shape |
 | OpenAPI, JSON Schema | a validator outside the closed set — a registered custom name — and a rule whose argument is no number | no JSON Schema keyword |
@@ -646,7 +646,7 @@ server frameworks and persistence layers are separate mappers to come.
 ### 11.1 What each declaration becomes
 
 | IR declaration | TypeScript | In the Meridian trio |
-|----------------|------------|--------|
+| --- | --- | --- |
 | a domain enum (CE-EN) | `export const X = { a: 'a', … } as const` and `export type X` the union of its values | shared |
 | a class of `static const` catalogue entries — operations (CE-API), roles and data classifications (CE-AZ; a classification's value is its `CsSensitivityLevel` constant, written by its name), error codes (CE-ER), message keys (CE-TX) | the same: a const object of the entries' strings and their union type | shared |
 | a plain data class (not abstract, instance fields only) — a wire type (CE-API), the envelope (CE-ER) | `export interface X<T> { field: type; }` | shared |
@@ -688,7 +688,7 @@ client (plain `fetch` runs on React Native) and the `tom.ts` of the
 constructions — and it depends on the same `ts-shared` package. What differs:
 
 | | Web client (`ts-react-client`) | Mobile client (`ts-react-native-client`) |
-|---|---|---|
+| --- | --- | --- |
 | package | `react` | `expo`, `react` (the version Expo pins), `react-native`, `@react-navigation/native`, `@react-navigation/native-stack`, `react-native-screens`, `react-native-safe-area-context` |
 | entry | the barrel `src/index.ts` (`exports`) | the barrel, and `"main": "src/main.ts"`, which registers the app with Expo's `registerRootComponent`; `app.json` names the Expo app |
 | routes (CE-NV) | `TomRouteDefinition` constants | the same, and `src/navigation/app_navigator.ts`: `RootStackParamList` with an entry per route (its `routeId`, its parameters as `string`s), a screen component per route (`<Route>Screen`, throwing `not implemented: screen <routeId>` until Phase 6 writes it) and `AppNavigator`, a React Navigation native stack of the screens in route order |
@@ -833,7 +833,7 @@ migrations run too.
 ### 12.1 What each declaration becomes
 
 | IR declaration | Go | Package |
-|----------------|----|---------|
+| --- | --- | --- |
 | a domain enum (CE-EN) | `type X string` and a const per value, `XValue X = "value"` | shared |
 | a class of `static const` catalogue entries — operations (CE-API), roles and data classifications (CE-AZ; a classification's value is its `CsSensitivityLevel` constant, written by its name), error codes (CE-ER), message keys (CE-TX) | the same: a named string type and a const per entry | shared |
 | a plain data class (not abstract, instance fields only) — a wire type (CE-API), the envelope (CE-ER) | ``type X[T any] struct { Field Type `json:"field"` }`` | shared |
@@ -968,7 +968,7 @@ property name, so `tenancy.isolation` is read as written.
 ### 13.1 What each declaration becomes
 
 | IR declaration | Java | Package |
-|----------------|------|---------|
+| --- | --- | --- |
 | a domain enum (CE-EN) | `public enum X { value, … }`, the values as the Dart names them, so they serialise as the JSON Schema's | shared |
 | a class of `static const` catalogue entries — operations (CE-API), roles and data classifications (CE-AZ; a classification's value is its `CsSensitivityLevel` constant, written by its name), error codes (CE-ER), message keys (CE-TX) | `public final class X { public static final String entry = "…"; }` | shared |
 | a plain data class (not abstract, instance fields only) — a wire type (CE-API), the envelope (CE-ER) | `public record X<T>(…)`, a component per field with its back-links and its `@CsValidation` rules as Bean Validation constraints: `required` → `@NotNull`, `email` → `@Email`, `pattern` → `@Pattern`, `minLength`/`maxLength`/`minItems`/`maxItems` → `@Size`, `min`/`max` → `@Min`/`@Max` (`@DecimalMin`/`@DecimalMax` for a decimal); the field's doc as the record's `@param` | shared |
@@ -1105,7 +1105,7 @@ both a setting and a section of another is refused.
 ### 14.1 What each declaration becomes
 
 | IR declaration | C# | Project |
-|----------------|----|---------|
+| --- | --- | --- |
 | a domain enum (CE-EN) | `public enum X { value, … }`, the values as the Dart names them, serialised as strings (`JsonStringEnumConverter<X>`), so they read as the JSON Schema's | Shared |
 | a class of `static const` catalogue entries — operations (CE-API), roles and data classifications (CE-AZ; a classification's value is its `CsSensitivityLevel` constant, written by its name), error codes (CE-ER), message keys (CE-TX) | `public static class X { public const string entry = "…"; }` | Shared |
 | a plain data class (not abstract, instance fields only) — a wire type (CE-API), the envelope (CE-ER) | `public sealed record X<T>(…)`, a parameter per field in Pascal case (System.Text.Json writes it in camel case, as the schema names it), `[property: JsonRequired]` on every non-nullable member — the schema's `required` — and the field's back-links as `[property: …]` | Shared |

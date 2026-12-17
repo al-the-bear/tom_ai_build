@@ -104,7 +104,7 @@ than a missing one.
 ### The eight modules
 
 | Module | Part | Holder(s) | Fills the gap in |
-|--------|------|-----------|------------------|
+| --- | --- | --- | --- |
 | `client_application.dart` | CE-CL | `TomClientApplication` | Which clients exist, and what each entry point is |
 | `layout_node.dart` | CE-LO | `TomLayoutModel`, `TomLayoutContainerNode`, `TomLayoutSlotNode`, `TomLayoutOverrideDelta` | The base/override two-layer layout a rendering leaf has no equivalent of |
 | `message_key.dart` | CE-TX | `TomMessageKeyRegistry`, `TomMessageKey` | A *closed* key catalogue behind the untyped runtime text store |
@@ -490,7 +490,7 @@ a dimension or a measure, so an unresolvable one is detectable at construction
 rather than at render.
 
 | Situation | Result |
-|-----------|--------|
+| --- | --- |
 | `TomReportDimension(key: '')` | `ArgumentError` — an empty key names nothing |
 | `TomReportColumn(name: '')` | `ArgumentError` |
 | `TomReportResultSection(columns: [])` | `ArgumentError` — a section with no columns renders nothing |

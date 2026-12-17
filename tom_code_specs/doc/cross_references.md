@@ -83,7 +83,7 @@ a compile error — a common base would accept every kind, which is precisely wh
 the typed family exists to prevent.
 
 | Locus | Ref types | Cited from |
-|-------|-----------|------------|
+| --- | --- | --- |
 | Shared | `CsOperationRef`, `CsMessageKey`, `CsErrorCode`, `CsRoleRef`, `CsResourceKeyRef` | Either side |
 | Client | `CsCallRef`, `CsActionRef`, `CsRouteRef`, `CsElementRef`, `CsFormRef` | Client only |
 | Server | `CsServiceUnitRef`, `CsReportRef`, `CsJobRef` | Server only |
@@ -251,7 +251,7 @@ live there. The shared join key is the SOM `@SectionId`.
 ## Error Handling
 
 | Mistake | Caught by | When |
-|---------|-----------|------|
+| --- | --- | --- |
 | A ref to a renamed or deleted declaration | The **Dart compiler** | Compile time |
 | A route ref passed where an operation ref is expected | The **Dart compiler** | Compile time |
 | A ref string that resolves to no declaration | `tomspecs :codespecs-validate` | Generation time |

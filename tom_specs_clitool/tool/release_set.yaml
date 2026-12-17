@@ -144,14 +144,14 @@ unpublished_drift:
     with the runtime's next release.
 
   tom_code_specs: >-
-    Since 0.20.0: documentation only — the README and doc/ pass markdownlint
-    but its table-style rule (fences, a heading level). Published with the
-    package's next release.
+    Since 0.20.0: documentation only — the README and doc/ formatted with
+    buildkit :mdformat and markdownlint-clean (fences, tables, a heading
+    level). Published with the package's next release.
   tom_core_codespecs: >-
-    Since 0.14.4: documentation only — the CodeSpecs documents in doc/ pass
-    markdownlint but its table-style rule (fences, a stray table header, two
-    lines that rendered as list items). Published with the package's next
-    release.
+    Since 0.14.4: documentation only — the CodeSpecs documents in doc/
+    formatted with buildkit :mdformat and markdownlint-clean (fences, tables,
+    a stray table header, two lines that rendered as list items). Published
+    with the package's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}

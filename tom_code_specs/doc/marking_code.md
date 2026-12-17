@@ -38,7 +38,7 @@ renamed cross-part reference into a compile error.
 The surface divides into five kinds of declaration:
 
 | Kind | Count | Example |
-|------|-------|---------|
+| --- | --- | --- |
 | Part markers | 43 | `@CsTable`, `@CsEndpoint`, `@CsForm` |
 | Markers that are not parts | 2 | `@CsCollaborator`, `@CsCompletion` |
 | Facet value classes | 2 | `CsFileReference`, `CsGradedAccess` |
@@ -96,7 +96,7 @@ IMO-014: Order entity fields
 never on a member. Its three fields are the forward half of traceability:
 
 | Field | Type | Holds |
-|-------|------|-------|
+| --- | --- | --- |
 | `id` | `String` | A stable identifier for this CodeSpec element |
 | `source` | `List<String>` | The SOM `@SectionId`s this code realises |
 | `requirements` | `List<String>` | The requirement ids this code satisfies |
@@ -140,7 +140,7 @@ Thirty-nine markers, grouped into four files by locus and concern. A part's
 share one code:
 
 | File | Markers | Concern |
-|------|---------|---------|
+| --- | --- | --- |
 | `element_annotations.dart` | `@CsElement`, `@CsWidget`, `@CsForm`, `@CsLayout`, `@CsText`, `@CsValidation`, `@CsFieldRule`, `@CsFormRule`, `@CsAction`, `@CsTrigger`, `@CsServerCall`, `@CsViewModel`, `@CsRoute`, `@CsScreenFlow` | Client / UI |
 | `service_annotations.dart` | `@CsEndpoint`, `@CsOperationBinding`, `@CsServiceUnit`, `@CsFeatureHook`, `@CsTable`, `@CsTableKey`, `@CsTableIndex`, `@CsColumn`, `@CsRepository`, `@CsAuthorize`, `@CsServerConfig`, `@CsMigration`, `@CsJob`, `@CsAudited`, `@CsNotification`, `@CsNotificationChannel`, `@CsReport`, `@CsReportColumn`, `@CsReportChart`, `@CsReportParameter` | Server |
 | `contract_annotations.dart` | `@CsError`, `@CsEnum` | Shared contract |
@@ -238,7 +238,7 @@ attributes are already carried by the annotated Dart declaration or by its
 `tom_core` substrate, so an argument would give them a second home.
 
 | Marker takes | Because | Examples |
-|--------------|---------|----------|
+| --- | --- | --- |
 | Only `note` | The declaration or its substrate already carries every attribute | `@CsForm`, `@CsRepository`, `@CsAction`, `@CsReport` |
 | Arguments | The attribute has nowhere else to live | `@CsTable('orders')`, `@CsElement(kind:)`, `@CsAuthorize(requirement:)` |
 
@@ -276,7 +276,7 @@ their own. Neither is a marker — like `DocRef`, they are annotation *parameter
 vocabulary:
 
 | Class | Passed to | Carries |
-|-------|-----------|---------|
+| --- | --- | --- |
 | `CsFileReference` | `@CsColumn(fileReference:)` | The key prefix, store, cascade-delete behaviour and accepted media types of a file-valued column |
 | `CsGradedAccess` | `@CsAuthorize(graded:)` | Three nested `@CsAuthorize` requirements — one each for full, read and disabled access |
 
@@ -336,7 +336,7 @@ dependency arrow: shared code may not reference client or server code, so a
 declaration cited from both sides is shared.
 
 | Marker group | Project |
-|--------------|---------|
+| --- | --- |
 | `contract_annotations.dart` (`@CsError`, `@CsEnum`) | Shared |
 | `element_annotations.dart` | Client |
 | `service_annotations.dart` | Server |
@@ -354,7 +354,7 @@ No annotation here throws or validates. Every diagnostic is raised by one of
 three readers, and knowing which one saves debugging time:
 
 | Mistake | Caught by | When |
-|---------|-----------|------|
+| --- | --- | --- |
 | A cross-part reference to a declaration that no longer exists | The **Dart compiler** | At compile time — the ref is a const, not a string |
 | A `@CsTrigger` carrying a slot its `kind` does not permit | `tomspecs :codespecs-validate` | At generation time |
 | A generated top-level declaration with no `Cs*` marker | The same validator | At generation time |

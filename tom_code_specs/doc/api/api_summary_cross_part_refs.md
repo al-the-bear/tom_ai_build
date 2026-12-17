@@ -39,7 +39,7 @@ name a text key and an error code rather than a declaration, so `Cs*Ref` is the
 family's shorthand, not a naming rule.
 
 | Locus | Ref types | Citable from |
-|-------|-----------|--------------|
+| --- | --- | --- |
 | Shared | `CsOperationRef`, `CsMessageKey`, `CsErrorCode`, `CsRoleRef`, `CsResourceKeyRef` | either side |
 | Client | `CsCallRef`, `CsActionRef`, `CsRouteRef`, `CsElementRef`, `CsFormRef` | client code only |
 | Server | `CsServiceUnitRef`, `CsReportRef`, `CsJobRef` | server code only |
@@ -84,7 +84,7 @@ const CsOperationRef(this.id);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The operation name, verbatim from the specification. |
 
 ### CsCallRef
@@ -102,7 +102,7 @@ const CsCallRef(this.id);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The camelCase declaration name of the `@CsServerCall` (N9). |
 
 ### CsActionRef
@@ -120,7 +120,7 @@ const CsActionRef(this.id);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The camelCase declaration name of the `@CsAction` (N9). |
 
 ### CsRouteRef
@@ -138,7 +138,7 @@ const CsRouteRef(this.id);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The route id, verbatim from the specification. |
 
 ### CsMessageKey
@@ -156,7 +156,7 @@ const CsMessageKey(this.id);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The message key, verbatim from the specification (e.g. |
 
 ### CsErrorCode
@@ -174,7 +174,7 @@ const CsErrorCode(this.id);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The error code, verbatim from the specification. |
 
 ### CsRoleRef
@@ -192,7 +192,7 @@ const CsRoleRef(this.id);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The camelCase declaration name of the role in the CE-AZ role catalogue. |
 
 ### CsResourceKeyRef
@@ -210,7 +210,7 @@ const CsResourceKeyRef(this.id);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The resource key, verbatim from the specification. |
 
 ### CsServiceUnitRef
@@ -228,7 +228,7 @@ const CsServiceUnitRef(this.id);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The camelCase declaration name of the `@CsServiceUnit` (N9). |
 
 ### CsReportRef
@@ -246,7 +246,7 @@ const CsReportRef(this.id);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The camelCase declaration name of the `@CsReport` (N9). |
 
 ### CsJobRef
@@ -264,7 +264,7 @@ const CsJobRef(this.id);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The camelCase declaration name of the `@CsJob` (N9). |
 
 ### CsElementRef
@@ -282,7 +282,7 @@ const CsElementRef(this.id, {this.form});
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The camelCase declaration name of the element (N9). |
 | `form` | `String?` | The camelCase declaration name of the owning `@CsForm`, when the element is a form member. |
 | `path` | `String get` | The N9 const-string form: `<form>.<element>` for a form member, the bare [id] for a standalone element. |
@@ -302,7 +302,7 @@ const CsFormRef(this.id);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The camelCase declaration name of the `@CsForm` (N9). |
 
 ## Global Functions and Constants

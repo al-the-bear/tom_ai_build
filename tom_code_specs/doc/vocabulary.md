@@ -74,7 +74,7 @@ ordinary UI copy — needs neither argument.
 ### The twenty-two catalogues
 
 | Catalogue | Values | Selected by | Answers |
-|-----------|--------|-------------|---------|
+| --- | --- | --- | --- |
 | `CsElementKind` | 11 | `@CsElement(kind:)` | What kind of screen element this is |
 | `CsTextRole` | 5 | `@CsText(role:)` | What the copy is *for* |
 | `CsTextCategory` | 2 | `@CsText(category:)` | Which catalogue half the key belongs to |
@@ -146,7 +146,7 @@ per-kind slots. Dart annotations have no sum types, so each kind's payload is a
 separate optional argument:
 
 | Marker | Head | Slots, by head value |
-|--------|------|----------------------|
+| --- | --- | --- |
 | `@CsTrigger` | `kind` | `userGesture` → `gesture`, `element`; `inFormEvent` → `form`, `formEvent`, `formField`; `lifecycle` → `scope`, `phase`; `serverEvent` → `channel`, `eventType`; `condition` → *(none)* |
 | `@CsAuthorize` | `requirement` | `role` → `roles`; `group` → `groups`; `entitlement` → `entitlements`; `resourceKey` → `resourceKey`; `custom` → `handler`, `resourceId`; `graded` → `graded`; `none` · `public` · `authenticated` · `guest` → *(none)* |
 | `@CsJob` | `trigger` | `cron` → `cron`; `calendar` → `calendar`; `event` → `event` |
@@ -201,7 +201,7 @@ rule exists to prevent.
 means knowing which scope the marker itself is in:
 
 | Marker | Owner scope | `overridableBy` says |
-|--------|-------------|----------------------|
+| --- | --- | --- |
 | `@CsServerConfig` | Server / system | Which narrower scope may shadow this server setting |
 | `@CsClientConfig` | (client app, machine) | Which narrower scope may shadow this per-install setting |
 | `@CsUserSetting` | (user) | Which narrower scope may shadow this account-wide preference |
@@ -245,7 +245,7 @@ No enum here throws — a Dart enum cannot. Every diagnostic involving a catalog
 comes from one of two places:
 
 | Mistake | Caught by | When |
-|---------|-----------|------|
+| --- | --- | --- |
 | A value that is not a member of the catalogue | The **Dart compiler** | Compile time |
 | A per-kind slot filled that the head value does not permit | `tomspecs :codespecs-validate` | Generation time |
 | A required head argument omitted (`@CsAuthorize.requirement`) | The **Dart compiler** | Compile time |

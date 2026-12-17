@@ -12,7 +12,7 @@ here cite it rather than restating it
 ## Guides
 
 | Document | Covers |
-|----------|--------|
+| --- | --- |
 | [marking_code.md](marking_code.md) | Applying the markers: `@CodeSpec` identity and forward trace, the 43 part markers, `@CsCollaborator`, `@CsCompletion`, the note-only / argument-carrying split, the two facet value classes, and placing a marker in the generated trio |
 | [cross_references.md](cross_references.md) | The 13 typed `Cs*Ref` consts, declaring an identity once, the qualifiable `CsElementRef`, what is deliberately not a ref, and the `@DocSpec` / `DocRef` back-links |
 | [vocabulary.md](vocabulary.md) | The 22 closed catalogues and the protocol-feature hook catalogue, why they are enums declared locally, the per-kind slot rule a `const` cannot enforce, and the three settings-scope catalogues |
@@ -20,7 +20,7 @@ here cite it rather than restating it
 ## API reference
 
 | Document | Covers |
-|----------|--------|
+| --- | --- |
 | [api/api_summary_index.md](api/api_summary_index.md) | The index of the per-module API summaries |
 | [api/api_summary_annotations.md](api/api_summary_annotations.md) | Every marker, its constructor and its properties |
 | [api/api_summary_cross_part_refs.md](api/api_summary_cross_part_refs.md) | Every reference type, its locus and its members |
@@ -42,7 +42,7 @@ here cite it rather than restating it
 ## Beyond this package
 
 | Where | What it decides |
-|-------|-----------------|
+| --- | --- |
 | [`codespecs_mapping.md`](../../tom_core_codespecs/doc/codespecs_mapping.md) | Which specification section feeds which part — the catalogue, the attribute surfaces, the generation slices, the trio |
 | [`codespecs_derivation_contract.md`](../../tom_core_codespecs/doc/codespecs_derivation_contract.md) | What code comes out per marker — emitted Dart, superclass, naming rules, stub bodies, validator checks |
 | [`codespecs_prompt.md`](../../tom_specs_model/doc/codespecs_prompt.md) | When a Phase-4 run may begin at all — the mechanical gate and the per-area judgment |

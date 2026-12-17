@@ -88,7 +88,7 @@ import.
 ### What lives here
 
 | Symbol | Role | Reference |
-|--------|------|-----------|
+| --- | --- | --- |
 | `@CodeSpec(id, {source, requirements})` | Identity + forward doc → code trace (CE-TR) on a CodeSpec class | `codespecs_mapping.md` §9 |
 | `@DocSpec([DocRef(sectionId, description), …])` | Code → doc back-trace on a CodeSpec class/member | `codespecs_mapping.md` §9.3 |
 | `DocRef(sectionId, description)` | One back-trace entry | `codespecs_mapping.md` §9.3 |
@@ -106,7 +106,7 @@ key**, so several markers may share one code (CE-EL, CE-AC, CE-NV, CE-API,
 CE-SU, CE-DB, CE-NT and CE-RP each have more than one).
 
 | File | Markers | Parts |
-|------|---------|-------|
+| --- | --- | --- |
 | `element_annotations.dart` | `@CsElement`, `@CsWidget`, `@CsForm`, `@CsLayout`, `@CsText`, `@CsValidation`, `@CsFieldRule`, `@CsFormRule`, `@CsAction`, `@CsTrigger`, `@CsServerCall`, `@CsViewModel`, `@CsRoute`, `@CsScreenFlow` | Client / UI — CE-EL, CE-FM, CE-LO, CE-TX, CE-VA, CE-AC, CE-SC, CE-ST, CE-NV |
 | `service_annotations.dart` | `@CsEndpoint`, `@CsOperationBinding`, `@CsServiceUnit`, `@CsFeatureHook`, `@CsTable`, `@CsTableKey`, `@CsTableIndex`, `@CsColumn` *(with the `CsFileReference` facet)*, `@CsRepository`, `@CsAuthorize` *(with the `CsGradedAccess` facet)*, `@CsServerConfig`, `@CsMigration`, `@CsJob`, `@CsAudited`, `@CsNotification`, `@CsNotificationChannel`, `@CsReport`, `@CsReportColumn`, `@CsReportChart`, `@CsReportParameter` | Server — CE-API (endpoint + protocol binding), CE-SU (service unit + protocol-feature hook), CE-DB, CE-AZ, CE-CF, CE-MG, CE-JB, CE-LG; CE-NT (declarations shared, delivery server); CE-RP (definition server, result envelope + parameters shared) |
 | `contract_annotations.dart` | `@CsError`, `@CsEnum` | Shared — CE-ER, plus the `domainEnum` **member** kind |
@@ -150,7 +150,7 @@ citing site holds that const, so a rename is a compile error rather than a
 dangling id.
 
 | Locus | Ref types |
-|-------|-----------|
+| --- | --- |
 | Shared | `CsOperationRef`, `CsMessageKey`, `CsErrorCode`, `CsRoleRef`, `CsResourceKeyRef` |
 | Client | `CsCallRef`, `CsActionRef`, `CsRouteRef`, `CsElementRef`, `CsFormRef` |
 | Server | `CsServiceUnitRef`, `CsReportRef`, `CsJobRef` |
@@ -191,7 +191,7 @@ the same reason the refs are consts: a catalogue grows by a reviewed taxonomy
 edit, not by a specification inventing a value in passing.
 
 | Enum | Selected by |
-|------|-------------|
+| --- | --- |
 | `CsElementKind` | `@CsElement(kind:)` |
 | `CsTextRole`, `CsTextCategory` | `@CsText(role:, category:)` |
 | `CsTriggerKind`, `CsGesture`, `CsFormEvent`, `CsLifecycleScope`, `CsLifecyclePhase` | `@CsTrigger`'s kind and its per-kind slots |
@@ -217,7 +217,7 @@ app enables (SCIM 2.0, an OIDC authorization server, a SAML 2.0 identity provide
 one of its hook contracts *is* the `@CsFeatureHook` CodeSpec.
 
 | Symbol | Role |
-|--------|------|
+| --- | --- |
 | `CsFeatureHookSpec` | One hook: its feature, its catalogue name, the `tom_core` contract it implements, whether it is required, whether `tom_core` ships it today |
 | `csFeatureHooks` | Every hook of every feature — the name `@CsFeatureHook(feature, hook)` carries verbatim. The SCIM contracts exist in `tom_core_server`; every other feature's are requested and provisional |
 | `csFeatureReservedPaths` | The path prefixes the framework serves per feature, which no `@CsOperationBinding` may declare |
@@ -401,7 +401,7 @@ annotation, so it lives in [`tom_specs_model`](../tom_specs_model) /
 **TomSpecs subject matter** — the authorities this package implements:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of the whole TomSpecs document set, and the `§` citation convention |
 | [codespecs_mapping.md](../tom_core_codespecs/doc/codespecs_mapping.md) | Which SOM section feeds which part — the catalogue, the attribute surfaces, the generation slices, the DocSpecs↔CodeSpecs link |
 | [codespecs_derivation_contract.md](../tom_core_codespecs/doc/codespecs_derivation_contract.md) | What code comes out per marker — inputs, emitted Dart, superclass, naming rules, stub bodies, constructor shapes, validator checks |
@@ -417,7 +417,7 @@ packages, as opposed to this package's own `example/`:
 **This package** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/marking_code.md](doc/marking_code.md) | Applying `@CodeSpec`, the part markers, `@CsCollaborator` and `@CsCompletion` |
 | [doc/cross_references.md](doc/cross_references.md) | The typed `Cs*Ref` family and the `@DocSpec` back-links |
@@ -427,7 +427,7 @@ packages, as opposed to this package's own `example/`:
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_specs_core](../tom_specs_core) | The SOM annotation vocabulary, and the home of `@CodeSpecKind` / `CodeSpecPart` |
 | [tom_core_codespecs](../tom_core_codespecs) | The concrete `tom_core`-family gap classes a CodeSpec is built on |
 | [tom_specs_model](../tom_specs_model) | The SOM source model whose sections route into these parts |
