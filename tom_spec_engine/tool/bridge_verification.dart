@@ -111,7 +111,7 @@ List<String> clearBridgeOutputs(String projectRoot) {
     // Why: `listSync` answers the platform's separator, so on Windows the part
     // below lib/ comes back with `\`.
     final relative = f.path.substring(lib.path.length + 1);
-    deleted.add('lib/${relative.replaceAll(r'\\', '/')}');
+    deleted.add('lib/${relative.replaceAll('\\', '/')}');
   }
   deleted.sort();
   return deleted;

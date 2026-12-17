@@ -1537,7 +1537,7 @@ String _relative(String file, String dir) {
   final normalized = Uri.file(abs).normalizePath().toFilePath();
   final b = Uri.file('$base/').normalizePath().toFilePath();
   return normalized.startsWith(b)
-      ? normalized.substring(b.length).replaceAll(r'\\', '/')
+      ? normalized.substring(b.length).replaceAll('\\', '/')
       : abs;
 }
 
