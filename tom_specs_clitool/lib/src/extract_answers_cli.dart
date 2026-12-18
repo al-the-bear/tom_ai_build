@@ -39,10 +39,19 @@ ArgParser extractAnswersParser() => ArgParser()
     help: 'Also list the questions still open.',
     negatable: false,
   )
+  ..addFlag(
+    'threads',
+    help:
+        'List the inline comment threads, each as one entry: its passage, '
+        'then each comment with its author and time (on by default).',
+    defaultsTo: true,
+  )
   ..addFlag('marks', help: 'Also list the inline marks.', negatable: false)
   ..addFlag(
     'counts',
-    help: 'Print the counts (answered, open, comments, marks) to stdout.',
+    help:
+        'Print the counts (answered, open, comments, threads, marks) to '
+        'stdout.',
     negatable: false,
   )
   ..addFlag('help', abbr: 'h', help: 'Show this help.', negatable: false);
@@ -71,7 +80,8 @@ Future<int> runExtractAnswers(
     stdoutSink
       ..writeln(
         'Usage: tomspecs :spec-answers <doc.tomspecs.md|doc.tomspecs.yaml>... '
-        '[-o answers.md] [--path <subtree>] [--open] [--marks] [--counts]',
+        '[-o answers.md] [--path <subtree>] [--open] [--[no-]threads] '
+        '[--marks] [--counts]',
       )
       ..writeln(parser.usage);
     return 0;
@@ -165,6 +175,7 @@ Future<int> runExtractAnswers(
     options: SpecAnswerRenderOptions(
       includeOpen: results.flag('open'),
       includeMarks: results.flag('marks'),
+      includeCommentThreads: results.flag('threads'),
       title: results.option('title')!,
     ),
   );
@@ -183,7 +194,8 @@ Future<int> runExtractAnswers(
     }
     stdoutSink.writeln(
       'answered ${total.answered}, open ${total.open}, '
-      'comments ${total.comments}, marks ${total.marks}',
+      'comments ${total.comments}, threads ${total.threads}, '
+      'marks ${total.marks}',
     );
   }
   return failed ? 1 : 0;

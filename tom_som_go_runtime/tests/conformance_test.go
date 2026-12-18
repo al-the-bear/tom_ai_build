@@ -3776,11 +3776,12 @@ type answerCase struct {
 		Label string           `json:"label"`
 		State som.DocumentJson `json:"state"`
 	} `json:"documents"`
-	Path         *string         `json:"path"`
-	IncludeOpen  bool            `json:"includeOpen"`
-	IncludeMarks bool            `json:"includeMarks"`
-	Title        *string         `json:"title"`
-	Expect       json.RawMessage `json:"expect"`
+	Path                  *string         `json:"path"`
+	IncludeOpen           bool            `json:"includeOpen"`
+	IncludeMarks          bool            `json:"includeMarks"`
+	IncludeCommentThreads bool            `json:"includeCommentThreads"`
+	Title                 *string         `json:"title"`
+	Expect                json.RawMessage `json:"expect"`
 }
 
 // answerExpect is the expectation of an answer case.
@@ -3790,9 +3791,9 @@ type answerExpect struct {
 }
 
 // testAnswers replays answer_cases.json: extracting a review round's
-// answers, comments, open questions and inline marks per document, and
-// rendering them as a step folder's answers.md (SOM §11.9.7). Mirrors the
-// Dart harness's `_runAnswerCase`; the markdown compares byte for byte.
+// answers, comments, open questions, inline comment threads and inline marks
+// per document, and rendering them as a step folder's answers.md (SOM
+// §11.9.7). Mirrors the Dart harness's `_runAnswerCase`; the markdown compares byte for byte.
 func testAnswers(c *checker, t *testing.T, model *som.SpecModel) {
 	var table struct {
 		Cases []answerCase `json:"cases"`
@@ -3832,6 +3833,7 @@ func testAnswers(c *checker, t *testing.T, model *som.SpecModel) {
 		options := som.DefaultSpecAnswerRenderOptions()
 		options.IncludeOpen = cc.IncludeOpen
 		options.IncludeMarks = cc.IncludeMarks
+		options.IncludeCommentThreads = cc.IncludeCommentThreads
 		if cc.Title != nil {
 			options.Title = *cc.Title
 		}

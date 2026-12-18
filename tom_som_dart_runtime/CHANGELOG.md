@@ -2,6 +2,13 @@
 
 ## 1.35.0
 
+- `renderAnswers` lists the inline comment threads with
+  `SpecAnswerRenderOptions(includeCommentThreads: true)`: each thread one
+  entry under `### Comment threads` — its passage (or change, and its state),
+  then each comment with its author and time — without the change marks,
+  which stay with `includeMarks` (SOM §11.9.7). `extractAnswers` adds the
+  thread entries (`SpecAnswerKind.thread`, `SpecThreadComment`) and
+  `SpecAnswerCounts.threads`.
 - `changeMarkText` keeps a release change mark the write leaves alone on a
   line it changes: the mark is held while the line is marked again and put
   back as written, its items with it, and the write's own change gets a mark

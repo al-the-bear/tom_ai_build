@@ -2,6 +2,10 @@
 
 ## 1.24.1
 
+- Rendering answers lists the inline comment threads with the render option
+  `includeCommentThreads`: each thread one entry under `### Comment threads`, its
+  passage (or change, and its state) and each comment with its author and
+  time, without the change marks (SOM §11.9.7).
 - `markChangeText` marks a stretch of a line when the line's text around it
   is given (`before`, `after`): its marks are checked in the line, other
   authors' marks there taken or undone with them, and it is never marked with
@@ -611,7 +615,7 @@
   an explicit rule, `SpecDocumentYaml.isPlainYamlScalar` (public), the same as
   Dart's `isPlainYamlScalar`, instead of a re-parse with the hand-rolled
   reader, which let through plain scalars standard YAML rejects (`a: b`, a
-  leading backtick). A value holding `: ` or ` #`, ending with `:`, starting
+  leading backtick). A value holding a colon followed by a space or a space followed by `#`, ending with `:`, starting
   with an indicator, or a core-schema null/bool/number not in its canonical
   print (e.g. `True`, `007`, `1e3`, `1.10`, `-0`, more than 15 digits) is
   written as a block scalar; every runtime writes the same bytes.
@@ -830,7 +834,7 @@
 - `CodeSpecsExtractor` refuses a root that is a generation projection (D13, `CGP`) with a `CodeSpecsExtractError` naming the root, instead of answering every area with an empty extract (`codespecs_prompt.md` §5). New `SpecModel.isGenerationInput` answers that from the root class's `@CodeSpecsProjection` marker, never from a type name. Pinned by two new `codespecs_extract_cases.json` root cases.
 - DocSpecs findings name their document path: `SpecDocumentMarkdown.exportRootWithMap` / `SpecDocument.toMarkdownWithMap` return a `SpecMarkdownRendition` (the `toMarkdown` text plus a 1-based heading line → document path map, `pathAtLine`), and the new `SpecSchemaValidation.validateSpecDocument(model, document, schema, rootType)` renders, validates and sets each `DocSpecsViolation.path` from that map (SOM §14).
 - Typed fields (`int`/`double`/`num`/`bool`, nullable too): new `somScalarBase` / `somTypedTextReadable`; `setValue`/`setFormValue` refuse a string the type cannot read, `value`/`formValue` throw an `IllegalStateException` on such stored text instead of answering null, and `validateDocument` reports it as the new code `valueTypeMismatch` (scalar leaves and non-enum, non-`countOf` form fields; SOM §9).
-- YAML encode: a document with no values writes `document:` + `  <root key>: {}` instead of `document: {}`, keeping the root key that records which document root the file is (SOM §12.3 rule 4); decode still accepts `document: {}`.
+- YAML encode: a document with no values writes `document:` + `<root key>: {}` (indented two spaces) instead of `document: {}`, keeping the root key that records which document root the file is (SOM §12.3 rule 4); decode still accepts `document: {}`.
 - Query engine: a list item's section id (the `sectionIdExact` / `sectionIdPrefix` filters and the projection's `sectionId`) is the item's own effective id — stored id, else the list's `@SectionIdPattern` with its 1-based position, else `<list>-<position>` — so a list's own id matches only the list (llm_and_d4rt_tools.md §6).
 - Markdown import: a section whose owner has only form slots (e.g. a class-level `@Form` on `content`) binds its prose as that form's preamble — the `content` form slot, else the first — with label-shaped lines unescaped, instead of storing it on the owner's path (SOM §11.6).
 - `CodeSpecsAreaCatalog.fromJson` rejects a slice, step or area row missing a numeric `number`/`slice` or a non-empty `code`/`part` with an `IllegalArgumentException` naming the row (slices no longer read 0); the row helpers are shared by every catalogue table.

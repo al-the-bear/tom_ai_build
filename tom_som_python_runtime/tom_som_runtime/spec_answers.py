@@ -4,8 +4,8 @@ A port of `tom_som_dart_runtime/lib/src/spec_answers.dart`.
 
 A step of the TomSpecs process starts by collecting what the reviewer wrote
 into the document — answers to the agent's questions, comments, and
-optionally the questions still open and the inline marks — into the step
-folder's ``answers.md``. The annotations stay in the document; this reads them
+optionally the questions still open, the inline comment threads and the
+inline marks — into the step folder's ``answers.md``. The annotations stay in the document; this reads them
 through :meth:`SpecReviewAnnotations.list` and never writes.
 """
 
@@ -20,10 +20,12 @@ from .spec_document import SpecDocument
 from .spec_document_markdown import SpecDocumentMarkdown
 from .spec_model import SpecModel
 from .spec_review_annotations import (
+    SpecMarkEntry,
     SpecMarkKind,
     SpecReviewAnnotationKind,
     SpecReviewAnnotations,
     _trim,
+    _trim_right,
 )
 
 
@@ -38,6 +40,31 @@ class SpecAnswerKind(Enum):
     COMMENT = "comment"
     #: An inline mark.
     MARK = "mark"
+    #: An inline comment thread (SOM §11.9.3): a commented highlight, a
+    #: change comment or a comment mark, with the comment marks that answer
+    #: it.
+    THREAD = "thread"
+
+
+@dataclass(frozen=True)
+class SpecThreadComment:
+    """One comment of an inline comment thread."""
+
+    #: The comment mark's id, ``M-<n>`` (for the thread's own comment, the id
+    #: of the mark that opens the thread).
+    id: str
+    #: The comment's text (of a change comment or a resolved comment, the
+    #: text after its quote).
+    text: str
+    #: The authors its attribution token names, joined with ``, ``; ``None``
+    #: without a token.
+    author: Optional[str] = None
+    #: The time in its attribution token, or ``None``.
+    at: Optional[str] = None
+
+    def to_json(self) -> dict[str, Any]:
+        """The canonical JSON form."""
+        return {"id": self.id, "author": self.author, "at": self.at, "text": self.text}
 
 
 @dataclass(frozen=True)
@@ -76,10 +103,21 @@ class SpecAnswerEntry:
     new_text: Optional[str] = None
     #: A mark's comment.
     comment: Optional[str] = None
+    #: A thread's passage: the highlighted text, or the text a resolved
+    #: comment quotes; ``None`` for a change comment and a bare comment mark.
+    passage: Optional[str] = None
+    #: A change comment thread's change as markup (``{~~ 30 ~> 15 ~~}``).
+    change: Optional[str] = None
+    #: A thread's state: ``resolved``, a change comment's ``accepted`` /
+    #: ``rejected``, or ``None`` while open.
+    status: Optional[str] = None
+    #: A thread's comments in the order written, its own comment first.
+    comments: tuple[SpecThreadComment, ...] = ()
 
     def to_json(self) -> dict[str, Any]:
-        """The canonical JSON form."""
-        return {
+        """The canonical JSON form; ``passage``, ``change``, ``status`` and
+        ``comments`` appear on thread entries only."""
+        json: dict[str, Any] = {
             "kind": self.kind.value,
             "id": self.id,
             "section": self.section,
@@ -96,6 +134,12 @@ class SpecAnswerEntry:
             "newText": self.new_text,
             "comment": self.comment,
         }
+        if self.kind is SpecAnswerKind.THREAD:
+            json["passage"] = self.passage
+            json["change"] = self.change
+            json["status"] = self.status
+            json["comments"] = [c.to_json() for c in self.comments]
+        return json
 
 
 @dataclass(frozen=True)
@@ -110,6 +154,8 @@ class SpecAnswerCounts:
     comments: int = 0
     #: Inline marks.
     marks: int = 0
+    #: Inline comment threads.
+    threads: int = 0
 
     def __add__(self, o: "SpecAnswerCounts") -> "SpecAnswerCounts":
         return SpecAnswerCounts(
@@ -117,6 +163,7 @@ class SpecAnswerCounts:
             open=self.open + o.open,
             comments=self.comments + o.comments,
             marks=self.marks + o.marks,
+            threads=self.threads + o.threads,
         )
 
     def to_json(self) -> dict[str, int]:
@@ -126,6 +173,7 @@ class SpecAnswerCounts:
             "open": self.open,
             "comments": self.comments,
             "marks": self.marks,
+            "threads": self.threads,
         }
 
 
@@ -144,7 +192,7 @@ class SpecAnswerExtract:
     @property
     def counts(self) -> SpecAnswerCounts:
         """The counts over :attr:`entries`."""
-        a = o = c = m = 0
+        a = o = c = m = t = 0
         for e in self.entries:
             if e.kind is SpecAnswerKind.ANSWERED:
                 a += 1
@@ -152,9 +200,11 @@ class SpecAnswerExtract:
                 o += 1
             elif e.kind is SpecAnswerKind.COMMENT:
                 c += 1
-            else:
+            elif e.kind is SpecAnswerKind.MARK:
                 m += 1
-        return SpecAnswerCounts(answered=a, open=o, comments=c, marks=m)
+            else:
+                t += 1
+        return SpecAnswerCounts(answered=a, open=o, comments=c, marks=m, threads=t)
 
     def to_json(self) -> dict[str, Any]:
         """The canonical JSON form."""
@@ -319,6 +369,8 @@ def extract_answers(
             )
         # A conflict block (SOM §11.9.8) is the owner's to decide, not a
         # reviewer's answer: the step folder's answers do not list it.
+    placed = {e.id: e for e in entries if e.kind is SpecAnswerKind.MARK}
+    entries.extend(_comment_threads(doc, marks, placed))
     # Rendition order: by line; entries on one line keep their order
     # (`sorted` is stable).
     return SpecAnswerExtract(
@@ -326,6 +378,128 @@ def extract_answers(
         qualifier=qualifier,
         entries=sorted(entries, key=lambda e: e.line),
     )
+
+
+#: A resolved comment's quote: ``[== passage ==| resolved]`` (SOM §11.9.3).
+_RESOLVED_QUOTE = re.compile(r"^\[==\s*([\s\S]*?)\s*==\|\s*resolved\]\s*")
+
+#: The delimiters of a quoted change, by its kind.
+_CHANGE_DELIMS = {
+    "insertion": ("{++ ", " ++}"),
+    "deletion": ("{-- ", " --}"),
+    "substitution": ("{~~ ", " ~~}"),
+}
+
+
+def _comment_threads(
+    doc: SpecDocument,
+    marks: list[SpecMarkEntry],
+    placed: dict[Optional[str], SpecAnswerEntry],
+) -> list[SpecAnswerEntry]:
+    """The inline comment threads among *marks* (SOM §11.9.3), each placed
+    on the line of the mark that opens it (*placed*: the mark entries in
+    scope).
+
+    A thread opens with a commented highlight, a change comment or any other
+    comment mark; a comment mark written directly after the mark before it
+    (after that mark's attribution token) whose text does not open with a
+    quote ``[`` answers the thread."""
+    out: list[SpecAnswerEntry] = []
+    key: Optional[str] = None
+    value = ""
+    cursor = 0
+    prev_end = -1
+    # The thread being read: its first mark, passage, change, state, comments.
+    first: Optional[SpecMarkEntry] = None
+    passage: Optional[str] = None
+    change: Optional[str] = None
+    status: Optional[str] = None
+    comments: list[SpecThreadComment] = []
+
+    def comment_of(m: SpecMarkEntry, text: str) -> SpecThreadComment:
+        return SpecThreadComment(
+            id=m.id,
+            author=None if not m.authors else ", ".join(m.authors),
+            at=m.changed_at,
+            text=text,
+        )
+
+    def close() -> None:
+        nonlocal first
+        f = first
+        first = None
+        if f is None:
+            return
+        at = placed.get(f.id)
+        if at is None:
+            return
+        out.append(
+            SpecAnswerEntry(
+                kind=SpecAnswerKind.THREAD,
+                id=f.id,
+                section=at.section,
+                line=at.line,
+                path=f.path,
+                field=f.field,
+                passage=passage,
+                change=change,
+                status=status,
+                comments=tuple(comments),
+            )
+        )
+
+    for m in marks:
+        k = f"{m.path}\u0000{m.field or ''}"
+        if k != key:
+            close()
+            key = k
+            value = (
+                doc.content(m.path) if m.field is None else doc.form_field(m.path, m.field)
+            ) or ""
+            cursor = 0
+            prev_end = -1
+        # The marks of a value come in order, each written as its markup.
+        start = value.find(m.markup, cursor)
+        adjacent = start == prev_end
+        cursor = prev_end = start + len(m.markup)
+        text = m.comment or ""
+        if (
+            m.mark_kind is SpecMarkKind.COMMENT
+            and m.quoted_change is None
+            and first is not None
+            and adjacent
+            and not text.startswith("[")
+        ):
+            comments.append(comment_of(m, text))
+            continue
+        close()
+        if m.mark_kind is SpecMarkKind.HIGHLIGHT and m.comment is not None:
+            first = m
+            passage = m.old_text
+            change = status = None
+            comments = [comment_of(m, text)]
+        elif m.mark_kind is SpecMarkKind.COMMENT:
+            first = m
+            passage = change = status = None
+            q = m.quoted_change
+            resolved = _RESOLVED_QUOTE.match(text)
+            own = text
+            if q is not None:
+                d = _CHANGE_DELIMS[q["kind"]]
+                if q["kind"] == "insertion":
+                    change = f"{d[0]}{q['newText']}{d[1]}"
+                elif q["kind"] == "deletion":
+                    change = f"{d[0]}{q['oldText']}{d[1]}"
+                else:
+                    change = f"{d[0]}{q['oldText']} ~> {q['newText']}{d[1]}"
+                status = q.get("outcome")
+            elif resolved is not None:
+                passage = resolved.group(1)
+                status = "resolved"
+                own = text[resolved.end():]
+            comments = [comment_of(m, own)]
+    close()
+    return out
 
 
 @dataclass(frozen=True)
@@ -337,6 +511,9 @@ class SpecAnswerRenderOptions:
     include_open: bool = False
     #: List the inline marks.
     include_marks: bool = False
+    #: List the inline comment threads, each as one entry: its passage, then
+    #: each comment with its author and time.
+    include_comment_threads: bool = False
     #: The file's title.
     title: str = "Answers"
 
@@ -362,6 +539,8 @@ def _count_line(c: SpecAnswerCounts, o: SpecAnswerRenderOptions) -> str:
         f"{c.open} open question{s(c.open)}",
         f"{c.comments} comment{s(c.comments)}",
     ]
+    if o.include_comment_threads:
+        parts.append(f"{c.threads} comment thread{s(c.threads)}")
     if o.include_marks:
         parts.append(f"{c.marks} inline mark{s(c.marks)}")
     return ", ".join(parts) + "."
@@ -374,6 +553,8 @@ def _entry_heading(x: SpecAnswerExtract, e: SpecAnswerEntry) -> str:
         if e.id is None:
             return f"Comment without id (line {e.line})"
         return f"{x.qualifier} {e.id}"
+    if e.kind is SpecAnswerKind.THREAD:
+        return f"{e.id} — comment thread"
     assert e.mark_kind is not None
     return f"{e.id} — {e.mark_kind.value}"
 
@@ -415,6 +596,21 @@ def render_answers(
                     if e.author is not None:
                         out.append(_item("Author", e.author))
                     out.append(_item("Comment", e.text))
+                elif kind is SpecAnswerKind.THREAD:
+                    if e.passage is not None:
+                        out.append(_item("Passage", e.passage))
+                    if e.change is not None:
+                        out.append(_item("Change", f"`{e.change}`"))
+                    if e.status is not None:
+                        out.append(_item("Status", e.status))
+                    out.append("- **Comments:**")
+                    for c in e.comments:
+                        who = ", ".join(v for v in (c.author, c.at) if v is not None)
+                        ls = c.text.split("\n")
+                        b = f"  - {ls[0]}" if not who else f"  - **{who}:** {ls[0]}"
+                        for ln in ls[1:]:
+                            b += "\n" if ln == "" else f"\n    {ln}"
+                        out.append(_trim_right(b))
                 else:
                     out.append(_item("Markup", f"`{e.text}`"))
                     out.append(_item("Old", e.old_text or ""))
@@ -426,6 +622,8 @@ def render_answers(
         section("Comments", SpecAnswerKind.COMMENT)
         if options.include_open:
             section("Open questions", SpecAnswerKind.OPEN)
+        if options.include_comment_threads:
+            section("Comment threads", SpecAnswerKind.THREAD)
         if options.include_marks:
             section("Inline marks", SpecAnswerKind.MARK)
     return "\n".join(out) + "\n"

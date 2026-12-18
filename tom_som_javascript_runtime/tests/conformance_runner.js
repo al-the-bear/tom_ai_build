@@ -606,6 +606,7 @@ function _runAnswerCase(model, c) {
       new SpecAnswerRenderOptions({
         includeOpen: c.includeOpen ?? false,
         includeMarks: c.includeMarks ?? false,
+        includeCommentThreads: c.includeCommentThreads ?? false,
         title: c.title ?? 'Answers',
       }),
     ),

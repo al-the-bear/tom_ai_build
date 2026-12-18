@@ -4,8 +4,8 @@
  *
  * A step of the TomSpecs process starts by collecting what the reviewer
  * wrote into the document — answers to the agent's questions, comments, and
- * optionally the questions still open and the inline marks — into the step
- * folder's `answers.md`. The annotations stay in the document; this reads
+ * optionally the questions still open, the inline comment threads and the
+ * inline marks — into the step folder's `answers.md`. The annotations stay in the document; this reads
  * them through {@link SpecReviewAnnotations.list} and never writes.
  */
 
@@ -13,6 +13,8 @@ import { SpecDocument } from './spec_document';
 import { SpecDocumentMarkdown } from './spec_document_markdown';
 import { SpecModel } from './spec_model';
 import {
+  SpecMarkEntry,
+  SpecMarkKind,
   SpecMarkKindValue,
   SpecReviewAnnotationKind,
   SpecReviewAnnotations,
@@ -28,9 +30,38 @@ export const SpecAnswerKind = {
   COMMENT: 'comment',
   /** An inline mark. */
   MARK: 'mark',
+  /**
+   * An inline comment thread (SOM §11.9.3): a commented highlight, a change
+   * comment or a comment mark, with the comment marks that answer it.
+   */
+  THREAD: 'thread',
 } as const;
 
 export type SpecAnswerKindValue = (typeof SpecAnswerKind)[keyof typeof SpecAnswerKind];
+
+/** One comment of an inline comment thread. */
+export class SpecThreadComment {
+  /** The comment mark's id, `M-<n>` (for the thread's own comment, the id of the mark that opens the thread). */
+  readonly id: string;
+  /** The authors its attribution token names, joined with `, `; null without a token. */
+  readonly author: string | null;
+  /** The time in its attribution token, or null. */
+  readonly at: string | null;
+  /** The comment's text (of a change comment or a resolved comment, the text after its quote). */
+  readonly text: string;
+
+  constructor(init: { id: string; author?: string | null; at?: string | null; text: string }) {
+    this.id = init.id;
+    this.author = init.author ?? null;
+    this.at = init.at ?? null;
+    this.text = init.text;
+  }
+
+  /** The canonical JSON form. */
+  toJson(): Record<string, unknown> {
+    return { id: this.id, author: this.author, at: this.at, text: this.text };
+  }
+}
 
 /** The constructor options of a {@link SpecAnswerEntry}. */
 export interface SpecAnswerEntryInit {
@@ -49,6 +80,10 @@ export interface SpecAnswerEntryInit {
   oldText?: string | null;
   newText?: string | null;
   comment?: string | null;
+  passage?: string | null;
+  change?: string | null;
+  status?: string | null;
+  comments?: SpecThreadComment[];
 }
 
 /** One extracted entry. */
@@ -83,6 +118,14 @@ export class SpecAnswerEntry {
   readonly newText: string | null;
   /** A mark's comment. */
   readonly comment: string | null;
+  /** A thread's passage: the highlighted text, or the text a resolved comment quotes; null for a change comment and a bare comment mark. */
+  readonly passage: string | null;
+  /** A change comment thread's change as markup (`{~~ 30 ~> 15 ~~}`). */
+  readonly change: string | null;
+  /** A thread's state: `resolved`, a change comment's `accepted` / `rejected`, or null while open. */
+  readonly status: string | null;
+  /** A thread's comments in the order written, its own comment first. */
+  readonly comments: SpecThreadComment[];
 
   constructor(init: SpecAnswerEntryInit) {
     this.kind = init.kind;
@@ -100,11 +143,18 @@ export class SpecAnswerEntry {
     this.oldText = init.oldText ?? null;
     this.newText = init.newText ?? null;
     this.comment = init.comment ?? null;
+    this.passage = init.passage ?? null;
+    this.change = init.change ?? null;
+    this.status = init.status ?? null;
+    this.comments = init.comments ?? [];
   }
 
-  /** The canonical JSON form. */
+  /**
+   * The canonical JSON form; `passage`, `change`, `status` and `comments`
+   * appear on thread entries only.
+   */
   toJson(): Record<string, unknown> {
-    return {
+    const json: Record<string, unknown> = {
       kind: this.kind,
       id: this.id,
       section: this.section,
@@ -121,6 +171,13 @@ export class SpecAnswerEntry {
       newText: this.newText,
       comment: this.comment,
     };
+    if (this.kind === SpecAnswerKind.THREAD) {
+      json.passage = this.passage;
+      json.change = this.change;
+      json.status = this.status;
+      json.comments = this.comments.map((c) => c.toJson());
+    }
+    return json;
   }
 }
 
@@ -134,14 +191,23 @@ export class SpecAnswerCounts {
   readonly comments: number;
   /** Inline marks. */
   readonly marks: number;
+  /** Inline comment threads. */
+  readonly threads: number;
 
   constructor(
-    init: { answered?: number; open?: number; comments?: number; marks?: number } = {},
+    init: {
+      answered?: number;
+      open?: number;
+      comments?: number;
+      marks?: number;
+      threads?: number;
+    } = {},
   ) {
     this.answered = init.answered ?? 0;
     this.open = init.open ?? 0;
     this.comments = init.comments ?? 0;
     this.marks = init.marks ?? 0;
+    this.threads = init.threads ?? 0;
   }
 
   /** The sum of two counts. */
@@ -151,6 +217,7 @@ export class SpecAnswerCounts {
       open: this.open + o.open,
       comments: this.comments + o.comments,
       marks: this.marks + o.marks,
+      threads: this.threads + o.threads,
     });
   }
 
@@ -161,6 +228,7 @@ export class SpecAnswerCounts {
       open: this.open,
       comments: this.comments,
       marks: this.marks,
+      threads: this.threads,
     };
   }
 }
@@ -186,6 +254,7 @@ export class SpecAnswerExtract {
     let o = 0;
     let c = 0;
     let m = 0;
+    let t = 0;
     for (const e of this.entries) {
       switch (e.kind) {
         case SpecAnswerKind.ANSWERED:
@@ -200,9 +269,12 @@ export class SpecAnswerExtract {
         case SpecAnswerKind.MARK:
           m++;
           break;
+        case SpecAnswerKind.THREAD:
+          t++;
+          break;
       }
     }
-    return new SpecAnswerCounts({ answered: a, open: o, comments: c, marks: m });
+    return new SpecAnswerCounts({ answered: a, open: o, comments: c, marks: m, threads: t });
   }
 
   /** The canonical JSON form. */
@@ -376,6 +448,11 @@ export function extractAnswers(
       }
     }
   }
+  const placed = new Map<string, SpecAnswerEntry>();
+  for (const e of entries) {
+    if (e.kind === SpecAnswerKind.MARK) placed.set(e.id!, e);
+  }
+  entries.push(..._commentThreads(doc, marks, placed));
   // Rendition order: by line; entries on one line keep their order.
   const ordered = entries
     .map((e, i) => [i, e] as [number, SpecAnswerEntry])
@@ -384,18 +461,151 @@ export function extractAnswers(
   return new SpecAnswerExtract({ label: options.label, qualifier, entries: ordered });
 }
 
+/** A resolved comment's quote: `[== passage ==| resolved]` (SOM §11.9.3). */
+const _resolvedQuote = /^\[==\s*([\s\S]*?)\s*==\|\s*resolved\]\s*/;
+
+/** The delimiters of a quoted change, by its kind. */
+const _changeDelims: Record<string, [string, string]> = {
+  insertion: ['{++ ', ' ++}'],
+  deletion: ['{-- ', ' --}'],
+  substitution: ['{~~ ', ' ~~}'],
+};
+
+/**
+ * The inline comment threads among `marks` (SOM §11.9.3), each placed on the
+ * line of the mark that opens it (`placed`: the mark entries in scope).
+ *
+ * A thread opens with a commented highlight, a change comment or any other
+ * comment mark; a comment mark written directly after the mark before it
+ * (after that mark's attribution token) whose text does not open with a
+ * quote `[` answers the thread.
+ */
+function _commentThreads(
+  doc: SpecDocument,
+  marks: SpecMarkEntry[],
+  placed: Map<string, SpecAnswerEntry>,
+): SpecAnswerEntry[] {
+  const out: SpecAnswerEntry[] = [];
+  let key: string | null = null;
+  let value = '';
+  let cursor = 0;
+  let prevEnd = -1;
+  // The thread being read: its first mark, passage, change, state, comments.
+  let first: SpecMarkEntry | null = null;
+  let passage: string | null = null;
+  let change: string | null = null;
+  let status: string | null = null;
+  let comments: SpecThreadComment[] = [];
+
+  const commentOf = (m: SpecMarkEntry, text: string): SpecThreadComment =>
+    new SpecThreadComment({
+      id: m.id,
+      author: m.authors.length === 0 ? null : m.authors.join(', '),
+      at: m.changedAt,
+      text,
+    });
+
+  const close = (): void => {
+    const f = first;
+    first = null;
+    if (f === null) return;
+    const at = placed.get(f.id);
+    if (at === undefined) return;
+    out.push(
+      new SpecAnswerEntry({
+        kind: SpecAnswerKind.THREAD,
+        id: f.id,
+        section: at.section,
+        line: at.line,
+        path: f.path,
+        field: f.field,
+        passage,
+        change,
+        status,
+        comments,
+      }),
+    );
+  };
+
+  for (const m of marks) {
+    const k = `${m.path}\u0000${m.field ?? ''}`;
+    if (k !== key) {
+      close();
+      key = k;
+      value = (m.field === null ? doc.content(m.path) : doc.formField(m.path, m.field)) ?? '';
+      cursor = 0;
+      prevEnd = -1;
+    }
+    // The marks of a value come in order, each written as its markup.
+    const start = value.indexOf(m.markup, cursor);
+    const adjacent = start === prevEnd;
+    cursor = prevEnd = start + m.markup.length;
+    const text = m.comment ?? '';
+    if (
+      m.markKind === SpecMarkKind.COMMENT &&
+      m.quotedChange === null &&
+      first !== null &&
+      adjacent &&
+      !text.startsWith('[')
+    ) {
+      comments.push(commentOf(m, text));
+      continue;
+    }
+    close();
+    if (m.markKind === SpecMarkKind.HIGHLIGHT && m.comment !== null) {
+      first = m;
+      passage = m.oldText;
+      change = status = null;
+      comments = [commentOf(m, text)];
+    } else if (m.markKind === SpecMarkKind.COMMENT) {
+      first = m;
+      passage = change = status = null;
+      const q = m.quotedChange;
+      const resolved = _resolvedQuote.exec(text);
+      let own = text;
+      if (q !== null) {
+        const d = _changeDelims[q.kind as string];
+        change =
+          q.kind === 'insertion'
+            ? `${d[0]}${q.newText}${d[1]}`
+            : q.kind === 'deletion'
+              ? `${d[0]}${q.oldText}${d[1]}`
+              : `${d[0]}${q.oldText} ~> ${q.newText}${d[1]}`;
+        status = (q.outcome as string | null) ?? null;
+      } else if (resolved !== null) {
+        passage = resolved[1];
+        status = 'resolved';
+        own = text.substring(resolved[0].length);
+      }
+      comments = [commentOf(m, own)];
+    }
+  }
+  close();
+  return out;
+}
+
 /** What `answers.md` includes besides the answered questions and comments. */
 export class SpecAnswerRenderOptions {
   /** List the questions still open. */
   readonly includeOpen: boolean;
   /** List the inline marks. */
   readonly includeMarks: boolean;
+  /** List the inline comment threads, each as one entry: its passage, then each comment with its author and time. */
+  readonly includeCommentThreads: boolean;
   /** The file's title. */
   readonly title: string;
 
-  constructor(init: { includeOpen?: boolean; includeMarks?: boolean; title?: string } = {}) {
+  constructor(
+    init: {
+      includeOpen?: boolean;
+      includeMarks?: boolean;
+      includeCommentThreads?: boolean;
+      title?: string;
+    } = {},
+  ) {
     this.includeOpen = init.includeOpen ?? false;
     this.includeMarks = init.includeMarks ?? false;
+    this.includeCommentThreads = init.includeCommentThreads ?? false;
     this.title = init.title ?? 'Answers';
   }
 }
@@ -417,6 +627,9 @@ function _countLine(c: SpecAnswerCounts, o: SpecAnswerRenderOptions): string {
     `${c.open} open question${c.open === 1 ? '' : 's'}`,
     `${c.comments} comment${c.comments === 1 ? '' : 's'}`,
   ];
+  if (o.includeCommentThreads) {
+    parts.push(`${c.threads} comment thread${c.threads === 1 ? '' : 's'}`);
+  }
   if (o.includeMarks) parts.push(`${c.marks} inline mark${c.marks === 1 ? '' : 's'}`);
   return `${parts.join(', ')}.`;
 }
@@ -430,6 +643,8 @@ function _entryHeading(x: SpecAnswerExtract, e: SpecAnswerEntry): string {
       return e.id === null ? `Comment without id (line ${e.line})` : `${x.qualifier} ${e.id}`;
     case SpecAnswerKind.MARK:
       return `${e.id} — ${e.markKind}`;
+    case SpecAnswerKind.THREAD:
+      return `${e.id} — comment thread`;
   }
 }
 
@@ -482,12 +697,28 @@ export function renderAnswers(
             );
             if (e.comment !== null) out.push(_item('Note', e.comment));
             break;
+          case SpecAnswerKind.THREAD:
+            if (e.passage !== null) out.push(_item('Passage', e.passage));
+            if (e.change !== null) out.push(_item('Change', `\`${e.change}\``));
+            if (e.status !== null) out.push(_item('Status', e.status));
+            out.push('- **Comments:**');
+            for (const c of e.comments) {
+              const who = [c.author, c.at].filter((v) => v !== null).join(', ');
+              const ls = c.text.split('\n');
+              let b = who.length === 0 ? `  - ${ls[0]}` : `  - **${who}:** ${ls[0]}`;
+              for (const l of ls.slice(1)) {
+                b += l.length === 0 ? '\n' : `\n    ${l}`;
+              }
+              out.push(b.trimEnd());
+            }
+            break;
         }
       }
     };
     section('Answered questions', SpecAnswerKind.ANSWERED);
     section('Comments', SpecAnswerKind.COMMENT);
     if (options.includeOpen) section('Open questions', SpecAnswerKind.OPEN);
+    if (options.includeCommentThreads) section('Comment threads', SpecAnswerKind.THREAD);
     if (options.includeMarks) section('Inline marks', SpecAnswerKind.MARK);
   }
   return `${out.join('\n')}\n`;

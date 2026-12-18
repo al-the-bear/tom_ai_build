@@ -1573,6 +1573,7 @@ function _runAnswerCase(model: SpecModel, c: any): any {
       new SpecAnswerRenderOptions({
         includeOpen: c.includeOpen ?? false,
         includeMarks: c.includeMarks ?? false,
+        includeCommentThreads: c.includeCommentThreads ?? false,
         title: c.title ?? 'Answers',
       }),
     ),

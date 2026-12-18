@@ -2,6 +2,10 @@
 
 ## 1.24.1
 
+- Rendering answers lists the inline comment threads with the render option
+  `include_comment_threads`: each thread one entry under `### Comment threads`, its
+  passage (or change, and its state) and each comment with its author and
+  time, without the change marks (SOM §11.9.7).
 - `markChangeText` marks a stretch of a line when the line's text around it
   is given (`before`, `after`): its marks are checked in the line, other
   authors' marks there taken or undone with them, and it is never marked with
@@ -617,10 +621,10 @@
   port of the Dart reference: `spec_yaml_is_plain_scalar` (public) is the decision, and a non-text
   value is written plain exactly when it holds — no more re-parse with this
   port's own lenient YAML reader, which let through plain scalars standard YAML
-  rejects (`a: b`, a leading backtick, ` #`). The rule: no control character
+  rejects (`a: b`, a leading backtick, a space followed by `#`). The rule: no control character
   (tested on decoded UTF-8 code points), no space at either end, no leading
   indicator (`-` only alone or before a space), no `---` / `...` start, no
-  `: ` or ` #`, no trailing `:`, no YAML 1.1 boolean word or sexagesimal
+  a colon followed by a space or a space followed by `#`, no trailing `:`, no YAML 1.1 boolean word or sexagesimal
   number, and a core-schema null/bool/number only in its canonical print
   (`true`, `false`, integers up to 15 digits but not `-0`, fractions up to 15
   significant digits without trailing zero, exponent or a value below
@@ -897,7 +901,7 @@
 - `CodeSpecsExtractor` refuses a root that is a generation projection (D13, `CGP`) with a `CodeSpecsExtractError` naming the root, instead of answering every area with an empty extract (`codespecs_prompt.md` §5). New `spec_model_is_generation_input` answers that from the root class's `@CodeSpecsProjection` marker, never from a type name. Pinned by two new `codespecs_extract_cases.json` root cases.
 - DocSpecs findings carry their document path (SOM §14): `spec_markdown_export_root_with_map` / `spec_document_to_markdown_with_map` return a `SpecMarkdownRendition` (markdown identical to the plain export, plus a 1-based heading line → document path map; `spec_markdown_rendition_path_at_line`, `spec_markdown_rendition_free`), and the new `validate_spec_document` (`spec_schema_validation.h`) renders, validates and fills each violation's `path`; conformance replays `docspecs_path_cases.json`.
 - A typed field (`int` / `double` / `num` / `bool`, nullable too) holding non-empty text its type cannot read (SOM §9): `spec_editor_set_value` / `spec_editor_set_form_value` refuse such a string (return 0 with `*err`), `spec_editor_value` / `spec_editor_form_value` now return 0 with `*err` on such stored text instead of answering SOM_VALUE_NONE, and `validate_document` reports the new `valueTypeMismatch` (`SPEC_VALIDATION_CODE_VALUE_TYPE_MISMATCH`) for a scalar leaf and for a non-enum, non-`countOf` form field; new helpers `som_scalar_base` / `som_typed_text_readable`.
-- `encode_yaml`: a document with no values encodes as `document:` + `  <root key>: {}`, keeping the root key (the file's only record of its document root), never `document: {}`; decode still accepts `document: {}` (SOM §12.3 rule 4).
+- `encode_yaml`: a document with no values encodes as `document:` + `<root key>: {}` (indented two spaces), keeping the root key (the file's only record of its document root), never `document: {}`; decode still accepts `document: {}` (SOM §12.3 rule 4).
 - Query engine (`section_id_of`): a list item (`listItemComplex` / `listItemScalar`) is known by its own effective section id — stored id, else the list's `@SectionIdPattern` with its 1-based position, else `<member>-<position>` — for `sectionIdExact` / `sectionIdPrefix` and the projected `sectionId`; other nodes keep the model `@SectionId` (llm_and_d4rt_tools.md §6).
 - `decode_yaml`: `SpecYamlContents.review` is NULL when the file has no `review:` key and an (owned, possibly empty) YAML_MAP when it has one (a bare `review:` included), so a document without a review pass round-trips without gaining `review: {}` (SOM §12.1).
 - Markdown import (`finalize_body_slots`): prose under a heading whose owner has no content slot but has form slots (a class-level `@Form` on `content`) is that form's preamble (SOM §11.6) — bound to the `content` form slot, else the first, with a label-shaped line's escape space stripped — instead of landing on the owner's own path (kindMismatch).

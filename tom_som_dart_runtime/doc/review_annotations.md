@@ -260,7 +260,7 @@ document, and the extraction never writes.
 | Operation | Does |
 | --- | --- |
 | `extractAnswers(model, doc, label:, path:)` | A `SpecAnswerExtract`: every question (answered or open), comment and inline mark of the document or of a subtree, with its section-id chain and its line in the document's Markdown rendition, in rendition order |
-| `renderAnswers(extracts, options:)` | The `answers.md` text. Deterministic: the documents in the order given, then their entries. `SpecAnswerRenderOptions` adds the open questions (`includeOpen`) and the inline marks (`includeMarks`), and sets the title |
+| `renderAnswers(extracts, options:)` | The `answers.md` text. Deterministic: the documents in the order given, then their entries. `SpecAnswerRenderOptions` adds the open questions (`includeOpen`) the inline comment threads (`includeCommentThreads`) and the inline marks (`includeMarks`), and sets the title |
 | `SpecAnswerExtract.counts` | answered, open, comments, marks: what a step's closing item reports |
 
 A comment is cited with the document root's id in front (`SBP C-12`). A

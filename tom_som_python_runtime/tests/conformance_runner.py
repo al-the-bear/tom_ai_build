@@ -1964,6 +1964,7 @@ def _run_answer_case(model: SpecModel, case: dict) -> dict:
             SpecAnswerRenderOptions(
                 include_open=case.get("includeOpen", False),
                 include_marks=case.get("includeMarks", False),
+                include_comment_threads=case.get("includeCommentThreads", False),
                 title=case.get("title", "Answers"),
             ),
         ),

@@ -29,6 +29,7 @@ public final class SpecAnswerExtract {
     int o = 0;
     int c = 0;
     int m = 0;
+    int t = 0;
     for (SpecAnswerEntry e : entries) {
       switch (e.kind) {
         case ANSWERED:
@@ -43,9 +44,12 @@ public final class SpecAnswerExtract {
         case MARK:
           m++;
           break;
+        case THREAD:
+          t++;
+          break;
       }
     }
-    return new SpecAnswerCounts(a, o, c, m);
+    return new SpecAnswerCounts(a, o, c, m, t);
   }
 
   /** The canonical JSON form. */

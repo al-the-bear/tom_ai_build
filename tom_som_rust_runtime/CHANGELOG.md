@@ -2,6 +2,10 @@
 
 ## 1.24.1
 
+- Rendering answers lists the inline comment threads with the render option
+  `include_comment_threads`: each thread one entry under `### Comment threads`, its
+  passage (or change, and its state) and each comment with its author and
+  time, without the change marks (SOM §11.9.7).
 - `markChangeText` marks a stretch of a line when the line's text around it
   is given (`before`, `after`): its marks are checked in the line, other
   authors' marks there taken or undone with them, and it is never marked with
@@ -903,7 +907,7 @@
 - `CodeSpecsExtractor` refuses a root that is a generation projection (D13, `CGP`) with a `CodeSpecsExtractError` naming the root, instead of answering every area with an empty extract (`codespecs_prompt.md` §5). New `SpecModel::is_generation_input` answers that from the root class's `@CodeSpecsProjection` marker, never from a type name. Pinned by two new `codespecs_extract_cases.json` root cases.
 - DocSpecs findings carry their document path (SOM §14): `SpecDocumentMarkdown::export_root_with_map` / `SpecDocument::to_markdown_with_map` return a `SpecMarkdownRendition` (the `export_root` text plus a 1-based heading line → document path map, with `path_at_line`), and the new `validate_spec_document(model, document, schema, root_type)` renders, runs the DocSpecs validator and sets each finding's `path`; pinned by the new `docspecs_path_cases.json`.
 - Typed text (SOM §9, `valueTypeMismatch`): an `int`/`double`/`num`/`bool` field holding non-empty text its parser cannot read is refused by `set_value`/`set_form_value` (`Err`), makes `value`/`form_value` return `Err` instead of `Ok(None)`, and is reported by `validate_document` as the new `SPEC_VALIDATION_CODE_VALUE_TYPE_MISMATCH` (scalar leaves; form fields without enum values or `count_of`); new helpers `som_scalar_base`, `som_typed_text_readable`. Pinned by the new `validation_cases.json` case and the `setRawFormField`/`valueUnreadable`/`formValueUnreadable` editor ops.
-- YAML empty document (SOM §12.3 rule 4): the encoder writes an empty document as `document:` then `  <root key>: {}` instead of `document: {}`, keeping the root key that records which document root the file is; decode still accepts `document: {}`. Pinned by the new `yaml_review_cases.json` roundTrip case.
+- YAML empty document (SOM §12.3 rule 4): the encoder writes an empty document as `document:` then `<root key>: {}` (indented two spaces) instead of `document: {}`, keeping the root key that records which document root the file is; decode still accepts `document: {}`. Pinned by the new `yaml_review_cases.json` roundTrip case.
 - Query section ids (llm_and_d4rt_tools.md §6): a list item is known by its own effective id — stored, else the list's `@SectionIdPattern` with its 1-based position, else `<member>-<position>` — in the `sectionIdExact`/`sectionIdPrefix` filters and the projection's `section_id`, so a list's own id matches only the list; pinned by four new `query_cases.json` cases and `projection_cases.json`.
 - YAML review pass presence (SOM §12.1): `SpecYamlContents::review` is now `Option<YamlMap>` — `None` when the file has no `review:` key, `Some` (possibly empty) when it has one — so a file without a review pass round-trips without gaining `review: {}`; pinned by the new `yaml_review_cases.json` case.
 - Markdown import (SOM §11.6): prose in a section whose owner has no content slot but has form slots (a class-level `@Form` on `content`) is that form's preamble — `finalize_body_slots` binds it to `<owner>/content` (else the first form slot) and strips the escape space of a label-shaped preamble line, instead of storing it on the owner's path (kindMismatch); pinned by the new last `markdown_import_cases.json` case.

@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 61 files
-// Generated: 2026-12-18T09:08:12.451583 by tom_d4rt_generator 1.80.0
+// Generated: 2026-12-18T11:34:37.236620 by tom_d4rt_generator 1.80.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -89,6 +89,7 @@ class SomRuntimeBridge {
       _createDocSpecsDocumentSectionBridge(),
       _createDocSpecsSchemaBridge(),
       _createDocSpecsValidatorBridge(),
+      _createSpecThreadCommentBridge(),
       _createSpecAnswerEntryBridge(),
       _createSpecAnswerCountsBridge(),
       _createSpecAnswerExtractBridge(),
@@ -416,6 +417,7 @@ class SomRuntimeBridge {
       'DocSpecsDocumentSection': _createDocSpecsDocumentSectionBridge,
       'DocSpecsSchema': _createDocSpecsSchemaBridge,
       'DocSpecsValidator': _createDocSpecsValidatorBridge,
+      'SpecThreadComment': _createSpecThreadCommentBridge,
       'SpecAnswerEntry': _createSpecAnswerEntryBridge,
       'SpecAnswerCounts': _createSpecAnswerCountsBridge,
       'SpecAnswerExtract': _createSpecAnswerExtractBridge,
@@ -742,6 +744,7 @@ class SomRuntimeBridge {
       'DocSpecsDocumentSection': $tom_som_dart_runtime_1.DocSpecsDocumentSection,
       'DocSpecsSchema': $tom_som_dart_runtime_1.DocSpecsSchema,
       'DocSpecsValidator': $tom_som_dart_runtime_1.DocSpecsValidator,
+      'SpecThreadComment': $tom_som_dart_runtime_24.SpecThreadComment,
       'SpecAnswerEntry': $tom_som_dart_runtime_24.SpecAnswerEntry,
       'SpecAnswerCounts': $tom_som_dart_runtime_24.SpecAnswerCounts,
       'SpecAnswerExtract': $tom_som_dart_runtime_24.SpecAnswerExtract,
@@ -1069,6 +1072,7 @@ class SomRuntimeBridge {
       'DocSpecsDocumentSection': 'package:tom_som_dart_runtime/src/docspecs_validator.dart',
       'DocSpecsSchema': 'package:tom_som_dart_runtime/src/docspecs_validator.dart',
       'DocSpecsValidator': 'package:tom_som_dart_runtime/src/docspecs_validator.dart',
+      'SpecThreadComment': 'package:tom_som_dart_runtime/src/spec_answers.dart',
       'SpecAnswerEntry': 'package:tom_som_dart_runtime/src/spec_answers.dart',
       'SpecAnswerCounts': 'package:tom_som_dart_runtime/src/spec_answers.dart',
       'SpecAnswerExtract': 'package:tom_som_dart_runtime/src/spec_answers.dart',
@@ -5197,6 +5201,51 @@ BridgedClass _createDocSpecsValidatorBridge() {
 }
 
 // =============================================================================
+// SpecThreadComment Bridge
+// =============================================================================
+
+BridgedClass _createSpecThreadCommentBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_24.SpecThreadComment,
+    name: 'SpecThreadComment',
+    isAssignable: (v) => v is $tom_som_dart_runtime_24.SpecThreadComment,
+    constructors: {
+      '': (visitor, positional, named) {
+        final id = D4.getRequiredNamedArg<String>(named, 'id', 'SpecThreadComment');
+        final author = D4.getOptionalNamedArg<String?>(named, 'author');
+        final at = D4.getOptionalNamedArg<String?>(named, 'at');
+        final text = D4.getRequiredNamedArg<String>(named, 'text', 'SpecThreadComment');
+        return $tom_som_dart_runtime_24.SpecThreadComment(id: id, author: author, at: at, text: text);
+      },
+    },
+    getters: {
+      'id': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecThreadComment>(target, 'SpecThreadComment').id,
+      'author': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecThreadComment>(target, 'SpecThreadComment').author,
+      'at': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecThreadComment>(target, 'SpecThreadComment').at,
+      'text': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecThreadComment>(target, 'SpecThreadComment').text,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_24.SpecThreadComment>(target, 'SpecThreadComment');
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecThreadComment({required String id, String? author, String? at, required String text})',
+    },
+    methodSignatures: {
+      'toJson': 'Map<String, Object?> toJson()',
+    },
+    getterSignatures: {
+      'id': 'String get id',
+      'author': 'String? get author',
+      'at': 'String? get at',
+      'text': 'String get text',
+    },
+  );
+}
+
+// =============================================================================
 // SpecAnswerEntry Bridge
 // =============================================================================
 
@@ -5222,7 +5271,13 @@ BridgedClass _createSpecAnswerEntryBridge() {
         final oldText = D4.getOptionalNamedArg<String?>(named, 'oldText');
         final newText = D4.getOptionalNamedArg<String?>(named, 'newText');
         final comment = D4.getOptionalNamedArg<String?>(named, 'comment');
-        return $tom_som_dart_runtime_24.SpecAnswerEntry(kind: kind, id: id, section: section, line: line, path: path, field: field, topic: topic, combined: combined, text: text, answer: answer, author: author, markKind: markKind, oldText: oldText, newText: newText, comment: comment);
+        final passage = D4.getOptionalNamedArg<String?>(named, 'passage');
+        final change = D4.getOptionalNamedArg<String?>(named, 'change');
+        final status = D4.getOptionalNamedArg<String?>(named, 'status');
+        final comments = named.containsKey('comments') && named['comments'] != null
+            ? D4.coerceList<$tom_som_dart_runtime_24.SpecThreadComment>(named['comments'], 'comments')
+            : const <$tom_som_dart_runtime_24.SpecThreadComment>[];
+        return $tom_som_dart_runtime_24.SpecAnswerEntry(kind: kind, id: id, section: section, line: line, path: path, field: field, topic: topic, combined: combined, text: text, answer: answer, author: author, markKind: markKind, oldText: oldText, newText: newText, comment: comment, passage: passage, change: change, status: status, comments: comments);
       },
     },
     getters: {
@@ -5241,6 +5296,10 @@ BridgedClass _createSpecAnswerEntryBridge() {
       'oldText': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerEntry>(target, 'SpecAnswerEntry').oldText,
       'newText': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerEntry>(target, 'SpecAnswerEntry').newText,
       'comment': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerEntry>(target, 'SpecAnswerEntry').comment,
+      'passage': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerEntry>(target, 'SpecAnswerEntry').passage,
+      'change': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerEntry>(target, 'SpecAnswerEntry').change,
+      'status': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerEntry>(target, 'SpecAnswerEntry').status,
+      'comments': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerEntry>(target, 'SpecAnswerEntry').comments,
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
@@ -5249,7 +5308,7 @@ BridgedClass _createSpecAnswerEntryBridge() {
       },
     },
     constructorSignatures: {
-      '': 'const SpecAnswerEntry({required SpecAnswerKind kind, String? id, required String section, required int line, required String path, String? field, String? topic, bool combined = false, String text = \'\', String answer = \'\', String? author, SpecMarkKind? markKind, String? oldText, String? newText, String? comment})',
+      '': 'const SpecAnswerEntry({required SpecAnswerKind kind, String? id, required String section, required int line, required String path, String? field, String? topic, bool combined = false, String text = \'\', String answer = \'\', String? author, SpecMarkKind? markKind, String? oldText, String? newText, String? comment, String? passage, String? change, String? status, List<SpecThreadComment> comments = const []})',
     },
     methodSignatures: {
       'toJson': 'Map<String, Object?> toJson()',
@@ -5270,6 +5329,10 @@ BridgedClass _createSpecAnswerEntryBridge() {
       'oldText': 'String? get oldText',
       'newText': 'String? get newText',
       'comment': 'String? get comment',
+      'passage': 'String? get passage',
+      'change': 'String? get change',
+      'status': 'String? get status',
+      'comments': 'List<SpecThreadComment> get comments',
     },
   );
 }
@@ -5289,7 +5352,8 @@ BridgedClass _createSpecAnswerCountsBridge() {
         final open = D4.getNamedArgWithDefault<int>(named, 'open', 0);
         final comments = D4.getNamedArgWithDefault<int>(named, 'comments', 0);
         final marks = D4.getNamedArgWithDefault<int>(named, 'marks', 0);
-        return $tom_som_dart_runtime_24.SpecAnswerCounts(answered: answered, open: open, comments: comments, marks: marks);
+        final threads = D4.getNamedArgWithDefault<int>(named, 'threads', 0);
+        return $tom_som_dart_runtime_24.SpecAnswerCounts(answered: answered, open: open, comments: comments, marks: marks, threads: threads);
       },
     },
     getters: {
@@ -5297,6 +5361,7 @@ BridgedClass _createSpecAnswerCountsBridge() {
       'open': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerCounts>(target, 'SpecAnswerCounts').open,
       'comments': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerCounts>(target, 'SpecAnswerCounts').comments,
       'marks': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerCounts>(target, 'SpecAnswerCounts').marks,
+      'threads': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerCounts>(target, 'SpecAnswerCounts').threads,
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
@@ -5310,7 +5375,7 @@ BridgedClass _createSpecAnswerCountsBridge() {
       },
     },
     constructorSignatures: {
-      '': 'const SpecAnswerCounts({int answered = 0, int open = 0, int comments = 0, int marks = 0})',
+      '': 'const SpecAnswerCounts({int answered = 0, int open = 0, int comments = 0, int marks = 0, int threads = 0})',
     },
     methodSignatures: {
       'toJson': 'Map<String, int> toJson()',
@@ -5320,6 +5385,7 @@ BridgedClass _createSpecAnswerCountsBridge() {
       'open': 'int get open',
       'comments': 'int get comments',
       'marks': 'int get marks',
+      'threads': 'int get threads',
     },
   );
 }
@@ -5384,21 +5450,24 @@ BridgedClass _createSpecAnswerRenderOptionsBridge() {
       '': (visitor, positional, named) {
         final includeOpen = D4.getNamedArgWithDefault<bool>(named, 'includeOpen', false);
         final includeMarks = D4.getNamedArgWithDefault<bool>(named, 'includeMarks', false);
+        final includeCommentThreads = D4.getNamedArgWithDefault<bool>(named, 'includeCommentThreads', false);
         final title = D4.getNamedArgWithDefault<String>(named, 'title', 'Answers');
-        return $tom_som_dart_runtime_24.SpecAnswerRenderOptions(includeOpen: includeOpen, includeMarks: includeMarks, title: title);
+        return $tom_som_dart_runtime_24.SpecAnswerRenderOptions(includeOpen: includeOpen, includeMarks: includeMarks, includeCommentThreads: includeCommentThreads, title: title);
       },
     },
     getters: {
       'includeOpen': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerRenderOptions>(target, 'SpecAnswerRenderOptions').includeOpen,
       'includeMarks': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerRenderOptions>(target, 'SpecAnswerRenderOptions').includeMarks,
+      'includeCommentThreads': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerRenderOptions>(target, 'SpecAnswerRenderOptions').includeCommentThreads,
       'title': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_24.SpecAnswerRenderOptions>(target, 'SpecAnswerRenderOptions').title,
     },
     constructorSignatures: {
-      '': 'const SpecAnswerRenderOptions({bool includeOpen = false, bool includeMarks = false, String title = \'Answers\'})',
+      '': 'const SpecAnswerRenderOptions({bool includeOpen = false, bool includeMarks = false, bool includeCommentThreads = false, String title = \'Answers\'})',
     },
     getterSignatures: {
       'includeOpen': 'bool get includeOpen',
       'includeMarks': 'bool get includeMarks',
+      'includeCommentThreads': 'bool get includeCommentThreads',
       'title': 'String get title',
     },
   );
@@ -7637,6 +7706,7 @@ BridgedClass _createSpecReviewMergeResultBridge() {
           case $tom_som_dart_runtime_55.SpecTakeInResult _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_55.SpecTakeInResult>(merged, report);
           case $tom_som_dart_runtime_55.SpecTakeInSide _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_55.SpecTakeInSide>(merged, report);
           case $tom_som_dart_runtime_13.SpecTakenInRelease _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_13.SpecTakenInRelease>(merged, report);
+          case $tom_som_dart_runtime_24.SpecThreadComment _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_24.SpecThreadComment>(merged, report);
           case $tom_som_dart_runtime_55.SpecThreeWayChange _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_55.SpecThreeWayChange>(merged, report);
           case $tom_som_dart_runtime_55.SpecThreeWayConflict _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_55.SpecThreeWayConflict>(merged, report);
           case $tom_som_dart_runtime_55.SpecThreeWayOptions _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_55.SpecThreeWayOptions>(merged, report);

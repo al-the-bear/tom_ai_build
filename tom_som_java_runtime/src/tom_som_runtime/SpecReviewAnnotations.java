@@ -768,7 +768,7 @@ public final class SpecReviewAnnotations {
     return s.substring(a, b);
   }
 
-  private static String trimRight(String s) {
+  static String trimRight(String s) {
     int b = s.length();
     while (b > 0 && isWs(s.charAt(b - 1))) {
       b--;

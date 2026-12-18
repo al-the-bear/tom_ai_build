@@ -13690,6 +13690,29 @@ Map<String, dynamic> _answerCases(SpecModel model) {
       ],
     },
     {
+      'name': 'comment threads without the change marks',
+      'documents': [
+        {'label': 'threads', 'state': _threadState},
+      ],
+      'includeCommentThreads': true,
+    },
+    {
+      'name': 'comment threads beside the inline marks',
+      'documents': [
+        {'label': 'threads', 'state': _threadState},
+      ],
+      'includeCommentThreads': true,
+      'includeMarks': true,
+    },
+    {
+      'name': 'comment threads of a subtree',
+      'documents': [
+        {'label': 'threads', 'state': _threadState},
+      ],
+      'path': 'DEMO/DET',
+      'includeCommentThreads': true,
+    },
+    {
       'name': 'a document without annotations',
       'documents': [
         {
@@ -13701,6 +13724,7 @@ Map<String, dynamic> _answerCases(SpecModel model) {
       ],
       'includeOpen': true,
       'includeMarks': true,
+      'includeCommentThreads': true,
     },
   ];
   for (final c in cases) {
@@ -13708,6 +13732,29 @@ Map<String, dynamic> _answerCases(SpecModel model) {
   }
   return {'cases': cases};
 }
+
+/// A document holding every kind of inline comment thread (SOM §11.9.3) —
+/// a commented highlight with an answer, a change comment with an answer, a
+/// resolved thread, a bare comment with a reply and one without — beside
+/// change marks that are no thread.
+const Map<String, Object?> _threadState = {
+  'content': {
+    'DEMO/SUM':
+        'Sessions expire after {== 30 minutes ==}'
+        '{>> Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}'
+        '{>> Per account. <<}{@bob 2026-12-14T11:00+01:00} of inactivity.\n'
+        'The limit is {~~ 5 ~> 3 ~~}{>> [~~ 5 ~> 3 ~~] Why lower? <<}'
+        '{@carol 2026-12-14T12:00+01:00}{>> Kiosk policy. <<}'
+        '{@alice 2026-12-14T12:30+01:00} attempts{++ per hour ++}.\n\n'
+        'Lockout lasts 10 minutes{>> [== 10 minutes ==| resolved] Too long? <<}'
+        '{@bob 2026-12-14T09:00+01:00}{>> Kept as is. <<}'
+        '{@alice 2026-12-14T09:10+01:00}{>> Fine by me. <<}'
+        '{@carol 2026-12-14T09:20+01:00}.',
+    'DEMO/DET':
+        'A {-- very --} short detail {>> a bare note <<}{>> and a reply <<}'
+        ' and {>> a note alone <<}.',
+  },
+};
 
 Map<String, Object?> _runAnswerCase(SpecModel model, Map<String, dynamic> c) {
   final extracts = [
@@ -13728,6 +13775,7 @@ Map<String, Object?> _runAnswerCase(SpecModel model, Map<String, dynamic> c) {
       options: SpecAnswerRenderOptions(
         includeOpen: c['includeOpen'] as bool? ?? false,
         includeMarks: c['includeMarks'] as bool? ?? false,
+        includeCommentThreads: c['includeCommentThreads'] as bool? ?? false,
         title: c['title'] as String? ?? 'Answers',
       ),
     ),

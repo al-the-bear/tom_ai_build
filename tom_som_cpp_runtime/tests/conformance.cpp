@@ -4508,6 +4508,9 @@ static void test_answers(Checker& c, const som::SpecModel& model) {
     if (auto b = som::jsonAsBool(som::jsonGet(kase, "includeMarks"))) {
       o.includeMarks = *b;
     }
+    if (auto b = som::jsonAsBool(som::jsonGet(kase, "includeCommentThreads"))) {
+      o.includeCommentThreads = *b;
+    }
     if (auto t = json_opt_str(kase, "title"))
       o.title = *t;
     const std::string md = som::renderAnswers(extracts, o);

@@ -109,6 +109,7 @@ from .spec_answers import (
     SpecAnswerExtract,
     SpecAnswerKind,
     SpecAnswerRenderOptions,
+    SpecThreadComment,
     extract_answers,
     render_answers,
 )
@@ -505,6 +506,7 @@ __all__ = [
     "SpecAnswerExtract",
     "SpecAnswerKind",
     "SpecAnswerRenderOptions",
+    "SpecThreadComment",
     "SpecMarkOutcome",
     "SpecMarkedChange",
     "SpecMarkReport",

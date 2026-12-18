@@ -112,6 +112,62 @@
                 "comment": "a note"
               },
               {
+                "kind": "thread",
+                "id": "M-4",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": "this",
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-4",
+                    "author": null,
+                    "at": null,
+                    "text": "unclear"
+                  }
+                ]
+              },
+              {
+                "kind": "thread",
+                "id": "M-5",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": null,
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-5",
+                    "author": null,
+                    "at": null,
+                    "text": "a note"
+                  }
+                ]
+              },
+              {
                 "kind": "comment",
                 "id": "C-3",
                 "section": "DEMO > SUM",
@@ -214,6 +270,34 @@
                 "comment": "really?"
               },
               {
+                "kind": "thread",
+                "id": "M-6",
+                "section": "DEMO > DET",
+                "line": 38,
+                "path": "DEMO/DET",
+                "field": "owner",
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": "here",
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-6",
+                    "author": null,
+                    "at": null,
+                    "text": "really?"
+                  }
+                ]
+              },
+              {
                 "kind": "open",
                 "id": "BQ-83",
                 "section": "DEMO > DET",
@@ -269,7 +353,8 @@
               "answered": 2,
               "open": 2,
               "comments": 4,
-              "marks": 6
+              "marks": 6,
+              "threads": 3
             }
           }
         ],
@@ -391,6 +476,62 @@
                 "comment": "a note"
               },
               {
+                "kind": "thread",
+                "id": "M-4",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": "this",
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-4",
+                    "author": null,
+                    "at": null,
+                    "text": "unclear"
+                  }
+                ]
+              },
+              {
+                "kind": "thread",
+                "id": "M-5",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": null,
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-5",
+                    "author": null,
+                    "at": null,
+                    "text": "a note"
+                  }
+                ]
+              },
+              {
                 "kind": "comment",
                 "id": "C-3",
                 "section": "DEMO > SUM",
@@ -493,6 +634,34 @@
                 "comment": "really?"
               },
               {
+                "kind": "thread",
+                "id": "M-6",
+                "section": "DEMO > DET",
+                "line": 38,
+                "path": "DEMO/DET",
+                "field": "owner",
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": "here",
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-6",
+                    "author": null,
+                    "at": null,
+                    "text": "really?"
+                  }
+                ]
+              },
+              {
                 "kind": "open",
                 "id": "BQ-83",
                 "section": "DEMO > DET",
@@ -548,7 +717,8 @@
               "answered": 2,
               "open": 2,
               "comments": 4,
-              "marks": 6
+              "marks": 6,
+              "threads": 3
             }
           }
         ],
@@ -599,6 +769,34 @@
                 "oldText": "here",
                 "newText": "here",
                 "comment": "really?"
+              },
+              {
+                "kind": "thread",
+                "id": "M-6",
+                "section": "DEMO > DET",
+                "line": 38,
+                "path": "DEMO/DET",
+                "field": "owner",
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": "here",
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-6",
+                    "author": null,
+                    "at": null,
+                    "text": "really?"
+                  }
+                ]
               },
               {
                 "kind": "open",
@@ -656,7 +854,8 @@
               "answered": 1,
               "open": 1,
               "comments": 1,
-              "marks": 1
+              "marks": 1,
+              "threads": 1
             }
           }
         ],
@@ -736,7 +935,8 @@
               "answered": 1,
               "open": 0,
               "comments": 1,
-              "marks": 0
+              "marks": 0,
+              "threads": 0
             }
           },
           {
@@ -829,6 +1029,62 @@
                 "comment": "a note"
               },
               {
+                "kind": "thread",
+                "id": "M-4",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": "this",
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-4",
+                    "author": null,
+                    "at": null,
+                    "text": "unclear"
+                  }
+                ]
+              },
+              {
+                "kind": "thread",
+                "id": "M-5",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": null,
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-5",
+                    "author": null,
+                    "at": null,
+                    "text": "a note"
+                  }
+                ]
+              },
+              {
                 "kind": "comment",
                 "id": "C-3",
                 "section": "DEMO > SUM",
@@ -931,6 +1187,34 @@
                 "comment": "really?"
               },
               {
+                "kind": "thread",
+                "id": "M-6",
+                "section": "DEMO > DET",
+                "line": 38,
+                "path": "DEMO/DET",
+                "field": "owner",
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": "here",
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-6",
+                    "author": null,
+                    "at": null,
+                    "text": "really?"
+                  }
+                ]
+              },
+              {
                 "kind": "open",
                 "id": "BQ-83",
                 "section": "DEMO > DET",
@@ -986,11 +1270,1025 @@
               "answered": 2,
               "open": 2,
               "comments": 4,
-              "marks": 6
+              "marks": 6,
+              "threads": 3
             }
           }
         ],
         "markdown": "# Answers\n\n3 answered questions, 2 open questions, 5 comments.\n\n## demo-b\n\n1 answered question, 0 open questions, 1 comment.\n\n### Answered questions\n\n#### BQ-200 — Scope\n\n- **Section:** `DEMO > SUM`\n- **Line:** 11\n- **Question:** one page?\n- **Answer:** yes\n\n### Comments\n\n#### DEMO C-1\n\n- **Section:** `DEMO > SUM`\n- **Line:** 9\n- **Author:** Bea\n- **Comment:** Cite me as DEMO C-1.\n\n## demo\n\n2 answered questions, 2 open questions, 4 comments.\n\n### Answered questions\n\n#### BQ-90 — C-3 kiosk timeout\n\n- **Section:** `DEMO > SUM`\n- **Line:** 17\n- **Question:** kiosk devices only?\n  - (a) kiosk only\n  - (b) every device\n\n  *Recommendation:* (a).\n  *Working assumption until answered:* (a).\n- **Answer:** (a), and 5 minutes\n  on shared kiosks.\n\n#### BQ-84 — Estimate\n\n- **Section:** `DEMO > DET`\n- **Line:** 46\n- **Question:** how long?\n- **Answer:** two days\n\n### Comments\n\n#### DEMO C-3\n\n- **Section:** `DEMO > SUM`\n- **Line:** 10\n- **Author:** Alexis\n- **Comment:** Too long for kiosks.\n\n#### Comment without id (line 12)\n\n- **Section:** `DEMO > SUM`\n- **Line:** 12\n- **Author:** Bea\n- **Comment:** No variation selector,\n  and a second line.\n\n#### Comment without id (line 15)\n\n- **Section:** `DEMO > SUM`\n- **Line:** 15\n- **Comment:** bare comment\n\n#### DEMO C-7\n\n- **Section:** `DEMO > DET`\n- **Line:** 50\n- **Author:** Alexis\n- **Comment:** Check the contact too.\n"
+      }
+    },
+    {
+      "name": "comment threads without the change marks",
+      "documents": [
+        {
+          "label": "threads",
+          "state": {
+            "content": {
+              "DEMO/SUM": "Sessions expire after {== 30 minutes ==}{>> Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}{>> Per account. <<}{@bob 2026-12-14T11:00+01:00} of inactivity.\nThe limit is {~~ 5 ~> 3 ~~}{>> [~~ 5 ~> 3 ~~] Why lower? <<}{@carol 2026-12-14T12:00+01:00}{>> Kiosk policy. <<}{@alice 2026-12-14T12:30+01:00} attempts{++ per hour ++}.\n\nLockout lasts 10 minutes{>> [== 10 minutes ==| resolved] Too long? <<}{@bob 2026-12-14T09:00+01:00}{>> Kept as is. <<}{@alice 2026-12-14T09:10+01:00}{>> Fine by me. <<}{@carol 2026-12-14T09:20+01:00}.",
+              "DEMO/DET": "A {-- very --} short detail {>> a bare note <<}{>> and a reply <<} and {>> a note alone <<}."
+            }
+          }
+        }
+      ],
+      "includeCommentThreads": true,
+      "expect": {
+        "extracts": [
+          {
+            "label": "threads",
+            "qualifier": "DEMO",
+            "entries": [
+              {
+                "kind": "mark",
+                "id": "M-5",
+                "section": "DEMO > SUM",
+                "line": 7,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{== 30 minutes ==}{>> Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "highlight",
+                "oldText": "30 minutes",
+                "newText": "30 minutes",
+                "comment": "Per device or per account?"
+              },
+              {
+                "kind": "mark",
+                "id": "M-6",
+                "section": "DEMO > SUM",
+                "line": 7,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> Per account. <<}{@bob 2026-12-14T11:00+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "Per account."
+              },
+              {
+                "kind": "thread",
+                "id": "M-5",
+                "section": "DEMO > SUM",
+                "line": 7,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": "30 minutes",
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-5",
+                    "author": "alice",
+                    "at": "2026-12-14T10:00+01:00",
+                    "text": "Per device or per account?"
+                  },
+                  {
+                    "id": "M-6",
+                    "author": "bob",
+                    "at": "2026-12-14T11:00+01:00",
+                    "text": "Per account."
+                  }
+                ]
+              },
+              {
+                "kind": "mark",
+                "id": "M-7",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{~~ 5 ~> 3 ~~}",
+                "answer": "",
+                "author": null,
+                "markKind": "substitution",
+                "oldText": "5",
+                "newText": "3",
+                "comment": null
+              },
+              {
+                "kind": "mark",
+                "id": "M-8",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> [~~ 5 ~> 3 ~~] Why lower? <<}{@carol 2026-12-14T12:00+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "[~~ 5 ~> 3 ~~] Why lower?"
+              },
+              {
+                "kind": "mark",
+                "id": "M-9",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> Kiosk policy. <<}{@alice 2026-12-14T12:30+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "Kiosk policy."
+              },
+              {
+                "kind": "mark",
+                "id": "M-10",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{++ per hour ++}",
+                "answer": "",
+                "author": null,
+                "markKind": "insertion",
+                "oldText": "",
+                "newText": "per hour",
+                "comment": null
+              },
+              {
+                "kind": "thread",
+                "id": "M-8",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": null,
+                "change": "{~~ 5 ~> 3 ~~}",
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-8",
+                    "author": "carol",
+                    "at": "2026-12-14T12:00+01:00",
+                    "text": "Why lower?"
+                  },
+                  {
+                    "id": "M-9",
+                    "author": "alice",
+                    "at": "2026-12-14T12:30+01:00",
+                    "text": "Kiosk policy."
+                  }
+                ]
+              },
+              {
+                "kind": "mark",
+                "id": "M-11",
+                "section": "DEMO > SUM",
+                "line": 10,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> [== 10 minutes ==| resolved] Too long? <<}{@bob 2026-12-14T09:00+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "[== 10 minutes ==| resolved] Too long?"
+              },
+              {
+                "kind": "mark",
+                "id": "M-12",
+                "section": "DEMO > SUM",
+                "line": 10,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> Kept as is. <<}{@alice 2026-12-14T09:10+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "Kept as is."
+              },
+              {
+                "kind": "mark",
+                "id": "M-13",
+                "section": "DEMO > SUM",
+                "line": 10,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> Fine by me. <<}{@carol 2026-12-14T09:20+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "Fine by me."
+              },
+              {
+                "kind": "thread",
+                "id": "M-11",
+                "section": "DEMO > SUM",
+                "line": 10,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": "10 minutes",
+                "change": null,
+                "status": "resolved",
+                "comments": [
+                  {
+                    "id": "M-11",
+                    "author": "bob",
+                    "at": "2026-12-14T09:00+01:00",
+                    "text": "Too long?"
+                  },
+                  {
+                    "id": "M-12",
+                    "author": "alice",
+                    "at": "2026-12-14T09:10+01:00",
+                    "text": "Kept as is."
+                  },
+                  {
+                    "id": "M-13",
+                    "author": "carol",
+                    "at": "2026-12-14T09:20+01:00",
+                    "text": "Fine by me."
+                  }
+                ]
+              },
+              {
+                "kind": "mark",
+                "id": "M-1",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{-- very --}",
+                "answer": "",
+                "author": null,
+                "markKind": "deletion",
+                "oldText": "very",
+                "newText": "",
+                "comment": null
+              },
+              {
+                "kind": "mark",
+                "id": "M-2",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> a bare note <<}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "a bare note"
+              },
+              {
+                "kind": "mark",
+                "id": "M-3",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> and a reply <<}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "and a reply"
+              },
+              {
+                "kind": "mark",
+                "id": "M-4",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> a note alone <<}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "a note alone"
+              },
+              {
+                "kind": "thread",
+                "id": "M-2",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": null,
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-2",
+                    "author": null,
+                    "at": null,
+                    "text": "a bare note"
+                  },
+                  {
+                    "id": "M-3",
+                    "author": null,
+                    "at": null,
+                    "text": "and a reply"
+                  }
+                ]
+              },
+              {
+                "kind": "thread",
+                "id": "M-4",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": null,
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-4",
+                    "author": null,
+                    "at": null,
+                    "text": "a note alone"
+                  }
+                ]
+              }
+            ],
+            "counts": {
+              "answered": 0,
+              "open": 0,
+              "comments": 0,
+              "marks": 13,
+              "threads": 5
+            }
+          }
+        ],
+        "markdown": "# Answers\n\n0 answered questions, 0 open questions, 0 comments, 5 comment threads.\n\n## threads\n\n0 answered questions, 0 open questions, 0 comments, 5 comment threads.\n\n### Answered questions\n\nNone.\n\n### Comments\n\nNone.\n\n### Comment threads\n\n#### M-5 — comment thread\n\n- **Section:** `DEMO > SUM`\n- **Line:** 7\n- **Passage:** 30 minutes\n- **Comments:**\n  - **alice, 2026-12-14T10:00+01:00:** Per device or per account?\n  - **bob, 2026-12-14T11:00+01:00:** Per account.\n\n#### M-8 — comment thread\n\n- **Section:** `DEMO > SUM`\n- **Line:** 8\n- **Change:** `{~~ 5 ~> 3 ~~}`\n- **Comments:**\n  - **carol, 2026-12-14T12:00+01:00:** Why lower?\n  - **alice, 2026-12-14T12:30+01:00:** Kiosk policy.\n\n#### M-11 — comment thread\n\n- **Section:** `DEMO > SUM`\n- **Line:** 10\n- **Passage:** 10 minutes\n- **Status:** resolved\n- **Comments:**\n  - **bob, 2026-12-14T09:00+01:00:** Too long?\n  - **alice, 2026-12-14T09:10+01:00:** Kept as is.\n  - **carol, 2026-12-14T09:20+01:00:** Fine by me.\n\n#### M-2 — comment thread\n\n- **Section:** `DEMO > DET`\n- **Line:** 14\n- **Comments:**\n  - a bare note\n  - and a reply\n\n#### M-4 — comment thread\n\n- **Section:** `DEMO > DET`\n- **Line:** 14\n- **Comments:**\n  - a note alone\n"
+      }
+    },
+    {
+      "name": "comment threads beside the inline marks",
+      "documents": [
+        {
+          "label": "threads",
+          "state": {
+            "content": {
+              "DEMO/SUM": "Sessions expire after {== 30 minutes ==}{>> Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}{>> Per account. <<}{@bob 2026-12-14T11:00+01:00} of inactivity.\nThe limit is {~~ 5 ~> 3 ~~}{>> [~~ 5 ~> 3 ~~] Why lower? <<}{@carol 2026-12-14T12:00+01:00}{>> Kiosk policy. <<}{@alice 2026-12-14T12:30+01:00} attempts{++ per hour ++}.\n\nLockout lasts 10 minutes{>> [== 10 minutes ==| resolved] Too long? <<}{@bob 2026-12-14T09:00+01:00}{>> Kept as is. <<}{@alice 2026-12-14T09:10+01:00}{>> Fine by me. <<}{@carol 2026-12-14T09:20+01:00}.",
+              "DEMO/DET": "A {-- very --} short detail {>> a bare note <<}{>> and a reply <<} and {>> a note alone <<}."
+            }
+          }
+        }
+      ],
+      "includeCommentThreads": true,
+      "includeMarks": true,
+      "expect": {
+        "extracts": [
+          {
+            "label": "threads",
+            "qualifier": "DEMO",
+            "entries": [
+              {
+                "kind": "mark",
+                "id": "M-5",
+                "section": "DEMO > SUM",
+                "line": 7,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{== 30 minutes ==}{>> Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "highlight",
+                "oldText": "30 minutes",
+                "newText": "30 minutes",
+                "comment": "Per device or per account?"
+              },
+              {
+                "kind": "mark",
+                "id": "M-6",
+                "section": "DEMO > SUM",
+                "line": 7,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> Per account. <<}{@bob 2026-12-14T11:00+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "Per account."
+              },
+              {
+                "kind": "thread",
+                "id": "M-5",
+                "section": "DEMO > SUM",
+                "line": 7,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": "30 minutes",
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-5",
+                    "author": "alice",
+                    "at": "2026-12-14T10:00+01:00",
+                    "text": "Per device or per account?"
+                  },
+                  {
+                    "id": "M-6",
+                    "author": "bob",
+                    "at": "2026-12-14T11:00+01:00",
+                    "text": "Per account."
+                  }
+                ]
+              },
+              {
+                "kind": "mark",
+                "id": "M-7",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{~~ 5 ~> 3 ~~}",
+                "answer": "",
+                "author": null,
+                "markKind": "substitution",
+                "oldText": "5",
+                "newText": "3",
+                "comment": null
+              },
+              {
+                "kind": "mark",
+                "id": "M-8",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> [~~ 5 ~> 3 ~~] Why lower? <<}{@carol 2026-12-14T12:00+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "[~~ 5 ~> 3 ~~] Why lower?"
+              },
+              {
+                "kind": "mark",
+                "id": "M-9",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> Kiosk policy. <<}{@alice 2026-12-14T12:30+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "Kiosk policy."
+              },
+              {
+                "kind": "mark",
+                "id": "M-10",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{++ per hour ++}",
+                "answer": "",
+                "author": null,
+                "markKind": "insertion",
+                "oldText": "",
+                "newText": "per hour",
+                "comment": null
+              },
+              {
+                "kind": "thread",
+                "id": "M-8",
+                "section": "DEMO > SUM",
+                "line": 8,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": null,
+                "change": "{~~ 5 ~> 3 ~~}",
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-8",
+                    "author": "carol",
+                    "at": "2026-12-14T12:00+01:00",
+                    "text": "Why lower?"
+                  },
+                  {
+                    "id": "M-9",
+                    "author": "alice",
+                    "at": "2026-12-14T12:30+01:00",
+                    "text": "Kiosk policy."
+                  }
+                ]
+              },
+              {
+                "kind": "mark",
+                "id": "M-11",
+                "section": "DEMO > SUM",
+                "line": 10,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> [== 10 minutes ==| resolved] Too long? <<}{@bob 2026-12-14T09:00+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "[== 10 minutes ==| resolved] Too long?"
+              },
+              {
+                "kind": "mark",
+                "id": "M-12",
+                "section": "DEMO > SUM",
+                "line": 10,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> Kept as is. <<}{@alice 2026-12-14T09:10+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "Kept as is."
+              },
+              {
+                "kind": "mark",
+                "id": "M-13",
+                "section": "DEMO > SUM",
+                "line": 10,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> Fine by me. <<}{@carol 2026-12-14T09:20+01:00}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "Fine by me."
+              },
+              {
+                "kind": "thread",
+                "id": "M-11",
+                "section": "DEMO > SUM",
+                "line": 10,
+                "path": "DEMO/SUM",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": "10 minutes",
+                "change": null,
+                "status": "resolved",
+                "comments": [
+                  {
+                    "id": "M-11",
+                    "author": "bob",
+                    "at": "2026-12-14T09:00+01:00",
+                    "text": "Too long?"
+                  },
+                  {
+                    "id": "M-12",
+                    "author": "alice",
+                    "at": "2026-12-14T09:10+01:00",
+                    "text": "Kept as is."
+                  },
+                  {
+                    "id": "M-13",
+                    "author": "carol",
+                    "at": "2026-12-14T09:20+01:00",
+                    "text": "Fine by me."
+                  }
+                ]
+              },
+              {
+                "kind": "mark",
+                "id": "M-1",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{-- very --}",
+                "answer": "",
+                "author": null,
+                "markKind": "deletion",
+                "oldText": "very",
+                "newText": "",
+                "comment": null
+              },
+              {
+                "kind": "mark",
+                "id": "M-2",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> a bare note <<}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "a bare note"
+              },
+              {
+                "kind": "mark",
+                "id": "M-3",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> and a reply <<}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "and a reply"
+              },
+              {
+                "kind": "mark",
+                "id": "M-4",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> a note alone <<}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "a note alone"
+              },
+              {
+                "kind": "thread",
+                "id": "M-2",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": null,
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-2",
+                    "author": null,
+                    "at": null,
+                    "text": "a bare note"
+                  },
+                  {
+                    "id": "M-3",
+                    "author": null,
+                    "at": null,
+                    "text": "and a reply"
+                  }
+                ]
+              },
+              {
+                "kind": "thread",
+                "id": "M-4",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": null,
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-4",
+                    "author": null,
+                    "at": null,
+                    "text": "a note alone"
+                  }
+                ]
+              }
+            ],
+            "counts": {
+              "answered": 0,
+              "open": 0,
+              "comments": 0,
+              "marks": 13,
+              "threads": 5
+            }
+          }
+        ],
+        "markdown": "# Answers\n\n0 answered questions, 0 open questions, 0 comments, 5 comment threads, 13 inline marks.\n\n## threads\n\n0 answered questions, 0 open questions, 0 comments, 5 comment threads, 13 inline marks.\n\n### Answered questions\n\nNone.\n\n### Comments\n\nNone.\n\n### Comment threads\n\n#### M-5 — comment thread\n\n- **Section:** `DEMO > SUM`\n- **Line:** 7\n- **Passage:** 30 minutes\n- **Comments:**\n  - **alice, 2026-12-14T10:00+01:00:** Per device or per account?\n  - **bob, 2026-12-14T11:00+01:00:** Per account.\n\n#### M-8 — comment thread\n\n- **Section:** `DEMO > SUM`\n- **Line:** 8\n- **Change:** `{~~ 5 ~> 3 ~~}`\n- **Comments:**\n  - **carol, 2026-12-14T12:00+01:00:** Why lower?\n  - **alice, 2026-12-14T12:30+01:00:** Kiosk policy.\n\n#### M-11 — comment thread\n\n- **Section:** `DEMO > SUM`\n- **Line:** 10\n- **Passage:** 10 minutes\n- **Status:** resolved\n- **Comments:**\n  - **bob, 2026-12-14T09:00+01:00:** Too long?\n  - **alice, 2026-12-14T09:10+01:00:** Kept as is.\n  - **carol, 2026-12-14T09:20+01:00:** Fine by me.\n\n#### M-2 — comment thread\n\n- **Section:** `DEMO > DET`\n- **Line:** 14\n- **Comments:**\n  - a bare note\n  - and a reply\n\n#### M-4 — comment thread\n\n- **Section:** `DEMO > DET`\n- **Line:** 14\n- **Comments:**\n  - a note alone\n\n### Inline marks\n\n#### M-5 — highlight\n\n- **Section:** `DEMO > SUM`\n- **Line:** 7\n- **Markup:** `{== 30 minutes ==}{>> Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}`\n- **Old:** 30 minutes\n- **New:** 30 minutes\n- **Note:** Per device or per account?\n\n#### M-6 — comment\n\n- **Section:** `DEMO > SUM`\n- **Line:** 7\n- **Markup:** `{>> Per account. <<}{@bob 2026-12-14T11:00+01:00}`\n- **Old:**\n- **New:**\n- **Note:** Per account.\n\n#### M-7 — substitution\n\n- **Section:** `DEMO > SUM`\n- **Line:** 8\n- **Markup:** `{~~ 5 ~> 3 ~~}`\n- **Old:** 5\n- **New:** 3\n\n#### M-8 — comment\n\n- **Section:** `DEMO > SUM`\n- **Line:** 8\n- **Markup:** `{>> [~~ 5 ~> 3 ~~] Why lower? <<}{@carol 2026-12-14T12:00+01:00}`\n- **Old:**\n- **New:**\n- **Note:** [~~ 5 ~> 3 ~~] Why lower?\n\n#### M-9 — comment\n\n- **Section:** `DEMO > SUM`\n- **Line:** 8\n- **Markup:** `{>> Kiosk policy. <<}{@alice 2026-12-14T12:30+01:00}`\n- **Old:**\n- **New:**\n- **Note:** Kiosk policy.\n\n#### M-10 — insertion\n\n- **Section:** `DEMO > SUM`\n- **Line:** 8\n- **Markup:** `{++ per hour ++}`\n- **Old:**\n- **New:** per hour\n\n#### M-11 — comment\n\n- **Section:** `DEMO > SUM`\n- **Line:** 10\n- **Markup:** `{>> [== 10 minutes ==| resolved] Too long? <<}{@bob 2026-12-14T09:00+01:00}`\n- **Old:**\n- **New:**\n- **Note:** [== 10 minutes ==| resolved] Too long?\n\n#### M-12 — comment\n\n- **Section:** `DEMO > SUM`\n- **Line:** 10\n- **Markup:** `{>> Kept as is. <<}{@alice 2026-12-14T09:10+01:00}`\n- **Old:**\n- **New:**\n- **Note:** Kept as is.\n\n#### M-13 — comment\n\n- **Section:** `DEMO > SUM`\n- **Line:** 10\n- **Markup:** `{>> Fine by me. <<}{@carol 2026-12-14T09:20+01:00}`\n- **Old:**\n- **New:**\n- **Note:** Fine by me.\n\n#### M-1 — deletion\n\n- **Section:** `DEMO > DET`\n- **Line:** 14\n- **Markup:** `{-- very --}`\n- **Old:** very\n- **New:**\n\n#### M-2 — comment\n\n- **Section:** `DEMO > DET`\n- **Line:** 14\n- **Markup:** `{>> a bare note <<}`\n- **Old:**\n- **New:**\n- **Note:** a bare note\n\n#### M-3 — comment\n\n- **Section:** `DEMO > DET`\n- **Line:** 14\n- **Markup:** `{>> and a reply <<}`\n- **Old:**\n- **New:**\n- **Note:** and a reply\n\n#### M-4 — comment\n\n- **Section:** `DEMO > DET`\n- **Line:** 14\n- **Markup:** `{>> a note alone <<}`\n- **Old:**\n- **New:**\n- **Note:** a note alone\n"
+      }
+    },
+    {
+      "name": "comment threads of a subtree",
+      "documents": [
+        {
+          "label": "threads",
+          "state": {
+            "content": {
+              "DEMO/SUM": "Sessions expire after {== 30 minutes ==}{>> Per device or per account? <<}{@alice 2026-12-14T10:00+01:00}{>> Per account. <<}{@bob 2026-12-14T11:00+01:00} of inactivity.\nThe limit is {~~ 5 ~> 3 ~~}{>> [~~ 5 ~> 3 ~~] Why lower? <<}{@carol 2026-12-14T12:00+01:00}{>> Kiosk policy. <<}{@alice 2026-12-14T12:30+01:00} attempts{++ per hour ++}.\n\nLockout lasts 10 minutes{>> [== 10 minutes ==| resolved] Too long? <<}{@bob 2026-12-14T09:00+01:00}{>> Kept as is. <<}{@alice 2026-12-14T09:10+01:00}{>> Fine by me. <<}{@carol 2026-12-14T09:20+01:00}.",
+              "DEMO/DET": "A {-- very --} short detail {>> a bare note <<}{>> and a reply <<} and {>> a note alone <<}."
+            }
+          }
+        }
+      ],
+      "path": "DEMO/DET",
+      "includeCommentThreads": true,
+      "expect": {
+        "extracts": [
+          {
+            "label": "threads",
+            "qualifier": "DEMO",
+            "entries": [
+              {
+                "kind": "mark",
+                "id": "M-1",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{-- very --}",
+                "answer": "",
+                "author": null,
+                "markKind": "deletion",
+                "oldText": "very",
+                "newText": "",
+                "comment": null
+              },
+              {
+                "kind": "mark",
+                "id": "M-2",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> a bare note <<}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "a bare note"
+              },
+              {
+                "kind": "mark",
+                "id": "M-3",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> and a reply <<}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "and a reply"
+              },
+              {
+                "kind": "mark",
+                "id": "M-4",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "{>> a note alone <<}",
+                "answer": "",
+                "author": null,
+                "markKind": "comment",
+                "oldText": "",
+                "newText": "",
+                "comment": "a note alone"
+              },
+              {
+                "kind": "thread",
+                "id": "M-2",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": null,
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-2",
+                    "author": null,
+                    "at": null,
+                    "text": "a bare note"
+                  },
+                  {
+                    "id": "M-3",
+                    "author": null,
+                    "at": null,
+                    "text": "and a reply"
+                  }
+                ]
+              },
+              {
+                "kind": "thread",
+                "id": "M-4",
+                "section": "DEMO > DET",
+                "line": 14,
+                "path": "DEMO/DET",
+                "field": null,
+                "topic": null,
+                "combined": false,
+                "text": "",
+                "answer": "",
+                "author": null,
+                "markKind": null,
+                "oldText": null,
+                "newText": null,
+                "comment": null,
+                "passage": null,
+                "change": null,
+                "status": null,
+                "comments": [
+                  {
+                    "id": "M-4",
+                    "author": null,
+                    "at": null,
+                    "text": "a note alone"
+                  }
+                ]
+              }
+            ],
+            "counts": {
+              "answered": 0,
+              "open": 0,
+              "comments": 0,
+              "marks": 4,
+              "threads": 2
+            }
+          }
+        ],
+        "markdown": "# Answers\n\n0 answered questions, 0 open questions, 0 comments, 2 comment threads.\n\n## threads\n\n0 answered questions, 0 open questions, 0 comments, 2 comment threads.\n\n### Answered questions\n\nNone.\n\n### Comments\n\nNone.\n\n### Comment threads\n\n#### M-2 — comment thread\n\n- **Section:** `DEMO > DET`\n- **Line:** 14\n- **Comments:**\n  - a bare note\n  - and a reply\n\n#### M-4 — comment thread\n\n- **Section:** `DEMO > DET`\n- **Line:** 14\n- **Comments:**\n  - a note alone\n"
       }
     },
     {
@@ -1007,6 +2305,7 @@
       ],
       "includeOpen": true,
       "includeMarks": true,
+      "includeCommentThreads": true,
       "expect": {
         "extracts": [
           {
@@ -1017,11 +2316,12 @@
               "answered": 0,
               "open": 0,
               "comments": 0,
-              "marks": 0
+              "marks": 0,
+              "threads": 0
             }
           }
         ],
-        "markdown": "# Answers\n\n0 answered questions, 0 open questions, 0 comments, 0 inline marks.\n\n## plain\n\n0 answered questions, 0 open questions, 0 comments, 0 inline marks.\n\n### Answered questions\n\nNone.\n\n### Comments\n\nNone.\n\n### Open questions\n\nNone.\n\n### Inline marks\n\nNone.\n"
+        "markdown": "# Answers\n\n0 answered questions, 0 open questions, 0 comments, 0 comment threads, 0 inline marks.\n\n## plain\n\n0 answered questions, 0 open questions, 0 comments, 0 comment threads, 0 inline marks.\n\n### Answered questions\n\nNone.\n\n### Comments\n\nNone.\n\n### Open questions\n\nNone.\n\n### Comment threads\n\nNone.\n\n### Inline marks\n\nNone.\n"
       }
     }
   ]

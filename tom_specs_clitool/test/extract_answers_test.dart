@@ -48,7 +48,7 @@ The scope.
       '--counts',
     ]);
     expect(code, 0, reason: err);
-    expect(out, contains('answered 1, open 1, comments 1, marks 0'));
+    expect(out, contains('answered 1, open 1, comments 1, threads 0, marks 0'));
     final md = File(target).readAsStringSync();
     expect(md, startsWith('# Answers\n\n1 answered question, 1 open question'));
     expect(md, contains('## demo.sbp'));
@@ -67,6 +67,37 @@ The scope.
       final (_, second, _) = await run([doc.path]);
       expect(first, second);
       expect(first, isNot(contains('Open questions')));
+    },
+  );
+
+  test(
+    'EXA-5: comment threads are listed by default, change marks are not',
+    () async {
+      final doc = File('${tmp.path}/demo.sbp.md')
+        ..writeAsStringSync(
+          sbp.replaceFirst(
+            'The scope.',
+            'The {== scope ==}{>> Which tenants? <<}'
+                '{@alice 2026-12-14T10:00+01:00}{>> All of them. <<}'
+                '{@bob 2026-12-14T11:00+01:00} is {~~ wide ~> narrow ~~}.',
+          ),
+        );
+      final (code, md, err) = await run([doc.path]);
+      expect(code, 0, reason: err);
+      expect(md, contains('1 comment thread.'));
+      expect(md, contains('### Comment threads'));
+      expect(md, contains('- **Passage:** scope'));
+      expect(
+        md,
+        contains(
+          '  - **alice, 2026-12-14T10:00+01:00:** Which tenants?\n'
+          '  - **bob, 2026-12-14T11:00+01:00:** All of them.',
+        ),
+      );
+      expect(md, isNot(contains('Inline marks')));
+      expect(md, isNot(contains('substitution')));
+      final (_, without, _) = await run([doc.path, '--no-threads']);
+      expect(without, isNot(contains('Comment threads')));
     },
   );
 

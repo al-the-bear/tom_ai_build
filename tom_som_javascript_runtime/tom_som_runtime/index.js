@@ -258,6 +258,7 @@ const {
   SpecAnswerCounts,
   SpecAnswerExtract,
   SpecAnswerRenderOptions,
+  SpecThreadComment,
   extractAnswers,
   renderAnswers,
 } = require('./spec_answers');
@@ -610,6 +611,7 @@ module.exports = {
   SpecAnswerCounts,
   SpecAnswerExtract,
   SpecAnswerRenderOptions,
+  SpecThreadComment,
   extractAnswers,
   renderAnswers,
   // facade

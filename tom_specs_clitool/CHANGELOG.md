@@ -2,6 +2,9 @@
 
 ## 0.39.0
 
+- `:spec-answers` lists the inline comment threads, each as one entry with
+  its passage and each comment's author and time, unless `--no-threads` is
+  given; `--counts` prints the threads too.
 - A release folder of the initial development or a major has an idea folder
   `ideas/` for the idea documents its specification starts from:
   `:spec-release-create` writes it (its `README.md`) for `--kind initial` and

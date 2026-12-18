@@ -5721,6 +5721,9 @@ static void test_answers(Checker *c, const SpecModel *model) {
     if (som_json_as_bool(som_json_get(kase, "includeMarks"), &flag)) {
       o.include_marks = flag;
     }
+    if (som_json_as_bool(som_json_get(kase, "includeCommentThreads"), &flag)) {
+      o.include_comment_threads = flag;
+    }
     const char *title = json_opt_str(kase, "title");
     if (title != NULL)
       o.title = title;

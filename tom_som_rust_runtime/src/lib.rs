@@ -84,7 +84,7 @@ pub use som_facade::{
 };
 pub use spec_answers::{
     extract_answers, render_answers, SpecAnswerCounts, SpecAnswerEntry, SpecAnswerExtract,
-    SpecAnswerKind, SpecAnswerRenderOptions,
+    SpecAnswerKind, SpecAnswerRenderOptions, SpecThreadComment,
 };
 pub use spec_backfill::{
     backfill, spec_backfill_bump, SpecBackfillChange, SpecBackfillChangeKind, SpecBackfillError,

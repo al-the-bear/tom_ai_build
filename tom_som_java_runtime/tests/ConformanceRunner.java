@@ -1338,6 +1338,7 @@ public final class ConformanceRunner {
         new SpecAnswerRenderOptions(
             Boolean.TRUE.equals(c.get("includeOpen")),
             Boolean.TRUE.equals(c.get("includeMarks")),
+            Boolean.TRUE.equals(c.get("includeCommentThreads")),
             title == null ? "Answers" : (String) title);
     Map<String, Object> out = new LinkedHashMap<>();
     out.put("extracts", xs);

@@ -29,7 +29,7 @@ tier); this guide covers only the API, declared in
 There are three kinds of annotation:
 
 | Kind | Written as |
-|------|------------|
+| --- | --- |
 | Comment block | `> ⬆️ **C-12** (Alexis): text` — id and author optional |
 | Question block | `> **❓ BQ-81 — topic:** question` … `> **Answer:**`, or the combined `> **❓ Open questions on these fields**` form |
 | Inline mark | `{>> … <<}`, `{== … ==}{>> … <<}`, `{++ … ++}`, `{-- … --}`, `{~~ old ~> new ~~}` |
@@ -80,7 +80,7 @@ DEMO C-1
 All in namespace `som`.
 
 | Type / function | Role |
-|-----------------|------|
+| --- | --- |
 | `SpecReviewAnnotations` | The operations, over one borrowed `SpecDocument`; `qualifier` is the document id written in front of a comment id cited outside it (`SBP C-12`) |
 | `SpecReviewAnnotation` | One listed annotation: `kind`, `path`, `field`, `line`, `id`, `qualifiedId`, `author`, `text`, `context`, `topic`, `starred`, `combined`, `answer`, `markKind`, `newText`, `comment` (`std::nullopt` for the Dart `null`). `toJson()` is the form the conformance corpus pins; `open()` says whether a question is open |
 | `SpecReviewAnnotationKind` | `Comment`, `Question`, `Mark`, and `Conflict` for a team review's conflict block (`specReviewAnnotationKindName`) |
@@ -97,7 +97,7 @@ All in namespace `som`.
 ## Operations
 
 | Operation | Does |
-|-----------|------|
+| --- | --- |
 | `list()` | Every annotation, in document order. A question carries its `options`, its `recommended` letter (the bold option, else the option that says "recommended", else the letter of a `*Recommendation:*` line) and its `answerLetter()` (`(b)` or `**(b)**` at the start of the answer). A question of a combined block carries `combined` and the field it asks about as its topic; a comment carries the paragraph before it as `context` |
 | `counts()` | The counts a report needs |
 | `nextCommentId(floor)` | The id the next comment gets: the highest `C-<n>` in the document (or `floor`, when higher) plus one. Writes nothing |
@@ -119,7 +119,7 @@ answer in the project's log **before** `resolve` removes it
 ## Reviewing inline marks
 
 | Operation | Does |
-|-----------|------|
+| --- | --- |
 | `revision()` | The revision the mark ids are stable for (16 hex digits); any change to a value changes it |
 | `listMarks(path)` | Every inline mark of the document (`path` omitted) or of a subtree, as `SpecMarkEntry`: `M-<n>` id, `markKind`, `path`, `field`, `oldText` and `newText`, `markup`, the paragraph holding it as `context` |
 | `decideMarks(decisions, revision)` | One write: a `std::map<std::string, SpecMarkDecision>` `{id → Accept / Reject / Leave}`. Throws `SpecReviewAnnotationError` (nothing changes) when the document is no longer at `revision`, or when an id is unknown |
@@ -134,7 +134,7 @@ mark: id, kind, path, decision, markup and result. `malformed` holds the
 left as written. Every type has a `toJson()`.
 
 | Mark | Accept | Reject |
-|------|--------|--------|
+| --- | --- | --- |
 | `{++ added ++}` | `added` | nothing |
 | `{-- removed --}` | nothing | `removed` |
 | `{~~ old ~> new ~~}` | `new` | `old` |
@@ -166,7 +166,7 @@ const som::SpecMarkReport report = review.decideMarks(
 ### Writing changes as marks
 
 | Operation | Does |
-|-----------|------|
+| --- | --- |
 | `som::markChangeText(old, new)` | `new` with every difference from `old` marked. Accepting all marks gives `new`, rejecting all gives `old`. Returns a `SpecMarkedChange` (`text`, `exact`) |
 | `setMarked(path, field, text, author, at)` | Writes `text` as a marked change against the value there. A value that already holds marks is compared from its original, so a second edit updates its mark |
 | `markAgainst(path, field, earlier, author, at)` | Marks the value already written against an earlier version |
@@ -188,9 +188,9 @@ is about, written directly after that change:
 comment readable once the change is decided. The notation is SOM §11.9.3.
 
 | Operation | Does |
-|-----------|------|
+| --- | --- |
 | `listMarks()` | A change comment's `SpecMarkEntry` carries `quotedChange` (a `SpecQuotedChange`: `kind`, `oldText`, `newText`, `outcome`) and `changeId`, its `comment` being the text after the quote. Its change's entry carries `commentId`. All three are `std::nullopt` on other marks and left out of `toJson()` then |
-| `decideMarks`, `applyMark`, `acceptAllMarks`, `rejectAllMarks` | Deciding a change leaves its attached comment, the quote recording ` \| accepted` or ` \| rejected`. Deciding the comment itself removes it |
+| `decideMarks`, `applyMark`, `acceptAllMarks`, `rejectAllMarks` | Deciding a change leaves its attached comment, the quote recording `\| accepted` or `\| rejected`. Deciding the comment itself removes it |
 | `commentChange(markId, text, author, revision, at)` | Writes a change comment after the change `markId`, its quote taken from the mark; returns the comment's id. `author` and `revision` are optional |
 | `editMarkComment(markId, text, revision, at)` | Replaces the comment of a comment mark, change comment or commented highlight. A change comment keeps its quote; the attribution token stays |
 | `setMarked(path, field, text)` | Keeps the value's change comments; a comment on a change marked again follows the new mark, detached, with its old quote |
@@ -225,9 +225,9 @@ document, and the extraction never writes. The API is declared in
 `include/spec_answers.hpp`.
 
 | Operation | Does |
-|-----------|------|
+| --- | --- |
 | `som::extractAnswers(model, doc, label, path)` | A `SpecAnswerExtract`: every question (answered or open), comment and inline mark of the document or of a subtree (`path`, default `std::nullopt`), with its section-id chain and its line in the document's Markdown rendition, in rendition order. Throws as `markdownExportRootWithMap` does |
-| `som::renderAnswers(extracts, options)` | The `answers.md` text. Deterministic: the documents in the order given, then their entries. `SpecAnswerRenderOptions` adds the open questions (`includeOpen`) and the inline marks (`includeMarks`), and sets the `title` |
+| `som::renderAnswers(extracts, options)` | The `answers.md` text. Deterministic: the documents in the order given, then their entries. `SpecAnswerRenderOptions` adds the open questions (`includeOpen`) the inline comment threads (`includeCommentThreads`) and the inline marks (`includeMarks`), and sets the `title` |
 | `SpecAnswerExtract::counts()` | answered, open, comments, marks: what a step's closing item reports |
 
 An entry (`SpecAnswerEntry`) has a `kind` (`SpecAnswerKind::Answered`, `Open`,
@@ -264,7 +264,7 @@ case files.
 above:
 
 | Notation | Listed as |
-|----------|-----------|
+| --- | --- |
 | Attribution token | Part of its mark: in the `markup`, removed with the mark by every decision. `SpecReviewAnnotation` and `SpecMarkEntry` carry `authors` (member ids) and `votes` (`SpecMarkVote`: `member`, `accept`), both empty without a token |
 | Individual answers | `SpecReviewAnnotation::answers`: `SpecIndividualAnswer` (`members`, `answer`, `answerLetter()`), in the order written. The question's `text` ends before the first of them; `answer` stays the team's |
 | Conflict block | Kind `SpecReviewAnnotationKind::Conflict` (`"conflict"`): `id`, `qualifiedId`, `topic`, `text`, `base`, `alternatives` (`SpecConflictAlternative`: `letter`, `members`, `text`), the decision as `answer` (`decision` in JSON), `decisionLetter()` (`a`…, `base` or nullopt), `open()`, `unresolved()`. `paragraphs()` marks the block `conflict` |
@@ -295,7 +295,7 @@ copies into a new document and returns a `SpecReviewMergeResult<D>` (`merged`,
 `report`); neither the base nor a copy is changed.
 
 | Overload | Merges |
-|----------|--------|
+| --- | --- |
 | `mergeReviews(model, base, copies, options)` | A `SpecDocument` by the paths of `model`, list items matched by section id; `copies` are `SpecReviewedDocument`s (`member`, `document`) |
 | `mergeReviews(base, copies, options)` | A Markdown string by heading path; `copies` are `SpecReviewedMarkdown`s (`member`, `document`) |
 
@@ -355,7 +355,7 @@ reviewer sees what is new since the last round (SOM §11.9.10). The time is
 minutes with the writer's UTC offset, `2026-11-07T14:05+01:00`:
 
 | Annotation | Written as |
-|------------|------------|
+| --- | --- |
 | Inline mark | last word of its attribution token, `{@alice 2026-11-07T14:05+01:00}` or `{@2026-11-07T14:05+01:00}` |
 | Comment block | last part of the header's parentheses, `(Alexis, 2026-11-07T14:05+01:00):` |
 | Individual answer | last part of the member list, `**Answer (alice, 2026-11-07T14:05+01:00):**` |
@@ -401,7 +401,7 @@ review.editComment("C-1", "Why 15 and not 20?", "2026-11-08T09:00Z");
 path (`validate()` / `validateReviewAnnotations` give the group alone):
 
 | Code | When |
-|------|------|
+| --- | --- |
 | `kSpecValidationCodeAnnotationMisplaced` (`annotationMisplaced`) | A comment or question block inside a form field's value |
 | `kSpecValidationCodeAnnotationMalformed` (`annotationMalformed`) | An unclosed or nested mark, a substitution without `~>`, a comment id that is not `C-<n>`, a question header that is not `**❓ <ID> — <topic>:**`, a question or answer inside a comment block |
 | `kSpecValidationCodeDuplicateAnnotationId` (`duplicateAnnotationId`) | A comment or question id used twice in one document |

@@ -93,6 +93,8 @@ const char *spec_answer_kind_name(SpecAnswerKind kind) {
     return "comment";
   case SPEC_ANSWER_MARK:
     return "mark";
+  case SPEC_ANSWER_THREAD:
+    return "thread";
   }
   return "answered";
 }
@@ -123,6 +125,19 @@ static void put_int(SomBuf *b, int *first, const char *key, long long v) {
   som_buf_puti(b, v);
 }
 
+char *spec_thread_comment_to_json(const SpecThreadComment *c) {
+  SomBuf b;
+  som_buf_init(&b);
+  int first = 1;
+  som_buf_putc(&b, '{');
+  put_str(&b, &first, "id", c->id);
+  put_str(&b, &first, "author", c->author);
+  put_str(&b, &first, "at", c->at);
+  put_str(&b, &first, "text", c->text);
+  som_buf_putc(&b, '}');
+  return som_buf_take(&b);
+}
+
 char *spec_answer_entry_to_json(const SpecAnswerEntry *e) {
   SomBuf b;
   som_buf_init(&b);
@@ -145,6 +160,21 @@ char *spec_answer_entry_to_json(const SpecAnswerEntry *e) {
   put_str(&b, &first, "oldText", e->old_text);
   put_str(&b, &first, "newText", e->new_text);
   put_str(&b, &first, "comment", e->comment);
+  if (e->kind == SPEC_ANSWER_THREAD) {
+    put_str(&b, &first, "passage", e->passage);
+    put_str(&b, &first, "change", e->change);
+    put_str(&b, &first, "status", e->status);
+    put_key(&b, &first, "comments");
+    som_buf_putc(&b, '[');
+    for (size_t i = 0; i < e->comments_len; i++) {
+      if (i > 0)
+        som_buf_putc(&b, ',');
+      char *cj = spec_thread_comment_to_json(&e->comments[i]);
+      som_buf_puts(&b, cj);
+      free(cj);
+    }
+    som_buf_putc(&b, ']');
+  }
   som_buf_putc(&b, '}');
   return som_buf_take(&b);
 }
@@ -158,6 +188,7 @@ char *spec_answer_counts_to_json(const SpecAnswerCounts *c) {
   put_int(&b, &first, "open", (long long)c->open);
   put_int(&b, &first, "comments", (long long)c->comments);
   put_int(&b, &first, "marks", (long long)c->marks);
+  put_int(&b, &first, "threads", (long long)c->threads);
   som_buf_putc(&b, '}');
   return som_buf_take(&b);
 }
@@ -174,6 +205,16 @@ static void entry_free(SpecAnswerEntry *e) {
   free(e->old_text);
   free(e->new_text);
   free(e->comment);
+  free(e->passage);
+  free(e->change);
+  free(e->status);
+  for (size_t i = 0; i < e->comments_len; i++) {
+    free(e->comments[i].id);
+    free(e->comments[i].author);
+    free(e->comments[i].at);
+    free(e->comments[i].text);
+  }
+  free(e->comments);
   memset(e, 0, sizeof(*e));
 }
 
@@ -187,7 +228,7 @@ void spec_answer_extract_free(SpecAnswerExtract *x) {
 }
 
 SpecAnswerCounts spec_answer_extract_counts(const SpecAnswerExtract *x) {
-  SpecAnswerCounts c = {0, 0, 0, 0};
+  SpecAnswerCounts c = {0, 0, 0, 0, 0};
   for (size_t i = 0; i < x->entries_len; i++) {
     switch (x->entries[i].kind) {
     case SPEC_ANSWER_ANSWERED:
@@ -201,6 +242,9 @@ SpecAnswerCounts spec_answer_extract_counts(const SpecAnswerExtract *x) {
       break;
     case SPEC_ANSWER_MARK:
       c.marks++;
+      break;
+    case SPEC_ANSWER_THREAD:
+      c.threads++;
       break;
     }
   }
@@ -384,6 +428,225 @@ static SpecAnswerEntry *entry_push(EntryVec *v) {
   return e;
 }
 
+/* ---- comment threads ---------------------------------------------------- */
+
+/* `s` past the Dart white space it starts with. */
+static const char *skip_dart_space(const char *s) {
+  const unsigned char *p = (const unsigned char *)s;
+  const unsigned char *end = p + strlen(s);
+  while (p < end) {
+    const unsigned char *q = p;
+    if (!dart_is_space(next_cp(&q, end)))
+      break;
+    p = q;
+  }
+  return (const char *)p;
+}
+
+/* A resolved comment's quote at the start of `text`,
+ * `^\[==\s*([\s\S]*?)\s*==\|\s*resolved\]\s*` (SOM §11.9.3): writes the
+ * passage (owned) and the offset after the quote; 0 when `text` opens with
+ * none. */
+static int resolved_quote(const char *text, char **passage, size_t *end) {
+  if (strncmp(text, "[==", 3) != 0)
+    return 0;
+  const char *start = skip_dart_space(text + 3);
+  for (const char *p = start;; p++) {
+    const char *q = skip_dart_space(p);
+    if (strncmp(q, "==|", 3) == 0) {
+      const char *r = skip_dart_space(q + 3);
+      if (strncmp(r, "resolved]", 9) == 0) {
+        *passage = som_strdup_n(start, (size_t)(p - start));
+        *end = (size_t)(skip_dart_space(r + 9) - text);
+        return 1;
+      }
+    }
+    if (*p == '\0')
+      return 0;
+  }
+}
+
+/* `s` without the Dart white space it ends with. Owned. */
+static char *dart_trim_right(const char *s) {
+  size_t len = strlen(s);
+  const unsigned char *p = (const unsigned char *)s;
+  const unsigned char *end = p + len;
+  const unsigned char *q = p;
+  size_t last = 0;
+  while (q < end) {
+    unsigned long c = next_cp(&q, end);
+    if (!dart_is_space(c))
+      last = (size_t)(q - p);
+  }
+  return som_strdup_n(s, last);
+}
+
+/* The thread being read while the marks are walked. */
+typedef struct {
+  const SpecMarkEntry *first; /* the mark that opens it; NULL: none */
+  char *passage, *change, *status;
+  SpecThreadComment *comments;
+  size_t comments_len, comments_cap;
+} ThreadReader;
+
+static void thread_add_comment(ThreadReader *t, const SpecMarkEntry *m,
+                               const char *text) {
+  if (t->comments_len == t->comments_cap) {
+    t->comments_cap = t->comments_cap ? t->comments_cap * 2 : 4;
+    t->comments = (SpecThreadComment *)realloc(
+        t->comments, t->comments_cap * sizeof(SpecThreadComment));
+  }
+  SpecThreadComment *c = &t->comments[t->comments_len++];
+  c->id = som_strdup(m->id);
+  c->author = m->authors.len == 0 ? NULL : som_strlist_join(&m->authors, ", ");
+  c->at = dup_or_null(m->changed_at);
+  c->text = som_strdup(text);
+}
+
+/* Forgets the thread being read (its strings freed). */
+static void thread_reset(ThreadReader *t) {
+  for (size_t i = 0; i < t->comments_len; i++) {
+    free(t->comments[i].id);
+    free(t->comments[i].author);
+    free(t->comments[i].at);
+    free(t->comments[i].text);
+  }
+  free(t->comments);
+  free(t->passage);
+  free(t->change);
+  free(t->status);
+  memset(t, 0, sizeof(*t));
+}
+
+/* Ends the thread being read: an entry on the line of the mark that opens it
+ * when that mark is among the mark entries `ev[0, placed_len)` in scope. */
+static void thread_close(ThreadReader *t, EntryVec *ev, size_t placed_len) {
+  const SpecMarkEntry *f = t->first;
+  if (f == NULL) {
+    thread_reset(t);
+    return;
+  }
+  long long at = -1;
+  for (size_t i = 0; i < placed_len; i++) {
+    const SpecAnswerEntry *e = &ev->items[i];
+    if (e->kind == SPEC_ANSWER_MARK && e->id != NULL &&
+        strcmp(e->id, f->id) == 0)
+      at = (long long)i;
+  }
+  if (at < 0) {
+    thread_reset(t);
+    return;
+  }
+  char *section = som_strdup(ev->items[at].section);
+  size_t line = ev->items[at].line;
+  SpecAnswerEntry *e = entry_push(ev);
+  e->kind = SPEC_ANSWER_THREAD;
+  e->id = som_strdup(f->id);
+  e->section = section;
+  e->line = line;
+  e->path = som_strdup(f->path);
+  e->field = dup_or_null(f->field);
+  e->text = som_strdup("");
+  e->answer = som_strdup("");
+  e->passage = t->passage;
+  e->change = t->change;
+  e->status = t->status;
+  e->comments = t->comments;
+  e->comments_len = t->comments_len;
+  memset(t, 0, sizeof(*t));
+}
+
+/* Appends the inline comment threads among `marks` (SOM §11.9.3) to `ev`,
+ * each placed on the line of the mark that opens it (the mark entries in
+ * scope are `ev`'s entries so far).
+ *
+ * A thread opens with a commented highlight, a change comment or any other
+ * comment mark; a comment mark written directly after the mark before it
+ * (after that mark's attribution token) whose text does not open with a
+ * quote `[` answers the thread. */
+static void comment_threads(SpecDocument *doc, const SpecMarkEntryList *marks,
+                            EntryVec *ev) {
+  size_t placed_len = ev->len;
+  ThreadReader t;
+  memset(&t, 0, sizeof(t));
+  const char *key_path = NULL, *key_field = NULL;
+  int have_key = 0;
+  const char *value = "";
+  long long cursor = 0, prev_end = -1;
+  for (size_t i = 0; i < marks->len; i++) {
+    const SpecMarkEntry *m = &marks->items[i];
+    const char *mf = m->field != NULL ? m->field : "";
+    if (!have_key || strcmp(m->path, key_path) != 0 ||
+        strcmp(mf, key_field) != 0) {
+      thread_close(&t, ev, placed_len);
+      have_key = 1;
+      key_path = m->path;
+      key_field = mf;
+      const char *v = m->field == NULL
+                          ? spec_document_content(doc, m->path)
+                          : spec_document_form_field(doc, m->path, m->field);
+      value = v != NULL ? v : "";
+      cursor = 0;
+      prev_end = -1;
+    }
+    /* The marks of a value come in order, each written as its markup. */
+    const char *markup = m->markup != NULL ? m->markup : "";
+    size_t vlen = strlen(value);
+    const char *hit =
+        (size_t)cursor <= vlen ? strstr(value + cursor, markup) : NULL;
+    long long start = hit != NULL ? (long long)(hit - value) : -1;
+    int adjacent = start == prev_end;
+    cursor = prev_end = start + (long long)strlen(markup);
+    if (cursor < 0)
+      cursor = 0;
+    const char *text = m->comment != NULL ? m->comment : "";
+    if (m->mark_kind == SPEC_MARK_COMMENT && m->quoted_change == NULL &&
+        t.first != NULL && adjacent && text[0] != '[') {
+      thread_add_comment(&t, m, text);
+      continue;
+    }
+    thread_close(&t, ev, placed_len);
+    if (m->mark_kind == SPEC_MARK_HIGHLIGHT && m->comment != NULL) {
+      t.first = m;
+      t.passage = dup_or_null(m->old_text);
+      thread_add_comment(&t, m, text);
+    } else if (m->mark_kind == SPEC_MARK_COMMENT) {
+      t.first = m;
+      const SpecQuotedChange *q = m->quoted_change;
+      char *passage = NULL;
+      size_t quote_end = 0;
+      const char *own = text;
+      if (q != NULL) {
+        SomBuf b;
+        som_buf_init(&b);
+        if (q->kind == SPEC_MARK_INSERTION) {
+          som_buf_puts(&b, "{++ ");
+          som_buf_puts(&b, q->new_text ? q->new_text : "");
+          som_buf_puts(&b, " ++}");
+        } else if (q->kind == SPEC_MARK_DELETION) {
+          som_buf_puts(&b, "{-- ");
+          som_buf_puts(&b, q->old_text ? q->old_text : "");
+          som_buf_puts(&b, " --}");
+        } else {
+          som_buf_puts(&b, "{~~ ");
+          som_buf_puts(&b, q->old_text ? q->old_text : "");
+          som_buf_puts(&b, " ~> ");
+          som_buf_puts(&b, q->new_text ? q->new_text : "");
+          som_buf_puts(&b, " ~~}");
+        }
+        t.change = som_buf_take(&b);
+        t.status = dup_or_null(q->outcome);
+      } else if (resolved_quote(text, &passage, &quote_end)) {
+        t.passage = passage;
+        t.status = som_strdup("resolved");
+        own = text + quote_end;
+      }
+      thread_add_comment(&t, m, own);
+    }
+  }
+  thread_close(&t, ev, placed_len);
+}
+
 int spec_extract_answers(const SpecModel *model, SpecDocument *doc,
                          const char *label, const char *path,
                          SpecAnswerExtract *out, char **err) {
@@ -510,6 +773,7 @@ int spec_extract_answers(const SpecModel *model, SpecDocument *doc,
     }
     som_strlist_free(&vlines);
   }
+  comment_threads(doc, &marks, &ev);
 
   /* Rendition order: by line; entries on one line keep their order (a
    * stable insertion sort). */
@@ -542,7 +806,7 @@ int spec_extract_answers(const SpecModel *model, SpecDocument *doc,
 /* ---- rendering ----------------------------------------------------------- */
 
 SpecAnswerRenderOptions spec_answer_render_options_default(void) {
-  SpecAnswerRenderOptions o = {0, 0, "Answers"};
+  SpecAnswerRenderOptions o = {0, 0, "Answers", 0};
   return o;
 }
 
@@ -603,6 +867,10 @@ static char *count_line(const SpecAnswerCounts *c,
   count_part(&b, c->open, "open question");
   som_buf_puts(&b, ", ");
   count_part(&b, c->comments, "comment");
+  if (o->include_comment_threads) {
+    som_buf_puts(&b, ", ");
+    count_part(&b, c->threads, "comment thread");
+  }
   if (o->include_marks) {
     som_buf_puts(&b, ", ");
     count_part(&b, c->marks, "inline mark");
@@ -640,6 +908,10 @@ static char *entry_heading(const SpecAnswerExtract *x,
     som_buf_puts(&b, " \xE2\x80\x94 ");
     som_buf_puts(&b,
                  e->has_mark_kind ? spec_mark_kind_name(e->mark_kind) : "null");
+    break;
+  case SPEC_ANSWER_THREAD:
+    som_buf_puts(&b, str_or_null(e->id));
+    som_buf_puts(&b, " \xE2\x80\x94 comment thread");
     break;
   }
   return som_buf_take(&b);
@@ -693,6 +965,53 @@ static void render_section(SomStrList *out, const SpecAnswerExtract *x,
       if (e->comment != NULL)
         put_item(out, "Note", e->comment);
       break;
+    case SPEC_ANSWER_THREAD:
+      if (e->passage != NULL)
+        put_item(out, "Passage", e->passage);
+      if (e->change != NULL)
+        put_item_wrapped(out, "Change", "`", e->change, "`");
+      if (e->status != NULL)
+        put_item(out, "Status", e->status);
+      som_strlist_push_copy(out, "- **Comments:**");
+      for (size_t c = 0; c < e->comments_len; c++) {
+        const SpecThreadComment *tc = &e->comments[c];
+        SomBuf who;
+        som_buf_init(&who);
+        if (tc->author != NULL)
+          som_buf_puts(&who, tc->author);
+        if (tc->at != NULL) {
+          if (tc->author != NULL)
+            som_buf_puts(&who, ", ");
+          som_buf_puts(&who, tc->at);
+        }
+        char *w = som_buf_take(&who);
+        SomStrList ls;
+        split_lines(tc->text, &ls);
+        SomBuf b;
+        som_buf_init(&b);
+        if (w[0] == '\0') {
+          som_buf_puts(&b, "  - ");
+        } else {
+          som_buf_puts(&b, "  - **");
+          som_buf_puts(&b, w);
+          som_buf_puts(&b, ":** ");
+        }
+        som_buf_puts(&b, ls.items[0]);
+        for (size_t l = 1; l < ls.len; l++) {
+          if (ls.items[l][0] == '\0') {
+            som_buf_putc(&b, '\n');
+          } else {
+            som_buf_puts(&b, "\n    ");
+            som_buf_puts(&b, ls.items[l]);
+          }
+        }
+        char *raw = som_buf_take(&b);
+        som_strlist_push(out, dart_trim_right(raw));
+        free(raw);
+        free(w);
+        som_strlist_free(&ls);
+      }
+      break;
     }
   }
   if (count == 0) {
@@ -707,13 +1026,14 @@ char *spec_render_answers(const SpecAnswerExtract *extracts, size_t len,
       options ? *options : spec_answer_render_options_default();
   if (o.title == NULL)
     o.title = "Answers";
-  SpecAnswerCounts total = {0, 0, 0, 0};
+  SpecAnswerCounts total = {0, 0, 0, 0, 0};
   for (size_t i = 0; i < len; i++) {
     SpecAnswerCounts c = spec_answer_extract_counts(&extracts[i]);
     total.answered += c.answered;
     total.open += c.open;
     total.comments += c.comments;
     total.marks += c.marks;
+    total.threads += c.threads;
   }
   SomStrList out;
   som_strlist_init(&out);
@@ -739,6 +1059,9 @@ char *spec_render_answers(const SpecAnswerExtract *extracts, size_t len,
     render_section(&out, x, "Comments", SPEC_ANSWER_COMMENT);
     if (o.include_open) {
       render_section(&out, x, "Open questions", SPEC_ANSWER_OPEN);
+    }
+    if (o.include_comment_threads) {
+      render_section(&out, x, "Comment threads", SPEC_ANSWER_THREAD);
     }
     if (o.include_marks) {
       render_section(&out, x, "Inline marks", SPEC_ANSWER_MARK);

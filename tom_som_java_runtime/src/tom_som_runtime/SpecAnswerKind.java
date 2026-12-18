@@ -9,7 +9,12 @@ public enum SpecAnswerKind {
   /** A comment block. */
   COMMENT("comment"),
   /** An inline mark. */
-  MARK("mark");
+  MARK("mark"),
+  /**
+   * An inline comment thread (SOM §11.9.3): a commented highlight, a change comment or a comment
+   * mark, with the comment marks that answer it.
+   */
+  THREAD("thread");
 
   /** The wire name. */
   public final String value;

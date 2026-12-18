@@ -3,8 +3,8 @@
 //!
 //! A step of the TomSpecs process starts by collecting what the reviewer wrote
 //! into the document — answers to the agent's questions, comments, and
-//! optionally the questions still open and the inline marks — into the step
-//! folder's `answers.md`. The annotations stay in the document; this reads
+//! optionally the questions still open, the inline comment threads and the
+//! inline marks — into the step folder's `answers.md`. The annotations stay in the document; this reads
 //! them through [`SpecReviewAnnotations::list`] and never writes.
 
 use crate::json::Json;
@@ -12,7 +12,7 @@ use crate::spec_document::SpecDocument;
 use crate::spec_document_markdown::SpecDocumentMarkdown;
 use crate::spec_model::{SpecModel, SpecRoot};
 use crate::spec_review_annotations::{
-    SpecMarkKind, SpecReviewAnnotationKind, SpecReviewAnnotations,
+    SpecMarkEntry, SpecMarkKind, SpecReviewAnnotationKind, SpecReviewAnnotations,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -27,25 +27,60 @@ pub enum SpecAnswerKind {
     Comment,
     /// An inline mark.
     Mark,
+    /// An inline comment thread (SOM §11.9.3): a commented highlight, a
+    /// change comment or a comment mark, with the comment marks that answer
+    /// it.
+    Thread,
 }
 
 impl SpecAnswerKind {
     /// Every kind, in declaration order.
-    pub const ALL: [SpecAnswerKind; 4] = [
+    pub const ALL: [SpecAnswerKind; 5] = [
         SpecAnswerKind::Answered,
         SpecAnswerKind::Open,
         SpecAnswerKind::Comment,
         SpecAnswerKind::Mark,
+        SpecAnswerKind::Thread,
     ];
 
-    /// The wire name (`answered`, `open`, `comment`, `mark`).
+    /// The wire name (`answered`, `open`, `comment`, `mark`, `thread`).
     pub fn name(self) -> &'static str {
         match self {
             SpecAnswerKind::Answered => "answered",
             SpecAnswerKind::Open => "open",
             SpecAnswerKind::Comment => "comment",
             SpecAnswerKind::Mark => "mark",
+            SpecAnswerKind::Thread => "thread",
         }
+    }
+}
+
+/// One comment of an inline comment thread.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpecThreadComment {
+    /// The comment mark's id, `M-<n>` (for the thread's own comment, the id
+    /// of the mark that opens the thread).
+    pub id: String,
+    /// The authors its attribution token names, joined with `, `; `None`
+    /// without a token.
+    pub author: Option<String>,
+    /// The time in its attribution token, or `None`.
+    pub at: Option<String>,
+    /// The comment's text (of a change comment or a resolved comment, the
+    /// text after its quote).
+    pub text: String,
+}
+
+impl SpecThreadComment {
+    /// The canonical JSON form.
+    pub fn to_json(&self) -> Json {
+        let o = |v: &Option<String>| v.clone().map(Json::Str).unwrap_or(Json::Null);
+        Json::Object(vec![
+            ("id".to_string(), Json::Str(self.id.clone())),
+            ("author".to_string(), o(&self.author)),
+            ("at".to_string(), o(&self.at)),
+            ("text".to_string(), Json::Str(self.text.clone())),
+        ])
     }
 }
 
@@ -85,6 +120,16 @@ pub struct SpecAnswerEntry {
     pub new_text: Option<String>,
     /// A mark's comment.
     pub comment: Option<String>,
+    /// A thread's passage: the highlighted text, or the text a resolved
+    /// comment quotes; `None` for a change comment and a bare comment mark.
+    pub passage: Option<String>,
+    /// A change comment thread's change as markup (`{~~ 30 ~> 15 ~~}`).
+    pub change: Option<String>,
+    /// A thread's state: `resolved`, a change comment's `accepted` /
+    /// `rejected`, or `None` while open.
+    pub status: Option<String>,
+    /// A thread's comments in the order written, its own comment first.
+    pub comments: Vec<SpecThreadComment>,
 }
 
 impl SpecAnswerEntry {
@@ -105,10 +150,15 @@ impl SpecAnswerEntry {
             old_text: None,
             new_text: None,
             comment: None,
+            passage: None,
+            change: None,
+            status: None,
+            comments: Vec::new(),
         }
     }
 
-    /// The canonical JSON form.
+    /// The canonical JSON form; `passage`, `change`, `status` and `comments`
+    /// appear on thread entries only.
     pub fn to_json(&self) -> Json {
         fn s(v: &str) -> Json {
             Json::Str(v.to_string())
@@ -116,7 +166,7 @@ impl SpecAnswerEntry {
         fn o(v: &Option<String>) -> Json {
             v.as_deref().map(s).unwrap_or(Json::Null)
         }
-        let pairs: Vec<(&str, Json)> = vec![
+        let mut pairs: Vec<(&str, Json)> = vec![
             ("kind", s(self.kind.name())),
             ("id", o(&self.id)),
             ("section", s(&self.section)),
@@ -136,6 +186,20 @@ impl SpecAnswerEntry {
             ("newText", o(&self.new_text)),
             ("comment", o(&self.comment)),
         ];
+        if self.kind == SpecAnswerKind::Thread {
+            pairs.push(("passage", o(&self.passage)));
+            pairs.push(("change", o(&self.change)));
+            pairs.push(("status", o(&self.status)));
+            pairs.push((
+                "comments",
+                Json::Array(
+                    self.comments
+                        .iter()
+                        .map(SpecThreadComment::to_json)
+                        .collect(),
+                ),
+            ));
+        }
         Json::Object(pairs.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
     }
 }
@@ -151,6 +215,8 @@ pub struct SpecAnswerCounts {
     pub comments: usize,
     /// Inline marks.
     pub marks: usize,
+    /// Inline comment threads.
+    pub threads: usize,
 }
 
 impl std::ops::Add for SpecAnswerCounts {
@@ -163,6 +229,7 @@ impl std::ops::Add for SpecAnswerCounts {
             open: self.open + o.open,
             comments: self.comments + o.comments,
             marks: self.marks + o.marks,
+            threads: self.threads + o.threads,
         }
     }
 }
@@ -175,6 +242,7 @@ impl SpecAnswerCounts {
             ("open".to_string(), Json::Int(self.open as i64)),
             ("comments".to_string(), Json::Int(self.comments as i64)),
             ("marks".to_string(), Json::Int(self.marks as i64)),
+            ("threads".to_string(), Json::Int(self.threads as i64)),
         ])
     }
 }
@@ -202,6 +270,7 @@ impl SpecAnswerExtract {
                 SpecAnswerKind::Open => c.open += 1,
                 SpecAnswerKind::Comment => c.comments += 1,
                 SpecAnswerKind::Mark => c.marks += 1,
+                SpecAnswerKind::Thread => c.threads += 1,
             }
         }
         c
@@ -432,6 +501,12 @@ pub fn extract_answers(
             SpecReviewAnnotationKind::Conflict => {}
         }
     }
+    let placed: HashMap<String, SpecAnswerEntry> = entries
+        .iter()
+        .filter(|e| e.kind == SpecAnswerKind::Mark)
+        .filter_map(|e| e.id.clone().map(|id| (id, e.clone())))
+        .collect();
+    entries.extend(comment_threads(doc, &marks, &placed));
     // Rendition order: by line; entries on one line keep their order.
     entries.sort_by_key(|e| e.line);
     Ok(SpecAnswerExtract {
@@ -441,6 +516,172 @@ pub fn extract_answers(
     })
 }
 
+/// A resolved comment's quote, `^\[==\s*([\s\S]*?)\s*==\|\s*resolved\]\s*`
+/// (SOM §11.9.3): its passage and the byte offset the comment's own text
+/// starts at.
+fn resolved_quote(text: &str) -> Option<(&str, usize)> {
+    let rest = text.strip_prefix("[==")?;
+    let start = 3 + (rest.len() - rest.trim_start().len());
+    // The passage is the shortest text followed by `\s*==|\s*resolved]`.
+    let tail_at = |e: usize| -> Option<usize> {
+        let r = text[e..].trim_start();
+        let r = r.strip_prefix("==|")?;
+        let r = r.trim_start();
+        let r = r.strip_prefix("resolved]")?;
+        Some(text.len() - r.trim_start().len())
+    };
+    let mut e = start;
+    loop {
+        if let Some(end) = tail_at(e) {
+            return Some((&text[start..e], end));
+        }
+        let c = text[e..].chars().next()?;
+        e += c.len_utf8();
+    }
+}
+
+/// The delimiters of a quoted change, by its kind.
+fn change_delims(kind: &str) -> (&'static str, &'static str) {
+    match kind {
+        "insertion" => ("{++ ", " ++}"),
+        "deletion" => ("{-- ", " --}"),
+        _ => ("{~~ ", " ~~}"),
+    }
+}
+
+/// The inline comment threads among `marks` (SOM §11.9.3), each placed on
+/// the line of the mark that opens it (`placed`: the mark entries in scope).
+///
+/// A thread opens with a commented highlight, a change comment or any other
+/// comment mark; a comment mark written directly after the mark before it
+/// (after that mark's attribution token) whose text does not open with a
+/// quote `[` answers the thread.
+fn comment_threads(
+    doc: &SpecDocument,
+    marks: &[SpecMarkEntry],
+    placed: &HashMap<String, SpecAnswerEntry>,
+) -> Vec<SpecAnswerEntry> {
+    /// The thread being read: its first mark, passage, change, state,
+    /// comments.
+    struct Open<'a> {
+        first: &'a SpecMarkEntry,
+        passage: Option<String>,
+        change: Option<String>,
+        status: Option<String>,
+        comments: Vec<SpecThreadComment>,
+    }
+    let comment_of = |m: &SpecMarkEntry, text: &str| SpecThreadComment {
+        id: m.id.clone(),
+        author: if m.authors.is_empty() {
+            None
+        } else {
+            Some(m.authors.join(", "))
+        },
+        at: m.changed_at.clone(),
+        text: text.to_string(),
+    };
+    let mut out: Vec<SpecAnswerEntry> = Vec::new();
+    let close = |open: &mut Option<Open>, out: &mut Vec<SpecAnswerEntry>| {
+        let Some(t) = open.take() else {
+            return;
+        };
+        let Some(at) = placed.get(&t.first.id) else {
+            return;
+        };
+        let mut e = SpecAnswerEntry::new(
+            SpecAnswerKind::Thread,
+            at.section.clone(),
+            at.line,
+            &t.first.path,
+        );
+        e.id = Some(t.first.id.clone());
+        e.field = t.first.field.clone();
+        e.passage = t.passage;
+        e.change = t.change;
+        e.status = t.status;
+        e.comments = t.comments;
+        out.push(e);
+    };
+    let mut key: Option<String> = None;
+    let mut value = String::new();
+    let mut cursor: i64 = 0;
+    let mut prev_end: i64 = -1;
+    let mut open: Option<Open> = None;
+    for m in marks {
+        let k = format!("{}\u{0}{}", m.path, m.field.as_deref().unwrap_or(""));
+        if key.as_deref() != Some(k.as_str()) {
+            close(&mut open, &mut out);
+            key = Some(k);
+            value = match &m.field {
+                None => doc.content(&m.path),
+                Some(f) => doc.form_field(&m.path, f),
+            }
+            .cloned()
+            .unwrap_or_default();
+            cursor = 0;
+            prev_end = -1;
+        }
+        // The marks of a value come in order, each written as its markup.
+        let start: i64 = usize::try_from(cursor)
+            .ok()
+            .and_then(|c| value.get(c..))
+            .and_then(|rest| rest.find(&m.markup))
+            .map_or(-1, |j| cursor + j as i64);
+        let adjacent = start == prev_end;
+        cursor = start + m.markup.len() as i64;
+        prev_end = cursor;
+        let text = m.comment.as_deref().unwrap_or("");
+        if m.mark_kind == SpecMarkKind::Comment
+            && m.quoted_change.is_none()
+            && adjacent
+            && !text.starts_with('[')
+        {
+            if let Some(t) = open.as_mut() {
+                t.comments.push(comment_of(m, text));
+                continue;
+            }
+        }
+        close(&mut open, &mut out);
+        if m.mark_kind == SpecMarkKind::Highlight && m.comment.is_some() {
+            open = Some(Open {
+                first: m,
+                passage: Some(m.old_text.clone()),
+                change: None,
+                status: None,
+                comments: vec![comment_of(m, text)],
+            });
+        } else if m.mark_kind == SpecMarkKind::Comment {
+            let mut t = Open {
+                first: m,
+                passage: None,
+                change: None,
+                status: None,
+                comments: Vec::new(),
+            };
+            let mut own = text;
+            if let Some(q) = &m.quoted_change {
+                let kind = q.str_or("kind");
+                let (open_d, close_d) = change_delims(&kind);
+                let (old_text, new_text) = (q.str_or("oldText"), q.str_or("newText"));
+                t.change = Some(match kind.as_str() {
+                    "insertion" => format!("{}{}{}", open_d, new_text, close_d),
+                    "deletion" => format!("{}{}{}", open_d, old_text, close_d),
+                    _ => format!("{}{} ~> {}{}", open_d, old_text, new_text, close_d),
+                });
+                t.status = q.get("outcome").and_then(Json::as_str).map(str::to_string);
+            } else if let Some((passage, end)) = resolved_quote(text) {
+                t.passage = Some(passage.to_string());
+                t.status = Some("resolved".to_string());
+                own = &text[end..];
+            }
+            t.comments.push(comment_of(m, own));
+            open = Some(t);
+        }
+    }
+    close(&mut open, &mut out);
+    out
+}
+
 /// What `answers.md` includes besides the answered questions and comments.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SpecAnswerRenderOptions {
@@ -448,6 +689,9 @@ pub struct SpecAnswerRenderOptions {
     pub include_open: bool,
     /// List the inline marks.
     pub include_marks: bool,
+    /// List the inline comment threads, each as one entry: its passage, then
+    /// each comment with its author and time.
+    pub include_comment_threads: bool,
     /// The file's title.
     pub title: String,
 }
@@ -457,6 +701,7 @@ impl Default for SpecAnswerRenderOptions {
         SpecAnswerRenderOptions {
             include_open: false,
             include_marks: false,
+            include_comment_threads: false,
             title: "Answers".to_string(),
         }
     }
@@ -498,6 +743,9 @@ fn count_line(c: &SpecAnswerCounts, o: &SpecAnswerRenderOptions) -> String {
         plural(c.open, "open question"),
         plural(c.comments, "comment"),
     ];
+    if o.include_comment_threads {
+        parts.push(plural(c.threads, "comment thread"));
+    }
     if o.include_marks {
         parts.push(plural(c.marks, "inline mark"));
     }
@@ -522,6 +770,7 @@ fn entry_heading(x: &SpecAnswerExtract, e: &SpecAnswerEntry) -> String {
             or_null(&e.id),
             e.mark_kind.map(SpecMarkKind::name).unwrap_or("null")
         ),
+        SpecAnswerKind::Thread => format!("{} — comment thread", or_null(&e.id)),
     }
 }
 
@@ -580,6 +829,40 @@ pub fn render_answers(extracts: &[SpecAnswerExtract], options: &SpecAnswerRender
                             out.push(item("Note", c));
                         }
                     }
+                    SpecAnswerKind::Thread => {
+                        if let Some(p) = &e.passage {
+                            out.push(item("Passage", p));
+                        }
+                        if let Some(c) = &e.change {
+                            out.push(item("Change", &format!("`{}`", c)));
+                        }
+                        if let Some(st) = &e.status {
+                            out.push(item("Status", st));
+                        }
+                        out.push("- **Comments:**".to_string());
+                        for c in &e.comments {
+                            let who: Vec<&str> = [c.author.as_deref(), c.at.as_deref()]
+                                .into_iter()
+                                .flatten()
+                                .collect();
+                            let mut ls = c.text.split('\n');
+                            let first = ls.next().unwrap_or("");
+                            let mut b = if who.is_empty() {
+                                format!("  - {}", first)
+                            } else {
+                                format!("  - **{}:** {}", who.join(", "), first)
+                            };
+                            for l in ls {
+                                if l.is_empty() {
+                                    b.push('\n');
+                                } else {
+                                    b.push_str("\n    ");
+                                    b.push_str(l);
+                                }
+                            }
+                            out.push(b.trim_end().to_string());
+                        }
+                    }
                 }
             }
         };
@@ -587,6 +870,9 @@ pub fn render_answers(extracts: &[SpecAnswerExtract], options: &SpecAnswerRender
         section("Comments", SpecAnswerKind::Comment);
         if options.include_open {
             section("Open questions", SpecAnswerKind::Open);
+        }
+        if options.include_comment_threads {
+            section("Comment threads", SpecAnswerKind::Thread);
         }
         if options.include_marks {
             section("Inline marks", SpecAnswerKind::Mark);

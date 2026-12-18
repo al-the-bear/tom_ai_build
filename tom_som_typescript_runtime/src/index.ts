@@ -411,6 +411,7 @@ export {
   SpecAnswerCounts,
   SpecAnswerExtract,
   SpecAnswerRenderOptions,
+  SpecThreadComment,
   extractAnswers,
   renderAnswers,
 } from './spec_answers';

@@ -17,22 +17,34 @@ public final class SpecAnswerCounts {
   /** Inline marks. */
   public final int marks;
 
+  /** Inline comment threads. */
+  public final int threads;
+
   /** All zero. */
   public SpecAnswerCounts() {
-    this(0, 0, 0, 0);
+    this(0, 0, 0, 0, 0);
   }
 
   public SpecAnswerCounts(int answered, int open, int comments, int marks) {
+    this(answered, open, comments, marks, 0);
+  }
+
+  public SpecAnswerCounts(int answered, int open, int comments, int marks, int threads) {
     this.answered = answered;
     this.open = open;
     this.comments = comments;
     this.marks = marks;
+    this.threads = threads;
   }
 
   /** The sum of two counts. */
   public SpecAnswerCounts plus(SpecAnswerCounts o) {
     return new SpecAnswerCounts(
-        answered + o.answered, open + o.open, comments + o.comments, marks + o.marks);
+        answered + o.answered,
+        open + o.open,
+        comments + o.comments,
+        marks + o.marks,
+        threads + o.threads);
   }
 
   /** The canonical JSON form. */
@@ -42,6 +54,7 @@ public final class SpecAnswerCounts {
     out.put("open", open);
     out.put("comments", comments);
     out.put("marks", marks);
+    out.put("threads", threads);
     return out;
   }
 }

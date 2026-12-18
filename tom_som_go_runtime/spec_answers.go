@@ -6,8 +6,8 @@ package somruntime
 //
 // A step of the TomSpecs process starts by collecting what the reviewer wrote
 // into the document — answers to the agent's questions, comments, and
-// optionally the questions still open and the inline marks — into the step
-// folder's `answers.md`. The annotations stay in the document; this reads
+// optionally the questions still open, the inline comment threads and the
+// inline marks — into the step folder's `answers.md`. The annotations stay in the document; this reads
 // them through SpecReviewAnnotations.List and never writes.
 
 import (
@@ -31,6 +31,10 @@ const (
 	SpecAnswerKindComment SpecAnswerKind = "comment"
 	// SpecAnswerKindMark is an inline mark.
 	SpecAnswerKindMark SpecAnswerKind = "mark"
+	// SpecAnswerKindThread is an inline comment thread (SOM §11.9.3): a
+	// commented highlight, a change comment or a comment mark, with the
+	// comment marks that answer it.
+	SpecAnswerKindThread SpecAnswerKind = "thread"
 )
 
 // SpecAnswerKinds lists every SpecAnswerKind, in declaration order.
@@ -39,6 +43,32 @@ var SpecAnswerKinds = []SpecAnswerKind{
 	SpecAnswerKindOpen,
 	SpecAnswerKindComment,
 	SpecAnswerKindMark,
+	SpecAnswerKindThread,
+}
+
+// SpecThreadComment is one comment of an inline comment thread.
+type SpecThreadComment struct {
+	// ID is the comment mark's id, `M-<n>` (for the thread's own comment, the
+	// id of the mark that opens the thread).
+	ID string
+	// Author is the authors its attribution token names, joined with `, `;
+	// nil without a token.
+	Author *string
+	// At is the time in its attribution token, or nil.
+	At *string
+	// Text is the comment's text (of a change comment or a resolved comment,
+	// the text after its quote).
+	Text string
+}
+
+// ToJSON is the canonical JSON form.
+func (c SpecThreadComment) ToJSON() map[string]any {
+	return map[string]any{
+		"id":     c.ID,
+		"author": nullableString(c.Author),
+		"at":     nullableString(c.At),
+		"text":   c.Text,
+	}
 }
 
 // SpecAnswerEntry is one extracted entry.
@@ -76,15 +106,29 @@ type SpecAnswerEntry struct {
 	NewText *string
 	// Comment is a mark's comment.
 	Comment *string
+	// Passage is a thread's passage: the highlighted text, or the text a
+	// resolved comment quotes; nil for a change comment and a bare comment
+	// mark.
+	Passage *string
+	// Change is a change comment thread's change as markup
+	// (`{~~ 30 ~> 15 ~~}`).
+	Change *string
+	// Status is a thread's state: `resolved`, a change comment's `accepted` /
+	// `rejected`, or nil while open.
+	Status *string
+	// Comments are a thread's comments in the order written, its own comment
+	// first.
+	Comments []SpecThreadComment
 }
 
-// ToJSON is the canonical JSON form.
+// ToJSON is the canonical JSON form; `passage`, `change`, `status` and
+// `comments` appear on thread entries only.
 func (e SpecAnswerEntry) ToJSON() map[string]any {
 	var markKind any
 	if e.MarkKind != "" {
 		markKind = string(e.MarkKind)
 	}
-	return map[string]any{
+	out := map[string]any{
 		"kind":     string(e.Kind),
 		"id":       nullableString(e.ID),
 		"section":  e.Section,
@@ -101,6 +145,17 @@ func (e SpecAnswerEntry) ToJSON() map[string]any {
 		"newText":  nullableString(e.NewText),
 		"comment":  nullableString(e.Comment),
 	}
+	if e.Kind == SpecAnswerKindThread {
+		comments := make([]any, 0, len(e.Comments))
+		for _, c := range e.Comments {
+			comments = append(comments, c.ToJSON())
+		}
+		out["passage"] = nullableString(e.Passage)
+		out["change"] = nullableString(e.Change)
+		out["status"] = nullableString(e.Status)
+		out["comments"] = comments
+	}
+	return out
 }
 
 // SpecAnswerCounts are the counts a step's closing item reports.
@@ -113,6 +168,8 @@ type SpecAnswerCounts struct {
 	Comments int
 	// Marks counts inline marks.
 	Marks int
+	// Threads counts inline comment threads.
+	Threads int
 }
 
 // Plus is the sum of two counts.
@@ -122,6 +179,7 @@ func (c SpecAnswerCounts) Plus(o SpecAnswerCounts) SpecAnswerCounts {
 		Open:     c.Open + o.Open,
 		Comments: c.Comments + o.Comments,
 		Marks:    c.Marks + o.Marks,
+		Threads:  c.Threads + o.Threads,
 	}
 }
 
@@ -132,6 +190,7 @@ func (c SpecAnswerCounts) ToJSON() map[string]int {
 		"open":     c.Open,
 		"comments": c.Comments,
 		"marks":    c.Marks,
+		"threads":  c.Threads,
 	}
 }
 
@@ -160,6 +219,8 @@ func (x SpecAnswerExtract) Counts() SpecAnswerCounts {
 			c.Comments++
 		case SpecAnswerKindMark:
 			c.Marks++
+		case SpecAnswerKindThread:
+			c.Threads++
 		}
 	}
 	return c
@@ -386,9 +447,153 @@ func ExtractAnswers(model *SpecModel, doc *SpecDocument, label, path string) (Sp
 			})
 		}
 	}
+	placed := map[string]SpecAnswerEntry{}
+	for _, e := range entries {
+		if e.Kind == SpecAnswerKindMark {
+			placed[*e.ID] = e
+		}
+	}
+	entries = append(entries, answersCommentThreads(doc, marks, placed)...)
 	// Rendition order: by line; entries on one line keep their order.
 	sort.SliceStable(entries, func(i, j int) bool { return entries[i].Line < entries[j].Line })
 	return SpecAnswerExtract{Label: label, Qualifier: qualifier, Entries: entries}, nil
+}
+
+// answersResolvedQuote is a resolved comment's quote:
+// `[== passage ==| resolved]` (SOM §11.9.3).
+var answersResolvedQuote = regexp.MustCompile(`^\[==\s*([\s\S]*?)\s*==\|\s*resolved\]\s*`)
+
+// answersChangeDelims are the delimiters of a quoted change, by its kind.
+var answersChangeDelims = map[string][2]string{
+	"insertion":    {"{++ ", " ++}"},
+	"deletion":     {"{-- ", " --}"},
+	"substitution": {"{~~ ", " ~~}"},
+}
+
+// answersCommentThreads returns the inline comment threads among marks (SOM
+// §11.9.3), each placed on the line of the mark that opens it (placed: the
+// mark entries in scope).
+//
+// A thread opens with a commented highlight, a change comment or any other
+// comment mark; a comment mark written directly after the mark before it
+// (after that mark's attribution token) whose text does not open with a
+// quote `[` answers the thread.
+func answersCommentThreads(doc *SpecDocument, marks []SpecMarkEntry, placed map[string]SpecAnswerEntry) []SpecAnswerEntry {
+	var out []SpecAnswerEntry
+	key, hasKey := "", false
+	value := ""
+	cursor, prevEnd := 0, -1
+	// The thread being read: its first mark, passage, change, state, comments.
+	var first *SpecMarkEntry
+	var passage, change, status *string
+	var comments []SpecThreadComment
+
+	commentOf := func(m *SpecMarkEntry, text string) SpecThreadComment {
+		var author *string
+		if len(m.Authors) > 0 {
+			a := strings.Join(m.Authors, ", ")
+			author = &a
+		}
+		return SpecThreadComment{ID: m.ID, Author: author, At: m.ChangedAt, Text: text}
+	}
+	str := func(s string) *string { return &s }
+
+	closeThread := func() {
+		f := first
+		first = nil
+		if f == nil {
+			return
+		}
+		at, ok := placed[f.ID]
+		if !ok {
+			return
+		}
+		out = append(out, SpecAnswerEntry{
+			Kind:     SpecAnswerKindThread,
+			ID:       str(f.ID),
+			Section:  at.Section,
+			Line:     at.Line,
+			Path:     f.Path,
+			Field:    f.Field,
+			Passage:  passage,
+			Change:   change,
+			Status:   status,
+			Comments: comments,
+		})
+	}
+
+	for i := range marks {
+		m := &marks[i]
+		field := ""
+		if m.Field != nil {
+			field = *m.Field
+		}
+		k := m.Path + "\x00" + field
+		if !hasKey || k != key {
+			closeThread()
+			key, hasKey = k, true
+			if m.Field == nil {
+				value = doc.ContentOr(m.Path)
+			} else {
+				value = doc.FormFieldOr(m.Path, *m.Field)
+			}
+			cursor, prevEnd = 0, -1
+		}
+		// The marks of a value come in order, each written as its markup.
+		start := -1
+		if cursor >= 0 && cursor <= len(value) {
+			if j := strings.Index(value[cursor:], m.Markup); j >= 0 {
+				start = cursor + j
+			}
+		}
+		adjacent := start == prevEnd
+		cursor = start + len(m.Markup)
+		prevEnd = cursor
+		text := ""
+		if m.Comment != nil {
+			text = *m.Comment
+		}
+		if m.MarkKind == SpecMarkKindComment && m.QuotedChange == nil &&
+			first != nil && adjacent && !strings.HasPrefix(text, "[") {
+			comments = append(comments, commentOf(m, text))
+			continue
+		}
+		closeThread()
+		if m.MarkKind == SpecMarkKindHighlight && m.Comment != nil {
+			first = m
+			passage = str(m.OldText)
+			change, status = nil, nil
+			comments = []SpecThreadComment{commentOf(m, text)}
+		} else if m.MarkKind == SpecMarkKindComment {
+			first = m
+			passage, change, status = nil, nil, nil
+			own := text
+			if q := m.QuotedChange; q != nil {
+				kind, _ := q["kind"].(string)
+				oldText, _ := q["oldText"].(string)
+				newText, _ := q["newText"].(string)
+				d := answersChangeDelims[kind]
+				switch kind {
+				case "insertion":
+					change = str(d[0] + newText + d[1])
+				case "deletion":
+					change = str(d[0] + oldText + d[1])
+				default:
+					change = str(d[0] + oldText + " ~> " + newText + d[1])
+				}
+				if o, ok := q["outcome"].(string); ok {
+					status = &o
+				}
+			} else if r := answersResolvedQuote.FindStringSubmatchIndex(text); r != nil {
+				passage = str(text[r[2]:r[3]])
+				status = str("resolved")
+				own = text[r[1]:]
+			}
+			comments = []SpecThreadComment{commentOf(m, own)}
+		}
+	}
+	closeThread()
+	return out
 }
 
 // SpecAnswerRenderOptions says what `answers.md` includes besides the
@@ -398,6 +603,9 @@ type SpecAnswerRenderOptions struct {
 	IncludeOpen bool
 	// IncludeMarks lists the inline marks.
 	IncludeMarks bool
+	// IncludeCommentThreads lists the inline comment threads, each as one
+	// entry: its passage, then each comment with its author and time.
+	IncludeCommentThreads bool
 	// Title is the file's title.
 	Title string
 }
@@ -440,6 +648,9 @@ func answersCountLine(c SpecAnswerCounts, o SpecAnswerRenderOptions) string {
 		answersPlural(c.Open, "open question"),
 		answersPlural(c.Comments, "comment"),
 	}
+	if o.IncludeCommentThreads {
+		parts = append(parts, answersPlural(c.Threads, "comment thread"))
+	}
 	if o.IncludeMarks {
 		parts = append(parts, answersPlural(c.Marks, "inline mark"))
 	}
@@ -462,6 +673,8 @@ func answersEntryHeading(x SpecAnswerExtract, e SpecAnswerEntry) string {
 		return x.Qualifier + " " + *e.ID
 	case SpecAnswerKindMark:
 		return answersOr(e.ID) + " — " + string(e.MarkKind)
+	case SpecAnswerKindThread:
+		return answersOr(e.ID) + " — comment thread"
 	default:
 		return answersOr(e.ID) + " — " + answersOr(e.Topic)
 	}
@@ -528,6 +741,41 @@ func RenderAnswers(extracts []SpecAnswerExtract, options SpecAnswerRenderOptions
 					if e.Comment != nil {
 						out = append(out, answersItem("Note", *e.Comment))
 					}
+				case SpecAnswerKindThread:
+					if e.Passage != nil {
+						out = append(out, answersItem("Passage", *e.Passage))
+					}
+					if e.Change != nil {
+						out = append(out, answersItem("Change", "`"+*e.Change+"`"))
+					}
+					if e.Status != nil {
+						out = append(out, answersItem("Status", *e.Status))
+					}
+					out = append(out, "- **Comments:**")
+					for _, c := range e.Comments {
+						var who []string
+						if c.Author != nil {
+							who = append(who, *c.Author)
+						}
+						if c.At != nil {
+							who = append(who, *c.At)
+						}
+						ls := strings.Split(c.Text, "\n")
+						var b strings.Builder
+						if len(who) == 0 {
+							b.WriteString("  - " + ls[0])
+						} else {
+							b.WriteString("  - **" + strings.Join(who, ", ") + ":** " + ls[0])
+						}
+						for _, l := range ls[1:] {
+							if l == "" {
+								b.WriteString("\n")
+							} else {
+								b.WriteString("\n    " + l)
+							}
+						}
+						out = append(out, strings.TrimRightFunc(b.String(), unicode.IsSpace))
+					}
 				}
 			}
 		}
@@ -535,6 +783,9 @@ func RenderAnswers(extracts []SpecAnswerExtract, options SpecAnswerRenderOptions
 		section("Comments", SpecAnswerKindComment)
 		if options.IncludeOpen {
 			section("Open questions", SpecAnswerKindOpen)
+		}
+		if options.IncludeCommentThreads {
+			section("Comment threads", SpecAnswerKindThread)
 		}
 		if options.IncludeMarks {
 			section("Inline marks", SpecAnswerKindMark)

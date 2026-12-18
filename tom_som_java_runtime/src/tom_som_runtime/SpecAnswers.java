@@ -17,8 +17,8 @@ import java.util.regex.Pattern;
  * The answers of a review round, extracted for a step folder (SOM §11.9.7).
  *
  * <p>A step of the TomSpecs process starts by collecting what the reviewer wrote into the document
- * — answers to the agent's questions, comments, and optionally the questions still open and the
- * inline marks — into the step folder's {@code answers.md}. The annotations stay in the document;
+ * — answers to the agent's questions, comments, and optionally the questions still open, the
+ * inline comment threads and the inline marks — into the step folder's {@code answers.md}. The annotations stay in the document;
  * this reads them through {@link SpecReviewAnnotations#list} and never writes.
  */
 public final class SpecAnswers {
@@ -222,9 +222,154 @@ public final class SpecAnswers {
           }
       }
     }
+    Map<String, SpecAnswerEntry> placed = new HashMap<>();
+    for (SpecAnswerEntry e : entries) {
+      if (e.kind == SpecAnswerKind.MARK) {
+        placed.put(e.id, e);
+      }
+    }
+    entries.addAll(commentThreads(doc, marks, placed));
     // Rendition order: by line; entries on one line keep their order (List.sort is stable).
     entries.sort((x, y) -> Integer.compare(x.line, y.line));
     return new SpecAnswerExtract(label, qualifier, entries);
+  }
+
+  /** A resolved comment's quote: {@code [== passage ==| resolved]} (SOM §11.9.3). */
+  private static final Pattern RESOLVED_QUOTE =
+      Pattern.compile(
+          "^\\[==\\s*([\\s\\S]*?)\\s*==\\|\\s*resolved\\]\\s*",
+          Pattern.UNICODE_CHARACTER_CLASS);
+
+  /** The thread being read while the marks are walked. */
+  private static final class ThreadReader {
+    final SpecDocument doc;
+    final Map<String, SpecAnswerEntry> placed;
+    final List<SpecAnswerEntry> out = new ArrayList<>();
+    SpecMarkEntry first;
+    String passage;
+    String change;
+    String status;
+    List<SpecThreadComment> comments = new ArrayList<>();
+
+    ThreadReader(SpecDocument doc, Map<String, SpecAnswerEntry> placed) {
+      this.doc = doc;
+      this.placed = placed;
+    }
+
+    static SpecThreadComment commentOf(SpecMarkEntry m, String text) {
+      return new SpecThreadComment(
+          m.id, m.authors.isEmpty() ? null : String.join(", ", m.authors), m.changedAt, text);
+    }
+
+    void close() {
+      SpecMarkEntry f = first;
+      first = null;
+      if (f == null) {
+        return;
+      }
+      SpecAnswerEntry at = placed.get(f.id);
+      if (at == null) {
+        return;
+      }
+      out.add(
+          new SpecAnswerEntry(
+              SpecAnswerKind.THREAD,
+              f.id,
+              at.section,
+              at.line,
+              f.path,
+              f.field,
+              null,
+              false,
+              "",
+              "",
+              null,
+              null,
+              null,
+              null,
+              null,
+              passage,
+              change,
+              status,
+              comments));
+    }
+  }
+
+  /**
+   * The inline comment threads among {@code marks} (SOM §11.9.3), each placed on the line of the
+   * mark that opens it ({@code placed}: the mark entries in scope).
+   *
+   * <p>A thread opens with a commented highlight, a change comment or any other comment mark; a
+   * comment mark written directly after the mark before it (after that mark's attribution token)
+   * whose text does not open with a quote {@code [} answers the thread.
+   */
+  private static List<SpecAnswerEntry> commentThreads(
+      SpecDocument doc, List<SpecMarkEntry> marks, Map<String, SpecAnswerEntry> placed) {
+    ThreadReader t = new ThreadReader(doc, placed);
+    String key = null;
+    String value = "";
+    int cursor = 0;
+    int prevEnd = -1;
+    for (SpecMarkEntry m : marks) {
+      String k = m.path + "\u0000" + (m.field == null ? "" : m.field);
+      if (!k.equals(key)) {
+        t.close();
+        key = k;
+        String v = m.field == null ? doc.content(m.path) : doc.formField(m.path, m.field);
+        value = v == null ? "" : v;
+        cursor = 0;
+        prevEnd = -1;
+      }
+      // The marks of a value come in order, each written as its markup.
+      int start = value.indexOf(m.markup, cursor);
+      boolean adjacent = start == prevEnd;
+      cursor = prevEnd = start + m.markup.length();
+      String text = m.comment == null ? "" : m.comment;
+      if (m.markKind == SpecMarkKind.COMMENT
+          && m.quotedChange == null
+          && t.first != null
+          && adjacent
+          && !text.startsWith("[")) {
+        t.comments.add(ThreadReader.commentOf(m, text));
+        continue;
+      }
+      t.close();
+      if (m.markKind == SpecMarkKind.HIGHLIGHT && m.comment != null) {
+        t.first = m;
+        t.passage = m.oldText;
+        t.change = null;
+        t.status = null;
+        t.comments = new ArrayList<>();
+        t.comments.add(ThreadReader.commentOf(m, text));
+      } else if (m.markKind == SpecMarkKind.COMMENT) {
+        t.first = m;
+        t.passage = null;
+        t.change = null;
+        t.status = null;
+        Map<String, Object> q = m.quotedChange;
+        Matcher resolved = RESOLVED_QUOTE.matcher(text);
+        String own = text;
+        if (q != null) {
+          Object kind = q.get("kind");
+          if ("insertion".equals(kind)) {
+            t.change = "{++ " + q.get("newText") + " ++}";
+          } else if ("deletion".equals(kind)) {
+            t.change = "{-- " + q.get("oldText") + " --}";
+          } else {
+            t.change = "{~~ " + q.get("oldText") + " ~> " + q.get("newText") + " ~~}";
+          }
+          t.status = (String) q.get("outcome");
+        } else if (resolved.find()) {
+          t.passage = resolved.group(1);
+          t.status = "resolved";
+          own = text.substring(resolved.end());
+        }
+        t.comments = new ArrayList<>();
+        t.comments.add(ThreadReader.commentOf(m, own));
+      }
+    }
+    t.close();
+    return t.out;
   }
 
   private abstract static class Locator {
@@ -261,6 +406,9 @@ public final class SpecAnswers {
       section(out, x, "Comments", SpecAnswerKind.COMMENT);
       if (options.includeOpen) {
         section(out, x, "Open questions", SpecAnswerKind.OPEN);
+      }
+      if (options.includeCommentThreads) {
+        section(out, x, "Comment threads", SpecAnswerKind.THREAD);
       }
       if (options.includeMarks) {
         section(out, x, "Inline marks", SpecAnswerKind.MARK);
@@ -315,6 +463,35 @@ public final class SpecAnswers {
             out.add(item("Note", e.comment));
           }
           break;
+        case THREAD:
+          if (e.passage != null) {
+            out.add(item("Passage", e.passage));
+          }
+          if (e.change != null) {
+            out.add(item("Change", "`" + e.change + "`"));
+          }
+          if (e.status != null) {
+            out.add(item("Status", e.status));
+          }
+          out.add("- **Comments:**");
+          for (SpecThreadComment c : e.comments) {
+            List<String> whoParts = new ArrayList<>();
+            if (c.author != null) {
+              whoParts.add(c.author);
+            }
+            if (c.at != null) {
+              whoParts.add(c.at);
+            }
+            String who = String.join(", ", whoParts);
+            String[] ls = c.text.split("\n", -1);
+            StringBuilder b =
+                new StringBuilder(who.isEmpty() ? "  - " + ls[0] : "  - **" + who + ":** " + ls[0]);
+            for (int i = 1; i < ls.length; i++) {
+              b.append(ls[i].isEmpty() ? "\n" : "\n    " + ls[i]);
+            }
+            out.add(SpecReviewAnnotations.trimRight(b.toString()));
+          }
+          break;
       }
     }
   }
@@ -341,6 +518,9 @@ public final class SpecAnswers {
     parts.add(c.answered + " answered question" + plural(c.answered));
     parts.add(c.open + " open question" + plural(c.open));
     parts.add(c.comments + " comment" + plural(c.comments));
+    if (o.includeCommentThreads) {
+      parts.add(c.threads + " comment thread" + plural(c.threads));
+    }
     if (o.includeMarks) {
       parts.add(c.marks + " inline mark" + plural(c.marks));
     }
@@ -354,6 +534,8 @@ public final class SpecAnswers {
         return e.id + " — " + e.topic;
       case COMMENT:
         return e.id == null ? "Comment without id (line " + e.line + ")" : x.qualifier + " " + e.id;
+      case THREAD:
+        return e.id + " — comment thread";
       case MARK:
       default:
         return e.id + " — " + e.markKind.value;

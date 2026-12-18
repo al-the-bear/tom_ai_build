@@ -2852,8 +2852,8 @@ while they are processed; the extraction reads them through the listing of
 §11.9.6 and never writes to the document.
 
 `extractAnswers(model, doc, label, path)` returns every question (answered or
-open), every comment and every inline mark of a document or of a subtree,
-**in rendition order**. Each entry carries:
+open), every comment, every inline mark and every inline comment thread of a
+document or of a subtree, **in rendition order**. Each entry carries:
 
 - **Line:** its 1-based line in the document's Markdown rendition. This is the
   first rendition line after the value's heading whose trimmed text is the
@@ -2863,7 +2863,19 @@ open), every comment and every inline mark of a document or of a subtree,
   as the rendition shows it (`SBP > INSC > SYSUM`).
 - **Its fields:** a question's id, topic (the field, in a combined block),
   text and answer; a comment's id, author and text; a mark's id, markup, old
-  and new text.
+  and new text; a thread's passage, change, state and comments.
+
+A **comment thread** (§11.9.3) is one entry, placed on the line of the mark
+that opens it and carrying that mark's id:
+
+- **It opens** with a commented highlight (its passage the highlighted text),
+  a change comment (its change, and `accepted` or `rejected` once decided), a
+  resolved comment (its passage the text it quotes, state `resolved`) or any
+  other comment mark.
+- **Its comments** are the opening comment, then every comment mark written
+  directly after the mark before it whose text does not open with a quote
+  `[`, each with the authors and time of its attribution token. Of a change
+  comment and a resolved comment the text after the quote is listed.
 
 `renderAnswers(extracts, options)` writes the file deterministically, so two
 runs over an unchanged document produce the same bytes:
@@ -2871,9 +2883,14 @@ runs over an unchanged document produce the same bytes:
 - the title, then the counts;
 - per document, in the order given, a `## <label>` group with its counts;
 - in each group, the sections *Answered questions* and *Comments*, and, by
-  option, *Open questions* and *Inline marks*;
-- one `#### <id> — <topic>` (comments: `<root id> C-<n>`) entry per item,
-  carrying `- **Section:**`, `- **Line:**` and the entry's own items.
+  option, *Open questions*, *Comment threads* (`includeCommentThreads`) and
+  *Inline marks* (`includeMarks`): a review round that only reads the
+  reviewer's comments lists the threads without the round's change marks;
+- one `#### <id> — <topic>` (comments: `<root id> C-<n>`, threads:
+  `<id> — comment thread`) entry per item, carrying `- **Section:**`,
+  `- **Line:**` and the entry's own items; a thread lists its comments under
+  `- **Comments:**`, one `- **<authors>, <time>:** <text>` line each, indented
+  two spaces.
 
 A comment without an id is listed by its line, because the extraction never
 assigns one.
@@ -2881,8 +2898,10 @@ assigns one.
 The command line is `tom_specs_clitool`'s `tomspecs :spec-answers`:
 
 ```text
-tomspecs :spec-answers <doc.tomspecs.md|doc.tomspecs.yaml>... -o <step folder>/answers.md [--path <subtree>] [--open] [--marks] [--counts]
+tomspecs :spec-answers <doc.tomspecs.md|doc.tomspecs.yaml>... -o <step folder>/answers.md [--path <subtree>] [--open] [--[no-]threads] [--marks] [--counts]
 ```
+
+The command lists the comment threads unless `--no-threads` is given.
 
 - **Several files:** files of one root are fragments of one document and are
   assembled. Documents of different roots are grouped in the order given

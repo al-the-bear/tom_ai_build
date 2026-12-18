@@ -30,7 +30,7 @@ tier); this guide covers only the API, declared in
 There are three kinds of annotation:
 
 | Kind | Written as |
-|------|------------|
+| --- | --- |
 | Comment block | `> ⬆️ **C-12** (Alexis): text` — id and author optional |
 | Question block | `> **❓ BQ-81 — topic:** question` … `> **Answer:**`, or the combined `> **❓ Open questions on these fields**` form |
 | Inline mark | `{>> … <<}`, `{== … ==}{>> … <<}`, `{++ … ++}`, `{-- … --}`, `{~~ old ~> new ~~}` |
@@ -101,7 +101,7 @@ DEMO C-1
 ## Core Components
 
 | Type / function | Role |
-|-----------------|------|
+| --- | --- |
 | `SpecReviewAnnotations` | The operations, over one borrowed `SpecDocument`; `qualifier` is the document id written in front of a comment id cited outside it (`SBP C-12`). Built with `spec_review_annotations_make` |
 | `SpecReviewAnnotation` | One listed annotation: `kind`, `path`, `field`, `line`, `id`, `qualified_id`, `author`, `text`, `context`, `topic`, `starred`, `combined`, `answer`, `mark_kind`, `new_text`, `comment`. `spec_review_annotation_to_json` is the form the conformance corpus pins; `spec_review_annotation_is_open` says whether a question is open |
 | `SpecReviewAnnotationList` | The owned list `spec_review_annotations_list` fills |
@@ -119,7 +119,7 @@ DEMO C-1
 Every operation is `spec_review_annotations_<name>(&review, …)`.
 
 | Operation | Does |
-|-----------|------|
+| --- | --- |
 | `list(out)` | Every annotation, in document order. A question carries its `options` / `options_len`, its `recommended` letter (the bold option, else the option that says "recommended", else the letter of a `*Recommendation:*` line) and its answer letter (`spec_review_annotation_answer_letter`: `(b)` or `**(b)**` at the start of the answer). A question of a combined block carries `combined` and the field it asks about as its topic; a comment carries the paragraph before it as `context` |
 | `counts()` | The counts a report needs |
 | `next_comment_id(floor)` | The id the next comment gets: the highest `C-<n>` in the document (or `floor`, when higher) plus one. Writes nothing |
@@ -144,7 +144,7 @@ Every operation is `spec_review_annotations_<name>(&review, …)` unless it says
 otherwise.
 
 | Operation | Does |
-|-----------|------|
+| --- | --- |
 | `revision()` | The revision the mark ids are stable for (16 hex digits, owned); any change to a value changes it |
 | `list_marks(path, out)` | Every inline mark of the document (`path` `NULL`) or of a subtree, as `SpecMarkEntry`: `M-<n>` id, `mark_kind`, `path`, `field`, `old_text` and `new_text`, `markup`, the paragraph holding it as `context` |
 | `decide_marks(decisions, decisions_len, revision, out, err)` | One write: an array of `SpecMarkDecisionItem` `{id, SPEC_MARK_DECISION_ACCEPT / _REJECT / _LEAVE}`. Refused (returns 0, nothing changes) when the document is no longer at `revision`, or when an id is unknown |
@@ -160,7 +160,7 @@ kind, path, decision, markup and result. `malformed` holds the
 left as written.
 
 | Mark | Accept | Reject |
-|------|--------|--------|
+| --- | --- | --- |
 | `{++ added ++}` | `added` | nothing |
 | `{-- removed --}` | nothing | `removed` |
 | `{~~ old ~> new ~~}` | `new` | `old` |
@@ -202,7 +202,7 @@ free(rev);
 ### Writing changes as marks
 
 | Operation | Does |
-|-----------|------|
+| --- | --- |
 | `spec_mark_change_text(old, new)` | `new` with every difference from `old` marked. Accepting all marks gives `new`, rejecting all gives `old`. Returns a `SpecMarkedChange` (`text`, owned; `exact`) |
 | `spec_review_annotations_set_marked(&review, path, field, text, author, at, out, err)` | Writes `text` as a marked change against the value there, into `*out`. A value that already holds marks is compared from its original, so a second edit updates its mark. Every change mark gets an attribution token with its change time ([Change times](#change-times)) |
 | `spec_review_annotations_mark_against(&review, path, field, earlier, author, at, out, err)` | Marks the value already written against an earlier version, into `*out` |
@@ -227,9 +227,9 @@ is about, written directly after that change:
 comment readable once the change is decided. The notation is SOM §11.9.3.
 
 | Operation | Does |
-|-----------|------|
+| --- | --- |
 | `list_marks(path, out)` | A change comment's `SpecMarkEntry` carries `quoted_change` (a `SpecQuotedChange`: `kind`, `old_text`, `new_text`, `outcome`) and `change_id`, its `comment` being the text after the quote. Its change's entry carries `comment_id`. All three are `NULL` on the other marks |
-| `decide_marks`, `apply_mark`, `accept_all_marks`, `reject_all_marks` | Deciding a change leaves its attached comment, the quote recording ` \| accepted` or ` \| rejected`. Deciding the comment itself removes it |
+| `decide_marks`, `apply_mark`, `accept_all_marks`, `reject_all_marks` | Deciding a change leaves its attached comment, the quote recording `\| accepted` or `\| rejected`. Deciding the comment itself removes it |
 | `comment_change(mark_id, text, author, revision, at, err)` | Writes a change comment after the change `mark_id`, its quote taken from the mark; returns the comment's id (owned), or `NULL` when refused |
 | `edit_mark_comment(mark_id, text, revision, at, err)` | Replaces the comment of a comment mark, change comment or commented highlight. A change comment keeps its quote |
 | `set_marked(path, field, text, author, at, out, err)` | Keeps the value's change comments; a comment on a change marked again follows the new mark, detached, with its old quote |
@@ -275,9 +275,9 @@ comments into its step folder's `answers.md`. The annotations stay in the
 document, and the extraction never writes. The module is `spec_answers.h`.
 
 | Operation | Does |
-|-----------|------|
+| --- | --- |
 | `spec_extract_answers(model, doc, label, path, &out, &err)` | Fills a `SpecAnswerExtract`: every question (answered or open), comment and inline mark of the document or of the subtree at `path` (`NULL`: all), with its section-id chain and its line in the document's Markdown rendition, in rendition order. Returns 0 (writing `err`) when the rendition fails |
-| `spec_render_answers(extracts, len, &options)` | The `answers.md` text (owned). Deterministic: the documents in the order given, then their entries. `SpecAnswerRenderOptions` adds the open questions (`include_open`) and the inline marks (`include_marks`), and sets the `title`; `spec_answer_render_options_default()` gives the defaults |
+| `spec_render_answers(extracts, len, &options)` | The `answers.md` text (owned). Deterministic: the documents in the order given, then their entries. `SpecAnswerRenderOptions` adds the open questions (`include_open`) the inline comment threads (`include_comment_threads`) and the inline marks (`include_marks`), and sets the `title`; `spec_answer_render_options_default()` gives the defaults |
 | `spec_answer_extract_counts(&x)` | A `SpecAnswerCounts`: answered, open, comments, marks — what a step's closing item reports |
 | `spec_answer_extract_to_json(&x)` | `{label, qualifier, entries, counts}` (owned) |
 
@@ -322,7 +322,7 @@ case files.
 notation with the operations above:
 
 | Notation | Listed as |
-|----------|-----------|
+| --- | --- |
 | Attribution token | Part of its mark: in the `markup`, removed with the mark by every decision. `SpecReviewAnnotation` and `SpecMarkEntry` carry `authors` (a `SomStrList` of member ids) and `votes` / `votes_len` (`SpecMarkVote`: `member`, `accept`), both empty without a token |
 | Individual answers | `SpecReviewAnnotation.answers` / `answers_len`: `SpecIndividualAnswer` (`members`, `answer`), in the order written. The question's `text` ends before the first of them; `answer` stays the team's |
 | Conflict block | Kind `SPEC_REVIEW_ANNOTATION_CONFLICT` (`"conflict"`): `id`, `qualified_id`, `topic`, `text`, `base`, `alternatives` / `alternatives_len` (`SpecConflictAlternative`: `letter`, `members`, `text`), the decision as `answer` (`decision` in JSON), `spec_review_annotation_decision_letter` (`a`…, `base` or `NULL`), `spec_review_annotation_is_open`, `spec_review_annotation_is_unresolved`. `paragraphs` marks the block `conflict` |
@@ -353,7 +353,7 @@ base, alternatives, alternatives_len, out)` gives the lines of a block.
 document and a `SpecReviewMergeReport`; neither the base nor a copy is changed.
 
 | Function | Merges |
-|----------|--------|
+| --- | --- |
 | `spec_review_merge_documents(model, base, copies, copies_len, options, merged, report, err)` | A `SpecDocument` by the paths of `model`, list items matched by section id; `copies` are `SpecReviewedDocument`s (`member`, `document`). Returns 1; `*merged` and `*report` are the caller's to free |
 | `spec_review_merge_markdown(base, copies, copies_len, options, report, err)` | A Markdown string by heading path; `copies` are `SpecReviewedMarkdown`s (`member`, `document`). Returns the merged text (owned) |
 
@@ -424,7 +424,7 @@ reviewer sees what is new since the last round (SOM §11.9.10). The time is
 minutes with the writer's UTC offset, `2026-11-07T14:05+01:00`:
 
 | Annotation | Written as |
-|------------|------------|
+| --- | --- |
 | Inline mark | last word of its attribution token, `{@alice 2026-11-07T14:05+01:00}` or `{@2026-11-07T14:05+01:00}` |
 | Comment block | last part of the header's parentheses, `(Alexis, 2026-11-07T14:05+01:00):` |
 | Individual answer | last part of the member list, `**Answer (alice, 2026-11-07T14:05+01:00):**` |
@@ -482,7 +482,7 @@ spec_review_annotation_error_free(&err);
 path (`spec_review_annotations_validate` gives the group alone):
 
 | Code | When |
-|------|------|
+| --- | --- |
 | `SPEC_VALIDATION_CODE_ANNOTATION_MISPLACED` (`annotationMisplaced`) | A comment or question block inside a form field's value |
 | `SPEC_VALIDATION_CODE_ANNOTATION_MALFORMED` (`annotationMalformed`) | An unclosed or nested mark, a substitution without `~>`, a comment id that is not `C-<n>`, a question header that is not `**❓ <ID> — <topic>:**`, a question or answer inside a comment block |
 | `SPEC_VALIDATION_CODE_DUPLICATE_ANNOTATION_ID` (`duplicateAnnotationId`) | A comment or question id used twice in one document |
@@ -503,7 +503,7 @@ owns nothing.
 Everything an operation returns is the caller's:
 
 | Returned | Release with |
-|----------|--------------|
+| --- | --- |
 | `SpecReviewAnnotationList` | `spec_review_annotation_list_free` |
 | `SpecMarkEntryList` | `spec_mark_entry_list_free` |
 | `SpecMarkReport` | `spec_mark_report_free` |

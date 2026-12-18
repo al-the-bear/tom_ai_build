@@ -4433,6 +4433,7 @@ fn test_answers(c: &mut Checker, model: &SpecModel) {
         let options = SpecAnswerRenderOptions {
             include_open: cc.bool_or("includeOpen"),
             include_marks: cc.bool_or("includeMarks"),
+            include_comment_threads: cc.bool_or("includeCommentThreads"),
             title: cc
                 .get("title")
                 .and_then(|t| t.as_str())

@@ -214,7 +214,7 @@ comment readable once the change is decided. The notation is SOM §11.9.3.
 | Operation | Does |
 | --- | --- |
 | `listMarks()` | A change comment's entry carries `quotedChange` (`kind`, `oldText`, `newText`, `outcome`) and `changeId`, its `comment` being the text after the quote. Its change's entry carries `commentId` |
-| `decideMarks`, `applyMark`, `acceptAllMarks`, `rejectAllMarks` | Deciding a change leaves its attached comment, the quote recording ` \| accepted` or ` \| rejected`. Deciding the comment itself removes it |
+| `decideMarks`, `applyMark`, `acceptAllMarks`, `rejectAllMarks` | Deciding a change leaves its attached comment, the quote recording `\| accepted` or `\| rejected`. Deciding the comment itself removes it |
 | `commentChange(markId, text, { author, revision })` | Writes a change comment after the change `markId`, its quote taken from the mark; returns the comment's id |
 | `editMarkComment(markId, text, { revision })` | Replaces the comment of a comment mark, change comment or commented highlight. A change comment keeps its quote |
 | `setMarked({ path, field, text })` | Keeps the value's change comments; a comment on a change marked again follows the new mark, detached, with its old quote |
@@ -249,7 +249,7 @@ document, and the extraction never writes.
 | Operation | Does |
 | --- | --- |
 | `extractAnswers(model, doc, { label, path })` | A `SpecAnswerExtract`: every question (answered or open), comment and inline mark of the document or of a subtree, with its section-id chain and its line in the document's Markdown rendition, in rendition order |
-| `renderAnswers(extracts, options)` | The `answers.md` text. Deterministic: the documents in the order given, then their entries. `SpecAnswerRenderOptions` adds the open questions (`includeOpen`) and the inline marks (`includeMarks`), and sets the title |
+| `renderAnswers(extracts, options)` | The `answers.md` text. Deterministic: the documents in the order given, then their entries. `SpecAnswerRenderOptions` adds the open questions (`includeOpen`) the inline comment threads (`includeCommentThreads`) and the inline marks (`includeMarks`), and sets the title |
 | `SpecAnswerExtract.counts` | answered, open, comments, marks: what a step's closing item reports |
 
 Each entry is a `SpecAnswerEntry` whose `kind` is a `SpecAnswerKind`
