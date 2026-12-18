@@ -118,6 +118,7 @@ void main() {
   final changeMarkCases = _changeMarkCases(model, tree);
   final answerCases = _answerCases(model);
   final reviewFormCases = _reviewFormCases(model, tree);
+  final valueMarkdownCases = _valueMarkdownCases();
 
   setUpAll(() {
     if (!update) return;
@@ -175,6 +176,7 @@ void main() {
     write('change_mark_cases.json', '${enc.convert(changeMarkCases)}\n');
     write('answer_cases.json', '${enc.convert(answerCases)}\n');
     write('review_form_cases.json', '${enc.convert(reviewFormCases)}\n');
+    write('value_markdown_cases.json', '${enc.convert(valueMarkdownCases)}\n');
   });
 
   String read(String name) =>
@@ -1361,6 +1363,24 @@ void main() {
     for (final c in (table['cases'] as List).cast<Map<String, dynamic>>()) {
       test('answers: ${c['name']}', () {
         expect(jsonDecode(jsonEncode(_runAnswerCase(model, c))), c['expect']);
+      });
+    }
+  });
+
+  group('value_markdown_cases.json (the canonical form of a value)', () {
+    final table = update
+        ? valueMarkdownCases
+        : jsonDecode(read('value_markdown_cases.json')) as Map<String, dynamic>;
+    for (final c in (table['cases'] as List).cast<Map<String, dynamic>>()) {
+      test('value markdown: ${c['name']}', () {
+        final expected = c['expect'] as String;
+        expect(specNormalizeValueMarkdown(c['input'] as String), expected);
+        expect(
+          specNormalizeValueMarkdown(expected),
+          expected,
+          reason: 'a canonical value is a fixed point',
+        );
+        expect(expected == c['input'], c['unchanged']);
       });
     }
   });
@@ -13633,6 +13653,121 @@ Map<String, dynamic> _changeMarkCases(SpecModel model, SomMetaTree tree) {
     'stretchCases': stretchCases,
     'cases': cases,
     'typedCases': typedCases,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// value_markdown_cases.json — the canonical form of value Markdown (SOM §11.3,
+// "Markdown inside a value"): each rule, its non-cases (`unchanged`), and the
+// fixed point (a runner normalizes `expect` again and gets it back).
+// ---------------------------------------------------------------------------
+
+Map<String, dynamic> _valueMarkdownCases() {
+  const inputs = <String, String>{
+    'table: compact, alignment kept':
+        '|Name|Type|Size|\n|:---|:-:|--:|\n|a|`x|y`|3|',
+    'table: outer pipes optional, short row': 'a | b\n--|--\n1 |',
+    'table: an empty cell': '| a | |\n|---|---|',
+    'table: blank lines around it':
+        'Text above.\n| a |\n|---|\n| 1 |\nText below.',
+    'table: an escaped pipe stays in its cell':
+        r'|a\|b|c|'
+        '\n|-|-|',
+    'table non-case: no delimiter row': 'a | b\nc | d',
+    'table non-case: other cell count': '| a | b |\n| --- |',
+    'table non-case: in fenced code': '```text\n|a|b|\n|-|-|\n```',
+    'emphasis: _x_': '_No longer used._',
+    'emphasis: __x__': 'A __strong__ word.',
+    'emphasis: a provenance note':
+        '_Extrapolated — see iterations/sbpa05_notes.md._',
+    'emphasis: an escaped backtick opens no code span': r'\` _x_ \`',
+    'emphasis non-case: intraword underscores':
+        'snake_case and x_notes.md and __init__x',
+    'emphasis non-case: a run of three': '___check here___ the target',
+    'emphasis non-case: code span': '`_kept_` in code',
+    'emphasis non-case: escaped': r'\_not emphasis\_',
+    'emphasis non-case: spaced': '_ spaced _',
+    'emphasis non-case: holding a star': '_a*b_',
+    'reference: [ID](#ID)': 'See [FRE-REQU-1](#FRE-REQU-1).',
+    'reference: [ID](#…/ID)':
+        'See [DAATT-ATTR-SLUG](#BJOEN-OBJE-TENANT/DAATT-ATTR-SLUG).',
+    'reference non-case: other text': 'See [the slug](#DAATT-ATTR-SLUG).',
+    'reference non-case: another document': 'See [X](other.tomspecs.md#X).',
+    'reference non-case: a web link': 'See [X](https://example.com/#X).',
+    'reference non-case: already [ID]': 'See [X].',
+    'lead-in: after a blank line': '**Security**\n\nTokens expire.',
+    'lead-in: directly above': '**Security**\nTokens expire.',
+    'lead-in: a label with its own stop': '**Why?**\n\nBecause.',
+    'lead-in: from __x__': '__Security__\n\nTokens expire.',
+    'lead-in non-case: nothing after it': '**Security**',
+    'lead-in non-case: a list after it': '**Security**\n\n- a list',
+    'lead-in non-case: inside a paragraph':
+        'Text before.\n**Security**\nText after.',
+    'lead-in non-case: a lead-in after it': '**First**\n\n**Second.** Text.',
+    'lead-in non-case: a table after it': '**Security**\n\n| a |\n| --- |',
+    'placeholder: one word': 'Ask the <owner>.',
+    'placeholder: several words': 'The <section id> heading.',
+    'placeholder: in a bare URL': 'Open https://host/t/<slug> now.',
+    'placeholder non-case: allowed HTML':
+        'Line one<br>line two and <a id="x"></a> anchor.',
+    'placeholder non-case: details':
+        '<details><summary>More</summary>Hidden.</details>',
+    'placeholder non-case: autolinks':
+        'Mail <me@example.com> or <https://example.com>.',
+    'placeholder non-case: code span': '`<owner>` in code',
+    'placeholder non-case: after a letter': 'A List<String> value.',
+    'placeholder non-case: an HTML comment': '<!-- a comment -->',
+    'placeholder non-case: spaced': 'a < b > c',
+    'url: sentence punctuation outside': 'See https://semver.org.',
+    'url: a closing parenthesis it opens': '(see https://example.com/a_(b))',
+    'url: underscores in it': 'At https://example.com/a_b_c here.',
+    'url non-case: a link': '[site](https://example.com)',
+    'url non-case: an autolink': '<https://example.com>',
+    'url non-case: code span': '`https://example.com`',
+    'blank lines: single, none at the ends': '\n\nA.\n\n\n\nB.\n   \n\nC.\n\n',
+    'list: four-space nesting': '- a\n    - b\n        - c\n    - d',
+    'list: three-space nesting': '- a\n   - b',
+    'list non-case: a continuation line': '- a\n    continued\n    - b',
+    'list non-case: an ordered item': '1. a\n    - b',
+    'list non-case: indented code under an item': '- a\n        - b',
+    'list non-case: two-space nesting': '- a\n  - b',
+    'untouched: an embedded yaml block':
+        '```yaml\n- id: _x_\n\n\n  url: https://a.b\n```',
+    'untouched: a tilde fence': '~~~\n<owner> __x__\n~~~',
+    'untouched: after an unclosed fence': '```\n_x_\n\n\n<y>',
+    'untouched: a comment block': '> ⬆️ **C-1** (Bea): see _this_ and <that>.',
+    'untouched: a question block':
+        '> **❓ BQ-1 — Scope:** one?\n>\n> **Answer:**',
+    'untouched: an insertion with its token':
+        'A {++ _new_ <x> ++}{@alice 2026-12-14T10:00+01:00} word.',
+    'untouched: a commented highlight and a deletion':
+        '{== https://a.b ==}{>> why _this_? <<} and {-- __x__ --}.',
+    'untouched: a substitution with its change items':
+        '{~~ _a_ ~> _b_ ~~}{#CHI-ITEM-1}',
+    'untouched: a div fence': '::: {.editorial}\nText.\n:::',
+    'untouched: a span': 'An [aside]{.aside} here.',
+    'untouched: an extrapolation citation':
+        'Taken (<~ iterations/sbpa21_notes.md) from it.',
+    'untouched: a trace citation': 'Backed (-> DQ-115 (b), RC_176) by it.',
+    'div: its prose is normalized': '::: {.aside}\n_x_\n:::',
+    'empty value': '',
+    'a value with every case':
+        '**Scope**\n\nThe _tenant_ <owner> sees [FRE-1](#A/FRE-1) at '
+        'https://x.org/t/<slug>.\n\n\n|a|b|\n|-|:-|\n|1|2|\n'
+        '- top\n    - nested\n\n'
+        '> ⬆️ **C-2** (Al): _kept_.\n\n'
+        '```text\n_kept_ <kept>\n```',
+  };
+  return {
+    'cases': [
+      for (final e in inputs.entries)
+        {
+          'name': e.key,
+          'input': e.value,
+          'expect': specNormalizeValueMarkdown(e.value),
+          'unchanged': specNormalizeValueMarkdown(e.value) == e.value,
+        },
+    ],
   };
 }
 

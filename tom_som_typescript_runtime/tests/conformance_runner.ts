@@ -22,6 +22,7 @@
  *     accepting / rejecting inline marks (`inline_mark_cases.json`), and
  *     writing changes as marks (`change_mark_cases.json`), and extracting
  *     the answers for a step folder (`answer_cases.json`, SOM §11.9.7);
+ *   * the canonical form of value Markdown (`value_markdown_cases.json`, SOM §11.3);
  *   * moving a list item and re-keying the review pass (`list_move_cases.json`);
  *   * DocSpecs findings bound to their document path (`docspecs_path_cases.json`);
  *   * the imperative operations script;
@@ -223,6 +224,7 @@ import {
   applyInlineMarksText,
   decideAllMarksText,
   markChangeText,
+  specNormalizeValueMarkdown,
   buildSomMetaTree,
   checkAddNode,
   checkSomModelVersion,
@@ -1473,6 +1475,21 @@ function testInlineMarks(model: SpecModel, tree: SomMetaTree): void {
 /** A value of white space alone reads as empty; any other as written. */
 function _readBlank(v: string): string {
   return v.trim().length === 0 ? '' : v;
+}
+
+// The canonical form of value Markdown (SOM §11.3): each case normalizes to
+// its `expect`, and `expect` is a fixed point.
+function testValueMarkdown(): void {
+  const table = _readJson('value_markdown_cases.json');
+  for (const c of table.cases as any[]) {
+    const got = specNormalizeValueMarkdown(c.input);
+    const again = specNormalizeValueMarkdown(c.expect);
+    _check(
+      `valueMarkdown[${c.name}]`,
+      got === c.expect && again === c.expect && (c.expect === c.input) === c.unchanged,
+      `got ${JSON.stringify(got)} vs ${JSON.stringify(c.expect)}; again ${JSON.stringify(again)}`,
+    );
+  }
 }
 
 // Writing changes as marks (SOM §11.9.3): the text table pins
@@ -4717,6 +4734,7 @@ export function main(): number {
   testReviewForm(model, tree);
   testInlineMarks(model, tree);
   testChangeMarks(model, tree);
+  testValueMarkdown();
   testAnswers(model);
   testListMove(model);
   testOneLineExport(model);

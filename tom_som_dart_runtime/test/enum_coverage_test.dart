@@ -1157,6 +1157,15 @@ final List<ExemptEnum> _exempt = [
         'tagged union, a Rust enum with payload — so long as the spans agree.',
   ),
   ExemptEnum(
+    enumName: '_Line',
+    reason: ExemptionReason.internal,
+    note:
+        'What a line of a value is for spec_value_markdown.dart\'s normalizer '
+        '(prose, fenced code, blockquote, div fence), private to the library. '
+        'Only the normalized text leaves it, and that is what '
+        'value_markdown_cases.json pins across the runtimes.',
+  ),
+  ExemptEnum(
     enumName: '_Repeat',
     reason: ExemptionReason.internal,
     note:

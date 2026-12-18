@@ -105,6 +105,7 @@ export 'src/spec_document.dart';
 export 'src/spec_document_assembly.dart';
 export 'src/spec_document_markdown.dart';
 export 'src/spec_markdown_table.dart';
+export 'src/spec_value_markdown.dart';
 export 'src/spec_document_set_rendition.dart';
 export 'src/spec_document_set.dart';
 export 'src/spec_document_strip.dart';

@@ -1613,6 +1613,46 @@ no anchors:
      constrain beyond its type, so the marks cannot change the verdict, and
      every tool reads the same value.
 
+#### Markdown inside a value
+
+A value's Markdown has a **canonical form**: the form the workspace's Markdown
+lint accepts, written without changing what the value says. The codec keeps
+a value as written (rules 2 and 5); `specNormalizeValueMarkdown(text)` writes
+the canonical form for the places that store or compare a value. A
+reformatting is therefore never an edit: two values that differ only in what
+the normalizer rewrites are the same value.
+
+| Case | Canonical form |
+| --- | --- |
+| A table | The compact style: `\| a \| b \|`, `\| --- \|` (alignment colons kept: `:---`, `---:`, `:---:`), `\| \|` for an empty cell, outer pipes written; a blank line before and after it. A row splits on its unescaped pipes. |
+| `_x_`, `__x__` | `*x*`, `**x**`, by the CommonMark delimiter rules: an underscore inside a word (`snake_case`, `iterations/x_notes.md`) is no emphasis. A run of three underscores (`___check here___`) and an emphasis holding a `*` are left as written. |
+| A reference to a section of the same document | `[ID]`: the id in brackets and nothing after it. `[ID](#ID)` and `[ID](#…/ID)` become `[ID]` when the link text is the anchor's last id; a link into another document (`[ID](<file>#<anchor>)`) and a link with other text stay. |
+| A bold line heading a paragraph | The paragraph's lead-in: `**Security**` on a line of its own, at the start of a block, followed by its paragraph (directly or after one blank line) becomes `**Security.** The text…`; a label ending in `.`, `:`, `!` or `?` keeps its own stop. A bold line followed by nothing, a list, a table or another bold line is left as written. |
+| A placeholder | `{name}`: `<name>` outside code that is no allowed HTML element (`a`, `br`, `details`, `summary`, comments) and no autolink becomes `{name}` — one word, or words separated by single spaces. A `<…>` directly after a letter, a digit or `]` (`List<String>`, a span's brackets) is left as written. |
+| A bare URL | An autolink `<https://…>` (`http`, `https`, `ftp`); the punctuation that ends the sentence and a `)` the URL does not open stay outside. |
+| Blank lines | Single blank lines between blocks, none at the start or the end; a line of white space alone is blank. |
+| A bullet list nested by three or four spaces | Two-space nesting, where that keeps the structure: every line of the list a bullet item, every indent a multiple of the unit, no level skipped. Any other list is left as written. |
+
+**Never touched.** Fenced code (an embedded value of rule 7 included, and the
+rest of the value after an unclosed fence), code spans, backslash escapes,
+blockquotes (the review notation's comment, question and conflict blocks,
+§11.9), the inline review marks and their attribution and change-item
+tokens (§11.9.3), HTML comments, and the reading notation's div fences, span
+attributes and citation shapes (rule 6). The prose inside a div or a span is
+normalized like any other.
+
+**A fixed point.** Normalizing a canonical value changes nothing:
+`specNormalizeValueMarkdown(specNormalizeValueMarkdown(v)) ==
+specNormalizeValueMarkdown(v)` for every value. Cases:
+`corpus/value_markdown_cases.json`, each with its non-cases and the fixed
+point checked.
+
+What is not the normalizer's: the provenance notes in italics and the review
+flag `___check here___` become the reading notation and a comment mark by a
+one-time pass over the documents, and a bold line that heads no paragraph, a
+code span with spaces inside and repeated headlines among siblings are an
+author's to rewrite.
+
 ### 11.4 Form sections
 
 `@Form` content uses the DocSpecs plain-text form format — the `Field:` lines

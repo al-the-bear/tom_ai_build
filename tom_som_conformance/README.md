@@ -69,7 +69,7 @@ other gates cannot: whether a table is actually *read* by all nine runners.
 ### Gates
 
 | Gate | Entry point | Goes red when |
-| ---- | ----------- | ------------- |
+| --- | --- | --- |
 | Instantiation coverage | [`tool/check_sample_coverage.dart`](tool/check_sample_coverage.dart) | a model structure exists that no sample instantiates |
 | Sample decode | [`tom_som_dart_v0/tool/verify_samples.dart`](../tom_som_dart_v0/tool/verify_samples.dart) | a committed sample no longer decodes through the typed loader |
 | Golden byte-identity | [`tool/regenerate_golden.sh`](tool/regenerate_golden.sh) → [`tool/compare_golden.dart`](tool/compare_golden.dart) | any of the nine logs differs from the Dart reference by one byte |
@@ -115,7 +115,7 @@ generated metadata tree — then validates the sample's markdown against the
 facade's generated DocSpecs schema:
 
 | Language | Generator |
-| -------- | --------- |
+| --- | --- |
 | Dart (reference) | [`tom_som_dart_v0/tool/golden_log.dart`](../tom_som_dart_v0/tool/golden_log.dart) |
 | Python | [`tom_som_python_v0/tool/golden_log.py`](../tom_som_python_v0/tool/golden_log.py) |
 | JavaScript | [`tom_som_javascript_v0/tool/golden_log.js`](../tom_som_javascript_v0/tool/golden_log.js) |
@@ -141,7 +141,7 @@ model-derived so the lines are byte-identical across languages even though the
 accessor *names* differ:
 
 | Section | Content |
-| ------- | ------- |
+| --- | --- |
 | `generic-content` / `generic-forms` / `generic-lists` | Every content leaf, form field, and list container read through the generic string-path API (`SpecDocument`). |
 | `typed` | A curated facade traversal (`.path` / `.content`), each read asserted equal to the generic read. |
 | `typed-form` | Typed non-String form members (int / bool / enum, FORMAT 6) read through the facade and asserted against the generic form store after boundary canonicalisation (int → decimal, bool → `true`/`false`, enum → constant name). |
@@ -332,7 +332,7 @@ The SOM §14 DocSpecs tier is a **second, separate** rule vocabulary — the thi
 is a pair:
 
 | File | Role |
-| ---- | ---- |
+| --- | --- |
 | [`corpus/docspecs_schema.yaml`](corpus/docspecs_schema.yaml) | The shared schema **input** — one schema whose features exist to provoke all thirteen rules (a `max-text-length`, a `min-count: 2` container, a required form field with a pattern check, …). |
 | [`corpus/docspecs_cases.json`](corpus/docspecs_cases.json) | One case per rule: the invalid markdown plus the `rule` / `sectionId` / `line` triples the reference produces. |
 | [`samples/invalid_demo_document.tomspecs.md`](samples/invalid_demo_document.tomspecs.md) | The golden tier's counterpart to the cases file — one document violating all thirteen rules at once, against the *same* schema. Read only by the nine golden generators, not by the runtime runners. |
@@ -497,7 +497,7 @@ spec listed them unqualified in the mirrored surface, and neither absence had
 ever failed a run, because neither had a table.
 
 | File | What it pins |
-| ---- | ------------ |
+| --- | --- |
 | [`pattern_cases.json`](corpus/pattern_cases.json) | The portable matcher (`SomTextPattern`) on its own: spans per pattern/text pair, plus the patterns that must be **rejected at compile**. |
 | [`query_cases.json`](corpus/query_cases.json) | Every query dimension and their AND-composition — matched paths in order, with each hit's snippet and spans. |
 | [`projection_cases.json`](corpus/projection_cases.json) | What one node projects to: kind, class, section id, headline, and the searchable strings **in order**. |
@@ -725,6 +725,7 @@ against exactly what the extractor emits:
 
 [`corpus/assembly_cases.json`](corpus/assembly_cases.json) pins
 `SpecDocument.assemble`:
+
 - the shared state cut in two and assembled back into itself (`whole` is the
   source, and the first case's expected document equals it);
 - two fragments filling different fields of one form;
@@ -740,6 +741,7 @@ overlap's store, path, field, fragments and message.
 [`corpus/list_move_cases.json`](corpus/list_move_cases.json) pins
 `SpecDocument.moveListItem` and `SpecDocumentYaml.rekeyReview` over the shared
 fixture:
+
 - within a list: renumbering, values travelling, an anonymous item's id
   pinned, and a move to its own place changing nothing;
 - across lists of one class, into `Registry.archived`, which exists for this;
@@ -750,6 +752,7 @@ fixture:
 
 [`corpus/generation_unit_cases.json`](corpus/generation_unit_cases.json)
 pins the register reader over the shared model's register `DEMO/DLV-LST`:
+
 - `specGenerationUnits`: the units in register order, each with its kind, its
   path, its mappings (area and mapper, trimmed) and its emitters (trimmed); a
   unit without a `unitId`, a second unit of an id already seen, a mapping
@@ -761,12 +764,14 @@ pins the register reader over the shared model's register `DEMO/DLV-LST`:
 
 A document without a register declares no units, and a stored override stays
 as it is. Every runtime runs every case.
+
 ##### …and the impact walk of the change mode
 
 [`corpus/impact_walk_cases.json`](corpus/impact_walk_cases.json) pins
 `specImpactWalk`, `specImpactLevel`, `specImpactDocumentFiles` and
 `specImpactWalkMarkdown`, over the shared model with `state.json` and over an
 inline model of its own:
+
 - every root in model order, a root without a document walked over an empty
   one and `present: false`;
 - one row per class node, per list (with its item count) and, for an empty
@@ -980,8 +985,9 @@ corpus was restored.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Table | `--from` (matched once) | `--to` |
-| ----- | ----------------------- | ------ |
+| --- | --- | --- |
 | `link_reader_cases.json` | `"holder": "BLU/acceptance/criteria"` | `"holder": "BLU/criteriaSummary/criteria"` |
 | `link_validation_cases.json` | `"code": "duplicateLinkRow"` | `"code": "linkRowMissing"` |
 | `document_set_cases.json` | `"value": "proposed"` (the real-model status drift) | `"value": "approved"` |
@@ -990,6 +996,7 @@ corpus was restored.
 | `prefill_cases.json` | `(?<="filledPairs": \[\n {12})"REQS"(?=,\s*"CRIT"\s*\])` | `"ACC"` |
 | `link_rendition_cases.json` | `\[\]\{\.linked\}` (the empty marker) | `[Summary of [X](#X)]{.linked}` |
 | `inline_mark_cases.json` (`typedCases`, TypeScript, JavaScript, Python, Go, Java, Rust, C and C++) | `(?<="results": \[\n {10})"high"(?=,\n\s*\[\],)` (the enum read as its old value) | `"low"` |
+
 <!-- markdownlint-restore -->
 
 `--to` is replaced literally (no `$1`), so a mutation that has to keep
@@ -1020,8 +1027,9 @@ in each runtime. Each case has a `name`, a `kind`, its inputs and the
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Kind | Inputs | `expect` |
-| ---- | ------ | -------- |
+| --- | --- | --- |
 | `parse` | `text`, `lines` | `ok`, `value` or `errors` (the lines), `commentLine`, `lines` (JSON Pointer → line) |
 | `write` | `value`, `content`? | `text`: the canonical YAML |
 | `rewrite` | `text`, `content`? | `text`, `unchanged` |
@@ -1038,6 +1046,7 @@ in each runtime. Each case has a `name`, a `kind`, its inputs and the
 | `resolve` | `schema`, `overrideDirs`? | `found`, `source`, `uri` / `file` |
 | `boundWrite` | `content` (stored before the binding), `writes` (`path`, `text`) | `results`: `text`, or `refused` (the code) and `message` |
 | `review` | `content` (stored before the binding), `op` (`acceptAll`, `rejectAll`, `removeAll`) | `applied` (paths), `refused` (`path`, `code`, `message`), `content` |
+
 <!-- markdownlint-restore -->
 
 `boundWrite` and `review` run on a document bound to the model
@@ -1106,8 +1115,9 @@ is not accepted), which a test holds equal to the runtime's constant.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Kind | Inputs | `expect` |
-| ---- | ------ | -------- |
+| --- | --- | --- |
 | `categoryTable` | — | `kinds`, `categories`, `cells` (`[kind, category, condition or null]`) |
 | `read` | `documents`, `edits` | `release`: `SpecRelease.toJson`, or `null` for a set without a `PRM` |
 | `checks` | `documents`, `edits`, `atGate` | `findings` of `releaseChecks` |
@@ -1116,6 +1126,7 @@ is not accepted), which a test holds equal to the runtime's constant.
 | `changes` | `document`, `edits` | `changes` (path → items), `yaml`, `markdown`, `again` (YAML → Markdown → YAML byte-equal) |
 | `parseChanges` | `markdown` | `changes`, `yaml` |
 | `validate` | `document`, `edits` | `errors` (`path`, `code`, `message`): the `changesMalformed` ones |
+
 <!-- markdownlint-restore -->
 
 A finding is `{code, severity, document, path, field, concerns, message}`:
@@ -1192,8 +1203,9 @@ the document up plainly first (`content`, `formField`, `headline`,
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | File | Kind | Inputs | `expect` |
-| ---- | ---- | ------ | -------- |
+| --- | --- | --- | --- |
 | `release_mark_cases.json` | `text` | `value`, `op` (`acceptAll`, `rejectAll`, `applyAccept`, `applyReject`, `applyAcceptSkip`, `strip`, `acceptRelease`, `rejectRelease`, `releaseClean`, `removeBlocks`) | `text`, `hasReleaseChanges` |
 | | `list` | `document`, `edits` | `marks` (`listMarks`, team form), `annotations` (the marks of `list`), `counts` |
 | | `roundTrip` | `document`, `edits` | `yaml`, `markdown`, `again` |
@@ -1207,6 +1219,7 @@ the document up plainly first (`content`, `formField`, `headline`,
 | | `annotations` | `document`, `edits`, `context`, `ops` (`setMarked`, `markAgainst`) | `outcomes`, `diff` |
 | | `adopt` | `document`, `edits`, `context`, `viewOps`, `renamed` | `refused` (when), `diff` |
 | | `renameId` | `edits` (by document), `context`, `from`, `to` | `changes`, `diffs` |
+
 <!-- markdownlint-restore -->
 
 A `diff` lists every store entry of the document the case changed as
@@ -1263,10 +1276,12 @@ one document, named in its set by `name`.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Kind | Inputs | `expect` |
-| ---- | ------ | -------- |
+| --- | --- | --- |
 | `versions` | `pairs` (`[base, version]`) | `rows`: `[base, version, order, bump]` — `order` `below`, `equal` or `above` (`compareReleaseVersions(version, base)`), `bump` `major`, `minor`, `patch` or `null` (`releaseVersionBump`) |
 | `create` | `request` (`product`, `version`, `kind`, `line`, `prmName`), `base` (`prm`, `documents`) or `null`, `releases` | `refused` (`code`, `concerns`, `set`, `message`) or `null`; `folder` (`SpecReleaseFolder.toJson`: `prm`, `release`, `documents`, `stripped`, `carried`, `left`) or `null`; `documents` (name → YAML); `prm` (YAML) |
+
 <!-- markdownlint-restore -->
 
 The YAML is `SpecDocumentYaml.encode` with the root's tree and no model
@@ -1327,12 +1342,14 @@ time `2027-03-01T10:00+01:00`).
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Kind | Inputs | `expect` |
-| ---- | ------ | -------- |
+| --- | --- | --- |
 | `views` | `texts` | `rows`: `[text, release view, round original]` |
 | `embeddedDiff` | `from`, `to` (JSON values), `itemKey` | `changes` (`kind`, `key`, `pointer`, `old`, `new`) |
 | `compare` | `from`, `to` (documents), `view` (`release` / `raw`), `model` | `comparison` (`SpecVersionComparison.toJson`: `changes`, `renamed`) |
 | `roundEnd` | `prm` (document), `from`, `to` (documents), `round`, `step`, `fromCommit`, `toCommit`, `reportOnly` | `refused` (`code`, `concerns`, `set`, `message`) or `null`; `result` (`SpecRoundEnd.toJson`) or `null`; `report` (the Markdown); `documents` (file name → YAML of each document whose marks were removed) |
+
 <!-- markdownlint-restore -->
 
 The YAML is `SpecDocumentYaml.encode` with the root's tree and no model
@@ -1402,11 +1419,13 @@ reports by their index.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Kind | Inputs | `expect` |
-| ---- | ------ | -------- |
+| --- | --- | --- |
 | `marks` | `texts` | `rows`: `[text, marks (kind, removed, added, changeItems), conflict blocks]` |
 | `read` | `report` (index) | `refused` (`code`, `concerns`, `message`) or `null`; `report` (`name`, `data`, `sections`) or `null` |
 | `history` | `reports` (indexes, in round order), `section`, `chain`, `document` | `refused` or `null`; `result` (`SpecSectionHistory.toJson`) or `null`; `markdown` (the history document) or `null` |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1444,9 +1463,11 @@ are (`{name, file, edits}`; a `file` of null starts from an empty document).
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `from`, `to` (documents), `marks`, `path` | `refused` (`code`, `set`, `message`) or `null`; `result` (`SpecDiff.toJson`: `from`, `to`, `documents`, `counts`) or `null`; `markdown` (the report) or `null` |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1485,9 +1506,11 @@ document.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `verdicts` (YAML text), `extracts` (bool), `backlinks` (a `codespecs-backlinks` index or `null`), `tests` (YAML text or `null`), `product`, `version` | `refused` (`code`, `message`) or `null`; `result` (`SpecImpactSet.toJson`: `findings`, `set`) or `null`; `evaluation` (the Markdown) or `null` |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1532,9 +1555,11 @@ builds them (`{name, file, edits}`).
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `rounds` (report indexes), `base` (documents, or `null` for an initial development), `release` (documents), `kind`, `baseVersion` | `refused` (`code`, `message`) or `null`; `result` (`SpecReleaseReport.toJson`) or `null`; `files` (the round files' names) or `null`; `baseToRelease` (its report) or `null`; `index` or `null` |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1572,9 +1597,11 @@ minor release in work whose items stand in every status, and its Blueprint.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `edits` (the release tier's edits on the `PRM`), `blueprint` (bool), `ops` (`SpecChangeSetOp.toJson` each) | `refused` (`code`, `message`: the whole call) or `null`; `result` (`SpecChangeSetResult.toJson`) or `null`; `changeSet` (the new `PRM`'s items, without `path` and `defect`) or `null` |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1610,9 +1637,11 @@ other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `kind` (`merge`, or `split`: `ours` given as fragments `{name, file, edits}`), `base`, `ours`, `theirs` (`{file, edits}`), `path` | `result` (`SpecThreeWayReport.toJson` with `clean`); `yaml` (the merged document's YAML) or, with `split`, `fragments` ({name: YAML}) |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1647,9 +1676,11 @@ seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `release`, `from`, `base` (each `{sbp, prm}` as `{file, edits}`), `others` (release documents), `impact` (or null), `phase` (or null) | `refused` (`code`, `message`) or `null`; `result` (`SpecTakeInResult.toJson`) or `null`; `documents` ({name: YAML} of the changed documents) and `prm` (YAML) or `null` |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1685,11 +1716,13 @@ seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Kind | Inputs | `expect` |
-| ---- | ------ | -------- |
+| --- | --- | --- |
 | `replay` | `items` (a release document as `{name, file, edits}`), `onto` (`{prm, documents}`), `request` (`version`, `line`, `select`), `releases` | `refused` (`source` `replay` or `folder`, `code`, `concerns`, `message`) or `null`; `result` (`SpecReplayResult.toJson`) or `null`; `prm` (YAML) or `null` |
 | `owe` | `release`, `items` (release documents), `date` | `refused` or `null`; `result` (`SpecOweReplayResult.toJson`) or `null`; `prm` (YAML) or `null` |
 | `states` | `release`, `product` (release documents) | `states` (`SpecOwedReplayState.toJson` each) |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1729,9 +1762,11 @@ seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `ours`, `partner` (each `{product, model, documents}`, the partner `null` when not given; `model` `release` or `partner`; documents `{name, file, edits}`), `partnerProduct`, `agreed` (`{<entry id>: {document, path}}`), `only` (or null) | the result (`SpecSyncResult.toJson`): per section its verdict, reason, differences (`path`, `old`, `new`), the places not comparable and the heading change ids of both copies |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1768,9 +1803,11 @@ the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `releases`: each `{name, edits}` (the corpus `PRM` edited: release part, change set, delivery record) | the result (`SpecConsolidation.toJson`): `product`, `major`, `releases`, `leftOut`, `features`, `requirements`, `stages`, `items`, `notDelivered`, `openDependencyChanges`, `findings` |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1813,9 +1850,11 @@ other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `documents`, `edits` (as the release tier applies them); `todos` (the snapshot: `ref`, `status`, `source`, `change_item`, `body`, `body_type`, `deleted`, `processes`, `members`); `options`: `unreadable`, `excused`, `gate`, `prmFile`, `otherReleases` [{documents, edits}], `integrationAt` {commit: {documents, edits}} | `findings` (`SpecDepCheckFinding.toJson`: `code`, `entry`, `item`, `todo`, `side`, `detail`, each present when it applies) |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1863,9 +1902,11 @@ in `partial_suites`.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `documents`, `edits`; `todos` (the snapshot, `due` included); `options`: `ownerQuest`, `prmSource`, `interfaceBodies` (`DEP-<n>` → extract), `providerReleases` (`<product>@<version>` → status), `phaseDates` (`phase<n>` → date), `integrationAt` {commit: {documents, edits}}, `gate`, `applied` (the extension's record), `rawDepch` (the dependency changes stored as this text) | `refused` {code}, or `plan` (`SpecDepUpdatePlan.toJson`, format `dependency-update-plan/1.0`) and `depch` (the dependency changes' text after the write) |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1916,9 +1957,11 @@ seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `documents`, `edits` (the Blueprint); `releases` [{documents, edits}] (each a `PRM`); `todos` (the snapshot, with `title`, `description`, `product`, `group_kind`, `blocked_by`); `options`: `quest`, `product`, `blueprintSource` | `plan` (`SpecCandidatesSyncPlan.toJson`, format `candidates-sync-plan/1.0`) |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -1958,9 +2001,11 @@ in both forms.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `state` (the fixture); `ops` (the annotation ops of `annotation_cases.json`, plus `setContent` and `setFormField` for a reviewer's plain edits); a team round: `team` and `copies` [{memberId, displayName, role, ops}] | `results` (the ops' results), or `report` (the merge report); `yaml` (the YAML form of the result); `rendition` (its Markdown rendition); `sameAsMarkdown` (the Markdown side gave the same) |
+
 <!-- markdownlint-restore -->
 
 The Dart reference writes the file (`UPDATE_CORPUS=1 dart test
@@ -1968,6 +2013,25 @@ test/conformance_test.dart` in `tom_som_dart_runtime`); the Dart and
 TypeScript runtimes replay it, each case to its `expect` with `sameAsMarkdown`
 true. The other seven runtimes have every operation it uses and replay it once
 `14_rcy5_alnr-review-form-cases-other-seven-runtimes` adds their case runners;
+[`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in `partial_suites`
+until then.
+
+##### …and the canonical form of a value's Markdown — Dart and TypeScript
+
+[`corpus/value_markdown_cases.json`](corpus/value_markdown_cases.json) pins
+`specNormalizeValueMarkdown` (SOM §11.3, *Markdown inside a value*): each rule
+of the canonical form with its non-cases — tables, `_x_` emphasis,
+same-document references, bold lines as lead-ins, placeholders, bare URLs,
+blank lines, list nesting — and what it never touches (fenced code,
+blockquotes, review marks, the reading notation). A case is
+`{name, input, expect, unchanged}`: a runner normalizes `input` to `expect`,
+normalizes `expect` again and gets it back (the fixed point), and checks that
+`unchanged` says whether `expect` is the input as written.
+
+The Dart reference writes the file (`UPDATE_CORPUS=1 dart test
+test/conformance_test.dart` in `tom_som_dart_runtime`); the Dart and
+TypeScript runtimes replay it, and the other seven once
+`mdclean3_alrk-normalizer-seven-other-runtimes` ports the normalizer;
 [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in `partial_suites`
 until then.
 
@@ -1995,9 +2059,11 @@ other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `release`, `previous` (version, kind, status, tag), `reachable`, `deliveryRecord`, `date`, `author`, `edits` to the two documents | the result (`SpecMajorBaseline.toJson`: `major`, `release`, `previous`, `tag`, `deliveryRecord`, `entry`, `documents`) and `written` (each written document's revision list), or `refused` |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -2034,10 +2100,12 @@ lists it in `partial_suites`.
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `kind: view`: `features`, `later`, `path` | the view (`SpecReleaseView.toJson`) and per document the items kept with their headlines |
 | `kind: trace`: `item` or `section`, `routes`, `extracts`, `backlinks`, `tests`, `runs` (each null when not given), `phase`, `changeItems` | the trace (`SpecTrace.toJson`) |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -2073,9 +2141,11 @@ the other seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in
 
 <!-- markdownlint-capture -->
 <!-- markdownlint-disable MD013 -->
+
 | Inputs | `expect` |
-| ------ | -------- |
+| --- | --- |
 | `edits`: `formField` (`path`, `field`, `value`) or `clear` (`path`) applied to the document first | `criteria` (each `SpecCriterion.toJson`) |
+
 <!-- markdownlint-restore -->
 
 Both runners write one log —
@@ -2228,7 +2298,7 @@ descriptor for every language records the canonical command in its
 `buildFromSource` block:
 
 | Language | Documented build/pack command | Artifact |
-| -------- | ----------------------------- | -------- |
+| --- | --- | --- |
 | Dart | `dart pub get && dart pub publish --dry-run` | validated package |
 | Python | `python3 -m build` | sdist + wheel |
 | Java | `mvn install` (runtime) → `mvn package` (facade) | JAR |
@@ -2358,7 +2428,7 @@ over the same section paths — so generic consumers (and the golden generators
 above) reference a compiler-checked symbol instead of a raw path literal:
 
 | Surface | Entry point | What it gives |
-| ------- | ----------- | ------------- |
+| --- | --- | --- |
 | Metadata tree | `<camelRoot>MetaTree` (a `SomMetaTree`) | Resolve any node by path — `metaTree.byPath('SBP/currentLandscape/CUOPME-OPER-LST')` — then read `kind` / `sectionId` / `contentHelp` / `comment` / `docComment`. |
 | Dot-notation nav (SOM §8) | `d00SolutionBlueprint` (a `<Root>$Nav`) | Member-named accessors — `d00SolutionBlueprint.currentLandscape.operationalMetrics` — resolving to a `SomMetaRef`. |
 | ID-tree (SOM §8) | `SBP` (a `<Root>$Id`) | Section-id-named accessors that hoist through id-less members — `SBP.RVENT_REVS_LST.item(0)` — resolving to the *same* `SomMetaRef` instance the nav position finds. |
@@ -2400,7 +2470,7 @@ tom_som_conformance/
 ```
 
 | Path | Purpose |
-| ---- | ------- |
+| --- | --- |
 | [`samples/`](samples/) | The shared specification samples: the Meridian pair (`meridian_order_management.tomspecs.yaml` + `.md`, authored through the Dart typed facade and loaded by every language's golden generator), the hand-authored UAM access-hub sample, the generated full-model exercise sample, and the deliberately invalid companion fixture. Together the `*.tomspecs.yaml` samples instantiate the **full** SBP-reachable model (the coverage manifest is empty); only the Meridian pair feeds the golden harness. See [`samples/README.md`](samples/README.md). |
 | [`samples/meridian_codespecs/`](samples/meridian_codespecs/) | The Phase-4 CodeSpecs trio authored from the Meridian sample's extracts — `meridian_codespec_shared` / `_client` / `_server`, the three-project split. Skeletal `Cs*`-annotated Dart depending only on [`tom_code_specs`](../tom_code_specs/), kept as a worked reference for what Phase 4 produces; outside the golden harness and outside the coverage gate, which read `*.tomspecs.yaml` only. |
 | [`corpus/`](corpus/) | Language-agnostic case tables plus their expected outputs, consumed by each runtime's conformance runner. **Every tier has a `##### …and so does the <tier>` subsection above, and each one names its own tables** — the tiers are not listed here, because a list in two places is a list that goes stale in one of them (it did: the scripting tier and the version check were both added without this row noticing). What keeps the tables *complete* is the enum-coverage guard — see "Corpus completeness" above before adding a check to any runtime. |
@@ -2438,7 +2508,7 @@ is a test fixture at repository scale, not a library.
 harness enforces:
 
 | Document | Decides |
-| -------- | ------- |
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of all fifteen subject-matter documents, and the `§` citation convention this README uses |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | The Spec Object Model itself — the nine-language generation, the validator tiers (SOM §9, SOM §14), the editing and scripting surfaces (SOM §15), the discoverable metadata (SOM §8), the golden-harness contract (SOM §19) and packaging (SOM §17) |
 | [som_toolchains.md](../tom_specs_model/doc/som_toolchains.md) | Which toolchain each language's suite needs, and how to run the Dart host without an installed SDK |
@@ -2450,7 +2520,7 @@ harness enforces:
 **This directory:**
 
 | Document | Covers |
-| -------- | ------ |
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/running_the_harness.md](doc/running_the_harness.md) | The drivers, the corpus layout, reading a golden mismatch, and proving a corpus table is load-bearing |
 | [samples/README.md](samples/README.md) | Each shared sample, the two wire formats, the gates over them, and how to regenerate |
@@ -2458,7 +2528,7 @@ harness enforces:
 **Siblings:**
 
 | Package | Role |
-| ------- | ---- |
+| --- | --- |
 | [tom_specs_model](../tom_specs_model/) | The annotated Dart model everything here is generated from |
 | [tom_specs_clitool](../tom_specs_clitool/) | The generator that emits the nine language packages and their metadata |
 | [tom_som_dart_v0](../tom_som_dart_v0/) | The reference facade — its golden generator defines the log format |

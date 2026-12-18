@@ -33,7 +33,8 @@
 #             consolidate_cases.json, major_baseline_cases.json,
 #             release_views_cases.json, defect_criteria_cases.json,
 #             dep_check_cases.json, dep_update_cases.json,
-#             candidates_sync_cases.json and review_form_cases.json →
+#             candidates_sync_cases.json, review_form_cases.json and
+#             value_markdown_cases.json →
 #             dart_runtime typescript_runtime).
 #
 # Example — the editor tier's integral-double rule (`2.0`, never `2`), the one
@@ -89,6 +90,7 @@ fi
 partial_suites() {
   case "$(basename "$1")" in
     embedded_cases.json) echo "dart_runtime typescript_runtime" ;;
+    value_markdown_cases.json) echo "dart_runtime typescript_runtime" ;;
     release_check_cases.json) echo "dart_runtime typescript_runtime" ;;
     release_mark_cases.json) echo "dart_runtime typescript_runtime" ;;
     change_write_cases.json) echo "dart_runtime typescript_runtime" ;;

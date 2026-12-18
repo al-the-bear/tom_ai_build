@@ -2,6 +2,13 @@
 
 ## 1.35.0
 
+- `specNormalizeValueMarkdown(text)` writes a value's Markdown in its
+  canonical form (SOM §11.3, *Markdown inside a value*): compact tables,
+  `*` emphasis, same-document references as `[ID]`, a bold line heading a
+  paragraph as its lead-in, `{name}` placeholders, autolinked URLs, single
+  blank lines and two-space list nesting; fenced code, code spans,
+  blockquotes, review marks and the reading notation pass through. It is a
+  fixed point; `value_markdown_cases.json` pins it.
 - `renderAnswers` lists the inline comment threads with
   `SpecAnswerRenderOptions(includeCommentThreads: true)`: each thread one
   entry under `### Comment threads` — its passage (or change, and its state),

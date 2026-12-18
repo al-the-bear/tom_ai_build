@@ -2,6 +2,9 @@
 
 ## 1.24.1
 
+- `specNormalizeValueMarkdown(text)`, the canonical form of a value's
+  Markdown (SOM §11.3), byte-identical with the Dart reference on
+  `value_markdown_cases.json`.
 - `renderAnswers` lists the inline comment threads with
   `includeCommentThreads`: each thread one entry under `### Comment threads`,
   its passage (or change, and its state) and each comment with its author and

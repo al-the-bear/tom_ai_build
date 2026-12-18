@@ -1,0 +1,460 @@
+/// The canonical form of Markdown inside a value (SOM §11.3, *Markdown inside
+/// a value*).
+///
+/// [specNormalizeValueMarkdown] writes a value's Markdown in the form the
+/// workspace's Markdown lint accepts, without changing what it says: compact
+/// tables, `*` emphasis, same-document references as `[ID]`, bold lines as
+/// lead-ins, `{name}` placeholders, autolinked URLs, single blank lines and
+/// two-space list nesting. Fenced code, code spans, blockquotes (which hold
+/// the review notation's comment, question and conflict blocks), the inline
+/// review marks and their tokens, and the reading notation's fences,
+/// attributes and citation shapes pass through as written. The result is a
+/// fixed point: normalizing it again changes nothing.
+library;
+
+import 'spec_markdown_table.dart';
+
+/// [text] in the canonical form of value Markdown (SOM §11.3).
+///
+/// ```dart
+/// specNormalizeValueMarkdown('_Extrapolated — see x_notes.md._');
+/// // '*Extrapolated — see x_notes.md.*'
+/// ```
+String specNormalizeValueMarkdown(String text) {
+  final lines = text.split('\n');
+  final kinds = _classify(lines);
+  final inline = _normalizeInline(lines, kinds);
+  return _normalizeBlocks(inline.$1, inline.$2).join('\n');
+}
+
+/// What a line of a value is, for the normalizer.
+enum _Line {
+  /// Text the normalizer writes canonically.
+  prose,
+
+  /// A fence line or a line inside fenced code: kept as written.
+  code,
+
+  /// A blockquote line: kept as written.
+  quote,
+
+  /// A reading-notation div fence (`:::`): kept as written.
+  div,
+}
+
+final _fenceOpen = RegExp(r'^ {0,3}(`{3,}|~{3,})(.*)$');
+final _divFence = RegExp(r'^ {0,3}:{3,}');
+final _quoteLine = RegExp(r'^ {0,3}>');
+
+List<_Line> _classify(List<String> lines) {
+  final kinds = <_Line>[];
+  String? fence;
+  for (final line in lines) {
+    if (fence != null) {
+      kinds.add(_Line.code);
+      final close = RegExp(r'^ {0,3}(`{3,}|~{3,})\s*$').firstMatch(line);
+      if (close != null &&
+          close.group(1)![0] == fence[0] &&
+          close.group(1)!.length >= fence.length) {
+        fence = null;
+      }
+      continue;
+    }
+    final open = _fenceOpen.firstMatch(line);
+    if (open != null &&
+        !(open.group(1)![0] == '`' && open.group(2)!.contains('`'))) {
+      fence = open.group(1);
+      kinds.add(_Line.code);
+    } else if (_quoteLine.hasMatch(line)) {
+      kinds.add(_Line.quote);
+    } else if (_divFence.hasMatch(line)) {
+      kinds.add(_Line.div);
+    } else {
+      kinds.add(_Line.prose);
+    }
+  }
+  return kinds;
+}
+
+// ---------------------------------------------------------------------------
+// Inline: each run of prose lines, its literal parts masked.
+// ---------------------------------------------------------------------------
+
+/// A masked part: `\uE000<n>\uE001`.
+final _placeholder = RegExp('\uE000(\\d+)\uE001');
+
+class _Masks {
+  final parts = <String>[];
+
+  String mask(String s) {
+    parts.add(s);
+    return '\uE000${parts.length - 1}\uE001';
+  }
+
+  String maskAll(String s, RegExp re) =>
+      s.replaceAllMapped(re, (m) => mask(m.group(0)!));
+
+  String restore(String s) {
+    var out = s;
+    while (_placeholder.hasMatch(out)) {
+      out = out.replaceAllMapped(
+        _placeholder,
+        (m) => parts[int.parse(m.group(1)!)],
+      );
+    }
+    return out;
+  }
+}
+
+final _escape = RegExp(r'\\[!-/:-@\[-`{-~]');
+final _reviewMarks = [
+  RegExp(r'\{\+\+[\s\S]*?\+\+\}'),
+  RegExp(r'\{--[\s\S]*?--\}'),
+  RegExp(r'\{~~[\s\S]*?~~\}'),
+  RegExp(r'\{==[\s\S]*?==\}'),
+  RegExp(r'\{>>[\s\S]*?<<\}'),
+  RegExp(r'\{[@#][^}\n]*\}'),
+];
+final _citation = RegExp(r'\((?:->|<-|<~) [^()\n]*(?:\([^()\n]*\)[^()\n]*)*\)');
+final _spanAttributes = RegExp(r'\]\{[^}\n]*\}');
+final _sameDocumentLink = RegExp(r'\[([^\[\]\n]+)\]\(#([^()\s]+)\)');
+final _linkDestination = RegExp(r'\]\([^)\n]*\)');
+final _autolink = RegExp(
+  r'<(?:[A-Za-z][A-Za-z0-9+.\-]{1,31}:[^\s<>]*|[^\s<>@]+@[^\s<>@]+)>',
+);
+final _allowedHtml = RegExp(
+  r'<!--[\s\S]*?-->|</?(?:a|br|details|summary)(?:\s[^<>]*)?/?>',
+  caseSensitive: false,
+);
+final _placeholderTag = RegExp(
+  r'(?<![\]\p{L}\p{N}])<([A-Za-z][A-Za-z0-9_.\-]*(?: [A-Za-z0-9_.\-]+)*)>',
+  unicode: true,
+);
+final _bareUrl = RegExp(
+  r'(?<![\w/:.@\-])(?:https?|ftp)://[^\s<>\uE000\uE001]+',
+);
+final _strong = RegExp(
+  r'(?<![\p{L}\p{N}_])__(?![\s_])([^\n]*?[^\s_])__(?![\p{L}\p{N}_])',
+  unicode: true,
+);
+final _emphasis = RegExp(
+  r'(?<![\p{L}\p{N}_])_(?![\s_])([^\n]*?[^\s_])_(?![\p{L}\p{N}_])',
+  unicode: true,
+);
+
+(List<String>, List<_Line>) _normalizeInline(
+  List<String> lines,
+  List<_Line> kinds,
+) {
+  final out = <String>[];
+  var i = 0;
+  while (i < lines.length) {
+    if (kinds[i] != _Line.prose) {
+      out.add(lines[i++]);
+      continue;
+    }
+    var j = i;
+    while (j < lines.length && kinds[j] == _Line.prose) {
+      j++;
+    }
+    out.addAll(_inline(lines.sublist(i, j).join('\n')).split('\n'));
+    i = j;
+  }
+  return (out, kinds);
+}
+
+String _inline(String text) {
+  final m = _Masks();
+  var s = _maskCodeSpans(text, m);
+  s = m.maskAll(s, _escape);
+  for (final re in _reviewMarks) {
+    s = m.maskAll(s, re);
+  }
+  s = m.maskAll(s, _citation);
+  s = m.maskAll(s, _spanAttributes);
+  // A reference to a section of this document is its id in brackets.
+  s = s.replaceAllMapped(_sameDocumentLink, (x) {
+    final id = x.group(1)!, anchor = x.group(2)!;
+    return anchor.split('/').last == id ? '[$id]' : x.group(0)!;
+  });
+  s = m.maskAll(s, _linkDestination);
+  s = m.maskAll(s, _autolink);
+  s = m.maskAll(s, _allowedHtml);
+  s = s.replaceAllMapped(_placeholderTag, (x) => '{${x.group(1)}}');
+  s = s.replaceAllMapped(_bareUrl, (x) {
+    final (url, rest) = _trimUrl(x.group(0)!);
+    return '${m.mask('<$url>')}$rest';
+  });
+  s = s.replaceAllMapped(
+    _strong,
+    (x) => x.group(1)!.contains('*') ? x.group(0)! : '**${x.group(1)}**',
+  );
+  s = s.replaceAllMapped(
+    _emphasis,
+    (x) => x.group(1)!.contains('*') ? x.group(0)! : '*${x.group(1)}*',
+  );
+  return m.restore(s);
+}
+
+/// Masks every code span (CommonMark: a backtick run closed by the next run
+/// of the same length); an unclosed run and an escaped backtick stay text.
+String _maskCodeSpans(String s, _Masks m) {
+  final b = StringBuffer();
+  var i = 0;
+  while (i < s.length) {
+    // A backslash escape outside a code span: an escaped backtick opens none.
+    if (s[i] == r'\' && i + 1 < s.length) {
+      b.write(s.substring(i, i + 2));
+      i += 2;
+      continue;
+    }
+    if (s[i] != '`') {
+      b.write(s[i++]);
+      continue;
+    }
+    var n = i;
+    while (n < s.length && s[n] == '`') {
+      n++;
+    }
+    final run = n - i;
+    var k = n, close = -1;
+    while (k < s.length) {
+      if (s[k] != '`') {
+        k++;
+        continue;
+      }
+      var e = k;
+      while (e < s.length && s[e] == '`') {
+        e++;
+      }
+      if (e - k == run) {
+        close = e;
+        break;
+      }
+      k = e;
+    }
+    if (close < 0) {
+      b.write(s.substring(i, n));
+      i = n;
+    } else {
+      b.write(m.mask(s.substring(i, close)));
+      i = close;
+    }
+  }
+  return b.toString();
+}
+
+/// A bare URL without the punctuation that ends its sentence (GFM's
+/// autolink rule): trailing `.,:;!?'"*_` and a `)` the URL does not open.
+(String, String) _trimUrl(String url) {
+  var end = url.length;
+  while (end > 0) {
+    final c = url[end - 1];
+    if ('.,:;!?\'"*_'.contains(c)) {
+      end--;
+    } else if (c == ')' &&
+        ')'.allMatches(url.substring(0, end)).length >
+            '('.allMatches(url.substring(0, end)).length) {
+      end--;
+    } else {
+      break;
+    }
+  }
+  return (url.substring(0, end), url.substring(end));
+}
+
+// ---------------------------------------------------------------------------
+// Blocks: tables, lead-ins, lists and blank lines, over the prose lines.
+// ---------------------------------------------------------------------------
+
+final _delimiterRow = RegExp(
+  r'^ {0,3}\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$',
+);
+final _boldLine = RegExp(r'^\*\*(?![\s*])([^*\n]*[^\s*])\*\*$');
+final _listItem = RegExp(r'^( *)([-*+]|\d{1,9}[.)])( +|$)');
+final _bulletItem = RegExp(r'^( *)[-*+] +\S');
+
+List<String> _normalizeBlocks(List<String> lines, List<_Line> kinds) {
+  var ls = [for (var i = 0; i < lines.length; i++) (lines[i], kinds[i])];
+  ls = _tables(ls);
+  ls = _leadIns(ls);
+  ls = _lists(ls);
+  return _blankLines(ls);
+}
+
+bool _isBlank((String, _Line) l) => l.$2 == _Line.prose && l.$1.trim().isEmpty;
+
+/// Splits a table row on its unescaped pipes, the outer ones dropped.
+List<String> _cells(String row) {
+  var r = row.trim();
+  if (r.startsWith('|')) r = r.substring(1);
+  if (r.endsWith('|') && !r.endsWith(r'\|')) {
+    r = r.substring(0, r.length - 1);
+  }
+  final cells = <String>[];
+  final b = StringBuffer();
+  for (var i = 0; i < r.length; i++) {
+    if (r[i] == r'\' && i + 1 < r.length) {
+      b
+        ..write(r[i])
+        ..write(r[i + 1]);
+      i++;
+    } else if (r[i] == '|') {
+      cells.add(b.toString().trim());
+      b.clear();
+    } else {
+      b.write(r[i]);
+    }
+  }
+  cells.add(b.toString().trim());
+  return cells;
+}
+
+String _delimiterCell(String c) {
+  final left = c.startsWith(':'), right = c.endsWith(':');
+  return '${left ? ':' : ''}---${right ? ':' : ''}';
+}
+
+bool _hasPipe(String s) => RegExp(r'(?<!\\)\|').hasMatch(s);
+
+List<(String, _Line)> _tables(List<(String, _Line)> ls) {
+  final out = <(String, _Line)>[];
+  var i = 0;
+  while (i < ls.length) {
+    final (line, kind) = ls[i];
+    final isTable =
+        kind == _Line.prose &&
+        _hasPipe(line) &&
+        i + 1 < ls.length &&
+        ls[i + 1].$2 == _Line.prose &&
+        _hasPipe(ls[i + 1].$1) &&
+        _delimiterRow.hasMatch(ls[i + 1].$1) &&
+        _cells(line).length == _cells(ls[i + 1].$1).length;
+    if (!isTable) {
+      out.add(ls[i++]);
+      continue;
+    }
+    if (out.isNotEmpty && !_isBlank(out.last)) out.add(('', _Line.prose));
+    out
+      ..add((specMarkdownTableRow(_cells(line)), _Line.prose))
+      ..add((
+        specMarkdownTableRow(_cells(ls[i + 1].$1).map(_delimiterCell).toList()),
+        _Line.prose,
+      ));
+    var j = i + 2;
+    while (j < ls.length &&
+        ls[j].$2 == _Line.prose &&
+        ls[j].$1.trim().isNotEmpty &&
+        _hasPipe(ls[j].$1)) {
+      out.add((specMarkdownTableRow(_cells(ls[j].$1)), _Line.prose));
+      j++;
+    }
+    if (j < ls.length && !_isBlank(ls[j])) out.add(('', _Line.prose));
+    i = j;
+  }
+  return out;
+}
+
+/// Whether [l] can follow a bold line as the paragraph it heads.
+bool _isParagraphLine((String, _Line) l) =>
+    l.$2 == _Line.prose &&
+    l.$1.trim().isNotEmpty &&
+    !l.$1.startsWith(' ') &&
+    !l.$1.startsWith('**') &&
+    !l.$1.startsWith('|') &&
+    !l.$1.startsWith(r'\#') &&
+    !l.$1.startsWith('<') &&
+    !_listItem.hasMatch(l.$1);
+
+List<(String, _Line)> _leadIns(List<(String, _Line)> ls) {
+  final out = <(String, _Line)>[];
+  var i = 0;
+  while (i < ls.length) {
+    final (line, kind) = ls[i];
+    final bold = kind == _Line.prose ? _boldLine.firstMatch(line) : null;
+    final startsBlock = out.isEmpty || _isBlank(out.last);
+    if (bold != null && startsBlock) {
+      var j = i + 1;
+      if (j < ls.length && _isBlank(ls[j])) j++;
+      if (j < ls.length && _isParagraphLine(ls[j])) {
+        final label = bold.group(1)!;
+        final stop = '.:!?'.contains(label[label.length - 1]) ? '' : '.';
+        out.add(('**$label$stop** ${ls[j].$1}', _Line.prose));
+        i = j + 1;
+        continue;
+      }
+    }
+    out.add(ls[i++]);
+  }
+  return out;
+}
+
+/// Bullet lists nested by three or four spaces are written with two-space
+/// nesting, where that keeps the structure: every line of the list a bullet
+/// item, every indent a multiple of the unit, no level skipped.
+List<(String, _Line)> _lists(List<(String, _Line)> ls) {
+  final out = [...ls];
+  var i = 0;
+  while (i < out.length) {
+    if (out[i].$2 != _Line.prose || !_bulletItem.hasMatch(out[i].$1)) {
+      i++;
+      continue;
+    }
+    var j = i;
+    while (j < out.length &&
+        out[j].$2 == _Line.prose &&
+        out[j].$1.trim().isNotEmpty) {
+      j++;
+    }
+    final block = out.sublist(i, j);
+    final indents = <int>[];
+    var safe = true;
+    for (final (line, _) in block) {
+      final m = _bulletItem.firstMatch(line);
+      if (m == null) {
+        safe = false;
+        break;
+      }
+      indents.add(m.group(1)!.length);
+    }
+    final nonZero = indents.where((n) => n > 0);
+    final unit = nonZero.isEmpty ? 0 : nonZero.reduce((a, b) => a < b ? a : b);
+    // Four spaces under a two-column bullet still nest; more would read as
+    // indented code, so only a unit of three or four is rewritten.
+    if (safe && unit > 2 && unit <= 4 && indents.first == 0) {
+      var level = 0;
+      for (final n in indents) {
+        if (n % unit != 0 || n ~/ unit > level + 1) safe = false;
+        level = n ~/ unit;
+      }
+      if (safe) {
+        for (var k = 0; k < block.length; k++) {
+          final level = indents[k] ~/ unit;
+          out[i + k] = (
+            '${'  ' * level}${block[k].$1.substring(indents[k])}',
+            _Line.prose,
+          );
+        }
+      }
+    }
+    i = j;
+  }
+  return out;
+}
+
+/// Single blank lines, none at the start or the end; a prose line of white
+/// space alone is blank.
+List<String> _blankLines(List<(String, _Line)> ls) {
+  final out = <String>[];
+  var blank = false;
+  for (final l in ls) {
+    if (_isBlank(l)) {
+      blank = out.isNotEmpty;
+      continue;
+    }
+    if (blank) out.add('');
+    blank = false;
+    out.add(l.$1);
+  }
+  return out;
+}

@@ -494,6 +494,7 @@ export {
 export type { SpecMarkdownRejectReasonValue } from './spec_document_markdown';
 // the table row every Markdown writer emits (SOM §11.4)
 export { specMarkdownTableRow } from './spec_markdown_table';
+export { specNormalizeValueMarkdown } from './spec_value_markdown';
 
 // document-set renditions (SOM §11.11)
 export {

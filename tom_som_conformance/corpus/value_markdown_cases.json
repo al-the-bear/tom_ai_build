@@ -1,0 +1,430 @@
+{
+  "cases": [
+    {
+      "name": "table: compact, alignment kept",
+      "input": "|Name|Type|Size|\n|:---|:-:|--:|\n|a|`x|y`|3|",
+      "expect": "| Name | Type | Size |\n| :--- | :---: | ---: |\n| a | `x | y` | 3 |",
+      "unchanged": false
+    },
+    {
+      "name": "table: outer pipes optional, short row",
+      "input": "a | b\n--|--\n1 |",
+      "expect": "| a | b |\n| --- | --- |\n| 1 |",
+      "unchanged": false
+    },
+    {
+      "name": "table: an empty cell",
+      "input": "| a | |\n|---|---|",
+      "expect": "| a | |\n| --- | --- |",
+      "unchanged": false
+    },
+    {
+      "name": "table: blank lines around it",
+      "input": "Text above.\n| a |\n|---|\n| 1 |\nText below.",
+      "expect": "Text above.\n\n| a |\n| --- |\n| 1 |\n\nText below.",
+      "unchanged": false
+    },
+    {
+      "name": "table: an escaped pipe stays in its cell",
+      "input": "|a\\|b|c|\n|-|-|",
+      "expect": "| a\\|b | c |\n| --- | --- |",
+      "unchanged": false
+    },
+    {
+      "name": "table non-case: no delimiter row",
+      "input": "a | b\nc | d",
+      "expect": "a | b\nc | d",
+      "unchanged": true
+    },
+    {
+      "name": "table non-case: other cell count",
+      "input": "| a | b |\n| --- |",
+      "expect": "| a | b |\n| --- |",
+      "unchanged": true
+    },
+    {
+      "name": "table non-case: in fenced code",
+      "input": "```text\n|a|b|\n|-|-|\n```",
+      "expect": "```text\n|a|b|\n|-|-|\n```",
+      "unchanged": true
+    },
+    {
+      "name": "emphasis: _x_",
+      "input": "_No longer used._",
+      "expect": "*No longer used.*",
+      "unchanged": false
+    },
+    {
+      "name": "emphasis: __x__",
+      "input": "A __strong__ word.",
+      "expect": "A **strong** word.",
+      "unchanged": false
+    },
+    {
+      "name": "emphasis: a provenance note",
+      "input": "_Extrapolated — see iterations/sbpa05_notes.md._",
+      "expect": "*Extrapolated — see iterations/sbpa05_notes.md.*",
+      "unchanged": false
+    },
+    {
+      "name": "emphasis: an escaped backtick opens no code span",
+      "input": "\\` _x_ \\`",
+      "expect": "\\` *x* \\`",
+      "unchanged": false
+    },
+    {
+      "name": "emphasis non-case: intraword underscores",
+      "input": "snake_case and x_notes.md and __init__x",
+      "expect": "snake_case and x_notes.md and __init__x",
+      "unchanged": true
+    },
+    {
+      "name": "emphasis non-case: a run of three",
+      "input": "___check here___ the target",
+      "expect": "___check here___ the target",
+      "unchanged": true
+    },
+    {
+      "name": "emphasis non-case: code span",
+      "input": "`_kept_` in code",
+      "expect": "`_kept_` in code",
+      "unchanged": true
+    },
+    {
+      "name": "emphasis non-case: escaped",
+      "input": "\\_not emphasis\\_",
+      "expect": "\\_not emphasis\\_",
+      "unchanged": true
+    },
+    {
+      "name": "emphasis non-case: spaced",
+      "input": "_ spaced _",
+      "expect": "_ spaced _",
+      "unchanged": true
+    },
+    {
+      "name": "emphasis non-case: holding a star",
+      "input": "_a*b_",
+      "expect": "_a*b_",
+      "unchanged": true
+    },
+    {
+      "name": "reference: [ID](#ID)",
+      "input": "See [FRE-REQU-1](#FRE-REQU-1).",
+      "expect": "See [FRE-REQU-1].",
+      "unchanged": false
+    },
+    {
+      "name": "reference: [ID](#…/ID)",
+      "input": "See [DAATT-ATTR-SLUG](#BJOEN-OBJE-TENANT/DAATT-ATTR-SLUG).",
+      "expect": "See [DAATT-ATTR-SLUG].",
+      "unchanged": false
+    },
+    {
+      "name": "reference non-case: other text",
+      "input": "See [the slug](#DAATT-ATTR-SLUG).",
+      "expect": "See [the slug](#DAATT-ATTR-SLUG).",
+      "unchanged": true
+    },
+    {
+      "name": "reference non-case: another document",
+      "input": "See [X](other.tomspecs.md#X).",
+      "expect": "See [X](other.tomspecs.md#X).",
+      "unchanged": true
+    },
+    {
+      "name": "reference non-case: a web link",
+      "input": "See [X](https://example.com/#X).",
+      "expect": "See [X](https://example.com/#X).",
+      "unchanged": true
+    },
+    {
+      "name": "reference non-case: already [ID]",
+      "input": "See [X].",
+      "expect": "See [X].",
+      "unchanged": true
+    },
+    {
+      "name": "lead-in: after a blank line",
+      "input": "**Security**\n\nTokens expire.",
+      "expect": "**Security.** Tokens expire.",
+      "unchanged": false
+    },
+    {
+      "name": "lead-in: directly above",
+      "input": "**Security**\nTokens expire.",
+      "expect": "**Security.** Tokens expire.",
+      "unchanged": false
+    },
+    {
+      "name": "lead-in: a label with its own stop",
+      "input": "**Why?**\n\nBecause.",
+      "expect": "**Why?** Because.",
+      "unchanged": false
+    },
+    {
+      "name": "lead-in: from __x__",
+      "input": "__Security__\n\nTokens expire.",
+      "expect": "**Security.** Tokens expire.",
+      "unchanged": false
+    },
+    {
+      "name": "lead-in non-case: nothing after it",
+      "input": "**Security**",
+      "expect": "**Security**",
+      "unchanged": true
+    },
+    {
+      "name": "lead-in non-case: a list after it",
+      "input": "**Security**\n\n- a list",
+      "expect": "**Security**\n\n- a list",
+      "unchanged": true
+    },
+    {
+      "name": "lead-in non-case: inside a paragraph",
+      "input": "Text before.\n**Security**\nText after.",
+      "expect": "Text before.\n**Security**\nText after.",
+      "unchanged": true
+    },
+    {
+      "name": "lead-in non-case: a lead-in after it",
+      "input": "**First**\n\n**Second.** Text.",
+      "expect": "**First**\n\n**Second.** Text.",
+      "unchanged": true
+    },
+    {
+      "name": "lead-in non-case: a table after it",
+      "input": "**Security**\n\n| a |\n| --- |",
+      "expect": "**Security**\n\n| a |\n| --- |",
+      "unchanged": true
+    },
+    {
+      "name": "placeholder: one word",
+      "input": "Ask the <owner>.",
+      "expect": "Ask the {owner}.",
+      "unchanged": false
+    },
+    {
+      "name": "placeholder: several words",
+      "input": "The <section id> heading.",
+      "expect": "The {section id} heading.",
+      "unchanged": false
+    },
+    {
+      "name": "placeholder: in a bare URL",
+      "input": "Open https://host/t/<slug> now.",
+      "expect": "Open <https://host/t/{slug}> now.",
+      "unchanged": false
+    },
+    {
+      "name": "placeholder non-case: allowed HTML",
+      "input": "Line one<br>line two and <a id=\"x\"></a> anchor.",
+      "expect": "Line one<br>line two and <a id=\"x\"></a> anchor.",
+      "unchanged": true
+    },
+    {
+      "name": "placeholder non-case: details",
+      "input": "<details><summary>More</summary>Hidden.</details>",
+      "expect": "<details><summary>More</summary>Hidden.</details>",
+      "unchanged": true
+    },
+    {
+      "name": "placeholder non-case: autolinks",
+      "input": "Mail <me@example.com> or <https://example.com>.",
+      "expect": "Mail <me@example.com> or <https://example.com>.",
+      "unchanged": true
+    },
+    {
+      "name": "placeholder non-case: code span",
+      "input": "`<owner>` in code",
+      "expect": "`<owner>` in code",
+      "unchanged": true
+    },
+    {
+      "name": "placeholder non-case: after a letter",
+      "input": "A List<String> value.",
+      "expect": "A List<String> value.",
+      "unchanged": true
+    },
+    {
+      "name": "placeholder non-case: an HTML comment",
+      "input": "<!-- a comment -->",
+      "expect": "<!-- a comment -->",
+      "unchanged": true
+    },
+    {
+      "name": "placeholder non-case: spaced",
+      "input": "a < b > c",
+      "expect": "a < b > c",
+      "unchanged": true
+    },
+    {
+      "name": "url: sentence punctuation outside",
+      "input": "See https://semver.org.",
+      "expect": "See <https://semver.org>.",
+      "unchanged": false
+    },
+    {
+      "name": "url: a closing parenthesis it opens",
+      "input": "(see https://example.com/a_(b))",
+      "expect": "(see <https://example.com/a_(b)>)",
+      "unchanged": false
+    },
+    {
+      "name": "url: underscores in it",
+      "input": "At https://example.com/a_b_c here.",
+      "expect": "At <https://example.com/a_b_c> here.",
+      "unchanged": false
+    },
+    {
+      "name": "url non-case: a link",
+      "input": "[site](https://example.com)",
+      "expect": "[site](https://example.com)",
+      "unchanged": true
+    },
+    {
+      "name": "url non-case: an autolink",
+      "input": "<https://example.com>",
+      "expect": "<https://example.com>",
+      "unchanged": true
+    },
+    {
+      "name": "url non-case: code span",
+      "input": "`https://example.com`",
+      "expect": "`https://example.com`",
+      "unchanged": true
+    },
+    {
+      "name": "blank lines: single, none at the ends",
+      "input": "\n\nA.\n\n\n\nB.\n   \n\nC.\n\n",
+      "expect": "A.\n\nB.\n\nC.",
+      "unchanged": false
+    },
+    {
+      "name": "list: four-space nesting",
+      "input": "- a\n    - b\n        - c\n    - d",
+      "expect": "- a\n  - b\n    - c\n  - d",
+      "unchanged": false
+    },
+    {
+      "name": "list: three-space nesting",
+      "input": "- a\n   - b",
+      "expect": "- a\n  - b",
+      "unchanged": false
+    },
+    {
+      "name": "list non-case: a continuation line",
+      "input": "- a\n    continued\n    - b",
+      "expect": "- a\n    continued\n    - b",
+      "unchanged": true
+    },
+    {
+      "name": "list non-case: an ordered item",
+      "input": "1. a\n    - b",
+      "expect": "1. a\n    - b",
+      "unchanged": true
+    },
+    {
+      "name": "list non-case: indented code under an item",
+      "input": "- a\n        - b",
+      "expect": "- a\n        - b",
+      "unchanged": true
+    },
+    {
+      "name": "list non-case: two-space nesting",
+      "input": "- a\n  - b",
+      "expect": "- a\n  - b",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: an embedded yaml block",
+      "input": "```yaml\n- id: _x_\n\n\n  url: https://a.b\n```",
+      "expect": "```yaml\n- id: _x_\n\n\n  url: https://a.b\n```",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: a tilde fence",
+      "input": "~~~\n<owner> __x__\n~~~",
+      "expect": "~~~\n<owner> __x__\n~~~",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: after an unclosed fence",
+      "input": "```\n_x_\n\n\n<y>",
+      "expect": "```\n_x_\n\n\n<y>",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: a comment block",
+      "input": "> ⬆️ **C-1** (Bea): see _this_ and <that>.",
+      "expect": "> ⬆️ **C-1** (Bea): see _this_ and <that>.",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: a question block",
+      "input": "> **❓ BQ-1 — Scope:** one?\n>\n> **Answer:**",
+      "expect": "> **❓ BQ-1 — Scope:** one?\n>\n> **Answer:**",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: an insertion with its token",
+      "input": "A {++ _new_ <x> ++}{@alice 2026-12-14T10:00+01:00} word.",
+      "expect": "A {++ _new_ <x> ++}{@alice 2026-12-14T10:00+01:00} word.",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: a commented highlight and a deletion",
+      "input": "{== https://a.b ==}{>> why _this_? <<} and {-- __x__ --}.",
+      "expect": "{== https://a.b ==}{>> why _this_? <<} and {-- __x__ --}.",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: a substitution with its change items",
+      "input": "{~~ _a_ ~> _b_ ~~}{#CHI-ITEM-1}",
+      "expect": "{~~ _a_ ~> _b_ ~~}{#CHI-ITEM-1}",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: a div fence",
+      "input": "::: {.editorial}\nText.\n:::",
+      "expect": "::: {.editorial}\nText.\n:::",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: a span",
+      "input": "An [aside]{.aside} here.",
+      "expect": "An [aside]{.aside} here.",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: an extrapolation citation",
+      "input": "Taken (<~ iterations/sbpa21_notes.md) from it.",
+      "expect": "Taken (<~ iterations/sbpa21_notes.md) from it.",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: a trace citation",
+      "input": "Backed (-> DQ-115 (b), RC_176) by it.",
+      "expect": "Backed (-> DQ-115 (b), RC_176) by it.",
+      "unchanged": true
+    },
+    {
+      "name": "div: its prose is normalized",
+      "input": "::: {.aside}\n_x_\n:::",
+      "expect": "::: {.aside}\n*x*\n:::",
+      "unchanged": false
+    },
+    {
+      "name": "empty value",
+      "input": "",
+      "expect": "",
+      "unchanged": true
+    },
+    {
+      "name": "a value with every case",
+      "input": "**Scope**\n\nThe _tenant_ <owner> sees [FRE-1](#A/FRE-1) at https://x.org/t/<slug>.\n\n\n|a|b|\n|-|:-|\n|1|2|\n- top\n    - nested\n\n> ⬆️ **C-2** (Al): _kept_.\n\n```text\n_kept_ <kept>\n```",
+      "expect": "**Scope.** The *tenant* {owner} sees [FRE-1] at <https://x.org/t/{slug}>.\n\n| a | b |\n| --- | :--- |\n| 1 | 2 |\n\n- top\n  - nested\n\n> ⬆️ **C-2** (Al): _kept_.\n\n```text\n_kept_ <kept>\n```",
+      "unchanged": false
+    }
+  ]
+}
