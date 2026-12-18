@@ -1076,7 +1076,14 @@ class _Set {
           name,
         ], '$name names no root of the model');
       }
-      final contents = SpecDocumentYaml.decode(text, _tree(root.type));
+      final SpecYamlContents contents;
+      try {
+        contents = SpecDocumentYaml.decode(text, _tree(root.type));
+      } on SpecYamlFormatException catch (x) {
+        throw _Refused({
+          'refused': {'code': 'decode', 'file': path, 'error': x.message},
+        }, '$path does not decode: ${x.message}');
+      }
       fragments[name] = contents.document;
       decoded[name] = contents;
       texts[name] = text;

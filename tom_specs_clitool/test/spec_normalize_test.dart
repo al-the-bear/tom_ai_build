@@ -193,6 +193,23 @@ void main() {
     expect((await _run(['${tmp.path}/x.md'])).$1, 2);
   });
 
+  test('NRM-9: a document that does not decode is refused, naming the '
+      'file, not thrown', () async {
+    File(doc).writeAsStringSync(
+      File(doc).readAsStringSync().replaceFirst(
+        'DOCTL documentControl:',
+        'NOPE noSuchMember:',
+      ),
+    );
+    final (code, out, err) = await _run([doc, '--json']);
+    expect(code, 2);
+    expect(err, contains('refused: $doc does not decode'));
+    expect(err, contains('NOPE noSuchMember'));
+    final refused = (jsonDecode(out) as Map)['refused'] as Map;
+    expect(refused['code'], 'decode');
+    expect(refused['file'], doc);
+  });
+
   group('specCheckHereMarks', () {
     test('the flag with its reason, without one, and in code', () {
       expect(
