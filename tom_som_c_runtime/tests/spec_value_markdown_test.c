@@ -204,6 +204,28 @@ static void apply(const SpecModel *demo) {
   free(md);
   spec_document_free(&doc);
 
+  /* A form preamble is Markdown too; spec_canonical_values agrees. */
+  spec_document_init(&doc);
+  spec_document_set_content(&doc, "DEMO/DET", "Captured _today_.");
+  spec_document_set_form_field(&doc, "DEMO/DET", "owner", "Bob");
+  SpecReflection refl = spec_reflection_make(demo);
+  check("preamble.markdown", spec_value_is_markdown(&refl, "DEMO/DET", NULL));
+  check("scalar.notMarkdown", !spec_value_is_markdown(&refl, "DEMO/CNT", NULL));
+  md = spec_markdown_export_root(demo, &doc, &demo->roots[0], NULL);
+  spec_markdown_parse(demo, md, &r);
+  check_str("preamble.read", som_map_get(&r.staged.content, "DEMO/DET"),
+            "Captured *today*.");
+  spec_markdown_result_free(&r);
+  free(md);
+  SpecDocument canonical;
+  spec_canonical_values(demo, &doc, &canonical);
+  check_str("canonical.preamble", spec_document_content(&canonical, "DEMO/DET"),
+            "Captured *today*.");
+  check_str("canonical.copy", spec_document_content(&doc, "DEMO/DET"),
+            "Captured _today_.");
+  spec_document_free(&canonical);
+  spec_document_free(&doc);
+
   /* A stored [ID] is written as a link to its heading and read back. */
   spec_document_init(&doc);
   spec_document_set_content(&doc, "DEMO/SUM", "See [DET] and [NOPE].");

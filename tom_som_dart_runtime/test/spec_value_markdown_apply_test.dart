@@ -43,6 +43,22 @@ void main() {
       expect(r.forms['DEMO/DET']!['pattern'], r'^a_b_$');
     });
 
+    test('a form preamble is Markdown too; specCanonicalValues agrees', () {
+      final doc = SpecDocument()
+        ..setContent('DEMO/DET', 'Captured _today_.')
+        ..setFormField('DEMO/DET', 'owner', 'Bob');
+      final reflection = SpecReflection(_demo);
+      expect(specValueIsMarkdown(reflection, 'DEMO/DET'), isTrue);
+      expect(specValueIsMarkdown(reflection, 'DEMO/CNT'), isFalse);
+      final codec = SpecDocumentMarkdown(_demo, doc);
+      final r = codec.parse(codec.exportRoot(_demo.roots.first));
+      expect(r.content['DEMO/DET'], 'Captured *today*.');
+      final canonical = specCanonicalValues(_demo, doc);
+      expect(canonical.content('DEMO/DET'), 'Captured *today*.');
+      expect(canonical.formField('DEMO/DET', 'owner'), 'Bob');
+      expect(doc.content('DEMO/DET'), 'Captured _today_.', reason: 'a copy');
+    });
+
     test('a stored [ID] is written as a link to its heading and read back', () {
       final doc = SpecDocument()
         ..setContent('DEMO/SUM', 'See [DET] and [NOPE].')

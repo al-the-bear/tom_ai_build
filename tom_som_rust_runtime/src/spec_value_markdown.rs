@@ -21,9 +21,14 @@
 //! Other_Alphabetic property (`NON_LETTER_ALPHABETIC`), `\p{N}`
 //! [`char::is_numeric`].
 
+use crate::spec_document::SpecDocument;
 use crate::spec_markdown_table::spec_markdown_table_row;
 use crate::spec_model::SpecField;
-use crate::spec_reflection::{SpecReflection, SPEC_NODE_KIND_CONTENT, SPEC_NODE_KIND_FORM};
+use crate::spec_model::SpecModel;
+use crate::spec_reflection::{
+    SpecReflection, SPEC_NODE_KIND_ENUM_VALUE, SPEC_NODE_KIND_FORM,
+    SPEC_NODE_KIND_LIST_ITEM_SCALAR, SPEC_NODE_KIND_SCALAR,
+};
 
 /// `text` in the canonical form of value Markdown (SOM §11.3).
 ///
@@ -59,7 +64,10 @@ pub fn spec_value_is_markdown(
         return false;
     };
     let Some(field) = field else {
-        return r.kind == SPEC_NODE_KIND_CONTENT && !is_embedded(r.field.as_ref());
+        return r.kind != SPEC_NODE_KIND_SCALAR
+            && r.kind != SPEC_NODE_KIND_ENUM_VALUE
+            && r.kind != SPEC_NODE_KIND_LIST_ITEM_SCALAR
+            && !is_embedded(r.field.as_ref());
     };
     if r.kind != SPEC_NODE_KIND_FORM {
         return false;
@@ -75,6 +83,38 @@ pub fn spec_value_is_markdown(
         && f.enum_values.is_empty()
         && f.refers_to.is_empty()
         && f.type_.replace('?', "") == "String"
+}
+
+/// A copy of `doc` with every Markdown value ([`spec_value_is_markdown`]) in
+/// its canonical form: what reading the document's rendition stages (SOM
+/// §11.7), so `parse(export_root(doc))` equals it.
+pub fn spec_canonical_values(model: &SpecModel, doc: &SpecDocument) -> SpecDocument {
+    let mut out = SpecDocument::new();
+    out.load_json(&doc.to_json());
+    let reflection = SpecReflection::new(model);
+    for path in out.content_paths() {
+        if !spec_value_is_markdown(&reflection, &path, None) {
+            continue;
+        }
+        let v = out.content(&path).cloned().unwrap_or_default();
+        let c = spec_normalize_value_markdown(&v);
+        if c != v {
+            out.set_content(&path, &c);
+        }
+    }
+    for path in out.form_paths() {
+        for field in out.form_field_names(&path) {
+            if !spec_value_is_markdown(&reflection, &path, Some(&field)) {
+                continue;
+            }
+            let v = out.form_field(&path, &field).cloned().unwrap_or_default();
+            let c = spec_normalize_value_markdown(&v);
+            if c != v {
+                out.set_form_field(&path, &field, &c);
+            }
+        }
+    }
+    out
 }
 
 /// Whether `field` is a model member annotated `@ContentType('Embedded', …)`

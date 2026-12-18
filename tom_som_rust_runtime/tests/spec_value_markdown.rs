@@ -9,10 +9,12 @@
 
 use std::path::PathBuf;
 
+use tom_som_rust_runtime::spec_reflection::SpecReflection;
 use tom_som_rust_runtime::spec_review_annotations::SpecReviewAnnotations;
 use tom_som_rust_runtime::{
-    spec_link_value_references, spec_normalize_value_markdown, Json, SomValue, SpecDocument,
-    SpecDocumentMarkdown, SpecEditor, SpecModel,
+    spec_canonical_values, spec_link_value_references, spec_normalize_value_markdown,
+    spec_value_is_markdown, Json, SomValue, SpecDocument, SpecDocumentMarkdown, SpecEditor,
+    SpecModel,
 };
 
 /// `input` normalizes to `output`, and `output` is a fixed point.
@@ -273,6 +275,36 @@ fn reading_a_rendition_stages_markdown_values_canonically() {
     assert_eq!(r.content["DEMO/SUM"], "*x* at <https://a.b>");
     assert_eq!(r.forms["DEMO/DET"]["contact"], "**desk**");
     assert_eq!(r.forms["DEMO/DET"]["pattern"], "^a_b_$");
+}
+
+#[test]
+fn a_form_preamble_is_markdown_too_and_canonical_values_agree() {
+    let model = demo();
+    let mut doc = SpecDocument::new();
+    doc.set_content("DEMO/DET", "Captured _today_.");
+    doc.set_form_field("DEMO/DET", "owner", "Bob");
+    let reflection = SpecReflection::new(&model);
+    assert!(spec_value_is_markdown(&reflection, "DEMO/DET", None));
+    assert!(!spec_value_is_markdown(&reflection, "DEMO/CNT", None));
+    let codec = SpecDocumentMarkdown::new(&model, &doc);
+    let r = codec.parse(&codec.export_root(&model.roots[0]).expect("export"));
+    assert_eq!(r.content["DEMO/DET"], "Captured *today*.");
+    let canonical = spec_canonical_values(&model, &doc);
+    assert_eq!(
+        canonical.content("DEMO/DET").map(String::as_str),
+        Some("Captured *today*.")
+    );
+    assert_eq!(
+        canonical
+            .form_field("DEMO/DET", "owner")
+            .map(String::as_str),
+        Some("Bob")
+    );
+    assert_eq!(
+        doc.content("DEMO/DET").map(String::as_str),
+        Some("Captured _today_."),
+        "a copy"
+    );
 }
 
 #[test]

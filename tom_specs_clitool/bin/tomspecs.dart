@@ -525,6 +525,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecDeriveFields,
   ),
   _tool(
+    'spec-normalize',
+    'Write every value of the documents in its canonical form (one-time pass)',
+    specNormalizeParser,
+    runSpecNormalize,
+  ),
+  _tool(
     'spec-rename-id',
     'Rename a section id in every document of a set',
     specRenameIdParser,

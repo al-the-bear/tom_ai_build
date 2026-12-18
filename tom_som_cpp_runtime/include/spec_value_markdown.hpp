@@ -23,6 +23,8 @@
 #include <optional>
 #include <string>
 
+#include "spec_document.hpp"
+#include "spec_model.hpp"
 #include "spec_reflection.hpp"
 
 namespace som {
@@ -34,13 +36,20 @@ namespace som {
 std::string specNormalizeValueMarkdown(const std::string& text);
 
 /* Whether the value at `path` (a form's `field`, when given) holds Markdown
- * the canonical form applies to: a content leaf that is no embedded member,
- * or a form field of type `String` that is no `code`, enum or reference
- * field. A headline (the reserved field `@headline`), a typed scalar and a
- * path `reflection` does not resolve are not. */
+ * the canonical form applies to: the text of a content leaf, a section's own
+ * body or a form's preamble, unless it is an embedded member; or a form field
+ * of type `String` that is no `code`, enum or reference field. A headline
+ * (the reserved field `@headline`), a typed scalar, an enum value, a scalar
+ * list item and a path `reflection` does not resolve are not. */
 bool specValueIsMarkdown(
     const SpecReflection& reflection, const std::string& path,
     const std::optional<std::string>& field = std::nullopt);
+
+/* A copy of `doc` with every Markdown value (specValueIsMarkdown) in its
+ * canonical form: what reading the document's rendition stages (SOM §11.7),
+ * so `parse(render(doc))` equals it. */
+SpecDocument specCanonicalValues(const SpecModel& model,
+                                 const SpecDocument& doc);
 
 /* `markdown` (a rendition) with every bare same-document reference `[ID]` in
  * its prose written as a link to the heading's anchor: `[ID](#ID)`, or

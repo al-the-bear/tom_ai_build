@@ -1623,10 +1623,13 @@ lint accepts, written without changing what the value says.
 an edit: two values that differ only in what the normalizer rewrites are the
 same value.
 
-**Which values.** `specValueIsMarkdown(reflection, path, field)` names them: a
-content leaf that is no embedded member (rule 7), and a form field of type
-`String` that is no `code`, enum or reference field. A headline, a typed
-scalar, a code field and an embedded value are never normalized.
+**Which values.** `specValueIsMarkdown(reflection, path, field)` names them: the
+text of a content leaf, of a section's own body and of a form's preamble,
+unless it is an embedded member (rule 7); and a form field of type `String`
+that is no `code`, enum or reference field. A headline, a typed scalar, an
+enum value, a scalar list item, a code field and an embedded value are never
+normalized. `specCanonicalValues(model, doc)` is a copy of a document with
+every such value in its canonical form: what reading its rendition stages.
 
 **Where it applies.**
 
@@ -1648,7 +1651,9 @@ scalar, a code field and an embedded value are never normalized.
    from the rendition only in form.
 
 Decoding a YAML document applies none of it: a stored value stays as written
-until it is written again or the one-time pass rewrites it.
+until it is written again or the one-time pass rewrites it
+(`tomspecs :spec-normalize`, which also writes the provenance notes in the
+reading notation and the review flag `___check here___` as a comment mark).
 
 **References.** A value stores a reference to a section of the same document
 as `[ID]`. The renderer writes it as a link to the heading,

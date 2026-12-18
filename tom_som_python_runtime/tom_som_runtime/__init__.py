@@ -185,6 +185,7 @@ from .spec_document_markdown import (
 )
 from .spec_markdown_table import spec_markdown_table_row
 from .spec_value_markdown import (
+    spec_canonical_values,
     spec_link_value_references,
     spec_normalize_value_markdown,
     spec_value_is_markdown,
@@ -494,6 +495,7 @@ __all__ = [
     "spec_markdown_table_row",
     "spec_normalize_value_markdown",
     "spec_value_is_markdown",
+    "spec_canonical_values",
     "spec_link_value_references",
     "SpecEditor",
     "SpecField",

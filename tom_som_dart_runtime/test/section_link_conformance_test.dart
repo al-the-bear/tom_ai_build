@@ -4801,8 +4801,11 @@ Map<String, Object?> renditionCase(SpecModel model, Map<String, dynamic> c) {
     'markdown': markdown,
     if (given != markdown) 'given': given,
     'rejections': [for (final r in parsed.rejections) r.reason.name],
+    // The parser stages each Markdown value in its canonical form (SOM
+    // §11.7): the round trip gives the document with its values canonical.
     'parseMatches':
-        jsonEncode(parsed.document.toJson()) == jsonEncode(doc.toJson()),
+        jsonEncode(parsed.document.toJson()) ==
+        jsonEncode(specCanonicalValues(model, doc).toJson()),
     'reemitMatches':
         _rendition(
           model,

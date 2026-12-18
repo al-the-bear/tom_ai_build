@@ -24,7 +24,9 @@ from __future__ import annotations
 import re
 from typing import Callable, Optional
 
+from .spec_document import SpecDocument
 from .spec_markdown_table import spec_markdown_table_row
+from .spec_model import SpecModel
 from .spec_reflection import SpecNodeKind, SpecReflection
 
 # The white space JavaScript's `\s` and `trim()` know, which the reference
@@ -62,17 +64,23 @@ def spec_value_is_markdown(
 ) -> bool:
     """Whether the value at *path* (a form's *field*, when given) holds
     Markdown the canonical form applies to (SOM §11.3, *Markdown inside a
-    value*): a content leaf that is no embedded member (rule 7), or a form
-    field of type ``String`` that is no ``code``, enum or reference field. A
-    headline (the reserved field ``@headline``), a typed scalar and a path
-    *reflection* does not resolve are not."""
+    value*): the text of a content leaf, a section's own body or a form's
+    preamble, unless it is an embedded member (rule 7); or a form field of
+    type ``String`` that is no ``code``, enum or reference field. A headline
+    (the reserved field ``@headline``), a typed scalar, an enum value, a
+    scalar list item and a path *reflection* does not resolve are not."""
     if field == "@headline":
         return False
     r = reflection.resolve(path)
     if r is None:
         return False
     if field is None:
-        return r.kind is SpecNodeKind.CONTENT and not _is_embedded(r.field)
+        return (
+            r.kind is not SpecNodeKind.SCALAR
+            and r.kind is not SpecNodeKind.ENUM_VALUE
+            and r.kind is not SpecNodeKind.LIST_ITEM_SCALAR
+            and not _is_embedded(r.field)
+        )
     if r.kind is not SpecNodeKind.FORM:
         return False
     for f in (r.field.form_fields if r.field is not None else []):
@@ -85,6 +93,31 @@ def spec_value_is_markdown(
             and (f.type or "").replace("?", "") == "String"
         )
     return False
+
+
+def spec_canonical_values(model: SpecModel, doc: SpecDocument) -> SpecDocument:
+    """A copy of *doc* with every Markdown value (:func:`spec_value_is_markdown`)
+    in its canonical form: what reading the document's rendition stages
+    (SOM §11.7), so ``parse(render(doc))`` equals it."""
+    out = SpecDocument()
+    out.load_json(doc.to_json())
+    reflection = SpecReflection(model)
+    for path in list(out.content_paths):
+        if not spec_value_is_markdown(reflection, path):
+            continue
+        v = out.content(path) or ""
+        c = spec_normalize_value_markdown(v)
+        if c != v:
+            out.set_content(path, c)
+    for path in list(out.form_paths):
+        for field in list(out.form_field_names(path)):
+            if not spec_value_is_markdown(reflection, path, field):
+                continue
+            v = out.form_field(path, field) or ""
+            c = spec_normalize_value_markdown(v)
+            if c != v:
+                out.set_form_field(path, field, c)
+    return out
 
 
 def _is_embedded(field) -> bool:

@@ -23,6 +23,8 @@ const {
   SpecModel,
   SpecReflection,
   SpecReviewAnnotations,
+  specCanonicalValues,
+  specValueIsMarkdown,
 } = require('../tom_som_runtime');
 
 const _CORPUS = path.normalize(path.join(__dirname, '..', '..', 'tom_som_conformance', 'corpus'));
@@ -63,6 +65,25 @@ function _eq(name, actual, expected) {
   const md = codec.exportRoot(demo.roots[0]);
   _eq('[ID] rendered as a link', md.includes('See [DET](#DET) and [NOPE].'), true);
   _eq('[ID] read back', codec.parse(md).content['DEMO/SUM'], 'See [DET] and [NOPE].');
+}
+
+// A form's preamble is Markdown; a typed scalar is not.
+{
+  const doc = new SpecDocument();
+  doc.setContent('DEMO/DET', 'Captured _today_.');
+  doc.setFormField('DEMO/DET', 'owner', 'Bob');
+  const reflection = new SpecReflection(demo);
+  _eq('preamble: Markdown', specValueIsMarkdown(reflection, 'DEMO/DET'), true);
+  _eq('a typed scalar: not', specValueIsMarkdown(reflection, 'DEMO/CNT'), false);
+  const codec = new SpecDocumentMarkdown(demo, doc);
+  _eq(
+    'preamble: read back',
+    codec.parse(codec.exportRoot(demo.roots[0])).content['DEMO/DET'],
+    'Captured *today*.',
+  );
+  const canonical = specCanonicalValues(demo, doc);
+  _eq('specCanonicalValues: preamble', canonical.content('DEMO/DET'), 'Captured *today*.');
+  _eq('specCanonicalValues: a copy', doc.content('DEMO/DET'), 'Captured _today_.');
 }
 
 // Writing a value.

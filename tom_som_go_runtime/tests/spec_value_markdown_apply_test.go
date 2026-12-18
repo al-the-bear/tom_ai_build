@@ -58,6 +58,40 @@ func TestValueMarkdownReadingARendition(t *testing.T) {
 	}
 }
 
+// A form preamble is Markdown too; SpecCanonicalValues agrees with what
+// reading the rendition stages.
+func TestValueMarkdownAFormPreambleIsMarkdown(t *testing.T) {
+	model := loadModel(t)
+	doc := som.NewSpecDocument()
+	doc.SetContent("DEMO/DET", "Captured _today_.")
+	doc.SetFormField("DEMO/DET", "owner", "Bob")
+	reflection := som.NewSpecReflection(model)
+	if !som.SpecValueIsMarkdown(reflection, "DEMO/DET", "") {
+		t.Error("a form preamble is no Markdown")
+	}
+	if som.SpecValueIsMarkdown(reflection, "DEMO/CNT", "") {
+		t.Error("DEMO/CNT is Markdown")
+	}
+	codec := som.NewSpecDocumentMarkdown(model, doc)
+	md, err := codec.ExportRoot(model.Roots[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := codec.Parse(md).Content["DEMO/DET"]; got != "Captured *today*." {
+		t.Errorf("preamble staged as %q", got)
+	}
+	canonical := som.SpecCanonicalValues(model, doc)
+	if got := canonical.ContentOr("DEMO/DET"); got != "Captured *today*." {
+		t.Errorf("canonical preamble %q", got)
+	}
+	if got := canonical.FormFieldOr("DEMO/DET", "owner"); got != "Bob" {
+		t.Errorf("canonical owner %q", got)
+	}
+	if got := doc.ContentOr("DEMO/DET"); got != "Captured _today_." {
+		t.Errorf("the document itself changed: %q", got)
+	}
+}
+
 func TestValueMarkdownTheEditorStoresCanonically(t *testing.T) {
 	model := loadModel(t)
 	doc := som.NewSpecDocument()

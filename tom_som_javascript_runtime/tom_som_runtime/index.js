@@ -326,6 +326,7 @@ const {
 } = require('./spec_document_markdown');
 const { specMarkdownTableRow } = require('./spec_markdown_table');
 const {
+  specCanonicalValues,
   specLinkValueReferences,
   specNormalizeValueMarkdown,
   specValueIsMarkdown,
@@ -679,6 +680,7 @@ module.exports = {
   specMarkdownTableRow,
   specNormalizeValueMarkdown,
   specValueIsMarkdown,
+  specCanonicalValues,
   specLinkValueReferences,
   SpecSetRenditionMember,
   specRenditionAnchors,

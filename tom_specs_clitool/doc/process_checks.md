@@ -23,6 +23,7 @@ package folder does the same.
 | `:spec-import-answers` | `[--dry-run] [--allow-other-edits] [--section <path\|anchor>] [--prm <prm.tomspecs.yaml> --change-items <ids>] [--allow-released] <doc.tomspecs.yaml> <rendition.md>` | Imports the answers typed into the rendition into the YAML, in place and verified, then validates and regenerates the rendition. A rendition that differs in more than answers is refused (exit 2). An answer keeps the label it was written with: `**Answer:**`, or the owner's `**Answer (<time>):**`. With `--section` (a document path, or the anchor of a heading of the rendition) it imports the edits of that section instead: its text, its form fields (typed per the model), list items added, removed or reordered, and headlines, each listed as `EDIT <store> <path>` (an item named `<list>@<section id>`, since items are matched by their id, not their position). An edit anywhere else is refused (exit 2); the YAML keeps its layout wherever its values did not change. The MD Browser's *Edit with the holder* imports this way. |
 | `:spec-accept-marks` | `<doc.tomspecs.yaml> [--under <ID>/<ID>] [--write]` | Accepts every inline change mark in place, keeping the file's layout, and checks every value against the runtime's `acceptAllMarks` before `--write` writes. `--under` limits it to one section (the section ids of the YAML keys). A release change mark (a mark followed by a change-item token, SOM §11.9.3) is left as written and counted. For a document too large for a whole-file re-encode. |
 | `:spec-mark-secondary` | `<doc.tomspecs.yaml> [--under <ID>/<ID>] [--kinds provenance,trace,editorial,references] [--reflow] [--all] [--write]` | Writes the secondary prose (provenance notes, trace citations, the provenance-notes preamble, section references) in the reading notation, in place; a dry run without `--write`. See [Marking secondary prose](#marking-secondary-prose). |
+| `:spec-normalize` | `<doc.tomspecs.yaml>... [--dry-run] [--worklist <file.md>] [--stage-folder <dir>] [--json]` | The one-time pass to canonical value Markdown: the provenance notes in the reading notation, the review flags as comment marks, every Markdown value in its canonical form, written with its rendition; reports what it changed per case and lists what is left as a worklist. See [Normalizing a document's values](#normalizing-a-documents-values). |
 | `:spec-required-fields` | `<doc.tomspecs.yaml>` | Every form holds the fields the model marks required (`MISSING`); its int, bool and enum fields hold values of their type (`TYPE`); and the ISO/IEC 25010 cross-map (`I25CV`, the Blueprint's quality model) has exactly one entry per characteristic (`ISO25010`). See [The ISO/IEC 25010 cross-map](#the-isoiec-25010-cross-map). |
 | `:spec-question-register` | `<doc.tomspecs.yaml> <index.md> [--write]` | A question index file against the document's question blocks; `--write` rewrites its status counts, the sentence below them and the id range. |
 | `:spec-feature-register` | `<sbp.tomspecs.yaml>` | Every functional requirement linked by exactly one feature; every linked id and prototype feature resolving; the stated total matching. |
@@ -318,6 +319,60 @@ written. With `--write` the file goes through a staged sibling
 
 Exit codes: `0` nothing to mark, or written; `1` changes proposed (a dry run), or
 the verification failed; `2` usage.
+
+## Normalizing a document's values
+
+`:spec-normalize` brings the values of existing documents to their canonical
+form (SOM §11.3, *Markdown inside a value*) once; from then on every write keeps
+them so.
+
+```bash
+tomspecs :spec-normalize <doc.tomspecs.yaml>... [--dry-run] \
+  [--worklist <file.md>] [--stage-folder <dir>] [--json]
+```
+
+Per document, in this order:
+
+1. **Provenance notes** (`_Extrapolated — see <target>._`) are written in the
+   reading notation, `(<~ <target>)`, as `:spec-mark-secondary --kinds
+   provenance` writes them, with its verification.
+2. **The review flag** `___check here___ <why>` becomes the comment mark
+   `{>> check here: <why> <<}` (`{>> check here <<}` without a reason).
+3. **Every Markdown value** — content, a section's body, a form's preamble and
+   a `String` form field that is no code, enum or reference field — is written
+   in its canonical form: compact tables, `*` emphasis, same-document
+   references as `[ID]`, a bold line heading a paragraph as its lead-in,
+   `{name}` placeholders, autolinks, single blank lines, two-space list
+   nesting.
+
+**The write** goes through the staged write of the document-set commands: the
+YAML (its layout kept) and its rendition staged, then copied over the document
+of record and `<stem>.tomspecs.md`. It is always plain — never a change mark, in
+a release in work too: a normalization is no edit, and release change marks
+already in a value are kept as written.
+
+**The report** names per document the count of values each case changed
+(`provenance`, `checkHere`, `table`, `emphasis`, `reference`, `leadIn`,
+`placeholder`, `url`, `spacing` for blank lines and list nesting) and each
+changed value with its cases (`CHANGE`); `--json` adds the values before and
+after.
+
+**The worklist** is what the normalizer leaves for an agent, each item with its
+value and line (`WORK`, and with `--worklist` a Markdown file grouped by
+document and kind):
+
+| Kind | What is left |
+| --- | --- |
+| `boldLine` | a bold line that heads no paragraph (a list or nothing after it) |
+| `codeSpanSpaces` | a code span with spaces inside |
+| `html` | an HTML-shaped tag the normalizer kept, directly after a letter or digit (`List<String>`) |
+| `underscoreRun` | a run of underscores |
+
+A second run changes nothing and lists the same worklist. `--dry-run` writes
+nothing.
+
+Exit codes: `0` nothing left (written or nothing to write); `1` a worklist
+left, or changes proposed by a dry run; `2` usage or a refused document.
 
 ## Moving the release fields into the PRM
 

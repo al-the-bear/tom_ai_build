@@ -208,12 +208,12 @@ const List<Map<String, Object?>> readingViewMarkdownImportCases = [
         "notation inside a preamble and a field value is kept byte for byte",
     "readingView": true,
     "markdown":
-        "# <!--[DEMO]--> Demo Document\n\n## <!--[DET]--> Details & Contacts\n\n::: {.provenance}\n_Extrapolated — see iterations/notes.md._\n:::\n\nContact: bob@example.com [weekdays only]{.aside} (-> C2.1)\n::: aside\nA note.\n:::\n",
+        "# <!--[DEMO]--> Demo Document\n\n## <!--[DET]--> Details & Contacts\n\n::: {.provenance}\n*Extrapolated — see iterations/notes.md.*\n:::\n\nContact: bob@example.com [weekdays only]{.aside} (-> C2.1)\n::: aside\nA note.\n:::\n",
     "rejections": [],
     "document": {
       "content": {
         "DEMO/DET":
-            "::: {.provenance}\n_Extrapolated — see iterations/notes.md._\n:::",
+            "::: {.provenance}\n*Extrapolated — see iterations/notes.md.*\n:::",
       },
       "forms": {
         "DEMO/DET": {

@@ -37,18 +37,24 @@ function specNormalizeValueMarkdown(text) {
 
 /**
  * Whether the value at `path` (a form's `field`, when given) holds Markdown
- * the canonical form applies to (SOM §11.3, *Markdown inside a value*): a
- * content leaf that is no embedded member (rule 7), or a form field of type
- * `String` that is no `code`, enum or reference field. A headline (the
- * reserved field `@headline`), a typed scalar and a path `reflection` does
- * not resolve are not.
+ * the canonical form applies to (SOM §11.3, *Markdown inside a value*): the
+ * text of a content leaf, a section's own body or a form's preamble, unless
+ * it is an embedded member (rule 7); or a form field of type `String` that is
+ * no `code`, enum or reference field. A headline (the reserved field
+ * `@headline`), a typed scalar, an enum value, a scalar list item and a path
+ * `reflection` does not resolve are not.
  */
 function specValueIsMarkdown(reflection, path, field = null) {
   if (field === '@headline') return false;
   const r = reflection.resolve(path);
   if (r === null) return false;
   if (field === null) {
-    return r.kind === SpecNodeKind.CONTENT && !_isEmbedded(r.field);
+    return (
+      r.kind !== SpecNodeKind.SCALAR &&
+      r.kind !== SpecNodeKind.ENUM_VALUE &&
+      r.kind !== SpecNodeKind.LIST_ITEM_SCALAR &&
+      !_isEmbedded(r.field)
+    );
   }
   if (r.kind !== SpecNodeKind.FORM) return false;
   for (const f of r.field?.formFields ?? []) {
@@ -61,6 +67,39 @@ function specValueIsMarkdown(reflection, path, field = null) {
     );
   }
   return false;
+}
+
+/**
+ * A copy of `doc` with every Markdown value ({@link specValueIsMarkdown}) in
+ * its canonical form: what reading the document's rendition stages (SOM
+ * §11.7), so `parse(render(doc))` equals it.
+ *
+ * @param {import('./spec_model').SpecModel} model
+ * @param {import('./spec_document').SpecDocument} doc
+ * @returns {import('./spec_document').SpecDocument}
+ */
+function specCanonicalValues(model, doc) {
+  // Required here: spec_document loads the codecs that load this module.
+  const { SpecDocument } = require('./spec_document');
+  const { SpecReflection } = require('./spec_reflection');
+  const out = new SpecDocument();
+  out.loadJson(doc.toJson());
+  const reflection = new SpecReflection(model);
+  for (const path of [...out.contentPaths]) {
+    if (!specValueIsMarkdown(reflection, path)) continue;
+    const v = out.content(path) ?? '';
+    const c = specNormalizeValueMarkdown(v);
+    if (c !== v) out.setContent(path, c);
+  }
+  for (const path of [...out.formPaths]) {
+    for (const field of [...out.formFieldNames(path)]) {
+      if (!specValueIsMarkdown(reflection, path, field)) continue;
+      const v = out.formField(path, field) ?? '';
+      const c = specNormalizeValueMarkdown(v);
+      if (c !== v) out.setFormField(path, field, c);
+    }
+  }
+  return out;
 }
 
 /**
@@ -573,5 +612,6 @@ function _isEmbedded(field) {
 module.exports = {
   specNormalizeValueMarkdown,
   specValueIsMarkdown,
+  specCanonicalValues,
   specLinkValueReferences,
 };

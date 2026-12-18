@@ -42,10 +42,11 @@ func SpecNormalizeValueMarkdown(text string) string {
 
 // SpecValueIsMarkdown reports whether the value at path (a form's field,
 // when field is not "") holds Markdown the canonical form applies to (SOM
-// §11.3, *Markdown inside a value*): a content leaf that is no embedded member
-// (rule 7), or a form field of type `String` that is no `code`, enum or
-// reference field. A headline (the reserved field `@headline`), a typed
-// scalar and a path reflection does not resolve are not.
+// §11.3, *Markdown inside a value*): the text of a content leaf, a section's
+// own body or a form's preamble, unless it is an embedded member (rule 7); or
+// a form field of type `String` that is no `code`, enum or reference field. A
+// headline (the reserved field `@headline`), a typed scalar, an enum value, a
+// scalar list item and a path reflection does not resolve are not.
 func SpecValueIsMarkdown(reflection *SpecReflection, path, field string) bool {
 	if field == "@headline" {
 		return false
@@ -55,7 +56,8 @@ func SpecValueIsMarkdown(reflection *SpecReflection, path, field string) bool {
 		return false
 	}
 	if field == "" {
-		return r.Kind == SpecNodeKindContent && !vmdIsEmbedded(r.Field)
+		return r.Kind != SpecNodeKindScalar && r.Kind != SpecNodeKindEnumValue &&
+			r.Kind != SpecNodeKindListItemScalar && !vmdIsEmbedded(r.Field)
 	}
 	if r.Kind != SpecNodeKindForm || r.Field == nil {
 		return false
@@ -68,6 +70,36 @@ func SpecValueIsMarkdown(reflection *SpecReflection, path, field string) bool {
 			strings.ReplaceAll(f.Type, "?", "") == "String"
 	}
 	return false
+}
+
+// SpecCanonicalValues returns a copy of doc with every Markdown value
+// (SpecValueIsMarkdown) in its canonical form: what reading the document's
+// rendition stages (SOM §11.7), so `Parse(ExportRoot(doc))` equals it.
+func SpecCanonicalValues(model *SpecModel, doc *SpecDocument) *SpecDocument {
+	out := NewSpecDocument()
+	out.LoadJSON(doc.ToJSON())
+	reflection := NewSpecReflection(model)
+	for _, path := range out.ContentPaths() {
+		if !SpecValueIsMarkdown(reflection, path, "") {
+			continue
+		}
+		v, _ := out.Content(path)
+		if c := SpecNormalizeValueMarkdown(v); c != v {
+			out.SetContent(path, c)
+		}
+	}
+	for _, path := range out.FormPaths() {
+		for _, field := range out.FormFieldNames(path) {
+			if !SpecValueIsMarkdown(reflection, path, field) {
+				continue
+			}
+			v, _ := out.FormField(path, field)
+			if c := SpecNormalizeValueMarkdown(v); c != v {
+				out.SetFormField(path, field, c)
+			}
+		}
+	}
+	return out
 }
 
 // vmdIsEmbedded reports whether field is a model member annotated

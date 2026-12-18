@@ -2,6 +2,11 @@
 
 ## 1.24.1
 
+- `specValueIsMarkdown` also names a section's own body and a form's
+  preamble (every value but a typed scalar, an enum value, a scalar list
+  item and an embedded member), and `specCanonicalValues(model, doc)` is a
+  copy of a document with every Markdown value canonical: what reading its
+  rendition stages (SOM §11.3, §11.7).
 - Value Markdown normalized on read, on write and in the change detection,
   and `[ID]` rendered as a resolved link (SOM §11.3), as in the Dart
   reference: `specValueIsMarkdown`, `specLinkValueReferences`,

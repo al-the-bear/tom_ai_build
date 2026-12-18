@@ -5252,7 +5252,9 @@ public final class ConformanceRunner {
     out.put(
         "parseMatches",
         Objects.equals(
-            Json.parse(Json.write(parsed.document.toJson())), Json.parse(Json.write(doc.toJson()))));
+            Json.parse(Json.write(parsed.document.toJson())),
+            // The parser stages each Markdown value in its canonical form (SOM §11.7).
+            Json.parse(Json.write(SpecValueMarkdown.specCanonicalValues(model, doc).toJson()))));
     String reemit = renditionOf(model, parsed.document, "links", markers, generated);
     out.put("reemitMatches", reemit.equals(markdown));
     return out;

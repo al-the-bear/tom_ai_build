@@ -177,6 +177,23 @@ public final class SpecValueMarkdownTest {
     eq("link.written", md.contains("See [DET](#DET) and [NOPE]."), true);
     eq("link.read", codec.parse(md).content.get("DEMO/SUM"), "See [DET] and [NOPE].");
 
+    // A section's own body and a form's preamble are Markdown too; a copy of the document holds
+    // what reading its rendition stages.
+    doc = new SpecDocument();
+    doc.setContent("DEMO/DET", "Captured _today_.");
+    doc.setFormField("DEMO/DET", "owner", "Bob");
+    SpecReflection reflection = new SpecReflection(demo);
+    eq("preamble.markdown", SpecValueMarkdown.specValueIsMarkdown(reflection, "DEMO/DET", null), true);
+    eq("scalar.notMarkdown", SpecValueMarkdown.specValueIsMarkdown(reflection, "DEMO/CNT", null), false);
+    codec = new SpecDocumentMarkdown(demo, doc);
+    eq(
+        "preamble.read",
+        codec.parse(codec.exportRoot(demo.roots.get(0))).content.get("DEMO/DET"),
+        "Captured *today*.");
+    SpecDocument canonical = SpecValueMarkdown.specCanonicalValues(demo, doc);
+    eq("canonicalValues.preamble", canonical.content("DEMO/DET"), "Captured *today*.");
+    eq("canonicalValues.copy", doc.content("DEMO/DET"), "Captured _today_.");
+
     // The editor stores a Markdown value canonically.
     doc = new SpecDocument();
     SpecEditor editor = new SpecEditor(doc, new SpecReflection(demo));

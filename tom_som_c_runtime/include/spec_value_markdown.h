@@ -20,6 +20,7 @@
 #ifndef SPEC_VALUE_MARKDOWN_H
 #define SPEC_VALUE_MARKDOWN_H
 
+#include "spec_document.h"
 #include "spec_reflection.h"
 
 /* `text` in the canonical form of value Markdown (SOM §11.3). Owned.
@@ -29,12 +30,20 @@
 char *spec_normalize_value_markdown(const char *text);
 
 /* Whether the value at `path` (a form's `field`, when not NULL) holds
- * Markdown the canonical form applies to: a content leaf that is no embedded
- * member, or a form field of type `String` that is no `code`, enum or
- * reference field. A headline (the reserved field `@headline`), a typed
- * scalar and a path `r` does not resolve are not. */
+ * Markdown the canonical form applies to: the text of a content leaf, a
+ * section's own body or a form's preamble, unless it is an embedded member;
+ * or a form field of type `String` that is no `code`, enum or reference
+ * field. A headline (the reserved field `@headline`), a typed scalar, an enum
+ * value, a scalar list item and a path `r` does not resolve are not. */
 int spec_value_is_markdown(const SpecReflection *r, const char *path,
                            const char *field);
+
+/* A copy of `doc` with every Markdown value (`spec_value_is_markdown`) in its
+ * canonical form, written into `out` (initialised by the callee; free with
+ * `spec_document_free`): what reading the document's rendition stages (SOM
+ * §11.7), so `parse(render(doc))` equals it. */
+void spec_canonical_values(const SpecModel *model, const SpecDocument *doc,
+                           SpecDocument *out);
 
 /* The anchor a reference `[id]` links to, owned; NULL for none. */
 typedef char *(*SpecValueAnchorOf)(const char *id, void *ctx);

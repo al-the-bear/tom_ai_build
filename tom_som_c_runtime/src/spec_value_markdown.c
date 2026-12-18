@@ -1709,7 +1709,9 @@ int spec_value_is_markdown(const SpecReflection *r, const char *path,
     return 0;
   int ok = 0;
   if (field == NULL) {
-    ok = strcmp(res.kind, SPEC_NODE_KIND_CONTENT) == 0 &&
+    ok = strcmp(res.kind, SPEC_NODE_KIND_SCALAR) != 0 &&
+         strcmp(res.kind, SPEC_NODE_KIND_ENUM_VALUE) != 0 &&
+         strcmp(res.kind, SPEC_NODE_KIND_LIST_ITEM_SCALAR) != 0 &&
          !is_embedded(res.field);
   } else if (strcmp(res.kind, SPEC_NODE_KIND_FORM) == 0 && res.field != NULL) {
     for (size_t i = 0; i < res.field->form_fields_len; i++) {
@@ -1731,6 +1733,47 @@ int spec_value_is_markdown(const SpecReflection *r, const char *path,
   }
   spec_resolution_free(&res);
   return ok;
+}
+
+void spec_canonical_values(const SpecModel *model, const SpecDocument *doc,
+                           SpecDocument *out) {
+  DocumentJson j;
+  spec_document_to_json(doc, &j);
+  spec_document_init(out);
+  spec_document_load_json(out, &j);
+  document_json_free(&j);
+  SpecReflection refl = spec_reflection_make(model);
+  SomStrList paths;
+  spec_document_content_paths(out, &paths);
+  for (size_t i = 0; i < paths.len; i++) {
+    const char *path = paths.items[i];
+    if (!spec_value_is_markdown(&refl, path, NULL))
+      continue;
+    const char *v = spec_document_content(out, path);
+    char *c = spec_normalize_value_markdown(v != NULL ? v : "");
+    if (strcmp(c, v != NULL ? v : "") != 0)
+      spec_document_set_content(out, path, c);
+    free(c);
+  }
+  som_strlist_free(&paths);
+  spec_document_form_paths(out, &paths);
+  for (size_t i = 0; i < paths.len; i++) {
+    const char *path = paths.items[i];
+    SomStrList fields;
+    spec_document_form_field_names(out, path, &fields);
+    for (size_t k = 0; k < fields.len; k++) {
+      const char *field = fields.items[k];
+      if (!spec_value_is_markdown(&refl, path, field))
+        continue;
+      const char *v = spec_document_form_field(out, path, field);
+      char *c = spec_normalize_value_markdown(v != NULL ? v : "");
+      if (strcmp(c, v != NULL ? v : "") != 0)
+        spec_document_set_form_field(out, path, field, c);
+      free(c);
+    }
+    som_strlist_free(&fields);
+  }
+  som_strlist_free(&paths);
 }
 
 /* ---- linking references in a rendition ----------------------------------

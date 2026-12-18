@@ -124,7 +124,11 @@ static std::string rn_rendition_case(const som::SpecModel& model,
     out += som::jsonEncodeStr(imp.result.rejections[i].reason);
   }
   out += "],\"parseMatches\":";
-  out += rn_doc_canon(imp.document) == rn_doc_canon(doc) ? "true" : "false";
+  // The parser stages each Markdown value in its canonical form (SOM §11.7).
+  out += rn_doc_canon(imp.document) ==
+                 rn_doc_canon(som::specCanonicalValues(model, doc))
+             ? "true"
+             : "false";
   const std::string reemit =
       rn_rendition_of(model, imp.document, "links", markers, generated);
   out += ",\"reemitMatches\":";

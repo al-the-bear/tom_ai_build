@@ -108,7 +108,10 @@ func renditionCase(t *testing.T, models *setModels, fixture *som.SpecModel, cc s
 		rejections = append(rejections, r.Reason)
 	}
 	out["rejections"] = rejections
-	out["parseMatches"] = canonJSON(t, parsed.Document.ToJSON()) == canonJSON(t, doc.ToJSON())
+	// The parser stages each Markdown value in its canonical form (SOM
+	// §11.7): the round trip gives the document with its values canonical.
+	out["parseMatches"] = canonJSON(t, parsed.Document.ToJSON()) ==
+		canonJSON(t, som.SpecCanonicalValues(model, doc).ToJSON())
 	reemit, err := renditionOf(model, parsed.Document, "links", markers, generated)
 	if err != nil {
 		return nil, err

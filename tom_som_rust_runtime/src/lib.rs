@@ -286,5 +286,6 @@ pub use spec_validator::{
     SPEC_VALIDATION_CODE_VALUE_TYPE_MISMATCH,
 };
 pub use spec_value_markdown::{
-    spec_link_value_references, spec_normalize_value_markdown, spec_value_is_markdown,
+    spec_canonical_values, spec_link_value_references, spec_normalize_value_markdown,
+    spec_value_is_markdown,
 };

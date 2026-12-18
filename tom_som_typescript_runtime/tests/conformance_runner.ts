@@ -224,6 +224,7 @@ import {
   applyInlineMarksText,
   decideAllMarksText,
   markChangeText,
+  specCanonicalValues,
   specNormalizeValueMarkdown,
   buildSomMetaTree,
   checkAddNode,
@@ -4475,8 +4476,10 @@ function _renditionCase(fixture: SpecModel, c: any): any {
   const out: any = { markdown };
   if (given !== markdown) out.given = given;
   out.rejections = parsed.result.rejections.map((r) => r.reason);
+  // The parser stages each Markdown value in its canonical form (SOM §11.7).
   out.parseMatches =
-    JSON.stringify(parsed.document.toJson()) === JSON.stringify(doc.toJson());
+    JSON.stringify(parsed.document.toJson()) ===
+    JSON.stringify(specCanonicalValues(model, doc).toJson());
   out.reemitMatches = _rendition(model, parsed.document, markers, generated) === markdown;
   return out;
 }

@@ -16,8 +16,8 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use tom_som_rust_runtime::spec_model::SpecRoot;
 use tom_som_rust_runtime::{
-    render_spec_document_set, spec_rendition_anchors, DocSpecsSchema, DocSpecsValidator,
-    SpecSetRenditionMember, SpecSetRenditionOptions,
+    render_spec_document_set, spec_canonical_values, spec_rendition_anchors, DocSpecsSchema,
+    DocSpecsValidator, SpecSetRenditionMember, SpecSetRenditionOptions,
 };
 
 /// `doc` rendered as its root's rendition: the first root of `model` it holds
@@ -109,8 +109,12 @@ fn rendition_case(model: &SpecModel, cc: &Json) -> Result<Json, String> {
                 .collect(),
         ),
     ));
-    let matches =
-        parsed.document.to_json().to_canonical_json() == doc.to_json().to_canonical_json();
+    // The parser stages each Markdown value in its canonical form (SOM
+    // §11.7): the round trip gives the document with its values canonical.
+    let matches = parsed.document.to_json().to_canonical_json()
+        == spec_canonical_values(model, &doc)
+            .to_json()
+            .to_canonical_json();
     out.push(("parseMatches".to_string(), Json::Bool(matches)));
     let reemit = rendition_of(model, &parsed.document, "links", markers, generated)?;
     out.push(("reemitMatches".to_string(), Json::Bool(reemit == markdown)));

@@ -177,7 +177,12 @@ static char *rn_rendition_case(const SpecModel *model, const SomJson *cc,
     put_json_str(&out, imp.result.rejections[i].reason);
   }
   char *a = rn_doc_canon(imp.document);
-  char *b2 = rn_doc_canon(&doc);
+  /* The parser stages each Markdown value in its canonical form (SOM
+   * §11.7). */
+  SpecDocument canonical;
+  spec_canonical_values(model, &doc, &canonical);
+  char *b2 = rn_doc_canon(&canonical);
+  spec_document_free(&canonical);
   som_buf_puts(&out, "],\"parseMatches\":");
   som_buf_puts(&out, strcmp(a, b2) == 0 ? "true" : "false");
   free(a);

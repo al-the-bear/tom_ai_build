@@ -2,6 +2,12 @@
 
 ## 0.39.0
 
+- `:spec-normalize <doc.tomspecs.yaml>…`: the one-time pass to canonical
+  value Markdown (SOM §11.3) — the provenance notes in the reading notation,
+  the review flag `___check here___ <why>` as `{>> check here: <why> <<}`,
+  every Markdown value canonical — written through the staged write with
+  its rendition, plain in a release in work too; a report per case and a
+  worklist of what is left (`--worklist <file.md>`).
 - `:spec-answers` lists the inline comment threads, each as one entry with
   its passage and each comment's author and time, unless `--no-threads` is
   given; `--counts` prints the threads too.

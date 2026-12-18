@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 62 files
-// Generated: 2026-12-18T14:24:17.844150 by tom_d4rt_generator 1.80.0
+// Generated: 2026-12-18T18:59:36.191198 by tom_d4rt_generator 1.80.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -3089,6 +3089,12 @@ class SomRuntimeBridge {
         final field = positional.length > 2 ? positional[2] as String? : null;
         return $tom_som_dart_runtime_62.specValueIsMarkdown(reflection, path, field);
       },
+      'specCanonicalValues': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 2, 'specCanonicalValues');
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_46.SpecModel>(positional, 0, 'model', 'specCanonicalValues');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_29.SpecDocument>(positional, 1, 'doc', 'specCanonicalValues');
+        return $tom_som_dart_runtime_62.specCanonicalValues(model, doc);
+      },
       'specLinkValueReferences': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'specLinkValueReferences');
         final markdown = D4.getRequiredArg<String>(positional, 0, 'markdown', 'specLinkValueReferences');
@@ -4227,6 +4233,7 @@ class SomRuntimeBridge {
       'specMarkdownTableRow': 'package:tom_som_dart_runtime/src/spec_markdown_table.dart',
       'specNormalizeValueMarkdown': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
       'specValueIsMarkdown': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
+      'specCanonicalValues': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
       'specLinkValueReferences': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
       'specRenditionAnchors': 'package:tom_som_dart_runtime/src/spec_document_set_rendition.dart',
       'renderSpecDocumentSet': 'package:tom_som_dart_runtime/src/spec_document_set_rendition.dart',
@@ -4427,6 +4434,7 @@ class SomRuntimeBridge {
       'specMarkdownTableRow': 'String specMarkdownTableRow(List<String> cells)',
       'specNormalizeValueMarkdown': 'String specNormalizeValueMarkdown(String text)',
       'specValueIsMarkdown': 'bool specValueIsMarkdown(SpecReflection reflection, String path, [String? field])',
+      'specCanonicalValues': 'SpecDocument specCanonicalValues(SpecModel model, SpecDocument doc)',
       'specLinkValueReferences': 'String specLinkValueReferences(String markdown, String? Function(String id) anchorOf)',
       'specRenditionAnchors': 'Set<String> specRenditionAnchors(String markdown)',
       'renderSpecDocumentSet': 'Map<String, String> renderSpecDocumentSet(SpecModel model, List<SpecSetRenditionMember> members, {Set<String>? render, bool linkedMarkers = true, bool generatedParts = true, bool headingDivs = false})',

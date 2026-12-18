@@ -54,10 +54,11 @@ public final class SpecValueMarkdown {
 
   /**
    * Whether the value at {@code path} (a form's {@code field}, when not null) holds Markdown the
-   * canonical form applies to (SOM §11.3): a content leaf that is no embedded member, or a form
-   * field of type {@code String} that is no {@code code}, enum or reference field. A headline (the
-   * reserved field {@code @headline}), a typed scalar and a path {@code reflection} does not
-   * resolve are not.
+   * canonical form applies to (SOM §11.3): the text of a content leaf, a section's own body or a
+   * form's preamble, unless it is an embedded member; or a form field of type {@code String} that
+   * is no {@code code}, enum or reference field. A headline (the reserved field {@code
+   * @headline}), a typed scalar, an enum value, a scalar list item and a path {@code reflection}
+   * does not resolve are not.
    */
   public static boolean specValueIsMarkdown(SpecReflection reflection, String path, String field) {
     if ("@headline".equals(field)) {
@@ -68,7 +69,10 @@ public final class SpecValueMarkdown {
       return false;
     }
     if (field == null) {
-      return r.kind == SpecNodeKind.CONTENT && !isEmbedded(r.field);
+      return r.kind != SpecNodeKind.SCALAR
+          && r.kind != SpecNodeKind.ENUM_VALUE
+          && r.kind != SpecNodeKind.LIST_ITEM_SCALAR
+          && !isEmbedded(r.field);
     }
     if (r.kind != SpecNodeKind.FORM || r.field == null || r.field.formFields == null) {
       return false;
@@ -83,6 +87,42 @@ public final class SpecValueMarkdown {
           && "String".equals(f.type == null ? null : f.type.replace("?", ""));
     }
     return false;
+  }
+
+  /**
+   * A copy of {@code doc} with every Markdown value ({@link #specValueIsMarkdown}) in its canonical form:
+   * what reading the document's rendition stages (SOM §11.7), so {@code parse(render(doc))} equals
+   * it.
+   */
+  public static SpecDocument specCanonicalValues(SpecModel model, SpecDocument doc) {
+    SpecDocument out = new SpecDocument();
+    out.loadJson(doc.toJson());
+    SpecReflection reflection = new SpecReflection(model);
+    for (String path : new ArrayList<>(out.contentPaths())) {
+      if (!specValueIsMarkdown(reflection, path, null)) {
+        continue;
+      }
+      String v = out.content(path);
+      v = v == null ? "" : v;
+      String c = specNormalizeValueMarkdown(v);
+      if (!c.equals(v)) {
+        out.setContent(path, c);
+      }
+    }
+    for (String path : new ArrayList<>(out.formPaths())) {
+      for (String field : new ArrayList<>(out.formFieldNames(path))) {
+        if (!specValueIsMarkdown(reflection, path, field)) {
+          continue;
+        }
+        String v = out.formField(path, field);
+        v = v == null ? "" : v;
+        String c = specNormalizeValueMarkdown(v);
+        if (!c.equals(v)) {
+          out.setFormField(path, field, c);
+        }
+      }
+    }
+    return out;
   }
 
   /** Whether {@code field} holds embedded content (its content type {@code Embedded}). */

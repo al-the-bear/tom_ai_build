@@ -136,6 +136,7 @@ from tom_som_runtime import (  # noqa: E402
     apply_inline_marks_text,
     decide_all_marks_text,
     mark_change_text,
+    spec_canonical_values,
     spec_normalize_value_markdown,
     validate_document,
     deprecated_field_findings,
@@ -3797,8 +3798,9 @@ def _rendition_case(fixture: SpecModel, c: dict) -> dict:
     if given != markdown:
         out["given"] = given
     out["rejections"] = [r.reason.value for r in parsed.result.rejections]
+    # The parser stages each Markdown value in its canonical form (SOM §11.7).
     out["parseMatches"] = json.dumps(parsed.document.to_json()) == json.dumps(
-        doc.to_json()
+        spec_canonical_values(model, doc).to_json()
     )
     out["reemitMatches"] = (
         _rendition(model, parsed.document, markers, generated) == markdown

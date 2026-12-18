@@ -40,11 +40,14 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:path/path.dart' as p;
+import 'package:tom_som_dart_runtime/spec_checks.dart'
+    show SecondaryKind, markSecondaryInPlace;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 
 import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
 import 'spec_checks_cli.dart' show specDocumentRevision;
+import 'spec_normalize.dart';
 import 'spec_prm_migrate.dart';
 import 'spec_release_options.dart';
 import 'yaml_layout_merge.dart';
@@ -173,6 +176,19 @@ ArgParser specDeriveFieldsParser() => ArgParser()
   )
   ..also(_stage)
   ..also(addReleaseOptions)
+  ..also((p) => _common(p, pairs: false));
+
+/// `:spec-normalize` `<file>… [--worklist <file.md>] [--stage-folder]`
+/// `[--dry-run] [--json]`.
+ArgParser specNormalizeParser() => ArgParser()
+  ..addOption(
+    'worklist',
+    help:
+        'Write what the normalizer leaves (bold lines heading no paragraph, '
+        'code spans with spaces inside, …) to this Markdown file.',
+    valueHelp: 'file.md',
+  )
+  ..also(_stage)
   ..also((p) => _common(p, pairs: false));
 
 /// `:spec-rename-id` `<file>… --from --to [--shared-ok] [--product]`
@@ -523,6 +539,131 @@ Future<int> runSpecDeriveFields(
     return result.unresolved.isEmpty ? 0 : 1;
   },
 );
+
+/// `:spec-normalize`: the one-time normalization pass (SOM §11.3,
+/// *Markdown inside a value*). Each document is read, its provenance notes
+/// written in the reading notation (`:spec-mark-secondary --kinds
+/// provenance`), its review flags as comment marks and every Markdown value
+/// in its canonical form, and written through the staged write, document and
+/// rendition together — plain, never as change marks, in a release in work
+/// too: a normalization is no edit. What it cannot do is the worklist.
+Future<int> runSpecNormalize(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+  SpecStageHook? onStaged,
+}) => _run(
+  'spec-normalize <doc.tomspecs.yaml>…',
+  'Write every value of the documents in its canonical form, the provenance '
+      'notes in the reading notation and the review flags as comment marks; '
+      'list what is left as a worklist.',
+  specNormalizeParser(),
+  arguments,
+  out,
+  err,
+  (r, o) {
+    if (r.rest.isEmpty) throw const _UsageError('give the documents');
+    final dryRun = r.flag('dry-run');
+    final reports = <Map<String, Object?>>[];
+    final worklists = <String, List<SpecNormalizeWork>>{};
+    var changed = false;
+    for (final path in r.rest) {
+      if (!path.endsWith('.tomspecs.yaml')) {
+        throw _UsageError('$path is no *.tomspecs.yaml');
+      }
+      final file = File(path);
+      if (!file.existsSync()) throw _UsageError('no such file: $path');
+      final text = file.readAsStringSync();
+      final root = _Set._yamlRoot(text);
+      if (root == null) throw _UsageError('$path names no root of the model');
+      // 1. The provenance notes, in the reading notation, over the YAML text.
+      final marked = markSecondaryInPlace(
+        text,
+        _Set._tree(root.type),
+        kinds: const {SecondaryKind.provenance},
+      );
+      if (!marked.verified) {
+        throw _Refused(
+          {
+            'refused': {'code': 'verification', 'file': path},
+          },
+          'the provenance notes of $path do not read back: '
+          '${marked.failures.join('; ')}',
+        );
+      }
+      final provenance = marked.changesOf(SecondaryKind.provenance);
+      // 2. The review flags and the canonical form, value by value.
+      final set = _Set.load(
+        [path],
+        single: true,
+        textOf: {if (marked.changedValues > 0) path: marked.text},
+      );
+      final name = set.set.names.single;
+      final result = normalizeSpecDocument(somSpecModel, set.set[name]!);
+      final counts = {...result.counts, 'provenance': provenance.length};
+      final any = provenance.isNotEmpty || result.changes.isNotEmpty;
+      changed = changed || any;
+      final write = any && !dryRun;
+      if (write) {
+        set.write(name, result.document, r.option('stage-folder'), onStaged);
+      }
+      worklists[path] = result.worklist;
+      reports.add({
+        'file': path,
+        'written': write,
+        'counts': counts,
+        'provenance': [
+          for (final c in provenance) {'value': c.value, 'line': c.line},
+        ],
+        ...result.toJson()..remove('counts'),
+      });
+      if (!r.flag('json')) {
+        o.writeln(
+          '$path: ${[for (final c in kSpecNormalizeCases)
+            if ((counts[c] ?? 0) > 0) '$c ${counts[c]}'].join(', ').ifEmpty('no change')}; '
+          'worklist ${result.worklist.length}; '
+          '${write
+              ? 'written'
+              : dryRun && any
+              ? 'dry run, nothing written'
+              : 'nothing to write'}',
+        );
+        for (final c in provenance.take(20)) {
+          o.writeln('CHANGE   provenance ${c.value} (line ${c.line})');
+        }
+        for (final c in result.changes.take(50)) {
+          final at = c.field == null ? c.path : '${c.path} / ${c.field}';
+          o.writeln('CHANGE   ${c.cases.join(',')} $at');
+        }
+        if (result.changes.length > 50) {
+          o.writeln(
+            'CHANGE   … ${result.changes.length - 50} more (--json lists '
+            'them)',
+          );
+        }
+        for (final w in result.worklist) {
+          final at = w.field == null ? w.path : '${w.path} / ${w.field}';
+          o.writeln('WORK     ${w.kind} $at line ${w.line}: ${w.text.trim()}');
+        }
+      }
+    }
+    final worklist = r.option('worklist');
+    if (worklist != null) {
+      File(worklist)
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(renderSpecNormalizeWorklist(worklists));
+    }
+    if (r.flag('json')) {
+      o.writeln(jsonEncode({'documents': reports}));
+    }
+    final left = worklists.values.any((w) => w.isNotEmpty);
+    return left || (dryRun && changed) ? 1 : 0;
+  },
+);
+
+extension on String {
+  String ifEmpty(String other) => isEmpty ? other : this;
+}
 
 /// `:spec-rename-id`: a section id renamed in every document of the set.
 Future<int> runSpecRenameId(
@@ -905,7 +1046,11 @@ class _Set {
   /// Document name → the YAML text it was read from (absent for Markdown).
   final Map<String, String> texts;
 
-  static _Set load(List<String> paths, {bool single = false}) {
+  static _Set load(
+    List<String> paths, {
+    bool single = false,
+    Map<String, String> textOf = const {},
+  }) {
     if (paths.isEmpty) throw const _UsageError('give the documents');
     final model = somSpecModel;
     final fragments = <String, SpecDocument>{};
@@ -915,7 +1060,8 @@ class _Set {
     for (final path in paths) {
       final file = File(path);
       if (!file.existsSync()) throw _UsageError('no such file: $path');
-      final text = file.readAsStringSync();
+      // [textOf] gives a path's text when a step before the load rewrote it.
+      final text = textOf[path] ?? file.readAsStringSync();
       final name = path.split('/').last;
       byName[name] = path;
       if (path.endsWith('.md')) {

@@ -27,6 +27,8 @@ from tom_som_runtime import (  # noqa: E402
     SpecModel,
     SpecReflection,
     SpecReviewAnnotations,
+    spec_canonical_values,
+    spec_value_is_markdown,
 )
 
 _CORPUS = os.path.normpath(os.path.join(_PKG_ROOT, "..", "tom_som_conformance", "corpus"))
@@ -65,6 +67,25 @@ def test_reading() -> None:
     md = codec.export_root(DEMO.roots[0])
     _eq("[ID] rendered as a link", "See [DET](#DET) and [NOPE]." in md, True)
     _eq("[ID] read back", codec.parse(md).content["DEMO/SUM"], "See [DET] and [NOPE].")
+
+
+def test_preamble() -> None:
+    """A form's preamble is Markdown; a typed scalar is not."""
+    doc = SpecDocument()
+    doc.set_content("DEMO/DET", "Captured _today_.")
+    doc.set_form_field("DEMO/DET", "owner", "Bob")
+    reflection = SpecReflection(DEMO)
+    _eq("preamble: Markdown", spec_value_is_markdown(reflection, "DEMO/DET"), True)
+    _eq("a typed scalar: not", spec_value_is_markdown(reflection, "DEMO/CNT"), False)
+    codec = SpecDocumentMarkdown(DEMO, doc)
+    _eq(
+        "preamble: read back",
+        codec.parse(codec.export_root(DEMO.roots[0])).content["DEMO/DET"],
+        "Captured *today*.",
+    )
+    canonical = spec_canonical_values(DEMO, doc)
+    _eq("spec_canonical_values: preamble", canonical.content("DEMO/DET"), "Captured *today*.")
+    _eq("spec_canonical_values: a copy", doc.content("DEMO/DET"), "Captured _today_.")
 
 
 def test_writing() -> None:
@@ -107,6 +128,7 @@ def test_writing() -> None:
 
 def main() -> int:
     test_reading()
+    test_preamble()
     test_writing()
     total = _passed + len(_failed)
     if _failed:

@@ -85,6 +85,7 @@ def test_exported() -> None:
         "spec_markdown_table_row",
         "spec_normalize_value_markdown",
         "spec_value_is_markdown",
+        "spec_canonical_values",
         "spec_link_value_references",
         "code_specs_yaml_string",
         "scan_notation",

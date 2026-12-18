@@ -1586,7 +1586,9 @@ bool specValueIsMarkdown(const SpecReflection& reflection,
   if (!r)
     return false;
   if (!field)
-    return r->kind == kSpecNodeKindContent && !isEmbedded(r->field);
+    return r->kind != kSpecNodeKindScalar &&
+           r->kind != kSpecNodeKindEnumValue &&
+           r->kind != kSpecNodeKindListItemScalar && !isEmbedded(r->field);
   if (r->kind != kSpecNodeKindForm || r->field == nullptr)
     return false;
   for (const FormFieldSpec& f : r->field->formFields) {
@@ -1598,6 +1600,32 @@ bool specValueIsMarkdown(const SpecReflection& reflection,
            type == "String";
   }
   return false;
+}
+
+SpecDocument specCanonicalValues(const SpecModel& model,
+                                 const SpecDocument& doc) {
+  SpecDocument out;
+  out.loadJson(doc.toJson());
+  const SpecReflection reflection(model);
+  for (const std::string& path : out.contentPaths()) {
+    if (!specValueIsMarkdown(reflection, path))
+      continue;
+    const std::string v = out.content(path);
+    const std::string c = specNormalizeValueMarkdown(v);
+    if (c != v)
+      out.setContent(path, c);
+  }
+  for (const std::string& path : out.formPaths()) {
+    for (const std::string& field : out.formFieldNames(path)) {
+      if (!specValueIsMarkdown(reflection, path, field))
+        continue;
+      const std::string v = out.formField(path, field);
+      const std::string c = specNormalizeValueMarkdown(v);
+      if (c != v)
+        out.setFormField(path, field, c);
+    }
+  }
+  return out;
 }
 
 std::string specLinkValueReferences(

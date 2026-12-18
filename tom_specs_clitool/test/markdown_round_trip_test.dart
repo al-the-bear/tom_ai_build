@@ -39,7 +39,7 @@ void _expectRoundTrip(SpecModel model, String yamlPath) {
   final md = doc.toMarkdown(model, rootType: 'D00SolutionBlueprint');
   final back = SpecDocument.fromMarkdown(md, model);
   expect(back.result.rejections, isEmpty, reason: 'rejections');
-  final want = _canonical(doc.toJson(), SpecReflection(model));
+  final want = specCanonicalValues(model, doc).toJson();
   final got = back.document.toJson();
   for (final store in {...want.keys, ...got.keys}) {
     final w = (want[store] as Map?) ?? const {};
@@ -58,34 +58,6 @@ void _expectRoundTrip(SpecModel model, String yamlPath) {
           '(${differing.length}, first: ${differing.take(3).join(', ')})',
     );
   }
-}
-
-/// [json] (a document's [SpecDocument.toJson]) with every Markdown value in
-/// its canonical form: what reading a rendition stages.
-Map<String, dynamic> _canonical(Map<String, dynamic> json, SpecReflection r) {
-  final content = (json['content'] as Map?)?.cast<String, dynamic>();
-  final forms = (json['forms'] as Map?)?.cast<String, dynamic>();
-  return {
-    ...json,
-    if (content != null)
-      'content': {
-        for (final MapEntry(:key, :value) in content.entries)
-          key: value is String && specValueIsMarkdown(r, key)
-              ? specNormalizeValueMarkdown(value)
-              : value,
-      },
-    if (forms != null)
-      'forms': {
-        for (final MapEntry(key: path, :value) in forms.entries)
-          path: {
-            for (final MapEntry(:key, value: v)
-                in (value as Map).cast<String, dynamic>().entries)
-              key: v is String && specValueIsMarkdown(r, path, key)
-                  ? specNormalizeValueMarkdown(v)
-                  : v,
-          },
-      },
-  };
 }
 
 /// Whether the form fields [got] are [want]'s, each field equal or its

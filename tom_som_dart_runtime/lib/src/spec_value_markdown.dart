@@ -13,6 +13,7 @@
 /// fixed point: normalizing it again changes nothing.
 library;
 
+import 'spec_document.dart';
 import 'spec_embedded.dart';
 import 'spec_markdown_table.dart';
 import 'spec_model.dart';
@@ -32,11 +33,12 @@ String specNormalizeValueMarkdown(String text) {
 }
 
 /// Whether the value at [path] (a form's [field], when given) holds Markdown
-/// the canonical form applies to (SOM §11.3, *Markdown inside a value*): a
-/// content leaf that is no embedded member (rule 7), or a form field of type
-/// `String` that is no `code`, enum or reference field. A headline (the
-/// reserved field `@headline`), a typed scalar and a path [reflection] does
-/// not resolve are not.
+/// the canonical form applies to (SOM §11.3, *Markdown inside a value*): the
+/// text of a content leaf, a section's own body or a form's preamble, unless
+/// it is an embedded member (rule 7); or a form field of type `String` that
+/// is no `code`, enum or reference field. A headline (the reserved field
+/// `@headline`), a typed scalar, an enum value, a scalar list item and a path
+/// [reflection] does not resolve are not.
 bool specValueIsMarkdown(
   SpecReflection reflection,
   String path, [
@@ -46,7 +48,9 @@ bool specValueIsMarkdown(
   final r = reflection.resolve(path);
   if (r == null) return false;
   if (field == null) {
-    return r.kind == SpecNodeKind.content &&
+    return r.kind != SpecNodeKind.scalar &&
+        r.kind != SpecNodeKind.enumValue &&
+        r.kind != SpecNodeKind.listItemScalar &&
         SpecEmbeddedContent.ofField(r.field) == null;
   }
   if (r.kind != SpecNodeKind.form) return false;
@@ -58,6 +62,29 @@ bool specValueIsMarkdown(
         f.type.replaceAll('?', '') == 'String';
   }
   return false;
+}
+
+/// A copy of [doc] with every Markdown value ([specValueIsMarkdown]) in its
+/// canonical form: what reading the document's rendition stages (SOM §11.7),
+/// so `parse(render(doc))` equals it.
+SpecDocument specCanonicalValues(SpecModel model, SpecDocument doc) {
+  final out = SpecDocument()..loadJson(doc.toJson());
+  final reflection = SpecReflection(model);
+  for (final path in out.contentPaths.toList()) {
+    if (!specValueIsMarkdown(reflection, path)) continue;
+    final v = out.content(path) ?? '';
+    final c = specNormalizeValueMarkdown(v);
+    if (c != v) out.setContent(path, c);
+  }
+  for (final path in out.formPaths.toList()) {
+    for (final field in out.formFieldNames(path).toList()) {
+      if (!specValueIsMarkdown(reflection, path, field)) continue;
+      final v = out.formField(path, field) ?? '';
+      final c = specNormalizeValueMarkdown(v);
+      if (c != v) out.setFormField(path, field, c);
+    }
+  }
+  return out;
 }
 
 /// [markdown] (a rendition) with every bare same-document reference `[ID]`

@@ -183,6 +183,25 @@ void apply(const som::SpecModel& demo) {
     checkEq("read.pattern", formOf(r, "DEMO/DET", "pattern"), "^a_b_$");
   }
   {
+    // A form preamble is Markdown too; specCanonicalValues agrees.
+    som::SpecDocument doc;
+    doc.setContent("DEMO/DET", "Captured _today_.");
+    doc.setFormField("DEMO/DET", "owner", "Bob");
+    const som::SpecReflection reflection(demo);
+    check("preamble.markdown",
+          som::specValueIsMarkdown(reflection, "DEMO/DET"));
+    check("scalar.notMarkdown",
+          !som::specValueIsMarkdown(reflection, "DEMO/CNT"));
+    checkEq("preamble.read",
+            som::markdownParse(demo, som::markdownExportRoot(demo, doc, root))
+                .staged.content.at("DEMO/DET"),
+            "Captured *today*.");
+    const som::SpecDocument canonical = som::specCanonicalValues(demo, doc);
+    checkEq("canonical.preamble", canonical.content("DEMO/DET"),
+            "Captured *today*.");
+    checkEq("canonical.copy", doc.content("DEMO/DET"), "Captured _today_.");
+  }
+  {
     // A stored [ID] is written as a link to its heading and read back.
     som::SpecDocument doc;
     doc.setContent("DEMO/SUM", "See [DET] and [NOPE].");
