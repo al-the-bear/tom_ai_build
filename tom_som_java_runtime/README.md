@@ -68,7 +68,7 @@ install / JDK-only `build_jar.sh` routes and how to pin.
 ### Types
 
 | Type(s) | Responsibility |
-| ------- | -------------- |
+| --- | --- |
 | `SpecPaths` | The section-path grammar (root / child / list-item segments). |
 | `SpecModel`, `SpecRoot`, `SpecClass`, `SpecField`, … | The meta-data loader — the exported class graph. |
 | `SpecSync`, `SpecListRelation`, `SpecSummaryOf`, `SpecDerivation`, `SpecInverseOf`, `SpecExtractsLinks`, `SpecSameAs` | The typed readers of the link annotations (`tom_specs_model_rules.md` §9.7): `syncedWith()`, `summaryOf()`, `derivedFrom()`, `extractsLinks()`, `sameAs()` and `annotationsNamed()` on `SpecClass` and `SpecField`, the form-field qualifiers `FormFieldSpec.derivedFrom` / `inverseOf` / `summaryOf`, `SpecClass.isCodeSpecsProjection()`. A string → string argument (`repeats`, `map`, `set`) keeps the meta's order. |
@@ -185,7 +185,7 @@ the real model of `tom_som_dart_v0/meta/`. `SpecPlaceTest`,
 
 ## Architecture
 
-```
+```text
         typed path                          generic path
    tom_som_java_v0        ─────▶   SomNode / SomScalar / SomList
             │                                   │
@@ -203,7 +203,7 @@ the real model of `tom_som_dart_v0/meta/`. `SpecPlaceTest`,
 ```
 
 | Type | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `SpecDocument` | The sparse, path-keyed store of a document's content, form and list values. |
 | `SpecDocumentAssembly` | One document from fragments written in parallel (`SpecDocument.assemble`) — refusing any place two fragments both write. |
 | `SpecModel` | The exported class graph — roots, classes, fields, annotations. |
@@ -225,7 +225,7 @@ the real model of `tom_som_dart_v0/meta/`. `SpecPlaceTest`,
 
 ## Ecosystem
 
-```
+```text
   tom_specs_model ──▶ tom_specs_clitool ──tomspecs :som-generate──▶ tom_som_java_v0
    (the model)          (the generator)                     (typed facade)
                                                                   │ depends on
@@ -242,7 +242,7 @@ the real model of `tom_som_dart_v0/meta/`. `SpecPlaceTest`,
 **TomSpecs subject matter** — the authorities this package implements:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of every TomSpecs subject-matter document, and the `§` citation convention. |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | What a SOM runtime must contain, the two access paths, the `*.tomspecs.md` and `*.tomspecs.yaml` formats, the validator, and the conformance corpus. |
 | [som_toolchains.md](../tom_specs_model/doc/som_toolchains.md) | This language plane's build and verify toolchain, and the reference host. |
@@ -251,13 +251,13 @@ the real model of `tom_som_dart_v0/meta/`. `SpecPlaceTest`,
 **This package** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [readme_howtointegrate.md](readme_howtointegrate.md) | Every dependency route and how to pin the version. |
 
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_som_java_v0](../tom_som_java_v0) | The generated typed facade over this runtime — the normal path. |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The Dart reference this port transcribes. |
 | [tom_som_conformance](../tom_som_conformance) | The shared corpus and the cross-language drivers that run every port against it. |
