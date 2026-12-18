@@ -2507,6 +2507,14 @@ the change's delimiters without the braces, in square brackets.
 - It is plain CriticMarkup: no brace is nested, and a tool that knows nothing
   of quotes shows a comment that begins with the change it is about.
 
+**The review flag.** A passage that especially needs the reviewer's eye is
+flagged with a comment mark whose comment starts with `check here:` and says
+why — `{>> check here: <why> <<}`, directly after the passage, with its
+attribution token. It is a comment mark like any other: listed with the marks,
+answered as a thread, and gone when the marks are decided.
+`tomspecs :spec-normalize` writes a `___check here___ <why>` it finds in a
+value as this mark.
+
 **Comment threads.** A comment on a passage and the answers to it form a
 thread, written in comment marks with their attribution tokens (§11.9.8):
 
