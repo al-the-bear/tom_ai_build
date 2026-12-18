@@ -118,7 +118,7 @@ void main() {
   final changeMarkCases = _changeMarkCases(model, tree);
   final answerCases = _answerCases(model);
   final reviewFormCases = _reviewFormCases(model, tree);
-  final valueMarkdownCases = _valueMarkdownCases();
+  final valueMarkdownCases = _valueMarkdownCases(model);
 
   setUpAll(() {
     if (!update) return;
@@ -1371,6 +1371,15 @@ void main() {
     final table = update
         ? valueMarkdownCases
         : jsonDecode(read('value_markdown_cases.json')) as Map<String, dynamic>;
+    for (final c
+        in (table['renditionCases'] as List).cast<Map<String, dynamic>>()) {
+      test('value markdown rendition: ${c['name']}', () {
+        expect(
+          jsonDecode(jsonEncode(_runValueMarkdownRenditionCase(model, c))),
+          c['expect'],
+        );
+      });
+    }
     for (final c in (table['cases'] as List).cast<Map<String, dynamic>>()) {
       test('value markdown: ${c['name']}', () {
         final expected = c['expect'] as String;
@@ -5866,12 +5875,12 @@ SpecDocument _buildDocument() {
   // narrative line, two blank lines kept as written, and a second form whose
   // `Lead` label the first form shares.
   d.setHeadline('DEMO/MIX', 'Mixed\nslots');
-  d.setContent('DEMO/MIX/content', '_Extrapolated._');
+  d.setContent('DEMO/MIX/content', '*Extrapolated.*');
   d.setFormField('DEMO/MIX/content', 'lead', 'Ada');
   d.setFormField('DEMO/MIX/content', 'risk', 'low');
   d.setContent(
     'DEMO/MIX/narrative',
-    'First narrative.\n\n\nAfter two blank lines.\nLead: label-shaped prose',
+    'First narrative.\n\nAfter a blank line.\nLead: label-shaped prose',
   );
   d.setContent('DEMO/MIX/tail', 'Tail text.');
   d.setFormField('DEMO/MIX/alt', 'lead', 'Bob');
@@ -13662,7 +13671,7 @@ Map<String, dynamic> _changeMarkCases(SpecModel model, SomMetaTree tree) {
 // fixed point (a runner normalizes `expect` again and gets it back).
 // ---------------------------------------------------------------------------
 
-Map<String, dynamic> _valueMarkdownCases() {
+Map<String, dynamic> _valueMarkdownCases(SpecModel model) {
   const inputs = <String, String>{
     'table: compact, alignment kept':
         '|Name|Type|Size|\n|:---|:-:|--:|\n|a|`x|y`|3|',
@@ -13768,6 +13777,99 @@ Map<String, dynamic> _valueMarkdownCases() {
           'unchanged': specNormalizeValueMarkdown(e.value) == e.value,
         },
     ],
+    'renditionCases': [
+      for (final c in _valueMarkdownRenditionInputs)
+        {...c, 'expect': _runValueMarkdownRenditionCase(model, c)},
+    ],
+  };
+}
+
+/// The rendition cases of `value_markdown_cases.json`: a document is
+/// rendered and read back — its Markdown values staged in their canonical
+/// form, a stored `[ID]` written as a link to its heading and read back as
+/// `[ID]`, a `code` field as written — and an edit of the rendition that
+/// changes only the form of a value stages the same values (`edits`, each
+/// `[from, to]` replaced once in the rendition).
+const List<Map<String, Object?>> _valueMarkdownRenditionInputs = [
+  {
+    'name': 'Markdown values staged in their canonical form',
+    'state': {
+      'content': {
+        'DEMO/SUM':
+            '_Extrapolated._ See https://semver.org.\n\n\n|a|b|\n|-|-|\n|1|2|',
+      },
+      'forms': {
+        'DEMO/DET': {
+          'owner': 'The <owner> team',
+          'contact': '__Desk__ at https://x.org',
+          'pattern': '^a_b_c_\$',
+        },
+      },
+    },
+    'edits': <List<String>>[],
+  },
+  {
+    'name': 'a reference [ID] rendered as a link and read back',
+    'state': {
+      'content': {
+        'DEMO/TTL': 'Title',
+        'DEMO/SUM': 'See [DET], [TTL] and [NOPE]; `[DET]` is code.',
+      },
+      'forms': {
+        'DEMO/DET': {'owner': 'Bob'},
+      },
+    },
+    'edits': <List<String>>[],
+  },
+  {
+    'name': 'a rendition reformatted by hand is no edit',
+    'state': {
+      'content': {'DEMO/SUM': 'Tokens *expire* after [DET].'},
+      'forms': {
+        'DEMO/DET': {'owner': 'Bob', 'contact': 'the **desk**'},
+      },
+    },
+    'edits': [
+      ['Tokens *expire*', 'Tokens _expire_'],
+      ['[DET](#DET)', '[DET](#DEMO/DET)'],
+      ['the **desk**', 'the __desk__'],
+    ],
+  },
+];
+
+Map<String, Object?> _runValueMarkdownRenditionCase(
+  SpecModel model,
+  Map<String, Object?> c,
+) {
+  final doc = SpecDocument()
+    ..loadJson(jsonDecode(jsonEncode(c['state'])) as Map<String, dynamic>);
+  final codec = SpecDocumentMarkdown(model, doc);
+  var rendition = codec.exportRoot(model.roots.first);
+  Map<String, Object?> staged(String text) {
+    final r = codec.parse(text);
+    return {
+      'content': {
+        for (final k in r.content.keys.toList()..sort()) k: r.content[k],
+      },
+      'forms': {
+        for (final k in r.forms.keys.toList()..sort())
+          k: {
+            for (final f in r.forms[k]!.keys.toList()..sort())
+              f: r.forms[k]![f],
+          },
+      },
+      'rejections': r.rejections.length,
+    };
+  }
+
+  final read = staged(rendition);
+  for (final e in (c['edits'] as List).cast<List>()) {
+    rendition = rendition.replaceFirst(e[0] as String, e[1] as String);
+  }
+  return {
+    'rendition': codec.exportRoot(model.roots.first),
+    'staged': read,
+    'editedStagesTheSame': jsonEncode(staged(rendition)) == jsonEncode(read),
   };
 }
 

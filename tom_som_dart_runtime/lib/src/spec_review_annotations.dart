@@ -16,8 +16,11 @@ library;
 import 'dart:convert';
 
 import 'spec_document.dart';
+import 'spec_value_markdown.dart';
 import 'spec_document_strip.dart';
 import 'spec_embedded.dart';
+import 'spec_model.dart';
+import 'spec_reflection.dart';
 import 'release/spec_change_items.dart';
 import 'release/spec_change_marks.dart';
 import 'spec_validator.dart';
@@ -3224,15 +3227,34 @@ class SpecReviewAnnotations {
   /// marks, as in a review round.
   final SpecChangeWriter? changeWriter;
 
+  /// The document's model, when known: [setMarked] and [markAgainst] then
+  /// compare and write a Markdown value in its canonical form (SOM §11.3,
+  /// *Markdown inside a value*), so a reformatting is no change mark. Null:
+  /// every value as written.
+  final SpecModel? model;
+
   /// Wraps [doc]. [clock] fixes the change time the writes record (the
   /// conformance drivers pass a fixed one). [changeWriter], given, writes
-  /// [setMarked] and [markAgainst] as release change marks.
+  /// [setMarked] and [markAgainst] as release change marks. [model], given,
+  /// makes them compare Markdown values in their canonical form.
   SpecReviewAnnotations(
     this.doc, {
     this.qualifier,
     this.clock,
     this.changeWriter,
+    this.model,
   });
+
+  /// The model's reflection, for [specValueIsMarkdown].
+  late final SpecReflection? _reflection = model == null
+      ? null
+      : SpecReflection(model!);
+
+  /// Whether the value at [path] / [field] is Markdown in [model].
+  bool _isMarkdown(String path, String? field) {
+    final r = _reflection;
+    return r != null && specValueIsMarkdown(r, path, field);
+  }
 
   /// The change time a write records: [at] normalized, else the clock's.
   String _time(String? at) => at != null
@@ -4299,14 +4321,21 @@ class SpecReviewAnnotations {
     final time = _time(at);
     final current = _get(path, field);
     final base = acceptReleaseChangesText(current);
-    final result = _markKeepingChangeComments(base, text);
+    // A Markdown value is marked in its canonical form: a reformatting is no
+    // change mark (SOM §11.3, *Markdown inside a value*).
+    final canonical = base == current && _isMarkdown(path, field);
+    final from = canonical ? specNormalizeValueMarkdown(base) : base;
+    final result = _markKeepingChangeComments(
+      from,
+      canonical ? specNormalizeValueMarkdown(text) : text,
+    );
     final stamped = SpecMarkedChange(
       _keepReleaseChanges(
         path,
         field,
         current,
         base,
-        _stampMarks(base, result.text, author, time),
+        _stampMarks(from, result.text, author, time),
       ),
       exact: result.exact,
     );
@@ -4363,14 +4392,19 @@ class SpecReviewAnnotations {
     final time = _time(at);
     final current = _get(path, field);
     final base = acceptReleaseChangesText(current);
-    final result = markChangeText(earlier, base);
+    final canonical = base == current && _isMarkdown(path, field);
+    final from = canonical ? specNormalizeValueMarkdown(base) : base;
+    final result = markChangeText(
+      canonical ? specNormalizeValueMarkdown(earlier) : earlier,
+      from,
+    );
     final stamped = SpecMarkedChange(
       _keepReleaseChanges(
         path,
         field,
         current,
         base,
-        _stampMarks(base, result.text, author, time),
+        _stampMarks(from, result.text, author, time),
       ),
       exact: result.exact,
     );
@@ -5565,15 +5599,31 @@ bool _rangesOverlap((int, int) a, (int, int) b) {
 ///    own change beside it becomes a mark of its own. When the marks put
 ///    back do not give the new text and the round original, the run is
 ///    marked as in steps 2–4.
+///
+/// With [canonical] (a Markdown value, SOM §11.3 *Markdown inside a value*)
+/// the two are compared in their canonical form first: a text that differs
+/// from the release's only by what [specNormalizeValueMarkdown] rewrites is
+/// no change. Any other is marked as written; the writer that stores the
+/// canonical form ([SpecEditor]) normalizes the text it passes.
 SpecChangeMarkedText changeMarkText(
   String current,
   String text, {
   required List<String> changeItems,
   String? author,
   String? changedAt,
+  bool canonical = false,
 }) {
   if (text == current) {
     return SpecChangeMarkedText(current, exact: true, changed: false);
+  }
+  if (canonical) {
+    final clean = specNormalizeValueMarkdown(
+      _decideWhere(text, (m) => m.release),
+    );
+    final release = _decideWhere(current, (m) => m.release);
+    if (clean == specNormalizeValueMarkdown(release)) {
+      return SpecChangeMarkedText(current, exact: true, changed: false);
+    }
   }
   final clean = _decideWhere(text, (m) => m.release);
   if (clean == _decideWhere(current, (m) => m.release)) {

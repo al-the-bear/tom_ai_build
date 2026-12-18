@@ -2028,6 +2028,15 @@ blockquotes, review marks, the reading notation). A case is
 normalizes `expect` again and gets it back (the fixed point), and checks that
 `unchanged` says whether `expect` is the input as written.
 
+Its `renditionCases` read a document back from its rendition (SOM §11.7): a
+case is `{name, state, edits, expect}`, and a runner renders `state`, parses
+the rendition and stages its values — each Markdown value in its canonical
+form, a stored `[ID]` written as a link to its heading and read back as
+`[ID]`, a `code` field as written — then replaces each `edits` pair
+(`[from, to]`, once) in the rendition and checks that the edited rendition
+stages the same values (`editedStagesTheSame`): a reformatting is no edit.
+`expect` holds the `rendition`, the `staged` values and that flag.
+
 The Dart reference writes the file (`UPDATE_CORPUS=1 dart test
 test/conformance_test.dart` in `tom_som_dart_runtime`); the Dart and
 TypeScript runtimes replay it, and the other seven once

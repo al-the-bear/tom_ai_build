@@ -31,6 +31,7 @@ import {
   removeAnnotationBlocksText,
 } from '../spec_review_annotations';
 import { effectiveListItemSectionId } from '../spec_section_id';
+import { specNormalizeValueMarkdown, specValueIsMarkdown } from '../spec_value_markdown';
 import { formatYamlFloat, YamlFloat } from '../yaml';
 import { specChangeSectionOf } from './spec_change_marks';
 
@@ -484,6 +485,9 @@ export function compareSpecVersions(
   }
 
   // --- the values --------------------------------------------------------
+  const reflection = model === null ? null : new SpecReflection(model);
+  const markdown = (p: string, field: string | null): boolean =>
+    reflection !== null && specValueIsMarkdown(reflection, p, field);
   const embeddedDefs = new Map<string, SpecEmbeddedContent | null>();
   const embeddedAt = (p: string): SpecEmbeddedContent | null => {
     if (model === null) return null;
@@ -518,6 +522,17 @@ export function compareSpecVersions(
       }
     }
     if (embedded === null && va === vb) return;
+    // A Markdown value that differs only in form is no change (SOM §11.3,
+    // *Markdown inside a value*): a normalization is never an edit.
+    if (
+      embedded === null &&
+      what !== SpecVersionValueKind.HEADLINE &&
+      textual &&
+      markdown(p, field) &&
+      specNormalizeValueMarkdown(va) === specNormalizeValueMarkdown(vb)
+    ) {
+      return;
+    }
     const kind =
       nb.length === 0
         ? SpecVersionChangeKind.ADDED

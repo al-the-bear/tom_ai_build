@@ -126,7 +126,7 @@ Section-kind body
 
 <!-- slot: content -->
 
-_Extrapolated._
+*Extrapolated.*
 
 | TomSpecField | Value |
 | --- | --- |
@@ -137,8 +137,7 @@ _Extrapolated._
 
 First narrative.
 
-
-After two blank lines.
+After a blank line.
  Lead: label-shaped prose
 
 <!-- slot: tail -->

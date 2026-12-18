@@ -2,6 +2,17 @@
 
 ## 1.35.0
 
+- Value Markdown is normalized where values are read, written and
+  compared (SOM §11.3, *Markdown inside a value*):
+  `specValueIsMarkdown` names the Markdown values; the rendition parser
+  stages them in their canonical form; `SpecEditor.setValue` /
+  `setFormValue` store it; `SpecReviewAnnotations(model:)` marks the
+  canonical form, so a reformatting is no change mark; `changeMarkText`
+  (`canonical`, passed by `SpecChangeWriter`), `compareSpecVersions` with
+  the model and the answer import take a reformatting as no change. A stored
+  `[ID]` is rendered as a link to its heading and read back as `[ID]`
+  (`specLinkValueReferences`). The conformance fixture's two non-canonical
+  values became canonical.
 - `specNormalizeValueMarkdown(text)` writes a value's Markdown in its
   canonical form (SOM §11.3, *Markdown inside a value*): compact tables,
   `*` emphasis, same-document references as `[ID]`, a bold line heading a

@@ -1479,8 +1479,39 @@ function _readBlank(v: string): string {
 
 // The canonical form of value Markdown (SOM §11.3): each case normalizes to
 // its `expect`, and `expect` is a fixed point.
-function testValueMarkdown(): void {
+function testValueMarkdown(model: SpecModel): void {
   const table = _readJson('value_markdown_cases.json');
+  // A document rendered and read back: its Markdown values staged in their
+  // canonical form, a stored `[ID]` written as a link and read back, and an
+  // edit of the rendition that changes only the form stages the same values.
+  for (const c of table.renditionCases as any[]) {
+    const doc = new SpecDocument();
+    doc.loadJson(JSON.parse(JSON.stringify(c.state)));
+    const codec = new SpecDocumentMarkdown(model, doc);
+    let rendition = codec.exportRoot(model.roots[0]);
+    const staged = (text: string): Record<string, unknown> => {
+      const r = codec.parse(text);
+      const sorted = (o: Record<string, unknown>): Record<string, unknown> =>
+        Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
+      const forms: Record<string, unknown> = {};
+      for (const k of Object.keys(r.forms).sort()) forms[k] = sorted(r.forms[k]);
+      return { content: sorted(r.content), forms, rejections: r.rejections.length };
+    };
+    const read = staged(rendition);
+    for (const [from, to] of c.edits as [string, string][]) {
+      rendition = rendition.replace(from, () => to);
+    }
+    const got = {
+      rendition: codec.exportRoot(model.roots[0]),
+      staged: read,
+      editedStagesTheSame: JSON.stringify(staged(rendition)) === JSON.stringify(read),
+    };
+    _check(
+      `valueMarkdownRendition[${c.name}]`,
+      _deepEqual(got, c.expect) && JSON.stringify(got) === JSON.stringify(c.expect),
+      `got ${JSON.stringify(got)} vs ${JSON.stringify(c.expect)}`,
+    );
+  }
   for (const c of table.cases as any[]) {
     const got = specNormalizeValueMarkdown(c.input);
     const again = specNormalizeValueMarkdown(c.expect);
@@ -2458,12 +2489,12 @@ function _buildFixtureDocument(): SpecDocument {
   // narrative line, two blank lines kept as written, and a second form whose
   // `Lead` label the first form shares.
   d.setHeadline('DEMO/MIX', 'Mixed\nslots');
-  d.setContent('DEMO/MIX/content', '_Extrapolated._');
+  d.setContent('DEMO/MIX/content', '*Extrapolated.*');
   d.setFormField('DEMO/MIX/content', 'lead', 'Ada');
   d.setFormField('DEMO/MIX/content', 'risk', 'low');
   d.setContent(
     'DEMO/MIX/narrative',
-    'First narrative.\n\n\nAfter two blank lines.\nLead: label-shaped prose',
+    'First narrative.\n\nAfter a blank line.\nLead: label-shaped prose',
   );
   d.setContent('DEMO/MIX/tail', 'Tail text.');
   d.setFormField('DEMO/MIX/alt', 'lead', 'Bob');
@@ -4734,7 +4765,7 @@ export function main(): number {
   testReviewForm(model, tree);
   testInlineMarks(model, tree);
   testChangeMarks(model, tree);
-  testValueMarkdown();
+  testValueMarkdown(model);
   testAnswers(model);
   testListMove(model);
   testOneLineExport(model);

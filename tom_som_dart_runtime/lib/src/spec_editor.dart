@@ -41,6 +41,7 @@ import 'spec_model.dart';
 import 'spec_reflection.dart';
 import 'spec_section_id.dart';
 import 'spec_typed_values.dart';
+import 'spec_value_markdown.dart';
 import 'spec_validator.dart' show SpecValidationCode;
 
 /// Generic, typed, meta-validated editing over a [SpecDocument].
@@ -172,7 +173,12 @@ class SpecEditor {
       );
       return;
     }
-    final text = _format(v, r.kind, r.field, path);
+    final formatted = _format(v, r.kind, r.field, path);
+    // A Markdown value is stored in its canonical form (SOM §11.3, *Markdown
+    // inside a value*).
+    final text = specValueIsMarkdown(reflection, path)
+        ? specNormalizeValueMarkdown(formatted)
+        : formatted;
     final writer = changes;
     if (writer != null) {
       writer.setContent(path, text);
@@ -262,7 +268,7 @@ class SpecEditor {
         'form field "$field" of $path is deprecated: ${ff.deprecated}',
       );
     }
-    final String stored;
+    String stored;
     if (ff.enumValues.isNotEmpty) {
       stored = somFormatEnumName(_stringOrNull(v, path, field), ff.enumValues);
     } else {
@@ -274,6 +280,9 @@ class SpecEditor {
         typeName: ff.type,
         where: field,
       );
+    }
+    if (specValueIsMarkdown(reflection, path, field)) {
+      stored = specNormalizeValueMarkdown(stored);
     }
     final writer = changes;
     if (writer != null) {

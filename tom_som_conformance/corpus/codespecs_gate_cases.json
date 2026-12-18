@@ -282,8 +282,8 @@
           "DEMO/META/tags-2": "no",
           "DEMO/META/tags-3": "1:30",
           "DEMO/META/tags-4": "plain",
-          "DEMO/MIX/content": "_Extrapolated._",
-          "DEMO/MIX/narrative": "First narrative.\n\n\nAfter two blank lines.\nLead: label-shaped prose",
+          "DEMO/MIX/content": "*Extrapolated.*",
+          "DEMO/MIX/narrative": "First narrative.\n\nAfter a blank line.\nLead: label-shaped prose",
           "DEMO/MIX/tail": "Tail text.",
           "DEMO/PRI": "high",
           "DEMO/REF-LST-1": "spec §1.2",
@@ -460,7 +460,7 @@
               {
                 "code": "unknownSection",
                 "location": "DLV-LST",
-                "message": "line 154: section id \"DLV-LST\" resolves to no section-type of the schema"
+                "message": "line 153: section id \"DLV-LST\" resolves to no section-type of the schema"
               }
             ]
           },
@@ -502,8 +502,8 @@
           "DEMO/META/tags-2": "no",
           "DEMO/META/tags-3": "1:30",
           "DEMO/META/tags-4": "plain",
-          "DEMO/MIX/content": "_Extrapolated._",
-          "DEMO/MIX/narrative": "First narrative.\n\n\nAfter two blank lines.\nLead: label-shaped prose",
+          "DEMO/MIX/content": "*Extrapolated.*",
+          "DEMO/MIX/narrative": "First narrative.\n\nAfter a blank line.\nLead: label-shaped prose",
           "DEMO/MIX/tail": "Tail text.",
           "DEMO/PRI": "high",
           "DEMO/REF-LST-1": "spec §1.2",
@@ -813,8 +813,8 @@
           "DEMO/META/tags-2": "no",
           "DEMO/META/tags-3": "1:30",
           "DEMO/META/tags-4": "plain",
-          "DEMO/MIX/content": "_Extrapolated._",
-          "DEMO/MIX/narrative": "First narrative.\n\n\nAfter two blank lines.\nLead: label-shaped prose",
+          "DEMO/MIX/content": "*Extrapolated.*",
+          "DEMO/MIX/narrative": "First narrative.\n\nAfter a blank line.\nLead: label-shaped prose",
           "DEMO/MIX/tail": "Tail text.",
           "DEMO/PRI": "high",
           "DEMO/REF-LST-1": "spec §1.2",
@@ -990,7 +990,7 @@
               {
                 "code": "unknownSection",
                 "location": "DLV-LST",
-                "message": "line 150: section id \"DLV-LST\" resolves to no section-type of the schema"
+                "message": "line 149: section id \"DLV-LST\" resolves to no section-type of the schema"
               }
             ]
           },
@@ -1044,8 +1044,8 @@
           "DEMO/META/tags-2": "no",
           "DEMO/META/tags-3": "1:30",
           "DEMO/META/tags-4": "plain",
-          "DEMO/MIX/content": "_Extrapolated._",
-          "DEMO/MIX/narrative": "First narrative.\n\n\nAfter two blank lines.\nLead: label-shaped prose",
+          "DEMO/MIX/content": "*Extrapolated.*",
+          "DEMO/MIX/narrative": "First narrative.\n\nAfter a blank line.\nLead: label-shaped prose",
           "DEMO/MIX/tail": "Tail text.",
           "DEMO/PRI": "high",
           "DEMO/REF-LST-1": "spec §1.2",
@@ -1221,7 +1221,7 @@
               {
                 "code": "unknownSection",
                 "location": "DLV-LST",
-                "message": "line 151: section id \"DLV-LST\" resolves to no section-type of the schema"
+                "message": "line 150: section id \"DLV-LST\" resolves to no section-type of the schema"
               }
             ]
           },
@@ -1269,8 +1269,8 @@
           "DEMO/META/tags-2": "no",
           "DEMO/META/tags-3": "1:30",
           "DEMO/META/tags-4": "plain",
-          "DEMO/MIX/content": "_Extrapolated._",
-          "DEMO/MIX/narrative": "First narrative.\n\n\nAfter two blank lines.\nLead: label-shaped prose",
+          "DEMO/MIX/content": "*Extrapolated.*",
+          "DEMO/MIX/narrative": "First narrative.\n\nAfter a blank line.\nLead: label-shaped prose",
           "DEMO/MIX/tail": "Tail text.",
           "DEMO/PRI": "high",
           "DEMO/REF-LST-1": "spec §1.2",
@@ -1447,7 +1447,7 @@
               {
                 "code": "unknownSection",
                 "location": "DLV-LST",
-                "message": "line 154: section id \"DLV-LST\" resolves to no section-type of the schema"
+                "message": "line 153: section id \"DLV-LST\" resolves to no section-type of the schema"
               }
             ]
           },
@@ -1495,8 +1495,8 @@
           "DEMO/META/tags-2": "no",
           "DEMO/META/tags-3": "1:30",
           "DEMO/META/tags-4": "plain",
-          "DEMO/MIX/content": "_Extrapolated._",
-          "DEMO/MIX/narrative": "First narrative.\n\n\nAfter two blank lines.\nLead: label-shaped prose",
+          "DEMO/MIX/content": "*Extrapolated.*",
+          "DEMO/MIX/narrative": "First narrative.\n\nAfter a blank line.\nLead: label-shaped prose",
           "DEMO/MIX/tail": "Tail text.",
           "DEMO/PRI": "high",
           "DEMO/REF-LST-1": "spec §1.2",
@@ -1740,7 +1740,7 @@
               {
                 "code": "unknownSection",
                 "location": "DLV-LST",
-                "message": "line 154: section id \"DLV-LST\" resolves to no section-type of the schema"
+                "message": "line 153: section id \"DLV-LST\" resolves to no section-type of the schema"
               }
             ]
           },
@@ -1788,8 +1788,8 @@
           "DEMO/META/tags-2": "no",
           "DEMO/META/tags-3": "1:30",
           "DEMO/META/tags-4": "plain",
-          "DEMO/MIX/content": "_Extrapolated._",
-          "DEMO/MIX/narrative": "First narrative.\n\n\nAfter two blank lines.\nLead: label-shaped prose",
+          "DEMO/MIX/content": "*Extrapolated.*",
+          "DEMO/MIX/narrative": "First narrative.\n\nAfter a blank line.\nLead: label-shaped prose",
           "DEMO/MIX/tail": "Tail text.",
           "DEMO/PRI": "high",
           "DEMO/REF-LST-1": "spec §1.2",
@@ -1967,7 +1967,7 @@
               {
                 "code": "unknownSection",
                 "location": "DLV-LST",
-                "message": "line 154: section id \"DLV-LST\" resolves to no section-type of the schema"
+                "message": "line 153: section id \"DLV-LST\" resolves to no section-type of the schema"
               }
             ]
           },

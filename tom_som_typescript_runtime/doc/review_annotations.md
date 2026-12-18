@@ -195,6 +195,7 @@ An item is `CHI-ITEM-<n>` or `<version>:CHI-ITEM-<n>`.
 | `removeAllAnnotations`, `stripAnnotationsText` | Accept it: its change is kept, its tokens go |
 | `applyInlineMarksText(text, { accept, skipReleaseChanges })` | Reads every mark, release change marks included; with `skipReleaseChanges: true` it decides as a review does |
 | `setMarked`, `markAgainst` | With `changeWriter` (a `SpecChangeWriter`), write release change marks; without one, a proposal on a value holding release change marks keeps them, and one touching them is refused |
+| `setMarked`, `markAgainst` with `model` | Compare a Markdown value in its canonical form (SOM §11.3, *Markdown inside a value*): the canonical text is marked against the value's canonical form, so a reformatting is no change mark; without the model every value is marked as written |
 | `validate` | `changeTokenWithoutMark` (a token naming a change item with no change mark before it; `{#n1}` of the reading notation is none), `changeTokenMalformed`, `changeItemInvalid` (SOM §11.9.5) |
 | `changeMarkText(current, text, { changeItems, author, changedAt })` | The write path's text level: `text` marked against the round original of `current`, each new mark naming the items of the release change marks it overlaps and then `changeItems`; a line the write does not change kept as written, its marks with their own items; a proposal kept as a mark of its own, or the write refused (`refusedMark`) |
 

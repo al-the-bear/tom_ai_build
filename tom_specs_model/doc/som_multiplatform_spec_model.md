@@ -1519,8 +1519,10 @@ no anchors:
    export fails rather than write a file that will not read back. That and the
    undeclared form field (§11.4 rule 4) are the two conditions on which a
    markdown export refuses.
-5. Blank lines inside a value are kept as written, runs included (as in
-   §12.4); only leading and trailing blank lines are trimmed.
+5. Blank lines inside a value are written as stored, runs included (as in
+   §12.4); only leading and trailing blank lines are trimmed. Reading a
+   Markdown value stages it in its canonical form (*Markdown inside a value*,
+   below), which writes single blank lines.
 6. **The reading notation.** A value may carry the reading notation: fenced
    divs, bracketed spans and citation shapes, as the DocSpecs specification's
    *Reading Notation* defines them for every Markdown document (RN-1 to
@@ -1616,11 +1618,44 @@ no anchors:
 #### Markdown inside a value
 
 A value's Markdown has a **canonical form**: the form the workspace's Markdown
-lint accepts, written without changing what the value says. The codec keeps
-a value as written (rules 2 and 5); `specNormalizeValueMarkdown(text)` writes
-the canonical form for the places that store or compare a value. A
-reformatting is therefore never an edit: two values that differ only in what
-the normalizer rewrites are the same value.
+lint accepts, written without changing what the value says.
+`specNormalizeValueMarkdown(text)` writes it. A reformatting is therefore never
+an edit: two values that differ only in what the normalizer rewrites are the
+same value.
+
+**Which values.** `specValueIsMarkdown(reflection, path, field)` names them: a
+content leaf that is no embedded member (rule 7), and a form field of type
+`String` that is no `code`, enum or reference field. A headline, a typed
+scalar, a code field and an embedded value are never normalized.
+
+**Where it applies.**
+
+1. **Reading Markdown.** The parser stages every Markdown value in its
+   canonical form (§11.7), so a rendition read back gives
+   `specNormalizeValueMarkdown(v)` for every value `v`, and a rendition
+   reformatted by hand stages the same values.
+2. **Writing a value.** `SpecEditor.setValue` and `setFormValue` store the
+   canonical form, through the release's writer too. With the document's
+   model, `SpecReviewAnnotations.setMarked` and `markAgainst` mark the canonical
+   form against the value's canonical form, so a reformatting is no change
+   mark.
+3. **Deciding whether a value changed.** The release's writer
+   (`changeMarkText` with `canonical`, which `SpecChangeWriter` passes for a
+   Markdown value) takes a text that differs from the release's only in form
+   as no change; the version compare behind the round change reports and the
+   section history (`compareSpecVersions` with the model) lists no change; and
+   the answer import (`:spec-import-answers`) refuses no Markdown that differs
+   from the rendition only in form.
+
+Decoding a YAML document applies none of it: a stored value stays as written
+until it is written again or the one-time pass rewrites it.
+
+**References.** A value stores a reference to a section of the same document
+as `[ID]`. The renderer writes it as a link to the heading,
+`[ID](#<anchor>)`, the anchor resolved as a reference cell's is (the anchor
+`ID`, else the one qualified anchor ending in `/ID`); an id with no heading
+in the rendition stays `[ID]`. The parser's normalization reads the link back
+as `[ID]`. What the normalizer never touches (below) is never linked either.
 
 | Case | Canonical form |
 | --- | --- |
@@ -2019,9 +2054,14 @@ reason is one classification with several causes: `unknownSection` covers "no
 match at this position", "unresolvable parent" and "no such document root".
 `orphanContent` means text before the document root heading — and only that:
 text before a form's first field label is the form's preamble and has a home
-(§11.4 rule 7). `parse(emit(doc))` stages exactly `doc`'s values (a wrapped
-one-paragraph value in a table cell joined, §11.4 rule 13), and
-`emit(parse(emit(doc)))` is byte-identical. The table layout's cases carry
+(§11.4 rule 7). `parse(emit(doc))` stages exactly `doc`'s values, each Markdown
+value in its canonical form (§11.3, *Markdown inside a value*: a stored `[ID]`
+written as a link and read back as `[ID]`) and a wrapped one-paragraph value
+in a table cell joined (§11.4 rule 13); `emit(parse(emit(doc)))` is
+byte-identical for a document whose values are canonical. The parser
+normalizes after it reads a value, so a rendition that differs from another
+only in the form of its values stages the same values; the cases are
+`value_markdown_cases.json` (`renditionCases`). The table layout's cases carry
 `"readingView": true` in both corpus files; every runtime runs them.
 
 Applying a parse is a runtime operation, not each caller's own code.

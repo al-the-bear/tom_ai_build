@@ -426,5 +426,115 @@
       "expect": "**Scope.** The *tenant* {owner} sees [FRE-1] at <https://x.org/t/{slug}>.\n\n| a | b |\n| --- | :--- |\n| 1 | 2 |\n\n- top\n  - nested\n\n> ⬆️ **C-2** (Al): _kept_.\n\n```text\n_kept_ <kept>\n```",
       "unchanged": false
     }
+  ],
+  "renditionCases": [
+    {
+      "name": "Markdown values staged in their canonical form",
+      "state": {
+        "content": {
+          "DEMO/SUM": "_Extrapolated._ See https://semver.org.\n\n\n|a|b|\n|-|-|\n|1|2|"
+        },
+        "forms": {
+          "DEMO/DET": {
+            "owner": "The <owner> team",
+            "contact": "__Desk__ at https://x.org",
+            "pattern": "^a_b_c_$"
+          }
+        }
+      },
+      "edits": [],
+      "expect": {
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\n_Extrapolated._ See https://semver.org.\n\n\n|a|b|\n|-|-|\n|1|2|\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | The <owner> team |\n| Contact | __Desk__ at https://x.org |\n| Pattern | `^a_b_c_$` |\n",
+        "staged": {
+          "content": {
+            "DEMO/SUM": "*Extrapolated.* See <https://semver.org>.\n\n| a | b |\n| --- | --- |\n| 1 | 2 |"
+          },
+          "forms": {
+            "DEMO/DET": {
+              "contact": "**Desk** at <https://x.org>",
+              "owner": "The {owner} team",
+              "pattern": "^a_b_c_$"
+            }
+          },
+          "rejections": 0
+        },
+        "editedStagesTheSame": true
+      }
+    },
+    {
+      "name": "a reference [ID] rendered as a link and read back",
+      "state": {
+        "content": {
+          "DEMO/TTL": "Title",
+          "DEMO/SUM": "See [DET], [TTL] and [NOPE]; `[DET]` is code."
+        },
+        "forms": {
+          "DEMO/DET": {
+            "owner": "Bob"
+          }
+        }
+      },
+      "edits": [],
+      "expect": {
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[TTL]--> <a id=\"TTL\"></a> Document Title\n\nTitle\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSee [DET](#DET), [TTL](#TTL) and [NOPE]; `[DET]` is code.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob |\n",
+        "staged": {
+          "content": {
+            "DEMO/SUM": "See [DET], [TTL] and [NOPE]; `[DET]` is code.",
+            "DEMO/TTL": "Title"
+          },
+          "forms": {
+            "DEMO/DET": {
+              "owner": "Bob"
+            }
+          },
+          "rejections": 0
+        },
+        "editedStagesTheSame": true
+      }
+    },
+    {
+      "name": "a rendition reformatted by hand is no edit",
+      "state": {
+        "content": {
+          "DEMO/SUM": "Tokens *expire* after [DET]."
+        },
+        "forms": {
+          "DEMO/DET": {
+            "owner": "Bob",
+            "contact": "the **desk**"
+          }
+        }
+      },
+      "edits": [
+        [
+          "Tokens *expire*",
+          "Tokens _expire_"
+        ],
+        [
+          "[DET](#DET)",
+          "[DET](#DEMO/DET)"
+        ],
+        [
+          "the **desk**",
+          "the __desk__"
+        ]
+      ],
+      "expect": {
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nTokens *expire* after [DET](#DET).\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob |\n| Contact | the **desk** |\n",
+        "staged": {
+          "content": {
+            "DEMO/SUM": "Tokens *expire* after [DET]."
+          },
+          "forms": {
+            "DEMO/DET": {
+              "contact": "the **desk**",
+              "owner": "Bob"
+            }
+          },
+          "rejections": 0
+        },
+        "editedStagesTheSame": true
+      }
+    }
   ]
 }

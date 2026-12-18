@@ -491,7 +491,7 @@
     "detailedIn": null,
     "headline": null,
     "searchableStrings": [
-      "First narrative.\n\n\nAfter two blank lines.\nLead: label-shaped prose"
+      "First narrative.\n\nAfter a blank line.\nLead: label-shaped prose"
     ],
     "hasValue": true
   },

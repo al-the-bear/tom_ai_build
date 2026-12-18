@@ -173,13 +173,13 @@ const List<Map<String, Object?>> readingViewMarkdownImportCases = [
     "name": "a table after a Field: line without a layout header is that value",
     "readingView": true,
     "markdown":
-        "# <!--[DEMO]--> Demo Document\n\n## <!--[DET]--> Details & Contacts\n\nContact: the desks\n| Desk | Phone |\n| --- | --- |\n| North | 100 |\n",
+        "# <!--[DEMO]--> Demo Document\n\n## <!--[DET]--> Details & Contacts\n\nContact: the desks\n\n| Desk | Phone |\n| --- | --- |\n| North | 100 |\n",
     "rejections": [],
     "document": {
       "forms": {
         "DEMO/DET": {
           "contact":
-              "the desks\n| Desk | Phone |\n| --- | --- |\n| North | 100 |",
+              "the desks\n\n| Desk | Phone |\n| --- | --- |\n| North | 100 |",
         },
       },
       "headlines": {"DEMO/DET": "Details & Contacts"},

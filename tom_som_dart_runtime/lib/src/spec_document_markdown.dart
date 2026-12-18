@@ -56,6 +56,7 @@ import 'spec_paths.dart';
 import 'spec_place.dart';
 import 'spec_reflection.dart';
 import 'spec_section_id.dart';
+import 'spec_value_markdown.dart';
 
 part 'spec_document_markdown_generated.dart';
 part 'spec_document_markdown_linked.dart';
@@ -605,9 +606,20 @@ class SpecDocumentMarkdown {
     _nav = null;
     _gen = null;
     // References first: the linked pass reads the paragraphs they stand in.
-    final markdown = _resolveLinkedPlaceholders(
+    final resolved = _resolveLinkedPlaceholders(
       _resolveReferenceLinks(_resolveDerivedPlaceholders(b.toString())),
     );
+    // A stored reference `[ID]` is written as a link to its heading (SOM
+    // §11.3, *Markdown inside a value*); the parser reads it back as `[ID]`.
+    final anchors = {
+      for (final m in _renditionAnchor.allMatches(resolved)) m.group(1)!,
+    };
+    final markdown = anchors.isEmpty
+        ? resolved
+        : specLinkValueReferences(
+            resolved,
+            (id) => _resolveAnchor(anchors, id),
+          );
     // One newline ends the file: the last section's blank line would make
     // two (MD012).
     return '${markdown.trimRight()}\n';
@@ -1736,6 +1748,18 @@ class SpecDocumentMarkdown {
     for (final path in p.content.keys.toList()) {
       if (_isEmbedded(path)) {
         p.content[path] = embeddedTextOfRendition(p.content[path]!);
+      } else if (specValueIsMarkdown(_reflection, path)) {
+        // Every Markdown value is staged in its canonical form, a resolved
+        // reference `[ID](#…/ID)` read back as `[ID]` (SOM §11.3, *Markdown
+        // inside a value*).
+        p.content[path] = specNormalizeValueMarkdown(p.content[path]!);
+      }
+    }
+    for (final MapEntry(key: path, value: fields) in p.forms.entries) {
+      for (final field in fields.keys.toList()) {
+        if (specValueIsMarkdown(_reflection, path, field)) {
+          fields[field] = specNormalizeValueMarkdown(fields[field]!);
+        }
       }
     }
     return SpecMarkdownResult(
@@ -1769,6 +1793,9 @@ class SpecDocumentMarkdown {
   );
 
   final Map<String, bool> _embedded = {};
+
+  /// The model's reflection, for [specValueIsMarkdown].
+  late final SpecReflection _reflection = SpecReflection(model);
 
   /// The heading HTML comment: `<!--[ID]--> Title` with an optional key=value
   /// region between the id bracket and the closing `-->` (codespecs_mapping.md

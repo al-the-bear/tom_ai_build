@@ -98,7 +98,7 @@ document:
         slots
       content:
         content: |2-
-          _Extrapolated._
+          *Extrapolated.*
         lead: |2-
           Ada
         risk: |2-
@@ -106,8 +106,7 @@ document:
       narrative: |2-
         First narrative.
 
-
-        After two blank lines.
+        After a blank line.
         Lead: label-shaped prose
       tail: |2-
         Tail text.

@@ -79,6 +79,12 @@ import {
   _resolveDerivedPlaceholders,
 } from './spec_document_markdown_generated';
 import { specMarkdownTableRow } from './spec_markdown_table';
+import { SpecReflection } from './spec_reflection';
+import {
+  specLinkValueReferences,
+  specNormalizeValueMarkdown,
+  specValueIsMarkdown,
+} from './spec_value_markdown';
 
 /** Why an imported Markdown block was rejected (SOM §11.7 rejection protocol). */
 export const SpecMarkdownRejectReason = {
@@ -485,6 +491,13 @@ export class SpecDocumentMarkdown {
   }
 
   private readonly _embedded = new Map<string, boolean>();
+
+  /** The model's reflection, for {@link specValueIsMarkdown}. */
+  private _reflectionCache: SpecReflection | null = null;
+
+  private get _reflection(): SpecReflection {
+    return (this._reflectionCache ??= new SpecReflection(this.model));
+  }
   /**
    * The heading HTML comment: `<!--[ID]--> Title` with an optional key=value
    * region between the id bracket and the closing `-->` (codespecs_mapping.md
@@ -1013,9 +1026,17 @@ export class SpecDocumentMarkdown {
     this._nav = null;
     this._gen = null;
     // References first: the linked pass reads the paragraphs they stand in.
-    const markdown = _resolveLinkedPlaceholders(
+    const resolved = _resolveLinkedPlaceholders(
       _resolveReferenceLinks(_resolveDerivedPlaceholders(b.toString())),
     );
+    // A stored reference `[ID]` is written as a link to its heading (SOM
+    // §11.3, *Markdown inside a value*); the parser reads it back as `[ID]`.
+    const anchors = new Set<string>();
+    for (const m of resolved.matchAll(/<a id="([^"]+)"><\/a>/g)) anchors.add(m[1]);
+    const markdown =
+      anchors.size === 0
+        ? resolved
+        : specLinkValueReferences(resolved, (id) => _resolveAnchor(anchors, id));
     // One newline ends the file: the last section's blank line would make
     // two (MD012).
     return `${markdown.trimEnd()}\n`;
@@ -2131,6 +2152,18 @@ export class SpecDocumentMarkdown {
     for (const path of Object.keys(p.content)) {
       if (this._isEmbedded(path)) {
         p.content[path] = embeddedTextOfRendition(p.content[path]);
+      } else if (specValueIsMarkdown(this._reflection, path)) {
+        // Every Markdown value is staged in its canonical form, a resolved
+        // reference `[ID](#…/ID)` read back as `[ID]` (SOM §11.3, *Markdown
+        // inside a value*).
+        p.content[path] = specNormalizeValueMarkdown(p.content[path]);
+      }
+    }
+    for (const [path, fields] of Object.entries(p.forms)) {
+      for (const field of Object.keys(fields)) {
+        if (specValueIsMarkdown(this._reflection, path, field)) {
+          fields[field] = specNormalizeValueMarkdown(fields[field]);
+        }
       }
     }
     const result = new SpecMarkdownResult();

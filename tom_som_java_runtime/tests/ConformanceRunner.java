@@ -3004,12 +3004,12 @@ public final class ConformanceRunner {
     // written. The headline carries a line break (written as `<br>`) and the
     // narrative keeps its two blank lines (no collapse).
     d.setHeadline("DEMO/MIX", "Mixed\nslots");
-    d.setContent("DEMO/MIX/content", "_Extrapolated._");
+    d.setContent("DEMO/MIX/content", "*Extrapolated.*");
     d.setFormField("DEMO/MIX/content", "lead", "Ada");
     d.setFormField("DEMO/MIX/content", "risk", "low");
     d.setContent(
         "DEMO/MIX/narrative",
-        "First narrative.\n\n\nAfter two blank lines.\nLead: label-shaped prose");
+        "First narrative.\n\nAfter a blank line.\nLead: label-shaped prose");
     d.setContent("DEMO/MIX/tail", "Tail text.");
     d.setFormField("DEMO/MIX/alt", "lead", "Bob");
     // SOM §11.2 `units`: a section carrying codeSpec AND units (`TTL`, both keys

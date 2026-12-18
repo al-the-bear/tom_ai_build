@@ -19,6 +19,7 @@ import '../spec_model.dart';
 import '../spec_reflection.dart';
 import '../spec_review_annotations.dart';
 import '../spec_section_id.dart';
+import '../spec_value_markdown.dart';
 import 'spec_change_marks.dart';
 
 /// How [compareSpecVersions] reads a value before it compares it.
@@ -413,6 +414,9 @@ SpecVersionComparison compareSpecVersions(
   }
 
   // --- the values --------------------------------------------------------
+  final reflection = model == null ? null : SpecReflection(model);
+  bool markdown(String p, String? field) =>
+      reflection != null && specValueIsMarkdown(reflection, p, field);
   final embeddedDefs = <String, SpecEmbeddedContent?>{};
   SpecEmbeddedContent? embeddedAt(String p) => model == null
       ? null
@@ -443,6 +447,15 @@ SpecVersionComparison compareSpecVersions(
       }
     }
     if (embedded == null && va == vb) return;
+    // A Markdown value that differs only in form is no change (SOM §11.3,
+    // *Markdown inside a value*): a normalization is never an edit.
+    if (embedded == null &&
+        what != SpecVersionValueKind.headline &&
+        textual &&
+        markdown(p, field) &&
+        specNormalizeValueMarkdown(va) == specNormalizeValueMarkdown(vb)) {
+      return;
+    }
     final kind = nb.isEmpty
         ? SpecVersionChangeKind.added
         : na.isEmpty

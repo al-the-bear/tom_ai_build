@@ -3449,3 +3449,13 @@ exceptions:
       Dart and TypeScript runtimes (08b_rcy3), both replaying
       `corpus/candidates_sync_cases.json`; the other planes port it in
       14_rcy4c_allu-candidates-sync-other-seven-runtimes.
+
+  - token: specNormalizeValueMarkdown
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the canonical form of value Markdown (SOM §11.3, *Markdown
+      inside a value*) — `specNormalizeValueMarkdown`, its application on
+      read, on write and in the change detection, and `[ID]` rendered as a
+      resolved link — exists in the Dart and TypeScript runtimes, both
+      replaying `corpus/value_markdown_cases.json`; the other planes port it
+      in mdclean3_alrk-normalizer-seven-other-runtimes.

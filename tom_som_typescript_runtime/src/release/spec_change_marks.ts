@@ -30,6 +30,8 @@ import {
 import { SpecSchemaResolver, SpecSchemaView } from '../spec_json_schema';
 import { specRenamedPath } from '../spec_list_order';
 import { SpecModel } from '../spec_model';
+import { SpecReflection } from '../spec_reflection';
+import { specValueIsMarkdown } from '../spec_value_markdown';
 import {
   K_SPEC_HEADLINE_FIELD,
   SpecChangeMarkedText,
@@ -410,6 +412,18 @@ export class SpecChangeWriter {
     return field === K_SPEC_HEADLINE_FIELD ? path : specChangeSectionOf(path);
   }
 
+  private _reflectionCache: SpecReflection | null = null;
+
+  /**
+   * Whether the value at `path` / `field` is Markdown whose canonical form is
+   * compared (SOM §11.3, *Markdown inside a value*); never without a model.
+   */
+  private _isMarkdown(path: string, field: string | null): boolean {
+    if (this.model === null) return false;
+    this._reflectionCache ??= new SpecReflection(this.model);
+    return specValueIsMarkdown(this._reflectionCache, path, field);
+  }
+
   private _mark(
     path: string,
     field: string | null,
@@ -420,6 +434,7 @@ export class SpecChangeWriter {
       changeItems: this.context.changeItems,
       author: this.context.author,
       changedAt: this.changedAt,
+      canonical: this._isMarkdown(path, field),
     });
     if (r.refused) {
       throw new SpecChangeRefusal(
@@ -491,11 +506,15 @@ export class SpecChangeWriter {
     const current = this._get(path, field);
     const clean = releaseCleanText(current);
     const r = this._mark(path, field, earlier, clean);
-    if (r.text !== current) {
-      this._set(path, field, r.text);
+    // No change: the value is its clean text — the earlier text itself, or,
+    // for a Markdown value that only differs from it in form, the text as
+    // written.
+    const text = r.changed ? r.text : clean;
+    if (text !== current) {
+      this._set(path, field, text);
       this.recordChange(SpecChangeWriter.sectionOf(path, field));
     }
-    return new SpecChangeMarkedText(r.text, { exact: r.exact, changed: r.text !== current });
+    return new SpecChangeMarkedText(text, { exact: r.exact, changed: text !== current });
   }
 
   // --- embedded members ----------------------------------------------------

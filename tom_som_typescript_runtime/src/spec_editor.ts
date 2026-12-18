@@ -44,6 +44,7 @@ import {
 } from './spec_embedded';
 import type { SpecSchemaResolver } from './spec_json_schema';
 import { SpecValidationCode } from './spec_validator';
+import { specNormalizeValueMarkdown, specValueIsMarkdown } from './spec_value_markdown';
 import {
   somFormatBool,
   somFormatDouble,
@@ -251,7 +252,12 @@ export class SpecEditor {
     if (typeof v === 'object' && v !== null) {
       throw new Error(`path '${path}': a ${r.kind} leaf takes a scalar value`);
     }
-    const text = this._format(v, r.kind, r.field, path);
+    const formatted = this._format(v, r.kind, r.field, path);
+    // A Markdown value is stored in its canonical form (SOM §11.3, *Markdown
+    // inside a value*).
+    const text = specValueIsMarkdown(this.reflection, path)
+      ? specNormalizeValueMarkdown(formatted)
+      : formatted;
     const writer = this.changes;
     if (writer !== null) {
       writer.setContent(path, text);
@@ -334,10 +340,13 @@ export class SpecEditor {
         `form field "${field}" of ${path} is deprecated: ${ff.deprecated}`,
       );
     }
-    const stored =
+    let stored =
       ff.enumValues.length > 0
         ? somFormatEnumName(this._stringOrNull(v, path, field), ff.enumValues)
         : this._format(v, SpecNodeKind.SCALAR, null, path, ff.type, field);
+    if (specValueIsMarkdown(this.reflection, path, field)) {
+      stored = specNormalizeValueMarkdown(stored);
+    }
     const writer = this.changes;
     if (writer !== null) {
       writer.setFormField(path, field, stored);

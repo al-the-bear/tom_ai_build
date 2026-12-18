@@ -23,6 +23,9 @@ import {
 import { K_CHANGE_ITEM_PATTERN } from './release/spec_change_items';
 import type { SpecChangeWriter } from './release/spec_change_marks';
 import { SpecEmbeddedException } from './spec_embedded';
+import type { SpecModel } from './spec_model';
+import { SpecReflection } from './spec_reflection';
+import { specNormalizeValueMarkdown, specValueIsMarkdown } from './spec_value_markdown';
 
 /**
  * The kinds of annotation (SOM §11.9): the three of §11.9.1–11.9.3 and the
@@ -3261,9 +3264,21 @@ export class SpecReviewAnnotations {
   readonly changeWriter: SpecChangeWriter | null;
 
   /**
+   * The document's model, when known: {@link setMarked} and
+   * {@link markAgainst} then compare and write a Markdown value in its
+   * canonical form (SOM §11.3, *Markdown inside a value*), so a reformatting
+   * is no change mark. Null: every value as written.
+   */
+  readonly model: SpecModel | null;
+
+  private _reflectionCache: SpecReflection | null = null;
+
+  /**
    * Wraps `doc`. `clock` fixes the change time the writes record (the
    * conformance drivers pass a fixed one). `changeWriter`, given, writes
    * {@link setMarked} and {@link markAgainst} as release change marks.
+   * `model`, given, makes them compare Markdown values in their canonical
+   * form.
    */
   constructor(
     doc: SpecDocument,
@@ -3271,12 +3286,21 @@ export class SpecReviewAnnotations {
       qualifier?: string | null;
       clock?: (() => string) | null;
       changeWriter?: SpecChangeWriter | null;
+      model?: SpecModel | null;
     } = {},
   ) {
     this.doc = doc;
     this.qualifier = options.qualifier ?? null;
     this.clock = options.clock ?? null;
     this.changeWriter = options.changeWriter ?? null;
+    this.model = options.model ?? null;
+  }
+
+  /** Whether the value at `path` / `field` is Markdown in {@link model}. */
+  private _isMarkdown(path: string, field: string | null): boolean {
+    if (this.model === null) return false;
+    this._reflectionCache ??= new SpecReflection(this.model);
+    return specValueIsMarkdown(this._reflectionCache, path, field);
   }
 
   /** The change time a write records: `at` normalized, else the clock's. */
@@ -4273,14 +4297,21 @@ export class SpecReviewAnnotations {
     const field = options.field ?? null;
     const current = this._get(options.path, field);
     const base = acceptReleaseChangesText(current);
-    const result = _markKeepingChangeComments(base, options.text);
+    // A Markdown value is marked in its canonical form: a reformatting is no
+    // change mark (SOM §11.3, *Markdown inside a value*).
+    const canonical = base === current && this._isMarkdown(options.path, field);
+    const from = canonical ? specNormalizeValueMarkdown(base) : base;
+    const result = _markKeepingChangeComments(
+      from,
+      canonical ? specNormalizeValueMarkdown(options.text) : options.text,
+    );
     const stamped = new SpecMarkedChange(
       this._keepReleaseChanges(
         options.path,
         field,
         current,
         base,
-        _stampMarks(base, result.text, author, time),
+        _stampMarks(from, result.text, author, time),
       ),
       { exact: result.exact },
     );
@@ -4335,14 +4366,19 @@ export class SpecReviewAnnotations {
     const field = options.field ?? null;
     const current = this._get(options.path, field);
     const base = acceptReleaseChangesText(current);
-    const result = markChangeText(options.earlier, base);
+    const canonical = base === current && this._isMarkdown(options.path, field);
+    const from = canonical ? specNormalizeValueMarkdown(base) : base;
+    const result = markChangeText(
+      canonical ? specNormalizeValueMarkdown(options.earlier) : options.earlier,
+      from,
+    );
     const stamped = new SpecMarkedChange(
       this._keepReleaseChanges(
         options.path,
         field,
         current,
         base,
-        _stampMarks(base, result.text, author, time),
+        _stampMarks(from, result.text, author, time),
       ),
       { exact: result.exact },
     );
@@ -5495,17 +5531,35 @@ function _rangesOverlap(a: [number, number], b: [number, number]): boolean {
  *    text) and put back as written, its tokens with it; the write's own change
  *    beside it becomes a mark of its own. When the marks put back do not give
  *    the new text and the round original, the run is marked as in steps 2–4.
+ *
+ * With `canonical` (a Markdown value, SOM §11.3 *Markdown inside a value*)
+ * the two are compared in their canonical form first: a text that differs
+ * from the release's only by what {@link specNormalizeValueMarkdown} rewrites
+ * is no change. Any other is marked as written; the writer that stores the
+ * canonical form (`SpecEditor`) normalizes the text it passes.
  */
 export function changeMarkText(
   current: string,
   text: string,
-  options: { changeItems: readonly string[]; author?: string | null; changedAt?: string | null },
+  options: {
+    changeItems: readonly string[];
+    author?: string | null;
+    changedAt?: string | null;
+    canonical?: boolean;
+  },
 ): SpecChangeMarkedText {
   const changeItems = options.changeItems;
   const author = options.author ?? null;
   const changedAt = options.changedAt ?? null;
   if (text === current) {
     return new SpecChangeMarkedText(current, { exact: true, changed: false });
+  }
+  if (options.canonical === true) {
+    const clean = specNormalizeValueMarkdown(_decideWhere(text, (m) => m.release));
+    const release = _decideWhere(current, (m) => m.release);
+    if (clean === specNormalizeValueMarkdown(release)) {
+      return new SpecChangeMarkedText(current, { exact: true, changed: false });
+    }
   }
   const clean = _decideWhere(text, (m) => m.release);
   if (clean === _decideWhere(current, (m) => m.release)) {

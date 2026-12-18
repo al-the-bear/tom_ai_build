@@ -250,6 +250,22 @@ void main() {
       expect(plan.refusals.join('\n'), matches(RegExp(r'markdown  line \d+:')));
     });
 
+    test('IMP-2.5: a markdown that differs only in form is no edit', () {
+      // A blank-line run the canonical form collapses (SOM §11.3, *Markdown
+      // inside a value*): the answer is imported, nothing is refused.
+      final edited = answerIn(rendition, 'BQ-901', ['b']).replaceFirst(
+        'identity layer of a tenant.\n',
+        'identity layer of a tenant.\n\n\n',
+      );
+      expect(edited, isNot(answerIn(rendition, 'BQ-901', ['b'])));
+      final plan = importer.plan(edited);
+
+      expect(plan.isRefused, isFalse, reason: plan.refusals.join('\n'));
+      expect(plan.answers.map((a) => a.reportLine), [
+        'BQ-901  SBP > INSC > SYDSC > content  "b"',
+      ]);
+    });
+
     test('IMP-2.2: an answer continuation line without `>` is refused', () {
       final edited = answerIn(rendition, 'BQ-901', [
         'b',
@@ -306,7 +322,11 @@ void main() {
         'VALUE  SBP > INSC > SYDSC > content',
       ]);
       expect(plan.answers.map((a) => a.questionId), ['BQ-902']);
-      expect(changedLines(fixtureYaml, plan.newYaml!), hasLength(2));
+      // The edited line, the answer, and the value's `_x_` note: a value the
+      // import writes is stored in its canonical form (SOM §11.3, *Markdown
+      // inside a value*).
+      expect(changedLines(fixtureYaml, plan.newYaml!), [21, 33, 53]);
+      expect(plan.newYaml, contains('*Extrapolated — see the notes.*'));
     });
 
     test('IMP-3.2: a form-field edit is still refused', () {

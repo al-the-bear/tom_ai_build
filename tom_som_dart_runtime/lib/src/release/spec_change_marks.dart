@@ -20,7 +20,9 @@ import '../spec_embedded.dart';
 import '../spec_json_schema.dart';
 import '../spec_list_order.dart';
 import '../spec_model.dart';
+import '../spec_reflection.dart';
 import '../spec_review_annotations.dart';
+import '../spec_value_markdown.dart';
 import 'spec_change_items.dart';
 import 'spec_release.dart';
 
@@ -311,6 +313,19 @@ class SpecChangeWriter {
   static String sectionOf(String path, String? field) =>
       field == kSpecHeadlineField ? path : specChangeSectionOf(path);
 
+  /// The model's reflection, for [specValueIsMarkdown]; null without a model.
+  late final SpecReflection? _reflection = model == null
+      ? null
+      : SpecReflection(model!);
+
+  /// Whether the value at [path] / [field] is Markdown whose canonical form
+  /// is compared (SOM §11.3, *Markdown inside a value*); never without a
+  /// model.
+  bool _isMarkdown(String path, String? field) {
+    final r = _reflection;
+    return r != null && specValueIsMarkdown(r, path, field);
+  }
+
   SpecChangeMarkedText _mark(
     String path,
     String? field,
@@ -323,6 +338,7 @@ class SpecChangeWriter {
       changeItems: context.changeItems,
       author: context.author,
       changedAt: changedAt,
+      canonical: _isMarkdown(path, field),
     );
     if (r.refused) {
       throw SpecChangeRefusal(
@@ -389,15 +405,15 @@ class SpecChangeWriter {
     final current = _get(path, field);
     final clean = releaseCleanText(current);
     final r = _mark(path, field, earlier, clean);
-    if (r.text != current) {
-      _set(path, field, r.text);
+    // No change: the value is its clean text — the earlier text itself, or,
+    // for a Markdown value that only differs from it in form, the text as
+    // written.
+    final text = r.changed ? r.text : clean;
+    if (text != current) {
+      _set(path, field, text);
       recordChange(sectionOf(path, field));
     }
-    return SpecChangeMarkedText(
-      r.text,
-      exact: r.exact,
-      changed: r.text != current,
-    );
+    return SpecChangeMarkedText(text, exact: r.exact, changed: text != current);
   }
 
   // --- embedded members ---------------------------------------------------

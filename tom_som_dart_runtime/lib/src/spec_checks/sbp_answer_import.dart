@@ -307,6 +307,22 @@ class AnswerImporter {
 /// The refusal lines for [edited] against [generated], both neutralised;
 /// empty when they are equal.
 List<String> compareNeutralised(String generated, String edited) {
+  final refusals = _compareNeutralisedAsWritten(generated, edited);
+  // A markdown that differs from the rendition only in the form of its
+  // values is no edit (SOM §11.3, *Markdown inside a value*): both sides are
+  // compared again in their canonical form. A refusal names the lines as
+  // written.
+  if (refusals.isEmpty ||
+      _compareNeutralisedAsWritten(
+        specNormalizeValueMarkdown(generated),
+        specNormalizeValueMarkdown(edited),
+      ).isEmpty) {
+    return const [];
+  }
+  return refusals;
+}
+
+List<String> _compareNeutralisedAsWritten(String generated, String edited) {
   final a = neutralise(generated);
   final b = neutralise(edited);
   var start = 0;
@@ -496,7 +512,13 @@ class _Planner {
   ValueLocation? _sourceOf(String path, String parsed) {
     for (final candidate in [path, '$path/content']) {
       final loc = locations[candidate];
-      if (loc != null && loc.value == parsed) return loc;
+      // The rendition stages a Markdown value canonically (SOM §11.3,
+      // *Markdown inside a value*); the YAML holds it as written.
+      if (loc != null &&
+          (loc.value == parsed ||
+              specNormalizeValueMarkdown(loc.value) == parsed)) {
+        return loc;
+      }
     }
     return null;
   }

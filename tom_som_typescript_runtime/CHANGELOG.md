@@ -2,6 +2,10 @@
 
 ## 1.24.1
 
+- Value Markdown normalized on read, on write and in the change detection,
+  and `[ID]` rendered as a resolved link (SOM §11.3), as in the Dart
+  reference: `specValueIsMarkdown`, `specLinkValueReferences`,
+  `SpecReviewAnnotations` `model`, `changeMarkText` `canonical`.
 - `specNormalizeValueMarkdown(text)`, the canonical form of a value's
   Markdown (SOM §11.3), byte-identical with the Dart reference on
   `value_markdown_cases.json`.

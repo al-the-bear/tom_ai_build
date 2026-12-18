@@ -72,6 +72,12 @@ test('every name TS index.ts exports exists here (workspace checkout only)', (t)
  * TS names this runtime does not have yet, each with the todo that ports it.
  */
 const PENDING_PARITY = new Set([
+  // The canonical form of value Markdown (SOM §11.3, *Markdown inside a
+  // value*): spec_value_markdown.ts — ported by
+  // mdclean3_alrk-normalizer-seven-other-runtimes.
+  'specLinkValueReferences',
+  'specNormalizeValueMarkdown',
+  'specValueIsMarkdown',
   // Embedded sections (SOM §11.3 rule 7): spec_embedded.ts,
   // spec_json_schema.ts, spec_bundled_schemas.ts and the review refusals —
   // ported by 14_rcy2_alfj-embedded-sections-prm-checks-change-marks.

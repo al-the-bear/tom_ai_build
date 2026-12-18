@@ -328,12 +328,12 @@ def _build_document() -> SpecDocument:
     # narrative line, two blank lines kept as written, and a second form whose
     # `Lead` label the first form shares.
     d.set_headline("DEMO/MIX", "Mixed\nslots")
-    d.set_content("DEMO/MIX/content", "_Extrapolated._")
+    d.set_content("DEMO/MIX/content", "*Extrapolated.*")
     d.set_form_field("DEMO/MIX/content", "lead", "Ada")
     d.set_form_field("DEMO/MIX/content", "risk", "low")
     d.set_content(
         "DEMO/MIX/narrative",
-        "First narrative.\n\n\nAfter two blank lines.\nLead: label-shaped prose",
+        "First narrative.\n\nAfter a blank line.\nLead: label-shaped prose",
     )
     d.set_content("DEMO/MIX/tail", "Tail text.")
     d.set_form_field("DEMO/MIX/alt", "lead", "Bob")

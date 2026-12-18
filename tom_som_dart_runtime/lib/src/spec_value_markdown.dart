@@ -12,7 +12,10 @@
 /// fixed point: normalizing it again changes nothing.
 library;
 
+import 'spec_embedded.dart';
 import 'spec_markdown_table.dart';
+import 'spec_model.dart';
+import 'spec_reflection.dart';
 
 /// [text] in the canonical form of value Markdown (SOM §11.3).
 ///
@@ -25,6 +28,100 @@ String specNormalizeValueMarkdown(String text) {
   final kinds = _classify(lines);
   final inline = _normalizeInline(lines, kinds);
   return _normalizeBlocks(inline.$1, inline.$2).join('\n');
+}
+
+/// Whether the value at [path] (a form's [field], when given) holds Markdown
+/// the canonical form applies to (SOM §11.3, *Markdown inside a value*): a
+/// content leaf that is no embedded member (rule 7), or a form field of type
+/// `String` that is no `code`, enum or reference field. A headline (the
+/// reserved field `@headline`), a typed scalar and a path [reflection] does
+/// not resolve are not.
+bool specValueIsMarkdown(
+  SpecReflection reflection,
+  String path, [
+  String? field,
+]) {
+  if (field == '@headline') return false;
+  final r = reflection.resolve(path);
+  if (r == null) return false;
+  if (field == null) {
+    return r.kind == SpecNodeKind.content &&
+        SpecEmbeddedContent.ofField(r.field) == null;
+  }
+  if (r.kind != SpecNodeKind.form) return false;
+  for (final f in r.field?.formFields ?? const <FormFieldSpec>[]) {
+    if (f.name != field) continue;
+    return !f.code &&
+        f.enumValues.isEmpty &&
+        f.refersTo.isEmpty &&
+        f.type.replaceAll('?', '') == 'String';
+  }
+  return false;
+}
+
+/// [markdown] (a rendition) with every bare same-document reference `[ID]`
+/// in its prose written as a link to the heading's anchor (SOM §11.3,
+/// *Markdown inside a value*): `[ID](#ID)`, or `[ID](#A/B/ID)` for the one
+/// qualified anchor ending in `/ID`; [anchorOf] answers the anchor, null for
+/// none, and the reference then stays `[ID]`. What the normalizer never
+/// touches is left as written, so the parser's normalization reads every
+/// link written here back as `[ID]`.
+String specLinkValueReferences(
+  String markdown,
+  String? Function(String id) anchorOf,
+) {
+  final lines = markdown.split('\n');
+  final kinds = _classify(lines);
+  final out = <String>[];
+  var i = 0;
+  while (i < lines.length) {
+    if (kinds[i] != _Line.prose) {
+      out.add(lines[i++]);
+      continue;
+    }
+    var j = i;
+    while (j < lines.length && kinds[j] == _Line.prose) {
+      j++;
+    }
+    final text = lines.sublist(i, j).join('\n');
+    out.add(text.contains('[') ? _linkReferences(text, anchorOf) : text);
+    i = j;
+  }
+  return out.join('\n');
+}
+
+/// A bare reference: `[ID]` not followed by a link destination, a second
+/// bracket, span attributes or a definition's colon, and no image.
+final _bareReference = RegExp(
+  r'(?<![\]!\\])\[([A-Za-z0-9][A-Za-z0-9_.\-]*)\](?![(\[{:])',
+);
+
+String _linkReferences(String text, String? Function(String id) anchorOf) {
+  final m = _maskLiterals(text);
+  final s = m.$1.replaceAllMapped(_bareReference, (x) {
+    final id = x.group(1)!;
+    final anchor = anchorOf(id);
+    return anchor == null ? x.group(0)! : '[$id](#$anchor)';
+  });
+  return m.$2.restore(s);
+}
+
+/// [text] with what the normalizer never touches inline masked: code spans,
+/// escapes, review marks and tokens, citation shapes, span attributes,
+/// link destinations, autolinks and allowed HTML.
+(String, _Masks) _maskLiterals(String text) {
+  final m = _Masks();
+  var s = _maskCodeSpans(text, m);
+  s = m.maskAll(s, _escape);
+  for (final re in _reviewMarks) {
+    s = m.maskAll(s, re);
+  }
+  s = m.maskAll(s, _citation);
+  s = m.maskAll(s, _spanAttributes);
+  s = m.maskAll(s, _linkDestination);
+  s = m.maskAll(s, _autolink);
+  s = m.maskAll(s, _allowedHtml);
+  return (s, m);
 }
 
 /// What a line of a value is, for the normalizer.

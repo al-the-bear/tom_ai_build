@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 62 files
-// Generated: 2026-12-18T13:30:14.392436 by tom_d4rt_generator 1.80.0
+// Generated: 2026-12-18T14:24:17.844150 by tom_d4rt_generator 1.80.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -2808,7 +2808,8 @@ class SomRuntimeBridge {
         final changeItems = D4.coerceList<String>(named['changeItems'], 'changeItems');
         final author = D4.getOptionalNamedArg<String?>(named, 'author');
         final changedAt = D4.getOptionalNamedArg<String?>(named, 'changedAt');
-        return $tom_som_dart_runtime_54.changeMarkText(current, text, changeItems: changeItems, author: author, changedAt: changedAt);
+        final canonical = D4.getNamedArgWithDefault<bool>(named, 'canonical', false);
+        return $tom_som_dart_runtime_54.changeMarkText(current, text, changeItems: changeItems, author: author, changedAt: changedAt, canonical: canonical);
       },
       'mergeReviews': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 3, 'mergeReviews');
@@ -3080,6 +3081,23 @@ class SomRuntimeBridge {
         D4.requireMinArgs(positional, 1, 'specNormalizeValueMarkdown');
         final text = D4.getRequiredArg<String>(positional, 0, 'text', 'specNormalizeValueMarkdown');
         return $tom_som_dart_runtime_62.specNormalizeValueMarkdown(text);
+      },
+      'specValueIsMarkdown': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 2, 'specValueIsMarkdown');
+        final reflection = D4.getRequiredArg<$tom_som_dart_runtime_53.SpecReflection>(positional, 0, 'reflection', 'specValueIsMarkdown');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'specValueIsMarkdown');
+        final field = positional.length > 2 ? positional[2] as String? : null;
+        return $tom_som_dart_runtime_62.specValueIsMarkdown(reflection, path, field);
+      },
+      'specLinkValueReferences': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 2, 'specLinkValueReferences');
+        final markdown = D4.getRequiredArg<String>(positional, 0, 'markdown', 'specLinkValueReferences');
+        if (positional.length <= 1) {
+          throw ArgumentError('specLinkValueReferences: Missing required argument "anchorOf" at position 1');
+        }
+        final anchorOfRaw = positional[1];
+        final anchorOf = ((String p0) { return D4.callInterpreterCallback(visitor!, anchorOfRaw, [p0]) as String?; }) as String? Function(String);
+        return $tom_som_dart_runtime_62.specLinkValueReferences(markdown, anchorOf);
       },
       'specRenditionAnchors': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'specRenditionAnchors');
@@ -4208,6 +4226,8 @@ class SomRuntimeBridge {
       'assembleSpecDocuments': 'package:tom_som_dart_runtime/src/spec_document_assembly.dart',
       'specMarkdownTableRow': 'package:tom_som_dart_runtime/src/spec_markdown_table.dart',
       'specNormalizeValueMarkdown': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
+      'specValueIsMarkdown': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
+      'specLinkValueReferences': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
       'specRenditionAnchors': 'package:tom_som_dart_runtime/src/spec_document_set_rendition.dart',
       'renderSpecDocumentSet': 'package:tom_som_dart_runtime/src/spec_document_set_rendition.dart',
       'syncReport': 'package:tom_som_dart_runtime/src/spec_document_set.dart',
@@ -4370,7 +4390,7 @@ class SomRuntimeBridge {
       'replaceAnnotationBlocksText': 'String? replaceAnnotationBlocksText(String value, String blocksFrom)',
       'stripAnnotationsText': 'String stripAnnotationsText(String value)',
       'markChangeText': 'SpecMarkedChange markChangeText(String oldValue, String newValue, {String? before, String? after})',
-      'changeMarkText': 'SpecChangeMarkedText changeMarkText(String current, String text, {required List<String> changeItems, String? author, String? changedAt})',
+      'changeMarkText': 'SpecChangeMarkedText changeMarkText(String current, String text, {required List<String> changeItems, String? author, String? changedAt, bool canonical = false})',
       'mergeReviews': 'SpecReviewMergeResult<D> mergeReviews(D base, List<SpecReviewedCopy<D>> copies, SpecReviewMergeOptions options)',
       'replay': 'SpecReplayResult replay(SpecModel model, {required SpecDocument items, required SpecReleaseFolderBase onto, required String version, String? line, List<String>? select, List<SpecRelease> releases = const <SpecRelease>[], String? prmName, SpecSchemaResolver? schemas})',
       'oweReplay': 'SpecOweReplayResult oweReplay(SpecModel model, {required SpecDocument release, required SpecDocument items, String? date})',
@@ -4406,6 +4426,8 @@ class SomRuntimeBridge {
       'assembleSpecDocuments': 'SpecDocumentAssembly assembleSpecDocuments(Map<String, SpecDocument> fragments)',
       'specMarkdownTableRow': 'String specMarkdownTableRow(List<String> cells)',
       'specNormalizeValueMarkdown': 'String specNormalizeValueMarkdown(String text)',
+      'specValueIsMarkdown': 'bool specValueIsMarkdown(SpecReflection reflection, String path, [String? field])',
+      'specLinkValueReferences': 'String specLinkValueReferences(String markdown, String? Function(String id) anchorOf)',
       'specRenditionAnchors': 'Set<String> specRenditionAnchors(String markdown)',
       'renderSpecDocumentSet': 'Map<String, String> renderSpecDocumentSet(SpecModel model, List<SpecSetRenditionMember> members, {Set<String>? render, bool linkedMarkers = true, bool generatedParts = true, bool headingDivs = false})',
       'syncReport': 'SpecSyncReport syncReport(SpecDocumentSet set, {Set<String>? pairs})',
@@ -6469,7 +6491,8 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
         final qualifier = D4.getOptionalNamedArg<String?>(named, 'qualifier');
         final clockRaw = named['clock'];
         final changeWriter = D4.getOptionalNamedArg<$tom_som_dart_runtime_4.SpecChangeWriter?>(named, 'changeWriter');
-        return $tom_som_dart_runtime_54.SpecReviewAnnotations(doc, qualifier: qualifier, clock: clockRaw == null ? null : (() { return D4.callInterpreterCallback(visitor!, clockRaw, []) as String; }) as String Function(), changeWriter: changeWriter);
+        final model = D4.getOptionalNamedArg<$tom_som_dart_runtime_46.SpecModel?>(named, 'model');
+        return $tom_som_dart_runtime_54.SpecReviewAnnotations(doc, qualifier: qualifier, clock: clockRaw == null ? null : (() { return D4.callInterpreterCallback(visitor!, clockRaw, []) as String; }) as String Function(), changeWriter: changeWriter, model: model);
       },
     },
     getters: {
@@ -6477,6 +6500,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       'qualifier': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_54.SpecReviewAnnotations>(target, 'SpecReviewAnnotations').qualifier,
       'clock': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_54.SpecReviewAnnotations>(target, 'SpecReviewAnnotations').clock,
       'changeWriter': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_54.SpecReviewAnnotations>(target, 'SpecReviewAnnotations').changeWriter,
+      'model': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_54.SpecReviewAnnotations>(target, 'SpecReviewAnnotations').model,
     },
     methods: {
       'list': (visitor, target, positional, named, typeArgs) {
@@ -6649,7 +6673,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       },
     },
     constructorSignatures: {
-      '': 'SpecReviewAnnotations(SpecDocument doc, {String? qualifier, String Function()? clock, SpecChangeWriter? changeWriter})',
+      '': 'SpecReviewAnnotations(SpecDocument doc, {String? qualifier, String Function()? clock, SpecChangeWriter? changeWriter, SpecModel? model})',
     },
     methodSignatures: {
       'list': 'List<SpecReviewAnnotation> list()',
@@ -6682,6 +6706,7 @@ BridgedClass _createSpecReviewAnnotationsBridge() {
       'qualifier': 'String? get qualifier',
       'clock': 'String Function()? get clock',
       'changeWriter': 'SpecChangeWriter? get changeWriter',
+      'model': 'SpecModel? get model',
     },
   );
 }
