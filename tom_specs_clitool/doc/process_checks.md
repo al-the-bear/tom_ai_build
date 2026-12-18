@@ -721,7 +721,10 @@ dart run tom_specs_clitool:tomspecs :spec-root-migrate \
 ```
 
 - **Moves** with `git mv`, so the history follows: `documents/`, every phase
-  folder, `gates/`, `quality/` and `checks/`. The project's check data in
+  folder, `gates/`, `quality/` and `checks/`. Idea documents are not moved:
+  the release folder gets an empty `ideas/` (its `README.md`, named in the
+  layout table and printed as `IDEAS`), into which the specification's idea
+  documents are moved by hand, once. The project's check data in
   `checks/` moves with the documents: each release folder holds its own copy,
   which the next release copies from its base.
 - **Writes** the release document `<product>.prm.tomspecs.yaml` and its

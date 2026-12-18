@@ -358,6 +358,11 @@ command assumes none).
   resolve once the files move. Once the checks pass, a second step writes
   them relative to the moved file, to the same target, in a change of its
   own, so the migration's history stays pure renames.
+- The release folder gets its idea folder `ideas/` (`tom_specs_release_cycles.md`,
+  the release folder), named in the README's layout table. The command does
+  not look for idea documents: a spec root in today's layout keeps them in
+  different places or none, so they are moved into `ideas/` by hand, once,
+  after the migration.
 - It makes two commits: the migration, then the relinked links. With
   `--commit` the command makes them, by path in each repository it changed;
   without it the first step is staged and the second left in the working

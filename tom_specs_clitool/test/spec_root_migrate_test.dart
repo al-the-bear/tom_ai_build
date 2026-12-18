@@ -156,6 +156,7 @@ void main() {
         ],
         unorderedEquals([
           'M\tshop/tom_specs/README.md',
+          'A\tshop/tom_specs/releases/1.0.0/ideas/README.md',
           'A\tshop/tom_specs/releases/1.0.0/shop.prm.tomspecs.md',
           'A\tshop/tom_specs/releases/1.0.0/shop.prm.tomspecs.yaml',
         ]),
@@ -401,6 +402,7 @@ void main() {
             'M\tquest/notes.md',
             'M\tquest/todos.yaml',
             'M\tshop/tom_specs/README.md',
+            'A\tshop/tom_specs/releases/1.0.0/ideas/README.md',
             'A\tshop/tom_specs/releases/1.0.0/shop.prm.tomspecs.md',
             'A\tshop/tom_specs/releases/1.0.0/shop.prm.tomspecs.yaml',
           ]),
@@ -435,6 +437,21 @@ void main() {
         expect(read(moved), contains('](../README.md)'));
       },
     );
+  });
+
+  test('the release folder gets its idea folder, named in the layout '
+      'table; the idea documents are moved by hand', () async {
+    final (code, out, err) = await run(const []);
+    expect(code, 0, reason: '$out$err');
+    expect(
+      read('shop/tom_specs/releases/1.0.0/ideas/README.md'),
+      contains('# Idea documents of shop 1.0.0'),
+    );
+    expect(
+      read('shop/tom_specs/README.md'),
+      contains('| [`releases/1.0.0/ideas/`](releases/1.0.0/ideas/) |'),
+    );
+    expect(out, contains('IDEAS    releases/1.0.0/ideas/'));
   });
 
   test('a README with the layout markers has its table replaced', () async {

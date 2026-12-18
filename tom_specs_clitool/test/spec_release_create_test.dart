@@ -357,8 +357,45 @@ void main() {
     },
   );
 
-  test('the initial development: an empty documents/ and a PRM without a '
-      'base', () async {
+  group('the idea folder', () {
+    setUp(() {
+      writeBase();
+      File('$base/ideas/first_idea.md')
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync('# The first major\'s idea\n');
+    });
+
+    test('a minor has none, its base\'s ideas/ is not copied', () async {
+      final (code, out, err) = await run(minor());
+      expect(code, 0, reason: '$out$err');
+      expect(Directory('$to/ideas').existsSync(), isFalse);
+    });
+
+    test('a major has its own, empty but for its README; the base\'s idea '
+        'documents stay in the base', () async {
+      final (code, out, err) = await run([
+        '--to',
+        to,
+        '--version',
+        '2.0.0',
+        '--kind',
+        'major',
+        '--from',
+        base,
+      ]);
+      expect(code, 0, reason: '$out$err');
+      final ideas = Directory('$to/ideas').listSync();
+      expect([for (final f in ideas) p.basename(f.path)], ['README.md']);
+      expect(
+        File('$to/$kSpecIdeasReadme').readAsStringSync(),
+        specIdeasReadme('tom_uam', '2.0.0'),
+      );
+      expect(File('$base/ideas/first_idea.md').existsSync(), isTrue);
+    });
+  });
+
+  test('the initial development: an empty documents/, an idea folder and a '
+      'PRM without a base', () async {
     final (code, out, err) = await run([
       '--to',
       to,
@@ -371,6 +408,7 @@ void main() {
     ]);
     expect(code, 0, reason: '$out$err');
     expect(Directory('$to/documents').listSync(), isEmpty);
+    expect(File('$to/$kSpecIdeasReadme').existsSync(), isTrue);
     final prm = _decode('$to/tom_uam.prm.tomspecs.yaml', _prmRoot).document;
     expect(prm.formField(_rel, 'kind'), 'initial');
     expect(prm.formField(_rel, 'base'), isNull);

@@ -96,6 +96,7 @@ Into `--to`, which must not exist:
 | `documents/<file>` | Every base document read, every heading change id stripped (`tom_specs_release_cycles.md` §RCY-MRK-HDG), written canonically with the current model's stamp, decoded again to verify it. A fragment is written back to a file of its own name. |
 | `documents/<file>.md` renditions | Regenerated, never copied: the documents link one another. |
 | Other files of `documents/`, `checks/`, `sync/`, and `quality/tests_map.yaml` | Copied as they are. The test mapping lets the new release's Phase 0 impact set name the base's tests; the rest of `quality/` (gate reports, evidence) stays the base's. |
+| `ideas/README.md` | For a major release only: its own, empty idea folder. The base's `ideas/` is never copied: a major starts from new ideas, and the earlier major's stay in its folder. |
 | `<product>.prm.tomspecs.yaml` and its rendition | A new release document; see below. |
 
 Step folders, `impact/` and `change_report/` are not copied: the process
@@ -118,8 +119,9 @@ The new release document holds:
   it keeps the key.
 
 The **initial development** (`--kind initial`, no `--from`;
-`tom_specs_release_cycles.md` §RCY-FLD-INI) gets an empty `documents/` and a
-release document without a base; `--product` is required.
+`tom_specs_release_cycles.md` §RCY-FLD-INI) gets an empty `documents/`, an
+empty `ideas/` and a release document without a base; `--product` is
+required.
 
 ### What it refuses
 

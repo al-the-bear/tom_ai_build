@@ -2,6 +2,12 @@
 
 ## 0.39.0
 
+- A release folder of the initial development or a major has an idea folder
+  `ideas/` for the idea documents its specification starts from:
+  `:spec-release-create` writes it (its `README.md`) for `--kind initial` and
+  `major`, never copying the base's, and `:spec-root-migrate` gives the moved
+  release folder one, names it in the layout table and prints `IDEAS`; a spec
+  root's idea documents are moved into it by hand, once.
 - The generated Markdown passes the workspace's Markdown lint: the model
   outlines start their list at column 0 (`tom_specs_model_rules.md`
   §11.2.1), the IR's Markdown rendering and the facade READMEs write compact

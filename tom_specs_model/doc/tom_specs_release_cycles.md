@@ -197,6 +197,8 @@ A release folder holds the release's **whole working state**:
 <product-folder>/releases/<version>/
   <product>.prm.tomspecs.yaml      the PRM (+ its .md rendition)
   documents/                       the release's own copy of the specification
+  ideas/                           the idea documents it starts from (an
+                                   initial development and a major only)
   checks/                          the project's data for the process checks
   <phase folders>/<step folders>/  the process's working folders
   quality/                         the gate reports and their evidence, and
@@ -212,6 +214,15 @@ id>]}]`, each `test` written `<package>/<test file>#<test name>`. Phase 5.1's
 derivation steps write it as they write the tests, Phase 6 moves the entries
 of the tests it inverts and archives, and G5.1 checks it. The impact set reads
 it to name the tests a change affects, as do the trace and the defect checks.
+
+**The idea documents.** An x.0.0 release starts from new ideas: the initial
+development and every major release keep the idea documents their
+specification starts from in `ideas/`, beside `documents/`. They are drafted
+in the quest folder (an idea run's `ideas/<idea>/`) or come from elsewhere,
+and the process copies them into the release's `ideas/` when the release takes
+them up. A major release has its own: the idea documents of an earlier major
+stay in that major's folder and are never copied. A minor, patch or emergency
+release has no `ideas/`.
 
 Each release folder is what the tools call a spec root. Its `PRM` exists from
 the moment the release is prepared, before its run starts; starting the release
@@ -229,6 +240,8 @@ A release folder is created from its **base release's** folder:
 - the copy is **stripped of every heading change id**
   ([RCY-MRK-HDG](#rcy-mrk-hdg-heading-change-ids));
 - a new `PRM` is written with its release part filled in;
+- a major release gets an empty `ideas/` of its own (its `README.md`); the
+  base's `ideas/` is not copied;
 - the **open state** of the base `PRM` is carried over: the dependency changes
   not yet finished move to the `PRM` of the release that now needs them, and so
   do the synchronization points not yet reached.
@@ -250,7 +263,8 @@ one folder into the other against their common base folder
 ### RCY-FLD-INI The Initial Development
 
 The initial development works in `releases/1.0.0/` like every other release.
-Its folder is created without a base, with an empty `documents/`.
+Its folder is created without a base, with an empty `documents/` and an empty
+`ideas/`.
 
 ### RCY-FLD-ARG Paths Are Arguments
 

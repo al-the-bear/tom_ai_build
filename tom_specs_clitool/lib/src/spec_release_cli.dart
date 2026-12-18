@@ -563,6 +563,15 @@ Map<String, String> _render(SpecReleaseFolder folder, _Base? base) {
       set: members,
     );
   }
+  // An x.0.0 release starts from new ideas: its own `ideas/`, never the
+  // base's (`tom_specs_release_cycles.md`, the release folder).
+  final kind = '${folder.release['kind']}';
+  if (kind == 'major' || kind == 'initial') {
+    out[kSpecIdeasReadme] = specIdeasReadme(
+      '${folder.release['product']}',
+      '${folder.release['version']}',
+    );
+  }
   out[folder.prmName] = yaml(folder.prmName, folder.prm, _prmRoot, null);
   out[renditionFileName(folder.prmName)] = renderInDocumentSet(
     model,
@@ -573,6 +582,21 @@ Map<String, String> _render(SpecReleaseFolder folder, _Base? base) {
   );
   return out;
 }
+
+/// The file that holds a release's idea folder (`ideas/`, beside
+/// `documents/`): a major release and the initial development have one,
+/// for the idea documents the release's specification starts from.
+const String kSpecIdeasReadme = 'ideas/README.md';
+
+/// The text of [kSpecIdeasReadme] for [product]'s release [version].
+String specIdeasReadme(String product, String version) =>
+    '# Idea documents of $product $version\n'
+    '\n'
+    "The idea documents this release's specification starts from. They are\n"
+    "drafted in the quest folder (an idea run's `ideas/<idea>/`) or come from\n"
+    'elsewhere, and are copied here when the release takes them up. A major\n'
+    "release has its own idea documents: an earlier major's stay in that\n"
+    "release's folder.\n";
 
 String _populatedRoot(SpecReflection refl, SpecDocument doc) {
   for (final r in somSpecModel.roots) {
@@ -9726,6 +9750,7 @@ Future<int> _rootMigrate(
             ],
         },
         'readme': 'README.md',
+        'ideas': p.posix.join(relRelease, 'ideas'),
         'outwardLinks': outward,
         'relinked': relinked,
         'commits': commits,
@@ -9756,6 +9781,10 @@ Future<int> _rootMigrate(
       }
     }
     o.writeln('README   README.md: layout table between its markers');
+    o.writeln(
+      'IDEAS    ${p.posix.join(relRelease, 'ideas')}/: the idea documents '
+      'this specification starts from are moved here by hand, once',
+    );
     for (final l in relinked) {
       o.writeln(
         'RELINK   ${l['file']}:${l['line']} ${l['from']} -> ${l['to']} (a '
@@ -10174,6 +10203,7 @@ String _withLayoutTable(
     '| --- | --- |',
     '| [`releases/`](releases/) | One folder per release, named by its version |',
     '| [`$rel/`]($rel/) | The initial development: its release document [`$prmName`]($rel/$prmName) and $moved |',
+    '| [`$rel/ideas/`]($rel/ideas/) | The idea documents the specification starts from; a major release adds its own |',
     '| `README.md` | This file; it stays at the product folder |',
     '',
     kSpecRootLayoutEnd,
