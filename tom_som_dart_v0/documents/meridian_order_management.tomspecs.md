@@ -1,4 +1,5 @@
 <!-- docspec: solution-blueprint/1.24 -->
+<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->
 # <!--[SBP]--> <a id="SBP"></a> Solution Blueprint
 
 Solution Blueprint for the **Meridian Order Management (MOM)** programme.
