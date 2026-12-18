@@ -2,6 +2,10 @@
 
 ## 1.35.0
 
+- `changeMarkText` keeps a release change mark the write leaves alone on a
+  line it changes: the mark is held while the line is marked again and put
+  back as written, its items with it, and the write's own change gets a mark
+  of its own beside it (SOM §11.9.3, *What a write leaves alone*).
 - `markChangeText(old, new, before:, after:)` marks a stretch of a line:
   its marks are checked in the line, the marks of other authors in `before`
   and `after` taken or undone with them, and it is never marked with

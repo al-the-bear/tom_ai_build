@@ -1199,7 +1199,7 @@
           [
             "content|SBP/SCOPE",
             "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}{>> [~~ 30 ~> 15 ~~] why shorter? <<} minutes of inactivity{++ on shared devices ++}{@alice}.",
-            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 minutes of inactivity. ~> 15 minutes of inactivity on shared devices. ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
+            "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of {~~ inactivity. ~> inactivity on shared devices. ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3}"
           ]
         ]
       }

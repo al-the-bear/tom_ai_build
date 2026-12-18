@@ -1276,6 +1276,25 @@ List<Map<String, Object?>> changeWriteCaseInputs() {
       'The release covers the export and the import.\n\nSessions expire '
           'after 20 minutes of inactivity.',
     ),
+    text(
+      'an edit beside a mark on its line keeps that mark as written, with '
+          'its own items',
+      'The release covers the export{++ and the import ++}{#CHI-ITEM-1}. '
+          'Sessions expire after 30 minutes.',
+      'The release covers the export and the import. Sessions expire after '
+          '20 minutes.',
+      items: ['CHI-ITEM-3'],
+      at: null,
+    ),
+    text(
+      'an edit of a mark\'s own text on its line marks it again',
+      'The release covers the export{++ and the import ++}{#CHI-ITEM-1}. '
+          'Sessions expire after 30 minutes.',
+      'The release covers the export and the upload. Sessions expire after '
+          '30 minutes.',
+      items: ['CHI-ITEM-3'],
+      at: null,
+    ),
     text('an edit undone: the round original again', first, s),
     text(
       'an insertion into an empty value',

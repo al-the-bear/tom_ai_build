@@ -510,8 +510,8 @@ void main() {
       );
     });
 
-    test('an edit beside a mark on its line marks the line again, its '
-        'mark keeping its items', () {
+    test('an edit beside a mark on its line keeps that mark byte for byte, '
+        'with its own items', () {
       const current =
           'The release covers the export{++ and the import ++}'
           '{#CHI-ITEM-1}. Sessions expire after 30 minutes.';
@@ -523,11 +523,39 @@ void main() {
       );
       expect(r.exact, isTrue);
       expect(
+        r.text,
+        'The release covers the export{++ and the import ++}{#CHI-ITEM-1}. '
+        'Sessions expire after {~~ 30 ~> 20 ~~}{#CHI-ITEM-3} minutes.',
+      );
+      expect(
         releaseCleanText(r.text),
         releaseCleanText(current).replaceAll('30', '20'),
       );
-      expect(r.text, contains('{#CHI-ITEM-1'));
-      expect(r.text, contains('{#CHI-ITEM-3}'));
+      expect(
+        applyInlineMarksText(r.text, accept: false),
+        applyInlineMarksText(current, accept: false),
+      );
+    });
+
+    test('an edit of a mark\'s own text on the line marks it again', () {
+      const current =
+          'The release covers the export{++ and the import ++}'
+          '{#CHI-ITEM-1}. Sessions expire after 30 minutes.';
+      final r = changeMarkText(
+        current,
+        'The release covers the export and the upload. Sessions expire '
+        'after 30 minutes.',
+        changeItems: ['CHI-ITEM-3'],
+      );
+      expect(r.exact, isTrue);
+      expect(r.text, isNot(contains('{++ and the import ++}{#CHI-ITEM-1}')));
+      expect(r.text, contains('CHI-ITEM-1'));
+      expect(r.text, contains('CHI-ITEM-3'));
+      expect(
+        releaseCleanText(r.text),
+        'The release covers the export and the upload. Sessions expire '
+        'after 30 minutes.',
+      );
     });
 
     test('accept all and reject all never decide a release change mark, '

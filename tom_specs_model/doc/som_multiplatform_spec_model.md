@@ -2588,7 +2588,13 @@ marked, and every mark names the change items it serves
 - **What a write leaves alone.** A line of the value whose text a write does
   not change keeps its marks as written, each with its own items and
   attribution; only the lines the write changes are marked again (a fenced
-  code block, and lines one mark spans, count as one line).
+  code block, and lines one mark spans, count as one line). On a line it
+  does change, a release change mark whose text in the release the write
+  keeps whole is kept as written too: it is held while the rest of the line
+  is marked again, so the write's own change becomes a mark of its own beside
+  it (`export{++ and the import ++}{#CHI-ITEM-1}. Sessions expire after
+  {~~ 30 ~> 20 ~~}{#CHI-ITEM-3} minutes.`). A mark whose text the write
+  changes is marked again with it, naming both items.
 - **Not decided in a review.** A mark with a change-item token is a release
   change mark. It is listed with `kind: change` and its items
   (`changeItems`); its old and new text say what it changes. It is never

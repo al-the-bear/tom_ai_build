@@ -39,7 +39,9 @@ import {
   SpecSchemaView,
   SpecStripMerge,
   SpecStripOptions,
+  applyInlineMarksText,
   backfill,
+  changeMarkText,
   decideAllMarksText,
   deriveFields,
   hasReleaseChangeMarks,
@@ -415,6 +417,42 @@ function _strip(): void {
 // --- the text level ---------------------------------------------------------
 
 function _textLevel(): void {
+  // An edit beside a mark on its line keeps that mark byte for byte, with its
+  // own items (SOM §11.9.3, *What a write leaves alone*).
+  const line =
+    'The release covers the export{++ and the import ++}{#CHI-ITEM-1}. ' +
+    'Sessions expire after 30 minutes.';
+  const beside = changeMarkText(
+    line,
+    'The release covers the export and the import. Sessions expire after 20 minutes.',
+    { changeItems: ['CHI-ITEM-3'] },
+  );
+  _eq(
+    'an edit beside a mark on its line keeps the mark as written',
+    beside.text,
+    'The release covers the export{++ and the import ++}{#CHI-ITEM-1}. ' +
+      'Sessions expire after {~~ 30 ~> 20 ~~}{#CHI-ITEM-3} minutes.',
+  );
+  _check('beside: exact', beside.exact);
+  _eq(
+    'beside: the round original kept',
+    applyInlineMarksText(beside.text, { accept: false }),
+    applyInlineMarksText(line, { accept: false }),
+  );
+  // An edit of the mark's own text marks it again, naming both items.
+  const own = changeMarkText(
+    line,
+    'The release covers the export and the upload. Sessions expire after 30 minutes.',
+    { changeItems: ['CHI-ITEM-3'] },
+  );
+  _check('own text: exact', own.exact);
+  _check('own text: marked again', !own.text.includes('{++ and the import ++}{#CHI-ITEM-1}'));
+  _check('own text: both items', own.text.includes('CHI-ITEM-1') && own.text.includes('CHI-ITEM-3'));
+  _eq(
+    'own text: the release text',
+    releaseCleanText(own.text),
+    'The release covers the export and the upload. Sessions expire after 30 minutes.',
+  );
   const v = 'After {~~ 30 ~> 15 ~~}{#CHI-ITEM-3} minutes{++ x ++}.';
   _check('accept all leaves it', decideAllMarksText(v, { accept: true }).includes('{#CHI-ITEM-3}'));
   _check('reject all leaves it', decideAllMarksText(v, { accept: false }).includes('{#CHI-ITEM-3}'));

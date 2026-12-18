@@ -5558,6 +5558,13 @@ bool _rangesOverlap((int, int) a, (int, int) b) {
 ///    runs of changed lines are marked again (steps 2–4). When the lines do
 ///    not give the new text and the round original back, the whole value is
 ///    marked again.
+/// 6. **Marks it leaves alone on a changed line.** A release change mark
+///    whose text in the release the new text keeps whole is held while its
+///    run is marked again (one placeholder for its round-original and its
+///    release text) and put back as written, its tokens with it; the write's
+///    own change beside it becomes a mark of its own. When the marks put
+///    back do not give the new text and the round original, the run is
+///    marked as in steps 2–4.
 SpecChangeMarkedText changeMarkText(
   String current,
   String text, {
@@ -5573,7 +5580,7 @@ SpecChangeMarkedText changeMarkText(
     return SpecChangeMarkedText(current, exact: true, changed: false);
   }
   return _changeMarkByLine(current, clean, changeItems, author, changedAt) ??
-      _changeMarkValue(current, clean, changeItems, author, changedAt);
+      _changeMarkHolding(current, clean, changeItems, author, changedAt);
 }
 
 /// The units [changeMarkText] keeps or marks again: the lines of [value],
@@ -5684,7 +5691,7 @@ SpecChangeMarkedText? _changeMarkByLine(
       out.add(run);
       continue;
     }
-    final r = _changeMarkValue(
+    final r = _changeMarkHolding(
       run,
       neu.join('\n'),
       changeItems,
@@ -5711,6 +5718,174 @@ SpecChangeMarkedText? _changeMarkByLine(
     return null;
   }
   return SpecChangeMarkedText(text, exact: exact, changed: text != current);
+}
+
+/// [_changeMarkValue] with the release change marks the edit leaves alone
+/// held: each release change mark of [current] whose text in the release the
+/// edit keeps whole and in one piece stands for one placeholder on both
+/// sides — its round-original text and its release text — while the rest is
+/// marked again, and is put back as written, its tokens with it (SOM
+/// §11.9.3, *What a write leaves alone*). Falls back to [_changeMarkValue]
+/// when nothing can be held, or when the marks put back do not give the new
+/// text and the round original.
+SpecChangeMarkedText _changeMarkHolding(
+  String current,
+  String clean,
+  List<String> changeItems,
+  String? author,
+  String? changedAt,
+) {
+  final held = _heldReleaseMarks(current, clean);
+  if (held != null) {
+    final (cur, cln, markups) = held;
+    final r = _changeMarkValue(cur, cln, changeItems, author, changedAt);
+    if (!r.refused) {
+      var text = r.text;
+      var whole = true;
+      for (var i = 0; i < markups.length; i++) {
+        final p = _holdToken(i);
+        if (p.allMatches(text).length != 1) {
+          whole = false;
+          break;
+        }
+        text = text.replaceFirst(p, markups[i]);
+      }
+      final marks = _parse(text).marks;
+      if (whole &&
+          markups.every(
+            (u) => marks.any((m) => text.substring(m.start, m.end) == u),
+          ) &&
+          _decideWhere(text, (m) => m.release) == clean &&
+          applyInlineMarksText(text, accept: false) ==
+              applyInlineMarksText(current, accept: false)) {
+        return SpecChangeMarkedText(
+          text,
+          exact: r.exact,
+          changed: text != current,
+        );
+      }
+    }
+  }
+  return _changeMarkValue(current, clean, changeItems, author, changedAt);
+}
+
+/// The placeholder a held release change mark [i] stands for: a word of
+/// private-use characters no value holds, which the token diff keeps or
+/// marks whole like any word.
+String _holdToken(int i) => '\uE000$i\uE001';
+
+/// [current] and [clean] with the release change marks the edit leaves
+/// alone replaced by their placeholders, and those marks as written (their
+/// tokens with them), in order; null when there is none. A mark carrying a
+/// change comment is not held (the comment travels with its change).
+(String, String, List<String>)? _heldReleaseMarks(
+  String current,
+  String clean,
+) {
+  final c = _parse(current);
+  if (current.contains('\uE000') || clean.contains('\uE000')) return null;
+  bool commented(int k) =>
+      c.marks.any((m) => m.quote != null && m.changeIndex == k);
+  final candidates = [
+    for (var k = 0; k < c.marks.length; k++)
+      if (c.marks[k].release && !commented(k)) k,
+  ];
+  if (candidates.isEmpty) return null;
+  // [current] with the marks [ks] standing for their placeholders, in order.
+  String withHolds(List<int> ks) {
+    var out = current;
+    for (var i = ks.length - 1; i >= 0; i--) {
+      final m = c.marks[ks[i]];
+      out =
+          '${out.substring(0, m.start)}${_holdToken(i)}'
+          '${out.substring(m.end)}';
+    }
+    return out;
+  }
+
+  // The span each mark's text takes in the release text: what stands
+  // between the text before and after its placeholder, the mark held alone
+  // (taking a mark may move a space beside it).
+  final release = _decideWhere(current, (m) => m.release);
+  final spans = <(int, int)?>[];
+  for (final k in candidates) {
+    final one = _decideWhere(withHolds([k]), (m) => m.release);
+    final p = _holdToken(0);
+    final at = one.indexOf(p);
+    final before = one.substring(0, at);
+    final after = one.substring(at + p.length);
+    final fits =
+        at >= 0 &&
+        before.length + after.length <= release.length &&
+        release.startsWith(before) &&
+        release.endsWith(after);
+    spans.add(fits ? (before.length, release.length - after.length) : null);
+  }
+  // Where each span stands in the new text: every character kept, and
+  // nothing inserted between them.
+  final at = _keptCharacters(release, clean);
+  final kept = <int>[];
+  final cleanSpans = <(int, int)>[];
+  for (var i = 0; i < candidates.length; i++) {
+    final span = spans[i];
+    if (span == null) continue;
+    final (from, to) = span;
+    if (from == to) continue;
+    final first = at[from];
+    var whole = first >= 0;
+    for (var q = from; whole && q < to; q++) {
+      whole = at[q] == first + (q - from);
+    }
+    if (!whole) continue;
+    kept.add(candidates[i]);
+    cleanSpans.add((first, first + (to - from)));
+  }
+  if (kept.isEmpty) return null;
+  var cln = clean;
+  for (var i = kept.length - 1; i >= 0; i--) {
+    final (from, to) = cleanSpans[i];
+    cln = '${cln.substring(0, from)}${_holdToken(i)}${cln.substring(to)}';
+  }
+  return (
+    withHolds(kept),
+    cln,
+    [for (final k in kept) current.substring(c.marks[k].start, c.marks[k].end)],
+  );
+}
+
+/// For each character of [a], its index in [b] when the character diff
+/// keeps it, else -1 (the shared start and end matched first).
+List<int> _keptCharacters(String a, String b) {
+  final out = List<int>.filled(a.length, -1);
+  var head = 0;
+  while (head < a.length && head < b.length && a[head] == b[head]) {
+    out[head] = head;
+    head++;
+  }
+  var tail = 0;
+  while (tail < a.length - head &&
+      tail < b.length - head &&
+      a[a.length - 1 - tail] == b[b.length - 1 - tail]) {
+    out[a.length - 1 - tail] = b.length - 1 - tail;
+    tail++;
+  }
+  final am = a.substring(head, a.length - tail);
+  final bm = b.substring(head, b.length - tail);
+  final ops = _diff(
+    [for (final ch in am.split('')) _Tok(ch, false)],
+    [for (final ch in bm.split('')) _Tok(ch, false)],
+  );
+  var i = head, j = head;
+  for (final (kind, _) in ops) {
+    if (kind == 0) {
+      out[i++] = j++;
+    } else if (kind == 1) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  return out;
 }
 
 /// [changeMarkText] for the whole value (its steps 2–4), [clean] the

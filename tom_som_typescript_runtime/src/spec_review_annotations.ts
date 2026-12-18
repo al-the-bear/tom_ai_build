@@ -5489,6 +5489,12 @@ function _rangesOverlap(a: [number, number], b: [number, number]): boolean {
  *    of changed lines are marked again (steps 2–4). When the lines do not
  *    give the new text and the round original back, the whole value is
  *    marked again.
+ * 6. **Marks it leaves alone on a changed line.** A release change mark whose
+ *    text in the release the new text keeps whole is held while its run is
+ *    marked again (one placeholder for its round-original and its release
+ *    text) and put back as written, its tokens with it; the write's own change
+ *    beside it becomes a mark of its own. When the marks put back do not give
+ *    the new text and the round original, the run is marked as in steps 2–4.
  */
 export function changeMarkText(
   current: string,
@@ -5507,7 +5513,7 @@ export function changeMarkText(
   }
   return (
     _changeMarkByLine(current, clean, changeItems, author, changedAt) ??
-    _changeMarkValue(current, clean, changeItems, author, changedAt)
+    _changeMarkHolding(current, clean, changeItems, author, changedAt)
   );
 }
 
@@ -5616,7 +5622,7 @@ function _changeMarkByLine(
       out.push(run);
       continue;
     }
-    const r = _changeMarkValue(run, neu.join('\n'), changeItems, author, changedAt);
+    const r = _changeMarkHolding(run, neu.join('\n'), changeItems, author, changedAt);
     if (r.refused) {
       return new SpecChangeMarkedText(current, {
         exact: r.exact,
@@ -5638,6 +5644,173 @@ function _changeMarkByLine(
     return null;
   }
   return new SpecChangeMarkedText(text, { exact, changed: text !== current });
+}
+
+/**
+ * {@link _changeMarkValue} with the release change marks the edit leaves
+ * alone held: each release change mark of `current` whose text in the release
+ * the edit keeps whole and in one piece stands for one placeholder on both
+ * sides — its round-original text and its release text — while the rest is
+ * marked again, and is put back as written, its tokens with it (SOM §11.9.3,
+ * *What a write leaves alone*). Falls back to {@link _changeMarkValue} when
+ * nothing can be held, or when the marks put back do not give the new text
+ * and the round original.
+ */
+function _changeMarkHolding(
+  current: string,
+  clean: string,
+  changeItems: readonly string[],
+  author: string | null,
+  changedAt: string | null,
+): SpecChangeMarkedText {
+  const held = _heldReleaseMarks(current, clean);
+  if (held !== null) {
+    const [cur, cln, markups] = held;
+    const r = _changeMarkValue(cur, cln, changeItems, author, changedAt);
+    if (!r.refused) {
+      let text = r.text;
+      let whole = true;
+      for (let i = 0; i < markups.length; i++) {
+        const p = _holdToken(i);
+        if (text.split(p).length - 1 !== 1) {
+          whole = false;
+          break;
+        }
+        text = text.replace(p, () => markups[i]);
+      }
+      const marks = _parse(text).marks;
+      if (
+        whole &&
+        markups.every((u) => marks.some((m) => text.substring(m.start, m.end) === u)) &&
+        _decideWhere(text, (m) => m.release) === clean &&
+        applyInlineMarksText(text, { accept: false }) ===
+          applyInlineMarksText(current, { accept: false })
+      ) {
+        return new SpecChangeMarkedText(text, { exact: r.exact, changed: text !== current });
+      }
+    }
+  }
+  return _changeMarkValue(current, clean, changeItems, author, changedAt);
+}
+
+/**
+ * The placeholder a held release change mark `i` stands for: a word of
+ * private-use characters no value holds, which the token diff keeps or marks
+ * whole like any word.
+ */
+function _holdToken(i: number): string {
+  return `\uE000${i}\uE001`;
+}
+
+/**
+ * `current` and `clean` with the release change marks the edit leaves alone
+ * replaced by their placeholders, and those marks as written (their tokens
+ * with them), in order; null when there is none. A mark carrying a change
+ * comment is not held (the comment travels with its change).
+ */
+function _heldReleaseMarks(current: string, clean: string): [string, string, string[]] | null {
+  const c = _parse(current);
+  if (current.includes('\uE000') || clean.includes('\uE000')) return null;
+  const commented = (k: number): boolean =>
+    c.marks.some((m) => m.quote !== null && m.changeIndex === k);
+  const candidates: number[] = [];
+  for (let k = 0; k < c.marks.length; k++) {
+    if (c.marks[k].release && !commented(k)) candidates.push(k);
+  }
+  if (candidates.length === 0) return null;
+  // `current` with the marks `ks` standing for their placeholders, in order.
+  const withHolds = (ks: number[]): string => {
+    let out = current;
+    for (let i = ks.length - 1; i >= 0; i--) {
+      const m = c.marks[ks[i]];
+      out = `${out.substring(0, m.start)}${_holdToken(i)}${out.substring(m.end)}`;
+    }
+    return out;
+  };
+  // The span each mark's text takes in the release text: what stands between
+  // the text before and after its placeholder, the mark held alone (taking a
+  // mark may move a space beside it).
+  const release = _decideWhere(current, (m) => m.release);
+  const spans: Array<[number, number] | null> = [];
+  for (const k of candidates) {
+    const one = _decideWhere(withHolds([k]), (m) => m.release);
+    const p = _holdToken(0);
+    const at = one.indexOf(p);
+    const before = one.substring(0, at);
+    const after = one.substring(at + p.length);
+    const fits =
+      at >= 0 &&
+      before.length + after.length <= release.length &&
+      release.startsWith(before) &&
+      release.endsWith(after);
+    spans.push(fits ? [before.length, release.length - after.length] : null);
+  }
+  // Where each span stands in the new text: every character kept, and
+  // nothing inserted between them.
+  const at = _keptCharacters(release, clean);
+  const kept: number[] = [];
+  const cleanSpans: Array<[number, number]> = [];
+  for (let i = 0; i < candidates.length; i++) {
+    const span = spans[i];
+    if (span === null) continue;
+    const [from, to] = span;
+    if (from === to) continue;
+    const first = at[from];
+    let whole = first >= 0;
+    for (let q = from; whole && q < to; q++) {
+      whole = at[q] === first + (q - from);
+    }
+    if (!whole) continue;
+    kept.push(candidates[i]);
+    cleanSpans.push([first, first + (to - from)]);
+  }
+  if (kept.length === 0) return null;
+  let cln = clean;
+  for (let i = kept.length - 1; i >= 0; i--) {
+    const [from, to] = cleanSpans[i];
+    cln = `${cln.substring(0, from)}${_holdToken(i)}${cln.substring(to)}`;
+  }
+  return [withHolds(kept), cln, kept.map((k) => current.substring(c.marks[k].start, c.marks[k].end))];
+}
+
+/**
+ * For each character of `a`, its index in `b` when the character diff keeps
+ * it, else -1 (the shared start and end matched first).
+ */
+function _keptCharacters(a: string, b: string): number[] {
+  const out: number[] = new Array<number>(a.length).fill(-1);
+  let head = 0;
+  while (head < a.length && head < b.length && a[head] === b[head]) {
+    out[head] = head;
+    head++;
+  }
+  let tail = 0;
+  while (
+    tail < a.length - head &&
+    tail < b.length - head &&
+    a[a.length - 1 - tail] === b[b.length - 1 - tail]
+  ) {
+    out[a.length - 1 - tail] = b.length - 1 - tail;
+    tail++;
+  }
+  const am = a.substring(head, a.length - tail);
+  const bm = b.substring(head, b.length - tail);
+  const ops = _diff(
+    am.split('').map((ch) => ({ text: ch, space: false })),
+    bm.split('').map((ch) => ({ text: ch, space: false })),
+  );
+  let i = head;
+  let j = head;
+  for (const [kind] of ops) {
+    if (kind === 0) {
+      out[i++] = j++;
+    } else if (kind === 1) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  return out;
 }
 
 /**

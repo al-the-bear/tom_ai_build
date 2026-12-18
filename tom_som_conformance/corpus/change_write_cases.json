@@ -86,7 +86,7 @@
       "author": null,
       "at": "2026-12-06T09:30+01:00",
       "expect": {
-        "text": "Sessions expire after {~~ 30 minutes ~> 15 min ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7} of inactivity.",
+        "text": "Sessions expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} {~~ minutes ~> min ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7} of inactivity.",
         "exact": true,
         "changed": true,
         "refusedMark": null
@@ -121,6 +121,40 @@
       "at": "2026-12-06T09:30+01:00",
       "expect": {
         "text": "The release covers the export{++ and the import ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-1}.\n\nSessions expire after {~~ 30 ~> 20 ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7} minutes of inactivity.",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "an edit beside a mark on its line keeps that mark as written, with its own items",
+      "kind": "text",
+      "current": "The release covers the export{++ and the import ++}{#CHI-ITEM-1}. Sessions expire after 30 minutes.",
+      "text": "The release covers the export and the import. Sessions expire after 20 minutes.",
+      "changeItems": [
+        "CHI-ITEM-3"
+      ],
+      "author": null,
+      "at": null,
+      "expect": {
+        "text": "The release covers the export{++ and the import ++}{#CHI-ITEM-1}. Sessions expire after {~~ 30 ~> 20 ~~}{#CHI-ITEM-3} minutes.",
+        "exact": true,
+        "changed": true,
+        "refusedMark": null
+      }
+    },
+    {
+      "name": "an edit of a mark's own text on its line marks it again",
+      "kind": "text",
+      "current": "The release covers the export{++ and the import ++}{#CHI-ITEM-1}. Sessions expire after 30 minutes.",
+      "text": "The release covers the export and the upload. Sessions expire after 30 minutes.",
+      "changeItems": [
+        "CHI-ITEM-3"
+      ],
+      "author": null,
+      "at": null,
+      "expect": {
+        "text": "The release covers the {~~ export. ~> export and the upload. ~~}{#CHI-ITEM-1,CHI-ITEM-3} Sessions expire after 30 minutes.",
         "exact": true,
         "changed": true,
         "refusedMark": null
@@ -240,7 +274,7 @@
       "author": null,
       "at": "2026-12-06T09:30+01:00",
       "expect": {
-        "text": "{~~ Sessions expire after 30 ~> Users: sessions expire after 15 ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7} minutes of inactivity.{++ (kiosks) ++}{@alice}",
+        "text": "{~~ Sessions ~> Users: sessions ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7} expire after {~~ 30 ~> 15 ~~}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} minutes of inactivity.{++ (kiosks) ++}{@alice}",
         "exact": true,
         "changed": true,
         "refusedMark": null
@@ -569,7 +603,7 @@
         "outcomes": [
           {
             "result": {
-              "text": "A tenant administrator exports the {~~ tenant. ~> whole tenant at once. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7}",
+              "text": "A tenant administrator exports the {++ whole ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} {~~ tenant. ~> tenant at once. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}",
               "exact": true,
               "changed": true,
               "refusedMark": null
@@ -593,7 +627,7 @@
           [
             "forms|SBP/requirements/FRE-REQU-LST-1/content|description",
             "A tenant administrator exports the {++ whole ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} tenant.",
-            "A tenant administrator exports the {~~ tenant. ~> whole tenant at once. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-3,CHI-ITEM-7}"
+            "A tenant administrator exports the {++ whole ++}{@agent_spec_author 2026-12-05T10:00+01:00}{#CHI-ITEM-3} {~~ tenant. ~> tenant at once. ~~}{@2026-12-06T09:30+01:00}{#CHI-ITEM-7}"
           ],
           [
             "forms|SBP/requirements/FRE-REQU-LST-1/content|statement",
