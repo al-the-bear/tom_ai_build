@@ -1,81 +1,81 @@
 # Target Operating Model Outline
 
+- content
+- header: `DocumentHeader`
+  - content @Form(documentId, project, version, date, author, status)
+- `ReviewTeam`
   - content
-  - header: `DocumentHeader`
-    - content @Form(documentId, project, version, date, author, status)
-  - `ReviewTeam`
-    - content
-    - members: `ReviewTeamMember`[]
-      - content @Form(memberId, displayName, role, stakeholder, email, owner)
-  - revisionHistory: `RevisionEntry`[]
-    - content @Form(version, date, author, summary, changeId)
-    - reviewTeam: `ReviewerRecord`[]
-      - content @Form(memberId, displayName, role, guest)
-    - reviewers: `ReviewerRecord`[]
-      - content @Form(memberId, displayName, role, guest)
-  - `ProcessVision`
-    - content, overview, visionNarrative @text, successCriteria
-    - expectedImprovements: `ExpectedImprovements`[]
-      - content @Form(efficiencyGains, qualityImprovements, costReduction, automationRate, customerExperience, employeeExperience, complianceImprovement, visibilityGains, flexibilityGains, integrationBenefits)
-  - designPrinciples: `ProcessDesignPrinciples`
-    - content, overview
-    - principles: `ProcessDesignPrincipleEntry`[]
-      - content @Form(priority, category, rationale, implications, examples, tradeoffs, applicability, statement)
-  - `ProcessCatalog`
-    - content, overview, classification
-    - [1,] processes: `BusinessProcessEntry`[]
-      - content, processFlowPreview @mermaid-flow
-      - identification: `ProcessIdentification`
-        - content @Form(processLevel), classification, definition, governance
-      - characteristics: `ProcessCharacteristics`
-        - content @Form(complexity, frequency, averageDuration, variability), operations, business
-      - triggers: `ProcessTriggers`
-        - content, overview
-        - triggers: `ProcessTriggerEntry`[]
-          - content @Form(triggerType, triggerSource, triggerCondition, triggerData, priority, validationRules, frequency)
-        - endEvents: `ProcessEndEventEntry`[]
-          - content @Form(endEventType, outcome, probability, postCondition, notificationAction, followOnAction)
-      - inputsOutputs: `ProcessInputsOutputs`
-        - content, overview
-        - inputs: `ProcessInputEntry`[]
-          - content @Form(inputType, source, format, required, validationRules, defaultValue, exampleValue, securityClassification)
-        - outputs: `ProcessOutputEntry`[]
-          - content @Form(outputType, destination, format, qualityStandard, timingRequirement, retentionPeriod, securityClassification, dependentProcesses)
-      - roles: `ProcessRoles`
-        - content, overview
-        - roles: `ProcessRoleEntry`[]
-          - content @Form(raciType, responsibilities), execution, coordination
-      - performance: `ProcessPerformance`
-        - content, overview
-        - kpis: `ProcessKpiEntry`[]
-          - content @Form(category, definition), measurement, operations
-        - slas: `ProcessSlaEntry`[]
-          - content @Form(serviceDescription, targetLevel, measurementMethod, reportingPeriod, penaltyClause, escalationProcedure, exclusions, reviewFrequency)
-      - controls: `ProcessControls`
-        - content, overview
-        - controls: `ProcessControlEntry`[]
-          - content @Form(controlType, controlCategory), operation, verification
-      - technology: `ProcessTechnology`
-        - content @Form(primarySystem, supportingSystems, integrations, automationTools), information, experience
-      - exceptions: `ProcessExceptions`
-        - content, overview
-        - exceptions: `ProcessExceptionEntry`[]
-          - content @Form(exceptionType, triggerCondition), assessment, response
-  - `ProcessOverviewDiagram`
-    - content, overview, landscapeDiagram @mermaid-flow, hierarchyDiagram @mermaid-flow, valueChainDiagram @mermaid-flow
-  - improvementSummary: `ProcessImprovementSummary`
-    - content, overview, businessCase
-    - improvements: `ProcessImprovementEntry`[]
-      - content @Form(category, currentState), benefits, delivery
-  - `ProcessRelationships`
-    - content
-    - relationships: `ProcessRelationshipEntry`[]
-      - content @Form(sourceProcess, targetProcess, relationshipType, timingDependency, frequencyOfInteraction, criticality, dataExchanged)
-  - detailedWorkflows: `DetailedProcessWorkflow`[]
-    - content
-  - `CrossProcessAnalysis`
-    - content
-  - exceptionHandling: `ProcessExceptionHandling`
-    - content
-  - processMetricsAndKpis: `ProcessMetric`[]
-    - content
+  - members: `ReviewTeamMember`[]
+    - content @Form(memberId, displayName, role, stakeholder, email, owner)
+- revisionHistory: `RevisionEntry`[]
+  - content @Form(version, date, author, summary, changeId)
+  - reviewTeam: `ReviewerRecord`[]
+    - content @Form(memberId, displayName, role, guest)
+  - reviewers: `ReviewerRecord`[]
+    - content @Form(memberId, displayName, role, guest)
+- `ProcessVision`
+  - content, overview, visionNarrative @text, successCriteria
+  - expectedImprovements: `ExpectedImprovements`[]
+    - content @Form(efficiencyGains, qualityImprovements, costReduction, automationRate, customerExperience, employeeExperience, complianceImprovement, visibilityGains, flexibilityGains, integrationBenefits)
+- designPrinciples: `ProcessDesignPrinciples`
+  - content, overview
+  - principles: `ProcessDesignPrincipleEntry`[]
+    - content @Form(priority, category, rationale, implications, examples, tradeoffs, applicability, statement)
+- `ProcessCatalog`
+  - content, overview, classification
+  - [1,] processes: `BusinessProcessEntry`[]
+    - content, processFlowPreview @mermaid-flow
+    - identification: `ProcessIdentification`
+      - content @Form(processLevel), classification, definition, governance
+    - characteristics: `ProcessCharacteristics`
+      - content @Form(complexity, frequency, averageDuration, variability), operations, business
+    - triggers: `ProcessTriggers`
+      - content, overview
+      - triggers: `ProcessTriggerEntry`[]
+        - content @Form(triggerType, triggerSource, triggerCondition, triggerData, priority, validationRules, frequency)
+      - endEvents: `ProcessEndEventEntry`[]
+        - content @Form(endEventType, outcome, probability, postCondition, notificationAction, followOnAction)
+    - inputsOutputs: `ProcessInputsOutputs`
+      - content, overview
+      - inputs: `ProcessInputEntry`[]
+        - content @Form(inputType, source, format, required, validationRules, defaultValue, exampleValue, securityClassification)
+      - outputs: `ProcessOutputEntry`[]
+        - content @Form(outputType, destination, format, qualityStandard, timingRequirement, retentionPeriod, securityClassification, dependentProcesses)
+    - roles: `ProcessRoles`
+      - content, overview
+      - roles: `ProcessRoleEntry`[]
+        - content @Form(raciType, responsibilities), execution, coordination
+    - performance: `ProcessPerformance`
+      - content, overview
+      - kpis: `ProcessKpiEntry`[]
+        - content @Form(category, definition), measurement, operations
+      - slas: `ProcessSlaEntry`[]
+        - content @Form(serviceDescription, targetLevel, measurementMethod, reportingPeriod, penaltyClause, escalationProcedure, exclusions, reviewFrequency)
+    - controls: `ProcessControls`
+      - content, overview
+      - controls: `ProcessControlEntry`[]
+        - content @Form(controlType, controlCategory), operation, verification
+    - technology: `ProcessTechnology`
+      - content @Form(primarySystem, supportingSystems, integrations, automationTools), information, experience
+    - exceptions: `ProcessExceptions`
+      - content, overview
+      - exceptions: `ProcessExceptionEntry`[]
+        - content @Form(exceptionType, triggerCondition), assessment, response
+- `ProcessOverviewDiagram`
+  - content, overview, landscapeDiagram @mermaid-flow, hierarchyDiagram @mermaid-flow, valueChainDiagram @mermaid-flow
+- improvementSummary: `ProcessImprovementSummary`
+  - content, overview, businessCase
+  - improvements: `ProcessImprovementEntry`[]
+    - content @Form(category, currentState), benefits, delivery
+- `ProcessRelationships`
+  - content
+  - relationships: `ProcessRelationshipEntry`[]
+    - content @Form(sourceProcess, targetProcess, relationshipType, timingDependency, frequencyOfInteraction, criticality, dataExchanged)
+- detailedWorkflows: `DetailedProcessWorkflow`[]
+  - content
+- `CrossProcessAnalysis`
+  - content
+- exceptionHandling: `ProcessExceptionHandling`
+  - content
+- processMetricsAndKpis: `ProcessMetric`[]
+  - content

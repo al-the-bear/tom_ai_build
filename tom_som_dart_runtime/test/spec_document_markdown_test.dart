@@ -523,9 +523,23 @@ void main() {
         contains(
           '## <!--[D00-HDR]--> <a id="D00-HDR"></a> Header\n\n'
           '| TomSpecField | Value |\n| --- | --- |\n'
-          '| Author | Ada Lovelace |\n| Reviewer | Grace Hopper |\n\n',
+          '| Author | Ada Lovelace |\n| Reviewer | Grace Hopper |\n',
         ),
       );
+    });
+
+    test('a rendition declares its lint scope after the header, and parse '
+        'skips it', () {
+      final md = _export(_populated());
+      expect(md.split('\n')[1], SpecDocumentMarkdown.lintScopeComment);
+      final report = SpecDocumentMarkdown(_model(), SpecDocument()).parse(md);
+      expect(report.rejections, isEmpty);
+    });
+
+    test('a rendition ends in one newline', () {
+      final md = _export(_populated());
+      expect(md, endsWith('\n'));
+      expect(md, isNot(endsWith('\n\n')));
     });
 
     test('a single field has no separator of its own', () {

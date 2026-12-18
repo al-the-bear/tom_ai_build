@@ -3,9 +3,13 @@ package tom_som_runtime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * SpecDocumentMarkdownLinked — navigation between linked places of a
@@ -30,6 +34,72 @@ final class SpecDocumentMarkdownLinked {
    * {@code linked} span, else removed with its blank line (SOM §11.11).
    */
   static final String LINKED_PLACEHOLDER = "\u0000linked\u0000";
+
+  private static final Pattern REFERENCE_PLACEHOLDER =
+      Pattern.compile("\u0000ref:([^\u0000\u0001]*)\u0001([^\u0000]+)\u0000");
+
+  private static final Pattern RENDITION_ANCHOR = Pattern.compile("<a id=\"([^\"]+)\"></a>");
+
+  /**
+   * A link to a heading of the document being rendered, written while the
+   * rendition's anchors are not yet known:
+   * {@code \u0000ref:<anchor>\u0001<id>\u0000} ({@code anchor} {@code null}:
+   * {@code id}), resolved by {@link #resolveReferenceLinks} once the whole
+   * rendition (and so every anchor) is written.
+   */
+  static String referencePlaceholder(String id, String anchor) {
+    return "\u0000ref:" + (anchor == null ? id : anchor) + "\u0001" + id + "\u0000";
+  }
+
+  /**
+   * The anchor a link to the heading {@code id} takes among {@code anchors}:
+   * {@code id} when it is one, else the one anchor ending in {@code /<id>} (a
+   * heading below a list item has a qualified anchor, SOM §11.2); {@code null}
+   * when there is none, or more than one.
+   */
+  static String resolveAnchor(Set<String> anchors, String id) {
+    if (anchors.contains(id)) {
+      return id;
+    }
+    String found = null;
+    for (String a : anchors) {
+      if (!a.endsWith("/" + id)) {
+        continue;
+      }
+      if (found != null) {
+        return null;
+      }
+      found = a;
+    }
+    return found;
+  }
+
+  /**
+   * {@code markdown} with every reference placeholder written as a link: to
+   * its anchor when the rendition has it, else to the one anchor ending in
+   * {@code /<id>}; as the id alone when there is neither, or several.
+   */
+  static String resolveReferenceLinks(String markdown) {
+    if (!markdown.contains("\u0000ref:")) {
+      return markdown;
+    }
+    Set<String> anchors = new HashSet<>();
+    Matcher am = RENDITION_ANCHOR.matcher(markdown);
+    while (am.find()) {
+      anchors.add(am.group(1));
+    }
+    Matcher m = REFERENCE_PLACEHOLDER.matcher(markdown);
+    StringBuilder out = new StringBuilder();
+    while (m.find()) {
+      String wanted = m.group(1);
+      String id = m.group(2);
+      String anchor = anchors.contains(wanted) ? wanted : resolveAnchor(anchors, id);
+      m.appendReplacement(
+          out, Matcher.quoteReplacement(anchor == null ? id : "[" + id + "](#" + anchor + ")"));
+    }
+    m.appendTail(out);
+    return out.toString();
+  }
 
   /**
    * A path walked through a tree: the anchor and id of the heading it ends
@@ -548,11 +618,12 @@ final class SpecDocumentMarkdownLinked {
    * A link to {@code anchor} in {@code other} ({@code null}: this document),
    * its text {@code id} prefixed by the other root's id; the text alone when
    * the set's {@link SpecDocumentMarkdown#linkTargets} say {@code other} has
-   * no such anchor.
+   * no such anchor, or this document's rendition has none (a heading not
+   * written).
    */
   private String link(String id, String anchor, SpecRoot other) {
     if (other == null) {
-      return "[" + id + "](#" + anchor + ")";
+      return referencePlaceholder(id, anchor);
     }
     String name = isEmpty(other.sectionId) ? other.type : other.sectionId;
     String text = name + " " + id;

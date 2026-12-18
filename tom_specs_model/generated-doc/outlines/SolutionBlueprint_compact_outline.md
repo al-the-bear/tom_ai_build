@@ -1,855 +1,854 @@
 # Solution Blueprint Outline
 
+- content
+- `DocumentControl`
   - content
-  - `DocumentControl`
-    - content
-    - header: `DocumentHeader`
-      - content @Form(documentId, project, version, date, author, status)
-    - revisionHistory: `RevisionEntry`[]
-      - content @Form(version, date, author, summary, changeId)
-      - reviewTeam: `ReviewerRecord`[]
-        - content @Form(memberId, displayName, role, guest)
-      - reviewers: `ReviewerRecord`[]
-        - content @Form(memberId, displayName, role, guest)
-    - approvals: `ApprovalRecord`[]
-      - content @Form(role, date, status)
-    - `ReferenceDocuments`
+  - header: `DocumentHeader`
+    - content @Form(documentId, project, version, date, author, status)
+  - revisionHistory: `RevisionEntry`[]
+    - content @Form(version, date, author, summary, changeId)
+    - reviewTeam: `ReviewerRecord`[]
+      - content @Form(memberId, displayName, role, guest)
+    - reviewers: `ReviewerRecord`[]
+      - content @Form(memberId, displayName, role, guest)
+  - approvals: `ApprovalRecord`[]
+    - content @Form(role, date, status)
+  - `ReferenceDocuments`
+    - content @description
+    - documents: `ReferenceDocumentEntry`[]
+      - content @Form(documentId, version), metadata, governance, lifecycle
+      - relevantSections: `DocumentRelevantSections`
+        - content @Form(sectionTitle, sectionReference, relevance, extractSummary)
+        - sections: `RelevantSectionEntry`[]
+          - content @Form(sectionReference, relevance, complianceRequired, extractSummary)
+      - relationships: `DocumentRelationships`
+        - content @description
+        - relatedDocuments: `RelatedDocumentEntry`[]
+          - content @Form(relatedDocumentId, relationshipType, relationshipDescription)
+- `IntroductionAndScope`
+  - content, systemContextDiagram
+  - summary: `SystemSummary`
+    - content @Form(systemName, systemAcronym, systemVersion, projectCodeName), classification, scale, status,
+      complexity
+  - `SystemDescription`
+    - content, descriptionSummary
+    - `SystemPurpose`
+      - content, visionStatement
+      - `ProblemStatement`
+        - content, problemDetails @text
+        - relatedPainPoints: `String`[]
+      - `OpportunityStatement`
+        - content, opportunityDetails @text
+      - stakeholders: `StakeholdersAndBeneficiaries`
+        - content @description
+        - [1,] primaryStakeholders: `StakeholderEntry`[]
+          - content @Form(stakeholderRef, stakeholderType, expectedBenefits)
+        - secondaryStakeholders: `StakeholderEntry`[]
+          - content @Form(stakeholderRef, stakeholderType, expectedBenefits)
+      - `ValueProposition`
+        - content, valueDetails @text, benefits, returnProfile
+        - kpis: `String`[]
+      - `StrategicAlignment`
+        - content, alignmentDetails @text
+      - `ScopeBoundaries`
+        - content
+        - [1,] inScopeItems: `ScopeItemEntry`[]
+          - content @Form(category, rationale, relatedRequirements, itemDescription)
+        - outOfScopeItems: `ScopeItemEntry`[]
+          - content @Form(category, rationale, relatedRequirements, itemDescription)
+        - deferredItems: `DeferredScopeItemEntry`[]
+          - content @Form(itemDescription, category, targetPhase, deferralReason, dependencies, dependencyChanges, estimatedEffort)
+        - scopeAssumptions: `String`[]
+    - `SystemContext`
       - content @description
-      - documents: `ReferenceDocumentEntry`[]
-        - content @Form(documentId, version), metadata, governance, lifecycle
-        - relevantSections: `DocumentRelevantSections`
-          - content @Form(sectionTitle, sectionReference, relevance, extractSummary)
-          - sections: `RelevantSectionEntry`[]
-            - content @Form(sectionReference, relevance, complianceRequired, extractSummary)
-        - relationships: `DocumentRelationships`
-          - content @description
-          - relatedDocuments: `RelatedDocumentEntry`[]
-            - content @Form(relatedDocumentId, relationshipType, relationshipDescription)
-  - `IntroductionAndScope`
-    - content, systemContextDiagram
-    - summary: `SystemSummary`
-      - content @Form(systemName, systemAcronym, systemVersion, projectCodeName), classification, scale, status,
-        complexity
-    - `SystemDescription`
-      - content, descriptionSummary
-      - `SystemPurpose`
-        - content, visionStatement
-        - `ProblemStatement`
-          - content, problemDetails @text
-          - relatedPainPoints: `String`[]
-        - `OpportunityStatement`
-          - content, opportunityDetails @text
-        - stakeholders: `StakeholdersAndBeneficiaries`
-          - content @description
-          - [1,] primaryStakeholders: `StakeholderEntry`[]
-            - content @Form(stakeholderRef, stakeholderType, expectedBenefits)
-          - secondaryStakeholders: `StakeholderEntry`[]
-            - content @Form(stakeholderRef, stakeholderType, expectedBenefits)
-        - `ValueProposition`
-          - content, valueDetails @text, benefits, returnProfile
-          - kpis: `String`[]
-        - `StrategicAlignment`
-          - content, alignmentDetails @text
-        - `ScopeBoundaries`
-          - content
-          - [1,] inScopeItems: `ScopeItemEntry`[]
-            - content @Form(category, rationale, relatedRequirements, itemDescription)
-          - outOfScopeItems: `ScopeItemEntry`[]
-            - content @Form(category, rationale, relatedRequirements, itemDescription)
-          - deferredItems: `DeferredScopeItemEntry`[]
-            - content @Form(itemDescription, category, targetPhase, deferralReason, dependencies, dependencyChanges, estimatedEffort)
-          - scopeAssumptions: `String`[]
-      - `SystemContext`
+      - `ContextDiagram`
+        - content, diagram, legend
+      - `ItLandscapePosition`
+        - content, positionDetails @text
+      - `ExternalActors`
         - content @description
-        - `ContextDiagram`
-          - content, diagram, legend
-        - `ItLandscapePosition`
-          - content, positionDetails @text
-        - `ExternalActors`
-          - content @description
-          - [1,] actors: `ExternalActorEntry`[]
-            - content @Form(actorType, description, interactionPurpose), interaction, context
-            - interactionScenarios: `String`[]
-        - externalSystems: `ExternalSystemsContext`
-          - content @description
-          - systems: `ExternalSystemContextEntry`[]
-            - content @Form(systemOwner, systemType), integration, operations, governance, dataMapping
-        - `TrustBoundaries`
-          - content @description
-          - boundaries: `TrustBoundaryEntry`[]
-            - content @Form(boundaryType, description, componentsCrossing, trustLevel, complianceImplications, protectionMechanisms)
-        - `OrganizationalContext`
-          - content, businessProcessCoverage
-          - organizationalUnits: `OrganizationalUnitContextEntry`[]
-            - content @Form(unitType, role, responsibilities, headcount, location, timezone, keyContacts)
-        - `DeploymentContext`
-          - content, deploymentDetails @text
-        - `RegulatoryContext`
-          - content @description
-          - regulations: `ApplicableRegulationEntry`[]
-            - content @Form(regulationCode, regulationType, jurisdiction, applicability, complianceStatus, complianceOwner, auditRequirements, penalties, keyRequirements)
-            - complianceMeasures: `String`[]
-      - `BusinessDomain`
+        - [1,] actors: `ExternalActorEntry`[]
+          - content @Form(actorType, description, interactionPurpose), interaction, context
+          - interactionScenarios: `String`[]
+      - externalSystems: `ExternalSystemsContext`
         - content @description
-        - `DomainOverview`
-          - content, domainDetails @text
-        - `DomainVocabulary`
-          - content @description
-          - [1,] terms: `DomainTermEntry`[]
-            - content @Form(term, definition, synonyms, antiPatterns, examples, relatedTerms, category, source, abbreviation)
-        - `KeyConcepts`
-          - content, conceptualModelDiagram
-          - [1,] concepts: `KeyConceptEntry`[]
-            - content @Form(conceptType, description, keyAttributes, identifiedBy, lifecycle, ownedBy, relatedConcepts, businessRules, volumeEstimate),
-              attributeDetails @text, relationshipDetails @text
-        - `DomainBoundaries`
-          - content, contextMap, withinScope, outsideScope
-          - interfaces: `DomainInterfaceEntry`[]
-            - content @Form(adjacentDomain, interfaceType, direction, dataExchanged, integrationMechanism, translationRequired, owner)
-        - businessRules: `DomainBusinessRules`
-          - content @description
-          - rules: `DomainBusinessRuleEntry`[]
-            - content @Form(ruleType, description), definition, governance
-        - `DomainProcesses`
-          - content, processOverviewDiagram
-          - processes: `DomainProcessEntry`[]
-            - content @Form(processDescription, processType, trigger), flow, operations, processFlowDetails @text
-        - `DomainEvents`
-          - content @description
-          - events: `DomainEventEntry`[]
-            - content @Form(eventDescription, eventType, trigger, sourceEntity, eventData, subscribers, reactions, frequency, businessImpact)
-      - [1,] userCategories: `UserCategoryEntry`[]
-        - content @Form(userType, description), usage, importance, role
-        - personaDetails: `UserPersonaDetails`
-          - content, personaForm, contextDetails, goals, behavior, visualRepresentation
-          - representativeQuotes: `String`[]
-        - [1,] systemTasks: `SystemTaskEntry`[]
-          - content @Form(description), execution, data, context, relatedUseCase
-          - workflowSteps: `String`[]
-          - variationsAndExceptions: `String`[]
-        - accessPermissions: `UserAccessPermissions`
-          - content, permissionsForm, restrictionsProfile, governance
-          - permissionMatrix: `PermissionMatrixEntry`[]
-            - content @Form(resource, action, permission, condition, scope)
-        - trainingRequirements: `UserTrainingRequirements`
-          - content, trainingForm
-          - trainingTopics: `TrainingTopicEntry`[]
-            - content @Form(description, learningObjectives, duration, prerequisites, assessmentMethod)
-        - accessibilityNeeds: `UserAccessibilityNeeds`
-          - content, accessibilityForm
-        - `UserJourney`
-          - content, journeyDiagram, opportunitiesForDelight
-          - stages: `JourneyStageEntry`[]
-            - content @Form(stageDescription, userGoal, userActions, systemResponse, userEmotions, touchpoints, potentialIssues, successMetrics)
-          - keyTouchpoints: `String`[]
-          - painPoints: `String`[]
-      - `UserInteractionModel`
+        - systems: `ExternalSystemContextEntry`[]
+          - content @Form(systemOwner, systemType), integration, operations, governance, dataMapping
+      - `TrustBoundaries`
         - content @description
-        - summary: `UserInteractionModelSummary`
-          - content @aggregation
-        - `AccessChannels`
-          - content, channelDiagram
-          - [1,] channels: `InteractionChannelEntry`[]
-            - content @Form(channelType), platform, features, access, compliance, uxSpecification
-            - integrations: `ChannelIntegrations`[]
-              - content @form
-        - `InteractionPatterns`
-          - content @description
-          - [1,] patterns: `InteractionPatternEntry`[]
-            - content @Form(patternType), definition, trigger, behavior, usage
-        - `AccessLevels`
-          - content, accessLevelDiagram, permissionMatrix
-          - [1,] levels: `AccessLevelEntry`[]
-            - content @Form(levelRank), scope, permissions, governance
-        - `SessionModel`
-          - content, sessionConfiguration, lifecycle, security
-        - `NotificationModel`
-          - content @description
-          - [1,] channels: `NotificationChannelEntry`[]
-            - content @Form(channelId, description, deliveryMethod, retryPolicy, fallbackChannel, quietHoursSupport, urgencyLevels)
-          - notificationTypes: `NotificationTypeEntry`[]
-            - content @Form(notificationType, typeId, category, urgency, defaultChannels, userConfigurable, mandatoryChannels, triggerEvent, contentTemplate, bodyMessageKey, localized)
-          - preferences: `UserNotificationPreferences`[]
+        - boundaries: `TrustBoundaryEntry`[]
+          - content @Form(boundaryType, description, componentsCrossing, trustLevel, complianceImplications, protectionMechanisms)
+      - `OrganizationalContext`
+        - content, businessProcessCoverage
+        - organizationalUnits: `OrganizationalUnitContextEntry`[]
+          - content @Form(unitType, role, responsibilities, headcount, location, timezone, keyContacts)
+      - `DeploymentContext`
+        - content, deploymentDetails @text
+      - `RegulatoryContext`
+        - content @description
+        - regulations: `ApplicableRegulationEntry`[]
+          - content @Form(regulationCode, regulationType, jurisdiction, applicability, complianceStatus, complianceOwner, auditRequirements, penalties, keyRequirements)
+          - complianceMeasures: `String`[]
+    - `BusinessDomain`
+      - content @description
+      - `DomainOverview`
+        - content, domainDetails @text
+      - `DomainVocabulary`
+        - content @description
+        - [1,] terms: `DomainTermEntry`[]
+          - content @Form(term, definition, synonyms, antiPatterns, examples, relatedTerms, category, source, abbreviation)
+      - `KeyConcepts`
+        - content, conceptualModelDiagram
+        - [1,] concepts: `KeyConceptEntry`[]
+          - content @Form(conceptType, description, keyAttributes, identifiedBy, lifecycle, ownedBy, relatedConcepts, businessRules, volumeEstimate),
+            attributeDetails @text, relationshipDetails @text
+      - `DomainBoundaries`
+        - content, contextMap, withinScope, outsideScope
+        - interfaces: `DomainInterfaceEntry`[]
+          - content @Form(adjacentDomain, interfaceType, direction, dataExchanged, integrationMechanism, translationRequired, owner)
+      - businessRules: `DomainBusinessRules`
+        - content @description
+        - rules: `DomainBusinessRuleEntry`[]
+          - content @Form(ruleType, description), definition, governance
+      - `DomainProcesses`
+        - content, processOverviewDiagram
+        - processes: `DomainProcessEntry`[]
+          - content @Form(processDescription, processType, trigger), flow, operations, processFlowDetails @text
+      - `DomainEvents`
+        - content @description
+        - events: `DomainEventEntry`[]
+          - content @Form(eventDescription, eventType, trigger, sourceEntity, eventData, subscribers, reactions, frequency, businessImpact)
+    - [1,] userCategories: `UserCategoryEntry`[]
+      - content @Form(userType, description), usage, importance, role
+      - personaDetails: `UserPersonaDetails`
+        - content, personaForm, contextDetails, goals, behavior, visualRepresentation
+        - representativeQuotes: `String`[]
+      - [1,] systemTasks: `SystemTaskEntry`[]
+        - content @Form(description), execution, data, context, relatedUseCase
+        - workflowSteps: `String`[]
+        - variationsAndExceptions: `String`[]
+      - accessPermissions: `UserAccessPermissions`
+        - content, permissionsForm, restrictionsProfile, governance
+        - permissionMatrix: `PermissionMatrixEntry`[]
+          - content @Form(resource, action, permission, condition, scope)
+      - trainingRequirements: `UserTrainingRequirements`
+        - content, trainingForm
+        - trainingTopics: `TrainingTopicEntry`[]
+          - content @Form(description, learningObjectives, duration, prerequisites, assessmentMethod)
+      - accessibilityNeeds: `UserAccessibilityNeeds`
+        - content, accessibilityForm
+      - `UserJourney`
+        - content, journeyDiagram, opportunitiesForDelight
+        - stages: `JourneyStageEntry`[]
+          - content @Form(stageDescription, userGoal, userActions, systemResponse, userEmotions, touchpoints, potentialIssues, successMetrics)
+        - keyTouchpoints: `String`[]
+        - painPoints: `String`[]
+    - `UserInteractionModel`
+      - content @description
+      - summary: `UserInteractionModelSummary`
+        - content @aggregation
+      - `AccessChannels`
+        - content, channelDiagram
+        - [1,] channels: `InteractionChannelEntry`[]
+          - content @Form(channelType), platform, features, access, compliance, uxSpecification
+          - integrations: `ChannelIntegrations`[]
             - content @form
-        - `MultiChannelExperience`
-          - content, multiChannelConfiguration
-    - `Goals`
-      - content, goalHierarchyDiagram
-      - `BusinessGoals`
+      - `InteractionPatterns`
         - content @description
-        - [1,] goals: `BusinessGoalEntry`[]
-          - content @Form(goalCategory), definition, measurement, governance, strategy
-          - keyResults: `GoalKeyResults`
-            - content @description
-            - items: `KeyResultEntry`[]
-              - content @Form(keyResult, metric, baselineValue, targetValue, currentValue, progress, owner, dueDate, status)
-          - milestones: `GoalMilestones`
-            - content @description
-            - items: `GoalMilestoneEntry`[]
-              - content @Form(description, targetDate, completionCriteria, deliverables, dependencies, status, actualDate)
-          - dependencies: `GoalDependencies`
-            - content @description
-            - items: `GoalDependencyEntry`[]
-              - content @Form(dependencyType, description, owner, expectedResolutionDate, impact, mitigationStrategy, status),
-                relatedGoal
-          - risks: `GoalRisks`
-            - content @description
-            - items: `GoalRiskEntry`[]
-              - content @Form(description, riskCategory, keyRiskRef), assessment, response
-          - resources: `GoalResources`
-            - content, resourcesForm
-            - items: `ResourceAllocationEntry`[]
-              - content @Form(resourceType, quantity, duration, estimatedCost, availability, source, status)
-      - `TechnicalGoals`
+        - [1,] patterns: `InteractionPatternEntry`[]
+          - content @Form(patternType), definition, trigger, behavior, usage
+      - `AccessLevels`
+        - content, accessLevelDiagram, permissionMatrix
+        - [1,] levels: `AccessLevelEntry`[]
+          - content @Form(levelRank), scope, permissions, governance
+      - `SessionModel`
+        - content, sessionConfiguration, lifecycle, security
+      - `NotificationModel`
         - content @description
-        - [1,] goals: `TechnicalGoalEntry`[]
-          - content @Form(description, goalCategory, priority), measurement, governance
-          - `QualityScenarios`
-            - content @description
-            - items: `QualityScenarioEntry`[]
-              - content @Form(source, stimulus, environment, artifact, response, responseMeasure, priority, testability)
-          - testCriteria: `TechnicalGoalTestCriteria`
-            - content, testCriteriaForm
-            - items: `TechnicalGoalTestCaseEntry`[]
-              - content @Form(description, testProcedure, expectedResult, actualResult, status)
-          - dependencies: `TechnicalGoalDependencies`
-            - content @description
-            - items: `TechnicalDependencyEntry`[]
-              - content @Form(dependencyType, description, version, sla, fallback, status)
-          - constraints: `TechnicalGoalConstraints`
-            - content @description
-            - items: `TechnicalConstraintEntry`[]
-              - content @Form(constraintType, description, source, rationale, impact, flexibility)
-      - `SuccessCriteria`
-        - content, summary, framework, successCriteriaMatrix, postImplementationReview
-        - [1,] items: `SuccessCriterionEntry`[]
-          - content @Form(category), identity, measurement, verification, importance, status
-          - relationships: `SuccessCriterionRelationships`[]
-            - content @Form(relatedGoals, relatedRequirements, dependencies, stakeholders)
-        - byCategory: `SuccessCriteriaByCategory`
-          - content, businessCriteria, technicalCriteria, userCriteria, complianceCriteria, projectCriteria
-    - requirements: `RequirementsOverview` ← (Seeds → RSP)
-      - content, requirementsForm, traceabilityMatrix
-      - `FunctionalRequirements` → RSP
-      - `TechnicalRequirements` → RSP
-      - `SecurityRequirements` → RSP
-      - `OrganizationalRequirements` → RSP
-      - requirementRelationships: `RequirementRelationships`[] → RSP
-      - `RequirementCoverage` → RSP
-    - `SystemsToReplace` ← (Seeds → CLA)
-      - content, overview @text
-      - `ReplacementInventory` → CLA
-      - `MigrationConsiderations` → CLA
-    - `SystemBoundaries` ← (Seeds → IIS)
-      - content, overview @text
-      - `ExternalInterfaces` → IIS
-      - `OutOfScope` → IIS
-      - assumptions: `BoundaryAssumptions` → IIS
-      - `SystemLandscapeInventory` → IIS
-      - boundaryInteractionPatterns: `BoundaryInteractionPatterns`[] → IIS
-      - `InteractionTestingStrategy` → IIS
-      - `InteractionDependencyAnalysis` → IIS
-      - migrationInteractions: `MigrationInteractions`[] → IIS
-      - operationalConsiderations: `CrossBoundaryOperationalConsiderations`[] → IIS
-      - `CrossBoundaryErrorHandling` → IIS
-      - sharedSections: `SharedSectionEntry`[] → IIS
-    - `OperatingEnvironment`
-      - content, overview @text, constraintsAndDependencies
-      - `OrganizationalEnvironment`
-        - content, organizationContent, maturity, decisionMakingContext, structure @text, decisionMaking @text,
-          politicalLandscape @text
-        - affectedDepartments: `AffectedDepartmentEntry`[]
-          - content @Form(departmentHead, employeeCount, impactLevel, roleInProject, currentSystems, changeReadiness, keyContacts, specialConsiderations)
-        - decisionMakers: `DecisionMakerEntry`[]
-          - content @Form(department, decisionAuthority, decisionDomains, influenceLevel, approvalRequired, availabilityConstraints, stakeholderAlignment, communicationPreference)
-        - culturalConsiderations: `String`[]
-        - communicationPreferences: `String`[]
-        - changeAdvocates: `String`[]
-      - `FunctionalResponsibilities`
-        - content @Form(responsibilityMatrixApproach, governanceModel, escalationProcess, reviewCadence, totalFunctionCount, unassignedAreas),
-          matrixOverview @text
-        - items: `ResponsibilityEntry`[]
-          - content @Form(functionId, functionName, functionArea), raci, governance
-          - functionDetails: `ResponsibilityFunctionDetails`[]
-            - content @Form(functionDescription, functionScope, businessCriticality)
-          - contacts: `ResponsibilityContacts`[]
-            - content @Form(domainOwner, datasteward, operationalContact, technicalContact, escalationContact)
-          - systems: `ResponsibilitySystems`[]
-            - content @Form(primarySystems, dataOwnership, processOwnership)
-      - `TechnicalEnvironment` ← (Seeds → ATS) → ATS
-    - `RisksAndAssumptions`
-      - content, overview
-      - keyRisks: `RiskEntry`[]
-        - content, analysis, ownership
-        - identification: `RiskIdentification`
-          - content @Form(category, subcategory, description), sourceDetails, cause
-        - response: `RiskResponse`
-          - content @Form(responseStrategy, responseDescription, mitigationActions, contingencyPlan), residual,
-            implementation
-        - monitoring: `RiskMonitoring`
-          - content @Form(reviewFrequency, lastReviewDate, nextReviewDate, riskStatus), trendDetails, closure
-        - businessImpact: `RiskBusinessImpact`
-          - content @Form(costImpact, scheduleImpact, scopeImpact, qualityImpact), stakeholders, delivery
-        - relationships: `RiskRelationships`[]
-          - content @Form(relatedRisks, relatedAssumptions, relatedIssues, relatedRequirements, affectedComponents, affectedStakeholders, externalDependencies, documentReferences)
-  - `GlossaryAndAbbreviations`
+        - [1,] channels: `NotificationChannelEntry`[]
+          - content @Form(channelId, description, deliveryMethod, retryPolicy, fallbackChannel, quietHoursSupport, urgencyLevels)
+        - notificationTypes: `NotificationTypeEntry`[]
+          - content @Form(notificationType, typeId, category, urgency, defaultChannels, userConfigurable, mandatoryChannels, triggerEvent, contentTemplate, bodyMessageKey, localized)
+        - preferences: `UserNotificationPreferences`[]
+          - content @form
+      - `MultiChannelExperience`
+        - content, multiChannelConfiguration
+  - `Goals`
+    - content, goalHierarchyDiagram
+    - `BusinessGoals`
+      - content @description
+      - [1,] goals: `BusinessGoalEntry`[]
+        - content @Form(goalCategory), definition, measurement, governance, strategy
+        - keyResults: `GoalKeyResults`
+          - content @description
+          - items: `KeyResultEntry`[]
+            - content @Form(keyResult, metric, baselineValue, targetValue, currentValue, progress, owner, dueDate, status)
+        - milestones: `GoalMilestones`
+          - content @description
+          - items: `GoalMilestoneEntry`[]
+            - content @Form(description, targetDate, completionCriteria, deliverables, dependencies, status, actualDate)
+        - dependencies: `GoalDependencies`
+          - content @description
+          - items: `GoalDependencyEntry`[]
+            - content @Form(dependencyType, description, owner, expectedResolutionDate, impact, mitigationStrategy, status),
+              relatedGoal
+        - risks: `GoalRisks`
+          - content @description
+          - items: `GoalRiskEntry`[]
+            - content @Form(description, riskCategory, keyRiskRef), assessment, response
+        - resources: `GoalResources`
+          - content, resourcesForm
+          - items: `ResourceAllocationEntry`[]
+            - content @Form(resourceType, quantity, duration, estimatedCost, availability, source, status)
+    - `TechnicalGoals`
+      - content @description
+      - [1,] goals: `TechnicalGoalEntry`[]
+        - content @Form(description, goalCategory, priority), measurement, governance
+        - `QualityScenarios`
+          - content @description
+          - items: `QualityScenarioEntry`[]
+            - content @Form(source, stimulus, environment, artifact, response, responseMeasure, priority, testability)
+        - testCriteria: `TechnicalGoalTestCriteria`
+          - content, testCriteriaForm
+          - items: `TechnicalGoalTestCaseEntry`[]
+            - content @Form(description, testProcedure, expectedResult, actualResult, status)
+        - dependencies: `TechnicalGoalDependencies`
+          - content @description
+          - items: `TechnicalDependencyEntry`[]
+            - content @Form(dependencyType, description, version, sla, fallback, status)
+        - constraints: `TechnicalGoalConstraints`
+          - content @description
+          - items: `TechnicalConstraintEntry`[]
+            - content @Form(constraintType, description, source, rationale, impact, flexibility)
+    - `SuccessCriteria`
+      - content, summary, framework, successCriteriaMatrix, postImplementationReview
+      - [1,] items: `SuccessCriterionEntry`[]
+        - content @Form(category), identity, measurement, verification, importance, status
+        - relationships: `SuccessCriterionRelationships`[]
+          - content @Form(relatedGoals, relatedRequirements, dependencies, stakeholders)
+      - byCategory: `SuccessCriteriaByCategory`
+        - content, businessCriteria, technicalCriteria, userCriteria, complianceCriteria, projectCriteria
+  - requirements: `RequirementsOverview` ← (Seeds → RSP)
+    - content, requirementsForm, traceabilityMatrix
+    - `FunctionalRequirements` → RSP
+    - `TechnicalRequirements` → RSP
+    - `SecurityRequirements` → RSP
+    - `OrganizationalRequirements` → RSP
+    - requirementRelationships: `RequirementRelationships`[] → RSP
+    - `RequirementCoverage` → RSP
+  - `SystemsToReplace` ← (Seeds → CLA)
+    - content, overview @text
+    - `ReplacementInventory` → CLA
+    - `MigrationConsiderations` → CLA
+  - `SystemBoundaries` ← (Seeds → IIS)
+    - content, overview @text
+    - `ExternalInterfaces` → IIS
+    - `OutOfScope` → IIS
+    - assumptions: `BoundaryAssumptions` → IIS
+    - `SystemLandscapeInventory` → IIS
+    - boundaryInteractionPatterns: `BoundaryInteractionPatterns`[] → IIS
+    - `InteractionTestingStrategy` → IIS
+    - `InteractionDependencyAnalysis` → IIS
+    - migrationInteractions: `MigrationInteractions`[] → IIS
+    - operationalConsiderations: `CrossBoundaryOperationalConsiderations`[] → IIS
+    - `CrossBoundaryErrorHandling` → IIS
+    - sharedSections: `SharedSectionEntry`[] → IIS
+  - `OperatingEnvironment`
+    - content, overview @text, constraintsAndDependencies
+    - `OrganizationalEnvironment`
+      - content, organizationContent, maturity, decisionMakingContext, structure @text, decisionMaking @text,
+        politicalLandscape @text
+      - affectedDepartments: `AffectedDepartmentEntry`[]
+        - content @Form(departmentHead, employeeCount, impactLevel, roleInProject, currentSystems, changeReadiness, keyContacts, specialConsiderations)
+      - decisionMakers: `DecisionMakerEntry`[]
+        - content @Form(department, decisionAuthority, decisionDomains, influenceLevel, approvalRequired, availabilityConstraints, stakeholderAlignment, communicationPreference)
+      - culturalConsiderations: `String`[]
+      - communicationPreferences: `String`[]
+      - changeAdvocates: `String`[]
+    - `FunctionalResponsibilities`
+      - content @Form(responsibilityMatrixApproach, governanceModel, escalationProcess, reviewCadence, totalFunctionCount, unassignedAreas),
+        matrixOverview @text
+      - items: `ResponsibilityEntry`[]
+        - content @Form(functionId, functionName, functionArea), raci, governance
+        - functionDetails: `ResponsibilityFunctionDetails`[]
+          - content @Form(functionDescription, functionScope, businessCriticality)
+        - contacts: `ResponsibilityContacts`[]
+          - content @Form(domainOwner, datasteward, operationalContact, technicalContact, escalationContact)
+        - systems: `ResponsibilitySystems`[]
+          - content @Form(primarySystems, dataOwnership, processOwnership)
+    - `TechnicalEnvironment` ← (Seeds → ATS) → ATS
+  - `RisksAndAssumptions`
+    - content, overview
+    - keyRisks: `RiskEntry`[]
+      - content, analysis, ownership
+      - identification: `RiskIdentification`
+        - content @Form(category, subcategory, description), sourceDetails, cause
+      - response: `RiskResponse`
+        - content @Form(responseStrategy, responseDescription, mitigationActions, contingencyPlan), residual,
+          implementation
+      - monitoring: `RiskMonitoring`
+        - content @Form(reviewFrequency, lastReviewDate, nextReviewDate, riskStatus), trendDetails, closure
+      - businessImpact: `RiskBusinessImpact`
+        - content @Form(costImpact, scheduleImpact, scopeImpact, qualityImpact), stakeholders, delivery
+      - relationships: `RiskRelationships`[]
+        - content @Form(relatedRisks, relatedAssumptions, relatedIssues, relatedRequirements, affectedComponents, affectedStakeholders, externalDependencies, documentReferences)
+- `GlossaryAndAbbreviations`
+  - content @description
+  - glossary: `GlossaryEntry`[]
+    - content @Form(term, acronym, seeAlso, definition)
+- `StakeholdersAndGovernance`
+  - content, summary
+  - projectOrganizationProcess: `ProjectOrganizationAndProcess`
+    - content, methodologyDeviationDiagram, deviationSummary
+    - `RoleAdjustments`
+      - content, adjustmentSummary, roleComparisonDiagram
+      - items: `RoleAdjustmentEntry`[]
+        - content @Form(standardRoleName, adjustmentType), details, rationale, coverage, risk, governance
+    - `QualityGateAdjustments`
+      - content, adjustmentSummary, gateFlowDiagram
+      - items: `QualityGateAdjustmentEntry`[]
+        - content @Form(standardGateName, adjustmentType), rationale, impact, governance
+        - details: `QualityGateAdjustmentDetails`[]
+          - content @Form(gatePhase, adjustmentDescription, originalCriteria, criteriaThresholdChange, adjustedCriteria)
+    - `ProcessAdjustments`
+      - content, adjustmentSummary, processFlowDiagram
+      - items: `ProcessAdjustmentEntry`[]
+        - content @Form(standardStepName, adjustmentType), identity, rationale, implementation, risk, governance
+        - details: `ProcessAdjustmentDetails`[]
+          - content @Form(adjustmentDescription, newPosition, parallelWith, mergedWith, splitInto)
+    - `ToolingAndEnvironments`
+      - content
+      - `Tooling`
+        - content @Form(toolStrategyOverview, toolGovernancePolicy, toolApprovalProcess, standardToolStackDescription),
+          stack, lifecycle, governance, strategyNarrative @text
+        - items: `ToolEntry`[]
+          - content @Form(notes), identity, licensing, versioning, access, integration, support, security, usage,
+            infrastructure, lifecycle, cost, configuration, documentation, approval, integrationNotes @text
+      - `Environments`
+        - content @Form(promotionPath, environmentTopology, namingConvention, environmentCount, defaultRefreshPolicy, sharedServicesOverview, notes)
+        - items: `EnvironmentEntry`[]
+          - content @Form(environmentType), identity, infrastructure, security, dataManagement, configuration,
+            availability, connectivity, monitoring, lifecycle, ownership, cost, compliance
+  - `ProjectOrganization`
+    - content
+    - `OrganizationStructure`
+      - content @description, orgChartDiagram @mermaid
+      - `GovernanceModel`
+        - content @Form(decisionFramework, escalationPaths, meetingCadence, reportingFrequency)
+        - decisionAuthorities: `DecisionAuthorityEntry`[]
+          - content @Form(decisionArea, authorityLevel, decisionMaker, escalationTo, responseTime)
+    - `SteeringCommittee`
+      - content @description
+      - charter: `CommitteeCharter`
+        - content @Form(purpose, meetingFrequency, quorumRequirements, votingRules, minutesDistribution)
+      - [1,] members: `CommitteeMemberEntry`[]
+        - content @Form(organizationRole, department, committeeRole, decisionAuthority, delegationRules, meetingAttendance, contactInfo, substitute)
+        - responsibilities: `CommitteeResponsibilityEntry`[]
+          - content @Form(area, scope, escalationTo)
+  - `ProjectTeamStaffing`
     - content @description
-    - glossary: `GlossaryEntry`[]
-      - content @Form(term, acronym, seeAlso, definition)
-  - `StakeholdersAndGovernance`
+    - teamStructure: `TeamStructureOverview`
+      - content @Form(teamSize, internalResources, externalResources, teamLocationModel, coreHours, reportingStructure),
+        teamDiagram @mermaid
+    - [1,] members: `TeamMemberEntry`[]
+      - content @Form(projectRole, organization, jobTitle), allocationDetails, contact, governance, availability
+      - skills: `TeamMemberSkills`
+        - content @Form(primarySkills, secondarySkills, certifications, domainExpertise, yearsExperience)
+        - skillDetails: `TeamMemberSkillEntry`[]
+          - content @Form(proficiencyLevel, yearsUsing, lastUsed)
+      - responsibilities: `TeamMemberResponsibilityEntry`[]
+        - content @Form(area, description, deliverables, authority)
+    - openRequirements: `ResourceRequirementEntry`[]
+      - content @Form(roleName, skillsRequired, experience, allocation, requiredBy, priority, status)
+  - `DistributionList`
+    - content
+    - `CommunicationMatrix`
+      - content @Form(defaultCommunicationChannel, documentRepository, notificationTool, meetingPlatform, escalationChannel, languageOfCommunication, translationProcess),
+        communicationFlowDiagram
+      - communicationTypes: `CommunicationTypeEntry`[]
+        - content @Form(communicationType, description, frequency, format, distributionScope, responsibleRole, approvalRequired, retentionPeriod, confidentialityLevel)
+    - `FullDistribution`
+      - content
+      - groupSummary: `DistributionGroupSummary`
+        - content @Form(recipientCount, internalCount, externalCount, primaryLanguage, distributionFrequency)
+      - items: `DistributionRecipientEntry`[]
+        - content @Form(recipientRef, role, organization), contact, access, subscription, backup
+        - preferences: `DistributionRecipientPreferences`[]
+          - content @Form(distributionMethod, preferredFormat, preferredLanguage, digestPreference, notificationPreference)
+    - executiveSummary: `ExecutiveSummaryDistribution`
+      - content
+      - groupSummary: `DistributionGroupSummary`
+        - content @Form(recipientCount, internalCount, externalCount, primaryLanguage, distributionFrequency)
+      - items: `DistributionRecipientEntry`[]
+        - content @Form(recipientRef, role, organization), contact, access, subscription, backup
+        - preferences: `DistributionRecipientPreferences`[]
+          - content @Form(distributionMethod, preferredFormat, preferredLanguage, digestPreference, notificationPreference)
+    - customGroups: `CustomDistributionGroup`[]
+      - content @Form(purpose, informationScope, frequency, primaryChannel)
+      - members: `DistributionRecipientEntry`[]
+        - content @Form(recipientRef, role, organization), contact, access, subscription, backup
+        - preferences: `DistributionRecipientPreferences`[]
+          - content @Form(distributionMethod, preferredFormat, preferredLanguage, digestPreference, notificationPreference)
+  - `ChangeProcedure`
     - content, summary
-    - projectOrganizationProcess: `ProjectOrganizationAndProcess`
-      - content, methodologyDeviationDiagram, deviationSummary
-      - `RoleAdjustments`
-        - content, adjustmentSummary, roleComparisonDiagram
-        - items: `RoleAdjustmentEntry`[]
-          - content @Form(standardRoleName, adjustmentType), details, rationale, coverage, risk, governance
-      - `QualityGateAdjustments`
-        - content, adjustmentSummary, gateFlowDiagram
-        - items: `QualityGateAdjustmentEntry`[]
-          - content @Form(standardGateName, adjustmentType), rationale, impact, governance
-          - details: `QualityGateAdjustmentDetails`[]
-            - content @Form(gatePhase, adjustmentDescription, originalCriteria, criteriaThresholdChange, adjustedCriteria)
-      - `ProcessAdjustments`
-        - content, adjustmentSummary, processFlowDiagram
-        - items: `ProcessAdjustmentEntry`[]
-          - content @Form(standardStepName, adjustmentType), identity, rationale, implementation, risk, governance
-          - details: `ProcessAdjustmentDetails`[]
-            - content @Form(adjustmentDescription, newPosition, parallelWith, mergedWith, splitInto)
-      - `ToolingAndEnvironments`
-        - content
-        - `Tooling`
-          - content @Form(toolStrategyOverview, toolGovernancePolicy, toolApprovalProcess, standardToolStackDescription),
-            stack, lifecycle, governance, strategyNarrative @text
-          - items: `ToolEntry`[]
-            - content @Form(notes), identity, licensing, versioning, access, integration, support, security, usage,
-              infrastructure, lifecycle, cost, configuration, documentation, approval, integrationNotes @text
-        - `Environments`
-          - content @Form(promotionPath, environmentTopology, namingConvention, environmentCount, defaultRefreshPolicy, sharedServicesOverview, notes)
-          - items: `EnvironmentEntry`[]
-            - content @Form(environmentType), identity, infrastructure, security, dataManagement, configuration,
-              availability, connectivity, monitoring, lifecycle, ownership, cost, compliance
-    - `ProjectOrganization`
+    - `ChangeProcess`
+      - content @Form(processVersion, effectiveDate, approvalAuthority, escalationPath, defaultSla, trackingTool, auditRequirements),
+        overviewDiagram @mermaid-flow, decisionCriteria
+      - steps: `ChangeStepEntry`[]
+        - content @Form(stepNumber, description), responsibility, artifacts, criteria, decision,
+          subflowDiagram @mermaid-flow
+      - roles: `ChangeRoleEntry`[]
+        - content @Form(responsibility, authority, requiredCompetencies, assignedTo, backup, availabilityRequirement)
+      - notificationRules: `ChangeNotificationRules`[]
+        - content @Form(submissionNotification, assessmentNotification, approvalNotification, implementationNotification, closureNotification, escalationNotification)
+    - `ChangeImpactCriteria`
       - content
-      - `OrganizationStructure`
-        - content @description, orgChartDiagram @mermaid
-        - `GovernanceModel`
-          - content @Form(decisionFramework, escalationPaths, meetingCadence, reportingFrequency)
-          - decisionAuthorities: `DecisionAuthorityEntry`[]
-            - content @Form(decisionArea, authorityLevel, decisionMaker, escalationTo, responseTime)
-      - `SteeringCommittee`
-        - content @description
-        - charter: `CommitteeCharter`
-          - content @Form(purpose, meetingFrequency, quorumRequirements, votingRules, minutesDistribution)
-        - [1,] members: `CommitteeMemberEntry`[]
-          - content @Form(organizationRole, department, committeeRole, decisionAuthority, delegationRules, meetingAttendance, contactInfo, substitute)
-          - responsibilities: `CommitteeResponsibilityEntry`[]
-            - content @Form(area, scope, escalationTo)
-    - `ProjectTeamStaffing`
-      - content @description
-      - teamStructure: `TeamStructureOverview`
-        - content @Form(teamSize, internalResources, externalResources, teamLocationModel, coreHours, reportingStructure),
-          teamDiagram @mermaid
-      - [1,] members: `TeamMemberEntry`[]
-        - content @Form(projectRole, organization, jobTitle), allocationDetails, contact, governance, availability
-        - skills: `TeamMemberSkills`
-          - content @Form(primarySkills, secondarySkills, certifications, domainExpertise, yearsExperience)
-          - skillDetails: `TeamMemberSkillEntry`[]
-            - content @Form(proficiencyLevel, yearsUsing, lastUsed)
-        - responsibilities: `TeamMemberResponsibilityEntry`[]
-          - content @Form(area, description, deliverables, authority)
-      - openRequirements: `ResourceRequirementEntry`[]
-        - content @Form(roleName, skillsRequired, experience, allocation, requiredBy, priority, status)
-    - `DistributionList`
-      - content
-      - `CommunicationMatrix`
-        - content @Form(defaultCommunicationChannel, documentRepository, notificationTool, meetingPlatform, escalationChannel, languageOfCommunication, translationProcess),
-          communicationFlowDiagram
-        - communicationTypes: `CommunicationTypeEntry`[]
-          - content @Form(communicationType, description, frequency, format, distributionScope, responsibleRole, approvalRequired, retentionPeriod, confidentialityLevel)
-      - `FullDistribution`
-        - content
-        - groupSummary: `DistributionGroupSummary`
-          - content @Form(recipientCount, internalCount, externalCount, primaryLanguage, distributionFrequency)
-        - items: `DistributionRecipientEntry`[]
-          - content @Form(recipientRef, role, organization), contact, access, subscription, backup
-          - preferences: `DistributionRecipientPreferences`[]
-            - content @Form(distributionMethod, preferredFormat, preferredLanguage, digestPreference, notificationPreference)
-      - executiveSummary: `ExecutiveSummaryDistribution`
-        - content
-        - groupSummary: `DistributionGroupSummary`
-          - content @Form(recipientCount, internalCount, externalCount, primaryLanguage, distributionFrequency)
-        - items: `DistributionRecipientEntry`[]
-          - content @Form(recipientRef, role, organization), contact, access, subscription, backup
-          - preferences: `DistributionRecipientPreferences`[]
-            - content @Form(distributionMethod, preferredFormat, preferredLanguage, digestPreference, notificationPreference)
-      - customGroups: `CustomDistributionGroup`[]
-        - content @Form(purpose, informationScope, frequency, primaryChannel)
-        - members: `DistributionRecipientEntry`[]
-          - content @Form(recipientRef, role, organization), contact, access, subscription, backup
-          - preferences: `DistributionRecipientPreferences`[]
-            - content @Form(distributionMethod, preferredFormat, preferredLanguage, digestPreference, notificationPreference)
-    - `ChangeProcedure`
-      - content, summary
-      - `ChangeProcess`
-        - content @Form(processVersion, effectiveDate, approvalAuthority, escalationPath, defaultSla, trackingTool, auditRequirements),
-          overviewDiagram @mermaid-flow, decisionCriteria
-        - steps: `ChangeStepEntry`[]
-          - content @Form(stepNumber, description), responsibility, artifacts, criteria, decision,
-            subflowDiagram @mermaid-flow
-        - roles: `ChangeRoleEntry`[]
-          - content @Form(responsibility, authority, requiredCompetencies, assignedTo, backup, availabilityRequirement)
-        - notificationRules: `ChangeNotificationRules`[]
-          - content @Form(submissionNotification, assessmentNotification, approvalNotification, implementationNotification, closureNotification, escalationNotification)
-      - `ChangeImpactCriteria`
-        - content
-        - impactLevels: `ImpactLevelDefinitions`[]
-          - content @Form(minorDefinition, minorApproval, moderateDefinition, moderateApproval, majorDefinition, majorApproval, criticalDefinition, criticalApproval)
-        - items: `ChangeImpactCriterionEntry`[]
-          - content @Form(criterion, category), thresholds, measurement, approval, governance
-      - `ChangeControlBoard`
-        - content @Form(boardName, purpose, meetingFrequency), meetings, governance, records
-        - [1,] members: `CcbMemberEntry`[]
-          - content @Form(role, ccbRole, votingRights, representedArea, substitute, requiredForQuorum)
-      - changeCategories: `ChangeCategoryEntry`[]
-        - content @Form(description), scopeDetails, handling, governance
-    - legalAndContractual: `LegalAndContractualRequirements`
-      - content @description
-      - intellectualProperty: `IntellectualPropertyRequirements`
-        - content @Form(ownershipModel, preExistingIp, licensingTerms, transferConditions)
-        - ownershipDetails: `IpOwnershipEntry`[]
-          - content @Form(assetType, assetDescription, owner, usageRights, restrictions)
-      - confidentiality: `ConfidentialityRequirements`
-        - content @Form(ndaType, effectiveDate, expirationDate, governingLaw), dataHandling
-        - categories: `ConfidentialInfoCategoryEntry`[]
-          - content @Form(description, classificationLevel, handlingInstructions, authorizedPersonnel)
-      - regulatoryCompliance: `RegulatoryComplianceRequirements`
-        - content @description
-        - requirements: `RegulatoryRequirementEntry`[]
-          - content @Form(regulationName, regulatoryBody, jurisdiction, complianceDeadline, responsibleParty, penaltyForNonCompliance, applicability, evidenceRequired)
-        - milestones: `ComplianceMilestoneEntry`[]
-          - content @Form(regulation, dueDate, deliverables, verificationMethod, status)
-      - `AuditRequirements`
-        - content @description
-        - audits: `AuditEntry`[]
-          - content @Form(auditType, auditor, scope, plannedDate, frequency, standards)
-        - evidenceRequirements: `AuditEvidenceRequirements`
-          - content @Form(documentationStandards, retentionPeriod, traceabilityRequirements, signoffRequirements)
-          - evidenceTypes: `AuditEvidenceTypeEntry`[]
-            - content @Form(evidenceType, description, format, responsibleRole)
-      - insuranceLiability: `InsuranceLiabilityRequirements`
-        - content @description
-        - insuranceRequirements: `InsuranceEntry`[]
-          - content @Form(insuranceType, minimumCoverage, insuredParty, policyHolder, validityPeriod, certificateRequired)
-        - liabilityLimitations: `LiabilityLimitations`[]
-          - content @Form(maxLiability, exclusions, indemnificationClauses, limitationOfDamages)
-      - otherAgreements: `OtherAgreementEntry`[]
-        - content @Form(agreementType, parties, effectiveDate, expirationDate, location, keyTerms, obligations)
-    - stakeholderRegister: `StakeholderRegisterEntry`[]
-      - content @Form(stakeholderType, influence, concerns, engagementStrategy, role, interest)
-    - `ReviewTeam`
-      - content
-      - members: `ReviewTeamMember`[]
-        - content @Form(memberId, displayName, role, stakeholder, email, owner)
-    - documentReviewTeams: `DocumentReviewTeamEntry`[]
-      - content @Form(documentType)
-      - members: `ReviewTeamMember`[]
-        - content @Form(memberId, displayName, role, stakeholder, email, owner)
-  - `CurrentLandscape`
-    - content
-    - `ExistingSystemsLandscape` → CLA
-    - `CurrentBusinessProcesses` → CLA
-    - `PainPointsAndGaps` → CLA
-    - `CurrentDataLandscape` → CLA
-    - operationalMetrics: `CurrentOperationalMetric`[] → CLA
-    - currentStateRisks: `CurrentStateRiskAssessment` → CLA
-  - `AssumptionsConstraintsDependencies`
+      - impactLevels: `ImpactLevelDefinitions`[]
+        - content @Form(minorDefinition, minorApproval, moderateDefinition, moderateApproval, majorDefinition, majorApproval, criticalDefinition, criticalApproval)
+      - items: `ChangeImpactCriterionEntry`[]
+        - content @Form(criterion, category), thresholds, measurement, approval, governance
+    - `ChangeControlBoard`
+      - content @Form(boardName, purpose, meetingFrequency), meetings, governance, records
+      - [1,] members: `CcbMemberEntry`[]
+        - content @Form(role, ccbRole, votingRights, representedArea, substitute, requiredForQuorum)
+    - changeCategories: `ChangeCategoryEntry`[]
+      - content @Form(description), scopeDetails, handling, governance
+  - legalAndContractual: `LegalAndContractualRequirements`
     - content @description
-    - register: `AssumptionConstraintDependencyRegister`
-      - content
-      - assumptions: `AssumptionRegisterEntry`[]
-        - content @Form(description, impact, validation, status)
-      - constraints: `ConstraintRegisterEntry`[]
-        - content @Form(type, source, impact, description)
-      - dependencies: `DependencyRegisterEntry`[]
-        - content @Form(type, dependsOn, criticality, status, description)
-  - targetOperatingModelConcept: `TargetOperatingModel`
+    - intellectualProperty: `IntellectualPropertyRequirements`
+      - content @Form(ownershipModel, preExistingIp, licensingTerms, transferConditions)
+      - ownershipDetails: `IpOwnershipEntry`[]
+        - content @Form(assetType, assetDescription, owner, usageRights, restrictions)
+    - confidentiality: `ConfidentialityRequirements`
+      - content @Form(ndaType, effectiveDate, expirationDate, governingLaw), dataHandling
+      - categories: `ConfidentialInfoCategoryEntry`[]
+        - content @Form(description, classificationLevel, handlingInstructions, authorizedPersonnel)
+    - regulatoryCompliance: `RegulatoryComplianceRequirements`
+      - content @description
+      - requirements: `RegulatoryRequirementEntry`[]
+        - content @Form(regulationName, regulatoryBody, jurisdiction, complianceDeadline, responsibleParty, penaltyForNonCompliance, applicability, evidenceRequired)
+      - milestones: `ComplianceMilestoneEntry`[]
+        - content @Form(regulation, dueDate, deliverables, verificationMethod, status)
+    - `AuditRequirements`
+      - content @description
+      - audits: `AuditEntry`[]
+        - content @Form(auditType, auditor, scope, plannedDate, frequency, standards)
+      - evidenceRequirements: `AuditEvidenceRequirements`
+        - content @Form(documentationStandards, retentionPeriod, traceabilityRequirements, signoffRequirements)
+        - evidenceTypes: `AuditEvidenceTypeEntry`[]
+          - content @Form(evidenceType, description, format, responsibleRole)
+    - insuranceLiability: `InsuranceLiabilityRequirements`
+      - content @description
+      - insuranceRequirements: `InsuranceEntry`[]
+        - content @Form(insuranceType, minimumCoverage, insuredParty, policyHolder, validityPeriod, certificateRequired)
+      - liabilityLimitations: `LiabilityLimitations`[]
+        - content @Form(maxLiability, exclusions, indemnificationClauses, limitationOfDamages)
+    - otherAgreements: `OtherAgreementEntry`[]
+      - content @Form(agreementType, parties, effectiveDate, expirationDate, location, keyTerms, obligations)
+  - stakeholderRegister: `StakeholderRegisterEntry`[]
+    - content @Form(stakeholderType, influence, concerns, engagementStrategy, role, interest)
+  - `ReviewTeam`
     - content
-    - organizationAndProcess: `OrganizationAndProcessConcept`
-      - content
-      - `OrganizationalFramework`
+    - members: `ReviewTeamMember`[]
+      - content @Form(memberId, displayName, role, stakeholder, email, owner)
+  - documentReviewTeams: `DocumentReviewTeamEntry`[]
+    - content @Form(documentType)
+    - members: `ReviewTeamMember`[]
+      - content @Form(memberId, displayName, role, stakeholder, email, owner)
+- `CurrentLandscape`
+  - content
+  - `ExistingSystemsLandscape` → CLA
+  - `CurrentBusinessProcesses` → CLA
+  - `PainPointsAndGaps` → CLA
+  - `CurrentDataLandscape` → CLA
+  - operationalMetrics: `CurrentOperationalMetric`[] → CLA
+  - currentStateRisks: `CurrentStateRiskAssessment` → CLA
+- `AssumptionsConstraintsDependencies`
+  - content @description
+  - register: `AssumptionConstraintDependencyRegister`
+    - content
+    - assumptions: `AssumptionRegisterEntry`[]
+      - content @Form(description, impact, validation, status)
+    - constraints: `ConstraintRegisterEntry`[]
+      - content @Form(type, source, impact, description)
+    - dependencies: `DependencyRegisterEntry`[]
+      - content @Form(type, dependsOn, criticality, status, description)
+- targetOperatingModelConcept: `TargetOperatingModel`
+  - content
+  - organizationAndProcess: `OrganizationAndProcessConcept`
+    - content
+    - `OrganizationalFramework`
+      - content, overview @text
+      - organizationStructure: `NewOrganizationStructure`
         - content, overview @text
-        - organizationStructure: `NewOrganizationStructure`
-          - content, overview @text
-          - `ChangesFromCurrentStructure`
-            - content, overviewContent, changeNarrative @text, orgChartComparison @mermaid
-            - items: `OrganizationalChangeEntry`[]
-              - content @Form(changeType), identification, scope, rationale, impact, transition, status
-              - risks: `OrgChangeRisks`[]
-                - content @Form(risks, mitigations, dependencies)
-          - transitionTimeline: `OrganizationalTransitionTimeline`
-            - content
-            - overview: `TransitionOverview`
-              - content @Form(transitionApproach, changeManagementMethodology, transitionStartDate, targetCompletionDate),
-                timeline, governance
-            - phases: `TransitionPhaseEntry`[]
-              - content, exitCriteria
-              - identification: `TransitionPhaseIdentification`
-                - content @Form(phaseType, phaseOwner), timeline, scope
-              - activities: `TransitionPhaseActivities`[]
-                - content @Form(keyActivities, trainingActivities, communicationActivities, systemActivities, processActivities, deliverables, resourceRequirements, externalSupport)
-              - stakeholders: `TransitionPhaseStakeholders`[]
-                - content @Form(primaryStakeholders, engagementApproach, feedbackMechanism, escalationPath, sponsorInvolvement)
-            - milestones: `TransitionMilestoneEntry`[]
-              - content @Form(milestoneType, targetDate, actualDate, status, description), governance, dependencies,
-                recognition
-            - changeReadiness: `ChangeReadinessAssessment`
-              - content, overview
-              - readinessCriteria: `ReadinessCriteriaEntry`[]
-                - content @Form(stakeholderGroup, awarenessLevel, desireLevel, knowledgeLevel, abilityLevel, reinforcementNeeded, resistanceFactors, mitigationActions, readinessStatus, assessmentDate)
-            - communicationPlan: `TransitionCommunicationPlan`
-              - content, strategy
-              - communicationEvents: `CommunicationEventEntry`[]
-                - content @Form(eventType, targetAudience, scheduledDate, phase, keyMessages), delivery, outcome
-              - channels: `TransitionCommunicationChannels`[]
-                - content @Form(primaryChannels, urgentChannels, feedbackChannels, documentationRepository, channelOwnership, channelAccessibility)
-            - supportStructure: `TransitionSupportStructure`
-              - content, overview
-              - supportResources: `TransitionSupportResourceEntry`[]
-                - content @Form(resourceType, availabilityPeriod, coverage, contactInfo, capacity, skills, owner, costCenter)
-              - escalationPaths: `TransitionEscalationPaths`[]
-                - content @Form(level1, level2, level3, emergencyContact, escalationCriteria, responseTimeTargets, managementEscalation)
-            - successMetrics: `TransitionSuccessMetrics`
-              - content, overview
-              - metrics: `TransitionMetricEntry`[]
-                - content @Form(category, description, measurementMethod, baseline, target), operations, statusSection
-            - transitionRisks: `TransitionRiskEntry`[]
-              - content @Form(riskCategory, description), assessment, response
-        - jobDescriptions: `JobDescriptionsAndStaffing`
+        - `ChangesFromCurrentStructure`
+          - content, overviewContent, changeNarrative @text, orgChartComparison @mermaid
+          - items: `OrganizationalChangeEntry`[]
+            - content @Form(changeType), identification, scope, rationale, impact, transition, status
+            - risks: `OrgChangeRisks`[]
+              - content @Form(risks, mitigations, dependencies)
+        - transitionTimeline: `OrganizationalTransitionTimeline`
+          - content
+          - overview: `TransitionOverview`
+            - content @Form(transitionApproach, changeManagementMethodology, transitionStartDate, targetCompletionDate),
+              timeline, governance
+          - phases: `TransitionPhaseEntry`[]
+            - content, exitCriteria
+            - identification: `TransitionPhaseIdentification`
+              - content @Form(phaseType, phaseOwner), timeline, scope
+            - activities: `TransitionPhaseActivities`[]
+              - content @Form(keyActivities, trainingActivities, communicationActivities, systemActivities, processActivities, deliverables, resourceRequirements, externalSupport)
+            - stakeholders: `TransitionPhaseStakeholders`[]
+              - content @Form(primaryStakeholders, engagementApproach, feedbackMechanism, escalationPath, sponsorInvolvement)
+          - milestones: `TransitionMilestoneEntry`[]
+            - content @Form(milestoneType, targetDate, actualDate, status, description), governance, dependencies,
+              recognition
+          - changeReadiness: `ChangeReadinessAssessment`
+            - content, overview
+            - readinessCriteria: `ReadinessCriteriaEntry`[]
+              - content @Form(stakeholderGroup, awarenessLevel, desireLevel, knowledgeLevel, abilityLevel, reinforcementNeeded, resistanceFactors, mitigationActions, readinessStatus, assessmentDate)
+          - communicationPlan: `TransitionCommunicationPlan`
+            - content, strategy
+            - communicationEvents: `CommunicationEventEntry`[]
+              - content @Form(eventType, targetAudience, scheduledDate, phase, keyMessages), delivery, outcome
+            - channels: `TransitionCommunicationChannels`[]
+              - content @Form(primaryChannels, urgentChannels, feedbackChannels, documentationRepository, channelOwnership, channelAccessibility)
+          - supportStructure: `TransitionSupportStructure`
+            - content, overview
+            - supportResources: `TransitionSupportResourceEntry`[]
+              - content @Form(resourceType, availabilityPeriod, coverage, contactInfo, capacity, skills, owner, costCenter)
+            - escalationPaths: `TransitionEscalationPaths`[]
+              - content @Form(level1, level2, level3, emergencyContact, escalationCriteria, responseTimeTargets, managementEscalation)
+          - successMetrics: `TransitionSuccessMetrics`
+            - content, overview
+            - metrics: `TransitionMetricEntry`[]
+              - content @Form(category, description, measurementMethod, baseline, target), operations, statusSection
+          - transitionRisks: `TransitionRiskEntry`[]
+            - content @Form(riskCategory, description), assessment, response
+      - jobDescriptions: `JobDescriptionsAndStaffing`
+        - content, overview
+        - newRoles: `NewRoleEntry`[]
+          - content, identification, organization, systemAccess, performance, onboarding
+          - responsibilities: `NewRoleResponsibilities`
+            - content, decisionAuthority
+            - primaryResponsibilities: `ResponsibilityDetailEntry`[]
+              - content @Form(responsibility, description, timeAllocation, frequency, deliverables, qualityStandards, relatedProcesses, toolsUsed)
+            - secondaryResponsibilities: `ResponsibilityDetailEntry`[]
+              - content @Form(responsibility, description, timeAllocation, frequency, deliverables, qualityStandards, relatedProcesses, toolsUsed)
+          - qualifications: `NewRoleQualifications`
+            - content @Form(education, preferredEducation, experience, preferredExperience), credentials, screening
+            - requiredCompetencies: `RoleCompetencyEntry`[]
+              - content @Form(competencyType, requiredLevel, preferredLevel, assessmentMethod, developmentPriority)
+        - changedRoles: `ChangedRoleEntry`[]
+          - content, systemAccess, incumbentImpact
+          - identification: `ChangedRoleIdentification`
+            - content @Form(newRoleTitle, changeRationale), structure, transition
+          - responsibilities: `ChangedRoleResponsibilities`
+            - content, impactSummary
+            - addedResponsibilities: `ResponsibilityChangeEntry`[]
+              - content @Form(responsibility, currentState, futureState, reason, impactLevel, trainingNeeded, toolsAffected, transitionApproach)
+            - removedResponsibilities: `ResponsibilityChangeEntry`[]
+              - content @Form(responsibility, currentState, futureState, reason, impactLevel, trainingNeeded, toolsAffected, transitionApproach)
+            - modifiedResponsibilities: `ResponsibilityChangeEntry`[]
+              - content @Form(responsibility, currentState, futureState, reason, impactLevel, trainingNeeded, toolsAffected, transitionApproach)
+          - competencies: `ChangedRoleCompetencies`
+            - content, gapAssessment
+            - newCompetencies: `RoleCompetencyEntry`[]
+              - content @Form(competencyType, requiredLevel, preferredLevel, assessmentMethod, developmentPriority)
+            - removedCompetencies: `RoleCompetencyEntry`[]
+              - content @Form(competencyType, requiredLevel, preferredLevel, assessmentMethod, developmentPriority)
+            - changedLevels: `CompetencyLevelChangeEntry`[]
+              - content @Form(currentLevel, newLevel, reason, developmentPath, timeframe)
+          - transition: `ChangedRoleTransition`
+            - content @Form(transitionStart, transitionEnd, parallelPeriod), training, support
+        - removedRoles: `RemovedRoleEntry`[]
+          - content @Form(department, removalReason, effectiveDate, incumbentCount), transition, governance, continuity
+        - `StaffingPlan`
+          - content, overview, recruitmentTimeline
+          - budget: `StaffingBudget`
+            - content @Form(totalBudget, currencyCode, salaryBudget, benefitsBudget), allocations, governance
+          - items: `StaffingEntry`[]
+            - content @Form(roleTitle, jobFamily, jobLevel), organization, capacity, recruitment, ownership
+        - `CompetencyFramework`
           - content, overview
-          - newRoles: `NewRoleEntry`[]
-            - content, identification, organization, systemAccess, performance, onboarding
-            - responsibilities: `NewRoleResponsibilities`
-              - content, decisionAuthority
-              - primaryResponsibilities: `ResponsibilityDetailEntry`[]
-                - content @Form(responsibility, description, timeAllocation, frequency, deliverables, qualityStandards, relatedProcesses, toolsUsed)
-              - secondaryResponsibilities: `ResponsibilityDetailEntry`[]
-                - content @Form(responsibility, description, timeAllocation, frequency, deliverables, qualityStandards, relatedProcesses, toolsUsed)
-            - qualifications: `NewRoleQualifications`
-              - content @Form(education, preferredEducation, experience, preferredExperience), credentials, screening
-              - requiredCompetencies: `RoleCompetencyEntry`[]
-                - content @Form(competencyType, requiredLevel, preferredLevel, assessmentMethod, developmentPriority)
-          - changedRoles: `ChangedRoleEntry`[]
-            - content, systemAccess, incumbentImpact
-            - identification: `ChangedRoleIdentification`
-              - content @Form(newRoleTitle, changeRationale), structure, transition
-            - responsibilities: `ChangedRoleResponsibilities`
-              - content, impactSummary
-              - addedResponsibilities: `ResponsibilityChangeEntry`[]
-                - content @Form(responsibility, currentState, futureState, reason, impactLevel, trainingNeeded, toolsAffected, transitionApproach)
-              - removedResponsibilities: `ResponsibilityChangeEntry`[]
-                - content @Form(responsibility, currentState, futureState, reason, impactLevel, trainingNeeded, toolsAffected, transitionApproach)
-              - modifiedResponsibilities: `ResponsibilityChangeEntry`[]
-                - content @Form(responsibility, currentState, futureState, reason, impactLevel, trainingNeeded, toolsAffected, transitionApproach)
-            - competencies: `ChangedRoleCompetencies`
-              - content, gapAssessment
-              - newCompetencies: `RoleCompetencyEntry`[]
-                - content @Form(competencyType, requiredLevel, preferredLevel, assessmentMethod, developmentPriority)
-              - removedCompetencies: `RoleCompetencyEntry`[]
-                - content @Form(competencyType, requiredLevel, preferredLevel, assessmentMethod, developmentPriority)
-              - changedLevels: `CompetencyLevelChangeEntry`[]
-                - content @Form(currentLevel, newLevel, reason, developmentPath, timeframe)
-            - transition: `ChangedRoleTransition`
-              - content @Form(transitionStart, transitionEnd, parallelPeriod), training, support
-          - removedRoles: `RemovedRoleEntry`[]
-            - content @Form(department, removalReason, effectiveDate, incumbentCount), transition, governance,
-              continuity
-          - `StaffingPlan`
-            - content, overview, recruitmentTimeline
-            - budget: `StaffingBudget`
-              - content @Form(totalBudget, currencyCode, salaryBudget, benefitsBudget), allocations, governance
-            - items: `StaffingEntry`[]
-              - content @Form(roleTitle, jobFamily, jobLevel), organization, capacity, recruitment, ownership
-          - `CompetencyFramework`
-            - content, overview
-            - coreCompetencies: `CompetencyEntry`[]
-              - content @Form(description, behavioralIndicators, proficiencyLevels, applicableRoles, requiredLevel, developmentResources, assessmentTools)
-            - technicalCompetencies: `CompetencyEntry`[]
-              - content @Form(description, behavioralIndicators, proficiencyLevels, applicableRoles, requiredLevel, developmentResources, assessmentTools)
-            - leadershipCompetencies: `CompetencyEntry`[]
-              - content @Form(description, behavioralIndicators, proficiencyLevels, applicableRoles, requiredLevel, developmentResources, assessmentTools)
-        - [1,] workplaceDescriptions: `WorkplaceDescriptionEntry`[] ← (per user category)
-          - content, userCategory
-          - physicalRequirements: `PhysicalWorkplaceRequirements`
-            - content @Form(workplaceType, workstationLayout, spaceRequirements, ergonomicStandards), environment, usage
-          - `EquipmentRequirements`
-            - content, overview
-            - primaryComputing: `ComputingEquipmentEntry`[]
-              - content @Form(deviceType, brand, modelSpecification), hardware, platform, planning
-            - displays: `DisplayEquipmentEntry`[]
-              - content @Form(displayType, screenSize, resolution), visual, ergonomics, planning
-            - inputDevices: `InputDeviceEntry`[]
-              - content @Form(deviceType, ergonomicDesign, connectivity, specialFeatures, accessibilityFeatures, quantityPerUser, justification)
-            - peripherals: `PeripheralEquipmentEntry`[]
-              - content @Form(peripheralType, brand, model, specifications, connectivity, sharedOrPersonal, location, quantityNeeded, justification)
-            - mobileDevices: `MobileDeviceEntry`[]
-              - content @Form(deviceType, operatingSystem, screenSize), capabilities, planning
-            - specializedEquipment: `SpecializedEquipmentEntry`[]
-              - content @Form(equipmentType, brand, model, purpose), technical, planning
-          - `TechnicalInfrastructure`
-            - content, networkConnectivity, remoteAccess
-            - softwareRequirements: `WorkplaceSoftwareRequirements`
-              - content @Form(operatingSystem, productivitySuite, browser, emailClient), platform, delivery
-            - communicationTools: `CommunicationToolsRequirements`[]
-              - content @Form(unifiedComms, voiceCapability, videoConferencing, instantMessaging, presenceIndicator, screenSharing, recordingCapability, integrations, externalCommunication, emergencyContact)
-          - `TrainingRequirements`
-            - content, overview
-            - initialTraining: `InitialTrainingEntry`[]
-              - content @Form(description), audience, learningContent, delivery, schedule, assessment
-            - ongoingTraining: `OngoingTrainingEntry`[]
-              - content @Form(description, targetAudience), schedule, contentManagement, compliance
-            - systemTraining: `SystemTrainingEntry`[]
-              - content @Form(modulesCovered, userRoleFocus), functional, practice, support
-            - certifications: `CertificationEntry`[]
-              - content @Form(issuingBody), overview, preparation, exam, maintenance, support
-            - `TrainingMaterials`
-              - content @Form(userGuides, quickReferenceCards, videoTutorials, elearningModules), practice, knowledge,
-                operations
-            - assessment: `TrainingAssessment`
-              - content @Form(assessmentStrategy, preAssessment, postAssessment, practicalEvaluation), effectiveness,
-                improvement, reporting
-          - supportResources: `WorkplaceSupportResources`
-            - content @Form(helpDeskAccess, helpDeskHours, escalationPath, onSiteSupport), channels, selfService,
-              incidents
-        - raciMatrix: `RaciEntry`[]
-          - content @Form(activity, responsible, accountable, consulted, informed, relatedProcess)
-        - policyOwnership: `PolicyOwnershipEntry`[]
-          - content @Form(policy, owner, approver, reviewCycle, appliesTo)
-      - `BusinessProcessDescriptions` ← (Seeds → TOM)
-        - content
-        - `ProcessVision` → TOM
-        - designPrinciples: `ProcessDesignPrinciples` → TOM
-        - `ProcessCatalog` → TOM
-        - `ProcessOverviewDiagram` → TOM
-        - improvementSummary: `ProcessImprovementSummary` → TOM
-        - `ProcessRelationships` → TOM
-        - detailedWorkflows: `DetailedProcessWorkflow`[] → TOM
-        - `CrossProcessAnalysis` → TOM
-        - exceptionHandling: `ProcessExceptionHandling` → TOM
-        - processMetricsAndKpis: `ProcessMetric`[] → TOM
-    - `ProcessStepsAndActorInteractions` ← (Seeds → ISC)
+          - coreCompetencies: `CompetencyEntry`[]
+            - content @Form(description, behavioralIndicators, proficiencyLevels, applicableRoles, requiredLevel, developmentResources, assessmentTools)
+          - technicalCompetencies: `CompetencyEntry`[]
+            - content @Form(description, behavioralIndicators, proficiencyLevels, applicableRoles, requiredLevel, developmentResources, assessmentTools)
+          - leadershipCompetencies: `CompetencyEntry`[]
+            - content @Form(description, behavioralIndicators, proficiencyLevels, applicableRoles, requiredLevel, developmentResources, assessmentTools)
+      - [1,] workplaceDescriptions: `WorkplaceDescriptionEntry`[] ← (per user category)
+        - content, userCategory
+        - physicalRequirements: `PhysicalWorkplaceRequirements`
+          - content @Form(workplaceType, workstationLayout, spaceRequirements, ergonomicStandards), environment, usage
+        - `EquipmentRequirements`
+          - content, overview
+          - primaryComputing: `ComputingEquipmentEntry`[]
+            - content @Form(deviceType, brand, modelSpecification), hardware, platform, planning
+          - displays: `DisplayEquipmentEntry`[]
+            - content @Form(displayType, screenSize, resolution), visual, ergonomics, planning
+          - inputDevices: `InputDeviceEntry`[]
+            - content @Form(deviceType, ergonomicDesign, connectivity, specialFeatures, accessibilityFeatures, quantityPerUser, justification)
+          - peripherals: `PeripheralEquipmentEntry`[]
+            - content @Form(peripheralType, brand, model, specifications, connectivity, sharedOrPersonal, location, quantityNeeded, justification)
+          - mobileDevices: `MobileDeviceEntry`[]
+            - content @Form(deviceType, operatingSystem, screenSize), capabilities, planning
+          - specializedEquipment: `SpecializedEquipmentEntry`[]
+            - content @Form(equipmentType, brand, model, purpose), technical, planning
+        - `TechnicalInfrastructure`
+          - content, networkConnectivity, remoteAccess
+          - softwareRequirements: `WorkplaceSoftwareRequirements`
+            - content @Form(operatingSystem, productivitySuite, browser, emailClient), platform, delivery
+          - communicationTools: `CommunicationToolsRequirements`[]
+            - content @Form(unifiedComms, voiceCapability, videoConferencing, instantMessaging, presenceIndicator, screenSharing, recordingCapability, integrations, externalCommunication, emergencyContact)
+        - `TrainingRequirements`
+          - content, overview
+          - initialTraining: `InitialTrainingEntry`[]
+            - content @Form(description), audience, learningContent, delivery, schedule, assessment
+          - ongoingTraining: `OngoingTrainingEntry`[]
+            - content @Form(description, targetAudience), schedule, contentManagement, compliance
+          - systemTraining: `SystemTrainingEntry`[]
+            - content @Form(modulesCovered, userRoleFocus), functional, practice, support
+          - certifications: `CertificationEntry`[]
+            - content @Form(issuingBody), overview, preparation, exam, maintenance, support
+          - `TrainingMaterials`
+            - content @Form(userGuides, quickReferenceCards, videoTutorials, elearningModules), practice, knowledge,
+              operations
+          - assessment: `TrainingAssessment`
+            - content @Form(assessmentStrategy, preAssessment, postAssessment, practicalEvaluation), effectiveness,
+              improvement, reporting
+        - supportResources: `WorkplaceSupportResources`
+          - content @Form(helpDeskAccess, helpDeskHours, escalationPath, onSiteSupport), channels, selfService,
+            incidents
+      - raciMatrix: `RaciEntry`[]
+        - content @Form(activity, responsible, accountable, consulted, informed, relatedProcess)
+      - policyOwnership: `PolicyOwnershipEntry`[]
+        - content @Form(policy, owner, approver, reviewCycle, appliesTo)
+    - `BusinessProcessDescriptions` ← (Seeds → TOM)
       - content
-      - overview: `ProcessStepsOverview` → ISC
-      - `ActorOverview` → ISC
-      - `InteractionCatalog` → ISC
-      - `KeyScenarios` → ISC
-      - `ActorRelationshipDiagram` → ISC
-      - endToEndTestScenarios: `EndToEndTestScenario`[] → ISC
-      - `UseCaseTraceability` → ISC
-  - `InformationAndDataModel`
+      - `ProcessVision` → TOM
+      - designPrinciples: `ProcessDesignPrinciples` → TOM
+      - `ProcessCatalog` → TOM
+      - `ProcessOverviewDiagram` → TOM
+      - improvementSummary: `ProcessImprovementSummary` → TOM
+      - `ProcessRelationships` → TOM
+      - detailedWorkflows: `DetailedProcessWorkflow`[] → TOM
+      - `CrossProcessAnalysis` → TOM
+      - exceptionHandling: `ProcessExceptionHandling` → TOM
+      - processMetricsAndKpis: `ProcessMetric`[] → TOM
+  - `ProcessStepsAndActorInteractions` ← (Seeds → ISC)
     - content
-    - `DataModel`
-      - content
-      - [1,] entities: `DataEntityEntry`[] → IFM
-      - `EntityRelationships` → IFM
-      - `DataClassification` → IFM
-      - `DataDictionary` → IFM
-      - `ValidationConstraints` → IFM
-      - `IntegrityConstraints` → IFM
-    - `BusinessObjectModel`
-      - content, objectDiagram @mermaid
-      - [1,] objects: `BusinessObjectEntry`[] → IFM
-    - `FunctionModel`
-      - content, decompositionOverview, matrixOverview
-      - functions: `FunctionEntry`[] → IFM
-      - matrixEntries: `FunctionDataMatrixEntry`[] → IFM
-      - [1,] businessRules: `BusinessRuleEntry`[] → IFM
-    - `SchemaVersioningAndMigration` → IFM
-    - `DomainEnumRegistry` → IFM
-    - `ErrorCodeRegistry` → IFM
-    - `ResultEnvelope` → IFM
-    - `MessageKeyRegistry` → IFM
-    - `ServerOperationRegistry` → IFM
-    - `DataModelFollowUp`
-      - content, erDiagram @mermaid-er
-      - entityFollowUps: `EntityFollowUpEntry`[]
-        - content, entityRef
-        - volumeMetrics: `VolumeMetricEntry`[]
-          - content @Form(estimatedRecordCount, growthRate, peakTransactionVolume, averageRecordSize, storageEstimate, partitioningStrategy)
-        - complianceRequirements: `ComplianceRequirementEntry`[]
-          - content @Form(sensitivityLevel, containsPii, containsPhi, complianceFrameworks, encryptionRequirements, accessRestrictions)
-        - technicalCharacteristics: `TechnicalCharacteristicEntry`[]
-          - content @Form(indexingStrategy, cachingStrategy, consistencyRequirements, replicationStrategy, backupRequirements, scalingApproach)
-        - migrationMappings: `MigrationMappingEntry`[]
-          - content @Form(sourceSystem, sourceTable, sourceField, targetAttribute, transformationType, transformationLogic, defaultOnMissing, validationRule, migrationPriority, notes)
-  - `Requirements`
+    - overview: `ProcessStepsOverview` → ISC
+    - `ActorOverview` → ISC
+    - `InteractionCatalog` → ISC
+    - `KeyScenarios` → ISC
+    - `ActorRelationshipDiagram` → ISC
+    - endToEndTestScenarios: `EndToEndTestScenario`[] → ISC
+    - `UseCaseTraceability` → ISC
+- `InformationAndDataModel`
+  - content
+  - `DataModel`
+    - content
+    - [1,] entities: `DataEntityEntry`[] → IFM
+    - `EntityRelationships` → IFM
+    - `DataClassification` → IFM
+    - `DataDictionary` → IFM
+    - `ValidationConstraints` → IFM
+    - `IntegrityConstraints` → IFM
+  - `BusinessObjectModel`
+    - content, objectDiagram @mermaid
+    - [1,] objects: `BusinessObjectEntry`[] → IFM
+  - `FunctionModel`
+    - content, decompositionOverview, matrixOverview
+    - functions: `FunctionEntry`[] → IFM
+    - matrixEntries: `FunctionDataMatrixEntry`[] → IFM
+    - [1,] businessRules: `BusinessRuleEntry`[] → IFM
+  - `SchemaVersioningAndMigration` → IFM
+  - `DomainEnumRegistry` → IFM
+  - `ErrorCodeRegistry` → IFM
+  - `ResultEnvelope` → IFM
+  - `MessageKeyRegistry` → IFM
+  - `ServerOperationRegistry` → IFM
+  - `DataModelFollowUp`
+    - content, erDiagram @mermaid-er
+    - entityFollowUps: `EntityFollowUpEntry`[]
+      - content, entityRef
+      - volumeMetrics: `VolumeMetricEntry`[]
+        - content @Form(estimatedRecordCount, growthRate, peakTransactionVolume, averageRecordSize, storageEstimate, partitioningStrategy)
+      - complianceRequirements: `ComplianceRequirementEntry`[]
+        - content @Form(sensitivityLevel, containsPii, containsPhi, complianceFrameworks, encryptionRequirements, accessRestrictions)
+      - technicalCharacteristics: `TechnicalCharacteristicEntry`[]
+        - content @Form(indexingStrategy, cachingStrategy, consistencyRequirements, replicationStrategy, backupRequirements, scalingApproach)
+      - migrationMappings: `MigrationMappingEntry`[]
+        - content @Form(sourceSystem, sourceTable, sourceField, targetAttribute, transformationType, transformationLogic, defaultOnMissing, validationRule, migrationPriority, notes)
+- `Requirements`
+  - content @description
+  - `RequirementsFollowUp`
     - content @description
-    - `RequirementsFollowUp`
+    - localizationTranslation: `LocalizationTranslationRequirements`
       - content @description
-      - localizationTranslation: `LocalizationTranslationRequirements`
-        - content @description
-        - `TranslationRequirements` → ATS
-        - localeHandling: `LocaleHandlingRequirements`
-          - content @Form(localeFormat, countryVariants, localeDetection, localeFallbackChain)
-      - informationForUse: `InformationForUseRequirements`
-        - content @description
-        - userDocumentation: `UserDocumentationRequirements` → TRP
-      - trainingEnablement: `TrainingEnablementRequirements`
-        - content @Form(targetAudiences, competencyOutcomes, certificationRequired, ongoingEnablement)
-        - trainingDeliverables: `TrainingDeliverableRequirements` → TRP
-  - `SolutionArchitectureAndTechnology`
+      - `TranslationRequirements` → ATS
+      - localeHandling: `LocaleHandlingRequirements`
+        - content @Form(localeFormat, countryVariants, localeDetection, localeFallbackChain)
+    - informationForUse: `InformationForUseRequirements`
+      - content @description
+      - userDocumentation: `UserDocumentationRequirements` → TRP
+    - trainingEnablement: `TrainingEnablementRequirements`
+      - content @Form(targetAudiences, competencyOutcomes, certificationRequired, ongoingEnablement)
+      - trainingDeliverables: `TrainingDeliverableRequirements` → TRP
+- `SolutionArchitectureAndTechnology`
+  - content
+  - technicalFramework: `TechnicalFrameworkConcept`
     - content
-    - technicalFramework: `TechnicalFrameworkConcept`
+    - basicRequirements: `BasicTechnicalRequirements` → ATS
+    - softwareDesign: `SoftwareDesignRequirements` → ATS
+    - standardSoftware: `StandardSoftwareRequirements` → ATS
+    - hardware: `HardwareRequirements` → ATS
+    - operations: `OperationsRequirements` → ATS
+    - communication: `CommunicationRequirements` → ATS
+    - systemOperation: `SystemOperationAndMonitoring` → ATS
+    - security: `TechnicalSecurityRequirements` → ATS
+    - systemArchitecture: `SystemArchitectureSpec` → ATS
+  - architectureFollowUp: `SolutionArchitectureFollowUp`
+    - content @description
+    - componentsToUse: `ComponentsAndDependencies` → ATS
+- `SecurityAndAccessModel`
+  - content
+  - accessControl: `AccessControlModel`
+    - content @description
+    - `UserManagement` → SAS
+    - authentication: `IdentificationAndAuthentication` → SAS
+    - `ResourceProtection` → SAS
+    - authorization: `UserAuthorization` → SAS
+    - `RoleMatrix` → SAS
+    - `ExamplesAndCriteria`
+      - content @description
+      - criteria: `FacetCriterionEntry`[]
+        - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+      - examples: `FacetExampleEntry`[]
+        - content @Form(scenario, input, expectedOutcome, kind, origin)
+  - `AuditAndLogging` → SAS
+  - securityOperations: `SecurityOperationsFollowUp`
+    - content @description
+    - encryption: `SensitiveDataEncryption` → SAS
+    - `ComplianceReporting` → SAS
+  - compliance: `SecurityComplianceFollowUp`
+    - content @description
+    - `ComplianceFramework` → SAS
+- `ExperienceAndInterfaceDesign`
+  - content
+  - `ExperienceCodeSpecs`
+    - content @description, dataStructureAlignment @text
+    - screens: `ScreenDescriptions` → XDS
+    - screenFlow: `ScreenFlowStructure` → XDS
+    - `ErrorHandling` → XDS
+    - `ResponsiveDesign` → XDS
+    - `UiComponents` → XDS
+  - `ReportDefinitions` → XDS
+  - designFollowUp: `ExperienceDesignFollowUp`
+    - content @description
+    - `DesignVision` → XDS
+    - printLayout: `PrintAndExportLayout` → XDS
+    - `UserAssistance` → XDS
+    - `Accessibility` → XDS
+    - `Prototype` → XDS
+    - `WireframesAndMockups` → XDS
+  - localizationFollowUp: `ExperienceLocalizationFollowUp`
+    - content @description
+    - `MultiLanguageSupport`
+      - content, multiLanguageOverview, overviewNarrative @text
+      - `LanguageCountrySelection` → XDS
+      - supportedLocales: `SupportedLocaleEntry`[]
+        - content @Form(localeCode, languageName, nativeLanguageName, countryRegion), formatting, rollout
+  - `AuthorizationComplianceFollowUp`
+    - content @description, authorizationCompliance @text
+- `QualityAndAcceptanceModel`
+  - content
+  - `SystemQualityGoals`
+    - content, governanceContent, governance, baseline, measurement, resources, executiveSummary @text,
+      qualityVision @text, qaStrategy @text, qualityRadar @mermaid
+    - attributeInterdependencies: `String`[]
+    - framework: `QualityFramework` → QAP
+    - functionalSuitability: `FunctionalSuitabilityCharacteristic` → QAP
+    - performanceEfficiency: `PerformanceEfficiencyCharacteristic` → QAP
+    - compatibility: `CompatibilityCharacteristic` → QAP
+    - interactionCapability: `InteractionCapabilityCharacteristic` → QAP
+    - reliability: `ReliabilityCharacteristic` → QAP
+    - security: `SecurityCharacteristic` → QAP
+    - maintainability: `MaintainabilityCharacteristic` → QAP
+    - flexibility: `FlexibilityCharacteristic` → QAP
+    - documentationQuality: `DocumentationQualityCriteria` → QAP
+    - prioritization: `QualityPrioritization` → QAP
+    - acceptanceCriteria: `AcceptanceCriteriaSummary` → QAP
+    - `TestStrategy` → QAP
+  - deliveryAcceptance: `DeliveryScopeAndAcceptance`
+    - content
+    - `DeliveryScope`
       - content
-      - basicRequirements: `BasicTechnicalRequirements` → ATS
-      - softwareDesign: `SoftwareDesignRequirements` → ATS
-      - standardSoftware: `StandardSoftwareRequirements` → ATS
-      - hardware: `HardwareRequirements` → ATS
-      - operations: `OperationsRequirements` → ATS
-      - communication: `CommunicationRequirements` → ATS
-      - systemOperation: `SystemOperationAndMonitoring` → ATS
-      - security: `TechnicalSecurityRequirements` → ATS
-      - systemArchitecture: `SystemArchitectureSpec` → ATS
-    - architectureFollowUp: `SolutionArchitectureFollowUp`
-      - content @description
-      - componentsToUse: `ComponentsAndDependencies` → ATS
-  - `SecurityAndAccessModel`
-    - content
-    - accessControl: `AccessControlModel`
-      - content @description
-      - `UserManagement` → SAS
-      - authentication: `IdentificationAndAuthentication` → SAS
-      - `ResourceProtection` → SAS
-      - authorization: `UserAuthorization` → SAS
-      - `RoleMatrix` → SAS
-      - `ExamplesAndCriteria`
-        - content @description
-        - criteria: `FacetCriterionEntry`[]
-          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
-        - examples: `FacetExampleEntry`[]
-          - content @Form(scenario, input, expectedOutcome, kind, origin)
-    - `AuditAndLogging` → SAS
-    - securityOperations: `SecurityOperationsFollowUp`
-      - content @description
-      - encryption: `SensitiveDataEncryption` → SAS
-      - `ComplianceReporting` → SAS
-    - compliance: `SecurityComplianceFollowUp`
-      - content @description
-      - `ComplianceFramework` → SAS
-  - `ExperienceAndInterfaceDesign`
-    - content
-    - `ExperienceCodeSpecs`
-      - content @description, dataStructureAlignment @text
-      - screens: `ScreenDescriptions` → XDS
-      - screenFlow: `ScreenFlowStructure` → XDS
-      - `ErrorHandling` → XDS
-      - `ResponsiveDesign` → XDS
-      - `UiComponents` → XDS
-    - `ReportDefinitions` → XDS
-    - designFollowUp: `ExperienceDesignFollowUp`
-      - content @description
-      - `DesignVision` → XDS
-      - printLayout: `PrintAndExportLayout` → XDS
-      - `UserAssistance` → XDS
-      - `Accessibility` → XDS
-      - `Prototype` → XDS
-      - `WireframesAndMockups` → XDS
-    - localizationFollowUp: `ExperienceLocalizationFollowUp`
-      - content @description
-      - `MultiLanguageSupport`
-        - content, multiLanguageOverview, overviewNarrative @text
-        - `LanguageCountrySelection` → XDS
-        - supportedLocales: `SupportedLocaleEntry`[]
-          - content @Form(localeCode, languageName, nativeLanguageName, countryRegion), formatting, rollout
-    - `AuthorizationComplianceFollowUp`
-      - content @description, authorizationCompliance @text
-  - `QualityAndAcceptanceModel`
-    - content
-    - `SystemQualityGoals`
-      - content, governanceContent, governance, baseline, measurement, resources, executiveSummary @text,
-        qualityVision @text, qaStrategy @text, qualityRadar @mermaid
-      - attributeInterdependencies: `String`[]
-      - framework: `QualityFramework` → QAP
-      - functionalSuitability: `FunctionalSuitabilityCharacteristic` → QAP
-      - performanceEfficiency: `PerformanceEfficiencyCharacteristic` → QAP
-      - compatibility: `CompatibilityCharacteristic` → QAP
-      - interactionCapability: `InteractionCapabilityCharacteristic` → QAP
-      - reliability: `ReliabilityCharacteristic` → QAP
-      - security: `SecurityCharacteristic` → QAP
-      - maintainability: `MaintainabilityCharacteristic` → QAP
-      - flexibility: `FlexibilityCharacteristic` → QAP
-      - documentationQuality: `DocumentationQualityCriteria` → QAP
-      - prioritization: `QualityPrioritization` → QAP
-      - acceptanceCriteria: `AcceptanceCriteriaSummary` → QAP
-      - `TestStrategy` → QAP
-    - deliveryAcceptance: `DeliveryScopeAndAcceptance`
-      - content
-      - `DeliveryScope`
+      - `SoftwareDeliverables`
         - content
-        - `SoftwareDeliverables`
-          - content
-          - items: `DeliverableEntry`[]
-            - content @Form(priority), identity, logistics, version, quality, ownership, legal, documentation
-            - dependencies: `DeliverableDependencies`[]
-              - content @Form(dependsOn, prerequisiteForDelivery)
-        - `DocumentationDeliverables`
-          - content
-          - items: `DeliverableEntry`[]
-            - content @Form(priority), identity, logistics, version, quality, ownership, legal, documentation
-            - dependencies: `DeliverableDependencies`[]
-              - content @Form(dependsOn, prerequisiteForDelivery)
-        - `TrainingDeliverables`
-          - content
-          - items: `DeliverableEntry`[]
-            - content @Form(priority), identity, logistics, version, quality, ownership, legal, documentation
-            - dependencies: `DeliverableDependencies`[]
-              - content @Form(dependsOn, prerequisiteForDelivery)
-        - `SupportDeliverables`
-          - content
-          - items: `DeliverableEntry`[]
-            - content @Form(priority), identity, logistics, version, quality, ownership, legal, documentation
-            - dependencies: `DeliverableDependencies`[]
-              - content @Form(dependsOn, prerequisiteForDelivery)
-      - `AcceptancePlan` ← (Seeds → QAP)
+        - items: `DeliverableEntry`[]
+          - content @Form(priority), identity, logistics, version, quality, ownership, legal, documentation
+          - dependencies: `DeliverableDependencies`[]
+            - content @Form(dependsOn, prerequisiteForDelivery)
+      - `DocumentationDeliverables`
         - content
-        - acceptanceCriteria: `AcceptanceCriteriaList` → QAP
-        - `AcceptanceProcess` → QAP
-        - `UserAcceptanceTesting` → QAP
-        - `DefectResolution` → QAP
-        - `SignOffProcess` → QAP
-        - warranty: `WarrantyTerms` → QAP
-    - `Iso25010Coverage`
-      - content @description
-      - characteristics: `Iso25010CoverageEntry`[]
-        - content @Form(characteristic, addressedBy, targetMetric)
-  - `DeliveryTransitionAndRollout`
+        - items: `DeliverableEntry`[]
+          - content @Form(priority), identity, logistics, version, quality, ownership, legal, documentation
+          - dependencies: `DeliverableDependencies`[]
+            - content @Form(dependsOn, prerequisiteForDelivery)
+      - `TrainingDeliverables`
+        - content
+        - items: `DeliverableEntry`[]
+          - content @Form(priority), identity, logistics, version, quality, ownership, legal, documentation
+          - dependencies: `DeliverableDependencies`[]
+            - content @Form(dependsOn, prerequisiteForDelivery)
+      - `SupportDeliverables`
+        - content
+        - items: `DeliverableEntry`[]
+          - content @Form(priority), identity, logistics, version, quality, ownership, legal, documentation
+          - dependencies: `DeliverableDependencies`[]
+            - content @Form(dependsOn, prerequisiteForDelivery)
+    - `AcceptancePlan` ← (Seeds → QAP)
+      - content
+      - acceptanceCriteria: `AcceptanceCriteriaList` → QAP
+      - `AcceptanceProcess` → QAP
+      - `UserAcceptanceTesting` → QAP
+      - `DefectResolution` → QAP
+      - `SignOffProcess` → QAP
+      - warranty: `WarrantyTerms` → QAP
+  - `Iso25010Coverage`
+    - content @description
+    - characteristics: `Iso25010CoverageEntry`[]
+      - content @Form(characteristic, addressedBy, targetMetric)
+- `DeliveryTransitionAndRollout`
+  - content
+  - `SystemStagePlan`
+    - content @Form(totalStagesPlanned, stagingPhilosophy, parallelismApproach), timeline, coordination, readiness
+    - strategy: `StagingStrategy` → DRM
+    - `StageOverview` → DRM
+    - [1,] stages: `StageEntry`[] → DRM
+    - `FeaturePrioritization` → DRM
+    - dataMigration: `DataMigrationStrategy` → DRM
+    - governance: `StageGovernance`
+      - content @Form(governanceModel, governanceFramework, decisionMakingModel), model, authority, escalation,
+        cadence, compliance, metrics, transition, governanceNarrative @text
+      - `PhaseGateReviews` → DRM
+      - `DecisionPoints` → DRM
+    - `InitialDevelopmentFlow` → DRM
+    - `UpgradeCycleFramework` → DRM
+  - `SystemRollout`
     - content
-    - `SystemStagePlan`
-      - content @Form(totalStagesPlanned, stagingPhilosophy, parallelismApproach), timeline, coordination, readiness
-      - strategy: `StagingStrategy` → DRM
-      - `StageOverview` → DRM
-      - [1,] stages: `StageEntry`[] → DRM
-      - `FeaturePrioritization` → DRM
-      - dataMigration: `DataMigrationStrategy` → DRM
-      - governance: `StageGovernance`
-        - content @Form(governanceModel, governanceFramework, decisionMakingModel), model, authority, escalation,
-          cadence, compliance, metrics, transition, governanceNarrative @text
-        - `PhaseGateReviews` → DRM
-        - `DecisionPoints` → DRM
-      - `InitialDevelopmentFlow` → DRM
-      - `UpgradeCycleFramework` → DRM
-    - `SystemRollout`
-      - content
-      - `RolloutPlan` → TRP
-      - `MigrationPlan` → TRP
-      - userManuals: `UserManual` → TRP
-      - trainingMaterials: `RolloutTrainingMaterial` → TRP
-      - `PilotPlan` → TRP
-      - cutoverProcedures: `CutoverProcedure` → TRP
-      - `KnowledgeTransfer` → TRP
-      - `WarrantyAndSupport` → TRP
-    - `LocalizationTranslationProcess`
-      - content
-      - `LocalizationProcess` → TRP
-      - `TranslationProcess` → TRP
-    - `LocaleRolloutPlan` → TRP
+    - `RolloutPlan` → TRP
+    - `MigrationPlan` → TRP
+    - userManuals: `UserManual` → TRP
+    - trainingMaterials: `RolloutTrainingMaterial` → TRP
+    - `PilotPlan` → TRP
+    - cutoverProcedures: `CutoverProcedure` → TRP
+    - `KnowledgeTransfer` → TRP
+    - `WarrantyAndSupport` → TRP
+  - `LocalizationTranslationProcess`
+    - content
+    - `LocalizationProcess` → TRP
+    - `TranslationProcess` → TRP
+  - `LocaleRolloutPlan` → TRP

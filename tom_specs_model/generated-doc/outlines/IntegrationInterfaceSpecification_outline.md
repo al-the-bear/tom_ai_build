@@ -1,74 +1,74 @@
 # Integration Interface Specification Outline
 
+- content
+- header: `DocumentHeader`
+  - content @Form(documentId, project, version, date, author, status)
+- `ReviewTeam`
   - content
-  - header: `DocumentHeader`
-    - content @Form(documentId, project, version, date, author, status)
-  - `ReviewTeam`
-    - content
-    - members: `ReviewTeamMember`[]
-      - content @Form(memberId, displayName, role, stakeholder, email, owner)
-  - revisionHistory: `RevisionEntry`[]
-    - content @Form(version, date, author, summary, changeId)
-    - reviewTeam: `ReviewerRecord`[]
-      - content @Form(memberId, displayName, role, guest)
-    - reviewers: `ReviewerRecord`[]
-      - content @Form(memberId, displayName, role, guest)
-  - `ExternalInterfaces`
-    - content, integrationSummary @text, architectureApproach @text, governanceModel @text
-    - interfaces: `ExternalInterfaceEntry`[]
-      - content, identificationContent
-      - businessContext: `InterfaceBusinessContext`
-        - content @Form(businessPurpose, businessValue, businessOwner, useCases, businessCriticality, revenueImpact, regulatoryDriver)
-        - dependentProcesses: `InterfaceBusinessProcessEntry`[]
-          - content @Form(processId, dependencyType, fallbackBehavior)
-      - technicalSpec: `InterfaceTechnicalSpec`
-        - content @Form(protocol, transportSecurity, messageFormat, encoding), communication, endpoints, webhookSpec
-        - operations: `InterfaceOperationEntry`[]
-          - content @Form(operationId, serverOperation, httpMethod, path, purpose, idempotent, requestFormat, responseFormat, paginationSupport, filteringSupport)
-      - dataSpec: `InterfaceDataSpec`
-        - content @Form(dataExchangeSummary, dataDirection, dataSensitivity, dataRetentionExternal, frequency, batchSchedule, volumePerTransaction, dailyVolume, peakVolume, payloadSizeLimit)
-        - dataEntities: `InterfaceDataEntityEntry`[]
-          - content @Form(direction, fieldCount, requiredFields, sensitiveFields, internalMapping, transformationNeeded)
-        - mappingRules: `String`[]
-        - validationRules: `String`[]
-      - security: `InterfaceSecurity`
-        - content @Form(authMethod, authDetails, credentialStorage, credentialRotation), authorization, encryption,
-          compliance, securityContacts @text
-      - operational: `InterfaceOperational`
-        - content @Form(availabilitySla, scheduledDowntime, responseTimeSla, throughputSla), rateLimiting, monitoring,
-          support
-        - dependencies: `String`[]
-      - errorHandling: `InterfaceErrorHandling`
-        - content @Form(errorFormat, errorCodes, protocolErrorCodes, retryableErrors), retry, fallback, timeout
-        - errorProcedures: `String`[]
-      - governance: `InterfaceGovernance`
-        - content @Form(externalOwner, internalOwner, technicalContact, businessContact), contract, lifecycle,
-          changelog @text
-      - testing: `InterfaceTesting`
-        - content @Form(sandboxAvailable, sandboxUrl, testCredentials, mockAvailable), data, strategy
-        - testScenarios: `InterfaceTestScenarioEntry`[]
-          - content @Form(scenarioType, preconditions, testSteps, expectedResult, automated, origin)
-  - `OutOfScope`
-    - content, scopePhilosophy @text
-    - items: `OutOfScopeEntry`[]
-      - content @Form(itemId, item, itemType, rationale), decision, mitigation
-  - `BoundaryAssumptions`
-    - content, assumptionApproach @text
-    - items: `BoundaryAssumptionEntry`[]
-      - content @Form(assumption, category), validation, risk
-  - systemInventory: `SystemLandscapeInventory`
-    - content
-  - interactionPatterns: `BoundaryInteractionPatterns`[]
-    - content
-  - testingStrategy: `InteractionTestingStrategy`
-    - content
-  - dependencyAnalysis: `InteractionDependencyAnalysis`
-    - content
-  - migrationInteractions: `MigrationInteractions`[]
-    - content
-  - operationalConsiderations: `CrossBoundaryOperationalConsiderations`[]
-    - content
-  - `CrossBoundaryErrorHandling`
-    - content
-  - sharedSections: `SharedSectionEntry`[]
-    - content @Form(localSection, partnerProduct, partnerSection, relation, role, agreedVersion)
+  - members: `ReviewTeamMember`[]
+    - content @Form(memberId, displayName, role, stakeholder, email, owner)
+- revisionHistory: `RevisionEntry`[]
+  - content @Form(version, date, author, summary, changeId)
+  - reviewTeam: `ReviewerRecord`[]
+    - content @Form(memberId, displayName, role, guest)
+  - reviewers: `ReviewerRecord`[]
+    - content @Form(memberId, displayName, role, guest)
+- `ExternalInterfaces`
+  - content, integrationSummary @text, architectureApproach @text, governanceModel @text
+  - interfaces: `ExternalInterfaceEntry`[]
+    - content, identificationContent
+    - businessContext: `InterfaceBusinessContext`
+      - content @Form(businessPurpose, businessValue, businessOwner, useCases, businessCriticality, revenueImpact, regulatoryDriver)
+      - dependentProcesses: `InterfaceBusinessProcessEntry`[]
+        - content @Form(processId, dependencyType, fallbackBehavior)
+    - technicalSpec: `InterfaceTechnicalSpec`
+      - content @Form(protocol, transportSecurity, messageFormat, encoding), communication, endpoints, webhookSpec
+      - operations: `InterfaceOperationEntry`[]
+        - content @Form(operationId, serverOperation, httpMethod, path, purpose, idempotent, requestFormat, responseFormat, paginationSupport, filteringSupport)
+    - dataSpec: `InterfaceDataSpec`
+      - content @Form(dataExchangeSummary, dataDirection, dataSensitivity, dataRetentionExternal, frequency, batchSchedule, volumePerTransaction, dailyVolume, peakVolume, payloadSizeLimit)
+      - dataEntities: `InterfaceDataEntityEntry`[]
+        - content @Form(direction, fieldCount, requiredFields, sensitiveFields, internalMapping, transformationNeeded)
+      - mappingRules: `String`[]
+      - validationRules: `String`[]
+    - security: `InterfaceSecurity`
+      - content @Form(authMethod, authDetails, credentialStorage, credentialRotation), authorization, encryption,
+        compliance, securityContacts @text
+    - operational: `InterfaceOperational`
+      - content @Form(availabilitySla, scheduledDowntime, responseTimeSla, throughputSla), rateLimiting, monitoring,
+        support
+      - dependencies: `String`[]
+    - errorHandling: `InterfaceErrorHandling`
+      - content @Form(errorFormat, errorCodes, protocolErrorCodes, retryableErrors), retry, fallback, timeout
+      - errorProcedures: `String`[]
+    - governance: `InterfaceGovernance`
+      - content @Form(externalOwner, internalOwner, technicalContact, businessContact), contract, lifecycle,
+        changelog @text
+    - testing: `InterfaceTesting`
+      - content @Form(sandboxAvailable, sandboxUrl, testCredentials, mockAvailable), data, strategy
+      - testScenarios: `InterfaceTestScenarioEntry`[]
+        - content @Form(scenarioType, preconditions, testSteps, expectedResult, automated, origin)
+- `OutOfScope`
+  - content, scopePhilosophy @text
+  - items: `OutOfScopeEntry`[]
+    - content @Form(itemId, item, itemType, rationale), decision, mitigation
+- `BoundaryAssumptions`
+  - content, assumptionApproach @text
+  - items: `BoundaryAssumptionEntry`[]
+    - content @Form(assumption, category), validation, risk
+- systemInventory: `SystemLandscapeInventory`
+  - content
+- interactionPatterns: `BoundaryInteractionPatterns`[]
+  - content
+- testingStrategy: `InteractionTestingStrategy`
+  - content
+- dependencyAnalysis: `InteractionDependencyAnalysis`
+  - content
+- migrationInteractions: `MigrationInteractions`[]
+  - content
+- operationalConsiderations: `CrossBoundaryOperationalConsiderations`[]
+  - content
+- `CrossBoundaryErrorHandling`
+  - content
+- sharedSections: `SharedSectionEntry`[]
+  - content @Form(localSection, partnerProduct, partnerSection, relation, role, agreedVersion)

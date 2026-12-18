@@ -11,7 +11,7 @@
 //! codec's private helpers.
 
 use std::cell::{OnceCell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use super::{md_is_transparent_value, md_qualify_anchor, MdAnchorKind, SpecDocumentMarkdown};
@@ -35,6 +35,103 @@ use crate::spec_section_id::effective_list_item_section_id;
 /// `[]{.linked}` when the value written after it begins with a `linked` span,
 /// else removed with its blank line (SOM §11.11).
 pub(super) const MD_LINKED_PLACEHOLDER: &str = "\u{0}linked\u{0}";
+
+/// A link to a heading of the document being rendered, written while the
+/// rendition's anchors are not yet known: `\u{0}ref:<anchor>\u{1}<id>\u{0}`,
+/// resolved by [`md_resolve_reference_links`] once the whole rendition (and so
+/// every anchor) is written.
+pub(super) fn md_reference_placeholder(id: &str, anchor: &str) -> String {
+    format!("\u{0}ref:{}\u{1}{}\u{0}", anchor, id)
+}
+
+/// The anchor a link to the heading `id` takes among `anchors`: `id` when it
+/// is one, else the one anchor ending in `/<id>` (a heading below a list item
+/// has a qualified anchor, SOM §11.2); `None` when there is none, or more than
+/// one.
+pub(super) fn md_resolve_anchor(anchors: &HashSet<String>, id: &str) -> Option<String> {
+    if anchors.contains(id) {
+        return Some(id.to_string());
+    }
+    let suffix = format!("/{}", id);
+    let mut found: Option<&String> = None;
+    for a in anchors {
+        if !a.ends_with(&suffix) {
+            continue;
+        }
+        if found.is_some() {
+            return None;
+        }
+        found = Some(a);
+    }
+    found.cloned()
+}
+
+/// The anchors of a rendition: every `<a id="..."></a>` (the id non-empty
+/// and free of `"`).
+fn md_rendition_anchors(markdown: &str) -> HashSet<String> {
+    const OPEN: &str = "<a id=\"";
+    const CLOSE: &str = "\"></a>";
+    let mut anchors = HashSet::new();
+    let mut rest = markdown;
+    while let Some(at) = rest.find(OPEN) {
+        let after = &rest[at + OPEN.len()..];
+        let id_end = after.find('"').unwrap_or(after.len());
+        if id_end > 0 && after[id_end..].starts_with(CLOSE) {
+            anchors.insert(after[..id_end].to_string());
+            rest = &after[id_end + CLOSE.len()..];
+        } else {
+            rest = after;
+        }
+    }
+    anchors
+}
+
+/// `markdown` with every reference placeholder written as a link: to its
+/// anchor when the rendition has it, else to the one anchor ending in
+/// `/<id>`; as the id alone when there is neither, or several.
+pub(super) fn md_resolve_reference_links(markdown: String) -> String {
+    const OPEN: &str = "\u{0}ref:";
+    if !markdown.contains(OPEN) {
+        return markdown;
+    }
+    let anchors = md_rendition_anchors(&markdown);
+    let mut out = String::with_capacity(markdown.len());
+    let mut rest = markdown.as_str();
+    while let Some(at) = rest.find(OPEN) {
+        out.push_str(&rest[..at]);
+        let after = &rest[at + OPEN.len()..];
+        // `<anchor>` holds neither NUL nor \u{1}; `<id>` is non-empty and
+        // holds no NUL.
+        let parsed = after.find(['\u{0}', '\u{1}']).and_then(|sep| {
+            if !after[sep..].starts_with('\u{1}') {
+                return None;
+            }
+            let tail = &after[sep + 1..];
+            let id_end = tail.find('\u{0}')?;
+            (id_end > 0).then(|| (&after[..sep], &tail[..id_end], sep + 1 + id_end + 1))
+        });
+        match parsed {
+            Some((wanted, id, used)) => {
+                let anchor = if anchors.contains(wanted) {
+                    Some(wanted.to_string())
+                } else {
+                    md_resolve_anchor(&anchors, id)
+                };
+                match anchor {
+                    Some(a) => out.push_str(&format!("[{}](#{})", id, a)),
+                    None => out.push_str(id),
+                }
+                rest = &after[used..];
+            }
+            None => {
+                out.push_str(OPEN);
+                rest = after;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
 
 /// A path walked through a tree: the anchor and id of the heading it ends at,
 /// that heading's path, the path as a pattern (items `<list>-*`), the items'
@@ -560,7 +657,8 @@ impl<'a> MdNavigation<'a> {
     /// A link to `anchor` in `other` (`None`: this document), its text `id`
     /// prefixed by the other root's id; the text alone when the set's
     /// [`link_targets`](SpecDocumentMarkdown::link_targets) say `other` has
-    /// no such anchor.
+    /// no such anchor, or this document's rendition has none (a heading not
+    /// written).
     fn link(
         &self,
         c: &SpecDocumentMarkdown<'_>,
@@ -569,7 +667,7 @@ impl<'a> MdNavigation<'a> {
         other: Option<&SpecRoot>,
     ) -> String {
         match other {
-            None => format!("[{}](#{})", id, anchor),
+            None => md_reference_placeholder(id, anchor),
             Some(o) => {
                 let text = format!("{} {}", md_root_name(o), id);
                 if !c.has_target(o, anchor) {

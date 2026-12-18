@@ -182,6 +182,7 @@ from .spec_document_markdown import (
     SpecMarkdownRendition,
     SpecMarkdownResult,
 )
+from .spec_markdown_table import spec_markdown_table_row
 from .spec_schema_validation import validate_spec_document
 from .spec_document_yaml import (
     FORMAT_VERSION,
@@ -484,6 +485,7 @@ __all__ = [
     "SpecDocument",
     "SpecDocumentAssembly",
     "SpecDocumentMarkdown",
+    "spec_markdown_table_row",
     "SpecEditor",
     "SpecField",
     "SpecFieldKind",

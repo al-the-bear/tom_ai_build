@@ -16,7 +16,12 @@ from typing import TYPE_CHECKING, Optional
 
 from .spec_links_validator import spec_resolve_place_at
 from .spec_meta import SomMetaKind, SomMetaNode
-from .spec_document_markdown_linked import Navigation, _js_trim
+from .spec_document_markdown_linked import (
+    Navigation,
+    _js_trim,
+    reference_placeholder,
+)
+from .spec_markdown_table import spec_markdown_table_row
 
 if TYPE_CHECKING:  # pragma: no cover
     from .spec_document_markdown import SpecDocumentMarkdown
@@ -241,11 +246,14 @@ class Generated:
             rows.append(cells)
         if not rows:
             return None
+        # The fences stand apart from the table, as a records div's do.
         return [
             f'::: {{.derived label="{table.label}"}}',
-            "| " + " | ".join(c.header for c in table.columns) + " |",
-            "| " + " | ".join("---" for _ in table.columns) + " |",
-            *("| " + " | ".join(r) + " |" for r in rows),
+            "",
+            spec_markdown_table_row([c.header for c in table.columns]),
+            spec_markdown_table_row(["---" for _ in table.columns]),
+            *(spec_markdown_table_row(r) for r in rows),
+            "",
             ":::",
         ]
 
@@ -268,7 +276,7 @@ class Generated:
         if item is None:
             return ""
         w = self.nav.walk(item, d=self.doc)
-        return f"[{w.heading_id}](#{w.anchor})"
+        return reference_placeholder(w.heading_id, w.anchor)
 
 
 _OPENS_DERIVED = re.compile(r"^ {0,3}:{3,}[ \t]*\{\.derived(?=[\s}])")

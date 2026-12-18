@@ -229,6 +229,18 @@ def test_export_format() -> None:
 
     _check("export.noSchemaDescription", "A demo document." not in md)
 
+    # A rendition declares its lint scope after the header, and parse skips
+    # it (SOM §11.1).
+    _check("export.lintScope.line2",
+           md.split("\n")[1] == SpecDocumentMarkdown.lint_scope_comment,
+           md.split("\n")[1])
+    _check("export.lintScope.parseSkips", _parse(md).rejections == [],
+           repr(_parse(md).rejections))
+
+    # A rendition ends in one newline (MD012).
+    _check("export.endsInOneNewline",
+           md.endswith("\n") and not md.endswith("\n\n"))
+
 
 def test_export_stored_item_id() -> None:
     doc = SpecDocument()

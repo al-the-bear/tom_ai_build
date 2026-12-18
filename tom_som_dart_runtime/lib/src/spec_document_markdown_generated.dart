@@ -228,11 +228,14 @@ class _Generated {
       rows.add(cells);
     }
     if (rows.isEmpty) return null;
+    // The fences stand apart from the table, as a records div's do.
     return [
       '::: {.derived label="${table.label}"}',
-      '| ${[for (final c in table.columns) c.header].join(' | ')} |',
-      '| ${List.filled(table.columns.length, '---').join(' | ')} |',
-      for (final r in rows) '| ${r.join(' | ')} |',
+      '',
+      specMarkdownTableRow([for (final c in table.columns) c.header]),
+      specMarkdownTableRow(List.filled(table.columns.length, '---')),
+      for (final r in rows) specMarkdownTableRow(r),
+      '',
       ':::',
     ];
   }
@@ -255,7 +258,7 @@ class _Generated {
   String _idCell(String? item) {
     if (item == null) return '';
     final w = nav.walk(item, d: doc);
-    return '[${w.headingId}](#${w.anchor})';
+    return _referencePlaceholder(w.headingId, w.anchor);
   }
 }
 

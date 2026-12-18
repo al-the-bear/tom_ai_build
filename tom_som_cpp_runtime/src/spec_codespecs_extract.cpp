@@ -125,6 +125,36 @@ std::string yamlIntList(const std::vector<long long>& values) {
   return out;
 }
 
+/* `text` with every `<` outside a code span written `\<`, so a placeholder
+ * such as `<app>` reads as text, not as an HTML element. */
+std::string escapeAngleBrackets(const std::string& text) {
+  if (text.find('<') == std::string::npos)
+    return text;
+  std::string out;
+  std::size_t i = 0;
+  while (i < text.size()) {
+    const char c = text[i];
+    if (c == '`') {
+      // A code span: a run of backticks up to the next run of the same length.
+      std::size_t run = 1;
+      while (i + run < text.size() && text[i + run] == '`')
+        run++;
+      const std::size_t close = text.find(std::string(run, '`'), i + run);
+      const std::size_t end =
+          close == std::string::npos ? i + run : close + run;
+      out.append(text, i, end - i);
+      i = end;
+      continue;
+    }
+    if (c == '<')
+      out += "\\<";
+    else
+      out += c;
+    i++;
+  }
+  return out;
+}
+
 /* A markdown table cell: newlines folded to a space (a cell cannot hold one)
  * and
  * `|` escaped. Applied only to catalogue prose, never to a stored value —
@@ -141,7 +171,7 @@ std::string mdCell(const std::string& value) {
       out += c;
     }
   }
-  return out;
+  return escapeAngleBrackets(out);
 }
 
 std::string mdCodeList(const std::vector<std::string>& values) {
@@ -632,7 +662,7 @@ std::string CodeSpecsExtract::toMarkdown() const {
   writeln(b, "## Area");
   writeln(b, "");
   writeln(b, "| | |");
-  writeln(b, "|---|---|");
+  writeln(b, "| --- | --- |");
   writeln(b, "| CE code | `" + area.code + "` |");
   writeln(b, "| Canonical id | `" + area.canonicalId + "` |");
   writeln(b, "| `@CodeSpecKind` value | `" + area.kindValue() + "` |");
@@ -689,7 +719,14 @@ std::string CodeSpecsExtract::toMarkdown() const {
     writeln(b, fence);
     writeln(b, "");
   }
-  return b;
+  // One newline ends the file: the last entry's blank line would make two.
+  std::size_t end = b.size();
+  while (end > 0 &&
+         (b[end - 1] == ' ' || b[end - 1] == '\t' || b[end - 1] == '\n' ||
+          b[end - 1] == '\r' || b[end - 1] == '\v' || b[end - 1] == '\f'))
+    end--;
+  b.resize(end);
+  return b + "\n";
 }
 
 /* ---- the error ---------------------------------------------------------- */

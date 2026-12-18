@@ -82,6 +82,7 @@ def test_exported() -> None:
         "format_conflict_block",
         "som_model_version_string",
         "SpecDocumentYaml",
+        "spec_markdown_table_row",
         "code_specs_yaml_string",
         "scan_notation",
         "NotationScan",
@@ -231,8 +232,26 @@ def test_format_conflict_block() -> None:
     )
 
 
+def test_markdown_table_row() -> None:
+    from tom_som_runtime import spec_markdown_table_row
+
+    _eq("one space either side", spec_markdown_table_row(["a", "b"]), "| a | b |")
+    _eq(
+        "an empty cell is a single space",
+        spec_markdown_table_row(["Id", "", "Note"]),
+        "| Id | | Note |",
+    )
+    _eq("all empty", spec_markdown_table_row(["", ""]), "| | |")
+    _eq(
+        "a compact delimiter row",
+        spec_markdown_table_row(["---", "---"]),
+        "| --- | --- |",
+    )
+
+
 def main() -> int:
     test_exported()
+    test_markdown_table_row()
     test_yaml_helpers()
     test_spec_document_yaml_class()
     test_strings()

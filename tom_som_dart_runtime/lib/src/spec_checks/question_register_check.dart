@@ -440,7 +440,12 @@ RegisterReport checkQuestionRegister(
       '| Status | ${[for (final g in groups) labelOf(g)].join(' | ')} | All | ★ |';
   final table = <String>[
     header,
-    '|--------|${[for (final _ in groups) '------:'].join('|')}|----:|--:|',
+    specMarkdownTableRow([
+      '---',
+      for (final _ in groups) '---:',
+      '---:',
+      '---:',
+    ]),
   ];
   final totals = List<int>.filled(groups.length, 0);
   var ts = 0;

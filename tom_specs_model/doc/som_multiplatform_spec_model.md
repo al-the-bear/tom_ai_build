@@ -1335,6 +1335,15 @@ and validatable by any DocSpecs-conform tool. **Markdown is a FULL-fidelity
 format**: it fully serializes **and** deserializes all headlines, content, form
 fields, and sections exactly as the yaml format and the SOM do.
 
+**A rendition passes the workspace's Markdown lint** (the shared
+`.markdownlint-cli2.yaml`): every table row is written in the compact style
+(`| a | b |`, a delimiter row `| --- | --- |`, an empty cell `| |`), a table
+stands apart from a div's fences by a blank line (§11.5, §11.12), a link names
+an anchor the rendition has (§11.4, §11.11), and the file ends with one
+newline. The heading and cell anchors (`<a id>`, §11.2) are inline HTML the
+lint configuration allows. Text a value holds is written as it is; the rules
+only such text can break are turned off by the rendition's lint scope (§11.1).
+
 ### 11.1 Header
 
 Line 1 is the DocSpecs schema declaration comment:
@@ -1361,6 +1370,20 @@ line when it stands before the root heading and returns it as the result's
 `readableHeader`; elsewhere it is text. After a readable header, the line
 `<!-- readable-appendix -->` ends the document for the parser and the DocSpecs
 validator alike: what follows is the rendition's appendix (§11.10).
+
+The next line, the last of the header, is the rendition's **lint scope**:
+
+```markdown
+<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->
+```
+
+It turns off, for the file, the markdownlint rules that judge the text the
+document's values hold rather than the layout the renderer writes: repeated
+headlines, inline HTML and bare URLs in a value, emphasis used as a heading or
+in the other style, links to a fragment the value names, and tables written
+inside a value. The renderer's own layout keeps every rule (the conformance
+corpus holds it). The parser skips any `<!-- markdownlint-… -->` line before
+the root heading.
 
 ### 11.2 Headings and section ids
 
@@ -1691,16 +1714,19 @@ A cell holds the value on one line (a wrapped paragraph joined, rule 13) with
 every `|` written `\|`, and a `code` field's single-line value as its code span
 (rule 8). A reference field — one whose `refersTo` names a section id — whose
 value is a comma-separated run of section ids is written as links joined by
-`, `: `[ID](#ID)` when the document being rendered reaches the target class,
-else `[ID](<file>#ID)`, `<file>` being the rendition of the other root that
+`, `: `[ID](#<anchor>)` when the document being rendered reaches the target
+class, else `[ID](<file>#<anchor>)`, `<file>` being the rendition of the other root that
 reaches it, the most specific (fewest classes) first and the CodeSpecs
 projection never (no one renders it): the render option
 `documentFiles` names it by the root's section id, else it is
 `<fileStem>.<root id in lower case>.tomspecs.md` (without a `fileStem`, the
 name alone). The file is named alone, never with a path: the documents of a
-set lie in one folder (`tom_specs_model_rules.md` §9.7). Rendered with the
-set's `linkTargets` (§11.11), an id the other document does not hold is
-written as text, unlinked. Any other value of the field is written as text.
+set lie in one folder (`tom_specs_model_rules.md` §9.7). The `<anchor>` is
+the heading's anchor: the id itself, or the one qualified anchor ending in
+`/<ID>` (a heading below a list item, §11.2). An id the rendition being
+written has no such heading for — or several — is written as text, unlinked;
+rendered with the set's `linkTargets` (§11.11), so is an id the other
+document does not hold. Any other value of the field is written as text.
 Every heading of the layout carries an HTML anchor for its section id after the
 id comment (§11.2). Parse reads both layouts, and a document may mix them:
 
@@ -1805,7 +1831,20 @@ The table layout (§11.4) writes three more forms, and parse reads them:
   form, all values table cells, is written as one `records` div holding one
   table: `Id` (with its anchor), `Title` when an item has a stored headline
   (line breaks as `<br>`), then one column per declared field an item
-  populates. Parse reads each row as one item in row order: its `Id` as a
+  populates, a blank line between each fence and the table:
+
+  ```markdown
+  ::: {.records}
+
+  | Id | Title | Note |
+  | --- | --- | --- |
+  | <a id="CARD-ALPHA"></a>CARD-ALPHA | Alpha Card | first card |
+  | <a id="CARD-2"></a>CARD-2 | | second card |
+
+  :::
+  ```
+
+  Parse reads each row as one item in row order: its `Id` as a
   heading id is read (positional, pattern-numbered or stored), its `Title` as
   a stored headline when it differs from the default title, its cells as the
   item's form fields, decoded as in a form table. A column naming no field is
@@ -1826,7 +1865,7 @@ The table layout (§11.4) writes three more forms, and parse reads them:
   | Section | TomSpecField | Value |
   | --- | --- | --- |
   | <a id="DLR-1"></a>DLR-LST / DLR-1 | Area | CE-NV |
-  |  | Mapping | dart-tom |
+  | | Mapping | dart-tom |
   ```
 
   The header may name the field column `DocSpecsField` as well, in any case
@@ -3485,7 +3524,9 @@ it is stored.
   summary row's `Id` cell its id. A document alone links nothing outside
   itself. An element in one document only is reported by the document set
   (`sharedElementMissing`). Without `linkTargets` every link the model
-  implies is written. Every command and tool that writes a rendition renders
+  implies into another document is written. Within the document a link is
+  written only to an anchor the rendition has (a list with no items writes no
+  heading); otherwise the entry keeps its id as text. Every command and tool that writes a rendition renders
   it with its set: the `*.tomspecs.yaml` beside it.
 - **The holder note:** the Phase 3 document holds the shared values, so its
   side reads `held here` and the Blueprint's `held there`; the `heldHere`
@@ -3540,9 +3581,11 @@ heading line and the `linked` marker (§11.11), before the section's body:
 [Also in [SBP REQCOV](tom_uam.sbp.tomspecs.md#REQCOV), held here]{.linked}
 
 ::: {.derived label="Generated from each requirement's test cases; edit them there"}
+
 | Requirement | Covered | By |
 | --- | --- | --- |
 | [FRE-REQU-TENANT-LIFECYCLE](#FRE-REQU-TENANT-LIFECYCLE) | yes | [RQTSC-TENANT-1](tom_uam.qap.tomspecs.md#RQTSC-TENANT-1) |
+
 :::
 
 The coverage is checked per release …

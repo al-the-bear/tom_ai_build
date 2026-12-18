@@ -325,7 +325,7 @@ rules:
 - **BQ-01 to BQ-81** are questions.
 
 | Status | BQ-01 to BQ-77 | BQ-78 to BQ-81 | PR-01 to PR-10 | All | ★ |
-|--------|------:|------:|------:|----:|--:|
+| --- | ---: | ---: | ---: | ---: | ---: |
 $counts
 | implemented on WA | 0 | 0 | 0 | 0 | 0 |
 | answered | 0 | 0 | 0 | 0 | — |

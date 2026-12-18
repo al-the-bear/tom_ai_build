@@ -168,7 +168,7 @@ func renditionIntentHolds(t *testing.T, token string, cc setCase) (holds, known 
 	case "generatedTrace":
 		return strings.Contains(md,
 			"::: {.derived label=\"Generated from each requirement's traceability; "+
-				"edit it there\"}\n| Requirement | Use cases | Screens | Data entities | Tests |"), true
+				"edit it there\"}\n\n| Requirement | Use cases | Screens | Data entities | Tests |"), true
 	case "generatedCoverage":
 		return mustMatch(`\| Requirement \| Covered \| By \|\n\| --- \| --- \| --- \|\n`+
 			`\| \[FRE-REQU-TENANT-LIFECYCLE\]\(#FRE-REQU-TENANT-LIFECYCLE\) \| (yes|no) \|`, md), true
@@ -182,7 +182,7 @@ func renditionIntentHolds(t *testing.T, token string, cc setCase) (holds, known 
 			strings.Contains(md, "| Requirement | Use cases | Screens |"), true
 	case "generatedUseCases":
 		return strings.Contains(md,
-			"| [INEN-INTE-UC-02](#INEN-INTE-UC-02) |  | [FRE-REQU-TENANT-FEATURES]("), true
+			"| [INEN-INTE-UC-02](#INEN-INTE-UC-02) | | [FRE-REQU-TENANT-FEATURES]("), true
 	case "generatedEditDiscarded":
 		return edited && strings.Contains(given, "| Requirement | Covered |\n") && parsed && reemit, true
 	case "noGenerated":

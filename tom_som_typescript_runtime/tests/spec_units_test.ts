@@ -585,6 +585,27 @@ function testExtract(): void {
   _check('extract.read.reencode', back.toYaml() === yaml);
 }
 
+// The Markdown view is lint-clean: a compact table, one newline at the end,
+// `<` outside code spans escaped (the Dart extract test of the same name).
+function testExtractMarkdownLint(): void {
+  const d = _extractDocument();
+  d.setHeadline('DEMO', 'Orders for <app> in `<app>_shared`');
+  const fm = _extractor(d)
+    .extractAll()
+    .find((x) => x.area.code === 'CE-FM');
+  _check('extract.mdLint.found', fm !== undefined);
+  if (fm === undefined) return;
+  const md = fm.toMarkdown();
+  _check('extract.mdLint.table', md.includes('| | |\n| --- | --- |\n'), md);
+  _check('extract.mdLint.end', md.endsWith('```\n'), md);
+  _check('extract.mdLint.oneNewline', !md.endsWith('\n\n'), md);
+  _check(
+    'extract.mdLint.escaped',
+    md.includes('- headline: Orders for \\<app> in `<app>_shared`'),
+    md,
+  );
+}
+
 // --- the register (specGenerationUnits) --------------------------------------
 
 function testRegister(): void {
@@ -673,6 +694,7 @@ function main(): number {
   testReviewMerge();
   testValidation();
   testExtract();
+  testExtractMarkdownLint();
   testRegister();
   if (_failed.length > 0) {
     console.log(`FAIL: ${_failed.length}/${_passed + _failed.length} checks failed`);

@@ -103,7 +103,10 @@ def test_requirements_specification() -> None:
     _check("not elsewhere", not gen.forces("RSP/functionalRequirements"))
     trace = gen.blocks["RSP/RSP-TRAC"]
     _eq("the block opens labelled", trace[0], _TRACE_OPEN)
-    _eq("then the header", trace[1], "| Requirement | Use cases | Screens | Data entities | Tests |")
+    # The fences stand apart from the table (markdownlint MD058).
+    _eq("a blank line after the fence", trace[1], "")
+    _eq("then the header", trace[2], "| Requirement | Use cases | Screens | Data entities | Tests |")
+    _eq("a blank line before the closing fence", trace[-2], "")
     _eq("and closes", trace[-1], ":::")
 
     md = codec.export_root(root)

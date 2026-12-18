@@ -64,7 +64,7 @@ fn generated_tables_on_the_requirements_specification() {
     assert_eq!(md, golden, "the rendition differs from the golden one");
     for want in [
         format!(
-            "{}\n| Requirement | Use cases | Screens | Data entities | Tests |\n| --- | --- | --- | --- | --- |\n",
+            "{}\n\n| Requirement | Use cases | Screens | Data entities | Tests |\n| --- | --- | --- | --- | --- |\n",
             TRACE_OPEN
         ),
         "| Requirement | Covered | By |".to_string(),

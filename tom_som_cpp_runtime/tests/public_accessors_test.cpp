@@ -239,7 +239,20 @@ void testTypedReview() {
 
 } // namespace
 
+// The compact table row (markdownlint MD060): one space either side of a
+// cell, `| |` for an empty one.
+void testMarkdownTableRow() {
+  checkEq("table row", som::specMarkdownTableRow({"a", "b"}), "| a | b |");
+  checkEq("table row empty cell", som::specMarkdownTableRow({"Id", "", "Note"}),
+          "| Id | | Note |");
+  checkEq("table row empty cells", som::specMarkdownTableRow({"", ""}),
+          "| | |");
+  checkEq("table row delimiter", som::specMarkdownTableRow({"---", "---"}),
+          "| --- | --- |");
+}
+
 int main() {
+  testMarkdownTableRow();
   testSomScalar();
   testReflection();
   testOrderKey();

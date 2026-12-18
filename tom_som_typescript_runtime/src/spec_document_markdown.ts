@@ -67,7 +67,10 @@ import {
   _isLinkedParagraph,
   _kLinkedPlaceholder,
   _qualifyAnchor,
+  _referencePlaceholder,
+  _resolveAnchor,
   _resolveLinkedPlaceholders,
+  _resolveReferenceLinks,
 } from './spec_document_markdown_linked';
 import {
   _Generated,
@@ -75,6 +78,7 @@ import {
   _opensDerived,
   _resolveDerivedPlaceholders,
 } from './spec_document_markdown_generated';
+import { specMarkdownTableRow } from './spec_markdown_table';
 
 /** Why an imported Markdown block was rejected (SOM §11.7 rejection protocol). */
 export const SpecMarkdownRejectReason = {
@@ -496,6 +500,15 @@ export class SpecDocumentMarkdown {
   /** The line a stripped rendition's appendix begins with (SOM §11.1):
    *  after a readable header, the parsers stop reading at it. */
   static appendixMarker = '<!-- readable-appendix -->';
+  /** The lint scope a rendition declares after its header (SOM §11.1): the
+   *  markdownlint rules that judge the text the document's values hold, not
+   *  the layout the renderer writes, turned off for the file. */
+  static lintScopeComment =
+    '<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 ' +
+    'MD060 -->';
+  /** Matches a markdownlint configuration comment before the root heading
+   *  (the lint scope, or one a reader added); the parsers skip it. */
+  static lintComment = /^<!--\s*markdownlint-.*-->$/;
   /** The fixed start of a styled-div heading's style, up to its indent. */
   static headingDivStyleStart = 'margin:1em 0 0.5em;padding-left:';
   /** A styled-div heading line (DocSpecs *Styled-div headings*): group 1 the
@@ -984,6 +997,7 @@ export class SpecDocumentMarkdown {
         `${this.model.modelVersionString} -->`,
     );
     if (this.readableHeader !== null) b.writeln(this.readableHeader);
+    b.writeln(SpecDocumentMarkdown.lintScopeComment);
     const rootSeg = node.segment;
     this._writeHeading(
       b,
@@ -998,7 +1012,13 @@ export class SpecDocumentMarkdown {
     this._writeChildren(b, node, rootSeg, 2);
     this._nav = null;
     this._gen = null;
-    return _resolveLinkedPlaceholders(_resolveDerivedPlaceholders(b.toString()));
+    // References first: the linked pass reads the paragraphs they stand in.
+    const markdown = _resolveLinkedPlaceholders(
+      _resolveReferenceLinks(_resolveDerivedPlaceholders(b.toString())),
+    );
+    // One newline ends the file: the last section's blank line would make
+    // two (MD012).
+    return `${markdown.trimEnd()}\n`;
   }
 
   /**
@@ -1444,9 +1464,13 @@ export class SpecDocumentMarkdown {
       ...(withTitle ? ['Title'] : []),
       ...columns.map((f) => SpecDocumentMarkdown.formLabel(f.name)),
     ];
+    // The div's fences stand apart from the table: a table touching other
+    // lines is not one to a Markdown linter (MD058), and the closing fence
+    // would read as a row of it.
     b.writeln('::: {.records}');
-    b.writeln(`| ${header.join(' | ')} |`);
-    b.writeln(`| ${header.map(() => '---').join(' | ')} |`);
+    b.writeln();
+    b.writeln(specMarkdownTableRow(header));
+    b.writeln(specMarkdownTableRow(header.map(() => '---')));
     for (let i = 0; i < items.length; i++) {
       const itemPath = items[i];
       const id = this._itemId(node, itemPath, i + 1, pattern);
@@ -1468,8 +1492,9 @@ export class SpecDocumentMarkdown {
         const v = doc.formField(`${itemPath}/${rel}`, f.name);
         cells.push(v === null ? '' : this._linkedCellText(f, v));
       }
-      b.writeln(`| ${cells.join(' | ')} |`);
+      b.writeln(specMarkdownTableRow(cells));
     }
+    b.writeln();
     b.writeln(':::');
     b.writeln();
     return true;
@@ -1503,9 +1528,11 @@ export class SpecDocumentMarkdown {
         const value = doc.formField(formPath, f.name);
         if (value === null) continue;
         rows.push(
-          `| ${first ? sectionCell : ''} | ` +
-            `${SpecDocumentMarkdown.formLabel(f.name)} | ` +
-            `${this._linkedCellText(f, value)} |`,
+          specMarkdownTableRow([
+            first ? sectionCell : '',
+            SpecDocumentMarkdown.formLabel(f.name),
+            this._linkedCellText(f, value),
+          ]),
         );
         first = false;
       }
@@ -1589,9 +1616,12 @@ export class SpecDocumentMarkdown {
   }
 
   /**
-   * `[ID](<file>#ID)` for a reference id of form field `f`, `[ID](#ID)` when
-   * the target lives in the document being rendered; `null` when no target of
-   * `f` names a section id (`<SECTIONID>.@sectionId`), which has no anchor.
+   * `[ID](<file>#<anchor>)` for a reference id of form field `f`,
+   * `[ID](#<anchor>)` when the target lives in the document being rendered;
+   * `null` when no target of `f` names a section id (`<SECTIONID>.@sectionId`),
+   * which has no anchor. The anchor is the id, or the qualified anchor of the
+   * one heading whose anchor ends in it (an item below a list item, SOM
+   * §11.2); a link with no such heading is written as the id alone.
    */
   private _link(f: SomFormFieldMeta, id: string): string | null {
     const classIds = f.refersTo
@@ -1606,16 +1636,32 @@ export class SpecDocumentMarkdown {
         current !== null &&
         this._reachedBy(current).has(className)
       ) {
-        return `[${id}](#${id})`;
+        return _referencePlaceholder(id);
       }
     }
     const target = this._rootFor(this._classBySectionId(classIds[0]));
-    if (target === null) {
-      if (current !== null && !this._hasTarget(current, id)) return id;
-      return `[${id}](#${id})`;
-    }
-    if (!this._hasTarget(target, id)) return id;
-    return `[${id}](${this._fileOfRoot(target)}#${id})`;
+    if (target === null) return _referencePlaceholder(id);
+    const anchor = this._targetAnchor(target, id);
+    if (anchor === null) return id;
+    return `[${id}](${this._fileOfRoot(target)}#${anchor})`;
+  }
+
+  /**
+   * The anchor of the heading `id` names in `root`'s rendition: `id` itself,
+   * else the one qualified anchor ending in `/<id>` (SOM §11.2); `null` when
+   * {@link linkTargets} list neither, or more than one ends in it. Without
+   * {@link linkTargets} the id is taken as it is.
+   */
+  private _targetAnchor(
+    root: import('./spec_model').SpecRoot,
+    id: string,
+  ): string | null {
+    const targets = this.linkTargets;
+    if (targets === null) return id;
+    const anchors =
+      targets.get(root.sectionId !== null ? root.sectionId : root.type) ??
+      targets.get(root.type);
+    return anchors === undefined ? null : _resolveAnchor(anchors, id);
   }
 
   /**
@@ -2510,6 +2556,12 @@ class _Parser {
         ) {
           this.readableHeader = trimmed; // SOM §11.1 readable header — skipped.
           continue;
+        }
+        if (
+          this._stack.length === 0 &&
+          SpecDocumentMarkdown.lintComment.test(trimmed)
+        ) {
+          continue; // SOM §11.1 lint scope — skipped.
         }
         if (
           this.readableHeader !== null &&

@@ -70,7 +70,15 @@ Map<String, dynamic> _modelJson() => {
       'name': 'Rule',
       'sectionId': 'RULE',
       'fields': [
-        _form('content', null, [_f('statement'), _f('source'), _f('owner')]),
+        _form('content', null, [
+          _f('statement'),
+          _f('source'),
+          _f('owner'),
+          {
+            ..._f('constraint'),
+            'refersTo': ['ATTR-CONS.@sectionId'],
+          },
+        ]),
       ],
     },
     'Attribute': {
@@ -175,11 +183,36 @@ void main() {
 
     test('RL2: within the same document a link is #ID', () {
       final doc = SpecDocument();
+      doc.addListItem('INF/ENT-LST', sectionId: 'ENT-CUSTOMER');
       addRefs(doc, 'INF/REFE-ENTI-LST', ['ENT-CUSTOMER']);
       expect(
         _body(_render(doc, 'Inf'), 'REFE-ENTI-LST'),
         '::: {.refs}\n[ENT-CUSTOMER](#ENT-CUSTOMER)\n:::',
       );
+    });
+
+    test('RL2a: an id no heading of the document carries is written as the '
+        'id alone, never as a link to a missing anchor', () {
+      final doc = SpecDocument();
+      addRefs(doc, 'INF/REFE-ENTI-LST', ['ENT-CUSTOMER']);
+      expect(
+        _body(_render(doc, 'Inf'), 'REFE-ENTI-LST'),
+        '::: {.refs}\nENT-CUSTOMER\n:::',
+      );
+    });
+
+    test('RL2b: a link to an item below a list item names its qualified '
+        'anchor (SOM §11.2)', () {
+      final doc = SpecDocument();
+      final a = doc.addListItem('REQ/ATTR-LST');
+      doc.setFormField('$a/ATTR-IDEN', 'columnName', 'name');
+      final c = doc.addListItem('$a/ATTR-CONS-LST');
+      doc.setFormField('$c/content', 'unique', 'Per parent');
+      final r = doc.addListItem('REQ/RULE-LST');
+      doc.setFormField('$r/content', 'constraint', 'ATTR-CONS-1');
+      final md = _render(doc, 'Req');
+      expect(md, contains('<a id="ATTR-1/ATTR-CONS-1"></a>'));
+      expect(md, contains('| [ATTR-CONS-1](#ATTR-1/ATTR-CONS-1) |'));
     });
 
     test('RL3: a mapped root and a missing stem name the file', () {
@@ -220,10 +253,12 @@ void main() {
       expect(
         _body(_render(doc, 'Req'), 'RULE-LST'),
         '::: {.records}\n'
+        '\n'
         '| Id | Statement | Source |\n'
         '| --- | --- | --- |\n'
         '| <a id="RULE-1"></a>RULE-1 | A grant \\| ends | C2.1 |\n'
-        '| <a id="RULE-2"></a>RULE-2 | Another rule |  |\n'
+        '| <a id="RULE-2"></a>RULE-2 | Another rule | |\n'
+        '\n'
         ':::',
       );
     });
@@ -239,10 +274,12 @@ void main() {
       expect(
         _body(_render(doc, 'Req'), 'RULE-LST'),
         '::: {.records}\n'
+        '\n'
         '| Id | Title | Statement |\n'
         '| --- | --- | --- |\n'
         '| <a id="RULE-1"></a>RULE-1 | First rule | One |\n'
-        '| <a id="RULE-2"></a>RULE-2 |  | Two |\n'
+        '| <a id="RULE-2"></a>RULE-2 | | Two |\n'
+        '\n'
         ':::',
       );
     });
@@ -291,12 +328,12 @@ void main() {
         '| Section | TomSpecField | Value |\n'
         '| --- | --- | --- |\n'
         '| <a id="ATTR-1/ATTR-IDEN"></a>ATTR-IDEN | ColumnName | name |\n'
-        '|  | Description | Display name. |\n'
+        '| | Description | Display name. |\n'
         '| <a id="ATTR-1/ATTR-DATA"></a>ATTR-DATA | DataType | string |\n'
         '| <a id="ATTR-1/ATTR-CONS-1"></a>ATTR-CONS-LST / ATTR-CONS-1 | '
         'Mandatory | '
         'Yes |\n'
-        '|  | Unique | Per parent |',
+        '| | Unique | Per parent |',
       );
       expect(md, isNot(contains('<!--[ATTR-IDEN]-->')));
     });

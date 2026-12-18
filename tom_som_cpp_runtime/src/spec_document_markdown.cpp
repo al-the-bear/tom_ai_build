@@ -29,6 +29,7 @@
 #include "spec_meta_bridge.hpp"
 #include "spec_model.hpp"
 #include "spec_paths.hpp"
+#include "spec_markdown_table.hpp"
 #include "spec_section_id.hpp"
 
 namespace som {
@@ -624,6 +625,19 @@ bool markdownIsReadableComment(const std::string& line) {
     return false;
   const std::size_t n = line.size();
   return n >= 3 && p + 9 <= n - 3 && line.compare(n - 3, 3, "-->") == 0;
+}
+
+bool markdownIsLintComment(const std::string& line) {
+  // `^<!--\s*markdownlint-.*-->$`
+  if (line.compare(0, 4, "<!--") != 0)
+    return false;
+  std::size_t p = 4;
+  while (p < line.size() && isWs(line[p]))
+    p++;
+  if (line.compare(p, 13, "markdownlint-") != 0)
+    return false;
+  const std::size_t n = line.size();
+  return n >= 3 && p + 13 <= n - 3 && line.compare(n - 3, 3, "-->") == 0;
 }
 
 bool markdownHeadingDiv(const std::string& line, int* level,
@@ -1243,9 +1257,29 @@ const SpecRoot* rootFor(MdCodec& c, const std::string& className) {
   return candidates.front();
 }
 
-/* `[ID](<file>#ID)` for a reference id of form field `f`, `[ID](#ID)` when the
- * target lives in the document being rendered; unset when no target of `f`
- * names a section id (`<SECTIONID>.@sectionId`), which has no anchor. */
+/* The anchor of the heading `id` names in `root`'s rendition: `id` itself,
+ * else the one qualified anchor ending in `/<id>` (SOM §11.2); unset when the
+ * codec's link targets list neither, or more than one ends in it. Without
+ * link targets the id is taken as it is. */
+std::optional<std::string> targetAnchor(const MdCodec& c, const SpecRoot& root,
+                                        const std::string& id) {
+  if (c.linkTargets == nullptr)
+    return id;
+  auto it =
+      c.linkTargets->find(!root.sectionId.empty() ? root.sectionId : root.type);
+  if (it == c.linkTargets->end())
+    it = c.linkTargets->find(root.type);
+  if (it == c.linkTargets->end())
+    return std::nullopt;
+  return mdi::resolveAnchor(it->second, id);
+}
+
+/* `[ID](<file>#<anchor>)` for a reference id of form field `f`,
+ * `[ID](#<anchor>)` when the target lives in the document being rendered;
+ * unset when no target of `f` names a section id (`<SECTIONID>.@sectionId`),
+ * which has no anchor. The anchor is the id, or the qualified anchor of the
+ * one heading whose anchor ends in it (an item below a list item, SOM
+ * §11.2); a link with no such heading is written as the id alone. */
 std::optional<std::string> linkFor(MdCodec& c, const SomFormFieldMeta& f,
                                    const std::string& id) {
   static const std::string kSuffix = ".@sectionId";
@@ -1262,18 +1296,16 @@ std::optional<std::string> linkFor(MdCodec& c, const SomFormFieldMeta& f,
     const std::string className = classBySectionId(c, classId);
     if (!className.empty() && c.currentRoot != nullptr &&
         reachedBy(c, *c.currentRoot).count(className) != 0) {
-      return "[" + id + "](#" + id + ")";
+      return mdi::referencePlaceholder(id);
     }
   }
   const SpecRoot* target = rootFor(c, classBySectionId(c, classIds.front()));
-  if (target == nullptr) {
-    if (c.currentRoot != nullptr && !hasTarget(c, *c.currentRoot, id))
-      return id;
-    return "[" + id + "](#" + id + ")";
-  }
-  if (!hasTarget(c, *target, id))
+  if (target == nullptr)
+    return mdi::referencePlaceholder(id);
+  const std::optional<std::string> anchor = targetAnchor(c, *target, id);
+  if (!anchor.has_value())
     return id;
-  return "[" + id + "](" + fileOfRoot(c, *target) + "#" + id + ")";
+  return "[" + id + "](" + fileOfRoot(c, *target) + "#" + *anchor + ")";
 }
 
 /* `value` as a table cell, every reference id of a `refersTo` field written
@@ -1955,13 +1987,12 @@ bool writeRecordTable(MdCodec& c, std::string& b, const SomMetaNode& node,
   for (const auto* f : columns)
     header.push_back(formLabel(f->name));
   auto row = [&b](const std::vector<std::string>& cells) {
-    b += "|";
-    for (const auto& cell : cells) {
-      b += " " + cell + " |";
-    }
-    b += "\n";
+    b += specMarkdownTableRow(cells) + "\n";
   };
-  b += "::: {.records}\n";
+  // The div's fences stand apart from the table: a table touching other
+  // lines is not one to a Markdown linter (MD058), and the closing fence
+  // would read as a row of it.
+  b += "::: {.records}\n\n";
   row(header);
   row(std::vector<std::string>(header.size(), "---"));
   const std::string member =
@@ -1994,7 +2025,7 @@ bool writeRecordTable(MdCodec& c, std::string& b, const SomMetaNode& node,
     }
     row(cells);
   }
-  b += ":::\n\n";
+  b += "\n:::\n\n";
   return true;
 }
 
@@ -2017,9 +2048,9 @@ bool writeSectionTable(MdCodec& c, std::string& b, const SomMetaNode& node,
       const std::string* value = doc.formFieldOpt(formPath, f.name);
       if (value == nullptr)
         continue;
-      rows.push_back("| " + (first ? sectionCell : std::string()) + " | " +
-                     formLabel(f.name) + " | " + linkedCellText(c, f, *value) +
-                     " |");
+      rows.push_back(specMarkdownTableRow({first ? sectionCell : std::string(),
+                                           formLabel(f.name),
+                                           linkedCellText(c, f, *value)}));
       first = false;
     }
   };
@@ -2247,6 +2278,8 @@ std::string exportRootImpl(MdCodec& c, const SpecRoot& root) {
     b += *c.readableHeader;
     b.push_back('\n');
   }
+  b += kSpecMarkdownLintScopeComment;
+  b.push_back('\n');
   std::string rootSeg = node->segment();
   // YRD3: a stored headline overrides the derived title at every heading; the
   // root class's @Headline default (YRD4) sits between it and the root title.
@@ -2258,7 +2291,18 @@ std::string exportRootImpl(MdCodec& c, const SpecRoot& root) {
                  c.document()->codeSpec(rootSeg), c.document()->units(rootSeg));
   writeSectionBody(c, b, *node, rootSeg);
   writeChildren(c, b, *node, rootSeg, 2);
-  return mdi::resolveLinkedPlaceholders(mdi::resolveDerivedPlaceholders(b));
+  // References first: the linked pass reads the paragraphs they stand in.
+  std::string markdown = mdi::resolveLinkedPlaceholders(
+      mdi::resolveReferenceLinks(mdi::resolveDerivedPlaceholders(b)));
+  // One newline ends the file: the last section's blank line would make
+  // two (MD012).
+  std::size_t n = markdown.size();
+  while (n > 0 && (markdown[n - 1] == ' ' || markdown[n - 1] == '\t' ||
+                   markdown[n - 1] == '\n' || markdown[n - 1] == '\r' ||
+                   markdown[n - 1] == '\v' || markdown[n - 1] == '\f'))
+    n--;
+  markdown.resize(n);
+  return markdown + "\n";
 }
 
 } // namespace
@@ -4468,6 +4512,9 @@ void MdParser::run(const std::string& text, SpecMarkdownResult& out) {
           markdownIsReadableComment(trimmed)) {
         readableHeader_ = trimmed; // SOM §11.1 readable header — skipped.
         continue;
+      }
+      if (stack_.empty() && markdownIsLintComment(trimmed)) {
+        continue; // SOM §11.1 lint scope — skipped.
       }
       if (readableHeader_.has_value() &&
           trimmed == kSpecMarkdownAppendixMarker) {

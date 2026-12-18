@@ -98,8 +98,12 @@ from .spec_document_markdown_linked import (
     Navigation as _Navigation,
     is_linked_paragraph,
     qualify_anchor as _qualify_anchor,
+    reference_placeholder as _reference_placeholder,
+    resolve_anchor as _resolve_anchor,
     resolve_linked_placeholders,
+    resolve_reference_links,
 )
+from .spec_markdown_table import spec_markdown_table_row
 
 # The whitespace JavaScript's `\s` and `trim()` know, which the reference
 # codecs decide by (Python's own `\s` and `str.strip` know more).
@@ -339,6 +343,16 @@ class SpecDocumentMarkdown:
     docspec_comment = re.compile(r"^<!--\s*docspec:.*-->\s*$")
     #: The readable header line of a stripped rendition (SOM §11.1).
     readable_comment = re.compile(r"^<!--\s*readable:.*-->$")
+    #: The lint scope a rendition declares after its header (SOM §11.1): the
+    #: markdownlint rules that judge the text the document's values hold, not
+    #: the layout the renderer writes, turned off for the file.
+    lint_scope_comment = (
+        "<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 "
+        "MD060 -->"
+    )
+    #: Matches a markdownlint configuration comment before the root heading
+    #: (the lint scope, or one a reader added); the parsers skip it.
+    lint_comment = re.compile(r"^<!--\s*markdownlint-.*-->$")
     #: The line a stripped rendition's appendix begins with (SOM §11.1):
     #: after a readable header, the parsers stop reading at it.
     appendix_marker = "<!-- readable-appendix -->"
@@ -777,6 +791,7 @@ class SpecDocumentMarkdown:
         )
         if self.readable_header is not None:
             b.writeln(self.readable_header)
+        b.writeln(SpecDocumentMarkdown.lint_scope_comment)
         root_seg = node.segment
         self._write_heading(
             b,
@@ -791,7 +806,14 @@ class SpecDocumentMarkdown:
         self._write_children(b, node, root_seg, 2)
         self._nav = None
         self._gen = None
-        return resolve_linked_placeholders(resolve_derived_placeholders(str(b)))
+        # References first: the linked pass reads the paragraphs they stand
+        # in.
+        markdown = resolve_linked_placeholders(
+            resolve_reference_links(resolve_derived_placeholders(str(b)))
+        )
+        # One newline ends the file: the last section's blank line would make
+        # two (MD012).
+        return markdown.rstrip(_JS_WS_CHARS) + "\n"
 
     def _write_section_body(
         self, b: _Buffer, node: SomMetaNode, path: str
@@ -1197,9 +1219,13 @@ class SpecDocumentMarkdown:
         if with_title:
             header.append("Title")
         header.extend(self.form_label(f.name) for f in columns)
+        # The div's fences stand apart from the table: a table touching other
+        # lines is not one to a Markdown linter (MD058), and the closing fence
+        # would read as a row of it.
         b.writeln("::: {.records}")
-        b.writeln("| " + " | ".join(header) + " |")
-        b.writeln("| " + " | ".join(["---"] * len(header)) + " |")
+        b.writeln()
+        b.writeln(spec_markdown_table_row(header))
+        b.writeln(spec_markdown_table_row(["---"] * len(header)))
         for i, item_path in enumerate(items):
             id = effective_list_item_section_id(
                 stored_id=doc.item_section_id(item_path),
@@ -1226,7 +1252,8 @@ class SpecDocumentMarkdown:
             for f in columns:
                 v = doc.form_field(f"{item_path}/{rel}", f.name)
                 cells.append("" if v is None else self._linked_cell_text(f, v))
-            b.writeln("| " + " | ".join(cells) + " |")
+            b.writeln(spec_markdown_table_row(cells))
+        b.writeln()
         b.writeln(":::")
         b.writeln()
         return True
@@ -1244,8 +1271,13 @@ class SpecDocumentMarkdown:
             if value is None:
                 continue
             rows.append(
-                f"| {section_cell if first else ''} | {self.form_label(f.name)}"
-                f" | {self._linked_cell_text(f, value)} |"
+                spec_markdown_table_row(
+                    [
+                        section_cell if first else "",
+                        self.form_label(f.name),
+                        self._linked_cell_text(f, value),
+                    ]
+                )
             )
             first = False
 
@@ -1342,10 +1374,13 @@ class SpecDocumentMarkdown:
         return ", ".join(links)
 
     def _link(self, f: Any, id: str) -> Optional[str]:
-        """``[ID](<file>#ID)`` for a reference id of form field *f*,
-        ``[ID](#ID)`` when the target lives in the document being rendered;
-        ``None`` when no target of *f* names a section id
-        (``<SECTIONID>.@sectionId``), which has no anchor."""
+        """``[ID](<file>#<anchor>)`` for a reference id of form field *f*,
+        ``[ID](#<anchor>)`` when the target lives in the document being
+        rendered; ``None`` when no target of *f* names a section id
+        (``<SECTIONID>.@sectionId``), which has no anchor. The anchor is the
+        id, or the qualified anchor of the one heading whose anchor ends in it
+        (an item below a list item, SOM §11.2); a link with no such heading is
+        written as the id alone."""
         class_ids = [
             t[: -len(".@sectionId")]
             for t in f.refers_to
@@ -1360,16 +1395,29 @@ class SpecDocumentMarkdown:
                 and self._current_root is not None
                 and class_name in self._reached_by(self._current_root)
             ):
-                return f"[{id}](#{id})"
-        current = self._current_root
+                return _reference_placeholder(id)
         target = self._root_for(self._class_by_section_id(class_ids[0]))
         if target is None:
-            if current is not None and not self._has_target(current, id):
-                return id
-            return f"[{id}](#{id})"
-        if not self._has_target(target, id):
+            return _reference_placeholder(id)
+        anchor = self._target_anchor(target, id)
+        if anchor is None:
             return id
-        return f"[{id}]({self._file_of_root(target)}#{id})"
+        return f"[{id}]({self._file_of_root(target)}#{anchor})"
+
+    def _target_anchor(self, root: SpecRoot, id: str) -> Optional[str]:
+        """The anchor of the heading *id* names in *root*'s rendition: *id*
+        itself, else the one qualified anchor ending in ``/<id>`` (SOM
+        §11.2); ``None`` when :attr:`link_targets` list neither, or more than
+        one ends in it. Without :attr:`link_targets` the id is taken as it
+        is."""
+        targets = self.link_targets
+        if targets is None:
+            return id
+        key = root.section_id if root.section_id is not None else root.type
+        anchors = targets.get(key)
+        if anchors is None:
+            anchors = targets.get(root.type)
+        return None if anchors is None else _resolve_anchor(anchors, id)
 
     def _has_target(self, root: SpecRoot, anchor: str) -> bool:
         """Whether a link into *root* at *anchor* is written: always without
@@ -2327,6 +2375,10 @@ class _Parser:
                     # SOM §11.1 readable header — skipped.
                     self.readable_header = trimmed
                     continue
+                if not self._stack and SpecDocumentMarkdown.lint_comment.match(
+                    trimmed
+                ):
+                    continue  # SOM §11.1 lint scope — skipped.
                 if (
                     self.readable_header is not None
                     and trimmed == SpecDocumentMarkdown.appendix_marker

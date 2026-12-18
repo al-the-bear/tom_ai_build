@@ -367,7 +367,7 @@ static int rn_intent_holds(const char *token, const SomJson *cc) {
   }
   if (strcmp(token, "generatedTrace") == 0) {
     return HAS("::: {.derived label=\"Generated from each requirement's "
-               "traceability; edit it there\"}\n"
+               "traceability; edit it there\"}\n\n"
                "| Requirement | Use cases | Screens | Data entities | Tests |");
   }
   if (strcmp(token, "generatedCoverage") == 0) {
@@ -389,7 +389,7 @@ static int rn_intent_holds(const char *token, const SomJson *cc) {
            HAS("| Requirement | Use cases | Screens |");
   }
   if (strcmp(token, "generatedUseCases") == 0) {
-    return HAS("| [INEN-INTE-UC-02](#INEN-INTE-UC-02) |  | "
+    return HAS("| [INEN-INTE-UC-02](#INEN-INTE-UC-02) | | "
                "[FRE-REQU-TENANT-FEATURES](");
   }
   if (strcmp(token, "generatedEditDiscarded") == 0) {

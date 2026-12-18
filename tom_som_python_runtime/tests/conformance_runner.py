@@ -3790,7 +3790,7 @@ def _rendition_intent_holds(token: str, c: dict):
     if token == "generatedTrace":
         return (
             "::: {.derived label=\"Generated from each requirement's traceability; "
-            "edit it there\"}\n| Requirement | Use cases | Screens | Data entities | "
+            "edit it there\"}\n\n| Requirement | Use cases | Screens | Data entities | "
             "Tests |"
         ) in md
     if token == "generatedCoverage":
@@ -3819,7 +3819,7 @@ def _rendition_intent_holds(token: str, c: dict):
         return "<!--[RO-TRAC]-->" in md and "| Requirement | Use cases | Screens |" in md
     if token == "generatedUseCases":
         return (
-            "| [INEN-INTE-UC-02](#INEN-INTE-UC-02) |  | [FRE-REQU-TENANT-FEATURES]("
+            "| [INEN-INTE-UC-02](#INEN-INTE-UC-02) | | [FRE-REQU-TENANT-FEATURES]("
             in md
         )
     if token == "generatedEditDiscarded":

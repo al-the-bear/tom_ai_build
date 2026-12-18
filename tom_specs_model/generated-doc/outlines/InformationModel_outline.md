@@ -1,149 +1,149 @@
 # Information Model Outline
 
-  - content, erDiagram @mermaid-er, objectDiagram @mermaid
-  - header: `DocumentHeader`
-    - content @Form(documentId, project, version, date, author, status)
-  - `ReviewTeam`
-    - content
-    - members: `ReviewTeamMember`[]
-      - content @Form(memberId, displayName, role, stakeholder, email, owner)
-  - revisionHistory: `RevisionEntry`[]
-    - content @Form(version, date, author, summary, changeId)
-    - reviewTeam: `ReviewerRecord`[]
-      - content @Form(memberId, displayName, role, guest)
-    - reviewers: `ReviewerRecord`[]
-      - content @Form(memberId, displayName, role, guest)
-  - [1,] entities: `DataEntityEntry`[]
-    - content, identity, classification, lifecyclePolicy, relationshipSummary
-    - attributes: `DataAttributeEntry`[]
-      - content, identity, dataTypeSpec, textTypeOptions, numericTypeOptions, temporalTypeOptions, binaryTypeOptions,
-        fileReferenceOptions, enumerationTypeOptions, derivation, securityClassification, migrationLineage
-      - constraints: `DataAttributeConstraintEntry`[]
-        - content @Form(mandatory, nullable, unique, defaultValue, validationRules, constraintExpression, allowedValues, patternRegex)
-      - displayProperties: `DisplayPropertyEntry`[]
-        - content @Form(displayOrder, displayGroup, helpText)
-    - keyAttributes: `KeyAttributeEntry`[]
-      - content @Form(keyType, keyColumns, description), generation, reference, governance, referencedEntityRef
-    - indexes: `EntityIndexEntry`[]
-      - content @Form(indexType, columns, includeColumns, isUnique, isClustered, filterCondition, purpose, estimatedSize)
-    - constraints: `EntityConstraintEntry`[]
-      - content @Form(constraintType, expression, errorMessage, enforcementLevel, isDeferred, businessRule)
-  - `EntityRelationships`
-    - content
-    - items: `EntityRelationshipEntry`[]
-      - content, identity, cardinality, referentialIntegrity, navigation, sourceEntityRef, targetEntityRef
-      - participants: `ParticipantEntry`[]
-        - content @Form(sourceEntityName, sourceRole, targetEntityName, targetRole)
-      - relationshipAttributes: `RelationshipAttributeEntry`[]
-        - content @Form(hasRelationshipAttributes, relationshipAttributes, temporalAspects)
-  - `DataClassification`
-    - content, overview
-    - items: `DataClassificationEntry`[]
-      - content, identity, storageTransmission, accessControl, retentionDisposal, compliance
-      - handlingRequirements: `HandlingRequirementEntry`[]
-        - content @Form(requirementType, requirement, rationale, enforcementMechanism, validationMethod, exceptionProcess)
-      - accessRestrictions: `AccessRestrictionEntry`[]
-        - content @Form(restrictionType, restriction, scope, enforcement, effectiveConditions, overridePolicy)
-  - [1,] objectCatalog: `BusinessObjectEntry`[]
-    - content, identity, domainContext, lifecycleSummary, ownership
-    - behaviorRules: `BehaviorRuleEntry`[]
-      - content @Form(keyBusinessRules, invariants, keyOperations, validationRules, calculatedProperties)
-    - integrationPoints: `IntegrationPointEntry`[]
-      - content @Form(exposedInApis, eventPublished, eventSubscribed, externalSystemMapping)
-    - attributes: `BusinessObjectAttributeEntry`[]
-      - content @Form(description, type), definition, validation, governance
-    - keyStates: `ObjectStateEntry`[]
-      - content @Form(stateCode, description, stateType, entryConditions, exitConditions, allowedOperations, restrictedOperations, slaRequirements, notificationTriggers)
-    - keyBusinessRules: `BusinessRuleReferenceEntry`[]
-      - content @Form(ruleId, ruleType, description, enforcement, triggerCondition, affectedAttributes, consequenceOnViolation),
-        ruleRef
-    - lifecycleTransitions: `LifecycleTransitionEntry`[]
-      - content @Form(fromState, toState), trigger, conditions, execution
-    - operations: `ObjectOperationEntry`[]
-      - content @Form(description, operationType), execution, lifecycle, governance
-    - invariants: `ObjectInvariantEntry`[]
-      - content @Form(description, expression, scope, enforcementPoint, violationAction, businessJustification)
-  - functionDecomposition: `FunctionEntry`[]
-    - content @Form(description, parentFunction), classification, operations, implementation
-    - subFunctions: `SubFunctionEntry`[]
-      - content @Form(description, dataAccess, systemSupport)
-  - functionToDataMatrix: `FunctionDataMatrixEntry`[]
-    - content @Form(functionRef, entityName, accessType, accessFrequency, isOwner, accessReason)
-  - [1,] businessRules: `BusinessRuleEntry`[]
-    - content, identity, classification, ruleLogic, implementation, exceptionHandling, governance
-    - affectedObjects: `AffectedObjectEntry`[]
-      - content @Form(affectedAttributes, impact, accessType), objectRef
-    - affectedFunctions: `AffectedFunctionEntry`[]
-      - content @Form(triggerPoint, impact, isMandatory), functionRef
-    - examples: `RuleExampleEntry`[]
-      - content @Form(scenario, inputData, expectedOutcome, exampleType, origin)
-  - `DataDictionary`
-    - content
-  - `ValidationConstraints`
-    - content
-  - `IntegrityConstraints`
-    - content
-  - `DomainEnumRegistry`
-    - content
-    - enums: `DomainEnumEntry`[]
-      - content @Form(enumName, description, backingType, defaultValue)
-      - [1,] values: `DomainEnumValueEntry`[]
-        - content @Form(valueId, backingValue, copyKey, description)
-  - `ErrorCodeRegistry`
-    - content
-    - errorCodes: `ErrorCodeEntry`[]
-      - content @Form(code, category, severity, retryable, httpStatusHint, copyKey)
-      - raisedBy: `ErrorRaisedByEntry`[]
-        - content @Form(operation, condition)
-      - codeExamples: `FacetExampleEntry`[]
+- content, erDiagram @mermaid-er, objectDiagram @mermaid
+- header: `DocumentHeader`
+  - content @Form(documentId, project, version, date, author, status)
+- `ReviewTeam`
+  - content
+  - members: `ReviewTeamMember`[]
+    - content @Form(memberId, displayName, role, stakeholder, email, owner)
+- revisionHistory: `RevisionEntry`[]
+  - content @Form(version, date, author, summary, changeId)
+  - reviewTeam: `ReviewerRecord`[]
+    - content @Form(memberId, displayName, role, guest)
+  - reviewers: `ReviewerRecord`[]
+    - content @Form(memberId, displayName, role, guest)
+- [1,] entities: `DataEntityEntry`[]
+  - content, identity, classification, lifecyclePolicy, relationshipSummary
+  - attributes: `DataAttributeEntry`[]
+    - content, identity, dataTypeSpec, textTypeOptions, numericTypeOptions, temporalTypeOptions, binaryTypeOptions,
+      fileReferenceOptions, enumerationTypeOptions, derivation, securityClassification, migrationLineage
+    - constraints: `DataAttributeConstraintEntry`[]
+      - content @Form(mandatory, nullable, unique, defaultValue, validationRules, constraintExpression, allowedValues, patternRegex)
+    - displayProperties: `DisplayPropertyEntry`[]
+      - content @Form(displayOrder, displayGroup, helpText)
+  - keyAttributes: `KeyAttributeEntry`[]
+    - content @Form(keyType, keyColumns, description), generation, reference, governance, referencedEntityRef
+  - indexes: `EntityIndexEntry`[]
+    - content @Form(indexType, columns, includeColumns, isUnique, isClustered, filterCondition, purpose, estimatedSize)
+  - constraints: `EntityConstraintEntry`[]
+    - content @Form(constraintType, expression, errorMessage, enforcementLevel, isDeferred, businessRule)
+- `EntityRelationships`
+  - content
+  - items: `EntityRelationshipEntry`[]
+    - content, identity, cardinality, referentialIntegrity, navigation, sourceEntityRef, targetEntityRef
+    - participants: `ParticipantEntry`[]
+      - content @Form(sourceEntityName, sourceRole, targetEntityName, targetRole)
+    - relationshipAttributes: `RelationshipAttributeEntry`[]
+      - content @Form(hasRelationshipAttributes, relationshipAttributes, temporalAspects)
+- `DataClassification`
+  - content, overview
+  - items: `DataClassificationEntry`[]
+    - content, identity, storageTransmission, accessControl, retentionDisposal, compliance
+    - handlingRequirements: `HandlingRequirementEntry`[]
+      - content @Form(requirementType, requirement, rationale, enforcementMechanism, validationMethod, exceptionProcess)
+    - accessRestrictions: `AccessRestrictionEntry`[]
+      - content @Form(restrictionType, restriction, scope, enforcement, effectiveConditions, overridePolicy)
+- [1,] objectCatalog: `BusinessObjectEntry`[]
+  - content, identity, domainContext, lifecycleSummary, ownership
+  - behaviorRules: `BehaviorRuleEntry`[]
+    - content @Form(keyBusinessRules, invariants, keyOperations, validationRules, calculatedProperties)
+  - integrationPoints: `IntegrationPointEntry`[]
+    - content @Form(exposedInApis, eventPublished, eventSubscribed, externalSystemMapping)
+  - attributes: `BusinessObjectAttributeEntry`[]
+    - content @Form(description, type), definition, validation, governance
+  - keyStates: `ObjectStateEntry`[]
+    - content @Form(stateCode, description, stateType, entryConditions, exitConditions, allowedOperations, restrictedOperations, slaRequirements, notificationTriggers)
+  - keyBusinessRules: `BusinessRuleReferenceEntry`[]
+    - content @Form(ruleId, ruleType, description, enforcement, triggerCondition, affectedAttributes, consequenceOnViolation),
+      ruleRef
+  - lifecycleTransitions: `LifecycleTransitionEntry`[]
+    - content @Form(fromState, toState), trigger, conditions, execution
+  - operations: `ObjectOperationEntry`[]
+    - content @Form(description, operationType), execution, lifecycle, governance
+  - invariants: `ObjectInvariantEntry`[]
+    - content @Form(description, expression, scope, enforcementPoint, violationAction, businessJustification)
+- functionDecomposition: `FunctionEntry`[]
+  - content @Form(description, parentFunction), classification, operations, implementation
+  - subFunctions: `SubFunctionEntry`[]
+    - content @Form(description, dataAccess, systemSupport)
+- functionToDataMatrix: `FunctionDataMatrixEntry`[]
+  - content @Form(functionRef, entityName, accessType, accessFrequency, isOwner, accessReason)
+- [1,] businessRules: `BusinessRuleEntry`[]
+  - content, identity, classification, ruleLogic, implementation, exceptionHandling, governance
+  - affectedObjects: `AffectedObjectEntry`[]
+    - content @Form(affectedAttributes, impact, accessType), objectRef
+  - affectedFunctions: `AffectedFunctionEntry`[]
+    - content @Form(triggerPoint, impact, isMandatory), functionRef
+  - examples: `RuleExampleEntry`[]
+    - content @Form(scenario, inputData, expectedOutcome, exampleType, origin)
+- `DataDictionary`
+  - content
+- `ValidationConstraints`
+  - content
+- `IntegrityConstraints`
+  - content
+- `DomainEnumRegistry`
+  - content
+  - enums: `DomainEnumEntry`[]
+    - content @Form(enumName, description, backingType, defaultValue)
+    - [1,] values: `DomainEnumValueEntry`[]
+      - content @Form(valueId, backingValue, copyKey, description)
+- `ErrorCodeRegistry`
+  - content
+  - errorCodes: `ErrorCodeEntry`[]
+    - content @Form(code, category, severity, retryable, httpStatusHint, copyKey)
+    - raisedBy: `ErrorRaisedByEntry`[]
+      - content @Form(operation, condition)
+    - codeExamples: `FacetExampleEntry`[]
+      - content @Form(scenario, input, expectedOutcome, kind, origin)
+- `ResultEnvelope`
+  - content @Form(discriminatorField, successArm, errorArm, retryable, severity)
+  - fieldDetails: `ResultFieldDetailEntry`[]
+    - content @Form(fieldPath, errorCodeRef, message)
+- `MessageKeyRegistry`
+  - content
+  - messageKeys: `MessageKeyEntry`[]
+    - content @Form(key, defaultCopy, placeholders, description)
+    - localeVariants: `MessageLocaleVariantEntry`[]
+      - content @Form(locale, copy, reviewStatus)
+- `ServerOperationRegistry`
+  - content
+  - operations: `ServerOperationEntry`[]
+    - content @Form(operationName, descriptionKey, primaryDataEntity, errorCodes, purpose), controls, preconditions,
+      postconditions
+    - authorization: `AuthorizationRequirementSpec`
+      - content @Form(requirementKind, rationale), roleRequirement, groupRequirement, entitlementRequirement,
+        resourceKeyRequirement, customRequirement
+      - gradedRequirement: `GradedAuthorizationRequirement`
+        - content @Form(gradingRationale)
+        - [1,] accessLevels: `GradedAccessLevelEntry`[]
+          - content @Form(accessLevel, requirementKind), roleRequirement, groupRequirement, entitlementRequirement,
+            resourceKeyRequirement, customRequirement
+    - requestMembers: `ServerOperationMemberEntry`[]
+      - content @Form(memberType, multiValued, required, dataEntity, domainEnum, description)
+    - responseMembers: `ServerOperationMemberEntry`[]
+      - content @Form(memberType, multiValued, required, dataEntity, domainEnum, description)
+    - bindings: `OperationBindingEntry`[]
+      - content @Form(httpMethod, pathTemplate, versionPrefix, successStatus, responseHeaders, consumes, produces, errorFormat, servedInterface)
+      - parameters: `BindingParameterEntry`[]
+        - content @Form(source, requestMember)
+    - `ExamplesAndCriteria`
+      - content @description
+      - criteria: `FacetCriterionEntry`[]
+        - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+      - examples: `FacetExampleEntry`[]
         - content @Form(scenario, input, expectedOutcome, kind, origin)
-  - `ResultEnvelope`
-    - content @Form(discriminatorField, successArm, errorArm, retryable, severity)
-    - fieldDetails: `ResultFieldDetailEntry`[]
-      - content @Form(fieldPath, errorCodeRef, message)
-  - `MessageKeyRegistry`
-    - content
-    - messageKeys: `MessageKeyEntry`[]
-      - content @Form(key, defaultCopy, placeholders, description)
-      - localeVariants: `MessageLocaleVariantEntry`[]
-        - content @Form(locale, copy, reviewStatus)
-  - `ServerOperationRegistry`
-    - content
-    - operations: `ServerOperationEntry`[]
-      - content @Form(operationName, descriptionKey, primaryDataEntity, errorCodes, purpose), controls, preconditions,
-        postconditions
-      - authorization: `AuthorizationRequirementSpec`
-        - content @Form(requirementKind, rationale), roleRequirement, groupRequirement, entitlementRequirement,
-          resourceKeyRequirement, customRequirement
-        - gradedRequirement: `GradedAuthorizationRequirement`
-          - content @Form(gradingRationale)
-          - [1,] accessLevels: `GradedAccessLevelEntry`[]
-            - content @Form(accessLevel, requirementKind), roleRequirement, groupRequirement, entitlementRequirement,
-              resourceKeyRequirement, customRequirement
-      - requestMembers: `ServerOperationMemberEntry`[]
-        - content @Form(memberType, multiValued, required, dataEntity, domainEnum, description)
-      - responseMembers: `ServerOperationMemberEntry`[]
-        - content @Form(memberType, multiValued, required, dataEntity, domainEnum, description)
-      - bindings: `OperationBindingEntry`[]
-        - content @Form(httpMethod, pathTemplate, versionPrefix, successStatus, responseHeaders, consumes, produces, errorFormat, servedInterface)
-        - parameters: `BindingParameterEntry`[]
-          - content @Form(source, requestMember)
-      - `ExamplesAndCriteria`
-        - content @description
-        - criteria: `FacetCriterionEntry`[]
-          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
-        - examples: `FacetExampleEntry`[]
-          - content @Form(scenario, input, expectedOutcome, kind, origin)
-    - protocolFeatures: `ProtocolFeatureEntry`[]
-      - content @Form(feature, purpose)
-      - hooks: `FeatureHookEntry`[]
-        - content @Form(hook)
-        - methods: `HookMethodEntry`[]
-          - content @Form(callsOperations, readsEntities, writesEntities)
-  - `SchemaVersioningAndMigration`
-    - content @Form(versioningStrategy, forwardOnly, baselineVersion, zeroDowntimeApproach)
-    - migrationTargets: `MigrationTargetEntry`[]
-      - content @Form(targetName, dataSourceName, schemaName, purpose)
-    - migrationSteps: `SchemaMigrationStepEntry`[]
-      - content @Form(version, description, artifactKind, migrationTarget, environments), baselineSchema,
-        referenceData, schemaChange
+  - protocolFeatures: `ProtocolFeatureEntry`[]
+    - content @Form(feature, purpose)
+    - hooks: `FeatureHookEntry`[]
+      - content @Form(hook)
+      - methods: `HookMethodEntry`[]
+        - content @Form(callsOperations, readsEntities, writesEntities)
+- `SchemaVersioningAndMigration`
+  - content @Form(versioningStrategy, forwardOnly, baselineVersion, zeroDowntimeApproach)
+  - migrationTargets: `MigrationTargetEntry`[]
+    - content @Form(targetName, dataSourceName, schemaName, purpose)
+  - migrationSteps: `SchemaMigrationStepEntry`[]
+    - content @Form(version, description, artifactKind, migrationTarget, environments), baselineSchema, referenceData,
+      schemaChange

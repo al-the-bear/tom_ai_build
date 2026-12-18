@@ -33,6 +33,7 @@ use crate::spec_codespecs_extract::{
     code_specs_class_routing, code_specs_field_routing, CodeSpecsRouting, CodeSpecsRoutingVerdict,
 };
 use crate::spec_document::SpecDocument;
+use crate::spec_markdown_table::spec_markdown_table_row;
 use crate::spec_model::{
     SpecClass, SpecField, SpecModel, SpecRoot, SPEC_FIELD_KIND_COMPLEX, SPEC_FIELD_KIND_LIST,
     SPEC_FIELD_KIND_SECTION,
@@ -742,11 +743,10 @@ A list counts its items; an empty list of sections shows what a new item holds a
             } else {
                 format!("{}: {}", r.routing.name(), r.routing_values.join(", "))
             };
-            out.push(format!(
-                "| {} | `{}` | {} | {} | {} | {} | {} |",
+            out.push(spec_markdown_table_row(&[
                 cell(&r.chain),
-                cell(&r.path),
-                r.kind.name(),
+                format!("`{}`", cell(&r.path)),
+                r.kind.name().to_string(),
                 cell(&r.class_name),
                 if r.filled {
                     r.values.to_string()
@@ -754,8 +754,8 @@ A list counts its items; an empty list of sections shows what a new item holds a
                     "—".to_string()
                 },
                 r.items.map(|n| n.to_string()).unwrap_or_default(),
-                cell(&routing)
-            ));
+                cell(&routing),
+            ]));
         }
         out.push(String::new());
     }

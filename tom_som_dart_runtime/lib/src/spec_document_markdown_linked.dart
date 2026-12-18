@@ -13,6 +13,52 @@ part of 'spec_document_markdown.dart';
 /// else removed with its blank line (SOM §11.11).
 const String _kLinkedPlaceholder = '\u0000linked\u0000';
 
+/// A link to a heading of the document being rendered, written while the
+/// rendition's anchors are not yet known: `\u0000ref:<anchor>\u0001<id>\u0000`
+/// ([anchor] defaults to [id]), resolved by [_resolveReferenceLinks] once the
+/// whole rendition (and so every anchor) is written.
+String _referencePlaceholder(String id, [String? anchor]) =>
+    '\u0000ref:${anchor ?? id}\u0001$id\u0000';
+
+final RegExp _referencePlaceholderPattern = RegExp(
+  '\u0000ref:([^\u0000\u0001]*)\u0001([^\u0000]+)\u0000',
+);
+
+final RegExp _renditionAnchor = RegExp(r'<a id="([^"]+)"></a>');
+
+/// The anchor a link to the heading [id] takes among [anchors]: [id] when it
+/// is one, else the one anchor ending in `/<id>` (a heading below a list
+/// item has a qualified anchor, SOM §11.2); null when there is none, or more
+/// than one.
+String? _resolveAnchor(Set<String> anchors, String id) {
+  if (anchors.contains(id)) return id;
+  String? found;
+  for (final a in anchors) {
+    if (!a.endsWith('/$id')) continue;
+    if (found != null) return null;
+    found = a;
+  }
+  return found;
+}
+
+/// [markdown] with every reference placeholder written as a link: to its
+/// anchor when the rendition has it, else to the one anchor ending in
+/// `/<id>`; as the id alone when there is neither, or several.
+String _resolveReferenceLinks(String markdown) {
+  if (!markdown.contains('\u0000ref:')) return markdown;
+  final anchors = {
+    for (final m in _renditionAnchor.allMatches(markdown)) m.group(1)!,
+  };
+  return markdown.replaceAllMapped(_referencePlaceholderPattern, (m) {
+    final wanted = m.group(1)!;
+    final id = m.group(2)!;
+    final anchor = anchors.contains(wanted)
+        ? wanted
+        : _resolveAnchor(anchors, id);
+    return anchor == null ? id : '[$id](#$anchor)';
+  });
+}
+
 /// The anchor of a heading [id] and the scope its descendants are qualified
 /// with (SOM §11.2): below a list item, and below a `@SameAs` copy, a heading's
 /// anchor is the `/`-joined ids from the outermost item (or from the copy's
@@ -381,9 +427,10 @@ class _Navigation {
 
   /// A link to [anchor] in [other] (null: this document), its text [id]
   /// prefixed by the other root's id; the text alone when the set's
-  /// [SpecDocumentMarkdown.linkTargets] say [other] has no such anchor.
+  /// [SpecDocumentMarkdown.linkTargets] say [other] has no such anchor, or
+  /// this document's rendition has none (a heading not written).
   String _link(String id, String anchor, [SpecRoot? other]) {
-    if (other == null) return '[$id](#$anchor)';
+    if (other == null) return _referencePlaceholder(id, anchor);
     final text = '${other.sectionId ?? other.type} $id';
     if (!codec._hasTarget(other, anchor)) return text;
     final file = codec._fileOfRoot(other);

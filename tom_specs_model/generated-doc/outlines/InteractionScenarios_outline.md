@@ -1,93 +1,93 @@
 # Interaction Scenarios Outline
 
+- content
+- header: `DocumentHeader`
+  - content @Form(documentId, project, version, date, author, status)
+- `ReviewTeam`
   - content
-  - header: `DocumentHeader`
-    - content @Form(documentId, project, version, date, author, status)
-  - `ReviewTeam`
-    - content
-    - members: `ReviewTeamMember`[]
-      - content @Form(memberId, displayName, role, stakeholder, email, owner)
-  - revisionHistory: `RevisionEntry`[]
-    - content @Form(version, date, author, summary, changeId)
-    - reviewTeam: `ReviewerRecord`[]
-      - content @Form(memberId, displayName, role, guest)
-    - reviewers: `ReviewerRecord`[]
-      - content @Form(memberId, displayName, role, guest)
-  - `ProcessStepsOverview`
-    - content @Form(primaryActorFocus, interactionCoverage, scenarioCoverage, useCaseNamingConvention, notationStandard, useCaseScope, traceabilityApproach, detailLevel)
-  - `ActorOverview`
-    - content, overview, categorization
-    - [1,] actors: `ActorEntry`[]
-      - content, identification, technology, interactions
-      - characteristics: `ActorCharacteristics`
-        - content @Form(domainKnowledge, technicalSkills, trainingRequired, usageFrequency, userCategoryRef), usage,
-          support
-      - goals: `ActorGoals`[]
-        - content @Form(summaryGoals, userGoals, subfunctionGoals, successMeasures, failureConcerns, motivations, painPoints, desiredImprovements)
-      - permissions: `ActorPermissions`[]
-        - content @Form(securityClearance, roleBasedPermissions, dataAccessScope, functionalPermissions, approvalLimits, delegationRights, temporaryElevation, auditRequirements)
-  - `InteractionCatalog`
-    - content, overview, prioritization
-    - [1,] interactions: `InteractionEntry`[]
-      - content, identification, scopeContext, performance, security, traceability
-      - stakeholders: `StakeholdersAndInterests`[]
-        - content @Form(primaryActorInterest, systemOwnerInterest, regulatorInterest, operationsInterest, supportStaffInterest, otherStakeholders, stakeholderRefs)
-      - preconditions: `PreconditionsAndTriggers`[]
-        - content @Form(trigger, triggerType, triggerSource, triggerData, frequencyOfTrigger, validationBeforeStart, precondition)
-      - postconditions: `PostconditionsAndGuarantees`[]
-        - content @Form(minimalGuarantees, primaryActorPostcondition, systemPostcondition, dataPostcondition, auditTrail, successGuarantees, notificationsGenerated)
-      - mainScenario: `MainSuccessScenario`
-        - content @Form(scenarioSummary, estimatedDuration, stepCount)
-        - [1,] steps: `MainScenarioStepEntry`[]
-          - content @Form(stepNumber, actorAction, systemResponse, serverOperation, dataInvolved, uiElementUsed, validationPerformed, expectedDuration, businessRuleApplied)
-          - serverCallSteps: `ServerCallStepEntry`[]
-            - content @Form(role, systemAction, condition)
-      - extensions: `UseCaseExtensions`
-        - content @Form(extensionSummary, extensionCount)
-        - extensions: `ExtensionEntry`[]
-          - content @Form(returnKind, branchPoint, condition, extensionType, outcome, frequency, severity, description),
-            resumePoint
-          - steps: `ExtensionStepEntry`[]
-            - content @Form(stepNumber, action, response, serverOperation)
-            - serverCallSteps: `ServerCallStepEntry`[]
-              - content @Form(role, systemAction, condition)
-      - variations: `TechnologyDataVariations`[]
-        - content @Form(dataVariations, technologyVariations, channelVariations, localizationVariations, accessibilityVariations, offlineVariations)
-      - uiPreview: `UIRequirementsPreview`
-        - content @Form(primaryScreen, screenFlow, keyFormFields, keyActions, keyDisplayElements, feedbackMechanisms, layoutConsiderations, interactionPatterns),
-          screenMockup @mermaid-flow
-      - businessRules: `InteractionBusinessRules`[]
-        - content @Form(validationRules, calculationRules, authorizationRules, workflowRules, notificationRules, integrationRules)
-      - `ExamplesAndCriteria`
-        - content @description
-        - criteria: `FacetCriterionEntry`[]
-          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
-        - examples: `FacetExampleEntry`[]
-          - content @Form(scenario, input, expectedOutcome, kind, origin)
-  - `KeyScenarios`
-    - content, overview
-    - [1,] scenarios: `ScenarioEntry`[]
-      - content, identification, context, scenarioData, timing, validation
-      - [1,] steps: `ScenarioStepEntry`[]
-        - content @Form(stepNumber, actor, action, systemResponse, serverOperation), context, execution
+  - members: `ReviewTeamMember`[]
+    - content @Form(memberId, displayName, role, stakeholder, email, owner)
+- revisionHistory: `RevisionEntry`[]
+  - content @Form(version, date, author, summary, changeId)
+  - reviewTeam: `ReviewerRecord`[]
+    - content @Form(memberId, displayName, role, guest)
+  - reviewers: `ReviewerRecord`[]
+    - content @Form(memberId, displayName, role, guest)
+- `ProcessStepsOverview`
+  - content @Form(primaryActorFocus, interactionCoverage, scenarioCoverage, useCaseNamingConvention, notationStandard, useCaseScope, traceabilityApproach, detailLevel)
+- `ActorOverview`
+  - content, overview, categorization
+  - [1,] actors: `ActorEntry`[]
+    - content, identification, technology, interactions
+    - characteristics: `ActorCharacteristics`
+      - content @Form(domainKnowledge, technicalSkills, trainingRequired, usageFrequency, userCategoryRef), usage,
+        support
+    - goals: `ActorGoals`[]
+      - content @Form(summaryGoals, userGoals, subfunctionGoals, successMeasures, failureConcerns, motivations, painPoints, desiredImprovements)
+    - permissions: `ActorPermissions`[]
+      - content @Form(securityClearance, roleBasedPermissions, dataAccessScope, functionalPermissions, approvalLimits, delegationRights, temporaryElevation, auditRequirements)
+- `InteractionCatalog`
+  - content, overview, prioritization
+  - [1,] interactions: `InteractionEntry`[]
+    - content, identification, scopeContext, performance, security, traceability
+    - stakeholders: `StakeholdersAndInterests`[]
+      - content @Form(primaryActorInterest, systemOwnerInterest, regulatorInterest, operationsInterest, supportStaffInterest, otherStakeholders, stakeholderRefs)
+    - preconditions: `PreconditionsAndTriggers`[]
+      - content @Form(trigger, triggerType, triggerSource, triggerData, frequencyOfTrigger, validationBeforeStart, precondition)
+    - postconditions: `PostconditionsAndGuarantees`[]
+      - content @Form(minimalGuarantees, primaryActorPostcondition, systemPostcondition, dataPostcondition, auditTrail, successGuarantees, notificationsGenerated)
+    - mainScenario: `MainSuccessScenario`
+      - content @Form(scenarioSummary, estimatedDuration, stepCount)
+      - [1,] steps: `MainScenarioStepEntry`[]
+        - content @Form(stepNumber, actorAction, systemResponse, serverOperation, dataInvolved, uiElementUsed, validationPerformed, expectedDuration, businessRuleApplied)
         - serverCallSteps: `ServerCallStepEntry`[]
           - content @Form(role, systemAction, condition)
-      - alternativeFlows: `AlternativeFlowEntry`[]
-        - content @Form(flowType, branchPoint, triggerCondition, description, outcome, returnKind, frequency, businessImpact),
+    - extensions: `UseCaseExtensions`
+      - content @Form(extensionSummary, extensionCount)
+      - extensions: `ExtensionEntry`[]
+        - content @Form(returnKind, branchPoint, condition, extensionType, outcome, frequency, severity, description),
           resumePoint
-        - steps: `AlternativeStepEntry`[]
-          - content @Form(stepNumber, action, response, expectedResult, serverOperation)
+        - steps: `ExtensionStepEntry`[]
+          - content @Form(stepNumber, action, response, serverOperation)
           - serverCallSteps: `ServerCallStepEntry`[]
             - content @Form(role, systemAction, condition)
-      - `ExamplesAndCriteria`
-        - content @description
-        - criteria: `FacetCriterionEntry`[]
-          - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
-        - examples: `FacetExampleEntry`[]
-          - content @Form(scenario, input, expectedOutcome, kind, origin)
-  - `ActorRelationshipDiagram`
-    - content, overview, actorHierarchy @mermaid-flow, actorSystemDiagram @mermaid-flow
-  - endToEndTestScenarios: `EndToEndTestScenario`[]
-    - content
-  - `UseCaseTraceability`
-    - content
+    - variations: `TechnologyDataVariations`[]
+      - content @Form(dataVariations, technologyVariations, channelVariations, localizationVariations, accessibilityVariations, offlineVariations)
+    - uiPreview: `UIRequirementsPreview`
+      - content @Form(primaryScreen, screenFlow, keyFormFields, keyActions, keyDisplayElements, feedbackMechanisms, layoutConsiderations, interactionPatterns),
+        screenMockup @mermaid-flow
+    - businessRules: `InteractionBusinessRules`[]
+      - content @Form(validationRules, calculationRules, authorizationRules, workflowRules, notificationRules, integrationRules)
+    - `ExamplesAndCriteria`
+      - content @description
+      - criteria: `FacetCriterionEntry`[]
+        - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+      - examples: `FacetExampleEntry`[]
+        - content @Form(scenario, input, expectedOutcome, kind, origin)
+- `KeyScenarios`
+  - content, overview
+  - [1,] scenarios: `ScenarioEntry`[]
+    - content, identification, context, scenarioData, timing, validation
+    - [1,] steps: `ScenarioStepEntry`[]
+      - content @Form(stepNumber, actor, action, systemResponse, serverOperation), context, execution
+      - serverCallSteps: `ServerCallStepEntry`[]
+        - content @Form(role, systemAction, condition)
+    - alternativeFlows: `AlternativeFlowEntry`[]
+      - content @Form(flowType, branchPoint, triggerCondition, description, outcome, returnKind, frequency, businessImpact),
+        resumePoint
+      - steps: `AlternativeStepEntry`[]
+        - content @Form(stepNumber, action, response, expectedResult, serverOperation)
+        - serverCallSteps: `ServerCallStepEntry`[]
+          - content @Form(role, systemAction, condition)
+    - `ExamplesAndCriteria`
+      - content @description
+      - criteria: `FacetCriterionEntry`[]
+        - content @Form(given, when, then, and, verificationMethod, testType, priority, status, concerns, origin)
+      - examples: `FacetExampleEntry`[]
+        - content @Form(scenario, input, expectedOutcome, kind, origin)
+- `ActorRelationshipDiagram`
+  - content, overview, actorHierarchy @mermaid-flow, actorSystemDiagram @mermaid-flow
+- endToEndTestScenarios: `EndToEndTestScenario`[]
+  - content
+- `UseCaseTraceability`
+  - content

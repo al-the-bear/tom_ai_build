@@ -5190,7 +5190,7 @@ public final class ConformanceRunner {
       case "generatedTrace":
         return md.contains(
             "::: {.derived label=\"Generated from each requirement's traceability; "
-                + "edit it there\"}\n| Requirement | Use cases | Screens | Data entities | Tests |");
+                + "edit it there\"}\n\n| Requirement | Use cases | Screens | Data entities | Tests |");
       case "generatedCoverage":
         return finds(
             "\\| Requirement \\| Covered \\| By \\|\n\\| --- \\| --- \\| --- \\|\n"
@@ -5206,7 +5206,7 @@ public final class ConformanceRunner {
       case "generatedOverview":
         return md.contains("<!--[RO-TRAC]-->") && md.contains("| Requirement | Use cases | Screens |");
       case "generatedUseCases":
-        return md.contains("| [INEN-INTE-UC-02](#INEN-INTE-UC-02) |  | [FRE-REQU-TENANT-FEATURES](");
+        return md.contains("| [INEN-INTE-UC-02](#INEN-INTE-UC-02) | | [FRE-REQU-TENANT-FEATURES](");
       case "generatedEditDiscarded":
         return edited && given.contains("| Requirement | Covered |\n") && parsed && reemit;
       case "noGenerated":

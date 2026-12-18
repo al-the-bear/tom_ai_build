@@ -35,6 +35,7 @@
 #include "spec_codespecs_extract.h"
 #include "spec_generation_units.h"
 #include "spec_impact_walk.h"
+#include "spec_markdown_table.h"
 #include "spec_codespecs_records.h"
 #include "spec_validator.h"
 #include "spec_links_validator.h"

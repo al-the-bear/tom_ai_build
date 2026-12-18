@@ -41,7 +41,7 @@ go get github.com/al-the-bear/tom_ai_build/tom_som_go_v0@v1.24.1
 
 or pin it in your `go.mod`:
 
-```
+```go
 require github.com/al-the-bear/tom_ai_build/tom_som_go_v0 v1.24.1
 ```
 
@@ -53,7 +53,7 @@ Go has no central registry — a module version *is* a VCS tag. Both `tom_som_go
 
 When the SOM projects sit alongside your code, point Go at the local checkout with a `replace` directive in your `go.mod` (the facade already does this for the runtime):
 
-```
+```go
 require github.com/al-the-bear/tom_ai_build/tom_som_go_v0 v0.0.0
 
 replace github.com/al-the-bear/tom_ai_build/tom_som_go_v0 => ../tom_som_go_v0
@@ -77,7 +77,7 @@ cd ../tom_som_go_v0 && go build ./... && go vet ./...
 ## Further documentation
 
 | Document | Covers |
-|----------|--------|
+| --- | --- |
 | [README.md](README.md) | What this package is, its document roots, and how to use them. |
 | [doc/tutorial.md](doc/tutorial.md) | A Go walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown. |
 | [examples/README.md](examples/README.md) | The runnable samples. |

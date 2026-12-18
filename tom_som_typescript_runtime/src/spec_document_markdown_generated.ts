@@ -11,8 +11,12 @@
 
 import type { SpecDocument } from './spec_document';
 import type { SpecDocumentMarkdown } from './spec_document_markdown';
-import type { _Navigation } from './spec_document_markdown_linked';
+import {
+  _referencePlaceholder,
+  type _Navigation,
+} from './spec_document_markdown_linked';
 import { specResolvePlaceAt } from './spec_links_validator';
+import { specMarkdownTableRow } from './spec_markdown_table';
 import { SomMetaKind, type SomMetaNode } from './spec_meta';
 
 /**
@@ -236,11 +240,14 @@ export class _Generated {
       rows.push(cells);
     }
     if (rows.length === 0) return null;
+    // The fences stand apart from the table, as a records div's do.
     return [
       `::: {.derived label="${table.label}"}`,
-      `| ${table.columns.map((c) => c.header).join(' | ')} |`,
-      `| ${table.columns.map(() => '---').join(' | ')} |`,
-      ...rows.map((r) => `| ${r.join(' | ')} |`),
+      '',
+      specMarkdownTableRow(table.columns.map((c) => c.header)),
+      specMarkdownTableRow(table.columns.map(() => '---')),
+      ...rows.map((r) => specMarkdownTableRow(r)),
+      '',
       ':::',
     ];
   }
@@ -265,7 +272,7 @@ export class _Generated {
   private _idCell(item: string | null): string {
     if (item === null) return '';
     const w = this.nav.walk(item, { d: this.doc });
-    return `[${w.headingId}](#${w.anchor})`;
+    return _referencePlaceholder(w.headingId, w.anchor);
   }
 }
 

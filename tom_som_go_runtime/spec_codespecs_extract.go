@@ -62,6 +62,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"unicode"
 )
 
 // CodeSpecsExtractFormatVersion is the version of the emitted extract artifact's
@@ -746,7 +747,7 @@ func (x *CodeSpecsExtract) ToMarkdown() string {
 	b.WriteString("## Area\n")
 	b.WriteString("\n")
 	b.WriteString("| | |\n")
-	b.WriteString("|---|---|\n")
+	b.WriteString("| --- | --- |\n")
 	b.WriteString("| CE code | `" + x.Area.Code + "` |\n")
 	b.WriteString("| Canonical id | `" + x.Area.CanonicalID + "` |\n")
 	b.WriteString("| `@CodeSpecKind` value | `" + x.Area.KindValue() + "` |\n")
@@ -801,7 +802,8 @@ func (x *CodeSpecsExtract) ToMarkdown() string {
 		b.WriteString(fence + "\n")
 		b.WriteString("\n")
 	}
-	return b.String()
+	// One newline ends the file: the last entry's blank line would make two.
+	return strings.TrimRightFunc(b.String(), unicode.IsSpace) + "\n"
 }
 
 // CodeSpecsExtractError is returned when the document cannot be extracted from
@@ -1455,7 +1457,44 @@ func cseYamlIntList(values []int) string {
 // cannot hold one) and `|` escaped. Applied only to catalogue prose, never to a
 // stored value — values go into fenced blocks, where they stay verbatim.
 func cseMdCell(value string) string {
-	return strings.ReplaceAll(strings.ReplaceAll(value, "\n", " "), "|", `\|`)
+	return cseEscapeAngleBrackets(
+		strings.ReplaceAll(strings.ReplaceAll(value, "\n", " "), "|", `\|`))
+}
+
+// cseEscapeAngleBrackets returns text with every `<` outside a code span
+// written `\<`, so a placeholder such as `<app>` reads as text, not as an HTML
+// element.
+func cseEscapeAngleBrackets(text string) string {
+	if !strings.Contains(text, "<") {
+		return text
+	}
+	var b strings.Builder
+	for i := 0; i < len(text); {
+		c := text[i]
+		if c == '`' {
+			// A code span: a run of backticks up to the next run of the same
+			// length.
+			run := 1
+			for i+run < len(text) && text[i+run] == '`' {
+				run++
+			}
+			fence := strings.Repeat("`", run)
+			end := i + run
+			if close := strings.Index(text[i+run:], fence); close >= 0 {
+				end = i + run + close + run
+			}
+			b.WriteString(text[i:end])
+			i = end
+			continue
+		}
+		if c == '<' {
+			b.WriteString(`\<`)
+		} else {
+			b.WriteByte(c)
+		}
+		i++
+	}
+	return b.String()
 }
 
 func cseMdCodeList(values []string) string {

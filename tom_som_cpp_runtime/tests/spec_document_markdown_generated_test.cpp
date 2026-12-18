@@ -41,11 +41,12 @@ std::vector<std::string> linesOf(const std::string& md) {
 void generatedTablesOnTheRequirementsSpecification(const RenditionFixture& f) {
   const std::string md = renderRsp(f, true);
   check("the golden rendition", md == f.golden());
-  check("the traceability matrix",
-        md.find(
-            kTraceOpen +
-            "\n| Requirement | Use cases | Screens | Data entities | Tests |\n"
-            "| --- | --- | --- | --- | --- |\n") != std::string::npos);
+  check(
+      "the traceability matrix",
+      md.find(
+          kTraceOpen +
+          "\n\n| Requirement | Use cases | Screens | Data entities | Tests |\n"
+          "| --- | --- | --- | --- | --- |\n") != std::string::npos);
   check("the coverage",
         md.find("| Requirement | Covered | By |") != std::string::npos);
   check("the relationships",

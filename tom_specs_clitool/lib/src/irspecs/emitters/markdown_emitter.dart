@@ -13,7 +13,7 @@ import 'dart:convert';
 
 import 'package:path/path.dart' as p;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
-    show CodeSpecsAreaCatalog, SpecGenerationUnit;
+    show CodeSpecsAreaCatalog, SpecGenerationUnit, specMarkdownTableRow;
 
 import '../../codespecs/cs_model.dart';
 import '../ir_model.dart';
@@ -129,12 +129,17 @@ String _index(
     ..writeln('## <!--[areas]--> Areas')
     ..writeln()
     ..writeln('| Area | Canonical id | Document | IR document | Files |')
-    ..writeln('|---|---|---|---|---|');
+    ..writeln('| --- | --- | --- | --- | --- |');
   for (final d in documents) {
     final md = _mdName(areas, d.area);
     b.writeln(
-      '| ${d.area} | ${canonical[d.area] ?? ''} | [$md]($md) | '
-      '${_code(areas.fileNameOf(d.area))} | ${d.files.length} |',
+      specMarkdownTableRow([
+        d.area,
+        canonical[d.area] ?? '',
+        '[$md]($md)',
+        _code(areas.fileNameOf(d.area)),
+        '${d.files.length}',
+      ]),
     );
   }
   b
@@ -142,7 +147,7 @@ String _index(
     ..writeln('## <!--[projects]--> Projects')
     ..writeln()
     ..writeln('| Locus | Package |')
-    ..writeln('|---|---|');
+    ..writeln('| --- | --- |');
   for (final project in _projects(documents)) {
     b.writeln('| ${project.locus.name} | ${_code(project.packageName)} |');
   }
@@ -158,14 +163,18 @@ String _index(
   } else {
     b
       ..writeln('| Unit | Kind | Areas (mapper) | Emitters |')
-      ..writeln('|---|---|---|---|');
+      ..writeln('| --- | --- | --- | --- |');
     for (final u in units) {
       final mapped = [
         for (final m in u.mappings) '${m.area} (${m.mapping})',
       ].join(', ');
       b.writeln(
-        '| ${_code(u.unitId)} | ${u.kind} | ${_cell(mapped)} | '
-        '${_cell(u.emitters.join(', '))} |',
+        specMarkdownTableRow([
+          _code(u.unitId),
+          u.kind,
+          _cell(mapped),
+          _cell(u.emitters.join(', ')),
+        ]),
       );
     }
   }
@@ -214,7 +223,7 @@ class _AreaWriter {
       ..writeln('## <!--[projects]--> Projects')
       ..writeln()
       ..writeln('| Locus | Package |')
-      ..writeln('|---|---|');
+      ..writeln('| --- | --- |');
     for (final project in document.projects) {
       _b.writeln('| ${project.locus.name} | ${_code(project.packageName)} |');
     }

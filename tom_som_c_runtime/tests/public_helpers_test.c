@@ -238,7 +238,28 @@ static void test_reflection(void) {
   spec_model_free(m);
 }
 
+/* The compact table row (markdownlint MD060): one space either side of a
+ * cell, `| |` for an empty one. */
+static void test_markdown_table_row(void) {
+  const char *two[] = {"a", "b"};
+  check_str("table row", spec_markdown_table_row(two, 2), "| a | b |");
+  const char *gap[] = {"Id", "", "Note"};
+  check_str("table row empty cell", spec_markdown_table_row(gap, 3),
+            "| Id | | Note |");
+  const char *empty[] = {"", ""};
+  check_str("table row empty cells", spec_markdown_table_row(empty, 2),
+            "| | |");
+  SomStrList dashes;
+  som_strlist_init(&dashes);
+  som_strlist_push_copy(&dashes, "---");
+  som_strlist_push_copy(&dashes, "---");
+  check_str("table row delimiter", spec_markdown_table_row_list(&dashes),
+            "| --- | --- |");
+  som_strlist_free(&dashes);
+}
+
 int main(void) {
+  test_markdown_table_row();
   test_order_key();
   test_yaml_and_markdown_helpers();
   test_all_sections();

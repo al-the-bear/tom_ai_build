@@ -47,6 +47,7 @@ import 'spec_document_set.dart'
     show SpecDocumentSet, SpecDocumentSetError, SpecSyncPair;
 import 'spec_links_validator.dart'
     show specExpandPattern, specResolveLinkPlace, specResolvePlaceAt;
+import 'spec_markdown_table.dart';
 import 'spec_meta.dart';
 import 'spec_meta_bridge.dart';
 import 'spec_model.dart';
@@ -588,6 +589,7 @@ class SpecDocumentMarkdown {
       '${model.modelVersionString} -->',
     );
     if (readableHeader != null) b.writeln(readableHeader);
+    b.writeln(lintScopeComment);
     final rootSeg = node.segment;
     _writeHeading(
       b,
@@ -602,9 +604,13 @@ class SpecDocumentMarkdown {
     _writeChildren(b, node, rootSeg, 2);
     _nav = null;
     _gen = null;
-    return _resolveLinkedPlaceholders(
-      _resolveDerivedPlaceholders(b.toString()),
+    // References first: the linked pass reads the paragraphs they stand in.
+    final markdown = _resolveLinkedPlaceholders(
+      _resolveReferenceLinks(_resolveDerivedPlaceholders(b.toString())),
     );
+    // One newline ends the file: the last section's blank line would make
+    // two (MD012).
+    return '${markdown.trimRight()}\n';
   }
 
   /// Writes the body region of a section heading: the section path's own
@@ -1101,10 +1107,14 @@ class SpecDocumentMarkdown {
       if (withTitle) 'Title',
       for (final f in columns) formLabel(f.name),
     ];
+    // The div's fences stand apart from the table: a table touching other
+    // lines is not one to a Markdown linter (MD058), and the closing fence
+    // would read as a row of it.
     b
       ..writeln('::: {.records}')
-      ..writeln('| ${header.join(' | ')} |')
-      ..writeln('| ${List.filled(header.length, '---').join(' | ')} |');
+      ..writeln()
+      ..writeln(specMarkdownTableRow(header))
+      ..writeln(specMarkdownTableRow(List.filled(header.length, '---')));
     for (var i = 0; i < items.length; i++) {
       final itemPath = items[i];
       final id = _itemId(node, itemPath, i + 1, pattern);
@@ -1124,9 +1134,10 @@ class SpecDocumentMarkdown {
             final v => _linkedCellText(f, v),
           },
       ];
-      b.writeln('| ${cells.join(' | ')} |');
+      b.writeln(specMarkdownTableRow(cells));
     }
     b
+      ..writeln()
       ..writeln(':::')
       ..writeln();
     return true;
@@ -1146,8 +1157,11 @@ class SpecDocumentMarkdown {
         final value = document.formField(formPath, f.name);
         if (value == null) continue;
         rows.add(
-          '| ${first ? sectionCell : ''} | ${formLabel(f.name)} | '
-          '${_linkedCellText(f, value)} |',
+          specMarkdownTableRow([
+            first ? sectionCell : '',
+            formLabel(f.name),
+            _linkedCellText(f, value),
+          ]),
         );
         first = false;
       }
@@ -1234,9 +1248,12 @@ class SpecDocumentMarkdown {
     return links.join(', ');
   }
 
-  /// `[ID](<file>#ID)` for a reference id of form field [f], `[ID](#ID)` when
-  /// the target lives in the document being rendered; null when no target of
-  /// [f] names a section id (`<SECTIONID>.@sectionId`), which has no anchor.
+  /// `[ID](<file>#<anchor>)` for a reference id of form field [f],
+  /// `[ID](#<anchor>)` when the target lives in the document being rendered;
+  /// null when no target of [f] names a section id (`<SECTIONID>.@sectionId`),
+  /// which has no anchor. The anchor is the id, or the qualified anchor of
+  /// the one heading whose anchor ends in it (an item below a list item, SOM
+  /// §11.2); a link with no such heading is written as the id alone.
   String? _link(SomFormFieldMeta f, String id) {
     final classIds = [
       for (final t in f.refersTo)
@@ -1249,16 +1266,25 @@ class SpecDocumentMarkdown {
       if (className != null &&
           current != null &&
           _reachedBy(current).contains(className)) {
-        return '[$id](#$id)';
+        return _referencePlaceholder(id);
       }
     }
     final target = _rootFor(_classBySectionId(classIds.first));
-    if (target == null) {
-      if (current != null && !_hasTarget(current, id)) return id;
-      return '[$id](#$id)';
-    }
-    if (!_hasTarget(target, id)) return id;
-    return '[$id](${_fileOfRoot(target)}#$id)';
+    if (target == null) return _referencePlaceholder(id);
+    final anchor = _targetAnchor(target, id);
+    if (anchor == null) return id;
+    return '[$id](${_fileOfRoot(target)}#$anchor)';
+  }
+
+  /// The anchor of the heading [id] names in [root]'s rendition: [id] itself,
+  /// else the one qualified anchor ending in `/<id>` (SOM §11.2); null when
+  /// [linkTargets] list neither, or more than one ends in it. Without
+  /// [linkTargets] the id is taken as it is.
+  String? _targetAnchor(SpecRoot root, String id) {
+    final targets = linkTargets;
+    if (targets == null) return id;
+    final anchors = targets[root.sectionId ?? root.type] ?? targets[root.type];
+    return anchors == null ? null : _resolveAnchor(anchors, id);
   }
 
   String? _classBySectionId(String sectionId) {
@@ -1661,6 +1687,17 @@ class SpecDocumentMarkdown {
 
   /// Matches the readable header line of a stripped rendition (SOM §11.1).
   static final RegExp readableComment = RegExp(r'^<!--\s*readable:.*-->$');
+
+  /// The lint scope a rendition declares after its header (SOM §11.1): the
+  /// markdownlint rules that judge the text the document's values hold, not
+  /// the layout the renderer writes, turned off for the file.
+  static const String lintScopeComment =
+      '<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 '
+      'MD060 -->';
+
+  /// Matches a markdownlint configuration comment before the root heading
+  /// (the lint scope, or one a reader added); the parsers skip it.
+  static final RegExp lintComment = RegExp(r'^<!--\s*markdownlint-.*-->$');
 
   /// Whether a code field's [value] is written as an inline code span: it is
   /// non-empty and on one line. A multi-line value keeps the prose rendering —
@@ -2195,6 +2232,10 @@ class _Parser {
             SpecDocumentMarkdown.readableComment.hasMatch(trimmed)) {
           readableHeader = trimmed; // SOM §11.1 readable header — skipped.
           continue;
+        }
+        if (_stack.isEmpty &&
+            SpecDocumentMarkdown.lintComment.hasMatch(trimmed)) {
+          continue; // SOM §11.1 lint scope — skipped.
         }
         if (readableHeader != null &&
             trimmed == SpecDocumentMarkdown.appendixMarker) {

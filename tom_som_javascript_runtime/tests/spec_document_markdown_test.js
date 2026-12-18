@@ -224,6 +224,18 @@ function testExportFormat() {
   _check('export.item2.label', md.includes('#### <!--[D01-LBL]--> <a id="items-2/D01-LBL"></a> Label'));
 
   _check('export.noSchemaDescription', !md.includes('A demo document.'));
+
+  // A rendition declares its lint scope after the header, and parse skips it
+  // (SOM §11.1).
+  _check(
+    'export.lintScope.line2',
+    md.split('\n')[1] === SpecDocumentMarkdown.lintScopeComment,
+    md.split('\n')[1],
+  );
+  _check('export.lintScope.parseSkips', _parse(md).rejections.length === 0);
+
+  // A rendition ends in one newline (MD012).
+  _check('export.endsInOneNewline', md.endsWith('\n') && !md.endsWith('\n\n'));
 }
 
 function testExportStoredItemId() {

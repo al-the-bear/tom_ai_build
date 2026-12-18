@@ -36,7 +36,7 @@ pip install tom_som_python_v0
 
 or pin it in your `pyproject.toml` / `requirements.txt`:
 
-```
+```text
 tom_som_python_v0>=1.24.1
 ```
 
@@ -88,7 +88,7 @@ This writes a wheel and an sdist under `dist/`.
 ## Further documentation
 
 | Document | Covers |
-|----------|--------|
+| --- | --- |
 | [README.md](README.md) | What this package is, its document roots, and how to use them. |
 | [doc/tutorial.md](doc/tutorial.md) | A Python walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown. |
 | [examples/README.md](examples/README.md) | The runnable samples. |

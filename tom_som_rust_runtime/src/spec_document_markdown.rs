@@ -78,6 +78,7 @@ use std::rc::Rc;
 use crate::docspecs_validator::DocSpecsDocument;
 use crate::spec_document::{DocumentJson, ListJson, SpecDocument};
 use crate::spec_document_set::{SpecDocumentSet, SpecSyncPair};
+use crate::spec_markdown_table::spec_markdown_table_row;
 use crate::spec_meta::{
     SomFormFieldMeta, SomMetaNode, SomMetaTree, SOM_META_KIND_COMPLEX, SOM_META_KIND_CONTENT,
     SOM_META_KIND_ENUM_VALUE, SOM_META_KIND_FORM, SOM_META_KIND_LIST, SOM_META_KIND_SCALAR,
@@ -97,7 +98,9 @@ use generated::{
     MdGenerated, MD_DERIVED_PLACEHOLDER,
 };
 use linked::{
-    md_is_linked_paragraph, md_resolve_linked_placeholders, MdNavigation, MD_LINKED_PLACEHOLDER,
+    md_is_linked_paragraph, md_reference_placeholder, md_resolve_anchor,
+    md_resolve_linked_placeholders, md_resolve_reference_links, MdNavigation,
+    MD_LINKED_PLACEHOLDER,
 };
 
 // Why an imported Markdown block was rejected (SOM §11.7 rejection protocol).
@@ -504,6 +507,26 @@ pub fn markdown_is_readable_comment(line: &str) -> bool {
     };
     let r = r.trim_start_matches(is_go_space);
     match r.strip_prefix("readable:") {
+        Some(r) => r.ends_with("-->"),
+        None => false,
+    }
+}
+
+/// The lint scope a rendition declares after its header (SOM §11.1): the
+/// markdownlint rules that judge the text the document's values hold, not
+/// the layout the renderer writes, turned off for the file.
+pub const SPEC_MARKDOWN_LINT_SCOPE_COMMENT: &str =
+    "<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->";
+
+/// Whether `line` (trailing whitespace trimmed) is a markdownlint
+/// configuration comment before the root heading (the lint scope, or one a
+/// reader added): `^<!--\s*markdownlint-.*-->$`. The parsers skip it.
+pub fn markdown_is_lint_comment(line: &str) -> bool {
+    let Some(r) = line.strip_prefix("<!--") else {
+        return false;
+    };
+    let r = r.trim_start_matches(is_go_space);
+    match r.strip_prefix("markdownlint-") {
         Some(r) => r.ends_with("-->"),
         None => false,
     }
@@ -1469,7 +1492,16 @@ impl<'a> SpecDocumentMarkdown<'a> {
         *self.current_root_type.borrow_mut() = None;
         *self.nav.borrow_mut() = None;
         *self.gen.borrow_mut() = None;
-        result.map(|md| md_resolve_linked_placeholders(md_resolve_derived_placeholders(md)))
+        result.map(|md| {
+            // References first: the linked pass reads the paragraphs they
+            // stand in.
+            let markdown = md_resolve_linked_placeholders(md_resolve_reference_links(
+                md_resolve_derived_placeholders(md),
+            ));
+            // One newline ends the file: the last section's blank line would
+            // make two (MD012).
+            format!("{}\n", markdown.trim_end())
+        })
     }
 
     fn export_root_body(&self, root: &SpecRoot, node: &Rc<SomMetaNode>) -> Result<String, String> {
@@ -1482,6 +1514,7 @@ impl<'a> SpecDocumentMarkdown<'a> {
         if let Some(header) = &self.export_options.borrow().readable_header {
             b.writeln(header); // SOM §11.1: a stripped rendition's readable header.
         }
+        b.writeln(SPEC_MARKDOWN_LINT_SCOPE_COMMENT);
         let root_seg = node.segment().to_string();
         // YRD3: a stored headline overrides the derived title at every heading.
         // YRD4: the `@Headline` default wins over the `@Document` title.
@@ -2081,9 +2114,13 @@ impl<'a> SpecDocumentMarkdown<'a> {
             header.push("Title".to_string());
         }
         header.extend(columns.iter().map(|f| spec_markdown_form_label(&f.name)));
+        // The div's fences stand apart from the table: a table touching
+        // other lines is not one to a Markdown linter (MD058), and the closing
+        // fence would read as a row of it.
         b.writeln("::: {.records}");
-        b.writeln(&format!("| {} |", header.join(" | ")));
-        b.writeln(&format!("| {} |", vec!["---"; header.len()].join(" | ")));
+        b.writeln("");
+        b.writeln(&spec_markdown_table_row(&header));
+        b.writeln(&spec_markdown_table_row(&vec!["---"; header.len()]));
         let member = md_member_stem(node);
         for (i, item_path) in items.iter().enumerate() {
             let id = effective_list_item_section_id(
@@ -2113,8 +2150,9 @@ impl<'a> SpecDocumentMarkdown<'a> {
                     None => String::new(),
                 });
             }
-            b.writeln(&format!("| {} |", cells.join(" | ")));
+            b.writeln(&spec_markdown_table_row(&cells));
         }
+        b.writeln("");
         b.writeln(":::");
         b.writeln("");
         Ok(true)
@@ -2134,12 +2172,15 @@ impl<'a> SpecDocumentMarkdown<'a> {
             let Some(value) = self.document.form_field(form_path, &f.name) else {
                 continue;
             };
-            rows.push(format!(
-                "| {} | {} | {} |",
-                if first { section_cell } else { "" },
+            rows.push(spec_markdown_table_row(&[
+                if first {
+                    section_cell.to_string()
+                } else {
+                    String::new()
+                },
                 spec_markdown_form_label(&f.name),
-                self.linked_cell_text(f, value)
-            ));
+                self.linked_cell_text(f, value),
+            ]));
             first = false;
         }
     }
@@ -2245,10 +2286,13 @@ impl<'a> SpecDocumentMarkdown<'a> {
         links.join(", ")
     }
 
-    /// `[ID](<file>#ID)` for a reference id of form field `f`, `[ID](#ID)`
-    /// when the target lives in the document being rendered; `None` when no
-    /// target of `f` names a section id (`<SECTIONID>.@sectionId`), which has
-    /// no anchor.
+    /// `[ID](<file>#<anchor>)` for a reference id of form field `f`,
+    /// `[ID](#<anchor>)` when the target lives in the document being
+    /// rendered; `None` when no target of `f` names a section id
+    /// (`<SECTIONID>.@sectionId`), which has no anchor. The anchor is the id,
+    /// or the qualified anchor of the one heading whose anchor ends in it (an
+    /// item below a list item, SOM §11.2); a link with no such heading is
+    /// written as the id alone.
     fn link_for(&self, f: &SomFormFieldMeta, id: &str) -> Option<String> {
         let class_ids: Vec<&str> = f
             .refers_to
@@ -2264,30 +2308,40 @@ impl<'a> SpecDocumentMarkdown<'a> {
             for class_id in &class_ids {
                 if let Some(name) = self.class_by_section_id(class_id) {
                     if reached.contains(&name) {
-                        return Some(format!("[{}](#{})", id, id));
+                        return Some(md_reference_placeholder(id, id));
                     }
                 }
             }
         }
         match self.root_for(self.class_by_section_id(class_ids[0]), current.as_deref()) {
-            Some(target) => {
-                if !self.has_target(target, id) {
-                    return Some(id.to_string());
-                }
-                Some(format!("[{}]({}#{})", id, self.file_of_root(target), id))
-            }
-            None => {
-                let current_root = current
-                    .as_deref()
-                    .and_then(|t| self.model.roots.iter().find(|r| r.type_ == t));
-                if let Some(r) = current_root {
-                    if !self.has_target(r, id) {
-                        return Some(id.to_string());
-                    }
-                }
-                Some(format!("[{}](#{})", id, id))
-            }
+            Some(target) => match self.target_anchor(target, id) {
+                Some(anchor) => Some(format!(
+                    "[{}]({}#{})",
+                    id,
+                    self.file_of_root(target),
+                    anchor
+                )),
+                None => Some(id.to_string()),
+            },
+            None => Some(md_reference_placeholder(id, id)),
         }
+    }
+
+    /// The anchor of the heading `id` names in `root`'s rendition: `id`
+    /// itself, else the one qualified anchor ending in `/<id>` (SOM §11.2);
+    /// `None` when [`link_targets`](Self::link_targets) list neither, or more
+    /// than one ends in it. Without them the id is taken as it is.
+    fn target_anchor(&self, root: &SpecRoot, id: &str) -> Option<String> {
+        let Some(targets) = &self.link_targets else {
+            return Some(id.to_string());
+        };
+        let key = if root.section_id.is_empty() {
+            &root.type_
+        } else {
+            &root.section_id
+        };
+        let anchors = targets.get(key).or_else(|| targets.get(&root.type_))?;
+        md_resolve_anchor(anchors, id)
     }
 
     /// The name of the class carrying `section_id` (the first by name when
@@ -3314,6 +3368,9 @@ impl<'c, 'a> MdParser<'c, 'a> {
                     // SOM §11.1 readable header — skipped.
                     self.readable_header = Some(trimmed.to_string());
                     continue;
+                }
+                if self.stack.is_empty() && markdown_is_lint_comment(trimmed) {
+                    continue; // SOM §11.1 lint scope — skipped.
                 }
                 if self.readable_header.is_some() && trimmed == SPEC_MARKDOWN_APPENDIX_MARKER {
                     break; // A stripped rendition's appendix is not the document.

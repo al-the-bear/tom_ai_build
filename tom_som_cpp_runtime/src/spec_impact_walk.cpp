@@ -10,6 +10,7 @@
 
 #include "som_json.hpp"
 #include "spec_codespecs_extract.hpp"
+#include "spec_markdown_table.hpp"
 #include "spec_paths.hpp"
 #include "spec_reflection.hpp"
 
@@ -468,11 +469,11 @@ std::string specImpactWalkMarkdown(const std::vector<SpecImpactRootWalk>& walk,
           r.routingValues.empty()
               ? r.routing
               : r.routing + ": " + joinWith(r.routingValues, ", ");
-      out.push_back("| " + cell(r.chain) + " | `" + cell(r.path) + "` | " +
-                    r.kind + " | " + cell(r.className) + " | " +
-                    (r.filled ? std::to_string(r.values) : "—") + " | " +
-                    (r.items.has_value() ? std::to_string(*r.items) : "") +
-                    " | " + cell(routing) + " |");
+      out.push_back(specMarkdownTableRow(
+          {cell(r.chain), "`" + cell(r.path) + "`", r.kind, cell(r.className),
+           r.filled ? std::to_string(r.values) : "—",
+           r.items.has_value() ? std::to_string(*r.items) : "",
+           cell(routing)}));
     }
     out.push_back("");
   }

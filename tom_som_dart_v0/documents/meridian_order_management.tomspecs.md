@@ -1,4 +1,4 @@
-<!-- docspec: solution-blueprint/1.13 -->
+<!-- docspec: solution-blueprint/1.24 -->
 # <!--[SBP]--> <a id="SBP"></a> Solution Blueprint
 
 Solution Blueprint for the **Meridian Order Management (MOM)** programme.
@@ -93,22 +93,24 @@ every downstream artifact traces back to a requirement.
 #### <!--[RO-TRAC]--> <a id="RO-TRAC"></a> Traceability Matrix
 
 ::: {.derived label="Generated from each requirement's traceability; edit it there"}
+
 | Requirement | Use cases | Screens | Data entities | Tests |
 | --- | --- | --- | --- | --- |
-| [FRE-REQU-ORDER-CAPTURE](#FRE-REQU-ORDER-CAPTURE) |  | [SCREN-ITEM-SCR-01](#SCREN-ITEM-SCR-01) |  |  |
-| [FRE-REQU-SYNC-PRICING](#FRE-REQU-SYNC-PRICING) |  |  |  |  |
-| [FRE-REQU-STOCK-RESERVATION](#FRE-REQU-STOCK-RESERVATION) |  |  |  |  |
-| [FRE-REQU-CONFIRM-SLA](#FRE-REQU-CONFIRM-SLA) |  | [SCREN-ITEM-SCR-01](#SCREN-ITEM-SCR-01) |  |  |
-| [FRE-REQU-AMEND-CANCEL](#FRE-REQU-AMEND-CANCEL) |  | [SCREN-ITEM-SCR-02](#SCREN-ITEM-SCR-02) |  |  |
-| [FRE-REQU-HOLD-RELEASE](#FRE-REQU-HOLD-RELEASE) |  | [SCREN-ITEM-SCR-01](#SCREN-ITEM-SCR-01), [SCREN-ITEM-SCR-02](#SCREN-ITEM-SCR-02) |  |  |
-| [TERQ-REQU-CONFIRM-LATENCY](#TERQ-REQU-CONFIRM-LATENCY) |  |  |  |  |
-| [TERQ-REQU-CAPTURE-AVAILABILITY](#TERQ-REQU-CAPTURE-AVAILABILITY) |  |  |  |  |
-| [TERQ-REQU-EVENT-SOURCED](#TERQ-REQU-EVENT-SOURCED) |  |  |  |  |
-| [SECRQ-REQU-RBAC](#SECRQ-REQU-RBAC) |  |  |  |  |
-| [SECRQ-REQU-PII-AT-REST](#SECRQ-REQU-PII-AT-REST) |  |  |  |  |
-| [SECRQ-REQU-OAUTH2-PARTNERS](#SECRQ-REQU-OAUTH2-PARTNERS) |  |  |  |  |
-| [ORRQ-REQU-TRAIN-OPS-DESK](#ORRQ-REQU-TRAIN-OPS-DESK) |  |  |  |  |
-| [ORRQ-REQU-PARALLEL-RUN-STAFFING](#ORRQ-REQU-PARALLEL-RUN-STAFFING) |  |  |  |  |
+| [FRE-REQU-ORDER-CAPTURE](#FRE-REQU-ORDER-CAPTURE) | | [SCREN-ITEM-SCR-01](#SCREN-ITEM-SCR-01) | | |
+| [FRE-REQU-SYNC-PRICING](#FRE-REQU-SYNC-PRICING) | | | | |
+| [FRE-REQU-STOCK-RESERVATION](#FRE-REQU-STOCK-RESERVATION) | | | | |
+| [FRE-REQU-CONFIRM-SLA](#FRE-REQU-CONFIRM-SLA) | | [SCREN-ITEM-SCR-01](#SCREN-ITEM-SCR-01) | | |
+| [FRE-REQU-AMEND-CANCEL](#FRE-REQU-AMEND-CANCEL) | | [SCREN-ITEM-SCR-02](#SCREN-ITEM-SCR-02) | | |
+| [FRE-REQU-HOLD-RELEASE](#FRE-REQU-HOLD-RELEASE) | | [SCREN-ITEM-SCR-01](#SCREN-ITEM-SCR-01), [SCREN-ITEM-SCR-02](#SCREN-ITEM-SCR-02) | | |
+| [TERQ-REQU-CONFIRM-LATENCY](#TERQ-REQU-CONFIRM-LATENCY) | | | | |
+| [TERQ-REQU-CAPTURE-AVAILABILITY](#TERQ-REQU-CAPTURE-AVAILABILITY) | | | | |
+| [TERQ-REQU-EVENT-SOURCED](#TERQ-REQU-EVENT-SOURCED) | | | | |
+| [SECRQ-REQU-RBAC](#SECRQ-REQU-RBAC) | | | | |
+| [SECRQ-REQU-PII-AT-REST](#SECRQ-REQU-PII-AT-REST) | | | | |
+| [SECRQ-REQU-OAUTH2-PARTNERS](#SECRQ-REQU-OAUTH2-PARTNERS) | | | | |
+| [ORRQ-REQU-TRAIN-OPS-DESK](#ORRQ-REQU-TRAIN-OPS-DESK) | | | | |
+| [ORRQ-REQU-PARALLEL-RUN-STAFFING](#ORRQ-REQU-PARALLEL-RUN-STAFFING) | | | | |
+
 :::
 
 #### <!--[FR] codeSpec="CsFunctionalRequirements"--> <a id="FR"></a> Functional Requirements (FR)
@@ -166,10 +168,12 @@ Rationale: Both channels must feed the same lifecycle to retire re-keying.
 ######## <!--[ACE-CRIT-LST]--> <a id="FRE-REQU-ORDER-CAPTURE/RAC/ACE-CRIT-LST"></a> Criteria
 
 ::: {.records}
+
 | Id | Title | Given | When | Then | VerificationMethod | TestType | Priority | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <a id="FRE-REQU-ORDER-CAPTURE/RAC/ACE-CRIT-1"></a>ACE-CRIT-1 | FR-01-AC-1 — EDI order accepted | a well-formed EDI 850 purchase order | the EDI adapter submits it to the capture API | an Order is created in state Captured and a domain event is emitted | Automated test | Integration | critical | Draft |
 | <a id="FRE-REQU-ORDER-CAPTURE/RAC/ACE-CRIT-2"></a>ACE-CRIT-2 | FR-01-AC-2 — REST order accepted | a valid REST order payload from an authenticated partner | POST /orders is called | an Order is created in state Captured with the same shape as EDI | Automated test | Integration | critical | Draft |
+
 :::
 
 ####### <!--[RT]--> <a id="FRE-REQU-ORDER-CAPTURE/RT"></a> Traceability
@@ -215,9 +219,11 @@ Description: Pricing must be computed synchronously during order processing and 
 ######## <!--[ACE-CRIT-LST]--> <a id="FRE-REQU-SYNC-PRICING/RAC/ACE-CRIT-LST"></a> Criteria
 
 ::: {.records}
+
 | Id | Title | Given | When | Then | VerificationMethod | TestType | Priority | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <a id="FRE-REQU-SYNC-PRICING/RAC/ACE-CRIT-1"></a>ACE-CRIT-1 | FR-02-AC-1 — Price snapshotted onto line | an order with two lines | the order is priced | each line stores the resolved unit price as of the pricing timestamp | Automated test | Integration | critical | Draft |
+
 :::
 
 ###### <!--[FRE-REQU-STOCK-RESERVATION]--> <a id="FRE-REQU-STOCK-RESERVATION"></a> FR-03 — Reserve stock before confirmation
@@ -251,10 +257,12 @@ Description: Before an order is confirmed the system must reserve stock for ever
 ######## <!--[ACE-CRIT-LST]--> <a id="FRE-REQU-STOCK-RESERVATION/RAC/ACE-CRIT-LST"></a> Criteria
 
 ::: {.records}
+
 | Id | Title | Given | When | Then | VerificationMethod | TestType | Priority | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <a id="FRE-REQU-STOCK-RESERVATION/RAC/ACE-CRIT-1"></a>ACE-CRIT-1 | FR-03-AC-1 — Stock reserved when available | an order whose lines all have sufficient stock on hand | the order is submitted for confirmation | every line reserves its quantity and the order is eligible to confirm | Automated test | Integration | critical | Draft |
 | <a id="FRE-REQU-STOCK-RESERVATION/RAC/ACE-CRIT-2"></a>ACE-CRIT-2 | FR-03-AC-2 — Short line placed on Hold | an order with one line whose demand exceeds available stock | reservation runs before confirmation | only the short line is placed on Hold while the remaining lines reserve normally | Automated test | Integration | critical | Draft |
+
 :::
 
 ###### <!--[FRE-REQU-CONFIRM-SLA]--> <a id="FRE-REQU-CONFIRM-SLA"></a> FR-04 — Confirm orders within five minutes
@@ -288,10 +296,12 @@ Description: An order that passes validation, pricing, and reservation must reac
 ######## <!--[ACE-CRIT-LST]--> <a id="FRE-REQU-CONFIRM-SLA/RAC/ACE-CRIT-LST"></a> Criteria
 
 ::: {.records}
+
 | Id | Title | Given | When | Then | VerificationMethod | TestType | Priority | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <a id="FRE-REQU-CONFIRM-SLA/RAC/ACE-CRIT-1"></a>ACE-CRIT-1 | FR-04-AC-1 — Order confirmed within budget | a captured order that passes validation, pricing, and reservation | the lifecycle processes it under normal load | the order reaches state Confirmed within five minutes of capture | Automated test | Integration | critical | Draft |
 | <a id="FRE-REQU-CONFIRM-SLA/RAC/ACE-CRIT-2"></a>ACE-CRIT-2 | FR-04-AC-2 — Confirmation surfaced to operations and tracking | an order that has just reached state Confirmed | the confirmation event is published | the order appears as Confirmed on the operations work list and the public tracking page | Automated test | Integration | critical | Draft |
+
 :::
 
 ####### <!--[RT]--> <a id="FRE-REQU-CONFIRM-SLA/RT"></a> Traceability
@@ -331,10 +341,12 @@ Description: Until an order is dispatched, a clerk must be able to amend line qu
 ######## <!--[ACE-CRIT-LST]--> <a id="FRE-REQU-AMEND-CANCEL/RAC/ACE-CRIT-LST"></a> Criteria
 
 ::: {.records}
+
 | Id | Title | Given | When | Then | VerificationMethod | TestType | Priority | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <a id="FRE-REQU-AMEND-CANCEL/RAC/ACE-CRIT-1"></a>ACE-CRIT-1 | FR-05-AC-1 — Amendment re-runs pricing and reservation | a confirmed order that has not yet dispatched | a clerk changes a line quantity | pricing and reservation re-run for the affected line and the change is written to the audit trail | Automated test | Integration | critical | Draft |
 | <a id="FRE-REQU-AMEND-CANCEL/RAC/ACE-CRIT-2"></a>ACE-CRIT-2 | FR-05-AC-2 — Cancellation blocked after dispatch | an order that has already dispatched | a clerk attempts to cancel it | the cancellation is rejected and the rejection is recorded in the audit trail | Automated test | Integration | critical | Draft |
+
 :::
 
 ####### <!--[RT]--> <a id="FRE-REQU-AMEND-CANCEL/RT"></a> Traceability
@@ -374,9 +386,11 @@ Description: An Order Supervisor must be able to review an order on Hold and rel
 ######## <!--[ACE-CRIT-LST]--> <a id="FRE-REQU-HOLD-RELEASE/RAC/ACE-CRIT-LST"></a> Criteria
 
 ::: {.records}
+
 | Id | Title | Given | When | Then | VerificationMethod | TestType | Priority | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <a id="FRE-REQU-HOLD-RELEASE/RAC/ACE-CRIT-1"></a>ACE-CRIT-1 | FR-06-AC-1 — Supervisor releases hold | an order in state Hold | a supervisor releases it with a reason | the order resumes at the transition that placed it on Hold and the reason is audited | Automated test | Integration | critical | Draft |
+
 :::
 
 ####### <!--[RT]--> <a id="FRE-REQU-HOLD-RELEASE/RT"></a> Traceability
@@ -578,10 +592,10 @@ Description: Before cutover the order-operations desk must be trained to run the
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="ORRQ-REQU-TRAIN-OPS-DESK/OREI"></a>OREI | ImpactedGroups | Order Operations desk |
-|  | ImpactedUserCount | 25 |
-|  | ChangeType | Process + tooling |
-|  | ChangeComplexity | medium |
-|  | Resistance | low |
+| | ImpactedUserCount | 25 |
+| | ChangeType | Process + tooling |
+| | ChangeComplexity | medium |
+| | Resistance | low |
 
 ###### <!--[ORRQ-REQU-PARALLEL-RUN-STAFFING]--> <a id="ORRQ-REQU-PARALLEL-RUN-STAFFING"></a> OR-02 — Staff the parallel run
 
@@ -592,32 +606,34 @@ Description: The two-week parallel run against OrderDesk requires staffing to re
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="ORRQ-REQU-PARALLEL-RUN-STAFFING/OREI"></a>OREI | ImpactedGroups | Order Operations, Finance |
-|  | ImpactedUserCount | 30 |
-|  | ChangeType | Temporary dual-running |
-|  | ChangeComplexity | medium |
-|  | Resistance | medium |
+| | ImpactedUserCount | 30 |
+| | ChangeType | Temporary dual-running |
+| | ChangeComplexity | medium |
+| | Resistance | medium |
 
 #### <!--[REQCOV]--> <a id="REQCOV"></a> Requirement Coverage
 
 [Also in RSP REQCOV, held there]{.linked}
 
 ::: {.derived label="Generated from each requirement's test cases; edit them there"}
+
 | Requirement | Covered | By |
 | --- | --- | --- |
-| [FRE-REQU-ORDER-CAPTURE](#FRE-REQU-ORDER-CAPTURE) | no |  |
-| [FRE-REQU-SYNC-PRICING](#FRE-REQU-SYNC-PRICING) | no |  |
-| [FRE-REQU-STOCK-RESERVATION](#FRE-REQU-STOCK-RESERVATION) | no |  |
-| [FRE-REQU-CONFIRM-SLA](#FRE-REQU-CONFIRM-SLA) | no |  |
-| [FRE-REQU-AMEND-CANCEL](#FRE-REQU-AMEND-CANCEL) | no |  |
-| [FRE-REQU-HOLD-RELEASE](#FRE-REQU-HOLD-RELEASE) | no |  |
-| [TERQ-REQU-CONFIRM-LATENCY](#TERQ-REQU-CONFIRM-LATENCY) | no |  |
-| [TERQ-REQU-CAPTURE-AVAILABILITY](#TERQ-REQU-CAPTURE-AVAILABILITY) | no |  |
-| [TERQ-REQU-EVENT-SOURCED](#TERQ-REQU-EVENT-SOURCED) | no |  |
-| [SECRQ-REQU-RBAC](#SECRQ-REQU-RBAC) | no |  |
-| [SECRQ-REQU-PII-AT-REST](#SECRQ-REQU-PII-AT-REST) | no |  |
-| [SECRQ-REQU-OAUTH2-PARTNERS](#SECRQ-REQU-OAUTH2-PARTNERS) | no |  |
-| [ORRQ-REQU-TRAIN-OPS-DESK](#ORRQ-REQU-TRAIN-OPS-DESK) | no |  |
-| [ORRQ-REQU-PARALLEL-RUN-STAFFING](#ORRQ-REQU-PARALLEL-RUN-STAFFING) | no |  |
+| [FRE-REQU-ORDER-CAPTURE](#FRE-REQU-ORDER-CAPTURE) | no | |
+| [FRE-REQU-SYNC-PRICING](#FRE-REQU-SYNC-PRICING) | no | |
+| [FRE-REQU-STOCK-RESERVATION](#FRE-REQU-STOCK-RESERVATION) | no | |
+| [FRE-REQU-CONFIRM-SLA](#FRE-REQU-CONFIRM-SLA) | no | |
+| [FRE-REQU-AMEND-CANCEL](#FRE-REQU-AMEND-CANCEL) | no | |
+| [FRE-REQU-HOLD-RELEASE](#FRE-REQU-HOLD-RELEASE) | no | |
+| [TERQ-REQU-CONFIRM-LATENCY](#TERQ-REQU-CONFIRM-LATENCY) | no | |
+| [TERQ-REQU-CAPTURE-AVAILABILITY](#TERQ-REQU-CAPTURE-AVAILABILITY) | no | |
+| [TERQ-REQU-EVENT-SOURCED](#TERQ-REQU-EVENT-SOURCED) | no | |
+| [SECRQ-REQU-RBAC](#SECRQ-REQU-RBAC) | no | |
+| [SECRQ-REQU-PII-AT-REST](#SECRQ-REQU-PII-AT-REST) | no | |
+| [SECRQ-REQU-OAUTH2-PARTNERS](#SECRQ-REQU-OAUTH2-PARTNERS) | no | |
+| [ORRQ-REQU-TRAIN-OPS-DESK](#ORRQ-REQU-TRAIN-OPS-DESK) | no | |
+| [ORRQ-REQU-PARALLEL-RUN-STAFFING](#ORRQ-REQU-PARALLEL-RUN-STAFFING) | no | |
+
 :::
 
 ## <!--[GLAB]--> <a id="GLAB"></a> Glossary And Abbreviations
@@ -899,7 +915,7 @@ BusinessRuleApplied: FR-04 five-minute confirmation
 | TomSpecField | Value |
 | --- | --- |
 | ReturnKind | resumeAtStep |
-| BranchPoint | [MNSST-STEP-2](#MNSST-STEP-2) |
+| BranchPoint | MNSST-STEP-2 |
 | Condition | Customer credit limit would be exceeded |
 | ExtensionType | Exception |
 | Outcome | Order is placed on Hold for supervisor review (see UC-02). |
@@ -909,17 +925,17 @@ Description: Validation detects the order exceeds the customer credit limit.
 
 | Section | TomSpecField | Value |
 | --- | --- | --- |
-| <a id="INEN-INTE-UC-01/USCAEX/EXTEN-EXTE-1/EXTEN-RESU"></a>EXTEN-RESU | ResumeStep | [MNSST-STEP-3](#MNSST-STEP-3) |
+| <a id="INEN-INTE-UC-01/USCAEX/EXTEN-EXTE-1/EXTEN-RESU"></a>EXTEN-RESU | ResumeStep | [MNSST-STEP-3](#INEN-INTE-UC-01/MASUSC/MNSST-STEP-3) |
 | <a id="INEN-INTE-UC-01/USCAEX/EXTEN-EXTE-1/EXTST-STEP-1"></a>EXTST-STEP-LST / EXTST-STEP-1 | StepNumber | 2a.1 |
-|  | Action | System places the Order on Hold and emits OrderHeld. |
-|  | Response | Order appears in the Hold filter of the work list with reason "Credit exceeded". |
+| | Action | System places the Order on Hold and emits OrderHeld. |
+| | Response | Order appears in the Hold filter of the work list with reason "Credit exceeded". |
 
 ######### <!--[EXTEN-EXTE-2]--> <a id="INEN-INTE-UC-01/USCAEX/EXTEN-EXTE-2"></a> 4a Insufficient stock
 
 | TomSpecField | Value |
 | --- | --- |
 | ReturnKind | resumeAtStep |
-| BranchPoint | [MNSST-STEP-4](#MNSST-STEP-4) |
+| BranchPoint | [MNSST-STEP-4](#INEN-INTE-UC-01/MASUSC/MNSST-STEP-4) |
 | Condition | Insufficient stock for one or more lines |
 | ExtensionType | Exception |
 | Outcome | The affected line is placed on Hold; other lines proceed. |
@@ -929,10 +945,10 @@ Description: Reservation cannot be fully satisfied for a line.
 
 | Section | TomSpecField | Value |
 | --- | --- | --- |
-| <a id="INEN-INTE-UC-01/USCAEX/EXTEN-EXTE-2/EXTEN-RESU"></a>EXTEN-RESU | ResumeStep | [MNSST-STEP-5](#MNSST-STEP-5) |
+| <a id="INEN-INTE-UC-01/USCAEX/EXTEN-EXTE-2/EXTEN-RESU"></a>EXTEN-RESU | ResumeStep | [MNSST-STEP-5](#INEN-INTE-UC-01/MASUSC/MNSST-STEP-5) |
 | <a id="INEN-INTE-UC-01/USCAEX/EXTEN-EXTE-2/EXTST-STEP-1"></a>EXTST-STEP-LST / EXTST-STEP-1 | StepNumber | 4a.1 |
-|  | Action | System holds the unsatisfiable line and reserves the rest. |
-|  | Response | The order is partially reserved; the held line is flagged for follow-up. |
+| | Action | System holds the unsatisfiable line and reserves the rest. |
+| | Response | The order is partially reserved; the held line is flagged for follow-up. |
 
 ###### <!--[INEN-INTE-UC-02]--> <a id="INEN-INTE-UC-02"></a> Interaction 2
 
@@ -1056,12 +1072,14 @@ BusinessRuleApplied: FR-05 amend before dispatch
 ########## <!--[SVCST-STEP-LST]--> <a id="INEN-INTE-UC-03/MASUSC/MNSST-STEP-1/SVCST-STEP-LST"></a> Server Call Steps
 
 ::: {.records}
+
 | Id | Title | Role | SystemAction | Condition |
 | --- | --- | --- | --- | --- |
-| <a id="INEN-INTE-UC-03/MASUSC/MNSST-STEP-1/SVCST-STEP-1"></a>SVCST-STEP-1 | Stage the core fields | assembleRequest | Puts the line id, the new quantity and the order version onto the amendment command. |  |
+| <a id="INEN-INTE-UC-03/MASUSC/MNSST-STEP-1/SVCST-STEP-1"></a>SVCST-STEP-1 | Stage the core fields | assembleRequest | Puts the line id, the new quantity and the order version onto the amendment command. | |
 | <a id="INEN-INTE-UC-03/MASUSC/MNSST-STEP-1/SVCST-STEP-2"></a>SVCST-STEP-2 | Attach the justification | assembleRequest | Adds the clerk's justification note to the command. | Only when the clerk entered a justification |
-| <a id="INEN-INTE-UC-03/MASUSC/MNSST-STEP-1/SVCST-STEP-3"></a>SVCST-STEP-3 | Apply the price snapshot | handleResponse | Applies the returned price snapshot and reservation state to the open line. |  |
-| <a id="INEN-INTE-UC-03/MASUSC/MNSST-STEP-1/SVCST-STEP-4"></a>SVCST-STEP-4 | Surface the rejection | handleError | Leaves the line at its stored quantity and shows screen.order.amend.error beside the field. |  |
+| <a id="INEN-INTE-UC-03/MASUSC/MNSST-STEP-1/SVCST-STEP-3"></a>SVCST-STEP-3 | Apply the price snapshot | handleResponse | Applies the returned price snapshot and reservation state to the open line. | |
+| <a id="INEN-INTE-UC-03/MASUSC/MNSST-STEP-1/SVCST-STEP-4"></a>SVCST-STEP-4 | Surface the rejection | handleError | Leaves the line at its stored quantity and shows screen.order.amend.error beside the field. | |
+
 :::
 
 ######### <!--[MNSST-STEP-2]--> <a id="INEN-INTE-UC-03/MASUSC/MNSST-STEP-2"></a> Main Scenario Step 2
@@ -1121,9 +1139,11 @@ BusinessRuleApplied: FR-03 reserve before confirm
 ######### <!--[SVCST-STEP-LST]--> <a id="SCNRY-SCEN-1/SCNST-STEP-2/SVCST-STEP-LST"></a> Server Call Steps
 
 ::: {.records}
+
 | Id | Title | Role | SystemAction |
 | --- | --- | --- | --- |
 | <a id="SCNRY-SCEN-1/SCNST-STEP-2/SVCST-STEP-1"></a>SVCST-STEP-1 | Render the work list page | handleResponse | Renders the returned page of work-list rows into the order table. |
+
 :::
 
 ######## <!--[SCNST-STEP-3]--> <a id="SCNRY-SCEN-1/SCNST-STEP-3"></a> Scenario Step 3
@@ -1140,11 +1160,13 @@ BusinessRuleApplied: FR-03 reserve before confirm
 [Also in ISC USCATR, held there]{.linked}
 
 ::: {.derived label="Generated from each use case's traceability; edit it there"}
+
 | Use case | Process | Requirements | Tests |
 | --- | --- | --- | --- |
-| [INEN-INTE-UC-01](#INEN-INTE-UC-01) |  |  |  |
-| [INEN-INTE-UC-02](#INEN-INTE-UC-02) |  |  |  |
-| [INEN-INTE-UC-03](#INEN-INTE-UC-03) |  |  |  |
+| [INEN-INTE-UC-01](#INEN-INTE-UC-01) | | | |
+| [INEN-INTE-UC-02](#INEN-INTE-UC-02) | | | |
+| [INEN-INTE-UC-03](#INEN-INTE-UC-03) | | | |
+
 :::
 
 ## <!--[INDM]--> <a id="INDM"></a> Information And Data Model
@@ -1339,9 +1361,11 @@ Description: Capture timestamp (UTC).
 ###### <!--[KEATT-KEYA-LST]--> <a id="DAENT-ENTI-1/KEATT-KEYA-LST"></a> Key Attributes
 
 ::: {.records}
+
 | Id | Title | KeyType | KeyColumns | Description |
 | --- | --- | --- | --- | --- |
 | <a id="DAENT-ENTI-1/KEATT-KEYA-1"></a>KEATT-KEYA-1 | pk_order | Primary | order_id | Primary key of the order. |
+
 :::
 
 ##### <!--[DAENT-ENTI-2]--> <a id="DAENT-ENTI-2"></a> Data Entity 2
@@ -1472,9 +1496,11 @@ Description: Ordered quantity.
 ######## <!--[DATAA-CONS-LST]--> <a id="DAENT-ENTI-2/DAATT-ATTR-4/DATAA-CONS-LST"></a> Constraints
 
 ::: {.records}
+
 | Id | Title | Mandatory | Nullable | ValidationRules | ConstraintExpression |
 | --- | --- | --- | --- | --- | --- |
 | <a id="DAENT-ENTI-2/DAATT-ATTR-4/DATAA-CONS-1"></a>DATAA-CONS-1 | quantity-positive | Required | No | required, min:1 | `quantity > 0` |
+
 :::
 
 ######## <!--[DAATT-SECU]--> <a id="DAENT-ENTI-2/DAATT-ATTR-4/DAATT-SECU"></a> Security Classification
@@ -1506,9 +1532,11 @@ Description: Snapshotted unit price at pricing time.
 ######## <!--[DATAA-CONS-LST]--> <a id="DAENT-ENTI-2/DAATT-ATTR-5/DATAA-CONS-LST"></a> Constraints
 
 ::: {.records}
+
 | Id | Title | Mandatory | Nullable | ValidationRules | ConstraintExpression |
 | --- | --- | --- | --- | --- | --- |
 | <a id="DAENT-ENTI-2/DAATT-ATTR-5/DATAA-CONS-1"></a>DATAA-CONS-1 | unit-price-non-negative | Required | No | required, min:0 | `unit_price >= 0` |
+
 :::
 
 ######## <!--[DAATT-SECU]--> <a id="DAENT-ENTI-2/DAATT-ATTR-5/DAATT-SECU"></a> Security Classification
@@ -1646,9 +1674,11 @@ Description: Approved credit limit used by validation.
 ######## <!--[DATAA-CONS-LST]--> <a id="DAENT-ENTI-3/DAATT-ATTR-3/DATAA-CONS-LST"></a> Constraints
 
 ::: {.records}
+
 | Id | Title | Mandatory | Nullable | ValidationRules | ConstraintExpression |
 | --- | --- | --- | --- | --- | --- |
 | <a id="DAENT-ENTI-3/DAATT-ATTR-3/DATAA-CONS-1"></a>DATAA-CONS-1 | credit-limit-non-negative | Required | No | required, min:0 | `credit_limit >= 0` |
+
 :::
 
 ######## <!--[DAATT-SECU]--> <a id="DAENT-ENTI-3/DAATT-ATTR-3/DAATT-SECU"></a> Security Classification
@@ -1661,9 +1691,11 @@ Description: Approved credit limit used by validation.
 ###### <!--[KEATT-KEYA-LST]--> <a id="DAENT-ENTI-3/KEATT-KEYA-LST"></a> Key Attributes
 
 ::: {.records}
+
 | Id | Title | KeyType | KeyColumns | Description |
 | --- | --- | --- | --- | --- |
 | <a id="DAENT-ENTI-3/KEATT-KEYA-1"></a>KEATT-KEYA-1 | pk_customer | Primary | customer_id | Primary key of the customer. |
+
 :::
 
 ##### <!--[DAENT-ENTI-4]--> <a id="DAENT-ENTI-4"></a> Data Entity 4
@@ -1744,9 +1776,11 @@ Description: Stock-keeping unit.
 ######## <!--[DATAA-CONS-LST]--> <a id="DAENT-ENTI-4/DAATT-ATTR-2/DATAA-CONS-LST"></a> Constraints
 
 ::: {.records}
+
 | Id | Title | Mandatory | Nullable | Unique | ValidationRules | PatternRegex |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="DAENT-ENTI-4/DAATT-ATTR-2/DATAA-CONS-1"></a>DATAA-CONS-1 | sku-format | Required | No | Unique | required, pattern:^[A-Z0-9]{4}-[A-Z0-9]{4}$ | `^[A-Z0-9]{4}-[A-Z0-9]{4}$` |
+
 :::
 
 ######## <!--[DAATT-SECU]--> <a id="DAENT-ENTI-4/DAATT-ATTR-2/DAATT-SECU"></a> Security Classification
@@ -1785,9 +1819,11 @@ Description: Product display name.
 ###### <!--[KEATT-KEYA-LST]--> <a id="DAENT-ENTI-4/KEATT-KEYA-LST"></a> Key Attributes
 
 ::: {.records}
+
 | Id | Title | KeyType | KeyColumns | Description |
 | --- | --- | --- | --- | --- |
 | <a id="DAENT-ENTI-4/KEATT-KEYA-1"></a>KEATT-KEYA-1 | pk_product | Primary | product_id | Primary key of the product. |
+
 :::
 
 #### <!--[ENREL]--> <a id="ENREL"></a> Entity Relationships
@@ -1931,7 +1967,7 @@ Description: Each order line references exactly one product.
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="DCLSE-ITEM-1/DCLSE-IDEN"></a>DCLSE-IDEN | ClassificationLevel | Internal |
-|  | Description | Internal data of the ordering core. |
+| | Description | Internal data of the ordering core. |
 
 ###### <!--[DCLSE-ITEM-2]--> <a id="DCLSE-ITEM-2"></a> Confidential
 
@@ -1940,7 +1976,7 @@ Description: Each order line references exactly one product.
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="DCLSE-ITEM-2/DCLSE-IDEN"></a>DCLSE-IDEN | ClassificationLevel | Confidential |
-|  | Description | Confidential data of the ordering core. |
+| | Description | Confidential data of the ordering core. |
 
 ### <!--[DOMEN]--> <a id="DOMEN"></a> Domain Enum Registry
 
@@ -1961,10 +1997,12 @@ Description: Each order line references exactly one product.
 ###### <!--[DMEVA-VALU-LST]--> <a id="DMENE-ENUM-1/DMEVA-VALU-LST"></a> Values
 
 ::: {.records}
+
 | Id | Title | ValueId | BackingValue | Description |
 | --- | --- | --- | --- | --- |
 | <a id="DMENE-ENUM-1/DMEVA-VALU-1"></a>DMEVA-VALU-1 | edi | edi | EDI | The wholesale electronic data interchange channel. |
 | <a id="DMENE-ENUM-1/DMEVA-VALU-2"></a>DMEVA-VALU-2 | rest | rest | REST | The public REST order API. |
+
 :::
 
 ##### <!--[DMENE-ENUM-2]--> <a id="DMENE-ENUM-2"></a> OrderStatus
@@ -1981,6 +2019,7 @@ Description: Each order line references exactly one product.
 ###### <!--[DMEVA-VALU-LST]--> <a id="DMENE-ENUM-2/DMEVA-VALU-LST"></a> Values
 
 ::: {.records}
+
 | Id | Title | ValueId | BackingValue | Description |
 | --- | --- | --- | --- | --- |
 | <a id="DMENE-ENUM-2/DMEVA-VALU-1"></a>DMEVA-VALU-1 | captured | captured | Captured | Accepted from EDI or REST; lifecycle entry state. |
@@ -1992,6 +2031,7 @@ Description: Each order line references exactly one product.
 | <a id="DMENE-ENUM-2/DMEVA-VALU-7"></a>DMEVA-VALU-7 | closed | closed | Closed | Invoiced and complete; terminal state. |
 | <a id="DMENE-ENUM-2/DMEVA-VALU-8"></a>DMEVA-VALU-8 | hold | hold | Hold | Awaiting manual review; resumes at the transition that placed it on hold. |
 | <a id="DMENE-ENUM-2/DMEVA-VALU-9"></a>DMEVA-VALU-9 | cancelled | cancelled | Cancelled | Cancelled before dispatch, with an audited reason; terminal state. |
+
 :::
 
 ### <!--[ERCRG]--> <a id="ERCRG"></a> Error Code Registry
@@ -2061,9 +2101,11 @@ Every operation returns this one envelope: a success arm carrying the operation'
 #### <!--[RSFDE-FLDD-LST]--> <a id="RSFDE-FLDD-LST"></a> Field Details
 
 ::: {.records}
+
 | Id | Title | FieldPath | ErrorCodeRef | Message |
 | --- | --- | --- | --- | --- |
 | <a id="RSFDE-FLDD-1"></a>RSFDE-FLDD-1 | Invalid quantity detail | newQuantity | VALIDATION_FAILED | The quantity must be a positive whole number |
+
 :::
 
 ### <!--[MSGKR] units="meridian_codespec_shared"--> <a id="MSGKR"></a> Message Key Registry
@@ -2073,22 +2115,24 @@ Every operation returns this one envelope: a success arm carrying the operation'
 #### <!--[MSGKE-MKEY-LST]--> <a id="MSGKE-MKEY-LST"></a> Message Keys
 
 ::: {.records}
+
 | Id | Title | Key | DefaultCopy | Placeholders | Description |
 | --- | --- | --- | --- | --- | --- |
-| <a id="MSGKE-MKEY-1"></a>MSGKE-MKEY-1 | Work list title | screen.orders.title | Orders |  | Page title of the order work list (SCR-01). |
-| <a id="MSGKE-MKEY-2"></a>MSGKE-MKEY-2 | State filter label | screen.orders.filter.state | State |  | Label of the state selector on the work list filter bar. |
-| <a id="MSGKE-MKEY-3"></a>MSGKE-MKEY-3 | State filter hint | screen.orders.filter.state.hint | Show only orders in the selected lifecycle state |  | Helper text of the state selector. |
-| <a id="MSGKE-MKEY-4"></a>MSGKE-MKEY-4 | Open order action | screen.orders.action.open | Open |  | Row action that navigates from the work list to order detail. |
-| <a id="MSGKE-MKEY-5"></a>MSGKE-MKEY-5 | Empty queue message | screen.orders.empty | No orders match the selected state filter |  | Shown on the work list when the filtered queue is empty, and as the status column's empty-data copy. |
-| <a id="MSGKE-MKEY-6"></a>MSGKE-MKEY-6 | Clear filter action | screen.orders.empty.action.clear | Clear filter |  | Recovery action offered on the empty work list. |
+| <a id="MSGKE-MKEY-1"></a>MSGKE-MKEY-1 | Work list title | screen.orders.title | Orders | | Page title of the order work list (SCR-01). |
+| <a id="MSGKE-MKEY-2"></a>MSGKE-MKEY-2 | State filter label | screen.orders.filter.state | State | | Label of the state selector on the work list filter bar. |
+| <a id="MSGKE-MKEY-3"></a>MSGKE-MKEY-3 | State filter hint | screen.orders.filter.state.hint | Show only orders in the selected lifecycle state | | Helper text of the state selector. |
+| <a id="MSGKE-MKEY-4"></a>MSGKE-MKEY-4 | Open order action | screen.orders.action.open | Open | | Row action that navigates from the work list to order detail. |
+| <a id="MSGKE-MKEY-5"></a>MSGKE-MKEY-5 | Empty queue message | screen.orders.empty | No orders match the selected state filter | | Shown on the work list when the filtered queue is empty, and as the status column's empty-data copy. |
+| <a id="MSGKE-MKEY-6"></a>MSGKE-MKEY-6 | Clear filter action | screen.orders.empty.action.clear | Clear filter | | Recovery action offered on the empty work list. |
 | <a id="MSGKE-MKEY-7"></a>MSGKE-MKEY-7 | Order detail title | screen.order.title | Order {orderId} | orderId | Page title of order detail (SCR-02). |
-| <a id="MSGKE-MKEY-8"></a>MSGKE-MKEY-8 | Amend line action | screen.order.action.amend | Amend line |  | Submit action on an order line. |
-| <a id="MSGKE-MKEY-9"></a>MSGKE-MKEY-9 | Release hold action | screen.order.action.release | Release hold |  | Header action that releases a credit or stock hold. |
-| <a id="MSGKE-MKEY-10"></a>MSGKE-MKEY-10 | Amendment rejected message | screen.order.amend.error | The amendment could not be applied |  | Shown on order detail when a line amendment fails validation or reservation. |
-| <a id="MSGKE-MKEY-11"></a>MSGKE-MKEY-11 | Retry amendment action | screen.order.amend.action.retry | Retry |  | Recovery action offered after a rejected amendment. |
-| <a id="MSGKE-MKEY-12"></a>MSGKE-MKEY-12 | Version conflict message | error.order.versionConflict | The order changed while you were editing; reload and retry |  | Copy of the ORDER_VERSION_CONFLICT error code. |
-| <a id="MSGKE-MKEY-13"></a>MSGKE-MKEY-13 | Amend line operation description | op.order.amendLine | Re-prices and re-reserves an amended order line |  | Description of the amendOrderLine server operation. |
-| <a id="MSGKE-MKEY-14"></a>MSGKE-MKEY-14 | Work list operation description | op.order.fetchWorkList | Fetches a state-filtered page of the order work list |  | Description of the fetchOrderWorkList server operation. |
+| <a id="MSGKE-MKEY-8"></a>MSGKE-MKEY-8 | Amend line action | screen.order.action.amend | Amend line | | Submit action on an order line. |
+| <a id="MSGKE-MKEY-9"></a>MSGKE-MKEY-9 | Release hold action | screen.order.action.release | Release hold | | Header action that releases a credit or stock hold. |
+| <a id="MSGKE-MKEY-10"></a>MSGKE-MKEY-10 | Amendment rejected message | screen.order.amend.error | The amendment could not be applied | | Shown on order detail when a line amendment fails validation or reservation. |
+| <a id="MSGKE-MKEY-11"></a>MSGKE-MKEY-11 | Retry amendment action | screen.order.amend.action.retry | Retry | | Recovery action offered after a rejected amendment. |
+| <a id="MSGKE-MKEY-12"></a>MSGKE-MKEY-12 | Version conflict message | error.order.versionConflict | The order changed while you were editing; reload and retry | | Copy of the ORDER_VERSION_CONFLICT error code. |
+| <a id="MSGKE-MKEY-13"></a>MSGKE-MKEY-13 | Amend line operation description | op.order.amendLine | Re-prices and re-reserves an amended order line | | Description of the amendOrderLine server operation. |
+| <a id="MSGKE-MKEY-14"></a>MSGKE-MKEY-14 | Work list operation description | op.order.fetchWorkList | Fetches a state-filtered page of the order work list | | Description of the fetchOrderWorkList server operation. |
+
 :::
 
 ### <!--[SVOPR]--> <a id="SVOPR"></a> Server Operation Registry
@@ -2129,6 +2173,7 @@ Rationale: Amending a line is a clerk action on the order queue; the supervisor 
 ###### <!--[SVOPM-REQM-LST]--> <a id="SVOPE-OPER-1/SVOPM-REQM-LST"></a> Request Members
 
 ::: {.records}
+
 | Id | Title | MemberType | Required | Description |
 | --- | --- | --- | --- | --- |
 | <a id="SVOPE-OPER-1/SVOPM-REQM-1"></a>SVOPM-REQM-1 | orderId | Text | true | The order the amended line belongs to. |
@@ -2136,17 +2181,20 @@ Rationale: Amending a line is a clerk action on the order queue; the supervisor 
 | <a id="SVOPE-OPER-1/SVOPM-REQM-3"></a>SVOPM-REQM-3 | newQuantity | Integer | true | The new ordered quantity; must satisfy the quantity-positive constraint on OrderLine.quantity. |
 | <a id="SVOPE-OPER-1/SVOPM-REQM-4"></a>SVOPM-REQM-4 | orderVersion | Integer | true | The order version the clerk read; a stale version is rejected with ORDER_VERSION_CONFLICT. |
 | <a id="SVOPE-OPER-1/SVOPM-REQM-5"></a>SVOPM-REQM-5 | justification | Text | false | The clerk's justification note, when one was entered. |
+
 :::
 
 ###### <!--[SVOPM-RESM-LST]--> <a id="SVOPE-OPER-1/SVOPM-RESM-LST"></a> Response Members
 
 ::: {.records}
+
 | Id | Title | MemberType | Required | Description |
 | --- | --- | --- | --- | --- |
 | <a id="SVOPE-OPER-1/SVOPM-RESM-1"></a>SVOPM-RESM-1 | unitPrice | Decimal | true | The fresh price snapshot applied to the amended line. |
 | <a id="SVOPE-OPER-1/SVOPM-RESM-2"></a>SVOPM-RESM-2 | reserved | Boolean | true | Whether stock was re-reserved for the amended line. |
 | <a id="SVOPE-OPER-1/SVOPM-RESM-3"></a>SVOPM-RESM-3 | orderStatus | Text | true | The order state after the amendment (Confirmed when fully satisfied); a value of the OrderStatus domain enum. |
 | <a id="SVOPE-OPER-1/SVOPM-RESM-4"></a>SVOPM-RESM-4 | orderVersion | Integer | true | The order version after the amendment, for the next optimistic write. |
+
 :::
 
 ##### <!--[SVOPE-OPER-2]--> <a id="SVOPE-OPER-2"></a> Fetch Order Work List
@@ -2177,19 +2225,23 @@ Rationale: The work list exposes every open order, so the query is limited to th
 ###### <!--[SVOPM-REQM-LST]--> <a id="SVOPE-OPER-2/SVOPM-REQM-LST"></a> Request Members
 
 ::: {.records}
+
 | Id | Title | MemberType | Required | DomainEnum | Description |
 | --- | --- | --- | --- | --- | --- |
 | <a id="SVOPE-OPER-2/SVOPM-REQM-1"></a>SVOPM-REQM-1 | stateFilter | DomainEnum | false | OrderStatus | Show only orders in this lifecycle state; absent means every open state. |
-| <a id="SVOPE-OPER-2/SVOPM-REQM-2"></a>SVOPM-REQM-2 | page | Integer | false |  | Zero-based page index; defaults to the first page. |
+| <a id="SVOPE-OPER-2/SVOPM-REQM-2"></a>SVOPM-REQM-2 | page | Integer | false | | Zero-based page index; defaults to the first page. |
+
 :::
 
 ###### <!--[SVOPM-RESM-LST]--> <a id="SVOPE-OPER-2/SVOPM-RESM-LST"></a> Response Members
 
 ::: {.records}
+
 | Id | Title | MemberType | MultiValued | Required | DataEntity | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="SVOPE-OPER-2/SVOPM-RESM-1"></a>SVOPM-RESM-1 | orders | DataEntity | true | true | Order | The page of matching orders in queue order. |
-| <a id="SVOPE-OPER-2/SVOPM-RESM-2"></a>SVOPM-RESM-2 | totalCount | Integer |  | true |  | Total matching orders across all pages. |
+| <a id="SVOPE-OPER-2/SVOPM-RESM-2"></a>SVOPM-RESM-2 | totalCount | Integer | | true | | Total matching orders across all pages. |
+
 :::
 
 ## <!--[REQS]--> <a id="REQS"></a> Requirements
@@ -2255,9 +2307,11 @@ TargetEnvironment: Production
 ###### <!--[ARCM-COMP-LST]--> <a id="ARCM-COMP-LST"></a> Components
 
 ::: {.records}
+
 | Id | Title | ComponentType | Domain |
 | --- | --- | --- | --- |
 | <a id="ARCM-COMP-1"></a>ARCM-COMP-1 | Order contract package | Package | Order capture and fulfilment |
+
 :::
 
 ###### <!--[GENUN-UNIT-LST]--> <a id="GENUN-UNIT-LST"></a> Generation Units
@@ -2275,6 +2329,7 @@ TargetEnvironment: Production
 ######## <!--[GEMAP-MAPP-LST]--> <a id="GENUN-UNIT-1/GEMAP-MAPP-LST"></a> Mappings
 
 ::: {.records}
+
 | Id | Title | Area | Mapping |
 | --- | --- | --- | --- |
 | <a id="GENUN-UNIT-1/GEMAP-MAPP-1"></a>GEMAP-MAPP-1 | CE-API | CE-API | dart-tom |
@@ -2282,6 +2337,7 @@ TargetEnvironment: Production
 | <a id="GENUN-UNIT-1/GEMAP-MAPP-3"></a>GEMAP-MAPP-3 | CE-EN | CE-EN | dart-tom |
 | <a id="GENUN-UNIT-1/GEMAP-MAPP-4"></a>GEMAP-MAPP-4 | CE-ER | CE-ER | dart-tom |
 | <a id="GENUN-UNIT-1/GEMAP-MAPP-5"></a>GEMAP-MAPP-5 | CE-TX | CE-TX | dart-tom |
+
 :::
 
 ####### <!--[GENUN-UNIT-2]--> <a id="GENUN-UNIT-2"></a> meridian_codespec_client
@@ -2297,12 +2353,14 @@ TargetEnvironment: Production
 ######## <!--[GEMAP-MAPP-LST]--> <a id="GENUN-UNIT-2/GEMAP-MAPP-LST"></a> Mappings
 
 ::: {.records}
+
 | Id | Title | Area | Mapping | Note |
 | --- | --- | --- | --- | --- |
-| <a id="GENUN-UNIT-2/GEMAP-MAPP-1"></a>GEMAP-MAPP-1 | CE-LO | CE-LO | dart-tom |  |
-| <a id="GENUN-UNIT-2/GEMAP-MAPP-2"></a>GEMAP-MAPP-2 | CE-NV | CE-NV | dart-tom |  |
-| <a id="GENUN-UNIT-2/GEMAP-MAPP-3"></a>GEMAP-MAPP-3 | CE-SC | CE-SC | dart-tom |  |
+| <a id="GENUN-UNIT-2/GEMAP-MAPP-1"></a>GEMAP-MAPP-1 | CE-LO | CE-LO | dart-tom | |
+| <a id="GENUN-UNIT-2/GEMAP-MAPP-2"></a>GEMAP-MAPP-2 | CE-NV | CE-NV | dart-tom | |
+| <a id="GENUN-UNIT-2/GEMAP-MAPP-3"></a>GEMAP-MAPP-3 | CE-SC | CE-SC | dart-tom | |
 | <a id="GENUN-UNIT-2/GEMAP-MAPP-4"></a>GEMAP-MAPP-4 | CE-TX | CE-TX | dart-tom | The client's own interface texts; the message-key registry names the shared unit alone. |
+
 :::
 
 ####### <!--[GENUN-UNIT-3]--> <a id="GENUN-UNIT-3"></a> meridian_codespec_server
@@ -2318,20 +2376,24 @@ TargetEnvironment: Production
 ######## <!--[GEMAP-MAPP-LST]--> <a id="GENUN-UNIT-3/GEMAP-MAPP-LST"></a> Mappings
 
 ::: {.records}
+
 | Id | Title | Area | Mapping |
 | --- | --- | --- | --- |
 | <a id="GENUN-UNIT-3/GEMAP-MAPP-1"></a>GEMAP-MAPP-1 | CE-CF | CE-CF | dart-tom |
 | <a id="GENUN-UNIT-3/GEMAP-MAPP-2"></a>GEMAP-MAPP-2 | CE-DB | CE-DB | dart-tom |
 | <a id="GENUN-UNIT-3/GEMAP-MAPP-3"></a>GEMAP-MAPP-3 | CE-SU | CE-SU | dart-tom |
+
 :::
 
 ######## <!--[GEEMI-EMIT-LST]--> <a id="GENUN-UNIT-3/GEEMI-EMIT-LST"></a> Emitters
 
 ::: {.records}
+
 | Id | Title | Emitter | Note |
 | --- | --- | --- | --- |
 | <a id="GENUN-UNIT-3/GEEMI-EMIT-1"></a>GEEMI-EMIT-1 | openapi | openapi | The order service operations, for the web client and the partner integrations. |
 | <a id="GENUN-UNIT-3/GEEMI-EMIT-2"></a>GEEMI-EMIT-2 | jsonschema | jsonschema | The wire types the operations carry. |
+
 :::
 
 #### <!--[SDR]--> <a id="SDR"></a> Software Design
@@ -2431,8 +2493,8 @@ Description: Works the order queue: captures, amends, and confirms orders.
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="AZRO-ROLE-1/ARES"></a>ARES | RoleScope | Global |
-|  | InheritsFrom | none |
-|  | PermissionSet | order.read, order.amend |
+| | InheritsFrom | none |
+| | PermissionSet | order.read, order.amend |
 
 ###### <!--[AZRO-ROLE-2]--> <a id="AZRO-ROLE-2"></a> Order Supervisor
 
@@ -2448,8 +2510,8 @@ Description: Everything a clerk may do, plus releasing credit and stock holds.
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="AZRO-ROLE-2/ARES"></a>ARES | RoleScope | Global |
-|  | InheritsFrom | Order Clerk |
-|  | PermissionSet | order.read, order.amend, order.hold.release |
+| | InheritsFrom | Order Clerk |
+| | PermissionSet | order.read, order.amend, order.hold.release |
 
 ##### <!--[ENT-ENTI-LST]--> <a id="ENT-ENTI-LST"></a> Entitlements
 
@@ -2582,7 +2644,7 @@ Purpose: Filter the queue by lifecycle state.
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="SCREN-ITEM-SCR-01/SCSE/SCRSC-ITEM-1/SCREL-ELEM-1/SEER"></a>SEER | LabelResource | screen.orders.filter.state |
-|  | HintResource | screen.orders.filter.state.hint |
+| | HintResource | screen.orders.filter.state.hint |
 
 ########## <!--[SCRSC-ITEM-2]--> <a id="SCREN-ITEM-SCR-01/SCSE/SCRSC-ITEM-2"></a> Order table
 
@@ -2649,8 +2711,8 @@ Description: Opens the selected order's detail screen.
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="SCREN-ITEM-SCR-01/SCAC/SCRAC-ITEM-1/SAEV"></a>SAEV | LabelResource | screen.orders.action.open |
-|  | Placement | Row |
-|  | ButtonStyle | Primary |
+| | Placement | Row |
+| | ButtonStyle | Primary |
 
 ######## <!--[SCST]--> <a id="SCREN-ITEM-SCR-01/SCST"></a> States
 
@@ -2726,7 +2788,7 @@ Purpose: Show every state transition with its authenticated actor.
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="SCREN-ITEM-SCR-02/SCSE/SCRSC-ITEM-1/SSEL"></a>SSEL | LayoutDirection | Vertical |
-|  | DisplayOrder | 1 |
+| | DisplayOrder | 1 |
 
 ########## <!--[SCRSC-ITEM-2]--> <a id="SCREN-ITEM-SCR-02/SCSE/SCRSC-ITEM-2"></a> Order lines
 
@@ -2784,8 +2846,8 @@ Description: Submits the amended line quantity for revalidation.
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="SCREN-ITEM-SCR-02/SCAC/SCRAC-ITEM-1/SAEV"></a>SAEV | LabelResource | screen.order.action.amend |
-|  | Placement | Row |
-|  | ButtonStyle | Primary |
+| | Placement | Row |
+| | ButtonStyle | Primary |
 
 ########## <!--[SCRAC-ITEM-2]--> <a id="SCREN-ITEM-SCR-02/SCAC/SCRAC-ITEM-2"></a> Release hold
 
@@ -2801,8 +2863,8 @@ Description: Releases the credit hold on the order.
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="SCREN-ITEM-SCR-02/SCAC/SCRAC-ITEM-2/SAEV"></a>SAEV | LabelResource | screen.order.action.release |
-|  | Placement | Header |
-|  | ButtonStyle | Secondary |
+| | Placement | Header |
+| | ButtonStyle | Secondary |
 
 ######## <!--[SCST]--> <a id="SCREN-ITEM-SCR-02/SCST"></a> States
 
@@ -2828,10 +2890,12 @@ Description: The new quantity failed validation or reservation.
 ###### <!--[SCRTEN-ROUT-LST]--> <a id="SCRTEN-ROUT-LST"></a> Routes
 
 ::: {.records}
+
 | Id | Title | RouteId | RoutePath | ScreenId | RouteParameters |
 | --- | --- | --- | --- | --- | --- |
-| <a id="SCRTEN-ROUT-1"></a>SCRTEN-ROUT-1 | Order work list route | order-work-list | /orders | [SCREN-ITEM-SCR-01](#SCREN-ITEM-SCR-01) |  |
+| <a id="SCRTEN-ROUT-1"></a>SCRTEN-ROUT-1 | Order work list route | order-work-list | /orders | [SCREN-ITEM-SCR-01](#SCREN-ITEM-SCR-01) | |
 | <a id="SCRTEN-ROUT-2"></a>SCRTEN-ROUT-2 | Order detail route | order-detail | /orders/:orderId | [SCREN-ITEM-SCR-02](#SCREN-ITEM-SCR-02) | orderId |
+
 :::
 
 ### <!--[XDFU]--> <a id="XDFU"></a> Design Follow Up
@@ -2894,4 +2958,3 @@ Five increments:
 Transition is channel-by-channel (e-commerce first, then wholesale) with a
 parallel-run safety net and a documented rollback to OrderDesk until the
 parallel-run gate passes.
-

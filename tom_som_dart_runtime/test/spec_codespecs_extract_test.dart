@@ -546,6 +546,21 @@ void main() {
       expect(extract.toMarkdown(), contains('- instanceId: `ENT-SPEC`'));
     });
 
+    test('the Markdown view is lint-clean: a compact table, one newline at '
+        'the end, `<` outside code spans escaped', () {
+      final document = _document();
+      document.setHeadline('ORD', 'Orders for <app> in `<app>_shared`');
+      final md = CodeSpecsExtractor(
+        model: _model(),
+        document: document,
+        catalog: _catalog(),
+      ).extractFor('CE-FM')!.toMarkdown();
+      expect(md, contains('| | |\n| --- | --- |\n'));
+      expect(md, endsWith('```\n'));
+      expect(md, isNot(endsWith('\n\n')));
+      expect(md, contains(r'- headline: Orders for \<app> in `<app>_shared`'));
+    });
+
     test('YAML and Markdown carry a headline when the instance has one', () {
       final document = _document();
       document.setHeadline('ORD', 'Coffee "to go" ordering');

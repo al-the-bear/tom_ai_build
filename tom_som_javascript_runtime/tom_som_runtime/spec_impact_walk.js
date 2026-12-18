@@ -30,6 +30,7 @@
  */
 const { CodeSpecsRoutingVerdict, codeSpecsClassRouting, codeSpecsFieldRouting } = require('./spec_codespecs_extract');
 const { SpecDocument } = require('./spec_document');
+const { specMarkdownTableRow } = require('./spec_markdown_table');
 const { SpecFieldKind } = require('./spec_model');
 const { specPathJoin } = require('./spec_paths');
 const { SpecReflection } = require('./spec_reflection');
@@ -339,8 +340,8 @@ function specImpactWalkMarkdown(walk, level) {
     out.push(`## ${root.sectionId} — ${root.type}${root.present ? '' : ' (absent)'}`, '', `${root.rows.length} rows, ${filled} holding values.`, '', '| Section-id chain | Path | Kind | Class | Values | Items | Routing |', '| --- | --- | --- | --- | --- | --- | --- |');
     for (const r of root.rows) {
       const routing = r.routingValues.length > 0 ? `${r.routing}: ${r.routingValues.join(', ')}` : r.routing;
-      out.push(`| ${cell(r.chain)} | \`${cell(r.path)}\` | ${r.kind} | ${cell(r.className)} | ` +
-        `${r.filled ? r.values : '—'} | ${r.items !== null ? r.items : ''} | ${cell(routing)} |`);
+      out.push(specMarkdownTableRow([cell(r.chain), `\`${cell(r.path)}\``, `${r.kind}`, cell(r.className),
+        r.filled ? `${r.values}` : '—', r.items !== null ? `${r.items}` : '', cell(routing)]));
     }
     out.push('');
   }

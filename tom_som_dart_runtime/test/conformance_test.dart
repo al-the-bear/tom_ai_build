@@ -10267,21 +10267,21 @@ List<(String, String)> _keptRejectionMarkdowns(String golden) {
     (
       'a records row with too few cells in the parent',
       sub(
-        '| <a id="CARD-2"></a>CARD-2 |  | second card |',
+        '| <a id="CARD-2"></a>CARD-2 | | second card |',
         '| <a id="CARD-2"></a>CARD-2 | second card |',
       ),
     ),
     (
       'an unclosed records fence escaped in the parent',
-      sub('| second card |\n:::\n', '| second card |\n'),
+      sub('| second card |\n\n:::\n', '| second card |\n\n'),
     ),
     (
       'a section-table row one edit from a list with its continuation',
       sub(
         '| <a id="DLV-1/DLR-1"></a>DLR-LST / DLR-1 | Area | CE-NV |\n'
-            '|  | Mapping | dart-tom |\n\n### <!--[DLV-2]',
+            '| | Mapping | dart-tom |\n\n### <!--[DLV-2]',
         '| <a id="DLV-1/DLR-1"></a>DLR-LS / DLR-1 | Area | CE-NV |\n'
-            '|  | Mapping | dart-tom |\n\n### <!--[DLV-2]',
+            '| | Mapping | dart-tom |\n\n### <!--[DLV-2]',
       ),
     ),
     (

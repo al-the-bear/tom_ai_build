@@ -2114,7 +2114,7 @@ against that row. `backfill` levels the Blueprint's rows with the Phase 3
 document's — its types and texts, the rows held only at the other end added,
 the converse copies removed — and loses nothing: a row at neither end, in
 either direction, and a Blueprint row whose text says more than the Phase 3
-row's (longer, and not contained in it, a leading `<type> — ` label aside) are
+row's (longer, and not contained in it, a leading `<type> —` label aside) are
 left for the agent. After it, a derived reference list follows the levelled
 rows. `backfill` compares the Blueprint with the Phase 3 documents as derived:
 each a copy with its derived places derived and its `inverseOf` ends completed
@@ -2778,10 +2778,11 @@ in `tom_specs_clitool/test/outline_writer_test.dart`.
 
 #### 11.2.1 Lines and indentation
 
-Every structural line is a markdown list item — `- ` — and each nesting level
+Every structural line is a markdown list item — `-` and a space — and each nesting level
 adds **2 spaces** of indentation. The root class contributes no line of its own;
-its members start at one level in (2 spaces), under the `# <Title> Outline`
-heading.
+its members are the outline's top level and start at column 0, under the
+`# <Title> Outline` heading, so the list nests as Markdown expects it
+(markdownlint MD007).
 
 The only non-bullet lines are the optional schema-annotation comments of
 §11.2.14, and those are HTML comments, so they too disappear in a rendered
@@ -2839,7 +2840,7 @@ distinction this section calls structurally significant: a name-mismatched
 singular member (§11.2.2) and an unconstrained list render with the same shape,
 ``- name: `Type` ``. A plural member name is a convention, not a rule a reader
 can rely on. Lists of leaf types are marked too — ``- relatedPainPoints:
-`String`[] `` — since those are not expanded and would otherwise be a bare
+`String`[]`` — since those are not expanded and would otherwise be a bare
 backticked type with nothing beneath it.
 
 **Count constraints are separate.** When a list has `@Min` or `@Max`, the bounds
@@ -2850,18 +2851,18 @@ tag says *how many*, and only where the model constrains it:
 
 | Notation | Meaning |
 | --- | --- |
-| ``- name: `T`[] `` | Default: 0..∞ (no constraints) |
-| ``- [1,] name: `T`[] `` | At least 1, no upper limit |
-| ``- [,5] name: `T`[] `` | At most 5, min 0 |
-| ``- [1,5] name: `T`[] `` | Between 1 and 5 items |
+| ``- name: `T`[]`` | Default: 0..∞ (no constraints) |
+| ``- [1,] name: `T`[]`` | At least 1, no upper limit |
+| ``- [,5] name: `T`[]`` | At most 5, min 0 |
+| ``- [1,5] name: `T`[]`` | Between 1 and 5 items |
 
 <!-- outline-excerpt: SolutionBlueprint_outline.md -->
 
 ```text
-        - stakeholders: `StakeholdersAndBeneficiaries`
-          - content @description
-          - [1,] primaryStakeholders: `StakeholderEntry`[]
-            - content @Form(stakeholderRef, stakeholderType, expectedBenefits)
+      - stakeholders: `StakeholdersAndBeneficiaries`
+        - content @description
+        - [1,] primaryStakeholders: `StakeholderEntry`[]
+          - content @Form(stakeholderRef, stakeholderType, expectedBenefits)
 ```
 
 `stakeholders` is one section; `primaryStakeholders` is a section whose items are
@@ -2964,7 +2965,7 @@ trailing marker:
 <!-- outline-excerpt: SolutionBlueprint_outline.md -->
 
 ```text
-    - requirements: `RequirementsOverview` ← (Seeds → RSP)
+  - requirements: `RequirementsOverview` ← (Seeds → RSP)
 ```
 
 The `← (...)` marker follows the line content after a single space. There is
@@ -3150,11 +3151,11 @@ class named in the `@DetailedIn` annotation.
 <!-- outline-excerpt: SolutionBlueprint_compact_outline.md -->
 
 ```text
-    - requirements: `RequirementsOverview` ← (Seeds → RSP)
-      - content, requirementsForm, traceabilityMatrix
-      - `FunctionalRequirements` → RSP
-      - `TechnicalRequirements` → RSP
-      - `SecurityRequirements` → RSP
+  - requirements: `RequirementsOverview` ← (Seeds → RSP)
+    - content, requirementsForm, traceabilityMatrix
+    - `FunctionalRequirements` → RSP
+    - `TechnicalRequirements` → RSP
+    - `SecurityRequirements` → RSP
 ```
 
 This is what makes a Solution Blueprint outline readable at a glance: the SBP is
@@ -3180,37 +3181,37 @@ hand.
 ```text
 # Solution Blueprint Outline
 
+- content
+- `DocumentControl`
   - content
-  - `DocumentControl`
-    - content
-    - header: `DocumentHeader`
-      - content @Form(documentId, project, version, date, author, status)
-    - revisionHistory: `RevisionEntry`[]
-      - content @Form(version, date, author, summary, changeId)
-      - reviewTeam: `ReviewerRecord`[]
-        - content @Form(memberId, displayName, role, guest)
-      - reviewers: `ReviewerRecord`[]
-        - content @Form(memberId, displayName, role, guest)
-    - approvals: `ApprovalRecord`[]
-      - content @Form(role, date, status)
-    - `ReferenceDocuments`
-      - content @description
-      - documents: `ReferenceDocumentEntry`[]
-        - content @Form(documentId, version), metadata, governance, lifecycle
-        - relevantSections: `DocumentRelevantSections`
-          - content @Form(sectionTitle, sectionReference, relevance, extractSummary)
-          - sections: `RelevantSectionEntry`[]
-            - content @Form(sectionReference, relevance, complianceRequired, extractSummary)
-        - relationships: `DocumentRelationships`
-          - content @description
-          - relatedDocuments: `RelatedDocumentEntry`[]
-            - content @Form(relatedDocumentId, relationshipType, relationshipDescription)
-  - `IntroductionAndScope`
-    - content, systemContextDiagram
-    - summary: `SystemSummary`
-      - content @Form(systemName, systemAcronym, systemVersion, projectCodeName), classification, scale, status,
-        complexity
-    - `SystemDescription`
+  - header: `DocumentHeader`
+    - content @Form(documentId, project, version, date, author, status)
+  - revisionHistory: `RevisionEntry`[]
+    - content @Form(version, date, author, summary, changeId)
+    - reviewTeam: `ReviewerRecord`[]
+      - content @Form(memberId, displayName, role, guest)
+    - reviewers: `ReviewerRecord`[]
+      - content @Form(memberId, displayName, role, guest)
+  - approvals: `ApprovalRecord`[]
+    - content @Form(role, date, status)
+  - `ReferenceDocuments`
+    - content @description
+    - documents: `ReferenceDocumentEntry`[]
+      - content @Form(documentId, version), metadata, governance, lifecycle
+      - relevantSections: `DocumentRelevantSections`
+        - content @Form(sectionTitle, sectionReference, relevance, extractSummary)
+        - sections: `RelevantSectionEntry`[]
+          - content @Form(sectionReference, relevance, complianceRequired, extractSummary)
+      - relationships: `DocumentRelationships`
+        - content @description
+        - relatedDocuments: `RelatedDocumentEntry`[]
+          - content @Form(relatedDocumentId, relationshipType, relationshipDescription)
+- `IntroductionAndScope`
+  - content, systemContextDiagram
+  - summary: `SystemSummary`
+    - content @Form(systemName, systemAcronym, systemVersion, projectCodeName), classification, scale, status,
+      complexity
+  - `SystemDescription`
 ```
 
 **What the excerpt shows:**
@@ -3219,7 +3220,7 @@ hand.
   the type, so it is dropped) against ``- header: `DocumentHeader` `` (it does
   not, so both are shown).
 - **List marker** (§11.2.3): ``- header: `DocumentHeader` `` and
-  ``- revisionHistory: `RevisionEntry`[] `` sit on consecutive lines — one
+  ``- revisionHistory: `RevisionEntry`[]`` sit on consecutive lines — one
   section against a section whose items are subsections. The `[]` is the only
   thing that separates them.
 - **Leaf bullet** (§11.2.4): `- content, systemContextDiagram` — all scalars of a

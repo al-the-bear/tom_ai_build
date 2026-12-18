@@ -455,7 +455,12 @@ class OutlineWriter {
     return value.toString();
   }
 
-  String _indent(int depth) => '  ' * depth;
+  /// The indentation of a line [depth] levels below the root.
+  ///
+  /// The root's own members are written at depth 1 and are the outline's top
+  /// level, so they start at column 0; each level below adds two spaces, the
+  /// nesting a Markdown list expects (markdownlint MD007).
+  String _indent(int depth) => '  ' * (depth - 1);
 
   bool _fieldNameMatchesType(String fieldName, String typeName) {
     if (typeName.isEmpty) return false;

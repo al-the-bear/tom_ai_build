@@ -38,6 +38,7 @@ from .spec_codespecs_extract import (
     code_specs_field_routing,
 )
 from .spec_document import SpecDocument
+from .spec_markdown_table import spec_markdown_table_row
 from .spec_model import SpecClass, SpecField, SpecFieldKind, SpecModel, SpecRoot
 from .spec_paths import spec_path_join
 from .spec_reflection import SpecReflection
@@ -562,8 +563,17 @@ def spec_impact_walk_markdown(
             values = str(r.values) if r.filled else "—"
             items = str(r.items) if r.items is not None else ""
             out.append(
-                f"| {_cell(r.chain)} | `{_cell(r.path)}` | {r.kind} | "
-                f"{_cell(r.class_name)} | {values} | {items} | {_cell(routing)} |"
+                spec_markdown_table_row(
+                    [
+                        _cell(r.chain),
+                        f"`{_cell(r.path)}`",
+                        f"{r.kind}",
+                        _cell(r.class_name),
+                        values,
+                        items,
+                        _cell(routing),
+                    ]
+                )
             )
         out.append("")
     if level is not None:

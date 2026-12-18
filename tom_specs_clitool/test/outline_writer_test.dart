@@ -146,7 +146,7 @@ void main() {
           fields: [leaf('content'), leaf('summary')],
         ),
       });
-      expect(body, '  - content, summary');
+      expect(body, '- content, summary');
     });
 
     test('an enum member renders `name: Type (values)` inline (§11.2.5)', () {
@@ -164,7 +164,7 @@ void main() {
           ],
         ),
       });
-      expect(body, '  - content, priority: Priority (must, should, could)');
+      expect(body, '- content, priority: Priority (must, should, could)');
     });
 
     test('@TextRequired marks the content member `content!` (§11.2.13)', () {
@@ -175,7 +175,7 @@ void main() {
           annotations: [AnnotationData('TextRequired')],
         ),
       });
-      expect(body, '  - content!');
+      expect(body, '- content!');
     });
 
     test('@Min/@Max render as a `[min,max]` tag before the name (§11.2.3)', () {
@@ -208,10 +208,10 @@ void main() {
       });
 
       expect(body.split('\n'), [
-        '  - unbounded: `Item`[]',
-        '  - [1,] atLeastOne: `Item`[]',
-        '  - [,5] atMostFive: `Item`[]',
-        '  - [1,5] between: `Item`[]',
+        '- unbounded: `Item`[]',
+        '- [1,] atLeastOne: `Item`[]',
+        '- [,5] atMostFive: `Item`[]',
+        '- [1,5] between: `Item`[]',
       ]);
     });
 
@@ -238,9 +238,9 @@ void main() {
       });
 
       expect(body.split('\n'), [
-        '  - preamble: `Item`[] [first]',
-        '  - items: `Item`[]',
-        '  - appendices: `Item`[] [last]',
+        '- preamble: `Item`[] [first]',
+        '- items: `Item`[]',
+        '- appendices: `Item`[] [last]',
       ]);
     });
 
@@ -264,7 +264,7 @@ void main() {
           ],
         ),
       });
-      expect(body, '  - implementations: `Item`[] ⟷ PRIDN.processId');
+      expect(body, '- implementations: `Item`[] ⟷ PRIDN.processId');
     });
 
     test('@Comment appends `← (text)` with no column padding (§11.2.10)', () {
@@ -284,7 +284,7 @@ void main() {
           ],
         ),
       });
-      expect(body, '  - systems: `Item`[] ← (seeded)');
+      expect(body, '- systems: `Item`[] ← (seeded)');
     });
 
     test('@Reference shows both names, is not followed (§11.2.9)', () {
@@ -307,7 +307,7 @@ void main() {
           fields: [leaf('content')],
         ),
       });
-      expect(body, '  - basedOn: `Requirement` (ref: Source System)');
+      expect(body, '- basedOn: `Requirement` (ref: Source System)');
     });
 
     test('schema-only annotations are HTML comments, between the class line '
@@ -333,10 +333,10 @@ void main() {
       // sit one level *out* from the members below them -- which is what makes
       // them readable as belonging to the class rather than to a member.
       expect(body.split('\n'), [
-        '  - general: `Settings`',
-        "  <!-- @Prefix('CSA-SYS') -->",
-        '  <!-- @MaxDepth(2) -->',
-        '    - content',
+        '- general: `Settings`',
+        "<!-- @Prefix('CSA-SYS') -->",
+        '<!-- @MaxDepth(2) -->',
+        '  - content',
       ]);
     });
 
@@ -371,10 +371,10 @@ void main() {
       // Leaf members share one bullet, so an annotation cannot be positioned
       // against an individual member -- it names its target instead.
       expect(body.split('\n'), [
-        '  - record: `Entry`',
-        '    <!-- @MinLength(50) content -->',
-        "    <!-- @AccessKey('systemName') systemName -->",
-        '    - content, systemName',
+        '- record: `Entry`',
+        '  <!-- @MinLength(50) content -->',
+        "  <!-- @AccessKey('systemName') systemName -->",
+        '  - content, systemName',
       ]);
     });
 
@@ -406,10 +406,10 @@ void main() {
       });
 
       expect(body.split('\n'), [
-        '  - header: `Entry`',
-        '    - content',
-        '  - revisionHistory: `Entry`[]',
-        '    - content',
+        '- header: `Entry`',
+        '  - content',
+        '- revisionHistory: `Entry`[]',
+        '  - content',
       ]);
     });
 
@@ -434,8 +434,8 @@ void main() {
       });
 
       expect(body.split('\n'), [
-        '  - content',
-        '  - relatedPainPoints: `String`[]',
+        '- content',
+        '- relatedPainPoints: `String`[]',
       ]);
     });
 
@@ -469,8 +469,8 @@ void main() {
       });
 
       expect(body.split('\n'), [
-        '  - unbounded: `Item`[]',
-        '  - [1,] bounded: `Item`[]',
+        '- unbounded: `Item`[]',
+        '- [1,] bounded: `Item`[]',
       ]);
     });
 
@@ -503,7 +503,7 @@ void main() {
         ),
       });
 
-      expect(body, '  - systems: `Item`[] ← (seeded) [last] ⟷ PRIDN.processId');
+      expect(body, '- systems: `Item`[] ← (seeded) [last] ⟷ PRIDN.processId');
     });
 
     test('the name-match rule drops a redundant member name (§11.2.2)', () {
@@ -526,10 +526,10 @@ void main() {
       });
 
       expect(body.split('\n'), [
-        '  - `SystemOverview`',
-        '    - content',
-        '  - header: `DocumentHeader`',
-        '    - content',
+        '- `SystemOverview`',
+        '  - content',
+        '- header: `DocumentHeader`',
+        '  - content',
       ]);
     });
 
@@ -551,9 +551,9 @@ void main() {
       });
 
       expect(body.split('\n'), [
-        '  - required, optional',
-        '  - maybeChild: `Child`',
-        '    - content',
+        '- required, optional',
+        '- maybeChild: `Child`',
+        '  - content',
       ]);
     });
 
@@ -568,7 +568,7 @@ void main() {
           ],
         ),
       });
-      expect(body, '  - content');
+      expect(body, '- content');
     });
 
     test('a long leaf line wraps one level deeper, commas kept at line end '
@@ -580,7 +580,7 @@ void main() {
         ),
       }, maxLineLength: 22);
 
-      expect(body.split('\n'), ['  - alpha, bravo,', '    charlie']);
+      expect(body.split('\n'), ['- alpha, bravo,', '  charlie']);
     });
   });
 }

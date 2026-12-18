@@ -23,10 +23,10 @@ use std::collections::BTreeMap;
 
 use tom_som_rust_runtime::{
     DocumentJson, SpecDocument, SpecDocumentMarkdown, SpecMarkdownResult, SpecModel,
-    SPEC_MARKDOWN_REJECT_KIND_MISMATCH, SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK,
-    SPEC_MARKDOWN_REJECT_MALFORMED_HEADING, SPEC_MARKDOWN_REJECT_MISSING_VALUE,
-    SPEC_MARKDOWN_REJECT_ORPHAN_CONTENT, SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD,
-    SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION,
+    SPEC_MARKDOWN_LINT_SCOPE_COMMENT, SPEC_MARKDOWN_REJECT_KIND_MISMATCH,
+    SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK, SPEC_MARKDOWN_REJECT_MALFORMED_HEADING,
+    SPEC_MARKDOWN_REJECT_MISSING_VALUE, SPEC_MARKDOWN_REJECT_ORPHAN_CONTENT,
+    SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD, SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION,
 };
 
 struct Checker {
@@ -293,6 +293,25 @@ fn test_markdown_export_format(c: &mut Checker) {
         "export.noSchemaDescription",
         !md.contains("A demo document."),
         "",
+    );
+    // A rendition ends in one newline.
+    c.check(
+        "export.endsInOneNewline",
+        md.ends_with('\n') && !md.ends_with("\n\n"),
+        "",
+    );
+    // A rendition declares its lint scope after the header, and parse skips
+    // it.
+    c.check(
+        "export.lintScope",
+        md.split('\n').nth(1) == Some(SPEC_MARKDOWN_LINT_SCOPE_COMMENT),
+        md.split('\n').nth(1).unwrap_or(""),
+    );
+    let report = md_parse(&md);
+    c.check(
+        "export.lintScope.parsed",
+        report.rejections.is_empty(),
+        &md_rej_str(&report),
     );
 }
 

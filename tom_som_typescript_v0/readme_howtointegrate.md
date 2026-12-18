@@ -84,7 +84,7 @@ cd ../tom_som_typescript_v0 && npm install && npm pack --dry-run
 ## Further documentation
 
 | Document | Covers |
-|----------|--------|
+| --- | --- |
 | [README.md](README.md) | What this package is, its document roots, and how to use them. |
 | [doc/tutorial.md](doc/tutorial.md) | A TypeScript walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown. |
 | [examples/README.md](examples/README.md) | The runnable samples. |

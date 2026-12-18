@@ -22,6 +22,7 @@ library;
 import '../spec_codespecs_extract.dart';
 import '../spec_embedded.dart';
 import '../spec_impact_walk.dart';
+import '../spec_markdown_table.dart';
 
 /// The format of the impact set file.
 const String kImpactSetFormat = 'impact-set';
@@ -731,8 +732,12 @@ String impactEvaluationMarkdown(
     ..writeln('| --- | --- | --- | --- |');
   for (final v in verdicts.verdicts) {
     b.writeln(
-      '| `${cell(v.path)}` | ${cell(v.verdict)} | '
-      '${(v.changeItems ?? items).join(', ')} | ${cell(v.reason ?? '')} |',
+      specMarkdownTableRow([
+        '`${cell(v.path)}`',
+        cell(v.verdict),
+        (v.changeItems ?? items).join(', '),
+        cell(v.reason ?? ''),
+      ]),
     );
   }
   if (data == null) {

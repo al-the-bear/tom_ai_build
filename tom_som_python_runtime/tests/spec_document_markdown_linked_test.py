@@ -33,7 +33,9 @@ from tom_som_runtime.spec_document_markdown_linked import (  # noqa: E402
     cut_pattern,
     is_linked_paragraph,
     qualify_anchor,
+    reference_placeholder,
     resolve_linked_placeholders,
+    resolve_reference_links,
 )
 
 _CORPUS = os.path.normpath(os.path.join(_PKG_ROOT, "..", "tom_som_conformance", "corpus"))
@@ -114,6 +116,35 @@ def test_placeholders() -> None:
     _eq("nothing to resolve", resolve_linked_placeholders("a\nb"), "a\nb")
 
 
+def test_reference_links() -> None:
+    def ref(id: str, anchor: str | None = None) -> str:
+        return reference_placeholder(id, anchor)
+
+    _eq(
+        "the wanted anchor",
+        resolve_reference_links(f'<a id="A-1"></a>\n{ref("A-1")}'),
+        '<a id="A-1"></a>\n[A-1](#A-1)',
+    )
+    _eq(
+        "the one qualified anchor ending in the id",
+        resolve_reference_links(f'<a id="X-1/A-1"></a>\n{ref("A-1")}'),
+        '<a id="X-1/A-1"></a>\n[A-1](#X-1/A-1)',
+    )
+    _eq(
+        "two qualified anchors: the id alone",
+        resolve_reference_links(
+            f'<a id="X-1/A-1"></a><a id="X-2/A-1"></a>\n{ref("A-1")}'
+        ),
+        '<a id="X-1/A-1"></a><a id="X-2/A-1"></a>\nA-1',
+    )
+    _eq("no anchor: the id alone", resolve_reference_links(ref("A-1")), "A-1")
+    _eq(
+        "a wanted anchor missing falls back to the id",
+        resolve_reference_links(f'<a id="A-1"></a>\n{ref("A-1", "Q/A-1")}'),
+        '<a id="A-1"></a>\n[A-1](#A-1)',
+    )
+
+
 def test_navigation() -> None:
     model = SpecModel.from_json(_read_json("links.meta.json"))
     c = _blueprint_case()
@@ -133,19 +164,21 @@ def test_navigation() -> None:
     _eq(
         "copy entry",
         nav.entries("BLU/criteriaSummary/criteria"),
-        ["Copy of [CRIT](#CRIT), edit it there"],
+        # A link into this document waits for its anchors: a placeholder,
+        # resolved once the whole rendition is written.
+        [f"Copy of {reference_placeholder('CRIT')}, edit it there"],
     )
     _eq(
         "extracted entry",
         nav.entries(f"{item}/LNK-ITEM-LST"),
-        ["Extracted from [REQD](#REQ-EXPORT/REQD)"],
+        [f"Extracted from {reference_placeholder('REQD', 'REQ-EXPORT/REQD')}"],
     )
     entries = nav.entries(item)
     _check(
         "item entries in order",
         len(entries) == 3
         and entries[0].startswith("Also in [DET REQ-EXPORT](links.det.tomspecs.md#REQ-EXPORT)")
-        and entries[1] == "Summarised in [KEY-1](#KEY-1)"
+        and entries[1] == f"Summarised in {reference_placeholder('KEY-1')}"
         and entries[2].startswith("Derived from "),
         repr(entries),
     )
@@ -166,6 +199,7 @@ def main() -> int:
     test_qualify_anchor()
     test_linked_paragraph()
     test_placeholders()
+    test_reference_links()
     test_navigation()
     total = _passed + len(_failed)
     if _failed:

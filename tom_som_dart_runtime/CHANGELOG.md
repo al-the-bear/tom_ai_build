@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.35.0
+
+- The generated Markdown passes the workspace's Markdown lint: every table
+  row in the compact style (the new `specMarkdownTableRow`, an empty cell `| |`), a
+  blank line between a `records` or `derived` div's fences and its table, a
+  rendition and an extract view ending in one newline, the rendition's lint
+  scope after its header (SOM §11.1; the parser skips it), a link to a heading
+  of the same document naming the anchor the rendition has (a qualified
+  `A/B/ID` too) or written as the id alone, the extract view's delimiter row
+  `| --- | --- |` and `<` outside a code span escaped.
+- The impact walk's and impact set's tables, the section history's form
+  tables and the question register's status table are written the same way.
+
 ## 1.34.0
 
 - The reading notation's reading modes (`spec_notation_reading.dart`):

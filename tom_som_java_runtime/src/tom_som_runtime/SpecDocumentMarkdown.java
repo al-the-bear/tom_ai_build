@@ -1,6 +1,7 @@
 package tom_som_runtime;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -90,6 +91,21 @@ public final class SpecDocumentMarkdown {
 
   /** Matches the readable header line of a stripped rendition (SOM §11.1). */
   public static final Pattern READABLE_COMMENT = Pattern.compile("^<!--\\s*readable:.*-->$");
+
+  /**
+   * The lint scope a rendition declares after its header (SOM §11.1): the
+   * markdownlint rules that judge the text the document's values hold, not
+   * the layout the renderer writes, turned off for the file.
+   */
+  public static final String LINT_SCOPE_COMMENT =
+      "<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 "
+          + "MD060 -->";
+
+  /**
+   * Matches a markdownlint configuration comment before the root heading (the
+   * lint scope, or one a reader added); the parsers skip it.
+   */
+  public static final Pattern LINT_COMMENT = Pattern.compile("^<!--\\s*markdownlint-.*-->$");
 
   /**
    * The line a stripped rendition's appendix begins with (SOM §11.1): after a
@@ -894,6 +910,7 @@ public final class SpecDocumentMarkdown {
     if (readableHeader != null) {
       writeln(b, readableHeader);
     }
+    writeln(b, LINT_SCOPE_COMMENT);
     String rootSeg = node.segment();
     // YRD3: a stored headline overrides the derived title at every heading.
     // YRD4: the @Headline default wins over the @Document title.
@@ -912,8 +929,13 @@ public final class SpecDocumentMarkdown {
       nav = null;
       gen = null;
     }
-    return SpecDocumentMarkdownLinked.resolveLinkedPlaceholders(
-        SpecDocumentMarkdownGenerated.resolveDerivedPlaceholders(b.toString()));
+    // References first: the linked pass reads the paragraphs they stand in.
+    String markdown = SpecDocumentMarkdownLinked.resolveLinkedPlaceholders(
+        SpecDocumentMarkdownLinked.resolveReferenceLinks(
+            SpecDocumentMarkdownGenerated.resolveDerivedPlaceholders(b.toString())));
+    // One newline ends the file: the last section's blank line would make
+    // two (MD012).
+    return markdown.stripTrailing() + "\n";
   }
 
   /**
@@ -1375,9 +1397,13 @@ public final class SpecDocumentMarkdown {
     for (SomFormFieldMeta f : columns) {
       header.add(formLabel(f.name));
     }
+    // The div's fences stand apart from the table: a table touching other
+    // lines is not one to a Markdown linter (MD058), and the closing fence
+    // would read as a row of it.
     writeln(b, "::: {.records}");
-    writeln(b, "| " + String.join(" | ", header) + " |");
-    writeln(b, "| " + String.join(" | ", Collections.nCopies(header.size(), "---")) + " |");
+    writeln(b, "");
+    writeln(b, SpecMarkdownTable.row(header));
+    writeln(b, SpecMarkdownTable.row(Collections.nCopies(header.size(), "---")));
     for (int i = 0; i < items.size(); i++) {
       String itemPath = items.get(i);
       String id = SpecSectionId.effectiveListItemSectionId(
@@ -1397,8 +1423,9 @@ public final class SpecDocumentMarkdown {
         String v = doc.formField(itemPath + "/" + rel, f.name);
         cells.add(v == null ? "" : linkedCellText(f, v));
       }
-      writeln(b, "| " + String.join(" | ", cells) + " |");
+      writeln(b, SpecMarkdownTable.row(cells));
     }
+    writeln(b, "");
     writeln(b, ":::");
     writeln(b, "");
     return true;
@@ -1412,8 +1439,8 @@ public final class SpecDocumentMarkdown {
       if (value == null) {
         continue;
       }
-      rows.add("| " + (first ? sectionCell : "") + " | " + formLabel(f.name) + " | "
-          + linkedCellText(f, value) + " |");
+      rows.add(SpecMarkdownTable.row(
+          Arrays.asList(first ? sectionCell : "", formLabel(f.name), linkedCellText(f, value))));
       first = false;
     }
   }
@@ -1513,10 +1540,13 @@ public final class SpecDocumentMarkdown {
   }
 
   /**
-   * {@code [ID](<file>#ID)} for a reference id of form field {@code f},
-   * {@code [ID](#ID)} when the target lives in the document being rendered;
-   * {@code null} when no target of {@code f} names a section id
-   * ({@code <SECTIONID>.@sectionId}), which has no anchor.
+   * {@code [ID](<file>#<anchor>)} for a reference id of form field {@code f},
+   * {@code [ID](#<anchor>)} when the target lives in the document being
+   * rendered; {@code null} when no target of {@code f} names a section id
+   * ({@code <SECTIONID>.@sectionId}), which has no anchor. The anchor is the
+   * id, or the qualified anchor of the one heading whose anchor ends in it (an
+   * item below a list item, SOM §11.2); a link with no such heading is
+   * written as the id alone.
    */
   private String link(SomFormFieldMeta f, String id) {
     List<String> classIds = new ArrayList<>();
@@ -1532,20 +1562,36 @@ public final class SpecDocumentMarkdown {
       String className = classBySectionId(classId);
       if (className != null && currentRoot != null
           && reachedBy(currentRoot).contains(className)) {
-        return "[" + id + "](#" + id + ")";
+        return SpecDocumentMarkdownLinked.referencePlaceholder(id, null);
       }
     }
     SpecRoot target = rootFor(classBySectionId(classIds.get(0)));
     if (target == null) {
-      if (currentRoot != null && !hasTarget(currentRoot, id)) {
-        return id;
-      }
-      return "[" + id + "](#" + id + ")";
+      return SpecDocumentMarkdownLinked.referencePlaceholder(id, null);
     }
-    if (!hasTarget(target, id)) {
+    String anchor = targetAnchor(target, id);
+    if (anchor == null) {
       return id;
     }
-    return "[" + id + "](" + fileOfRoot(target) + "#" + id + ")";
+    return "[" + id + "](" + fileOfRoot(target) + "#" + anchor + ")";
+  }
+
+  /**
+   * The anchor of the heading {@code id} names in {@code root}'s rendition:
+   * {@code id} itself, else the one qualified anchor ending in {@code /<id>}
+   * (SOM §11.2); {@code null} when {@link #linkTargets} list neither, or more
+   * than one ends in it. Without {@link #linkTargets} the id is taken as it is.
+   */
+  private String targetAnchor(SpecRoot root, String id) {
+    if (linkTargets == null) {
+      return id;
+    }
+    Set<String> anchors =
+        linkTargets.get(root.sectionId != null ? root.sectionId : root.type);
+    if (anchors == null) {
+      anchors = linkTargets.get(root.type);
+    }
+    return anchors == null ? null : SpecDocumentMarkdownLinked.resolveAnchor(anchors, id);
   }
 
   private String classBySectionId(String sectionId) {
@@ -2551,6 +2597,9 @@ public final class SpecDocumentMarkdown {
               && READABLE_COMMENT.matcher(trimmed).matches()) {
             readableHeader = trimmed; // SOM §11.1 readable header — skipped.
             continue;
+          }
+          if (stack.isEmpty() && LINT_COMMENT.matcher(trimmed).matches()) {
+            continue; // SOM §11.1 lint scope — skipped.
           }
           if (readableHeader != null && trimmed.equals(APPENDIX_MARKER)) {
             break; // A stripped rendition's appendix is not the document.

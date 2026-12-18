@@ -33,6 +33,7 @@
 #include "spec_codespecs_extract.hpp"
 #include "spec_generation_units.hpp"
 #include "spec_impact_walk.hpp"
+#include "spec_markdown_table.hpp"
 #include "spec_codespecs_records.hpp"
 #include "spec_validator.hpp"
 #include "spec_model_links.hpp"

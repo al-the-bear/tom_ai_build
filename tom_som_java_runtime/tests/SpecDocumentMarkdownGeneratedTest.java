@@ -49,7 +49,7 @@ public final class SpecDocumentMarkdownGeneratedTest {
     String md = render(f);
     ok("tables.golden", md.equals(f.goldenMarkdown()));
     ok("tables.trace", md.contains(TRACE_OPEN
-        + "\n| Requirement | Use cases | Screens | Data entities | Tests |\n"
+        + "\n\n| Requirement | Use cases | Screens | Data entities | Tests |\n"
         + "| --- | --- | --- | --- | --- |\n"));
     ok("tables.coverage", md.contains("| Requirement | Covered | By |"));
     ok("tables.relationships", md.contains("| Requirement | Dependency | Related requirement |"));

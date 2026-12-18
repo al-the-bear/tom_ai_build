@@ -1,4 +1,5 @@
 <!-- docspec: demo-document/1.0 -->
+<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->
 # <!--[DEMO]--> <a id="DEMO"></a> Demo Document
 
 ## <!--[TTL] codeSpec="DemoTitle" units="demo_server"--> <a id="TTL"></a> Document Title
@@ -73,10 +74,12 @@ ADR7
 ## <!--[CARD-LST]--> <a id="CARD-LST"></a> Cards
 
 ::: {.records}
+
 | Id | Title | Note |
 | --- | --- | --- |
 | <a id="CARD-ALPHA"></a>CARD-ALPHA | Alpha Card | first card |
-| <a id="CARD-2"></a>CARD-2 |  | second card |
+| <a id="CARD-2"></a>CARD-2 | | second card |
+
 :::
 
 ## <!--[META]--> <a id="META"></a> Meta
@@ -161,7 +164,7 @@ Tail text.
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="DLV-1/DLR-1"></a>DLR-LST / DLR-1 | Area | CE-NV |
-|  | Mapping | dart-tom |
+| | Mapping | dart-tom |
 
 ### <!--[DLV-2]--> <a id="DLV-2"></a> Deliverable 2
 
@@ -174,8 +177,7 @@ Tail text.
 | Section | TomSpecField | Value |
 | --- | --- | --- |
 | <a id="DLV-2/DLR-1"></a>DLR-LST / DLR-1 | Area | CE-DB |
-|  | Mapping | dart-tom |
+| | Mapping | dart-tom |
 | <a id="DLV-2/DLR-2"></a>DLR-LST / DLR-2 | Area | CE-NV |
-|  | Mapping | dart-tom |
+| | Mapping | dart-tom |
 | <a id="DLV-2/DLE-1"></a>DLE-LST / DLE-1 | Emitter | openapi |
-

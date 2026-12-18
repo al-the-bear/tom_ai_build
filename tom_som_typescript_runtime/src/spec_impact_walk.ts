@@ -35,6 +35,7 @@ import {
 import type { CodeSpecsRoutingVerdictValue } from './spec_codespecs_extract';
 import { SpecDocument } from './spec_document';
 import { SpecClass, SpecField, SpecFieldKind, SpecModel, SpecRoot } from './spec_model';
+import { specMarkdownTableRow } from './spec_markdown_table';
 import { specPathJoin } from './spec_paths';
 import { SpecReflection } from './spec_reflection';
 
@@ -537,8 +538,15 @@ export function specImpactWalkMarkdown(walk: SpecImpactRootWalk[], level: SpecIm
     for (const r of root.rows) {
       const routing = r.routingValues.length > 0 ? `${r.routing}: ${r.routingValues.join(', ')}` : r.routing;
       out.push(
-        `| ${cell(r.chain)} | \`${cell(r.path)}\` | ${r.kind} | ${cell(r.className)} | ` +
-          `${r.filled ? r.values : '—'} | ${r.items !== null ? r.items : ''} | ${cell(routing)} |`,
+        specMarkdownTableRow([
+          cell(r.chain),
+          `\`${cell(r.path)}\``,
+          r.kind,
+          cell(r.className),
+          r.filled ? `${r.values}` : '—',
+          `${r.items !== null ? r.items : ''}`,
+          cell(routing),
+        ]),
       );
     }
     out.push('');

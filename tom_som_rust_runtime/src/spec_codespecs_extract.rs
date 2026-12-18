@@ -1052,7 +1052,7 @@ impl CodeSpecsExtract {
         writeln_to(&mut b, "## Area");
         writeln_to(&mut b, "");
         writeln_to(&mut b, "| | |");
-        writeln_to(&mut b, "|---|---|");
+        writeln_to(&mut b, "| --- | --- |");
         writeln_to(&mut b, &format!("| CE code | `{}` |", self.area.code));
         writeln_to(
             &mut b,
@@ -1159,7 +1159,9 @@ impl CodeSpecsExtract {
             writeln_to(&mut b, &fence);
             writeln_to(&mut b, "");
         }
-        b
+        // One newline ends the file: the last entry's blank line would make
+        // two.
+        format!("{}\n", b.trim_end())
     }
 }
 
@@ -1877,7 +1879,52 @@ fn yaml_int_list(values: &[i64]) -> String {
 /// and `|` escaped. Applied only to catalogue prose, never to a stored value —
 /// values go into fenced blocks, where they stay verbatim.
 fn md_cell(value: &str) -> String {
-    value.replace('\n', " ").replace('|', "\\|")
+    escape_angle_brackets(&value.replace('\n', " ").replace('|', "\\|"))
+}
+
+/// `text` with every `<` outside a code span written `\<`, so a placeholder
+/// such as `<app>` reads as text, not as an HTML element.
+fn escape_angle_brackets(text: &str) -> String {
+    if !text.contains('<') {
+        return text.to_string();
+    }
+    let bytes = text.as_bytes();
+    let mut b = String::with_capacity(text.len() + 8);
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'`' => {
+                // A code span: a run of backticks up to the next run of the
+                // same length.
+                let mut run = 1;
+                while i + run < bytes.len() && bytes[i + run] == b'`' {
+                    run += 1;
+                }
+                let fence = "`".repeat(run);
+                let end = match text[i + run..].find(&fence) {
+                    Some(close) => i + run + close + run,
+                    None => i + run,
+                };
+                b.push_str(&text[i..end]);
+                i = end;
+            }
+            b'<' => {
+                b.push_str("\\<");
+                i += 1;
+            }
+            _ => {
+                // Copy up to the next backtick or `<` (both ASCII, so the cut
+                // is on a char boundary).
+                let next = bytes[i..]
+                    .iter()
+                    .position(|&c| c == b'`' || c == b'<')
+                    .map_or(bytes.len(), |p| i + p);
+                b.push_str(&text[i..next]);
+                i = next;
+            }
+        }
+    }
+    b
 }
 
 fn md_code_list(values: &[String]) -> String {
@@ -1918,4 +1965,21 @@ fn fence_for(value: &str) -> String {
     }
     let width = if longest >= 3 { longest + 1 } else { 3 };
     "`".repeat(width)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn angle_brackets_escaped_outside_code_spans() {
+        assert_eq!(
+            md_cell("Orders for <app> in `<app>_shared`"),
+            "Orders for \\<app> in `<app>_shared`"
+        );
+        assert_eq!(md_cell("``a ` <b>`` <c>"), "``a ` <b>`` \\<c>");
+        // A run with no closing run of its length is copied alone.
+        assert_eq!(md_cell("`` <a> `"), "`` \\<a> `");
+        assert_eq!(md_cell("no brackets | here"), "no brackets \\| here");
+    }
 }

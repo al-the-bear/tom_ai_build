@@ -918,7 +918,7 @@ class CodeSpecsExtract {
     b.writeln('## Area');
     b.writeln();
     b.writeln('| | |');
-    b.writeln('|---|---|');
+    b.writeln('| --- | --- |');
     b.writeln(`| CE code | \`${this.area.code}\` |`);
     b.writeln(`| Canonical id | \`${this.area.canonicalId}\` |`);
     b.writeln(`| \`@CodeSpecKind\` value | \`${this.area.kindValue}\` |`);
@@ -968,7 +968,8 @@ class CodeSpecsExtract {
       b.writeln(fence);
       b.writeln();
     }
-    return b.toString();
+    // One newline ends the file: the last entry's blank line would make two.
+    return `${b.toString().trimEnd()}\n`;
   }
 }
 
@@ -2658,7 +2659,37 @@ function _yamlIntList(values) {
  * @returns {string}
  */
 function _mdCell(value) {
-  return value.replace(/\n/g, ' ').replace(/\|/g, '\\|');
+  return _escapeAngleBrackets(value.replace(/\n/g, ' ').replace(/\|/g, '\\|'));
+}
+
+/**
+ * `text` with every `<` outside a code span written `\<`, so a placeholder
+ * such as `<app>` reads as text, not as an HTML element.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function _escapeAngleBrackets(text) {
+  if (!text.includes('<')) return text;
+  let b = '';
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (c === '`') {
+      // A code span: a run of backticks up to the next run of the same length.
+      let run = 1;
+      while (i + run < text.length && text[i + run] === '`') run++;
+      const fence = '`'.repeat(run);
+      const close = text.indexOf(fence, i + run);
+      const end = close < 0 ? i + run : close + run;
+      b += text.substring(i, end);
+      i = end;
+      continue;
+    }
+    b += c === '<' ? '\\<' : c;
+    i++;
+  }
+  return b;
 }
 
 function _mdCodeList(values) {

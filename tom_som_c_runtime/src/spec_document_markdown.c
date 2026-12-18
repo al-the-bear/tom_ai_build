@@ -21,6 +21,7 @@
 #include "spec_model.h"
 #include "spec_paths.h"
 #include "spec_section_id.h"
+#include "spec_markdown_table.h"
 
 /* ---- small helpers ------------------------------------------------------- */
 
@@ -379,6 +380,19 @@ int spec_markdown_is_readable_comment(const char *line) {
     return 0;
   size_t n = strlen(line);
   return n >= 7 && (size_t)(p + 9 - line) <= n - 3 &&
+         strcmp(line + n - 3, "-->") == 0;
+}
+
+int spec_markdown_is_lint_comment(const char *line) {
+  if (strncmp(line, "<!--", 4) != 0)
+    return 0;
+  const char *p = line + 4;
+  while (is_ws(*p))
+    p++;
+  if (strncmp(p, "markdownlint-", 13) != 0)
+    return 0;
+  size_t n = strlen(line);
+  return n >= 7 && (size_t)(p + 13 - line) <= n - 3 &&
          strcmp(line + n - 3, "-->") == 0;
 }
 
@@ -1392,9 +1406,28 @@ static const SpecRoot *md_root_for(MdCodec *c, const char *class_name) {
   return best;
 }
 
-/* `[ID](<file>#ID)` for a reference id of form field `f`, `[ID](#ID)` when
- * the target lives in the document being rendered; NULL when no target of
- * `f` names a section id (`<SECTIONID>.@sectionId`). Owned. */
+/* The anchor of the heading `id` names in `root`'s rendition: `id` itself,
+ * else the one qualified anchor ending in `/<id>` (SOM §11.2); NULL when the
+ * codec's link targets list neither, or more than one ends in it. Without
+ * link targets the id is taken as it is. Owned. */
+static char *md_target_anchor(MdCodec *c, const SpecRoot *root,
+                              const char *id) {
+  if (c->link_targets == NULL)
+    return som_strdup(id);
+  const SomMap *anchors = spec_link_targets_get(
+      c->link_targets,
+      root->section_id[0] != '\0' ? root->section_id : root->type);
+  if (anchors == NULL)
+    anchors = spec_link_targets_get(c->link_targets, root->type);
+  return anchors == NULL ? NULL : spec_mdi_resolve_anchor(anchors, id);
+}
+
+/* `[ID](<file>#<anchor>)` for a reference id of form field `f`,
+ * `[ID](#<anchor>)` when the target lives in the document being rendered;
+ * NULL when no target of `f` names a section id (`<SECTIONID>.@sectionId`).
+ * The anchor is the id, or the qualified anchor of the one heading whose
+ * anchor ends in it (an item below a list item, SOM §11.2); a link with no
+ * such heading is written as the id alone. Owned. */
 static char *md_link(MdCodec *c, const SomFormFieldMeta *f, const char *id) {
   static const char suffix[] = ".@sectionId";
   size_t sl = sizeof(suffix) - 1;
@@ -1416,39 +1449,34 @@ static char *md_link(MdCodec *c, const SomFormFieldMeta *f, const char *id) {
     const char *cn = md_class_by_section_id(c, class_ids.items[i]);
     if (cn != NULL && c->current_root != NULL &&
         som_map_get(md_reached_by(c, c->current_root->type), cn) != NULL) {
-      SomBuf b;
-      som_buf_init(&b);
-      som_buf_puts(&b, "[");
-      som_buf_puts(&b, id);
-      som_buf_puts(&b, "](#");
-      som_buf_puts(&b, id);
-      som_buf_puts(&b, ")");
-      out = som_buf_take(&b);
+      out = spec_mdi_reference_placeholder(id, NULL);
     }
   }
   if (out == NULL) {
     const SpecRoot *target =
         md_root_for(c, md_class_by_section_id(c, class_ids.items[0]));
-    /* A link into another document is written only when the set's link
-     * targets hold its anchor; else the id stays, plain. */
-    const SpecRoot *gate = target != NULL ? target : c->current_root;
-    if (gate != NULL && !spec_link_targets_has(c->link_targets, gate, id)) {
+    char *anchor = target != NULL ? md_target_anchor(c, target, id) : NULL;
+    if (target == NULL) {
+      out = spec_mdi_reference_placeholder(id, NULL);
+    } else if (anchor == NULL) {
+      /* A link into another document is written only when the set's link
+       * targets hold its anchor; else the id stays, plain. */
       out = som_strdup(id);
     } else {
-      char *file = target != NULL ? md_file_of_root(c, target) : NULL;
+      char *file = md_file_of_root(c, target);
       SomBuf b;
       som_buf_init(&b);
       som_buf_puts(&b, "[");
       som_buf_puts(&b, id);
       som_buf_puts(&b, "](");
-      if (file != NULL)
-        som_buf_puts(&b, file);
+      som_buf_puts(&b, file);
       som_buf_puts(&b, "#");
-      som_buf_puts(&b, id);
+      som_buf_puts(&b, anchor);
       som_buf_puts(&b, ")");
       out = som_buf_take(&b);
       free(file);
     }
+    free(anchor);
   }
   som_strlist_free(&class_ids);
   return out;
@@ -1737,32 +1765,31 @@ static int md_write_record_table(MdCodec *c, SomBuf *b, const SomMetaNode *node,
     if (spec_document_headline(c->document, items->items[i]) != NULL)
       with_title = 1;
   }
-  SomBuf header;
-  som_buf_init(&header);
-  size_t ncols = 1;
-  som_buf_puts(&header, "| Id");
-  if (with_title) {
-    som_buf_puts(&header, " | Title");
-    ncols++;
-  }
+  SomStrList header;
+  som_strlist_init(&header);
+  som_strlist_push_copy(&header, "Id");
+  if (with_title)
+    som_strlist_push_copy(&header, "Title");
   for (size_t f = 0; f < nf; f++) {
     if (!column[f])
       continue;
-    char *label = spec_markdown_form_label(form->form->fields[f].name);
-    som_buf_puts(&header, " | ");
-    som_buf_puts(&header, label);
-    free(label);
-    ncols++;
+    som_strlist_push(&header,
+                     spec_markdown_form_label(form->form->fields[f].name));
   }
-  som_buf_puts(&header, " |");
-  som_buf_puts(b, "::: {.records}\n");
-  char *h = som_buf_take(&header);
-  som_buf_puts(b, h);
-  free(h);
-  som_buf_puts(b, "\n|");
-  for (size_t k = 0; k < ncols; k++)
-    som_buf_puts(b, " --- |");
+  /* The div's fences stand apart from the table: a table touching other
+   * lines is not one to a Markdown linter (MD058), and the closing fence
+   * would read as a row of it. */
+  som_buf_puts(b, "::: {.records}\n\n");
+  spec_markdown_table_put_row(b, (const char *const *)header.items, header.len);
   som_buf_putc(b, '\n');
+  SomStrList dashes;
+  som_strlist_init(&dashes);
+  for (size_t k = 0; k < header.len; k++)
+    som_strlist_push_copy(&dashes, "---");
+  spec_markdown_table_put_row(b, (const char *const *)dashes.items, dashes.len);
+  som_buf_putc(b, '\n');
+  som_strlist_free(&dashes);
+  som_strlist_free(&header);
   const char *member = node->member_name[0] != '\0'
                            ? node->member_name
                            : som_meta_node_segment(node);
@@ -1785,17 +1812,14 @@ static int md_write_record_table(MdCodec *c, SomBuf *b, const SomMetaNode *node,
     }
     if (id_cell == NULL)
       id_cell = md_anchored(c, item_path, id);
-    som_buf_puts(b, "| ");
-    som_buf_puts(b, id_cell);
-    free(id_cell);
+    SomStrList cells;
+    som_strlist_init(&cells);
+    som_strlist_push(&cells, id_cell);
     free(id);
     if (with_title) {
       const char *hl = spec_document_headline(c->document, item_path);
       char *br = replace_all(hl != NULL ? hl : "", "\n", "<br>");
-      char *cell = md_escape_pipes(br);
-      som_buf_puts(b, " | ");
-      som_buf_puts(b, cell);
-      free(cell);
+      som_strlist_push(&cells, md_escape_pipes(br));
       free(br);
     }
     char *fp = vcat3(item_path, "/", rel);
@@ -1804,15 +1828,15 @@ static int md_write_record_table(MdCodec *c, SomBuf *b, const SomMetaNode *node,
         continue;
       const SomFormFieldMeta *fm = &form->form->fields[f];
       const char *v = spec_document_form_field(c->document, fp, fm->name);
-      char *cell = v == NULL ? som_strdup("") : md_linked_cell_text(c, fm, v);
-      som_buf_puts(b, " | ");
-      som_buf_puts(b, cell);
-      free(cell);
+      som_strlist_push(&cells, v == NULL ? som_strdup("")
+                                         : md_linked_cell_text(c, fm, v));
     }
     free(fp);
-    som_buf_puts(b, " |\n");
+    spec_markdown_table_put_row(b, (const char *const *)cells.items, cells.len);
+    som_buf_putc(b, '\n');
+    som_strlist_free(&cells);
   }
-  som_buf_puts(b, ":::\n\n");
+  som_buf_puts(b, "\n:::\n\n");
   free(column);
   free(rel);
   return 1;
@@ -1832,16 +1856,8 @@ static void md_section_rows(MdCodec *c, SomStrList *rows,
       continue;
     char *label = spec_markdown_form_label(f->name);
     char *cell = md_linked_cell_text(c, f, value);
-    SomBuf row;
-    som_buf_init(&row);
-    som_buf_puts(&row, "| ");
-    som_buf_puts(&row, first ? section_cell : "");
-    som_buf_puts(&row, " | ");
-    som_buf_puts(&row, label);
-    som_buf_puts(&row, " | ");
-    som_buf_puts(&row, cell);
-    som_buf_puts(&row, " |");
-    som_strlist_push(rows, som_buf_take(&row));
+    const char *cells[3] = {first ? section_cell : "", label, cell};
+    som_strlist_push(rows, spec_markdown_table_row(cells, 3));
     free(label);
     free(cell);
     first = 0;
@@ -2519,6 +2535,19 @@ static int write_children(MdCodec *c, SomBuf *b, const SomMetaNode *node,
   return ok;
 }
 
+/* `s` (consumed) with its trailing whitespace replaced by one newline: the
+ * last section's blank line would make two (MD012). Owned. */
+static char *md_one_final_newline(char *s) {
+  size_t n = strlen(s);
+  while (n > 0 && (s[n - 1] == ' ' || s[n - 1] == '\t' || s[n - 1] == '\n' ||
+                   s[n - 1] == '\r' || s[n - 1] == '\v' || s[n - 1] == '\f'))
+    n--;
+  char *out = som_strdup_n(s, n + 1);
+  out[n] = '\n';
+  free(s);
+  return out;
+}
+
 static char *export_root_impl(MdCodec *c, const SpecRoot *root, char **err) {
   SomMetaTree *tree = codec_tree_for(c, root->type, err);
   if (tree == NULL) {
@@ -2557,6 +2586,7 @@ static char *export_root_impl(MdCodec *c, const SpecRoot *root, char **err) {
     som_buf_puts(&b, c->readable_header);
     som_buf_putc(&b, '\n');
   }
+  som_buf_puts(&b, SPEC_MARKDOWN_LINT_SCOPE_COMMENT "\n");
   const char *root_seg = som_meta_node_segment(node);
   /* YRD3: a stored headline at the root path overrides the root title; the
      root class's @Headline default (YRD4) sits between the two. */
@@ -2580,8 +2610,10 @@ static char *export_root_impl(MdCodec *c, const SpecRoot *root, char **err) {
     som_buf_free(&b);
     return NULL;
   }
-  return spec_mdi_resolve_linked_placeholders(
-      spec_mdi_resolve_derived_placeholders(som_buf_take(&b)));
+  /* References first: the linked pass reads the paragraphs they stand in. */
+  return md_one_final_newline(
+      spec_mdi_resolve_linked_placeholders(spec_mdi_resolve_reference_links(
+          spec_mdi_resolve_derived_placeholders(som_buf_take(&b)))));
 }
 
 char *spec_markdown_export_root(const SpecModel *model,
@@ -5935,6 +5967,10 @@ void spec_markdown_parse(const SpecModel *model, const char *text,
           spec_markdown_is_readable_comment(trimmed)) {
         readable_header = trimmed; /* SOM §11.1 readable header — skipped. */
         continue;
+      }
+      if (p.stack_len == 0 && spec_markdown_is_lint_comment(trimmed)) {
+        free(trimmed);
+        continue; /* SOM §11.1 lint scope — skipped. */
       }
       if (readable_header != NULL &&
           strcmp(trimmed, SPEC_MARKDOWN_APPENDIX_MARKER) == 0) {

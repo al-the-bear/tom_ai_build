@@ -25,6 +25,7 @@ import {
   releaseCleanText,
   removeAnnotationBlocksText,
 } from '../spec_review_annotations';
+import { specMarkdownTableRow } from '../spec_markdown_table';
 import { K_CHANGE_REPORT_SCHEMA_ID } from './spec_round_end';
 
 /** Why reports are not read, or no history is written from them. */
@@ -734,7 +735,7 @@ function _rowView(shown: string, ids: ReadonlySet<string>): string | null {
     const labels = _cells(lines[h]);
     let b = `**Heading:** ${cells[0]}\n\n| TomSpecField | Value |\n| --- | --- |`;
     for (let c = 1; c < cells.length && c < labels.length; c++) {
-      b += `\n| ${labels[c]} | ${cells[c]} |`;
+      b += `\n${specMarkdownTableRow([labels[c], cells[c]])}`;
     }
     return b;
   }

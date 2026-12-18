@@ -95,14 +95,14 @@ public final class SpecDocumentMarkdownRejectedKeptTest {
         "| TomSpecField | Value |\n| Owner | Bob |"));
     variants.put("records column", sub("| Id | Title | Note |", "| Id | Title | Nte |"));
     variants.put("records row", sub(
-        "| <a id=\"CARD-2\"></a>CARD-2 |  | second card |",
+        "| <a id=\"CARD-2\"></a>CARD-2 | | second card |",
         "| <a id=\"CARD-2\"></a>CARD-2 | second card |"));
-    variants.put("unclosed records fence", sub("| second card |\n:::\n", "| second card |\n"));
+    variants.put("unclosed records fence", sub("| second card |\n\n:::\n", "| second card |\n\n"));
     variants.put("section-table row", sub(
         "| <a id=\"DLV-1/DLR-1\"></a>DLR-LST / DLR-1 | Area | CE-NV |\n"
-            + "|  | Mapping | dart-tom |\n\n### <!--[DLV-2]",
+            + "| | Mapping | dart-tom |\n\n### <!--[DLV-2]",
         "| <a id=\"DLV-1/DLR-1\"></a>DLR-LS / DLR-1 | Area | CE-NV |\n"
-            + "|  | Mapping | dart-tom |\n\n### <!--[DLV-2]"));
+            + "| | Mapping | dart-tom |\n\n### <!--[DLV-2]"));
     variants.put("orphan text", "Stray text.\n\n" + golden);
     variants.put("child under a value leaf", sub(
         "high\n\n## <!--[CNT]-->",
@@ -187,7 +187,7 @@ public final class SpecDocumentMarkdownRejectedKeptTest {
   private static void testAttributes() {
     String row = or(kept(variants.get("near-miss row")).content("DEMO/DET"));
     check("near-miss row names the field",
-        row.contains("reason=\"unknownField\" line=\"31\" field=\"owner\" "), row);
+        row.contains("reason=\"unknownField\" line=\"32\" field=\"owner\" "), row);
     String twice = or(kept(variants.get("row given twice")).content("DEMO/DET"));
     check("a field given twice names the kept form",
         twice.contains("field=\"owner\" kept=\"DEMO/DET\" "), twice);
@@ -196,7 +196,7 @@ public final class SpecDocumentMarkdownRejectedKeptTest {
     check("a near-miss cell names the section",
         cell.contains("section=\"DLR-LST / DLR-1\" "), cell);
     check("the skipped continuation row is in the block",
-        cell.contains("|  | Mapping | dart-tom |"));
+        cell.contains("| | Mapping | dart-tom |"));
   }
 
   private static void testParents() {
@@ -219,7 +219,7 @@ public final class SpecDocumentMarkdownRejectedKeptTest {
     String want =
         "Captured during the November review.\n"
             + "Owner: this line is prose, not the field.\n\n"
-            + "::: {.rejected reason=\"malformedBlock\" line=\"35\" field=\"contact\" "
+            + "::: {.rejected reason=\"malformedBlock\" line=\"36\" field=\"contact\" "
             + "kept=\"DEMO/DET\" label=\"field 'contact' given twice\"}\n"
             + "Contact: carol@example.com\n- line\n:::";
     String got = or(doc.content("DEMO/DET"));

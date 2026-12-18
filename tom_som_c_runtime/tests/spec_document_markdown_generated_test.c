@@ -42,10 +42,11 @@ generated_tables_on_the_requirements_specification(RenditionFixture *f) {
   char *md = render_rsp(f, 1);
   check("the golden rendition", strcmp(md, rendition_golden(f)) == 0, NULL);
   char want[512];
-  snprintf(want, sizeof(want),
-           "%s\n| Requirement | Use cases | Screens | Data entities | Tests |\n"
-           "| --- | --- | --- | --- | --- |\n",
-           TRACE_OPEN);
+  snprintf(
+      want, sizeof(want),
+      "%s\n\n| Requirement | Use cases | Screens | Data entities | Tests |\n"
+      "| --- | --- | --- | --- | --- |\n",
+      TRACE_OPEN);
   check("the traceability matrix", strstr(md, want) != NULL, NULL);
   check("the coverage", strstr(md, "| Requirement | Covered | By |") != NULL,
         NULL);

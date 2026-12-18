@@ -292,7 +292,7 @@ static std::optional<bool> rn_intent_holds(const std::string& token,
   }
   if (token == "generatedTrace") {
     return has("::: {.derived label=\"Generated from each requirement's "
-               "traceability; edit it there\"}\n"
+               "traceability; edit it there\"}\n\n"
                "| Requirement | Use cases | Screens | Data entities | Tests |");
   }
   if (token == "generatedCoverage") {
@@ -311,7 +311,7 @@ static std::optional<bool> rn_intent_holds(const std::string& token,
            has("| Requirement | Use cases | Screens |");
   }
   if (token == "generatedUseCases") {
-    return has("| [INEN-INTE-UC-02](#INEN-INTE-UC-02) |  | "
+    return has("| [INEN-INTE-UC-02](#INEN-INTE-UC-02) | | "
                "[FRE-REQU-TENANT-FEATURES](");
   }
   if (token == "generatedEditDiscarded") {

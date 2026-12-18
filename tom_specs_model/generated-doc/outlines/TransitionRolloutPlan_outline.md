@@ -1,46 +1,46 @@
 # Transition Rollout Plan Outline
 
+- content
+- header: `DocumentHeader`
+  - content @Form(documentId, project, version, date, author, status)
+- `ReviewTeam`
   - content
-  - header: `DocumentHeader`
-    - content @Form(documentId, project, version, date, author, status)
-  - `ReviewTeam`
-    - content
-    - members: `ReviewTeamMember`[]
-      - content @Form(memberId, displayName, role, stakeholder, email, owner)
-  - revisionHistory: `RevisionEntry`[]
-    - content @Form(version, date, author, summary, changeId)
-    - reviewTeam: `ReviewerRecord`[]
-      - content @Form(memberId, displayName, role, guest)
-    - reviewers: `ReviewerRecord`[]
-      - content @Form(memberId, displayName, role, guest)
-  - `LocalizationProcess`
-    - content, localizationProcessContent, review, formatting, deployment, localizationNarrative @text,
-      workflowDiagram @mermaid-flow
-  - `TranslationProcess`
-    - content, translationProcessContent, workflow, quality, terminology, ongoing, translationNarrative @text
-    - vendors: `TranslationVendorEntry`[]
-      - content @Form(vendorType, languages, specializations, turnaroundTime, qualityRating, contactInfo)
-  - `LocaleRolloutPlan`
-    - content @Form(rolloutTimeline, rolloutRegions, rolloutStrategy)
-  - userDocumentation: `UserDocumentationRequirements`
-    - content, documentationContent, deliverables, localization, documentationNarrative @text
-  - trainingDeliverables: `TrainingDeliverableRequirements`
-    - content, trainingContent, trainingNarrative @text
-    - trainingModules: `TrainingModuleEntry`[]
-      - content @Form(targetAudience, duration, deliveryMethod, prerequisites, learningObjectives, assessmentMethod)
-  - `RolloutPlan`
-    - content
-  - `MigrationPlan`
-    - content
-  - userManuals: `UserManual`
-    - content
-  - trainingMaterials: `RolloutTrainingMaterial`
-    - content
-  - `PilotPlan`
-    - content
-  - cutoverProcedures: `CutoverProcedure`
-    - content
-  - `KnowledgeTransfer`
-    - content
-  - `WarrantyAndSupport`
-    - content
+  - members: `ReviewTeamMember`[]
+    - content @Form(memberId, displayName, role, stakeholder, email, owner)
+- revisionHistory: `RevisionEntry`[]
+  - content @Form(version, date, author, summary, changeId)
+  - reviewTeam: `ReviewerRecord`[]
+    - content @Form(memberId, displayName, role, guest)
+  - reviewers: `ReviewerRecord`[]
+    - content @Form(memberId, displayName, role, guest)
+- `LocalizationProcess`
+  - content, localizationProcessContent, review, formatting, deployment, localizationNarrative @text,
+    workflowDiagram @mermaid-flow
+- `TranslationProcess`
+  - content, translationProcessContent, workflow, quality, terminology, ongoing, translationNarrative @text
+  - vendors: `TranslationVendorEntry`[]
+    - content @Form(vendorType, languages, specializations, turnaroundTime, qualityRating, contactInfo)
+- `LocaleRolloutPlan`
+  - content @Form(rolloutTimeline, rolloutRegions, rolloutStrategy)
+- userDocumentation: `UserDocumentationRequirements`
+  - content, documentationContent, deliverables, localization, documentationNarrative @text
+- trainingDeliverables: `TrainingDeliverableRequirements`
+  - content, trainingContent, trainingNarrative @text
+  - trainingModules: `TrainingModuleEntry`[]
+    - content @Form(targetAudience, duration, deliveryMethod, prerequisites, learningObjectives, assessmentMethod)
+- `RolloutPlan`
+  - content
+- `MigrationPlan`
+  - content
+- userManuals: `UserManual`
+  - content
+- trainingMaterials: `RolloutTrainingMaterial`
+  - content
+- `PilotPlan`
+  - content
+- cutoverProcedures: `CutoverProcedure`
+  - content
+- `KnowledgeTransfer`
+  - content
+- `WarrantyAndSupport`
+  - content

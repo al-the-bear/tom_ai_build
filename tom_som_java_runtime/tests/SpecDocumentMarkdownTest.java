@@ -220,6 +220,14 @@ public final class SpecDocumentMarkdownTest {
 
     check("export.form.sparse.author", md.contains("| Author | Ada Lovelace |"));
     check("export.form.sparse.noReviewer", !md.contains("Reviewer"));
+    // One newline ends the rendition: the last section's blank line would make
+    // two (MD012).
+    check("export.endsInOneNewline", md.endsWith("\n") && !md.endsWith("\n\n"));
+    // The lint scope follows the header (SOM §11.1); parse skips it.
+    String second = md.split("\n", -1)[1];
+    check("export.lintScope", second.equals(SpecDocumentMarkdown.LINT_SCOPE_COMMENT), second);
+    SpecMarkdownResult lintReport = mdParse(md);
+    check("export.lintScope.parsed", lintReport.rejections.isEmpty(), rejStr(lintReport));
 
     // The list container heads (SOM §11.2): `D00-ITM` at the owner's child
     // level, its numbered items one level below it, item fields one deeper.

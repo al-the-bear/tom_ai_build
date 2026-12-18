@@ -625,8 +625,10 @@ func SpecImpactWalkMarkdown(walk []SpecImpactRootWalk, level *SpecImpactLevel) s
 			if r.Items != nil {
 				items = strconv.Itoa(*r.Items)
 			}
-			out = append(out, "| "+impactCell(r.Chain)+" | `"+impactCell(r.Path)+"` | "+r.Kind+" | "+
-				impactCell(r.ClassName)+" | "+values+" | "+items+" | "+impactCell(routing)+" |")
+			out = append(out, SpecMarkdownTableRow([]string{
+				impactCell(r.Chain), "`" + impactCell(r.Path) + "`", r.Kind,
+				impactCell(r.ClassName), values, items, impactCell(routing),
+			}))
 		}
 		out = append(out, "")
 	}

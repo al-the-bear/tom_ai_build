@@ -95,20 +95,60 @@ static void yaml_int_list(SomBuf *b, const long long *values, size_t len) {
   som_buf_putc(b, ']');
 }
 
+/* `text` with every `<` outside a code span written `\<`, so a placeholder
+ * such as `<app>` reads as text, not as an HTML element; appended to `b`. */
+static void md_escape_angle_brackets(SomBuf *b, const char *text) {
+  size_t n = strlen(text);
+  size_t i = 0;
+  while (i < n) {
+    char c = text[i];
+    if (c == '`') {
+      /* A code span: a run of backticks up to the next run of the same
+       * length. */
+      size_t run = 1;
+      while (i + run < n && text[i + run] == '`')
+        run++;
+      size_t end = i + run;
+      for (size_t k = i + run; k + run <= n; k++) {
+        size_t m = 0;
+        while (m < run && text[k + m] == '`')
+          m++;
+        if (m == run) {
+          end = k + run;
+          break;
+        }
+      }
+      som_buf_putn(b, text + i, end - i);
+      i = end;
+      continue;
+    }
+    if (c == '<')
+      som_buf_puts(b, "\\<");
+    else
+      som_buf_putc(b, c);
+    i++;
+  }
+}
+
 /* A markdown table cell: newlines folded to a space (a cell cannot hold one)
  * and
  * `|` escaped. Applied only to catalogue prose, never to a stored value —
  * values go into fenced blocks, where they stay verbatim. */
 static void md_cell(SomBuf *b, const char *value) {
+  SomBuf e;
+  som_buf_init(&e);
   for (const char *p = value; *p != '\0'; p++) {
     if (*p == '\n') {
-      som_buf_putc(b, ' ');
+      som_buf_putc(&e, ' ');
     } else if (*p == '|') {
-      som_buf_puts(b, "\\|");
+      som_buf_puts(&e, "\\|");
     } else {
-      som_buf_putc(b, *p);
+      som_buf_putc(&e, *p);
     }
   }
+  char *text = som_buf_take(&e);
+  md_escape_angle_brackets(b, text);
+  free(text);
 }
 
 static void md_code_list(SomBuf *b, const SomStrList *values) {
@@ -1154,7 +1194,7 @@ char *spec_codespecs_extract_to_markdown(const CodeSpecsExtract *x) {
   som_buf_puts(&b, x->area->code);
   som_buf_puts(&b, ".extract.yaml` beside this file is the artifact of record; "
                    "this is a view of it.\n");
-  som_buf_puts(&b, "\n## Area\n\n| | |\n|---|---|\n| CE code | `");
+  som_buf_puts(&b, "\n## Area\n\n| | |\n| --- | --- |\n| CE code | `");
   som_buf_puts(&b, x->area->code);
   som_buf_puts(&b, "` |\n| Canonical id | `");
   som_buf_puts(&b, x->area->canonical_id);
@@ -1246,6 +1286,12 @@ char *spec_codespecs_extract_to_markdown(const CodeSpecsExtract *x) {
     fence_for(&b, e->value);
     som_buf_puts(&b, "\n\n");
   }
+  /* One newline ends the file: the last entry's blank line would make two. */
+  while (b.len > 0 && (b.data[b.len - 1] == ' ' || b.data[b.len - 1] == '\t' ||
+                       b.data[b.len - 1] == '\n' || b.data[b.len - 1] == '\r' ||
+                       b.data[b.len - 1] == '\v' || b.data[b.len - 1] == '\f'))
+    b.len--;
+  som_buf_putc(&b, '\n');
   char *out = som_buf_take(&b);
   som_buf_free(&b);
   return out;

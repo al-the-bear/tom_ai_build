@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "spec_document_markdown_internal.h"
+#include "spec_markdown_table.h"
 #include "spec_links_validator.h"
 #include "spec_place.h"
 
@@ -236,14 +237,7 @@ static char *id_cell(MdGen *g, MdCodec *c, const char *item) {
   if (item[0] == '\0')
     return som_strdup("");
   const MdWalk *w = spec_mdi_nav_walk(g->nav, c, item);
-  SomBuf b;
-  som_buf_init(&b);
-  som_buf_putc(&b, '[');
-  som_buf_puts(&b, w->heading_id);
-  som_buf_puts(&b, "](#");
-  som_buf_puts(&b, w->anchor);
-  som_buf_putc(&b, ')');
-  return som_buf_take(&b);
+  return spec_mdi_reference_placeholder(w->heading_id, w->anchor);
 }
 
 /* `s` trimmed of surrounding whitespace. Owned. */
@@ -272,8 +266,8 @@ static char *block_of(MdGen *g, MdCodec *c, const GenTable *table) {
     const char *cid = class_id(g, item);
     if (cid[0] == '\0' || !in_set(table->rows, cid))
       continue;
-    som_buf_putc(&rows, '\n');
-    som_buf_puts(&rows, "|");
+    SomStrList cells;
+    som_strlist_init(&cells);
     for (size_t k = 0; k < table->columns_len; k++) {
       const GenColumn *col = &table->columns[k];
       char *cell;
@@ -320,11 +314,12 @@ static char *block_of(MdGen *g, MdCodec *c, const GenTable *table) {
         free(value);
         spec_place_resolution_free(&r);
       }
-      som_buf_putc(&rows, ' ');
-      som_buf_puts(&rows, cell);
-      som_buf_puts(&rows, " |");
-      free(cell);
+      som_strlist_push(&cells, cell);
     }
+    som_buf_putc(&rows, '\n');
+    spec_markdown_table_put_row(&rows, (const char *const *)cells.items,
+                                cells.len);
+    som_strlist_free(&cells);
     row_count++;
   }
   if (row_count == 0) {
@@ -335,19 +330,27 @@ static char *block_of(MdGen *g, MdCodec *c, const GenTable *table) {
   som_buf_init(&b);
   som_buf_puts(&b, "::: {.derived label=\"");
   som_buf_puts(&b, table->label);
-  som_buf_puts(&b, "\"}\n|");
+  /* The fences stand apart from the table, as a records div's do. */
+  som_buf_puts(&b, "\"}\n\n");
+  SomStrList headers;
+  som_strlist_init(&headers);
+  SomStrList dashes;
+  som_strlist_init(&dashes);
   for (size_t k = 0; k < table->columns_len; k++) {
-    som_buf_putc(&b, ' ');
-    som_buf_puts(&b, table->columns[k].header);
-    som_buf_puts(&b, " |");
+    som_strlist_push_copy(&headers, table->columns[k].header);
+    som_strlist_push_copy(&dashes, "---");
   }
-  som_buf_puts(&b, "\n|");
-  for (size_t k = 0; k < table->columns_len; k++)
-    som_buf_puts(&b, " --- |");
+  spec_markdown_table_put_row(&b, (const char *const *)headers.items,
+                              headers.len);
+  som_buf_putc(&b, '\n');
+  spec_markdown_table_put_row(&b, (const char *const *)dashes.items,
+                              dashes.len);
+  som_strlist_free(&headers);
+  som_strlist_free(&dashes);
   char *r = som_buf_take(&rows);
   som_buf_puts(&b, r);
   free(r);
-  som_buf_puts(&b, "\n:::");
+  som_buf_puts(&b, "\n\n:::");
   return som_buf_take(&b);
 }
 

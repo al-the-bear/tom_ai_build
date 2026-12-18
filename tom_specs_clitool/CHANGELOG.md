@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.39.0
+
+- The generated Markdown passes the workspace's Markdown lint: the model
+  outlines start their list at column 0 (`tom_specs_model_rules.md`
+  §11.2.1), the IR's Markdown rendering and the facade READMEs write compact
+  tables and fence languages, and the renditions and reports come from
+  `tom_som_dart_runtime` 1.35.0.
+
 ## 0.38.0
 
 - The citation gates' scan sets and the scan-set coverage list take in

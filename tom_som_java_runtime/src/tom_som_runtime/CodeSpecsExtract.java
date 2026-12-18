@@ -153,7 +153,7 @@ public final class CodeSpecsExtract {
     line(b, "## Area");
     line(b, "");
     line(b, "| | |");
-    line(b, "|---|---|");
+    line(b, "| --- | --- |");
     line(b, "| CE code | `" + area.code + "` |");
     line(b, "| Canonical id | `" + area.canonicalId + "` |");
     line(b, "| `@CodeSpecKind` value | `" + area.kindValue() + "` |");
@@ -205,7 +205,8 @@ public final class CodeSpecsExtract {
       line(b, fence);
       line(b, "");
     }
-    return b.toString();
+    // One newline ends the file: the last entry's blank line would make two.
+    return b.toString().stripTrailing() + "\n";
   }
 
   // --- shared emission helpers ----------------------------------------------
@@ -301,7 +302,43 @@ public final class CodeSpecsExtract {
    * value — values go into fenced blocks, where they stay verbatim.
    */
   private static String mdCell(String value) {
-    return value.replace("\n", " ").replace("|", "\\|");
+    return escapeAngleBrackets(value.replace("\n", " ").replace("|", "\\|"));
+  }
+
+  /**
+   * {@code text} with every {@code <} outside a code span written {@code \<},
+   * so a placeholder such as {@code <app>} reads as text, not as an HTML
+   * element.
+   */
+  private static String escapeAngleBrackets(String text) {
+    if (!text.contains("<")) {
+      return text;
+    }
+    StringBuilder b = new StringBuilder();
+    int i = 0;
+    while (i < text.length()) {
+      char c = text.charAt(i);
+      if (c == '`') {
+        // A code span: a run of backticks up to the next run of the same length.
+        int run = 1;
+        while (i + run < text.length() && text.charAt(i + run) == '`') {
+          run++;
+        }
+        String fence = "`".repeat(run);
+        int close = text.indexOf(fence, i + run);
+        int end = close < 0 ? i + run : close + run;
+        b.append(text, i, end);
+        i = end;
+        continue;
+      }
+      if (c == '<') {
+        b.append("\\<");
+      } else {
+        b.append(c);
+      }
+      i++;
+    }
+    return b.toString();
   }
 
   private static String mdCodeList(List<String> values) {

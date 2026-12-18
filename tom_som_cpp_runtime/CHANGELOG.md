@@ -2,6 +2,14 @@
 
 ## 1.24.1
 
+- The generated Markdown passes the workspace's Markdown lint: every table
+  row in the compact style (`specMarkdownTableRow`, an empty cell `| |`), a
+  blank line between a `records` or `derived` div's fences and its table, a
+  rendition and an extract view ending in one newline, the rendition's lint
+  scope after its header (SOM §11.1; the parser skips it), a link to a heading
+  of the same document naming the anchor the rendition has (a qualified
+  `A/B/ID` too) or written as the id alone, the extract view's delimiter row
+  `| --- | --- |` and `<` outside a code span escaped.
 - The model 1.24.1, regenerated with it: the release document's dependency
   changes are checked against dependency-change 1.3, whose `spec.neededBy`
   may name the later release that needs an entry (`release`).

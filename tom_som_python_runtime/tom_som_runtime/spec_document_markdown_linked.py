@@ -12,6 +12,7 @@ Internal to :class:`~tom_som_runtime.spec_document_markdown.SpecDocumentMarkdown
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Optional
 
@@ -36,6 +37,55 @@ if TYPE_CHECKING:  # pragma: no cover
 #: ``[]{.linked}`` when the value written after it begins with a ``linked``
 #: span, else removed with its blank line (SOM §11.11).
 K_LINKED_PLACEHOLDER = "\u0000linked\u0000"
+
+
+def reference_placeholder(id: str, anchor: Optional[str] = None) -> str:
+    """A link to a heading of the document being rendered, written while the
+    rendition's anchors are not yet known: ``\\u0000ref:<anchor>\\u0001<id>\\u0000``
+    (*anchor* defaults to *id*), resolved by :func:`resolve_reference_links`
+    once the whole rendition (and so every anchor) is written."""
+    return f"\u0000ref:{anchor if anchor is not None else id}\u0001{id}\u0000"
+
+
+_REFERENCE_PLACEHOLDER = re.compile(
+    "\u0000ref:([^\u0000\u0001]*)\u0001([^\u0000]+)\u0000"
+)
+
+_RENDITION_ANCHOR = re.compile(r'<a id="([^"]+)"></a>')
+
+
+def resolve_anchor(anchors: "set[str]", id: str) -> Optional[str]:
+    """The anchor a link to the heading *id* takes among *anchors*: *id* when
+    it is one, else the one anchor ending in ``/<id>`` (a heading below a list
+    item has a qualified anchor, SOM §11.2); ``None`` when there is none, or
+    more than one."""
+    if id in anchors:
+        return id
+    found: Optional[str] = None
+    for a in anchors:
+        if not a.endswith(f"/{id}"):
+            continue
+        if found is not None:
+            return None
+        found = a
+    return found
+
+
+def resolve_reference_links(markdown: str) -> str:
+    """*markdown* with every reference placeholder written as a link: to its
+    anchor when the rendition has it, else to the one anchor ending in
+    ``/<id>``; as the id alone when there is neither, or several."""
+    if "\u0000ref:" not in markdown:
+        return markdown
+    anchors = {m.group(1) for m in _RENDITION_ANCHOR.finditer(markdown)}
+
+    def link(m: "re.Match[str]") -> str:
+        wanted = m.group(1)
+        id = m.group(2)
+        anchor = wanted if wanted in anchors else resolve_anchor(anchors, id)
+        return id if anchor is None else f"[{id}](#{anchor})"
+
+    return _REFERENCE_PLACEHOLDER.sub(link, markdown)
 
 # The roles a heading plays for its anchor's qualification (SOM §11.2).
 ANCHOR_PLAIN = "plain"
@@ -440,9 +490,10 @@ class Navigation:
         """A link to *anchor* in *other* (``None``: this document), its text
         *id* prefixed by the other root's id; the text alone when the set's
         :attr:`SpecDocumentMarkdown.link_targets` say *other* has no such
-        anchor."""
+        anchor, or this document's rendition has none (a heading not
+        written)."""
         if other is None:
-            return f"[{id}](#{anchor})"
+            return reference_placeholder(id, anchor)
         name = other.section_id if other.section_id is not None else other.type
         text = f"{name} {id}"
         if not self.codec._has_target(other, anchor):

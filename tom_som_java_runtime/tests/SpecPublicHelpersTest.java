@@ -1,15 +1,18 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import tom_som_runtime.CodeSpecsExtract;
 import tom_som_runtime.SpecDocumentMarkdown;
 import tom_som_runtime.SpecDocumentYaml;
+import tom_som_runtime.SpecMarkdownTable;
 
 /**
  * The helpers the TypeScript runtime exports, called from outside the package
  * (so they must be public): {@code SpecDocumentYaml.writeHeader},
- * {@code SpecDocumentMarkdown.codeSpecOf} / {@code unitsOf} and
- * {@code CodeSpecsExtract.codeSpecsYamlString}. The expected values are the
+ * {@code SpecDocumentMarkdown.codeSpecOf} / {@code unitsOf},
+ * {@code CodeSpecsExtract.codeSpecsYamlString} and
+ * {@code SpecMarkdownTable.row}. The expected values are the
  * TypeScript runtime's output for the same inputs. A plain {@code main()} that
  * exits 0 on success and 1 on failure.
  */
@@ -38,6 +41,15 @@ public final class SpecPublicHelpersTest {
     eq("codeSpecOf absent", SpecDocumentMarkdown.codeSpecOf("sectionId=\"X\""), "");
     eq("unitsOf", SpecDocumentMarkdown.unitsOf("units='server,web'"), "server,web");
     eq("unitsOf absent", SpecDocumentMarkdown.unitsOf("codeSpec=\"units=x\""), "");
+
+    // The compact table row (markdownlint MD060): one space either side of a
+    // cell, `| |` for an empty one.
+    eq("tableRow", SpecMarkdownTable.row(Arrays.asList("a", "b")), "| a | b |");
+    eq("tableRow empty cell", SpecMarkdownTable.row(Arrays.asList("Id", "", "Note")),
+        "| Id | | Note |");
+    eq("tableRow empty cells", SpecMarkdownTable.row(Arrays.asList("", "")), "| | |");
+    eq("tableRow delimiter", SpecMarkdownTable.row(Arrays.asList("---", "---")),
+        "| --- | --- |");
 
     eq("codeSpecsYamlString",
         CodeSpecsExtract.codeSpecsYamlString("a\"b\né😀"),

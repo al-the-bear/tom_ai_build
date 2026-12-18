@@ -274,6 +274,32 @@ bool isLinkedParagraph(const std::string& paragraph);
  * paragraph after it is a `linked` span, else removed with its blank line. */
 std::string resolveLinkedPlaceholders(const std::string& markdown);
 
+/* A link to a heading of the document being rendered, written while the
+ * rendition's anchors are not yet known: `<open><anchor><sep><id><end>` (the
+ * Dart runtime's `\u0000ref:<anchor>\u0001<id>\u0000`, with the control bytes
+ * the C runtime uses), resolved by `resolveReferenceLinks` once the whole
+ * rendition (and so every anchor) is written. */
+inline constexpr const char* kRefOpen = "\x1e"
+                                        "ref:";
+inline constexpr const char* kRefSep = "\x1d";
+inline constexpr const char* kRefEnd = "\x1e";
+
+/* The reference placeholder of `id`, linking `anchor`. */
+std::string referencePlaceholder(const std::string& id,
+                                 const std::string& anchor);
+/* The reference placeholder of `id`, linking `id`. */
+std::string referencePlaceholder(const std::string& id);
+/* The anchor a link to the heading `id` takes among `anchors`: `id` when it
+ * is one, else the one anchor ending in `/<id>` (a heading below a list item
+ * has a qualified anchor, SOM §11.2); unset when there is none, or more than
+ * one. */
+std::optional<std::string> resolveAnchor(const std::set<std::string>& anchors,
+                                         const std::string& id);
+/* `markdown` with every reference placeholder written as a link: to its
+ * anchor when the rendition has it, else to the one anchor ending in
+ * `/<id>`; as the id alone when there is neither, or several. */
+std::string resolveReferenceLinks(const std::string& markdown);
+
 /* ---- the generated parts (spec_document_markdown_generated.cpp) ---------- */
 
 /* Written by the emitter at a generated place without a table: replaced by an

@@ -30,7 +30,7 @@ func TestGeneratedTablesOnTheRequirementsSpecification(t *testing.T) {
 		t.Fatal("the rendition differs from the golden one")
 	}
 	for _, want := range []string{
-		generatedTraceOpen + "\n| Requirement | Use cases | Screens | Data entities | Tests |\n| --- | --- | --- | --- | --- |\n",
+		generatedTraceOpen + "\n\n| Requirement | Use cases | Screens | Data entities | Tests |\n| --- | --- | --- | --- | --- |\n",
 		"| Requirement | Covered | By |",
 		"| Requirement | Dependency | Related requirement |",
 	} {

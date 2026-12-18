@@ -115,21 +115,21 @@ impl Fixture {
             (
                 "records row",
                 self.sub(
-                    "| <a id=\"CARD-2\"></a>CARD-2 |  | second card |",
+                    "| <a id=\"CARD-2\"></a>CARD-2 | | second card |",
                     "| <a id=\"CARD-2\"></a>CARD-2 | second card |",
                 ),
             ),
             (
                 "unclosed records fence",
-                self.sub("| second card |\n:::\n", "| second card |\n"),
+                self.sub("| second card |\n\n:::\n", "| second card |\n\n"),
             ),
             (
                 "section-table row",
                 self.sub(
                     "| <a id=\"DLV-1/DLR-1\"></a>DLR-LST / DLR-1 | Area | CE-NV |\n\
-                     |  | Mapping | dart-tom |\n\n### <!--[DLV-2]",
+                     | | Mapping | dart-tom |\n\n### <!--[DLV-2]",
                     "| <a id=\"DLV-1/DLR-1\"></a>DLR-LS / DLR-1 | Area | CE-NV |\n\
-                     |  | Mapping | dart-tom |\n\n### <!--[DLV-2]",
+                     | | Mapping | dart-tom |\n\n### <!--[DLV-2]",
                 ),
             ),
             ("orphan text", format!("Stray text.\n\n{}", self.golden)),
@@ -282,7 +282,7 @@ fn test_attributes(c: &mut Checker, f: &Fixture) {
     let row = content_of(&f.kept(of("near-miss row")), "DEMO/DET");
     c.check(
         "near-miss row names the field",
-        row.contains("reason=\"unknownField\" line=\"31\" field=\"owner\" "),
+        row.contains("reason=\"unknownField\" line=\"32\" field=\"owner\" "),
         &row,
     );
     let twice = content_of(&f.kept(of("row given twice")), "DEMO/DET");
@@ -299,7 +299,7 @@ fn test_attributes(c: &mut Checker, f: &Fixture) {
     );
     c.check(
         "the skipped continuation row is in the block",
-        cell.contains("|  | Mapping | dart-tom |"),
+        cell.contains("| | Mapping | dart-tom |"),
         &cell,
     );
 }
@@ -357,7 +357,7 @@ fn test_place(c: &mut Checker, f: &Fixture) {
     );
     let want = "Captured during the November review.\n\
                 Owner: this line is prose, not the field.\n\n\
-                ::: {.rejected reason=\"malformedBlock\" line=\"35\" field=\"contact\" \
+                ::: {.rejected reason=\"malformedBlock\" line=\"36\" field=\"contact\" \
                 kept=\"DEMO/DET\" label=\"field 'contact' given twice\"}\n\
                 Contact: carol@example.com\n- line\n:::";
     let got = content_of(&doc, "DEMO/DET");

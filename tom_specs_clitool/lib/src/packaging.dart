@@ -642,7 +642,7 @@ String renderFacadeReadme(
     // `tom_specs_documentation_standard.md` §2.1 row 11.
     ..writeln('## Architecture')
     ..writeln()
-    ..writeln('```')
+    ..writeln('```text')
     ..writeln('  ${d.facadePackageName}          the typed path — this package')
     ..writeln('    D00SolutionBlueprint …        one type per document root')
     ..writeln('            │  extends')
@@ -697,7 +697,7 @@ String renderFacadeReadme(
     // `tom_specs_documentation_standard.md` §2.1 row 12.
     ..writeln('## Ecosystem')
     ..writeln()
-    ..writeln('```')
+    ..writeln('```text')
     ..writeln('  tom_specs_model          the Dart model — the source of truth')
     ..writeln('         │')
     ..writeln('         ▼  tomspecs :som-generate')
@@ -728,7 +728,7 @@ String renderFacadeReadme(
     )
     ..writeln()
     ..writeln('| Document | Authority for |')
-    ..writeln('|----------|---------------|')
+    ..writeln('| --- | --- |')
     ..writeln(
       '| [index.md]($doc/index.md) | The catalogue of every TomSpecs '
       'subject-matter document, and the `§` citation convention. |',
@@ -753,7 +753,7 @@ String renderFacadeReadme(
     ..writeln('**This package** — its own guides:')
     ..writeln()
     ..writeln('| Guide | Covers |')
-    ..writeln('|-------|--------|')
+    ..writeln('| --- | --- |')
     ..writeln('| [doc/tutorial.md](doc/tutorial.md) | ${d.tutorialSentence} |')
     ..writeln(
       '| [readme_howtointegrate.md](readme_howtointegrate.md) | Every '
@@ -768,7 +768,7 @@ String renderFacadeReadme(
     ..writeln('**Siblings** — packages you will reach for next:')
     ..writeln()
     ..writeln('| Package | What it is |')
-    ..writeln('|---------|-----------|')
+    ..writeln('| --- | --- |')
     ..writeln(
       '| [${d.runtimePackageName}]($runtime) | The generic runtime '
       'this facade is a view over — reach for it directly to drive a '
@@ -858,7 +858,7 @@ String renderHowToIntegrate(PackagingDescriptor d, {required String version}) {
     ..writeln('## Further documentation')
     ..writeln()
     ..writeln('| Document | Covers |')
-    ..writeln('|----------|--------|')
+    ..writeln('| --- | --- |')
     ..writeln(
       '| [README.md](README.md) | What this package is, its document '
       'roots, and how to use them. |',
@@ -1312,7 +1312,7 @@ print(blueprint.content)''',
           'pip install tom_som_python_v0\n'
           '```\n\n'
           'or pin it in your `pyproject.toml` / `requirements.txt`:\n\n'
-          '```\n'
+          '```text\n'
           'tom_som_python_v0>=VERSION\n'
           '```',
     ),
@@ -1985,7 +1985,7 @@ fmt.Println(blueprint.Content())''',
           'go get github.com/al-the-bear/tom_ai_build/tom_som_go_v0@vVERSION\n'
           '```\n\n'
           'or pin it in your `go.mod`:\n\n'
-          '```\n'
+          '```go\n'
           'require github.com/al-the-bear/tom_ai_build/tom_som_go_v0 vVERSION\n'
           '```',
     ),
@@ -2005,7 +2005,7 @@ fmt.Println(blueprint.Content())''',
           'When the SOM projects sit alongside your code, point Go at the '
           'local checkout with a `replace` directive in your `go.mod` (the '
           'facade already does this for the runtime):\n\n'
-          '```\n'
+          '```go\n'
           'require github.com/al-the-bear/tom_ai_build/tom_som_go_v0 v0.0.0\n'
           '\n'
           'replace github.com/al-the-bear/tom_ai_build/tom_som_go_v0 => '

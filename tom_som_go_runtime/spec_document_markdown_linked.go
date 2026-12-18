@@ -12,6 +12,7 @@ package somruntime
 // Internal to SpecDocumentMarkdown.
 
 import (
+	"regexp"
 	"strings"
 	"unicode/utf16"
 )
@@ -20,6 +21,65 @@ import (
 // entry: replaced by `[]{.linked}` when the value written after it begins
 // with a `linked` span, else removed with its blank line (SOM §11.11).
 const mdLinkedPlaceholder = "\x00linked\x00"
+
+// mdReferencePlaceholder returns a link to a heading of the document being
+// rendered, written while the rendition's anchors are not yet known:
+// `\x00ref:<anchor>\x01<id>\x00`, resolved by mdResolveReferenceLinks once
+// the whole rendition (and so every anchor) is written.
+func mdReferencePlaceholder(id, anchor string) string {
+	return "\x00ref:" + anchor + "\x01" + id + "\x00"
+}
+
+var (
+	mdReferencePlaceholderRE = regexp.MustCompile("\x00ref:([^\x00\x01]*)\x01([^\x00]+)\x00")
+	mdRenditionAnchorRE      = regexp.MustCompile(`<a id="([^"]+)"></a>`)
+)
+
+// mdResolveAnchor returns the anchor a link to the heading id takes among
+// anchors: id when it is one, else the one anchor ending in `/<id>` (a heading
+// below a list item has a qualified anchor, SOM §11.2); ok false when there is
+// none, or more than one.
+func mdResolveAnchor(anchors map[string]bool, id string) (string, bool) {
+	if anchors[id] {
+		return id, true
+	}
+	found := ""
+	for a, present := range anchors {
+		if !present || !strings.HasSuffix(a, "/"+id) {
+			continue
+		}
+		if found != "" {
+			return "", false
+		}
+		found = a
+	}
+	return found, found != ""
+}
+
+// mdResolveReferenceLinks returns markdown with every reference placeholder
+// written as a link: to its anchor when the rendition has it, else to the one
+// anchor ending in `/<id>`; as the id alone when there is neither, or several.
+func mdResolveReferenceLinks(markdown string) string {
+	if !strings.Contains(markdown, "\x00ref:") {
+		return markdown
+	}
+	anchors := map[string]bool{}
+	for _, m := range mdRenditionAnchorRE.FindAllStringSubmatch(markdown, -1) {
+		anchors[m[1]] = true
+	}
+	return mdReferencePlaceholderRE.ReplaceAllStringFunc(markdown, func(match string) string {
+		m := mdReferencePlaceholderRE.FindStringSubmatch(match)
+		wanted, id := m[1], m[2]
+		anchor, ok := wanted, anchors[wanted]
+		if !ok {
+			anchor, ok = mdResolveAnchor(anchors, id)
+		}
+		if !ok {
+			return id
+		}
+		return "[" + id + "](#" + anchor + ")"
+	})
+}
 
 // The roles a heading plays for its anchor's qualification (SOM §11.2).
 const (
@@ -520,10 +580,11 @@ func (n *mdNavigation) itemParts(path string) (listPath, seg string, ok bool) {
 
 // link returns a link to anchor in other (nil: this document), its text id
 // prefixed by the other root's id; the text alone when the set's
-// SpecDocumentMarkdown.LinkTargets say other has no such anchor.
+// SpecDocumentMarkdown.LinkTargets say other has no such anchor, or this
+// document's rendition has none (a heading not written).
 func (n *mdNavigation) link(id, anchor string, other *SpecRoot) string {
 	if other == nil {
-		return "[" + id + "](#" + anchor + ")"
+		return mdReferencePlaceholder(id, anchor)
 	}
 	name := other.SectionID
 	if name == "" {

@@ -685,7 +685,7 @@ class CodeSpecsExtract:
         b.writeln("## Area")
         b.writeln()
         b.writeln("| | |")
-        b.writeln("|---|---|")
+        b.writeln("| --- | --- |")
         b.writeln(f"| CE code | `{self.area.code}` |")
         b.writeln(f"| Canonical id | `{self.area.canonical_id}` |")
         b.writeln(f"| `@CodeSpecKind` value | `{self.area.kind_value}` |")
@@ -738,7 +738,8 @@ class CodeSpecsExtract:
             b.writeln(e.value)
             b.writeln(fence)
             b.writeln()
-        return str(b)
+        # One newline ends the file: the last entry's blank line would make two.
+        return str(b).rstrip() + "\n"
 
 
 class CodeSpecsExtractError(Exception):
@@ -1383,7 +1384,34 @@ def _md_cell(value: str) -> str:
     """A markdown table cell: newlines folded to a space (a cell cannot hold
     one) and ``|`` escaped. Applied only to catalogue prose, never to a stored
     value — values go into fenced blocks, where they stay verbatim."""
-    return value.replace("\n", " ").replace("|", "\\|")
+    return _escape_angle_brackets(value.replace("\n", " ").replace("|", "\\|"))
+
+
+def _escape_angle_brackets(text: str) -> str:
+    """*text* with every ``<`` outside a code span written ``\\<``, so a
+    placeholder such as ``<app>`` reads as text, not as an HTML element."""
+    if "<" not in text:
+        return text
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if c == "`":
+            # A code span: a run of backticks up to the next run of the same
+            # length.
+            run = 1
+            while i + run < n and text[i + run] == "`":
+                run += 1
+            fence = "`" * run
+            close = text.find(fence, i + run)
+            end = i + run if close < 0 else close + run
+            out.append(text[i:end])
+            i = end
+            continue
+        out.append("\\<" if c == "<" else c)
+        i += 1
+    return "".join(out)
 
 
 def _md_code_list(values: list[str]) -> str:

@@ -168,7 +168,7 @@ dart run tom_specs_clitool/bin/tomspecs.dart :som-generate
 
 ## Architecture
 
-```
+```text
   tom_som_cpp_v0          the typed path — this package
     D00SolutionBlueprint …        one type per document root
             │  extends
@@ -197,7 +197,7 @@ dart run tom_specs_clitool/bin/tomspecs.dart :som-generate
 
 ## Ecosystem
 
-```
+```text
   tom_specs_model          the Dart model — the source of truth
          │
          ▼  tomspecs :som-generate
@@ -220,7 +220,7 @@ The same shape repeats for all nine languages; the corpus at the bottom is share
 **TomSpecs subject matter** — the authorities this package implements:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of every TomSpecs subject-matter document, and the `§` citation convention. |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | The two access paths, what this generated surface contains, the version stamp and editing rules, the `*.tomspecs.md` and `*.tomspecs.yaml` formats, and the conformance corpus. |
 | [som_toolchains.md](../tom_specs_model/doc/som_toolchains.md) | This language plane's build and verify toolchain, and the reference host. |
@@ -229,7 +229,7 @@ The same shape repeats for all nine languages; the corpus at the bottom is share
 **This package** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [doc/tutorial.md](doc/tutorial.md) | A C++ walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown. |
 | [readme_howtointegrate.md](readme_howtointegrate.md) | Every dependency route, how to pin the version, and building from source. |
 | [examples/README.md](examples/README.md) | The runnable samples and how to run each. |
@@ -237,7 +237,7 @@ The same shape repeats for all nine languages; the corpus at the bottom is share
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_som_cpp_runtime](../tom_som_cpp_runtime) | The generic runtime this facade is a view over — reach for it directly to drive a document by path. |
 | [tom_som_conformance](../tom_som_conformance) | The shared corpus and the cross-language drivers that run every port against it. |
 | [tom_specs_clitool](../tom_specs_clitool) | The generator that writes this package. |

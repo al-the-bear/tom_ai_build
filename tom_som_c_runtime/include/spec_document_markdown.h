@@ -322,6 +322,18 @@ const SpecRoot *spec_document_root_to_export(const SpecModel *model,
  * `^<!--\s*readable:.*-->$`. */
 int spec_markdown_is_readable_comment(const char *line);
 
+/* The lint scope a rendition declares after its header (SOM §11.1): the
+ * markdownlint rules that judge the text the document's values hold, not the
+ * layout the renderer writes, turned off for the file. */
+#define SPEC_MARKDOWN_LINT_SCOPE_COMMENT                                       \
+  "<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 "       \
+  "MD060 -->"
+
+/* Whether `line` (trailing whitespace trimmed) is a markdownlint
+ * configuration comment, `^<!--\s*markdownlint-.*-->$` (the lint scope, or
+ * one a reader added); the parsers skip it before the root heading. */
+int spec_markdown_is_lint_comment(const char *line);
+
 /* `line` read as a styled-div heading (DocSpecs *Styled-div headings*):
  * `<div class="heading<N>" …>…</div>` with N >= 7. Writes the level and the
  * owned inner text with `&lt;`, `&gt;` and `&amp;` decoded (either may be

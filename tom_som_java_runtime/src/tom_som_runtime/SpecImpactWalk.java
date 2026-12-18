@@ -1,6 +1,7 @@
 package tom_som_runtime;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -440,9 +441,14 @@ public final class SpecImpactWalk {
         String routing = r.routingValues.isEmpty()
             ? r.routing
             : r.routing + ": " + String.join(", ", r.routingValues);
-        out.add("| " + cell(r.chain) + " | `" + cell(r.path) + "` | " + r.kind.value + " | "
-            + cell(r.className) + " | " + (r.filled ? String.valueOf(r.values) : "—") + " | "
-            + (r.items != null ? String.valueOf(r.items) : "") + " | " + cell(routing) + " |");
+        out.add(SpecMarkdownTable.row(Arrays.asList(
+            cell(r.chain),
+            "`" + cell(r.path) + "`",
+            r.kind.value,
+            cell(r.className),
+            r.filled ? String.valueOf(r.values) : "—",
+            r.items != null ? String.valueOf(r.items) : "",
+            cell(routing))));
       }
       out.add("");
     }

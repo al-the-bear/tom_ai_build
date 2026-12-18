@@ -13,6 +13,7 @@
 
 #include "spec_document_markdown_internal.hpp"
 #include "spec_links_validator.hpp"
+#include "spec_markdown_table.hpp"
 
 namespace som {
 namespace mdi {
@@ -117,13 +118,6 @@ std::string escapePipes(const std::string& s) {
       out += '\\';
     out += ch;
   }
-  return out;
-}
-
-std::string row(const std::vector<std::string>& cells) {
-  std::string out = "|";
-  for (const std::string& c : cells)
-    out += " " + c + " |";
   return out;
 }
 
@@ -299,13 +293,15 @@ std::optional<std::string> MdGen::tableBlock(MdCodec& c, const Table& table) {
   std::vector<std::string> headers;
   for (const GenColumn& col : table.columns)
     headers.push_back(col.header);
+  // The fences stand apart from the table, as a records div's do.
   std::string out =
-      std::string("::: {.derived label=\"") + table.label + "\"}\n";
-  out += row(headers) + "\n";
-  out += row(std::vector<std::string>(headers.size(), "---")) + "\n";
+      std::string("::: {.derived label=\"") + table.label + "\"}\n\n";
+  out += specMarkdownTableRow(headers) + "\n";
+  out += specMarkdownTableRow(std::vector<std::string>(headers.size(), "---")) +
+         "\n";
   for (const auto& r : rows)
-    out += row(r) + "\n";
-  out += ":::";
+    out += specMarkdownTableRow(r) + "\n";
+  out += "\n:::";
   return out;
 }
 
@@ -332,7 +328,7 @@ std::string MdGen::idCell(MdCodec& c, const std::string& item) {
   if (item.empty())
     return "";
   const std::shared_ptr<const MdWalk> w = nav_->walk(c, item);
-  return "[" + w->headingId + "](#" + w->anchor + ")";
+  return referencePlaceholder(w->headingId, w->anchor);
 }
 
 bool opensDerived(const std::string& line) { return derivedFence(line) > 0; }

@@ -53,18 +53,18 @@ void main() {
     ),
     'records column': sub('| Id | Title | Note |', '| Id | Title | Nte |'),
     'records row': sub(
-      '| <a id="CARD-2"></a>CARD-2 |  | second card |',
+      '| <a id="CARD-2"></a>CARD-2 | | second card |',
       '| <a id="CARD-2"></a>CARD-2 | second card |',
     ),
     'unclosed records fence': sub(
-      '| second card |\n:::\n',
-      '| second card |\n',
+      '| second card |\n\n:::\n',
+      '| second card |\n\n',
     ),
     'section-table row': sub(
       '| <a id="DLV-1/DLR-1"></a>DLR-LST / DLR-1 | Area | CE-NV |\n'
-          '|  | Mapping | dart-tom |\n\n### <!--[DLV-2]',
+          '| | Mapping | dart-tom |\n\n### <!--[DLV-2]',
       '| <a id="DLV-1/DLR-1"></a>DLR-LS / DLR-1 | Area | CE-NV |\n'
-          '|  | Mapping | dart-tom |\n\n### <!--[DLV-2]',
+          '| | Mapping | dart-tom |\n\n### <!--[DLV-2]',
     ),
     'orphan text': 'Stray text.\n\n$golden',
     'child under a value leaf': sub(
@@ -129,7 +129,7 @@ void main() {
 
   test('a near miss names the field or section a rename offers', () {
     final row = kept(variants['near-miss row']!).content('DEMO/DET')!;
-    expect(row, contains('reason="unknownField" line="31" field="owner" '));
+    expect(row, contains('reason="unknownField" line="32" field="owner" '));
     final twice = kept(variants['row given twice']!).content('DEMO/DET')!;
     expect(twice, contains('field="owner" kept="DEMO/DET" '));
     final cell = kept(
@@ -137,7 +137,7 @@ void main() {
     ).content('DEMO/DLV-LST-1/content')!;
     expect(cell, contains('section="DLR-LST / DLR-1" '));
     // The continuation row the rejected section skipped is in its block.
-    expect(cell, contains('|  | Mapping | dart-tom |'));
+    expect(cell, contains('| | Mapping | dart-tom |'));
   });
 
   test('a list container passes its block to its parent', () {
@@ -159,7 +159,7 @@ void main() {
       doc.content('DEMO/DET'),
       'Captured during the November review.\n'
       'Owner: this line is prose, not the field.\n\n'
-      '::: {.rejected reason="malformedBlock" line="35" field="contact" '
+      '::: {.rejected reason="malformedBlock" line="36" field="contact" '
       'kept="DEMO/DET" label="field \'contact\' given twice"}\n'
       'Contact: carol@example.com\n- line\n:::',
     );

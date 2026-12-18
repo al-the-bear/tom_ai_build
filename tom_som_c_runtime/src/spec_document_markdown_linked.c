@@ -743,9 +743,12 @@ int spec_mdi_nav_markable(MdNav *nav, MdCodec *c, const char *path) {
 
 /* A link to `anchor` in `other` (NULL: this document), its text `id`
  * prefixed by the other root's id; the text alone when the set's link
- * targets say `other` has no such anchor. Owned. */
+ * targets say `other` has no such anchor, or this document's rendition has
+ * none (a heading not written). Owned. */
 static char *link_to_anchor(MdCodec *c, const char *id, const char *anchor,
                             const SpecRoot *other) {
+  if (other == NULL)
+    return spec_mdi_reference_placeholder(id, anchor);
   SomBuf b;
   som_buf_init(&b);
   if (other != NULL && !spec_link_targets_has(c->link_targets, other, anchor)) {
@@ -1529,5 +1532,116 @@ char *spec_mdi_resolve_linked_placeholders(char *markdown) {
     }
   }
   som_strlist_free(&lines);
+  return som_buf_take(&b);
+}
+
+/* ---- reference links ----------------------------------------------------- */
+
+char *spec_mdi_reference_placeholder(const char *id, const char *anchor) {
+  SomBuf b;
+  som_buf_init(&b);
+  som_buf_puts(&b, SPEC_MDI_REF_OPEN);
+  som_buf_puts(&b, anchor != NULL ? anchor : id);
+  som_buf_puts(&b, SPEC_MDI_REF_SEP);
+  som_buf_puts(&b, id);
+  som_buf_puts(&b, SPEC_MDI_REF_END);
+  return som_buf_take(&b);
+}
+
+/* Whether `s` ends in `/<id>`. */
+static int ends_in_segment(const char *s, const char *id) {
+  size_t n = strlen(s);
+  size_t k = strlen(id);
+  return n > k && s[n - k - 1] == '/' && strcmp(s + n - k, id) == 0;
+}
+
+char *spec_mdi_resolve_anchor(const SomMap *anchors, const char *id) {
+  if (som_map_get(anchors, id) != NULL)
+    return som_strdup(id);
+  const char *found = NULL;
+  for (size_t i = 0; i < anchors->len; i++) {
+    const char *a = anchors->entries[i].key;
+    if (!ends_in_segment(a, id))
+      continue;
+    if (found != NULL)
+      return NULL;
+    found = a;
+  }
+  return found != NULL ? som_strdup(found) : NULL;
+}
+
+/* Every anchor `<a id="..."></a>` of `markdown`, into `out` (anchor -> ""). */
+static void rendition_anchors(const char *markdown, SomMap *out) {
+  static const char open[] = "<a id=\"";
+  static const char close[] = "\"></a>";
+  size_t ol = sizeof(open) - 1;
+  size_t cl = sizeof(close) - 1;
+  const char *p = markdown;
+  while ((p = strstr(p, open)) != NULL) {
+    const char *v = p + ol;
+    const char *q = strchr(v, '"');
+    if (q != NULL && q > v && strncmp(q, close, cl) == 0) {
+      char *anchor = som_strdup_n(v, (size_t)(q - v));
+      som_map_set(out, anchor, "");
+      free(anchor);
+    }
+    p++;
+  }
+}
+
+char *spec_mdi_resolve_reference_links(char *markdown) {
+  static const char open[] = SPEC_MDI_REF_OPEN;
+  size_t ol = sizeof(open) - 1;
+  if (strstr(markdown, open) == NULL)
+    return markdown;
+  SomMap anchors;
+  som_map_init(&anchors);
+  rendition_anchors(markdown, &anchors);
+  SomBuf b;
+  som_buf_init(&b);
+  const char *p = markdown;
+  const char *hit;
+  while ((hit = strstr(p, open)) != NULL) {
+    som_buf_putn(&b, p, (size_t)(hit - p));
+    /* `<open><anchor><sep><id><end>`, the anchor holding neither the
+     * separator nor the end, the id not empty. */
+    const char *a = hit + ol;
+    const char *sep = a;
+    while (*sep != '\0' && *sep != SPEC_MDI_REF_SEP[0] &&
+           *sep != SPEC_MDI_REF_END[0])
+      sep++;
+    const char *end = NULL;
+    if (*sep == SPEC_MDI_REF_SEP[0]) {
+      end = strchr(sep + 1, SPEC_MDI_REF_END[0]);
+      if (end == sep + 1)
+        end = NULL;
+    }
+    if (end == NULL) {
+      som_buf_putc(&b, *hit);
+      p = hit + 1;
+      continue;
+    }
+    char *wanted = som_strdup_n(a, (size_t)(sep - a));
+    char *id = som_strdup_n(sep + 1, (size_t)(end - sep - 1));
+    char *anchor = som_map_get(&anchors, wanted) != NULL
+                       ? som_strdup(wanted)
+                       : spec_mdi_resolve_anchor(&anchors, id);
+    if (anchor == NULL) {
+      som_buf_puts(&b, id);
+    } else {
+      som_buf_putc(&b, '[');
+      som_buf_puts(&b, id);
+      som_buf_puts(&b, "](#");
+      som_buf_puts(&b, anchor);
+      som_buf_putc(&b, ')');
+    }
+    free(anchor);
+    free(id);
+    free(wanted);
+    p = end + 1;
+  }
+  som_buf_puts(&b, p);
+  som_map_free(&anchors);
+  free(markdown);
   return som_buf_take(&b);
 }

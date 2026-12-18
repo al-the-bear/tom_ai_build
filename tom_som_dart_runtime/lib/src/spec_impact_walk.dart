@@ -29,6 +29,7 @@ library;
 
 import 'spec_codespecs_extract.dart';
 import 'spec_document.dart';
+import 'spec_markdown_table.dart';
 import 'spec_model.dart';
 import 'spec_paths.dart';
 import 'spec_reflection.dart';
@@ -610,9 +611,15 @@ String specImpactWalkMarkdown(
           ? '${r.routing}: ${r.routingValues.join(', ')}'
           : r.routing;
       out.add(
-        '| ${_cell(r.chain)} | `${_cell(r.path)}` | ${r.kind.value} | '
-        '${_cell(r.className)} | ${r.filled ? r.values : '—'} | '
-        '${r.items ?? ''} | ${_cell(routing)} |',
+        specMarkdownTableRow([
+          _cell(r.chain),
+          '`${_cell(r.path)}`',
+          r.kind.value,
+          _cell(r.className),
+          r.filled ? '${r.values}' : '—',
+          '${r.items ?? ''}',
+          _cell(routing),
+        ]),
       );
     }
     out.add('');

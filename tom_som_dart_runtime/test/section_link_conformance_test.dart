@@ -5182,7 +5182,7 @@ bool _renditionIntentHolds(String token, Map<String, dynamic> c) {
     ),
     'generatedTrace' => md.contains(
       '::: {.derived label="Generated from each requirement\'s traceability; '
-      'edit it there"}\n| Requirement | Use cases | Screens | Data entities | '
+      'edit it there"}\n\n| Requirement | Use cases | Screens | Data entities | '
       'Tests |',
     ),
     'generatedCoverage' => RegExp(
@@ -5202,7 +5202,7 @@ bool _renditionIntentHolds(String token, Map<String, dynamic> c) {
       md.contains('<!--[RO-TRAC]-->') &&
           md.contains('| Requirement | Use cases | Screens |'),
     'generatedUseCases' => md.contains(
-      '| [INEN-INTE-UC-02](#INEN-INTE-UC-02) |  | '
+      '| [INEN-INTE-UC-02](#INEN-INTE-UC-02) | | '
       '[FRE-REQU-TENANT-FEATURES](',
     ),
     'generatedEditDiscarded' =>

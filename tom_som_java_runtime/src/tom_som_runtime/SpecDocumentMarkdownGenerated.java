@@ -289,12 +289,15 @@ final class SpecDocumentMarkdownGenerated {
       headers.add(c.header);
     }
     List<String> out = new ArrayList<>();
+    // The fences stand apart from the table, as a records div's do.
     out.add("::: {.derived label=\"" + table.label + "\"}");
-    out.add("| " + String.join(" | ", headers) + " |");
-    out.add("| " + String.join(" | ", Collections.nCopies(headers.size(), "---")) + " |");
+    out.add("");
+    out.add(SpecMarkdownTable.row(headers));
+    out.add(SpecMarkdownTable.row(Collections.nCopies(headers.size(), "---")));
     for (List<String> r : rows) {
-      out.add("| " + String.join(" | ", r) + " |");
+      out.add(SpecMarkdownTable.row(r));
     }
+    out.add("");
     out.add(":::");
     return out;
   }
@@ -326,7 +329,7 @@ final class SpecDocumentMarkdownGenerated {
       return "";
     }
     SpecDocumentMarkdownLinked.Walk w = nav.walk(item, null, nav.doc(), null);
-    return "[" + w.headingId + "](#" + w.anchor + ")";
+    return SpecDocumentMarkdownLinked.referencePlaceholder(w.headingId, w.anchor);
   }
 
   // --- the block as text -----------------------------------------------------

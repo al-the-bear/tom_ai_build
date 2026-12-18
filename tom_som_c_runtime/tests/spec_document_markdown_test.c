@@ -331,6 +331,25 @@ static void test_markdown_export_format(void) {
   md_check("export.form.sparse.author",
            contains(md, "| Author | Ada Lovelace |"), NULL);
   md_check("export.form.sparse.noReviewer", !contains(md, "Reviewer"), NULL);
+  /* One newline ends the rendition: the last section's blank line would make
+   * two (MD012). */
+  size_t md_len = strlen(md);
+  md_check("export.endsInOneNewline",
+           md_len >= 2 && md[md_len - 1] == '\n' && md[md_len - 2] != '\n',
+           NULL);
+  /* The lint scope follows the header (SOM §11.1); parse skips it. */
+  const char *nl = strchr(md, '\n');
+  char *second = first_line(nl != NULL ? nl + 1 : "");
+  md_check("export.lintScope",
+           strcmp(second, SPEC_MARKDOWN_LINT_SCOPE_COMMENT) == 0, second);
+  free(second);
+  SpecMarkdownResult lint_report;
+  md_parse(m, md, &lint_report);
+  char *lint_rej = md_rej_str(&lint_report);
+  md_check("export.lintScope.parsed", lint_report.rejections_len == 0,
+           lint_rej);
+  free(lint_rej);
+  spec_markdown_result_free(&lint_report);
 
   md_check("export.item.container",
            contains(md, "## <!--[D00-ITM]--> <a id=\"D00-ITM\"></a> Items"),

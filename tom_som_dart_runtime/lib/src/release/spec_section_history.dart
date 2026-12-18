@@ -16,6 +16,7 @@ library;
 
 import '../spec_embedded.dart';
 import '../spec_json_schema.dart';
+import '../spec_markdown_table.dart';
 import '../spec_review_annotations.dart';
 import 'spec_round_end.dart';
 
@@ -672,7 +673,7 @@ String? _rowView(String shown, Set<String> ids) {
       ..writeln('| TomSpecField | Value |')
       ..write('| --- | --- |');
     for (var c = 1; c < cells.length && c < labels.length; c++) {
-      b.write('\n| ${labels[c]} | ${cells[c]} |');
+      b.write('\n${specMarkdownTableRow([labels[c], cells[c]])}');
     }
     return '$b';
   }

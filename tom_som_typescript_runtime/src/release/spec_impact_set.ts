@@ -28,6 +28,7 @@ import type {
 } from '../spec_codespecs_extract';
 import { parseEmbeddedYaml } from '../spec_embedded';
 import { SpecImpactRootWalk, SpecImpactRow, SpecImpactRowKind } from '../spec_impact_walk';
+import { specMarkdownTableRow } from '../spec_markdown_table';
 
 /** The format of the impact set file. */
 export const K_IMPACT_SET_FORMAT = 'impact-set';
@@ -789,8 +790,12 @@ export function impactEvaluationMarkdown(
   w('| --- | --- | --- | --- |');
   for (const v of verdicts.verdicts) {
     w(
-      `| \`${cell(v.path)}\` | ${cell(v.verdict)} | ` +
-        `${(v.changeItems ?? items).join(', ')} | ${cell(v.reason ?? '')} |`,
+      specMarkdownTableRow([
+        `\`${cell(v.path)}\``,
+        cell(v.verdict),
+        (v.changeItems ?? items).join(', '),
+        cell(v.reason ?? ''),
+      ]),
     );
   }
   if (data === null) {

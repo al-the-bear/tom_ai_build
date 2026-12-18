@@ -164,6 +164,30 @@ int spec_mdi_is_linked_paragraph(const char *paragraph);
 /* `markdown` (consumed) with every linked placeholder resolved. Owned. */
 char *spec_mdi_resolve_linked_placeholders(char *markdown);
 
+/* A link to a heading of the document being rendered, written while the
+ * rendition's anchors are not yet known: `<open><anchor><sep><id><end>`
+ * (the Dart runtime's `\u0000ref:<anchor>\u0001<id>\u0000`; control bytes a
+ * C string can carry stand in for its NULs), resolved by
+ * `spec_mdi_resolve_reference_links` once the whole rendition (and so every
+ * anchor) is written. */
+#define SPEC_MDI_REF_OPEN                                                      \
+  "\x1e"                                                                       \
+  "ref:"
+#define SPEC_MDI_REF_SEP "\x1d"
+#define SPEC_MDI_REF_END "\x1e"
+
+/* The reference placeholder of `id`, linking `anchor` (NULL: `id`). Owned. */
+char *spec_mdi_reference_placeholder(const char *id, const char *anchor);
+/* The anchor a link to the heading `id` takes among `anchors` (anchor ->
+ * ""): `id` when it is one, else the one anchor ending in `/<id>` (a heading
+ * below a list item has a qualified anchor, SOM §11.2); NULL when there is
+ * none, or more than one. Owned. */
+char *spec_mdi_resolve_anchor(const SomMap *anchors, const char *id);
+/* `markdown` (consumed) with every reference placeholder written as a link:
+ * to its anchor when the rendition has it, else to the one anchor ending in
+ * `/<id>`; as the id alone when there is neither, or several. Owned. */
+char *spec_mdi_resolve_reference_links(char *markdown);
+
 /* ---- the generated parts (spec_document_markdown_generated.c) ------------ */
 
 /* Written by the emitter at a generated place without a table: replaced by an

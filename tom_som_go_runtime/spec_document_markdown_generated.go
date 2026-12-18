@@ -269,15 +269,17 @@ func (g *mdGenerated) block(table *mdGenTable) []string {
 		headers[i] = c.header
 		delims[i] = "---"
 	}
+	// The fences stand apart from the table, as a records div's do.
 	out := []string{
 		`::: {.derived label="` + table.label + `"}`,
-		"| " + strings.Join(headers, " | ") + " |",
-		"| " + strings.Join(delims, " | ") + " |",
+		"",
+		SpecMarkdownTableRow(headers),
+		SpecMarkdownTableRow(delims),
 	}
 	for _, r := range rows {
-		out = append(out, "| "+strings.Join(r, " | ")+" |")
+		out = append(out, SpecMarkdownTableRow(r))
 	}
-	return append(out, ":::")
+	return append(out, "", ":::")
 }
 
 // rowOwner returns the element a row names: itself, or its nearest owner of
@@ -304,7 +306,7 @@ func (g *mdGenerated) idCell(item string) string {
 		return ""
 	}
 	w := g.nav.walk(item, nil, g.nav.doc(), nil)
-	return "[" + w.headingID + "](#" + w.anchor + ")"
+	return mdReferencePlaceholder(w.headingID, w.anchor)
 }
 
 var (

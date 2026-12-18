@@ -398,7 +398,12 @@ const _listModel = SpecModel.fromJson({
       name: 'Rule',
       sectionId: 'RULE',
       fields: [
-        _form('content', null, [_f('statement'), _f('source'), _f('owner')]),
+        _form('content', null, [
+          _f('statement'),
+          _f('source'),
+          _f('owner'),
+          { ..._f('constraint'), refersTo: ['ATTR-CONS.@sectionId'] },
+        ]),
       ],
     },
     Attribute: {
@@ -454,12 +459,38 @@ function testReferenceLines(): void {
   }
   {
     const doc = new SpecDocument();
+    doc.addListItem('INF/ENT-LST', 'ENT-CUSTOMER');
     _addRefs(doc, 'INF/REFE-ENTI-LST', ['ENT-CUSTOMER']);
     _equal(
       'RL2 same document',
       _body(_render(doc, 'Inf'), 'REFE-ENTI-LST'),
       '::: {.refs}\n[ENT-CUSTOMER](#ENT-CUSTOMER)\n:::',
     );
+  }
+  {
+    // An id no heading of the document carries is written as the id alone,
+    // never as a link to a missing anchor.
+    const doc = new SpecDocument();
+    _addRefs(doc, 'INF/REFE-ENTI-LST', ['ENT-CUSTOMER']);
+    _equal(
+      'RL2a no heading, no link',
+      _body(_render(doc, 'Inf'), 'REFE-ENTI-LST'),
+      '::: {.refs}\nENT-CUSTOMER\n:::',
+    );
+  }
+  {
+    // A link to an item below a list item names its qualified anchor
+    // (SOM §11.2).
+    const doc = new SpecDocument();
+    const a = doc.addListItem('REQ/ATTR-LST');
+    doc.setFormField(`${a}/ATTR-IDEN`, 'columnName', 'name');
+    const c = doc.addListItem(`${a}/ATTR-CONS-LST`);
+    doc.setFormField(`${c}/content`, 'unique', 'Per parent');
+    const r = doc.addListItem('REQ/RULE-LST');
+    doc.setFormField(`${r}/content`, 'constraint', 'ATTR-CONS-1');
+    const md = _render(doc, 'Req');
+    _check('RL2b qualified anchor', md.includes('<a id="ATTR-1/ATTR-CONS-1"></a>'), md);
+    _check('RL2b link', md.includes('| [ATTR-CONS-1](#ATTR-1/ATTR-CONS-1) |'), md);
   }
   {
     const doc = new SpecDocument();
@@ -492,9 +523,9 @@ function testRecordTables(): void {
     _equal(
       'RT1 records table',
       _body(_render(doc, 'Req'), 'RULE-LST'),
-      '::: {.records}\n| Id | Statement | Source |\n| --- | --- | --- |\n' +
+      '::: {.records}\n\n| Id | Statement | Source |\n| --- | --- | --- |\n' +
         '| <a id="RULE-1"></a>RULE-1 | A grant \\| ends | C2.1 |\n' +
-        '| <a id="RULE-2"></a>RULE-2 | Another rule |  |\n:::',
+        '| <a id="RULE-2"></a>RULE-2 | Another rule | |\n\n:::',
     );
   }
   {
@@ -507,9 +538,9 @@ function testRecordTables(): void {
     _equal(
       'RT2 Title column',
       _body(_render(doc, 'Req'), 'RULE-LST'),
-      '::: {.records}\n| Id | Title | Statement |\n| --- | --- | --- |\n' +
+      '::: {.records}\n\n| Id | Title | Statement |\n| --- | --- | --- |\n' +
         '| <a id="RULE-1"></a>RULE-1 | First rule | One |\n' +
-        '| <a id="RULE-2"></a>RULE-2 |  | Two |\n:::',
+        '| <a id="RULE-2"></a>RULE-2 | | Two |\n\n:::',
     );
   }
   {
@@ -554,10 +585,10 @@ function testSectionTables(): void {
       _body(md, 'ATTR-1'),
       '| Section | TomSpecField | Value |\n| --- | --- | --- |\n' +
         '| <a id="ATTR-1/ATTR-IDEN"></a>ATTR-IDEN | ColumnName | name |\n' +
-        '|  | Description | Display name. |\n' +
+        '| | Description | Display name. |\n' +
         '| <a id="ATTR-1/ATTR-DATA"></a>ATTR-DATA | DataType | string |\n' +
         '| <a id="ATTR-1/ATTR-CONS-1"></a>ATTR-CONS-LST / ATTR-CONS-1 | Mandatory | Yes |\n' +
-        '|  | Unique | Per parent |',
+        '| | Unique | Per parent |',
     );
     _check('ST1 no child headings', !md.includes('<!--[ATTR-IDEN]-->'), md);
   }

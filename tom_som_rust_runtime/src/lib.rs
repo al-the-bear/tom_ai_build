@@ -35,6 +35,7 @@ pub mod spec_generation_units;
 pub mod spec_impact_walk;
 pub mod spec_links_validator;
 pub(crate) mod spec_list_order;
+pub mod spec_markdown_table;
 pub mod spec_meta;
 pub mod spec_meta_bridge;
 pub mod spec_meta_diff;
@@ -120,14 +121,15 @@ pub use spec_document_assembly::{
 };
 pub use spec_document_markdown::{
     markdown_escapable_div, markdown_heading_div, markdown_heading_div_indent,
-    markdown_heading_title, markdown_is_readable_comment, spec_markdown_form_label,
-    spec_markdown_item_title_stem, spec_markdown_kebab_case, spec_markdown_title_case,
-    MarkdownFenceTracker, SpecDocumentMarkdown, SpecMarkdownExportOptions, SpecMarkdownImport,
-    SpecMarkdownRejection, SpecMarkdownRendition, SpecMarkdownResult,
-    SPEC_MARKDOWN_APPENDIX_MARKER, SPEC_MARKDOWN_REJECT_KIND_MISMATCH,
-    SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK, SPEC_MARKDOWN_REJECT_MALFORMED_HEADING,
-    SPEC_MARKDOWN_REJECT_MISSING_VALUE, SPEC_MARKDOWN_REJECT_ORPHAN_CONTENT,
-    SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD, SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION,
+    markdown_heading_title, markdown_is_lint_comment, markdown_is_readable_comment,
+    spec_markdown_form_label, spec_markdown_item_title_stem, spec_markdown_kebab_case,
+    spec_markdown_title_case, MarkdownFenceTracker, SpecDocumentMarkdown,
+    SpecMarkdownExportOptions, SpecMarkdownImport, SpecMarkdownRejection, SpecMarkdownRendition,
+    SpecMarkdownResult, SPEC_MARKDOWN_APPENDIX_MARKER, SPEC_MARKDOWN_LINT_SCOPE_COMMENT,
+    SPEC_MARKDOWN_REJECT_KIND_MISMATCH, SPEC_MARKDOWN_REJECT_MALFORMED_BLOCK,
+    SPEC_MARKDOWN_REJECT_MALFORMED_HEADING, SPEC_MARKDOWN_REJECT_MISSING_VALUE,
+    SPEC_MARKDOWN_REJECT_ORPHAN_CONTENT, SPEC_MARKDOWN_REJECT_UNKNOWN_FIELD,
+    SPEC_MARKDOWN_REJECT_UNKNOWN_SECTION,
 };
 pub use spec_document_merge::{
     merge_stripped_value, spec_strip_merge_label, SpecStripBaseLoader, SpecStripMerge,
@@ -175,6 +177,7 @@ pub use spec_links_validator::{
     SPEC_LINK_FIX_ADD_ROW, SPEC_LINK_FIX_APPEND, SPEC_LINK_FIX_COPY, SPEC_LINK_FIX_LIST,
     SPEC_LINK_FIX_REMOVE_ROW, SPEC_LINK_FIX_SET,
 };
+pub use spec_markdown_table::spec_markdown_table_row;
 pub use spec_meta::{
     SomContentTypeMeta, SomDocMeta, SomFormFieldMeta, SomFormMeta, SomListMetaRef, SomMetaExtra,
     SomMetaNode, SomMetaRef, SomMetaTree, SOM_META_KIND_COMPLEX, SOM_META_KIND_CONTENT,

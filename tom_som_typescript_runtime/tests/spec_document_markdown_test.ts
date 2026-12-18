@@ -226,6 +226,20 @@ function testExportFormat(): void {
   _check('export.noSchemaDescription', !md.includes('A demo document.'));
 }
 
+function testExportLintScope(): void {
+  // A rendition declares its lint scope after the header, and parse skips it.
+  const md = _export(_populated());
+  _check('export.lintScope.line2', md.split('\n')[1] === SpecDocumentMarkdown.lintScopeComment, md.split('\n')[1]);
+  const report = new SpecDocumentMarkdown(_model(), new SpecDocument()).parse(md);
+  _check('export.lintScope.noRejections', report.rejections.length === 0);
+}
+
+function testExportEndsInOneNewline(): void {
+  const md = _export(_populated());
+  _check('export.endsInNewline', md.endsWith('\n'));
+  _check('export.endsInOneNewline', !md.endsWith('\n\n'));
+}
+
 function testExportStoredItemId(): void {
   const doc = new SpecDocument();
   const item = doc.addListItem('D00/D00-ITM', 'D01-CUSTOM');
@@ -681,6 +695,8 @@ function testCodeSpecAndHeadlineRoundTripByteStable(): void {
 
 function main(): number {
   testExportFormat();
+  testExportLintScope();
+  testExportEndsInOneNewline();
   testExportStoredItemId();
   testExportUntermFenceThrows();
   testExportUndeclaredFormFieldThrows();

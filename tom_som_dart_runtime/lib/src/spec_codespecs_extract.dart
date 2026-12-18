@@ -860,7 +860,7 @@ class CodeSpecsExtract {
     b.writeln('## Area');
     b.writeln();
     b.writeln('| | |');
-    b.writeln('|---|---|');
+    b.writeln('| --- | --- |');
     b.writeln('| CE code | `${area.code}` |');
     b.writeln('| Canonical id | `${area.canonicalId}` |');
     b.writeln('| `@CodeSpecKind` value | `${area.kindValue}` |');
@@ -911,7 +911,8 @@ class CodeSpecsExtract {
       b.writeln(fence);
       b.writeln();
     }
-    return b.toString();
+    // One newline ends the file: the last entry's blank line would make two.
+    return '${b.toString().trimRight()}\n';
   }
 }
 
@@ -1555,7 +1556,34 @@ String _yamlIntList(List<int> values) => '[${values.join(', ')}]';
 /// and `|` escaped. Applied only to catalogue prose, never to a stored value —
 /// values go into fenced blocks, where they stay verbatim.
 String _mdCell(String value) =>
-    value.replaceAll('\n', ' ').replaceAll('|', r'\|');
+    _escapeAngleBrackets(value.replaceAll('\n', ' ').replaceAll('|', r'\|'));
+
+/// [text] with every `<` outside a code span written `\<`, so a placeholder
+/// such as `<app>` reads as text, not as an HTML element.
+String _escapeAngleBrackets(String text) {
+  if (!text.contains('<')) return text;
+  final b = StringBuffer();
+  var i = 0;
+  while (i < text.length) {
+    final c = text[i];
+    if (c == '`') {
+      // A code span: a run of backticks up to the next run of the same length.
+      var run = 1;
+      while (i + run < text.length && text[i + run] == '`') {
+        run++;
+      }
+      final fence = '`' * run;
+      final close = text.indexOf(fence, i + run);
+      final end = close < 0 ? i + run : close + run;
+      b.write(text.substring(i, end));
+      i = end;
+      continue;
+    }
+    b.write(c == '<' ? r'\<' : c);
+    i++;
+  }
+  return b.toString();
+}
 
 String _mdCodeList(List<String> values) =>
     values.isEmpty ? '—' : values.map((v) => '`$v`').join(', ');

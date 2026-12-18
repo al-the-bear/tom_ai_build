@@ -455,12 +455,12 @@
               {
                 "code": "unknownSection",
                 "location": "MIX",
-                "message": "line 122: section id \"MIX\" resolves to no section-type of the schema"
+                "message": "line 125: section id \"MIX\" resolves to no section-type of the schema"
               },
               {
                 "code": "unknownSection",
                 "location": "DLV-LST",
-                "message": "line 151: section id \"DLV-LST\" resolves to no section-type of the schema"
+                "message": "line 154: section id \"DLV-LST\" resolves to no section-type of the schema"
               }
             ]
           },
@@ -985,12 +985,12 @@
               {
                 "code": "unknownSection",
                 "location": "MIX",
-                "message": "line 118: section id \"MIX\" resolves to no section-type of the schema"
+                "message": "line 121: section id \"MIX\" resolves to no section-type of the schema"
               },
               {
                 "code": "unknownSection",
                 "location": "DLV-LST",
-                "message": "line 147: section id \"DLV-LST\" resolves to no section-type of the schema"
+                "message": "line 150: section id \"DLV-LST\" resolves to no section-type of the schema"
               }
             ]
           },
@@ -1216,12 +1216,12 @@
               {
                 "code": "unknownSection",
                 "location": "MIX",
-                "message": "line 119: section id \"MIX\" resolves to no section-type of the schema"
+                "message": "line 122: section id \"MIX\" resolves to no section-type of the schema"
               },
               {
                 "code": "unknownSection",
                 "location": "DLV-LST",
-                "message": "line 148: section id \"DLV-LST\" resolves to no section-type of the schema"
+                "message": "line 151: section id \"DLV-LST\" resolves to no section-type of the schema"
               }
             ]
           },
@@ -1442,12 +1442,12 @@
               {
                 "code": "unknownSection",
                 "location": "MIX",
-                "message": "line 122: section id \"MIX\" resolves to no section-type of the schema"
+                "message": "line 125: section id \"MIX\" resolves to no section-type of the schema"
               },
               {
                 "code": "unknownSection",
                 "location": "DLV-LST",
-                "message": "line 151: section id \"DLV-LST\" resolves to no section-type of the schema"
+                "message": "line 154: section id \"DLV-LST\" resolves to no section-type of the schema"
               }
             ]
           },
@@ -1735,12 +1735,12 @@
               {
                 "code": "unknownSection",
                 "location": "MIX",
-                "message": "line 122: section id \"MIX\" resolves to no section-type of the schema"
+                "message": "line 125: section id \"MIX\" resolves to no section-type of the schema"
               },
               {
                 "code": "unknownSection",
                 "location": "DLV-LST",
-                "message": "line 151: section id \"DLV-LST\" resolves to no section-type of the schema"
+                "message": "line 154: section id \"DLV-LST\" resolves to no section-type of the schema"
               }
             ]
           },
@@ -1962,12 +1962,12 @@
               {
                 "code": "unknownSection",
                 "location": "MIX",
-                "message": "line 122: section id \"MIX\" resolves to no section-type of the schema"
+                "message": "line 125: section id \"MIX\" resolves to no section-type of the schema"
               },
               {
                 "code": "unknownSection",
                 "location": "DLV-LST",
-                "message": "line 151: section id \"DLV-LST\" resolves to no section-type of the schema"
+                "message": "line 154: section id \"DLV-LST\" resolves to no section-type of the schema"
               }
             ]
           },

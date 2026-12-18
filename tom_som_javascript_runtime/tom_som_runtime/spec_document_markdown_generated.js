@@ -15,6 +15,8 @@
 
 const { specResolvePlaceAt } = require('./spec_links_validator');
 const { SomMetaKind } = require('./spec_meta');
+const { specMarkdownTableRow } = require('./spec_markdown_table');
+const { _referencePlaceholder } = require('./spec_document_markdown_linked');
 
 /**
  * Written by the emitter at a generated place without a table: replaced by
@@ -209,11 +211,14 @@ class _Generated {
       rows.push(cells);
     }
     if (rows.length === 0) return null;
+    // The fences stand apart from the table, as a records div's do.
     return [
       `::: {.derived label="${table.label}"}`,
-      `| ${table.columns.map((c) => c.header).join(' | ')} |`,
-      `| ${table.columns.map(() => '---').join(' | ')} |`,
-      ...rows.map((r) => `| ${r.join(' | ')} |`),
+      '',
+      specMarkdownTableRow(table.columns.map((c) => c.header)),
+      specMarkdownTableRow(table.columns.map(() => '---')),
+      ...rows.map((r) => specMarkdownTableRow(r)),
+      '',
       ':::',
     ];
   }
@@ -238,7 +243,7 @@ class _Generated {
   _idCell(item) {
     if (item === null) return '';
     const w = this.nav.walk(item, { d: this.doc });
-    return `[${w.headingId}](#${w.anchor})`;
+    return _referencePlaceholder(w.headingId, w.anchor);
   }
 }
 

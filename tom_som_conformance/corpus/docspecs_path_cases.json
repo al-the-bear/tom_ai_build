@@ -21,18 +21,18 @@
         }
       },
       "headingPaths": {
-        "2": "DEMO",
-        "4": "DEMO/TTL",
-        "8": "DEMO/items",
-        "10": "DEMO/items-1",
-        "12": "DEMO/items-1/STS",
-        "16": "DEMO/items-2",
-        "18": "DEMO/items-2/STS"
+        "3": "DEMO",
+        "5": "DEMO/TTL",
+        "9": "DEMO/items",
+        "11": "DEMO/items-1",
+        "13": "DEMO/items-1/STS",
+        "17": "DEMO/items-2",
+        "19": "DEMO/items-2/STS"
       },
       "violations": [
         {
           "rule": "textLengthOut",
-          "line": 18,
+          "line": 19,
           "sectionId": "STS",
           "path": "DEMO/items-2/STS"
         }
@@ -58,13 +58,13 @@
         }
       },
       "headingPaths": {
-        "2": "DEMO",
-        "4": "DEMO/TTL",
-        "8": "DEMO/items",
-        "10": "DEMO/items-1",
-        "12": "DEMO/items-1/STS",
-        "16": "DEMO/items-2",
-        "18": "DEMO/items-2/STS"
+        "3": "DEMO",
+        "5": "DEMO/TTL",
+        "9": "DEMO/items",
+        "11": "DEMO/items-1",
+        "13": "DEMO/items-1/STS",
+        "17": "DEMO/items-2",
+        "19": "DEMO/items-2/STS"
       },
       "violations": []
     }

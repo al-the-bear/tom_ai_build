@@ -472,12 +472,13 @@ std::optional<std::string> MdNav::itemListPath(const std::string& path) const {
 
 /* A link to `anchor` in `other` (null: this document), its text `id`
  * prefixed by the other root's id; the text alone when the set's link
- * targets say `other` has no such anchor. */
+ * targets say `other` has no such anchor, or this document's rendition has
+ * none (a heading not written). */
 std::string MdNav::link(MdCodec& c, const std::string& id,
                         const std::string& anchor,
                         const SpecRoot* other) const {
   if (other == nullptr)
-    return "[" + id + "](#" + anchor + ")";
+    return referencePlaceholder(id, anchor);
   const std::string text = rootName(*other) + " " + id;
   if (!mdHasTarget(c, *other, anchor))
     return text;
@@ -917,6 +918,85 @@ std::string resolveLinkedPlaceholders(const std::string& markdown) {
     }
   }
   return joinWith(out, "\n");
+}
+
+std::string referencePlaceholder(const std::string& id,
+                                 const std::string& anchor) {
+  return std::string(kRefOpen) + anchor + kRefSep + id + kRefEnd;
+}
+
+std::string referencePlaceholder(const std::string& id) {
+  return referencePlaceholder(id, id);
+}
+
+std::optional<std::string> resolveAnchor(const std::set<std::string>& anchors,
+                                         const std::string& id) {
+  if (anchors.count(id) != 0)
+    return id;
+  const std::string suffix = "/" + id;
+  std::optional<std::string> found;
+  for (const std::string& a : anchors) {
+    if (a.size() < suffix.size() ||
+        a.compare(a.size() - suffix.size(), suffix.size(), suffix) != 0)
+      continue;
+    if (found.has_value())
+      return std::nullopt;
+    found = a;
+  }
+  return found;
+}
+
+std::string resolveReferenceLinks(const std::string& markdown) {
+  const std::string open = kRefOpen;
+  const char sep = kRefSep[0];
+  const char end = kRefEnd[0];
+  if (markdown.find(open) == std::string::npos)
+    return markdown;
+  // Every anchor `<a id="..."></a>` of the rendition.
+  std::set<std::string> anchors;
+  static const std::string kAnchorOpen = "<a id=\"";
+  static const std::string kAnchorClose = "\"></a>";
+  for (std::size_t p = markdown.find(kAnchorOpen); p != std::string::npos;
+       p = markdown.find(kAnchorOpen, p + 1)) {
+    const std::size_t v = p + kAnchorOpen.size();
+    const std::size_t q = markdown.find('"', v);
+    if (q != std::string::npos && q > v &&
+        markdown.compare(q, kAnchorClose.size(), kAnchorClose) == 0) {
+      anchors.insert(markdown.substr(v, q - v));
+    }
+  }
+  std::string out;
+  std::size_t p = 0;
+  for (std::size_t hit = markdown.find(open); hit != std::string::npos;
+       hit = markdown.find(open, p)) {
+    out.append(markdown, p, hit - p);
+    // `<open><anchor><sep><id><end>`, the anchor holding neither the
+    // separator nor the end, the id not empty.
+    const std::size_t a = hit + open.size();
+    std::size_t s = a;
+    while (s < markdown.size() && markdown[s] != sep && markdown[s] != end)
+      s++;
+    std::size_t e = std::string::npos;
+    if (s < markdown.size() && markdown[s] == sep) {
+      e = markdown.find(end, s + 1);
+      if (e == s + 1)
+        e = std::string::npos;
+    }
+    if (e == std::string::npos) {
+      out += markdown[hit];
+      p = hit + 1;
+      continue;
+    }
+    const std::string wanted = markdown.substr(a, s - a);
+    const std::string id = markdown.substr(s + 1, e - s - 1);
+    const std::optional<std::string> anchor =
+        anchors.count(wanted) != 0 ? std::optional<std::string>(wanted)
+                                   : resolveAnchor(anchors, id);
+    out += anchor.has_value() ? "[" + id + "](#" + *anchor + ")" : id;
+    p = e + 1;
+  }
+  out.append(markdown, p, std::string::npos);
+  return out;
 }
 
 } // namespace mdi

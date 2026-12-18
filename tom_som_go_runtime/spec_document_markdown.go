@@ -763,6 +763,21 @@ const mdHeadingDivStyleStart = "margin:1em 0 0.5em;padding-left:"
 
 var mdReadableCommentRE = regexp.MustCompile(`^<!--\s*readable:.*-->$`)
 
+// SpecMarkdownLintScopeComment is the lint scope a rendition declares after
+// its header (SOM §11.1): the markdownlint rules that judge the text the
+// document's values hold, not the layout the renderer writes, turned off for
+// the file.
+const SpecMarkdownLintScopeComment = "<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->"
+
+var mdLintCommentRE = regexp.MustCompile(`^<!--\s*markdownlint-.*-->$`)
+
+// SpecMarkdownIsLintComment reports whether line (trailing whitespace trimmed)
+// is a markdownlint configuration comment before the root heading (the lint
+// scope, or one a reader added); the parsers skip it.
+func SpecMarkdownIsLintComment(line string) bool {
+	return mdLintCommentRE.MatchString(line)
+}
+
 // SpecMarkdownIsReadableComment reports whether line (trailing whitespace
 // trimmed) is the readable header of a stripped rendition (SOM §11.1).
 func SpecMarkdownIsReadableComment(line string) bool {
@@ -854,6 +869,7 @@ func (c *SpecDocumentMarkdown) exportRoot(root *SpecRoot) (string, error) {
 	if c.ReadableHeader != "" {
 		b.writeln(c.ReadableHeader) // SOM §11.1: a stripped rendition's readable header.
 	}
+	b.writeln(SpecMarkdownLintScopeComment)
 	rootSeg := node.Segment()
 	// YRD3: a stored headline overrides the derived title at every heading.
 	// YRD4: the @Headline default wins over the @Document title.
@@ -871,7 +887,12 @@ func (c *SpecDocumentMarkdown) exportRoot(root *SpecRoot) (string, error) {
 	if err := c.writeChildren(b, node, rootSeg, 2); err != nil {
 		return "", err
 	}
-	return mdResolveLinkedPlaceholders(mdResolveDerivedPlaceholders(b.String())), nil
+	// References first: the linked pass reads the paragraphs they stand in.
+	markdown := mdResolveLinkedPlaceholders(
+		mdResolveReferenceLinks(mdResolveDerivedPlaceholders(b.String())))
+	// One newline ends the file: the last section's blank line would make two
+	// (MD012).
+	return strings.TrimRightFunc(markdown, unicode.IsSpace) + "\n", nil
 }
 
 // writeSectionBody writes the body region of a section heading: the section
@@ -1402,9 +1423,13 @@ func (c *SpecDocumentMarkdown) writeRecordTable(b *mdBuffer, node *SomMetaNode, 
 	for i := range delimiter {
 		delimiter[i] = "---"
 	}
+	// The div's fences stand apart from the table: a table touching other
+	// lines is not one to a Markdown linter (MD058), and the closing fence
+	// would read as a row of it.
 	b.writeln("::: {.records}")
-	b.writeln("| " + strings.Join(header, " | ") + " |")
-	b.writeln("| " + strings.Join(delimiter, " | ") + " |")
+	b.writeln("")
+	b.writeln(SpecMarkdownTableRow(header))
+	b.writeln(SpecMarkdownTableRow(delimiter))
 	for i, itemPath := range items {
 		id := c.itemID(node, itemPath, i+1, pattern)
 		// A summary naming its detail element by its own id links it from the
@@ -1427,8 +1452,9 @@ func (c *SpecDocumentMarkdown) writeRecordTable(b *mdBuffer, node *SomMetaNode, 
 				cells = append(cells, "")
 			}
 		}
-		b.writeln("| " + strings.Join(cells, " | ") + " |")
+		b.writeln(SpecMarkdownTableRow(cells))
 	}
+	b.writeln("")
 	b.writeln(":::")
 	b.writeln("")
 	return true
@@ -1454,8 +1480,9 @@ func (c *SpecDocumentMarkdown) writeSectionTable(b *mdBuffer, node *SomMetaNode,
 			if first {
 				cell = sectionCell
 			}
-			rows = append(rows, "| "+cell+" | "+SpecMarkdownFormLabel(f.Name)+" | "+
-				c.linkedCellText(f, value)+" |")
+			rows = append(rows, SpecMarkdownTableRow([]string{
+				cell, SpecMarkdownFormLabel(f.Name), c.linkedCellText(f, value),
+			}))
 			first = false
 		}
 	}
@@ -1539,10 +1566,12 @@ func (c *SpecDocumentMarkdown) linkedCellText(f *SomFormFieldMeta, value string)
 	return strings.Join(links, ", ")
 }
 
-// link returns `[ID](<file>#ID)` for a reference id of form field f,
-// `[ID](#ID)` when the target lives in the document being rendered; ok false
-// when no target of f names a section id (`<SECTIONID>.@sectionId`), which has
-// no anchor.
+// link returns `[ID](<file>#<anchor>)` for a reference id of form field f,
+// `[ID](#<anchor>)` when the target lives in the document being rendered; ok
+// false when no target of f names a section id (`<SECTIONID>.@sectionId`),
+// which has no anchor. The anchor is the id, or the qualified anchor of the one
+// heading whose anchor ends in it (an item below a list item, SOM §11.2); a
+// link with no such heading is written as the id alone.
 func (c *SpecDocumentMarkdown) link(f *SomFormFieldMeta, id string) (string, bool) {
 	var classIDs []string
 	for _, t := range f.RefersTo {
@@ -1556,20 +1585,40 @@ func (c *SpecDocumentMarkdown) link(f *SomFormFieldMeta, id string) (string, boo
 	for _, classID := range classIDs {
 		if className := c.classBySectionID(classID); className != "" &&
 			c.currentRoot != nil && c.reachedBy(c.currentRoot)[className] {
-			return "[" + id + "](#" + id + ")", true
+			return mdReferencePlaceholder(id, id), true
 		}
 	}
 	target := c.rootFor(c.classBySectionID(classIDs[0]))
 	if target == nil {
-		if c.currentRoot != nil && !c.hasTarget(c.currentRoot, id) {
-			return id, true
-		}
-		return "[" + id + "](#" + id + ")", true
+		return mdReferencePlaceholder(id, id), true
 	}
-	if !c.hasTarget(target, id) {
+	anchor, ok := c.targetAnchor(target, id)
+	if !ok {
 		return id, true
 	}
-	return "[" + id + "](" + c.fileOfRoot(target) + "#" + id + ")", true
+	return "[" + id + "](" + c.fileOfRoot(target) + "#" + anchor + ")", true
+}
+
+// targetAnchor returns the anchor of the heading id names in root's
+// rendition: id itself, else the one qualified anchor ending in `/<id>` (SOM
+// §11.2); ok false when LinkTargets list neither, or more than one ends in
+// it. Without LinkTargets the id is taken as it is.
+func (c *SpecDocumentMarkdown) targetAnchor(root *SpecRoot, id string) (string, bool) {
+	if c.LinkTargets == nil {
+		return id, true
+	}
+	key := root.SectionID
+	if key == "" {
+		key = root.Type
+	}
+	anchors, ok := c.LinkTargets[key]
+	if !ok {
+		anchors, ok = c.LinkTargets[root.Type]
+	}
+	if !ok {
+		return "", false
+	}
+	return mdResolveAnchor(anchors, id)
 }
 
 // hasTarget reports whether a link into root at anchor is written: always
@@ -2571,6 +2620,9 @@ func (p *mdParser) run(lines []string) {
 			if len(p.stack) == 0 && p.readableHeader == "" && SpecMarkdownIsReadableComment(trimmed) {
 				p.readableHeader = trimmed // SOM §11.1 readable header — skipped.
 				continue
+			}
+			if len(p.stack) == 0 && SpecMarkdownIsLintComment(trimmed) {
+				continue // SOM §11.1 lint scope — skipped.
 			}
 			if p.readableHeader != "" && trimmed == SpecMarkdownAppendixMarker {
 				break // A stripped rendition's appendix is not the document.

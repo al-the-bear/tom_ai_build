@@ -2,6 +2,7 @@
  * include/spec_impact_walk.h. A faithful port of the TypeScript
  * `spec_impact_walk.ts`. */
 #include "spec_impact_walk.h"
+#include "spec_markdown_table.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -858,25 +859,26 @@ char *spec_impact_walk_markdown(const SpecImpactWalk *walk,
                  "Routing |\n| --- | --- | --- | --- | --- | --- | --- |\n");
     for (size_t k = 0; k < root->rows_len; k++) {
       const SpecImpactRow *r = &root->rows[k];
-      som_buf_puts(&b, "| ");
-      cell(&b, r->chain);
-      som_buf_puts(&b, " | `");
-      cell(&b, r->path);
-      som_buf_puts(&b, "` | ");
-      som_buf_puts(&b, spec_impact_row_kind_name(r->kind));
-      som_buf_puts(&b, " | ");
-      cell(&b, r->class_name);
-      som_buf_puts(&b, " | ");
+      SomBuf cb;
+      som_buf_init(&cb);
+      cell(&cb, r->chain);
+      char *chain = som_buf_take(&cb);
+      som_buf_putc(&cb, '`');
+      cell(&cb, r->path);
+      som_buf_putc(&cb, '`');
+      char *path = som_buf_take(&cb);
+      cell(&cb, r->class_name);
+      char *class_name = som_buf_take(&cb);
       if (r->filled) {
-        som_buf_puti(&b, r->values);
+        som_buf_puti(&cb, r->values);
       } else {
-        som_buf_puts(&b, "\xE2\x80\x94");
+        som_buf_puts(&cb, "\xE2\x80\x94");
       }
-      som_buf_puts(&b, " | ");
+      char *values = som_buf_take(&cb);
       if (r->has_items) {
-        som_buf_puti(&b, r->items);
+        som_buf_puti(&cb, r->items);
       }
-      som_buf_puts(&b, " | ");
+      char *items = som_buf_take(&cb);
       SomBuf routing;
       som_buf_init(&routing);
       som_buf_puts(&routing, spec_codespecs_verdict_name(r->routing));
@@ -888,9 +890,22 @@ char *spec_impact_walk_markdown(const SpecImpactWalk *walk,
       }
       char *routing_text = som_buf_take(&routing);
       som_buf_free(&routing);
-      cell(&b, routing_text);
+      cell(&cb, routing_text);
       free(routing_text);
-      som_buf_puts(&b, " |\n");
+      char *routing_cell = som_buf_take(&cb);
+      som_buf_free(&cb);
+      const char *cells[7] = {
+          chain,       path,   spec_impact_row_kind_name(r->kind),
+          class_name,  values, items,
+          routing_cell};
+      spec_markdown_table_put_row(&b, cells, 7);
+      som_buf_putc(&b, '\n');
+      free(chain);
+      free(path);
+      free(class_name);
+      free(values);
+      free(items);
+      free(routing_cell);
     }
     som_buf_putc(&b, '\n');
   }

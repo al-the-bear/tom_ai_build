@@ -13,9 +13,10 @@ use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use super::linked::MdNavigation;
+use super::linked::{md_reference_placeholder, MdNavigation};
 use super::{md_is_transparent_value, SpecDocumentMarkdown};
 use crate::spec_links_validator::spec_resolve_place_at;
+use crate::spec_markdown_table::spec_markdown_table_row;
 use crate::spec_meta::{
     SomMetaNode, SOM_META_KIND_COMPLEX, SOM_META_KIND_LIST, SOM_META_KIND_SECTION,
 };
@@ -287,14 +288,17 @@ impl<'a> MdGenerated<'a> {
             return None;
         }
         let headers: Vec<&str> = table.columns.iter().map(|c| c.header).collect();
+        // The fences stand apart from the table, as a records div's do.
         let mut out = vec![
             format!("::: {{.derived label=\"{}\"}}", table.label),
-            format!("| {} |", headers.join(" | ")),
-            format!("| {} |", vec!["---"; headers.len()].join(" | ")),
+            String::new(),
+            spec_markdown_table_row(&headers),
+            spec_markdown_table_row(&vec!["---"; headers.len()]),
         ];
         for r in rows {
-            out.push(format!("| {} |", r.join(" | ")));
+            out.push(spec_markdown_table_row(&r));
         }
+        out.push(String::new());
         out.push(":::".to_string());
         Some(out)
     }
@@ -324,7 +328,7 @@ impl<'a> MdGenerated<'a> {
             return String::new();
         }
         let w = self.nav.walk(c, item, None, &[]);
-        format!("[{}](#{})", w.heading_id, w.anchor)
+        md_reference_placeholder(&w.heading_id, &w.anchor)
     }
 }
 

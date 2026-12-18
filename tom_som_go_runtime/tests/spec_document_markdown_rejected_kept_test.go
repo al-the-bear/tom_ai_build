@@ -66,14 +66,14 @@ func (f *keptFixture) variants() []keptVariant {
 			"| TomSpecField | Value |\n| Owner | Bob |")},
 		{"records column", f.sub("| Id | Title | Note |", "| Id | Title | Nte |")},
 		{"records row", f.sub(
-			"| <a id=\"CARD-2\"></a>CARD-2 |  | second card |",
+			"| <a id=\"CARD-2\"></a>CARD-2 | | second card |",
 			"| <a id=\"CARD-2\"></a>CARD-2 | second card |")},
-		{"unclosed records fence", f.sub("| second card |\n:::\n", "| second card |\n")},
+		{"unclosed records fence", f.sub("| second card |\n\n:::\n", "| second card |\n\n")},
 		{"section-table row", f.sub(
 			"| <a id=\"DLV-1/DLR-1\"></a>DLR-LST / DLR-1 | Area | CE-NV |\n"+
-				"|  | Mapping | dart-tom |\n\n### <!--[DLV-2]",
+				"| | Mapping | dart-tom |\n\n### <!--[DLV-2]",
 			"| <a id=\"DLV-1/DLR-1\"></a>DLR-LS / DLR-1 | Area | CE-NV |\n"+
-				"|  | Mapping | dart-tom |\n\n### <!--[DLV-2]")},
+				"| | Mapping | dart-tom |\n\n### <!--[DLV-2]")},
 		{"orphan text", "Stray text.\n\n" + f.golden},
 		{"child under a value leaf", f.sub(
 			"high\n\n## <!--[CNT]-->",
@@ -195,7 +195,7 @@ func TestRejectedBlocksAttributes(t *testing.T) {
 	f := loadKeptFixture(t)
 	row := keptContent(f.kept(f.variant("near-miss row")), "DEMO/DET")
 	mdCheck(t, "near-miss row names the field",
-		strings.Contains(row, `reason="unknownField" line="31" field="owner" `), row)
+		strings.Contains(row, `reason="unknownField" line="32" field="owner" `), row)
 	twice := keptContent(f.kept(f.variant("row given twice")), "DEMO/DET")
 	mdCheck(t, "a field given twice names the kept form",
 		strings.Contains(twice, `field="owner" kept="DEMO/DET" `), twice)
@@ -203,7 +203,7 @@ func TestRejectedBlocksAttributes(t *testing.T) {
 	mdCheck(t, "a near-miss cell names the section",
 		strings.Contains(cell, `section="DLR-LST / DLR-1" `), cell)
 	mdCheck(t, "the skipped continuation row is in the block",
-		strings.Contains(cell, "|  | Mapping | dart-tom |"), cell)
+		strings.Contains(cell, "| | Mapping | dart-tom |"), cell)
 }
 
 func TestRejectedBlocksParents(t *testing.T) {
@@ -227,7 +227,7 @@ func TestRejectedBlocksPlace(t *testing.T) {
 	mdCheck(t, "the first value is kept", strings.HasPrefix(contact, "bob@example.com"), contact)
 	want := "Captured during the November review.\n" +
 		"Owner: this line is prose, not the field.\n\n" +
-		`::: {.rejected reason="malformedBlock" line="35" field="contact" ` +
+		`::: {.rejected reason="malformedBlock" line="36" field="contact" ` +
 		`kept="DEMO/DET" label="field 'contact' given twice"}` + "\n" +
 		"Contact: carol@example.com\n- line\n:::"
 	got := keptContent(doc, "DEMO/DET")

@@ -4450,7 +4450,7 @@ function _renditionIntentHolds(token: string, c: any): boolean | null {
     case 'generatedTrace':
       return md.includes(
         '::: {.derived label="Generated from each requirement\'s traceability; ' +
-          'edit it there"}\n| Requirement | Use cases | Screens | Data entities | ' +
+          'edit it there"}\n\n| Requirement | Use cases | Screens | Data entities | ' +
           'Tests |',
       );
     case 'generatedCoverage':
@@ -4466,7 +4466,7 @@ function _renditionIntentHolds(token: string, c: any): boolean | null {
     case 'generatedOverview':
       return md.includes('<!--[RO-TRAC]-->') && md.includes('| Requirement | Use cases | Screens |');
     case 'generatedUseCases':
-      return md.includes('| [INEN-INTE-UC-02](#INEN-INTE-UC-02) |  | [FRE-REQU-TENANT-FEATURES](');
+      return md.includes('| [INEN-INTE-UC-02](#INEN-INTE-UC-02) | | [FRE-REQU-TENANT-FEATURES](');
     case 'generatedEditDiscarded':
       return edited && given.includes('| Requirement | Covered |\n') && parsed && reemit;
     case 'noGenerated':

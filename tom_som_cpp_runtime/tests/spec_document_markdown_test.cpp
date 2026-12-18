@@ -282,6 +282,19 @@ void testMarkdownExportFormat() {
   mdCheck("export.form.sparse.author",
           contains(md, "| Author | Ada Lovelace |"));
   mdCheck("export.form.sparse.noReviewer", !contains(md, "Reviewer"));
+  // One newline ends the rendition: the last section's blank line would make
+  // two (MD012).
+  mdCheck("export.endsInOneNewline",
+          md.size() >= 2 && md.back() == '\n' && md[md.size() - 2] != '\n');
+  // The lint scope follows the header (SOM §11.1); parse skips it.
+  {
+    const std::size_t a = md.find('\n');
+    const std::size_t e = a == std::string::npos ? a : md.find('\n', a + 1);
+    const std::string second =
+        a == std::string::npos ? std::string() : md.substr(a + 1, e - a - 1);
+    mdCheck("export.lintScope", second == som::kSpecMarkdownLintScopeComment);
+    mdCheck("export.lintScope.parsed", mdParse(*m, md).rejections.empty());
+  }
 
   mdCheck("export.item.container",
           contains(md, "## <!--[D00-ITM]--> <a id=\"D00-ITM\"></a> Items"));

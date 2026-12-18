@@ -231,7 +231,7 @@ fn rendition_intent_holds(token: &str, cc: &Json) -> Option<bool> {
         "spanKept" => jtext(cc.get("state").unwrap_or(&Json::Null)).contains("{.linked}") && parsed,
         "dangling" => md.contains("[Also in [BLU REQ-PRESETS](links.blu.tomspecs.md#REQ-PRESETS), held here"),
         "generatedTrace" => md.contains(
-            "::: {.derived label=\"Generated from each requirement's traceability; edit it there\"}\n\
+            "::: {.derived label=\"Generated from each requirement's traceability; edit it there\"}\n\n\
              | Requirement | Use cases | Screens | Data entities | Tests |",
         ),
         "generatedCoverage" => ["yes", "no"].iter().any(|v| {
@@ -246,7 +246,7 @@ fn rendition_intent_holds(token: &str, cc: &Json) -> Option<bool> {
         "generatedOverview" => {
             md.contains("<!--[RO-TRAC]-->") && md.contains("| Requirement | Use cases | Screens |")
         }
-        "generatedUseCases" => md.contains("| [INEN-INTE-UC-02](#INEN-INTE-UC-02) |  | [FRE-REQU-TENANT-FEATURES]("),
+        "generatedUseCases" => md.contains("| [INEN-INTE-UC-02](#INEN-INTE-UC-02) | | [FRE-REQU-TENANT-FEATURES]("),
         "generatedEditDiscarded" => {
             edited && given.contains("| Requirement | Covered |\n") && parsed && reemit
         }

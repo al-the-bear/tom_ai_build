@@ -102,17 +102,17 @@ def _fill_variants() -> None:
         "| Id | Title | Note |", "| Id | Title | Nte |"
     )
     _variants["records row"] = _sub(
-        '| <a id="CARD-2"></a>CARD-2 |  | second card |',
+        '| <a id="CARD-2"></a>CARD-2 | | second card |',
         '| <a id="CARD-2"></a>CARD-2 | second card |',
     )
     _variants["unclosed records fence"] = _sub(
-        "| second card |\n:::\n", "| second card |\n"
+        "| second card |\n\n:::\n", "| second card |\n\n"
     )
     _variants["section-table row"] = _sub(
         '| <a id="DLV-1/DLR-1"></a>DLR-LST / DLR-1 | Area | CE-NV |\n'
-        "|  | Mapping | dart-tom |\n\n### <!--[DLV-2]",
+        "| | Mapping | dart-tom |\n\n### <!--[DLV-2]",
         '| <a id="DLV-1/DLR-1"></a>DLR-LS / DLR-1 | Area | CE-NV |\n'
-        "|  | Mapping | dart-tom |\n\n### <!--[DLV-2]",
+        "| | Mapping | dart-tom |\n\n### <!--[DLV-2]",
     )
     _variants["orphan text"] = "Stray text.\n\n" + _golden
     _variants["child under a value leaf"] = _sub(
@@ -194,7 +194,7 @@ def test_attributes() -> None:
     row = _kept(_variants["near-miss row"]).content("DEMO/DET") or ""
     _check(
         "near-miss row names the field",
-        'reason="unknownField" line="31" field="owner" ' in row,
+        'reason="unknownField" line="32" field="owner" ' in row,
         row,
     )
     twice = _kept(_variants["row given twice"]).content("DEMO/DET") or ""
@@ -214,7 +214,7 @@ def test_attributes() -> None:
     )
     _check(
         "the skipped continuation row is in the block",
-        "|  | Mapping | dart-tom |" in cell,
+        "| | Mapping | dart-tom |" in cell,
     )
 
 
@@ -248,7 +248,7 @@ def test_place() -> None:
     want = (
         "Captured during the November review.\n"
         "Owner: this line is prose, not the field.\n\n"
-        '::: {.rejected reason="malformedBlock" line="35" field="contact" '
+        '::: {.rejected reason="malformedBlock" line="36" field="contact" '
         "kept=\"DEMO/DET\" label=\"field 'contact' given twice\"}\n"
         "Contact: carol@example.com\n- line\n:::"
     )
