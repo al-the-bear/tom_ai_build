@@ -2,6 +2,10 @@
 
 ## 1.24.1
 
+- `markChangeText` marks a stretch of a line when the line's text around it
+  is given (`before`, `after`): its marks are checked in the line, other
+  authors' marks there taken or undone with them, and it is never marked with
+  whole-line marks (SOM §11.9.3).
 - The generated Markdown passes the workspace's Markdown lint: every table
   row in the compact style (`specMarkdownTableRow`, an empty cell `| |`), a
   blank line between a `records` or `derived` div's fences and its table, a

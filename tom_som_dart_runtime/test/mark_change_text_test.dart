@@ -99,6 +99,90 @@ void main() {
       expect(count, 500);
     });
   });
+
+  // A stretch of a line, the line's text around it given: its marks are
+  // checked in the line, and it is never marked with whole-line marks (track
+  // changes mark the reviewer's stretch after another author's mark).
+  group('markChangeText for a stretch inside a line', () {
+    const alice = '{++ on kiosks ++}{@alice 2026-12-17T10:00+01:00}';
+
+    test('words typed after another author\'s mark, before `…`', () {
+      final r = markChangeText('…', ' only…', before: 'Shown $alice');
+      expect(r.exact, isTrue);
+      expect(r.text, isNot(contains('\n')));
+      final line = 'Shown $alice${r.text}';
+      expect(applyInlineMarksText(line, accept: true), 'Shown on kiosks only…');
+      expect(applyInlineMarksText(line, accept: false), 'Shown …');
+    });
+
+    test('a whole value keeps its whole-line marks', () {
+      expect(markChangeText('…', ' only…').text, '{-- … --}\n {++ only… ++}');
+    });
+
+    // Lines as an edit leaves them: single spaces, none at a line's ends or
+    // before closing punctuation, words not glued together. A stretch at the
+    // start of a line (nothing before it) that gains white space in front is
+    // left out: no mark inside a line can hold white space a line starts
+    // with.
+    test('every embedded stretch round-trips in its line and adds no line', () {
+      const befores = ['X ', 'X', 'Shown $alice', 'A {-- gone --} b ', ''];
+      const afters = ['', ' next.', '.', ' {++ more ++} end'];
+      const olds = ['…', 'foo bar', '— so', '"quoted"', '. Next', 'x', ''];
+      bool odd(String l) =>
+          l.contains('  ') ||
+          l != l.trim() ||
+          RegExp(r' [.,;:!?)\]]').hasMatch(l) ||
+          RegExp(r'(only|more)[A-Za-z"]|[A-Za-z"](only|and)').hasMatch(l);
+      var count = 0;
+      for (final before in befores) {
+        for (final after in afters) {
+          if (before.isEmpty && after.isEmpty) continue; // a whole line
+          for (final oldValue in olds) {
+            for (final newValue in {
+              ' only$oldValue',
+              'only $oldValue',
+              '$oldValue only',
+              '$oldValue and more',
+              'only',
+              ' and more$oldValue',
+            }) {
+              if (newValue == oldValue) continue;
+              if (before.isEmpty && newValue.startsWith(' ')) continue;
+              final oldLine = '$before$oldValue$after';
+              final newLine = '$before$newValue$after';
+              final plainOld = applyInlineMarksText(oldLine, accept: false);
+              final plainNew = applyInlineMarksText(newLine, accept: true);
+              if ([oldLine, newLine, plainOld, plainNew].any(odd)) continue;
+              final r = markChangeText(
+                oldValue,
+                newValue,
+                before: before,
+                after: after,
+              );
+              final what =
+                  '${_show(before)} + ${_show(oldValue)} -> '
+                  '${_show(newValue)} + ${_show(after)}: ${_show(r.text)}';
+              expect(r.exact, isTrue, reason: what);
+              expect(r.text, isNot(contains('\n')), reason: what);
+              final line = '$before${r.text}$after';
+              expect(
+                applyInlineMarksText(line, accept: true),
+                plainNew,
+                reason: what,
+              );
+              expect(
+                applyInlineMarksText(line, accept: false),
+                plainOld,
+                reason: what,
+              );
+              count++;
+            }
+          }
+        }
+      }
+      expect(count, 438);
+    });
+  });
 }
 
 /// White space alone reads as empty; any other value as written.

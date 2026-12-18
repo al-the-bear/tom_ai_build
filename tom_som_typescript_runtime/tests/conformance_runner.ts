@@ -1504,6 +1504,37 @@ function testChangeMarks(model: SpecModel, tree: SomMetaTree): void {
       _check(name, false, `threw ${String(e)}`);
     }
   }
+  // A stretch of a line, the line's text around it (SOM §11.9.3): marked
+  // inline and checked in its line, never with whole-line marks.
+  for (const c of table.stretchCases as any[]) {
+    const name = `changeStretch[${c.name}]`;
+    try {
+      const before = c.before as string;
+      const after = c.after as string;
+      const r = markChangeText(c.old, c.new, { before, after });
+      const line = `${before}${r.text}${after}`;
+      const acc = applyInlineMarksText(line, { accept: true });
+      const rej = applyInlineMarksText(line, { accept: false });
+      _check(
+        name,
+        r.text === c.marked &&
+          r.exact === c.exact &&
+          acc === c.acceptLine &&
+          rej === c.rejectLine &&
+          (!r.exact ||
+            (c.acceptLine ===
+              applyInlineMarksText(`${before}${c.new}${after}`, { accept: true }) &&
+              c.rejectLine ===
+                applyInlineMarksText(`${before}${c.old}${after}`, { accept: false }))),
+        `marked ${JSON.stringify(r.text)} vs ${JSON.stringify(c.marked)}; ` +
+          `exact ${r.exact} vs ${c.exact}; ` +
+          `acceptLine ${JSON.stringify(acc)} vs ${JSON.stringify(c.acceptLine)}; ` +
+          `rejectLine ${JSON.stringify(rej)} vs ${JSON.stringify(c.rejectLine)}`,
+      );
+    } catch (e) {
+      _check(name, false, `threw ${String(e)}`);
+    }
+  }
   // Typed values and headlines written as marks (SOM §11.9.3).
   for (const c of table.typedCases as any[]) {
     const name = `typedChangeMark[${c.name}]`;

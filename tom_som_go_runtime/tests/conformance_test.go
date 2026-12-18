@@ -3863,6 +3863,17 @@ func testChangeMarks(c *checker, t *testing.T, model *som.SpecModel, tree *som.S
 			Accept string `json:"accept"`
 			Reject string `json:"reject"`
 		} `json:"textCases"`
+		StretchCases []struct {
+			Name       string `json:"name"`
+			Before     string `json:"before"`
+			Old        string `json:"old"`
+			New        string `json:"new"`
+			After      string `json:"after"`
+			Marked     string `json:"marked"`
+			Exact      bool   `json:"exact"`
+			AcceptLine string `json:"acceptLine"`
+			RejectLine string `json:"rejectLine"`
+		} `json:"stretchCases"`
 		Cases      []annotationCase `json:"cases"`
 		TypedCases []annotationCase `json:"typedCases"`
 	}
@@ -3889,6 +3900,32 @@ func testChangeMarks(c *checker, t *testing.T, model *som.SpecModel, tree *som.S
 				"got "+strconv.Quote(acc)+" want "+strconv.Quote(tc.New))
 			c.check("changeMarks.text["+tc.Name+"].rejectIsOld", readBlank(rej) == readBlank(tc.Old),
 				"got "+strconv.Quote(rej)+" want "+strconv.Quote(tc.Old))
+		}
+	}
+	// A stretch of a line, the line's text around it (SOM §11.9.3): marked
+	// inline and checked in its line, never with whole-line marks.
+	c.check("changeMarks.stretchCases", len(table.StretchCases) > 0, "no stretchCases in change_mark_cases.json")
+	for _, sc := range table.StretchCases {
+		label := "changeMarks.stretch[" + sc.Name + "]"
+		r := som.MarkChangeTextInLine(sc.Old, sc.New, sc.Before, sc.After)
+		c.check(label+".marked", r.Text == sc.Marked,
+			"got "+strconv.Quote(r.Text)+" want "+strconv.Quote(sc.Marked))
+		c.check(label+".exact", r.Exact == sc.Exact,
+			"got "+strconv.FormatBool(r.Exact)+" want "+strconv.FormatBool(sc.Exact))
+		line := sc.Before + r.Text + sc.After
+		acc := som.ApplyInlineMarksText(line, true)
+		c.check(label+".acceptLine", acc == sc.AcceptLine,
+			"got "+strconv.Quote(acc)+" want "+strconv.Quote(sc.AcceptLine))
+		rej := som.ApplyInlineMarksText(line, false)
+		c.check(label+".rejectLine", rej == sc.RejectLine,
+			"got "+strconv.Quote(rej)+" want "+strconv.Quote(sc.RejectLine))
+		if r.Exact {
+			wantNew := som.ApplyInlineMarksText(sc.Before+sc.New+sc.After, true)
+			c.check(label+".acceptIsNew", sc.AcceptLine == wantNew,
+				"got "+strconv.Quote(sc.AcceptLine)+" want "+strconv.Quote(wantNew))
+			wantOld := som.ApplyInlineMarksText(sc.Before+sc.Old+sc.After, false)
+			c.check(label+".rejectIsOld", sc.RejectLine == wantOld,
+				"got "+strconv.Quote(sc.RejectLine)+" want "+strconv.Quote(wantOld))
 		}
 	}
 	// Typed values and headlines written as marks (SOM §11.9.3).

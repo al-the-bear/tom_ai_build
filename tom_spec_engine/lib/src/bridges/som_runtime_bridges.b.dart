@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 61 files
-// Generated: 2026-12-18T08:27:16.233598 by tom_d4rt_generator 1.80.0
+// Generated: 2026-12-18T09:08:12.451583 by tom_d4rt_generator 1.80.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -2788,7 +2788,9 @@ class SomRuntimeBridge {
         D4.requireMinArgs(positional, 2, 'markChangeText');
         final oldValue = D4.getRequiredArg<String>(positional, 0, 'oldValue', 'markChangeText');
         final newValue = D4.getRequiredArg<String>(positional, 1, 'newValue', 'markChangeText');
-        return $tom_som_dart_runtime_54.markChangeText(oldValue, newValue);
+        final before = D4.getOptionalNamedArg<String?>(named, 'before');
+        final after = D4.getOptionalNamedArg<String?>(named, 'after');
+        return $tom_som_dart_runtime_54.markChangeText(oldValue, newValue, before: before, after: after);
       },
       'changeMarkText': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'changeMarkText');
@@ -4355,7 +4357,7 @@ class SomRuntimeBridge {
       'removeAnnotationBlocksText': 'String removeAnnotationBlocksText(String value)',
       'replaceAnnotationBlocksText': 'String? replaceAnnotationBlocksText(String value, String blocksFrom)',
       'stripAnnotationsText': 'String stripAnnotationsText(String value)',
-      'markChangeText': 'SpecMarkedChange markChangeText(String oldValue, String newValue)',
+      'markChangeText': 'SpecMarkedChange markChangeText(String oldValue, String newValue, {String? before, String? after})',
       'changeMarkText': 'SpecChangeMarkedText changeMarkText(String current, String text, {required List<String> changeItems, String? author, String? changedAt})',
       'mergeReviews': 'SpecReviewMergeResult<D> mergeReviews(D base, List<SpecReviewedCopy<D>> copies, SpecReviewMergeOptions options)',
       'replay': 'SpecReplayResult replay(SpecModel model, {required SpecDocument items, required SpecReleaseFolderBase onto, required String version, String? line, List<String>? select, List<SpecRelease> releases = const <SpecRelease>[], String? prmName, SpecSchemaResolver? schemas})',

@@ -4121,7 +4121,94 @@ whitespaceSideChange(const std::string& oldValue, const std::string& newValue) {
   return SpecMarkedChange{text, true};
 }
 
+/* The whole stretch `o` → `n` as one mark — a substitution, an insertion or a
+ * deletion of its text without the white space at its ends — with that white
+ * space outside the mark, taken from either side or left out. The mark is
+ * written with its delimiters padded first, then tight (`{~~. Next~> only~~}`):
+ * text that starts with closing punctuation, tight against the mark, keeps the
+ * tidy rules' space before it out when the mark in front of the stretch is
+ * undone. */
+std::vector<std::string> stretchMarks(const std::string& o,
+                                      const std::string& n) {
+  const std::string ot = trim(o), nt = trim(n);
+  std::vector<std::string> marks;
+  if (!ot.empty() && !nt.empty()) {
+    marks = {"{~~ " + ot + " ~> " + nt + " ~~}",
+             "{~~" + ot + "~> " + nt + "~~}"};
+  } else if (!nt.empty()) {
+    marks = {"{++ " + nt + " ++}", "{++" + nt + "++}"};
+  } else if (!ot.empty()) {
+    marks = {"{-- " + ot + " --}", "{--" + ot + "--}"};
+  } else {
+    return {};
+  }
+  const std::vector<std::string> leads = {leadWs(n), leadWs(o), ""};
+  const std::vector<std::string> trails = {trailWs(n), trailWs(o), ""};
+  std::vector<std::string> out;
+  for (const std::string& mark : marks) {
+    for (const std::string& l : leads) {
+      for (const std::string& t : trails) {
+        const std::string m = l + mark + t;
+        if (std::find(out.begin(), out.end(), m) == out.end())
+          out.push_back(m);
+      }
+    }
+  }
+  return out;
+}
+
+/* `markChangeText` for a stretch of a line: `o` → `n` between `before` and
+ * `after`. The token marks are made against the line's text with the other
+ * marks of `before` and `after` taken (the accepted side) or undone (the
+ * rejected side); every candidate is then checked in the line as written.
+ * Whole-line marks are never tried. */
+SpecMarkedChange markStretch(const std::string& o, const std::string& n,
+                             const std::string& before,
+                             const std::string& after) {
+  const std::string wantNew = applyInlineMarksText(before + n + after, true);
+  const std::string wantOld = applyInlineMarksText(before + o + after, false);
+  auto inLine = [&](const std::string& m) {
+    const std::string line = before + m + after;
+    return applyInlineMarksText(line, true) == wantNew &&
+           applyInlineMarksText(line, false) == wantOld;
+  };
+  const std::string bA = applyInlineMarksText(before, true);
+  const std::string bR = applyInlineMarksText(before, false);
+  const std::string aA = applyInlineMarksText(after, true);
+  const std::string aR = applyInlineMarksText(after, false);
+  bool inCode = false;
+  for (const bool c : codeLines(splitLines(bR + o + aR)))
+    inCode = inCode || c;
+  for (const bool c : codeLines(splitLines(bA + n + aA)))
+    inCode = inCode || c;
+  if (!inCode) {
+    for (const bool splitPunct : {false, true}) {
+      const std::optional<std::string> t =
+          markTokens(o, n, bR, bA, aR, aA, splitPunct);
+      if (t.has_value() && inLine(*t))
+        return {*t, true};
+    }
+    for (const std::string& m : stretchMarks(o, n)) {
+      if (inLine(m))
+        return {m, true};
+    }
+  }
+  const std::vector<std::string> fallback = stretchMarks(o, n);
+  return {fallback.empty() ? n : fallback.front(), false};
+}
+
 } // namespace
+
+SpecMarkedChange markChangeText(const std::string& oldValue,
+                                const std::string& newValue,
+                                const std::string& before,
+                                const std::string& after) {
+  // A stretch with no text around it is a whole line: its line is marked as
+  // a value's is.
+  if (oldValue == newValue || (before.empty() && after.empty()))
+    return markChangeText(oldValue, newValue);
+  return markStretch(oldValue, newValue, before, after);
+}
 
 SpecMarkedChange markChangeText(const std::string& oldValue,
                                 const std::string& newValue) {

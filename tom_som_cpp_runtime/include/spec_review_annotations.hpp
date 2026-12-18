@@ -454,6 +454,20 @@ struct SpecMarkedChange {
 SpecMarkedChange markChangeText(const std::string& oldValue,
                                 const std::string& newValue);
 
+/* `markChangeText` for a stretch of a line: `before` and `after` are the text
+ * of the line around the stretch; `oldValue` and `newValue` are then that
+ * stretch, the same `before` and `after` standing on both sides (they may
+ * hold marks of their own). The stretch's marks are checked in its line —
+ * accepting every mark of `before + marked + after` gives the line with
+ * `newValue`, rejecting every mark the line with `oldValue` — and a stretch
+ * is never marked with whole-line marks: when no inline mark round-trips, the
+ * whole stretch is one substitution and the result is not exact. With both
+ * empty it is the two-argument form. */
+SpecMarkedChange markChangeText(const std::string& oldValue,
+                                const std::string& newValue,
+                                const std::string& before,
+                                const std::string& after);
+
 /* The lines of a comment block (`author` nullopt or empty for none); the
  * header's parentheses hold the author and `changedAt` (SOM §11.9.10),
  * either alone, or are left out when there is neither. */

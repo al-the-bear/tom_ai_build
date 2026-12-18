@@ -4418,6 +4418,42 @@ static void test_change_marks(Checker& c, const som::SpecModel& model,
       }
     }
   }
+  // A stretch of a line, the line's text around it: marked inline and
+  // checked in its line.
+  som::JsonRef stretches = som::jsonGet(table, "stretchCases");
+  const std::size_t sn = som::jsonArrayLen(stretches);
+  c.check("changeMarks.stretchCases", sn > 0,
+          "no stretchCases in change_mark_cases.json");
+  for (std::size_t i = 0; i < sn; i++) {
+    som::JsonRef t = som::jsonArrayAt(stretches, i);
+    const std::string name = som::jsonStrOr(t, "name");
+    const std::string before = som::jsonStrOr(t, "before");
+    const std::string after = som::jsonStrOr(t, "after");
+    const som::SpecMarkedChange r = som::markChangeText(
+        som::jsonStrOr(t, "old"), som::jsonStrOr(t, "new"), before, after);
+    const std::string tag = "changeMarks.stretch[" + name + "]";
+    const std::string want = som::jsonStrOr(t, "marked");
+    c.check(tag + ".marked", r.text == want,
+            byte_diff(tag + ".marked", r.text, want));
+    c.check(tag + ".exact", r.exact == som::jsonBoolOr(t, "exact"),
+            r.exact ? "got exact true" : "got exact false");
+    const std::string line = before + r.text + after;
+    for (const bool accept : {true, false}) {
+      const std::string w =
+          som::jsonStrOr(t, accept ? "acceptLine" : "rejectLine");
+      const std::string got = som::applyInlineMarksText(line, accept);
+      const std::string atag =
+          tag + "." + (accept ? "acceptLine" : "rejectLine");
+      c.check(atag, got == w, byte_diff(atag, got, w));
+      // An exact change gives the line with the new (old) stretch back.
+      if (r.exact) {
+        const std::string plain = som::applyInlineMarksText(
+            before + som::jsonStrOr(t, accept ? "new" : "old") + after, accept);
+        c.check(atag + ".exactSide", plain == w,
+                byte_diff(atag + ".exactSide", plain, w));
+      }
+    }
+  }
   // Typed values and headlines written as marks (SOM §11.9.3).
   run_annotation_cases_keyed(c, model, tree, "change_mark_cases.json",
                              "typedCases", "typedChangeMark", false);

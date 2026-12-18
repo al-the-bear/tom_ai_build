@@ -289,6 +289,85 @@
       "reject": ")"
     }
   ],
+  "stretchCases": [
+    {
+      "name": "words typed after another author's mark, before an ellipsis",
+      "before": "Shown {++ on kiosks ++}{@alice 2026-12-17T10:00+01:00}",
+      "old": "…",
+      "new": " only…",
+      "after": "",
+      "marked": "{~~ … ~> only… ~~}",
+      "exact": true,
+      "acceptLine": "Shown on kiosks only…",
+      "rejectLine": "Shown …"
+    },
+    {
+      "name": "words typed before a dash, after another author's mark",
+      "before": "Shown {++ on kiosks ++}{@alice 2026-12-17T10:00+01:00}",
+      "old": " — so",
+      "new": " only — so",
+      "after": " next.",
+      "marked": " {++ only ++} — so",
+      "exact": true,
+      "acceptLine": "Shown on kiosks only — so next.",
+      "rejectLine": "Shown — so next."
+    },
+    {
+      "name": "a word typed before a quote",
+      "before": "He said ",
+      "old": "\"quoted\"",
+      "new": "only \"quoted\"",
+      "after": ".",
+      "marked": "{++ only ++} \"quoted\"",
+      "exact": true,
+      "acceptLine": "He said only \"quoted\".",
+      "rejectLine": "He said \"quoted\"."
+    },
+    {
+      "name": "a word inserted in front of words",
+      "before": "X ",
+      "old": "foo bar",
+      "new": "only foo bar",
+      "after": ".",
+      "marked": "{++ only ++} foo bar",
+      "exact": true,
+      "acceptLine": "X only foo bar.",
+      "rejectLine": "X foo bar."
+    },
+    {
+      "name": "closing punctuation replaced after another author's mark",
+      "before": "Shown {++ on kiosks ++}{@alice 2026-12-17T10:00+01:00}",
+      "old": ". Next",
+      "new": "only",
+      "after": "",
+      "marked": "{~~. Next~> only~~}",
+      "exact": true,
+      "acceptLine": "Shown on kiosks only",
+      "rejectLine": "Shown. Next"
+    },
+    {
+      "name": "a word deleted after a mark of another author",
+      "before": "A {-- gone --} b",
+      "old": " x",
+      "new": "",
+      "after": " end",
+      "marked": "{-- x --}",
+      "exact": true,
+      "acceptLine": "A b end",
+      "rejectLine": "A gone b x end"
+    },
+    {
+      "name": "a stretch that is a whole line keeps whole-line marks",
+      "before": "",
+      "old": "…",
+      "new": " only…",
+      "after": "",
+      "marked": "{-- … --}\n {++ only… ++}",
+      "exact": true,
+      "acceptLine": " only…",
+      "rejectLine": "…"
+    }
+  ],
   "cases": [
     {
       "name": "set a value as a marked change, then accept all",

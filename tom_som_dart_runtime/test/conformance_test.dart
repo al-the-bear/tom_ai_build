@@ -1385,6 +1385,33 @@ void main() {
       });
     }
     for (final c
+        in (table['stretchCases'] as List).cast<Map<String, dynamic>>()) {
+      test('change stretch: ${c['name']}', () {
+        final before = c['before'] as String, after = c['after'] as String;
+        final r = markChangeText(
+          c['old'] as String,
+          c['new'] as String,
+          before: before,
+          after: after,
+        );
+        expect(r.text, c['marked']);
+        expect(r.exact, c['exact']);
+        final line = '$before${r.text}$after';
+        expect(applyInlineMarksText(line, accept: true), c['acceptLine']);
+        expect(applyInlineMarksText(line, accept: false), c['rejectLine']);
+        if (r.exact) {
+          expect(
+            c['acceptLine'],
+            applyInlineMarksText('$before${c['new']}$after', accept: true),
+          );
+          expect(
+            c['rejectLine'],
+            applyInlineMarksText('$before${c['old']}$after', accept: false),
+          );
+        }
+      });
+    }
+    for (final c
         in (table['typedCases'] as List).cast<Map<String, dynamic>>()) {
       test('typed change: ${c['name']}', () {
         expect(
@@ -13540,7 +13567,73 @@ Map<String, dynamic> _changeMarkCases(SpecModel model, SomMetaTree tree) {
   for (final c in typedCases) {
     c['expect'] = _runAnnotationCase(model, tree, c);
   }
-  return {'textCases': textCases, 'cases': cases, 'typedCases': typedCases};
+  // A stretch of a line, the line's text around it (SOM §11.9.3): marked
+  // inline and checked in its line, never with whole-line marks.
+  const alice = '{++ on kiosks ++}{@alice 2026-12-17T10:00+01:00}';
+  final stretches = <String, (String, String, String, String)>{
+    'words typed after another author\'s mark, before an ellipsis': (
+      'Shown $alice',
+      '…',
+      ' only…',
+      '',
+    ),
+    'words typed before a dash, after another author\'s mark': (
+      'Shown $alice',
+      ' — so',
+      ' only — so',
+      ' next.',
+    ),
+    'a word typed before a quote': (
+      'He said ',
+      '"quoted"',
+      'only "quoted"',
+      '.',
+    ),
+    'a word inserted in front of words': ('X ', 'foo bar', 'only foo bar', '.'),
+    'closing punctuation replaced after another author\'s mark': (
+      'Shown $alice',
+      '. Next',
+      'only',
+      '',
+    ),
+    'a word deleted after a mark of another author': (
+      'A {-- gone --} b',
+      ' x',
+      '',
+      ' end',
+    ),
+    'a stretch that is a whole line keeps whole-line marks': (
+      '',
+      '…',
+      ' only…',
+      '',
+    ),
+  };
+  final stretchCases = [
+    for (final e in stretches.entries)
+      () {
+        final (before, o, n, after) = e.value;
+        final r = markChangeText(o, n, before: before, after: after);
+        final line = '$before${r.text}$after';
+        return {
+          'name': e.key,
+          'before': before,
+          'old': o,
+          'new': n,
+          'after': after,
+          'marked': r.text,
+          'exact': r.exact,
+          'acceptLine': applyInlineMarksText(line, accept: true),
+          'rejectLine': applyInlineMarksText(line, accept: false),
+        };
+      }(),
+  ];
+  return {
+    'textCases': textCases,
+    'stretchCases': stretchCases,
+    'cases': cases,
+    'typedCases': typedCases,
+  };
 }
 
 // ---------------------------------------------------------------------------

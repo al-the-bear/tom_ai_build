@@ -483,6 +483,21 @@ char *spec_marked_change_to_json(const SpecMarkedChange *c);
 SpecMarkedChange spec_mark_change_text(const char *old_value,
                                        const char *new_value);
 
+/* `spec_mark_change_text` for a stretch of a line: `before` and `after`
+ * (NULL reads as "") are the text of the line around the stretch;
+ * `old_value` and `new_value` are then that stretch, the same `before` and
+ * `after` standing on both sides (they may hold marks of their own). The
+ * stretch's marks are checked in its line — accepting every mark of
+ * `before + marked + after` gives the line with `new_value`, rejecting every
+ * mark the line with `old_value` — and a stretch is never marked with
+ * whole-line marks: when no inline mark round-trips, the whole stretch is one
+ * substitution and the result is not exact. With both empty it is
+ * `spec_mark_change_text`. */
+SpecMarkedChange spec_mark_change_text_in_line(const char *old_value,
+                                               const char *new_value,
+                                               const char *before,
+                                               const char *after);
+
 /* The lines of a comment block (`author` NULL or "" for none; `changed_at`,
  * a change time, NULL for none), written into `out` (initialised by the
  * callee). The header's parentheses hold the author and the change time,

@@ -3766,12 +3766,27 @@ function _lineMark(line, d) {
  * (`. Next` → ` only. Next` marks ` {++ only ++}. Next`), before a changed
  * line is marked whole.
  *
+ * `before` and `after`, when given, are the text of the line around a
+ * stretch: `oldValue` and `newValue` are then that stretch, the same `before`
+ * and `after` standing on both sides (they may hold marks of their own). The
+ * stretch's marks are checked in its line — accepting every mark of
+ * `before + marked + after` gives the line with `newValue`, rejecting every
+ * mark the line with `oldValue` — and a stretch is never marked with
+ * whole-line marks: when no inline mark round-trips, the whole stretch is one
+ * substitution and the result is not {@link SpecMarkedChange#exact}.
+ *
  * @param {string} oldValue
  * @param {string} newValue
+ * @param {{before?: string|null, after?: string|null}} [options]
  * @returns {SpecMarkedChange}
  */
-function markChangeText(oldValue, newValue) {
+function markChangeText(oldValue, newValue, { before = null, after = null } = {}) {
   if (oldValue === newValue) return new SpecMarkedChange(newValue, { exact: true });
+  // A stretch with no text around it is a whole line: its line is marked
+  // as a value's is.
+  if ((before ?? '').length > 0 || (after ?? '').length > 0) {
+    return _markStretch(oldValue, newValue, before ?? '', after ?? '');
+  }
   const ol = oldValue.split('\n');
   const nl = newValue.split('\n');
   const oc = _codeLines(ol);
@@ -3873,6 +3888,85 @@ function markChangeText(oldValue, newValue) {
     );
   }
   return new SpecMarkedChange(text, { exact });
+}
+
+/**
+ * {@link markChangeText} for a stretch of a line: `o` → `n` between `before`
+ * and `after`. The token marks are made against the line's text with the
+ * other marks of `before` and `after` taken (the accepted side) or undone (the
+ * rejected side); every candidate is then checked in the line as written.
+ * Whole-line marks are never tried.
+ *
+ * @param {string} o
+ * @param {string} n
+ * @param {string} before
+ * @param {string} after
+ * @returns {SpecMarkedChange}
+ */
+function _markStretch(o, n, before, after) {
+  const wantNew = applyInlineMarksText(`${before}${n}${after}`, { accept: true });
+  const wantOld = applyInlineMarksText(`${before}${o}${after}`, { accept: false });
+  const inLine = (m) =>
+    applyInlineMarksText(`${before}${m}${after}`, { accept: true }) === wantNew &&
+    applyInlineMarksText(`${before}${m}${after}`, { accept: false }) === wantOld;
+  const bA = applyInlineMarksText(before, { accept: true });
+  const bR = applyInlineMarksText(before, { accept: false });
+  const aA = applyInlineMarksText(after, { accept: true });
+  const aR = applyInlineMarksText(after, { accept: false });
+  const inCode =
+    _codeLines(`${bR}${o}${aR}`.split('\n')).some((c) => c) ||
+    _codeLines(`${bA}${n}${aA}`.split('\n')).some((c) => c);
+  if (!inCode) {
+    for (const splitPunct of [false, true]) {
+      const t = _markTokens(o, n, bR, bA, aR, aA, splitPunct);
+      if (t !== null && inLine(t)) return new SpecMarkedChange(t, { exact: true });
+    }
+    for (const m of _stretchMarks(o, n)) {
+      if (inLine(m)) return new SpecMarkedChange(m, { exact: true });
+    }
+  }
+  const fallback = _stretchMarks(o, n);
+  return new SpecMarkedChange(fallback.length === 0 ? n : fallback[0], { exact: false });
+}
+
+/**
+ * The whole stretch `o` → `n` as one mark — a substitution, an insertion or a
+ * deletion of its text without the white space at its ends — with that white
+ * space outside the mark, taken from either side or left out. The mark is
+ * written with its delimiters padded first, then tight (`{~~. Next~> only~~}`):
+ * text that starts with closing punctuation, tight against the mark, keeps the
+ * tidy rules' space before it out when the mark in front of the stretch is
+ * undone.
+ *
+ * @param {string} o
+ * @param {string} n
+ * @returns {string[]}
+ */
+function _stretchMarks(o, n) {
+  const ot = o.trim();
+  const nt = n.trim();
+  let marks;
+  if (ot.length > 0 && nt.length > 0) {
+    marks = [`{~~ ${ot} ~> ${nt} ~~}`, `{~~${ot}~> ${nt}~~}`];
+  } else if (nt.length > 0) {
+    marks = [`{++ ${nt} ++}`, `{++${nt}++}`];
+  } else if (ot.length > 0) {
+    marks = [`{-- ${ot} --}`, `{--${ot}--}`];
+  } else {
+    return [];
+  }
+  const lead = (s) => s.substring(0, s.length - s.trimStart().length);
+  const trail = (s) => s.substring(s.trimEnd().length);
+  const out = [];
+  for (const mark of marks) {
+    for (const l of new Set([lead(n), lead(o), ''])) {
+      for (const t of new Set([trail(n), trail(o), ''])) {
+        const m = `${l}${mark}${t}`;
+        if (!out.includes(m)) out.push(m);
+      }
+    }
+  }
+  return out;
 }
 
 /**

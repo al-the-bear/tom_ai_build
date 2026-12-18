@@ -5587,6 +5587,65 @@ static void test_change_marks(Checker *c, const SpecModel *model,
     }
     spec_marked_change_free(&r);
   }
+  /* A stretch of a line, the line's text around it: marked inline and
+   * checked in its line (`spec_mark_change_text_in_line`). */
+  const SomJson *stretches = som_json_get(table, "stretchCases");
+  size_t sn = som_json_array_len(stretches);
+  check(c, "changeMarks.stretchCases", sn > 0,
+        "no stretchCases in change_mark_cases.json");
+  for (size_t i = 0; i < sn; i++) {
+    const SomJson *t = som_json_array_at(stretches, i);
+    const char *name = som_json_str_or(t, "name");
+    const char *before = som_json_str_or(t, "before");
+    const char *after = som_json_str_or(t, "after");
+    SpecMarkedChange r = spec_mark_change_text_in_line(
+        som_json_str_or(t, "old"), som_json_str_or(t, "new"), before, after);
+    char tag[512];
+    snprintf(tag, sizeof(tag), "changeMarks.stretch[%s].marked", name);
+    const char *want = som_json_str_or(t, "marked");
+    char *d = byte_diff(tag, r.text, want);
+    check(c, tag, strcmp(r.text, want) == 0, d);
+    free(d);
+    snprintf(tag, sizeof(tag), "changeMarks.stretch[%s].exact", name);
+    int want_exact = som_json_bool_or(t, "exact");
+    check(c, tag, (r.exact != 0) == (want_exact != 0),
+          r.exact ? "got exact true" : "got exact false");
+    SomBuf lb;
+    som_buf_init(&lb);
+    som_buf_puts(&lb, before);
+    som_buf_puts(&lb, r.text);
+    som_buf_puts(&lb, after);
+    char *line = som_buf_take(&lb);
+    for (int accept = 1; accept >= 0; accept--) {
+      const char *w = som_json_str_or(t, accept ? "acceptLine" : "rejectLine");
+      char *got = spec_apply_inline_marks_text(line, accept);
+      snprintf(tag, sizeof(tag), "changeMarks.stretch[%s].%s", name,
+               accept ? "acceptLine" : "rejectLine");
+      char *dd = byte_diff(tag, got, w);
+      check(c, tag, strcmp(got, w) == 0, dd);
+      free(dd);
+      free(got);
+      /* An exact case gives the line with the new stretch back on accepting
+       * and the line with the old one on rejecting. */
+      if (r.exact) {
+        som_buf_init(&lb);
+        som_buf_puts(&lb, before);
+        som_buf_puts(&lb, som_json_str_or(t, accept ? "new" : "old"));
+        som_buf_puts(&lb, after);
+        char *plain_line = som_buf_take(&lb);
+        char *plain = spec_apply_inline_marks_text(plain_line, accept);
+        snprintf(tag, sizeof(tag), "changeMarks.stretch[%s].%s.roundTrip", name,
+                 accept ? "accept" : "reject");
+        check(c, tag, strcmp(plain, w) == 0,
+              accept ? "acceptLine differs from the line with new"
+                     : "rejectLine differs from the line with old");
+        free(plain);
+        free(plain_line);
+      }
+    }
+    free(line);
+    spec_marked_change_free(&r);
+  }
   som_json_free(table);
   /* Typed values and headlines written as marks (SOM §11.9.3). */
   run_annotation_cases_keyed(c, model, tree, "change_mark_cases.json",

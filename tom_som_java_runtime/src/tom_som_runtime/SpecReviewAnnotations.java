@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -4262,8 +4263,30 @@ public final class SpecReviewAnnotations {
    * → {@code  only. Next} marks {@code  {++ only ++}. Next}), before a changed line is marked whole.
    */
   public static SpecMarkedChange markChangeText(String oldValue, String newValue) {
+    return markChangeText(oldValue, newValue, null, null);
+  }
+
+  /**
+   * {@link #markChangeText(String, String)} for a stretch of a line: {@code before} and {@code
+   * after}, when given, are the text of the line around the stretch; {@code oldValue} and {@code
+   * newValue} are then that stretch, the same {@code before} and {@code after} standing on both
+   * sides (they may hold marks of their own). The stretch's marks are checked in its line —
+   * accepting every mark of {@code before + marked + after} gives the line with {@code newValue},
+   * rejecting every mark the line with {@code oldValue} — and a stretch is never marked with
+   * whole-line marks: when no inline mark round-trips, the whole stretch is one substitution and
+   * the result is not {@link SpecMarkedChange#exact}. With both {@code null} or empty it is the
+   * two-argument form.
+   */
+  public static SpecMarkedChange markChangeText(
+      String oldValue, String newValue, String before, String after) {
     if (oldValue.equals(newValue)) {
       return new SpecMarkedChange(newValue, true);
+    }
+    // A stretch with no text around it is a whole line: its line is marked as a value's is.
+    String bf = before == null ? "" : before;
+    String af = after == null ? "" : after;
+    if (!bf.isEmpty() || !af.isEmpty()) {
+      return markStretch(oldValue, newValue, bf, af);
     }
     List<String> ol = splitLines(oldValue);
     List<String> nl = splitLines(newValue);
@@ -4373,6 +4396,86 @@ public final class SpecReviewAnnotations {
       return w != null ? w : new SpecMarkedChange(text, false);
     }
     return new SpecMarkedChange(text, exact);
+  }
+
+  /**
+   * {@link #markChangeText(String, String, String, String)} for a stretch of a line: {@code o} →
+   * {@code n} between {@code before} and {@code after}. The token marks are made against the line's
+   * text with the other marks of {@code before} and {@code after} taken (the accepted side) or
+   * undone (the rejected side); every candidate is then checked in the line as written. Whole-line
+   * marks are never tried.
+   */
+  private static SpecMarkedChange markStretch(String o, String n, String before, String after) {
+    String wantNew = applyInlineMarksText(before + n + after, true);
+    String wantOld = applyInlineMarksText(before + o + after, false);
+    String bA = applyInlineMarksText(before, true);
+    String bR = applyInlineMarksText(before, false);
+    String aA = applyInlineMarksText(after, true);
+    String aR = applyInlineMarksText(after, false);
+    boolean inCode = false;
+    for (boolean c : codeLines(splitLines(bR + o + aR))) {
+      inCode |= c;
+    }
+    for (boolean c : codeLines(splitLines(bA + n + aA))) {
+      inCode |= c;
+    }
+    if (!inCode) {
+      for (boolean splitPunct : new boolean[] {false, true}) {
+        String t = markTokens(o, n, bR, bA, aR, aA, splitPunct);
+        if (t != null && stretchInLine(t, before, after, wantNew, wantOld)) {
+          return new SpecMarkedChange(t, true);
+        }
+      }
+      for (String m : stretchMarks(o, n)) {
+        if (stretchInLine(m, before, after, wantNew, wantOld)) {
+          return new SpecMarkedChange(m, true);
+        }
+      }
+    }
+    List<String> fallback = stretchMarks(o, n);
+    return new SpecMarkedChange(fallback.isEmpty() ? n : fallback.get(0), false);
+  }
+
+  private static boolean stretchInLine(
+      String m, String before, String after, String wantNew, String wantOld) {
+    String line = before + m + after;
+    return applyInlineMarksText(line, true).equals(wantNew)
+        && applyInlineMarksText(line, false).equals(wantOld);
+  }
+
+  /**
+   * The whole stretch {@code o} → {@code n} as one mark — a substitution, an insertion or a
+   * deletion of its text without the white space at its ends — with that white space outside the
+   * mark, taken from either side or left out. The mark is written with its delimiters padded
+   * first, then tight ({@code {~~. Next~> only~~}}): text that starts with closing punctuation,
+   * tight against the mark, keeps the tidy rules' space before it out when the mark in front of
+   * the stretch is undone.
+   */
+  private static List<String> stretchMarks(String o, String n) {
+    String ot = trim(o);
+    String nt = trim(n);
+    List<String> marks;
+    if (!ot.isEmpty() && !nt.isEmpty()) {
+      marks = Arrays.asList("{~~ " + ot + " ~> " + nt + " ~~}", "{~~" + ot + "~> " + nt + "~~}");
+    } else if (!nt.isEmpty()) {
+      marks = Arrays.asList("{++ " + nt + " ++}", "{++" + nt + "++}");
+    } else if (!ot.isEmpty()) {
+      marks = Arrays.asList("{-- " + ot + " --}", "{--" + ot + "--}");
+    } else {
+      return new ArrayList<>();
+    }
+    List<String> out = new ArrayList<>();
+    for (String mark : marks) {
+      for (String l : new LinkedHashSet<>(Arrays.asList(leadWs(n), leadWs(o), ""))) {
+        for (String t : new LinkedHashSet<>(Arrays.asList(trailWs(n), trailWs(o), ""))) {
+          String m = l + mark + t;
+          if (!out.contains(m)) {
+            out.add(m);
+          }
+        }
+      }
+    }
+    return out;
   }
 
   /**

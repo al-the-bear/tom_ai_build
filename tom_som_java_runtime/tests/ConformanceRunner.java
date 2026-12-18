@@ -1244,6 +1244,48 @@ public final class ConformanceRunner {
             "accept/reject do not give new/old");
       }
     }
+    // A stretch of a line, the line's text around it: marked inline and checked in its line.
+    for (Object caseObj : (List<Object>) table.get("stretchCases")) {
+      Map<String, Object> c = (Map<String, Object>) caseObj;
+      String name = "change stretch[" + c.get("name") + "]";
+      String before = (String) c.get("before");
+      String after = (String) c.get("after");
+      SpecMarkedChange r =
+          SpecReviewAnnotations.markChangeText(
+              (String) c.get("old"), (String) c.get("new"), before, after);
+      check(
+          name + ".marked",
+          r.text.equals(c.get("marked")),
+          "got " + Json.write(r.text) + ", want " + Json.write(c.get("marked")));
+      check(
+          name + ".exact",
+          Boolean.valueOf(r.exact).equals(c.get("exact")),
+          "got " + r.exact + ", want " + c.get("exact"));
+      String line = before + r.text + after;
+      String accept = SpecReviewAnnotations.applyInlineMarksText(line, true);
+      String reject = SpecReviewAnnotations.applyInlineMarksText(line, false);
+      check(
+          name + ".acceptLine",
+          accept.equals(c.get("acceptLine")),
+          "got " + Json.write(accept) + ", want " + Json.write(c.get("acceptLine")));
+      check(
+          name + ".rejectLine",
+          reject.equals(c.get("rejectLine")),
+          "got " + Json.write(reject) + ", want " + Json.write(c.get("rejectLine")));
+      if (r.exact) {
+        check(
+            name + ".exactRoundTrip",
+            c.get("acceptLine")
+                    .equals(
+                        SpecReviewAnnotations.applyInlineMarksText(
+                            before + c.get("new") + after, true))
+                && c.get("rejectLine")
+                    .equals(
+                        SpecReviewAnnotations.applyInlineMarksText(
+                            before + c.get("old") + after, false)),
+            "the lines do not give new/old");
+      }
+    }
     // Typed values and headlines written as marks (SOM §11.9.3).
     runTypedMarkCases("typedChangeMark", model, tree, (List<Object>) table.get("typedCases"));
     for (Object caseObj : (List<Object>) table.get("cases")) {

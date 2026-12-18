@@ -3651,7 +3651,12 @@ def _line_mark(line: str, d: str) -> str:
     return f"{indent}{{{d} {_trim_right(body)} {d}}}"
 
 
-def mark_change_text(old_value: str, new_value: str) -> SpecMarkedChange:
+def mark_change_text(
+    old_value: str,
+    new_value: str,
+    before: Optional[str] = None,
+    after: Optional[str] = None,
+) -> SpecMarkedChange:
     """*new_value* with its differences from *old_value* marked, so that
     accepting every mark gives exactly *new_value* and rejecting every mark
     exactly *old_value* (SOM §11.9.3). The diff runs by line, then by word
@@ -3659,9 +3664,22 @@ def mark_change_text(old_value: str, new_value: str) -> SpecMarkedChange:
     words are one mark, and nothing inside code is marked. Words are kept
     whole; only when no mark of whole words round-trips is a word's
     punctuation split off (``. Next`` → `` only. Next`` marks
-    `` {++ only ++}. Next``), before a changed line is marked whole."""
+    `` {++ only ++}. Next``), before a changed line is marked whole.
+
+    *before* and *after*, when given, are the text of the line around a
+    stretch: *old_value* and *new_value* are then that stretch, the same
+    *before* and *after* standing on both sides (they may hold marks of their
+    own). The stretch's marks are checked in its line — accepting every mark
+    of ``before + marked + after`` gives the line with *new_value*, rejecting
+    every mark the line with *old_value* — and a stretch is never marked with
+    whole-line marks: when no inline mark round-trips, the whole stretch is
+    one substitution and the result is not :attr:`SpecMarkedChange.exact`."""
     if old_value == new_value:
         return SpecMarkedChange(new_value, exact=True)
+    # A stretch with no text around it is a whole line: its line is marked
+    # as a value's is.
+    if (before or "") or (after or ""):
+        return _mark_stretch(old_value, new_value, before or "", after or "")
     ol, nl = old_value.split("\n"), new_value.split("\n")
     oc, nc = _code_lines(ol), _code_lines(nl)
     lops = _diff([_Tok(x, False) for x in ol], [_Tok(x, False) for x in nl])
@@ -3741,6 +3759,78 @@ def mark_change_text(old_value: str, new_value: str) -> SpecMarkedChange:
         return (_whitespace_side_change(old_value, new_value)
                 or SpecMarkedChange(text, exact=False))
     return SpecMarkedChange(text, exact=exact)
+
+
+def _mark_stretch(o: str, n: str, before: str, after: str) -> SpecMarkedChange:
+    """:func:`mark_change_text` for a stretch of a line: *o* → *n* between
+    *before* and *after*. The token marks are made against the line's text
+    with the other marks of *before* and *after* taken (the accepted side) or
+    undone (the rejected side); every candidate is then checked in the line
+    as written. Whole-line marks are never tried."""
+    want_new = apply_inline_marks_text(f"{before}{n}{after}", accept=True)
+    want_old = apply_inline_marks_text(f"{before}{o}{after}", accept=False)
+
+    def in_line(m: str) -> bool:
+        return (
+            apply_inline_marks_text(f"{before}{m}{after}", accept=True) == want_new
+            and apply_inline_marks_text(f"{before}{m}{after}", accept=False)
+            == want_old
+        )
+
+    b_a = apply_inline_marks_text(before, accept=True)
+    b_r = apply_inline_marks_text(before, accept=False)
+    a_a = apply_inline_marks_text(after, accept=True)
+    a_r = apply_inline_marks_text(after, accept=False)
+    in_code = any(_code_lines(f"{b_r}{o}{a_r}".split("\n"))) or any(
+        _code_lines(f"{b_a}{n}{a_a}".split("\n"))
+    )
+    if not in_code:
+        for split_punct in (False, True):
+            t = _mark_tokens(o, n, b_r, b_a, a_r, a_a, split_punct=split_punct)
+            if t is not None and in_line(t):
+                return SpecMarkedChange(t, exact=True)
+        for m in _stretch_marks(o, n):
+            if in_line(m):
+                return SpecMarkedChange(m, exact=True)
+    fallback = _stretch_marks(o, n)
+    return SpecMarkedChange(fallback[0] if fallback else n, exact=False)
+
+
+def _stretch_marks(o: str, n: str) -> list[str]:
+    """The whole stretch *o* → *n* as one mark — a substitution, an insertion
+    or a deletion of its text without the white space at its ends — with that
+    white space outside the mark, taken from either side or left out. The
+    mark is written with its delimiters padded first, then tight
+    (``{~~. Next~> only~~}``): text that starts with closing punctuation,
+    tight against the mark, keeps the tidy rules' space before it out when
+    the mark in front of the stretch is undone."""
+    ot, nt = _trim(o), _trim(n)
+    if ot and nt:
+        marks = [f"{{~~ {ot} ~> {nt} ~~}}", f"{{~~{ot}~> {nt}~~}}"]
+    elif nt:
+        marks = [f"{{++ {nt} ++}}", f"{{++{nt}++}}"]
+    elif ot:
+        marks = [f"{{-- {ot} --}}", f"{{--{ot}--}}"]
+    else:
+        return []
+
+    def lead(s: str) -> str:
+        k = 0
+        while k < len(s) and s[k] in _WS:
+            k += 1
+        return s[:k]
+
+    def trail(s: str) -> str:
+        return s[len(_trim_right(s)):]
+
+    out: list[str] = []
+    for mark in marks:
+        for l in dict.fromkeys([lead(n), lead(o), ""]):
+            for t in dict.fromkeys([trail(n), trail(o), ""]):
+                m = f"{l}{mark}{t}"
+                if m not in out:
+                    out.append(m)
+    return out
 
 
 def _whitespace_side_change(old_value: str, new_value: str) -> Optional[SpecMarkedChange]:

@@ -5056,6 +5056,120 @@ pub fn mark_change_text(old_value: &str, new_value: &str) -> SpecMarkedChange {
     SpecMarkedChange { text, exact }
 }
 
+/// [`mark_change_text`] for a stretch of a line: `before` and `after` are
+/// the text of the line around it, `old_value` and `new_value` the stretch,
+/// the same `before` and `after` standing on both sides (they may hold marks
+/// of their own). The stretch's marks are checked in its line — accepting
+/// every mark of `before + marked + after` gives the line with `new_value`,
+/// rejecting every mark the line with `old_value` — and a stretch is never
+/// marked with whole-line marks: when no inline mark round-trips, the whole
+/// stretch is one substitution and the result is not
+/// [`exact`](SpecMarkedChange::exact). With `before` and `after` both empty
+/// the stretch is a whole line, marked as [`mark_change_text`] marks a value.
+pub fn mark_change_text_in_line(
+    old_value: &str,
+    new_value: &str,
+    before: &str,
+    after: &str,
+) -> SpecMarkedChange {
+    if old_value == new_value {
+        return SpecMarkedChange {
+            text: new_value.to_string(),
+            exact: true,
+        };
+    }
+    if before.is_empty() && after.is_empty() {
+        return mark_change_text(old_value, new_value);
+    }
+    mark_stretch(old_value, new_value, before, after)
+}
+
+/// [`mark_change_text_in_line`] for a stretch `o` → `n` between `before`
+/// and `after`. The token marks are made against the line's text with the
+/// other marks of `before` and `after` taken (the accepted side) or undone
+/// (the rejected side); every candidate is then checked in the line as
+/// written. Whole-line marks are never tried.
+fn mark_stretch(o: &str, n: &str, before: &str, after: &str) -> SpecMarkedChange {
+    let want_new = apply_inline_marks_text(&format!("{}{}{}", before, n, after), true);
+    let want_old = apply_inline_marks_text(&format!("{}{}{}", before, o, after), false);
+    let in_line = |m: &str| {
+        let line = format!("{}{}{}", before, m, after);
+        apply_inline_marks_text(&line, true) == want_new
+            && apply_inline_marks_text(&line, false) == want_old
+    };
+    let b_a = apply_inline_marks_text(before, true);
+    let b_r = apply_inline_marks_text(before, false);
+    let a_a = apply_inline_marks_text(after, true);
+    let a_r = apply_inline_marks_text(after, false);
+    let any_code = |text: String| code_lines(&split_lines(&text)).into_iter().any(|c| c);
+    let in_code =
+        any_code(format!("{}{}{}", b_r, o, a_r)) || any_code(format!("{}{}{}", b_a, n, a_a));
+    if !in_code {
+        for split_punct in [false, true] {
+            if let Some(t) = mark_tokens(o, n, &b_r, &b_a, &a_r, &a_a, split_punct) {
+                if in_line(&t) {
+                    return SpecMarkedChange {
+                        text: t,
+                        exact: true,
+                    };
+                }
+            }
+        }
+        for m in stretch_marks(o, n) {
+            if in_line(&m) {
+                return SpecMarkedChange {
+                    text: m,
+                    exact: true,
+                };
+            }
+        }
+    }
+    SpecMarkedChange {
+        text: stretch_marks(o, n)
+            .into_iter()
+            .next()
+            .unwrap_or_else(|| n.to_string()),
+        exact: false,
+    }
+}
+
+/// The whole stretch `o` → `n` as one mark — a substitution, an insertion
+/// or a deletion of its text without the white space at its ends — with
+/// that white space outside the mark, taken from either side or left out.
+/// The mark is written with its delimiters padded first, then tight
+/// (`{~~. Next~> only~~}`): text that starts with closing punctuation, tight
+/// against the mark, keeps the tidy rules' space before it out when the
+/// mark in front of the stretch is undone.
+fn stretch_marks(o: &str, n: &str) -> Vec<String> {
+    let (ot, nt) = (o.trim(), n.trim());
+    let marks = if !ot.is_empty() && !nt.is_empty() {
+        [
+            format!("{{~~ {} ~> {} ~~}}", ot, nt),
+            format!("{{~~{}~> {}~~}}", ot, nt),
+        ]
+    } else if !nt.is_empty() {
+        [format!("{{++ {} ++}}", nt), format!("{{++{}++}}", nt)]
+    } else if !ot.is_empty() {
+        [format!("{{-- {} --}}", ot), format!("{{--{}--}}", ot)]
+    } else {
+        return Vec::new();
+    };
+    let lead = |s: &str| s[..s.len() - s.trim_start().len()].to_string();
+    let trail = |s: &str| s[s.trim_end().len()..].to_string();
+    let mut out: Vec<String> = Vec::new();
+    for mark in &marks {
+        for l in [lead(n), lead(o), String::new()] {
+            for t in [trail(n), trail(o), String::new()] {
+                let m = format!("{}{}{}", l, mark, t);
+                if !out.contains(&m) {
+                    out.push(m);
+                }
+            }
+        }
+    }
+    out
+}
+
 /// The change from or to a value of white space alone: every line of the
 /// other side marked whole, its white space outside the mark. `None` when
 /// neither side is white space alone, when both are, or when the marks do

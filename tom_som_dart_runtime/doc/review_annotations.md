@@ -152,6 +152,7 @@ final report = review.decideMarks({
 | Operation | Does |
 | --- | --- |
 | `markChangeText(old, new)` | `new` with every difference from `old` marked. Accepting all marks gives `new`, rejecting all gives `old`. Returns a `SpecMarkedChange` (`text`, `exact`) |
+| `markChangeText(old, new, before:, after:)` | A stretch of a line, the line reading `before` + stretch + `after` (which may hold other authors' marks): marked inline, checked in the line, never with whole-line marks (SOM §11.9.3) |
 | `setMarked(path:, field:, text:)` | Writes `text` as a marked change against the value there. A value that already holds marks is compared from its original, so a second edit updates its mark |
 | `markAgainst(path:, field:, earlier:)` | Marks the value already written against an earlier version |
 
@@ -224,7 +225,7 @@ comment readable once the change is decided. The notation is SOM §11.9.3.
 | Operation | Does |
 | --- | --- |
 | `listMarks()` | A change comment's entry carries `quotedChange` (`kind`, `oldText`, `newText`, `outcome`) and `changeId`, its `comment` being the text after the quote. Its change's entry carries `commentId` |
-| `decideMarks`, `applyMark`, `acceptAllMarks`, `rejectAllMarks` | Deciding a change leaves its attached comment, the quote recording ` \| accepted` or ` \| rejected`. Deciding the comment itself removes it |
+| `decideMarks`, `applyMark`, `acceptAllMarks`, `rejectAllMarks` | Deciding a change leaves its attached comment, the quote recording `\| accepted` or `\| rejected` after a space. Deciding the comment itself removes it |
 | `commentChange(markId, text, author:, revision:)` | Writes a change comment after the change `markId`, its quote taken from the mark; returns the comment's id |
 | `editMarkComment(markId, text, revision:)` | Replaces the comment of a comment mark, change comment or commented highlight. A change comment keeps its quote |
 | `setMarked(...)` | Keeps the value's change comments; a comment on a change marked again follows the new mark, detached, with its old quote |

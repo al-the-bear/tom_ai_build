@@ -1912,6 +1912,29 @@ def test_change_marks(model: SpecModel, tree) -> None:
             _check(f"{name}.exactRoundTrip",
                    read(c["accept"]) == read(c["new"])
                    and read(c["reject"]) == read(c["old"]))
+    # A stretch of a line, the line's text around it: marked inline and
+    # checked in its line, never with whole-line marks (SOM §11.9.3).
+    for c in table["stretchCases"]:
+        before, after = c["before"], c["after"]
+        r = mark_change_text(c["old"], c["new"], before=before, after=after)
+        name = f"change stretch[{c['name']}]"
+        _check(f"{name}.marked", r.text == c["marked"],
+               f"got {r.text!r}, want {c['marked']!r}")
+        _check(f"{name}.exact", r.exact == c["exact"],
+               f"got {r.exact}, want {c['exact']}")
+        line = f"{before}{r.text}{after}"
+        for accept, key in ((True, "acceptLine"), (False, "rejectLine")):
+            got = apply_inline_marks_text(line, accept=accept)
+            _check(f"{name}.{key}", got == c[key],
+                   f"got {got!r}, want {c[key]!r}")
+        if r.exact:
+            _check(
+                f"{name}.exactRoundTrip",
+                c["acceptLine"] == apply_inline_marks_text(
+                    f"{before}{c['new']}{after}", accept=True)
+                and c["rejectLine"] == apply_inline_marks_text(
+                    f"{before}{c['old']}{after}", accept=False),
+            )
     # Typed values and headlines written as marks (SOM §11.9.3).
     _run_typed_mark_cases("typedChangeMark", model, tree, table["typedCases"])
     for case in table["cases"]:

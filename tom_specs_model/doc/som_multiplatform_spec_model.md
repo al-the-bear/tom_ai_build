@@ -1449,14 +1449,14 @@ the root heading.
   `<!--[<id>]<key=value region>--> <title>` — where the middle region is a
   possibly-empty run of key=value pairs (mirroring the tom_doc_scanner
   key=value grammar; the keys are `codeSpec` and `units`). The emitter writes it
-  double-quoted as ` codeSpec="a,b,c"` immediately after the id bracket; the
+  double-quoted as `codeSpec="a,b,c"`, one space after the id bracket; the
   parser accepts double-quoted, single-quoted, or bare (comma/whitespace-free)
   values. The list is comma-separated with no spaces. Like a stored headline it
   is **sparse** — staged only when present, so untouched documents stay
   byte-stable. See `codespecs_mapping.md` §9.2.
 - **`units` — the generation units a section goes to:** a section carrying a
   non-empty `units` list rides in the same comment as a second key,
-  ` units="a,b"`, written **after** `codeSpec` when both are present:
+  `units="a,b"` (a space before it), written **after** `codeSpec` when both are present:
 
   ```markdown
   ### <!--[IMO-014] codeSpec="CsOrder" units="meridian_codespec_server"--> Order entity
@@ -1714,7 +1714,7 @@ A cell holds the value on one line (a wrapped paragraph joined, rule 13) with
 every `|` written `\|`, and a `code` field's single-line value as its code span
 (rule 8). A reference field — one whose `refersTo` names a section id — whose
 value is a comma-separated run of section ids is written as links joined by
-`, `: `[ID](#<anchor>)` when the document being rendered reaches the target
+a comma and a space: `[ID](#<anchor>)` when the document being rendered reaches the target
 class, else `[ID](<file>#<anchor>)`, `<file>` being the rendition of the other root that
 reaches it, the most specific (fewest classes) first and the CodeSpecs
 projection never (no one renders it): the render option
@@ -1730,6 +1730,8 @@ document does not hold. Any other value of the field is written as text.
 Every heading of the layout carries an HTML anchor for its section id after the
 id comment (§11.2). Parse reads both layouts, and a document may mix them:
 
+<!-- markdownlint-disable MD029 -- the rules are numbered across this section and cited by number -->
+
 9. **A form table** is a GFM table in a form's body region whose header, at
    column 0, reads `| TomSpecField | Value |` or `| DocSpecsField | Value |`
    (any case; the DocSpecs specification's *Form Tables* names both, and emit
@@ -1740,7 +1742,7 @@ id comment (§11.2). Parse reads both layouts, and a document may mix them:
    other rows land. A cell is split on every `|` not preceded by a backslash
    and trimmed; its value has `\|` unescaped, a `code` field's code span
    decoded (rule 8), and a reference field's links (`[ID](#ID)`, joined by
-   `, `) read as their link texts. An empty cell stages nothing. A table ends
+   a comma and a space) read as their link texts. An empty cell stages nothing. A table ends
    the preamble and any open field; text after it that no label claims joins
    the preamble, one blank line apart. In a region with several forms a row
    binds like a label, to the nearest form declaring it (§11.6).
@@ -1769,6 +1771,8 @@ id comment (§11.2). Parse reads both layouts, and a document may mix them:
     value that differs only by these breaks as unchanged: the strip's
     read-back and the merge back (§11.10); the answer import parses both
     sides.
+
+<!-- markdownlint-enable MD029 -->
 
 ### 11.5 Lists
 
@@ -2164,7 +2168,7 @@ Header grammar of the first line:
 `> ⬆️ [**C-<n>**] [(<author>)[:]] <text>`, where:
 
 - `<n>` is a decimal number without leading zeros;
-- `<author>` contains no `)`; its last `, `-separated part may be the time of
+- `<author>` contains no `)`; its last part (parts separated by a comma and a space) may be the time of
   the comment's last change, `(Alexis, 2026-11-07T14:05+01:00)` or
   `(2026-11-07T14:05+01:00)` alone (§11.9.10);
 - the text may continue on further `>` lines.
@@ -2410,7 +2414,7 @@ the change's delimiters without the braces, in square brackets.
 - **The outcome.** When an attached comment's change is accepted or rejected,
   the comment stays where it is and its quote records the decision:
   everything from the end of the quote's closing delimiter to its `]` becomes
-  ` | accepted]` or ` | rejected]`. `after {~~ 30 ~> 15 ~~}{>> [~~ 30 ~> 15 ~~]
+  `| accepted]` or `| rejected]`, after a space. `after {~~ 30 ~> 15 ~~}{>> [~~ 30 ~> 15 ~~]
   why shorter? <<} minutes` accepted reads `after 15{>> [~~ 30 ~> 15 ~~ |
   accepted] why shorter? <<} minutes`. A quote with an outcome never attaches.
 - It is plain CriticMarkup: no brace is nested, and a tool that knows nothing
@@ -2460,6 +2464,22 @@ exactly `new`, and rejecting every mark gives exactly `old`.
    `markChangeText(' ', ' each')` gives `' {++ each ++}'`. A mark alone on its
    line is a whole line, so taking it away leaves no white space either; a
    value of white space alone reads as empty, and the result is exact.
+7. **A stretch of a line.** `markChangeText(old, new, before:, after:)`
+   marks a stretch whose line reads `before` + stretch + `after` on both
+   sides; `before` and `after` may hold marks of other authors (track changes
+   mark a reviewer's stretch next to another author's mark). The marks are
+   made against the line with those marks taken on the accepting side and
+   undone on the rejecting side, then checked in the line as written:
+   accepting every mark of `before + marked + after` gives the line with
+   `new`, rejecting every mark the line with `old`. A stretch is never marked
+   with whole-line marks. When no word mark round-trips, the whole stretch is
+   one mark, its white space outside, its delimiters padded or else tight
+   against text that starts with closing punctuation
+   (`{~~. Next~> only~~}`); when none of those round-trips either, the first
+   is written and the result is not exact. White space a stretch adds at the
+   start of its line (nothing before it) has no inline mark. A stretch with
+   nothing before or after it is a whole line and is marked as a value is.
+   Cases: `stretchCases` in `corpus/change_mark_cases.json`.
 
 Both diffs are a longest common subsequence over exact token text; a tie takes
 the deletion first.
@@ -2943,7 +2963,7 @@ answers:
 > **Answer:**
 ```
 
-- `<ids>` is one or more member ids separated by `, ` (a missing space is
+- `<ids>` is one or more member ids separated by a comma and a space (a missing space is
   read). The last part may be the time the answer was last written
   (§11.9.10): `**Answer (alice, 2026-11-07T14:05+01:00):**`. A parenthesis
   holding a time and no member id is the team answer (§11.9.2), not an
@@ -3004,7 +3024,7 @@ headline) into the owning section's text, as §11.9.4 places any block:
   (§11.9.9) may have one. An alternative's text, and the `(base)` text, may
   continue on lines indented under it, like a question option, but its line
   breaks are kept: a writer indents each further line by two spaces (`>   line`,
-  a blank line of the text as `>   `), and a reader takes a further line with
+  a blank line of the text as `>` and three spaces), and a reader takes a further line with
   those two spaces removed.
 - **Decision.** `**Decision:**` takes a letter (`(b)`), `(base)`, or the
   rewritten text, on the same line and on further `>` lines, like an answer.
@@ -3427,7 +3447,7 @@ the diff moves its anchor:
   included (an insertion right at a marker goes inside); an edit across the
   range's start or end is a conflict. Whitespace an edit removed at the
   boundary counts on the side that keeps the edit inside: `quick brown fox` to
-  `quick fox` removes `brown ` or ` brown` alike;
+  `quick fox` removes `brown` with the space after it or the one before it alike;
 - **any other span or mark** goes after the edited run and is reported
   `PLACED <value> — check`; when the edit removed the whole sentence holding
   its gap, a conflict;
@@ -3478,8 +3498,6 @@ annotation block — a span of the registered notation kind `linked` (DocSpecs
 RN-5). It is written from the model and this document's own values; nothing of
 it is stored.
 
-<!-- markdownlint-disable MD013 -->
-
 ```markdown
 #### <!--[FRE-REQU-TENANT-REACH]--> <a id="FRE-REQU-TENANT-REACH"></a> FR-06 — Tenant identification and reach
 
@@ -3501,8 +3519,6 @@ it is stored.
 | `Extracted from <link>, …` | a list carrying `@ExtractsLinks` in `generate` mode | the text places it reads |
 | `Copy of <link>, edit it there` | a `@SameAs` copy | its holder |
 | `Copied to <link>, …` | the holder of a copy | its copies |
-
-<!-- markdownlint-enable MD013 -->
 
 - **Grammar:** `[<entry>; <entry>…]{.linked}`, the entries separated by a
   semicolon and a space in the order of the table, one per kind (one
@@ -3573,8 +3589,6 @@ A generated part is a block of the registered notation kind `derived`
 (DocSpecs RN-5), its `label` naming where it comes from, written after the
 heading line and the `linked` marker (§11.11), before the section's body:
 
-<!-- markdownlint-disable MD013 -->
-
 ```markdown
 ## <!--[REQCOV]--> <a id="REQCOV"></a> Requirement Coverage
 
@@ -3601,8 +3615,6 @@ the prose. Every view gets one, since the links hold each:
 | `REQCOV` (requirement coverage) | requirement | Requirement · Covered (`yes` when `RETRAR.relatedTestCases` holds a value, else `no`) · By (`RETRAR.relatedTestCases`) |
 | `RERE-REQU-LST` (requirement relationships) | dependency row (`RQDEP`) | Requirement (the requirement holding the row) · Dependency (`RQDEP.dependencyType`) · Related requirement (`RQDEP-RELA-REF.ref`) |
 | `USCATR` (use-case traceability) | interaction (`INEN`) | Use case · Process (`INTR.relatedProcess`) · Requirements (`INTR.relatedRequirements`) · Tests (`INTR.relatedTestCases`) |
-
-<!-- markdownlint-enable MD013 -->
 
 - **Rows** come in rendition order, from this document only. The first column
   links the row's element by its id and anchor (§11.2); a reference value is
@@ -3709,7 +3721,7 @@ path segment is the bare `introductionAndScope`.
    The root key is the only place a file records **which document root** it
    is, so it is always written: a document with no values encodes as
    `document:` followed by its root key with an empty mapping
-   (`  SBP D00SolutionBlueprint: {}`), never as `document: {}`. Decoders still
+   (`SBP D00SolutionBlueprint: {}`, indented two spaces), never as `document: {}`. Decoders still
    accept `document: {}` as an empty document of the tree they are given.
 5. **The `*-LST` container is a pure structural level** — it never carries a
    `content` key; its mapping holds only the item keys.
@@ -3776,8 +3788,8 @@ as a sequence item. A value is plain when it
 2. does not start with an indicator — `?` `:` `,` `[` `]` `{` `}` `#` `&` `*`
    `!` `|` `>` `'` `"` `%` `@` `` ` `` — nor with `-` alone or followed by a
    space, nor with `---` or `...`;
-3. holds no `: ` and no ` #`, and does not end with `:` (`a: b` would be a
-   mapping, ` #` starts a comment);
+3. holds no `:` followed by a space and no `#` after a space, and does not
+   end with `:` (`a: b` would be a mapping, a space and `#` start a comment);
 4. is not a YAML-1.1-special string: the extra boolean words
    `y/Y/yes/Yes/YES/n/N/no/No/NO/on/On/ON/off/Off/OFF` and sexagesimal
    ints/floats (`1:30`, `1:30.5`), which PyYAML (1.1-only) would read as bools

@@ -96,8 +96,9 @@ use tom_som_rust_runtime::spec_query::{
 };
 use tom_som_rust_runtime::spec_reflection::SpecReflection;
 use tom_som_rust_runtime::spec_review_annotations::{
-    apply_inline_marks_text, decide_all_marks_text, mark_change_text, SpecMarkDecision,
-    SpecQuestionDraft, SpecReviewAnnotationError, SpecReviewAnnotations, SpecReviewJsonOptions,
+    apply_inline_marks_text, decide_all_marks_text, mark_change_text, mark_change_text_in_line,
+    SpecMarkDecision, SpecQuestionDraft, SpecReviewAnnotationError, SpecReviewAnnotations,
+    SpecReviewJsonOptions,
 };
 use tom_som_rust_runtime::spec_review_merge::{
     merge_reviews, merge_reviews_markdown, SpecReviewMember, SpecReviewMergeOptions,
@@ -4321,6 +4322,58 @@ fn test_change_marks(c: &mut Checker, model: &SpecModel, tree: &SomMetaTree) {
                 got == want,
                 &format!("got {:?} want {:?}", got, want),
             );
+        }
+    }
+    // A stretch of a line, the line's text around it (SOM §11.9.3): marked
+    // inline and checked in its line, never with whole-line marks.
+    let stretch_cases = cases(&table, "stretchCases");
+    c.check(
+        "changeMarks.stretchCases",
+        !stretch_cases.is_empty(),
+        "no stretchCases",
+    );
+    for sc in stretch_cases {
+        let name = sc.str_or("name");
+        let (before, old, new, after) = (
+            sc.str_or("before"),
+            sc.str_or("old"),
+            sc.str_or("new"),
+            sc.str_or("after"),
+        );
+        let r = mark_change_text_in_line(&old, &new, &before, &after);
+        let marked = sc.str_or("marked");
+        c.check(
+            &format!("changeMarks.stretch[{}].marked", name),
+            r.text == marked,
+            &format!("got {:?} want {:?}", r.text, marked),
+        );
+        let exact = sc.bool_or("exact");
+        c.check(
+            &format!("changeMarks.stretch[{}].exact", name),
+            r.exact == exact,
+            &format!("got {} want {}", r.exact, exact),
+        );
+        let line = format!("{}{}{}", before, r.text, after);
+        for (accept, key) in [(true, "acceptLine"), (false, "rejectLine")] {
+            let got = apply_inline_marks_text(&line, accept);
+            let want = sc.str_or(key);
+            c.check(
+                &format!("changeMarks.stretch[{}].{}", name, key),
+                got == want,
+                &format!("got {:?} want {:?}", got, want),
+            );
+        }
+        if r.exact {
+            for (accept, key, value) in [(true, "acceptLine", &new), (false, "rejectLine", &old)] {
+                let want =
+                    apply_inline_marks_text(&format!("{}{}{}", before, value, after), accept);
+                let got = sc.str_or(key);
+                c.check(
+                    &format!("changeMarks.stretch[{}].{}IsLine", name, key),
+                    got == want,
+                    &format!("got {:?} want {:?}", got, want),
+                );
+            }
         }
     }
     // Typed values and headlines written as marks (SOM §11.9.3).

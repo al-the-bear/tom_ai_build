@@ -4899,9 +4899,28 @@ String _lineMark(String line, String d) {
 /// when no mark of whole words round-trips is a word's punctuation split off
 /// (`. Next` → ` only. Next` marks ` {++ only ++}. Next`), before a changed
 /// line is marked whole.
-SpecMarkedChange markChangeText(String oldValue, String newValue) {
+///
+/// [before] and [after], when given, are the text of the line around a
+/// stretch: [oldValue] and [newValue] are then that stretch, the same
+/// [before] and [after] standing on both sides (they may hold marks of their
+/// own). The stretch's marks are checked in its line — accepting every mark
+/// of `before + marked + after` gives the line with [newValue], rejecting
+/// every mark the line with [oldValue] — and a stretch is never marked with
+/// whole-line marks: when no inline mark round-trips, the whole stretch is
+/// one substitution and the result is not [SpecMarkedChange.exact].
+SpecMarkedChange markChangeText(
+  String oldValue,
+  String newValue, {
+  String? before,
+  String? after,
+}) {
   if (oldValue == newValue) {
     return SpecMarkedChange(newValue, exact: true);
+  }
+  // A stretch with no text around it is a whole line: its line is marked
+  // as a value's is.
+  if ((before ?? '').isNotEmpty || (after ?? '').isNotEmpty) {
+    return _markStretch(oldValue, newValue, before ?? '', after ?? '');
   }
   final ol = oldValue.split('\n'), nl = newValue.split('\n');
   final oc = _codeLines(ol), nc = _codeLines(nl);
@@ -4993,6 +5012,70 @@ SpecMarkedChange markChangeText(String oldValue, String newValue) {
         SpecMarkedChange(text, exact: false);
   }
   return SpecMarkedChange(text, exact: exact);
+}
+
+/// [markChangeText] for a stretch of a line: [o] → [n] between [before] and
+/// [after]. The token marks are made against the line's text with the other
+/// marks of [before] and [after] taken (the accepted side) or undone (the
+/// rejected side); every candidate is then checked in the line as written.
+/// Whole-line marks are never tried.
+SpecMarkedChange _markStretch(String o, String n, String before, String after) {
+  final wantNew = applyInlineMarksText('$before$n$after', accept: true);
+  final wantOld = applyInlineMarksText('$before$o$after', accept: false);
+  bool inLine(String m) =>
+      applyInlineMarksText('$before$m$after', accept: true) == wantNew &&
+      applyInlineMarksText('$before$m$after', accept: false) == wantOld;
+  final bA = applyInlineMarksText(before, accept: true);
+  final bR = applyInlineMarksText(before, accept: false);
+  final aA = applyInlineMarksText(after, accept: true);
+  final aR = applyInlineMarksText(after, accept: false);
+  final inCode =
+      _codeLines('$bR$o$aR'.split('\n')).any((c) => c) ||
+      _codeLines('$bA$n$aA'.split('\n')).any((c) => c);
+  if (!inCode) {
+    for (final splitPunct in [false, true]) {
+      final t = _markTokens(o, n, bR, bA, aR, aA, splitPunct: splitPunct);
+      if (t != null && inLine(t)) return SpecMarkedChange(t, exact: true);
+    }
+    for (final m in _stretchMarks(o, n)) {
+      if (inLine(m)) return SpecMarkedChange(m, exact: true);
+    }
+  }
+  final fallback = _stretchMarks(o, n);
+  return SpecMarkedChange(fallback.isEmpty ? n : fallback.first, exact: false);
+}
+
+/// The whole stretch [o] → [n] as one mark — a substitution, an insertion
+/// or a deletion of its text without the white space at its ends — with
+/// that white space outside the mark, taken from either side or left out.
+/// The mark is written with its delimiters padded first, then tight
+/// (`{~~. Next~> only~~}`): text that starts with closing punctuation, tight
+/// against the mark, keeps the tidy rules' space before it out when the
+/// mark in front of the stretch is undone.
+List<String> _stretchMarks(String o, String n) {
+  final ot = o.trim(), nt = n.trim();
+  final List<String> marks;
+  if (ot.isNotEmpty && nt.isNotEmpty) {
+    marks = ['{~~ $ot ~> $nt ~~}', '{~~$ot~> $nt~~}'];
+  } else if (nt.isNotEmpty) {
+    marks = ['{++ $nt ++}', '{++$nt++}'];
+  } else if (ot.isNotEmpty) {
+    marks = ['{-- $ot --}', '{--$ot--}'];
+  } else {
+    return const [];
+  }
+  String lead(String s) => s.substring(0, s.length - s.trimLeft().length);
+  String trail(String s) => s.substring(s.trimRight().length);
+  final out = <String>[];
+  for (final mark in marks) {
+    for (final l in {lead(n), lead(o), ''}) {
+      for (final t in {trail(n), trail(o), ''}) {
+        final m = '$l$mark$t';
+        if (!out.contains(m)) out.add(m);
+      }
+    }
+  }
+  return out;
 }
 
 /// The change from or to a value of white space alone: every line of the

@@ -235,13 +235,13 @@ pub use spec_reflection::{
 pub use spec_review_annotations::{
     annotation_issues_text, apply_inline_marks_text, count_annotations_text, decide_all_marks_text,
     format_comment_block, format_conflict_block, format_question_block, is_review_member_id,
-    is_review_time, mark_change_text, normalize_review_time, strip_annotations_text,
-    system_review_time, validate_review_annotations, SpecConflictAlternative, SpecConflictOutcome,
-    SpecIndividualAnswer, SpecMarkDecision, SpecMarkEntry, SpecMarkIssue, SpecMarkKind,
-    SpecMarkOutcome, SpecMarkReport, SpecMarkVote, SpecMarkedChange, SpecParagraph,
-    SpecQuestionDraft, SpecQuestionOption, SpecReviewAnnotation, SpecReviewAnnotationCounts,
-    SpecReviewAnnotationError, SpecReviewAnnotationKind, SpecReviewAnnotations,
-    SpecReviewJsonOptions, K_SPEC_HEADLINE_FIELD,
+    is_review_time, mark_change_text, mark_change_text_in_line, normalize_review_time,
+    strip_annotations_text, system_review_time, validate_review_annotations,
+    SpecConflictAlternative, SpecConflictOutcome, SpecIndividualAnswer, SpecMarkDecision,
+    SpecMarkEntry, SpecMarkIssue, SpecMarkKind, SpecMarkOutcome, SpecMarkReport, SpecMarkVote,
+    SpecMarkedChange, SpecParagraph, SpecQuestionDraft, SpecQuestionOption, SpecReviewAnnotation,
+    SpecReviewAnnotationCounts, SpecReviewAnnotationError, SpecReviewAnnotationKind,
+    SpecReviewAnnotations, SpecReviewJsonOptions, K_SPEC_HEADLINE_FIELD,
 };
 pub use spec_review_merge::{
     merge_reviews, merge_reviews_markdown, SpecMergeAddition, SpecMergeAnswers, SpecMergeComment,

@@ -4512,6 +4512,106 @@ func MarkChangeText(oldValue, newValue string) SpecMarkedChange {
 	return SpecMarkedChange{Text: text, Exact: exact}
 }
 
+// MarkChangeTextInLine is MarkChangeText for a stretch of a line: before and
+// after are the text of the line around it, oldValue and newValue the
+// stretch, the same before and after standing on both sides (they may hold
+// marks of their own). The stretch's marks are checked in its line —
+// accepting every mark of `before + marked + after` gives the line with
+// newValue, rejecting every mark the line with oldValue — and a stretch is
+// never marked with whole-line marks: when no inline mark round-trips, the
+// whole stretch is one substitution and the result is not Exact. With before
+// and after both empty the stretch is a whole line, marked as MarkChangeText
+// marks a value.
+func MarkChangeTextInLine(oldValue, newValue, before, after string) SpecMarkedChange {
+	if oldValue == newValue {
+		return SpecMarkedChange{Text: newValue, Exact: true}
+	}
+	if before == "" && after == "" {
+		return MarkChangeText(oldValue, newValue)
+	}
+	return annMarkStretch(oldValue, newValue, before, after)
+}
+
+// annMarkStretch is MarkChangeTextInLine for a stretch o → n between before
+// and after. The token marks are made against the line's text with the
+// other marks of before and after taken (the accepted side) or undone (the
+// rejected side); every candidate is then checked in the line as written.
+// Whole-line marks are never tried.
+func annMarkStretch(o, n, before, after string) SpecMarkedChange {
+	wantNew := ApplyInlineMarksText(before+n+after, true)
+	wantOld := ApplyInlineMarksText(before+o+after, false)
+	inLine := func(m string) bool {
+		return ApplyInlineMarksText(before+m+after, true) == wantNew &&
+			ApplyInlineMarksText(before+m+after, false) == wantOld
+	}
+	bA := ApplyInlineMarksText(before, true)
+	bR := ApplyInlineMarksText(before, false)
+	aA := ApplyInlineMarksText(after, true)
+	aR := ApplyInlineMarksText(after, false)
+	anyCode := func(text string) bool {
+		for _, c := range annCodeLines(strings.Split(text, "\n")) {
+			if c {
+				return true
+			}
+		}
+		return false
+	}
+	if !anyCode(bR+o+aR) && !anyCode(bA+n+aA) {
+		for _, splitPunct := range []bool{false, true} {
+			if t, ok := annMarkTokens(o, n, bR, bA, aR, aA, splitPunct); ok && inLine(t) {
+				return SpecMarkedChange{Text: t, Exact: true}
+			}
+		}
+		for _, m := range annStretchMarks(o, n) {
+			if inLine(m) {
+				return SpecMarkedChange{Text: m, Exact: true}
+			}
+		}
+	}
+	if fallback := annStretchMarks(o, n); len(fallback) > 0 {
+		return SpecMarkedChange{Text: fallback[0], Exact: false}
+	}
+	return SpecMarkedChange{Text: n, Exact: false}
+}
+
+// annStretchMarks returns the whole stretch o → n as one mark — a
+// substitution, an insertion or a deletion of its text without the white
+// space at its ends — with that white space outside the mark, taken from
+// either side or left out. The mark is written with its delimiters padded
+// first, then tight (`{~~. Next~> only~~}`): text that starts with closing
+// punctuation, tight against the mark, keeps the tidy rules' space before
+// it out when the mark in front of the stretch is undone.
+func annStretchMarks(o, n string) []string {
+	ot := strings.TrimFunc(o, unicode.IsSpace)
+	nt := strings.TrimFunc(n, unicode.IsSpace)
+	var marks []string
+	switch {
+	case ot != "" && nt != "":
+		marks = []string{"{~~ " + ot + " ~> " + nt + " ~~}", "{~~" + ot + "~> " + nt + "~~}"}
+	case nt != "":
+		marks = []string{"{++ " + nt + " ++}", "{++" + nt + "++}"}
+	case ot != "":
+		marks = []string{"{-- " + ot + " --}", "{--" + ot + "--}"}
+	default:
+		return nil
+	}
+	lead := func(s string) string { return s[:len(s)-len(strings.TrimLeftFunc(s, unicode.IsSpace))] }
+	trail := func(s string) string { return s[len(strings.TrimRightFunc(s, unicode.IsSpace)):] }
+	var out []string
+	seen := map[string]bool{}
+	for _, mark := range marks {
+		for _, l := range []string{lead(n), lead(o), ""} {
+			for _, t := range []string{trail(n), trail(o), ""} {
+				if m := l + mark + t; !seen[m] {
+					seen[m] = true
+					out = append(out, m)
+				}
+			}
+		}
+	}
+	return out
+}
+
 // annWhitespaceSideChange is the change from or to a value of white space
 // alone: every line of the other side marked whole, its white space outside
 // the mark. ok false when neither side is white space alone, when both are,

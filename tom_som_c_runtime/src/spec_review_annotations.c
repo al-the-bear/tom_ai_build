@@ -5935,6 +5935,169 @@ SpecMarkedChange spec_mark_change_text(const char *old_value,
   return res;
 }
 
+/* ---- a stretch of a line ------------------------------------------------ */
+
+/* Whether any line of `text` is inside fenced code. */
+static int any_code_line(const char *text) {
+  SomStrList lines;
+  split_lines(text, &lines);
+  unsigned char *code = code_lines(&lines);
+  int any = 0;
+  for (size_t i = 0; i < lines.len; i++)
+    any |= code[i];
+  free(code);
+  som_strlist_free(&lines);
+  return any;
+}
+
+/* Whether `before + m + after` accepts to `want_new` and rejects to
+ * `want_old`. */
+static int stretch_in_line(const char *m, const char *before, const char *after,
+                           const char *want_new, const char *want_old) {
+  char *line = cat3(before, m, after);
+  char *acc = spec_apply_inline_marks_text(line, 1);
+  char *rej = spec_apply_inline_marks_text(line, 0);
+  int ok = strcmp(acc, want_new) == 0 && strcmp(rej, want_old) == 0;
+  free(acc);
+  free(rej);
+  free(line);
+  return ok;
+}
+
+/* The white space `s` starts with (`s` less `s.trimLeft()`). Owned. */
+static char *lead_ws_dup(const char *s) {
+  size_t len = strlen(s), b, e;
+  trim_bounds(s, len, &b, &e);
+  return som_strdup_n(s, b == e ? len : b);
+}
+
+/* The white space `s` ends with (`s` less `s.trimRight()`). Owned. */
+static char *trail_ws_dup(const char *s) {
+  size_t len = strlen(s), b, e;
+  trim_bounds(s, len, &b, &e);
+  return som_strdup(s + e);
+}
+
+/* The whole stretch `o` → `n` as one mark — a substitution, an insertion or a
+ * deletion of its text without the white space at its ends — with that white
+ * space outside the mark, taken from either side or left out, into `out`
+ * (initialised by the callee). The mark is written with its delimiters padded
+ * first, then tight (`{~~. Next~> only~~}`): text that starts with closing
+ * punctuation, tight against the mark, keeps the tidy rules' space before it
+ * out when the mark in front of the stretch is undone. */
+static void stretch_marks(const char *o, const char *n, SomStrList *out) {
+  som_strlist_init(out);
+  char *ot = trim_dup(o), *nt = trim_dup(n);
+  char *marks[2] = {NULL, NULL};
+  if (ot[0] != '\0' && nt[0] != '\0') {
+    marks[0] = fmt("{~~ %s ~> %s ~~}", ot, nt);
+    marks[1] = fmt("{~~%s~> %s~~}", ot, nt);
+  } else if (nt[0] != '\0') {
+    marks[0] = fmt("{++ %s ++}", nt);
+    marks[1] = fmt("{++%s++}", nt);
+  } else if (ot[0] != '\0') {
+    marks[0] = fmt("{-- %s --}", ot);
+    marks[1] = fmt("{--%s--}", ot);
+  }
+  free(ot);
+  free(nt);
+  if (marks[0] == NULL)
+    return;
+  char *leads[3] = {lead_ws_dup(n), lead_ws_dup(o), som_strdup("")};
+  char *trails[3] = {trail_ws_dup(n), trail_ws_dup(o), som_strdup("")};
+  for (int k = 0; k < 2; k++) {
+    for (int l = 0; l < 3; l++) {
+      for (int t = 0; t < 3; t++) {
+        char *m = cat3(leads[l], marks[k], trails[t]);
+        if (som_strlist_contains(out, m))
+          free(m);
+        else
+          som_strlist_push(out, m);
+      }
+    }
+  }
+  for (int i = 0; i < 3; i++) {
+    free(leads[i]);
+    free(trails[i]);
+  }
+  free(marks[0]);
+  free(marks[1]);
+}
+
+/* `spec_mark_change_text_in_line` for a stretch: `o` → `n` between `before`
+ * and `after`. The token marks are made against the line's text with the
+ * other marks of `before` and `after` taken (the accepted side) or undone
+ * (the rejected side); every candidate is then checked in the line as
+ * written. Whole-line marks are never tried. */
+static SpecMarkedChange mark_stretch(const char *o, const char *n,
+                                     const char *before, const char *after) {
+  SpecMarkedChange res;
+  char *line_new = cat3(before, n, after);
+  char *line_old = cat3(before, o, after);
+  char *want_new = spec_apply_inline_marks_text(line_new, 1);
+  char *want_old = spec_apply_inline_marks_text(line_old, 0);
+  free(line_new);
+  free(line_old);
+  char *ba = spec_apply_inline_marks_text(before, 1);
+  char *br = spec_apply_inline_marks_text(before, 0);
+  char *aa = spec_apply_inline_marks_text(after, 1);
+  char *ar = spec_apply_inline_marks_text(after, 0);
+  char *rline = cat3(br, o, ar);
+  char *aline = cat3(ba, n, aa);
+  int in_code = any_code_line(rline) || any_code_line(aline);
+  free(rline);
+  free(aline);
+  char *found = NULL;
+  if (!in_code) {
+    for (int split_punct = 0; split_punct < 2 && found == NULL; split_punct++) {
+      char *t = mark_tokens(o, n, br, ba, ar, aa, split_punct);
+      if (t != NULL && stretch_in_line(t, before, after, want_new, want_old))
+        found = t;
+      else
+        free(t);
+    }
+    if (found == NULL) {
+      SomStrList marks;
+      stretch_marks(o, n, &marks);
+      for (size_t i = 0; i < marks.len && found == NULL; i++) {
+        if (stretch_in_line(marks.items[i], before, after, want_new, want_old))
+          found = som_strdup(marks.items[i]);
+      }
+      som_strlist_free(&marks);
+    }
+  }
+  free(ba);
+  free(br);
+  free(aa);
+  free(ar);
+  free(want_new);
+  free(want_old);
+  if (found != NULL) {
+    res.text = found;
+    res.exact = 1;
+    return res;
+  }
+  SomStrList fallback;
+  stretch_marks(o, n, &fallback);
+  res.text = som_strdup(fallback.len == 0 ? n : fallback.items[0]);
+  res.exact = 0;
+  som_strlist_free(&fallback);
+  return res;
+}
+
+SpecMarkedChange spec_mark_change_text_in_line(const char *old_value,
+                                               const char *new_value,
+                                               const char *before,
+                                               const char *after) {
+  const char *bf = before != NULL ? before : "";
+  const char *af = after != NULL ? after : "";
+  /* A stretch with no text around it is a whole line: its line is marked as
+   * a value's is. */
+  if (strcmp(old_value, new_value) == 0 || (bf[0] == '\0' && af[0] == '\0'))
+    return spec_mark_change_text(old_value, new_value);
+  return mark_stretch(old_value, new_value, bf, af);
+}
+
 /* The change time of a marked write, once `author` is checked; NULL
  * (filling `*err`) when either is refused. Owned. */
 static char *marked_write_time(const SpecReviewAnnotations *r,

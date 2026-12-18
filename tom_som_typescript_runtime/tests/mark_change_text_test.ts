@@ -121,6 +121,74 @@ for (const [oldValue, newValue, marked] of punctuationCases) {
   _eq('punctuation-led cases', count, 500);
 }
 
+// A stretch of a line, the line's text around it given: its marks are
+// checked in the line, and it is never marked with whole-line marks (track
+// changes mark the reviewer's stretch after another author's mark).
+const alice = '{++ on kiosks ++}{@alice 2026-12-17T10:00+01:00}';
+
+{
+  // Words typed after another author's mark, before `…`.
+  const r = markChangeText('…', ' only…', { before: `Shown ${alice}` });
+  _eq('stretch after a mark: exact', r.exact, true);
+  _eq('stretch after a mark: one line', r.text.includes('\n'), false);
+  const line = `Shown ${alice}${r.text}`;
+  _eq('stretch after a mark: accept', applyInlineMarksText(line, { accept: true }), 'Shown on kiosks only…');
+  _eq('stretch after a mark: reject', applyInlineMarksText(line, { accept: false }), 'Shown …');
+}
+
+// A whole value keeps its whole-line marks.
+_eq('a whole value keeps whole-line marks', markChangeText('…', ' only…').text, '{-- … --}\n {++ only… ++}');
+
+// Lines as an edit leaves them: single spaces, none at a line's ends or
+// before closing punctuation, words not glued together. A stretch at the
+// start of a line (nothing before it) that gains white space in front is
+// left out: no mark inside a line can hold white space a line starts with.
+{
+  const befores = ['X ', 'X', `Shown ${alice}`, 'A {-- gone --} b ', ''];
+  const afters = ['', ' next.', '.', ' {++ more ++} end'];
+  const olds = ['…', 'foo bar', '— so', '"quoted"', '. Next', 'x', ''];
+  const odd = (l: string): boolean =>
+    l.includes('  ') ||
+    l !== l.trim() ||
+    / [.,;:!?)\]]/.test(l) ||
+    /(only|more)[A-Za-z"]|[A-Za-z"](only|and)/.test(l);
+  let count = 0;
+  for (const before of befores) {
+    for (const after of afters) {
+      if (before.length === 0 && after.length === 0) continue; // a whole line
+      for (const oldValue of olds) {
+        for (const newValue of new Set([
+          ` only${oldValue}`,
+          `only ${oldValue}`,
+          `${oldValue} only`,
+          `${oldValue} and more`,
+          'only',
+          ` and more${oldValue}`,
+        ])) {
+          if (newValue === oldValue) continue;
+          if (before.length === 0 && newValue.startsWith(' ')) continue;
+          const oldLine = `${before}${oldValue}${after}`;
+          const newLine = `${before}${newValue}${after}`;
+          const plainOld = applyInlineMarksText(oldLine, { accept: false });
+          const plainNew = applyInlineMarksText(newLine, { accept: true });
+          if ([oldLine, newLine, plainOld, plainNew].some(odd)) continue;
+          const r = markChangeText(oldValue, newValue, { before, after });
+          const what =
+            `${JSON.stringify(before)} + ${JSON.stringify(oldValue)} -> ` +
+            `${JSON.stringify(newValue)} + ${JSON.stringify(after)}: ${JSON.stringify(r.text)}`;
+          _eq(`${what}: exact`, r.exact, true);
+          _eq(`${what}: one line`, r.text.includes('\n'), false);
+          const line = `${before}${r.text}${after}`;
+          _eq(`${what}: accept`, applyInlineMarksText(line, { accept: true }), plainNew);
+          _eq(`${what}: reject`, applyInlineMarksText(line, { accept: false }), plainOld);
+          count++;
+        }
+      }
+    }
+  }
+  _eq('embedded stretch cases', count, 438);
+}
+
 if (_failed.length === 0) {
   console.log(`mark_change_text_test: all ${_passed} checks passed.`);
   process.exit(0);
