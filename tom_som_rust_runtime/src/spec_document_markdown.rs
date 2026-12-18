@@ -516,11 +516,11 @@ pub fn markdown_is_readable_comment(line: &str) -> bool {
     }
 }
 
-/// The lint scope a rendition declares after its header (SOM §11.1): the
-/// markdownlint rules that judge the text the document's values hold, not
-/// the layout the renderer writes, turned off for the file.
-pub const SPEC_MARKDOWN_LINT_SCOPE_COMMENT: &str =
-    "<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->";
+/// The lint scope a rendition declares after its header (SOM §11.1): MD024
+/// turned off for the file, since items of different sections may share a
+/// headline; every other rule holds, the values being canonical Markdown (SOM
+/// §11.3).
+pub const SPEC_MARKDOWN_LINT_SCOPE_COMMENT: &str = "<!-- markdownlint-disable MD024 -->";
 
 /// Whether `line` (trailing whitespace trimmed) is a markdownlint
 /// configuration comment before the root heading (the lint scope, or one a

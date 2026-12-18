@@ -1494,7 +1494,7 @@
         "appended": {},
         "marksDropped": 0,
         "readableHeader": "<!-- readable: drop=provenance,aside -->",
-        "readable": "<!-- docspec: demo-document/1.0 -->\n<!-- readable: drop=provenance,aside -->\n<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSummary.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob |\n| Contact | bob@example.com |\n",
+        "readable": "<!-- docspec: demo-document/1.0 -->\n<!-- readable: drop=provenance,aside -->\n<!-- markdownlint-disable MD024 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSummary.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob |\n| Contact | bob@example.com |\n",
         "findings": []
       }
     },
@@ -1608,7 +1608,7 @@
         },
         "marksDropped": 0,
         "readableHeader": "<!-- readable: appendix=provenance,aside; appendix-references; of=demo.tomspecs.yaml@r7; commit=8e1d2a7 -->",
-        "readable": "<!-- docspec: demo-document/1.0 -->\n<!-- readable: appendix=provenance,aside; appendix-references; of=demo.tomspecs.yaml@r7; commit=8e1d2a7 -->\n<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[TTL]--> <a id=\"TTL\"></a> Document Title\n\nTitle<a id=\"note-1-ref\"></a>[\\[1\\]](#note-1)\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nRule<a id=\"note-2-ref\"></a>[\\[2\\]](#note-2).\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob<a id=\"note-3-ref\"></a>[\\[3\\]](#note-3) |\n\n<!-- readable-appendix -->\n\n## Notes\n\n### Document Title\n\n<a id=\"note-1\"></a>**[1]** (the brief) [↩](#note-1-ref)\n\n### Summary\n\n<a id=\"note-2\"></a>**[2]** because of the law [↩](#note-2-ref)\n\n### Details\n\n<a id=\"note-3\"></a>**[3]** the lead [↩](#note-3-ref)\n",
+        "readable": "<!-- docspec: demo-document/1.0 -->\n<!-- readable: appendix=provenance,aside; appendix-references; of=demo.tomspecs.yaml@r7; commit=8e1d2a7 -->\n<!-- markdownlint-disable MD024 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[TTL]--> <a id=\"TTL\"></a> Document Title\n\nTitle<a id=\"note-1-ref\"></a>[\\[1\\]](#note-1)\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nRule<a id=\"note-2-ref\"></a>[\\[2\\]](#note-2).\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob<a id=\"note-3-ref\"></a>[\\[3\\]](#note-3) |\n\n<!-- readable-appendix -->\n\n## Notes\n\n### Document Title\n\n<a id=\"note-1\"></a>**[1]** (the brief) [↩](#note-1-ref)\n\n### Summary\n\n<a id=\"note-2\"></a>**[2]** because of the law [↩](#note-2-ref)\n\n### Details\n\n<a id=\"note-3\"></a>**[3]** the lead [↩](#note-3-ref)\n",
         "findings": []
       }
     },
@@ -1662,7 +1662,7 @@
         "appended": {},
         "marksDropped": 0,
         "readableHeader": "<!-- readable: drop=aside -->",
-        "readable": "<!-- docspec: demo-document/1.0 -->\n<!-- readable: drop=aside -->\n<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[items]--> <a id=\"items\"></a> Items\n\n### <!--[items-1]--> <a id=\"items-1\"></a> Task 1\n\nFirst\n\n### <!--[items-2]--> <a id=\"items-2\"></a> Task 2\n\nSecond\n",
+        "readable": "<!-- docspec: demo-document/1.0 -->\n<!-- readable: drop=aside -->\n<!-- markdownlint-disable MD024 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[items]--> <a id=\"items\"></a> Items\n\n### <!--[items-1]--> <a id=\"items-1\"></a> Task 1\n\nFirst\n\n### <!--[items-2]--> <a id=\"items-2\"></a> Task 2\n\nSecond\n",
         "findings": []
       }
     }

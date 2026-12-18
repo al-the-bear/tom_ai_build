@@ -21,7 +21,8 @@ import '../bin/tomspecs.dart';
 /// (the marker tool) after `spec-accept-marks`, `spec-fill-frem` (FREM
 /// from git) after `spec-coverage`, and the document-set commands
 /// `spec-sync-report` … `spec-prm-migrate` after `spec-fill-frem` (with
-/// `spec-normalize`, the one-time pass, after `spec-derive-fields`), the status
+/// `spec-normalize`, the one-time pass, after `spec-derive-fields`, and
+/// `spec-lint`, the values' lint, after it), the status
 /// matrix `spec-status` after them, the release folder's creation
 /// `spec-release-create`, the round end `spec-round-end` and the section
 /// history `spec-section-history`, the semantic diff `spec-diff` and the
@@ -57,6 +58,7 @@ const _tsb7 = [
   'spec-prefill',
   'spec-derive-fields',
   'spec-normalize',
+  'spec-lint',
   'spec-rename-id',
   'spec-prm-migrate',
   'spec-status',

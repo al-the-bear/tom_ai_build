@@ -299,12 +299,12 @@ inline constexpr const char* kSpecMarkdownAppendixMarker =
  * `^<!--\s*readable:.*-->$`. */
 bool markdownIsReadableComment(const std::string& line);
 
-/* The lint scope a rendition declares after its header (SOM §11.1): the
- * markdownlint rules that judge the text the document's values hold, not the
- * layout the renderer writes, turned off for the file. */
+/* The lint scope a rendition declares after its header (SOM §11.1): MD024
+ * turned off for the file, since items of different sections may share a
+ * headline; every other rule holds, the values being canonical Markdown (SOM
+ * §11.3). */
 inline constexpr const char* kSpecMarkdownLintScopeComment =
-    "<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 "
-    "MD060 -->";
+    "<!-- markdownlint-disable MD024 -->";
 
 /* Whether `line` (trailing whitespace trimmed) is a markdownlint
  * configuration comment, `^<!--\s*markdownlint-.*-->$` (the lint scope, or

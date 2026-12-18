@@ -2,6 +2,9 @@
 
 ## 1.24.1
 
+- The rendition's lint scope turns off only MD024 (SOM §11.1),
+  `<!-- markdownlint-disable MD024 -->`: the values are canonical Markdown
+  (SOM §11.3), so every other rule of the shared configuration holds.
 - `specValueIsMarkdown` also names a section's own body and a form's
   preamble (every value but a typed scalar, an enum value, a scalar list
   item and an embedded member), and `specCanonicalValues(model, doc)` is a

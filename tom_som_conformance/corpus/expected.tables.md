@@ -1,5 +1,5 @@
 <!-- docspec: demo-document/1.0 -->
-<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->
+<!-- markdownlint-disable MD024 -->
 # <!--[DEMO]--> <a id="DEMO"></a> Demo Document
 
 ## <!--[TTL] codeSpec="DemoTitle" units="demo_server"--> <a id="TTL"></a> Document Title

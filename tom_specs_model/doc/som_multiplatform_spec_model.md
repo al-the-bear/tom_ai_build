@@ -1341,8 +1341,9 @@ fields, and sections exactly as the yaml format and the SOM do.
 stands apart from a div's fences by a blank line (§11.5, §11.12), a link names
 an anchor the rendition has (§11.4, §11.11), and the file ends with one
 newline. The heading and cell anchors (`<a id>`, §11.2) are inline HTML the
-lint configuration allows. Text a value holds is written as it is; the rules
-only such text can break are turned off by the rendition's lint scope (§11.1).
+lint configuration allows. Text a value holds is written as it is, and a
+value is canonical Markdown (§11.3), so it passes the same rules; only repeated
+headlines are turned off, by the rendition's lint scope (§11.1).
 
 ### 11.1 Header
 
@@ -1374,16 +1375,16 @@ validator alike: what follows is the rendition's appendix (§11.10).
 The next line, the last of the header, is the rendition's **lint scope**:
 
 ```markdown
-<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->
+<!-- markdownlint-disable MD024 -->
 ```
 
-It turns off, for the file, the markdownlint rules that judge the text the
-document's values hold rather than the layout the renderer writes: repeated
-headlines, inline HTML and bare URLs in a value, emphasis used as a heading or
-in the other style, links to a fragment the value names, and tables written
-inside a value. The renderer's own layout keeps every rule (the conformance
-corpus holds it). The parser skips any `<!-- markdownlint-… -->` line before
-the root heading.
+It turns off one rule for the file, MD024: items of different sections may
+share a headline (two attributes headed `Unique key`), which is normal in a
+specification. Every other rule holds for the whole rendition: the renderer's
+layout (the conformance corpus holds it) and the values, which are canonical
+Markdown (§11.3). `tomspecs :spec-lint` checks a document's values against the
+same rules before a rendition is written. The parser skips any
+`<!-- markdownlint-… -->` line before the root heading.
 
 ### 11.2 Headings and section ids
 

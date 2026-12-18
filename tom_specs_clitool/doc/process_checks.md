@@ -24,6 +24,7 @@ package folder does the same.
 | `:spec-accept-marks` | `<doc.tomspecs.yaml> [--under <ID>/<ID>] [--write]` | Accepts every inline change mark in place, keeping the file's layout, and checks every value against the runtime's `acceptAllMarks` before `--write` writes. `--under` limits it to one section (the section ids of the YAML keys). A release change mark (a mark followed by a change-item token, SOM §11.9.3) is left as written and counted. For a document too large for a whole-file re-encode. |
 | `:spec-mark-secondary` | `<doc.tomspecs.yaml> [--under <ID>/<ID>] [--kinds provenance,trace,editorial,references] [--reflow] [--all] [--write]` | Writes the secondary prose (provenance notes, trace citations, the provenance-notes preamble, section references) in the reading notation, in place; a dry run without `--write`. See [Marking secondary prose](#marking-secondary-prose). |
 | `:spec-normalize` | `<doc.tomspecs.yaml>... [--dry-run] [--worklist <file.md>] [--stage-folder <dir>] [--json]` | The one-time pass to canonical value Markdown: the provenance notes in the reading notation, the review flags as comment marks, every Markdown value in its canonical form, written with its rendition; reports what it changed per case and lists what is left as a worklist. See [Normalizing a document's values](#normalizing-a-documents-values). |
+| `:spec-lint` | `<doc.tomspecs.yaml>... [--config <.markdownlint-cli2.yaml>] [--markdownlint <command>] [--json]` | Every Markdown value of the documents, in its canonical form, checked against the shared Markdown lint rules with MD024 left out; each finding named by its document path and its line in the value. For gates and the quality manager. See [Linting a document's values](#linting-a-documents-values). |
 | `:spec-required-fields` | `<doc.tomspecs.yaml>` | Every form holds the fields the model marks required (`MISSING`); its int, bool and enum fields hold values of their type (`TYPE`); and the ISO/IEC 25010 cross-map (`I25CV`, the Blueprint's quality model) has exactly one entry per characteristic (`ISO25010`). See [The ISO/IEC 25010 cross-map](#the-isoiec-25010-cross-map). |
 | `:spec-question-register` | `<doc.tomspecs.yaml> <index.md> [--write]` | A question index file against the document's question blocks; `--write` rewrites its status counts, the sentence below them and the id range. |
 | `:spec-feature-register` | `<sbp.tomspecs.yaml>` | Every functional requirement linked by exactly one feature; every linked id and prototype feature resolving; the stated total matching. |
@@ -373,6 +374,39 @@ nothing.
 
 Exit codes: `0` nothing left (written or nothing to write); `1` a worklist
 left, or changes proposed by a dry run; `2` usage or a refused document.
+
+## Linting a document's values
+
+A rendition turns off one lint rule, MD024 (repeated headlines; SOM §11.1):
+every other rule of the shared `.markdownlint-cli2.yaml` holds for the values
+it writes. `:spec-lint` checks the values themselves, without writing a
+rendition, so a gate and the quality manager see a value that breaks a rule by
+its place in the document.
+
+```bash
+tomspecs :spec-lint <doc.tomspecs.yaml>... [--config <.markdownlint-cli2.yaml>] \
+  [--markdownlint <command>] [--json]
+```
+
+- **The values** are the document's Markdown values (SOM §11.3: content, a
+  section's body, a form's preamble, a `String` form field that is no code,
+  enum or reference field), each in its canonical form, so a finding is one
+  the normalizer cannot fix.
+- **The rules** are the `config` of the shared configuration (`--config`, by
+  default the nearest `.markdownlint-cli2.yaml` above the first document), with
+  MD024 left out as in a rendition, and MD041 too: a value is no document and
+  starts with no heading.
+- **The run.** Each value is written to a file of its own in a scratch folder
+  of the system's temporary directory, with the configuration beside it, and
+  markdownlint-cli2 runs once over them (`--markdownlint`, default
+  `npx --yes markdownlint-cli2`; the folder is removed afterwards).
+- **The report** names per document the number of values and findings, and
+  each finding as `FINDING <path>[ / <field>] line <n>[:<column>]: <rule>
+  <description>`, the line counted in the value; `--json` lists them per
+  document.
+
+Exit codes: `0` no finding; `1` a finding; `2` usage, a document that does not
+decode, or a markdownlint-cli2 that does not run.
 
 ## Moving the release fields into the PRM
 

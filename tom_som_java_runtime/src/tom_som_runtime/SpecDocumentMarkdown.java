@@ -93,13 +93,12 @@ public final class SpecDocumentMarkdown {
   public static final Pattern READABLE_COMMENT = Pattern.compile("^<!--\\s*readable:.*-->$");
 
   /**
-   * The lint scope a rendition declares after its header (SOM §11.1): the
-   * markdownlint rules that judge the text the document's values hold, not
-   * the layout the renderer writes, turned off for the file.
+   * The lint scope a rendition declares after its header (SOM §11.1): MD024
+   * turned off for the file, since items of different sections may share a
+   * headline; every other rule holds, the values being canonical Markdown (SOM
+   * §11.3).
    */
-  public static final String LINT_SCOPE_COMMENT =
-      "<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 "
-          + "MD060 -->";
+  public static final String LINT_SCOPE_COMMENT = "<!-- markdownlint-disable MD024 -->";
 
   /**
    * Matches a markdownlint configuration comment before the root heading (the

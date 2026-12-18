@@ -2,6 +2,14 @@
 
 ## 0.39.0
 
+- `:spec-lint <doc.tomspecs.yaml>…`: a document's Markdown values, each in
+  its canonical form, checked with markdownlint-cli2 against the shared
+  `.markdownlint-cli2.yaml` rules (MD024 and MD041 left out), a form field
+  after its label as the rendition writes it; each finding named by its
+  document path and its line in the value (`FINDING`, `--json`).
+- The commands of the document set refuse a document that does not decode
+  (`refused` code `decode`, naming the file) instead of throwing.
+- The renditions' lint scope is MD024 alone (SOM §11.1).
 - `:spec-normalize <doc.tomspecs.yaml>…`: the one-time pass to canonical
   value Markdown (SOM §11.3) — the provenance notes in the reading notation,
   the review flag `___check here___ <why>` as `{>> check here: <why> <<}`,

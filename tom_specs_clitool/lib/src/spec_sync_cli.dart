@@ -48,6 +48,7 @@ import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'md_links_cli.dart' show MdRelinkMapping, relinkMarkdown;
 import 'spec_checks_cli.dart' show specDocumentRevision;
 import 'spec_normalize.dart';
+import 'spec_lint.dart';
 import 'spec_prm_migrate.dart';
 import 'spec_release_options.dart';
 import 'yaml_layout_merge.dart';
@@ -190,6 +191,25 @@ ArgParser specNormalizeParser() => ArgParser()
   )
   ..also(_stage)
   ..also((p) => _common(p, pairs: false));
+
+/// `:spec-lint` `<file>… [--config <.markdownlint-cli2.yaml>]`
+/// `[--markdownlint <command>] [--json]`.
+ArgParser specLintParser() => ArgParser()
+  ..addOption(
+    'config',
+    help:
+        'The shared markdownlint configuration whose rules the values are '
+        'held to. Default: the nearest $kSharedLintConfigName above the '
+        'first document.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'markdownlint',
+    help: 'The command that runs markdownlint-cli2.',
+    defaultsTo: 'npx --yes markdownlint-cli2',
+    valueHelp: 'command',
+  )
+  ..also((p) => _common(p, pairs: false, dryRun: false));
 
 /// `:spec-rename-id` `<file>… --from --to [--shared-ok] [--product]`
 /// `[--dry-run] [--json]`.
@@ -660,6 +680,120 @@ Future<int> runSpecNormalize(
     return left || (dryRun && changed) ? 1 : 0;
   },
 );
+
+/// `:spec-lint`: a document's values checked against the shared lint rules
+/// (SOM §11.1, §11.3): every Markdown value in its canonical form, MD024 and
+/// MD041 left out, each finding named by its document path. Exit 0 when no
+/// value has a finding, 1 when one has, 2 when markdownlint-cli2 cannot run.
+Future<int> runSpecLint(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _run(
+  'spec-lint <doc.tomspecs.yaml>…',
+  "Check a document's values against the shared Markdown lint rules "
+      '(MD024 left out), each finding named by its document path.',
+  specLintParser(),
+  arguments,
+  out,
+  err,
+  (r, o) {
+    if (r.rest.isEmpty) throw const _UsageError('give the documents');
+    final configFile = r.option('config') != null
+        ? File(r.option('config')!)
+        : findSharedLintConfig(File(r.rest.first).parent.path);
+    if (configFile == null || !configFile.existsSync()) {
+      throw _UsageError(
+        'no $kSharedLintConfigName above ${r.rest.first}; give --config',
+      );
+    }
+    final config = specLintConfig(configFile.readAsStringSync());
+    final command = r
+        .option('markdownlint')!
+        .split(' ')
+        .where((x) => x.isNotEmpty)
+        .toList();
+    final reports = <Map<String, Object?>>[];
+    var any = false;
+    for (final path in r.rest) {
+      if (!path.endsWith('.tomspecs.yaml')) {
+        throw _UsageError('$path is no *.tomspecs.yaml');
+      }
+      final set = _Set.load([path], single: true);
+      final doc = set.set[set.set.names.single]!;
+      final values = specLintValues(somSpecModel, doc);
+      final findings = _lintValues(values, config, command, path);
+      any = any || findings.isNotEmpty;
+      reports.add({
+        'file': path,
+        'values': values.length,
+        'findings': [for (final f in findings) f.toJson()],
+      });
+      if (!r.flag('json')) {
+        o.writeln(
+          '$path: ${values.length} values, '
+          '${findings.isEmpty ? 'no finding' : '${findings.length} '
+                    'finding${findings.length == 1 ? '' : 's'}'}',
+        );
+        for (final f in findings) {
+          o.writeln('FINDING  $f');
+        }
+      }
+    }
+    if (r.flag('json')) o.writeln(jsonEncode({'documents': reports}));
+    return any ? 1 : 0;
+  },
+);
+
+/// Writes [values] to a scratch folder, one file each, with [config] beside
+/// them, runs [command] over them there and answers its findings.
+List<SpecLintFinding> _lintValues(
+  List<SpecLintValue> values,
+  String config,
+  List<String> command,
+  String document,
+) {
+  if (values.isEmpty) return const [];
+  final dir = Directory.systemTemp.createTempSync('tomspecs_spec_lint');
+  try {
+    File('${dir.path}/.markdownlint-cli2.jsonc').writeAsStringSync(config);
+    for (var i = 0; i < values.length; i++) {
+      File(
+        '${dir.path}/${specLintFileName(i)}',
+      ).writeAsStringSync(specLintFileText(values[i]));
+    }
+    final ProcessResult result;
+    try {
+      result = Process.runSync(
+        command.first,
+        [...command.skip(1), '*.md'],
+        workingDirectory: dir.path,
+        runInShell: Platform.isWindows,
+      );
+    } on ProcessException catch (x) {
+      throw _Refused({
+        'refused': {'code': 'markdownlintMissing', 'command': command},
+      }, 'markdownlint-cli2 does not run (${command.join(' ')}): ${x.message}');
+    }
+    final output = '${result.stdout}\n${result.stderr}';
+    if (result.exitCode != 0 && result.exitCode != 1) {
+      throw _Refused(
+        {
+          'refused': {
+            'code': 'markdownlintFailed',
+            'file': document,
+            'exitCode': result.exitCode,
+          },
+        },
+        'markdownlint-cli2 failed on $document (exit ${result.exitCode}): '
+        '${output.trim()}',
+      );
+    }
+    return parseMarkdownlintOutput(output, values);
+  } finally {
+    dir.deleteSync(recursive: true);
+  }
+}
 
 extension on String {
   String ifEmpty(String other) => isEmpty ? other : this;

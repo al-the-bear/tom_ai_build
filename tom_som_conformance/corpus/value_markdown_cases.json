@@ -468,7 +468,7 @@
       },
       "edits": [],
       "expect": {
-        "rendition": "<!-- docspec: demo-document/1.0 -->\n<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\n_Extrapolated._ See https://semver.org.\n\n\n|a|b|\n|-|-|\n|1|2|\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | The <owner> team |\n| Contact | __Desk__ at https://x.org |\n| Pattern | `^a_b_c_$` |\n",
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n<!-- markdownlint-disable MD024 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\n_Extrapolated._ See https://semver.org.\n\n\n|a|b|\n|-|-|\n|1|2|\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | The <owner> team |\n| Contact | __Desk__ at https://x.org |\n| Pattern | `^a_b_c_$` |\n",
         "staged": {
           "content": {
             "DEMO/SUM": "*Extrapolated.* See <https://semver.org>.\n\n| a | b |\n| --- | --- |\n| 1 | 2 |"
@@ -500,7 +500,7 @@
       },
       "edits": [],
       "expect": {
-        "rendition": "<!-- docspec: demo-document/1.0 -->\n<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[TTL]--> <a id=\"TTL\"></a> Document Title\n\nTitle\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSee [DET](#DET), [TTL](#TTL) and [NOPE]; `[DET]` is code.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob |\n",
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n<!-- markdownlint-disable MD024 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[TTL]--> <a id=\"TTL\"></a> Document Title\n\nTitle\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSee [DET](#DET), [TTL](#TTL) and [NOPE]; `[DET]` is code.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob |\n",
         "staged": {
           "content": {
             "DEMO/SUM": "See [DET], [TTL] and [NOPE]; `[DET]` is code.",
@@ -544,7 +544,7 @@
         ]
       ],
       "expect": {
-        "rendition": "<!-- docspec: demo-document/1.0 -->\n<!-- markdownlint-disable MD024 MD033 MD034 MD036 MD049 MD050 MD051 MD060 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nTokens *expire* after [DET](#DET).\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob |\n| Contact | the **desk** |\n",
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n<!-- markdownlint-disable MD024 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nTokens *expire* after [DET](#DET).\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob |\n| Contact | the **desk** |\n",
         "staged": {
           "content": {
             "DEMO/SUM": "Tokens *expire* after [DET]."

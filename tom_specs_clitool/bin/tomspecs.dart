@@ -531,6 +531,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecNormalize,
   ),
   _tool(
+    'spec-lint',
+    "Check a document's values against the shared Markdown lint rules",
+    specLintParser,
+    runSpecLint,
+  ),
+  _tool(
     'spec-rename-id',
     'Rename a section id in every document of a set',
     specRenameIdParser,
