@@ -63,9 +63,35 @@ public final class SpecReviewAnnotations {
    * change time the writes record (the conformance drivers pass a fixed one).
    */
   public SpecReviewAnnotations(SpecDocument doc, String qualifier, Supplier<String> clock) {
+    this(doc, qualifier, clock, null);
+  }
+
+  /**
+   * The document's model, when known: {@link #setMarked} and {@link #markAgainst} then compare and
+   * write a Markdown value in its canonical form (SOM §11.3, <i>Markdown inside a value</i>), so a
+   * reformatting is no change mark. Null: every value as written.
+   */
+  public final SpecModel model;
+
+  private final SpecReflection reflection;
+
+  /**
+   * Wraps {@code doc}; {@code qualifier}, {@code clock} and {@code model} may be null. {@code
+   * model}, given, makes {@link #setMarked} and {@link #markAgainst} compare Markdown values in
+   * their canonical form.
+   */
+  public SpecReviewAnnotations(
+      SpecDocument doc, String qualifier, Supplier<String> clock, SpecModel model) {
     this.doc = doc;
     this.qualifier = qualifier;
     this.clock = clock;
+    this.model = model;
+    this.reflection = model == null ? null : new SpecReflection(model);
+  }
+
+  /** Whether the value at {@code path} / {@code field} is Markdown in {@link #model}. */
+  private boolean isMarkdown(String path, String field) {
+    return reflection != null && SpecValueMarkdown.specValueIsMarkdown(reflection, path, field);
   }
 
   /** The change time a write records: {@code at} normalized, else the clock's. */
@@ -3602,9 +3628,14 @@ public final class SpecReviewAnnotations {
     checkAuthor(author);
     String time = time(at);
     String current = get(path, field);
-    SpecMarkedChange result = markKeepingChangeComments(current, text);
+    // A Markdown value is marked in its canonical form: a reformatting is no change mark (SOM
+    // §11.3, *Markdown inside a value*).
+    boolean canonical = isMarkdown(path, field);
+    String from = canonical ? SpecValueMarkdown.specNormalizeValueMarkdown(current) : current;
+    SpecMarkedChange result =
+        markKeepingChangeComments(from, canonical ? SpecValueMarkdown.specNormalizeValueMarkdown(text) : text);
     SpecMarkedChange stamped =
-        new SpecMarkedChange(stampMarks(current, result.text, author, time), result.exact);
+        new SpecMarkedChange(stampMarks(from, result.text, author, time), result.exact);
     set(path, field, stamped.text);
     return stamped;
   }
@@ -3633,9 +3664,12 @@ public final class SpecReviewAnnotations {
     checkAuthor(author);
     String time = time(at);
     String current = get(path, field);
-    SpecMarkedChange result = markChangeText(earlier, current);
+    boolean canonical = isMarkdown(path, field);
+    String from = canonical ? SpecValueMarkdown.specNormalizeValueMarkdown(current) : current;
+    SpecMarkedChange result =
+        markChangeText(canonical ? SpecValueMarkdown.specNormalizeValueMarkdown(earlier) : earlier, from);
     SpecMarkedChange stamped =
-        new SpecMarkedChange(stampMarks(current, result.text, author, time), result.exact);
+        new SpecMarkedChange(stampMarks(from, result.text, author, time), result.exact);
     set(path, field, stamped.text);
     return stamped;
   }

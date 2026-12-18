@@ -17,10 +17,13 @@
 
 use crate::json::Json;
 use crate::spec_document::SpecDocument;
+use crate::spec_model::SpecModel;
+use crate::spec_reflection::SpecReflection;
 use crate::spec_validator::{
     SpecValidationError, SPEC_VALIDATION_CODE_ANNOTATION_MALFORMED,
     SPEC_VALIDATION_CODE_ANNOTATION_MISPLACED, SPEC_VALIDATION_CODE_DUPLICATE_ANNOTATION_ID,
 };
+use crate::spec_value_markdown::{spec_normalize_value_markdown, spec_value_is_markdown};
 use std::collections::{HashMap, HashSet};
 
 /// The kinds of annotation (SOM §11.9): the three of §11.9.1–11.9.3 and the
@@ -3364,6 +3367,12 @@ pub struct SpecReviewAnnotations<'a> {
     /// The clock the write operations take a change time from when no `at`
     /// is passed (SOM §11.9.10); `None`: the system clock.
     clock: Option<Box<dyn Fn() -> String + 'a>>,
+    /// The document's model, when known: [`set_marked`](Self::set_marked)
+    /// and [`mark_against`](Self::mark_against) then compare and write a
+    /// Markdown value in its canonical form (SOM §11.3, *Markdown inside a
+    /// value*), so a reformatting is no change mark. `None`: every value as
+    /// written.
+    model: Option<&'a SpecModel>,
 }
 
 type FoundQuestion = (String, Option<String>, String, Block, Question);
@@ -3376,6 +3385,7 @@ impl<'a> SpecReviewAnnotations<'a> {
             doc,
             qualifier: None,
             clock: None,
+            model: None,
         }
     }
 
@@ -3388,6 +3398,7 @@ impl<'a> SpecReviewAnnotations<'a> {
             doc,
             qualifier: qualifier.map(str::to_string),
             clock: None,
+            model: None,
         }
     }
 
@@ -3403,7 +3414,22 @@ impl<'a> SpecReviewAnnotations<'a> {
             doc,
             qualifier: qualifier.map(str::to_string),
             clock: Some(Box::new(clock)),
+            model: None,
         }
+    }
+
+    /// The same, comparing and writing Markdown values in their canonical
+    /// form under `model` (SOM §11.3, *Markdown inside a value*).
+    pub fn with_model(mut self, model: &'a SpecModel) -> SpecReviewAnnotations<'a> {
+        self.model = Some(model);
+        self
+    }
+
+    /// Whether the value at `path` / `field` is Markdown in the model (false
+    /// without one).
+    fn is_markdown(&self, path: &str, field: Option<&str>) -> bool {
+        self.model
+            .is_some_and(|m| spec_value_is_markdown(&SpecReflection::new(m), path, field))
     }
 
     /// The change time a write records: `at` normalized, else the clock's.
@@ -4411,9 +4437,19 @@ impl<'a> SpecReviewAnnotations<'a> {
         check_author(author)?;
         let time = self.change_time(at)?;
         let current = self.get(path, field);
-        let result = mark_keeping_change_comments(&current, text);
+        // A Markdown value is marked in its canonical form: a reformatting is
+        // no change mark (SOM §11.3, *Markdown inside a value*).
+        let (from, text) = if self.is_markdown(path, field) {
+            (
+                spec_normalize_value_markdown(&current),
+                spec_normalize_value_markdown(text),
+            )
+        } else {
+            (current, text.to_string())
+        };
+        let result = mark_keeping_change_comments(&from, &text);
         let stamped = SpecMarkedChange {
-            text: stamp_marks(&current, &result.text, author, &time),
+            text: stamp_marks(&from, &result.text, author, &time),
             exact: result.exact,
         };
         self.set(path, field, &stamped.text);
@@ -4434,9 +4470,17 @@ impl<'a> SpecReviewAnnotations<'a> {
         check_author(author)?;
         let time = self.change_time(at)?;
         let current = self.get(path, field);
-        let result = mark_change_text(earlier, &current);
+        let (from, earlier) = if self.is_markdown(path, field) {
+            (
+                spec_normalize_value_markdown(&current),
+                spec_normalize_value_markdown(earlier),
+            )
+        } else {
+            (current, earlier.to_string())
+        };
+        let result = mark_change_text(&earlier, &from);
         let stamped = SpecMarkedChange {
-            text: stamp_marks(&current, &result.text, author, &time),
+            text: stamp_marks(&from, &result.text, author, &time),
             exact: result.exact,
         };
         self.set(path, field, &stamped.text);

@@ -8,6 +8,7 @@
  * decision. */
 #include "spec_review_annotations.hpp"
 #include "spec_document_strip.hpp"
+#include "spec_value_markdown.hpp"
 
 #include <algorithm>
 #include <array>
@@ -4372,6 +4373,12 @@ void checkAuthor(const std::optional<std::string>& author) {
 
 } // namespace
 
+bool SpecReviewAnnotations::isMarkdown(
+    const std::string& path, const std::optional<std::string>& field) const {
+  return model_ != nullptr &&
+         specValueIsMarkdown(SpecReflection(*model_), path, field);
+}
+
 SpecMarkedChange SpecReviewAnnotations::setMarked(
     const std::string& path, const std::optional<std::string>& field,
     const std::string& text, const std::optional<std::string>& author,
@@ -4379,8 +4386,14 @@ SpecMarkedChange SpecReviewAnnotations::setMarked(
   checkAuthor(author);
   const std::string time = changeTime(at);
   const std::string current = getValue(*doc_, path, field);
-  const SpecMarkedChange result = markKeepingChangeComments(current, text);
-  SpecMarkedChange stamped{stampMarks(current, result.text, author, time),
+  // A Markdown value is marked in its canonical form: a reformatting is no
+  // change mark (SOM §11.3, *Markdown inside a value*).
+  const bool canonical = isMarkdown(path, field);
+  const std::string from =
+      canonical ? specNormalizeValueMarkdown(current) : current;
+  const SpecMarkedChange result = markKeepingChangeComments(
+      from, canonical ? specNormalizeValueMarkdown(text) : text);
+  SpecMarkedChange stamped{stampMarks(from, result.text, author, time),
                            result.exact};
   setValue(*doc_, path, field, stamped.text);
   return stamped;
@@ -4393,8 +4406,12 @@ SpecMarkedChange SpecReviewAnnotations::markAgainst(
   checkAuthor(author);
   const std::string time = changeTime(at);
   const std::string current = getValue(*doc_, path, field);
-  const SpecMarkedChange result = markChangeText(earlier, current);
-  SpecMarkedChange stamped{stampMarks(current, result.text, author, time),
+  const bool canonical = isMarkdown(path, field);
+  const std::string from =
+      canonical ? specNormalizeValueMarkdown(current) : current;
+  const SpecMarkedChange result = markChangeText(
+      canonical ? specNormalizeValueMarkdown(earlier) : earlier, from);
+  SpecMarkedChange stamped{stampMarks(from, result.text, author, time),
                            result.exact};
   setValue(*doc_, path, field, stamped.text);
   return stamped;

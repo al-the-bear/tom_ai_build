@@ -253,6 +253,7 @@ func TestConformance(t *testing.T) {
 	testInlineMarks(c, t, model, tree)
 	testChangeMarks(c, t, model, tree)
 	testAnswers(c, t, model)
+	testValueMarkdown(c, t, model)
 	testGenerationUnits(c, t, model)
 	testTypedValues(c, t)
 	testImpactWalk(c, t)

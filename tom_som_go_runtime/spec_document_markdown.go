@@ -381,6 +381,8 @@ type SpecDocumentMarkdown struct {
 	// The paths of the headings written by the current export, in emission
 	// order (ExportRootWithMap).
 	headingPaths []string
+	// The model's reflection, for SpecValueIsMarkdown (built on first use).
+	reflection *SpecReflection
 
 	// FileStem and DocumentFiles name the files a reference to another
 	// document root links to: `<FileStem>.<root id in lower case>.tomspecs.md`
@@ -890,6 +892,17 @@ func (c *SpecDocumentMarkdown) exportRoot(root *SpecRoot) (string, error) {
 	// References first: the linked pass reads the paragraphs they stand in.
 	markdown := mdResolveLinkedPlaceholders(
 		mdResolveReferenceLinks(mdResolveDerivedPlaceholders(b.String())))
+	// A stored reference `[ID]` is written as a link to its heading (SOM
+	// §11.3, *Markdown inside a value*); the parser reads it back as `[ID]`.
+	anchors := map[string]bool{}
+	for _, m := range mdRenditionAnchorRE.FindAllStringSubmatch(markdown, -1) {
+		anchors[m[1]] = true
+	}
+	if len(anchors) > 0 {
+		markdown = SpecLinkValueReferences(markdown, func(id string) (string, bool) {
+			return mdResolveAnchor(anchors, id)
+		})
+	}
 	// One newline ends the file: the last section's blank line would make two
 	// (MD012).
 	return strings.TrimRightFunc(markdown, unicode.IsSpace) + "\n", nil
@@ -2176,6 +2189,24 @@ func (c *SpecDocumentMarkdown) headingTitle(path string, node *SomMetaNode) stri
 func (c *SpecDocumentMarkdown) Parse(text string) *SpecMarkdownResult {
 	p := newMdParser(c)
 	p.run(strings.Split(text, "\n"))
+	// Every Markdown value is staged in its canonical form, a resolved
+	// reference `[ID](#…/ID)` read back as `[ID]` (SOM §11.3, *Markdown inside
+	// a value*).
+	if c.reflection == nil {
+		c.reflection = NewSpecReflection(c.Model)
+	}
+	for path, value := range p.content {
+		if SpecValueIsMarkdown(c.reflection, path, "") {
+			p.content[path] = SpecNormalizeValueMarkdown(value)
+		}
+	}
+	for path, fields := range p.forms {
+		for field, value := range fields {
+			if SpecValueIsMarkdown(c.reflection, path, field) {
+				fields[field] = SpecNormalizeValueMarkdown(value)
+			}
+		}
+	}
 	return &SpecMarkdownResult{
 		Content:      p.content,
 		Forms:        p.forms,

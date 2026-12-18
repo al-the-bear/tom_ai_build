@@ -930,9 +930,16 @@ public final class SpecDocumentMarkdown {
       gen = null;
     }
     // References first: the linked pass reads the paragraphs they stand in.
-    String markdown = SpecDocumentMarkdownLinked.resolveLinkedPlaceholders(
+    String resolved = SpecDocumentMarkdownLinked.resolveLinkedPlaceholders(
         SpecDocumentMarkdownLinked.resolveReferenceLinks(
             SpecDocumentMarkdownGenerated.resolveDerivedPlaceholders(b.toString())));
+    // A stored reference `[ID]` is written as a link to its heading (SOM §11.3, *Markdown inside
+    // a value*); the parser reads it back as `[ID]`.
+    Set<String> anchors = SpecDocumentMarkdownLinked.renditionAnchors(resolved);
+    String markdown = anchors.isEmpty()
+        ? resolved
+        : SpecValueMarkdown.specLinkValueReferences(
+            resolved, id -> SpecDocumentMarkdownLinked.resolveAnchor(anchors, id));
     // One newline ends the file: the last section's blank line would make
     // two (MD012).
     return markdown.stripTrailing() + "\n";
@@ -2135,12 +2142,36 @@ public final class SpecDocumentMarkdown {
    * <b>without</b> mutating the document. {@link SpecDocument#applyMarkdownResult} applies the result as a
    * full overwrite.
    */
+  private SpecReflection reflection;
+
+  /** The model's reflection, for {@link SpecValueMarkdown#isMarkdown}. */
+  private SpecReflection reflection() {
+    if (reflection == null) {
+      reflection = new SpecReflection(model);
+    }
+    return reflection;
+  }
+
   public SpecMarkdownResult parse(String text) {
     MdParser p = new MdParser(this);
     p.run(splitLines(text));
     SpecMarkdownResult result = new SpecMarkdownResult();
     result.content.putAll(p.content);
     result.forms.putAll(p.forms);
+    // Every Markdown value is staged in its canonical form, a resolved reference `[ID](#…/ID)`
+    // read back as `[ID]` (SOM §11.3, *Markdown inside a value*).
+    for (Map.Entry<String, String> e : result.content.entrySet()) {
+      if (SpecValueMarkdown.specValueIsMarkdown(reflection(), e.getKey(), null)) {
+        e.setValue(SpecValueMarkdown.specNormalizeValueMarkdown(e.getValue()));
+      }
+    }
+    for (Map.Entry<String, Map<String, String>> e : result.forms.entrySet()) {
+      for (Map.Entry<String, String> f : e.getValue().entrySet()) {
+        if (SpecValueMarkdown.specValueIsMarkdown(reflection(), e.getKey(), f.getKey())) {
+          f.setValue(SpecValueMarkdown.specNormalizeValueMarkdown(f.getValue()));
+        }
+      }
+    }
     result.lists.putAll(p.listsJson());
     result.headlines.putAll(p.headlines);
     result.codeSpecs.putAll(p.codeSpecs);

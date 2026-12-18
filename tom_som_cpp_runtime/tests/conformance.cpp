@@ -4464,6 +4464,100 @@ static void test_change_marks(Checker& c, const som::SpecModel& model,
  * document is loaded from its `state` and extracted with the case's `path`;
  * the extracts must equal `expect.extracts` (JSON equality) and the rendered
  * `answers.md` must equal `expect.markdown` byte for byte. */
+/* What parsing `text` stages, as canonical JSON: the content and forms
+ * (sorted), the rejections counted. */
+static std::string value_markdown_staged(const som::SpecModel& model,
+                                         const std::string& text) {
+  const som::SpecMarkdownResult r = som::markdownParse(model, text);
+  std::string b = "{\"content\":{";
+  bool first = true;
+  for (const auto& [k, v] : r.staged.content) {
+    if (!first)
+      b += ',';
+    first = false;
+    b += som::jsonEncodeStr(k) + ":" + som::jsonEncodeStr(v);
+  }
+  b += "},\"forms\":{";
+  first = true;
+  for (const auto& [k, fields] : r.staged.forms) {
+    if (!first)
+      b += ',';
+    first = false;
+    b += som::jsonEncodeStr(k) + ":{";
+    bool f1 = true;
+    for (const auto& [f, v] : fields) {
+      if (!f1)
+        b += ',';
+      f1 = false;
+      b += som::jsonEncodeStr(f) + ":" + som::jsonEncodeStr(v);
+    }
+    b += '}';
+  }
+  b += "},\"rejections\":" + std::to_string(r.rejections.size()) + "}";
+  return json_text_canon(b);
+}
+
+/* value_markdown_cases.json: the canonical form of value Markdown (SOM §11.3,
+ * *Markdown inside a value*). `cases` pin `specNormalizeValueMarkdown` (and
+ * its fixed point); `renditionCases` render a document, read it back and read
+ * an edit that changes only the form of its values. */
+static void test_value_markdown(Checker& c, const som::SpecModel& model) {
+  som::JsonPtr table = read_json("value_markdown_cases.json");
+  som::JsonRef cases = som::jsonGet(table, "cases");
+  const std::size_t n = som::jsonArrayLen(cases);
+  c.check("valueMarkdown.cases", n > 0, "no cases");
+  for (std::size_t i = 0; i < n; i++) {
+    som::JsonRef t = som::jsonArrayAt(cases, i);
+    const std::string tag = "valueMarkdown[" + som::jsonStrOr(t, "name") + "]";
+    const std::string input = som::jsonStrOr(t, "input");
+    const std::string want = som::jsonStrOr(t, "expect");
+    const std::string got = som::specNormalizeValueMarkdown(input);
+    c.check(tag, got == want, byte_diff(tag, got, want));
+    const std::string again = som::specNormalizeValueMarkdown(want);
+    c.check(tag + ".fixedPoint", again == want,
+            byte_diff(tag + ".fixedPoint", again, want));
+    c.check(tag + ".unchanged",
+            (want == input) == som::jsonBoolOr(t, "unchanged"),
+            "unchanged differs");
+  }
+  som::JsonRef rcases = som::jsonGet(table, "renditionCases");
+  const std::size_t rn = som::jsonArrayLen(rcases);
+  c.check("valueMarkdown.renditionCases", rn > 0, "no rendition cases");
+  for (std::size_t i = 0; i < rn; i++) {
+    som::JsonRef t = som::jsonArrayAt(rcases, i);
+    const std::string tag =
+        "valueMarkdown.rendition[" + som::jsonStrOr(t, "name") + "]";
+    som::JsonRef expect = som::jsonGet(t, "expect");
+    som::SpecDocument doc =
+        doc_from_state(som::documentJsonFromJson(som::jsonGet(t, "state")));
+    std::string rendition =
+        som::markdownExportRoot(model, doc, model.roots.front());
+    const std::string wantMd = som::jsonStrOr(expect, "rendition");
+    c.check(tag + ".rendition", rendition == wantMd,
+            byte_diff(tag + ".rendition", rendition, wantMd));
+    const std::string read = value_markdown_staged(model, rendition);
+    const std::string wantStaged = json_canon(som::jsonGet(expect, "staged"));
+    c.check(tag + ".staged", read == wantStaged,
+            byte_diff(tag + ".staged", read, wantStaged));
+    // Each edit `[from, to]` replaces the first `from`.
+    som::JsonRef edits = som::jsonGet(t, "edits");
+    for (std::size_t e = 0; e < som::jsonArrayLen(edits); e++) {
+      som::JsonRef pair = som::jsonArrayAt(edits, e);
+      const std::string* from = som::jsonAsStr(som::jsonArrayAt(pair, 0));
+      const std::string* to = som::jsonAsStr(som::jsonArrayAt(pair, 1));
+      if (from == nullptr || to == nullptr)
+        continue;
+      const std::size_t at = rendition.find(*from);
+      if (at != std::string::npos)
+        rendition.replace(at, from->size(), *to);
+    }
+    const bool same = value_markdown_staged(model, rendition) == read;
+    c.check(tag + ".editedStagesTheSame",
+            same == som::jsonBoolOr(expect, "editedStagesTheSame"),
+            "editedStagesTheSame differs");
+  }
+}
+
 static void test_answers(Checker& c, const som::SpecModel& model) {
   som::JsonPtr table = read_json("answer_cases.json");
   som::JsonRef cases = som::jsonGet(table, "cases");
@@ -4635,6 +4729,7 @@ int main(int argc, char** argv) {
   test_inline_marks(c, *model, *tree);
   test_change_marks(c, *model, *tree);
   test_answers(c, *model);
+  test_value_markdown(c, *model);
   test_generation_units(c, *model);
   test_impact_walk(c);
   test_typed_values(c);

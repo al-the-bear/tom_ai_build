@@ -57,6 +57,12 @@ const {
   _resolveReferenceLinks,
 } = require('./spec_document_markdown_linked');
 const { specMarkdownTableRow } = require('./spec_markdown_table');
+const { SpecReflection } = require('./spec_reflection');
+const {
+  specLinkValueReferences,
+  specNormalizeValueMarkdown,
+  specValueIsMarkdown,
+} = require('./spec_value_markdown');
 const {
   _Generated,
   _kDerivedPlaceholder,
@@ -804,6 +810,13 @@ class SpecDocumentMarkdown {
   /** The paths of the headings written by the current export, in order. */
   _headingPaths = [];
 
+  /** The model's reflection, for {@link specValueIsMarkdown}. */
+  _reflectionCache = null;
+
+  get _reflection() {
+    return (this._reflectionCache ??= new SpecReflection(this.model));
+  }
+
   _exportRoot(root) {
     this._currentRoot = root;
     this._nav = new _Navigation(this, root);
@@ -833,9 +846,17 @@ class SpecDocumentMarkdown {
     this._nav = null;
     this._gen = null;
     // References first: the linked pass reads the paragraphs they stand in.
-    const markdown = _resolveLinkedPlaceholders(
+    const resolved = _resolveLinkedPlaceholders(
       _resolveReferenceLinks(_resolveDerivedPlaceholders(b.toString())),
     );
+    // A stored reference `[ID]` is written as a link to its heading (SOM
+    // §11.3, *Markdown inside a value*); the parser reads it back as `[ID]`.
+    const anchors = new Set();
+    for (const m of resolved.matchAll(/<a id="([^"]+)"><\/a>/g)) anchors.add(m[1]);
+    const markdown =
+      anchors.size === 0
+        ? resolved
+        : specLinkValueReferences(resolved, (id) => _resolveAnchor(anchors, id));
     // One newline ends the file: the last section's blank line would make
     // two (MD012).
     return `${markdown.trimEnd()}\n`;
@@ -1938,6 +1959,21 @@ class SpecDocumentMarkdown {
   parse(text) {
     const p = new _Parser(this);
     p.run(text.split('\n'));
+    // Every Markdown value is staged in its canonical form, a resolved
+    // reference `[ID](#…/ID)` read back as `[ID]` (SOM §11.3, *Markdown inside
+    // a value*).
+    for (const path of Object.keys(p.content)) {
+      if (specValueIsMarkdown(this._reflection, path)) {
+        p.content[path] = specNormalizeValueMarkdown(p.content[path]);
+      }
+    }
+    for (const [path, fields] of Object.entries(p.forms)) {
+      for (const field of Object.keys(fields)) {
+        if (specValueIsMarkdown(this._reflection, path, field)) {
+          fields[field] = specNormalizeValueMarkdown(fields[field]);
+        }
+      }
+    }
     const result = new SpecMarkdownResult();
     result.content = p.content;
     result.forms = p.forms;

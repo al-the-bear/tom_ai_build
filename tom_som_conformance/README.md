@@ -2016,7 +2016,7 @@ true. The other seven runtimes have every operation it uses and replay it once
 [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in `partial_suites`
 until then.
 
-##### …and the canonical form of a value's Markdown — Dart and TypeScript
+##### …and the canonical form of a value's Markdown
 
 [`corpus/value_markdown_cases.json`](corpus/value_markdown_cases.json) pins
 `specNormalizeValueMarkdown` (SOM §11.3, *Markdown inside a value*): each rule
@@ -2038,11 +2038,8 @@ stages the same values (`editedStagesTheSame`): a reformatting is no edit.
 `expect` holds the `rendition`, the `staged` values and that flag.
 
 The Dart reference writes the file (`UPDATE_CORPUS=1 dart test
-test/conformance_test.dart` in `tom_som_dart_runtime`); the Dart and
-TypeScript runtimes replay it, and the other seven once
-`mdclean3_alrk-normalizer-seven-other-runtimes` ports the normalizer;
-[`tool/parity_gate.sh`](tool/parity_gate.sh) lists it in `partial_suites`
-until then.
+test/conformance_test.dart` in `tom_som_dart_runtime`); all nine runtimes
+replay it, both its `cases` and its `renditionCases`.
 
 ##### …and the history reset at a major — Dart and TypeScript
 

@@ -93,12 +93,16 @@ mod generated;
 #[path = "spec_document_markdown_linked.rs"]
 mod linked;
 
+use crate::spec_reflection::SpecReflection;
+use crate::spec_value_markdown::{
+    spec_link_value_references, spec_normalize_value_markdown, spec_value_is_markdown,
+};
 use generated::{
     md_closes_derived, md_is_generated_place, md_opens_derived, md_resolve_derived_placeholders,
     MdGenerated, MD_DERIVED_PLACEHOLDER,
 };
 use linked::{
-    md_is_linked_paragraph, md_reference_placeholder, md_resolve_anchor,
+    md_is_linked_paragraph, md_reference_placeholder, md_rendition_anchors, md_resolve_anchor,
     md_resolve_linked_placeholders, md_resolve_reference_links, MdNavigation,
     MD_LINKED_PLACEHOLDER,
 };
@@ -1495,9 +1499,18 @@ impl<'a> SpecDocumentMarkdown<'a> {
         result.map(|md| {
             // References first: the linked pass reads the paragraphs they
             // stand in.
-            let markdown = md_resolve_linked_placeholders(md_resolve_reference_links(
+            let resolved = md_resolve_linked_placeholders(md_resolve_reference_links(
                 md_resolve_derived_placeholders(md),
             ));
+            // A stored reference `[ID]` is written as a link to its heading
+            // (SOM §11.3, *Markdown inside a value*); the parser reads it back
+            // as `[ID]`.
+            let anchors = md_rendition_anchors(&resolved);
+            let markdown = if anchors.is_empty() {
+                resolved
+            } else {
+                spec_link_value_references(&resolved, |id| md_resolve_anchor(&anchors, id))
+            };
             // One newline ends the file: the last section's blank line would
             // make two (MD012).
             format!("{}\n", markdown.trim_end())
@@ -2639,6 +2652,22 @@ it cannot be represented in the DocSpecs markdown format",
     pub fn parse(&self, text: &str) -> SpecMarkdownResult {
         let mut p = MdParser::new(self);
         p.run(text.split('\n'));
+        // Every Markdown value is staged in its canonical form, a resolved
+        // reference `[ID](#…/ID)` read back as `[ID]` (SOM §11.3, *Markdown
+        // inside a value*).
+        let reflection = SpecReflection::new(self.model);
+        for (path, value) in p.content.iter_mut() {
+            if spec_value_is_markdown(&reflection, path, None) {
+                *value = spec_normalize_value_markdown(value);
+            }
+        }
+        for (path, fields) in p.forms.iter_mut() {
+            for (field, value) in fields.iter_mut() {
+                if spec_value_is_markdown(&reflection, path, Some(field)) {
+                    *value = spec_normalize_value_markdown(value);
+                }
+            }
+        }
         SpecMarkdownResult {
             content: p.content,
             forms: p.forms,

@@ -119,6 +119,11 @@ func (e *SpecEditor) SetValue(path string, v any) error {
 	if err != nil {
 		return err
 	}
+	// A Markdown value is stored in its canonical form (SOM §11.3, *Markdown
+	// inside a value*).
+	if SpecValueIsMarkdown(e.Reflection, path, "") {
+		stored = SpecNormalizeValueMarkdown(stored)
+	}
 	e.Document.SetContent(path, stored)
 	return nil
 }
@@ -216,6 +221,9 @@ func (e *SpecEditor) SetFormValue(path, field string, v any) error {
 	}
 	if err != nil {
 		return err
+	}
+	if SpecValueIsMarkdown(e.Reflection, path, field) {
+		stored = SpecNormalizeValueMarkdown(stored)
 	}
 	e.Document.SetFormField(path, field, stored)
 	return nil

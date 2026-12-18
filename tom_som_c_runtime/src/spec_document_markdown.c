@@ -22,6 +22,7 @@
 #include "spec_paths.h"
 #include "spec_section_id.h"
 #include "spec_markdown_table.h"
+#include "spec_value_markdown.h"
 
 /* ---- small helpers ------------------------------------------------------- */
 
@@ -2548,6 +2549,12 @@ static char *md_one_final_newline(char *s) {
   return out;
 }
 
+/* The anchor a reference `[id]` links to among the rendition's anchors
+ * (`ctx`, a SomMap set); NULL for none. */
+static char *md_value_anchor_of(const char *id, void *ctx) {
+  return spec_mdi_resolve_anchor((const SomMap *)ctx, id);
+}
+
 static char *export_root_impl(MdCodec *c, const SpecRoot *root, char **err) {
   SomMetaTree *tree = codec_tree_for(c, root->type, err);
   if (tree == NULL) {
@@ -2611,9 +2618,22 @@ static char *export_root_impl(MdCodec *c, const SpecRoot *root, char **err) {
     return NULL;
   }
   /* References first: the linked pass reads the paragraphs they stand in. */
-  return md_one_final_newline(
+  char *resolved =
       spec_mdi_resolve_linked_placeholders(spec_mdi_resolve_reference_links(
-          spec_mdi_resolve_derived_placeholders(som_buf_take(&b)))));
+          spec_mdi_resolve_derived_placeholders(som_buf_take(&b))));
+  /* A stored reference `[ID]` is written as a link to its heading (SOM §11.3,
+   * *Markdown inside a value*); the parser reads it back as `[ID]`. */
+  SomMap anchors;
+  som_map_init(&anchors);
+  spec_mdi_rendition_anchors(resolved, &anchors);
+  if (anchors.len > 0) {
+    char *linked =
+        spec_link_value_references(resolved, md_value_anchor_of, &anchors);
+    free(resolved);
+    resolved = linked;
+  }
+  som_map_free(&anchors);
+  return md_one_final_newline(resolved);
 }
 
 char *spec_markdown_export_root(const SpecModel *model,
@@ -6017,6 +6037,32 @@ void spec_markdown_parse(const SpecModel *model, const char *text,
   lv_free(&lines);
 
   parser_emit_lists(&p);
+
+  /* Every Markdown value is staged in its canonical form, a resolved
+   * reference `[ID](#…/ID)` read back as `[ID]` (SOM §11.3, *Markdown inside
+   * a value*). */
+  {
+    SpecReflection refl = spec_reflection_make(model);
+    for (size_t i = 0; i < p.staged.content.len; i++) {
+      SomMapEntry *e = &p.staged.content.entries[i];
+      if (spec_value_is_markdown(&refl, e->key, NULL)) {
+        char *v = spec_normalize_value_markdown(e->val);
+        free(e->val);
+        e->val = v;
+      }
+    }
+    for (size_t i = 0; i < p.staged.forms_len; i++) {
+      DocFormEntry *f = &p.staged.forms[i];
+      for (size_t j = 0; j < f->fields.len; j++) {
+        SomMapEntry *e = &f->fields.entries[j];
+        if (spec_value_is_markdown(&refl, f->key, e->key)) {
+          char *v = spec_normalize_value_markdown(e->val);
+          free(e->val);
+          e->val = v;
+        }
+      }
+    }
+  }
 
   /* move accumulated state into `out` */
   out->staged = p.staged;

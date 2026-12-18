@@ -31,6 +31,7 @@
 #include "spec_paths.hpp"
 #include "spec_markdown_table.hpp"
 #include "spec_section_id.hpp"
+#include "spec_value_markdown.hpp"
 
 namespace som {
 namespace {
@@ -2294,6 +2295,15 @@ std::string exportRootImpl(MdCodec& c, const SpecRoot& root) {
   // References first: the linked pass reads the paragraphs they stand in.
   std::string markdown = mdi::resolveLinkedPlaceholders(
       mdi::resolveReferenceLinks(mdi::resolveDerivedPlaceholders(b)));
+  // A stored reference `[ID]` is written as a link to its heading (SOM §11.3,
+  // *Markdown inside a value*); the parser reads it back as `[ID]`.
+  const std::set<std::string> anchors = mdi::renditionAnchors(markdown);
+  if (!anchors.empty()) {
+    markdown =
+        specLinkValueReferences(markdown, [&anchors](const std::string& id) {
+          return mdi::resolveAnchor(anchors, id);
+        });
+  }
   // One newline ends the file: the last section's blank line would make
   // two (MD012).
   std::size_t n = markdown.size();
@@ -4567,6 +4577,20 @@ SpecMarkdownResult markdownParse(const SpecModel& model,
   MdParser parser(codec);
   SpecMarkdownResult out;
   parser.run(text, out);
+  // Every Markdown value is staged in its canonical form, a resolved
+  // reference `[ID](#…/ID)` read back as `[ID]` (SOM §11.3, *Markdown inside
+  // a value*).
+  const SpecReflection reflection(model);
+  for (auto& [path, value] : out.staged.content) {
+    if (specValueIsMarkdown(reflection, path))
+      value = specNormalizeValueMarkdown(value);
+  }
+  for (auto& [path, fields] : out.staged.forms) {
+    for (auto& [field, value] : fields) {
+      if (specValueIsMarkdown(reflection, path, field))
+        value = specNormalizeValueMarkdown(value);
+    }
+  }
   return out;
 }
 

@@ -5653,6 +5653,155 @@ static void test_change_marks(Checker *c, const SpecModel *model,
   run_annotation_cases(c, model, tree, "change_mark_cases.json", "changeMarks");
 }
 
+/* What parsing `text` stages, as JSON: the content and forms (byte-sorted),
+ * the rejections counted. Owned. */
+static char *value_markdown_staged(const SpecModel *model, const char *text) {
+  SpecMarkdownResult r;
+  spec_markdown_parse(model, text, &r);
+  SomBuf b;
+  som_buf_init(&b);
+  som_buf_puts(&b, "{\"content\":{");
+  for (size_t i = 0; i < r.staged.content.len; i++) {
+    if (i > 0)
+      som_buf_putc(&b, ',');
+    char *k = som_json_encode_str(r.staged.content.entries[i].key);
+    char *v = som_json_encode_str(r.staged.content.entries[i].val);
+    som_buf_puts(&b, k);
+    som_buf_putc(&b, ':');
+    som_buf_puts(&b, v);
+    free(k);
+    free(v);
+  }
+  som_buf_puts(&b, "},\"forms\":{");
+  for (size_t i = 0; i < r.staged.forms_len; i++) {
+    if (i > 0)
+      som_buf_putc(&b, ',');
+    char *k = som_json_encode_str(r.staged.forms[i].key);
+    som_buf_puts(&b, k);
+    free(k);
+    som_buf_puts(&b, ":{");
+    const SomMap *f = &r.staged.forms[i].fields;
+    for (size_t j = 0; j < f->len; j++) {
+      if (j > 0)
+        som_buf_putc(&b, ',');
+      char *fk = som_json_encode_str(f->entries[j].key);
+      char *fv = som_json_encode_str(f->entries[j].val);
+      som_buf_puts(&b, fk);
+      som_buf_putc(&b, ':');
+      som_buf_puts(&b, fv);
+      free(fk);
+      free(fv);
+    }
+    som_buf_putc(&b, '}');
+  }
+  som_buf_puts(&b, "},\"rejections\":");
+  som_buf_puti(&b, (long long)r.rejections_len);
+  som_buf_putc(&b, '}');
+  spec_markdown_result_free(&r);
+  char *raw = som_buf_take(&b);
+  char *canon = json_text_canon(raw);
+  free(raw);
+  return canon;
+}
+
+/* value_markdown_cases.json: the canonical form of value Markdown (SOM §11.3,
+ * *Markdown inside a value*). `cases` pin `spec_normalize_value_markdown`
+ * (and its fixed point); `renditionCases` render a document, read it back
+ * and read an edit that changes only the form of its values. */
+static void test_value_markdown(Checker *c, const SpecModel *model) {
+  SomJson *table = read_json("value_markdown_cases.json");
+  const SomJson *cases = som_json_get(table, "cases");
+  size_t n = som_json_array_len(cases);
+  check(c, "valueMarkdown.cases", n > 0, "no cases");
+  for (size_t i = 0; i < n; i++) {
+    const SomJson *t = som_json_array_at(cases, i);
+    const char *name = som_json_str_or(t, "name");
+    const char *input = som_json_str_or(t, "input");
+    const char *want = som_json_str_or(t, "expect");
+    char tag[512];
+    char *got = spec_normalize_value_markdown(input);
+    snprintf(tag, sizeof(tag), "valueMarkdown[%s]", name);
+    char *d = byte_diff(tag, got, want);
+    check(c, tag, strcmp(got, want) == 0, d);
+    free(d);
+    free(got);
+    char *again = spec_normalize_value_markdown(want);
+    snprintf(tag, sizeof(tag), "valueMarkdown[%s].fixedPoint", name);
+    d = byte_diff(tag, again, want);
+    check(c, tag, strcmp(again, want) == 0, d);
+    free(d);
+    free(again);
+    snprintf(tag, sizeof(tag), "valueMarkdown[%s].unchanged", name);
+    check(c, tag,
+          (strcmp(want, input) == 0) == (som_json_bool_or(t, "unchanged") != 0),
+          "unchanged differs");
+  }
+  const SomJson *rcases = som_json_get(table, "renditionCases");
+  size_t rn = som_json_array_len(rcases);
+  check(c, "valueMarkdown.renditionCases", rn > 0, "no rendition cases");
+  for (size_t i = 0; i < rn; i++) {
+    const SomJson *t = som_json_array_at(rcases, i);
+    const char *name = som_json_str_or(t, "name");
+    const SomJson *expect = som_json_get(t, "expect");
+    char tag[512];
+    DocumentJson state;
+    document_json_from_json(som_json_get(t, "state"), &state);
+    SpecDocument doc;
+    doc_from_state(&doc, &state);
+    document_json_free(&state);
+    char *err = NULL;
+    char *rendition =
+        spec_markdown_export_root(model, &doc, &model->roots[0], &err);
+    if (rendition == NULL) {
+      snprintf(tag, sizeof(tag), "valueMarkdown.rendition[%s]", name);
+      check(c, tag, 0, err ? err : "export failed");
+      free(err);
+      spec_document_free(&doc);
+      continue;
+    }
+    const char *want_md = som_json_str_or(expect, "rendition");
+    snprintf(tag, sizeof(tag), "valueMarkdown.rendition[%s].rendition", name);
+    char *d = byte_diff(tag, rendition, want_md);
+    check(c, tag, strcmp(rendition, want_md) == 0, d);
+    free(d);
+    char *read = value_markdown_staged(model, rendition);
+    char *want_staged = json_canon(som_json_get(expect, "staged"));
+    snprintf(tag, sizeof(tag), "valueMarkdown.rendition[%s].staged", name);
+    d = byte_diff(tag, read, want_staged);
+    check(c, tag, strcmp(read, want_staged) == 0, d);
+    free(d);
+    free(want_staged);
+    /* Each edit `[from, to]` replaces the first `from`. */
+    const SomJson *edits = som_json_get(t, "edits");
+    for (size_t e = 0; e < som_json_array_len(edits); e++) {
+      const SomJson *pair = som_json_array_at(edits, e);
+      const char *from = som_json_as_str(som_json_array_at(pair, 0));
+      const char *to = som_json_as_str(som_json_array_at(pair, 1));
+      const char *hit = strstr(rendition, from);
+      if (hit == NULL)
+        continue;
+      SomBuf b;
+      som_buf_init(&b);
+      som_buf_putn(&b, rendition, (size_t)(hit - rendition));
+      som_buf_puts(&b, to);
+      som_buf_puts(&b, hit + strlen(from));
+      free(rendition);
+      rendition = som_buf_take(&b);
+    }
+    char *edited = value_markdown_staged(model, rendition);
+    int same = strcmp(edited, read) == 0;
+    int want_same = som_json_bool_or(expect, "editedStagesTheSame");
+    snprintf(tag, sizeof(tag),
+             "valueMarkdown.rendition[%s].editedStagesTheSame", name);
+    check(c, tag, same == want_same, edited);
+    free(edited);
+    free(read);
+    free(rendition);
+    spec_document_free(&doc);
+  }
+  som_json_free(table);
+}
+
 /* answer_cases.json, run like the Dart reference's `_runAnswerCase`: every
  * document is loaded from its `state` and extracted with the case's `path`;
  * the extracts must equal `expect.extracts` (JSON equality) and the rendered
@@ -7004,6 +7153,7 @@ int main(int argc, char **argv) {
   test_inline_marks(&c, model, tree);
   test_change_marks(&c, model, tree);
   test_answers(&c, model);
+  test_value_markdown(&c, model);
   test_generation_units(&c, model);
   test_impact_walk(&c);
   test_typed_values(&c);

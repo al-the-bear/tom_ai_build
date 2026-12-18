@@ -183,6 +183,8 @@ char *spec_mdi_reference_placeholder(const char *id, const char *anchor);
  * below a list item has a qualified anchor, SOM §11.2); NULL when there is
  * none, or more than one. Owned. */
 char *spec_mdi_resolve_anchor(const SomMap *anchors, const char *id);
+/* Every anchor `<a id="..."></a>` of `markdown`, into `out` (anchor -> ""). */
+void spec_mdi_rendition_anchors(const char *markdown, SomMap *out);
 /* `markdown` (consumed) with every reference placeholder written as a link:
  * to its anchor when the rendition has it, else to the one anchor ending in
  * `/<id>`; as the id alone when there is neither, or several. Owned. */

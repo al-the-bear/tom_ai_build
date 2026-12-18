@@ -2520,6 +2520,11 @@ function _replaceTextRun(value, b, text) {
 // Document level.
 // ---------------------------------------------------------------------------
 
+/** {@link specNormalizeValueMarkdown}, required where it is used. */
+function _normalizeValueMarkdown(text) {
+  return require('./spec_value_markdown').specNormalizeValueMarkdown(text);
+}
+
 /**
  * The annotations of a document, and the operations that edit them (SOM
  * §11.9). Values are visited in a fixed order — content paths sorted, then form
@@ -2536,14 +2541,32 @@ class SpecReviewAnnotations {
    *   time the writes record when no `at` is passed (SOM §11.9.10; the
    *   conformance drivers pass a fixed one); null: the system clock in the
    *   writer's offset.
+   * @param {{model?: import('./spec_model').SpecModel|null}} [options]
+   *   `model`: the document's model, when known — {@link setMarked} and
+   *   {@link markAgainst} then compare and write a Markdown value in its
+   *   canonical form (SOM §11.3, *Markdown inside a value*), so a
+   *   reformatting is no change mark; null: every value as written.
    */
-  constructor(doc, { qualifier = null, clock = null } = {}) {
+  constructor(doc, { qualifier = null, clock = null, model = null } = {}) {
     /** The document. */
     this.doc = doc;
     /** The qualifier written in front of a cited comment id, or null. */
     this.qualifier = qualifier;
     /** The clock the write operations take a change time from, or null. */
     this.clock = clock;
+    /** The document's model, or null. */
+    this.model = model;
+    this._reflectionCache = null;
+  }
+
+  /** Whether the value at `path` / `field` is Markdown in {@link model}. */
+  _isMarkdown(path, field) {
+    if (this.model === null) return false;
+    // Required here: spec_value_markdown reads the reflection, loaded late.
+    const { SpecReflection } = require('./spec_reflection');
+    const { specValueIsMarkdown } = require('./spec_value_markdown');
+    this._reflectionCache ??= new SpecReflection(this.model);
+    return specValueIsMarkdown(this._reflectionCache, path, field);
   }
 
   /** The change time a write records: `at` normalized, else the clock's. */
@@ -3256,8 +3279,15 @@ class SpecReviewAnnotations {
     _checkAuthor(author);
     const time = this._time(at);
     const current = this._get(path, field);
-    const result = _markKeepingChangeComments(current, text);
-    const stamped = new SpecMarkedChange(_stampMarks(current, result.text, author, time), {
+    // A Markdown value is marked in its canonical form: a reformatting is no
+    // change mark (SOM §11.3, *Markdown inside a value*).
+    const canonical = this._isMarkdown(path, field);
+    const from = canonical ? _normalizeValueMarkdown(current) : current;
+    const result = _markKeepingChangeComments(
+      from,
+      canonical ? _normalizeValueMarkdown(text) : text,
+    );
+    const stamped = new SpecMarkedChange(_stampMarks(from, result.text, author, time), {
       exact: result.exact,
     });
     this._set(path, field, stamped.text);
@@ -3276,8 +3306,13 @@ class SpecReviewAnnotations {
     _checkAuthor(author);
     const time = this._time(at);
     const current = this._get(path, field);
-    const result = markChangeText(earlier, current);
-    const stamped = new SpecMarkedChange(_stampMarks(current, result.text, author, time), {
+    const canonical = this._isMarkdown(path, field);
+    const from = canonical ? _normalizeValueMarkdown(current) : current;
+    const result = markChangeText(
+      canonical ? _normalizeValueMarkdown(earlier) : earlier,
+      from,
+    );
+    const stamped = new SpecMarkedChange(_stampMarks(from, result.text, author, time), {
       exact: result.exact,
     });
     this._set(path, field, stamped.text);

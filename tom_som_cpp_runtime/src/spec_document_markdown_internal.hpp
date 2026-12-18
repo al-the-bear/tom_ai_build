@@ -299,6 +299,8 @@ std::optional<std::string> resolveAnchor(const std::set<std::string>& anchors,
  * anchor when the rendition has it, else to the one anchor ending in
  * `/<id>`; as the id alone when there is neither, or several. */
 std::string resolveReferenceLinks(const std::string& markdown);
+/* Every anchor `<a id="..."></a>` of `markdown`. */
+std::set<std::string> renditionAnchors(const std::string& markdown);
 
 /* ---- the generated parts (spec_document_markdown_generated.cpp) ---------- */
 

@@ -136,6 +136,7 @@ from tom_som_runtime import (  # noqa: E402
     apply_inline_marks_text,
     decide_all_marks_text,
     mark_change_text,
+    spec_normalize_value_markdown,
     validate_document,
     deprecated_field_findings,
     validate_spec_document,
@@ -1886,6 +1887,57 @@ def _deep_equal(a, b) -> bool:
     if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
         return len(a) == len(b) and all(_deep_equal(x, y) for x, y in zip(a, b))
     return a == b
+
+
+def test_value_markdown(model: SpecModel) -> None:
+    """``value_markdown_cases.json``: the canonical form of value Markdown
+    (SOM §11.3). Each case normalizes to its ``expect``, and ``expect`` is a
+    fixed point; a document rendered and read back stages its Markdown values
+    in their canonical form, a stored ``[ID]`` written as a link and read
+    back, and an edit of the rendition that changes only the form stages the
+    same values."""
+    table = _read_json("value_markdown_cases.json")
+    for c in table["renditionCases"]:
+        name = f"value markdown rendition[{c['name']}]"
+        doc = SpecDocument()
+        doc.load_json(json.loads(json.dumps(c["state"])))
+        codec = SpecDocumentMarkdown(model, doc)
+        rendition = codec.export_root(model.roots[0])
+
+        def staged(text: str) -> dict:
+            r = codec.parse(text)
+            forms = {k: dict(sorted(r.forms[k].items())) for k in sorted(r.forms)}
+            return {
+                "content": dict(sorted(r.content.items())),
+                "forms": forms,
+                "rejections": len(r.rejections),
+            }
+
+        read = staged(rendition)
+        for frm, to in c["edits"]:
+            rendition = rendition.replace(frm, to, 1)
+        got = {
+            "rendition": codec.export_root(model.roots[0]),
+            "staged": read,
+            "editedStagesTheSame": json.dumps(staged(rendition)) == json.dumps(read),
+        }
+        _check(
+            name,
+            got == c["expect"]
+            and json.dumps(got, ensure_ascii=False)
+            == json.dumps(c["expect"], ensure_ascii=False),
+            f"got {got!r}, want {c['expect']!r}",
+        )
+    for c in table["cases"]:
+        got = spec_normalize_value_markdown(c["input"])
+        again = spec_normalize_value_markdown(c["expect"])
+        _check(
+            f"value markdown[{c['name']}]",
+            got == c["expect"]
+            and again == c["expect"]
+            and (c["expect"] == c["input"]) == c["unchanged"],
+            f"got {got!r}, want {c['expect']!r}; again {again!r}",
+        )
 
 
 def test_change_marks(model: SpecModel, tree) -> None:
@@ -4065,6 +4117,7 @@ def main() -> int:
     test_review_merge(model)
     test_inline_marks(model, tree)
     test_change_marks(model, tree)
+    test_value_markdown(model)
     test_answers(model)
     test_list_move(model)
     test_build_document_matches_state()

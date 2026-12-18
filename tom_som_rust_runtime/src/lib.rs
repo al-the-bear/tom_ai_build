@@ -56,6 +56,7 @@ pub mod spec_serialization_order;
 pub mod spec_text_pattern;
 pub mod spec_typed_values;
 pub mod spec_validator;
+pub mod spec_value_markdown;
 pub mod yaml;
 
 // Flat re-exports so consumers (and the generated `tom_som_rust_v0`) can `use
@@ -283,4 +284,7 @@ pub use spec_validator::{
     SPEC_VALIDATION_CODE_UNIT_EMITTER_UNKNOWN, SPEC_VALIDATION_CODE_UNKNOWN_FORM_FIELD,
     SPEC_VALIDATION_CODE_UNKNOWN_UNIT, SPEC_VALIDATION_CODE_UNMARKABLE,
     SPEC_VALIDATION_CODE_VALUE_TYPE_MISMATCH,
+};
+pub use spec_value_markdown::{
+    spec_link_value_references, spec_normalize_value_markdown, spec_value_is_markdown,
 };

@@ -326,6 +326,11 @@ const {
 } = require('./spec_document_markdown');
 const { specMarkdownTableRow } = require('./spec_markdown_table');
 const {
+  specLinkValueReferences,
+  specNormalizeValueMarkdown,
+  specValueIsMarkdown,
+} = require('./spec_value_markdown');
+const {
   SpecSetRenditionMember,
   specRenditionAnchors,
   renderSpecDocumentSet,
@@ -672,6 +677,9 @@ module.exports = {
   MarkdownFenceTracker,
   SpecDocumentMarkdown,
   specMarkdownTableRow,
+  specNormalizeValueMarkdown,
+  specValueIsMarkdown,
+  specLinkValueReferences,
   SpecSetRenditionMember,
   specRenditionAnchors,
   renderSpecDocumentSet,

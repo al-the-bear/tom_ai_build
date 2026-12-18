@@ -2,6 +2,13 @@
 
 ## 1.24.1
 
+- The canonical form of value Markdown (SOM §11.3, *Markdown inside a
+  value*), as in the Dart reference: the normalizer, which values it
+  applies to, values staged canonically when a rendition is read, a stored
+  `[ID]` rendered as a link to its heading and read back as `[ID]`, the
+  editor storing the canonical form, and `setMarked` / `markAgainst` with
+  the model marking it so that a reformatting is no change mark;
+  `value_markdown_cases.json` replayed byte-identically.
 - Rendering answers lists the inline comment threads with the render option
   `includeCommentThreads`: each thread one entry under `### Comment threads`, its
   passage (or change, and its state) and each comment with its author and

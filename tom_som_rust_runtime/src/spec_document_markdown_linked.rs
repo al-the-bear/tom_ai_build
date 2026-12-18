@@ -68,7 +68,7 @@ pub(super) fn md_resolve_anchor(anchors: &HashSet<String>, id: &str) -> Option<S
 
 /// The anchors of a rendition: every `<a id="..."></a>` (the id non-empty
 /// and free of `"`).
-fn md_rendition_anchors(markdown: &str) -> HashSet<String> {
+pub(super) fn md_rendition_anchors(markdown: &str) -> HashSet<String> {
     const OPEN: &str = "<a id=\"";
     const CLOSE: &str = "\"></a>";
     let mut anchors = HashSet::new();

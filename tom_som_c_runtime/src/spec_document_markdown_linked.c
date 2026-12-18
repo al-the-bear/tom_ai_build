@@ -1571,7 +1571,7 @@ char *spec_mdi_resolve_anchor(const SomMap *anchors, const char *id) {
 }
 
 /* Every anchor `<a id="..."></a>` of `markdown`, into `out` (anchor -> ""). */
-static void rendition_anchors(const char *markdown, SomMap *out) {
+void spec_mdi_rendition_anchors(const char *markdown, SomMap *out) {
   static const char open[] = "<a id=\"";
   static const char close[] = "\"></a>";
   size_t ol = sizeof(open) - 1;
@@ -1596,7 +1596,7 @@ char *spec_mdi_resolve_reference_links(char *markdown) {
     return markdown;
   SomMap anchors;
   som_map_init(&anchors);
-  rendition_anchors(markdown, &anchors);
+  spec_mdi_rendition_anchors(markdown, &anchors);
   SomBuf b;
   som_buf_init(&b);
   const char *p = markdown;

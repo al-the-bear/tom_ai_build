@@ -946,13 +946,7 @@ std::optional<std::string> resolveAnchor(const std::set<std::string>& anchors,
   return found;
 }
 
-std::string resolveReferenceLinks(const std::string& markdown) {
-  const std::string open = kRefOpen;
-  const char sep = kRefSep[0];
-  const char end = kRefEnd[0];
-  if (markdown.find(open) == std::string::npos)
-    return markdown;
-  // Every anchor `<a id="..."></a>` of the rendition.
+std::set<std::string> renditionAnchors(const std::string& markdown) {
   std::set<std::string> anchors;
   static const std::string kAnchorOpen = "<a id=\"";
   static const std::string kAnchorClose = "\"></a>";
@@ -965,6 +959,17 @@ std::string resolveReferenceLinks(const std::string& markdown) {
       anchors.insert(markdown.substr(v, q - v));
     }
   }
+  return anchors;
+}
+
+std::string resolveReferenceLinks(const std::string& markdown) {
+  const std::string open = kRefOpen;
+  const char sep = kRefSep[0];
+  const char end = kRefEnd[0];
+  if (markdown.find(open) == std::string::npos)
+    return markdown;
+  // Every anchor `<a id="..."></a>` of the rendition.
+  const std::set<std::string> anchors = renditionAnchors(markdown);
   std::string out;
   std::size_t p = 0;
   for (std::size_t hit = markdown.find(open); hit != std::string::npos;

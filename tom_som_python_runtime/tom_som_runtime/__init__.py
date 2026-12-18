@@ -184,6 +184,11 @@ from .spec_document_markdown import (
     SpecMarkdownResult,
 )
 from .spec_markdown_table import spec_markdown_table_row
+from .spec_value_markdown import (
+    spec_link_value_references,
+    spec_normalize_value_markdown,
+    spec_value_is_markdown,
+)
 from .spec_schema_validation import validate_spec_document
 from .spec_document_yaml import (
     FORMAT_VERSION,
@@ -487,6 +492,9 @@ __all__ = [
     "SpecDocumentAssembly",
     "SpecDocumentMarkdown",
     "spec_markdown_table_row",
+    "spec_normalize_value_markdown",
+    "spec_value_is_markdown",
+    "spec_link_value_references",
     "SpecEditor",
     "SpecField",
     "SpecFieldKind",

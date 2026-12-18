@@ -31,6 +31,7 @@
  */
 
 const { SpecNodeKind, SpecReflection } = require('./spec_reflection');
+const { specNormalizeValueMarkdown, specValueIsMarkdown } = require('./spec_value_markdown');
 const { generateListItemSectionId } = require('./spec_section_id');
 const {
   somFormatBool,
@@ -197,7 +198,14 @@ class SpecEditor {
    */
   setValue(path, v) {
     const r = this._valueLeaf(path);
-    this.document.setContent(path, this._format(v, r.kind, r.field, path));
+    const formatted = this._format(v, r.kind, r.field, path);
+    // A Markdown value is stored in its canonical form (SOM §11.3, *Markdown
+    // inside a value*).
+    const text =
+      typeof formatted === 'string' && specValueIsMarkdown(this.reflection, path)
+        ? specNormalizeValueMarkdown(formatted)
+        : formatted;
+    this.document.setContent(path, text);
   }
 
   /**
@@ -286,10 +294,13 @@ class SpecEditor {
         `form field "${field}" of ${path} is deprecated: ${ff.deprecated}`,
       );
     }
-    const stored =
+    let stored =
       ff.enumValues.length > 0
         ? somFormatEnumName(this._stringOrNull(v, path, field), ff.enumValues)
         : this._format(v, SpecNodeKind.SCALAR, null, path, ff.type, field);
+    if (typeof stored === 'string' && specValueIsMarkdown(this.reflection, path, field)) {
+      stored = specNormalizeValueMarkdown(stored);
+    }
     this.document.setFormField(path, field, stored);
   }
 

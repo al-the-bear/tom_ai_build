@@ -59,6 +59,7 @@ import tom_som_runtime.SpecDeprecatedField;
 import tom_som_runtime.SpecDeriveFields;
 import tom_som_runtime.SpecDeriveOptions;
 import tom_som_runtime.SpecDeriveResult;
+import tom_som_runtime.SpecValueMarkdown;
 import tom_som_runtime.SpecDocumentSet;
 import tom_som_runtime.SpecDocumentSetError;
 import tom_som_runtime.SpecDocumentSetRendition;
@@ -1294,6 +1295,87 @@ public final class ConformanceRunner {
       Object expect = c.get("expect");
       check("change[" + c.get("name") + "]", got.equals(expect), jsonMismatch(got, expect));
     }
+  }
+
+  /**
+   * {@code value_markdown_cases.json}: the canonical form of value Markdown (SOM §11.3, <i>Markdown
+   * inside a value</i>). The text cases pin {@link SpecValueMarkdown#normalize} (and its fixed
+   * point); the rendition cases render a document, read it back and read an edit that changes only
+   * the form of its values.
+   */
+  @SuppressWarnings("unchecked")
+  private static void testValueMarkdownCases(SpecModel model) throws IOException {
+    Map<String, Object> table = readJsonObject("value_markdown_cases.json");
+    for (Object caseObj : (List<Object>) table.get("cases")) {
+      Map<String, Object> c = (Map<String, Object>) caseObj;
+      String name = "value markdown[" + c.get("name") + "]";
+      String input = (String) c.get("input");
+      String expected = (String) c.get("expect");
+      String got = SpecValueMarkdown.specNormalizeValueMarkdown(input);
+      check(name, got.equals(expected),
+          "got " + Json.write(got) + ", want " + Json.write(expected));
+      String again = SpecValueMarkdown.specNormalizeValueMarkdown(expected);
+      check(name + ".fixedPoint", again.equals(expected),
+          "got " + Json.write(again) + ", want " + Json.write(expected));
+      check(name + ".unchanged",
+          Boolean.valueOf(expected.equals(input)).equals(c.get("unchanged")),
+          "unchanged is " + c.get("unchanged"));
+    }
+    for (Object caseObj : (List<Object>) table.get("renditionCases")) {
+      Map<String, Object> c = (Map<String, Object>) caseObj;
+      Map<String, Object> got = runValueMarkdownRenditionCase(model, c);
+      Object expect = c.get("expect");
+      check("value markdown rendition[" + c.get("name") + "]", got.equals(expect),
+          jsonMismatch(got, expect));
+    }
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> runValueMarkdownRenditionCase(
+      SpecModel model, Map<String, Object> c) {
+    SpecDocument doc = new SpecDocument();
+    doc.loadJson((Map<String, Object>) Json.parse(Json.write(c.get("state"))));
+    SpecDocumentMarkdown codec = new SpecDocumentMarkdown(model, doc);
+    String rendition = codec.exportRoot(model.roots.get(0));
+    Map<String, Object> read = valueMarkdownStaged(codec, rendition);
+    for (Object e : (List<Object>) c.get("edits")) {
+      List<Object> pair = (List<Object>) e;
+      String from = (String) pair.get(0);
+      int at = rendition.indexOf(from);
+      if (at >= 0) {
+        rendition =
+            rendition.substring(0, at) + pair.get(1) + rendition.substring(at + from.length());
+      }
+    }
+    Map<String, Object> out = new LinkedHashMap<>();
+    out.put("rendition", codec.exportRoot(model.roots.get(0)));
+    out.put("staged", read);
+    out.put(
+        "editedStagesTheSame",
+        Json.write(valueMarkdownStaged(codec, rendition)).equals(Json.write(read)));
+    return out;
+  }
+
+  /** What parsing {@code text} stages: the content and forms sorted, the rejections counted. */
+  private static Map<String, Object> valueMarkdownStaged(SpecDocumentMarkdown codec, String text) {
+    SpecMarkdownResult r = codec.parse(text);
+    Map<String, Object> content = new LinkedHashMap<>();
+    for (String k : new java.util.TreeSet<>(r.content.keySet())) {
+      content.put(k, r.content.get(k));
+    }
+    Map<String, Object> forms = new LinkedHashMap<>();
+    for (String k : new java.util.TreeSet<>(r.forms.keySet())) {
+      Map<String, Object> fields = new LinkedHashMap<>();
+      for (String f : new java.util.TreeSet<>(r.forms.get(k).keySet())) {
+        fields.put(f, r.forms.get(k).get(f));
+      }
+      forms.put(k, fields);
+    }
+    Map<String, Object> out = new LinkedHashMap<>();
+    out.put("content", content);
+    out.put("forms", forms);
+    out.put("rejections", r.rejections.size());
+    return out;
   }
 
   /**
@@ -5503,6 +5585,7 @@ public final class ConformanceRunner {
     testInlineMarkCases(model, tree);
     testChangeMarkCases(model, tree);
     testAnswerCases(model);
+    testValueMarkdownCases(model);
     testListMoveCases(model);
     testReflection(model);
     testValidation(model);

@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "spec_section_id.h"
+#include "spec_value_markdown.h"
 
 /* ---- diagnostics --------------------------------------------------------- */
 
@@ -298,6 +299,13 @@ int spec_editor_set_value(SpecEditor *e, const char *path, const SomValue *v,
   if (!ok) {
     return 0;
   }
+  /* A Markdown value is stored in its canonical form (SOM §11.3, *Markdown
+   * inside a value*). */
+  if (stored != NULL && spec_value_is_markdown(&e->reflection, path, NULL)) {
+    char *canonical = spec_normalize_value_markdown(stored);
+    free(stored);
+    stored = canonical;
+  }
   spec_document_set_content(e->doc, path, stored);
   free(stored);
   return 1;
@@ -387,6 +395,11 @@ int spec_editor_set_form_value(SpecEditor *e, const char *path,
   } else if (!format_value(v, SPEC_NODE_KIND_SCALAR, NULL, path, ff->type,
                            field, &stored, err)) {
     return 0;
+  }
+  if (stored != NULL && spec_value_is_markdown(&e->reflection, path, field)) {
+    char *canonical = spec_normalize_value_markdown(stored);
+    free(stored);
+    stored = canonical;
   }
   spec_document_set_form_field(e->doc, path, field, stored);
   free(stored);

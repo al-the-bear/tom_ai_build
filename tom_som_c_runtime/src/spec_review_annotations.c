@@ -7,6 +7,7 @@
  * decision. */
 #include "spec_review_annotations.h"
 #include "spec_document_strip.h"
+#include "spec_value_markdown.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -3227,7 +3228,17 @@ SpecReviewAnnotations spec_review_annotations_make_with_clock(
   r.qualifier = qualifier;
   r.clock = clock;
   r.clock_context = clock_context;
+  r.model = NULL;
   return r;
+}
+
+/* Whether the value at `path` / `field` is Markdown in `r->model`. */
+static int review_is_markdown(const SpecReviewAnnotations *r, const char *path,
+                              const char *field) {
+  if (r->model == NULL)
+    return 0;
+  SpecReflection refl = spec_reflection_make(r->model);
+  return spec_value_is_markdown(&refl, path, field);
 }
 
 /* The change time a write records (SOM §11.9.10): `at` normalized, else the
@@ -6135,8 +6146,21 @@ int spec_review_annotations_set_marked(const SpecReviewAnnotations *r,
   if (time == NULL)
     return 0;
   char *current = som_strdup(get_value(r->doc, path, field));
-  write_stamped(r, path, field, current,
-                mark_keeping_change_comments(current, text), author, time, out);
+  /* A Markdown value is marked in its canonical form: a reformatting is no
+   * change mark (SOM §11.3, *Markdown inside a value*). */
+  if (review_is_markdown(r, path, field)) {
+    char *from = spec_normalize_value_markdown(current);
+    char *canonical = spec_normalize_value_markdown(text);
+    write_stamped(r, path, field, from,
+                  mark_keeping_change_comments(from, canonical), author, time,
+                  out);
+    free(canonical);
+    free(from);
+  } else {
+    write_stamped(r, path, field, current,
+                  mark_keeping_change_comments(current, text), author, time,
+                  out);
+  }
   free(current);
   free(time);
   return 1;
@@ -6154,8 +6178,17 @@ int spec_review_annotations_mark_against(const SpecReviewAnnotations *r,
   if (time == NULL)
     return 0;
   char *current = som_strdup(get_value(r->doc, path, field));
-  write_stamped(r, path, field, current,
-                spec_mark_change_text(earlier, current), author, time, out);
+  if (review_is_markdown(r, path, field)) {
+    char *from = spec_normalize_value_markdown(current);
+    char *canonical = spec_normalize_value_markdown(earlier);
+    write_stamped(r, path, field, from, spec_mark_change_text(canonical, from),
+                  author, time, out);
+    free(canonical);
+    free(from);
+  } else {
+    write_stamped(r, path, field, current,
+                  spec_mark_change_text(earlier, current), author, time, out);
+  }
   free(current);
   free(time);
   return 1;

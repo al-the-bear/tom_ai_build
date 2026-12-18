@@ -30,6 +30,7 @@ from .spec_document import SpecDocument
 from .spec_model import FormFieldSpec, SpecField, SpecModel
 from .spec_reflection import SpecNodeKind, SpecReflection, SpecResolution
 from .spec_section_id import generate_list_item_section_id
+from .spec_value_markdown import spec_normalize_value_markdown, spec_value_is_markdown
 from .spec_typed_values import (
     som_format_bool,
     som_format_double,
@@ -107,7 +108,12 @@ class SpecEditor:
         value type, or an out-of-domain enum name.
         """
         r = self._value_leaf(path)
-        self.document.set_content(path, self._format(v, r.kind, r.field, path))
+        text = self._format(v, r.kind, r.field, path)
+        # A Markdown value is stored in its canonical form (SOM §11.3,
+        # *Markdown inside a value*).
+        if isinstance(text, str) and spec_value_is_markdown(self.reflection, path):
+            text = spec_normalize_value_markdown(text)
+        self.document.set_content(path, text)
 
     def _value_leaf(self, path: str) -> SpecResolution:
         r = self.resolve(path)
@@ -173,6 +179,8 @@ class SpecEditor:
             stored = self._format(
                 v, SpecNodeKind.SCALAR, None, path, type_name=ff.type, where=field
             )
+        if isinstance(stored, str) and spec_value_is_markdown(self.reflection, path, field):
+            stored = spec_normalize_value_markdown(stored)
         self.document.set_form_field(path, field, stored)
 
     def form_fields(self, path: str) -> list[FormFieldSpec]:

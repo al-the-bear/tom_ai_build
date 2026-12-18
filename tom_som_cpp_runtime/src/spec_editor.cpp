@@ -3,6 +3,7 @@
 #include <stdexcept>
 
 #include "spec_section_id.hpp"
+#include "spec_value_markdown.hpp"
 
 namespace som {
 
@@ -105,7 +106,12 @@ SomValue SpecEditor::value(const std::string& path) const {
 
 void SpecEditor::setValue(const std::string& path, const SomValue& v) {
   SpecResolution r = valueLeaf(path);
-  document_.setContent(path, format(v, r.kind, r.field, path));
+  const std::string formatted = format(v, r.kind, r.field, path);
+  // A Markdown value is stored in its canonical form (SOM §11.3, *Markdown
+  // inside a value*).
+  document_.setContent(path, specValueIsMarkdown(reflection_, path)
+                                 ? specNormalizeValueMarkdown(formatted)
+                                 : formatted);
 }
 
 /* ---- headlines (YRD3) --------------------------------------------------- */
@@ -187,6 +193,8 @@ void SpecEditor::setFormValue(const std::string& path, const std::string& field,
   } else {
     stored = format(v, kSpecNodeKindScalar, nullptr, path, ff.type, field);
   }
+  if (specValueIsMarkdown(reflection_, path, field))
+    stored = specNormalizeValueMarkdown(stored);
   document_.setFormField(path, field, stored);
 }
 

@@ -23,6 +23,8 @@ from enum import Enum
 from typing import Any, Callable, Optional, Sequence
 
 from .spec_document import SpecDocument
+from .spec_model import SpecModel
+from .spec_reflection import SpecReflection
 from .spec_validator import SpecValidationCode, SpecValidationError
 
 
@@ -2462,6 +2464,13 @@ def _check_author(author: Optional[str]) -> None:
         )
 
 
+def _normalize_value_markdown(text: str) -> str:
+    """:func:`spec_normalize_value_markdown`, imported where it is used."""
+    from .spec_value_markdown import spec_normalize_value_markdown
+
+    return spec_normalize_value_markdown(text)
+
+
 class SpecReviewAnnotations:
     """The annotations of a document, and the operations that edit them
     (SOM §11.9). Values are visited in a fixed order — content paths sorted,
@@ -2473,6 +2482,7 @@ class SpecReviewAnnotations:
         doc: SpecDocument,
         qualifier: Optional[str] = None,
         clock: Optional[Callable[[], str]] = None,
+        model: Optional[SpecModel] = None,
     ) -> None:
         #: The document.
         self.doc = doc
@@ -2483,6 +2493,24 @@ class SpecReviewAnnotations:
         #: ``at`` is passed (SOM §11.9.10); ``None``: the system clock in the
         #: writer's offset. The conformance drivers pass a fixed one.
         self.clock = clock
+        #: The document's model, when known: :meth:`set_marked` and
+        #: :meth:`mark_against` then compare and write a Markdown value in its
+        #: canonical form (SOM §11.3, *Markdown inside a value*), so a
+        #: reformatting is no change mark. ``None``: every value as written.
+        self.model = model
+        self._reflection_cache: Optional[SpecReflection] = None
+
+    def _is_markdown(self, path: str, field: Optional[str]) -> bool:
+        """Whether the value at *path* / *field* is Markdown in
+        :attr:`model`."""
+        if self.model is None:
+            return False
+        # Imported here: spec_value_markdown reads the reflection.
+        from .spec_value_markdown import spec_value_is_markdown
+
+        if self._reflection_cache is None:
+            self._reflection_cache = SpecReflection(self.model)
+        return spec_value_is_markdown(self._reflection_cache, path, field)
 
     def _time(self, at: Optional[str]) -> str:
         """The change time a write records: *at* normalized, else the
@@ -3165,9 +3193,15 @@ class SpecReviewAnnotations:
         _check_author(author)
         time = self._time(at)
         current = self._get(path, field)
-        result = _mark_keeping_change_comments(current, text)
+        # A Markdown value is marked in its canonical form: a reformatting is
+        # no change mark (SOM §11.3, *Markdown inside a value*).
+        canonical = self._is_markdown(path, field)
+        base = _normalize_value_markdown(current) if canonical else current
+        result = _mark_keeping_change_comments(
+            base, _normalize_value_markdown(text) if canonical else text
+        )
         stamped = SpecMarkedChange(
-            _stamp_marks(current, result.text, author, time), result.exact
+            _stamp_marks(base, result.text, author, time), result.exact
         )
         self._set(path, field, stamped.text)
         return stamped
@@ -3186,9 +3220,13 @@ class SpecReviewAnnotations:
         _check_author(author)
         time = self._time(at)
         current = self._get(path, field)
-        result = mark_change_text(earlier, current)
+        canonical = self._is_markdown(path, field)
+        base = _normalize_value_markdown(current) if canonical else current
+        result = mark_change_text(
+            _normalize_value_markdown(earlier) if canonical else earlier, base
+        )
         stamped = SpecMarkedChange(
-            _stamp_marks(current, result.text, author, time), result.exact
+            _stamp_marks(base, result.text, author, time), result.exact
         )
         self._set(path, field, stamped.text)
         return stamped

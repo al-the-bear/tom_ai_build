@@ -99,7 +99,13 @@ public final class SpecEditor {
    */
   public void setValue(String path, Object v) {
     SpecResolution r = valueLeaf(path);
-    document.setContent(path, format(v, r.kind, r.field, path, null, null));
+    String formatted = format(v, r.kind, r.field, path, null, null);
+    // A Markdown value is stored in its canonical form (SOM §11.3, *Markdown inside a value*).
+    document.setContent(
+        path,
+        formatted != null && SpecValueMarkdown.specValueIsMarkdown(reflection, path, null)
+            ? SpecValueMarkdown.specNormalizeValueMarkdown(formatted)
+            : formatted);
   }
 
   private SpecResolution valueLeaf(String path) {
@@ -181,6 +187,9 @@ public final class SpecEditor {
           stringOrNull(v, path, field), ff.enumValues);
     } else {
       stored = format(v, SpecNodeKind.SCALAR, null, path, ff.type, field);
+    }
+    if (stored != null && SpecValueMarkdown.specValueIsMarkdown(reflection, path, field)) {
+      stored = SpecValueMarkdown.specNormalizeValueMarkdown(stored);
     }
     document.setFormField(path, field, stored);
   }

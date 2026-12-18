@@ -95,6 +95,7 @@ const {
   applyInlineMarksText,
   decideAllMarksText,
   markChangeText,
+  specNormalizeValueMarkdown,
   buildSomMetaTree,
   checkAddNode,
   checkSomModelVersion,
@@ -969,6 +970,56 @@ function _readBlank(v) {
 // Writing changes as marks (SOM §11.9.3): the text table pins
 // `markChangeText`, the scripted cases run like `annotation_cases.json` with
 // the `setMarked` / `markAgainst` ops.
+// The canonical form of value Markdown (SOM §11.3): each case normalizes to
+// its `expect`, and `expect` is a fixed point; a document rendered and read
+// back stages its Markdown values in their canonical form, a stored `[ID]`
+// written as a link and read back, and an edit of the rendition that changes
+// only the form stages the same values.
+function testValueMarkdown(model) {
+  const table = _readJson('value_markdown_cases.json');
+  for (const c of table.renditionCases) {
+    const name = `valueMarkdownRendition[${c.name}]`;
+    try {
+      const doc = new SpecDocument();
+      doc.loadJson(JSON.parse(JSON.stringify(c.state)));
+      const codec = new SpecDocumentMarkdown(model, doc);
+      let rendition = codec.exportRoot(model.roots[0]);
+      const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
+      const staged = (text) => {
+        const r = codec.parse(text);
+        const forms = {};
+        for (const k of Object.keys(r.forms).sort()) forms[k] = sorted(r.forms[k]);
+        return { content: sorted(r.content), forms, rejections: r.rejections.length };
+      };
+      const read = staged(rendition);
+      for (const [from, to] of c.edits) {
+        rendition = rendition.replace(from, () => to);
+      }
+      const got = {
+        rendition: codec.exportRoot(model.roots[0]),
+        staged: read,
+        editedStagesTheSame: JSON.stringify(staged(rendition)) === JSON.stringify(read),
+      };
+      _check(
+        name,
+        _deepEqual(got, c.expect) && JSON.stringify(got) === JSON.stringify(c.expect),
+        `got ${JSON.stringify(got)} vs ${JSON.stringify(c.expect)}`,
+      );
+    } catch (e) {
+      _check(name, false, `threw ${String(e)}`);
+    }
+  }
+  for (const c of table.cases) {
+    const got = specNormalizeValueMarkdown(c.input);
+    const again = specNormalizeValueMarkdown(c.expect);
+    _check(
+      `valueMarkdown[${c.name}]`,
+      got === c.expect && again === c.expect && (c.expect === c.input) === c.unchanged,
+      `got ${JSON.stringify(got)} vs ${JSON.stringify(c.expect)}; again ${JSON.stringify(again)}`,
+    );
+  }
+}
+
 function testChangeMarks(model, tree) {
   const table = _readJson('change_mark_cases.json');
   for (const c of table.textCases) {
@@ -4278,6 +4329,7 @@ function main() {
   testReviewMerge(model);
   testInlineMarks(model, tree);
   testChangeMarks(model, tree);
+  testValueMarkdown(model);
   testAnswers(model);
   testListMove(model);
   testGenerationUnits(model);

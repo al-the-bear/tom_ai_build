@@ -33,6 +33,7 @@
 #include <vector>
 
 #include "spec_document.hpp"
+#include "spec_model.hpp"
 #include "spec_validator.hpp"
 
 namespace som {
@@ -529,6 +530,19 @@ public:
       : doc_(&doc), qualifier_(std::move(qualifier)), clock_(std::move(clock)) {
   }
 
+  /* Wraps `doc` as above, with the document's `model` (borrowed; it must
+   * outlive the wrapper): `setMarked` and `markAgainst` then compare and write
+   * a Markdown value in its canonical form (SOM §11.3, *Markdown inside a
+   * value*), so a reformatting is no change mark. */
+  SpecReviewAnnotations(SpecDocument& doc, const SpecModel& model,
+                        std::optional<std::string> qualifier = std::nullopt,
+                        Clock clock = nullptr)
+      : doc_(&doc), qualifier_(std::move(qualifier)), clock_(std::move(clock)),
+        model_(&model) {}
+
+  /* The document's model, when known; null: every value as written. */
+  const SpecModel* model() const { return model_; }
+
   SpecDocument& doc() const { return *doc_; }
   const std::optional<std::string>& qualifier() const { return qualifier_; }
   const Clock& clock() const { return clock_; }
@@ -731,6 +745,11 @@ private:
   SpecDocument* doc_;
   std::optional<std::string> qualifier_;
   Clock clock_;
+  const SpecModel* model_ = nullptr;
+
+  /* Whether the value at `path` / `field` is Markdown in the model. */
+  bool isMarkdown(const std::string& path,
+                  const std::optional<std::string>& field) const;
 };
 
 /* ---- text-level building blocks of the merge (SOM §11.9.9) ---------------

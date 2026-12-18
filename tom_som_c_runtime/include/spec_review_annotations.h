@@ -597,6 +597,12 @@ typedef struct {
   SpecReviewClock clock;
   /* Passed to `clock`; borrowed. */
   void *clock_context;
+  /* The document's model, when known (borrowed; NULL: every value as
+   * written): `spec_review_annotations_set_marked` and
+   * `spec_review_annotations_mark_against` then compare and write a Markdown
+   * value in its canonical form (SOM §11.3, *Markdown inside a value*), so a
+   * reformatting is no change mark. */
+  const SpecModel *model;
 } SpecReviewAnnotations;
 
 /* Wraps `doc`, with the system clock. */

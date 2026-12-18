@@ -2627,6 +2627,26 @@ type SpecReviewAnnotations struct {
 	// no `at` is passed (SOM §11.9.10); nil: the system clock in the writer's
 	// offset.
 	Clock func() string
+	// Model is the document's model, when known: SetMarked and MarkAgainst
+	// then compare and write a Markdown value in its canonical form (SOM
+	// §11.3, *Markdown inside a value*), so a reformatting is no change mark.
+	// nil: every value as written.
+	Model *SpecModel
+	// reflection is the Model's reflection, for SpecValueIsMarkdown (built on
+	// first use).
+	reflection *SpecReflection
+}
+
+// isMarkdown reports whether the value at path / field ("" for content) is
+// Markdown in r.Model (false without a model).
+func (r *SpecReviewAnnotations) isMarkdown(path, field string) bool {
+	if r.Model == nil {
+		return false
+	}
+	if r.reflection == nil {
+		r.reflection = NewSpecReflection(r.Model)
+	}
+	return SpecValueIsMarkdown(r.reflection, path, field)
 }
 
 // NewSpecReviewAnnotations wraps doc; qualifier "" lists bare ids.
@@ -3871,9 +3891,11 @@ func (r *SpecReviewAnnotations) applyConflict(path, field, value string, c *annC
 }
 
 // SetMarked writes text at path / field ("" for content) as a marked change
-// against the value there now (SOM §11.9.3). A value that already holds
-// change marks is compared from its original — every mark rejected — so a
-// second edit of the same passage updates its mark instead of nesting one.
+// against the value there now (SOM §11.9.3). With a Model, a Markdown value
+// is compared and written in its canonical form (SOM §11.3). A value that
+// already holds change marks is compared from its original — every mark
+// rejected — so a second edit of the same passage updates its mark instead of
+// nesting one.
 // Change comments stay: each is taken out of the original and written back
 // after the same number of non-whitespace characters (SOM §11.9.3). Every
 // change mark gets an attribution token (SOM §11.9.10): the one it had when
@@ -3890,8 +3912,15 @@ func (r *SpecReviewAnnotations) SetMarked(path, field, text, author, at string) 
 		return SpecMarkedChange{}, err
 	}
 	current := r.get(path, field)
-	result := annMarkKeepingChangeComments(current, text)
-	stamped := SpecMarkedChange{Text: annStampMarks(current, result.Text, author, when), Exact: result.Exact}
+	// A Markdown value is marked in its canonical form: a reformatting is no
+	// change mark (SOM §11.3, *Markdown inside a value*).
+	from := current
+	if r.isMarkdown(path, field) {
+		from = SpecNormalizeValueMarkdown(current)
+		text = SpecNormalizeValueMarkdown(text)
+	}
+	result := annMarkKeepingChangeComments(from, text)
+	stamped := SpecMarkedChange{Text: annStampMarks(from, result.Text, author, when), Exact: result.Exact}
 	r.set(path, field, stamped.Text)
 	return stamped, nil
 }
@@ -3907,8 +3936,13 @@ func (r *SpecReviewAnnotations) MarkAgainst(path, field, earlier, author, at str
 		return SpecMarkedChange{}, err
 	}
 	current := r.get(path, field)
-	result := MarkChangeText(earlier, current)
-	stamped := SpecMarkedChange{Text: annStampMarks(current, result.Text, author, when), Exact: result.Exact}
+	from := current
+	if r.isMarkdown(path, field) {
+		from = SpecNormalizeValueMarkdown(current)
+		earlier = SpecNormalizeValueMarkdown(earlier)
+	}
+	result := MarkChangeText(earlier, from)
+	stamped := SpecMarkedChange{Text: annStampMarks(from, result.Text, author, when), Exact: result.Exact}
 	r.set(path, field, stamped.Text)
 	return stamped, nil
 }

@@ -79,6 +79,16 @@ final class SpecDocumentMarkdownLinked {
    * its anchor when the rendition has it, else to the one anchor ending in
    * {@code /<id>}; as the id alone when there is neither, or several.
    */
+  /** Every anchor {@code <a id="..."></a>} of {@code markdown}. */
+  static Set<String> renditionAnchors(String markdown) {
+    Set<String> anchors = new HashSet<>();
+    Matcher am = RENDITION_ANCHOR.matcher(markdown);
+    while (am.find()) {
+      anchors.add(am.group(1));
+    }
+    return anchors;
+  }
+
   static String resolveReferenceLinks(String markdown) {
     if (!markdown.contains("\u0000ref:")) {
       return markdown;

@@ -40,6 +40,7 @@ use crate::spec_typed_values::{
     som_parse_bool, som_parse_double, som_parse_enum_name, som_parse_int, som_parse_num,
     som_scalar_base, som_typed_text_readable, SomNum,
 };
+use crate::spec_value_markdown::{spec_normalize_value_markdown, spec_value_is_markdown};
 
 /// A typed value at the generic editing boundary.
 ///
@@ -151,7 +152,12 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
     /// name.
     pub fn set_value(&mut self, path: &str, v: Option<SomValue>) -> Result<(), String> {
         let r = self.value_leaf(path)?;
-        let stored = format_for_store(v.as_ref(), &r.kind, r.field.as_ref(), path, None, None)?;
+        let mut stored = format_for_store(v.as_ref(), &r.kind, r.field.as_ref(), path, None, None)?;
+        // A Markdown value is stored in its canonical form (SOM §11.3,
+        // *Markdown inside a value*).
+        if spec_value_is_markdown(&self.reflection, path, None) {
+            stored = spec_normalize_value_markdown(&stored);
+        }
         self.document.set_content(path, &stored);
         Ok(())
     }
@@ -229,7 +235,7 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
                 ));
             }
         }
-        let stored = if !ff.enum_values.is_empty() {
+        let mut stored = if !ff.enum_values.is_empty() {
             som_format_enum_name(string_or_none(v.as_ref(), path, field)?, &ff.enum_values)?
         } else {
             format_for_store(
@@ -241,6 +247,9 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
                 Some(field),
             )?
         };
+        if spec_value_is_markdown(&self.reflection, path, Some(field)) {
+            stored = spec_normalize_value_markdown(&stored);
+        }
         self.document.set_form_field(path, field, &stored);
         Ok(())
     }

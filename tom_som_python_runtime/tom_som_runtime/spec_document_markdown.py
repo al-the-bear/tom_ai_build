@@ -104,6 +104,12 @@ from .spec_document_markdown_linked import (
     resolve_reference_links,
 )
 from .spec_markdown_table import spec_markdown_table_row
+from .spec_reflection import SpecReflection
+from .spec_value_markdown import (
+    spec_link_value_references,
+    spec_normalize_value_markdown,
+    spec_value_is_markdown,
+)
 
 # The whitespace JavaScript's `\s` and `trim()` know, which the reference
 # codecs decide by (Python's own `\s` and `str.strip` know more).
@@ -451,6 +457,8 @@ class SpecDocumentMarkdown:
         self._trees: dict[str, SomMetaTree] = {}
         # The paths of the headings written by the current export, in order.
         self._heading_paths: list[str] = []
+        # The model's reflection, for spec_value_is_markdown (built lazily).
+        self._reflection_cache: Optional[SpecReflection] = None
         # The document's keys of one kind, sorted once per export for _under.
         self._sorted_keys: dict[str, list[str]] = {}
         # The root the current export renders (the target of same-document
@@ -808,8 +816,19 @@ class SpecDocumentMarkdown:
         self._gen = None
         # References first: the linked pass reads the paragraphs they stand
         # in.
-        markdown = resolve_linked_placeholders(
+        resolved = resolve_linked_placeholders(
             resolve_reference_links(resolve_derived_placeholders(str(b)))
+        )
+        # A stored reference `[ID]` is written as a link to its heading (SOM
+        # §11.3, *Markdown inside a value*); the parser reads it back as
+        # `[ID]`.
+        anchors = {m.group(1) for m in re.finditer(r'<a id="([^"]+)"></a>', resolved)}
+        markdown = (
+            resolved
+            if not anchors
+            else spec_link_value_references(
+                resolved, lambda id: _resolve_anchor(anchors, id)
+            )
         )
         # One newline ends the file: the last section's blank line would make
         # two (MD012).
@@ -1836,12 +1855,29 @@ class SpecDocumentMarkdown:
 
     # --- Import (SOM §11.7) ----------------------------------------------------
 
+    @property
+    def _reflection(self) -> SpecReflection:
+        """The model's reflection, for :func:`spec_value_is_markdown`."""
+        if self._reflection_cache is None:
+            self._reflection_cache = SpecReflection(self.model)
+        return self._reflection_cache
+
     def parse(self, text: str) -> SpecMarkdownResult:
         """Parses *text* into staged values + a rejection report, **without**
         mutating the document. :meth:`SpecDocument.apply_markdown_result` applies the result as a full
         overwrite."""
         p = _Parser(self)
         p.run(text.split("\n"))
+        # Every Markdown value is staged in its canonical form, a resolved
+        # reference `[ID](#…/ID)` read back as `[ID]` (SOM §11.3, *Markdown
+        # inside a value*).
+        for path in list(p.content):
+            if spec_value_is_markdown(self._reflection, path):
+                p.content[path] = spec_normalize_value_markdown(p.content[path])
+        for path, fields in p.forms.items():
+            for field in list(fields):
+                if spec_value_is_markdown(self._reflection, path, field):
+                    fields[field] = spec_normalize_value_markdown(fields[field])
         return SpecMarkdownResult(
             content=p.content,
             forms=p.forms,

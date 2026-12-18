@@ -110,6 +110,7 @@ use tom_som_rust_runtime::spec_section_id::{
 use tom_som_rust_runtime::spec_serialization_order::SpecSerializationOrder;
 use tom_som_rust_runtime::spec_text_pattern::SomTextPattern;
 use tom_som_rust_runtime::spec_validator::{deprecated_field_findings, validate_document};
+use tom_som_rust_runtime::spec_value_markdown::spec_normalize_value_markdown;
 use tom_som_rust_runtime::yaml::{YamlMap, YamlValue};
 use tom_som_rust_runtime::{
     merge_stripped_value, scan_notation, spec_default_units, spec_generation_units,
@@ -247,6 +248,7 @@ fn conformance() {
     test_inline_marks(&mut c, &model, &tree);
     test_change_marks(&mut c, &model, &tree);
     test_answers(&mut c, &model);
+    test_value_markdown(&mut c, &model);
     test_operations(&mut c);
     test_editor(&mut c, &model);
     test_deprecated_fields(&mut c);
@@ -4386,6 +4388,109 @@ fn test_change_marks(c: &mut Checker, model: &SpecModel, tree: &SomMetaTree) {
     c.check("changeMarks.cases", !scripted.is_empty(), "no cases");
     for cc in scripted {
         check_annotation_case(c, model, tree, cc, "changeMarks");
+    }
+}
+
+/// `value_markdown_cases.json` — the canonical form of value Markdown (SOM
+/// §11.3, *Markdown inside a value*): `cases` pin
+/// [`spec_normalize_value_markdown`] (the expected text, the fixed point,
+/// `unchanged`); `renditionCases` render a document, read the rendition back
+/// (its Markdown values staged in their canonical form) and read it again
+/// after edits that change only the form of a value. Mirrors the Dart
+/// harness's `_runValueMarkdownRenditionCase`.
+fn test_value_markdown(c: &mut Checker, model: &SpecModel) {
+    let table = read_json("value_markdown_cases.json");
+    let plain = cases(&table, "cases");
+    c.check("valueMarkdown.cases", !plain.is_empty(), "no cases");
+    for vc in plain {
+        let name = vc.str_or("name");
+        let (input, expect) = (vc.str_or("input"), vc.str_or("expect"));
+        let got = spec_normalize_value_markdown(&input);
+        c.check(
+            &format!("valueMarkdown[{}]", name),
+            got == expect,
+            &format!("got {:?} want {:?}", got, expect),
+        );
+        let again = spec_normalize_value_markdown(&expect);
+        c.check(
+            &format!("valueMarkdown[{}].fixedPoint", name),
+            again == expect,
+            &format!("got {:?}", again),
+        );
+        c.check(
+            &format!("valueMarkdown[{}].unchanged", name),
+            (expect == input) == vc.bool_or("unchanged"),
+            "unchanged",
+        );
+    }
+    let renditions = cases(&table, "renditionCases");
+    c.check(
+        "valueMarkdown.renditionCases",
+        !renditions.is_empty(),
+        "no renditionCases",
+    );
+    for rc in renditions {
+        let label = format!("valueMarkdown.rendition[{}]", rc.str_or("name"));
+        let doc = doc_from_state(&DocumentJson::from_json(
+            rc.get("state").expect("rendition case state"),
+        ));
+        let codec = SpecDocumentMarkdown::new(model, &doc);
+        let rendition = match codec.export_root(&model.roots[0]) {
+            Ok(md) => md,
+            Err(e) => {
+                c.check(&format!("{}.export", label), false, &e);
+                continue;
+            }
+        };
+        let staged = |text: &str| -> Json {
+            let r = codec.parse(text);
+            let str_map = |m: &std::collections::BTreeMap<String, String>| {
+                Json::Object(
+                    m.iter()
+                        .map(|(k, v)| (k.clone(), Json::Str(v.clone())))
+                        .collect(),
+                )
+            };
+            Json::Object(vec![
+                ("content".to_string(), str_map(&r.content)),
+                (
+                    "forms".to_string(),
+                    Json::Object(
+                        r.forms
+                            .iter()
+                            .map(|(k, f)| (k.clone(), str_map(f)))
+                            .collect(),
+                    ),
+                ),
+                (
+                    "rejections".to_string(),
+                    Json::Int(r.rejections.len() as i64),
+                ),
+            ])
+        };
+        let read = staged(&rendition);
+        let mut edited = rendition.clone();
+        for e in rc.get("edits").and_then(|e| e.as_array()).unwrap_or(&[]) {
+            let pair = e.as_array().unwrap_or(&[]);
+            let (from, to) = (
+                pair.first().and_then(Json::as_str).unwrap_or(""),
+                pair.get(1).and_then(Json::as_str).unwrap_or(""),
+            );
+            edited = edited.replacen(from, to, 1);
+        }
+        let same = json_eq(&staged(&edited), &read);
+        let again = codec.export_root(&model.roots[0]).unwrap_or_default();
+        let got = Json::Object(vec![
+            ("rendition".to_string(), Json::Str(again)),
+            ("staged".to_string(), read),
+            ("editedStagesTheSame".to_string(), Json::Bool(same)),
+        ]);
+        let want = rc.get("expect").expect("rendition case expect");
+        c.check(
+            &label,
+            json_eq(&got, want),
+            &format!("got {:?} want {:?}", got, want),
+        );
     }
 }
 
