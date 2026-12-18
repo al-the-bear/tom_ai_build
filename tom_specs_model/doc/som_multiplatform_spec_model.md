@@ -1672,9 +1672,11 @@ as `[ID]`. What the normalizer never touches (below) is never linked either.
 rest of the value after an unclosed fence), code spans, backslash escapes,
 blockquotes (the review notation's comment, question and conflict blocks,
 §11.9), the inline review marks and their attribution and change-item
-tokens (§11.9.3), HTML comments, and the reading notation's div fences, span
-attributes and citation shapes (rule 6). The prose inside a div or a span is
-normalized like any other.
+tokens (§11.9.3), HTML comments, the reading notation's div fences, span
+attributes and citation shapes (rule 6), and the divs the codec writes itself
+— the list bodies `refs` and `records` (§11.5) and the `rejected` blocks of an
+import (§11.7) — whole, fence to fence. The prose inside any other div or a
+span is normalized like any other.
 
 **A fixed point.** Normalizing a canonical value changes nothing:
 `specNormalizeValueMarkdown(specNormalizeValueMarkdown(v)) ==

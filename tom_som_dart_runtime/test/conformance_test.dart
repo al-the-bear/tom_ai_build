@@ -13759,6 +13759,14 @@ Map<String, dynamic> _valueMarkdownCases(SpecModel model) {
         'Taken (<~ iterations/sbpa21_notes.md) from it.',
     'untouched: a trace citation': 'Backed (-> DQ-115 (b), RC_176) by it.',
     'div: its prose is normalized': '::: {.aside}\n_x_\n:::',
+    'untouched: a refs div the codec writes':
+        '::: {.refs}\n- [FRE-1](#FRE-1)\n- [FRE-2](#A/FRE-2)\n:::',
+    'untouched: a records div the codec writes':
+        '::: {.records}\n|Id|Name|\n|-|-|\n|a_1_|<x>|\n:::',
+    'untouched: a rejected div':
+        '::: {.rejected reason="unknownSection"}\n_x_\n:::',
+    'codec div: the prose after it is normalized':
+        '::: {.refs}\n- [FRE-1](#FRE-1)\n:::\n\n_after_',
     'empty value': '',
     'a value with every case':
         '**Scope**\n\nThe _tenant_ <owner> sees [FRE-1](#A/FRE-1) at '

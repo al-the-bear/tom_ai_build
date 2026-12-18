@@ -415,6 +415,30 @@
       "unchanged": false
     },
     {
+      "name": "untouched: a refs div the codec writes",
+      "input": "::: {.refs}\n- [FRE-1](#FRE-1)\n- [FRE-2](#A/FRE-2)\n:::",
+      "expect": "::: {.refs}\n- [FRE-1](#FRE-1)\n- [FRE-2](#A/FRE-2)\n:::",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: a records div the codec writes",
+      "input": "::: {.records}\n|Id|Name|\n|-|-|\n|a_1_|<x>|\n:::",
+      "expect": "::: {.records}\n|Id|Name|\n|-|-|\n|a_1_|<x>|\n:::",
+      "unchanged": true
+    },
+    {
+      "name": "untouched: a rejected div",
+      "input": "::: {.rejected reason=\"unknownSection\"}\n_x_\n:::",
+      "expect": "::: {.rejected reason=\"unknownSection\"}\n_x_\n:::",
+      "unchanged": true
+    },
+    {
+      "name": "codec div: the prose after it is normalized",
+      "input": "::: {.refs}\n- [FRE-1](#FRE-1)\n:::\n\n_after_",
+      "expect": "::: {.refs}\n- [FRE-1](#FRE-1)\n:::\n\n*after*",
+      "unchanged": false
+    },
+    {
       "name": "empty value",
       "input": "",
       "expect": "",

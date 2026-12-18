@@ -8,8 +8,9 @@
  * lead-ins, `{name}` placeholders, autolinked URLs, single blank lines and
  * two-space list nesting. Fenced code, code spans, blockquotes (which hold the
  * review notation's comment, question and conflict blocks), the inline review
- * marks and their tokens, and the reading notation's fences, attributes and
- * citation shapes pass through as written. The result is a fixed point:
+ * marks and their tokens, the reading notation's fences, attributes and
+ * citation shapes, and the divs the codec writes (`refs`, `records`,
+ * `rejected`) pass through as written. The result is a fixed point:
  * normalizing it again changes nothing.
  */
 
@@ -151,10 +152,35 @@ const _fenceClose = /^ {0,3}(`{3,}|~{3,})\s*$/;
 const _divFence = /^ {0,3}:{3,}/;
 const _quoteLine = /^ {0,3}>/;
 
+/**
+ * The opening fence of a div the codec writes itself (SOM §11.3 rule 6): the
+ * list bodies `refs` and `records` and an import's `rejected` blocks.
+ */
+const _codecDivOpen =
+  /^ {0,3}:{3,}\s*(?:\{\.(?:refs|records|rejected)(?:[\s}])[^}]*\}?|(?:refs|records|rejected))\s*$/;
+const _divClose = /^ {0,3}:{3,}\s*$/;
+
 function _classify(lines: string[]): _Line[] {
   const kinds: _Line[] = [];
   let fence: string | null = null;
+  // Inside a div the codec writes (its fences included): kept as written, the
+  // depth of the divs open in it.
+  let codecDiv = 0;
   for (const line of lines) {
+    if (codecDiv > 0) {
+      kinds.push(_Line.DIV);
+      if (_divClose.test(line)) {
+        codecDiv--;
+      } else if (_divFence.test(line)) {
+        codecDiv++;
+      }
+      continue;
+    }
+    if (fence === null && _codecDivOpen.test(line)) {
+      kinds.push(_Line.DIV);
+      codecDiv = 1;
+      continue;
+    }
     if (fence !== null) {
       kinds.push(_Line.CODE);
       const close = _fenceClose.exec(line);

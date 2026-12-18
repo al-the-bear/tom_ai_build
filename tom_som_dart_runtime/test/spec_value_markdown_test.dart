@@ -186,6 +186,16 @@ void main() {
       unchanged('Taken (<~ iterations/sbpa21_notes.md) from it.');
       unchanged('Backed (-> DQ-115 (b), RC_176) by it.');
     });
+    test('the divs the codec writes: refs, records, rejected', () {
+      unchanged('::: {.refs}\n- [FRE-1](#FRE-1)\n- [FRE-2](#A/FRE-2)\n:::');
+      unchanged('::: {.records}\n|Id|Name|\n|-|-|\n|a_1_|<x>|\n:::');
+      unchanged('::: {.rejected reason="unknownSection"}\n_x_\n:::');
+      unchanged('::: refs\n- [FRE-1](#FRE-1)\n:::');
+      canonical(
+        '::: {.refs}\n- [FRE-1](#FRE-1)\n:::\n\n_after_',
+        '::: {.refs}\n- [FRE-1](#FRE-1)\n:::\n\n*after*',
+      );
+    });
     test('prose inside a div is still normalized', () {
       canonical('::: {.aside}\n_x_\n:::', '::: {.aside}\n*x*\n:::');
     });

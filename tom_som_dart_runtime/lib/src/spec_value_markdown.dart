@@ -7,8 +7,9 @@
 /// lead-ins, `{name}` placeholders, autolinked URLs, single blank lines and
 /// two-space list nesting. Fenced code, code spans, blockquotes (which hold
 /// the review notation's comment, question and conflict blocks), the inline
-/// review marks and their tokens, and the reading notation's fences,
-/// attributes and citation shapes pass through as written. The result is a
+/// review marks and their tokens, the reading notation's fences, attributes
+/// and citation shapes, and the divs the codec writes (`refs`, `records`,
+/// `rejected`) pass through as written. The result is a
 /// fixed point: normalizing it again changes nothing.
 library;
 
@@ -143,10 +144,35 @@ final _fenceOpen = RegExp(r'^ {0,3}(`{3,}|~{3,})(.*)$');
 final _divFence = RegExp(r'^ {0,3}:{3,}');
 final _quoteLine = RegExp(r'^ {0,3}>');
 
+/// The opening fence of a div the codec writes itself (SOM §11.3 rule 6):
+/// the list bodies `refs` and `records` and an import's `rejected` blocks.
+final _codecDivOpen = RegExp(
+  r'^ {0,3}:{3,}\s*(?:\{\.(?:refs|records|rejected)(?:[\s}])[^}]*\}?|'
+  r'(?:refs|records|rejected))\s*$',
+);
+final _divClose = RegExp(r'^ {0,3}:{3,}\s*$');
+
 List<_Line> _classify(List<String> lines) {
   final kinds = <_Line>[];
   String? fence;
+  // Inside a div the codec writes (its fences included): kept as written,
+  // the depth of the divs open in it.
+  var codecDiv = 0;
   for (final line in lines) {
+    if (codecDiv > 0) {
+      kinds.add(_Line.div);
+      if (_divClose.hasMatch(line)) {
+        codecDiv--;
+      } else if (_divFence.hasMatch(line)) {
+        codecDiv++;
+      }
+      continue;
+    }
+    if (fence == null && _codecDivOpen.hasMatch(line)) {
+      kinds.add(_Line.div);
+      codecDiv = 1;
+      continue;
+    }
     if (fence != null) {
       kinds.add(_Line.code);
       final close = RegExp(r'^ {0,3}(`{3,}|~{3,})\s*$').firstMatch(line);
