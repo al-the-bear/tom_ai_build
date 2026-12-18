@@ -1695,6 +1695,35 @@ one-time pass over the documents, and a bold line that heads no paragraph, a
 code span with spaces inside and repeated headlines among siblings are an
 author's to rewrite.
 
+**Authoring rules.** An author — a person or an agent — writes a value in its
+canonical form, so the normalizer finds nothing to do, and keeps to what the
+normalizer cannot decide:
+
+1. A value is Markdown that passes the workspace's lint. Its structure is the
+   document's sections: a value has no headings and no bold line standing in
+   for one; a paragraph may start with a bold lead-in (`**Scope.** …`).
+2. Emphasis is written with `*`: `*term*`, `**strong**`, never `_` or `__`.
+3. A table is written in the compact style, with a blank line before and
+   after it.
+4. A section of the same document is named `[ID]`; a section of another
+   document `[ID](<file>#ID)`. Never a link of the form `[text](#ID)`.
+5. A placeholder in prose is `{name}`; `<name>` stands only inside a code
+   span or fenced code.
+6. A URL is an autolink `<https://…>` or a link `[text](https://…)`.
+7. Secondary prose — provenance, traces, editorial notes — is written in the
+   reading notation (`tomspecs :spec-mark-secondary` writes it), never as an
+   italic paragraph.
+8. Something a reviewer has to look at is the comment mark
+   `{>> check here: <why> <<}` directly after the passage (§11.9.3), never a
+   typographic flag.
+9. Advice: siblings of one list are headed for what tells them apart where
+   they differ (the rendition's lint does not check repeated headlines,
+   `MD024`).
+
+The authors' version of these rules, with examples, is the section
+*Markdown inside a TomSpecs value* of the root guideline
+`spec_writing_guide.md`.
+
 ### 11.4 Form sections
 
 `@Form` content uses the DocSpecs plain-text form format — the `Field:` lines
