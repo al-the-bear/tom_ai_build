@@ -274,7 +274,7 @@ whose package is known.
 ### Key gotchas
 
 | Issue | Cause | Solution |
-|-------|-------|----------|
+| --- | --- | --- |
 | `package:` URIs not found | `addBundle()` registers file URIs, not `package:` URIs | Manually register via `uriToSummaryPath[uriStr] = 'packages'` loop |
 | Null check error on deserialization | Internal `src/` files missing from bundle | List files **recursively** with `listSync(recursive: true)` |
 | Unresolved `package:X/src/...` at runtime | Standard resolver doesn't know internal files | Use `PackageSummaryUriResolver` fallback for known packages |
