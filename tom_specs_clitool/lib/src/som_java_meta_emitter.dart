@@ -478,11 +478,21 @@ class SomJavaMetaEmitter {
         // present (csrb3) — which must then also pass the (possibly empty)
         // enum domain positionally — the 9-arg form for a code field, and the
         // 10-arg form for a multi-paragraph one (`Field.multiParagraph`), and
-        // the 11-arg form for a deprecated one (`Field.deprecated`).
+        // the 11-arg form for a deprecated one (`Field.deprecated`), and the
+        // 12-arg form for a url one (`Field.url`).
         final enums =
             'java.util.List.of(${ff.enumValues.map(_str).join(', ')})';
         final refs = 'java.util.List.of(${ff.refersTo.map(_str).join(', ')})';
-        if (ff.deprecated != null) {
+        if (ff.url) {
+          // The 12-arg form carries the url flag after the deprecation reason
+          // (`null` for a live field), so it passes every trailing member
+          // positionally.
+          fields.add(
+            '$head$i, $enums, $refs, ${ff.code ? 'true' : 'false'}, '
+            '${ff.multiParagraph ? 'true' : 'false'}, '
+            '${ff.deprecated == null ? 'null' : _str(ff.deprecated!)}, true)',
+          );
+        } else if (ff.deprecated != null) {
           // The 11-arg form carries the deprecation reason after the
           // multiParagraph flag, so it passes every trailing member
           // positionally.

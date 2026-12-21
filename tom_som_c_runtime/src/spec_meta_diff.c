@@ -457,6 +457,7 @@ static char *meta_form_diff(const char *at, const SomFormMeta *a,
         !strarr_eq(fa->refers_to, fa->refers_to_len, fb->refers_to,
                    fb->refers_to_len) ||
         (fa->code != 0) != (fb->code != 0) ||
+        (fa->url != 0) != (fb->url != 0) ||
         (fa->multi_paragraph != 0) != (fb->multi_paragraph != 0) ||
         !opt_str_eq(fa->deprecated, fb->deprecated)) {
       SomBuf buf;

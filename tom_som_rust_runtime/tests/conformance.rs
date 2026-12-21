@@ -110,7 +110,9 @@ use tom_som_rust_runtime::spec_section_id::{
 use tom_som_rust_runtime::spec_serialization_order::SpecSerializationOrder;
 use tom_som_rust_runtime::spec_text_pattern::SomTextPattern;
 use tom_som_rust_runtime::spec_validator::{deprecated_field_findings, validate_document};
-use tom_som_rust_runtime::spec_value_markdown::spec_normalize_value_markdown;
+use tom_som_rust_runtime::spec_value_markdown::{
+    spec_normalize_url_value, spec_normalize_value_markdown, spec_url_autolink,
+};
 use tom_som_rust_runtime::yaml::{YamlMap, YamlValue};
 use tom_som_rust_runtime::{
     merge_stripped_value, scan_notation, spec_default_units, spec_generation_units,
@@ -4394,7 +4396,9 @@ fn test_change_marks(c: &mut Checker, model: &SpecModel, tree: &SomMetaTree) {
 /// `value_markdown_cases.json` — the canonical form of value Markdown (SOM
 /// §11.3, *Markdown inside a value*): `cases` pin
 /// [`spec_normalize_value_markdown`] (the expected text, the fixed point,
-/// `unchanged`); `renditionCases` render a document, read the rendition back
+/// `unchanged`); `urlCases` pin a `url` field's stored form
+/// ([`spec_normalize_url_value`]) and rendered form ([`spec_url_autolink`]);
+/// `renditionCases` render a document, read the rendition back
 /// (its Markdown values staged in their canonical form) and read it again
 /// after edits that change only the form of a value. Mirrors the Dart
 /// harness's `_runValueMarkdownRenditionCase`.
@@ -4421,6 +4425,40 @@ fn test_value_markdown(c: &mut Checker, model: &SpecModel) {
             &format!("valueMarkdown[{}].unchanged", name),
             (expect == input) == vc.bool_or("unchanged"),
             "unchanged",
+        );
+    }
+    let urls = cases(&table, "urlCases");
+    c.check("valueMarkdown.urlCases", !urls.is_empty(), "no urlCases");
+    for uc in urls {
+        let value = uc.str_or("value");
+        let (stored, rendered) = (uc.str_or("stored"), uc.str_or("rendered"));
+        let label = format!("valueMarkdown.url[{:?}]", value);
+        let got = spec_normalize_url_value(&value);
+        c.check(
+            &format!("{}.stored", label),
+            got == stored,
+            &format!("got {:?} want {:?}", got, stored),
+        );
+        let got = spec_url_autolink(&stored);
+        c.check(
+            &format!("{}.rendered", label),
+            got == rendered,
+            &format!("got {:?} want {:?}", got, rendered),
+        );
+        let got = spec_normalize_url_value(&rendered);
+        c.check(
+            &format!("{}.readBack", label),
+            got == stored,
+            &format!(
+                "the rendered form reads back as {:?}, want {:?}",
+                got, stored
+            ),
+        );
+        let got = spec_normalize_url_value(&stored);
+        c.check(
+            &format!("{}.fixedPoint", label),
+            got == stored,
+            &format!("the stored form is no fixed point: {:?}", got),
         );
     }
     let renditions = cases(&table, "renditionCases");

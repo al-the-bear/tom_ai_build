@@ -1730,14 +1730,17 @@ public final class SpecDocumentMarkdown {
 
   /**
    * The table cell for {@code value}: a {@code code: true} value as its inline
-   * code span, every {@code |} written {@code \|}.
+   * code span, a {@code url: true} value that is one URL as its autolink, every
+   * {@code |} written {@code \|}.
    */
   static String cellText(SomFormFieldMeta f, String value) {
     String joined = wrappedParagraphJoined(value);
     if (joined != null) {
       value = joined;
     }
-    String text = f.code && isInlineCode(value) ? encodeCodeSpan(value) : value;
+    String text = f.code && isInlineCode(value)
+        ? encodeCodeSpan(value)
+        : f.url ? SpecValueMarkdown.specUrlAutolink(value) : value;
     return text.replace("|", "\\|");
   }
 
@@ -1847,7 +1850,8 @@ public final class SpecDocumentMarkdown {
       // code span, so markdown leaves it literal (`](` is not a link).
       String[] lines = f.code && isInlineCode(value)
           ? new String[] {encodeCodeSpan(value)}
-          : splitLines(prepareValue(value, path));
+          : splitLines(prepareValue(
+              f.url ? SpecValueMarkdown.specUrlAutolink(value) : value, path));
       List<String> group = new ArrayList<>();
       group.add(label + ": " + lines[0]);
       for (int i = 1; i < lines.length; i++) {
@@ -3289,7 +3293,7 @@ public final class SpecDocumentMarkdown {
     /**
      * A cell's value for field {@code f}: {@code \|} unescaped, a reference
      * field's links read as their link texts, a {@code code} field's code span
-     * decoded.
+     * decoded, a {@code url} field's autolink read as the bare URL (SOM §11.4).
      */
     static String cellValue(String cell, SomFormFieldMeta f) {
       String text = cell.replace("\\|", "|");
@@ -3301,7 +3305,10 @@ public final class SpecDocumentMarkdown {
         }
         return String.join(", ", texts);
       }
-      return f.code ? decodeCodeSpan(text) : text;
+      if (f.code) {
+        return decodeCodeSpan(text);
+      }
+      return f.url ? SpecValueMarkdown.specNormalizeUrlValue(text) : text;
     }
 
     /**
@@ -3916,10 +3923,15 @@ public final class SpecDocumentMarkdown {
       return String.join("\n\n", values);
     }
 
-    /** Stores a field's restored value (unwrapping a code field's code span). */
+    /**
+     * Stores a field's restored value (unwrapping a code field's code span, reading a url field's
+     * autolink as the bare URL).
+     */
     private void putField(String formPath, SomFormFieldMeta field, List<String> lines) {
       String restored = restoreValue(lines);
-      String value = field.code ? decodeCodeSpan(restored) : restored;
+      String value = field.code
+          ? decodeCodeSpan(restored)
+          : field.url ? SpecValueMarkdown.specNormalizeUrlValue(restored) : restored;
       if (!value.isEmpty()) {
         setField(formPath, field.name, value);
       }

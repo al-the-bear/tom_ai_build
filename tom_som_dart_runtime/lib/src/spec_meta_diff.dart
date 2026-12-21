@@ -118,6 +118,7 @@ String? _formDiff(String at, SomFormMeta? a, SomFormMeta? b) {
         !_listEq(fa.enumValues, fb.enumValues) ||
         !_listEq(fa.refersTo, fb.refersTo) ||
         fa.code != fb.code ||
+        fa.url != fb.url ||
         fa.multiParagraph != fb.multiParagraph ||
         fa.deprecated != fb.deprecated) {
       return '$at: form field ${fa.name} differs';

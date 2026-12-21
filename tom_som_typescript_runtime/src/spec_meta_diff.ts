@@ -169,6 +169,7 @@ function _formDiff(
       !_listEq(fa.enumValues, fb.enumValues) ||
       !_listEq(fa.refersTo, fb.refersTo) ||
       fa.code !== fb.code ||
+      fa.url !== fb.url ||
       fa.multiParagraph !== fb.multiParagraph ||
       fa.deprecated !== fb.deprecated
     ) {

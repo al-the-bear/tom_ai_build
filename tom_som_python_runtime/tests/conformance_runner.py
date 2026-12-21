@@ -138,6 +138,8 @@ from tom_som_runtime import (  # noqa: E402
     mark_change_text,
     spec_canonical_values,
     spec_normalize_value_markdown,
+    spec_normalize_url_value,
+    spec_url_autolink,
     validate_document,
     deprecated_field_findings,
     validate_spec_document,
@@ -1928,6 +1930,21 @@ def test_value_markdown(model: SpecModel) -> None:
             and json.dumps(got, ensure_ascii=False)
             == json.dumps(c["expect"], ensure_ascii=False),
             f"got {got!r}, want {c['expect']!r}",
+        )
+    for c in table["urlCases"]:
+        # SOM §11.3, §11.4: a `url` value is stored bare and written as an
+        # autolink; the rendered form reads back as the stored one, and the
+        # stored form is a fixed point.
+        stored = spec_normalize_url_value(c["value"])
+        rendered = spec_url_autolink(c["stored"])
+        _check(
+            f"url value[{json.dumps(c['value'], ensure_ascii=False)}]",
+            stored == c["stored"]
+            and rendered == c["rendered"]
+            and spec_normalize_url_value(c["rendered"]) == c["stored"]
+            and spec_normalize_url_value(c["stored"]) == c["stored"],
+            f"stored {stored!r}, want {c['stored']!r}; rendered {rendered!r}, "
+            f"want {c['rendered']!r}",
         )
     for c in table["cases"]:
         got = spec_normalize_value_markdown(c["input"])

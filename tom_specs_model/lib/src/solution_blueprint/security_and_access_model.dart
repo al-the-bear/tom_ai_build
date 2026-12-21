@@ -2609,12 +2609,14 @@ class IdentityProviderEndpoints extends DocSpecsSection {
       String,
       'Endpoint URL',
       hint: 'Primary endpoint URL for authentication',
+      url: true,
     ),
     Field(
       'metadataUrl',
       String,
       'Metadata URL',
       hint: 'SAML metadata URL or OIDC discovery endpoint',
+      url: true,
     ),
     Field(
       'issuerIdentifier',
@@ -2782,6 +2784,7 @@ class SingleSignOnPolicy extends DocSpecsSection {
       String,
       'SSO Portal URL',
       hint: 'URL for the central SSO portal or application launcher',
+      url: true,
     ),
     Field(
       'ssoBypassRules',

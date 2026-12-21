@@ -199,6 +199,7 @@ def _field_node(
                     enum_values=ff.enum_values,
                     refers_to=ff.refers_to,
                     code=ff.code,
+                    url=ff.url,
                     multi_paragraph=ff.multi_paragraph,
                     deprecated=ff.deprecated,
                 )

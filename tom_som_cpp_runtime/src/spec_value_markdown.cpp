@@ -843,6 +843,44 @@ bool findBareUrl(const std::string& s, std::size_t from, Match& m) {
   return false;
 }
 
+/* Whether `url` holds a mark of a schematic URL: an ellipsis `…` or a
+ * `{placeholder}` brace (`[…{}]`). */
+bool isSchematicUrl(const std::string& url) {
+  return url.find('{') != std::string::npos ||
+         url.find('}') != std::string::npos ||
+         url.find("\xE2\x80\xA6") != std::string::npos;
+}
+
+/* The length of the scheme prefix `(?:https?|ftp)://` at the start of `s`, 0
+ * for none. */
+std::size_t urlSchemeLength(const std::string& s) {
+  if (s.compare(0, 8, "https://") == 0)
+    return 8;
+  if (s.compare(0, 7, "http://") == 0)
+    return 7;
+  if (s.compare(0, 6, "ftp://") == 0)
+    return 6;
+  return 0;
+}
+
+/* Whether `s` is `(?:https?|ftp)://[^\s<>`]+` as a whole, the class also
+ * refusing `…`, `{` and `}` when `schematic` is set. */
+bool isOneUrl(const std::string& s, bool schematic) {
+  const std::size_t k = urlSchemeLength(s);
+  if (k == 0 || k == s.size())
+    return false;
+  for (std::size_t i = k; i < s.size();) {
+    std::size_t n;
+    const unsigned long c = cpAt(s, i, n);
+    if (jsSpace(c) || c == '<' || c == '>' || c == '`')
+      return false;
+    if (schematic && (c == 0x2026 || c == '{' || c == '}'))
+      return false;
+    i += n;
+  }
+  return true;
+}
+
 /* A bare URL without the punctuation that ends its sentence (GFM's autolink
  * rule): trailing `.,:;!?'"*_` and a `)` the URL does not open. The URL's
  * length. */
@@ -1014,6 +1052,12 @@ std::string normalizeInline(const std::string& text) {
     s = replaceAll(in, findBareUrl, [&](std::string& out, const Match& x) {
       const std::string all = in.substr(x.st, x.en - x.st);
       const std::size_t url = trimUrl(all);
+      // A schematic URL (`https://…/t/{slug}`) names no address: an autolink
+      // would link to nothing, so it is left for the author (a code span).
+      if (isSchematicUrl(all.substr(0, url))) {
+        out += all;
+        return;
+      }
       out += m.mask("<" + all.substr(0, url) + ">");
       out += all.substr(url);
     });
@@ -1596,10 +1640,47 @@ bool specValueIsMarkdown(const SpecReflection& reflection,
       continue;
     std::string type = f.type;
     type.erase(std::remove(type.begin(), type.end(), '?'), type.end());
-    return !f.code && f.enumValues.empty() && f.refersTo.empty() &&
+    return !f.code && !f.url && f.enumValues.empty() && f.refersTo.empty() &&
            type == "String";
   }
   return false;
+}
+
+bool specValueIsUrl(const SpecReflection& reflection, const std::string& path,
+                    const std::string& field) {
+  const std::optional<SpecResolution> r = reflection.resolve(path);
+  if (!r || r->kind != kSpecNodeKindForm || r->field == nullptr)
+    return false;
+  for (const FormFieldSpec& f : r->field->formFields) {
+    if (f.name == field)
+      return f.url;
+  }
+  return false;
+}
+
+std::string specUrlAutolink(const std::string& value) {
+  return isOneUrl(value, true) ? "<" + value + ">" : value;
+}
+
+std::string specNormalizeUrlValue(const std::string& value) {
+  const std::string t = trim(value);
+  if (t.size() >= 2 && t.front() == '<' && t.back() == '>') {
+    const std::string inner = t.substr(1, t.size() - 2);
+    if (isOneUrl(inner, false))
+      return inner;
+  }
+  return value;
+}
+
+std::string specCanonicalValue(const SpecReflection& reflection,
+                               const std::string& path,
+                               const std::optional<std::string>& field,
+                               const std::string& value) {
+  if (specValueIsMarkdown(reflection, path, field))
+    return specNormalizeValueMarkdown(value);
+  if (field && specValueIsUrl(reflection, path, *field))
+    return specNormalizeUrlValue(value);
+  return value;
 }
 
 SpecDocument specCanonicalValues(const SpecModel& model,
@@ -1617,10 +1698,8 @@ SpecDocument specCanonicalValues(const SpecModel& model,
   }
   for (const std::string& path : out.formPaths()) {
     for (const std::string& field : out.formFieldNames(path)) {
-      if (!specValueIsMarkdown(reflection, path, field))
-        continue;
       const std::string v = out.formField(path, field);
-      const std::string c = specNormalizeValueMarkdown(v);
+      const std::string c = specCanonicalValue(reflection, path, field, v);
       if (c != v)
         out.setFormField(path, field, c);
     }

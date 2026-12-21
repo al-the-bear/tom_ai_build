@@ -196,7 +196,7 @@ Expected stamp after a clean refresh:
 
 | Key | Value |
 | --- | --- |
-| `modelVersion` / `modelVersionLabel` | `1` / `1.24.0+62.87f25b6e` |
+| `modelVersion` / `modelVersionLabel` | `1` / `1.25.0+63.7aaa6372` |
 | `metaSchemaVersion` | `1` |
 | `classCount` | 1297 |
 | `rootCount` | 15 |

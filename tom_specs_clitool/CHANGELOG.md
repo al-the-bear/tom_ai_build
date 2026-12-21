@@ -2,6 +2,11 @@
 
 ## 0.39.0
 
+- The model's `Field(url: true)` reaches the meta (`url`) and all nine
+  emitters; the static validator accepts it on a plain `String` field only.
+  `:spec-normalize` unwraps a URL field's autolink (`urlField`) and lists a
+  schematic URL on its worklist (`schematicUrl`); `:spec-lint` checks a URL
+  field as the rendition writes it.
 - `:spec-lint <doc.tomspecs.yaml>…`: a document's Markdown values, each in
   its canonical form, checked with markdownlint-cli2 against the shared
   `.markdownlint-cli2.yaml` rules (MD024 and MD041 left out), a form field

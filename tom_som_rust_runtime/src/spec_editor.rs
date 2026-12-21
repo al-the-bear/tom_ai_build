@@ -40,7 +40,9 @@ use crate::spec_typed_values::{
     som_parse_bool, som_parse_double, som_parse_enum_name, som_parse_int, som_parse_num,
     som_scalar_base, som_typed_text_readable, SomNum,
 };
-use crate::spec_value_markdown::{spec_normalize_value_markdown, spec_value_is_markdown};
+use crate::spec_value_markdown::{
+    spec_canonical_value, spec_normalize_value_markdown, spec_value_is_markdown,
+};
 
 /// A typed value at the generic editing boundary.
 ///
@@ -247,9 +249,7 @@ impl<'d, 'm> SpecEditor<'d, 'm> {
                 Some(field),
             )?
         };
-        if spec_value_is_markdown(&self.reflection, path, Some(field)) {
-            stored = spec_normalize_value_markdown(&stored);
-        }
+        stored = spec_canonical_value(&self.reflection, path, Some(field), &stored);
         self.document.set_form_field(path, field, &stored);
         Ok(())
     }

@@ -86,7 +86,8 @@ unchanged('**Security**\n\n| a |\n| --- |');
 // Placeholders.
 canonical('Ask the <owner>.', 'Ask the {owner}.');
 canonical('The <section id> heading.', 'The {section id} heading.');
-canonical('Open https://host/t/<slug> now.', 'Open <https://host/t/{slug}> now.');
+// A schematic URL (a placeholder in it) names no address: no autolink.
+canonical('Open https://host/t/<slug> now.', 'Open https://host/t/{slug} now.');
 unchanged('Line one<br>line two and <a id="x"></a> anchor.');
 unchanged('<details><summary>More</summary>Hidden.</details>');
 unchanged('Mail <me@example.com> or <https://example.com>.');

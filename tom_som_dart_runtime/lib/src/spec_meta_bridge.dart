@@ -196,6 +196,7 @@ SomMetaNode _fieldNode(
                   enumValues: field.formFields[i].enumValues,
                   refersTo: field.formFields[i].refersTo,
                   code: field.formFields[i].code,
+                  url: field.formFields[i].url,
                   multiParagraph: field.formFields[i].multiParagraph,
                   deprecated: field.formFields[i].deprecated,
                 ),

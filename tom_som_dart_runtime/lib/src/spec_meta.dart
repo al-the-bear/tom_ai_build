@@ -130,6 +130,11 @@ class SomFormFieldMeta {
   /// §11.4 rule 8).
   final bool code;
 
+  /// Whether the value is a URL (`Field.url`): stored bare and never
+  /// normalized as Markdown; the markdown codec writes a value that is one URL
+  /// as an autolink and reads the autolink back bare (SOM §11.3, §11.4).
+  final bool url;
+
   /// Whether the field's values hold paragraphs or blocks
   /// (`Field.multiParagraph`): the markdown renderer writes them as a `Field:`
   /// paragraph, never as a row of the form table.
@@ -156,6 +161,7 @@ class SomFormFieldMeta {
     this.enumValues = const [],
     this.refersTo = const [],
     this.code = false,
+    this.url = false,
     this.multiParagraph = false,
     this.deprecated,
   });

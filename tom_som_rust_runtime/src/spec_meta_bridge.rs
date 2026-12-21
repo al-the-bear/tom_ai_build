@@ -262,6 +262,7 @@ fn bridge_field_node(
                 enum_values: ff.enum_values.clone(),
                 refers_to: ff.refers_to.clone(),
                 code: ff.code,
+                url: ff.url,
                 multi_paragraph: ff.multi_paragraph,
                 deprecated: ff.deprecated.clone(),
                 order: i as i64,

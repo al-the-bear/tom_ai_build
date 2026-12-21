@@ -44,8 +44,8 @@ func SpecNormalizeValueMarkdown(text string) string {
 // when field is not "") holds Markdown the canonical form applies to (SOM
 // §11.3, *Markdown inside a value*): the text of a content leaf, a section's
 // own body or a form's preamble, unless it is an embedded member (rule 7); or
-// a form field of type `String` that is no `code`, enum or reference field. A
-// headline (the reserved field `@headline`), a typed scalar, an enum value, a
+// a form field of type `String` that is no `code`, `url`, enum or reference
+// field. A headline (the reserved field `@headline`), a typed scalar, an enum value, a
 // scalar list item and a path reflection does not resolve are not.
 func SpecValueIsMarkdown(reflection *SpecReflection, path, field string) bool {
 	if field == "@headline" {
@@ -66,15 +66,105 @@ func SpecValueIsMarkdown(reflection *SpecReflection, path, field string) bool {
 		if f.Name != field {
 			continue
 		}
-		return !f.Code && len(f.EnumValues) == 0 && len(f.RefersTo) == 0 &&
+		return !f.Code && !f.URL && len(f.EnumValues) == 0 && len(f.RefersTo) == 0 &&
 			strings.ReplaceAll(f.Type, "?", "") == "String"
 	}
 	return false
 }
 
+// SpecValueIsURL reports whether the value at path / field is a URL field
+// (`Field.url`): stored bare and never normalized as Markdown (SOM §11.3);
+// SpecURLAutolink writes it, SpecNormalizeURLValue reads it.
+func SpecValueIsURL(reflection *SpecReflection, path, field string) bool {
+	r := reflection.Resolve(path)
+	if r == nil || r.Kind != SpecNodeKindForm || r.Field == nil {
+		return false
+	}
+	for _, f := range r.Field.FormFields {
+		if f.Name == field {
+			return f.URL
+		}
+	}
+	return false
+}
+
+// vmdURLEnd returns the end of the absolute URL (`http`, `https`, `ftp`) that
+// starts at s[0], its body running over no white space and none of `<>` and
+// the runes stop names; ok is false when s starts with no such URL.
+func vmdURLEnd(s string, stop string) (end int, ok bool) {
+	var k int
+	switch {
+	case strings.HasPrefix(s, "https://"):
+		k = 8
+	case strings.HasPrefix(s, "http://"):
+		k = 7
+	case strings.HasPrefix(s, "ftp://"):
+		k = 6
+	default:
+		return 0, false
+	}
+	e := k
+	for e < len(s) {
+		r, n := utf8.DecodeRuneInString(s[e:])
+		if vmdJSSpace(r) || r == '<' || r == '>' || strings.ContainsRune(stop, r) {
+			break
+		}
+		e += n
+	}
+	return e, e > k
+}
+
+// vmdIsOneURL is `^(?:https?|ftp)://[^\s<>`…{}]+$`: one absolute URL and
+// nothing else.
+func vmdIsOneURL(s string) bool {
+	e, ok := vmdURLEnd(s, "`…{}")
+	return ok && e == len(s)
+}
+
+// SpecURLAutolink returns a URL field's value as a rendition writes it (SOM
+// §11.4): a value that is one absolute URL as the autolink `<url>`, any other
+// value as it is.
+func SpecURLAutolink(value string) string {
+	if vmdIsOneURL(value) {
+		return "<" + value + ">"
+	}
+	return value
+}
+
+// SpecNormalizeURLValue returns a URL field's value in its stored form (SOM
+// §11.3): an autolink `<url>` that is the whole value is read as the bare
+// URL; any other value stays as it is. A fixed point, and the inverse of
+// SpecURLAutolink.
+func SpecNormalizeURLValue(value string) string {
+	t := vmdTrim(value)
+	if len(t) < 2 || t[0] != '<' || t[len(t)-1] != '>' {
+		return value
+	}
+	inner := t[1 : len(t)-1]
+	if e, ok := vmdURLEnd(inner, "`"); ok && e == len(inner) {
+		return inner
+	}
+	return value
+}
+
+// SpecCanonicalValue returns the canonical form of the value at path / field
+// (field "" for a content value): a Markdown value (SpecValueIsMarkdown)
+// normalized, a URL field's value (SpecValueIsURL) in its stored form, any
+// other value as it is.
+func SpecCanonicalValue(reflection *SpecReflection, path, field, value string) string {
+	if SpecValueIsMarkdown(reflection, path, field) {
+		return SpecNormalizeValueMarkdown(value)
+	}
+	if field != "" && SpecValueIsURL(reflection, path, field) {
+		return SpecNormalizeURLValue(value)
+	}
+	return value
+}
+
 // SpecCanonicalValues returns a copy of doc with every Markdown value
-// (SpecValueIsMarkdown) in its canonical form: what reading the document's
-// rendition stages (SOM §11.7), so `Parse(ExportRoot(doc))` equals it.
+// (SpecValueIsMarkdown) in its canonical form and every URL field's value
+// (SpecValueIsURL) in its stored form: what reading the document's rendition
+// stages (SOM §11.7), so `Parse(ExportRoot(doc))` equals it.
 func SpecCanonicalValues(model *SpecModel, doc *SpecDocument) *SpecDocument {
 	out := NewSpecDocument()
 	out.LoadJSON(doc.ToJSON())
@@ -90,11 +180,8 @@ func SpecCanonicalValues(model *SpecModel, doc *SpecDocument) *SpecDocument {
 	}
 	for _, path := range out.FormPaths() {
 		for _, field := range out.FormFieldNames(path) {
-			if !SpecValueIsMarkdown(reflection, path, field) {
-				continue
-			}
 			v, _ := out.FormField(path, field)
-			if c := SpecNormalizeValueMarkdown(v); c != v {
+			if c := SpecCanonicalValue(reflection, path, field, v); c != v {
 				out.SetFormField(path, field, c)
 			}
 		}
@@ -894,6 +981,12 @@ func vmdInline(text string) string {
 	s = vmdReplaceAll(s, vmdPlaceholderTag, func(_ string, g []string) string { return "{" + g[0] + "}" })
 	s = vmdReplaceAll(s, vmdBareURL, func(match string, _ []string) string {
 		url, rest := vmdTrimURL(match)
+		// A schematic URL (`https://…/t/{slug}`) names no address: an
+		// autolink would link to nothing, so it is left for the author (a
+		// code span).
+		if strings.ContainsAny(url, "…{}") {
+			return match
+		}
 		return m.mask("<"+url+">") + rest
 	})
 	s = vmdReplaceAll(s, vmdStrong, func(match string, g []string) string {

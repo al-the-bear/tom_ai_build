@@ -2481,7 +2481,7 @@ public final class TomSomV0Meta {
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("adminPortalType", "String", "Admin Portal Type", true, "Web dashboard, CLI, API, mobile", 0),
-            new SomFormFieldMeta("adminPortalUrl", "String", "Admin Portal URL", false, "Dedicated admin subdomain or path", 1),
+            new SomFormFieldMeta("adminPortalUrl", "String", "Admin Portal URL", false, "Dedicated admin subdomain or path", 1, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("accessRestriction", "String", "Access Restriction", false, "VPN-only, IP-restricted, MFA-required", 2),
             new SomFormFieldMeta("authenticationMethod", "String", "Authentication Method", false, "SSO, LDAP, local credentials", 3)));
         out.add(n);
@@ -2931,7 +2931,7 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("notificationChannel", "String", "Notification Channel", false, "Where to send alert", 0),
             new SomFormFieldMeta("escalationPolicy", "String", "Escalation Policy", false, "Escalation if not acked", 1),
-            new SomFormFieldMeta("runbookUrl", "String", "Runbook URL", false, "Link to runbook", 2),
+            new SomFormFieldMeta("runbookUrl", "String", "Runbook URL", false, "Link to runbook", 2, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("notes", "String", "Notes", false, "Additional alert notes", 3)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("Prometheus / Grafana — metrics & alerting", "ITIL 4 — IT service management"), "connotation", "Describes alert notification channel, escalation policy, and runbook linkage.")));
         out.add(n);
@@ -3932,7 +3932,7 @@ public final class TomSomV0Meta {
         n.serializationOrder = 4;
         n.docComment = "Specification references.";
         n.form = new SomFormMeta(Arrays.asList(
-            new SomFormFieldMeta("specificationUrl", "String", "Specification URL", false, "OpenAPI, AsyncAPI URL", 0),
+            new SomFormFieldMeta("specificationUrl", "String", "Specification URL", false, "OpenAPI, AsyncAPI URL", 0, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("schemaValidation", "String", "Schema Validation", false, "Schema validation requirements", 1),
             new SomFormFieldMeta("conformanceLevel", "String", "Conformance Level", false, "Strict, relaxed", 2),
             new SomFormFieldMeta("notes", "String", "Notes", false, "Additional API compatibility notes", 3)));
@@ -16729,7 +16729,7 @@ public final class TomSomV0Meta {
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("documentationQuality", "String", "Documentation Quality", false, "Poor / Adequate / Good / Excellent", 0),
-            new SomFormFieldMeta("documentationUrl", "String", "Documentation URL", false, "Link to official documentation", 1),
+            new SomFormFieldMeta("documentationUrl", "String", "Documentation URL", false, "Link to official documentation", 1, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("approvalStatus", "String", "Approval Status", false, "Proposed / UnderReview / Approved / Rejected / Deprecated", 2),
             new SomFormFieldMeta("approvedBy", "String", "Approved By", false, "Name/role of person who approved this component", 3)));
         out.add(n);
@@ -17261,7 +17261,7 @@ public final class TomSomV0Meta {
         n.docComment = "Operations and documentation.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("retryPolicy", "String", "Recommended Retry Policy", false, "Exponential backoff params, max retries, idempotency", 0),
-            new SomFormFieldMeta("documentationUrl", "String", "API Documentation URL", false, "Link to OpenAPI spec, SDK docs, or integration guide", 1),
+            new SomFormFieldMeta("documentationUrl", "String", "API Documentation URL", false, "Link to OpenAPI spec, SDK docs, or integration guide", 1, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("description", "String", "Description", false, "Purpose and usage context for this interface", 2)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("ISO/IEC/IEEE 42010:2022 — the architecture description standard frames how components, interfaces, and their relationships are documented for stakeholders"), "connotation", "Captures operations and documentation for a component interface covering the recommended retry policy, documentation URL, and description.")));
         out.add(n);
@@ -32447,7 +32447,7 @@ public final class TomSomV0Meta {
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("environmentType", "String", "Type", false, "Development, Staging, Production", 0),
-            new SomFormFieldMeta("url", "String", "URL", false, "Environment URL", 1)));
+            new SomFormFieldMeta("url", "String", "URL", false, "Environment URL", 1, java.util.List.of(), java.util.List.of(), false, false, null, true)));
         out.add(n);
       }
       {
@@ -32495,7 +32495,7 @@ public final class TomSomV0Meta {
         n.serializationOrder = 4;
         n.docComment = "Health verification and environment notes.";
         n.form = new SomFormMeta(Arrays.asList(
-            new SomFormFieldMeta("healthCheckUrl", "String", "Health Check URL", false, "URL for health verification", 0),
+            new SomFormFieldMeta("healthCheckUrl", "String", "Health Check URL", false, "URL for health verification", 0, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("deploymentVerification", "String", "Deployment Verification", false, "Post-deployment checks", 1),
             new SomFormFieldMeta("notes", "String", "Notes", false, "Additional environment notes", 2)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("Twelve-Factor App — cloud-native methodology", "CI/CD — continuous integration / delivery pipelines"), "connotation", "Captures deployment health verification via health check URLs and post-deployment checks.")));
@@ -42412,7 +42412,7 @@ public final class TomSomV0Meta {
         n.docComment = "Protocol and endpoint.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("protocol", "String", "Protocol", false, "REST, SOAP, SFTP, AS2, EDI", 0),
-            new SomFormFieldMeta("endpointUrl", "String", "Endpoint URL", false, "Base URL or hostname", 1),
+            new SomFormFieldMeta("endpointUrl", "String", "Endpoint URL", false, "Base URL or hostname", 1, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("dataDirection", "String", "Data Direction", false, "Inbound, outbound, bidirectional", 2),
             new SomFormFieldMeta("dataFormat", "String", "Data Format", false, "JSON, XML, CSV, EDI X12, EDIFACT", 3)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("OpenAPI Specification — REST API description", "IETF RFC 9110 — HTTP semantics"), "connotation", "Describes the protocol, endpoint, and data format for the partner connection.")));
@@ -47922,8 +47922,8 @@ public final class TomSomV0Meta {
         n.serializationOrder = 0;
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         n.form = new SomFormMeta(Arrays.asList(
-            new SomFormFieldMeta("endpointUrl", "String", "Endpoint URL", false, "Primary endpoint URL for authentication", 0),
-            new SomFormFieldMeta("metadataUrl", "String", "Metadata URL", false, "SAML metadata URL or OIDC discovery endpoint", 1),
+            new SomFormFieldMeta("endpointUrl", "String", "Endpoint URL", false, "Primary endpoint URL for authentication", 0, java.util.List.of(), java.util.List.of(), false, false, null, true),
+            new SomFormFieldMeta("metadataUrl", "String", "Metadata URL", false, "SAML metadata URL or OIDC discovery endpoint", 1, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("issuerIdentifier", "String", "Issuer Identifier", false, "Issuer URI used in tokens", 2),
             new SomFormFieldMeta("clientId", "String", "Client ID", false, "Application/client identifier registered at this IdP", 3),
             new SomFormFieldMeta("scopes", "String", "Scopes", false, "OAuth2/OIDC scopes requested", 4)));
@@ -48576,7 +48576,7 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("category", "String", "Category", false, "Network, Messaging, Security, Data exchange", 0),
             new SomFormFieldMeta("specificationVersion", "String", "Specification Version", true, "Protocol version", 1),
-            new SomFormFieldMeta("specificationUrl", "String", "Specification URL", false, "Link to official specification", 2)));
+            new SomFormFieldMeta("specificationUrl", "String", "Specification URL", false, "Link to official specification", 2, java.util.List.of(), java.util.List.of(), false, false, null, true)));
         out.add(n);
       }
       {
@@ -48740,7 +48740,7 @@ public final class TomSomV0Meta {
         n.serializationOrder = 5;
         n.docComment = "Reference metadata.";
         n.form = new SomFormMeta(Arrays.asList(
-            new SomFormFieldMeta("referenceUrl", "String", "Reference URL", false, "Link to standard documentation", 0),
+            new SomFormFieldMeta("referenceUrl", "String", "Reference URL", false, "Link to standard documentation", 0, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("notes", "String", "Notes", false, "Additional compliance notes", 1)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("industry standards compliance (ISO/IEC / W3C / IETF)", "ISO/IEC 25010 — maintainability quality attributes"), "connotation", "Holds reference links and notes for an industry standard.")));
         out.add(n);
@@ -51905,7 +51905,7 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("baseEndpoint", "String", "Base URL/Endpoint", false, "Primary base URL of the interface", 0),
             new SomFormFieldMeta("apiVersion", "String", "API Version", false, "Version of the API consumed", 1),
-            new SomFormFieldMeta("documentationUrl", "String", "API Documentation URL", false, "Link to the external API documentation", 2),
+            new SomFormFieldMeta("documentationUrl", "String", "API Documentation URL", false, "Link to the external API documentation", 2, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("sandboxEndpoint", "String", "Sandbox/Test Endpoint", false, "Base URL of the sandbox/test environment", 3)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("OpenAPI / AsyncAPI — API specification"), "connotation", "Records the endpoints, version, and documentation references needed to locate and call the interface.")));
         out.add(n);
@@ -52025,7 +52025,7 @@ public final class TomSomV0Meta {
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("sandboxAvailable", "bool", "Sandbox Environment Available", false, "Whether a sandbox environment exists", 0),
-            new SomFormFieldMeta("sandboxUrl", "String", "Sandbox URL", false, "Base URL of the sandbox environment", 1),
+            new SomFormFieldMeta("sandboxUrl", "String", "Sandbox URL", false, "Base URL of the sandbox environment", 1, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("testCredentials", "String", "Test Credentials Approach", false, "How test credentials are obtained", 2),
             new SomFormFieldMeta("mockAvailable", "bool", "Mock/Stub Available", false, "Whether a mock or stub is available", 3)));
         out.add(n);
@@ -73312,7 +73312,7 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("kind", "ProviderKind", "Kind", true, "internalTomSpecs, internalOther, openSource, externalInfluenceable or externalProduct.", 0, java.util.List.of("internalTomSpecs", "internalOther", "openSource", "externalInfluenceable", "externalProduct")),
             new SomFormFieldMeta("quest", "String", "Quest", false, "Its quest, for an internal provider.", 1),
-            new SomFormFieldMeta("repository", "String", "Repository", false, "Its repository URL.", 2),
+            new SomFormFieldMeta("repository", "String", "Repository", false, "Its repository URL.", 2, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("forkOrOrganisation", "String", "Fork or Organisation", false, "Our fork (open source) or its organisation (external).", 3),
             new SomFormFieldMeta("specRoot", "String", "Product Folder", false, "Its product folder, for an internal TomSpecs provider.", 4),
             new SomFormFieldMeta("flow", "String", "Flow", false, "The process its dependency todos run through, by process id (a process with a flow facet).", 5)));
@@ -73374,7 +73374,7 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("installPrompt", "String", "Install Prompt", false, "Installation prompt strategy", 0),
             new SomFormFieldMeta("standaloneMode", "bool", "Standalone Mode", false, "Standalone display mode", 1),
-            new SomFormFieldMeta("startUrl", "String", "Start URL", false, "PWA start URL", 2)));
+            new SomFormFieldMeta("startUrl", "String", "Start URL", false, "PWA start URL", 2, java.util.List.of(), java.util.List.of(), false, false, null, true)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("WHATWG / W3C — web platform / browser standards"), "connotation", "Captures the PWA installation prompt and standalone-mode behavior in the browser client.")));
         out.add(n);
       }
@@ -90187,7 +90187,7 @@ public final class TomSomV0Meta {
         n.docComment = "Quality and documentation.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("testCoverage", "String", "Test Coverage", false, "Current coverage", 0),
-            new SomFormFieldMeta("documentationUrl", "String", "Documentation URL", false, "Link to documentation", 1),
+            new SomFormFieldMeta("documentationUrl", "String", "Documentation URL", false, "Link to documentation", 1, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("examplesLocation", "String", "Examples Location", false, "Where to find examples", 2)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("DRY — reusable component design", "package management (pub / npm / Maven) — dependency management"), "connotation", "Captures the test coverage, documentation, and examples location for the shared library component.")));
         out.add(n);
@@ -90545,7 +90545,7 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("accountLinkingStrategy", "String", "Account Linking Strategy", false, "AutomaticByEmail / AutomaticByExternalId / UserInitiated / AdminManaged / None", 0),
             new SomFormFieldMeta("consentRequirements", "String", "Consent Requirements", false, "None / FirstLoginOnly / PerApplication / PerScope / Periodic", 1),
-            new SomFormFieldMeta("ssoPortalUrl", "String", "SSO Portal URL", false, "URL for the central SSO portal or application launcher", 2),
+            new SomFormFieldMeta("ssoPortalUrl", "String", "SSO Portal URL", false, "URL for the central SSO portal or application launcher", 2, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("ssoBypassRules", "String", "SSO Bypass Rules", false, "Scenarios where SSO is bypassed, e.g. ServiceAccounts, LocalAdminFallback, BreakGlass", 3)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("NIST SP 800-63C — federation and assertions", "OpenID Connect Core 1.0 — identity layer over OAuth 2.0"), "connotation", "Defines account linking, consent requirements, and SSO bypass rules for federated access.")));
         out.add(n);
@@ -103476,7 +103476,7 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("accessRequestProcess", "String", "Access Request Process", false, "How to request access — ServiceNow ticket, Slack channel, email", 6),
             new SomFormFieldMeta("accessApprover", "String", "Access Approver", false, "Who approves access requests — manager, tool admin, auto", 7),
             new SomFormFieldMeta("adminContact", "String", "Admin Contact", false, "Internal administrator or admin team", 8),
-            new SomFormFieldMeta("adminPortalUrl", "String", "Admin Portal URL", false, "URL for tool administration panel", 9),
+            new SomFormFieldMeta("adminPortalUrl", "String", "Admin Portal URL", false, "URL for tool administration panel", 9, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("onboardingSteps", "String", "Onboarding Steps", false, "Steps for new users — account creation, config import, training requirement", 10),
             new SomFormFieldMeta("serviceAccountPolicy", "String", "Service Account Policy", false, "Rules for non-human accounts — naming, rotation, scope limits", 11)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("ISO/IEC/IEEE 12207 — software life-cycle processes (infrastructure & tools)"), "connotation", "Access and provisioning for a tool: URLs, SSO/MFA, provisioning method, request and approval process, and admin contacts.")));
@@ -110798,7 +110798,7 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("containerRuntime", "String", "Container Runtime", false, "Docker, containerd, CRI-O", 0),
             new SomFormFieldMeta("baseImage", "String", "Base Image", false, "Base container image", 1),
-            new SomFormFieldMeta("registryUrl", "String", "Registry URL", false, "Container registry", 2),
+            new SomFormFieldMeta("registryUrl", "String", "Registry URL", false, "Container registry", 2, java.util.List.of(), java.util.List.of(), false, false, null, true),
             new SomFormFieldMeta("imageScanningRequired", "bool", "Image Scanning Required", false, "Security scanning", 3)));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("Twelve-Factor App — cloud-native deployment", "IaaS / cloud infrastructure — server provisioning"), "connotation", "Captures the container runtime, base image, registry, and image-scanning requirements.")));
         out.add(n);

@@ -96,7 +96,9 @@ const {
   decideAllMarksText,
   markChangeText,
   specCanonicalValues,
+  specNormalizeUrlValue,
   specNormalizeValueMarkdown,
+  specUrlAutolink,
   buildSomMetaTree,
   checkAddNode,
   checkSomModelVersion,
@@ -1009,6 +1011,21 @@ function testValueMarkdown(model) {
     } catch (e) {
       _check(name, false, `threw ${String(e)}`);
     }
+  }
+  // A `url` field's value (SOM §11.3, §11.4): read into its stored form,
+  // written as an autolink, the rendered form read back as the stored one,
+  // the stored form a fixed point.
+  for (const c of table.urlCases) {
+    const stored = specNormalizeUrlValue(c.value);
+    const rendered = specUrlAutolink(c.stored);
+    _check(
+      `urlValue[${JSON.stringify(c.value)}]`,
+      stored === c.stored &&
+        rendered === c.rendered &&
+        specNormalizeUrlValue(c.rendered) === c.stored &&
+        specNormalizeUrlValue(c.stored) === c.stored,
+      `stored ${JSON.stringify(stored)} vs ${JSON.stringify(c.stored)}; rendered ${JSON.stringify(rendered)} vs ${JSON.stringify(c.rendered)}`,
+    );
   }
   for (const c of table.cases) {
     const got = specNormalizeValueMarkdown(c.input);

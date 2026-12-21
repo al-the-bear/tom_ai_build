@@ -1783,7 +1783,8 @@ func SpecMarkdownWrappedParagraphJoined(value string) (string, bool) {
 }
 
 // mdCellText returns the table cell for value: a code value as its inline
-// code span, every `|` written `\|`.
+// code span, a `url` value that is one URL as its autolink, every `|` written
+// `\|`.
 func mdCellText(f *SomFormFieldMeta, value string) string {
 	if joined, ok := SpecMarkdownWrappedParagraphJoined(value); ok {
 		value = joined
@@ -1791,6 +1792,8 @@ func mdCellText(f *SomFormFieldMeta, value string) string {
 	text := value
 	if f.Code && mdIsInlineCode(value) {
 		text = mdEncodeCodeSpan(value)
+	} else if f.URL {
+		text = SpecURLAutolink(value)
 	}
 	return strings.ReplaceAll(text, "|", `\|`)
 }
@@ -1891,7 +1894,11 @@ func (c *SpecDocumentMarkdown) writeForm(b *mdBuffer, node *SomMetaNode, path st
 		if f.Code && mdIsInlineCode(value) {
 			lines = []string{mdEncodeCodeSpan(value)}
 		} else {
-			prepared, err := c.prepareValue(value, path)
+			v := value
+			if f.URL {
+				v = SpecURLAutolink(value)
+			}
+			prepared, err := c.prepareValue(v, path)
 			if err != nil {
 				return err
 			}
@@ -3217,7 +3224,8 @@ func (p *mdParser) readTable(
 }
 
 // mdCellValue is a cell's value for field f: `\|` unescaped, a reference
-// field's links read as their link texts, a `code` field's code span decoded.
+// field's links read as their link texts, a `code` field's code span decoded,
+// a `url` field's autolink read as the bare URL (SOM §11.4).
 func mdCellValue(cell string, f *SomFormFieldMeta) string {
 	text := strings.ReplaceAll(cell, `\|`, "|")
 	if len(f.RefersTo) > 0 && !f.Code && mdLinkCellRE.MatchString(text) {
@@ -3229,6 +3237,9 @@ func mdCellValue(cell string, f *SomFormFieldMeta) string {
 	}
 	if f.Code {
 		return mdDecodeCodeSpan(text)
+	}
+	if f.URL {
+		return SpecNormalizeURLValue(text)
 	}
 	return text
 }
@@ -3732,6 +3743,7 @@ func (p *mdParser) finalizeBodySlots(frame *mdFrame, slots []mdNodeRel) {
 	currentField := ""
 	currentFormPath := ""
 	currentCode := false
+	currentURL := false
 	haveField := false
 	discard := false
 	var currentLines []string
@@ -3759,6 +3771,8 @@ func (p *mdParser) finalizeBodySlots(frame *mdFrame, slots []mdNodeRel) {
 			value := mdRestoreValue(currentLines)
 			if currentCode {
 				value = mdDecodeCodeSpan(value)
+			} else if currentURL {
+				value = SpecNormalizeURLValue(value)
 			}
 			if value != "" {
 				p.setField(currentFormPath, currentField, value)
@@ -3846,6 +3860,7 @@ func (p *mdParser) finalizeBodySlots(frame *mdFrame, slots []mdNodeRel) {
 					haveField = true
 					currentField = f.Name
 					currentCode = f.Code
+					currentURL = f.URL
 					currentFormPath = frame.path + "/" + formSlots[idx].rel
 					discard = p.givenTwice(currentFormPath, currentField, lineOf(i))
 					if discard {
@@ -3919,6 +3934,8 @@ func (p *mdParser) finalizeForm(frame *mdFrame, node *SomMetaNode, path string) 
 			value := mdRestoreValue(currentLines)
 			if f.Code {
 				value = mdDecodeCodeSpan(value)
+			} else if f.URL {
+				value = SpecNormalizeURLValue(value)
 			}
 			if value != "" {
 				p.setField(path, f.Name, value)

@@ -30,7 +30,11 @@ from .spec_document import SpecDocument
 from .spec_model import FormFieldSpec, SpecField, SpecModel
 from .spec_reflection import SpecNodeKind, SpecReflection, SpecResolution
 from .spec_section_id import generate_list_item_section_id
-from .spec_value_markdown import spec_normalize_value_markdown, spec_value_is_markdown
+from .spec_value_markdown import (
+    spec_canonical_value,
+    spec_normalize_value_markdown,
+    spec_value_is_markdown,
+)
 from .spec_typed_values import (
     som_format_bool,
     som_format_double,
@@ -179,8 +183,8 @@ class SpecEditor:
             stored = self._format(
                 v, SpecNodeKind.SCALAR, None, path, type_name=ff.type, where=field
             )
-        if isinstance(stored, str) and spec_value_is_markdown(self.reflection, path, field):
-            stored = spec_normalize_value_markdown(stored)
+        if isinstance(stored, str):
+            stored = spec_canonical_value(self.reflection, path, field, stored)
         self.document.set_form_field(path, field, stored)
 
     def form_fields(self, path: str) -> list[FormFieldSpec]:

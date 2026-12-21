@@ -1283,12 +1283,14 @@ static char *md_escape_pipes(const char *s) {
 }
 
 /* The table cell for `value`: a wrapped paragraph on one line, a `code` value
- * as its inline code span, every `|` written `\|`. Owned. */
+ * as its inline code span, a `url` value that is one URL as its autolink,
+ * every `|` written `\|`. Owned. */
 static char *md_cell_text(const SomFormFieldMeta *f, const char *value) {
   char *joined = md_wrapped_paragraph_joined(value);
   const char *v = joined != NULL ? joined : value;
-  char *text =
-      f->code && is_inline_code(v) ? encode_code_span(v) : som_strdup(v);
+  char *text = f->code && is_inline_code(v) ? encode_code_span(v)
+               : f->url                     ? spec_url_autolink(v)
+                                            : som_strdup(v);
   char *out = md_escape_pipes(text);
   free(text);
   free(joined);
@@ -2117,14 +2119,18 @@ static int write_form(MdCodec *c, SomBuf *b, const SomMetaNode *node,
     /* SOM §11.4 rule 8: a single-line code value is written as an inline code
      * span, so markdown leaves it literal (`](` is not a link). */
     char *prepared = NULL;
+    char *autolinked = f->url ? spec_url_autolink(value) : NULL;
     if (f->code && is_inline_code(value)) {
       prepared = encode_code_span(value);
-    } else if (!prepare_value(value, path, &prepared, err)) {
+    } else if (!prepare_value(autolinked != NULL ? autolinked : value, path,
+                              &prepared, err)) {
+      free(autolinked);
       free(label);
       som_buf_free(&table);
       som_strlist_free(&groups);
       return 0;
     }
+    free(autolinked);
     LineVec plines;
     split_lines(prepared, &plines);
     free(prepared);
@@ -3880,7 +3886,8 @@ static int link_cell(const char *s, char **texts) {
 }
 
 /* A cell's value for field `f`: `\|` unescaped, a reference field's links
- * read as their link texts, a `code` field's code span decoded. Owned. */
+ * read as their link texts, a `code` field's code span decoded, a `url`
+ * field's autolink read as the bare URL (SOM §11.4). Owned. */
 static char *cell_value(const char *cell, const SomFormFieldMeta *f) {
   char *text = replace_all(cell, "\\|", "|");
   char *texts = NULL;
@@ -3888,7 +3895,14 @@ static char *cell_value(const char *cell, const SomFormFieldMeta *f) {
     free(text);
     return texts;
   }
-  return f->code ? decode_code_span(text) : text;
+  if (f->code)
+    return decode_code_span(text);
+  if (f->url) {
+    char *bare = spec_normalize_url_value(text);
+    free(text);
+    return bare;
+  }
+  return text;
 }
 
 /* A cell's id with the renderer's anchor (`<a id="X"></a>X`) removed and a
@@ -4681,6 +4695,10 @@ static void finalize_form(MdParser *p, MdFrame *frame, const SomMetaNode *node,
       char *value = restore_value(current.items, current.len);                 \
       if (current_field->code) {                                               \
         value = decode_code_span(value);                                       \
+      } else if (current_field->url) {                                         \
+        char *bare = spec_normalize_url_value(value);                          \
+        free(value);                                                           \
+        value = bare;                                                          \
       }                                                                        \
       if (value[0] != '\0') {                                                  \
         staged_set_form(p, path, current_field->name, value);                  \

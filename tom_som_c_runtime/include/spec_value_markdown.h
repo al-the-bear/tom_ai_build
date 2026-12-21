@@ -32,16 +32,41 @@ char *spec_normalize_value_markdown(const char *text);
 /* Whether the value at `path` (a form's `field`, when not NULL) holds
  * Markdown the canonical form applies to: the text of a content leaf, a
  * section's own body or a form's preamble, unless it is an embedded member;
- * or a form field of type `String` that is no `code`, enum or reference
- * field. A headline (the reserved field `@headline`), a typed scalar, an enum
- * value, a scalar list item and a path `r` does not resolve are not. */
+ * or a form field of type `String` that is no `code`, `url`, enum or
+ * reference field. A headline (the reserved field `@headline`), a typed scalar,
+ * an enum value, a scalar list item and a path `r` does not resolve are not. */
 int spec_value_is_markdown(const SpecReflection *r, const char *path,
                            const char *field);
 
+/* Whether the value at `path` / `field` is a URL field (`Field.url`): stored
+ * bare and never normalized as Markdown (SOM §11.3); `spec_url_autolink`
+ * writes it, `spec_normalize_url_value` reads it. 0 for a NULL `field`. */
+int spec_value_is_url(const SpecReflection *r, const char *path,
+                      const char *field);
+
+/* A URL field's value as a rendition writes it (SOM §11.4): a value that is
+ * one absolute URL (`http`, `https`, `ftp`) as the autolink `<url>`, any
+ * other value as it is. Owned. */
+char *spec_url_autolink(const char *value);
+
+/* A URL field's value in its stored form (SOM §11.3): an autolink `<url>`
+ * that is the whole (trimmed) value is read as the bare URL; any other value
+ * stays as it is. A fixed point, and the inverse of `spec_url_autolink`.
+ * Owned. */
+char *spec_normalize_url_value(const char *value);
+
+/* The canonical form of the value at `path` / `field` (NULL for the node's
+ * own text): a Markdown value (`spec_value_is_markdown`) normalized, a URL
+ * field's value (`spec_value_is_url`) in its stored form, any other value as
+ * it is. Owned. */
+char *spec_canonical_value(const SpecReflection *r, const char *path,
+                           const char *field, const char *value);
+
 /* A copy of `doc` with every Markdown value (`spec_value_is_markdown`) in its
- * canonical form, written into `out` (initialised by the callee; free with
- * `spec_document_free`): what reading the document's rendition stages (SOM
- * §11.7), so `parse(render(doc))` equals it. */
+ * canonical form and every URL field's value in its stored form, written into
+ * `out` (initialised by the callee; free with `spec_document_free`): what
+ * reading the document's rendition stages (SOM §11.7), so `parse(render(doc))`
+ * equals it. */
 void spec_canonical_values(const SpecModel *model, const SpecDocument *doc,
                            SpecDocument *out);
 

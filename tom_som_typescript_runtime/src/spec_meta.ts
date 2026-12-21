@@ -110,6 +110,7 @@ export interface SomFormFieldMetaInit {
   enumValues?: string[] | null;
   refersTo?: string[] | null;
   code?: boolean;
+  url?: boolean;
   multiParagraph?: boolean;
   deprecated?: string | null;
 }
@@ -149,6 +150,12 @@ export class SomFormFieldMeta {
    */
   code: boolean;
   /**
+   * Whether the value is a URL (`Field.url`): stored bare and never
+   * normalized as Markdown; the markdown codec writes a value that is one URL
+   * as an autolink and reads the autolink back bare (SOM §11.3, §11.4).
+   */
+  url: boolean;
+  /**
    * Whether the field's values hold paragraphs or blocks
    * (`Field.multiParagraph`): the markdown renderer writes them as a `Field:`
    * paragraph, never as a row of the form table.
@@ -170,6 +177,7 @@ export class SomFormFieldMeta {
     this.enumValues = init.enumValues != null ? init.enumValues : [];
     this.refersTo = init.refersTo != null ? init.refersTo : [];
     this.code = init.code != null ? init.code : false;
+    this.url = init.url != null ? init.url : false;
     this.multiParagraph = init.multiParagraph != null ? init.multiParagraph : false;
     this.deprecated = init.deprecated != null ? init.deprecated : null;
   }

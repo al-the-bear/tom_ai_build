@@ -225,7 +225,9 @@ import {
   decideAllMarksText,
   markChangeText,
   specCanonicalValues,
+  specNormalizeUrlValue,
   specNormalizeValueMarkdown,
+  specUrlAutolink,
   buildSomMetaTree,
   checkAddNode,
   checkSomModelVersion,
@@ -1511,6 +1513,21 @@ function testValueMarkdown(model: SpecModel): void {
       `valueMarkdownRendition[${c.name}]`,
       _deepEqual(got, c.expect) && JSON.stringify(got) === JSON.stringify(c.expect),
       `got ${JSON.stringify(got)} vs ${JSON.stringify(c.expect)}`,
+    );
+  }
+  // A `url` field's value (SOM §11.3, §11.4): read into its stored form,
+  // written as an autolink, the rendered form read back as the stored one,
+  // the stored form a fixed point.
+  for (const c of table.urlCases as any[]) {
+    const stored = specNormalizeUrlValue(c.value);
+    const rendered = specUrlAutolink(c.stored);
+    _check(
+      `urlValue[${JSON.stringify(c.value)}]`,
+      stored === c.stored &&
+        rendered === c.rendered &&
+        specNormalizeUrlValue(c.rendered) === c.stored &&
+        specNormalizeUrlValue(c.stored) === c.stored,
+      `stored ${JSON.stringify(stored)} vs ${JSON.stringify(c.stored)}; rendered ${JSON.stringify(rendered)} vs ${JSON.stringify(c.rendered)}`,
     );
   }
   for (const c of table.cases as any[]) {

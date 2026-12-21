@@ -5736,6 +5736,34 @@ static void test_value_markdown(Checker *c, const SpecModel *model) {
           (strcmp(want, input) == 0) == (som_json_bool_or(t, "unchanged") != 0),
           "unchanged differs");
   }
+  /* `urlCases` pin a `url` field's stored form (`spec_normalize_url_value`)
+   * and the form a rendition writes (`spec_url_autolink`), SOM §11.3, §11.4. */
+  const SomJson *ucases = som_json_get(table, "urlCases");
+  size_t un = som_json_array_len(ucases);
+  check(c, "valueMarkdown.urlCases", un > 0, "no url cases");
+  for (size_t i = 0; i < un; i++) {
+    const SomJson *t = som_json_array_at(ucases, i);
+    const char *value = som_json_str_or(t, "value");
+    const char *stored = som_json_str_or(t, "stored");
+    const char *rendered = som_json_str_or(t, "rendered");
+    char tag[512];
+    char *got = spec_normalize_url_value(value);
+    snprintf(tag, sizeof(tag), "urlValue[%zu].stored", i);
+    check(c, tag, strcmp(got, stored) == 0, got);
+    free(got);
+    got = spec_url_autolink(stored);
+    snprintf(tag, sizeof(tag), "urlValue[%zu].rendered", i);
+    check(c, tag, strcmp(got, rendered) == 0, got);
+    free(got);
+    got = spec_normalize_url_value(rendered);
+    snprintf(tag, sizeof(tag), "urlValue[%zu].readBack", i);
+    check(c, tag, strcmp(got, stored) == 0, got);
+    free(got);
+    got = spec_normalize_url_value(stored);
+    snprintf(tag, sizeof(tag), "urlValue[%zu].fixedPoint", i);
+    check(c, tag, strcmp(got, stored) == 0, got);
+    free(got);
+  }
   const SomJson *rcases = som_json_get(table, "renditionCases");
   size_t rn = som_json_array_len(rcases);
   check(c, "valueMarkdown.renditionCases", rn > 0, "no rendition cases");

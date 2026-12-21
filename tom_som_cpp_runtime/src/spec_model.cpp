@@ -312,6 +312,7 @@ static SpecField fieldFromJson(const JsonRef& f) {
       ffs_out.rankOf = *rankOf;
     }
     ffs_out.code = jsonBoolOr(ff, "code");
+    ffs_out.url = jsonBoolOr(ff, "url");
     ffs_out.multiple = jsonBoolOr(ff, "multiple");
     ffs_out.multiParagraph = jsonBoolOr(ff, "multiParagraph");
     specFormFieldLinksFromJson(ff, ffs_out);

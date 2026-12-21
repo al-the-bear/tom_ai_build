@@ -1300,7 +1300,9 @@ public final class ConformanceRunner {
   /**
    * {@code value_markdown_cases.json}: the canonical form of value Markdown (SOM §11.3, <i>Markdown
    * inside a value</i>). The text cases pin {@link SpecValueMarkdown#normalize} (and its fixed
-   * point); the rendition cases render a document, read it back and read an edit that changes only
+   * point); the url cases pin a {@code url} field's stored form ({@link
+   * SpecValueMarkdown#specNormalizeUrlValue}) and rendered form ({@link
+   * SpecValueMarkdown#specUrlAutolink}); the rendition cases render a document, read it back and read an edit that changes only
    * the form of its values.
    */
   @SuppressWarnings("unchecked")
@@ -1320,6 +1322,27 @@ public final class ConformanceRunner {
       check(name + ".unchanged",
           Boolean.valueOf(expected.equals(input)).equals(c.get("unchanged")),
           "unchanged is " + c.get("unchanged"));
+    }
+    List<Object> urlCases = (List<Object>) table.get("urlCases");
+    check("value markdown urlCases", urlCases != null && !urlCases.isEmpty(), "no urlCases");
+    for (Object caseObj : urlCases == null ? List.of() : urlCases) {
+      Map<String, Object> c = (Map<String, Object>) caseObj;
+      String value = (String) c.get("value");
+      String stored = (String) c.get("stored");
+      String rendered = (String) c.get("rendered");
+      String name = "value markdown url[" + Json.write(value) + "]";
+      String got = SpecValueMarkdown.specNormalizeUrlValue(value);
+      check(name + ".stored", got.equals(stored),
+          "got " + Json.write(got) + ", want " + Json.write(stored));
+      got = SpecValueMarkdown.specUrlAutolink(stored);
+      check(name + ".rendered", got.equals(rendered),
+          "got " + Json.write(got) + ", want " + Json.write(rendered));
+      got = SpecValueMarkdown.specNormalizeUrlValue(rendered);
+      check(name + ".readBack", got.equals(stored),
+          "the rendered form reads back as " + Json.write(got) + ", want " + Json.write(stored));
+      got = SpecValueMarkdown.specNormalizeUrlValue(stored);
+      check(name + ".fixedPoint", got.equals(stored),
+          "the stored form is no fixed point: " + Json.write(got));
     }
     for (Object caseObj : (List<Object>) table.get("renditionCases")) {
       Map<String, Object> c = (Map<String, Object>) caseObj;

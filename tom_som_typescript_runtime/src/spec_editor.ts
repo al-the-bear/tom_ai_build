@@ -44,7 +44,11 @@ import {
 } from './spec_embedded';
 import type { SpecSchemaResolver } from './spec_json_schema';
 import { SpecValidationCode } from './spec_validator';
-import { specNormalizeValueMarkdown, specValueIsMarkdown } from './spec_value_markdown';
+import {
+  specCanonicalValue,
+  specNormalizeValueMarkdown,
+  specValueIsMarkdown,
+} from './spec_value_markdown';
 import {
   somFormatBool,
   somFormatDouble,
@@ -344,9 +348,7 @@ export class SpecEditor {
       ff.enumValues.length > 0
         ? somFormatEnumName(this._stringOrNull(v, path, field), ff.enumValues)
         : this._format(v, SpecNodeKind.SCALAR, null, path, ff.type, field);
-    if (specValueIsMarkdown(this.reflection, path, field)) {
-      stored = specNormalizeValueMarkdown(stored);
-    }
+    stored = specCanonicalValue(this.reflection, path, field, stored);
     const writer = this.changes;
     if (writer !== null) {
       writer.setFormField(path, field, stored);

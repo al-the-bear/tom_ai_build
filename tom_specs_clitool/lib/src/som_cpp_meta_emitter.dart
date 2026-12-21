@@ -867,17 +867,20 @@ class SomCppMetaEmitter {
       final codeArg = ', ${ff.code}';
       // The multiParagraph flag (`Field.multiParagraph`), the member after it.
       final multiParagraphArg = ', ${ff.multiParagraph}';
-      // The deprecation reason (`Field.deprecated`), the last member: always
-      // emitted, `std::nullopt` for a live field.
+      // The deprecation reason (`Field.deprecated`), the member after it:
+      // always emitted, `std::nullopt` for a live field.
       final deprecatedArg = ff.deprecated == null
           ? ', std::nullopt'
           : ', std::optional<std::string>{"${_cppStr(ff.deprecated!)}"}';
+      // SOM §11.3, §11.4: the url flag (`Field.url`), the last member.
+      final urlArg = ', ${ff.url}';
       b.writeln(
         '$indent$recv.form->fields.push_back(som::SomFormFieldMeta{'
         '"${_cppStr(ff.name)}", "${_cppStr(ff.type)}", '
         '"${_cppStr(ff.label)}", ${ff.required}, '
         '"${_cppStr(ff.hint ?? '')}", $i'
-        '$enumArg$refersToArg$codeArg$multiParagraphArg$deprecatedArg});',
+        '$enumArg$refersToArg$codeArg$multiParagraphArg$deprecatedArg'
+        '$urlArg});',
       );
     }
   }

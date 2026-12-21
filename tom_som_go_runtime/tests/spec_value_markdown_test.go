@@ -98,7 +98,8 @@ func TestValueMarkdownBoldLines(t *testing.T) {
 func TestValueMarkdownPlaceholders(t *testing.T) {
 	vmdCanonical(t, "Ask the <owner>.", "Ask the {owner}.")
 	vmdCanonical(t, "The <section id> heading.", "The {section id} heading.")
-	vmdCanonical(t, "Open https://host/t/<slug> now.", "Open <https://host/t/{slug}> now.")
+	// A schematic URL (a placeholder in it) names no address: no autolink.
+	vmdCanonical(t, "Open https://host/t/<slug> now.", "Open https://host/t/{slug} now.")
 	// Non-cases: allowed HTML, autolinks, code, generics, spans.
 	vmdUnchanged(t,
 		`Line one<br>line two and <a id="x"></a> anchor.`,

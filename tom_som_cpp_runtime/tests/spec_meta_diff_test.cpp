@@ -1,6 +1,6 @@
 // Meta-tree diff tests: som::somMetaNodeDiff reports a form field that differs
-// only in one of its flags (`code`, `multiParagraph`), so the generated-tree ==
-// bridge-tree agreement cannot pass over a lost flag.
+// only in one of its flags (`code`, `url`, `multiParagraph`), so the
+// generated-tree == bridge-tree agreement cannot pass over a lost flag.
 //
 // Two trees are built by the bridge from one inline model, then one flag of one
 // form field is changed in the second. Exit status is the number of failed
@@ -39,7 +39,8 @@ const char* kModel =
     "\"fields\":[{\"name\":\"control\",\"kind\":\"form\","
     "\"sectionId\":\"DIF-CTL\",\"formFields\":["
     "{\"name\":\"notes\",\"type\":\"String\",\"multiParagraph\":true},"
-    "{\"name\":\"pattern\",\"type\":\"String\",\"code\":true}]},"
+    "{\"name\":\"pattern\",\"type\":\"String\",\"code\":true},"
+    "{\"name\":\"site\",\"type\":\"String\",\"url\":true}]},"
     "{\"name\":\"stages\",\"kind\":\"content\",\"type\":\"String\","
     "\"contentType\":\"Embedded\",\"annotations\":[{\"name\":\"ContentType\","
     "\"arguments\":{\"type\":\"Embedded\",\"description\":\"The stages.\","
@@ -86,10 +87,14 @@ int main() {
   std::unique_ptr<som::SomMetaTree> b = build(*model);
   som::SomFormFieldMeta* notes = field(*b, "notes");
   som::SomFormFieldMeta* pattern = field(*b, "pattern");
+  som::SomFormFieldMeta* site = field(*b, "site");
   check("MD0: the model reads multiParagraph into the form-field meta",
         notes != nullptr && notes->multiParagraph && !notes->code);
   check("MD0: the model reads code into the form-field meta",
         pattern != nullptr && pattern->code && !pattern->multiParagraph);
+  check("MD0: the model reads url into the form-field meta",
+        site != nullptr && site->url && !site->code && notes != nullptr &&
+            !notes->url);
 
   std::string same = som::somMetaNodeDiff(*a->root(), *b->root());
   check("MD1: two trees of one model agree", same.empty(), same);
@@ -109,6 +114,14 @@ int main() {
         d2.find("form field pattern differs") != std::string::npos, d2);
   if (pattern != nullptr)
     pattern->code = true;
+
+  if (site != nullptr)
+    site->url = false;
+  std::string d5 = som::somMetaNodeDiff(*a->root(), *b->root());
+  check("MD4: a form field differing only in url is reported",
+        d5.find("form field site differs") != std::string::npos, d5);
+  if (site != nullptr)
+    site->url = true;
 
   // Embedded content (SOM §11.3): the bridge carries the four arguments.
   som::SomMetaNode* stages = b->byPath("DIF/stages");

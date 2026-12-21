@@ -38,16 +38,41 @@ std::string specNormalizeValueMarkdown(const std::string& text);
 /* Whether the value at `path` (a form's `field`, when given) holds Markdown
  * the canonical form applies to: the text of a content leaf, a section's own
  * body or a form's preamble, unless it is an embedded member; or a form field
- * of type `String` that is no `code`, enum or reference field. A headline
- * (the reserved field `@headline`), a typed scalar, an enum value, a scalar
- * list item and a path `reflection` does not resolve are not. */
+ * of type `String` that is no `code`, `url`, enum or reference field. A
+ * headline (the reserved field `@headline`), a typed scalar, an enum value, a
+ * scalar list item and a path `reflection` does not resolve are not. */
 bool specValueIsMarkdown(
     const SpecReflection& reflection, const std::string& path,
     const std::optional<std::string>& field = std::nullopt);
 
+/* Whether the value at `path` / `field` is a URL field (`Field.url`): stored
+ * bare and never normalized as Markdown (SOM §11.3); specUrlAutolink writes
+ * it, specNormalizeUrlValue reads it. */
+bool specValueIsUrl(const SpecReflection& reflection, const std::string& path,
+                    const std::string& field);
+
+/* A URL field's value as a rendition writes it (SOM §11.4): a value that is
+ * one absolute URL (`http`, `https`, `ftp`) as the autolink `<url>`, any
+ * other value as it is. */
+std::string specUrlAutolink(const std::string& value);
+
+/* A URL field's value in its stored form (SOM §11.3): an autolink `<url>`
+ * that is the whole (trimmed) value is read as the bare URL; any other value
+ * stays as it is. A fixed point, and the inverse of specUrlAutolink. */
+std::string specNormalizeUrlValue(const std::string& value);
+
+/* The canonical form of the value at `path` / `field` (unset for the node's
+ * own text): a Markdown value (specValueIsMarkdown) normalized, a URL field's
+ * value (specValueIsUrl) in its stored form, any other value as it is. */
+std::string specCanonicalValue(const SpecReflection& reflection,
+                               const std::string& path,
+                               const std::optional<std::string>& field,
+                               const std::string& value);
+
 /* A copy of `doc` with every Markdown value (specValueIsMarkdown) in its
- * canonical form: what reading the document's rendition stages (SOM §11.7),
- * so `parse(render(doc))` equals it. */
+ * canonical form and every URL field's value in its stored form: what
+ * reading the document's rendition stages (SOM §11.7), so
+ * `parse(render(doc))` equals it. */
 SpecDocument specCanonicalValues(const SpecModel& model,
                                  const SpecDocument& doc);
 

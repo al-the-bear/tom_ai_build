@@ -768,7 +768,13 @@ class ProviderEntry extends DocSpecsSection {
       'Quest',
       hint: 'Its quest, for an internal provider.',
     ),
-    Field('repository', String, 'Repository', hint: 'Its repository URL.'),
+    Field(
+      'repository',
+      String,
+      'Repository',
+      hint: 'Its repository URL.',
+      url: true,
+    ),
     Field(
       'forkOrOrganisation',
       String,

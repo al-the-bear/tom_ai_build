@@ -1744,6 +1744,17 @@ void _validateDerivedFields(
           }
         }
 
+        if (ff.url &&
+            (ff.typeName != 'String' ||
+                ff.enumValues.isNotEmpty ||
+                ff.code ||
+                ff.refersTo.isNotEmpty)) {
+          errors.add(
+            '$_invariants url: $where declares url on a field that is no '
+            'plain String (or is code or a reference) — a URL field holds one '
+            'bare URL',
+          );
+        }
         if (ff.multiple && ff.refersTo.isEmpty) {
           errors.add(
             '$_invariants multiple: $where declares multiple without refersTo '

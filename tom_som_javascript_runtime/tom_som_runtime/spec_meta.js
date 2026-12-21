@@ -101,6 +101,7 @@ class SomFormFieldMeta {
     enumValues = null,
     refersTo = null,
     code = false,
+    url = false,
     multiParagraph = false,
     deprecated = null,
   }) {
@@ -136,6 +137,12 @@ class SomFormFieldMeta {
      * §11.4 rule 8).
      */
     this.code = Boolean(code);
+    /**
+     * Whether the value is a URL (`Field.url`): stored bare and never
+     * normalized as Markdown; the markdown codec writes a value that is one
+     * URL as an autolink and reads the autolink back bare (SOM §11.3, §11.4).
+     */
+    this.url = Boolean(url);
     /**
      * Whether the field's values hold paragraphs or blocks
      * (`Field.multiParagraph`): the markdown renderer writes them as a `Field:`

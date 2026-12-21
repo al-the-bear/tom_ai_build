@@ -222,9 +222,7 @@ func (e *SpecEditor) SetFormValue(path, field string, v any) error {
 	if err != nil {
 		return err
 	}
-	if SpecValueIsMarkdown(e.Reflection, path, field) {
-		stored = SpecNormalizeValueMarkdown(stored)
-	}
+	stored = SpecCanonicalValue(e.Reflection, path, field, stored)
 	e.Document.SetFormField(path, field, stored)
 	return nil
 }

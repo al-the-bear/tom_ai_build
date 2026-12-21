@@ -115,6 +115,12 @@ export class FormFieldSpec {
    */
   multiple: boolean;
   /**
+   * Whether the value is a URL (`Field.url`): stored bare and never
+   * normalized as Markdown; the markdown codec writes a value that is one URL
+   * as an autolink and reads the autolink back bare (SOM §11.3, §11.4).
+   */
+  url: boolean;
+  /**
    * Whether the field's values hold paragraphs or blocks
    * (`Field.multiParagraph`): the markdown renderer writes them as a `Field:`
    * paragraph, never as a row of the form table. Omitted from the export when
@@ -157,6 +163,7 @@ export class FormFieldSpec {
     rankOf?: string | null;
     code?: boolean;
     multiple?: boolean;
+    url?: boolean;
     multiParagraph?: boolean;
     derivedFrom?: SpecDerivation | null;
     inverseOf?: SpecInverseOf | null;
@@ -175,6 +182,7 @@ export class FormFieldSpec {
     this.rankOf = props.rankOf != null ? props.rankOf : null;
     this.code = Boolean(props.code || false);
     this.multiple = Boolean(props.multiple || false);
+    this.url = Boolean(props.url || false);
     this.multiParagraph = Boolean(props.multiParagraph || false);
     this.derivedFrom = props.derivedFrom != null ? props.derivedFrom : null;
     this.inverseOf = props.inverseOf != null ? props.inverseOf : null;
@@ -196,6 +204,7 @@ export class FormFieldSpec {
       rankOf: typeof j.rankOf === 'string' ? j.rankOf : null,
       code: j.code === true,
       multiple: j.multiple === true,
+      url: j.url === true,
       multiParagraph: j.multiParagraph === true,
       derivedFrom: _isObject(j.derivedFrom)
         ? SpecDerivation.fromArguments(_objectMap(j.derivedFrom))

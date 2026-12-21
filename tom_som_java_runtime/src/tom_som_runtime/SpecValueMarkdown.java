@@ -56,7 +56,7 @@ public final class SpecValueMarkdown {
    * Whether the value at {@code path} (a form's {@code field}, when not null) holds Markdown the
    * canonical form applies to (SOM §11.3): the text of a content leaf, a section's own body or a
    * form's preamble, unless it is an embedded member; or a form field of type {@code String} that
-   * is no {@code code}, enum or reference field. A headline (the reserved field {@code
+   * is no {@code code}, {@code url}, enum or reference field. A headline (the reserved field {@code
    * @headline}), a typed scalar, an enum value, a scalar list item and a path {@code reflection}
    * does not resolve are not.
    */
@@ -82,6 +82,7 @@ public final class SpecValueMarkdown {
         continue;
       }
       return !f.code
+          && !f.url
           && (f.enumValues == null || f.enumValues.isEmpty())
           && (f.refersTo == null || f.refersTo.isEmpty())
           && "String".equals(f.type == null ? null : f.type.replace("?", ""));
@@ -90,9 +91,72 @@ public final class SpecValueMarkdown {
   }
 
   /**
-   * A copy of {@code doc} with every Markdown value ({@link #specValueIsMarkdown}) in its canonical form:
-   * what reading the document's rendition stages (SOM §11.7), so {@code parse(render(doc))} equals
-   * it.
+   * Whether the value at {@code path} / {@code field} is a URL field ({@code Field.url}): stored
+   * bare and never normalized as Markdown (SOM §11.3); {@link #specUrlAutolink} writes it, {@link
+   * #specNormalizeUrlValue} reads it.
+   */
+  public static boolean specValueIsUrl(SpecReflection reflection, String path, String field) {
+    SpecResolution r = reflection.resolve(path);
+    if (r == null
+        || r.kind != SpecNodeKind.FORM
+        || r.field == null
+        || r.field.formFields == null) {
+      return false;
+    }
+    for (FormFieldSpec f : r.field.formFields) {
+      if (f.name.equals(field)) {
+        return f.url;
+      }
+    }
+    return false;
+  }
+
+  /** One absolute URL ({@code http}, {@code https}, {@code ftp}) and nothing else. */
+  private static final Pattern ONE_URL =
+      Pattern.compile("^(?:https?|ftp)://[^" + WS + "<>`\u2026{}]+\\z");
+
+  /** One absolute URL as an autolink. */
+  private static final Pattern ONE_AUTOLINK =
+      Pattern.compile("^<((?:https?|ftp)://[^" + WS + "<>`]+)>\\z");
+
+  /**
+   * A URL field's value as a rendition writes it (SOM §11.4): a value that is one absolute URL as
+   * the autolink {@code <url>}, any other value as it is.
+   */
+  public static String specUrlAutolink(String value) {
+    return ONE_URL.matcher(value).find() ? "<" + value + ">" : value;
+  }
+
+  /**
+   * A URL field's value in its stored form (SOM §11.3): an autolink {@code <url>} that is the
+   * whole value is read as the bare URL; any other value stays as it is. A fixed point, and the
+   * inverse of {@link #specUrlAutolink}.
+   */
+  public static String specNormalizeUrlValue(String value) {
+    Matcher m = ONE_AUTOLINK.matcher(trim(value));
+    return m.find() ? m.group(1) : value;
+  }
+
+  /**
+   * The canonical form of the value at {@code path} / {@code field}: a Markdown value ({@link
+   * #specValueIsMarkdown}) normalized, a URL field's value ({@link #specValueIsUrl}) in its stored
+   * form, any other value as it is.
+   */
+  public static String specCanonicalValue(
+      SpecReflection reflection, String path, String field, String value) {
+    if (specValueIsMarkdown(reflection, path, field)) {
+      return specNormalizeValueMarkdown(value);
+    }
+    if (field != null && specValueIsUrl(reflection, path, field)) {
+      return specNormalizeUrlValue(value);
+    }
+    return value;
+  }
+
+  /**
+   * A copy of {@code doc} with every Markdown value ({@link #specValueIsMarkdown}) in its canonical
+   * form and every URL field's value ({@link #specValueIsUrl}) in its stored form: what reading the
+   * document's rendition stages (SOM §11.7), so {@code parse(render(doc))} equals it.
    */
   public static SpecDocument specCanonicalValues(SpecModel model, SpecDocument doc) {
     SpecDocument out = new SpecDocument();
@@ -111,12 +175,9 @@ public final class SpecValueMarkdown {
     }
     for (String path : new ArrayList<>(out.formPaths())) {
       for (String field : new ArrayList<>(out.formFieldNames(path))) {
-        if (!specValueIsMarkdown(reflection, path, field)) {
-          continue;
-        }
         String v = out.formField(path, field);
         v = v == null ? "" : v;
-        String c = specNormalizeValueMarkdown(v);
+        String c = specCanonicalValue(reflection, path, field, v);
         if (!c.equals(v)) {
           out.setFormField(path, field, c);
         }
@@ -351,6 +412,9 @@ public final class SpecValueMarkdown {
   private static final Pattern PLACEHOLDER_TAG =
       Pattern.compile(
           "(?<![\\]\\p{L}\\p{N}])<([A-Za-z][A-Za-z0-9_.\\-]*(?: [A-Za-z0-9_.\\-]+)*)>");
+  /** The marks of a schematic URL: an ellipsis or a {@code {placeholder}}. */
+  private static final Pattern SCHEMATIC_URL = Pattern.compile("[\u2026{}]");
+
   private static final Pattern BARE_URL =
       Pattern.compile("(?<![\\w/:.@\\-])(?:https?|ftp)://[^" + WS + "<>\\uE000\\uE001]+");
   private static final Pattern STRONG =
@@ -408,6 +472,11 @@ public final class SpecValueMarkdown {
             s,
             x -> {
               String[] ur = trimUrl(x.group(0));
+              // A schematic URL (`https://…/t/{slug}`) names no address: an autolink would
+              // link to nothing, so it is left for the author (a code span).
+              if (SCHEMATIC_URL.matcher(ur[0]).find()) {
+                return x.group(0);
+              }
               return m.mask("<" + ur[0] + ">") + ur[1];
             });
     s = replaceAll(STRONG, s, x -> x.group(1).contains("*") ? x.group(0) : "**" + x.group(1) + "**");

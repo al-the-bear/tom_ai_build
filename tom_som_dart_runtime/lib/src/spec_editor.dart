@@ -281,9 +281,7 @@ class SpecEditor {
         where: field,
       );
     }
-    if (specValueIsMarkdown(reflection, path, field)) {
-      stored = specNormalizeValueMarkdown(stored);
-    }
+    stored = specCanonicalValue(reflection, path, field, stored);
     final writer = changes;
     if (writer != null) {
       writer.setFormField(path, field, stored);

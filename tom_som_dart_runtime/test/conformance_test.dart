@@ -1380,6 +1380,23 @@ void main() {
         );
       });
     }
+    for (final c in (table['urlCases'] as List).cast<Map<String, dynamic>>()) {
+      test('url value: ${jsonEncode(c['value'])}', () {
+        final value = c['value'] as String;
+        expect(specNormalizeUrlValue(value), c['stored']);
+        expect(specUrlAutolink(c['stored'] as String), c['rendered']);
+        expect(
+          specNormalizeUrlValue(c['rendered'] as String),
+          c['stored'],
+          reason: 'the rendered form reads back as the stored one',
+        );
+        expect(
+          specNormalizeUrlValue(c['stored'] as String),
+          c['stored'],
+          reason: 'the stored form is a fixed point',
+        );
+      });
+    }
     for (final c in (table['cases'] as List).cast<Map<String, dynamic>>()) {
       test('value markdown: ${c['name']}', () {
         final expected = c['expect'] as String;
@@ -4812,6 +4829,9 @@ Map<String, dynamic> _buildMeta() => {
               'type': 'String',
               'code': true,
             },
+            // SOM §11.3, §11.4: a `url` value is stored bare, never
+            // normalized as Markdown, and written as an autolink.
+            {'name': 'site', 'label': 'Site', 'type': 'String', 'url': true},
           ],
         },
         {
@@ -6707,6 +6727,7 @@ List<Map<String, dynamic>> _editorScript() => [
       'active',
       'priority',
       'pattern',
+      'site',
     ],
   },
   {'op': 'formFieldNamesThrows', 'path': 'DEMO/CNT'},
@@ -13733,6 +13754,8 @@ Map<String, dynamic> _valueMarkdownCases(SpecModel model) {
     'url non-case: a link': '[site](https://example.com)',
     'url non-case: an autolink': '<https://example.com>',
     'url non-case: code span': '`https://example.com`',
+    'url non-case: a schematic URL is no address':
+        'Open https://…/t/<slug> or https://{host}/x.',
     'blank lines: single, none at the ends': '\n\nA.\n\n\n\nB.\n   \n\nC.\n\n',
     'list: four-space nesting': '- a\n    - b\n        - c\n    - d',
     'list: three-space nesting': '- a\n   - b',
@@ -13785,12 +13808,35 @@ Map<String, dynamic> _valueMarkdownCases(SpecModel model) {
           'unchanged': specNormalizeValueMarkdown(e.value) == e.value,
         },
     ],
+    'urlCases': [
+      for (final v in _urlValueInputs)
+        {
+          'value': v,
+          'stored': specNormalizeUrlValue(v),
+          'rendered': specUrlAutolink(specNormalizeUrlValue(v)),
+        },
+    ],
     'renditionCases': [
       for (final c in _valueMarkdownRenditionInputs)
         {...c, 'expect': _runValueMarkdownRenditionCase(model, c)},
     ],
   };
 }
+
+/// The values of a `url` field in `value_markdown_cases.json` (`urlCases`,
+/// SOM §11.3, §11.4): each with its stored form ([specNormalizeUrlValue]) and
+/// the form a rendition writes ([specUrlAutolink]).
+const List<String> _urlValueInputs = [
+  'https://example.org/spec',
+  '<https://example.org/spec>',
+  '  <https://example.org/spec>  ',
+  'ftp://files.example.org/a_b',
+  'Set by the operator of each installation',
+  'https://example.org/spec — the latest version',
+  'https://{host}/t/{slug}',
+  '`https://example.org`',
+  '',
+];
 
 /// The rendition cases of `value_markdown_cases.json`: a document is
 /// rendered and read back — its Markdown values staged in their canonical
@@ -13825,6 +13871,30 @@ const List<Map<String, Object?>> _valueMarkdownRenditionInputs = [
       },
       'forms': {
         'DEMO/DET': {'owner': 'Bob'},
+      },
+    },
+    'edits': <List<String>>[],
+  },
+  {
+    'name': 'a url field: written as an autolink, read back bare',
+    'state': {
+      'forms': {
+        'DEMO/DET': {
+          'owner': 'Bob',
+          'site': 'https://example.org/spec_v1',
+          'contact': 'See https://example.org/desk',
+        },
+      },
+    },
+    'edits': [
+      ['<https://example.org/spec_v1>', 'https://example.org/spec_v1'],
+    ],
+  },
+  {
+    'name': 'a url field stored as an autolink reads back bare',
+    'state': {
+      'forms': {
+        'DEMO/DET': {'owner': 'Bob', 'site': '<https://example.org/old>'},
       },
     },
     'edits': <List<String>>[],

@@ -225,6 +225,11 @@ class FormFieldSpec {
   /// §11.4 rule 8). Omitted from the export when `false`.
   final bool code;
 
+  /// Whether the value is a URL (`Field.url`): stored bare and never
+  /// normalized as Markdown; the markdown codec writes a value that is one URL
+  /// as an autolink and reads the autolink back bare (SOM §11.3, §11.4).
+  final bool url;
+
   /// Whether the field's values hold paragraphs or blocks
   /// (`Field.multiParagraph`): the markdown renderer writes them as a `Field:`
   /// paragraph, never as a row of the form table.
@@ -269,6 +274,7 @@ class FormFieldSpec {
     this.productOf = const [],
     this.rankOf,
     this.code = false,
+    this.url = false,
     this.multiParagraph = false,
     this.derivedFrom,
     this.inverseOf,
@@ -303,6 +309,7 @@ class FormFieldSpec {
         const [],
     rankOf: j['rankOf'] as String?,
     code: j['code'] as bool? ?? false,
+    url: j['url'] as bool? ?? false,
     multiParagraph: j['multiParagraph'] as bool? ?? false,
     derivedFrom: j['derivedFrom'] is Map
         ? SpecDerivation.fromArguments(_objectMap(j['derivedFrom']))

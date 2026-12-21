@@ -25,6 +25,7 @@ const List<String> kSpecNormalizeCases = [
   'placeholder',
   'url',
   'spacing',
+  'urlField',
 ];
 
 /// The kinds of worklist item, in report order, with what each asks for.
@@ -39,6 +40,9 @@ const Map<String, String> kSpecNormalizeWorkKinds = {
       'an HTML-shaped tag the normalizer kept (after a letter or digit): '
       'put it in a code span or rewrite it',
   'underscoreRun': 'a run of underscores the normalizer kept: rewrite it',
+  'schematicUrl':
+      'a schematic URL (an ellipsis or a {placeholder} in it), which the '
+      'normalizer does not autolink: write it as a code span',
 };
 
 /// One value the pass changed.
@@ -212,8 +216,26 @@ SpecNormalizeResult normalizeSpecDocument(SpecModel model, SpecDocument doc) {
   }
   for (final path in [...out.formPaths]..sort()) {
     for (final field in [...out.formFieldNames(path)]..sort()) {
-      if (!specValueIsMarkdown(reflection, path, field)) continue;
       final before = out.formField(path, field) ?? '';
+      if (specValueIsUrl(reflection, path, field)) {
+        // A url field (`Field.url`) is no Markdown: an old autolink is
+        // unwrapped to the bare URL it holds, and nothing else changes.
+        final after = specNormalizeUrlValue(before);
+        if (after != before) {
+          changes.add(
+            SpecNormalizeChange(
+              path: path,
+              field: field,
+              cases: const ['urlField'],
+              before: before,
+              after: after,
+            ),
+          );
+          out.setFormField(path, field, after);
+        }
+        continue;
+      }
+      if (!specValueIsMarkdown(reflection, path, field)) continue;
       final after = visit(path, field, before);
       if (after != before) out.setFormField(path, field, after);
     }
@@ -249,6 +271,8 @@ List<String> _casesOf(String before, String after) {
   return cases.isEmpty ? const ['spacing'] : cases;
 }
 
+final RegExp _schematicBareUrl = RegExp(r'(?:https?|ftp)://[^\s<>]*[…{}]');
+final RegExp _autolinkSpan = RegExp(r'<(?:https?|ftp)://[^\s<>]*>');
 final RegExp _codeSpan = RegExp(r'(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)');
 final RegExp _htmlTag = RegExp(r'</?([A-Za-z][A-Za-z0-9-]*)(?:\s[^<>]*)?/?>');
 const Set<String> _allowedHtml = {'a', 'br', 'details', 'summary'};
@@ -311,6 +335,9 @@ List<SpecNormalizeWork> _workIn(String path, String? field, String value) {
       add('html', i);
     }
     if (prose.contains('___')) add('underscoreRun', i);
+    if (_schematicBareUrl.hasMatch(prose.replaceAll(_autolinkSpan, ''))) {
+      add('schematicUrl', i);
+    }
   }
   return out;
 }

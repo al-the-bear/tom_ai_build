@@ -83,7 +83,7 @@ Every class is `const`-constructible, so applying an annotation allocates
 nothing: two identical annotations are the same object.
 
 | Family | Annotations |
-|--------|-------------|
+| --- | --- |
 | Identity & structure | `@SectionId`, `@SectionIdPattern`, `@Document`, `@Prefix`, `@Position`, `@SerializationOrder` |
 | Content & authoring | `@ContentType`, `@Form` (+ its `Field` element), `@ContentHelp`, `@Headline`, `@TextRequired`, `@Unused`, `@Comment` |
 | Constraints & validation | `@Min`, `@Max`, `@MinLength`, `@MaxLength`, `@MaxDepth`, `@AllowedTags`, `@PatternCheck`, `@PatternCheckId`, `@ValidationPrompt`, `@OneOf`, `@Case` |
@@ -93,7 +93,7 @@ nothing: two identical annotations are the same object.
 
 ## Class Hierarchy
 
-```
+```text
 Object
 ├── (annotation classes — all direct subclasses of Object, none extends another)
 │   ├── Identity & structure
@@ -177,7 +177,7 @@ const SectionId(this.id);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The globally-unique section-type mnemonic (e.g. `INDM`). |
 
 #### SectionIdPattern
@@ -195,7 +195,7 @@ const SectionIdPattern(this.pattern);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `pattern` | `String` | The instance-id pattern the list elements are numbered from (e.g. `CULA-SYS-xxx`). |
 
 #### Document
@@ -218,7 +218,7 @@ const Document({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | Display name of the document (e.g., 'Information Model'). |
 | `description` | `String` | Description of the document's purpose and scope. |
 | `basedOn` | `List<Type>?` | List of document types this document is derived from or based on. |
@@ -239,7 +239,7 @@ const Prefix(this.prefix);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `prefix` | `String` | The section-type prefix shared by the subtree, enabling two-stage id resolution. |
 
 #### Position
@@ -257,7 +257,7 @@ const Position(this.position);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `position` | `String` | Either `'first'` or `'last'`; anything else leaves declaration order in place. |
 
 #### SerializationOrder
@@ -275,7 +275,7 @@ const SerializationOrder(this.order);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `order` | `int` | The member's 0-based position in source declaration order within its class. |
 
 ### Content & authoring
@@ -336,7 +336,7 @@ const Form(this.fields);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `fields` | `List<Field>` | The form fields, in the order they appear in the document. |
 
 #### Field
@@ -360,6 +360,7 @@ const Field(
   List<String> productOf = const [],
   String? rankOf,
   bool code = false,
+  bool url = false,
   bool multiParagraph = false,
   DerivedFrom? derivedFrom,
   InverseOf? inverseOf,
@@ -371,7 +372,7 @@ const Field(
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | Field name as it appears in the document (camelCase; display name conversion is done by tooling). |
 | `type` | `Type` | Dart type of the value. |
 | `description` | `String` | Short description shown in outlines and documentation. |
@@ -383,6 +384,7 @@ const Field(
 | `productOf` | `List<String>` | The fields whose product this field's value is (a numeric operand by its number, an enum by its 1-based position); checked as `derivedValueMismatch`. |
 | `rankOf` | `String?` | The field of the same form this field ranks by, highest first, over every instance of the form in the document. |
 | `code` | `bool` | Whether the value is code rather than prose, so the markdown rendition writes it as an inline code span. |
+| `url` | `bool` | Whether the value is a URL: stored bare, never normalized as Markdown, written by the markdown rendition as an autolink and read back bare. Only on a `String` field, not with `code` or `refersTo`. |
 | `multiParagraph` | `bool` | Whether the values hold paragraphs or blocks, so the markdown rendition writes them as a `Field:` paragraph, never as a form-table row. |
 | `derivedFrom` | `DerivedFrom?` | Where the value is derived from; `deriveFields` writes it. At most one of `derivedFrom`, `countOf`, `productOf`, `rankOf`. |
 | `inverseOf` | `InverseOf?` | The other ends of a link this reference field is one end of. |
@@ -404,7 +406,7 @@ const ContentHelp(this.guidance);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `guidance` | `String` | The guidance text explaining how to create or populate this content. |
 
 #### Headline
@@ -422,7 +424,7 @@ const Headline(this.text);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `text` | `String` | The default headline text; a stored headline on the instance overrides it. |
 
 #### TextRequired
@@ -464,7 +466,7 @@ const Comment(this.text);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `text` | `String` | Free-form informational metadata for downstream generators. |
 
 ### Constraints & validation
@@ -484,7 +486,7 @@ const Min(this.count);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `count` | `int` | The minimum number of list entries. |
 
 #### Max
@@ -502,7 +504,7 @@ const Max(this.count);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `count` | `int` | The maximum number of list entries. |
 
 #### MinLength
@@ -520,7 +522,7 @@ const MinLength(this.length);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `length` | `int` | The minimum content length, in characters. |
 
 #### MaxLength
@@ -538,7 +540,7 @@ const MaxLength(this.length);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `length` | `int` | The maximum content length, in characters. |
 
 #### MaxDepth
@@ -556,7 +558,7 @@ const MaxDepth(this.levels);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `levels` | `int` | The maximum subsection nesting depth; `0` marks a leaf class. |
 
 #### AllowedTags
@@ -574,7 +576,7 @@ const AllowedTags(this.tags);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `tags` | `List<String>` | The inline tags a text section of this type may contain. |
 
 #### PatternCheck
@@ -592,7 +594,7 @@ const PatternCheck(this.pattern, {this.errorMessage});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `pattern` | `String` | The regular expression the field value must match. |
 | `errorMessage` | `String?` | The message reported on failure. Always set it — a bare regex says what was rejected, not what was wanted. |
 
@@ -611,7 +613,7 @@ const PatternCheckId(this.pattern, {this.errorMessage});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `pattern` | `String` | The regular expression a child section id must match after prefix resolution. |
 | `errorMessage` | `String?` | The message reported on failure. Always set it. |
 
@@ -630,7 +632,7 @@ const ValidationPrompt(this.prompt);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `prompt` | `String` | The prompt an AI-assisted review runs against the section content. |
 
 #### OneOf
@@ -652,7 +654,7 @@ const OneOf({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `discriminator` | `String` | The name of the `@Form` field (a model enum) whose value selects the active alternative. |
 | `noCase` | `List<Object>` | The discriminator constants that **deliberately bind no case** — kinds whose whole surface is the common subsections, so there is no per-kind payload to promote. |
 | `note` | `String?` | Optional explanation of the closed choice this group models. |
@@ -672,7 +674,7 @@ const Case(this.value);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `value` | `Object` | The discriminator enum constant this subsection is bound to. |
 
 ### Cross-reference & traceability
@@ -692,7 +694,7 @@ const Reference(this.description);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `description` | `String` | What the referenced data is, and why this section points at it. |
 
 #### AccessKey
@@ -710,7 +712,7 @@ const AccessKey(this.key);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `key` | `String` | The key the section is reached by in the DocSpecs access API, overriding its section-type name. |
 
 #### ForEach
@@ -728,7 +730,7 @@ const ForEach(this.registryType, this.key);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `registryType` | `String` | The **section id** of the registry this list must correspond to 1:1. |
 | `key` | `String` | The registry entry key each list entry is matched against. |
 
@@ -747,7 +749,7 @@ const MapsTo(this.documentClass);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `documentClass` | `Type` | The Phase 3 DocSpec document class that this section maps to. |
 
 #### DetailedIn
@@ -765,7 +767,7 @@ const DetailedIn(this.documentClass);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `documentClass` | `Type` | The Phase 3 DocSpec document class that details this section. |
 
 #### StandardReferences
@@ -783,7 +785,7 @@ const StandardReferences(this.standards, this.connotation);
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `standards` | `List<String>` | The public standards this section/field derives from. |
 | `connotation` | `String` | What this section means (intent / ownership), distinct from the author-facing guidance in [ContentHelp] / the `@Form` field `hint:`. |
 
@@ -804,7 +806,7 @@ const CodeSpecKind(this.kinds, {this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `kinds` | `List<CodeSpecPart>` | The CodeSpecs part(s) this section type (or form field) must be realised as. |
 | `note` | `String?` | Optional explanation of the general influence (why/how this section type shapes the named CodeSpecs part(s)). |
 
@@ -823,7 +825,7 @@ const FollowUpKind(this.processes, {this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `processes` | `List<FollowUpProcess>` | The downstream follow-up process(es) this subtree feeds. |
 | `note` | `String?` | Optional explanation of what the subtree contributes to the named process(es). |
 
@@ -842,7 +844,7 @@ const NoArtifact(this.reason, {this.note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `reason` | `NoArtifactReason` | Why the section produces no artifact. |
 | `note` | `String?` | Optional explanation — for [NoArtifactReason.overview] and [NoArtifactReason.view], where the material *is* specified, a pointer to where it is specified normatively. |
 
@@ -912,7 +914,7 @@ const SyncedWith(
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `document` | `Type` | The `@Document` root class of the other document. |
 | `detailOnly` | `List<String>` | The places below this section only the other document carries. |
 | `heldHere` | `List<String>` | The places whose value this document holds. |
@@ -934,7 +936,7 @@ const ListRelation(String place, LinkRelation relation, {String? where});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `place` | `String` | The list or multi-valued reference field. |
 | `relation` | `LinkRelation` | How the annotated side's elements relate to the other side's. |
 | `where` | `String?` | Only the elements matching this filter are compared. |
@@ -961,7 +963,7 @@ const SummaryOf(
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `detail` | `String` | The detailed list, `<LIST-ID>`, or a `/` path from a section of the model where the id is reached at several places (`FUDI/DSRC-ITEM-LST`). |
 | `document` | `Type?` | The document holding `detail`; null: this document. |
 | `match` | `String?` | The field of a summary element naming its detail element. |
@@ -984,7 +986,7 @@ const SameAs({String? holder, String? note});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `holder` | `String?` | The holder position: the section ids of its path from the document root, `/`-joined, its last ids as far as needed (`ACPLN/ACRITL`); null: the one other position of the member's class in each document reaching it. |
 | `note` | `String?` | Free text for the reader of the model. |
 
@@ -1019,7 +1021,7 @@ const DerivedFrom.lookup(
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `kind` | `DerivationKind` | Which of the three shapes the derivation takes. |
 | `source` | `String` | `copy`: the place copied; `rows` / `lookup`: the rows read. |
 | `where` | `String?` | `rows`: which rows count, in the filter grammar. |
@@ -1047,7 +1049,7 @@ const InverseOf.symmetric({String? where});
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `fields` | `List<String>` | The other ends, `<FORMSECTIONID>.<field>`; `['@self']` for the symmetric form. |
 | `where` | `String?` | Only the values (or rows) matching this filter have an inverse. |
 
@@ -1072,7 +1074,7 @@ const ExtractsLinks({
 ##### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `from` | `List<String>` | The text places searched for ids. |
 | `ref` | `String` | The row's `refersTo` field that receives a found id. |
 | `set` | `Map<String, String>` | The values every generated row gets. |

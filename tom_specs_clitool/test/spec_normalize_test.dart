@@ -118,6 +118,7 @@ void main() {
       'placeholder': 1,
       'url': 1,
       'spacing': 0,
+      'urlField': 0,
     });
     expect(
       [
@@ -209,6 +210,41 @@ void main() {
     expect(refused['code'], 'decode');
     expect(refused['file'], doc);
   });
+
+  test('NRM-10: a url field stored as an autolink is unwrapped, never '
+      'normalized as Markdown', () {
+    const iser =
+        'SBP/solutionArchitectureAndTechnology/technicalFramework/'
+        'basicRequirements/designPatternsAndStandards/ISE-INDU-LST-1/ISER';
+    final d = SpecDocument()
+      ..setFormField(iser, 'referenceUrl', '<https://semver.org/a_b_>')
+      ..setFormField(iser, 'standardBody', 'semver.org');
+    final r = normalizeSpecDocument(somSpecModel, d);
+    expect(
+      r.document.formField(iser, 'referenceUrl'),
+      'https://semver.org/a_b_',
+    );
+    expect(r.counts['urlField'], 1);
+    expect(r.changes.single.cases, ['urlField']);
+    // Already bare: nothing to do, and never Markdown (`_b_` stays).
+    final again = normalizeSpecDocument(somSpecModel, r.document);
+    expect(again.changes, isEmpty);
+  });
+
+  test(
+    'NRM-11: a schematic URL is not autolinked and goes to the worklist',
+    () async {
+      File(doc).writeAsStringSync(
+        _yaml(
+          SpecDocument()..setContent(_control, 'Open https://…/t/<slug> now.'),
+        ),
+      );
+      final (code, out, _) = await _run([doc]);
+      expect(code, 1);
+      expect(_read(doc).content(_control), 'Open https://…/t/{slug} now.');
+      expect(out, contains('WORK     schematicUrl $_control line 1'));
+    },
+  );
 
   group('specCheckHereMarks', () {
     test('the flag with its reason, without one, and in code', () {

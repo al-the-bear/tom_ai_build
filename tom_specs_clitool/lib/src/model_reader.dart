@@ -119,6 +119,11 @@ class FormFieldInfo {
   /// `tom_specs_core`.
   final bool code;
 
+  /// Whether the value is a URL (`Field.url`): stored bare, never
+  /// normalized as Markdown, rendered as an autolink. See `Field.url` in
+  /// `tom_specs_core`.
+  final bool url;
+
   /// Whether the field's values hold paragraphs or blocks
   /// (`Field.multiParagraph`), so the markdown rendition writes them as a
   /// `Field:` paragraph, never as a form-table row. See `Field.multiParagraph`
@@ -165,6 +170,7 @@ class FormFieldInfo {
     this.productOf = const [],
     this.rankOf = '',
     this.code = false,
+    this.url = false,
     this.multiParagraph = false,
     this.derivedFrom,
     this.inverseOf,
@@ -1209,6 +1215,7 @@ class ModelReader {
         final rankOf = item.getField('rankOf')?.toStringValue() ?? '';
         final multiple = item.getField('multiple')?.toBoolValue() ?? false;
         final code = item.getField('code')?.toBoolValue() ?? false;
+        final url = item.getField('url')?.toBoolValue() ?? false;
         final multiParagraph =
             item.getField('multiParagraph')?.toBoolValue() ?? false;
         final deprecated = item.getField('deprecated')?.toStringValue() ?? '';
@@ -1261,6 +1268,7 @@ class ModelReader {
             productOf: productOf,
             rankOf: rankOf,
             code: code,
+            url: url,
             multiParagraph: multiParagraph,
             derivedFrom: derivedFrom,
             inverseOf: inverseOf,

@@ -163,6 +163,11 @@ class MetaFormField {
   /// on import (SOM §11.4 rule 8).
   final bool code;
 
+  /// Whether the value is a URL (`Field.url`): stored bare, never
+  /// normalized as Markdown; every language's markdown codec writes it as an
+  /// autolink and reads the autolink back as the bare URL (SOM §11.3, §11.4).
+  final bool url;
+
   /// Whether the field's values hold paragraphs or blocks
   /// (`Field.multiParagraph`): every language's markdown renderer writes them
   /// as a `Field:` paragraph, never as a row of the form table.
@@ -190,6 +195,7 @@ class MetaFormField {
     this.enumValues = const [],
     this.refersTo = const [],
     this.code = false,
+    this.url = false,
     this.multiParagraph = false,
     this.deprecated,
   });
@@ -496,6 +502,7 @@ class MetaNode {
                 if (f.enumValues.isNotEmpty) 'enumValues': f.enumValues,
                 if (f.refersTo.isNotEmpty) 'refersTo': f.refersTo,
                 if (f.code) 'code': true,
+                if (f.url) 'url': true,
                 if (f.multiParagraph) 'multiParagraph': true,
                 if (f.deprecated != null) 'deprecated': f.deprecated,
               },
@@ -971,6 +978,7 @@ class _SlotCollector {
           enumValues: f.enumValues,
           refersTo: f.refersTo,
           code: f.code,
+          url: f.url,
           multiParagraph: f.multiParagraph,
           deprecated: f.deprecated.isEmpty ? null : f.deprecated,
         ),

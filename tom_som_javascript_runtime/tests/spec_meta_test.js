@@ -584,6 +584,20 @@ function testFormFieldFlags() {
     code !== null && code.includes('form field notes differs'),
     String(code),
   );
+  // `url` too: default false, carried as given, and reported by the diff.
+  const site = (url) =>
+    new SomMetaNode({
+      className: 'Owner',
+      memberName: 'details',
+      kind: SomMetaKind.FORM,
+      typeName: 'Details',
+      sectionId: 'DET',
+      form: new SomFormMeta([new SomFormFieldMeta({ name: 'site', typeName: 'String', order: 0, url })]),
+    });
+  _check('flags.url.default', plain.url === false);
+  _check('flags.url.carried', site(true).form.fields[0].url === true);
+  const url = somMetaNodeDiff(site(true), site(false));
+  _check('flags.url.diff', url !== null && url.includes('form field site differs'), String(url));
 }
 
 /** A model with one `Embedded` content field: its `@ContentType` carries the

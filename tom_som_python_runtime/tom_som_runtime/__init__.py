@@ -185,10 +185,14 @@ from .spec_document_markdown import (
 )
 from .spec_markdown_table import spec_markdown_table_row
 from .spec_value_markdown import (
+    spec_canonical_value,
     spec_canonical_values,
     spec_link_value_references,
+    spec_normalize_url_value,
     spec_normalize_value_markdown,
+    spec_url_autolink,
     spec_value_is_markdown,
+    spec_value_is_url,
 )
 from .spec_schema_validation import validate_spec_document
 from .spec_document_yaml import (
@@ -495,6 +499,10 @@ __all__ = [
     "spec_markdown_table_row",
     "spec_normalize_value_markdown",
     "spec_value_is_markdown",
+    "spec_value_is_url",
+    "spec_url_autolink",
+    "spec_normalize_url_value",
+    "spec_canonical_value",
     "spec_canonical_values",
     "spec_link_value_references",
     "SpecEditor",

@@ -66,7 +66,8 @@ def spec_value_is_markdown(
     Markdown the canonical form applies to (SOM §11.3, *Markdown inside a
     value*): the text of a content leaf, a section's own body or a form's
     preamble, unless it is an embedded member (rule 7); or a form field of
-    type ``String`` that is no ``code``, enum or reference field. A headline
+    type ``String`` that is no ``code``, ``url``, enum or reference field. A
+    headline
     (the reserved field ``@headline``), a typed scalar, an enum value, a
     scalar list item and a path *reflection* does not resolve are not."""
     if field == "@headline":
@@ -88,6 +89,7 @@ def spec_value_is_markdown(
             continue
         return (
             not f.code
+            and not f.url
             and not f.enum_values
             and not f.refers_to
             and (f.type or "").replace("?", "") == "String"
@@ -95,10 +97,61 @@ def spec_value_is_markdown(
     return False
 
 
+def spec_value_is_url(reflection: SpecReflection, path: str, field: str) -> bool:
+    """Whether the value at *path* / *field* is a URL field (``Field.url``):
+    stored bare and never normalized as Markdown (SOM §11.3);
+    :func:`spec_url_autolink` writes it, :func:`spec_normalize_url_value`
+    reads it."""
+    r = reflection.resolve(path)
+    if r is None or r.kind is not SpecNodeKind.FORM:
+        return False
+    for f in (r.field.form_fields if r.field is not None else []):
+        if f.name == field:
+            return bool(f.url)
+    return False
+
+
+# One absolute URL (`http`, `https`, `ftp`) and nothing else.
+_ONE_URL = re.compile(rf"(?:https?|ftp)://[^{_WS}<>`…{{}}]+")
+# One absolute URL as an autolink.
+_ONE_AUTOLINK = re.compile(rf"<((?:https?|ftp)://[^{_WS}<>`]+)>")
+
+
+def spec_url_autolink(value: str) -> str:
+    """A URL field's value as a rendition writes it (SOM §11.4): a value that
+    is one absolute URL as the autolink ``<url>``, any other value as it is."""
+    return f"<{value}>" if _ONE_URL.fullmatch(value) else value
+
+
+def spec_normalize_url_value(value: str) -> str:
+    """A URL field's value in its stored form (SOM §11.3): an autolink
+    ``<url>`` that is the whole value is read as the bare URL; any other value
+    stays as it is. A fixed point, and the inverse of
+    :func:`spec_url_autolink`."""
+    m = _ONE_AUTOLINK.fullmatch(_trim(value))
+    return value if m is None else m.group(1)
+
+
+def spec_canonical_value(
+    reflection: SpecReflection, path: str, field: Optional[str], value: str
+) -> str:
+    """The canonical form of the value at *path* / *field*: a Markdown value
+    (:func:`spec_value_is_markdown`) normalized, a URL field's value
+    (:func:`spec_value_is_url`) in its stored form, any other value as it
+    is."""
+    if spec_value_is_markdown(reflection, path, field):
+        return spec_normalize_value_markdown(value)
+    if field is not None and spec_value_is_url(reflection, path, field):
+        return spec_normalize_url_value(value)
+    return value
+
+
 def spec_canonical_values(model: SpecModel, doc: SpecDocument) -> SpecDocument:
     """A copy of *doc* with every Markdown value (:func:`spec_value_is_markdown`)
-    in its canonical form: what reading the document's rendition stages
-    (SOM §11.7), so ``parse(render(doc))`` equals it."""
+    in its canonical form and every URL field's value
+    (:func:`spec_value_is_url`) in its stored form: what reading the
+    document's rendition stages (SOM §11.7), so ``parse(render(doc))`` equals
+    it."""
     out = SpecDocument()
     out.load_json(doc.to_json())
     reflection = SpecReflection(model)
@@ -111,10 +164,8 @@ def spec_canonical_values(model: SpecModel, doc: SpecDocument) -> SpecDocument:
             out.set_content(path, c)
     for path in list(out.form_paths):
         for field in list(out.form_field_names(path)):
-            if not spec_value_is_markdown(reflection, path, field):
-                continue
             v = out.form_field(path, field) or ""
-            c = spec_normalize_value_markdown(v)
+            c = spec_canonical_value(reflection, path, field, v)
             if c != v:
                 out.set_form_field(path, field, c)
     return out
@@ -314,6 +365,8 @@ _PLACEHOLDER_TAG = re.compile(
     r"(?<!\])(?<![^\W_])<([A-Za-z][A-Za-z0-9_.-]*(?: [A-Za-z0-9_.-]+)*)>"
 )
 # JavaScript's `\w` (no `u` flag) is ASCII.
+# The marks of a schematic URL: an ellipsis or a `{placeholder}`.
+_SCHEMATIC_URL = re.compile(r"[…{}]")
 _BARE_URL = re.compile(rf"(?<![A-Za-z0-9_/:.@-])(?:https?|ftp)://[^{_WS}<>]+")
 # `[\p{L}\p{N}_]` is Unicode `\w`.
 _STRONG = re.compile(rf"(?<!\w)__(?![{_WS}_])([^\n]*?[^{_WS}_])__(?!\w)")
@@ -358,6 +411,10 @@ def _inline(text: str) -> str:
 
     def bare_url(x: "re.Match[str]") -> str:
         url, rest = _trim_url(x.group(0))
+        # A schematic URL (`https://…/t/{slug}`) names no address: an autolink
+        # would link to nothing, so it is left for the author (a code span).
+        if _SCHEMATIC_URL.search(url):
+            return x.group(0)
         return f"{m.mask(f'<{url}>')}{rest}"
 
     s = _BARE_URL.sub(bare_url, s)

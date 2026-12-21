@@ -263,7 +263,7 @@ the same rule the DocSpecs schema generator applies when it gives the section
 an `<id>-form` format. Each entry always carries `name`, `label`
 (the declared description, else the field name split on PascalCase), `type` (the
 Dart type name) and `required`; `hint`, `enumValues`, `refersTo` and `countOf`
-are omitted when empty, `code` and `multiParagraph` are omitted when `false`,
+are omitted when empty, `code`, `url` and `multiParagraph` are omitted when `false`,
 `deprecated` is omitted for a live field, and `derivedFrom`, `inverseOf` and `summaryOf` are omitted when the field states
 none.
 
@@ -355,6 +355,12 @@ A null field is left out, and a field holding its default (an empty `take`,
 (`Field.code`). Consumers use it in the markdown codec, which writes a
 single-line value as an inline code span and unwraps it on import (SOM §11.4
 rule 8). It never constrains the value.
+
+`url: true` states that the field's value **is a URL** (`Field.url`): stored
+bare and never normalized as value Markdown (SOM §11.3). Consumers use it in the
+markdown codec, which writes a value that is one absolute URL as an autolink
+and reads the autolink back as the bare URL (SOM §11.4 rule 8). The key is
+optional, so `metaSchemaVersion` stays `1`.
 
 `multiParagraph: true` states that the field's values **hold paragraphs or
 blocks** (`Field.multiParagraph`). Consumers use it in the markdown renderer,

@@ -1,5 +1,6 @@
 /* Meta-tree diff tests: som_meta_node_diff reports a form field that differs
- * only in one of its flags (`code`, `multiParagraph`), so the generated-tree
+ * only in one of its flags (`code`, `url`, `multiParagraph`), so the
+ * generated-tree
  * == bridge-tree agreement cannot pass over a lost flag.
  *
  * Two trees are built by the bridge from one inline model, then one flag of
@@ -36,7 +37,8 @@ static const char *kModel =
     "\"fields\":[{\"name\":\"control\",\"kind\":\"form\","
     "\"sectionId\":\"DIF-CTL\",\"formFields\":["
     "{\"name\":\"notes\",\"type\":\"String\",\"multiParagraph\":true},"
-    "{\"name\":\"pattern\",\"type\":\"String\",\"code\":true}]},"
+    "{\"name\":\"pattern\",\"type\":\"String\",\"code\":true},"
+    "{\"name\":\"site\",\"type\":\"String\",\"url\":true}]},"
     "{\"name\":\"stages\",\"kind\":\"content\",\"type\":\"String\","
     "\"contentType\":\"Embedded\",\"annotations\":[{\"name\":\"ContentType\","
     "\"arguments\":{\"type\":\"Embedded\",\"description\":\"The stages.\","
@@ -75,10 +77,15 @@ int main(void) {
   SomMetaTree *b = build(model);
   SomFormFieldMeta *notes = field(b, "notes");
   SomFormFieldMeta *pattern = field(b, "pattern");
+  SomFormFieldMeta *site = field(b, "site");
   check("MD0: the model reads multiParagraph into the form-field meta",
         notes != NULL && notes->multi_paragraph == 1 && notes->code == 0, NULL);
   check("MD0: the model reads code into the form-field meta",
         pattern != NULL && pattern->code == 1 && pattern->multi_paragraph == 0,
+        NULL);
+  check("MD0: the model reads url into the form-field meta",
+        site != NULL && site->url == 1 && site->code == 0 && notes != NULL &&
+            notes->url == 0,
         NULL);
 
   char *same = som_meta_node_diff(a->root, b->root);
@@ -102,6 +109,15 @@ int main(void) {
   free(d2);
   if (pattern != NULL)
     pattern->code = 1;
+
+  if (site != NULL)
+    site->url = 0;
+  char *d5 = som_meta_node_diff(a->root, b->root);
+  check("MD4: a form field differing only in url is reported",
+        strstr(d5, "form field site differs") != NULL, d5);
+  free(d5);
+  if (site != NULL)
+    site->url = 1;
 
   /* Embedded content (SOM §11.3): the bridge carries the four arguments. */
   SomMetaNode *stages = som_meta_tree_by_path(b, "DIF/stages");

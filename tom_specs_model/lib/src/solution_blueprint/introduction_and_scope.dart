@@ -15864,6 +15864,7 @@ class InterfaceTechnicalSpec extends DocSpecsSection {
       String,
       'API Documentation URL',
       hint: 'Link to the external API documentation',
+      url: true,
     ),
     Field(
       'sandboxEndpoint',
@@ -16839,6 +16840,7 @@ class InterfaceTesting extends DocSpecsSection {
       String,
       'Sandbox URL',
       hint: 'Base URL of the sandbox environment',
+      url: true,
     ),
     Field(
       'testCredentials',

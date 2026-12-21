@@ -60,7 +60,9 @@ const { specMarkdownTableRow } = require('./spec_markdown_table');
 const { SpecReflection } = require('./spec_reflection');
 const {
   specLinkValueReferences,
+  specNormalizeUrlValue,
   specNormalizeValueMarkdown,
+  specUrlAutolink,
   specValueIsMarkdown,
 } = require('./spec_value_markdown');
 const {
@@ -1633,12 +1635,17 @@ class SpecDocumentMarkdown {
 
   /**
    * The table cell for `value`: a `code: true` value as its inline code span,
-   * every `|` written `\|`.
+   * a `url: true` value that is one URL as its autolink, every `|` written
+   * `\|`.
    */
   static _cellText(f, value) {
     value = SpecDocumentMarkdown.wrappedParagraphJoined(value) ?? value;
     const text =
-      f.code && _isInlineCode(value) ? _encodeCodeSpan(value) : value;
+      f.code && _isInlineCode(value)
+        ? _encodeCodeSpan(value)
+        : f.url
+          ? specUrlAutolink(value)
+          : value;
     return text.replace(/\|/g, '\\|');
   }
 
@@ -1746,7 +1753,7 @@ class SpecDocumentMarkdown {
       const lines =
         f.code && _isInlineCode(value)
           ? [_encodeCodeSpan(value)]
-          : this._prepareValue(value, path).split('\n');
+          : this._prepareValue(f.url ? specUrlAutolink(value) : value, path).split('\n');
       groups.push([
         `${label}: ${lines[0]}`,
         // Any continuation line that could be mistaken for a field-label line
@@ -3042,7 +3049,8 @@ class _Parser {
 
   /**
    * A cell's value for field `f`: `\|` unescaped, a reference field's links
-   * read as their link texts, a `code` field's code span decoded.
+   * read as their link texts, a `code` field's code span decoded, a `url`
+   * field's autolink read as the bare URL (SOM §11.4).
    */
   static _cellValue(cell, f) {
     const text = cell.split('\\|').join('|');
@@ -3053,7 +3061,8 @@ class _Parser {
       while ((m = re.exec(text)) !== null) texts.push(m[1]);
       return texts.join(', ');
     }
-    return f.code ? _decodeCodeSpan(text) : text;
+    if (f.code) return _decodeCodeSpan(text);
+    return f.url ? specNormalizeUrlValue(text) : text;
   }
 
   /** A cell's id with the renderer's anchor (`<a id="X"></a>X`) removed and
@@ -3709,7 +3718,11 @@ class _Parser {
       const f = currentField;
       if (f !== null && !discard) {
         const restored = _Parser._restoreValue(currentLines);
-        const value = f.code ? _decodeCodeSpan(restored) : restored;
+        const value = f.code
+          ? _decodeCodeSpan(restored)
+          : f.url
+            ? specNormalizeUrlValue(restored)
+            : restored;
         if (value) {
           this._setField(path, f.name, value);
         }

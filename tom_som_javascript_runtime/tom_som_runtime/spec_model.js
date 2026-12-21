@@ -668,6 +668,7 @@ class FormFieldSpec {
     productOf = [],
     rankOf = null,
     code = false,
+    url = false,
     multiParagraph = false,
     multiple = false,
     derivedFrom = null,
@@ -727,6 +728,13 @@ class FormFieldSpec {
      */
     this.code = code;
     /**
+     * Whether the value is a URL (`Field.url`): stored bare and never
+     * normalized as Markdown; the markdown codec writes a value that is one
+     * URL as an autolink and reads the autolink back bare (SOM §11.3, §11.4).
+     * @type {boolean}
+     */
+    this.url = url;
+    /**
      * Whether the field's values hold paragraphs or blocks
      * (`Field.multiParagraph`): the markdown renderer writes them as a `Field:`
      * paragraph, never as a row of the form table (SOM §11.4).
@@ -780,6 +788,7 @@ class FormFieldSpec {
       productOf: (j.productOf || []).map(String),
       rankOf: typeof j.rankOf === 'string' ? j.rankOf : null,
       code: j.code === true,
+      url: j.url === true,
       multiParagraph: j.multiParagraph === true,
       multiple: j.multiple === true,
       derivedFrom: _isObject(j.derivedFrom)

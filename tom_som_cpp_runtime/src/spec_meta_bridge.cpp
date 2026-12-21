@@ -244,6 +244,7 @@ std::unique_ptr<SomMetaNode> bridgeFieldNode(const SpecModel& model,
       out.enumValues = ff.enumValues;
       out.refersTo = ff.refersTo;
       out.code = ff.code;
+      out.url = ff.url;
       out.multiParagraph = ff.multiParagraph;
       out.deprecated = ff.deprecated;
       form.fields.push_back(std::move(out));

@@ -107,7 +107,9 @@ from .spec_markdown_table import spec_markdown_table_row
 from .spec_reflection import SpecReflection
 from .spec_value_markdown import (
     spec_link_value_references,
+    spec_normalize_url_value,
     spec_normalize_value_markdown,
+    spec_url_autolink,
     spec_value_is_markdown,
 )
 
@@ -1554,13 +1556,16 @@ class SpecDocumentMarkdown:
     @classmethod
     def _cell_text(cls, f: Any, value: str) -> str:
         """The table cell for *value*: a ``code: true`` value as its inline
-        code span, every ``|`` written ``\\|``."""
+        code span, a ``url: true`` value that is one URL as its autolink,
+        every ``|`` written ``\\|``."""
         joined = cls.wrapped_paragraph_joined(value)
         if joined is not None:
             value = joined
         text = (
             cls._encode_code_span(value)
             if f.code and cls._is_inline_code(value)
+            else spec_url_autolink(value)
+            if f.url
             else value
         )
         return text.replace("|", "\\|")
@@ -1646,7 +1651,10 @@ class SpecDocumentMarkdown:
             lines = (
                 [self._encode_code_span(value)]
                 if f.code and self._is_inline_code(value)
-                else self._prepare_value(value, path).split("\n")
+                else self._prepare_value(
+                    spec_url_autolink(value) if f.url else value,
+                    path,
+                ).split("\n")
             )
             group = [f"{label}: {lines[0]}"]
             for line in lines[1:]:
@@ -2954,11 +2962,13 @@ class _Parser:
     def _cell_value(cls, cell: str, f: Any) -> str:
         """A cell's value for field *f*: ``\\|`` unescaped, a reference
         field's links read as their link texts, a ``code`` field's code span
-        decoded."""
+        decoded, a ``url`` field's autolink read as the bare URL (SOM §11.4)."""
         text = cell.replace("\\|", "|")
         if f.refers_to and not f.code and _LINK_CELL.search(text):
             return ", ".join(m.group(1) for m in _LINK_TEXT.finditer(text))
-        return cls._decode_code_span(text) if f.code else text
+        if f.code:
+            return cls._decode_code_span(text)
+        return spec_normalize_url_value(text) if f.url else text
 
     def _given_twice(self, form_path: str, field: str, line: int) -> bool:
         """Whether *field* of the form at *form_path* was given before;
@@ -3379,9 +3389,15 @@ class _Parser:
 
     def _put_field(self, form_path: str, field: Any, lines: list[str]) -> None:
         """Stores a field's restored value (unwrapping a code field's code
-        span)."""
+        span, reading a url field's autolink as the bare URL)."""
         restored = self._restore_value(lines)
-        value = self._decode_code_span(restored) if field.code else restored
+        value = (
+            self._decode_code_span(restored)
+            if field.code
+            else spec_normalize_url_value(restored)
+            if field.url
+            else restored
+        )
         if value:
             self._set_field(form_path, field.name, value)
 

@@ -48,6 +48,13 @@ public final class SomFormFieldMeta {
   public final boolean code;
 
   /**
+   * Whether the value is a URL ({@code Field.url}): stored bare and never
+   * normalized as Markdown; the markdown codec writes a value that is one URL
+   * as an autolink and reads the autolink back bare (SOM §11.3, §11.4).
+   */
+  public final boolean url;
+
+  /**
    * Whether the field's values hold paragraphs or blocks
    * ({@code Field.multiParagraph}): the markdown renderer writes them as a
    * {@code Field:} paragraph, never as a row of the form table (SOM §11.4).
@@ -135,6 +142,28 @@ public final class SomFormFieldMeta {
       boolean code,
       boolean multiParagraph,
       String deprecated) {
+    this(name, typeName, description, required, hint, order, enumValues, refersTo, code,
+        multiParagraph, deprecated, false);
+  }
+
+  /**
+   * The full form: every member positionally, the {@code url} flag
+   * ({@code Field.url}) last, so the shorter overloads stay as they are.
+   */
+  public SomFormFieldMeta(
+      String name,
+      String typeName,
+      String description,
+      boolean required,
+      String hint,
+      int order,
+      java.util.List<String> enumValues,
+      java.util.List<String> refersTo,
+      boolean code,
+      boolean multiParagraph,
+      String deprecated,
+      boolean url) {
+    this.url = url;
     this.deprecated = deprecated;
     this.name = name;
     this.typeName = typeName;

@@ -1800,6 +1800,7 @@ class ToolEntry extends DocSpecsSection {
       String,
       'Admin Portal URL',
       hint: 'URL for tool administration panel',
+      url: true,
     ),
     Field(
       'onboardingSteps',

@@ -233,6 +233,7 @@ public final class SpecMetaDiff {
           || !stringListEq(fa.enumValues, fb.enumValues)
           || !stringListEq(fa.refersTo, fb.refersTo)
           || fa.code != fb.code
+          || fa.url != fb.url
           || fa.multiParagraph != fb.multiParagraph
           || !Objects.equals(fa.deprecated, fb.deprecated)) {
         return at + ": form field " + fa.name + " differs";

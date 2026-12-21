@@ -1378,7 +1378,10 @@ class SpecDocumentMarkdown {
       table = null;
       final lines = f.code && _isInlineCode(value)
           ? [_encodeCodeSpan(value)]
-          : _prepareValue(value, path).split('\n');
+          : _prepareValue(
+              f.url ? specUrlAutolink(value) : value,
+              path,
+            ).split('\n');
       groups.add([
         '$label: ${lines.first}',
         for (final line in lines.skip(1))
@@ -1458,11 +1461,14 @@ class SpecDocumentMarkdown {
   );
 
   /// The table cell for [value]: a `code: true` value as its inline code
-  /// span, every `|` written `\|`.
+  /// span, a `url: true` value that is one URL as its autolink, every `|`
+  /// written `\|`.
   static String _cellText(SomFormFieldMeta f, String value) {
     value = wrappedParagraphJoined(value) ?? value;
     final text = f.code && _isInlineCode(value)
         ? _encodeCodeSpan(value)
+        : f.url
+        ? specUrlAutolink(value)
         : value;
     return text.replaceAll('|', r'\|');
   }
@@ -2841,7 +2847,8 @@ class _Parser {
   static final RegExp _linkText = RegExp(r'\[([^\]]+)\]\([^)]*\)');
 
   /// A cell's value for field [f]: `\|` unescaped, a reference field's links
-  /// read as their link texts, a `code` field's code span decoded (SOM §11.4).
+  /// read as their link texts, a `code` field's code span decoded, a `url`
+  /// field's autolink read as the bare URL (SOM §11.4).
   static String _cellValue(String cell, SomFormFieldMeta f) {
     final text = cell.replaceAll(r'\|', '|');
     if (f.refersTo.isNotEmpty && !f.code && _linkCell.hasMatch(text)) {
@@ -2849,7 +2856,8 @@ class _Parser {
         for (final m in _linkText.allMatches(text)) m.group(1)!,
       ].join(', ');
     }
-    return f.code ? _decodeCodeSpan(text) : text;
+    if (f.code) return _decodeCodeSpan(text);
+    return f.url ? specNormalizeUrlValue(text) : text;
   }
 
   /// A cell's id with the renderer's anchor (`<a id="X"></a>X`) removed and
@@ -3553,7 +3561,11 @@ class _Parser {
       final f = currentField;
       if (f != null && !discard) {
         final restored = _restoreValue(currentLines);
-        final value = f.code ? _decodeCodeSpan(restored) : restored;
+        final value = f.code
+            ? _decodeCodeSpan(restored)
+            : f.url
+            ? specNormalizeUrlValue(restored)
+            : restored;
         if (value.isNotEmpty) {
           forms.putIfAbsent(path, () => {})[f.name] = value;
         }

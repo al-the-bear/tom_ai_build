@@ -164,6 +164,18 @@ class Field {
   /// it; it only changes how the value is written.
   final bool code;
 
+  /// Declares that the field's value **is a URL** — a repository, a
+  /// specification, a home page — not prose that mentions one.
+  ///
+  /// The value is stored bare (`https://example.org/spec`) and is no Markdown:
+  /// the canonical form of value Markdown never rewrites it (SOM §11.3). The
+  /// markdown rendition writes it as an autolink `<https://example.org/spec>`,
+  /// so the rendition passes the lint, and the import reads the autolink back
+  /// as the bare URL (SOM §11.4). Tools that read the value as data (a
+  /// provider's repository) get the URL itself. Only a `String` field may
+  /// carry it, and not together with [code] or [refersTo].
+  final bool url;
+
   /// Declares that the field's values hold **paragraphs or blocks**, so the
   /// markdown rendition always writes them as a `Field:` paragraph and never as
   /// a row of the form table, whose cell holds one line.
@@ -222,6 +234,7 @@ class Field {
     this.productOf = const [],
     this.rankOf,
     this.code = false,
+    this.url = false,
     this.multiParagraph = false,
     this.derivedFrom,
     this.inverseOf,

@@ -1,5 +1,14 @@
-## 1.24.1
+# Changelog
 
+## 1.25.0
+
+- URL fields carry `Field(url: true)`: `repository` (the release document's
+  providers), `referenceUrl`, `specificationUrl`, `documentationUrl`, `url`,
+  `registryUrl`, `startUrl`, `runbookUrl`, `endpointUrl`, `sandboxUrl`,
+  `adminPortalUrl`, `ssoPortalUrl`, `metadataUrl` and `healthCheckUrl`. Their
+  value is stored bare and never normalized as Markdown; a rendition writes a
+  value that is one URL as an autolink and reads it back bare (SOM §11.3,
+  §11.4).
 - The release document's dependency changes (`DEPCH`) are checked against
   `schemas/dependency-change/1.3`: an entry's `spec.neededBy` may name the
   later release that needs it, `release` (`<version>` of the same product or

@@ -106,6 +106,11 @@ struct SomFormFieldMeta {
   std::optional<std::string> deprecated =
       std::nullopt; // why the field is deprecated and where its value belongs
                     // now (`Field.deprecated`); unset for a live field.
+  bool url = false; // whether the value is a URL (`Field.url`): stored bare,
+                    // never normalized as Markdown; the markdown codec writes
+                    // a value that is one URL as an autolink and reads it
+                    // back bare (SOM §11.3, §11.4). The last member, so an
+                    // aggregate initializer may leave it out.
 };
 
 /* The form metadata of a @Form node (SOM §7.1 FormMeta). */

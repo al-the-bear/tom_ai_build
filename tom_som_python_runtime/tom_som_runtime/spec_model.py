@@ -97,6 +97,10 @@ class FormFieldSpec:
     #: markdown codec writes it as an inline code span and unwraps it on import
     #: (SOM §11.4 rule 8). Omitted from the export when ``False``.
     code: bool = False
+    #: Whether the value is a URL (``Field.url``): stored bare and never
+    #: normalized as Markdown; the markdown codec writes a value that is one
+    #: URL as an autolink and reads the autolink back bare (SOM §11.3, §11.4).
+    url: bool = False
     #: Whether the field's values hold paragraphs or blocks
     #: (``Field.multiParagraph``): the markdown renderer writes them as a
     #: ``Field:`` paragraph, never as a row of the form table (SOM §11.4).
@@ -141,6 +145,7 @@ class FormFieldSpec:
             product_of=[str(e) for e in (j.get("productOf") or [])],
             rank_of=(str(j["rankOf"]) if j.get("rankOf") is not None else None),
             code=bool(j.get("code") or False),
+            url=j.get("url") is True,
             multi_paragraph=j.get("multiParagraph") is True,
             multiple=bool(j.get("multiple") or False),
             derived_from=(

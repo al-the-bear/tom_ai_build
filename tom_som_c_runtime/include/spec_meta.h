@@ -101,6 +101,11 @@ typedef struct {
                            * (`Field.code`): the markdown codec writes it as an
                            * inline code span and unwraps it on import (SOM
                            * §11.4 rule 8) */
+  int url;                /* whether the value is a URL (`Field.url`): stored
+                           * bare, never normalized as Markdown; the markdown
+                           * codec writes a value that is one URL as an
+                           * autolink and reads it back bare (SOM §11.3,
+                           * §11.4) */
   int multi_paragraph;    /* whether the value may hold several paragraphs
                            * (`Field.multiParagraph`): the reading view writes
                            * it as a `Field:` block rather than a table cell

@@ -678,21 +678,21 @@ packages:
       path: "../tom_som_dart_v0"
       relative: true
     source: path
-    version: "1.24.1"
+    version: "1.25.0"
   tom_specs_core:
     dependency: "direct main"
     description:
       path: "../tom_specs_core"
       relative: true
     source: path
-    version: "0.5.8"
+    version: "0.5.9"
   tom_specs_model:
     dependency: "direct main"
     description:
       path: "../tom_specs_model"
       relative: true
     source: path
-    version: "1.24.1"
+    version: "1.25.0"
   tom_todo_model:
     dependency: "direct main"
     description:

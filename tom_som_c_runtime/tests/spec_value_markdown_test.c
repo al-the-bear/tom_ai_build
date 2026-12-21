@@ -93,8 +93,9 @@ static void normalizer(void) {
   /* Placeholders. */
   canonical("Ask the <owner>.", "Ask the {owner}.");
   canonical("The <section id> heading.", "The {section id} heading.");
+  /* A schematic URL (a placeholder in it) names no address: no autolink. */
   canonical("Open https://host/t/<slug> now.",
-            "Open <https://host/t/{slug}> now.");
+            "Open https://host/t/{slug} now.");
   unchanged("Line one<br>line two and <a id=\"x\"></a> anchor.");
   unchanged("<details><summary>More</summary>Hidden.</details>");
   unchanged("Mail <me@example.com> or <https://example.com>.");
@@ -226,6 +227,27 @@ static void apply(const SpecModel *demo) {
   spec_document_free(&canonical);
   spec_document_free(&doc);
 
+  /* A url field: no Markdown, stored bare, written as an autolink. */
+  check("url.notMarkdown", !spec_value_is_markdown(&refl, "DEMO/DET", "site"));
+  check("url.isUrl", spec_value_is_url(&refl, "DEMO/DET", "site"));
+  check("url.contactNoUrl", !spec_value_is_url(&refl, "DEMO/DET", "contact"));
+  spec_document_init(&doc);
+  spec_document_set_form_field(&doc, "DEMO/DET", "owner", "Bob");
+  spec_document_set_form_field(&doc, "DEMO/DET", "site",
+                               "<https://a.org/x_y_>");
+  spec_canonical_values(demo, &doc, &canonical);
+  check_str("url.canonical",
+            spec_document_form_field(&canonical, "DEMO/DET", "site"),
+            "https://a.org/x_y_");
+  spec_document_free(&canonical);
+  md = spec_markdown_export_root(demo, &doc, &demo->roots[0], NULL);
+  check("url.written", strstr(md, "| Site | <https://a.org/x_y_> |") != NULL);
+  spec_markdown_parse(demo, md, &r);
+  check_str("url.read", form_of(&r, "DEMO/DET", "site"), "https://a.org/x_y_");
+  spec_markdown_result_free(&r);
+  free(md);
+  spec_document_free(&doc);
+
   /* A stored [ID] is written as a link to its heading and read back. */
   spec_document_init(&doc);
   spec_document_set_content(&doc, "DEMO/SUM", "See [DET] and [NOPE].");
@@ -258,6 +280,23 @@ static void apply(const SpecModel *demo) {
             "{owner} desk");
   check_str("editor.pattern",
             spec_document_form_field(&doc, "DEMO/DET", "pattern"), "^a_b_$");
+  spec_document_free(&doc);
+
+  /* The editor stores a url field bare, never as Markdown. */
+  spec_document_init(&doc);
+  editor = spec_editor_make(&doc, spec_reflection_make(demo));
+  v = som_value_str("<https://a.org/x_y_>");
+  spec_editor_set_form_value(&editor, "DEMO/DET", "site", &v, NULL);
+  som_value_free(&v);
+  check_str("editor.urlBare",
+            spec_document_form_field(&doc, "DEMO/DET", "site"),
+            "https://a.org/x_y_");
+  v = som_value_str("https://a.org/_x_");
+  spec_editor_set_form_value(&editor, "DEMO/DET", "site", &v, NULL);
+  som_value_free(&v);
+  check_str("editor.urlAsWritten",
+            spec_document_form_field(&doc, "DEMO/DET", "site"),
+            "https://a.org/_x_");
   spec_document_free(&doc);
 
   /* setMarked with the model: a reformatting is no change mark. */

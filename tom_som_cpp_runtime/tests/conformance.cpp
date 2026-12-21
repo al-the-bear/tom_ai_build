@@ -4520,6 +4520,26 @@ static void test_value_markdown(Checker& c, const som::SpecModel& model) {
             (want == input) == som::jsonBoolOr(t, "unchanged"),
             "unchanged differs");
   }
+  // `urlCases` pin a `url` field's stored form (specNormalizeUrlValue) and
+  // the form a rendition writes (specUrlAutolink), SOM §11.3, §11.4.
+  som::JsonRef ucases = som::jsonGet(table, "urlCases");
+  const std::size_t un = som::jsonArrayLen(ucases);
+  c.check("valueMarkdown.urlCases", un > 0, "no url cases");
+  for (std::size_t i = 0; i < un; i++) {
+    som::JsonRef t = som::jsonArrayAt(ucases, i);
+    const std::string tag = "urlValue[" + std::to_string(i) + "]";
+    const std::string value = som::jsonStrOr(t, "value");
+    const std::string stored = som::jsonStrOr(t, "stored");
+    const std::string rendered = som::jsonStrOr(t, "rendered");
+    std::string got = som::specNormalizeUrlValue(value);
+    c.check(tag + ".stored", got == stored, got);
+    got = som::specUrlAutolink(stored);
+    c.check(tag + ".rendered", got == rendered, got);
+    got = som::specNormalizeUrlValue(rendered);
+    c.check(tag + ".readBack", got == stored, got);
+    got = som::specNormalizeUrlValue(stored);
+    c.check(tag + ".fixedPoint", got == stored, got);
+  }
   som::JsonRef rcases = som::jsonGet(table, "renditionCases");
   const std::size_t rn = som::jsonArrayLen(rcases);
   c.check("valueMarkdown.renditionCases", rn > 0, "no rendition cases");

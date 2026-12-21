@@ -27,6 +27,7 @@ import {
   compareSpecVersions,
   specCanonicalValues,
   specValueIsMarkdown,
+  specValueIsUrl,
   roundEnd,
 } from '../src/index';
 
@@ -92,6 +93,21 @@ function _eq(name: string, actual: unknown, expected: unknown): void {
   _eq('specCanonicalValues: preamble', canonical.content('DEMO/DET'), 'Captured *today*.');
   _eq('specCanonicalValues: a copy', doc.content('DEMO/DET'), 'Captured _today_.');
 }
+// A url field: no Markdown, stored bare, written as an autolink.
+{
+  const reflection = new SpecReflection(demo);
+  _eq('url: no Markdown', specValueIsMarkdown(reflection, 'DEMO/DET', 'site'), false);
+  _eq('url: a url field', specValueIsUrl(reflection, 'DEMO/DET', 'site'), true);
+  _eq('url: a String field is none', specValueIsUrl(reflection, 'DEMO/DET', 'contact'), false);
+  const doc = new SpecDocument();
+  doc.setFormField('DEMO/DET', 'owner', 'Bob');
+  doc.setFormField('DEMO/DET', 'site', '<https://a.org/x_y_>');
+  _eq('url: specCanonicalValues', specCanonicalValues(demo, doc).formField('DEMO/DET', 'site'), 'https://a.org/x_y_');
+  const codec = new SpecDocumentMarkdown(demo, doc);
+  const md = codec.exportRoot(demo.roots[0]);
+  _eq('url: written as an autolink', md.includes('| Site | <https://a.org/x_y_> |'), true);
+  _eq('url: read back bare', codec.parse(md).forms['DEMO/DET'].site, 'https://a.org/x_y_');
+}
 
 // Writing a value.
 {
@@ -103,6 +119,15 @@ function _eq(name: string, actual: unknown, expected: unknown): void {
   _eq('editor: content', doc.content('DEMO/SUM'), '*x*\n\ny');
   _eq('editor: a String field', doc.formField('DEMO/DET', 'contact'), '{owner} desk');
   _eq('editor: a code field', doc.formField('DEMO/DET', 'pattern'), '^a_b_$');
+}
+// The editor stores a url field bare, never as Markdown.
+{
+  const doc = new SpecDocument();
+  const editor = new SpecEditor(doc, new SpecReflection(demo));
+  editor.setFormValue('DEMO/DET', 'site', '<https://a.org/x_y_>');
+  _eq('editor: a url field unwrapped', doc.formField('DEMO/DET', 'site'), 'https://a.org/x_y_');
+  editor.setFormValue('DEMO/DET', 'site', 'https://a.org/_x_');
+  _eq('editor: a url field never Markdown', doc.formField('DEMO/DET', 'site'), 'https://a.org/_x_');
 }
 {
   const doc = new SpecDocument();

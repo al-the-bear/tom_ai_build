@@ -383,7 +383,8 @@
       "tally",
       "active",
       "priority",
-      "pattern"
+      "pattern",
+      "site"
     ]
   },
   {

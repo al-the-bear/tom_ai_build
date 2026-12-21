@@ -348,6 +348,7 @@ class SomPythonMetaEmitter {
           if (ff.refersTo.isNotEmpty)
             'refers_to=[${ff.refersTo.map(_str).join(', ')}]',
           if (ff.code) 'code=True',
+          if (ff.url) 'url=True',
           if (ff.multiParagraph) 'multi_paragraph=True',
           if (ff.deprecated != null) 'deprecated=${_str(ff.deprecated!)}',
         ];

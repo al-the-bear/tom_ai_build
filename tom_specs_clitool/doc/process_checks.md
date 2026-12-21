@@ -340,11 +340,13 @@ Per document, in this order:
 2. **The review flag** `___check here___ <why>` becomes the comment mark
    `{>> check here: <why> <<}` (`{>> check here <<}` without a reason).
 3. **Every Markdown value** — content, a section's body, a form's preamble and
-   a `String` form field that is no code, enum or reference field — is written
-   in its canonical form: compact tables, `*` emphasis, same-document
+   a `String` form field that is no code, URL, enum or reference field — is
+   written in its canonical form: compact tables, `*` emphasis, same-document
    references as `[ID]`, a bold line heading a paragraph as its lead-in,
-   `{name}` placeholders, autolinks, single blank lines, two-space list
-   nesting.
+   `{name}` placeholders, autolinks (a schematic URL excepted), single blank
+   lines, two-space list nesting.
+4. **A URL field** (`url: true`) is no Markdown: a value that is one autolink
+   is unwrapped to the bare URL it holds; nothing else changes.
 
 **The write** goes through the staged write of the document-set commands: the
 YAML (its layout kept) and its rendition staged, then copied over the document
@@ -354,7 +356,8 @@ already in a value are kept as written.
 
 **The report** names per document the count of values each case changed
 (`provenance`, `checkHere`, `table`, `emphasis`, `reference`, `leadIn`,
-`placeholder`, `url`, `spacing` for blank lines and list nesting) and each
+`placeholder`, `url`, `spacing` for blank lines and list nesting, `urlField` for
+a URL field's autolink unwrapped to its bare URL) and each
 changed value with its cases (`CHANGE`); `--json` adds the values before and
 after.
 
@@ -368,6 +371,7 @@ document and kind):
 | `codeSpanSpaces` | a code span with spaces inside |
 | `html` | an HTML-shaped tag the normalizer kept, directly after a letter or digit (`List<String>`) |
 | `underscoreRun` | a run of underscores |
+| `schematicUrl` | a URL holding `…` or a `{placeholder}`, which is not autolinked: write it as a code span |
 
 A second run changes nothing and lists the same worklist. `--dry-run` writes
 nothing.
@@ -390,8 +394,10 @@ tomspecs :spec-lint <doc.tomspecs.yaml>... [--config <.markdownlint-cli2.yaml>] 
 
 - **The values** are the document's Markdown values (SOM §11.3: content, a
   section's body, a form's preamble, a `String` form field that is no code,
-  enum or reference field), each in its canonical form, so a finding is one
-  the normalizer cannot fix.
+  URL, enum or reference field), each in its canonical form, so a finding is
+  one the normalizer cannot fix; and every URL field's value as the rendition
+  writes it (one URL as its autolink), so a URL field holding prose with a
+  bare URL in it is a finding.
 - **The rules** are the `config` of the shared configuration (`--config`, by
   default the nearest `.markdownlint-cli2.yaml` above the first document), with
   MD024 left out as in a rendition, and MD041 too: a value is no document and

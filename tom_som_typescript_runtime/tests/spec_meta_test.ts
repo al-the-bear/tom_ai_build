@@ -569,6 +569,24 @@ function testMultiParagraph(): void {
   const metaPlain = new SomFormFieldMeta({ name: 'title', typeName: 'String', order: 2 });
   _check('multiParagraph.metaSlot', meta.multiParagraph === true);
   _check('multiParagraph.metaDefault', metaPlain.multiParagraph === false);
+  // `Field.url`: the same, and the meta diff reports a tree that differs only
+  // in it.
+  _check('url.read', FormFieldSpec.fromJson({ name: 'site', label: 'Site', url: true }).url === true);
+  _check('url.absent', plain.url === false);
+  _check(
+    'url.metaSlot',
+    new SomFormFieldMeta({ name: 'site', typeName: 'String', order: 1, url: true }).url === true,
+  );
+  _check('url.metaDefault', metaPlain.url === false);
+  const urlNode = (url: boolean): SomMetaNode =>
+    new SomMetaNode({
+      className: 'Holder',
+      kind: SomMetaKind.FORM,
+      typeName: 'Holder',
+      form: new SomFormMeta([new SomFormFieldMeta({ name: 'site', typeName: 'String', order: 1, url })]),
+    });
+  const urlDiff = somMetaNodeDiff(urlNode(false), urlNode(true));
+  _check('url.diff', urlDiff === '<root>: form field site differs', String(urlDiff));
 }
 
 function testDiffFormFieldFlags(): void {

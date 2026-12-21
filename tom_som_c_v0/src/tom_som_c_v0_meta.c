@@ -15959,6 +15959,7 @@ static void meta_build_admin_interface_requirements_content(SomMetaNode *n) {
   n->form->fields[1].required = 0;
   n->form->fields[1].hint = som_strdup("Dedicated admin subdomain or path");
   n->form->fields[1].order = 1;
+  n->form->fields[1].url = 1;
   n->form->fields[2].name = som_strdup("accessRestriction");
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("Access Restriction");
@@ -16670,6 +16671,7 @@ static void meta_build_alert_definition_entry_notification(SomMetaNode *n) {
   n->form->fields[2].required = 0;
   n->form->fields[2].hint = som_strdup("Link to runbook");
   n->form->fields[2].order = 2;
+  n->form->fields[2].url = 1;
   n->form->fields[3].name = som_strdup("notes");
   n->form->fields[3].type_name = som_strdup("String");
   n->form->fields[3].description = som_strdup("Notes");
@@ -18308,6 +18310,7 @@ static void meta_build_api_compatibility_entry_specification(SomMetaNode *n) {
   n->form->fields[0].required = 0;
   n->form->fields[0].hint = som_strdup("OpenAPI, AsyncAPI URL");
   n->form->fields[0].order = 0;
+  n->form->fields[0].url = 1;
   n->form->fields[1].name = som_strdup("schemaValidation");
   n->form->fields[1].type_name = som_strdup("String");
   n->form->fields[1].description = som_strdup("Schema Validation");
@@ -35792,6 +35795,7 @@ static void meta_build_component_docs_content(SomMetaNode *n) {
   n->form->fields[1].required = 0;
   n->form->fields[1].hint = som_strdup("Link to official documentation");
   n->form->fields[1].order = 1;
+  n->form->fields[1].url = 1;
   n->form->fields[2].name = som_strdup("approvalStatus");
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("Approval Status");
@@ -36651,6 +36655,7 @@ static void meta_build_component_interface_entry_operations(SomMetaNode *n) {
   n->form->fields[1].required = 0;
   n->form->fields[1].hint = som_strdup("Link to OpenAPI spec, SDK docs, or integration guide");
   n->form->fields[1].order = 1;
+  n->form->fields[1].url = 1;
   n->form->fields[2].name = som_strdup("description");
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("Description");
@@ -55581,6 +55586,7 @@ static void meta_build_deployment_environment_entry_content(SomMetaNode *n) {
   n->form->fields[1].required = 0;
   n->form->fields[1].hint = som_strdup("Environment URL");
   n->form->fields[1].order = 1;
+  n->form->fields[1].url = 1;
 }
 static void meta_build_deployment_environment_entry_deployment(SomMetaNode *n) {
   meta_set(&n->class_name, "DeploymentEnvironmentEntry");
@@ -55699,6 +55705,7 @@ static void meta_build_deployment_environment_entry_monitoring(SomMetaNode *n) {
   n->form->fields[0].required = 0;
   n->form->fields[0].hint = som_strdup("URL for health verification");
   n->form->fields[0].order = 0;
+  n->form->fields[0].url = 1;
   n->form->fields[1].name = som_strdup("deploymentVerification");
   n->form->fields[1].type_name = som_strdup("String");
   n->form->fields[1].description = som_strdup("Deployment Verification");
@@ -68574,6 +68581,7 @@ static void meta_build_external_partner_connection_entry_protocol(SomMetaNode *n
   n->form->fields[1].required = 0;
   n->form->fields[1].hint = som_strdup("Base URL or hostname");
   n->form->fields[1].order = 1;
+  n->form->fields[1].url = 1;
   n->form->fields[2].name = som_strdup("dataDirection");
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("Data Direction");
@@ -76188,12 +76196,14 @@ static void meta_build_identity_provider_endpoints_content(SomMetaNode *n) {
   n->form->fields[0].required = 0;
   n->form->fields[0].hint = som_strdup("Primary endpoint URL for authentication");
   n->form->fields[0].order = 0;
+  n->form->fields[0].url = 1;
   n->form->fields[1].name = som_strdup("metadataUrl");
   n->form->fields[1].type_name = som_strdup("String");
   n->form->fields[1].description = som_strdup("Metadata URL");
   n->form->fields[1].required = 0;
   n->form->fields[1].hint = som_strdup("SAML metadata URL or OIDC discovery endpoint");
   n->form->fields[1].order = 1;
+  n->form->fields[1].url = 1;
   n->form->fields[2].name = som_strdup("issuerIdentifier");
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("Issuer Identifier");
@@ -77243,6 +77253,7 @@ static void meta_build_industry_protocol_compliance_entry_content(SomMetaNode *n
   n->form->fields[2].required = 0;
   n->form->fields[2].hint = som_strdup("Link to official specification");
   n->form->fields[2].order = 2;
+  n->form->fields[2].url = 1;
 }
 static void meta_build_industry_protocol_compliance_entry_scope(SomMetaNode *n) {
   meta_set(&n->class_name, "IndustryProtocolComplianceEntry");
@@ -77588,6 +77599,7 @@ static void meta_build_industry_standard_entry_reference(SomMetaNode *n) {
   n->form->fields[0].required = 0;
   n->form->fields[0].hint = som_strdup("Link to standard documentation");
   n->form->fields[0].order = 0;
+  n->form->fields[0].url = 1;
   n->form->fields[1].name = som_strdup("notes");
   n->form->fields[1].type_name = som_strdup("String");
   n->form->fields[1].description = som_strdup("Notes");
@@ -82122,6 +82134,7 @@ static void meta_build_interface_technical_spec_endpoints(SomMetaNode *n) {
   n->form->fields[2].required = 0;
   n->form->fields[2].hint = som_strdup("Link to the external API documentation");
   n->form->fields[2].order = 2;
+  n->form->fields[2].url = 1;
   n->form->fields[3].name = som_strdup("sandboxEndpoint");
   n->form->fields[3].type_name = som_strdup("String");
   n->form->fields[3].description = som_strdup("Sandbox/Test Endpoint");
@@ -82282,6 +82295,7 @@ static void meta_build_interface_testing_content(SomMetaNode *n) {
   n->form->fields[1].required = 0;
   n->form->fields[1].hint = som_strdup("Base URL of the sandbox environment");
   n->form->fields[1].order = 1;
+  n->form->fields[1].url = 1;
   n->form->fields[2].name = som_strdup("testCredentials");
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("Test Credentials Approach");
@@ -111576,6 +111590,7 @@ static void meta_build_provider_entry_content(SomMetaNode *n) {
   n->form->fields[2].required = 0;
   n->form->fields[2].hint = som_strdup("Its repository URL.");
   n->form->fields[2].order = 2;
+  n->form->fields[2].url = 1;
   n->form->fields[3].name = som_strdup("forkOrOrganisation");
   n->form->fields[3].type_name = som_strdup("String");
   n->form->fields[3].description = som_strdup("Fork or Organisation");
@@ -111702,6 +111717,7 @@ static void meta_build_pwa_requirements_installation(SomMetaNode *n) {
   n->form->fields[2].required = 0;
   n->form->fields[2].hint = som_strdup("PWA start URL");
   n->form->fields[2].order = 2;
+  n->form->fields[2].url = 1;
   n->extra_len = 1;
   n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
   n->extra[0].annotation = som_strdup("StandardReferences");
@@ -136032,6 +136048,7 @@ static void meta_build_shared_library_component_entry_quality(SomMetaNode *n) {
   n->form->fields[1].required = 0;
   n->form->fields[1].hint = som_strdup("Link to documentation");
   n->form->fields[1].order = 1;
+  n->form->fields[1].url = 1;
   n->form->fields[2].name = som_strdup("examplesLocation");
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("Examples Location");
@@ -136674,6 +136691,7 @@ static void meta_build_single_sign_on_policy_access(SomMetaNode *n) {
   n->form->fields[2].required = 0;
   n->form->fields[2].hint = som_strdup("URL for the central SSO portal or application launcher");
   n->form->fields[2].order = 2;
+  n->form->fields[2].url = 1;
   n->form->fields[3].name = som_strdup("ssoBypassRules");
   n->form->fields[3].type_name = som_strdup("String");
   n->form->fields[3].description = som_strdup("SSO Bypass Rules");
@@ -154879,6 +154897,7 @@ static void meta_build_tool_entry_access(SomMetaNode *n) {
   n->form->fields[9].required = 0;
   n->form->fields[9].hint = som_strdup("URL for tool administration panel");
   n->form->fields[9].order = 9;
+  n->form->fields[9].url = 1;
   n->form->fields[10].name = som_strdup("onboardingSteps");
   n->form->fields[10].type_name = som_strdup("String");
   n->form->fields[10].description = som_strdup("Onboarding Steps");
@@ -165394,6 +165413,7 @@ static void meta_build_virtualization_requirements_container(SomMetaNode *n) {
   n->form->fields[2].required = 0;
   n->form->fields[2].hint = som_strdup("Container registry");
   n->form->fields[2].order = 2;
+  n->form->fields[2].url = 1;
   n->form->fields[3].name = som_strdup("imageScanningRequired");
   n->form->fields[3].type_name = som_strdup("bool");
   n->form->fields[3].description = som_strdup("Image Scanning Required");

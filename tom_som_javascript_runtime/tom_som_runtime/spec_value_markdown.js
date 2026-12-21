@@ -40,7 +40,7 @@ function specNormalizeValueMarkdown(text) {
  * the canonical form applies to (SOM §11.3, *Markdown inside a value*): the
  * text of a content leaf, a section's own body or a form's preamble, unless
  * it is an embedded member (rule 7); or a form field of type `String` that is
- * no `code`, enum or reference field. A headline (the reserved field
+ * no `code`, `url`, enum or reference field. A headline (the reserved field
  * `@headline`), a typed scalar, an enum value, a scalar list item and a path
  * `reflection` does not resolve are not.
  */
@@ -61,6 +61,7 @@ function specValueIsMarkdown(reflection, path, field = null) {
     if (f.name !== field) continue;
     return (
       !f.code &&
+      !f.url &&
       f.enumValues.length === 0 &&
       f.refersTo.length === 0 &&
       f.type.replace(/\?/g, '') === 'String'
@@ -70,9 +71,80 @@ function specValueIsMarkdown(reflection, path, field = null) {
 }
 
 /**
+ * Whether the value at `path` / `field` is a URL field (`Field.url`): stored
+ * bare and never normalized as Markdown (SOM §11.3); {@link specUrlAutolink}
+ * writes it, {@link specNormalizeUrlValue} reads it.
+ *
+ * @param {import('./spec_reflection').SpecReflection} reflection
+ * @param {string} path
+ * @param {string} field
+ * @returns {boolean}
+ */
+function specValueIsUrl(reflection, path, field) {
+  const r = reflection.resolve(path);
+  if (r === null || r.kind !== SpecNodeKind.FORM) return false;
+  for (const f of r.field?.formFields ?? []) {
+    if (f.name === field) return f.url === true;
+  }
+  return false;
+}
+
+/** One absolute URL (`http`, `https`, `ftp`) and nothing else. */
+const _oneUrl = /^(?:https?|ftp):\/\/[^\s<>`…{}]+$/;
+
+/** One absolute URL as an autolink. */
+const _oneAutolink = /^<((?:https?|ftp):\/\/[^\s<>`]+)>$/;
+
+/**
+ * A URL field's value as a rendition writes it (SOM §11.4): a value that is
+ * one absolute URL as the autolink `<url>`, any other value as it is.
+ *
+ * @param {string} value
+ * @returns {string}
+ */
+function specUrlAutolink(value) {
+  return _oneUrl.test(value) ? `<${value}>` : value;
+}
+
+/**
+ * A URL field's value in its stored form (SOM §11.3): an autolink `<url>`
+ * that is the whole value is read as the bare URL; any other value stays as
+ * it is. A fixed point, and the inverse of {@link specUrlAutolink}.
+ *
+ * @param {string} value
+ * @returns {string}
+ */
+function specNormalizeUrlValue(value) {
+  const m = _oneAutolink.exec(value.trim());
+  return m === null ? value : m[1];
+}
+
+/**
+ * The canonical form of the value at `path` / `field`: a Markdown value
+ * ({@link specValueIsMarkdown}) normalized, a URL field's value
+ * ({@link specValueIsUrl}) in its stored form, any other value as it is.
+ *
+ * @param {import('./spec_reflection').SpecReflection} reflection
+ * @param {string} path
+ * @param {string|null} field
+ * @param {string} value
+ * @returns {string}
+ */
+function specCanonicalValue(reflection, path, field, value) {
+  if (specValueIsMarkdown(reflection, path, field)) {
+    return specNormalizeValueMarkdown(value);
+  }
+  if (field !== null && field !== undefined && specValueIsUrl(reflection, path, field)) {
+    return specNormalizeUrlValue(value);
+  }
+  return value;
+}
+
+/**
  * A copy of `doc` with every Markdown value ({@link specValueIsMarkdown}) in
- * its canonical form: what reading the document's rendition stages (SOM
- * §11.7), so `parse(render(doc))` equals it.
+ * its canonical form and every URL field's value ({@link specValueIsUrl}) in
+ * its stored form: what reading the document's rendition stages (SOM §11.7),
+ * so `parse(render(doc))` equals it.
  *
  * @param {import('./spec_model').SpecModel} model
  * @param {import('./spec_document').SpecDocument} doc
@@ -93,9 +165,8 @@ function specCanonicalValues(model, doc) {
   }
   for (const path of [...out.formPaths]) {
     for (const field of [...out.formFieldNames(path)]) {
-      if (!specValueIsMarkdown(reflection, path, field)) continue;
       const v = out.formField(path, field) ?? '';
-      const c = specNormalizeValueMarkdown(v);
+      const c = specCanonicalValue(reflection, path, field, v);
       if (c !== v) out.setFormField(path, field, c);
     }
   }
@@ -283,6 +354,8 @@ const _autolink = /<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>@]+@[^\s<>@]+
 const _allowedHtml = /<!--[\s\S]*?-->|<\/?(?:a|br|details|summary)(?:\s[^<>]*)?\/?>/gi;
 const _placeholderTag =
   /(?<![\]\p{L}\p{N}])<([A-Za-z][A-Za-z0-9_.-]*(?: [A-Za-z0-9_.-]+)*)>/gu;
+/** The marks of a schematic URL: an ellipsis or a `{placeholder}`. */
+const _schematicUrl = /[…{}]/;
 const _bareUrl = /(?<![\w/:.@-])(?:https?|ftp):\/\/[^\s<>]+/g;
 const _strong = /(?<![\p{L}\p{N}_])__(?![\s_])([^\n]*?[^\s_])__(?![\p{L}\p{N}_])/gu;
 const _emphasis = /(?<![\p{L}\p{N}_])_(?![\s_])([^\n]*?[^\s_])_(?![\p{L}\p{N}_])/gu;
@@ -325,6 +398,9 @@ function _inline(text) {
   s = s.replace(_placeholderTag, (_all, name) => `{${name}}`);
   s = s.replace(_bareUrl, (all) => {
     const [url, rest] = _trimUrl(all);
+    // A schematic URL (`https://…/t/{slug}`) names no address: an autolink
+    // would link to nothing, so it is left for the author (a code span).
+    if (_schematicUrl.test(url)) return all;
     return `${m.mask(`<${url}>`)}${rest}`;
   });
   s = s.replace(_strong, (all, inner) => (inner.includes('*') ? all : `**${inner}**`));
@@ -612,6 +688,10 @@ function _isEmbedded(field) {
 module.exports = {
   specNormalizeValueMarkdown,
   specValueIsMarkdown,
+  specValueIsUrl,
+  specUrlAutolink,
+  specNormalizeUrlValue,
+  specCanonicalValue,
   specCanonicalValues,
   specLinkValueReferences,
 };

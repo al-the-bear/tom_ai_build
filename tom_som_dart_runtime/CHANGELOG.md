@@ -2,6 +2,12 @@
 
 ## 1.35.0
 
+- URL fields (`Field(url: true)`, the meta's `url`): stored bare and never
+  normalized as value Markdown; a rendition writes a value that is one URL
+  as an autolink and reads it back bare (SOM §11.3, §11.4). New
+  `specValueIsUrl`, `specUrlAutolink`, `specNormalizeUrlValue`,
+  `specCanonicalValue`; the editor stores a URL field bare. The normalizer
+  no longer autolinks a schematic URL (`…` or a `{placeholder}` in it).
 - The rendition's lint scope turns off only MD024 (SOM §11.1),
   `<!-- markdownlint-disable MD024 -->`: the values are canonical Markdown
   (SOM §11.3), so every other rule of the shared configuration holds.

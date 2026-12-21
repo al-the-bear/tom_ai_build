@@ -256,6 +256,10 @@ pub struct FormFieldSpec {
     /// markdown codec writes it as an inline code span and unwraps it on
     /// import (SOM §11.4 rule 8). Omitted from the export when `false`.
     pub code: bool,
+    /// Whether the value is a URL (`Field.url`): stored bare and never
+    /// normalized as Markdown; the markdown codec writes a value that is one
+    /// URL as an autolink and reads the autolink back bare (SOM §11.3, §11.4).
+    pub url: bool,
     /// Whether the field's values hold paragraphs or blocks
     /// (`Field.multiParagraph`): the markdown renderer writes them as a
     /// `Field:` paragraph, never as a row of the form table (SOM §11.4).
@@ -896,6 +900,7 @@ fn field_from_json(f: &Json) -> SpecField {
                 product_of: ff_product_of,
                 rank_of: ff_rank_of,
                 code: ff.bool_or("code"),
+                url: ff.bool_or("url"),
                 multi_paragraph: ff.bool_or("multiParagraph"),
                 derived_from,
                 inverse_of,

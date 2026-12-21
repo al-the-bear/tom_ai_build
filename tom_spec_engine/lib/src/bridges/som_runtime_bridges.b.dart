@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 62 files
-// Generated: 2026-12-18T18:59:36.191198 by tom_d4rt_generator 1.80.0
+// Generated: 2026-12-21T13:23:24.895460 by tom_d4rt_generator 1.80.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 
@@ -3089,6 +3089,31 @@ class SomRuntimeBridge {
         final field = positional.length > 2 ? positional[2] as String? : null;
         return $tom_som_dart_runtime_62.specValueIsMarkdown(reflection, path, field);
       },
+      'specValueIsUrl': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 3, 'specValueIsUrl');
+        final reflection = D4.getRequiredArg<$tom_som_dart_runtime_53.SpecReflection>(positional, 0, 'reflection', 'specValueIsUrl');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'specValueIsUrl');
+        final field = D4.getRequiredArg<String>(positional, 2, 'field', 'specValueIsUrl');
+        return $tom_som_dart_runtime_62.specValueIsUrl(reflection, path, field);
+      },
+      'specUrlAutolink': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'specUrlAutolink');
+        final value = D4.getRequiredArg<String>(positional, 0, 'value', 'specUrlAutolink');
+        return $tom_som_dart_runtime_62.specUrlAutolink(value);
+      },
+      'specNormalizeUrlValue': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 1, 'specNormalizeUrlValue');
+        final value = D4.getRequiredArg<String>(positional, 0, 'value', 'specNormalizeUrlValue');
+        return $tom_som_dart_runtime_62.specNormalizeUrlValue(value);
+      },
+      'specCanonicalValue': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 4, 'specCanonicalValue');
+        final reflection = D4.getRequiredArg<$tom_som_dart_runtime_53.SpecReflection>(positional, 0, 'reflection', 'specCanonicalValue');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'specCanonicalValue');
+        final field = D4.getRequiredArg<String?>(positional, 2, 'field', 'specCanonicalValue');
+        final value = D4.getRequiredArg<String>(positional, 3, 'value', 'specCanonicalValue');
+        return $tom_som_dart_runtime_62.specCanonicalValue(reflection, path, field, value);
+      },
       'specCanonicalValues': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'specCanonicalValues');
         final model = D4.getRequiredArg<$tom_som_dart_runtime_46.SpecModel>(positional, 0, 'model', 'specCanonicalValues');
@@ -4233,6 +4258,10 @@ class SomRuntimeBridge {
       'specMarkdownTableRow': 'package:tom_som_dart_runtime/src/spec_markdown_table.dart',
       'specNormalizeValueMarkdown': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
       'specValueIsMarkdown': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
+      'specValueIsUrl': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
+      'specUrlAutolink': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
+      'specNormalizeUrlValue': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
+      'specCanonicalValue': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
       'specCanonicalValues': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
       'specLinkValueReferences': 'package:tom_som_dart_runtime/src/spec_value_markdown.dart',
       'specRenditionAnchors': 'package:tom_som_dart_runtime/src/spec_document_set_rendition.dart',
@@ -4434,6 +4463,10 @@ class SomRuntimeBridge {
       'specMarkdownTableRow': 'String specMarkdownTableRow(List<String> cells)',
       'specNormalizeValueMarkdown': 'String specNormalizeValueMarkdown(String text)',
       'specValueIsMarkdown': 'bool specValueIsMarkdown(SpecReflection reflection, String path, [String? field])',
+      'specValueIsUrl': 'bool specValueIsUrl(SpecReflection reflection, String path, String field)',
+      'specUrlAutolink': 'String specUrlAutolink(String value)',
+      'specNormalizeUrlValue': 'String specNormalizeUrlValue(String value)',
+      'specCanonicalValue': 'String specCanonicalValue(SpecReflection reflection, String path, String? field, String value)',
       'specCanonicalValues': 'SpecDocument specCanonicalValues(SpecModel model, SpecDocument doc)',
       'specLinkValueReferences': 'String specLinkValueReferences(String markdown, String? Function(String id) anchorOf)',
       'specRenditionAnchors': 'Set<String> specRenditionAnchors(String markdown)',
@@ -14305,9 +14338,10 @@ BridgedClass _createSomFormFieldMetaBridge() {
             ? D4.coerceList<String>(named['refersTo'], 'refersTo')
             : const <String>[];
         final code = D4.getNamedArgWithDefault<bool>(named, 'code', false);
+        final url = D4.getNamedArgWithDefault<bool>(named, 'url', false);
         final multiParagraph = D4.getNamedArgWithDefault<bool>(named, 'multiParagraph', false);
         final deprecated = D4.getOptionalNamedArg<String?>(named, 'deprecated');
-        return $tom_som_dart_runtime_43.SomFormFieldMeta(name: name, typeName: typeName, description: description, required: required, hint: hint, order: order, enumValues: enumValues, refersTo: refersTo, code: code, multiParagraph: multiParagraph, deprecated: deprecated);
+        return $tom_som_dart_runtime_43.SomFormFieldMeta(name: name, typeName: typeName, description: description, required: required, hint: hint, order: order, enumValues: enumValues, refersTo: refersTo, code: code, url: url, multiParagraph: multiParagraph, deprecated: deprecated);
       },
     },
     getters: {
@@ -14320,11 +14354,12 @@ BridgedClass _createSomFormFieldMetaBridge() {
       'enumValues': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_43.SomFormFieldMeta>(target, 'SomFormFieldMeta').enumValues,
       'refersTo': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_43.SomFormFieldMeta>(target, 'SomFormFieldMeta').refersTo,
       'code': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_43.SomFormFieldMeta>(target, 'SomFormFieldMeta').code,
+      'url': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_43.SomFormFieldMeta>(target, 'SomFormFieldMeta').url,
       'multiParagraph': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_43.SomFormFieldMeta>(target, 'SomFormFieldMeta').multiParagraph,
       'deprecated': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_43.SomFormFieldMeta>(target, 'SomFormFieldMeta').deprecated,
     },
     constructorSignatures: {
-      '': 'const SomFormFieldMeta({required String name, required String typeName, String? description, bool required = false, String? hint, required int order, List<String> enumValues = const [], List<String> refersTo = const [], bool code = false, bool multiParagraph = false, String? deprecated})',
+      '': 'const SomFormFieldMeta({required String name, required String typeName, String? description, bool required = false, String? hint, required int order, List<String> enumValues = const [], List<String> refersTo = const [], bool code = false, bool url = false, bool multiParagraph = false, String? deprecated})',
     },
     getterSignatures: {
       'name': 'String get name',
@@ -14336,6 +14371,7 @@ BridgedClass _createSomFormFieldMetaBridge() {
       'enumValues': 'List<String> get enumValues',
       'refersTo': 'List<String> get refersTo',
       'code': 'bool get code',
+      'url': 'bool get url',
       'multiParagraph': 'bool get multiParagraph',
       'deprecated': 'String? get deprecated',
     },
@@ -14818,12 +14854,13 @@ BridgedClass _createFormFieldSpecBridge() {
             : const <String>[];
         final rankOf = D4.getOptionalNamedArg<String?>(named, 'rankOf');
         final code = D4.getNamedArgWithDefault<bool>(named, 'code', false);
+        final url = D4.getNamedArgWithDefault<bool>(named, 'url', false);
         final multiParagraph = D4.getNamedArgWithDefault<bool>(named, 'multiParagraph', false);
         final derivedFrom = D4.getOptionalNamedArg<$tom_som_dart_runtime_46.SpecDerivation?>(named, 'derivedFrom');
         final inverseOf = D4.getOptionalNamedArg<$tom_som_dart_runtime_46.SpecInverseOf?>(named, 'inverseOf');
         final summaryOf = D4.getOptionalNamedArg<$tom_som_dart_runtime_46.SpecSummaryOf?>(named, 'summaryOf');
         final deprecated = D4.getOptionalNamedArg<String?>(named, 'deprecated');
-        return $tom_som_dart_runtime_46.FormFieldSpec(name: name, label: label, type: type, hint: hint, required: required, enumValues: enumValues, enumValueDocs: enumValueDocs, refersTo: refersTo, countOf: countOf, multiple: multiple, productOf: productOf, rankOf: rankOf, code: code, multiParagraph: multiParagraph, derivedFrom: derivedFrom, inverseOf: inverseOf, summaryOf: summaryOf, deprecated: deprecated);
+        return $tom_som_dart_runtime_46.FormFieldSpec(name: name, label: label, type: type, hint: hint, required: required, enumValues: enumValues, enumValueDocs: enumValueDocs, refersTo: refersTo, countOf: countOf, multiple: multiple, productOf: productOf, rankOf: rankOf, code: code, url: url, multiParagraph: multiParagraph, derivedFrom: derivedFrom, inverseOf: inverseOf, summaryOf: summaryOf, deprecated: deprecated);
       },
       'fromJson': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'FormFieldSpec');
@@ -14848,6 +14885,7 @@ BridgedClass _createFormFieldSpecBridge() {
       'productOf': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.FormFieldSpec>(target, 'FormFieldSpec').productOf,
       'rankOf': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.FormFieldSpec>(target, 'FormFieldSpec').rankOf,
       'code': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.FormFieldSpec>(target, 'FormFieldSpec').code,
+      'url': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.FormFieldSpec>(target, 'FormFieldSpec').url,
       'multiParagraph': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.FormFieldSpec>(target, 'FormFieldSpec').multiParagraph,
       'derivedFrom': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.FormFieldSpec>(target, 'FormFieldSpec').derivedFrom,
       'inverseOf': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.FormFieldSpec>(target, 'FormFieldSpec').inverseOf,
@@ -14856,7 +14894,7 @@ BridgedClass _createFormFieldSpecBridge() {
       'isDeprecated': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.FormFieldSpec>(target, 'FormFieldSpec').isDeprecated,
     },
     constructorSignatures: {
-      '': 'FormFieldSpec({required String name, required String label, required String type, String? hint, bool required = false, List<String> enumValues = const [], Map<String, String> enumValueDocs = const {}, List<String> refersTo = const [], List<String> countOf = const [], bool multiple = false, List<String> productOf = const [], String? rankOf, bool code = false, bool multiParagraph = false, SpecDerivation? derivedFrom, SpecInverseOf? inverseOf, SpecSummaryOf? summaryOf, String? deprecated})',
+      '': 'FormFieldSpec({required String name, required String label, required String type, String? hint, bool required = false, List<String> enumValues = const [], Map<String, String> enumValueDocs = const {}, List<String> refersTo = const [], List<String> countOf = const [], bool multiple = false, List<String> productOf = const [], String? rankOf, bool code = false, bool url = false, bool multiParagraph = false, SpecDerivation? derivedFrom, SpecInverseOf? inverseOf, SpecSummaryOf? summaryOf, String? deprecated})',
       'fromJson': 'factory FormFieldSpec.fromJson(Map<String, dynamic> j)',
     },
     getterSignatures: {
@@ -14873,6 +14911,7 @@ BridgedClass _createFormFieldSpecBridge() {
       'productOf': 'List<String> get productOf',
       'rankOf': 'String? get rankOf',
       'code': 'bool get code',
+      'url': 'bool get url',
       'multiParagraph': 'bool get multiParagraph',
       'derivedFrom': 'SpecDerivation? get derivedFrom',
       'inverseOf': 'SpecInverseOf? get inverseOf',

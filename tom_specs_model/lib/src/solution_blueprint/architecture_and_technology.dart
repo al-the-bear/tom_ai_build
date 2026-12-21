@@ -4580,6 +4580,7 @@ class IndustryStandardEntry extends DocSpecsSection {
       String,
       'Reference URL',
       hint: 'Link to standard documentation',
+      url: true,
     ),
     Field('notes', String, 'Notes', hint: 'Additional compliance notes'),
   ])
@@ -8246,7 +8247,7 @@ class DeploymentEnvironmentEntry extends DocSpecsSection {
       'Type',
       hint: 'Development, Staging, Production',
     ),
-    Field('url', String, 'URL', hint: 'Environment URL'),
+    Field('url', String, 'URL', hint: 'Environment URL', url: true),
   ])
   @override
   @SerializationOrder(0)
@@ -8354,6 +8355,7 @@ class DeploymentEnvironmentEntry extends DocSpecsSection {
       String,
       'Health Check URL',
       hint: 'URL for health verification',
+      url: true,
     ),
     Field(
       'deploymentVerification',
@@ -9869,6 +9871,7 @@ class SharedLibraryComponentEntry extends DocSpecsSection {
       String,
       'Documentation URL',
       hint: 'Link to documentation',
+      url: true,
     ),
     Field(
       'examplesLocation',
@@ -11965,6 +11968,7 @@ class ApiCompatibilityEntry extends DocSpecsSection {
       String,
       'Specification URL',
       hint: 'OpenAPI, AsyncAPI URL',
+      url: true,
     ),
     Field(
       'schemaValidation',
@@ -13291,6 +13295,7 @@ class IndustryProtocolComplianceEntry extends DocSpecsSection {
       String,
       'Specification URL',
       hint: 'Link to official specification',
+      url: true,
     ),
   ])
   @override
@@ -16030,7 +16035,13 @@ class VirtualizationRequirements extends DocSpecsSection {
       hint: 'Docker, containerd, CRI-O',
     ),
     Field('baseImage', String, 'Base Image', hint: 'Base container image'),
-    Field('registryUrl', String, 'Registry URL', hint: 'Container registry'),
+    Field(
+      'registryUrl',
+      String,
+      'Registry URL',
+      hint: 'Container registry',
+      url: true,
+    ),
     Field(
       'imageScanningRequired',
       bool,
@@ -18171,7 +18182,7 @@ class PwaRequirements extends DocSpecsSection {
       'Standalone Mode',
       hint: 'Standalone display mode',
     ),
-    Field('startUrl', String, 'Start URL', hint: 'PWA start URL'),
+    Field('startUrl', String, 'Start URL', hint: 'PWA start URL', url: true),
   ])
   @SerializationOrder(2)
   DocSpecsSection? installation;
@@ -24053,7 +24064,13 @@ class AlertDefinitionEntry extends DocSpecsSection {
       'Escalation Policy',
       hint: 'Escalation if not acked',
     ),
-    Field('runbookUrl', String, 'Runbook URL', hint: 'Link to runbook'),
+    Field(
+      'runbookUrl',
+      String,
+      'Runbook URL',
+      hint: 'Link to runbook',
+      url: true,
+    ),
     Field('notes', String, 'Notes', hint: 'Additional alert notes'),
   ])
   @SerializationOrder(3)
@@ -26781,7 +26798,13 @@ class ExternalPartnerConnectionEntry extends DocSpecsSection {
   )
   @Form([
     Field('protocol', String, 'Protocol', hint: 'REST, SOAP, SFTP, AS2, EDI'),
-    Field('endpointUrl', String, 'Endpoint URL', hint: 'Base URL or hostname'),
+    Field(
+      'endpointUrl',
+      String,
+      'Endpoint URL',
+      hint: 'Base URL or hostname',
+      url: true,
+    ),
     Field(
       'dataDirection',
       String,
@@ -28151,6 +28174,7 @@ class AdminInterfaceRequirements extends DocSpecsSection {
       String,
       'Admin Portal URL',
       hint: 'Dedicated admin subdomain or path',
+      url: true,
     ),
     Field(
       'accessRestriction',

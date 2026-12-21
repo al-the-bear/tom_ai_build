@@ -31,7 +31,11 @@
  */
 
 const { SpecNodeKind, SpecReflection } = require('./spec_reflection');
-const { specNormalizeValueMarkdown, specValueIsMarkdown } = require('./spec_value_markdown');
+const {
+  specCanonicalValue,
+  specNormalizeValueMarkdown,
+  specValueIsMarkdown,
+} = require('./spec_value_markdown');
 const { generateListItemSectionId } = require('./spec_section_id');
 const {
   somFormatBool,
@@ -298,8 +302,8 @@ class SpecEditor {
       ff.enumValues.length > 0
         ? somFormatEnumName(this._stringOrNull(v, path, field), ff.enumValues)
         : this._format(v, SpecNodeKind.SCALAR, null, path, ff.type, field);
-    if (typeof stored === 'string' && specValueIsMarkdown(this.reflection, path, field)) {
-      stored = specNormalizeValueMarkdown(stored);
+    if (typeof stored === 'string') {
+      stored = specCanonicalValue(this.reflection, path, field, stored);
     }
     this.document.setFormField(path, field, stored);
   }

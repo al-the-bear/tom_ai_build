@@ -662,6 +662,14 @@ const List<DocSpecsFieldQualifierBinding> docSpecsFieldQualifierBindings = [
         '`code: true` on the meta form field.',
   ),
   DocSpecsFieldQualifierBinding(
+    'url',
+    modelOnly: ModelOnlyReason.generation,
+    note:
+        'The value is a URL: stored bare and never normalized as Markdown; '
+        'every markdown codec writes it as an autolink and reads it back bare '
+        '(SOM §11.3, §11.4). Exported as `url: true` on the meta form field.',
+  ),
+  DocSpecsFieldQualifierBinding(
     'derivedFrom',
     modelOnly: ModelOnlyReason.traceability,
     note:

@@ -88,7 +88,8 @@ class SpecLintFinding {
 }
 
 /// Every Markdown value of [doc] (SOM §11.3, `specValueIsMarkdown`) in its
-/// canonical form, content first, then form fields, each in path order;
+/// canonical form, and every URL field's value as the rendition writes it
+/// (`specUrlAutolink`), content first, then form fields, each in path order;
 /// blank values are left out.
 List<SpecLintValue> specLintValues(SpecModel model, SpecDocument doc) {
   final reflection = SpecReflection(model);
@@ -100,6 +101,15 @@ List<SpecLintValue> specLintValues(SpecModel model, SpecDocument doc) {
   }
   for (final path in [...doc.formPaths]..sort()) {
     for (final field in [...doc.formFieldNames(path)]..sort()) {
+      if (specValueIsUrl(reflection, path, field)) {
+        // A URL field as the rendition writes it: one URL as its autolink.
+        final text = specUrlAutolink(
+          specNormalizeUrlValue(doc.formField(path, field) ?? ''),
+        );
+        if (text.trim().isEmpty) continue;
+        out.add(SpecLintValue(path: path, field: field, text: text));
+        continue;
+      }
       if (!specValueIsMarkdown(reflection, path, field)) continue;
       final text = specNormalizeValueMarkdown(doc.formField(path, field) ?? '');
       if (text.trim().isEmpty) continue;

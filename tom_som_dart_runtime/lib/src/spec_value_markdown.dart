@@ -36,7 +36,7 @@ String specNormalizeValueMarkdown(String text) {
 /// the canonical form applies to (SOM §11.3, *Markdown inside a value*): the
 /// text of a content leaf, a section's own body or a form's preamble, unless
 /// it is an embedded member (rule 7); or a form field of type `String` that
-/// is no `code`, enum or reference field. A headline (the reserved field
+/// is no `code`, `url`, enum or reference field. A headline (the reserved field
 /// `@headline`), a typed scalar, an enum value, a scalar list item and a path
 /// [reflection] does not resolve are not.
 bool specValueIsMarkdown(
@@ -57,6 +57,7 @@ bool specValueIsMarkdown(
   for (final f in r.field?.formFields ?? const <FormFieldSpec>[]) {
     if (f.name != field) continue;
     return !f.code &&
+        !f.url &&
         f.enumValues.isEmpty &&
         f.refersTo.isEmpty &&
         f.type.replaceAll('?', '') == 'String';
@@ -64,8 +65,58 @@ bool specValueIsMarkdown(
   return false;
 }
 
+/// Whether the value at [path] / [field] is a URL field (`Field.url`): stored
+/// bare and never normalized as Markdown (SOM §11.3); [specUrlAutolink] writes
+/// it, [specNormalizeUrlValue] reads it.
+bool specValueIsUrl(SpecReflection reflection, String path, String field) {
+  final r = reflection.resolve(path);
+  if (r == null || r.kind != SpecNodeKind.form) return false;
+  for (final f in r.field?.formFields ?? const <FormFieldSpec>[]) {
+    if (f.name == field) return f.url;
+  }
+  return false;
+}
+
+/// One absolute URL (`http`, `https`, `ftp`) and nothing else.
+final RegExp _oneUrl = RegExp(r'^(?:https?|ftp)://[^\s<>`…{}]+$');
+
+/// One absolute URL as an autolink.
+final RegExp _oneAutolink = RegExp(r'^<((?:https?|ftp)://[^\s<>`]+)>$');
+
+/// A URL field's value as a rendition writes it (SOM §11.4): a value that is
+/// one absolute URL as the autolink `<url>`, any other value as it is.
+String specUrlAutolink(String value) =>
+    _oneUrl.hasMatch(value) ? '<$value>' : value;
+
+/// A URL field's value in its stored form (SOM §11.3): an autolink `<url>`
+/// that is the whole value is read as the bare URL; any other value stays as
+/// it is. A fixed point, and the inverse of [specUrlAutolink].
+String specNormalizeUrlValue(String value) {
+  final m = _oneAutolink.firstMatch(value.trim());
+  return m == null ? value : m.group(1)!;
+}
+
+/// The canonical form of the value at [path] / [field]: a Markdown value
+/// ([specValueIsMarkdown]) normalized, a URL field's value
+/// ([specValueIsUrl]) in its stored form, any other value as it is.
+String specCanonicalValue(
+  SpecReflection reflection,
+  String path,
+  String? field,
+  String value,
+) {
+  if (specValueIsMarkdown(reflection, path, field)) {
+    return specNormalizeValueMarkdown(value);
+  }
+  if (field != null && specValueIsUrl(reflection, path, field)) {
+    return specNormalizeUrlValue(value);
+  }
+  return value;
+}
+
 /// A copy of [doc] with every Markdown value ([specValueIsMarkdown]) in its
-/// canonical form: what reading the document's rendition stages (SOM §11.7),
+/// canonical form and every URL field's value ([specValueIsUrl]) in its
+/// stored form: what reading the document's rendition stages (SOM §11.7),
 /// so `parse(render(doc))` equals it.
 SpecDocument specCanonicalValues(SpecModel model, SpecDocument doc) {
   final out = SpecDocument()..loadJson(doc.toJson());
@@ -78,9 +129,8 @@ SpecDocument specCanonicalValues(SpecModel model, SpecDocument doc) {
   }
   for (final path in out.formPaths.toList()) {
     for (final field in out.formFieldNames(path).toList()) {
-      if (!specValueIsMarkdown(reflection, path, field)) continue;
       final v = out.formField(path, field) ?? '';
-      final c = specNormalizeValueMarkdown(v);
+      final c = specCanonicalValue(reflection, path, field, v);
       if (c != v) out.setFormField(path, field, c);
     }
   }
@@ -280,6 +330,9 @@ final _placeholderTag = RegExp(
   r'(?<![\]\p{L}\p{N}])<([A-Za-z][A-Za-z0-9_.\-]*(?: [A-Za-z0-9_.\-]+)*)>',
   unicode: true,
 );
+
+/// The marks of a schematic URL: an ellipsis or a `{placeholder}`.
+final _schematicUrl = RegExp(r'[…{}]');
 final _bareUrl = RegExp(
   r'(?<![\w/:.@\-])(?:https?|ftp)://[^\s<>\uE000\uE001]+',
 );
@@ -333,6 +386,9 @@ String _inline(String text) {
   s = s.replaceAllMapped(_placeholderTag, (x) => '{${x.group(1)}}');
   s = s.replaceAllMapped(_bareUrl, (x) {
     final (url, rest) = _trimUrl(x.group(0)!);
+    // A schematic URL (`https://…/t/{slug}`) names no address: an autolink
+    // would link to nothing, so it is left for the author (a code span).
+    if (_schematicUrl.hasMatch(url)) return x.group(0)!;
     return '${m.mask('<$url>')}$rest';
   });
   s = s.replaceAllMapped(

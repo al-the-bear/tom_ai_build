@@ -113,6 +113,10 @@ type SomFormFieldMeta struct {
 	// markdown codec writes it as an inline code span and unwraps it on import
 	// (SOM §11.4 rule 8).
 	Code bool
+	// URL is whether the value is a URL (`Field.url`): stored bare and never
+	// normalized as Markdown; the markdown codec writes a value that is one
+	// URL as an autolink and reads the autolink back bare (SOM §11.3, §11.4).
+	URL bool
 	// MultiParagraph is whether the field's values hold paragraphs or blocks
 	// (`Field.multiParagraph`): the markdown renderer writes them as a
 	// `Field:` paragraph, never as a row of the form table (SOM §11.4).

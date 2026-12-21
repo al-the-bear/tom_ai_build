@@ -1627,10 +1627,15 @@ same value.
 **Which values.** `specValueIsMarkdown(reflection, path, field)` names them: the
 text of a content leaf, of a section's own body and of a form's preamble,
 unless it is an embedded member (rule 7); and a form field of type `String`
-that is no `code`, enum or reference field. A headline, a typed scalar, an
-enum value, a scalar list item, a code field and an embedded value are never
-normalized. `specCanonicalValues(model, doc)` is a copy of a document with
-every such value in its canonical form: what reading its rendition stages.
+that is no `code`, `url`, enum or reference field. A headline, a typed scalar,
+an enum value, a scalar list item, a code field, a URL field and an embedded
+value are never normalized. A **URL field** (`url: true`,
+`tom_specs_model_rules.md` §6.2.3) holds its URL bare: its canonical form
+(`specNormalizeUrlValue`) is the value with an autolink that is the whole value
+read as the bare URL, and nothing else; `specValueIsUrl` names such a field and
+`specCanonicalValue(reflection, path, field, value)` answers either canonical
+form. `specCanonicalValues(model, doc)` is a copy of a document with every such
+value in its canonical form: what reading its rendition stages.
 
 **Where it applies.**
 
@@ -1670,7 +1675,7 @@ as `[ID]`. What the normalizer never touches (below) is never linked either.
 | A reference to a section of the same document | `[ID]`: the id in brackets and nothing after it. `[ID](#ID)` and `[ID](#…/ID)` become `[ID]` when the link text is the anchor's last id; a link into another document (`[ID](<file>#<anchor>)`) and a link with other text stay. |
 | A bold line heading a paragraph | The paragraph's lead-in: `**Security**` on a line of its own, at the start of a block, followed by its paragraph (directly or after one blank line) becomes `**Security.** The text…`; a label ending in `.`, `:`, `!` or `?` keeps its own stop. A bold line followed by nothing, a list, a table or another bold line is left as written. |
 | A placeholder | `{name}`: `<name>` outside code that is no allowed HTML element (`a`, `br`, `details`, `summary`, comments) and no autolink becomes `{name}` — one word, or words separated by single spaces. A `<…>` directly after a letter, a digit or `]` (`List<String>`, a span's brackets) is left as written. |
-| A bare URL | An autolink `<https://…>` (`http`, `https`, `ftp`); the punctuation that ends the sentence and a `)` the URL does not open stay outside. |
+| A bare URL | An autolink `<https://…>` (`http`, `https`, `ftp`); the punctuation that ends the sentence and a `)` the URL does not open stay outside. A schematic URL — an ellipsis or a `{placeholder}` in it (`https://…/t/{slug}`) — names no address and is left as written: an autolink would link to nothing. |
 | Blank lines | Single blank lines between blocks, none at the start or the end; a line of white space alone is blank. |
 | A bullet list nested by three or four spaces | Two-space nesting, where that keeps the structure: every line of the list a bullet item, every indent a multiple of the unit, no level skipped. Any other list is left as written. |
 
@@ -1693,8 +1698,8 @@ point checked.
 What is not the normalizer's: the provenance notes in italics and the review
 flag `___check here___` become the reading notation and a comment mark by a
 one-time pass over the documents, and a bold line that heads no paragraph, a
-code span with spaces inside and repeated headlines among siblings are an
-author's to rewrite.
+code span with spaces inside, a schematic URL (written as a code span instead)
+and repeated headlines among siblings are an author's to rewrite.
 
 **Authoring rules.** An author — a person or an agent — writes a value in its
 canonical form, so the normalizer finds nothing to do, and keeps to what the
@@ -1797,6 +1802,14 @@ ReviewCount: 3
    span cannot cross a line break. The YAML codec stores the bare value either
    way.
 
+   **URL fields.** A field declared `url: true` (`tom_specs_model_rules.md`
+   §6.2.3) holds a URL. A value that is exactly one absolute URL (`http`,
+   `https`, `ftp`, no `…` and no `{placeholder}` in it) is written as an
+   autolink `<url>`, in its `Field:` line and in a table cell
+   (`specUrlAutolink`); any other value is written as it stands. Parse reads a
+   value that is one autolink as the bare URL (`specNormalizeUrlValue`). The
+   YAML codec stores the bare URL.
+
 **The table layout.** The emitter writes a form's values that fit a table cell
 as form tables (there is no option to write the `Field:` lines alone):
 
@@ -1823,8 +1836,8 @@ fit a cell is one table, every other value a `Field:` paragraph at its place
 `multiParagraph`, or it holds a Markdown block, `\|` or `<!--`, or a line break
 other than the soft breaks of one wrapped paragraph (rule 13).
 A cell holds the value on one line (a wrapped paragraph joined, rule 13) with
-every `|` written `\|`, and a `code` field's single-line value as its code span
-(rule 8). A reference field — one whose `refersTo` names a section id — whose
+every `|` written `\|`, a `code` field's single-line value as its code span and
+a `url` field's URL as its autolink (rule 8). A reference field — one whose `refersTo` names a section id — whose
 value is a comma-separated run of section ids is written as links joined by
 a comma and a space: `[ID](#<anchor>)` when the document being rendered reaches the target
 class, else `[ID](<file>#<anchor>)`, `<file>` being the rendition of the other root that

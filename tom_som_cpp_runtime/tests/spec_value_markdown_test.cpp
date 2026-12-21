@@ -94,8 +94,9 @@ void normalizer() {
   // Placeholders.
   canonical("Ask the <owner>.", "Ask the {owner}.");
   canonical("The <section id> heading.", "The {section id} heading.");
+  // A schematic URL (a placeholder in it) names no address: no autolink.
   canonical("Open https://host/t/<slug> now.",
-            "Open <https://host/t/{slug}> now.");
+            "Open https://host/t/{slug} now.");
   unchanged("Line one<br>line two and <a id=\"x\"></a> anchor.");
   unchanged("<details><summary>More</summary>Hidden.</details>");
   unchanged("Mail <me@example.com> or <https://example.com>.");
@@ -202,6 +203,27 @@ void apply(const som::SpecModel& demo) {
     checkEq("canonical.copy", doc.content("DEMO/DET"), "Captured _today_.");
   }
   {
+    // A url field: no Markdown, stored bare, written as an autolink.
+    const som::SpecReflection reflection(demo);
+    check("url.notMarkdown",
+          !som::specValueIsMarkdown(reflection, "DEMO/DET", "site"));
+    check("url.isUrl", som::specValueIsUrl(reflection, "DEMO/DET", "site"));
+    check("url.contactNoUrl",
+          !som::specValueIsUrl(reflection, "DEMO/DET", "contact"));
+    som::SpecDocument doc;
+    doc.setFormField("DEMO/DET", "owner", "Bob");
+    doc.setFormField("DEMO/DET", "site", "<https://a.org/x_y_>");
+    checkEq("url.canonical",
+            som::specCanonicalValues(demo, doc).formField("DEMO/DET", "site"),
+            "https://a.org/x_y_");
+    const std::string md = som::markdownExportRoot(demo, doc, root);
+    check("url.written",
+          md.find("| Site | <https://a.org/x_y_> |") != std::string::npos);
+    checkEq("url.read",
+            formOf(som::markdownParse(demo, md), "DEMO/DET", "site"),
+            "https://a.org/x_y_");
+  }
+  {
     // A stored [ID] is written as a link to its heading and read back.
     som::SpecDocument doc;
     doc.setContent("DEMO/SUM", "See [DET] and [NOPE].");
@@ -226,6 +248,19 @@ void apply(const som::SpecModel& demo) {
     checkEq("editor.contact", doc.formField("DEMO/DET", "contact"),
             "{owner} desk");
     checkEq("editor.pattern", doc.formField("DEMO/DET", "pattern"), "^a_b_$");
+  }
+  {
+    // The editor stores a url field bare, never as Markdown.
+    som::SpecDocument doc;
+    som::SpecEditor editor(doc, demo);
+    editor.setFormValue("DEMO/DET", "site",
+                        som::SomValue::ofString("<https://a.org/x_y_>"));
+    checkEq("editor.urlBare", doc.formField("DEMO/DET", "site"),
+            "https://a.org/x_y_");
+    editor.setFormValue("DEMO/DET", "site",
+                        som::SomValue::ofString("https://a.org/_x_"));
+    checkEq("editor.urlAsWritten", doc.formField("DEMO/DET", "site"),
+            "https://a.org/_x_");
   }
   {
     // setMarked with the model: a reformatting is no change mark.

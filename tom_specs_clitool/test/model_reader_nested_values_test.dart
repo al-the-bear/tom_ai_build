@@ -119,6 +119,7 @@ class ObjectCase {}
       'multiple',
       'productOf',
       'code',
+      'url',
       'multiParagraph',
     ]);
     expect(field['name'], 'owner');

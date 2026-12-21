@@ -49,7 +49,7 @@ pub fn spec_normalize_value_markdown(text: &str) -> String {
 /// Whether the value at `path` (a form's `field`, when given) holds Markdown
 /// the canonical form applies to (SOM §11.3, *Markdown inside a value*): a
 /// content leaf that is no embedded member (rule 7), or a form field of type
-/// `String` that is no `code`, enum or reference field. A headline (the
+/// `String` that is no `code`, `url`, enum or reference field. A headline (the
 /// reserved field `@headline`), a typed scalar and a path `reflection` does
 /// not resolve are not.
 pub fn spec_value_is_markdown(
@@ -80,13 +80,116 @@ pub fn spec_value_is_markdown(
         return false;
     };
     !f.code
+        && !f.url
         && f.enum_values.is_empty()
         && f.refers_to.is_empty()
         && f.type_.replace('?', "") == "String"
 }
 
+/// Whether the value at `path` / `field` is a URL field (`Field.url`): stored
+/// bare and never normalized as Markdown (SOM §11.3); [`spec_url_autolink`]
+/// writes it, [`spec_normalize_url_value`] reads it.
+pub fn spec_value_is_url(reflection: &SpecReflection, path: &str, field: &str) -> bool {
+    let Some(r) = reflection.resolve(path) else {
+        return false;
+    };
+    if r.kind != SPEC_NODE_KIND_FORM {
+        return false;
+    }
+    r.field
+        .as_ref()
+        .and_then(|sf| sf.form_fields.iter().find(|f| f.name == field))
+        .is_some_and(|f| f.url)
+}
+
+/// The scheme prefix of an absolute URL (`http`, `https`, `ftp`) at the start
+/// of `s`: its length, or `None`.
+fn url_scheme(s: &str) -> Option<usize> {
+    ["https://", "http://", "ftp://"]
+        .iter()
+        .find(|p| s.starts_with(*p))
+        .map(|p| p.len())
+}
+
+/// `^(?:https?|ftp)://[^\s<>`…{}]+$`: one absolute URL and nothing else.
+fn one_url(value: &str) -> bool {
+    let Some(k) = url_scheme(value) else {
+        return false;
+    };
+    let rest = &value[k..];
+    !rest.is_empty()
+        && rest
+            .chars()
+            .all(|c| !js_space(c) && !matches!(c, '<' | '>' | '`' | '…' | '{' | '}'))
+}
+
+/// `^<((?:https?|ftp)://[^\s<>`]+)>$`: one absolute URL as an autolink; the
+/// URL, or `None`.
+fn one_autolink(value: &str) -> Option<&str> {
+    let inner = value.strip_prefix('<')?.strip_suffix('>')?;
+    let k = url_scheme(inner)?;
+    let rest = &inner[k..];
+    (!rest.is_empty()
+        && rest
+            .chars()
+            .all(|c| !js_space(c) && !matches!(c, '<' | '>' | '`')))
+    .then_some(inner)
+}
+
+/// A URL field's value as a rendition writes it (SOM §11.4): a value that is
+/// one absolute URL as the autolink `<url>`, any other value as it is.
+///
+/// ```
+/// use tom_som_rust_runtime::spec_url_autolink;
+/// assert_eq!(spec_url_autolink("https://example.org/a"), "<https://example.org/a>");
+/// assert_eq!(spec_url_autolink("see https://example.org"), "see https://example.org");
+/// ```
+pub fn spec_url_autolink(value: &str) -> String {
+    if one_url(value) {
+        format!("<{}>", value)
+    } else {
+        value.to_string()
+    }
+}
+
+/// A URL field's value in its stored form (SOM §11.3): an autolink `<url>`
+/// that is the whole value is read as the bare URL; any other value stays as
+/// it is. A fixed point, and the inverse of [`spec_url_autolink`].
+///
+/// ```
+/// use tom_som_rust_runtime::spec_normalize_url_value;
+/// assert_eq!(spec_normalize_url_value(" <https://example.org/a> "), "https://example.org/a");
+/// ```
+pub fn spec_normalize_url_value(value: &str) -> String {
+    match one_autolink(trim(value)) {
+        Some(url) => url.to_string(),
+        None => value.to_string(),
+    }
+}
+
+/// The canonical form of the value at `path` / `field`: a Markdown value
+/// ([`spec_value_is_markdown`]) normalized, a URL field's value
+/// ([`spec_value_is_url`]) in its stored form, any other value as it is.
+pub fn spec_canonical_value(
+    reflection: &SpecReflection,
+    path: &str,
+    field: Option<&str>,
+    value: &str,
+) -> String {
+    if spec_value_is_markdown(reflection, path, field) {
+        return spec_normalize_value_markdown(value);
+    }
+    if let Some(field) = field {
+        if spec_value_is_url(reflection, path, field) {
+            return spec_normalize_url_value(value);
+        }
+    }
+    value.to_string()
+}
+
 /// A copy of `doc` with every Markdown value ([`spec_value_is_markdown`]) in
-/// its canonical form: what reading the document's rendition stages (SOM
+/// its canonical form and every URL field's value ([`spec_value_is_url`]) in
+/// its stored form: what reading the document's rendition stages (SOM
 /// §11.7), so `parse(export_root(doc))` equals it.
 pub fn spec_canonical_values(model: &SpecModel, doc: &SpecDocument) -> SpecDocument {
     let mut out = SpecDocument::new();
@@ -104,11 +207,8 @@ pub fn spec_canonical_values(model: &SpecModel, doc: &SpecDocument) -> SpecDocum
     }
     for path in out.form_paths() {
         for field in out.form_field_names(&path) {
-            if !spec_value_is_markdown(&reflection, &path, Some(&field)) {
-                continue;
-            }
             let v = out.form_field(&path, &field).cloned().unwrap_or_default();
-            let c = spec_normalize_value_markdown(&v);
+            let c = spec_canonical_value(&reflection, &path, Some(&field), &v);
             if c != v {
                 out.set_form_field(&path, &field, &c);
             }
@@ -1111,6 +1211,12 @@ fn inline(text: &str) -> String {
     s = replace_all(&s, placeholder_tag, |_, g| format!("{{{}}}", g[0]));
     s = replace_all(&s, bare_url, |whole, _| {
         let (url, rest) = trim_url(whole);
+        // A schematic URL (`https://…/t/{slug}`) names no address: an
+        // autolink would link to nothing, so it is left for the author (a
+        // code span).
+        if url.contains(['…', '{', '}']) {
+            return whole.to_string();
+        }
         format!("{}{}", m.mask(&format!("<{}>", url)), rest)
     });
     s = replace_all(

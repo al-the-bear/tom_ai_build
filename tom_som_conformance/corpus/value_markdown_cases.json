@@ -213,7 +213,7 @@
     {
       "name": "placeholder: in a bare URL",
       "input": "Open https://host/t/<slug> now.",
-      "expect": "Open <https://host/t/{slug}> now.",
+      "expect": "Open https://host/t/{slug} now.",
       "unchanged": false
     },
     {
@@ -293,6 +293,12 @@
       "input": "`https://example.com`",
       "expect": "`https://example.com`",
       "unchanged": true
+    },
+    {
+      "name": "url non-case: a schematic URL is no address",
+      "input": "Open https://…/t/<slug> or https://{host}/x.",
+      "expect": "Open https://…/t/{slug} or https://{host}/x.",
+      "unchanged": false
     },
     {
       "name": "blank lines: single, none at the ends",
@@ -447,8 +453,55 @@
     {
       "name": "a value with every case",
       "input": "**Scope**\n\nThe _tenant_ <owner> sees [FRE-1](#A/FRE-1) at https://x.org/t/<slug>.\n\n\n|a|b|\n|-|:-|\n|1|2|\n- top\n    - nested\n\n> ⬆️ **C-2** (Al): _kept_.\n\n```text\n_kept_ <kept>\n```",
-      "expect": "**Scope.** The *tenant* {owner} sees [FRE-1] at <https://x.org/t/{slug}>.\n\n| a | b |\n| --- | :--- |\n| 1 | 2 |\n\n- top\n  - nested\n\n> ⬆️ **C-2** (Al): _kept_.\n\n```text\n_kept_ <kept>\n```",
+      "expect": "**Scope.** The *tenant* {owner} sees [FRE-1] at https://x.org/t/{slug}.\n\n| a | b |\n| --- | :--- |\n| 1 | 2 |\n\n- top\n  - nested\n\n> ⬆️ **C-2** (Al): _kept_.\n\n```text\n_kept_ <kept>\n```",
       "unchanged": false
+    }
+  ],
+  "urlCases": [
+    {
+      "value": "https://example.org/spec",
+      "stored": "https://example.org/spec",
+      "rendered": "<https://example.org/spec>"
+    },
+    {
+      "value": "<https://example.org/spec>",
+      "stored": "https://example.org/spec",
+      "rendered": "<https://example.org/spec>"
+    },
+    {
+      "value": "  <https://example.org/spec>  ",
+      "stored": "https://example.org/spec",
+      "rendered": "<https://example.org/spec>"
+    },
+    {
+      "value": "ftp://files.example.org/a_b",
+      "stored": "ftp://files.example.org/a_b",
+      "rendered": "<ftp://files.example.org/a_b>"
+    },
+    {
+      "value": "Set by the operator of each installation",
+      "stored": "Set by the operator of each installation",
+      "rendered": "Set by the operator of each installation"
+    },
+    {
+      "value": "https://example.org/spec — the latest version",
+      "stored": "https://example.org/spec — the latest version",
+      "rendered": "https://example.org/spec — the latest version"
+    },
+    {
+      "value": "https://{host}/t/{slug}",
+      "stored": "https://{host}/t/{slug}",
+      "rendered": "https://{host}/t/{slug}"
+    },
+    {
+      "value": "`https://example.org`",
+      "stored": "`https://example.org`",
+      "rendered": "`https://example.org`"
+    },
+    {
+      "value": "",
+      "stored": "",
+      "rendered": ""
     }
   ],
   "renditionCases": [
@@ -509,6 +562,65 @@
           "forms": {
             "DEMO/DET": {
               "owner": "Bob"
+            }
+          },
+          "rejections": 0
+        },
+        "editedStagesTheSame": true
+      }
+    },
+    {
+      "name": "a url field: written as an autolink, read back bare",
+      "state": {
+        "forms": {
+          "DEMO/DET": {
+            "owner": "Bob",
+            "site": "https://example.org/spec_v1",
+            "contact": "See https://example.org/desk"
+          }
+        }
+      },
+      "edits": [
+        [
+          "<https://example.org/spec_v1>",
+          "https://example.org/spec_v1"
+        ]
+      ],
+      "expect": {
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n<!-- markdownlint-disable MD024 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob |\n| Contact | See https://example.org/desk |\n| Site | <https://example.org/spec_v1> |\n",
+        "staged": {
+          "content": {},
+          "forms": {
+            "DEMO/DET": {
+              "contact": "See <https://example.org/desk>",
+              "owner": "Bob",
+              "site": "https://example.org/spec_v1"
+            }
+          },
+          "rejections": 0
+        },
+        "editedStagesTheSame": true
+      }
+    },
+    {
+      "name": "a url field stored as an autolink reads back bare",
+      "state": {
+        "forms": {
+          "DEMO/DET": {
+            "owner": "Bob",
+            "site": "<https://example.org/old>"
+          }
+        }
+      },
+      "edits": [],
+      "expect": {
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n<!-- markdownlint-disable MD024 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob |\n| Site | <https://example.org/old> |\n",
+        "staged": {
+          "content": {},
+          "forms": {
+            "DEMO/DET": {
+              "owner": "Bob",
+              "site": "https://example.org/old"
             }
           },
           "rejections": 0

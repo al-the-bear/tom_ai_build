@@ -1167,12 +1167,14 @@ bool isInlineCode(const std::string& value);
 std::string encodeCodeSpan(const std::string& value);
 
 /* The table cell for `value`: a `code: true` value as its inline code span,
- * every `|` written `\|`. */
+ * a `url: true` value that is one URL as its autolink, every `|` written
+ * `\|`. */
 std::string cellText(const SomFormFieldMeta& f, std::string value) {
   if (auto joined = wrappedParagraphJoined(value))
     value = *joined;
-  std::string text =
-      f.code && isInlineCode(value) ? encodeCodeSpan(value) : value;
+  std::string text = f.code && isInlineCode(value) ? encodeCodeSpan(value)
+                     : f.url                       ? specUrlAutolink(value)
+                                                   : value;
   return replaceAllStr(text, "|", "\\|");
 }
 
@@ -1680,7 +1682,8 @@ void writeForm(MdCodec& c, std::string& b, const SpecDocument& doc,
       std::vector<std::string> plines =
           f.code && isInlineCode(*value)
               ? std::vector<std::string>{encodeCodeSpan(*value)}
-              : splitLines(prepareValue(*value, path));
+              : splitLines(prepareValue(
+                    f.url ? specUrlAutolink(*value) : *value, path));
       std::vector<std::string> group;
       group.push_back(label + ": " + (!plines.empty() ? plines[0] : ""));
       for (std::size_t li = 1; li < plines.size(); li++) {
@@ -3006,7 +3009,8 @@ std::vector<std::string> rowCells(const std::string& line) {
 std::string decodeCodeSpan(const std::string& value);
 
 /* A cell's value for field `f`: `\|` unescaped, a reference field's links read
- * as their link texts, a `code` field's code span decoded. */
+ * as their link texts, a `code` field's code span decoded, a `url` field's
+ * autolink read as the bare URL (SOM §11.4). */
 std::string cellValue(const std::string& cell, const SomFormFieldMeta& f) {
   std::string text = replaceAllStr(cell, "\\|", "|");
   std::vector<std::string> texts;
@@ -3019,7 +3023,9 @@ std::string cellValue(const std::string& cell, const SomFormFieldMeta& f) {
     }
     return out;
   }
-  return f.code ? decodeCodeSpan(text) : text;
+  if (f.code)
+    return decodeCodeSpan(text);
+  return f.url ? specNormalizeUrlValue(text) : text;
 }
 
 /* A cell's id with the renderer's anchor (`<a id="X"></a>X`) removed, and a
@@ -3131,6 +3137,8 @@ void MdParser::finalizeForm(MdFrame& frame, const SomMetaNode& node,
       std::string value = restoreValue(current);
       if (currentField->code) {
         value = decodeCodeSpan(value);
+      } else if (currentField->url) {
+        value = specNormalizeUrlValue(value);
       }
       if (!value.empty()) {
         stagedSetForm(path, currentField->name, value);

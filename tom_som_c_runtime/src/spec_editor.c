@@ -396,8 +396,8 @@ int spec_editor_set_form_value(SpecEditor *e, const char *path,
                            field, &stored, err)) {
     return 0;
   }
-  if (stored != NULL && spec_value_is_markdown(&e->reflection, path, field)) {
-    char *canonical = spec_normalize_value_markdown(stored);
+  if (stored != NULL) {
+    char *canonical = spec_canonical_value(&e->reflection, path, field, stored);
     free(stored);
     stored = canonical;
   }

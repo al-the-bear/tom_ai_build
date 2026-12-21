@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.9
+
+- `Field(url: true)`: the field's value is a URL — stored bare, never
+  normalized as value Markdown (SOM §11.3), written by the markdown rendition
+  as an autolink and read back bare (SOM §11.4). Only on a `String` field, not
+  with `code` or `refersTo`.
+
 ## 0.5.8
 
 - `Field(deprecated: '<why and where the value belongs now>')`: a form field

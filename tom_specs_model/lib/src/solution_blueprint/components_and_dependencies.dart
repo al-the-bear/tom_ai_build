@@ -992,6 +992,7 @@ class ComponentDocs extends DocSpecsSection {
       String,
       'Documentation URL',
       hint: 'Link to official documentation',
+      url: true,
     ),
     Field(
       'approvalStatus',
@@ -1207,6 +1208,7 @@ class ComponentInterfaceEntry extends DocSpecsSection {
       String,
       'API Documentation URL',
       hint: 'Link to OpenAPI spec, SDK docs, or integration guide',
+      url: true,
     ),
     Field(
       'description',

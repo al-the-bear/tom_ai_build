@@ -188,8 +188,8 @@ public final class SpecEditor {
     } else {
       stored = format(v, SpecNodeKind.SCALAR, null, path, ff.type, field);
     }
-    if (stored != null && SpecValueMarkdown.specValueIsMarkdown(reflection, path, field)) {
-      stored = SpecValueMarkdown.specNormalizeValueMarkdown(stored);
+    if (stored != null) {
+      stored = SpecValueMarkdown.specCanonicalValue(reflection, path, field, stored);
     }
     document.setFormField(path, field, stored);
   }

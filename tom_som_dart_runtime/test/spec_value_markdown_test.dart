@@ -112,7 +112,8 @@ void main() {
       canonical('The <section id> heading.', 'The {section id} heading.');
       canonical(
         'Open https://host/t/<slug> now.',
-        'Open <https://host/t/{slug}> now.',
+        // A schematic URL (a placeholder in it) names no address: no autolink.
+        'Open https://host/t/{slug} now.',
       );
     });
     test('non-cases: allowed HTML, autolinks, code, generics, spans', () {

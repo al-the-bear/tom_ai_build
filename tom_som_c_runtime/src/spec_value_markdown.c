@@ -906,10 +906,29 @@ static size_t trim_url(const char *url, size_t len) {
   return end;
 }
 
+/* Whether `url` (`len` bytes) holds a mark of a schematic URL: an ellipsis
+ * `…` or a `{placeholder}` brace (`[…{}]`). */
+static int is_schematic_url(const char *url, size_t len) {
+  for (size_t i = 0; i < len; i++) {
+    if (url[i] == '{' || url[i] == '}')
+      return 1;
+    if (i + 2 < len && (unsigned char)url[i] == 0xE2 &&
+        (unsigned char)url[i + 1] == 0x80 && (unsigned char)url[i + 2] == 0xA6)
+      return 1;
+  }
+  return 0;
+}
+
 static void emit_bare_url(SomBuf *out, const char *s, const Match *m,
                           void *ctx) {
   size_t len = m->en - m->st;
   size_t url = trim_url(s + m->st, len);
+  /* A schematic URL (`https://…/t/{slug}`) names no address: an autolink
+   * would link to nothing, so it is left for the author (a code span). */
+  if (is_schematic_url(s + m->st, url)) {
+    som_buf_putn(out, s + m->st, len);
+    return;
+  }
   SomBuf b;
   som_buf_init(&b);
   som_buf_putc(&b, '<');
@@ -1725,14 +1744,96 @@ int spec_value_is_markdown(const SpecReflection *r, const char *path,
           som_buf_putc(&t, *p);
       }
       char *type = som_buf_take(&t);
-      ok = !f->code && f->enum_values.len == 0 && f->refers_to.len == 0 &&
-           strcmp(type, "String") == 0;
+      ok = !f->code && !f->url && f->enum_values.len == 0 &&
+           f->refers_to.len == 0 && strcmp(type, "String") == 0;
       free(type);
       break;
     }
   }
   spec_resolution_free(&res);
   return ok;
+}
+
+int spec_value_is_url(const SpecReflection *r, const char *path,
+                      const char *field) {
+  if (field == NULL)
+    return 0;
+  SpecResolution res;
+  if (!spec_reflection_resolve(r, path, &res))
+    return 0;
+  int ok = 0;
+  if (strcmp(res.kind, SPEC_NODE_KIND_FORM) == 0 && res.field != NULL) {
+    for (size_t i = 0; i < res.field->form_fields_len; i++) {
+      const FormFieldSpec *f = &res.field->form_fields[i];
+      if (strcmp(f->name, field) == 0) {
+        ok = f->url != 0;
+        break;
+      }
+    }
+  }
+  spec_resolution_free(&res);
+  return ok;
+}
+
+/* The length of the scheme prefix `(?:https?|ftp)://` at `s`, 0 for none. */
+static size_t url_scheme_len(const char *s, size_t len) {
+  if (len >= 8 && strncmp(s, "https://", 8) == 0)
+    return 8;
+  if (len >= 7 && strncmp(s, "http://", 7) == 0)
+    return 7;
+  if (len >= 6 && strncmp(s, "ftp://", 6) == 0)
+    return 6;
+  return 0;
+}
+
+/* Whether `s[0, len)` is `(?:https?|ftp)://[^\s<>`...]+` as a whole, the
+ * class also refusing `…`, `{` and `}` when `schematic` is set. */
+static int is_one_url(const char *s, size_t len, int schematic) {
+  size_t k = url_scheme_len(s, len);
+  if (k == 0 || k == len)
+    return 0;
+  for (size_t i = k; i < len;) {
+    size_t n;
+    unsigned long c = cp_at(s, len, i, &n);
+    if (js_ws(c) || c == '<' || c == '>' || c == '`')
+      return 0;
+    if (schematic && (c == 0x2026 || c == '{' || c == '}'))
+      return 0;
+    i += n;
+  }
+  return 1;
+}
+
+char *spec_url_autolink(const char *value) {
+  const char *v = value != NULL ? value : "";
+  size_t len = strlen(v);
+  if (!is_one_url(v, len, 1))
+    return som_strdup(v);
+  SomBuf b;
+  som_buf_init(&b);
+  som_buf_putc(&b, '<');
+  som_buf_putn(&b, v, len);
+  som_buf_putc(&b, '>');
+  return som_buf_take(&b);
+}
+
+char *spec_normalize_url_value(const char *value) {
+  const char *v = value != NULL ? value : "";
+  size_t b, e;
+  trim_bounds(v, strlen(v), &b, &e);
+  if (e - b >= 2 && v[b] == '<' && v[e - 1] == '>' &&
+      is_one_url(v + b + 1, e - b - 2, 0))
+    return som_strdup_n(v + b + 1, e - b - 2);
+  return som_strdup(v);
+}
+
+char *spec_canonical_value(const SpecReflection *r, const char *path,
+                           const char *field, const char *value) {
+  if (spec_value_is_markdown(r, path, field))
+    return spec_normalize_value_markdown(value != NULL ? value : "");
+  if (field != NULL && spec_value_is_url(r, path, field))
+    return spec_normalize_url_value(value);
+  return som_strdup(value != NULL ? value : "");
 }
 
 void spec_canonical_values(const SpecModel *model, const SpecDocument *doc,
@@ -1763,10 +1864,8 @@ void spec_canonical_values(const SpecModel *model, const SpecDocument *doc,
     spec_document_form_field_names(out, path, &fields);
     for (size_t k = 0; k < fields.len; k++) {
       const char *field = fields.items[k];
-      if (!spec_value_is_markdown(&refl, path, field))
-        continue;
       const char *v = spec_document_form_field(out, path, field);
-      char *c = spec_normalize_value_markdown(v != NULL ? v : "");
+      char *c = spec_canonical_value(&refl, path, field, v);
       if (strcmp(c, v != NULL ? v : "") != 0)
         spec_document_set_form_field(out, path, field, c);
       free(c);

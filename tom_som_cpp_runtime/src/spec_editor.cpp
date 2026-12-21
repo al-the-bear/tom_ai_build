@@ -193,8 +193,7 @@ void SpecEditor::setFormValue(const std::string& path, const std::string& field,
   } else {
     stored = format(v, kSpecNodeKindScalar, nullptr, path, ff.type, field);
   }
-  if (specValueIsMarkdown(reflection_, path, field))
-    stored = specNormalizeValueMarkdown(stored);
+  stored = specCanonicalValue(reflection_, path, field, stored);
   document_.setFormField(path, field, stored);
 }
 

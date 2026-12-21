@@ -95,7 +95,8 @@ mod linked;
 
 use crate::spec_reflection::SpecReflection;
 use crate::spec_value_markdown::{
-    spec_link_value_references, spec_normalize_value_markdown, spec_value_is_markdown,
+    spec_link_value_references, spec_normalize_url_value, spec_normalize_value_markdown,
+    spec_url_autolink, spec_value_is_markdown,
 };
 use generated::{
     md_closes_derived, md_is_generated_place, md_opens_derived, md_resolve_derived_placeholders,
@@ -893,7 +894,8 @@ pub(crate) fn md_row_cells(line: &str) -> Vec<String> {
 }
 
 /// A cell's value for field `f`: `\|` unescaped, a reference field's links
-/// read as their link texts, a `code` field's code span decoded.
+/// read as their link texts, a `code` field's code span decoded, a `url`
+/// field's autolink read as the bare URL (SOM §11.4).
 fn md_cell_value(cell: &str, f: &SomFormFieldMeta) -> String {
     let text = cell.replace("\\|", "|");
     if !f.refers_to.is_empty() && !f.code {
@@ -903,6 +905,8 @@ fn md_cell_value(cell: &str, f: &SomFormFieldMeta) -> String {
     }
     if f.code {
         md_decode_code_span(&text)
+    } else if f.url {
+        spec_normalize_url_value(&text)
     } else {
         text
     }
@@ -2554,6 +2558,8 @@ impl<'a> SpecDocumentMarkdown<'a> {
             // link).
             let prepared = if f.code && md_is_inline_code(&value) {
                 md_encode_code_span(&value)
+            } else if f.url {
+                self.prepare_value(&spec_url_autolink(&value), path)?
             } else {
                 self.prepare_value(&value, path)?
             };
@@ -4065,6 +4071,7 @@ position (under \"{}\")",
         // dropped (the first is kept).
         let mut discard = false;
         let mut current_code = false;
+        let mut current_url = false;
         let mut current_lines: Vec<String> = Vec::new();
         // Unlabelled text per target path, in the order the targets were
         // opened; a target opened twice gets its parts joined by a blank line.
@@ -4101,6 +4108,7 @@ position (under \"{}\")",
                                 &current_form_path,
                                 &current_field,
                                 current_code,
+                                current_url,
                                 &current_lines,
                             );
                         }
@@ -4145,6 +4153,7 @@ position (under \"{}\")",
                             &current_form_path,
                             &current_field,
                             current_code,
+                            current_url,
                             &current_lines,
                         );
                     }
@@ -4211,6 +4220,7 @@ position (under \"{}\")",
                                 &current_form_path,
                                 &current_field,
                                 current_code,
+                                current_url,
                                 &current_lines,
                             );
                         }
@@ -4226,6 +4236,7 @@ position (under \"{}\")",
                         current_form_idx = idx;
                         have_field = true;
                         current_code = field.code;
+                        current_url = field.url;
                         current_field = field.name;
                         current_form_path = format!("{}/{}", frame.path, form_slots[idx].rel);
                         discard = self.given_twice(
@@ -4267,6 +4278,7 @@ position (under \"{}\")",
                 &current_form_path,
                 &current_field,
                 current_code,
+                current_url,
                 &current_lines,
             );
         }
@@ -4439,7 +4451,14 @@ position (under \"{}\")",
     ) {
         if let Some(field) = field {
             if !discard {
-                stage_form_value(&mut self.forms, path, &field.name, field.code, lines);
+                stage_form_value(
+                    &mut self.forms,
+                    path,
+                    &field.name,
+                    field.code,
+                    field.url,
+                    lines,
+                );
             }
         }
     }
@@ -5063,11 +5082,14 @@ fn stage_form_value(
     path: &str,
     field: &str,
     code: bool,
+    url: bool,
     lines: &[String],
 ) {
     let restored = md_restore_value(lines);
     let value = if code {
         md_decode_code_span(&restored)
+    } else if url {
+        spec_normalize_url_value(&restored)
     } else {
         restored
     };
@@ -5258,12 +5280,15 @@ fn md_is_cell_value(f: &SomFormFieldMeta, value: &str) -> bool {
 }
 
 /// The table cell for `value`: a wrapped paragraph on one line, a
-/// `code: true` value as its inline code span, every `|` written `\|`.
+/// `code: true` value as its inline code span, a `url: true` value that is one
+/// URL as its autolink, every `|` written `\|`.
 fn md_cell_text(f: &SomFormFieldMeta, value: &str) -> String {
     let joined = SpecDocumentMarkdown::wrapped_paragraph_joined(value);
     let value = joined.as_deref().unwrap_or(value);
     let text = if f.code && md_is_inline_code(value) {
         md_encode_code_span(value)
+    } else if f.url {
+        spec_url_autolink(value)
     } else {
         value.to_string()
     };

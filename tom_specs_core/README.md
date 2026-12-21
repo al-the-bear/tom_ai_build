@@ -157,7 +157,7 @@ annotation here without deciding where it lands fails a test.
 | --- | --- | --- | --- |
 | `@ContentType` | `ContentType(String type, String description, {String? mediaType, String? schema, String? shape, String? itemKey})` | M | Declares the format of a `String? content` field on a non-section class. (Section base types bake this in — see above.) With `'Embedded'` the content is a YAML value checked against a JSON Schema: `mediaType` and `schema` required, `shape` `list` / `map` / `value`, `itemKey` with `list` (SOM §11.3). |
 | `@Form` | `Form(List<Field> fields)` | M | Collapses a form class's scalar fields into a single annotation on `content`. |
-| `Field` | `Field(String name, Type type, String description, {bool required, String? hint, List<String> refersTo, List<String> countOf, bool multiple, List<String> productOf, String? rankOf, bool code, bool multiParagraph, DerivedFrom? derivedFrom, InverseOf? inverseOf, SummaryOf? summaryOf})` | — | One form field: its name, scalar type (`String`/`int`/`double`/enum), description, requiredness, and author hint. `refersTo` names the registry an id value is drawn from, and `multiple` lets it hold several ids comma-separated (otherwise a list is `multipleReferences`); `countOf` names the entries a count value counts (`<SECTIONID>` or `<SECTIONID>.<formField>=<value>`, summed; `./` counts only beneath the section holding the form), which the instance tier holds to the document as `countMismatch`; `productOf` and `rankOf` state a value derived from other fields (a product, a rank by score), held as `derivedValueMismatch`; `code` writes the value as an inline code span; `multiParagraph` marks a value holding paragraphs or blocks, which the markdown rendition writes as a `Field:` paragraph rather than a form-table row; `derivedFrom`, `inverseOf` and `summaryOf` link the field to other places (see *Links between places*). |
+| `Field` | `Field(String name, Type type, String description, {bool required, String? hint, List<String> refersTo, List<String> countOf, bool multiple, List<String> productOf, String? rankOf, bool code, bool url, bool multiParagraph, DerivedFrom? derivedFrom, InverseOf? inverseOf, SummaryOf? summaryOf})` | — | One form field: its name, scalar type (`String`/`int`/`double`/enum), description, requiredness, and author hint. `refersTo` names the registry an id value is drawn from, and `multiple` lets it hold several ids comma-separated (otherwise a list is `multipleReferences`); `countOf` names the entries a count value counts (`<SECTIONID>` or `<SECTIONID>.<formField>=<value>`, summed; `./` counts only beneath the section holding the form), which the instance tier holds to the document as `countMismatch`; `productOf` and `rankOf` state a value derived from other fields (a product, a rank by score), held as `derivedValueMismatch`; `code` writes the value as an inline code span; `url` marks a value that is a URL, stored bare and never normalized as Markdown, which the markdown rendition writes as an autolink; `multiParagraph` marks a value holding paragraphs or blocks, which the markdown rendition writes as a `Field:` paragraph rather than a form-table row; `derivedFrom`, `inverseOf` and `summaryOf` link the field to other places (see *Links between places*). |
 | `@ContentHelp` | `ContentHelp(String guidance)` | C, M | Actionable "how to fill this in" guidance for authors/AI. |
 | `@Headline` | `Headline(String text)` | C, M | Predefined DEFAULT headline for a fixed-meaning section: editor prefill + render fallback. Precedence: stored headline > `@Headline` default > name derivation; a member-level annotation wins over the target class's. (YRD4) |
 | `@TextRequired` | `TextRequired()` | C, M | The section's text content is the primary deliverable; empty is invalid. |
@@ -335,7 +335,7 @@ here.
 
 ## Architecture
 
-```
+```text
 tom_specs_core                      (zero dependencies, no runtime logic)
 ├── lib/src/annotations/            41 const classes — pure metadata
 │     read by the Dart analyzer at generation time, never reflected at runtime
@@ -386,7 +386,7 @@ tom_specs_core                      (zero dependencies, no runtime logic)
 
 ## Ecosystem
 
-```
+```text
                       tom_specs_core          ← this package, zero dependencies
                              ▲
          ┌───────────────────┼────────────────────┐
@@ -410,7 +410,7 @@ it produced, not the package itself.
 **TomSpecs subject matter** — the authorities this package serves:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of the whole TomSpecs document set, and the `§` citation convention used throughout it |
 | [tom_specs_model_rules.md](../tom_specs_model/doc/tom_specs_model_rules.md) | When to reach for which annotation, what each one does to the emitted document/schema/metadata, and the structural invariants the validator enforces |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | The nine-language generation, the metadata tree, and the markdown/YAML serialization of every construct |
@@ -425,7 +425,7 @@ packages, as opposed to this package's own `example/`:
 **This package** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/annotations.md](doc/annotations.md) | The annotation vocabulary, organised by authoring task |
 | [doc/sections.md](doc/sections.md) | `DocSpecsSection` and the ten content-typed leaves |
@@ -434,7 +434,7 @@ packages, as opposed to this package's own `example/`:
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_specs_model](../tom_specs_model) | The SOM source model written in this vocabulary |
 | [tom_specs_clitool](../tom_specs_clitool) | The generator, validator, outliner and citation gates that read it |
 | [tom_code_specs](../tom_code_specs) | The `Cs*` annotation family for Phase 4, which reuses `@CodeSpecKind` |

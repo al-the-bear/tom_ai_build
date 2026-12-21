@@ -59,6 +59,24 @@ void main() {
       expect(doc.content('DEMO/DET'), 'Captured _today_.', reason: 'a copy');
     });
 
+    test('a url field: no Markdown, stored bare, written as an autolink', () {
+      final reflection = SpecReflection(_demo);
+      expect(specValueIsMarkdown(reflection, 'DEMO/DET', 'site'), isFalse);
+      expect(specValueIsUrl(reflection, 'DEMO/DET', 'site'), isTrue);
+      expect(specValueIsUrl(reflection, 'DEMO/DET', 'contact'), isFalse);
+      final doc = SpecDocument()
+        ..setFormField('DEMO/DET', 'owner', 'Bob')
+        ..setFormField('DEMO/DET', 'site', '<https://a.org/x_y_>');
+      expect(
+        specCanonicalValues(_demo, doc).formField('DEMO/DET', 'site'),
+        'https://a.org/x_y_',
+      );
+      final codec = SpecDocumentMarkdown(_demo, doc);
+      final md = codec.exportRoot(_demo.roots.first);
+      expect(md, contains('| Site | <https://a.org/x_y_> |'));
+      expect(codec.parse(md).forms['DEMO/DET']!['site'], 'https://a.org/x_y_');
+    });
+
     test('a stored [ID] is written as a link to its heading and read back', () {
       final doc = SpecDocument()
         ..setContent('DEMO/SUM', 'See [DET] and [NOPE].')
@@ -80,6 +98,15 @@ void main() {
       expect(doc.content('DEMO/SUM'), '*x*\n\ny');
       expect(doc.formField('DEMO/DET', 'contact'), '{owner} desk');
       expect(doc.formField('DEMO/DET', 'pattern'), r'^a_b_$');
+    });
+
+    test('the editor stores a url field bare, never as Markdown', () {
+      final doc = SpecDocument();
+      final editor = SpecEditor(doc, SpecReflection(_demo));
+      editor.setFormValue('DEMO/DET', 'site', '<https://a.org/x_y_>');
+      expect(doc.formField('DEMO/DET', 'site'), 'https://a.org/x_y_');
+      editor.setFormValue('DEMO/DET', 'site', 'https://a.org/_x_');
+      expect(doc.formField('DEMO/DET', 'site'), 'https://a.org/_x_');
     });
 
     test('setMarked with the model: a reformatting is no change mark', () {

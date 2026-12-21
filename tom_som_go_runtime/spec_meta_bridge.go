@@ -267,6 +267,7 @@ func bridgeFieldNode(
 				EnumValues:     ff.EnumValues,
 				RefersTo:       ff.RefersTo,
 				Code:           ff.Code,
+				URL:            ff.URL,
 				MultiParagraph: ff.MultiParagraph,
 				Deprecated:     ff.Deprecated,
 			})

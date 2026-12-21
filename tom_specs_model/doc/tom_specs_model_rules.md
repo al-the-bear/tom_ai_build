@@ -1080,6 +1080,28 @@ Declare it on a field whose values routinely run to more than one paragraph,
 and order such fields towards the end of their form, so the one-line fields
 stay together in one table.
 
+#### URL-valued form fields (`url:`)
+
+A form field whose value **is a URL** — a repository, a specification, an
+environment, a runbook — declares `url: true`:
+
+```dart
+Field('repository', String, 'Repository', hint: 'Its repository URL.', url: true),
+```
+
+The value is stored bare (`https://github.com/al-the-bear/tom_core`) and is
+**no Markdown**: the canonical form of value Markdown never rewrites it
+(`som_multiplatform_spec_model.md` §11.3), so a tool that reads the value as
+data gets the URL itself. The markdown rendition writes a value that is one
+absolute URL as an autolink `<https://…>` and the import reads the autolink
+back as the bare URL (§11.4 rule 8); any other value — prose an author wrote
+into the field — is written and read as it stands. The static validator accepts
+the flag on a plain `String` field only, never with `code`, an enum or
+`refersTo`.
+
+Declare it on a field meant to hold one URL. A field whose values are prose
+that mentions a URL (`homepage`, a library's site with a note) stays prose.
+
 #### Deprecated form fields (`deprecated:`)
 
 A form field whose values belong somewhere else now declares `deprecated:` with
@@ -1686,8 +1708,8 @@ emitter id (`openapi`, `jsonschema`, `icu`, `asyncapi`, `markdown`; `irspecs_ir.
 
 **Form-field qualifiers** (named parameters of `Field`, not annotations):
 `required`, `hint`, `refersTo` and `multiple` (§6.2), `countOf` (§6.2.2),
-`code`, `multiParagraph` and `deprecated` (§6.2.3 and the subsections after
-it), `productOf` and `rankOf` (§6.2.4), `derivedFrom`, `inverseOf` and
+`code`, `multiParagraph`, `url` and `deprecated` (§6.2.3 and the subsections
+after it), `productOf` and `rankOf` (§6.2.4), `derivedFrom`, `inverseOf` and
 `summaryOf` (§9.7). `code` and `multiParagraph` only shape how a value is
 written, `deprecated` closes a field to new values, and the three link
 qualifiers relate a field to other places; all six are model-only

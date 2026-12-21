@@ -215,6 +215,7 @@ function _fieldNode(model, owner, field, stack) {
             enumValues: ff.enumValues,
             refersTo: ff.refersTo,
             code: ff.code,
+            url: ff.url,
             multiParagraph: ff.multiParagraph,
             deprecated: ff.deprecated,
           }),

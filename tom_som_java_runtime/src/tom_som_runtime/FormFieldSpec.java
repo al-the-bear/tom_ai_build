@@ -54,6 +54,12 @@ public final class FormFieldSpec {
    */
   public final boolean code;
   /**
+   * Whether the value is a URL ({@code Field.url}): stored bare and never
+   * normalized as Markdown; the markdown codec writes a value that is one URL
+   * as an autolink and reads the autolink back bare (SOM §11.3, §11.4).
+   */
+  public final boolean url;
+  /**
    * Whether a reference field holds a comma-separated list of ids
    * ({@code Field.multiple}, uamtc17); a reference field without it holds one,
    * and the instance tier reports a list in it ({@code multipleReferences}).
@@ -225,6 +231,31 @@ public final class FormFieldSpec {
       SpecInverseOf inverseOf,
       SpecSummaryOf summaryOf,
       String deprecated) {
+    this(name, label, type, hint, required, enumValues, refersTo, countOf, code, productOf, rankOf,
+        multiple, multiParagraph, derivedFrom, inverseOf, summaryOf, deprecated, false);
+  }
+
+  /** The full form: every member positionally, the {@code url} flag last. */
+  public FormFieldSpec(
+      String name,
+      String label,
+      String type,
+      String hint,
+      boolean required,
+      List<String> enumValues,
+      List<String> refersTo,
+      List<String> countOf,
+      boolean code,
+      List<String> productOf,
+      String rankOf,
+      boolean multiple,
+      boolean multiParagraph,
+      SpecDerivation derivedFrom,
+      SpecInverseOf inverseOf,
+      SpecSummaryOf summaryOf,
+      String deprecated,
+      boolean url) {
+    this.url = url;
     this.deprecated = deprecated;
     this.derivedFrom = derivedFrom;
     this.inverseOf = inverseOf;
@@ -265,7 +296,8 @@ public final class FormFieldSpec {
         derivation(j.get("derivedFrom")),
         inverse(j.get("inverseOf")),
         summary(j.get("summaryOf")),
-        j.get("deprecated") instanceof String ? (String) j.get("deprecated") : null);
+        j.get("deprecated") instanceof String ? (String) j.get("deprecated") : null,
+        Boolean.TRUE.equals(j.get("url")));
   }
 
   /** The {@code derivedFrom} qualifier read typed; {@code null} when it is no object. */

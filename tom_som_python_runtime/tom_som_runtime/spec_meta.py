@@ -110,6 +110,7 @@ class SomFormFieldMeta:
         enum_values: Optional[list[str]] = None,
         refers_to: Optional[list[str]] = None,
         code: bool = False,
+        url: bool = False,
         multi_paragraph: bool = False,
         deprecated: Optional[str] = None,
     ) -> None:
@@ -140,6 +141,11 @@ class SomFormFieldMeta:
         #: markdown codec writes it as an inline code span and unwraps it on
         #: import (SOM §11.4 rule 8).
         self.code = code
+        #: Whether the value is a URL (``Field.url``): stored bare and never
+        #: normalized as Markdown; the markdown codec writes a value that is
+        #: one URL as an autolink and reads the autolink back bare (SOM §11.3,
+        #: §11.4).
+        self.url = url
         #: Whether the field's values hold paragraphs or blocks
         #: (``Field.multiParagraph``): the markdown renderer writes them as a
         #: ``Field:`` paragraph, never as a row of the form table (SOM §11.4).
