@@ -258,7 +258,8 @@ tomspecs :spec-mark-secondary <doc.tomspecs.yaml> [--under <ID>/<ID>]
 
 It works on the YAML in place, like `:spec-accept-marks`: only the block scalars
 it changes are rewritten, and every other byte of the file stays. A one-line
-scalar it changes becomes a `|2-` block scalar. The rendition is regenerated
+scalar it changes becomes a `|2-` block scalar, and so does a block scalar
+written with any other header (`|`, `|-`, `|+`, `|4-`, ...). The rendition is regenerated
 afterwards with `:spec-render`, which the report names.
 
 **The patterns** are fixed rules of the tool, with no project file:

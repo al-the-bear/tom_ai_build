@@ -317,10 +317,10 @@ packages:
     dependency: "direct dev"
     description:
       name: json_schema
-      sha256: f37d9c3fdfe8c9aae55fdfd5af815d24ce63c3a0f6a2c1f0982c30f43643fa1a
+      sha256: "67a5c516a6eb0ba8adcdfcc7b9f84be10e72199cd64af06f2cc44faf43ae6af1"
       url: "https://pub.dev"
     source: hosted
-    version: "5.2.2"
+    version: "5.2.3"
   lints:
     dependency: "direct dev"
     description:
@@ -629,10 +629,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_build_base
-      sha256: "72531a021f3d193dcd4f3aec290d82a7ed0dafd65cf8a651a51882e95f25f05a"
+      sha256: "8ba4bee7747357cfa1ace47fa0d5c0dba17fbda327d5f931b197084717f176f2"
       url: "https://pub.dev"
     source: hosted
-    version: "2.67.1"
+    version: "2.68.0"
   tom_dcli:
     dependency: transitive
     description:

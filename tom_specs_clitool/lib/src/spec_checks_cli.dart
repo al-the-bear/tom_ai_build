@@ -674,8 +674,9 @@ class MergedYamlVerificationException implements Exception {
 
 /// The YAML of [merged]: [yamlText] with the block scalar of each value in
 /// [values] rewritten in place (only those lines change), or, when one of
-/// them has no block scalar in the encoder's shape (a value the reader
-/// filled in, an older layout), the whole document re-encoded with the
+/// them has no literal block scalar (`|`, `|-`, `|+`, with or without an
+/// indentation indicator; a plain or quoted scalar), the whole document
+/// re-encoded with the
 /// model version and review of [decoded]. Either way the text is decoded
 /// again and must give [merged], else [MergedYamlVerificationException].
 MergedYaml mergedYaml(

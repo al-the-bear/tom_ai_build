@@ -2,6 +2,9 @@
 
 ## 0.39.0
 
+- `:spec-import-answers`, `:spec-fill-frem` and `:spec-mark-secondary`
+  rewrite a value stored as a block scalar of any header (`|-`, `|`, `|+`,
+  `|4-`, ...) in place, written back as `|2-`.
 - The model's `Field(url: true)` reaches the meta (`url`) and all nine
   emitters; the static validator accepts it on a plain `String` field only.
   `:spec-normalize` unwraps a URL field's autolink (`urlField`) and lists a

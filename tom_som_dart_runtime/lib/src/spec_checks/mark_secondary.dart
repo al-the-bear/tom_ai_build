@@ -475,8 +475,9 @@ final RegExp _blockStart = RegExp(
   r'^(?:[-*+] |\d+[.)] |\||>|#|```|~~~|:::|<!--)',
 );
 
-/// The YAML [yamlText] with every value of [rewrites] rewritten: a `|2-`
-/// block scalar in place, a one-line plain scalar turned into one.
+/// The YAML [yamlText] with every value of [rewrites] rewritten: a literal
+/// block scalar of any header in place (written `|2-`), a one-line plain
+/// scalar turned into one.
 ///
 /// Throws [YamlRewriteException] when a value has another layout.
 String rewriteSecondaryValues(
@@ -488,27 +489,8 @@ String rewriteSecondaryValues(
     ..sort((a, b) => b.location.keyLine.compareTo(a.location.keyLine));
   for (final r in ordered) {
     final loc = r.location;
+    if (replaceBlockScalar(lines, loc, r.newValue)) continue;
     final header = lines[loc.keyLine];
-    if (header.endsWith(': |2-')) {
-      // The block scalar's body, checked line for line against the
-      // encoder's shape of the stored value (as rewriteValues does).
-      final oldBody = blockBody(loc.value, loc.keyColumn);
-      for (var i = 0; i < oldBody.length; i++) {
-        final at = loc.keyLine + 1 + i;
-        if (at >= lines.length || lines[at] != oldBody[i]) {
-          throw YamlRewriteException(
-            loc.path,
-            'line ${at + 1} differs from the encoder\'s shape of the value',
-          );
-        }
-      }
-      lines.replaceRange(
-        loc.keyLine + 1,
-        loc.keyLine + 1 + oldBody.length,
-        blockBody(r.newValue, loc.keyColumn),
-      );
-      continue;
-    }
     final colon = header.indexOf(': ', loc.keyColumn);
     final rest = colon < 0 ? '' : header.substring(colon + 2);
     final next = loc.keyLine + 1 < lines.length ? lines[loc.keyLine + 1] : '';
@@ -521,7 +503,7 @@ String rewriteSecondaryValues(
         (next.trim().isNotEmpty && nextIndent > loc.keyColumn)) {
       throw YamlRewriteException(
         loc.path,
-        'line ${loc.keyLine + 1} is neither a `key: |2-` block scalar nor a '
+        'line ${loc.keyLine + 1} is neither a `key: |` block scalar nor a '
         'one-line scalar',
       );
     }

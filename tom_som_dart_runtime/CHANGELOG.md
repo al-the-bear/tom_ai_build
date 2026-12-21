@@ -2,6 +2,12 @@
 
 ## 1.35.0
 
+- `rewriteValues` (`:spec-import-answers`, `:spec-fill-frem`) and the
+  in-place rewrite of `:spec-mark-secondary` accept a value's literal block
+  scalar with any header — `|`, `|-`, `|+`, with or without an indentation
+  indicator, in either order — and write it back as `|2-`; before, a value
+  stored as `|-` was refused (`line N is not a key: |2- block scalar
+  header`).
 - URL fields (`Field(url: true)`, the meta's `url`): stored bare and never
   normalized as value Markdown; a rendition writes a value that is one URL
   as an autolink and reads it back bare (SOM §11.3, §11.4). New
