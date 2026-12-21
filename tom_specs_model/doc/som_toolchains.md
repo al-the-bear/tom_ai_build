@@ -291,7 +291,6 @@ whose package is known.
   - `assets/sdk_summary.sum` (~3 MB) — pre-built SDK summary
   - `assets/packages.sum` (~31 MB) — pre-built packages summary
   - `tool/build_packages_summary.dart` — build tool
-  - `tool/check_sdk_sum.dart`, `tool/diagnose_packages_sum.dart` — diagnostics tools
 
 ## Packaging build tools (SOM §17 sign-off)
 
