@@ -9313,11 +9313,46 @@ ArgParser specRootMigrateParser() => ArgParser()
   )
   ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
   ..addFlag(
+    'progress',
+    help:
+        'Write progress lines to stderr while it runs, one per step: '
+        '`PROGRESS {"stage", "done", "total", "message"}` (stages before, '
+        'prm, references, move, write, after, check, commit, relink, done).',
+    negatable: false,
+  )
+  ..addFlag(
     'help',
     abbr: 'h',
     help: 'Show usage information.',
     negatable: false,
   );
+
+/// The progress lines of `--progress`, on stderr: `PROGRESS <json>` with the
+/// stage, how far it is (`done` of `total`) and what it does.
+class _MigrateProgress {
+  _MigrateProgress(this._sink);
+
+  final StringSink? _sink;
+
+  void call(String stage, {int done = 0, int total = 0, String message = ''}) {
+    _sink?.writeln(
+      'PROGRESS ${jsonEncode({'stage': stage, 'done': done, 'total': total, if (message.isNotEmpty) 'message': message})}',
+    );
+  }
+
+  /// Every [every]th step of a long loop, and its last.
+  void step(
+    String stage,
+    int done,
+    int total, {
+    int every = 100,
+    String message = '',
+  }) {
+    if (done == total || done % every == 0) {
+      call(stage, done: done, total: total, message: message);
+    }
+  }
+}
 
 const _rootMigrateUsage =
     'spec-root-migrate --spec-root <folder> --version <version> '
@@ -9376,7 +9411,12 @@ Future<int> runSpecRootMigrate(
     if (r.rest.isNotEmpty) {
       throw _UsageError('unexpected argument: ${r.rest.first}');
     }
-    return await _rootMigrate(r, o, onMoved);
+    return await _rootMigrate(
+      r,
+      o,
+      onMoved,
+      _MigrateProgress(r.flag('progress') ? e : null),
+    );
   } on _UsageError catch (x) {
     e
       ..writeln('error: ${x.message}')
@@ -9398,6 +9438,7 @@ Future<int> _rootMigrate(
   ArgResults r,
   StringSink o,
   SpecRootMigrateHook? onMoved,
+  _MigrateProgress progress,
 ) async {
   final rootArg = _required(r, 'spec-root');
   final version = _required(r, 'version');
@@ -9496,13 +9537,14 @@ Future<int> _rootMigrate(
 
   // ---- Before ------------------------------------------------------------
   final docsBefore = p.join(root, 'documents');
-  final before = await _rootMigrateFindings(docsBefore);
+  final before = await _rootMigrateFindings(docsBefore, progress, 'before');
 
   // ---- The release document ----------------------------------------------
   final docNames = [
     for (final f in Directory(docsBefore).listSync().whereType<File>())
       if (f.path.endsWith('.tomspecs.yaml')) f.path,
   ]..sort();
+  progress('prm', message: 'the release document');
   final folder = createReleaseFolder(
     somSpecModel,
     product: product,
@@ -9548,7 +9590,14 @@ Future<int> _rootMigrate(
   final readmePath = p.join(root, 'README.md');
   final rewritten = <String, String>{};
   final references = <String, List<_RootRef>>{};
+  var scanned = 0;
   for (final path in rewriteFiles) {
+    progress.step(
+      'references',
+      ++scanned,
+      rewriteFiles.length,
+      message: 'files read for references',
+    );
     if (p.basename(path) == 'revision.md') continue;
     final text = _readText(path);
     if (text == null) continue;
@@ -9628,7 +9677,17 @@ Future<int> _rootMigrate(
   Map<String, Object?>? after;
   if (!dryRun) {
     Directory(releaseDir).createSync(recursive: true);
-    for (final m in moves) {
+    var movedFiles = 0;
+    for (final (i, m) in moves.indexed) {
+      progress(
+        'move',
+        done: movedFiles,
+        total: fileMoves.length,
+        message: 'moving ${m.from} (${i + 1} of ${moves.length})',
+      );
+      movedFiles += fileMoves
+          .where((f) => p.posix.isWithin(m.from, f.from))
+          .length;
       final mv = _gitAt(root, ['mv', '--', m.from, m.to]);
       if (mv.exitCode != 0) {
         failures.add(
@@ -9636,13 +9695,35 @@ Future<int> _rootMigrate(
         );
       }
     }
+    progress(
+      'move',
+      done: movedFiles,
+      total: fileMoves.length,
+      message: 'moved',
+    );
+    var written = 0;
+    final toWrite = prmFiles.length + rewritten.length;
     for (final MapEntry(key: rel, value: text) in prmFiles.entries) {
+      progress.step(
+        'write',
+        ++written,
+        toWrite,
+        every: 25,
+        message: 'files written',
+      );
       File(p.join(releaseDir, rel))
         ..parent.createSync(recursive: true)
         ..writeAsStringSync(text, flush: true);
       _gitAt(root, ['add', '--', p.join(relRelease, rel)]);
     }
     for (final MapEntry(key: path, value: text) in rewritten.entries) {
+      progress.step(
+        'write',
+        ++written,
+        toWrite,
+        every: 25,
+        message: 'files written',
+      );
       File(path).writeAsStringSync(text, flush: true);
       final at = _gitAt(p.dirname(path), ['rev-parse', '--show-toplevel']);
       if (at.exitCode == 0) _gitAt(p.dirname(path), ['add', '--', path]);
@@ -9652,7 +9733,11 @@ Future<int> _rootMigrate(
     // ---- After -------------------------------------------------------------
     if (failures.isEmpty) {
       failures.addAll(_pureRenameFailures(root, relRelease, entries, oldBlobs));
-      after = await _rootMigrateFindings(p.join(releaseDir, 'documents'));
+      after = await _rootMigrateFindings(
+        p.join(releaseDir, 'documents'),
+        progress,
+        'after',
+      );
       if (jsonEncode(after['normalised']) != jsonEncode(before['normalised'])) {
         failures.add(
           'the findings of :spec-validate / :spec-sync-report differ from '
@@ -9661,7 +9746,15 @@ Future<int> _rootMigrate(
       }
       // Read again: a file written since the references were rewritten is
       // checked too.
-      for (final path in _rootRewriteFiles(root, refs, underOld)) {
+      final again = _rootRewriteFiles(root, refs, underOld);
+      var checked = 0;
+      for (final path in again) {
+        progress.step(
+          'check',
+          ++checked,
+          again.length,
+          message: 'files checked for old references',
+        );
         if (p.basename(path) == 'revision.md') continue;
         for (final left in _oldReferencesIn(path, root, entries, underOld)) {
           failures.add('${p.relative(path, from: repo)}: $left');
@@ -9671,6 +9764,7 @@ Future<int> _rootMigrate(
 
     // ---- First commit ------------------------------------------------------
     if (failures.isEmpty && commit) {
+      progress('commit', message: 'the first commit');
       final paths = [
         for (final m in fileMoves) ...[
           p.join(root, m.from),
@@ -9691,6 +9785,11 @@ Future<int> _rootMigrate(
 
     // ---- The second step: links out of the moved folders -----------------
     if (failures.isEmpty) {
+      progress(
+        'relink',
+        total: relinkedText.length,
+        message: 'links out of the moved folders',
+      );
       for (final MapEntry(key: path, value: text) in relinkedText.entries) {
         File(path).writeAsStringSync(text, flush: true);
       }
@@ -9719,6 +9818,7 @@ Future<int> _rootMigrate(
     }
   }
 
+  progress('done', message: failures.isEmpty ? 'passed' : 'failed');
   String rel(String path) => p.relative(path, from: root);
   if (r.flag('json')) {
     o.writeln(
@@ -9734,6 +9834,7 @@ Future<int> _rootMigrate(
         'files': [
           for (final m in fileMoves) {'from': m.from, 'to': m.to},
         ],
+        'documentCount': docNames.length,
         'skipped': skipped,
         'prm': prmPath,
         'prmRendition': p.posix.join(
@@ -9955,7 +10056,11 @@ List<String> _addRootMigrateProviders(
 /// The findings of `:spec-validate` on every document of [docsDir] and of
 /// `:spec-sync-report` over them: `report` as the commands print them,
 /// `normalised` with the folder's path replaced, for comparing two places.
-Future<Map<String, Object?>> _rootMigrateFindings(String docsDir) async {
+Future<Map<String, Object?>> _rootMigrateFindings(
+  String docsDir,
+  _MigrateProgress progress,
+  String stage,
+) async {
   final files = [
     for (final f in Directory(docsDir).listSync().whereType<File>())
       if (f.path.endsWith('.tomspecs.yaml')) f.path,
@@ -9969,7 +10074,13 @@ Future<Map<String, Object?>> _rootMigrateFindings(String docsDir) async {
   }
 
   final validate = <String, Object?>{};
-  for (final f in files) {
+  for (final (i, f) in files.indexed) {
+    progress(
+      stage,
+      done: i,
+      total: files.length + 1,
+      message: 'validating ${p.basename(f)}',
+    );
     final out = StringBuffer(), err = StringBuffer();
     Object? json;
     try {
@@ -9988,6 +10099,12 @@ Future<Map<String, Object?>> _rootMigrateFindings(String docsDir) async {
   }
   Object? sync;
   if (files.isNotEmpty) {
+    progress(
+      stage,
+      done: files.length,
+      total: files.length + 1,
+      message: 'the document-set validation',
+    );
     final out = StringBuffer(), err = StringBuffer();
     try {
       final code = await runSpecSyncReport(

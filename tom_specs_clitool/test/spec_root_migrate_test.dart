@@ -119,6 +119,41 @@ void main() {
     expect(Directory(p.join(root, 'releases')).existsSync(), isFalse);
   });
 
+  test('--progress writes one PROGRESS line per step to stderr, in stage '
+      'order; without it stderr holds none', () async {
+    final (_, _, quiet) = await run(['--dry-run', '--json']);
+    expect(quiet, isNot(contains('PROGRESS')));
+
+    final (code, out, err) = await run(['--json', '--progress']);
+    expect(code, 0, reason: '$out$err');
+    final lines = const LineSplitter()
+        .convert(err)
+        .where((l) => l.startsWith('PROGRESS '))
+        .map((l) => jsonDecode(l.substring(9)) as Map<String, dynamic>)
+        .toList();
+    final stages = <String>[];
+    for (final l in lines) {
+      if (stages.isEmpty || stages.last != l['stage']) {
+        stages.add('${l['stage']}');
+      }
+    }
+    expect(stages, [
+      'before',
+      'prm',
+      'references',
+      'move',
+      'write',
+      'after',
+      'check',
+      'relink',
+      'done',
+    ]);
+    final moved = lines.lastWhere((l) => l['stage'] == 'move');
+    expect([moved['done'], moved['total']], [14, 14]);
+    final j = jsonDecode(out) as Map<String, dynamic>;
+    expect(j['documentCount'], 2);
+  });
+
   test(
     'the moves are pure renames, staged, and the after-checks pass',
     () async {
