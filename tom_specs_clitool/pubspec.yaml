@@ -1,6 +1,6 @@
 name: tom_specs_clitool
 description: CLI tools for TomSpecs model analysis, validation, and SOM code generation.
-version: 0.39.0
+version: 0.40.0
 
 repository: https://github.com/al-the-bear/tom_ai_build
 homepage: https://github.com/al-the-bear/tom_ai_build/tree/main/tom_specs_clitool
@@ -73,7 +73,7 @@ dependencies:
   # The todo files as the workspace reads them: `tomspecs :spec-dep-check`
   # parses every quest's *.todo.yaml with its codec and resolves pointers with
   # its resolver, so the check reads a todo exactly as the tools write it.
-  tom_todo_model: ^7.1.0
+  tom_todo_model: ^8.0.0
 
 dev_dependencies:
   json_schema: ^5.2.2
