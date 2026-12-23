@@ -73,7 +73,9 @@ dependencies:
   # The todo files as the workspace reads them: `tomspecs :spec-dep-check`
   # parses every quest's *.todo.yaml with its codec and resolves pointers with
   # its resolver, so the check reads a todo exactly as the tools write it.
-  tom_todo_model: ^8.0.0
+  # Both majors until the D4rt consumers move (todomodel8b): tom_d4rt_dcli still takes ^7, and the
+  # packages that take this one by path beside it resolve 7.9; this package does not use what 8.0.0 removed.
+  tom_todo_model: '>=7.9.0 <9.0.0'
 
 dev_dependencies:
   json_schema: ^5.2.2
