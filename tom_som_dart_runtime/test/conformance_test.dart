@@ -9002,7 +9002,7 @@ List<Map<String, dynamic>> _patternCases() {
 /// One case per query, holding the query in its wire form plus the full match
 /// list in document order. Because the list is ordered and complete, replaying
 /// it also pins the cursor: `toList()` must produce exactly this, and `count`
-/// must equal its length. `take` is pinned by [_cursorCases], which needs a
+/// must equal its length. `take` is pinned by [_cursorScript], which needs a
 /// script rather than a table.
 ///
 /// Three dimensions the fixture cannot reach — `mapsTo`, `detailedIn` and a

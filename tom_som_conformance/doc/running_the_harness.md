@@ -14,7 +14,7 @@ cited here, never restated.
 - [Overview](#overview)
 - [Quick Start](#quick-start)
 - [Core Components](#core-components)
-  - [The four drivers](#the-four-drivers)
+  - [The drivers](#the-drivers)
   - [The corpus](#the-corpus)
 - [Reading a golden mismatch](#reading-a-golden-mismatch)
 - [Reading a suite failure](#reading-a-suite-failure)
@@ -78,7 +78,7 @@ Exit `0`. A mismatch exits `1`.
 
 | Driver | Runs | Exit |
 |--------|------|------|
-| `tool/run_all_suites.sh` | The four sample/corpus gates, the eighteen suites, then the editor's Flutter suite | Non-zero on any failure |
+| `tool/run_all_suites.sh` | The five sample/corpus gates, the eighteen suites, then the editor's Flutter suite | Non-zero on any failure |
 | `tool/regenerate_golden.sh` | Every `tom_som_<lang>_v0` golden generator, then the comparison | Non-zero on any mismatch |
 | `tool/compare_golden.dart` | The comparison alone, over existing logs | `0` identical, `1` on a mismatch |
 | `tool/check_sample_coverage.dart` | The instantiation-coverage gate over the shared samples | `0` when the manifest is exactly the remaining set |
