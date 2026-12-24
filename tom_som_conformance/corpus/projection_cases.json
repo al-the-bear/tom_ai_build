@@ -452,7 +452,9 @@
     "mapsTo": null,
     "detailedIn": null,
     "headline": null,
-    "searchableStrings": [],
+    "searchableStrings": [
+      "Wrapper-section text"
+    ],
     "hasValue": true
   },
   {

@@ -92,8 +92,9 @@ class SpecNodeProjection {
     this.headline = headline;
     /**
      * The strings a text search indexes for this node: stored values (content,
-     * scalar item, every form-field value) followed by the headline. Empty for
-     * a container node that carries no direct value and has no headline.
+     * scalar item, every form-field value, a container's own text) followed by
+     * the headline. Empty for a container node that holds no text of its own
+     * and has no headline.
      * @type {string[]}
      */
     this.searchableStrings = searchableStrings;
@@ -539,8 +540,15 @@ class SpecQueryEngine {
           }
         }
         break;
-      default:
-        break; // container nodes carry no direct value
+      default: {
+        // A container's own text: a wrapper section (SOM §11.6) holds its
+        // narrative at its own path, with no content child to carry it.
+        const own = this.document.content(path);
+        if (own !== null) {
+          yield own;
+        }
+        break;
+      }
     }
     const headline = this._headlineOf(resolution);
     if (headline !== null) {

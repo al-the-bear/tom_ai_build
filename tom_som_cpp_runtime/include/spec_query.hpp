@@ -94,8 +94,9 @@ struct SpecNodeProjection {
    * model's doc comment. Unset when neither exists. */
   std::optional<std::string> headline;
   /* The strings a text search indexes for this node: stored values (content,
-   * scalar item, every form-field value) followed by the headline. Empty for a
-   * container node that carries no direct value and has no headline. */
+   * scalar item, every form-field value, a container's own text) followed by
+   * the headline. Empty for a container node that holds no text of its own and
+   * has no headline. */
   std::vector<std::string> searchableStrings;
   /* Whether the node (or anything beneath it) currently holds a value — the
    * `state` facet (empty vs non-empty). */

@@ -172,6 +172,27 @@
     ]
   },
   {
+    "name": "text in a wrapper section's own text",
+    "query": {
+      "text": "Wrapper-section"
+    },
+    "matches": [
+      {
+        "path": "DEMO/notes/remarks",
+        "kind": "section",
+        "classId": null,
+        "headline": null,
+        "snippet": "Wrapper-section text",
+        "spans": [
+          [
+            0,
+            15
+          ]
+        ]
+      }
+    ]
+  },
+  {
     "name": "text matching nothing",
     "query": {
       "text": "no-such-text"

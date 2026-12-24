@@ -285,9 +285,14 @@ static void searchable_strings(const SpecQueryEngine *e,
     }
     som_strlist_free(&ordered);
     som_strlist_free(&stored);
+  } else {
+    /* A container's own text: a wrapper section (SOM §11.6) holds its
+     * narrative at its own path, with no content child to carry it. */
+    const char *own = spec_document_content(e->document, path);
+    if (own != NULL) {
+      som_strlist_push_copy(out, own);
+    }
   }
-  /* Container nodes (root / complex / section / list / complex list item) carry
-   * no direct value. */
   const char *headline = headline_of(e, r);
   if (headline != NULL) {
     som_strlist_push_copy(out, headline);

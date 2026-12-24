@@ -2,6 +2,11 @@
 
 ## 1.35.0
 
+- The query engine searches a container node's own text: a wrapper
+  section's narrative (SOM §11.6), held at the section's own path with no
+  `content` child, is now among the node's searchable strings and found by a
+  `text` query at the section's path (SOM §9, *The query tier*); before, a
+  filled wrapper section matched no text query.
 - `rewriteValues` (`:spec-import-answers`, `:spec-fill-frem`) and the
   in-place rewrite of `:spec-mark-secondary` accept a value's literal block
   scalar with any header — `|`, `|-`, `|+`, with or without an indentation

@@ -303,8 +303,14 @@ SpecQueryEngine::searchableStrings(const SpecResolution& r) const {
         out.push_back(*value);
       }
     }
+  } else {
+    // A container's own text: a wrapper section (SOM §11.6) holds its
+    // narrative at its own path, with no content child to carry it.
+    const std::string* own = document_->contentOpt(path);
+    if (own != nullptr) {
+      out.push_back(*own);
+    }
   }
-  // root / complex / section / list / listItemComplex carry no direct value.
 
   const std::optional<std::string> headline = headlineOf(r);
   if (headline.has_value()) {

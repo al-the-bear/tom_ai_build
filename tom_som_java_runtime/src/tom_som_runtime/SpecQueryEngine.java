@@ -332,8 +332,15 @@ public final class SpecQueryEngine {
           }
         }
         break;
-      default:
-        break; // container nodes carry no direct value
+      default: {
+        // A container's own text: a wrapper section (SOM §11.6) holds its
+        // narrative at its own path, with no content child to carry it.
+        String own = document.content(path);
+        if (own != null) {
+          out.add(own);
+        }
+        break;
+      }
     }
     String headline = headlineOf(resolution);
     if (headline != null) {

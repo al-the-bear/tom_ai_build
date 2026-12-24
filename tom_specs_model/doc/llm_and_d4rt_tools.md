@@ -192,8 +192,9 @@ API (in the `spec` scope) and as MCP tools (§8.2). It is **lexical/structural**
 
 **Query dimensions** (composable, AND-combined):
 
-- **text** — substring or **regex** over content + form-field values (+ optional
-  case-insensitivity); also over section headlines/doc-comments.
+- **text** — substring or **regex** over content + form-field values and a
+  section's own text (a wrapper section's narrative, at the section's path; SOM
+  §11.6) (+ optional case-insensitivity); also over section headlines/doc-comments.
 - **type / kind** — section kind (`content`/`form`/`list`/`section`/`complex`/
   `scalar`/`enum`) or model class name.
 - **id / path** — exact section id, section-id prefix, or path glob; also

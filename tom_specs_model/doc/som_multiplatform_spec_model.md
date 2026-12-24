@@ -713,7 +713,7 @@ cannot drop a stored value *loudly*: it never sees it.
 
 The query surface (§15) reports **spans** — `matchSpans`, offsets into a
 snippet — and a projection order, so it is not enough for nine runtimes to agree
-on *which* nodes match. Four rules make the reported detail identical too, and
+on *which* nodes match. Five rules make the reported detail identical too, and
 each exists because the obvious per-language implementation diverges.
 
 **Patterns are a portable subset, not the platform regex.** `regex: true`
@@ -746,6 +746,13 @@ lone surrogate pair it matches twice, once per half.
 field's doc comment, then the class's, then the root description. A runtime that
 stops at the first two answers identically on every populated document and
 differently on an empty one.
+
+**A node's own text is one of its values.** The strings a node projects are its
+stored values — a content leaf's or scalar item's value, its form fields — then
+its headline; a container node (root, section, complex, list item) contributes
+the text it holds at its own path, which is how a wrapper section's narrative
+(§11.6) is found, at the section's path. A runtime that read values from leaves
+alone would report a filled section that no text search can reach.
 
 **Form fields project in model declaration order** — the shared rule above,
 reached here through `SpecSerializationOrder.orderFormFields`. It matters at this
@@ -2037,7 +2044,10 @@ target) is **transparent** — not a section of its own:
 - A **wrapper section** (`TextSection`, `FlowDiagramSection`, …: a `section`
   member whose class is not exported, so it resolves to no class) is a
   transparent section whose own path carries its text. That text is one of the
-  owner's body slots, and the instance tier accepts content there. A
+  owner's body slots, and the instance tier accepts content there. It belongs
+  to the section node itself, never to a `content` child (there is none): the
+  query tier searches it at the section's path as that node's value (§9, *The
+  query tier*), and an outline shows the section as filled. A
   member's ids are read from its meta node (`sectionId`, then
   `classSectionId`), never by looking up the node's class name: a wrapper's
   node carries its **owner's** class name, so that lookup returns the owner's

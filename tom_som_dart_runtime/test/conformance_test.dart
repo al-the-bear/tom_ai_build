@@ -9072,6 +9072,13 @@ List<Map<String, dynamic>> _queryCases(SpecModel model, SpecDocument doc) {
     const SpecQuery(text: 'Executive'),
     {'text': 'Executive'},
   );
+  // A wrapper section (SOM §11.6) holds its text at its own path, with no
+  // content child: the text is found there, at the section's path.
+  run(
+    "text in a wrapper section's own text",
+    const SpecQuery(text: 'Wrapper-section'),
+    {'text': 'Wrapper-section'},
+  );
   run('text matching nothing', const SpecQuery(text: 'no-such-text'), {
     'text': 'no-such-text',
   });

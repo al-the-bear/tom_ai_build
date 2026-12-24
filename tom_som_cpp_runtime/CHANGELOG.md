@@ -2,6 +2,11 @@
 
 ## 1.24.1
 
+- The query engine searches a container node's own text: a wrapper
+  section's narrative (SOM §11.6), held at the section's own path with no
+  `content` child, is now among the node's searchable strings and found by a
+  `text` query at the section's path (SOM §9, *The query tier*); before, a
+  filled wrapper section matched no text query.
 - URL fields (`Field(url: true)`, the meta's `url`): stored bare and never
   normalized as value Markdown; a rendition writes a value that is one URL
   as an autolink and reads it back bare (SOM §11.3, §11.4). New

@@ -146,8 +146,9 @@ pub struct SpecNodeProjection {
     pub headline: Option<String>,
 
     /// The strings a text search indexes for this node: stored values (content,
-    /// scalar item, every form-field value) followed by the headline. Empty for
-    /// a container node that carries no direct value and has no headline.
+    /// scalar item, every form-field value, a container's own text) followed by
+    /// the headline. Empty for a container node that holds no text of its own
+    /// and has no headline.
     pub searchable_strings: Vec<String>,
 
     /// Whether the node (or anything beneath it) currently holds a value — the
@@ -614,8 +615,8 @@ impl<'d, 'm> SpecQueryEngine<'d, 'm> {
     }
 
     /// The strings a `text` query searches at `resolution`: stored values first
-    /// (content leaf, scalar list item, every form field), then the node's
-    /// headline.
+    /// (content leaf, scalar list item, every form field, a container's own
+    /// text), then the node's headline.
     fn searchable_strings(&self, resolution: &SpecResolution) -> Vec<String> {
         let path = resolution.path.as_str();
         let mut out: Vec<String> = Vec::new();
@@ -638,9 +639,13 @@ impl<'d, 'm> SpecQueryEngine<'d, 'm> {
                     }
                 }
             }
-            // Container nodes (root / complex / section / list / complex item)
-            // carry no direct value.
-            _ => {}
+            // A container's own text: a wrapper section (SOM §11.6) holds its
+            // narrative at its own path, with no content child to carry it.
+            _ => {
+                if let Some(own) = self.document.content(path) {
+                    out.push(own.clone());
+                }
+            }
         }
         if let Some(headline) = self.headline_of(resolution) {
             out.push(headline);

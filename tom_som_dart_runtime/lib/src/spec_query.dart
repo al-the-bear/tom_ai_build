@@ -8,7 +8,7 @@
 ///
 /// A [SpecQuery] composes (AND-combined) over five dimensions:
 ///   * **text** — substring or [SomTextPattern] over content + form-field
-///     values and over a node's headline, stored or doc-comment (optionally
+///     values, a section's own text, and over a node's headline, stored or doc-comment (optionally
 ///     case-insensitive);
 ///   * **kind** — one or more [SpecNodeKind]s;
 ///   * **class** — the model class a node *is* (by class name);
@@ -77,8 +77,9 @@ class SpecNodeProjection {
   final String? headline;
 
   /// The strings a text search indexes for this node: stored values (content,
-  /// scalar item, every form-field value) followed by the headline. Empty for a
-  /// container node that carries no direct value and has no headline.
+  /// scalar item, every form-field value, a container's own text) followed by
+  /// the headline. Empty for a container node that holds no text of its own and
+  /// has no headline.
   final List<String> searchableStrings;
 
   /// Whether the node (or anything beneath it) currently holds a value — the
@@ -442,8 +443,9 @@ class SpecQueryEngine {
   }
 
   /// The strings a `text` query searches at [resolution]: stored values first
-  /// (content leaf, scalar list item, every form field), then the node's
-  /// headline.
+  /// (content leaf, scalar list item, every form field, a container's own text
+  /// at its own path — a wrapper section's narrative, SOM §11.6), then the
+  /// node's headline.
   ///
   /// Form fields are yielded in **model declaration order** (SOM §9,
   /// "Form-field order"), never in the document's storage order, via
@@ -478,7 +480,10 @@ class SpecQueryEngine {
       case SpecNodeKind.section:
       case SpecNodeKind.list:
       case SpecNodeKind.listItemComplex:
-        break; // container nodes carry no direct value
+        // A container's own text: a wrapper section (SOM §11.6) holds its
+        // narrative at its own path, with no content child to carry it.
+        final own = document.content(path);
+        if (own != null) yield own;
     }
     final headline = _headlineOf(resolution);
     if (headline != null) yield headline;
