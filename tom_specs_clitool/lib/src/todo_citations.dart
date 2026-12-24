@@ -31,7 +31,7 @@
 /// The id shapes are **discovered, not enumerated**. An enumerated list only ever
 /// knows the series someone remembered to add — the sweep that motivated this
 /// checker found eight citations of a series (`csex*`) that no enumeration
-/// contained. So [findTodoCitations] matches any inline-code token of the general
+/// contained. So [classifyMarkdown] matches any inline-code token of the general
 /// todo-id shape (see [todoIdShape]) and then asks the corpus about it, which
 /// makes an id from *another quest's* corpus resolvable rather than invisible,
 /// and an invented id visible rather than silently skipped.
