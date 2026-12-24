@@ -24,7 +24,7 @@ import 'package:yaml/yaml.dart';
 /// `pubspec.yaml` to the formatter of the workspace SDK, and
 /// `test/dart_style_pin_test.dart` holds this constant, the pin, the lock and
 /// the SDK to one version.
-const String kDartStyleVersion = '3.1.13';
+const String kDartStyleVersion = '3.1.14';
 
 /// A Dart source that does not parse, so it cannot be formatted.
 class DartFormatFailure implements Exception {

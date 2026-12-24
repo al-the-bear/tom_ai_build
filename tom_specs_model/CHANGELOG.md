@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.25.1
+
+- No model change. Republishes the generated facade `tom_som_dart_v0` with its
+  `tom_som_dart_runtime` floor at the runtime it is generated against
+  (`^1.35.0`) instead of the model version: 1.25.0 declared `^1.25.0`, so pub
+  could pick a runtime without the `url` form-field parameter the facade
+  passes, and the package did not compile.
+
 ## 1.25.0
 
 - URL fields carry `Field(url: true)`: `repository` (the release document's

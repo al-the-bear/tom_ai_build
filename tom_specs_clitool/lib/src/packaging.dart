@@ -33,6 +33,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:pub_semver/pub_semver.dart' show Version;
+import 'package:yaml/yaml.dart' show YamlMap, loadYaml;
 
 import 'spec_object_model_config.dart' show SomLanguage;
 
@@ -83,6 +84,41 @@ String packageVersionFromModel(String modelVersion) {
     nums.add('0');
   }
   return nums.take(3).join('.');
+}
+
+/// The version the Dart package at [packageDir] declares in its own
+/// `pubspec.yaml`, without build metadata (`1.35.0+12.ab` → `1.35.0`).
+///
+/// This is the floor a generated facade writes for its runtime dependency
+/// (`tom_som_dart_runtime: ^<this>`): the facade is generated against that
+/// runtime's API — the version it resolves by path through
+/// `pubspec_overrides.yaml` — so an older runtime may lack what the facade
+/// calls. The model version is no substitute: the runtime moves on its own, and
+/// a facade pinned to `^<model version>` once let pub pick a runtime that
+/// predates a named parameter the facade passes. The Dart runtime is the only
+/// one versioned apart from the model (it is published on its own); the other
+/// eight planes' runtimes carry the model version ([packageVersionFromModel]),
+/// so their facades' model-version floor already names their runtime.
+///
+/// Throws a [StateError] naming the file when the pubspec is missing or
+/// declares no readable `version`.
+String dartPackageVersion(String packageDir) {
+  final pubspec = File(p.join(packageDir, 'pubspec.yaml'));
+  if (!pubspec.existsSync()) {
+    throw StateError('no pubspec.yaml in ${p.normalize(packageDir)}');
+  }
+  final yaml = loadYaml(pubspec.readAsStringSync());
+  final raw = yaml is YamlMap ? yaml['version'] : null;
+  final Version version;
+  try {
+    version = Version.parse('$raw');
+  } on FormatException {
+    throw StateError('${pubspec.path} declares no readable version: $raw');
+  }
+  final core = '${version.major}.${version.minor}.${version.patch}';
+  return version.preRelease.isEmpty
+      ? core
+      : '$core-${version.preRelease.join('.')}';
 }
 
 /// One documented way to add the library as a dependency (registry, git, path,

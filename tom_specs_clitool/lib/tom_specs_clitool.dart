@@ -490,6 +490,7 @@ export 'src/packaging.dart'
         FacadeDocumentRoot,
         FacadeSurface,
         readFacadeSurface,
+        dartPackageVersion,
         packageVersionFromModel,
         packagingDescriptorFor,
         renderFacadeReadme,

@@ -23,7 +23,7 @@ dependencies:
   # Dart SDK. Pinned EXACTLY to the formatter of the workspace SDK
   # (`dart format --version`): the trio is held to the SDK's layout byte for
   # byte, and test/dart_style_pin_test.dart fails when the SDK moves past it.
-  dart_style: 3.1.13
+  dart_style: 3.1.14
   path: ^1.9.0
   pub_semver: ^2.2.0
   # The `tomspecs` binary (bin/tomspecs.dart): every tool of this package as a

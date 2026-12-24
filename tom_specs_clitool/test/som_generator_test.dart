@@ -12,7 +12,8 @@ import 'package:tom_specs_clitool/tom_specs_clitool.dart';
 /// real `tom_specs_model` through the analyzer once (shared via [setUpAll]),
 /// then exercise the deterministic write step and assert the committed-artefact
 /// contract: a valid meta-data file, the typed Dart facade, the 13 DocSpecs
-/// schemas, a publishable pubspec (hosted model-version dep) with a local-dev
+/// schemas, a publishable pubspec (hosted runtime dep floored at the runtime's
+/// own version) with a local-dev
 /// `pubspec_overrides.yaml`, and byte-stable idempotency.
 void main() {
   // Locate the sibling packages relative to this clitool package.
@@ -74,8 +75,9 @@ void main() {
       expect(File(s).existsSync(), isTrue);
     }
 
-    // Pubspec is publishable (SOM §17.3): the runtime dependency is *hosted* and
-    // pinned to the model version, and there is no `publish_to: none`. The
+    // Pubspec is publishable (SOM §17.3): the runtime dependency is *hosted*,
+    // floored at the version of the runtime the facade is generated against,
+    // and there is no `publish_to: none`. The
     // relative path that keeps the co-developed runtime resolvable locally lives
     // in a separate `pubspec_overrides.yaml` (excluded from `dart pub publish`).
     final pubspec = File(result.pubspecPath).readAsStringSync();
@@ -92,8 +94,10 @@ void main() {
     );
     expect(
       pubspec,
-      contains('tom_som_dart_runtime: ^1.0.0'),
-      reason: 'runtime dep must be a hosted, model-version-pinned constraint',
+      contains('tom_som_dart_runtime: ^${dartPackageVersion(runtimeDir)}'),
+      reason:
+          'runtime dep must be a hosted constraint floored at the runtime the '
+          'facade is generated against, not at the model version',
     );
     expect(
       RegExp(r'path:\s').hasMatch(pubspec),
@@ -162,6 +166,55 @@ void main() {
       }
     },
   );
+
+  test(
+    'the runtime floor is the runtime\'s own version, never the model\'s',
+    () {
+      // A runtime whose version differs from the model version (1.0.0) in every
+      // component, with build metadata the floor must drop.
+      final runtime = Directory.systemTemp.createTempSync('som_rt_floor_');
+      final out = Directory.systemTemp.createTempSync('som_gen_floor_');
+      addTearDown(() => runtime.deleteSync(recursive: true));
+      addTearDown(() => out.deleteSync(recursive: true));
+      File(
+        p.join(runtime.path, 'pubspec.yaml'),
+      ).writeAsStringSync('name: tom_som_dart_runtime\nversion: 2.7.3+9.abc\n');
+
+      final result = writeSomDartProject(
+        classes: classes,
+        runtimePackagePath: runtime.path,
+        outputRoot: out.path,
+        modelVersion: modelVersion,
+        modelLabel: modelLabel,
+        generatedAt: generatedAt,
+      );
+      final pubspec = File(result.pubspecPath).readAsStringSync();
+      expect(pubspec, contains('version: 1.0.0'));
+      expect(pubspec, contains('tom_som_dart_runtime: ^2.7.3\n'));
+    },
+  );
+
+  test('a runtime without a readable version refuses the generation', () {
+    final runtime = Directory.systemTemp.createTempSync('som_rt_nover_');
+    addTearDown(() => runtime.deleteSync(recursive: true));
+    File(
+      p.join(runtime.path, 'pubspec.yaml'),
+    ).writeAsStringSync('name: tom_som_dart_runtime\n');
+    expect(
+      () => dartPackageVersion(runtime.path),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('declares no readable version'),
+        ),
+      ),
+    );
+    expect(
+      () => dartPackageVersion(p.join(runtime.path, 'missing')),
+      throwsA(isA<StateError>()),
+    );
+  });
 
   test('the analyze+write path matches the write-only path', () async {
     final viaWrite = Directory.systemTemp.createTempSync('som_gen_w_');

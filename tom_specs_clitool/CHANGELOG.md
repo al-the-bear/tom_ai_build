@@ -9,6 +9,16 @@ The constraint is `tom_todo_model: ^8.0.0`. tom_todo_model 8.0.0 removed
 `scope.projects` only (the `_ai` corpus was migrated with it, format
 version 16).
 
+### Fixed — the generated Dart facade's runtime floor
+
+`:som-generate` writes `tom_som_dart_v0`'s `tom_som_dart_runtime` constraint
+as `^<the runtime's own version>`, read from the runtime it is generated
+against (`dartPackageVersion`), instead of `^<model version>`. The runtime is
+versioned apart from the model, so the old floor let pub pick a runtime that
+lacks API the facade calls (the `url` form-field parameter: `^1.25.0` against
+a facade needing 1.35.0). A runtime whose pubspec declares no readable version
+refuses the generation.
+
 ## 0.39.0
 
 - `:spec-import-answers`, `:spec-fill-frem` and `:spec-mark-secondary`
