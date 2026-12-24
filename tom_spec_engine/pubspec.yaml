@@ -21,9 +21,10 @@ dependencies:
   # tom_specs_model/doc/llm_and_d4rt_tools.md §2.
   tom_d4rt: ^1.231.1
   # dcli bridged into D4rt — the raw surface the `files` scope facade
-  # (`llm_and_d4rt_tools.md` §7) wraps. Pinned to the latest published line
-  # (^1.1.6 — the versions decision, `llm_and_d4rt_tools.md` §14).
-  tom_d4rt_dcli: ">=1.15.0"
+  # (`llm_and_d4rt_tools.md` §7) wraps. Floored at 2.11.0, its first release on
+  # tom_todo_model ^8.0.0: an older one needs tom_todo_model 7, which the
+  # Forge packages beside this engine in tom_specs_editor no longer accept.
+  tom_d4rt_dcli: ^2.11.0
   # The scripting plane (`llm_and_d4rt_tools.md` §4–§8: the scopes, the scope
   # registry, the spec API, search and the doc / file / script tools), a
   # package of its own so a host that needs only it resolves no Tom Brain

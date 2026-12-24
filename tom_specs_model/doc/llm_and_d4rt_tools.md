@@ -613,7 +613,9 @@ The `tom_som` API satisfies three obligations this scripting layer depends on:
   no mutation path, so the `SpecDocumentController` stays the one change log
   (§4–§7).
 - **Versions.** The engine declares `tom_d4rt: ^1.231.1`,
-  `tom_d4rt_dcli: ">=1.1.6"` and, for its own tooling, `analyzer: ^14.1.0`;
+  `tom_d4rt_dcli: ^2.11.0` (its first release on `tom_todo_model` 8, which the
+  Forge packages beside the engine in the editor require) and, for its own
+  tooling, `analyzer: ^14.1.0`;
   the embeddable Tom Brain packages (`tom_brain_memory`, `tom_brain_shared`,
   `tom_brain_substrate`) are `publish_to: none` siblings consumed by path. The
   canonical editor carries no direct D4rt / Tom Brain pins — all transitive via the
