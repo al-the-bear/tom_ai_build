@@ -1,5 +1,5 @@
 G1-SRC-1 — resolution of the sources of tom_ai/ai_build/specification/phase1_project_idea/project_idea.ai_runtime.md
-workspace folder: /Users/alexiskyaw/Desktop/Code/al_the_bear/inhouse/second_wind/enterprise_flutter/tom_agent_container
+workspace folder: <Tom root>/inhouse/second_wind/enterprise_flutter/tom_agent_container
 ai_build HEAD: 07412a22
 
 == 1. Every source of the table in SRC ==

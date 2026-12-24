@@ -1,4 +1,4 @@
-<!-- docspec: solution-blueprint/1.24 -->
+<!-- docspec: solution-blueprint/1.25 -->
 <!-- markdownlint-disable MD024 -->
 # <!--[SBP]--> <a id="SBP"></a> Solution Blueprint
 
