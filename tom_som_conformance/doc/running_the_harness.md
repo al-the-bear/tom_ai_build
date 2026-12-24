@@ -28,7 +28,7 @@ cited here, never restated.
 Two different claims, proved by two different drivers:
 
 | Claim | Driver | Shape of the proof |
-|-------|--------|--------------------|
+| --- | --- | --- |
 | All nine languages *read* the same specification identically | `regenerate_golden.sh` → `compare_golden.dart` | Nine logs, byte-identical |
 | Every hand-authored suite in all eighteen SOM packages passes | `run_all_suites.sh` | A PASS/FAIL/SKIP table over twenty-four results |
 
@@ -57,7 +57,7 @@ dart run tool/compare_golden.dart
 A clean comparison looks like this — eight lines, because `dart.log` is the
 reference and is not compared with itself:
 
-```
+```text
 OK       python.log  (165553 bytes) == dart.log
 OK       java.log  (165553 bytes) == dart.log
 OK       javascript.log  (165553 bytes) == dart.log
@@ -77,7 +77,7 @@ Exit `0`. A mismatch exits `1`.
 ### The drivers
 
 | Driver | Runs | Exit |
-|--------|------|------|
+| --- | --- | --- |
 | `tool/run_all_suites.sh` | The five sample/corpus gates, the eighteen suites, then the editor's Flutter suite | Non-zero on any failure |
 | `tool/regenerate_golden.sh` | Every `tom_som_<lang>_v0` golden generator, then the comparison | Non-zero on any mismatch |
 | `tool/compare_golden.dart` | The comparison alone, over existing logs | `0` identical, `1` on a mismatch |
@@ -96,7 +96,7 @@ Exit `0`. A mismatch exits `1`.
 
 A targeted run of two suites reports exactly them:
 
-```
+```text
 == dart_runtime ==
 == dart_v0 ==
 
@@ -134,7 +134,7 @@ it is not committed, and regenerating it is how it comes back.
 
 `check_sample_coverage.dart` is the gate that keeps the samples honest:
 
-```
+```text
 samples: exercise_full_model.tomspecs.yaml, meridian_order_management.tomspecs.yaml, uam_access_hub.tomspecs.yaml
 list structures instantiated: 569/569 (0 remaining)
 section ids instantiated:     3854/3854 (0 remaining)
@@ -150,7 +150,7 @@ which is what stops the golden proof from quietly narrowing.
 This is the failure the harness exists to produce, so it is worth knowing what
 it looks like. Flipping one character in `go.log` gives:
 
-```
+```text
 OK       java.log  (165553 bytes) == dart.log
 OK       javascript.log  (165553 bytes) == dart.log
 OK       typescript.log  (165553 bytes) == dart.log
@@ -193,7 +193,7 @@ same mistake.
 `run_all_suites.sh` reports one row per suite and leaves the detail in a log
 file:
 
-```
+```text
 == suite summary ==
   PASS dart_runtime
   FAIL rust_v0
@@ -246,7 +246,7 @@ including on failure.
 ## Error Handling
 
 | Situation | Result |
-|-----------|--------|
+| --- | --- |
 | A golden log differs from the reference | `MISMATCH` line, first differing line shown, exit `1` |
 | A golden log is missing | Reported for that language; the rest still compare |
 | A suite's toolchain is absent | `SKIP` with the reason; exit unaffected unless `--strict` |
