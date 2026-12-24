@@ -183,7 +183,7 @@ runs BOTH.
 THE FIXTURE, both tiers:
   instance tier : 1 error(s)
   document tier : 1 violation(s)
-    line 47: missingRequiredField [DAENT-CLAS] required form field "aggregateRoot" of "daent-clas-fo…
+    line 48: missingRequiredField [DAENT-CLAS] required form field "aggregateRoot" of "daent-clas-fo…
 
 A DELIBERATELY BROKEN COPY — one path the model does not have, one
 form slot the form does not declare:

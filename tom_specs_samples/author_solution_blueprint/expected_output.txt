@@ -10,7 +10,7 @@
 
 3. Serialised both renditions into build/
    blueprint.tomspecs.yaml : 20 lines  (SOM §12)
-   blueprint.tomspecs.md   : 26 lines  (SOM §11)
+   blueprint.tomspecs.md   : 27 lines  (SOM §11)
 
 4. Round-tripped the yaml through D00SolutionBlueprint.loadFile
    reload equals original  : true
