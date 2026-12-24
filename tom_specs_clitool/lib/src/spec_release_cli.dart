@@ -9971,7 +9971,8 @@ List<String> _commitByRepository(
 
 /// The files whose references [_rootMigrate] rewrites, sorted: the spec
 /// root's own files that stay, and every file under [refs]; never a file
-/// that moves, one below `releases/`, or one in a `.git` folder.
+/// that moves, one below `releases/`, one in a `.git` folder, or one git
+/// ignores ([_candidateFiles]).
 List<String> _rootRewriteFiles(
   String root,
   List<String> refs,
@@ -9980,18 +9981,57 @@ List<String> _rootRewriteFiles(
   final releases = p.join(root, 'releases');
   final out = <String>{};
   for (final dir in [root, ...refs]) {
-    for (final f in Directory(
-      dir,
-    ).listSync(recursive: true, followLinks: false).whereType<File>()) {
-      if (underOld(f.path) ||
-          p.isWithin(releases, f.path) ||
-          f.path.split(p.separator).contains('.git')) {
+    for (final path in _candidateFiles(dir)) {
+      if (underOld(path) ||
+          p.isWithin(releases, path) ||
+          path.split(p.separator).contains('.git')) {
         continue;
       }
-      out.add(f.path);
+      out.add(path);
     }
   }
   return out.toList()..sort();
+}
+
+/// The files under [dir] a reference rewrite reads: in a git repository the
+/// files git lists there (`git ls-files --cached --others
+/// --exclude-standard`: tracked and untracked, never an ignored one — a
+/// `.dart_tool/`, a build output, a test log), a nested repository's by its
+/// own listing; in no repository every file under [dir].
+List<String> _candidateFiles(String dir) {
+  final r = _gitAt(dir, [
+    'ls-files',
+    '-z',
+    '--cached',
+    '--others',
+    '--exclude-standard',
+  ]);
+  if (r.exitCode != 0) {
+    // Why: a folder in no repository has nothing git could ignore.
+    return [
+      for (final f in Directory(
+        dir,
+      ).listSync(recursive: true, followLinks: false).whereType<File>())
+        f.path,
+    ];
+  }
+  final out = <String>{};
+  for (final rel in (r.stdout as String).split('\u0000')) {
+    if (rel.isEmpty) continue;
+    final path = p.normalize(p.join(dir, rel));
+    final type = FileSystemEntity.typeSync(path, followLinks: false);
+    if (type == FileSystemEntityType.file) {
+      out.add(path);
+    } else if (type == FileSystemEntityType.directory &&
+        FileSystemEntity.typeSync(p.join(path, '.git')) !=
+            FileSystemEntityType.notFound) {
+      // A nested repository (or submodule): its own listing.
+      out.addAll(_candidateFiles(path));
+    }
+    // Anything else is a link (never followed, as in the walk) or a tracked
+    // file deleted from the working tree.
+  }
+  return out.toList();
 }
 
 /// The providers of `--providers`: a YAML list of maps.

@@ -352,6 +352,34 @@ void main() {
     ]);
   });
 
+  test('files git ignores are neither rewritten nor checked', () async {
+    File(p.join(quest, '.gitignore')).writeAsStringSync('build/\n');
+    File(p.join(root, '.gitignore')).writeAsStringSync('*.log\n');
+    commitAll();
+    const mention = 'See shop/tom_specs/documents/shop.sbp.tomspecs.md.\n';
+    final ignored = [
+      File(p.join(quest, 'build', 'out.md')),
+      File(p.join(root, 'run.log')),
+    ];
+    for (final f in ignored) {
+      f.parent.createSync(recursive: true);
+      f.writeAsStringSync(mention);
+    }
+    final (code, out, err) = await run(['--json']);
+    // The after-check would fail on an old reference it read.
+    expect(code, 0, reason: '$out$err');
+    for (final f in ignored) {
+      expect(f.readAsStringSync(), mention, reason: f.path);
+    }
+    final j = jsonDecode(out) as Map<String, dynamic>;
+    expect(
+      (j['references'] as Map<String, dynamic>).keys,
+      isNot(anyElement(anyOf(contains('build/out.md'), contains('run.log')))),
+    );
+    // A file the repository tracks is still rewritten.
+    expect(read('quest/notes.md'), contains('shop/tom_specs/releases/1.0.0/'));
+  });
+
   group('links out of the moved folders', () {
     const moved =
         'shop/tom_specs/releases/1.0.0/phase1_project_idea/'
