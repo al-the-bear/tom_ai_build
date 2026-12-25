@@ -148,8 +148,10 @@ unpublished_drift:
     (tom_specs 07_rcy4); :spec-round-end, :spec-diff and
     :spec-release-report read the release document with the release's
     documents (tom_specs rcytrial5); :spec-validate warns about form
-    preambles holding prose (tom_specs rcytrial7b). Published with the
-    clitool's next release.
+    preambles holding prose (tom_specs rcytrial7b); :spec-release-create
+    dates the release document's first revision entry (--date, --author) and
+    :spec-release-report names the renditions without their YAML of record
+    (tom_specs rcytrial8). Published with the clitool's next release.
   tom_specs_core: >-
     Since 0.5.9: documentation only — comments, README and doc/ reworded to
     state the current state (tom_specs 07_rcy4). Published with the
@@ -174,7 +176,10 @@ unpublished_drift:
     lets a derived value follow the merged sources (tom_specs rcytrial6);
     the take-in records the items it took in and how (tom_specs rcytrial7);
     preambleProseFindings, the warning for form preambles holding prose
-    (tom_specs rcytrial7b). Published with the runtime's next release.
+    (tom_specs rcytrial7b); createReleaseFolder writes the new release
+    document's first revision entry, and releaseReport names the documents it
+    cannot cover (tom_specs rcytrial8). Published with the runtime's next
+    release.
 
   tom_code_specs: >-
     Since 0.20.0: documentation only — the README and doc/ formatted with
