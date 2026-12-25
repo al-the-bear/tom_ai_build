@@ -1071,7 +1071,7 @@ read it as one.
 | The guess | The API | The trap |
 | --- | --- | --- |
 | a single container-layout class | `AclContainer` / `AclRow` / `AclComponent` (`tom_flutter_ui/src/advanced_container_layout/acl_container.dart`) | The advanced container layout is a **concept, not a type** — there is no one class to cite. Name the `Acl*` family member meant. |
-| a single `TomButton` | `TomButtonBase` (`widget_base/tom_family_base.dart`) + the concrete variants (`TomElevatedButton`, `TomFilledButton`, `TomTextButton`, `TomOutlinedButton`, `TomIconButton`, …) and the `variant` tokens in `TomButtonVariants` (`theme/tom_style_variants.dart`) | There is no single `TomButton`. Button's `variant` per-kind attribute is what selects the concrete class, so a spec that names one class has already lost the attribute. |
+| a single TomButton class | `TomButtonBase` (`widget_base/tom_family_base.dart`) + the concrete variants (`TomElevatedButton`, `TomFilledButton`, `TomTextButton`, `TomOutlinedButton`, `TomIconButton`, …) and the `variant` tokens in `TomButtonVariants` (`theme/tom_style_variants.dart`) | There is no single TomButton class. Button's `variant` per-kind attribute is what selects the concrete class, so a spec that names one class has already lost the attribute. |
 | `TomField.initialValue` is readable | Constructor-positional `_initialValue` (`forms/tom_form.dart`) — **no public getter** | The attribute is authorable but the framework exposes **no read-back**, so a derivation that wants to read it back has nowhere to read from. |
 | `checkAccess` names one method | `TomAccessControl.checkAccessibility(TomPrincipal?)` + `resolveAuthState` for the kernel evaluation; `TomEndpointHandler.checkAccess` (`tom_core_server`, `endpoint_pipeline.dart`) for the pipeline step | **Two genuinely different methods share the stem.** The kernel evaluation is `checkAccessibility`; the pipeline method really is called `checkAccess` (§5.6.3 / §5.15 use it correctly). Neither is a defect — establish which layer is meant before "fixing" either. |
 
@@ -4804,8 +4804,8 @@ a divergence is a defect in one of the two models, never a decision the author
 records.
 
 **Wiring (CE-CF).** The tree root is the `databaseMigrationsDirectory` server
-configuration value (§5.5, §5.16); `TomDbMigrations.migrateDatabases` runs from
-it at server start. No further CE-MG-specific configuration exists.
+configuration value (§5.5, §5.16); `TomDbMigrations.migrateAll` runs from it
+at server start when the server configuration's `migrations: onStart` is set. No further CE-MG-specific configuration exists.
 
 **No tooling choice.** The engine is fixed by the pure-reuse decision above, so
 `SCHMG` records no migration-tooling selection: there is nothing to select. The

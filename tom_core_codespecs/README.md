@@ -87,7 +87,7 @@ test next to the part it claims.
 ### The client-application descriptor
 
 | Class | Part | Purpose |
-|-------|------|---------|
+| --- | --- | --- |
 | `TomClientApplication` | CE-CL Client | Client-application descriptor (id, platforms, entry route, screens, server URL). |
 
 `tom_core` has no client-application *descriptor* root:
@@ -103,7 +103,7 @@ Four parts the
 was written:
 
 | Class | Part | Purpose | Why the substrate does not cover it |
-|-------|------|---------|-------------------------------------|
+| --- | --- | --- | --- |
 | `TomLayoutModel` (+ `TomLayoutNode` and its two subtypes `TomLayoutContainerNode` and `TomLayoutSlotNode`, `TomLayoutOverrideDelta`, `TomLayoutContainerKind`, `TomLayoutDeltaOp`) | CE-LO Layout (`codespecs_mapping.md` §5.2/§5.12/§5.22) | Two-layer layout: a generated `base` tree plus an authored `overrides` layer of id-addressed deltas. `reconcileWarnings()` reports a delta whose target vanished **or now names the wrong kind of node**, never drops it. | `tom_flutter_ui`'s `AclComponent` is a rendering leaf holding a live `Widget` — no base/override layering, no delta grammar, no id-addressed placement. |
 | `TomMessageKeyRegistry` (+ `TomMessageKey`, `TomMessageRole`, `TomMessageCategory`) | CE-TX Text (`codespecs_mapping.md` §5.8/§5.21) | The closed message-key catalogue. Locale fallback goes to base copy, never the raw key; an uncatalogued key is a spec error; error copy is keyed by its CE-ER code. | `tom_core_kernel`'s `TomTextResourceProvider` is an untyped runtime `Map<String, dynamic>` — it answers "what text is behind this key", not "which keys may exist". |
 | `TomRouteRegistry` (+ `TomRouteDefinition`, `TomFormScreenAssignment`, `TomScreenFlowEdge`, `TomScreenPresentation`, `TomFlowOutcome`) | CE-NV Navigation (`codespecs_mapping.md` §5.11) | Route-id registry (uniqueness + dangling-reference checks) and the screen-flow model: form→screen as replace/popup, action targets conditional on outcome. | `tom_flutter_ui`'s `TomPageRoute` is a bare `MaterialPageRoute` subclass with no route id and no registry — the framework assumes uniqueness with nowhere to check it. |
@@ -118,7 +118,7 @@ decides which of those can be built at all — a candidate whose SOM section is
 free text gives a generator nothing to read.
 
 | Class | Part | Purpose | Why the substrate does not cover it |
-|-------|------|---------|-------------------------------------|
+| --- | --- | --- | --- |
 | `TomNotificationType`, `TomNotificationChannelDeclaration`, `TomNotificationPreferences`, `TomNotificationCatalog` (+ `TomNotificationCategory`, `TomNotificationUrgency`) | CE-NT Notification (`codespecs_mapping.md` §4.3.2) | The *choosing* layer: which notification types exist, which channels each goes out on, and how user preferences narrow that set. `channelsFor` resolves type constraints against preferences (mandatory first); `deliveryChannelsFor` adds the channel's own urgency ceiling. | `tom_core_server`'s `messaging` module (`TomMessage`, `TomMessageChannel`, `TomMessageRouter`, `TomMessageOutbox`) *delivers* — it takes an already-composed message on an already-chosen channel. It is reused as-is; the choosing is what a specification authors. |
 | `TomReportDefinition` (+ `TomReportDimension`, `TomReportMeasure`, `TomReportColumn`, `TomReportParameter`, `TomReportChart`, `TomReportValueKind`, `TomReportMeasureFunction`, `TomReportDeliveryChannel`, `TomReportChartKind`) | CE-RP Reporting (`codespecs_mapping.md` §5.28) | The grouped projection a specification authors — dimension by dimension, measure by measure — plus the output columns that display them, the per-execution parameters, and the charts declared over the projection. | `TomGroupedSelect` is a *query*, compiled from an already-decided grouping. Nothing in `tom_core` holds the decision itself, nor the report's identity or delivery channels. |
 | `TomReportResult` (+ `TomReportResultSection`) | CE-RP Reporting (`codespecs_mapping.md` §5.28) | The **shared** result envelope: sections of columns over a `Stream` of rows, plus the chart declarations and run metadata. | `tom_core_server`'s `TomTabularResult` is server-side, and the envelope's locus is *shared* — the client renders a report too. |
@@ -131,7 +131,7 @@ missing, and it is a gap until `tom_core` ships it
 ([`codespecs_mapping.md`](doc/codespecs_mapping.md) §5.30).
 
 | Class | Part | Purpose | Why the substrate does not cover it |
-|-------|------|---------|-------------------------------------|
+| --- | --- | --- | --- |
 | `TomOperationBinding` (+ `TomBindingParameter`, `TomBindingSource`, `TomBindingErrorFormat`) | CE-API Server API (`codespecs_mapping.md` §5.30) | A const value class binding an already-named operation to a second HTTP shape: method, `versionPrefix` + `path` (`route`, with `pathCaptures` from its `{name}` captures), the wire parameter → request member mapping, success status, response headers, media types and the error format (the CE-ER result envelope, RFC 9457, SCIM or OAuth). A `@CsOperationBinding` (`tom_code_specs`) marks a top-level `const` of it in the server project, and Phase 6 registers it with the project's routing (`codespecs_derivation_contract.md` §3.4.5). | `@TomEndpoint` / `TomApiEndpoint` declare any HTTP shape, but an endpoint *is* its shape: there is no second binding of a named operation, so serving one under a second shape means a second hand-written handler. A generic protocol capability over named operations is requested from `tom_core`; when it ships this class moves there, or is replaced. |
 
 `method` is a `String` held by the validator to `TomOperationBinding.methods`
@@ -188,7 +188,7 @@ The question is not "does CodeSpecs need this" but **"does `tom_core` already
 hold it"**. Four verdicts recur, and each has a settled answer:
 
 | Verdict | What it means | Example |
-|---------|---------------|---------|
+| --- | --- | --- |
 | **reuse** | A shipped `tom_core` class is the holder. | CE-AU on `TomAuthenticationService`, CE-CF on `TomBaseServerConfiguration` |
 | **reuse via annotation** | The part is markers over shipped classes; nothing to hold. | CE-DB — `@CsTable`/`@CsColumn`/`@CsRepository` over `tom_core_server` persistence |
 | **no holder needed** | Every attribute lives on the annotated member, an annotation argument, or another part. | CE-UP, domain enums |
@@ -206,9 +206,9 @@ is the (client app, machine) holder — typed declaration through
 `declareSettings()`, baselines resolved from `TomConfigResourceProvider`,
 overrides persisted and *only* overrides, and observation both per field and
 holder-wide — with **no user in the key**, which is the whole CE-CC
-discriminator (`codespecs_mapping.md` §4.1, §5.16, §11). This is the drift the
-inventory test was introduced to close: a `TomClientConfiguration` was still
-exported here after `TomBaseClientConfiguration` landed in `tom_core_flutter`.
+discriminator (`codespecs_mapping.md` §4.1, §5.16, §11). No client
+configuration class of this package's own stands beside it; the inventory test
+holds the exported set to the gap classes listed above.
 
 **CE-DB (Data).** A *reuse* verdict — the markers are built directly on
 `tom_core_server` persistence classes (`@TomDbTable`, `@TomDbColumn`,
@@ -220,7 +220,7 @@ kind as a **plain Dart `enum`**, so there is no class to build on and none to
 supply. A domain enum has no authored attributes of its own to hold:
 
 | Would-be attribute | Where it actually lives |
-|--------------------|-------------------------|
+| --- | --- |
 | value token (`valueId`) | the enum constant's own identifier — no second string to drift from the name |
 | value label | CE-TX copy in the message-key registry, like every other label (`codespecs_mapping.md` §1.2 consequence 1, `codespecs_mapping.md` §5.21) |
 | description | the doc comment the generator writes above the enum and each constant (`codespecs_derivation_contract.md` §3.1.1) |
@@ -246,7 +246,7 @@ second way to say what the part already says: the `local` arm is CE-DS, which
 resolves onto shipped classes and onto the annotated member itself:
 
 | CE-UP surface | Where it lives |
-|---------------|----------------|
+| --- | --- |
 | the setting's key | `@CsUserSetting('user.preferredLanguage')`'s own argument, against `TomUserPreferenceKeys` (`tom_core_kernel`) |
 | its type and default | **the annotated member** — `String preferredLanguage = 'de'` (`codespecs_mapping.md` §5.16), exactly as a domain enum's default belongs to the member that has one |
 | the user's persisted value | `TomUserPreferences` (`tom_core_server`) over `TomUserPreferenceRepository`, scoped by `@TomDbScope(field: 'principal_id')` |
@@ -294,7 +294,7 @@ hold plain ids, and an edge that wants a typed ref belongs on the annotation.
 
 ## Architecture
 
-```
+```text
 tom_core_codespecs                    (dependencies: {} — no imports at all)
 └── lib/src/
     ├── client_application.dart   CE-CL  TomClientApplication
@@ -345,7 +345,7 @@ an essential type.
 
 ## Ecosystem
 
-```
+```text
   tom_core family                  the substrate a CodeSpec is built on
   kernel / flutter / server /
   tom_flutter_ui
@@ -369,18 +369,17 @@ an essential type.
 **TomSpecs subject matter** — the authorities behind every verdict here:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of the whole TomSpecs document set, and the `§` citation convention |
 | [codespecs_mapping.md](doc/codespecs_mapping.md) | The parts catalogue, the four-package `tom_core`-family basis, the attribute surfaces, the three-project trio, the deferred candidates |
 | [codespecs_derivation_contract.md](doc/codespecs_derivation_contract.md) | What code comes out per marker — inputs, emitted Dart, superclass, naming rules, validator checks |
 | [codespecs_prompt.md](../tom_specs_model/doc/codespecs_prompt.md) | When a Phase-4 run may begin at all — the mechanical gate and the per-area judgment |
 | [tom_specs_project_flow.md](../tom_specs_model/doc/tom_specs_project_flow.md) | The phase model Phase 4 sits in, and the quality gate it must pass |
 
-
 **This package** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/gap_classes.md](doc/gap_classes.md) | The eight modules, the dependency-free invariant, and where each kind of error surfaces |
 | [doc/api/api_summary_tom_core_codespecs.md](doc/api/api_summary_tom_core_codespecs.md) | Every class and enum, its constructor, properties and methods |
@@ -403,7 +402,7 @@ rather than an omission.
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_code_specs](../tom_code_specs) | The `Cs*` annotation family that marks a class as a part, and the typed cross-part references |
 | [tom_specs_core](../tom_specs_core) | The SOM annotation vocabulary, and the home of `@CodeSpecKind` / `CodeSpecPart` |
 | [tom_specs_model](../tom_specs_model) | The SOM source model whose sections route into these parts |
