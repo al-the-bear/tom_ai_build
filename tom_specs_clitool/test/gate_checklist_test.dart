@@ -28,6 +28,7 @@ const _itemKeys = {
   'evidence',
   'pass',
   'parameters',
+  'notApplicable',
 };
 const _requiredItemKeys = {
   'id',
@@ -178,6 +179,15 @@ void main() {
             );
           }
           expect(_methods, contains(item['method']), reason: '$id method');
+          if (item.containsKey('notApplicable')) {
+            expect(
+              (item['notApplicable'] as String?)?.trim(),
+              isNotEmpty,
+              reason:
+                  '$id notApplicable says how a release without the input '
+                  'is judged',
+            );
+          }
         }
       });
 

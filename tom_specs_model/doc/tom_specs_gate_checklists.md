@@ -22,7 +22,7 @@ form.
 ## 1. The three levels
 
 | Level | Where | Who changes it |
-|-------|-------|----------------|
+| --- | --- | --- |
 | Gate criteria | The gate's criteria table in `tom_specs_project_flow.md` | The TomSpecs process |
 | Generic checklist | `gate_checklists/G<N>.checklist.yaml`, beside this document | The TomSpecs process; every project starts from it |
 | Project checklist | `<spec-root>/gates/G<N>.checklist.yaml` in the project | The project, under the adaptation rules of `tom_specs_project_flow.md` §PF-GAT-CHK |
@@ -48,9 +48,11 @@ the `tom_specs_model` package with it. That is what `tom_specs_project_flow.md` 
 checklists being versioned *alongside the prompt templates that execute them*.
 
 **Versioning.** Each file carries a `checklistVersion` (semantic version):
+
 - **major** when an item is removed, or its pass condition is made stricter, so
   that a project at the old version could now fail;
-- **minor** when an item is added;
+- **minor** when an item is added, or a pass condition is relaxed so that a
+  release that failed it could now pass (a `notApplicable` reading, a stand-in);
 - **patch** when wording changes and no result can.
 
 Splitting a checklist in two is **major**: each half has items removed from
@@ -63,6 +65,7 @@ checklist that was in force: check out that package version and read the file.
 
 **Checked by.** `tom_specs_clitool/test/gate_checklist_test.dart` holds every
 file to this document:
+
 - the file parses and has the format below, and every gate has one: G0 of every release, G1 to G8 — the two gates of a split phase one each, the phase none of its own —, GS of the short path, GE of the emergency path and GR of Phase R;
 - item ids are unique and well-formed, across all the files: the two gates of a split phase share the phase's id prefix;
 - every criterion of the gate's criteria table in `tom_specs_project_flow.md`
@@ -87,6 +90,8 @@ items:
     evidence: The entry count and every entry with an empty role or interest.
     pass: At least one entry; every entry has both.
     parameters: []               # optional: project parameters the item reads
+    notApplicable: >-            # optional: a release without the item's input
+      A release without a stakeholder register: …
 ```
 
 **Item ids of a split phase.** An item id carries the phase's gate, not the
@@ -97,7 +102,7 @@ gate report written before the split still names the same items.
 **Methods.**
 
 | `method` | Means | Evidence it leaves |
-|----------|-------|--------------------|
+| --- | --- | --- |
 | `tool` | A command whose output decides the item | The command line and its output, stored with the report |
 | `query` | A structural query over the SOM document — paths, section ids, field values. Any SOM runtime's query engine, the `tom_spec_engine` `spec` scope or the VS Code `tomAi_spec*` tools can run it | The query and the matches it found |
 | `reading` | A judgement no query can make | A reader's note naming every section inspected and what was found |
@@ -105,6 +110,22 @@ gate report written before the split still names the same items.
 
 **Paths** in `how` are SOM document paths of section ids (`SBP/INSC/RO/FR/…`);
 `[]` marks a list whose items are inspected one by one.
+
+**Not applicable and stand-ins.** An item that presumes an input a release
+may lack — a document (a `QAP`, a `TRP`), an earlier release, a data store, a
+tool set-up (testkit) — says in `notApplicable` how such a release is judged:
+the item is **not applicable** (the gate report records `not-applicable` and
+the reason), or something **stands in** for the missing input (the item is run
+on the stand-in and passes or fails as usual). A reading made at a gate for an
+item that has none is written into the generic checklist, so the next release
+is judged the same way.
+
+**Evidence records are not rewritten.** A dated evidence record — a step
+folder's record of a run, a test result, a walk, a gate report — states what
+was true at its commit. A later phase that changes what it describes does not
+make it a contradiction to bring up to date, and no gate asks for it to be
+rewritten; the earlier *results* (documents, guides, plans, code) are what is
+brought up to date.
 
 **Parameters** are the names of project parameters an item reads — thresholds
 and switches `tom_specs_project_flow.md` §PF-GAT-CHK rule 5 says belong to the project, set from its `QAP`
@@ -174,8 +195,19 @@ project's evidence store (`tom_specs_project_flow.md` §PF-GAT-EVD), under
 ```
 
 All three are committed. A report is never edited after it is written. A
-re-evaluation writes a new report that names the one it re-evaluates and
-re-checks only the failed items (`tom_specs_project_flow.md` §PF-GAT-MOD).
+re-evaluation writes a new report that names the one it re-evaluates
+(`reevaluates`, `tom_specs_project_flow.md` §PF-GAT-MOD):
+
+- it re-checks every item that failed (`fail`, `not-run`, `fail-tool`);
+- it **carries over** a passed item (`pass`, `not-applicable`) when the item's
+  inputs — the documents, folders and evidence its `how` reads — are unchanged
+  since the earlier report's commit (`git diff --quiet <commit> -- <inputs>`):
+  the item keeps its status with `carriedFrom: <earlier report>` and the
+  commit range as its evidence;
+- it re-checks a passed item whose inputs changed.
+
+A run 2 is then as cheap as the rework was small, and two runs read the same
+way.
 
 ```yaml
 formatVersion: 1
@@ -192,7 +224,7 @@ reevaluates: null                 # or the report this one re-checks
 result: fail                      # pass | fail
 items:
   - id: G2-SCHEMA-1
-    status: pass                  # pass | fail | not-run
+    status: pass                  # pass | fail | not-run | not-applicable | fail-tool
     evidence: [G2_20261020-1430/G2-SCHEMA-1.spec-validate.json]
   - id: G2-REV-1
     status: fail
@@ -213,7 +245,17 @@ approval:                         # the human approval the gate requires
 
 - An item is **`not-run`** only when an earlier item it depends on failed, so its
   result could not mean anything. It counts as a failure.
-- A **criterion** passes when every item naming it passes.
+- An item is **`not-applicable`** when its `notApplicable` clause applies to the
+  release (the input it presumes is absent); `finding` names the absent input.
+  It counts as a pass.
+- An item is **`fail-tool`** when its tool fails it while its purpose is shown
+  met another way — a tool defect, a false finding — named in `finding` with the
+  evidence that shows the purpose met, and decided by the gate's human approver
+  (or the deputy of a delegated run) in `decidedBy`. It counts as a pass when
+  that decision is recorded, else as a failure; a follow-up todo for the tool
+  is filed with it.
+- A **criterion** passes when every item naming it passes (`pass`,
+  `not-applicable`, or `fail-tool` with its decision).
 - The gate **passes** when every criterion passes and, where the gate requires
   one, the human approval is recorded as `approved`.
 
@@ -239,7 +281,7 @@ CodeSpecs gate record (`gate.verdicts.yaml`, `codespecs_prompt.md` §6.3).
 ## 7. Which gates have a generic checklist
 
 | Gate | Generic checklist |
-|------|-------------------|
+| --- | --- |
 | G1 | [`gate_checklists/G1.checklist.yaml`](gate_checklists/G1.checklist.yaml) |
 | G2 | [`gate_checklists/G2.checklist.yaml`](gate_checklists/G2.checklist.yaml) |
 | G3.1 | [`gate_checklists/G3.1.checklist.yaml`](gate_checklists/G3.1.checklist.yaml) |

@@ -8,7 +8,7 @@
 formatVersion: 1
 gate: GE
 title: Emergency Release Ready
-checklistVersion: 1.0.0
+checklistVersion: 1.1.0
 criteria: tom_specs_project_flow.md §PF-GAT-GE
 document: the PRM, evidence/
 items:
@@ -33,6 +33,10 @@ items:
     how: "testkit :test on release/<version>."
     evidence: "The run's result."
     pass: "Every test passes, or a failure is the expected-to-fail marker of an emergency item."
+    notApplicable: >-
+      A package not set up for testkit: dart test stands in, run on
+      release/<version> with --reporter json, the JSON kept as the evidence (the
+      suite check reads it, tomspecs :spec-suite-check --suite <run.json>).
   - id: GE-SYNC-1
     criterion: "Synchronization points before the release"
     inspect: "Every beforeRelease synchronization point passed, or your answer for it is recorded."

@@ -9,7 +9,7 @@
 formatVersion: 1
 gate: G8
 title: Release Readiness
-checklistVersion: 1.2.0
+checklistVersion: 1.3.0
 criteria: tom_specs_project_flow.md §PF-GAT-G8
 document: the release candidate, its deployment configuration and TRP
 items:
@@ -27,6 +27,11 @@ items:
     how: A rehearsal deployment followed by the rollback TRP describes.
     evidence: The rehearsal record — what was deployed, what was rolled back, the system's state after.
     pass: The rollback restored the previous release.
+    notApplicable: >-
+      An initial release: the previous release is the state before it (nothing
+      of the product installed); the rollback passes when it leaves the target as
+      it was before the deployment. A release that deploys nothing (a library
+      published, a document set): not applicable.
   - id: G8-MIG-1
     criterion: Data migration verified
     inspect: Forward and backward migration work on production-like data.
@@ -34,6 +39,10 @@ items:
     how: Run the CE-MG migrations forward and back on a copy of production-like data.
     evidence: The migration run's log and a data check after each direction.
     pass: Both directions complete and the data checks pass.
+    notApplicable: >-
+      A release without CE-MG migrations or without a data store (no migration
+      area in the extracts, no data store in the architecture): not applicable,
+      the reason recorded.
   - id: G8-MON-1
     criterion: Monitoring configured
     inspect: Alert rules, dashboards and log routing are in place.
@@ -41,6 +50,11 @@ items:
     how: Compare the monitoring configuration with the operations requirements (SBP/QACM and TRP).
     evidence: Every required alert, dashboard or route that is missing.
     pass: None.
+    notApplicable: >-
+      Without SBP/QACM or a TRP: the required alerts, dashboards and routes are
+      those the release's other documents name (the rollout plan's failure
+      signals, the architecture's operations section). When none names any,
+      none is required: the item passes and records that nothing was required.
   - id: G8-SEC-1
     criterion: Security hardening complete
     inspect: The production security checklist passes.
@@ -48,6 +62,10 @@ items:
     how: The project's production security checklist (a project item), run against the production configuration.
     evidence: The checklist result.
     pass: Every item passes.
+    notApplicable: >-
+      Without a project security checklist: the Phase 8 hardening baseline
+      stands in. A finding of low severity passes when its mitigation is written
+      in the rollout procedure; any finding above low fails.
   - id: G8-TRP-1
     criterion: Rollout plan executable
     inspect: The TRP rollout steps, their timing and the communications are concrete.
@@ -93,3 +111,10 @@ items:
     how: consistency.md of the phase's last step before the gate, read against the earlier results it names and their change marks.
     evidence: consistency.md — each change with the result it changed and what caused it, or "no change".
     pass: consistency.md exists, every change it lists is in its result and reviewed, and no statement of an earlier result contradicts this phase's.
+    notApplicable: >-
+      Dated evidence records of earlier phases (a step folder's record of a run,
+      a test result, a walk) are not earlier results: they state what was true
+      at their commits and are never rewritten (tom_specs_gate_checklists.md §3),
+      so a later change of what they describe is no contradiction. Only the
+      earlier results (documents, guides, plans, code) are read against this
+      phase's.

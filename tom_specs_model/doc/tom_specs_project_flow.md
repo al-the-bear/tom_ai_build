@@ -135,8 +135,10 @@ or as defects and inconsistencies found in Phases 7 and 8, which go back to
 Phase 6.
 
 **Every gate can fail.** A failed gate returns the work to the current phase for
-remediation, and only the failed criteria are re-checked on re-evaluation. This
-rework loop is the normal case, not the exception.
+remediation. A re-evaluation re-checks the failed items and every passed item
+whose inputs the rework changed; a passed item whose inputs are unchanged since
+the earlier report, by commit, is carried over (`tom_specs_gate_checklists.md`
+§5). This rework loop is the normal case, not the exception.
 
 ### PF-FLW-ART The Artifact Chain
 
@@ -770,7 +772,7 @@ work returns to the current phase for rework.
 │                              ──► Phase N+1  ──► Remediation        │
 │                                              ──► Re-evaluate       │
 │                                                                    │
-│  Re-evaluation: only failed criteria are re-checked.               │
+│  Re-evaluation: failed items, and items whose inputs changed.      │
 │  After 3 consecutive failures on the same criterion,               │
 │  escalation to human review is triggered.                          │
 └────────────────────────────────────────────────────────────────────┘

@@ -8,7 +8,7 @@
 formatVersion: 1
 gate: G7
 title: Business Acceptance Complete
-checklistVersion: 2.0.0
+checklistVersion: 2.1.0
 criteria: tom_specs_project_flow.md §PF-GAT-G7
 document: the application candidate in its acceptance environment
 items:
@@ -97,6 +97,11 @@ items:
     how: The acceptance record under the QAP sign-off process (QAP/SIOFPR), signed by the sign-off authority it names.
     evidence: The record's path, signer and date.
     pass: The record exists and is signed by the named authority.
+    notApplicable: >-
+      A release without a QAP, or whose QAP names no sign-off authority: the
+      product owner (the Blueprint's business approver) is the authority, and
+      their recorded acceptance of the release (signer, date, version) stands in
+      for the QAP record. The item fails when no acceptance is recorded.
   - id: G7-RISK-1
     criterion: Risk register reviewed
     inspect: The risk register was reviewed for this gate, and the risks of every dependency that changed state since G6.1 were re-assessed.

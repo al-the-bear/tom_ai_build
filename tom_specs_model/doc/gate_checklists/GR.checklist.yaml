@@ -9,7 +9,7 @@
 formatVersion: 1
 gate: GR
 title: Release Ready
-checklistVersion: 1.1.0
+checklistVersion: 1.2.0
 criteria: tom_specs_project_flow.md §PF-GAT-GR
 document: the PRM, change_report/
 items:
@@ -27,6 +27,12 @@ items:
     how: "tomspecs :spec-release-report --release <release folder> --base <base folder> --out change_report/ (its completeness check), or the report written at R2 and the check's result."
     evidence: "The report and the check's output."
     pass: "The report exists and the completeness check passes."
+    notApplicable: >-
+      The initial development (no base release): the completeness check does
+      not run (completeness.checked false, nothing to compare); the item passes
+      when the report exists. A completeness finding the tool raises while the
+      report is shown complete (a false escapedChange) is fail-tool, decided at
+      the gate (tom_specs_gate_checklists.md §5).
   - id: GR-YAML-1
     criterion: "Every document has its YAML of record"
     inspect: "Every rendition in documents/ (<project>.<abbr>.tomspecs.md) has its YAML of record beside it, so the release report covers it and the release can be the base of the next."
