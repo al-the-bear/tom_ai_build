@@ -119,7 +119,7 @@ the design *is* and the constraint it answers to. A history-phrasing sweep
 | DE2 | Two hosts use the same package: **`tom_specs_editor`**'s DocSpecs, CodeSpecs and Implementation applications, and **Webwork**'s Documents and Review areas (webwork D39, `wave1b.spec_review.webwork.md` §14, D-D39-12). The package names neither host; what a host adds — its shell, panels, agent, undo bridge and saving — is the host's (§4.5). |
 | DE3 | **Every review feature is read and written through `tom_som_dart_runtime` on the YAML form**: questions with options, answers and proposed answers, comments, inline marks with attribution, tracked changes and their decisions through `SpecReviewAnnotations`, team rounds and consolidation through `mergeReviews`. The package parses no review notation of its own, so it and every other runtime user agree on what a document holds (§23.2). |
 | DE4 | **Track changes is on while reviewing and off for authoring**, with a per-document switch, as webwork D-D39-5 decides for the MD Browser component; a tracked edit is written with `SpecReviewAnnotations.setMarked` under the reviewer's member id (§23.2). |
-| DE5 | A **team round** runs on the round folder the runtime defines (SOM §11.9.8): the package shows a returned copy and the merged document, and decides conflicts and marks through the runtime; creating a round and moving copies are the host's (§23.3). |
+| DE5 | A **team round** runs on the review folder the runtime defines (SOM §11.9.9 *The review folder*): the package shows a returned copy and the merged document, and decides conflicts and marks through the runtime; creating a round and moving copies are the host's (§23.3). |
 | DE6 | **Search** is the runtime's `SpecQueryEngine`: text (substring or pattern, case-insensitive on request) over values and headlines, by **section type** (section id, exact or prefix), by **model class**, and by kind and empty state, combinable. Results are a list the editor steps through; each hit opens and reveals its section (§23.4). |
 | DE7 | **Collapsing** is per section, per level (*collapse to level n*) and whole (all, none). The collapsed state is UI state, kept with the document's other review/UI state (Q10) and restored on open (§23.4). |
 | DE8 | **Reading views** look like the MD Browser: the document rendered as its rendition, the review notation rendered natively by `tom_md_browser_editor`, with options to hide empty sections, the review annotations, and the secondary kinds of `tomspecs :spec-readable` (provenance, trace, editorial, aside) through the runtime's `SpecStripOptions`. A reading view changes what is shown, never the document (§23.5). |
@@ -470,14 +470,15 @@ All four data models first-class (§3.4), persisted as YAML in the spec workspac
 - **Resolution context (P1):** the **quest = workspace name**; placeholders resolve against **that workspace's `_ai/` folder** (the workspace containing the document). This covers most existing placeholders — file-injection (`${guidelines-*}`, `${role-*}`, `${quest-*}`, `${file-*}`) and `date/time/quest/role/chat/file`. SDK-owned concepts that the Agent SDK manages itself — notably **`${memory}`** — are simply **not used** here. Editor/git/vscode namespaces remain out of scope unless reachable via the bridge.
 - **File-injection folder resolution** (mirrors `tom_vscode_extension`'s `variableResolver.ts` `resolveFileInjectionKey`), with the editor's `_ai/`-relative base:
 
-  | Prefix | Resolves to | Fallback |
-  | --- | --- | --- |
-  | `${guidelines-<name>}` | `<workspace>/_agent_guidelines/<name>.md` | `<workspace>/_guidelines/<name>.md` |
-  | `${role-<name>}` | `<workspace>/_ai/roles/<name>.md` | `<workspace>/_ai/roles/<name>/role.md` |
-  | `${quest-<type>}` | first `<workspace>/_ai/quests/<quest>/<type>.<quest>.*` | — |
-  | `${file-<relpath>}` | `<relpath>` relative to the **`_ai/` folder** | — |
+| Prefix | Resolves to | Fallback |
+| --- | --- | --- |
+| `${guidelines-<name>}` | `<workspace>/_agent_guidelines/<name>.md` | `<workspace>/_guidelines/<name>.md` |
+| `${role-<name>}` | `<workspace>/_ai/roles/<name>.md` | `<workspace>/_ai/roles/<name>/role.md` |
+| `${quest-<type>}` | first `<workspace>/_ai/quests/<quest>/<type>.<quest>.*` | — |
+| `${file-<relpath>}` | `<relpath>` relative to the **`_ai/` folder** | — |
 
   `<name>` for guidelines may already carry `.md` (no double extension); `${guidelines-index}` is the folder's `index.md`. The workspace root is **derived** as `aiFolder.parent` (the load-bearing invariant is `aiFolder == <workspace>/_ai`), not a separate field. `${file-*}` deliberately keeps its `_ai/`-relative base (unlike the VS Code `${file-PATH}`, which is workspace-root-relative). The single token regex matches `(?:file|guidelines|role|quest)-`; the trailing-dashless scalars `${role}`/`${quest}` are **not** matched by it.
+
 - **Scalar built-ins `${chat}` / `${file}` — lenient providers.** `${chat}` (current transcript) and `${file}` (active document as markdown) are bound through **optional late-bound `String Function()` providers**, read at compose time so they reflect live state, not a stale snapshot. `${chat}` renders the `PromptTrailController` pairs chronologically (`User:` / `Assistant:` blocks; a still-streaming pair contributes only its request line); `${file}` exports the active root via `SpecDocumentController.exportMarkdown`. When unbound (or before the model loads, or on the default root with no section id), both resolve to **empty** rather than failing — matching the lenient contract used for missing `${file-<relpath>}` injections.
 - **Capability levels (P2):** a **single capability level** for now (no full/path/reminder tiers).
 
@@ -902,8 +903,9 @@ nothing is tracked.
 
 ### 23.3 Team rounds and consolidation (DE5)
 
-A team round is the round folder of SOM §11.9.8 (`round.yaml`, the base, one
-copy per member, `merged/`). The editor opens a member's copy like any
+A team round is a `round-<n>/` folder of a review folder (SOM §11.9.9 *The
+review folder*: `outbound/base/`, `returned/<member>/`, `consolidated/`). The
+editor opens a member's copy like any
 document, and opens the merged document with its **conflict blocks** and the
 marks' **authors and votes**; it decides a conflict (an alternative, the base,
 or rewritten text) and the marks through the runtime, and applies the
@@ -911,7 +913,7 @@ decisions at the end of a round with the runtime's
 `SpecReviewAnnotations.removeAllAnnotations`. The merge itself is the runtime's `mergeReviews`. Creating a round,
 handing copies to members and taking them back are the host's: Forge's process
 steps and Webwork's Team Review area (webwork D39, `wave1b.spec_review.webwork.md` §10–§12) both write the same
-round folder.
+review folder.
 
 ### 23.4 Search and collapsing (DE6, DE7)
 

@@ -73,7 +73,7 @@ flowchart TB
     RC["Runtime remote control"]
   end
   STACK["TomSpecs code stack<br/>model · nine SOM runtimes · tomspecs CLI · CodeSpecs · IR Specs"]
-  FILES[("Project files<br/>TomSpecs documents · round folders · gates<br/>_ai: todos · process state · trails")]
+  FILES[("Project files<br/>TomSpecs documents · review folders · gates<br/>_ai: todos · process state · trails")]
 
   VSC --> TSRT --> STACK
   VSC --> BIN --> STACK
@@ -229,9 +229,11 @@ sequenceDiagram
 
 - **Phases 5 to 8.** Their steps exist; no TomSpecs tool serves test
   derivation, acceptance against the QAP, release or rollout (§7).
-- **Reviewers without VS Code.** A team review round hands out copies as files
-  (`round.yaml` and one copy per member, SOM §11.9.8); the user carries them
-  out and back. Webwork's Review areas are planned for them (§6.3).
+- **Reviewers without VS Code.** A team review hands out copies as files in
+  its review folder (`reviews/<review>/`: `round-<n>/outbound/base/` out,
+  `returned/<member>/` back, SOM §11.9.9 *The review folder*); the user
+  carries them out and back. Webwork's Review areas are planned for them
+  (§6.3).
 - **Status across a specification.** The status board of
   `tom_specs_project_flow.md` §PF-ITR-DSQ is `tomspecs :spec-status`
   (`<spec-root>/quality/status.md`, derived each run, never stored); the
@@ -629,7 +631,7 @@ check, refused when the file changed since it was read.
 | TomSpecs documents and renditions | `<spec-root>/…/*.tomspecs.yaml` and `.md` (renamed `*.tomspecs.*` by the reading view) | spec tools, `tom_specs_editor`, the user | every tool |
 | Review annotations | inside the documents (SOM §11.9) | spec tools, MD Browser, `tom_md_editor` | every review surface |
 | Step folders | `<spec-root>/phase<N>_…/<NN_step>/` with `revision.md` (the commit the documents stood at when the step began), `answers.md`, review documents, `consistency.md` — never a copy of the documents | the agent | the user (MD Browser) |
-| Team review rounds | round folder with `round.yaml`, base, a copy per member, `merged/` (SOM §11.9.8); Webwork's reviews folder (`review.yaml`, `round-<n>/` with `outbound/`, `returned/`, `consolidated/`), which reads the earlier layout | team-review tools; the members; Webwork's Team Review (planned) | team-review tools, MD Browser; Webwork's Review areas (planned) |
+| Team review rounds | review folder `reviews/<review>/` with `review.yaml` and per round `round-<n>/` (`outbound/base/`, optional `outbound/<member>/`, `returned/<member>/`, `consolidated/` with `merge-report.json`); the state is read from the folder (SOM §11.9.9 *The review folder*); a round folder of the layout before is converted on first use | team-review tools; the members; Webwork's Team Review (planned) | team-review tools, MD Browser; Webwork's Review areas (planned) |
 | Gate checklists, reports, evidence | `<spec-root>/gates/`, `<spec-root>/quality/evidence/gates/` (`tom_specs_gate_checklists.md`) | gate prompts | the user, the next gate, `tomspecs :spec-status` |
 | Status matrix | `<spec-root>/quality/status.md`, derived from the documents, step folders and gate reports | `tomspecs :spec-status` | the user (MD Browser), commit messages (`--summary`) |
 | Process checks data | `<spec-root>/checks/` (`tom_specs_clitool/doc/process_checks.md`) | the project | `tomspecs :spec-*` |
@@ -644,12 +646,12 @@ check, refused when the file changed since it was read.
 ```mermaid
 flowchart LR
   S["Review step<br/>(tom_specs)"] -->|subprocess| P["team_document_review<br/>prepare"]
-  P -->|round folder: base + copies| R[("round folder")]
-  R -->|copy per member| M1["Member A<br/>(MD Browser or Webwork)"]
-  R -->|copy per member| M2["Member B"]
-  M1 -->|returned copy| R
-  M2 -->|returned copy| R
-  R -->|merge: votes, conflicts, answers| C["consolidate<br/>(MD Browser or Webwork Team Review)"]
+  P -->|review.yaml + outbound/base| R[("review folder<br/>reviews/&lt;review&gt;/round-&lt;n&gt;")]
+  R -->|outbound copy| M1["Member A<br/>(MD Browser or Webwork)"]
+  R -->|outbound copy| M2["Member B"]
+  M1 -->|returned/&lt;member&gt;| R
+  M2 -->|returned/&lt;member&gt;| R
+  R -->|merge into consolidated/: votes, conflicts, answers| C["consolidate<br/>(MD Browser or Webwork Team Review)"]
   C -->|decided document + answers| S
 ```
 

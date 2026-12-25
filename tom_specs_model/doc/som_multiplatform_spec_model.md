@@ -3074,7 +3074,9 @@ same passage differently. Four notations carry that, all built on §11.9.1–11.
 - an **`open:` answer or decision** for an item the team leaves unresolved.
 
 A document with none of them is read exactly as before, and a reader that
-knows only §11.9.1–11.9.3 reads all four as ordinary text.
+knows only §11.9.1–11.9.3 reads all four as ordinary text. The documents a
+review hands out, the copies that come back and the merged documents live in one
+folder per review (§11.9.9, *The review folder*).
 
 **Member ids.** Every notation names reviewers by **member id**, the
 `memberId` of a review-team member (lowercase letters, digits and `_`, e.g.
@@ -3458,6 +3460,57 @@ the field itself. Consolidation completes it. Plain Markdown has no revision ent
 
 Cases: `corpus/review_merge_cases.json`. A runtime's `doc/review_annotations.md`
 says whether its driver runs them.
+
+**The review folder.** A team review is files only, in one layout that every
+review surface writes and reads (the extension's round tools, the MD Browser's
+team review, Webwork). The state of a review is what its folder holds; nothing
+else records it.
+
+```text
+reviews/<review-name>/
+  review.yaml                  the set: documents, members, coordinator, rounds, sent marks
+  round-<n>/
+    outbound/base/<files>      the documents as sent to everyone (the merge's base)
+    outbound/<member>/<files>  only when that member gets something different
+    returned/<member>/<files>  what each member sent back (the merge's copies)
+    consolidated/<files>       the merged documents and merge-report.json
+```
+
+- `reviews/` sits in a storage location beside the documents, by default the
+  folder of the (first) reviewed document; another storage (a shared location)
+  may be named when the review starts.
+- `<review-name>` is chosen when the review starts (default
+  `<document stem>-<YYYYMMDD-HHMM>`). A round is one pass over the documents; a
+  second pass of the same review is `round-2/`, holding the documents as they
+  are when it starts.
+- A document keeps its file name in every round folder. A folder in
+  `returned/` of somebody not on the round's team is a **guest**, named (display
+  name and role) at the merge.
+- `consolidated/merge-report.json` is `{format, documents: [{file, document,
+  report}]}`, the merge report above per document.
+- `review.yaml` (`format: 2`) holds the set (`documents`: each reviewed
+  document, its file name in the round folders, `som` or `markdown`), the team
+  now (`members`: `memberId`, `displayName`, `role`; the next round starts with
+  it), the `coordinator`, the revision entry's `author`, the `guests` named at a
+  merge, `nextRound` (guests accepted for the next round only), and `rounds`:
+  each with its `number`, `created`, `date` (the revision entry's), `team` (the
+  team it started with), `sent` (member id → when the copies went out, written
+  by whoever sends) and `merged` (when, which files, the report).
+
+The state is read from the folder, per member and for the round:
+
+| State | Read from |
+| --- | --- |
+| *prepared* | the base is in `outbound/base/`, or the member's own `outbound/<member>/` is there |
+| *sent* | `review.yaml` records a `sent` mark for the member in that round |
+| *returned* | every document of the set is in `returned/<member>/`; *changed* when one differs from the base |
+| *valid* | each returned document reads and its structure fits the base (the check above) |
+| *consolidated* | every document is merged in `consolidated/` and every conflict block in it is decided |
+
+A round folder of the layout before (one folder per round with `round.yaml`,
+the base, a copy per member and `merged/`) is converted into this layout in
+place the first time a round tool meets it, as round 1 of a review: a reader
+such as the MD Browser reads it where it is and moves nothing.
 
 #### 11.9.10 Change times
 
