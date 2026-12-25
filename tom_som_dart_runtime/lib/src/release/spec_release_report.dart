@@ -19,6 +19,10 @@ import 'spec_section_history.dart';
 
 /// The DocSpecs schema of a release report's index: `change-report/1.1`,
 /// which adds the release's index (`Kind: release`) to `change-report/1.0`.
+/// The index and the base-to-release report a release report writes declare
+/// it alike — `change-report/1.2` ([kChangeReportPlanningDocSpec]) when the
+/// base-to-release report lists planning writes — so the report's files carry
+/// one stamp.
 const String kReleaseReportIndexDocSpec = 'change-report/1.1';
 
 /// Whether [path] lies in the release document's own facts (`PRM/release`),
@@ -97,7 +101,8 @@ class SpecReleaseReport {
   /// Part two's coverage, as given.
   final List<SpecReleaseArtefactPart> artefacts;
 
-  /// The index (`index.md`, DocSpecs `change-report/1.1`, `Kind: release`).
+  /// The index (`index.md`, DocSpecs `change-report/1.1` or `1.2`, `Kind:
+  /// release`), stamped like [baseToRelease]'s report.
   final String index;
 
   /// The documents the report does not cover, as given (a rendition without
@@ -195,7 +200,7 @@ SpecReleaseReport releaseReport(
 
   // 2. Base to release.
   final initial = base == null;
-  final b2r = baseToReleaseReport(
+  final written = baseToReleaseReport(
     model,
     base: base ?? const {},
     release: release,
@@ -205,6 +210,13 @@ SpecReleaseReport releaseReport(
     baseVersion: baseVersion,
     schemas: schemas,
   );
+  // The files the report writes carry one stamp: the index's version, 1.2
+  // when the base-to-release report lists planning writes (every earlier
+  // version's document is valid under the later one).
+  final stamp = written.planningWrites.isEmpty
+      ? kReleaseReportIndexDocSpec
+      : kChangeReportPlanningDocSpec;
+  final b2r = _stamped(written, stamp);
   final diff = specDiff(
     model,
     from: base ?? const {},
@@ -217,6 +229,9 @@ SpecReleaseReport releaseReport(
   // 3. Completeness.
   final escaped = <SpecEscapedChange>[];
   if (!initial) {
+    // A change is matched by its path (or the path it came from), and by its
+    // section's section-id chain: an item a later round moved within its
+    // list keeps its id, so its change in an earlier round still covers it.
     final covered = <String>{};
     for (final r in read) {
       for (final c in r.changes) {
@@ -225,22 +240,41 @@ SpecReleaseReport releaseReport(
             covered.add('${c['document']}\u0000$path\u0000${c['field']}');
           }
         }
+        final byId = _idKey(
+          c['document'],
+          c['chain'],
+          c['section'],
+          c['path'],
+          c['field'],
+        );
+        if (byId != null) covered.add(byId);
       }
     }
     for (final c in b2r.changes) {
       // The release document's own facts (version, base, kind, status) are
       // written by the release tools, never in a round.
       if (_isReleaseFact(c.change.path)) continue;
-      final hit = {c.change.path, ?c.change.fromPath}.any(
-        (p) => covered.contains('${c.document}\u0000$p\u0000${c.change.field}'),
+      final byId = _idKey(
+        c.document,
+        c.chain,
+        c.change.section,
+        c.change.path,
+        c.change.field,
       );
+      final hit =
+          {c.change.path, ?c.change.fromPath}.any(
+            (p) => covered.contains(
+              '${c.document}\u0000$p\u0000${c.change.field}',
+            ),
+          ) ||
+          (byId != null && covered.contains(byId));
       if (!hit) escaped.add(SpecEscapedChange(c));
     }
   }
 
   // 4. The index.
   final b = StringBuffer()
-    ..writeln('<!-- docspec: $kReleaseReportIndexDocSpec -->')
+    ..writeln('<!-- docspec: $stamp -->')
     ..writeln(
       '# <!--[CHANGE-REPORT]--> Change Report release: $product $version',
     )
@@ -339,6 +373,43 @@ SpecReleaseReport releaseReport(
     notCovered: List.unmodifiable(notCovered),
   );
 }
+
+/// The section-id key of a change: its document, its section's section-id
+/// chain, its path below the section and its field; null when the change
+/// names no chain or its path is not below its section.
+String? _idKey(
+  Object? document,
+  Object? chain,
+  Object? section,
+  Object? path,
+  Object? field,
+) {
+  if (chain is! String || chain.isEmpty) return null;
+  if (section is! String || path is! String) return null;
+  if (path != section && !path.startsWith('$section/')) return null;
+  return '$document\u0001$chain\u0001${path.substring(section.length)}'
+      '\u0001$field';
+}
+
+/// [r] with its report declaring [docSpec] (`change-report/<version>`).
+SpecRoundEnd _stamped(SpecRoundEnd r, String docSpec) => SpecRoundEnd(
+  release: r.release,
+  round: r.round,
+  step: r.step,
+  fromCommit: r.fromCommit,
+  toCommit: r.toCommit,
+  documents: r.documents,
+  changes: r.changes,
+  sections: r.sections,
+  planningWrites: r.planningWrites,
+  data: r.data,
+  report: r.report.replaceFirst(
+    RegExp(r'^<!-- docspec: change-report/[0-9.]+ -->'),
+    '<!-- docspec: $docSpec -->',
+  ),
+  cleaned: r.cleaned,
+  removed: r.removed,
+);
 
 /// The planning writes of a report in the index's file list: nothing when
 /// it lists none, so a release without them reads as a report without a planning section.

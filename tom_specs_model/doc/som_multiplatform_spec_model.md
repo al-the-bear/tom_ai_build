@@ -210,6 +210,16 @@ nine runners. Each port states "may not be written" in its own idiom: `null`
 `std::nullopt` (C++); Go, Rust, C and C++ read an absent stamp as `""`, the
 sentinel for "no stamp".
 
+**A rendition declares the stamp of its YAML of record.** The version in a
+Markdown rendition's DocSpecs header (`<!-- docspec: <schema>/<version> -->`)
+is the stamp of the `*.tomspecs.yaml` it is rendered from, not the version of
+the model that rendered it: a document kept at an older stamp keeps its
+rendition at that stamp, and the two are restamped together. Every writer of a
+rendition beside its document follows it (`tomspecs :spec-render`,
+`:spec-readable`, the writers above, the release tools; the extension's
+document store), so a release's documents carry one stamp each, not one for
+the YAML and another for its rendition.
+
 The meta-data file additionally carries the integer model major (`modelVersion`)
 and a build label (`modelVersionLabel`) for the generic path.
 

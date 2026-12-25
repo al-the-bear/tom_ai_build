@@ -338,6 +338,128 @@ void main() {
       expect(codes(j), contains('clarificationWithoutTest'));
     });
 
+    test('a test named <ID>: …, whose id testkit moved into the ID column, '
+        'is found; an empty back-link index is no index', () async {
+      final map = p.join(tmp.path, 'tests_map.yaml');
+      write(
+        map,
+        'tests:\n'
+        '  - test: "RQTSC-TEST-1: stores in the zone"\n'
+        '    sections: [ACE-CRIT-1]\n'
+        '  - test: "zones RQTSC-TEST-2: refuses outside the zone"\n'
+        '    sections: [ACE-CRIT-1]\n',
+      );
+      write(
+        baseline,
+        'ID,Groups,Description,Baseline [12-09 12:00],[12-09 13:00]\n'
+        'RQTSC-TEST-1,zones,stores in the zone,OK/OK,OK/OK\n'
+        'RQTSC-TEST-2,zones,refuses outside the zone,OK/OK,OK/OK\n',
+      );
+      for (final empty in ['', '{}']) {
+        write(backlinks, empty);
+        final (code, j, err) = await run(runSpecSuiteCheck, [
+          '--release',
+          release,
+          '--backlinks',
+          backlinks,
+          '--tests-map',
+          map,
+          '--suite',
+          baseline,
+        ]);
+        expect(code, isNot(2), reason: err);
+        final missing = [
+          for (final f in (j['findings'] as List).cast<Map>())
+            if (f['code'] == 'clarificationTestMissing') f['test'],
+        ];
+        expect(missing, isEmpty, reason: 'index "$empty"');
+        expect(j['suiteTests'], greaterThanOrEqualTo(2));
+      }
+    });
+
+    test(
+      'a dart test --reporter json run stands in for a testkit baseline',
+      () async {
+        final run_ = p.join(tmp.path, 'run.json');
+        String e(Map<String, Object?> m) => jsonEncode(m);
+        write(
+          run_,
+          [
+            e({'type': 'start', 'protocolVersion': '0.1.1'}),
+            e({
+              'type': 'group',
+              'group': {'id': 1, 'name': '', 'parentID': null},
+            }),
+            e({
+              'type': 'group',
+              'group': {'id': 2, 'name': 'orders', 'parentID': 1},
+            }),
+            e({
+              'type': 'testStart',
+              'test': {
+                'id': 3,
+                'name': 'loading test/x_test.dart',
+                'groupIDs': <int>[],
+              },
+            }),
+            e({
+              'type': 'testDone',
+              'testID': 3,
+              'result': 'success',
+              'skipped': false,
+              'hidden': true,
+            }),
+            for (final (id, name, group, result, skipped) in [
+              (4, 'orders storesTheOrder', 2, 'success', false),
+              (5, 'acceptsTheLimit', 1, 'failure', false),
+              (6, 'storesInTheZone', 1, 'success', true),
+            ]) ...[
+              e({
+                'type': 'testStart',
+                'test': {
+                  'id': id,
+                  'name': name,
+                  'groupIDs': [1, if (group == 2) 2],
+                },
+              }),
+              e({
+                'type': 'testDone',
+                'testID': id,
+                'result': result,
+                'skipped': skipped,
+                'hidden': false,
+              }),
+            ],
+            e({'type': 'done', 'success': false}),
+          ].join('\n'),
+        );
+        final (code, j, err) = await run(runSpecSuiteCheck, [
+          '--release',
+          release,
+          '--backlinks',
+          backlinks,
+          '--suite',
+          run_,
+        ]);
+        expect(code, 1, reason: err);
+        final byTest = {
+          for (final f in (j['findings'] as List).cast<Map>())
+            '${f['test']}': '${f['code']} ${f['result'] ?? ''}'.trim(),
+        };
+        // storesTheOrder passed (found below its group); the limit test failed,
+        // the zone test was skipped; the refusal test is not in the run.
+        expect(byTest.keys.where((t) => t.contains('storesTheOrder')), isEmpty);
+        expect(
+          byTest['tom_uam/test/limit_test.dart#acceptsTheLimit'],
+          'clarificationTestFailing X',
+        );
+        expect(
+          byTest['tom_uam/test/zone_test.dart#storesInTheZone'],
+          'clarificationTestFailing --',
+        );
+      },
+    );
+
     test('a removed clarification takes its test with it when its change '
         'item says so', () async {
       writeBacklinks([

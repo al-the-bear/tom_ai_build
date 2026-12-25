@@ -9,6 +9,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
+import 'package:tom_specs_clitool/src/spec_release_cli.dart'
+    show specDepCheckParser;
 import 'package:tom_specs_clitool/src/version.versioner.dart';
 
 import '../bin/tomspecs.dart';
@@ -370,6 +372,35 @@ void main() {
       expect(args, contains('d.readable.md'));
       expect(args.join(' '), contains('all'));
       expect(args, contains('--heading-divs'));
+    });
+
+    test(':spec-dep-check takes --name=value as --name value, every '
+        'option reaching the check', () async {
+      final spaced = await argumentsOf([
+        ':spec-dep-check',
+        '--prm',
+        'r/p.prm.tomspecs.yaml',
+        '--quests-root',
+        '/root/_ai/quests',
+        '--blueprint',
+        'documents/p.sbp.tomspecs.yaml',
+        '--gate',
+        'GR',
+        '--json',
+      ]);
+      final joined = await argumentsOf([
+        ':spec-dep-check',
+        '--prm=r/p.prm.tomspecs.yaml',
+        '--quests-root=/root/_ai/quests',
+        '--blueprint=documents/p.sbp.tomspecs.yaml',
+        '--gate=GR',
+        '--json',
+      ]);
+      expect(joined, spaced);
+      final parsed = specDepCheckParser().parse(joined);
+      expect(parsed.option('quests-root'), '/root/_ai/quests');
+      expect(parsed.option('prm'), 'r/p.prm.tomspecs.yaml');
+      expect(parsed.option('gate'), 'GR');
     });
 
     test('a flag, a repeated option, and a value equal to the tool default '

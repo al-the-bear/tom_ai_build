@@ -163,6 +163,33 @@ void main() {
     });
   });
 
+  group('RND-0 the stamp policy: a rendition declares its YAML\'s stamp', () {
+    String stampOf(String text) => RegExp(
+      r'^<!-- docspec: [^/\s]+/([0-9]+\.[0-9]+) -->',
+    ).firstMatch(text)!.group(1)!;
+
+    test('RND-0.1 :spec-render writes the rendition at the document\'s stamp, '
+        'not the model\'s', () {
+      final stamp = RegExp(
+        r'^modelVersion: "([0-9.]+)"',
+        multiLine: true,
+      ).firstMatch(File(doc).readAsStringSync())!.group(1)!;
+      final md = '${root.path}/sbp.tomspecs.md';
+      expect(_Capture().run(['validate', doc, md]), anyOf(0, 1));
+      expect(stampOf(File(md).readAsStringSync()), stamp);
+    });
+
+    test('RND-0.2 the readable rendition too', () {
+      final stamp = RegExp(
+        r'^modelVersion: "([0-9.]+)"',
+        multiLine: true,
+      ).firstMatch(File(doc).readAsStringSync())!.group(1)!;
+      final c = _Capture();
+      expect(c.run(['render', doc, readable, '-drop:comments']), 0);
+      expect(stampOf(File(readable).readAsStringSync()), stamp);
+    });
+  });
+
   group('RND-2 the readable rendition', () {
     test('RND-2.1 to a file: the header, the report per kind', () {
       final c = _Capture();

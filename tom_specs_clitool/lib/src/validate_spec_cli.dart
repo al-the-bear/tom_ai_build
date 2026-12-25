@@ -281,7 +281,13 @@ Future<int> runValidateSpec(
       // it.
       if (out != null) {
         File(out).writeAsStringSync(
-          renderInDocumentSet(specModel, doc, root, paths.first),
+          renderInDocumentSet(
+            specModel,
+            doc,
+            root,
+            paths.first,
+            stamp: decoded.values.first.modelVersion,
+          ),
         );
       }
 

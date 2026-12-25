@@ -610,20 +610,25 @@ release tools write, are no escaped change.
 | File | Content |
 | --- | --- |
 | `rounds/<nn>_<round>.change-report.md` | The release's round reports, copied as the rounds wrote them, numbered from `01` in order. They are the `*.change-report.md` files below `--release` of `kind: round` (none below `--out`, so a report written before is not read as a round), or the `--reports` given, ordered by their end commits as `:spec-section-history` orders them. |
-| `base-to-release.change-report.md` | The base-to-release report (`change-report/1.0`, `Kind: base-to-release`, `Base: <version>`): the base's `documents/` against the release's, each changed section as it stood in the base and stands in the release, with its heading change ids, and every change as data. Its changes are attributed by the change ids of the heading they are under; a change under no change id is listed as unattributed. The dependency update's planning writes since the base are listed apart, as in a round report (`change-report/1.2`), and are never an escaped change. |
+| `base-to-release.change-report.md` | The base-to-release report (stamped like the index, `Kind: base-to-release`, `Base: <version>`): the base's `documents/` against the release's, each changed section as it stood in the base and stands in the release, with its heading change ids, and every change as data. Its changes are attributed by the change ids of the heading they are under; a change under no change id is listed as unattributed. The dependency update's planning writes since the base are listed apart, as in a round report (`change-report/1.2`), and are never an escaped change. |
 | `generated-artefacts.md` | Part two: the generated artefacts from `--base-ref` to `--release-ref` (default `HEAD`). |
 | `index.md` | The index (`change-report/1.1`, `Kind: release`): the release, its base, the documents, the files in order with their round, commits, number of changes and, when there are any, of planning writes, the counts of the semantic diff (added, removed, moved, changed), the completeness result and part two's coverage. |
 
 `change-report/1.1` adds the release's index to `change-report/1.0`: the kind
-`release` and its sections `FILES`, `COMPLETENESS` and `ARTEFACTS`. The round
-and base-to-release reports keep `1.0`, or declare `1.2` (`1.1` with the
-section `PLANNING`) when they list planning writes.
+`release` and its sections `FILES`, `COMPLETENESS` and `ARTEFACTS`;
+`change-report/1.2` adds the section `PLANNING`. Each version reads every
+earlier one, so the files the report writes carry **one stamp**: the index and
+the base-to-release report declare `1.1`, or `1.2` when the base-to-release
+report lists planning writes. The round reports are copied as their rounds
+wrote them (`1.0`, or `1.2` with planning writes).
 
 ### The completeness check
 
 Every change of the base-to-release report must be covered by a change of
 some round report of the same document, path (a round's path or the path its
-item came from) and field. A change that is not — an edit made without a
+item came from) and field — or of the same section, by its section-id chain,
+and the same place below it: an item a later round moved within its list keeps
+its id, so the round that changed it still covers it. A change that is not — an edit made without a
 review round, or after the last one — is an **escaped change**
 (`escapedChange`): listed in the index's completeness section and in
 `--json`, exit `1`. The report is still written; the escaped change is

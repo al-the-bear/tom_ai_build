@@ -1258,6 +1258,7 @@ Map<String, (String, String)> _documentFiles(
       root(type),
       d.path,
       set: members,
+      stamp: stamp,
     );
     out[name] = (yaml, markdown);
   }
@@ -2222,20 +2223,10 @@ int _impactSet(ArgResults r, StringSink o, StringSink e) {
   Map<String, Object?>? backlinks;
   final backlinksPath = r.option('backlinks');
   if (backlinksPath != null) {
-    final Object? json;
-    try {
-      json = jsonDecode(_readFile(backlinksPath));
-    } on FormatException catch (x) {
-      _invalid('backlinksInvalid', backlinksPath, '$backlinksPath: $x');
-    }
-    if (json is! Map || json['format'] != 'codespecs-backlinks') {
-      _invalid(
-        'backlinksInvalid',
-        backlinksPath,
-        '$backlinksPath is no codespecs-backlinks index',
-      );
-    }
-    backlinks = json.cast<String, Object?>();
+    backlinks = _readBacklinks(
+      backlinksPath,
+      (message) => _invalid('backlinksInvalid', backlinksPath, message),
+    );
   }
   final prmPath = r.option('prm');
   SpecYamlContents? prm;
@@ -2337,6 +2328,7 @@ int _impactSet(ArgResults r, StringSink o, StringSink e) {
               root,
             ),
           ],
+          stamp: stamp,
         );
         if (File(prmPath).readAsStringSync() != prmText) {
           throw _Refused({
@@ -2917,6 +2909,7 @@ List<String> _writePrm(
     set: [
       SpecSetRenditionMember(renditionFileName(p.basename(prmPath)), doc, root),
     ],
+    stamp: stamp,
   );
   if (File(prmPath).readAsStringSync() != text) {
     throw _Refused({
@@ -3020,7 +3013,9 @@ String _generatedArtefacts({
       continue;
     }
     var files = 0, added = 0, removed = 0;
-    for (final folder in folders) {
+    for (final (i, folder) in folders.indexed) {
+      // A blank line before each folder's heading after the first (MD022).
+      if (i > 0) b.writeln();
       final (f, a, d) = _folderDiff(b, top!, rel(folder), from!, to!, maxLines);
       files += f;
       added += a;
@@ -3935,6 +3930,7 @@ List<String> _writeSpecDocuments(
       somSpecModel.rootByType(root),
       path,
       set: members,
+      stamp: stamp,
     );
     ready.add((path, yaml, markdown, input));
   }
@@ -6778,17 +6774,7 @@ List<SpecImpactTestMapping> _clarificationTests(ArgResults r) {
   final out = <SpecImpactTestMapping>[];
   final backlinks = r.option('backlinks');
   if (backlinks != null) {
-    final Object? json;
-    try {
-      json = jsonDecode(_readFile(backlinks));
-    } on FormatException catch (x) {
-      throw _UsageError('$backlinks is no JSON: ${x.message}');
-    }
-    if (json is! Map<String, Object?> ||
-        json['format'] != 'codespecs-backlinks') {
-      throw _UsageError('$backlinks is no codespecs-backlinks index');
-    }
-    out.addAll(testMappingsOfBacklinks(json));
+    out.addAll(testMappingsOfBacklinks(_readBacklinks(backlinks)));
   }
   final map = r.option('tests-map');
   if (map != null) {
@@ -7559,19 +7545,7 @@ int _traceCommand(ArgResults r, StringSink o) {
   }
   Map<String, Object?>? backlinks;
   final backlinksPath = r.option('backlinks');
-  if (backlinksPath != null) {
-    final Object? json;
-    try {
-      json = jsonDecode(_readFile(backlinksPath));
-    } on FormatException catch (x) {
-      throw _UsageError('$backlinksPath is no JSON: ${x.message}');
-    }
-    if (json is! Map<String, Object?> ||
-        json['format'] != 'codespecs-backlinks') {
-      throw _UsageError('$backlinksPath is no codespecs-backlinks index');
-    }
-    backlinks = json;
-  }
+  if (backlinksPath != null) backlinks = _readBacklinks(backlinksPath);
   List<SpecImpactTestMapping>? tests;
   final testsMap = r.option('tests-map');
   if (testsMap != null) {
@@ -8301,6 +8275,35 @@ int _renderMerged(String top, String from, ArgResults r, StringSink o) {
 
 /// The tests of `--backlinks` (each declaration a test,
 /// `<package>/<file>#<name>`) and `--tests-map`.
+/// The back-link index at [path] (`:codespecs-validate --backlinks`, format
+/// `codespecs-backlinks`). An empty file or an empty JSON object is the empty
+/// index: a release whose code has no CodeSpecs back-links still runs the
+/// checks on its test mapping. Anything else that is not an index is refused
+/// through [refuse] (default: a usage error).
+Map<String, Object?> _readBacklinks(
+  String path, [
+  Never Function(String message)? refuse,
+]) {
+  Never fail(String message) =>
+      refuse == null ? throw _UsageError(message) : refuse(message);
+  final text = _readFile(path);
+  if (text.trim().isEmpty) return const {'format': 'codespecs-backlinks'};
+  final Object? json;
+  try {
+    json = jsonDecode(text);
+  } on FormatException catch (x) {
+    fail('$path is no JSON: ${x.message}');
+  }
+  if (json is Map && json.isEmpty) {
+    return const {'format': 'codespecs-backlinks'};
+  }
+  if (json is! Map<String, Object?> ||
+      json['format'] != 'codespecs-backlinks') {
+    fail('$path is no codespecs-backlinks index');
+  }
+  return json;
+}
+
 List<SpecImpactTestMapping> _defectTests(ArgResults r, {bool required = true}) {
   final backlinks = r.option('backlinks');
   if (backlinks == null && required) {
@@ -8311,17 +8314,7 @@ List<SpecImpactTestMapping> _defectTests(ArgResults r, {bool required = true}) {
   }
   final out = <SpecImpactTestMapping>[];
   if (backlinks != null) {
-    final Object? json;
-    try {
-      json = jsonDecode(_readFile(backlinks));
-    } on FormatException catch (x) {
-      throw _UsageError('$backlinks is no JSON: ${x.message}');
-    }
-    if (json is! Map<String, Object?> ||
-        json['format'] != 'codespecs-backlinks') {
-      throw _UsageError('$backlinks is no codespecs-backlinks index');
-    }
-    out.addAll(testMappingsOfBacklinks(json));
+    out.addAll(testMappingsOfBacklinks(_readBacklinks(backlinks)));
   }
   final map = r.option('tests-map');
   if (map != null) {
@@ -8658,7 +8651,8 @@ ArgParser specSuiteCheckParser() => ArgParser()
   ..addMultiOption(
     'suite',
     help:
-        "A testkit baseline (baseline_*.csv), or a project folder: its "
+        "A testkit baseline (baseline_*.csv), a dart test JSON run "
+        "(dart test --reporter json > run.json), or a project folder: its "
         'newest testlog/baseline_*.csv, else doc/. Repeatable.',
     valueHelp: 'baseline',
   )
@@ -8746,26 +8740,94 @@ List<String> _csvFields(String line) {
   return out;
 }
 
-/// The latest result of every test of the baselines: name → `OK`, `X` or
-/// `--`. A test is known by its id, its description, and its groups and
-/// description joined by a space.
+/// The latest result of every test of the suites: name → `OK`, `X` or `--`.
+///
+/// A testkit baseline (`baseline_*.csv`) knows a test by its id, its
+/// description, its groups and description joined by a space, and — since
+/// testkit moves a leading `<ID>: ` of the test's name into the `ID` column —
+/// by `<ID>: <description>`, alone and after its groups: the name the test
+/// was written with. A `dart test --reporter json` run (a `*.json` file)
+/// knows it by its full name and by its name below its groups
+/// ([_readDartTestJson]).
 Map<String, String> _readSuite(List<String> suites) {
   final out = <String, String>{};
   for (final s in suites) {
-    final lines = File(_baselineOf(s)).readAsLinesSync();
+    final file = _baselineOf(s);
+    if (file.endsWith('.json')) {
+      out.addAll(_readDartTestJson(file));
+      continue;
+    }
+    final lines = File(file).readAsLinesSync();
     for (final line in lines.skip(1)) {
       if (line.trim().isEmpty) continue;
       final f = _csvFields(line);
       if (f.length < 4) continue;
       final result = f.last.split('/').first.trim();
+      final id = f[0].trim(), groups = f[1].trim(), description = f[2].trim();
       final names = {
-        if (f[0].trim().isNotEmpty) f[0].trim(),
-        f[2].trim(),
-        '${f[1].trim()} ${f[2].trim()}'.trim(),
+        if (id.isNotEmpty) ...[
+          id,
+          '$id: $description',
+          '$groups $id: $description'.trim(),
+        ],
+        description,
+        '$groups $description'.trim(),
       };
       for (final n in names) {
         out[n] = result;
       }
+    }
+  }
+  return out;
+}
+
+/// The results of a `dart test --reporter json` run at [file] (one JSON
+/// event per line): every visible test by its full name and by its name below
+/// its innermost group, `OK` when it passed, `X` when it failed or errored,
+/// `--` when it was skipped. A package without a testkit baseline is checked
+/// on such a run.
+Map<String, String> _readDartTestJson(String file) {
+  final groups = <int, String>{};
+  final tests = <int, ({String name, String leaf})>{};
+  final out = <String, String>{};
+  for (final line in File(file).readAsLinesSync()) {
+    if (line.trim().isEmpty) continue;
+    final Object? event;
+    try {
+      event = jsonDecode(line);
+    } on FormatException catch (x) {
+      throw _UsageError('$file is no dart test JSON run: ${x.message}');
+    }
+    if (event is! Map) continue;
+    switch (event['type']) {
+      case 'group':
+        final g = event['group'];
+        if (g is Map && g['id'] is int) {
+          groups[g['id'] as int] = '${g['name'] ?? ''}';
+        }
+      case 'testStart':
+        final t = event['test'];
+        if (t is! Map || t['id'] is! int) break;
+        final name = '${t['name'] ?? ''}';
+        final ids = [
+          for (final g in (t['groupIDs'] as List?) ?? const []) g as int,
+        ];
+        final group = ids.isEmpty ? '' : groups[ids.last] ?? '';
+        final leaf = group.isNotEmpty && name.startsWith('$group ')
+            ? name.substring(group.length + 1)
+            : name;
+        tests[t['id'] as int] = (name: name, leaf: leaf);
+      case 'testDone':
+        if (event['hidden'] == true) break;
+        final t = tests[event['testID']];
+        if (t == null) break;
+        final result = event['skipped'] == true
+            ? '--'
+            : event['result'] == 'success'
+            ? 'OK'
+            : 'X';
+        out[t.name] = result;
+        out[t.leaf] = result;
     }
   }
   return out;

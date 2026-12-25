@@ -364,6 +364,33 @@ void main() {
     );
   });
 
+  test('the files carry one stamp, and a folder without change is followed '
+      'by a blank line before the next heading (MD022)', () async {
+    final out = p.join(tmp.path, 'stamps');
+    final (c, text, err) = await run(
+      args(out, ['--base-ref', _tag, '--code', base, '--code', code]),
+    );
+    expect(c, 1, reason: '$text$err');
+    String stamp(String file) => RegExp(
+      r'^<!-- docspec: (change-report/[0-9.]+) -->',
+    ).firstMatch(File(p.join(out, file)).readAsStringSync())!.group(1)!;
+    expect(stamp('index.md'), 'change-report/1.1');
+    expect(stamp('base-to-release.change-report.md'), stamp('index.md'));
+    final artefacts = File(
+      p.join(out, 'generated-artefacts.md'),
+    ).readAsLinesSync();
+    expect(artefacts, contains('No change.'));
+    for (var i = 1; i < artefacts.length; i++) {
+      if (artefacts[i].startsWith('#')) {
+        expect(
+          artefacts[i - 1],
+          isEmpty,
+          reason: 'line ${i + 1} `${artefacts[i]}` needs a blank line above',
+        );
+      }
+    }
+  });
+
   test('an initial development: compared against nothing, not checked; '
       'part two from the empty tree', () async {
     final out = p.join(tmp.path, 'initial');

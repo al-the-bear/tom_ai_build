@@ -282,7 +282,9 @@ int _validate(List<String> args, IOSink o, IOSink e) {
   }
   if (args.length == 2) {
     try {
-      File(args[1]).writeAsStringSync(_renderInSet(type, doc, args[0]));
+      File(
+        args[1],
+      ).writeAsStringSync(_renderInSet(type, doc, args[0], _yamlStamp(text)));
     } on SbpRenderException catch (x) {
       e.writeln('RENDER FAILED: $x');
       return 1;
@@ -301,6 +303,7 @@ String _renderInSet(
   SpecRootDefinition type,
   SpecDocument doc,
   String documentPath,
+  String? stamp,
 ) {
   try {
     return renderInDocumentSet(
@@ -308,11 +311,19 @@ String _renderInSet(
       doc,
       type.model.roots.firstWhere((r) => r.type == type.rootType),
       documentPath,
+      stamp: stamp,
     );
   } on ArgumentError catch (x) {
     throw SbpRenderException('${x.message}');
   }
 }
+
+/// The model stamp of the YAML document [text] (`modelVersion: "<x.y>"`), or
+/// null for a document without one (it is written with the model's).
+String? _yamlStamp(String text) => RegExp(
+  r'^modelVersion:\s*"?([0-9]+\.[0-9]+)"?\s*$',
+  multiLine: true,
+).firstMatch(text)?.group(1);
 
 // --- render ------------------------------------------------------------------
 
@@ -502,7 +513,10 @@ int _renderReadable(
   // Without an output file the rendition is stdout, so the report goes to
   // stderr.
   final report = outPath == null ? e : o;
-  final readable = strip.readable;
+  final stripped = strip.readable;
+  final readable = stripped == null
+      ? null
+      : withDocSpecStamp(stripped, _yamlStamp(text));
   if (readable == null) {
     for (final f in strip.findings) {
       e.writeln('FINDING   $f');
@@ -633,7 +647,12 @@ int _renderMerge(
   if (rendition != null) {
     final String markdown;
     try {
-      markdown = _renderInSet(type, type.decode(newYaml.text), yamlPath);
+      markdown = _renderInSet(
+        type,
+        type.decode(newYaml.text),
+        yamlPath,
+        _yamlStamp(newYaml.text),
+      );
     } on SbpRenderException catch (x) {
       e.writeln('RENDER FAILED: $x');
       return 1;
@@ -764,7 +783,7 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
       type,
       yamlText,
       allowOtherEdits: allowOther,
-      render: (doc) => _renderInSet(type, doc, yamlPath),
+      render: (doc) => _renderInSet(type, doc, yamlPath, _yamlStamp(yamlText)),
       section: section,
       changes: changes,
     );
@@ -845,9 +864,14 @@ int _importAnswers(List<String> args, IOSink o, IOSink e) {
       o.writeln('written   $yamlPath');
     }
     try {
-      File(
-        markdownPath,
-      ).writeAsStringSync(_renderInSet(importer.type, doc, yamlPath));
+      File(markdownPath).writeAsStringSync(
+        _renderInSet(
+          importer.type,
+          doc,
+          yamlPath,
+          _yamlStamp(File(yamlPath).readAsStringSync()),
+        ),
+      );
     } on SbpRenderException catch (x) {
       e.writeln('RENDER FAILED: $x');
       return 1;
@@ -1335,7 +1359,9 @@ int _fillFrem(List<String> args, IOSink o, IOSink e) {
       o.writeln('written   $path');
       if (rendition != null) {
         final doc = type.decode(newText);
-        File(rendition).writeAsStringSync(_renderInSet(type, doc, path));
+        File(
+          rendition,
+        ).writeAsStringSync(_renderInSet(type, doc, path, _yamlStamp(newText)));
         o.writeln('rendition $rendition');
       }
     }

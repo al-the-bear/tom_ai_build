@@ -1366,6 +1366,7 @@ class _Set {
       root,
       record,
       set: members,
+      stamp: stamp,
     );
     final mdName = fileName.replaceFirst(RegExp(r'\.yaml$'), '.md');
     final recordDir = File(record).parent.path;

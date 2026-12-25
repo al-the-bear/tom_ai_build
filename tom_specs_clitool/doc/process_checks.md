@@ -899,7 +899,15 @@ second run replaces them).
 
 **The suite check** reads testkit's baselines (`testlog/baseline_*.csv`, `doc/`
 as fallback): a test's latest result is the last column's first part (`OK`,
-`X`, `--`). A clarification that a change item of the release removed or
+`X`, `--`). A test is found by its id, its description, its groups and
+description, and — since testkit moves a leading `<ID>:` prefix of the test's name
+into the `ID` column — by `<ID>: <description>`, alone and after its groups.
+A package without testkit gives a `dart test --reporter json` run instead
+(`dart test --reporter json > run.json`, `--suite run.json`): passed is `OK`,
+failed or errored `X`, skipped `--`, each test found by its full name and its
+name below its group. The back-link index may be empty (an empty file or
+`{}`): a release whose code has no CodeSpecs back-links is checked on its test
+mapping (`--tests-map`) alone. A clarification that a change item of the release removed or
 rewrote takes its tests with it: when the item's defect detail lists the
 clarification's id, a test still mapped to it is no finding.
 

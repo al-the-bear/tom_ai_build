@@ -65,8 +65,11 @@ List<SpecSetRenditionMember> siblingRenditionMembers(
 /// The rendition of [document] (root [root]), the file at [documentPath], as
 /// its set renders it (see the library comment). [set], when given, is the
 /// set instead of the files beside [documentPath] (a command that was given
-/// the set's documents, wherever their files lie). The other arguments are
-/// the renderer's.
+/// the set's documents, wherever their files lie). [stamp], when given, is
+/// the model version the rendition's DocSpecs header declares: the stamp of
+/// the YAML of record it is written beside, so a document and its rendition
+/// carry one stamp ([withDocSpecStamp]). The other arguments are the
+/// renderer's.
 String renderInDocumentSet(
   SpecModel model,
   SpecDocument document,
@@ -77,6 +80,7 @@ String renderInDocumentSet(
   bool linkedMarkers = true,
   bool generatedParts = true,
   bool headingDivs = false,
+  String? stamp,
 }) {
   final file = renditionFileName(documentPath);
   final others =
@@ -86,14 +90,33 @@ String renderInDocumentSet(
     for (final m in others)
       if (m.root.type != root.type) m,
   ];
-  return renderSpecDocumentSet(
-    model,
-    members,
-    render: {file},
-    linkedMarkers: linkedMarkers,
-    generatedParts: generatedParts,
-    headingDivs: headingDivs,
-  )[file]!;
+  return withDocSpecStamp(
+    renderSpecDocumentSet(
+      model,
+      members,
+      render: {file},
+      linkedMarkers: linkedMarkers,
+      generatedParts: generatedParts,
+      headingDivs: headingDivs,
+    )[file]!,
+    stamp,
+  );
+}
+
+/// [markdown] with its DocSpecs header (`<!-- docspec: <schema>/<version> -->`,
+/// the first line) declaring [stamp] as its version; unchanged when [stamp]
+/// is null or the text has no such header.
+///
+/// The stamp policy of a rendition: it declares the stamp of its YAML of
+/// record, the model version the document is written in, not the version of
+/// the model that rendered it. A document kept at an older stamp keeps its
+/// rendition at that stamp too, until the document is restamped.
+String withDocSpecStamp(String markdown, String? stamp) {
+  if (stamp == null || stamp.isEmpty) return markdown;
+  return markdown.replaceFirstMapped(
+    RegExp(r'^<!-- docspec: ([^/\s]+)/[0-9]+\.[0-9]+ -->'),
+    (m) => '<!-- docspec: ${m[1]}/$stamp -->',
+  );
 }
 
 /// What a readable rendition of the file at [documentPath] needs to link its

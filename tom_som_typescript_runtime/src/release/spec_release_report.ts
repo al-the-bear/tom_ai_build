@@ -16,7 +16,12 @@ import { SpecDocument } from '../spec_document';
 import { SpecSchemaResolver } from '../spec_json_schema';
 import { SpecModel } from '../spec_model';
 import { SpecDiff, specDiff } from './spec_diff';
-import { SpecRoundChange, SpecRoundEnd, baseToReleaseReport } from './spec_round_end';
+import {
+  K_CHANGE_REPORT_PLANNING_DOC_SPEC,
+  SpecRoundChange,
+  SpecRoundEnd,
+  baseToReleaseReport,
+} from './spec_round_end';
 import {
   SpecChangeReport,
   SpecSectionHistoryRefusal,
@@ -227,7 +232,7 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
   // 2. Base to release.
   const initial = options.base === null;
   const empty = new Map<string, SpecDocument>();
-  const b2r = baseToReleaseReport(model, {
+  const written = baseToReleaseReport(model, {
     base: options.base ?? empty,
     release: options.release,
     product,
@@ -236,6 +241,12 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
     baseVersion,
     schemas,
   });
+  // The files the report writes carry one stamp: the index's version, 1.2
+  // when the base-to-release report lists planning writes (every earlier
+  // version's document is valid under the later one).
+  const stamp =
+    written.planningWrites.length === 0 ? K_RELEASE_REPORT_INDEX_DOC_SPEC : K_CHANGE_REPORT_PLANNING_DOC_SPEC;
+  const b2r = _stamped(written, stamp);
   const diff = specDiff(model, {
     from: options.base ?? empty,
     to: options.release,
@@ -247,6 +258,9 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
   // 3. Completeness.
   const escaped: SpecEscapedChange[] = [];
   if (!initial) {
+    // A change is matched by its path (or the path it came from), and by its
+    // section's section-id chain: an item a later round moved within its
+    // list keeps its id, so its change in an earlier round still covers it.
     const covered = new Set<string>();
     for (const r of read) {
       for (const c of r.changes) {
@@ -255,6 +269,8 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
             covered.add(`${_s(c.get('document'))}\u0000${p}\u0000${_s(c.get('field'))}`);
           }
         }
+        const byId = _idKey(c.get('document'), c.get('chain'), c.get('section'), c.get('path'), c.get('field'));
+        if (byId !== null) covered.add(byId);
       }
     }
     for (const c of b2r.changes) {
@@ -263,9 +279,10 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
       if (_isReleaseFact(c.change.path)) continue;
       const paths = [c.change.path];
       if (c.change.fromPath !== null) paths.push(c.change.fromPath);
-      const hit = paths.some((p) =>
-        covered.has(`${c.document}\u0000${p}\u0000${_s(c.change.field)}`),
-      );
+      const byId = _idKey(c.document, c.chain, c.change.section, c.change.path, c.change.field);
+      const hit =
+        paths.some((p) => covered.has(`${c.document}\u0000${p}\u0000${_s(c.change.field)}`)) ||
+        (byId !== null && covered.has(byId));
       if (!hit) escaped.push(new SpecEscapedChange(c));
     }
   }
@@ -275,7 +292,7 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
   const w = (line = ''): void => {
     b.push(line, '\n');
   };
-  w(`<!-- docspec: ${K_RELEASE_REPORT_INDEX_DOC_SPEC} -->`);
+  w(`<!-- docspec: ${stamp} -->`);
   w(`# <!--[CHANGE-REPORT]--> Change Report release: ${product} ${version}`);
   w();
   w('## <!--[REPORT]--> Report');
@@ -368,4 +385,35 @@ function _s(v: unknown): string {
 /** The planning writes of a report in the index's file list: nothing when it lists none. */
 function _planning(n: number): string {
   return n === 0 ? '' : `, ${n} planning write(s)`;
+}
+
+/**
+ * The section-id key of a change: its document, its section's section-id
+ * chain, its path below the section and its field; null when the change names
+ * no chain or its path is not below its section.
+ */
+function _idKey(document: unknown, chain: unknown, section: unknown, path: unknown, field: unknown): string | null {
+  if (typeof chain !== 'string' || chain.length === 0) return null;
+  if (typeof section !== 'string' || typeof path !== 'string') return null;
+  if (path !== section && !path.startsWith(`${section}/`)) return null;
+  return `${_s(document)}\u0001${chain}\u0001${path.substring(section.length)}\u0001${_s(field)}`;
+}
+
+/** `r` with its report declaring `docSpec` (`change-report/<version>`). */
+function _stamped(r: SpecRoundEnd, docSpec: string): SpecRoundEnd {
+  return new SpecRoundEnd({
+    release: { ...r.release },
+    round: r.round,
+    step: r.step,
+    fromCommit: r.fromCommit,
+    toCommit: r.toCommit,
+    documents: [...r.documents],
+    changes: [...r.changes],
+    sections: [...r.sections],
+    planningWrites: [...r.planningWrites],
+    data: { ...r.data },
+    report: r.report.replace(/^<!-- docspec: change-report\/[0-9.]+ -->/, `<!-- docspec: ${docSpec} -->`),
+    cleaned: new Map(r.cleaned),
+    removed: new Map([...r.removed].map(([k, v]) => [k, [...v]])),
+  });
 }
