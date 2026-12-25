@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-25T13:25:18.556466 by tom_d4rt_generator 1.84.0
+// Generated: 2026-12-25T16:11:33.385631 by tom_d4rt_generator 1.84.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -120685,6 +120685,7 @@ BridgedClass _createAcceptanceCriterionEntryContentFormBridge() {
     getters: {
       'canHaveContent': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm>(target, 'AcceptanceCriterionEntryContentForm').canHaveContent,
       'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm>(target, 'AcceptanceCriterionEntryContentForm').content,
+      'statement': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm>(target, 'AcceptanceCriterionEntryContentForm').statement,
       'given': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm>(target, 'AcceptanceCriterionEntryContentForm').given,
       'when': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm>(target, 'AcceptanceCriterionEntryContentForm').when,
       'then': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm>(target, 'AcceptanceCriterionEntryContentForm').then,
@@ -120705,6 +120706,8 @@ BridgedClass _createAcceptanceCriterionEntryContentFormBridge() {
     setters: {
       'content': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm>(target, 'AcceptanceCriterionEntryContentForm').content = D4.extractBridgedArg<String>(value, 'content'),
+      'statement': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm>(target, 'AcceptanceCriterionEntryContentForm').statement = D4.extractBridgedArg<String>(value, 'statement'),
       'given': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.AcceptanceCriterionEntryContentForm>(target, 'AcceptanceCriterionEntryContentForm').given = D4.extractBridgedArg<String>(value, 'given'),
       'when': (visitor, target, value) => 
@@ -120738,6 +120741,7 @@ BridgedClass _createAcceptanceCriterionEntryContentFormBridge() {
     getterSignatures: {
       'canHaveContent': 'bool get canHaveContent',
       'content': 'String get content',
+      'statement': 'String get statement',
       'given': 'String get given',
       'when': 'String get when',
       'then': 'String get then',
@@ -120757,6 +120761,7 @@ BridgedClass _createAcceptanceCriterionEntryContentFormBridge() {
     },
     setterSignatures: {
       'content': 'set content(String value)',
+      'statement': 'set statement(String value)',
       'given': 'set given(String value)',
       'when': 'set when(String value)',
       'then': 'set then(String value)',
@@ -147657,6 +147662,8 @@ BridgedClass _createChangeItemEntryContentFormBridge() {
       'intendedEffect': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').intendedEffect,
       'exclusions': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').exclusions,
       'userVisibleOutcome': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').userVisibleOutcome,
+      'impact': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').impact,
+      'workaround': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').workaround,
       'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').doc,
       'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').path,
       'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').isEmpty,
@@ -147692,6 +147699,10 @@ BridgedClass _createChangeItemEntryContentFormBridge() {
         D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').exclusions = D4.extractBridgedArg<String>(value, 'exclusions'),
       'userVisibleOutcome': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').userVisibleOutcome = D4.extractBridgedArg<String>(value, 'userVisibleOutcome'),
+      'impact': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').impact = D4.extractBridgedArg<String>(value, 'impact'),
+      'workaround': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').workaround = D4.extractBridgedArg<String>(value, 'workaround'),
       '\$sectionId': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.ChangeItemEntryContentForm>(target, 'ChangeItemEntryContentForm').$sectionId = D4.extractBridgedArg<String>(value, '\\\$sectionId'),
       '\$headline': (visitor, target, value) => 
@@ -147719,6 +147730,8 @@ BridgedClass _createChangeItemEntryContentFormBridge() {
       'intendedEffect': 'String get intendedEffect',
       'exclusions': 'String get exclusions',
       'userVisibleOutcome': 'String get userVisibleOutcome',
+      'impact': 'String get impact',
+      'workaround': 'String get workaround',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -147741,6 +147754,8 @@ BridgedClass _createChangeItemEntryContentFormBridge() {
       'intendedEffect': 'set intendedEffect(String value)',
       'exclusions': 'set exclusions(String value)',
       'userVisibleOutcome': 'set userVisibleOutcome(String value)',
+      'impact': 'set impact(String value)',
+      'workaround': 'set workaround(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -183887,6 +183902,7 @@ BridgedClass _createDeliveredItemContentFormBridge() {
       'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(target, 'DeliveredItemContentForm').content,
       'changeItem': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(target, 'DeliveredItemContentForm').changeItem,
       'delivered': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(target, 'DeliveredItemContentForm').delivered,
+      'readyForRelease': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(target, 'DeliveredItemContentForm').readyForRelease,
       'released': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(target, 'DeliveredItemContentForm').released,
       'acceptancePassed': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(target, 'DeliveredItemContentForm').acceptancePassed,
       'dependenciesInProduction': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(target, 'DeliveredItemContentForm').dependenciesInProduction,
@@ -183907,6 +183923,8 @@ BridgedClass _createDeliveredItemContentFormBridge() {
         D4.validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(target, 'DeliveredItemContentForm').changeItem = D4.extractBridgedArg<String>(value, 'changeItem'),
       'delivered': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(target, 'DeliveredItemContentForm').delivered = D4.extractBridgedArgOrNull<bool>(value, 'delivered'),
+      'readyForRelease': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(target, 'DeliveredItemContentForm').readyForRelease = D4.extractBridgedArgOrNull<bool>(value, 'readyForRelease'),
       'released': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.DeliveredItemContentForm>(target, 'DeliveredItemContentForm').released = D4.extractBridgedArgOrNull<bool>(value, 'released'),
       'acceptancePassed': (visitor, target, value) => 
@@ -183934,6 +183952,7 @@ BridgedClass _createDeliveredItemContentFormBridge() {
       'content': 'String get content',
       'changeItem': 'String get changeItem',
       'delivered': 'bool? get delivered',
+      'readyForRelease': 'bool? get readyForRelease',
       'released': 'bool? get released',
       'acceptancePassed': 'bool? get acceptancePassed',
       'dependenciesInProduction': 'bool? get dependenciesInProduction',
@@ -183951,6 +183970,7 @@ BridgedClass _createDeliveredItemContentFormBridge() {
       'content': 'set content(String value)',
       'changeItem': 'set changeItem(String value)',
       'delivered': 'set delivered(bool? value)',
+      'readyForRelease': 'set readyForRelease(bool? value)',
       'released': 'set released(bool? value)',
       'acceptancePassed': 'set acceptancePassed(bool? value)',
       'dependenciesInProduction': 'set dependenciesInProduction(bool? value)',
@@ -184457,6 +184477,11 @@ BridgedClass _createDeliveryRecordContentFormBridge() {
       'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').content,
       'stagesDelivered': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').stagesDelivered,
       'changeReport': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').changeReport,
+      'delivers': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').delivers,
+      'requirementsDelivered': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').requirementsDelivered,
+      'artifactsDelivered': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').artifactsDelivered,
+      'notDelivered': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').notDelivered,
+      'rollback': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').rollback,
       'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').doc,
       'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').path,
       'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').isEmpty,
@@ -184472,6 +184497,16 @@ BridgedClass _createDeliveryRecordContentFormBridge() {
         D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').stagesDelivered = D4.extractBridgedArg<String>(value, 'stagesDelivered'),
       'changeReport': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').changeReport = D4.extractBridgedArg<String>(value, 'changeReport'),
+      'delivers': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').delivers = D4.extractBridgedArg<String>(value, 'delivers'),
+      'requirementsDelivered': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').requirementsDelivered = D4.extractBridgedArg<String>(value, 'requirementsDelivered'),
+      'artifactsDelivered': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').artifactsDelivered = D4.extractBridgedArg<String>(value, 'artifactsDelivered'),
+      'notDelivered': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').notDelivered = D4.extractBridgedArg<String>(value, 'notDelivered'),
+      'rollback': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').rollback = D4.extractBridgedArg<String>(value, 'rollback'),
       '\$sectionId': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.DeliveryRecordContentForm>(target, 'DeliveryRecordContentForm').$sectionId = D4.extractBridgedArg<String>(value, '\\\$sectionId'),
       '\$headline': (visitor, target, value) => 
@@ -184489,6 +184524,11 @@ BridgedClass _createDeliveryRecordContentFormBridge() {
       'content': 'String get content',
       'stagesDelivered': 'String get stagesDelivered',
       'changeReport': 'String get changeReport',
+      'delivers': 'String get delivers',
+      'requirementsDelivered': 'String get requirementsDelivered',
+      'artifactsDelivered': 'String get artifactsDelivered',
+      'notDelivered': 'String get notDelivered',
+      'rollback': 'String get rollback',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -184501,6 +184541,11 @@ BridgedClass _createDeliveryRecordContentFormBridge() {
       'content': 'set content(String value)',
       'stagesDelivered': 'set stagesDelivered(String value)',
       'changeReport': 'set changeReport(String value)',
+      'delivers': 'set delivers(String value)',
+      'requirementsDelivered': 'set requirementsDelivered(String value)',
+      'artifactsDelivered': 'set artifactsDelivered(String value)',
+      'notDelivered': 'set notDelivered(String value)',
+      'rollback': 'set rollback(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',
@@ -338667,6 +338712,10 @@ BridgedClass _createTakenInReleaseContentFormBridge() {
       'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').content,
       'version': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').version,
       'date': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').date,
+      'changeItems': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').changeItems,
+      'how': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').how,
+      'reason': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').reason,
+      'amendment': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').amendment,
       'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').doc,
       'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').path,
       'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').isEmpty,
@@ -338682,6 +338731,14 @@ BridgedClass _createTakenInReleaseContentFormBridge() {
         D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').version = D4.extractBridgedArg<String>(value, 'version'),
       'date': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').date = D4.extractBridgedArg<String>(value, 'date'),
+      'changeItems': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').changeItems = D4.extractBridgedArg<String>(value, 'changeItems'),
+      'how': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').how = D4.extractBridgedArg<String>(value, 'how'),
+      'reason': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').reason = D4.extractBridgedArg<String>(value, 'reason'),
+      'amendment': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').amendment = D4.extractBridgedArg<String>(value, 'amendment'),
       '\$sectionId': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.TakenInReleaseContentForm>(target, 'TakenInReleaseContentForm').$sectionId = D4.extractBridgedArg<String>(value, '\\\$sectionId'),
       '\$headline': (visitor, target, value) => 
@@ -338699,6 +338756,10 @@ BridgedClass _createTakenInReleaseContentFormBridge() {
       'content': 'String get content',
       'version': 'String get version',
       'date': 'String get date',
+      'changeItems': 'String get changeItems',
+      'how': 'String get how',
+      'reason': 'String get reason',
+      'amendment': 'String get amendment',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -338711,6 +338772,10 @@ BridgedClass _createTakenInReleaseContentFormBridge() {
       'content': 'set content(String value)',
       'version': 'set version(String value)',
       'date': 'set date(String value)',
+      'changeItems': 'set changeItems(String value)',
+      'how': 'set how(String value)',
+      'reason': 'set reason(String value)',
+      'amendment': 'set amendment(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
       '\$headline': 'set \$headline(String? value)',
       '\$codeSpec': 'set \$codeSpec(String? value)',

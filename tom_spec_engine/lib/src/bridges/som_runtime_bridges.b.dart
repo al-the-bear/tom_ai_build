@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 62 files
-// Generated: 2026-12-25T13:25:16.509812 by tom_d4rt_generator 1.84.0
+// Generated: 2026-12-25T16:11:30.923005 by tom_d4rt_generator 1.84.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -145,6 +145,7 @@ class SomRuntimeBridge {
       _createSpecThreeWayConflictBridge(),
       _createSpecThreeWayChangeBridge(),
       _createSpecThreeWayReportBridge(),
+      _createSpecThreeWayRenameBridge(),
       _createSpecThreeWayResultBridge(),
       _createSpecChipBridge(),
       _createSpecRowExtrasBridge(),
@@ -473,6 +474,7 @@ class SomRuntimeBridge {
       'SpecThreeWayConflict': _createSpecThreeWayConflictBridge,
       'SpecThreeWayChange': _createSpecThreeWayChangeBridge,
       'SpecThreeWayReport': _createSpecThreeWayReportBridge,
+      'SpecThreeWayRename': _createSpecThreeWayRenameBridge,
       'SpecThreeWayResult': _createSpecThreeWayResultBridge,
       'SpecChip': _createSpecChipBridge,
       'SpecRowExtras': _createSpecRowExtrasBridge,
@@ -800,6 +802,7 @@ class SomRuntimeBridge {
       'SpecThreeWayConflict': $tom_som_dart_runtime_55.SpecThreeWayConflict,
       'SpecThreeWayChange': $tom_som_dart_runtime_55.SpecThreeWayChange,
       'SpecThreeWayReport': $tom_som_dart_runtime_55.SpecThreeWayReport,
+      'SpecThreeWayRename': $tom_som_dart_runtime_55.SpecThreeWayRename,
       'SpecThreeWayResult': $tom_som_dart_runtime_55.SpecThreeWayResult,
       'SpecChip': $tom_som_dart_runtime_23.SpecChip,
       'SpecRowExtras': $tom_som_dart_runtime_23.SpecRowExtras,
@@ -1128,6 +1131,7 @@ class SomRuntimeBridge {
       'SpecThreeWayConflict': 'package:tom_som_dart_runtime/src/spec_review_merge.dart',
       'SpecThreeWayChange': 'package:tom_som_dart_runtime/src/spec_review_merge.dart',
       'SpecThreeWayReport': 'package:tom_som_dart_runtime/src/spec_review_merge.dart',
+      'SpecThreeWayRename': 'package:tom_som_dart_runtime/src/spec_review_merge.dart',
       'SpecThreeWayResult': 'package:tom_som_dart_runtime/src/spec_review_merge.dart',
       'SpecChip': 'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
       'SpecRowExtras': 'package:tom_som_dart_runtime/src/spec_annotation_display.dart',
@@ -3411,7 +3415,8 @@ class SomRuntimeBridge {
         final baseline = D4.getOptionalNamedArg<$tom_som_dart_runtime_29.SpecDocument?>(named, 'baseline');
         final scope = D4.coerceListOrNull<String>(named['scope'], 'scope');
         final changes = D4.getOptionalNamedArg<$tom_som_dart_runtime_4.SpecChangeContext?>(named, 'changes');
-        return $tom_som_dart_runtime_41.deriveFields(model, doc, marked: marked, author: author, at: at, dryRun: dryRun, proposeUnbackedRows: proposeUnbackedRows, baseline: baseline, scope: scope, changes: changes);
+        final readProposed = D4.getOptionalNamedArg<bool?>(named, 'readProposed');
+        return $tom_som_dart_runtime_41.deriveFields(model, doc, marked: marked, author: author, at: at, dryRun: dryRun, proposeUnbackedRows: proposeUnbackedRows, baseline: baseline, scope: scope, changes: changes, readProposed: readProposed);
       },
       'specSameAsBindings': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'specSameAsBindings');
@@ -4170,9 +4175,9 @@ class SomRuntimeBridge {
       'validateDocument': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'validateDocument');
         final model = D4.getRequiredArg<$tom_som_dart_runtime_46.SpecModel>(positional, 0, 'model', 'validateDocument');
-        final doc = D4.getRequiredArg<$tom_som_dart_runtime_29.SpecDocument>(positional, 1, 'doc', 'validateDocument');
+        final stored = D4.getRequiredArg<$tom_som_dart_runtime_29.SpecDocument>(positional, 1, 'stored', 'validateDocument');
         final schemas = D4.getOptionalNamedArg<$tom_som_dart_runtime_40.SpecSchemaResolver?>(named, 'schemas');
-        return $tom_som_dart_runtime_61.validateDocument(model, doc, schemas: schemas);
+        return $tom_som_dart_runtime_61.validateDocument(model, stored, schemas: schemas);
       },
       'specDerivedNumbers': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'specDerivedNumbers');
@@ -4510,7 +4515,7 @@ class SomRuntimeBridge {
       'listItemPath': 'String listItemPath(String listPath, int seq)',
       'splitListItemSegment': '({String base, int seq})? splitListItemSegment(String segment)',
       'validateLinks': 'List<SpecValidationError> validateLinks(SpecModel model, SpecDocument doc)',
-      'deriveFields': 'SpecDeriveResult deriveFields(SpecModel model, SpecDocument doc, {bool marked = true, String? author, String? at, bool dryRun = false, bool proposeUnbackedRows = true, SpecDocument? baseline, Iterable<String>? scope, SpecChangeContext? changes})',
+      'deriveFields': 'SpecDeriveResult deriveFields(SpecModel model, SpecDocument doc, {bool marked = true, String? author, String? at, bool dryRun = false, bool proposeUnbackedRows = true, SpecDocument? baseline, Iterable<String>? scope, SpecChangeContext? changes, bool? readProposed})',
       'specSameAsBindings': 'List<SpecSameAsBinding> specSameAsBindings(SpecReflection refl, String rootType)',
       'specSectionPositions': 'List<SpecSectionPosition> specSectionPositions(SpecReflection refl, String rootType)',
       'candidatesSyncIdStem': 'String candidatesSyncIdStem(String product)',
@@ -4597,7 +4602,7 @@ class SomRuntimeBridge {
       'somScalarBase': 'String? somScalarBase(String? typeName)',
       'somTypedTextReadable': 'bool somTypedTextReadable(String? typeName, String? raw)',
       'somIsTypedField': 'bool somIsTypedField(String? typeName, List<String> enumValues)',
-      'validateDocument': 'List<SpecValidationError> validateDocument(SpecModel model, SpecDocument doc, {SpecSchemaResolver? schemas})',
+      'validateDocument': 'List<SpecValidationError> validateDocument(SpecModel model, SpecDocument stored, {SpecSchemaResolver? schemas})',
       'specDerivedNumbers': 'List<({String field, String path, String value})> specDerivedNumbers(SpecModel model, SpecDocument doc, {bool readProposed = false})',
       'deprecatedFieldFindings': 'List<SpecDeprecatedField> deprecatedFieldFindings(SpecModel model, SpecDocument doc)',
     };
@@ -7787,6 +7792,7 @@ BridgedClass _createSpecReviewMergeResultBridge() {
           case $tom_som_dart_runtime_55.SpecThreeWayChange _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_55.SpecThreeWayChange>(merged, report);
           case $tom_som_dart_runtime_55.SpecThreeWayConflict _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_55.SpecThreeWayConflict>(merged, report);
           case $tom_som_dart_runtime_55.SpecThreeWayOptions _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_55.SpecThreeWayOptions>(merged, report);
+          case $tom_som_dart_runtime_55.SpecThreeWayRename _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_55.SpecThreeWayRename>(merged, report);
           case $tom_som_dart_runtime_55.SpecThreeWayReport _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_55.SpecThreeWayReport>(merged, report);
           case $tom_som_dart_runtime_55.SpecThreeWayResult _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_55.SpecThreeWayResult>(merged, report);
           case $tom_som_dart_runtime_17.SpecTrace _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_17.SpecTrace>(merged, report);
@@ -8471,6 +8477,7 @@ BridgedClass _createSpecThreeWayReportBridge() {
       'added': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_55.SpecThreeWayReport>(target, 'SpecThreeWayReport').added,
       'removed': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_55.SpecThreeWayReport>(target, 'SpecThreeWayReport').removed,
       'moved': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_55.SpecThreeWayReport>(target, 'SpecThreeWayReport').moved,
+      'renamed': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_55.SpecThreeWayReport>(target, 'SpecThreeWayReport').renamed,
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
@@ -8490,6 +8497,50 @@ BridgedClass _createSpecThreeWayReportBridge() {
       'added': 'List<SpecThreeWayChange> get added',
       'removed': 'List<SpecThreeWayChange> get removed',
       'moved': 'List<SpecThreeWayChange> get moved',
+      'renamed': 'List<SpecThreeWayRename> get renamed',
+    },
+  );
+}
+
+// =============================================================================
+// SpecThreeWayRename Bridge
+// =============================================================================
+
+BridgedClass _createSpecThreeWayRenameBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_55.SpecThreeWayRename,
+    name: 'SpecThreeWayRename',
+    isAssignable: (v) => v is $tom_som_dart_runtime_55.SpecThreeWayRename,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 3, 'SpecThreeWayRename');
+        final from = D4.getRequiredArg<String>(positional, 0, 'from', 'SpecThreeWayRename');
+        final to = D4.getRequiredArg<String>(positional, 1, 'to', 'SpecThreeWayRename');
+        final path = D4.getRequiredArg<String>(positional, 2, 'path', 'SpecThreeWayRename');
+        return $tom_som_dart_runtime_55.SpecThreeWayRename(from, to, path);
+      },
+    },
+    getters: {
+      'from': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_55.SpecThreeWayRename>(target, 'SpecThreeWayRename').from,
+      'to': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_55.SpecThreeWayRename>(target, 'SpecThreeWayRename').to,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_55.SpecThreeWayRename>(target, 'SpecThreeWayRename').path,
+    },
+    methods: {
+      'toJson': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_55.SpecThreeWayRename>(target, 'SpecThreeWayRename');
+        return t.toJson();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecThreeWayRename(String from, String to, String path)',
+    },
+    methodSignatures: {
+      'toJson': 'Map<String, Object?> toJson()',
+    },
+    getterSignatures: {
+      'from': 'String get from',
+      'to': 'String get to',
+      'path': 'String get path',
     },
   );
 }
