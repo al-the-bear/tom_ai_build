@@ -675,7 +675,11 @@ and deployed for testing.
 
 **Activities.**
 
-1. **Deploy to a test environment** using Tom Deploy
+1. **Deploy to a test environment** with the product's deployment process
+   (Tom Deploy once it exists; until then the stand-in deploy: the artifacts
+   built from the release's commit as the administrator documentation says,
+   installed in a test location, their checksums recorded and the artifacts
+   kept)
 2. **Execute the QAP test programme** — the business-defined scenarios, in the
    business's own terms
 3. **Record results** — pass/fail plus defects, in the evidence store
@@ -2233,7 +2237,7 @@ CodeSpecs is **two documents, split by question**.
 | --- | --- |
 | Tom Core | The runtime foundation every CodeSpec builds on |
 | Tom UAM | Users, roles, permissions — consumed by `SAS` |
-| Tom Deploy | Deployment automation, invoked at Phase 8 |
+| Tom Deploy | Deployment automation, invoked at Phases 7 and 8 (planned; until it exists the stand-in deploy of Phase 7 takes its place) |
 | Tom Provisioning | Cloud resource provisioning for multi-tenant systems |
 | Tom SQM | Subscriptions and quotas for the subscriber model |
 | Tom Forge | The shell of Webforge: the development shell, the quest applications, and `tom_specs_editor` for authoring (`tom_specs_tooling.md`) |

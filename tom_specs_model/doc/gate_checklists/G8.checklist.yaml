@@ -73,6 +73,12 @@ items:
     how: TRP — each rollout step has an owner, a time and its communication; nothing is left to be decided.
     evidence: Every step missing one of the three.
     pass: None.
+    notApplicable: >-
+      Without a TRP: the rollout plan of the release folder (Rollout
+      Preparation) is read instead, each stage with its owner, time and
+      communication. A release that runs no service and has no users meets
+      "communication" by naming who is told (at least the product owner,
+      through R4's hand-over todo) and saying that nobody else is.
   - id: G8-TEN-1
     criterion: Tenant isolation verified *(multi-tenant only)*
     inspect: No tenant can read or change another tenant's data.

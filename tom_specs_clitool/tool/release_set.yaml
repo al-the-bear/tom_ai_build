@@ -137,8 +137,9 @@ unpublished_drift:
     reason and amendment, a change item's impact and workaround, and the
     acceptance criterion's statement (tom_specs rcytrial7); the gate
     checklists' not-applicable readings, fail-tool and the carry-over rule
-    (doc only, tom_specs rcytrial10). Published with the model's next
-    release.
+    (doc only, tom_specs rcytrial10); Phase 7's stand-in deploy and
+    G8-TRP-1 without a TRP (doc only, tom_specs rcytrial11). Published with
+    the model's next release.
   tom_specs_clitool: >-
     Since 0.38.0: :spec-release-create copies the base's test mapping
     quality/tests_map.yaml into the new release folder, with its test;
