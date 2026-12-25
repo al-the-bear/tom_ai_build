@@ -10,7 +10,7 @@
 formatVersion: 1
 gate: GS
 title: Short Path Complete
-checklistVersion: 1.1.0
+checklistVersion: 1.1.1
 criteria: tom_specs_project_flow.md §PF-GAT-GS
 document: the documents the impact set names, the PRM
 items:
@@ -18,7 +18,7 @@ items:
     criterion: "Change limited to its impact"
     inspect: "Every modification lies within the release's impact set or an accepted amendment, written as change marks naming its change items."
     method: reading
-    how: "impact/impact_set.yaml and impact/impact_evaluation.md (§ Amendments) against the round change reports of S1 and the documents' change marks."
+    how: "impact/impact_set.yaml and impact/evaluation.md (§ Amendments) against the round change reports of S1 and the documents' change marks."
     evidence: "Each modification mapped to its impact-set item or amendment."
     pass: "Every modification is mapped and marked."
   - id: GS-VALID-1

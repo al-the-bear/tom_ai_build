@@ -9,9 +9,9 @@
 formatVersion: 1
 gate: G0
 title: Release Planned
-checklistVersion: 2.0.0
+checklistVersion: 2.1.0
 criteria: tom_specs_project_flow.md §PF-GAT-G0
-document: the PRM, impact/impact_set.yaml, impact/impact_evaluation.md
+document: the PRM, impact/impact_set.yaml, impact/evaluation.md
 items:
   - id: G0-PRM-1
     criterion: "Release checks pass"
@@ -29,18 +29,18 @@ items:
     pass: "At least one change item; the acceptance is recorded."
   - id: G0-IMPACT-1
     criterion: "Impact set accepted"
-    inspect: "impact/impact_set.yaml and impact/impact_evaluation.md are written, and you accepted them at 06 Accept the Impact and the Path."
+    inspect: "impact/impact_set.yaml and impact/evaluation.md are written, and you accepted them at 06 Accept the Impact and the Path."
     method: sign-off
-    how: "impact/impact_set.yaml (tomspecs :spec-impact-set), impact/impact_evaluation.md and your confirmation of step 06."
+    how: "impact/impact_set.yaml (tomspecs :spec-impact-set), impact/evaluation.md and your confirmation of step 06."
     evidence: "Both files and where the acceptance is recorded."
     pass: "Both files exist, the impact set reads, and the acceptance is recorded."
   - id: G0-PATH-1
     criterion: "Path decided"
     inspect: "release-path is full or short as you confirmed at 06; a major is full."
     method: query
-    how: "The run variable release-path (tomAi_readChatVariable), release-kind, and § Path of impact/impact_evaluation.md with your confirmation."
-    evidence: "The variable's value and the confirmed path."
-    pass: "release-path is full or short and equals the confirmed path; a major is full."
+    how: "The run variable release-path (tomAi_readChatVariable), release-kind, and § Path of impact/evaluation.md with your confirmation; a short path against the impact set's measure (measure.subtrees, measure.newDocuments)."
+    evidence: "The variable's value, the confirmed path and the measure § Path cites."
+    pass: "release-path is full or short and equals the confirmed path; a major is full; a short path cites the computed measure: at most 12 subtrees written and no new document."
   - id: G0-DEP-1
     criterion: "Dependency update clean"
     inspect: "The dependency update ran at planning without unhandled findings."
@@ -50,8 +50,8 @@ items:
     pass: "No finding left unhandled: each is resolved or answered."
   - id: G0-SYNC-1
     criterion: "Synchronization points listed"
-    inspect: "impact/impact_evaluation.md lists the synchronization points the change set touches, or states that it touches none."
+    inspect: "impact/evaluation.md lists the synchronization points the change set touches, or states that it touches none."
     method: reading
-    how: "impact/impact_evaluation.md § Path and the Blueprint's shared-section register against the sections the impact set names."
+    how: "impact/evaluation.md § Path and the Blueprint's shared-section register against the sections the impact set names."
     evidence: "The list, or the statement that none is touched, checked against the register."
     pass: "Every shared section the impact set names appears with its point, or none is touched and that is stated."

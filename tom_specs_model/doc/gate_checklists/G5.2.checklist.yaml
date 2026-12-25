@@ -9,7 +9,7 @@
 formatVersion: 1
 gate: G5.2
 title: Earlier Results Brought Level
-checklistVersion: 2.1.0
+checklistVersion: 2.1.1
 criteria: tom_specs_project_flow.md §PF-GAT-G5-2
 document: the earlier phases' results Phase 5.1 changed (SBP, the Phase-3 documents, the CodeSpecs trio), and the quest's todos
 items:
@@ -62,6 +62,6 @@ items:
     criterion: "Change limited to its impact *(release)*"
     inspect: "In a release, every modification this phase made to an earlier result lies within the release's impact set or an accepted amendment, or the phase records no change."
     method: reading
-    how: "impact/impact_set.yaml and impact/impact_evaluation.md (§ Amendments) of the release folder against consistency.md of the phase's last step and the changes it lists."
+    how: "impact/impact_set.yaml and impact/evaluation.md (§ Amendments) of the release folder against consistency.md of the phase's last step and the changes it lists."
     evidence: "Each modification mapped to its impact-set item or amendment."
     pass: "Initial development — not applicable. Release — every modification is mapped, or the phase records no change."

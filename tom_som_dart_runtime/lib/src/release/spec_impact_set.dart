@@ -360,7 +360,10 @@ class _Row {
 /// 5. **code**: the declarations of the back-link index ([backlinks],
 ///    `codespecs-backlinks`) citing a row: a token naming an extract entry of
 ///    the row (with [extracts]) or the section id of an item or root row;
-/// 6. per change item the same, as paths, area codes, tests and code places.
+/// 6. per change item the same, as paths, area codes, tests and code places;
+/// 7. the size measure (`measure`): the subtrees written — one per
+///    `affected` verdict —, the sections and documents written, and the new
+///    documents (written, but absent from the project).
 ///
 /// Without extracts the areas come from the routing alone; without a test
 /// mapping or a back-link index tests and code are empty; each absence is
@@ -677,6 +680,26 @@ SpecImpactSet impactSet({
     };
   }
 
+  // 7. The size measure: the subtrees written (each `affected` verdict is
+  // one: the analyst sets a verdict on the item a change writes — a
+  // requirement, an entity, an operation —, not on each of its fields), the
+  // sections and documents written, and the documents written that the
+  // project does not have yet.
+  final subtrees = <String>[];
+  for (final (v, kind, _) in valid) {
+    if (kind == SpecImpactVerdictKind.affected && !subtrees.contains(v.path)) {
+      subtrees.add(v.path);
+    }
+  }
+  final absent = {
+    for (final w in walk)
+      if (!w.present) w.sectionId,
+  };
+  final documents = <String>[];
+  for (final r in written) {
+    if (!documents.contains(r.root)) documents.add(r.root);
+  }
+
   return SpecImpactSet(const [], {
     'format': kImpactSetFormat,
     'formatVersion': kImpactSetFormatVersion,
@@ -689,6 +712,16 @@ SpecImpactSet impactSet({
     'tests': testList,
     'code': codeList,
     'byChangeItem': byItem,
+    'measure': {
+      'subtrees': subtrees.length,
+      'subtreePaths': subtrees,
+      'sections': written.length,
+      'documents': documents,
+      'newDocuments': [
+        for (final d in documents)
+          if (absent.contains(d)) d,
+      ],
+    },
     'notes': [
       if (extracts == null)
         'no CodeSpecs extracts: the areas come from the walk\'s routing only',
@@ -700,7 +733,8 @@ SpecImpactSet impactSet({
 
 /// `impact/evaluation.md`, generated from the verdicts and the set [set]
 /// computed from them: the verdicts with their reasons, then per change
-/// item what it writes and relies on, and the findings when there are any.
+/// item what it writes and relies on and the size measure, and the findings
+/// when there are any.
 String impactEvaluationMarkdown(
   SpecImpactVerdicts verdicts,
   SpecImpactSet set, {
@@ -713,7 +747,7 @@ String impactEvaluationMarkdown(
     ..writeln()
     ..writeln(
       'Generated from `impact/verdicts.yaml`; edit the verdicts, not this '
-      'file.',
+      'part. The evaluation of record follows it.',
     )
     ..writeln();
   if (product != null || version != null) {
@@ -774,6 +808,22 @@ String impactEvaluationMarkdown(
       ..writeln('- Tests: ${list('tests')}')
       ..writeln('- Code: ${list('code')}');
   }
+  final measure = (data['measure'] as Map).cast<String, Object?>();
+  String names(String k) {
+    final l = (measure[k] as List).cast<String>();
+    return l.isEmpty ? 'none' : l.join(', ');
+  }
+
+  b
+    ..writeln()
+    ..writeln('## Size Measure')
+    ..writeln()
+    ..writeln(
+      '- Subtrees written: ${measure['subtrees']} (the `affected` verdicts)',
+    )
+    ..writeln('- Sections written: ${measure['sections']}')
+    ..writeln('- Documents written: ${names('documents')}')
+    ..writeln('- New documents: ${names('newDocuments')}');
   final notes = (data['notes'] as List).cast<String>();
   if (notes.isNotEmpty) {
     b

@@ -8,7 +8,7 @@
 formatVersion: 1
 gate: G7
 title: Business Acceptance Complete
-checklistVersion: 2.1.0
+checklistVersion: 2.1.1
 criteria: tom_specs_project_flow.md §PF-GAT-G7
 document: the application candidate in its acceptance environment
 items:
@@ -122,7 +122,7 @@ items:
     criterion: "Change limited to its impact *(release)*"
     inspect: "In a release, every modification this phase made lies within the release's impact set or an accepted amendment, and the phase's change summary lists it, or the phase records no change."
     method: reading
-    how: "impact/impact_set.yaml and impact/impact_evaluation.md (§ Amendments) of the release folder against the phase's change_summary.md and the code branch's diff against the base release's tag (git diff <base tag> -- <the phase's paths>)."
+    how: "impact/impact_set.yaml and impact/evaluation.md (§ Amendments) of the release folder against the phase's change_summary.md and the code branch's diff against the base release's tag (git diff <base tag> -- <the phase's paths>)."
     evidence: "The change summary and the diff, each modification mapped to its impact-set item or amendment."
     pass: "Initial development — not applicable. Release — every modification is mapped and listed, or the phase records no change."
   - id: G7-SLIP-1

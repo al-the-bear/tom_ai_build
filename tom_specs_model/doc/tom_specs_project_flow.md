@@ -882,7 +882,7 @@ Two families of measure run continuously alongside the gates:
 | Sources recorded | Content check | The material the idea was drawn from is listed and retrievable |
 | No blocking clarifications | Clarification check | No open items in `_ai/clarifications/` that prevent Blueprint work |
 | Risk register reviewed | Risk review | The risks known so far are listed in the PI with what would trigger each, or the PI states that none is known |
-| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), written as change marks naming its change items — or the phase records "no change in this phase"; not applicable in the initial development |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/evaluation.md`), written as change marks naming its change items — or the phase records "no change in this phase"; not applicable in the initial development |
 | Heading change ids present *(release)* | `PRM` check 4 | Every section this phase changed carries heading change ids, each naming an item of the change set or a qualified item of a release taken in; not applicable in the initial development (no change marks there) |
 | Round reports written *(release)* | File check | A round change report (DocSpecs `change-report/1.0`, `tomspecs :spec-round-end`) exists in the step folder of every review round of the phase; not applicable in the initial development |
 | Unattributed changes decided *(release)* | Change review | Every change the phase's round reports list as unattributed (found without a mark) is decided: taken into a change item, or reverted; not applicable in the initial development |
@@ -905,7 +905,7 @@ Two families of measure run continuously alongside the gates:
 | Business review recorded | Sign-off check | The business review of the Blueprint is documented |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
 | Earlier results consistent | Consistency review | Every earlier phase's result this phase changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of the phase's last step before the gate (or "no change") |
-| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), written as change marks naming its change items — or the phase records "no change in this phase"; not applicable in the initial development |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/evaluation.md`), written as change marks naming its change items — or the phase records "no change in this phase"; not applicable in the initial development |
 | Heading change ids present *(release)* | `PRM` check 4 | Every section this phase changed carries heading change ids, each naming an item of the change set or a qualified item of a release taken in; not applicable in the initial development (no change marks there) |
 | Round reports written *(release)* | File check | A round change report (DocSpecs `change-report/1.0`, `tomspecs :spec-round-end`) exists in the step folder of every review round of the phase; not applicable in the initial development |
 | Unattributed changes decided *(release)* | Change review | Every change the phase's round reports list as unattributed (found without a mark) is decided: taken into a change item, or reverted; not applicable in the initial development |
@@ -940,7 +940,7 @@ quest's own todos parked for after G3.1 done. Their generic checklists are
 | Cross-document consistency | Consistency check | No contradictions between related sections |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
 | No review annotations left | Annotation count | No document of the set holds a comment, question or conflict block or an inline mark other than a release change mark (SOM §11.9): a final specification has no review annotations |
-| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), written as change marks naming its change items — or the phase records "no change in this phase"; not applicable in the initial development |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/evaluation.md`), written as change marks naming its change items — or the phase records "no change in this phase"; not applicable in the initial development |
 | Heading change ids present *(release)* | `PRM` check 4 | Every section this phase changed carries heading change ids, each naming an item of the change set or a qualified item of a release taken in; not applicable in the initial development (no change marks there) |
 | Round reports written *(release)* | File check | A round change report (DocSpecs `change-report/1.0`, `tomspecs :spec-round-end`) exists in the step folder of every review round of the phase; not applicable in the initial development |
 | Unattributed changes decided *(release)* | Change review | Every change the phase's round reports list as unattributed (found without a mark) is decided: taken into a change item, or reverted; not applicable in the initial development |
@@ -1013,7 +1013,7 @@ quest's own todos parked for after G4.1 done. Their generic checklists are
 | No protocol endpoint re-declared | `tomspecs :codespecs-validate` (check 41) | No binding declares a route under a path the framework reserves for a protocol feature |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
 | Generation units mapped | Register check | Every area a unit of the generation-unit register holds that the run routed with a `sufficient` verdict has a mapping in that unit; every mapper and emitter the register names exists |
-| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
 
 The four rows from *Trio is self-sufficient* to *Output is determined, not preferred* are what PF-PHA-P4's two-pass production model makes checkable:
 pass 1 is verified by comparing extracts against their source, pass 2 by the
@@ -1058,7 +1058,7 @@ quest's own todos parked for after G5.1 done. Their generic checklists are
 | No redundant coverage | Redundancy check | Tests do not unnecessarily overlap |
 | Baseline recorded | Baseline check | A test baseline exists for Phase 6 comparison |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
-| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
 | Test mapping written | Tool check | `quality/tests_map.yaml` of the run's folder reads in the shape `tests: [{test, sections}]` (`tomspecs :spec-derivation-check --tests-map` reads it), names every test of the phase, every test it names is in the suite, and every section it names resolves in the documents |
 | Derivation check passed | Tool check | `tomspecs :spec-derivation-check` reports no `criterionWithoutTest` and no `mappedIdMissing`: every criterion and example has at least one mapped test, every mapped section id exists |
 | Defect regression tests derived *(release)* | Tool check | For every category F item of the release, its regression tests are derived from its clarification (no `clarificationWithoutRegressionTest`); not applicable in the initial development |
@@ -1104,7 +1104,7 @@ The most comprehensive gate — it evaluates the actual code.
 | No untracked markers | Pattern scan | 0 untracked TODO / FIXME |
 | Coverage adequate | Coverage analysis | Line coverage above the project threshold (default 80%) |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
-| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
 
 **Execution order.** The orchestrator runs the checks fast-failure-first —
 static analysis, tests, security audit, code review passes, traceability, doc
@@ -1147,7 +1147,7 @@ business logic can still leak data or bypass a rule.
 | Human sign-off recorded | File check | A signed acceptance record exists |
 | Risk register reviewed | Risk review | The register is reviewed and records what changed since the previous gate; every dependency that changed state has its risks re-assessed |
 | Earlier results consistent | Consistency review | Every earlier phase's result this phase changed has been brought up to date as marked changes the user reviewed, recorded in `consistency.md` of the phase's last step before the gate (or "no change") |
-| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/impact_evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
+| Change limited to its impact *(release)* | Change review | In a release: every modification of this phase lies within the release's impact set (`impact/impact_set.yaml`) or an accepted amendment (`impact/evaluation.md`), and the phase's `change_summary.md` lists every change — or the phase records "no change in this phase"; not applicable in the initial development |
 | Late slips decided *(release)* | Decision check | Every dependency that missed `byImplementation` has your late-slip answer recorded in the `PRM` — switch the feature off, or the release waits (`tom_specs_dependency_gate.md`) |
 | Defects closed *(release)* | `PRM` check 5 and evidence | Every category F item has its root cause (F1–F5), its clarification (for F4 the `QAP` change, for F5 the dependency change or the corrected interface), its regression tests, red-green evidence, and its escape note with each other place closed by a change item of this release. A test that cannot compile on the base counts as red only when the failure is in the test itself and the reviewer confirms it; a base that passes means the defect is not reproduced and the item fails |
 | F4 gaps closed in their area *(release)* | Decision check | For every F4 item (a test type missing from the strategy) the defect's own area is closed in this release; for each other area its escape note names, your answer is recorded: a second emergency release, or the next patch |
@@ -1183,10 +1183,10 @@ The paths are relative to the release folder `<spec-root>/releases/<version>/`.
 | --- | --- | --- |
 | Release checks pass | `PRM` checks 1–3 and 6 | The `PRM`, checked with the release's copy of the Blueprint, passes the checks of references, categories, blocked features, and version and base (`tom_specs_model_rules.md` §2.7) |
 | Change set accepted | Sign-off check | The change set is non-empty and you accepted it at 03 Review the Planning |
-| Impact set accepted | Sign-off check | `impact/impact_set.yaml` and `impact/impact_evaluation.md` are written and you accepted them at 06 Accept the Impact and the Path |
+| Impact set accepted | Sign-off check | `impact/impact_set.yaml` and `impact/evaluation.md` are written and you accepted them at 06 Accept the Impact and the Path |
 | Path decided | Decision check | `release-path` is `full` or `short` as you confirmed at 06; a major is full |
 | Dependency update clean | Tool check | The dependency update ran at planning without unhandled findings |
-| Synchronization points listed | Content check | `impact/impact_evaluation.md` lists the synchronization points the change set touches, or states that it touches none |
+| Synchronization points listed | Content check | `impact/evaluation.md` lists the synchronization points the change set touches, or states that it touches none |
 
 ### PF-GAT-GS GS — Short Path Complete
 
@@ -2076,9 +2076,10 @@ A small change — one requirement reworded, one field added, one screen's text
 — does not need nine gates. It is a release on the **short path** of
 `tom_specs`, Phase S (the TomSpecs process description, § Releases and
 paths): Phase 0 plans the release and walks its impact, and its path proposal
-chooses the short path when the change set is small — a few sections, no new
-document, no new entity or interface operation, no assumption broken, at most
-about 12 sections. **S1** updates every affected document of Phases 1–3 in one
+chooses the short path when the change set is small — at most 12 subtrees
+written (the impact set's `measure`: one per `affected` verdict, a verdict set
+on the item a change writes), no new document, no new entity or interface
+operation, no assumption broken. **S1** updates every affected document of Phases 1–3 in one
 walk over the impact set (no waves), with your review; the **escalation
 decision** after it moves the release to the full path when the change grows,
 nothing lost (same folder, `PRM`, marks and reports); **S2** carries the change

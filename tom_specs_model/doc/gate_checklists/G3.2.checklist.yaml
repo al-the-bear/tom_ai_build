@@ -9,7 +9,7 @@
 formatVersion: 1
 gate: G3.2
 title: Earlier Results Brought Level
-checklistVersion: 3.1.0
+checklistVersion: 3.1.1
 criteria: tom_specs_project_flow.md §PF-GAT-G3-2
 document: SBP and the Phase-3 document set (CLA, TOM, IFM, RSP, ISC, ATS, IIS, SAS, XDS, QAP, DRM, TRP), the Project Idea, and the quest's todos
 items:
@@ -69,7 +69,7 @@ items:
     criterion: "Change limited to its impact *(release)*"
     inspect: "In a release, every modification this phase made to an earlier result lies within the release's impact set or an accepted amendment, or the phase records no change."
     method: reading
-    how: "impact/impact_set.yaml and impact/impact_evaluation.md (§ Amendments) of the release folder against consistency.md of the phase's last step and the changes it lists."
+    how: "impact/impact_set.yaml and impact/evaluation.md (§ Amendments) of the release folder against consistency.md of the phase's last step and the changes it lists."
     evidence: "Each modification mapped to its impact-set item or amendment."
     pass: "Initial development — not applicable. Release — every modification is mapped, or the phase records no change."
   - id: G3-DEPGATE-1

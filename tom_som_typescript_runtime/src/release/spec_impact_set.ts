@@ -450,7 +450,10 @@ type _Valid = [SpecImpactVerdict, SpecImpactVerdictKindValue, string[]];
  * 5. **code**: the declarations of the back-link index (`backlinks`,
  *    `codespecs-backlinks`) citing a row: a token naming an extract entry of
  *    the row (with `extracts`) or the section id of an item or root row;
- * 6. per change item the same, as paths, area codes, tests and code places.
+ * 6. per change item the same, as paths, area codes, tests and code places;
+ * 7. the size measure (`measure`): the subtrees written — one per `affected`
+ *    verdict —, the sections and documents written, and the new documents
+ *    (written, but absent from the project).
  *
  * Without extracts the areas come from the routing alone; without a test
  * mapping or a back-link index tests and code are empty; each absence is
@@ -733,6 +736,21 @@ export function impactSet(options: ImpactSetOptions): SpecImpactSet {
     });
   }
 
+  // 7. The size measure: the subtrees written (each `affected` verdict is
+  // one: the analyst sets a verdict on the item a change writes — a
+  // requirement, an entity, an operation —, not on each of its fields), the
+  // sections and documents written, and the documents written that the
+  // project does not have yet.
+  const subtrees: string[] = [];
+  for (const [v, kind] of valid) {
+    if (kind === A && !subtrees.includes(v.path)) subtrees.push(v.path);
+  }
+  const absent = new Set(walk.filter((w) => !w.present).map((w) => w.sectionId));
+  const documents: string[] = [];
+  for (const r of written) {
+    if (!documents.includes(r.root)) documents.push(r.root);
+  }
+
   const notes: string[] = [];
   if (extracts === null) {
     notes.push("no CodeSpecs extracts: the areas come from the walk's routing only");
@@ -752,6 +770,13 @@ export function impactSet(options: ImpactSetOptions): SpecImpactSet {
     tests: testList,
     code: codeList,
     byChangeItem: byItem,
+    measure: {
+      subtrees: subtrees.length,
+      subtreePaths: subtrees,
+      sections: written.length,
+      documents,
+      newDocuments: documents.filter((d) => absent.has(d)),
+    },
     notes,
   });
 }
@@ -759,7 +784,8 @@ export function impactSet(options: ImpactSetOptions): SpecImpactSet {
 /**
  * `impact/evaluation.md`, generated from the verdicts and the set `set`
  * computed from them: the verdicts with their reasons, then per change item
- * what it writes and relies on, and the findings when there are any.
+ * what it writes and relies on and the size measure, and the findings when
+ * there are any.
  */
 export function impactEvaluationMarkdown(
   verdicts: SpecImpactVerdicts,
@@ -775,7 +801,7 @@ export function impactEvaluationMarkdown(
   };
   w('# Impact Evaluation');
   w();
-  w('Generated from `impact/verdicts.yaml`; edit the verdicts, not this file.');
+  w('Generated from `impact/verdicts.yaml`; edit the verdicts, not this part. The evaluation of record follows it.');
   w();
   if (product !== null || version !== null) {
     w(`Release: ${product ?? ''} ${version ?? ''}`.trimEnd());
@@ -826,6 +852,18 @@ export function impactEvaluationMarkdown(
     w(`- Tests: ${list('tests')}`);
     w(`- Code: ${list('code')}`);
   }
+  const measure = _get(data, 'measure');
+  const names = (k: string): string => {
+    const l = _get(measure, k) as string[];
+    return l.length === 0 ? 'none' : l.join(', ');
+  };
+  w();
+  w('## Size Measure');
+  w();
+  w(`- Subtrees written: ${_get(measure, 'subtrees')} (the \`affected\` verdicts)`);
+  w(`- Sections written: ${_get(measure, 'sections')}`);
+  w(`- Documents written: ${names('documents')}`);
+  w(`- New documents: ${names('newDocuments')}`);
   const notes = _get(data, 'notes') as string[];
   if (notes.length > 0) {
     w();

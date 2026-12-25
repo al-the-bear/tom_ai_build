@@ -161,7 +161,10 @@ unpublished_drift:
     formatted in that language version (locks.sdk, tom_specs rcytrial11b);
     :spec-regression compares a run with the base release's frozen baseline
     and freezes the release's own, :spec-derivation-check reports a test
-    mapped to no section (tom_specs rcytrial12).
+    mapped to no section (tom_specs rcytrial12); :spec-impact-set reports
+    the size measure and keeps the analyst's part of impact/evaluation.md,
+    :spec-release-create carries the base's impact/backlinks.json (tom_specs
+    rcytrial13).
     Published with the clitool's next release.
   tom_specs_core: >-
     Since 0.5.9: documentation only — comments, README and doc/ reworded to

@@ -109,6 +109,10 @@ void main() {
     File('$base/quality/tests_map.yaml')
       ..parent.createSync(recursive: true)
       ..writeAsStringSync('tests: []\n');
+    File('$base/impact/backlinks.json')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('{}\n');
+    File('$base/impact/evaluation.md').writeAsStringSync('# the base\'s\n');
     File('$base/quality/evidence/gates/G5.1_x.gate.yaml')
       ..parent.createSync(recursive: true)
       ..writeAsStringSync('the base release\'s own record\n');
@@ -206,6 +210,9 @@ void main() {
       // stays the base's.
       expect(File('$to/quality/tests_map.yaml').existsSync(), isTrue);
       expect(Directory('$to/quality/evidence').existsSync(), isFalse);
+      // So does the back-link index of the base's code; its evaluation stays.
+      expect(File('$to/impact/backlinks.json').existsSync(), isTrue);
+      expect(File('$to/impact/evaluation.md').existsSync(), isFalse);
       expect(Directory('$to/phase2_solution_blueprint').existsSync(), isFalse);
 
       final prm = _decode('$to/tom_uam.prm.tomspecs.yaml', _prmRoot).document;
@@ -260,6 +267,7 @@ void main() {
         'checks/coverage_rows.yaml',
         'sync/tom_core/agreed.md',
         'quality/tests_map.yaml',
+        'impact/backlinks.json',
       ]);
     });
 

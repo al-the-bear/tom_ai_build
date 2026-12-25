@@ -11,7 +11,7 @@
 formatVersion: 1
 gate: G3.1
 title: Detailed Specifications Complete
-checklistVersion: 3.1.0
+checklistVersion: 3.1.1
 criteria: tom_specs_project_flow.md §PF-GAT-G3-1
 document: CLA, TOM, IFM, RSP, ISC, ATS, IIS, SAS, XDS, QAP, DRM, TRP
 items:
@@ -190,7 +190,7 @@ items:
     criterion: "Change limited to its impact *(release)*"
     inspect: "In a release, every modification this phase made lies within the release's impact set or an accepted amendment, written as change marks naming its change items, or the phase records no change."
     method: reading
-    how: "impact/impact_set.yaml and impact/impact_evaluation.md (§ Amendments) of the release folder against the phase's round change reports and the documents' change marks (tomAi_specAnnotations, marks)."
+    how: "impact/impact_set.yaml and impact/evaluation.md (§ Amendments) of the release folder against the phase's round change reports and the documents' change marks (tomAi_specAnnotations, marks)."
     evidence: "Each modification mapped to its impact-set item or amendment and its change items."
     pass: "Initial development — not applicable. Release — every modification is mapped and marked, or the phase records no change."
   - id: G3-HEAD-1

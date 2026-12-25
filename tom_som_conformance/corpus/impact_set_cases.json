@@ -522,6 +522,18 @@
                 "code": []
               }
             },
+            "measure": {
+              "subtrees": 2,
+              "subtreePaths": [
+                "DEMO/items",
+                "DEMO/notes"
+              ],
+              "sections": 4,
+              "documents": [
+                "DEMO"
+              ],
+              "newDocuments": []
+            },
             "notes": [
               "no CodeSpecs extracts: the areas come from the walk's routing only",
               "no test mapping: the tests are left empty",
@@ -529,7 +541,7 @@
             ]
           }
         },
-        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this file.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-1, CHI-ITEM-2\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-1, CHI-ITEM-2 | |\n| `SIDE` | unaffected | CHI-ITEM-1, CHI-ITEM-2 | |\n| `DEMO/items` | affected | CHI-ITEM-1 | The items gain a status. |\n| `DEMO/CARD-LST` | needed | CHI-ITEM-1 | The cards show the items. |\n| `DEMO/CARD-LST-2` | unaffected | CHI-ITEM-1 | |\n| `DEMO/notes` | affected | CHI-ITEM-2 | |\n| `DEMO/REG` | needed | CHI-ITEM-2 | |\n\n## Per Change Item\n\n### CHI-ITEM-1\n\n- Written: 3 section(s)\n- Relied on: 2 section(s)\n- CodeSpecs areas: CE-FM, CE-ST\n- Tests: -\n- Code: -\n\n### CHI-ITEM-2\n\n- Written: 1 section(s)\n- Relied on: 22 section(s)\n- CodeSpecs areas: CE-TX, CE-DB\n- Tests: -\n- Code: -\n\n## Notes\n\n- no CodeSpecs extracts: the areas come from the walk's routing only\n- no test mapping: the tests are left empty\n- no back-link index: the code is left empty\n"
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this part. The evaluation of record follows it.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-1, CHI-ITEM-2\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-1, CHI-ITEM-2 | |\n| `SIDE` | unaffected | CHI-ITEM-1, CHI-ITEM-2 | |\n| `DEMO/items` | affected | CHI-ITEM-1 | The items gain a status. |\n| `DEMO/CARD-LST` | needed | CHI-ITEM-1 | The cards show the items. |\n| `DEMO/CARD-LST-2` | unaffected | CHI-ITEM-1 | |\n| `DEMO/notes` | affected | CHI-ITEM-2 | |\n| `DEMO/REG` | needed | CHI-ITEM-2 | |\n\n## Per Change Item\n\n### CHI-ITEM-1\n\n- Written: 3 section(s)\n- Relied on: 2 section(s)\n- CodeSpecs areas: CE-FM, CE-ST\n- Tests: -\n- Code: -\n\n### CHI-ITEM-2\n\n- Written: 1 section(s)\n- Relied on: 22 section(s)\n- CodeSpecs areas: CE-TX, CE-DB\n- Tests: -\n- Code: -\n\n## Size Measure\n\n- Subtrees written: 2 (the `affected` verdicts)\n- Sections written: 4\n- Documents written: DEMO\n- New documents: none\n\n## Notes\n\n- no CodeSpecs extracts: the areas come from the walk's routing only\n- no test mapping: the tests are left empty\n- no back-link index: the code is left empty\n"
       }
     },
     {
@@ -1137,10 +1149,22 @@
                 "code": []
               }
             },
+            "measure": {
+              "subtrees": 2,
+              "subtreePaths": [
+                "DEMO/items",
+                "DEMO/notes"
+              ],
+              "sections": 4,
+              "documents": [
+                "DEMO"
+              ],
+              "newDocuments": []
+            },
             "notes": []
           }
         },
-        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this file.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-1, CHI-ITEM-2\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-1, CHI-ITEM-2 | |\n| `SIDE` | unaffected | CHI-ITEM-1, CHI-ITEM-2 | |\n| `DEMO/items` | affected | CHI-ITEM-1 | The items gain a status. |\n| `DEMO/CARD-LST` | needed | CHI-ITEM-1 | The cards show the items. |\n| `DEMO/CARD-LST-2` | unaffected | CHI-ITEM-1 | |\n| `DEMO/notes` | affected | CHI-ITEM-2 | |\n| `DEMO/REG` | needed | CHI-ITEM-2 | |\n\n## Per Change Item\n\n### CHI-ITEM-1\n\n- Written: 3 section(s)\n- Relied on: 2 section(s)\n- CodeSpecs areas: CE-FM, CE-ST\n- Tests: test/items_test.dart, test/card_alpha_test.dart\n- Code: lib/src/view_state/demo_cards_view.dart:14\n\n### CHI-ITEM-2\n\n- Written: 1 section(s)\n- Relied on: 22 section(s)\n- CodeSpecs areas: CE-TX, CE-DB\n- Tests: -\n- Code: -\n"
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this part. The evaluation of record follows it.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-1, CHI-ITEM-2\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-1, CHI-ITEM-2 | |\n| `SIDE` | unaffected | CHI-ITEM-1, CHI-ITEM-2 | |\n| `DEMO/items` | affected | CHI-ITEM-1 | The items gain a status. |\n| `DEMO/CARD-LST` | needed | CHI-ITEM-1 | The cards show the items. |\n| `DEMO/CARD-LST-2` | unaffected | CHI-ITEM-1 | |\n| `DEMO/notes` | affected | CHI-ITEM-2 | |\n| `DEMO/REG` | needed | CHI-ITEM-2 | |\n\n## Per Change Item\n\n### CHI-ITEM-1\n\n- Written: 3 section(s)\n- Relied on: 2 section(s)\n- CodeSpecs areas: CE-FM, CE-ST\n- Tests: test/items_test.dart, test/card_alpha_test.dart\n- Code: lib/src/view_state/demo_cards_view.dart:14\n\n### CHI-ITEM-2\n\n- Written: 1 section(s)\n- Relied on: 22 section(s)\n- CodeSpecs areas: CE-TX, CE-DB\n- Tests: -\n- Code: -\n\n## Size Measure\n\n- Subtrees written: 2 (the `affected` verdicts)\n- Sections written: 4\n- Documents written: DEMO\n- New documents: none\n"
       }
     },
     {
@@ -1896,6 +1920,17 @@
                 "code": []
               }
             },
+            "measure": {
+              "subtrees": 1,
+              "subtreePaths": [
+                "DEMO"
+              ],
+              "sections": 23,
+              "documents": [
+                "DEMO"
+              ],
+              "newDocuments": []
+            },
             "notes": [
               "no CodeSpecs extracts: the areas come from the walk's routing only",
               "no test mapping: the tests are left empty",
@@ -1903,7 +1938,78 @@
             ]
           }
         },
-        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this file.\n\nChange items: CHI-ITEM-3\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | affected | CHI-ITEM-3 | |\n| `DEMO/META` | unaffected | CHI-ITEM-3 | |\n| `DEMO/REG` | needed | CHI-ITEM-3 | |\n| `SIDE` | unaffected | CHI-ITEM-3 | |\n\n## Per Change Item\n\n### CHI-ITEM-3\n\n- Written: 23 section(s)\n- Relied on: 22 section(s)\n- CodeSpecs areas: CE-FM, CE-TX, CE-DB, CE-ST\n- Tests: -\n- Code: -\n\n## Notes\n\n- no CodeSpecs extracts: the areas come from the walk's routing only\n- no test mapping: the tests are left empty\n- no back-link index: the code is left empty\n"
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this part. The evaluation of record follows it.\n\nChange items: CHI-ITEM-3\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | affected | CHI-ITEM-3 | |\n| `DEMO/META` | unaffected | CHI-ITEM-3 | |\n| `DEMO/REG` | needed | CHI-ITEM-3 | |\n| `SIDE` | unaffected | CHI-ITEM-3 | |\n\n## Per Change Item\n\n### CHI-ITEM-3\n\n- Written: 23 section(s)\n- Relied on: 22 section(s)\n- CodeSpecs areas: CE-FM, CE-TX, CE-DB, CE-ST\n- Tests: -\n- Code: -\n\n## Size Measure\n\n- Subtrees written: 1 (the `affected` verdicts)\n- Sections written: 23\n- Documents written: DEMO\n- New documents: none\n\n## Notes\n\n- no CodeSpecs extracts: the areas come from the walk's routing only\n- no test mapping: the tests are left empty\n- no back-link index: the code is left empty\n"
+      }
+    },
+    {
+      "name": "a document the project does not have yet: a new document",
+      "verdicts": "changeItems: [CHI-ITEM-4]\nverdicts:\n  - path: DEMO\n    verdict: unaffected\n  - path: SIDE\n    verdict: affected\n    reason: The sidecar document is written for the first time.\n",
+      "extracts": false,
+      "backlinks": null,
+      "tests": null,
+      "product": "demo",
+      "version": "1.1.0",
+      "expect": {
+        "refused": null,
+        "result": {
+          "findings": [],
+          "set": {
+            "format": "impact-set",
+            "formatVersion": 1,
+            "product": "demo",
+            "version": "1.1.0",
+            "changeItems": [
+              "CHI-ITEM-4"
+            ],
+            "written": [
+              {
+                "path": "SIDE",
+                "root": "SIDE",
+                "chain": "SIDE",
+                "kind": "root",
+                "routing": "documentRoot",
+                "routingValues": [],
+                "changeItems": [
+                  "CHI-ITEM-4"
+                ]
+              }
+            ],
+            "reliedOn": [],
+            "areas": [],
+            "tests": [],
+            "code": [],
+            "byChangeItem": {
+              "CHI-ITEM-4": {
+                "written": [
+                  "SIDE"
+                ],
+                "reliedOn": [],
+                "areas": [],
+                "tests": [],
+                "code": []
+              }
+            },
+            "measure": {
+              "subtrees": 1,
+              "subtreePaths": [
+                "SIDE"
+              ],
+              "sections": 1,
+              "documents": [
+                "SIDE"
+              ],
+              "newDocuments": [
+                "SIDE"
+              ]
+            },
+            "notes": [
+              "no CodeSpecs extracts: the areas come from the walk's routing only",
+              "no test mapping: the tests are left empty",
+              "no back-link index: the code is left empty"
+            ]
+          }
+        },
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this part. The evaluation of record follows it.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-4\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-4 | |\n| `SIDE` | affected | CHI-ITEM-4 | The sidecar document is written for the first time. |\n\n## Per Change Item\n\n### CHI-ITEM-4\n\n- Written: 1 section(s)\n- Relied on: 0 section(s)\n- CodeSpecs areas: -\n- Tests: -\n- Code: -\n\n## Size Measure\n\n- Subtrees written: 1 (the `affected` verdicts)\n- Sections written: 1\n- Documents written: SIDE\n- New documents: SIDE\n\n## Notes\n\n- no CodeSpecs extracts: the areas come from the walk's routing only\n- no test mapping: the tests are left empty\n- no back-link index: the code is left empty\n"
       }
     },
     {
@@ -1938,7 +2044,7 @@
           ],
           "set": null
         },
-        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this file.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-1, CHI-ITEM-2\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-1 | |\n| `DEMO/items` | affected | CHI-ITEM-2 | |\n\n## Findings\n\nThe impact set is not written until these are resolved.\n\n- `missingVerdict`: DEMO and the sections below it have no verdict for CHI-ITEM-2\n- `missingVerdict`: SIDE and the sections below it have no verdict for CHI-ITEM-1, CHI-ITEM-2\n"
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this part. The evaluation of record follows it.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-1, CHI-ITEM-2\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-1 | |\n| `DEMO/items` | affected | CHI-ITEM-2 | |\n\n## Findings\n\nThe impact set is not written until these are resolved.\n\n- `missingVerdict`: DEMO and the sections below it have no verdict for CHI-ITEM-2\n- `missingVerdict`: SIDE and the sections below it have no verdict for CHI-ITEM-1, CHI-ITEM-2\n"
       }
     },
     {
@@ -1988,7 +2094,7 @@
           ],
           "set": null
         },
-        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this file.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-1\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-1 | |\n| `SIDE` | unaffected | CHI-ITEM-1 | |\n| `DEMO/nowhere` | affected | CHI-ITEM-1 | |\n| `DEMO/items` | changed | CHI-ITEM-1 | |\n| `DEMO/notes` | needed | CHI-ITEM-9 | |\n| `DEMO` | affected | CHI-ITEM-1 | |\n\n## Findings\n\nThe impact set is not written until these are resolved.\n\n- `unknownPath`: the walk holds no section DEMO/nowhere\n- `invalidVerdict`: \"changed\" is none of affected, needed, unaffected\n- `unknownChangeItem`: the verdict on DEMO/notes names CHI-ITEM-9, which the file does not judge\n- `duplicateVerdict`: DEMO has two verdicts for CHI-ITEM-1\n"
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this part. The evaluation of record follows it.\n\nRelease: demo 1.1.0\nChange items: CHI-ITEM-1\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | CHI-ITEM-1 | |\n| `SIDE` | unaffected | CHI-ITEM-1 | |\n| `DEMO/nowhere` | affected | CHI-ITEM-1 | |\n| `DEMO/items` | changed | CHI-ITEM-1 | |\n| `DEMO/notes` | needed | CHI-ITEM-9 | |\n| `DEMO` | affected | CHI-ITEM-1 | |\n\n## Findings\n\nThe impact set is not written until these are resolved.\n\n- `unknownPath`: the walk holds no section DEMO/nowhere\n- `invalidVerdict`: \"changed\" is none of affected, needed, unaffected\n- `unknownChangeItem`: the verdict on DEMO/notes names CHI-ITEM-9, which the file does not judge\n- `duplicateVerdict`: DEMO has two verdicts for CHI-ITEM-1\n"
       }
     },
     {
@@ -2012,7 +2118,7 @@
           ],
           "set": null
         },
-        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this file.\n\nRelease: demo 1.1.0\nChange items: -\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | | |\n| `SIDE` | unaffected | | |\n\n## Findings\n\nThe impact set is not written until these are resolved.\n\n- `noChangeItems`: the verdicts judge no change item\n"
+        "evaluation": "# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; edit the verdicts, not this part. The evaluation of record follows it.\n\nRelease: demo 1.1.0\nChange items: -\n\n## Verdicts\n\n| Path | Verdict | Change items | Reason |\n| --- | --- | --- | --- |\n| `DEMO` | unaffected | | |\n| `SIDE` | unaffected | | |\n\n## Findings\n\nThe impact set is not written until these are resolved.\n\n- `noChangeItems`: the verdicts judge no change item\n"
       }
     },
     {

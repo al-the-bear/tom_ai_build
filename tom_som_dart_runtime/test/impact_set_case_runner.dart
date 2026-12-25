@@ -158,6 +158,15 @@ verdicts:
       product: null,
       version: null,
     ),
+    c('a document the project does not have yet: a new document', '''
+changeItems: [CHI-ITEM-4]
+verdicts:
+  - path: DEMO
+    verdict: unaffected
+  - path: SIDE
+    verdict: affected
+    reason: The sidecar document is written for the first time.
+'''),
     c('a missing verdict: the topmost section named', '''
 changeItems: [CHI-ITEM-1, CHI-ITEM-2]
 verdicts:

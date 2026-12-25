@@ -184,8 +184,80 @@ void main() {
         File(evaluation).readAsStringSync(),
         contains('Tenant creation gains a second approver.'),
       );
+      // The size measure: one subtree per affected verdict.
+      final measure = set['measure'] as Map;
+      expect(measure['subtrees'], (measure['subtreePaths'] as List).length);
+      expect(measure['subtrees'], greaterThan(0));
+      expect(measure['sections'], written.length);
+      expect(measure['newDocuments'], isEmpty);
+
+      // The one evaluation file: the analyst's evaluation below the
+      // generated part is kept when the set is written again.
+      File(evaluation).writeAsStringSync(
+        '${File(evaluation).readAsStringSync()}\n## Path\n\nShort: '
+        '${measure['subtrees']} subtrees.\n',
+      );
+      final (again, _, err2) = await run([
+        '--walk',
+        walkFile,
+        '--verdicts',
+        writeVerdicts(verdicts(scoped())),
+        '--documents',
+        documents,
+        '--out',
+        outFile,
+        '--evaluation',
+        evaluation,
+      ]);
+      expect(again, 0, reason: err2);
+      final text2 = File(evaluation).readAsStringSync();
+      expect(text2, startsWith(kImpactEvaluationBegin));
+      expect(kImpactEvaluationBegin.allMatches(text2), hasLength(1));
+      expect(text2, contains('## Size Measure'));
+      expect(
+        text2,
+        endsWith(
+          '## Path\n\nShort: ${measure['subtrees']} '
+          'subtrees.\n',
+        ),
+      );
     },
   );
+
+  group('impactEvaluationFile', () {
+    test('a new file is the generated part alone', () {
+      expect(
+        impactEvaluationFile('# Impact Evaluation\n\nx\n', null),
+        '$kImpactEvaluationBegin\n# Impact Evaluation\n\nx\n'
+        '$kImpactEvaluationEnd\n',
+      );
+    });
+    test('the generated part replaced, the rest kept', () {
+      final old =
+          'Intro\n$kImpactEvaluationBegin\nold\n$kImpactEvaluationEnd\n'
+          '\n## Path\n\nShort.\n';
+      expect(
+        impactEvaluationFile('new\n', old),
+        'Intro\n$kImpactEvaluationBegin\nnew\n$kImpactEvaluationEnd\n'
+        '\n## Path\n\nShort.\n',
+      );
+    });
+    test('an older generated evaluation is replaced; an analyst file without '
+        'the markers is kept below', () {
+      expect(
+        impactEvaluationFile(
+          'new\n',
+          '# Impact Evaluation\n\nGenerated from `impact/verdicts.yaml`; ...\n',
+        ),
+        '$kImpactEvaluationBegin\nnew\n$kImpactEvaluationEnd\n',
+      );
+      expect(
+        impactEvaluationFile('new\n', '# Evaluation\n\nMine.\n'),
+        '$kImpactEvaluationBegin\nnew\n$kImpactEvaluationEnd\n\n'
+        '# Evaluation\n\nMine.\n',
+      );
+    });
+  });
 
   test('with extracts, back-links and a test mapping', () async {
     final extracts = Directory(p.join(release, 'extracts'))..createSync();
