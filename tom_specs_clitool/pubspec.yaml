@@ -11,7 +11,7 @@ executables:
   tomspecs: tomspecs
 
 environment:
-  sdk: ^3.11.4
+  sdk: ^3.13.0
 
 dependencies:
   analyzer: ^14.7.0

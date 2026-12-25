@@ -18,7 +18,7 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:tom_md_export/tom_md_export.dart';
 
-const _specs = '../../../tom_uam/tom_specs/phase3_detailed_specifications';
+const _specs = '../../../tom_uam/tom_specs/documents';
 const _clitool = '../tom_specs_clitool';
 
 const _budgets = {

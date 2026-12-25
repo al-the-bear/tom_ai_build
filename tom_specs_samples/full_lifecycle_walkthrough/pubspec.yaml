@@ -6,7 +6,7 @@ description: >-
 publish_to: none
 
 environment:
-  sdk: ^3.11.4
+  sdk: ^3.13.0
 
 # Hosted versions only (tom_specs_documentation_standard.md §7.1).
 # tom_specs_model is here for `somCodeSpecsAreas`, the accessor over the
