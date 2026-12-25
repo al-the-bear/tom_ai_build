@@ -369,6 +369,24 @@ that models the vocabulary as frozen string constants, and emitted `DV
 undefined` — a defect the passing cases table could not see, because the valid
 sample meant the line had never once executed.
 
+##### …and so does the schema id a rendition declares (SOM §11.1)
+
+A rendition's first line declares its DocSpecs schema, `<!-- docspec:
+<schema id>/<version> -->`, and the id is derived from the document's title in
+every runtime (`kebabCase`). The shipped schema folders are named by the
+generator from the same title. When the two rules differed, a title holding
+`&` gave `architecture--technology-specification` in the renditions and
+`architecture-technology-specification` in the schemas, and five renditions of
+a real specification declared a schema nothing held.
+
+| File | What it pins |
+| --- | --- |
+| [`corpus/schema_id_cases.json`](corpus/schema_id_cases.json) | The schema id of a title: the model's root titles (five hold `&`), the demo title, and the edges — an underscore, a hyphen kept, punctuation at the ends, digits, a non-ASCII letter. |
+
+The other half of the agreement is held in `tom_specs_clitool`'s schema
+generator test: every root title of the generated meta must give the id of a
+schema the generator writes.
+
 ##### The reading notation
 
 The DocSpecs tier also carries the reading notation's nine findings (the DocSpecs

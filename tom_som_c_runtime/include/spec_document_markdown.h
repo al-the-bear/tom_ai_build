@@ -154,7 +154,9 @@ char *spec_markdown_code_spec_of(const char *region);
 char *spec_markdown_units_of(const char *region);
 
 /* Derives the DocSpecs schema id of a `@Document` name (SOM §11.1):
- * `Demo Document` → `demo-document`. Owned result. */
+ * `Demo Document` → `demo-document`. Every run of characters other than
+ * letters and digits becomes one dash, and dashes at either end go, the
+ * generator's rule for the shipped schema folders. Owned result. */
 char *spec_markdown_kebab_case(const char *title);
 
 /* The item heading title stem: Title-Case element class name with a trailing

@@ -873,6 +873,15 @@ def test_operations() -> None:
             _check(f"op[{n}].unknown", False, kind)
 
 
+def test_schema_id() -> None:
+    """``schema_id_cases.json``: the DocSpecs schema id of a ``@Document``
+    title (SOM §11.1)."""
+    for c in _read_json("schema_id_cases.json"):
+        got = SpecDocumentMarkdown.kebab_case(c["title"])
+        _check(f"schemaId[{c['title']}]", got == c["expect"],
+               f"{got} != {c['expect']}")
+
+
 def test_section_id() -> None:
     """AA1 criteria 3–6: two-letter-date encoding, list-item id generation
     (within-day numbering), same-day reuse on last-item deletion, and unique-id
@@ -4123,6 +4132,7 @@ def main() -> int:
     test_editor(model)
     test_deprecated_fields()
     test_section_id()
+    test_schema_id()
     test_serialization_order()
     test_docspecs()
     test_notation()

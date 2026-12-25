@@ -1610,6 +1610,15 @@ function _raisesCollision(fn) {
  * unique-id enforcement on override — replayed from the shared corpus so every
  * port reproduces the identical id semantics.
  */
+/** `schema_id_cases.json`: the DocSpecs schema id of a `@Document` title (SOM §11.1). */
+function testSchemaId() {
+  const cases = _readJson('schema_id_cases.json');
+  for (const c of cases) {
+    const got = SpecDocumentMarkdown.kebabCase(c.title);
+    _check(`schemaId[${c.title}]`, got === c.expect, `${got} != ${c.expect}`);
+  }
+}
+
 function testSectionId() {
   const cases = _readJson('section_id_cases.json');
 
@@ -4360,6 +4369,7 @@ function main() {
   testDeprecatedFields();
   testOperations();
   testSectionId();
+  testSchemaId();
   testSerializationOrder();
   // SOM §9 query tier — over the rebuilt fixture (see `_buildFixtureDocument`).
   const fixture = _buildFixtureDocument();

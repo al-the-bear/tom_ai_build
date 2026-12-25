@@ -1,0 +1,58 @@
+[
+  {
+    "title": "Demo Document",
+    "expect": "demo-document"
+  },
+  {
+    "title": "Solution Blueprint",
+    "expect": "solution-blueprint"
+  },
+  {
+    "title": "Architecture & Technology Specification",
+    "expect": "architecture-technology-specification"
+  },
+  {
+    "title": "Integration & Interface Specification",
+    "expect": "integration-interface-specification"
+  },
+  {
+    "title": "Security & Access Specification",
+    "expect": "security-access-specification"
+  },
+  {
+    "title": "Quality & Acceptance Plan",
+    "expect": "quality-acceptance-plan"
+  },
+  {
+    "title": "Transition & Rollout Plan",
+    "expect": "transition-rollout-plan"
+  },
+  {
+    "title": "CodeSpecs Generation Projection",
+    "expect": "codespecs-generation-projection"
+  },
+  {
+    "title": "Product and Release Management",
+    "expect": "product-and-release-management"
+  },
+  {
+    "title": "Foo_Bar baz",
+    "expect": "foo-bar-baz"
+  },
+  {
+    "title": "Pre-Release  Notes",
+    "expect": "pre-release-notes"
+  },
+  {
+    "title": "  (Draft) Plan!  ",
+    "expect": "draft-plan"
+  },
+  {
+    "title": "Phase 3 & 4",
+    "expect": "phase-3-4"
+  },
+  {
+    "title": "Café Plan",
+    "expect": "caf-plan"
+  }
+]

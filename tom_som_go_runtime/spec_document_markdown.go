@@ -508,18 +508,17 @@ func SpecMarkdownTitleCase(name string) string {
 	return strings.Join(out, " ")
 }
 
-var (
-	mdKebabSpaceRE = regexp.MustCompile(`[\s_]+`)
-	mdKebabDropRE  = regexp.MustCompile(`[^A-Za-z0-9-]`)
-)
+var mdKebabRunRE = regexp.MustCompile(`[^a-z0-9]+`)
 
 // SpecMarkdownKebabCase derives the DocSpecs schema id of a `@Document` name
-// (SOM §11.1): `Demo Document` → `demo-document`.
+// (SOM §11.1): `Demo Document` → `demo-document`. Every run of characters
+// other than letters and digits becomes one dash, and dashes at either end go,
+// the generator's rule for the shipped schema folders:
+// `Architecture & Technology Specification` →
+// `architecture-technology-specification`.
 func SpecMarkdownKebabCase(title string) string {
-	s := strings.TrimSpace(title)
-	s = mdKebabSpaceRE.ReplaceAllString(s, "-")
-	s = mdKebabDropRE.ReplaceAllString(s, "")
-	return strings.ToLower(s)
+	s := mdKebabRunRE.ReplaceAllString(strings.ToLower(title), "-")
+	return strings.Trim(s, "-")
 }
 
 // SpecMarkdownItemTitleStem is the item heading title stem: Title-Case element

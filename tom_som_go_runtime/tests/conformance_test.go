@@ -229,6 +229,7 @@ func TestConformance(t *testing.T) {
 	testEditor(c, t, model)
 	testDeprecatedFields(c, t)
 	testSectionId(c, t)
+	testSchemaId(c, t)
 	testSerializationOrder(c, t)
 	testDocSpecs(c, t)
 	testNotation(c, t)
@@ -1675,6 +1676,20 @@ type sectionIdListAddStep struct {
 func isCollision(err error) bool {
 	var c *som.SpecSectionIDCollision
 	return errors.As(err, &c)
+}
+
+// testSchemaId replays schema_id_cases.json: the DocSpecs schema id of a
+// `@Document` title (SOM §11.1).
+func testSchemaId(c *checker, t *testing.T) {
+	var cases []struct {
+		Title  string `json:"title"`
+		Expect string `json:"expect"`
+	}
+	readJSON(t, "schema_id_cases.json", &cases)
+	for _, tc := range cases {
+		got := som.SpecMarkdownKebabCase(tc.Title)
+		c.check("schemaId["+tc.Title+"]", got == tc.Expect, got+" != "+tc.Expect)
+	}
 }
 
 func testSectionId(c *checker, t *testing.T) {

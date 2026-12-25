@@ -2379,6 +2379,18 @@ public final class ConformanceRunner {
    * unique-id enforcement on override — replayed from the shared corpus so
    * every port reproduces the identical id semantics.
    */
+  /** {@code schema_id_cases.json}: the DocSpecs schema id of a {@code @Document} title (SOM §11.1). */
+  @SuppressWarnings("unchecked")
+  private static void testSchemaId() throws IOException {
+    for (Object caseObj : readJsonArray("schema_id_cases.json")) {
+      Map<String, Object> c = (Map<String, Object>) caseObj;
+      String title = (String) c.get("title");
+      String expect = (String) c.get("expect");
+      String got = SpecDocumentMarkdown.kebabCase(title);
+      check("schemaId[" + title + "]", got.equals(expect), got + " != " + expect);
+    }
+  }
+
   @SuppressWarnings("unchecked")
   private static void testSectionId() throws IOException {
     Map<String, Object> cases = readJsonObject("section_id_cases.json");
@@ -5618,6 +5630,7 @@ public final class ConformanceRunner {
     testEditor(model);
     testDeprecatedFields();
     testSectionId();
+    testSchemaId();
     testSerializationOrder();
     testDocSpecs();
     testNotation();

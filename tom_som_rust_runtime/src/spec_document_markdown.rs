@@ -2873,29 +2873,25 @@ pub fn spec_markdown_title_case(name: &str) -> String {
 }
 
 /// Derives the DocSpecs schema id of a `@Document` name (SOM §11.1):
-/// `Demo Document` → `demo-document`.
+/// `Demo Document` → `demo-document`. Every run of characters other than
+/// letters and digits becomes one dash, and dashes at either end go, the
+/// generator's rule for the shipped schema folders:
+/// `Architecture & Technology Specification` → `architecture-technology-specification`.
 pub fn spec_markdown_kebab_case(title: &str) -> String {
-    let s = title.trim();
-    // `[\s_]+` → `-`.
-    let mut dashed = String::with_capacity(s.len());
-    let mut in_run = false;
-    for c in s.chars() {
-        if c.is_whitespace() || c == '_' {
-            if !in_run {
-                dashed.push('-');
-                in_run = true;
+    let mut out = String::with_capacity(title.len());
+    let mut dash_pending = false;
+    for c in title.to_lowercase().chars() {
+        if c.is_ascii_lowercase() || c.is_ascii_digit() {
+            if dash_pending && !out.is_empty() {
+                out.push('-');
             }
+            dash_pending = false;
+            out.push(c);
         } else {
-            dashed.push(c);
-            in_run = false;
+            dash_pending = true;
         }
     }
-    // Drop `[^A-Za-z0-9-]`, then lower-case.
-    dashed
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
-        .collect::<String>()
-        .to_lowercase()
+    out
 }
 
 /// The item heading title stem: Title-Case element class name with a trailing

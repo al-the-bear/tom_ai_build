@@ -396,12 +396,15 @@ class SpecDocumentMarkdown {
   }
 
   /// `Demo Document` → `demo-document`: the DocSpecs schema id of a
-  /// `@Document` name (SOM §11.1).
+  /// `@Document` name (SOM §11.1). Every run of characters other than letters
+  /// and digits becomes one dash, and dashes at either end go, the generator's
+  /// rule for the shipped schema folders:
+  /// `Architecture & Technology Specification` →
+  /// `architecture-technology-specification`.
   static String kebabCase(String title) => title
-      .trim()
-      .replaceAll(RegExp(r'[\s_]+'), '-')
-      .replaceAll(RegExp(r'[^A-Za-z0-9\-]'), '')
-      .toLowerCase();
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+      .replaceAll(RegExp(r'^-+|-+$'), '');
 
   /// The item heading title stem: Title-Case element class name with a
   /// trailing `Entry` dropped (SOM §11.5, normative).

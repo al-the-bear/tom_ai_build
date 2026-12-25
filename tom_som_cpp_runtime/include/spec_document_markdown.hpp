@@ -164,7 +164,9 @@ private:
 std::string titleCase(const std::string& name);
 
 /* Derives the DocSpecs schema id of a `@Document` name (SOM §11.1): `Demo
- * Document` → `demo-document`. */
+ * Document` → `demo-document`. Every run of characters other than letters and
+ * digits becomes one dash, and dashes at either end go, the generator's rule
+ * for the shipped schema folders. */
 std::string kebabCase(const std::string& title);
 
 /* The item heading title stem: Title-Case element class name with a trailing

@@ -85,6 +85,7 @@ void main() {
   final operationsCases = _operationsScript();
   final editorCases = _editorScript();
   final sectionIdCases = _sectionIdCases();
+  final schemaIdCases = _schemaIdCases();
   final serializationOrderCase = _serializationOrderCase();
   final stampCases = _stampCases();
   final editabilityCases = _editabilityCases();
@@ -135,6 +136,7 @@ void main() {
     write('operations_cases.json', '${enc.convert(operationsCases)}\n');
     write('editor_cases.json', '${enc.convert(editorCases)}\n');
     write('section_id_cases.json', '${enc.convert(sectionIdCases)}\n');
+    write('schema_id_cases.json', '${enc.convert(schemaIdCases)}\n');
     write(
       'serialization_order_cases.json',
       '${enc.convert(serializationOrderCase)}\n',
@@ -1029,6 +1031,22 @@ void main() {
   // (within-day numbering), same-day reuse on last-item deletion, and unique-id
   // enforcement on override. Pinned as a language-agnostic corpus file so every
   // port reproduces the identical id semantics.
+  // The DocSpecs schema id a rendition declares (SOM §11.1): every run of
+  // characters other than letters and digits becomes one dash, dashes at the
+  // ends go — the generator's rule for the shipped schema folders. Titles
+  // holding `&` once gave a double dash no schema folder held.
+  test('schema-id cases match the committed expectations', () {
+    final cases = (jsonDecode(read('schema_id_cases.json')) as List)
+        .cast<Map<String, dynamic>>();
+    for (final c in cases) {
+      expect(
+        SpecDocumentMarkdown.kebabCase(c['title'] as String),
+        c['expect'],
+        reason: 'schema id of ${c['title']}',
+      );
+    }
+  });
+
   test('section-id cases match the committed expectations', () {
     final cases =
         jsonDecode(read('section_id_cases.json')) as Map<String, dynamic>;
@@ -8096,6 +8114,32 @@ Map<String, dynamic> _markdownImportCases() {
 /// on middle delete). Dates use the fixed year 2026 (year is irrelevant to the
 /// two-letter code). Generated ids use the pattern `DEMO-ITEM-xxx` on 4 March
 /// (`C` = month 3, `D` = day 4 → day code `CD`).
+/// `schema_id_cases.json`: the DocSpecs schema id of a `@Document` title
+/// (SOM §11.1, `SpecDocumentMarkdown.kebabCase`). The model's root titles —
+/// five of them hold `&` — the demo title, and the edges: an
+/// underscore, a hyphen kept, punctuation at the ends, digits, and a
+/// non-ASCII letter (one dash per run, in a runtime that reads bytes as in one
+/// that reads code points).
+List<Map<String, dynamic>> _schemaIdCases() => [
+  for (final title in const [
+    'Demo Document',
+    'Solution Blueprint',
+    'Architecture & Technology Specification',
+    'Integration & Interface Specification',
+    'Security & Access Specification',
+    'Quality & Acceptance Plan',
+    'Transition & Rollout Plan',
+    'CodeSpecs Generation Projection',
+    'Product and Release Management',
+    'Foo_Bar baz',
+    'Pre-Release  Notes',
+    '  (Draft) Plan!  ',
+    'Phase 3 & 4',
+    'Caf\u00e9 Plan',
+  ])
+    {'title': title, 'expect': SpecDocumentMarkdown.kebabCase(title)},
+];
+
 Map<String, dynamic> _sectionIdCases() => {
   'twoLetterDate': [
     {'month': 1, 'day': 1, 'expect': 'AA'},

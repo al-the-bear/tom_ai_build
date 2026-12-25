@@ -1282,6 +1282,21 @@ static std::string join(const std::vector<std::string>& v) {
 
 /* ---- section-id conformance (AA1 criteria 3–6) -------------------------- */
 
+// schema_id_cases.json: the DocSpecs schema id of a `@Document` title
+// (SOM §11.1).
+static void test_schema_id(Checker& c) {
+  som::JsonPtr cases = read_json("schema_id_cases.json");
+  som::JsonRef arr = cases;
+  std::size_t n = som::jsonArrayLen(arr);
+  for (std::size_t i = 0; i < n; i++) {
+    som::JsonRef tc = som::jsonArrayAt(arr, i);
+    std::string title = som::jsonStrOr(tc, "title");
+    std::string expect = som::jsonStrOr(tc, "expect");
+    std::string got = som::kebabCase(title);
+    c.check("schemaId[" + title + "]", got == expect, got + " != " + expect);
+  }
+}
+
 static void test_section_id(Checker& c) {
   som::JsonPtr cases = read_json("section_id_cases.json");
 
@@ -4725,6 +4740,7 @@ int main(int argc, char** argv) {
   test_editor(c, *model);
   test_deprecated_fields(c);
   test_section_id(c);
+  test_schema_id(c);
   test_serialization_order(c);
   test_docspecs(c);
   test_notation(c);

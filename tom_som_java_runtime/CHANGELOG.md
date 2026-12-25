@@ -2,6 +2,13 @@
 
 ## 1.24.1
 
+- A rendition's DocSpecs header declares the schema id the shipped schema
+  folder has: the id of a `@Document` title turns every run of characters
+  other than letters and digits into one dash and drops dashes at the ends,
+  the generator's rule. A title holding `&` (`Architecture & Technology
+  Specification`) gave `architecture--technology-specification` before,
+  which no schema folder holds. Pinned by the corpus's
+  `schema_id_cases.json`.
 - The query engine searches a container node's own text: a wrapper
   section's narrative (SOM §11.6), held at the section's own path with no
   `content` child, is now among the node's searchable strings and found by a

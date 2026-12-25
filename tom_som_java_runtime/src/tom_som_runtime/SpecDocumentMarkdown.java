@@ -665,18 +665,20 @@ public final class SpecDocumentMarkdown {
     return String.join(" ", out);
   }
 
-  private static final Pattern KEBAB_SPACE = Pattern.compile("[\\s_]+");
-  private static final Pattern KEBAB_DROP = Pattern.compile("[^A-Za-z0-9-]");
+  private static final Pattern KEBAB_RUN = Pattern.compile("[^a-z0-9]+");
+  private static final Pattern KEBAB_EDGE = Pattern.compile("^-+|-+$");
 
   /**
    * Derives the DocSpecs schema id of a {@code @Document} name (SOM §11.1):
-   * {@code Demo Document} → {@code demo-document}.
+   * {@code Demo Document} → {@code demo-document}. Every run of characters
+   * other than letters and digits becomes one dash, and dashes at either end
+   * go, the generator's rule for the shipped schema folders:
+   * {@code Architecture &amp; Technology Specification} →
+   * {@code architecture-technology-specification}.
    */
   public static String kebabCase(String title) {
-    String s = title.trim();
-    s = KEBAB_SPACE.matcher(s).replaceAll("-");
-    s = KEBAB_DROP.matcher(s).replaceAll("");
-    return s.toLowerCase();
+    String s = KEBAB_RUN.matcher(title.toLowerCase(java.util.Locale.ROOT)).replaceAll("-");
+    return KEBAB_EDGE.matcher(s).replaceAll("");
   }
 
   /**

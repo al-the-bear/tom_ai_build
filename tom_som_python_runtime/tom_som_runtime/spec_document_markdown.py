@@ -588,10 +588,13 @@ class SpecDocumentMarkdown:
     @staticmethod
     def kebab_case(title: str) -> str:
         """``Demo Document`` → ``demo-document``: the DocSpecs schema id of a
-        ``@Document`` name (SOM §11.1)."""
-        out = re.sub(r"[\s_]+", "-", title.strip())
-        out = re.sub(r"[^A-Za-z0-9\-]", "", out)
-        return out.lower()
+        ``@Document`` name (SOM §11.1). Every run of characters other than
+        letters and digits becomes one dash, and dashes at either end go, the
+        generator's rule for the shipped schema folders:
+        ``Architecture & Technology Specification`` →
+        ``architecture-technology-specification``."""
+        out = re.sub(r"[^a-z0-9]+", "-", title.lower())
+        return out.strip("-")
 
     @staticmethod
     def item_title_stem(element_class_name: str) -> str:

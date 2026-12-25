@@ -255,6 +255,7 @@ fn conformance() {
     test_editor(&mut c, &model);
     test_deprecated_fields(&mut c);
     test_section_id(&mut c);
+    test_schema_id(&mut c);
     test_serialization_order(&mut c);
     test_text_pattern(&mut c);
     test_query(&mut c, &model);
@@ -2358,6 +2359,22 @@ fn str_list(v: Option<&Json>) -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// `schema_id_cases.json`: the DocSpecs schema id of a `@Document` title
+/// (SOM §11.1).
+fn test_schema_id(c: &mut Checker) {
+    let cases = read_json("schema_id_cases.json");
+    for tc in cases.as_array().unwrap_or(&[]) {
+        let title = tc.get("title").and_then(|v| v.as_str()).unwrap_or("");
+        let expect = tc.get("expect").and_then(|v| v.as_str()).unwrap_or("");
+        let got = tom_som_rust_runtime::spec_document_markdown::spec_markdown_kebab_case(title);
+        c.check(
+            &format!("schemaId[{}]", title),
+            got == expect,
+            &format!("{} != {}", got, expect),
+        );
+    }
 }
 
 fn test_section_id(c: &mut Checker) {

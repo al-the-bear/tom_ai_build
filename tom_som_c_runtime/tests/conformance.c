@@ -1922,6 +1922,25 @@ static void test_section_id_list_add(Checker *c, const SomJson *cases) {
   spec_document_free(&doc);
 }
 
+/* schema_id_cases.json: the DocSpecs schema id of a `@Document` title
+ * (SOM §11.1). */
+static void test_schema_id(Checker *c) {
+  SomJson *cases = read_json("schema_id_cases.json");
+  size_t n = som_json_array_len(cases);
+  for (size_t i = 0; i < n; i++) {
+    const SomJson *tc = som_json_array_at(cases, i);
+    const char *title = som_json_str_or(tc, "title");
+    const char *expect = som_json_str_or(tc, "expect");
+    char *got = spec_markdown_kebab_case(title);
+    char tag[256], detail[512];
+    snprintf(tag, sizeof(tag), "schemaId[%s]", title);
+    snprintf(detail, sizeof(detail), "%s != %s", got, expect);
+    check(c, tag, strcmp(got, expect) == 0, detail);
+    free(got);
+  }
+  som_json_free(cases);
+}
+
 static void test_section_id(Checker *c) {
   SomJson *cases = read_json("section_id_cases.json");
 
@@ -7157,6 +7176,7 @@ int main(int argc, char **argv) {
   test_editor(&c, model);
   test_deprecated_fields(&c);
   test_section_id(&c);
+  test_schema_id(&c);
   test_serialization_order(&c);
   test_docspecs(&c);
   test_notation(&c);

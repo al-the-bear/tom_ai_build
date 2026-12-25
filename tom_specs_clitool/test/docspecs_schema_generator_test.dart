@@ -1,10 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:tom_doc_specs/tom_doc_specs.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
-    show somModelVersionString;
+    show SpecDocumentMarkdown, somModelVersionString;
 import 'package:tom_specs_clitool/tom_specs_clitool.dart';
 
 // ---------------------------------------------------------------------------
@@ -647,6 +648,33 @@ void main() {
         expect(schemas.keys, contains('solution-blueprint'));
       },
     );
+
+    test('every rendition declares the id of a schema the generator writes: '
+        'kebabCase of each root title in the generated meta is a schema id '
+        '(titles holding an ampersand once gave a double dash)', () {
+      final ids = DocSpecsSchemaGenerator(classes).generateAll().keys.toSet();
+      final meta =
+          jsonDecode(
+                File(
+                  p.join(
+                    modelPath,
+                    '..',
+                    'tom_som_dart_v0',
+                    'meta',
+                    'spec_model.meta.json',
+                  ),
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      for (final root in (meta['roots'] as List).cast<Map<String, dynamic>>()) {
+        final title = root['title'] as String;
+        expect(
+          ids,
+          contains(SpecDocumentMarkdown.kebabCase(title)),
+          reason: 'the rendition of $title declares a schema id',
+        );
+      }
+    });
 
     test(
       'schema-gen: the generated SBP schema is SOM §13-structured — lower-cased type '

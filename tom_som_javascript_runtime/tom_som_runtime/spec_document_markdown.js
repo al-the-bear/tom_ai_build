@@ -524,14 +524,16 @@ class SpecDocumentMarkdown {
 
   /**
    * `Demo Document` → `demo-document`: the DocSpecs schema id of a
-   * `@Document` name (SOM §11.1).
+   * `@Document` name (SOM §11.1). Every run of characters other than letters
+   * and digits becomes one dash, and dashes at either end go, the generator's
+   * rule for the shipped schema folders: `Architecture & Technology Specification` →
+   * `architecture-technology-specification`.
    */
   static kebabCase(title) {
     return title
-      .trim()
-      .replace(/[\s_]+/g, '-')
-      .replace(/[^A-Za-z0-9-]/g, '')
-      .toLowerCase();
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
   }
 
   /**

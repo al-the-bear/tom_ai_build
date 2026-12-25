@@ -630,35 +630,27 @@ char *spec_markdown_title_case(const char *name) {
   return som_buf_take(&out);
 }
 
+/* The DocSpecs schema id of a `@Document` name (SOM §11.1): every run of
+ * characters other than letters and digits becomes one dash, and dashes at
+ * either end go, the generator's rule for the shipped schema folders
+ * (`Architecture & Technology Specification` →
+ * `architecture-technology-specification`). */
 char *spec_markdown_kebab_case(const char *title) {
-  char *trimmed = trim_space(title);
-  /* mdKebabSpaceRE [\s_]+ → "-" */
-  SomBuf b;
-  som_buf_init(&b);
-  size_t i = 0;
-  while (trimmed[i] != '\0') {
-    if (is_ws(trimmed[i]) || trimmed[i] == '_') {
-      while (is_ws(trimmed[i]) || trimmed[i] == '_') {
-        i++;
-      }
-      som_buf_putc(&b, '-');
-    } else {
-      som_buf_putc(&b, trimmed[i]);
-      i++;
-    }
-  }
-  char *spaced = som_buf_take(&b);
-  free(trimmed);
-  /* mdKebabDropRE [^A-Za-z0-9-] → "" then ToLower */
   SomBuf o;
   som_buf_init(&o);
-  for (size_t k = 0; spaced[k] != '\0'; k++) {
-    char c = spaced[k];
-    if (is_alpha(c) || is_digit(c) || c == '-') {
-      som_buf_putc(&o, to_lower_c(c));
+  int dash_pending = 0;
+  for (size_t k = 0; title[k] != '\0'; k++) {
+    char c = to_lower_c(title[k]);
+    if (is_lower(c) || is_digit(c)) {
+      if (dash_pending && o.len > 0) {
+        som_buf_putc(&o, '-');
+      }
+      dash_pending = 0;
+      som_buf_putc(&o, c);
+    } else {
+      dash_pending = 1;
     }
   }
-  free(spaced);
   return som_buf_take(&o);
 }
 

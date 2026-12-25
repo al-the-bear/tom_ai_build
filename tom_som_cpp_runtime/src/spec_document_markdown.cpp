@@ -759,25 +759,24 @@ std::string titleCase(const std::string& name) {
   return out;
 }
 
+// The DocSpecs schema id of a `@Document` name (SOM §11.1): every run of
+// characters other than letters and digits becomes one dash, and dashes at
+// either end go, the generator's rule for the shipped schema folders
+// (`Architecture & Technology Specification` →
+// `architecture-technology-specification`).
 std::string kebabCase(const std::string& title) {
-  std::string trimmed = trimSpace(title);
-  std::string spaced;
-  std::size_t i = 0;
-  while (i < trimmed.size()) {
-    if (isWs(trimmed[i]) || trimmed[i] == '_') {
-      while (i < trimmed.size() && (isWs(trimmed[i]) || trimmed[i] == '_')) {
-        i++;
-      }
-      spaced.push_back('-');
-    } else {
-      spaced.push_back(trimmed[i]);
-      i++;
-    }
-  }
   std::string out;
-  for (char c : spaced) {
-    if (isAlpha(c) || isDigit(c) || c == '-') {
-      out.push_back(toLowerC(c));
+  bool dashPending = false;
+  for (char raw : title) {
+    const char c = toLowerC(raw);
+    if (isLower(c) || isDigit(c)) {
+      if (dashPending && !out.empty()) {
+        out.push_back('-');
+      }
+      dashPending = false;
+      out.push_back(c);
+    } else {
+      dashPending = true;
     }
   }
   return out;
