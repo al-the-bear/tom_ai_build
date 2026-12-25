@@ -151,7 +151,10 @@ unpublished_drift:
     preambles holding prose (tom_specs rcytrial7b); :spec-release-create
     dates the release document's first revision entry (--date, --author) and
     :spec-release-report names the renditions without their YAML of record
-    (tom_specs rcytrial8). Published with the clitool's next release.
+    (tom_specs rcytrial8); renditions declare their YAML's stamp,
+    :spec-suite-check reads testkit's ID column, a dart test JSON run and an
+    empty back-link index, generated-artefacts.md is lint-clean (tom_specs
+    rcytrial9). Published with the clitool's next release.
   tom_specs_core: >-
     Since 0.5.9: documentation only — comments, README and doc/ reworded to
     state the current state (tom_specs 07_rcy4). Published with the
@@ -178,8 +181,9 @@ unpublished_drift:
     preambleProseFindings, the warning for form preambles holding prose
     (tom_specs rcytrial7b); createReleaseFolder writes the new release
     document's first revision entry, and releaseReport names the documents it
-    cannot cover (tom_specs rcytrial8). Published with the runtime's next
-    release.
+    cannot cover (tom_specs rcytrial8); the release report's completeness
+    check matches by section id and its files carry one stamp (tom_specs
+    rcytrial9). Published with the runtime's next release.
 
   tom_code_specs: >-
     Since 0.20.0: documentation only — the README and doc/ formatted with
