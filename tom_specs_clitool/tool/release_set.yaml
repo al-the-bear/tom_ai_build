@@ -120,6 +120,14 @@ workspace_prefixes:
 # tool has no use for. So writing an acknowledgement or a publish record here
 # no longer drifts the package that holds it.
 unpublished_drift:
+  tom_som_dart_v0: >-
+    Since 1.25.1: the Meridian sample document's rendition restamped at
+    model 1.25 (build_tom 02_wst9a) and the test families in buildkit.yaml
+    (50928db4); no code change. Published with the facade's next release.
+  tom_specs_model: >-
+    Since 1.25.1: documentation only, the versions line of
+    llm_and_d4rt_tools.md (tom_spec_engine on tom_d4rt_dcli ^2.11.0).
+    Published with the model's next release.
   tom_specs_clitool: >-
     Since 0.38.0: :spec-release-create copies the base's test mapping
     quality/tests_map.yaml into the new release folder, with its test;
