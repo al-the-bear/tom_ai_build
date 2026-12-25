@@ -24106,7 +24106,7 @@ static void meta_build_batch_job_management_workload_shape(SomMetaNode *n) {
   n->content_type->type = som_strdup("text");
   n->content_type->description = som_strdup("");
   meta_set(&n->content_help, "Describe the shape of the scheduled workload in a short paragraph: what the batch surface of this system is mostly made of, and why it exists. This is orientation, not the job inventory — every job is declared individually in Scheduled Jobs (SCJOB). Do not list jobs here; a list in two places is a list that can disagree with itself.");
-  meta_set(&n->doc_comment, "Workload shape — orientation above the job list, deliberately narrative.\n\nWhat kind of batch surface this system has, in prose: mostly a nightly\nfinancial rollup with a small maintenance tail, or a continuous\nintegration-sync load, or a report factory. It is the paragraph a reader\nwants *before* thirty [scheduledJobs] entries, for the same reason an\narchitecture overview sits above a component list.\n\n**It is narrative and not a form, on purpose.** This section used to carry\nfive fixed category slots — data processing, report generation,\nnotification, maintenance, integration sync. A form of five slots each\nlabelled \"… Jobs\" *is* an inventory grouped by category, whatever the help\ntext says, so it became a second place to state which jobs exist and could\ndisagree with [scheduledJobs] — which is authoritative and is what the\nCodeSpecs generator reads. The fixed five were also a closed taxonomy with\nno basis: a system whose batch work is model retraining or index\nrebuilding had no slot. One prose field can describe any workload and\ncannot be mistaken for the inventory.\n\n[scheduledJobs] remains the only place a job comes into existence. A shape\ndescribed here that no entry there realises is a workload the\nspecification has not actually declared.");
+  meta_set(&n->doc_comment, "Workload shape — orientation above the job list, deliberately narrative.\n\nWhat kind of batch surface this system has, in prose: mostly a nightly\nfinancial rollup with a small maintenance tail, or a continuous\nintegration-sync load, or a report factory. It is the paragraph a reader\nwants *before* thirty [scheduledJobs] entries, for the same reason an\narchitecture overview sits above a component list.\n\n**It is narrative and not a form, on purpose.** It carries no fixed\ncategory slots (data processing, report generation, notification,\nmaintenance, integration sync). A form of such slots, each labelled\n\"… Jobs\", *is* an inventory grouped by category, whatever the help text\nsays: a second place to state which jobs exist, able to disagree with\n[scheduledJobs] — which is authoritative and is what the CodeSpecs\ngenerator reads. A fixed set of categories is also a closed taxonomy with\nno basis: a system whose batch work is model retraining or index\nrebuilding has no slot in it. One prose field can describe any workload\nand cannot be mistaken for the inventory.\n\n[scheduledJobs] remains the only place a job comes into existence. A shape\ndescribed here that no entry there realises is a workload the\nspecification has not actually declared.");
   n->extra_len = 1;
   n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
   n->extra[0].annotation = som_strdup("StandardReferences");
@@ -43319,8 +43319,8 @@ static void meta_build_d03_information_model_domain_enum_registry(SomMetaNode *n
   meta_set(&n->type_name, "DomainEnumRegistry");
   n->has_serialization_order = 1;
   n->serialization_order = 16;
-  meta_set(&n->doc_comment, "Domain enum registry — the closed value sets the data model relies on\n(`domainEnum` home + closed-choice discriminator source, csmb3).");
-  meta_set(&n->class_doc_comment, "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator (csm-7-4) can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.");
+  meta_set(&n->doc_comment, "Domain enum registry — the closed value sets the data model relies on\n(`domainEnum` home + closed-choice discriminator source).");
+  meta_set(&n->class_doc_comment, "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
 static void meta_build_d03_information_model_error_code_registry(SomMetaNode *n) {
@@ -43331,8 +43331,8 @@ static void meta_build_d03_information_model_error_code_registry(SomMetaNode *n)
   meta_set(&n->type_name, "ErrorCodeRegistry");
   n->has_serialization_order = 1;
   n->serialization_order = 17;
-  meta_set(&n->doc_comment, "Error code registry — the shared application error-code vocabulary\nreferenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy\n(csmb5).");
-  meta_set(&n->class_doc_comment, "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (csm5 cross-cutting\nfinding #2; `codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.");
+  meta_set(&n->doc_comment, "Error code registry — the shared application error-code vocabulary\nreferenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy.");
+  meta_set(&n->class_doc_comment, "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (`codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
 static void meta_build_d03_information_model_result_envelope(SomMetaNode *n) {
@@ -43343,8 +43343,8 @@ static void meta_build_d03_information_model_result_envelope(SomMetaNode *n) {
   meta_set(&n->type_name, "ResultEnvelope");
   n->has_serialization_order = 1;
   n->serialization_order = 18;
-  meta_set(&n->doc_comment, "Result envelope — the canonical CE-ER `codespecs_mapping.md` §7 contract.\n\nThe success-or-error `Result` envelope; CE-ER home. Realised per\napplication in `<app>_codespec_shared` — a response envelope is\napplication domain, so no framework type backs it (csmb5).");
-  meta_set(&n->class_doc_comment, "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared` (csmb4): every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.");
+  meta_set(&n->doc_comment, "Result envelope — the canonical CE-ER `codespecs_mapping.md` §7 contract.\n\nThe success-or-error `Result` envelope; CE-ER home. Realised per\napplication in `<app>_codespec_shared` — a response envelope is\napplication domain, so no framework type backs it.");
+  meta_set(&n->class_doc_comment, "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared`: every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
 static void meta_build_d03_information_model_message_key_registry(SomMetaNode *n) {
@@ -43355,8 +43355,8 @@ static void meta_build_d03_information_model_message_key_registry(SomMetaNode *n
   meta_set(&n->type_name, "MessageKeyRegistry");
   n->has_serialization_order = 1;
   n->serialization_order = 19;
-  meta_set(&n->doc_comment, "Message key registry — the single author-copy-once home for user-facing\ncopy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes\n(csmb7).");
-  meta_set(&n->class_doc_comment, "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Before this registry existed, copy was\nscattered across per-field `*Resource` keys and `ValidationMessageTemplate`\nas unvalidated free text, so the \"author once, reference everywhere\"\ninvariant could not hold and the same string could diverge between the\nscreen element, the validation message and the error copy (csm5\ncross-cutting finding #1; `codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\ncsmb3 and csmb5 already modelled their `copyKey` references as plain\nmessage-key strings anticipating this registry; those keys now resolve\nagainst `MessageKeyEntry.key`.");
+  meta_set(&n->doc_comment, "Message key registry — the single author-copy-once home for user-facing\ncopy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes.");
+  meta_set(&n->class_doc_comment, "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Without one registry, copy scattered across\nper-field `*Resource` keys and `ValidationMessageTemplate` as unvalidated\nfree text could diverge between the screen element, the validation message\nand the error copy, and the \"author once, reference everywhere\" invariant\ncould not hold (`codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\nThe domain enum registry and the error code registry hold their `copyKey`\nreferences as plain message-key strings; those keys resolve against\n`MessageKeyEntry.key`.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
 static void meta_build_d03_information_model_server_operation_registry(SomMetaNode *n) {
@@ -44625,8 +44625,8 @@ static void meta_build_d10_quality_acceptance_plan_interaction_capability(SomMet
   meta_set(&n->type_name, "InteractionCapabilityCharacteristic");
   n->has_serialization_order = 1;
   n->serialization_order = 8;
-  meta_set(&n->doc_comment, "Interaction capability (ISO/IEC 25010:2023; formerly Usability).");
-  meta_set(&n->class_doc_comment, "11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.");
+  meta_set(&n->doc_comment, "Interaction capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).");
+  meta_set(&n->class_doc_comment, "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_d10_quality_acceptance_plan_reliability(SomMetaNode *n) {
@@ -45228,7 +45228,7 @@ static void meta_build_d13_code_specs_projection_domain_enum_registry(SomMetaNod
   n->serialization_order = 2;
   meta_set(&n->comment, "locus: shared — domainEnum (member kind)");
   meta_set(&n->doc_comment, "Domain enum registry — the closed value sets, shared by client & server.\n\n`domainEnum` is a **member kind, not a part** (`codespecs_mapping.md`\n§4.1): each enum is authored once here and realised as a plain Dart `enum`\nmarked `@CsEnum`, placed in the shared project iff a shared contract type\nreferences it — which is what this registry's shared locus assumes —\notherwise in the project of the part that introduces it.");
-  meta_set(&n->class_doc_comment, "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator (csm-7-4) can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.");
+  meta_set(&n->class_doc_comment, "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
 static void meta_build_d13_code_specs_projection_error_code_registry(SomMetaNode *n) {
@@ -45241,7 +45241,7 @@ static void meta_build_d13_code_specs_projection_error_code_registry(SomMetaNode
   n->serialization_order = 3;
   meta_set(&n->comment, "locus: shared — CE-ER");
   meta_set(&n->doc_comment, "Error code registry — CE-ER shared error-code vocabulary.");
-  meta_set(&n->class_doc_comment, "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (csm5 cross-cutting\nfinding #2; `codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.");
+  meta_set(&n->class_doc_comment, "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (`codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
 static void meta_build_d13_code_specs_projection_result_envelope(SomMetaNode *n) {
@@ -45254,7 +45254,7 @@ static void meta_build_d13_code_specs_projection_result_envelope(SomMetaNode *n)
   n->serialization_order = 4;
   meta_set(&n->comment, "locus: shared — CE-ER");
   meta_set(&n->doc_comment, "Result envelope — the canonical CE-ER `codespecs_mapping.md` §7 contract.\n\nThe shared success-or-error envelope: success payload **or** structured\nerror (code, message, field-level details).");
-  meta_set(&n->class_doc_comment, "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared` (csmb4): every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.");
+  meta_set(&n->class_doc_comment, "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared`: every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
 static void meta_build_d13_code_specs_projection_message_key_registry(SomMetaNode *n) {
@@ -45267,7 +45267,7 @@ static void meta_build_d13_code_specs_projection_message_key_registry(SomMetaNod
   n->serialization_order = 5;
   meta_set(&n->comment, "locus: shared — CE-TX");
   meta_set(&n->doc_comment, "Message key registry — CE-TX author-copy-once keys, shared.");
-  meta_set(&n->class_doc_comment, "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Before this registry existed, copy was\nscattered across per-field `*Resource` keys and `ValidationMessageTemplate`\nas unvalidated free text, so the \"author once, reference everywhere\"\ninvariant could not hold and the same string could diverge between the\nscreen element, the validation message and the error copy (csm5\ncross-cutting finding #1; `codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\ncsmb3 and csmb5 already modelled their `copyKey` references as plain\nmessage-key strings anticipating this registry; those keys now resolve\nagainst `MessageKeyEntry.key`.");
+  meta_set(&n->class_doc_comment, "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Without one registry, copy scattered across\nper-field `*Resource` keys and `ValidationMessageTemplate` as unvalidated\nfree text could diverge between the screen element, the validation message\nand the error copy, and the \"author once, reference everywhere\" invariant\ncould not hold (`codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\nThe domain enum registry and the error code registry hold their `copyKey`\nreferences as plain message-key strings; those keys resolve against\n`MessageKeyEntry.key`.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
 static void meta_build_d13_code_specs_projection_notification_model(SomMetaNode *n) {
@@ -46459,7 +46459,7 @@ static void meta_build_data_attribute_entry_text_type_options(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 3;
-  meta_set(&n->doc_comment, "Text-kind type options — a promoted `@OneOf` case (csra4).\n\nPresent only for the `string` logical type; carries only the character\nlength and collation attributes (no numeric precision, no timezone).");
+  meta_set(&n->doc_comment, "Text-kind type options — a promoted `@OneOf` case.\n\nPresent only for the `string` logical type; carries only the character\nlength and collation attributes (no numeric precision, no timezone).");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -46490,7 +46490,7 @@ static void meta_build_data_attribute_entry_numeric_type_options(SomMetaNode *n)
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 4;
-  meta_set(&n->doc_comment, "Numeric-kind type options — a promoted `@OneOf` case (csra4).\n\nPresent only for numeric logical types; carries only the precision and\nscale attributes (no length, collation or timezone).");
+  meta_set(&n->doc_comment, "Numeric-kind type options — a promoted `@OneOf` case.\n\nPresent only for numeric logical types; carries only the precision and\nscale attributes (no length, collation or timezone).");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -46523,7 +46523,7 @@ static void meta_build_data_attribute_entry_temporal_type_options(SomMetaNode *n
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 5;
-  meta_set(&n->doc_comment, "Temporal-kind type options — a promoted `@OneOf` case (csra4).\n\nPresent only for date/time logical types; carries only the timezone\nhandling attribute.");
+  meta_set(&n->doc_comment, "Temporal-kind type options — a promoted `@OneOf` case.\n\nPresent only for date/time logical types; carries only the timezone\nhandling attribute.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 1;
   n->form->fields = (SomFormFieldMeta *)calloc(1, sizeof(SomFormFieldMeta));
@@ -46550,7 +46550,7 @@ static void meta_build_data_attribute_entry_binary_type_options(SomMetaNode *n) 
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 6;
-  meta_set(&n->doc_comment, "Binary-kind type options — a promoted `@OneOf` case (csra4).\n\nPresent only for the `binary` logical type — the record holds the **bytes\nthemselves** — so it carries only the stored size. Separated from the text\n`length` because a byte size and a character length are different\nconstraints on different types. An attribute that holds a file's *address*\ninstead is `DataAttributeKind.fileReference` (csra10), not a storage mode\nof this one: a mode field would restate the logical type and could then\ndisagree with it.");
+  meta_set(&n->doc_comment, "Binary-kind type options — a promoted `@OneOf` case.\n\nPresent only for the `binary` logical type — the record holds the **bytes\nthemselves** — so it carries only the stored size. Separated from the text\n`length` because a byte size and a character length are different\nconstraints on different types. An attribute that holds a file's *address*\ninstead is `DataAttributeKind.fileReference`, not a storage mode\nof this one: a mode field would restate the logical type and could then\ndisagree with it.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 1;
   n->form->fields = (SomFormFieldMeta *)calloc(1, sizeof(SomFormFieldMeta));
@@ -46575,7 +46575,7 @@ static void meta_build_data_attribute_entry_file_reference_options(SomMetaNode *
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 7;
-  meta_set(&n->doc_comment, "File-reference type options — a promoted `@OneOf` case (csra10).\n\nPresent only for the `fileReference` logical type: the attribute stores\nthe **address of a stored file**, so what a specification must say is\nwhere the file is filed, which store holds it, whether it dies with its\nrecord, and what may be uploaded into it.\n\nThe address itself is never authored — it is generated when the file is\nstored, so a specification chooses only the group it is filed under. The\nvocabulary here is deliberately storage-neutral (`codespecs_mapping.md`\n§1.2): a *file store* is named, never a storage technology.\n\nTwo decisions that look like they belong here are elsewhere by design:\n**who may fetch the file** is the attribute's own access classification —\nthe address is an ordinary attribute, so its security classification\nalready governs it — and **how the file appears on screen** (a thumbnail,\na link, a download) is a screen-element concern, authored where the\nelement is.");
+  meta_set(&n->doc_comment, "File-reference type options — a promoted `@OneOf` case.\n\nPresent only for the `fileReference` logical type: the attribute stores\nthe **address of a stored file**, so what a specification must say is\nwhere the file is filed, which store holds it, whether it dies with its\nrecord, and what may be uploaded into it.\n\nThe address itself is never authored — it is generated when the file is\nstored, so a specification chooses only the group it is filed under. The\nvocabulary here is deliberately storage-neutral (`codespecs_mapping.md`\n§1.2): a *file store* is named, never a storage technology.\n\nTwo decisions that look like they belong here are elsewhere by design:\n**who may fetch the file** is the attribute's own access classification —\nthe address is an ordinary attribute, so its security classification\nalready governs it — and **how the file appears on screen** (a thumbnail,\na link, a download) is a screen-element concern, authored where the\nelement is.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 6;
   n->form->fields = (SomFormFieldMeta *)calloc(6, sizeof(SomFormFieldMeta));
@@ -60987,8 +60987,8 @@ static void meta_build_domain_enum_entry_values_elem(SomMetaNode *n) {
   meta_set(&n->class_section_id, "DMEVA");
   n->kind = SOM_META_KIND_COMPLEX;
   meta_set(&n->type_name, "DomainEnumValueEntry");
-  meta_set(&n->doc_comment, "A single domain-enum value (form).\n\nOne member of a [DomainEnumEntry]: a stable value id (the generated enum\nconstant and the `@Case` discriminator token), an optional backing value\n(the persisted/serialized code), and a copy reference — a message key into\nthe CE-TX message registry (csm-7-3) rather than an inline literal, so the\ndisplay label is authored once and referenced everywhere (csm5 cross-cutting\nfinding #1).");
-  meta_set(&n->class_doc_comment, "A single domain-enum value (form).\n\nOne member of a [DomainEnumEntry]: a stable value id (the generated enum\nconstant and the `@Case` discriminator token), an optional backing value\n(the persisted/serialized code), and a copy reference — a message key into\nthe CE-TX message registry (csm-7-3) rather than an inline literal, so the\ndisplay label is authored once and referenced everywhere (csm5 cross-cutting\nfinding #1).");
+  meta_set(&n->doc_comment, "A single domain-enum value (form).\n\nOne member of a [DomainEnumEntry]: a stable value id (the generated enum\nconstant and the `@Case` discriminator token), an optional backing value\n(the persisted/serialized code), and a copy reference — a message key into\nthe CE-TX message registry rather than an inline literal, so the\ndisplay label is authored once and referenced everywhere.");
+  meta_set(&n->class_doc_comment, "A single domain-enum value (form).\n\nOne member of a [DomainEnumEntry]: a stable value id (the generated enum\nconstant and the `@Case` discriminator token), an optional backing value\n(the persisted/serialized code), and a copy reference — a message key into\nthe CE-TX message registry rather than an inline literal, so the\ndisplay label is authored once and referenced everywhere.");
 }
 static void meta_build_domain_enum_registry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "DomainEnumRegistry");
@@ -61024,8 +61024,8 @@ static void meta_build_domain_enum_registry_enums_elem(SomMetaNode *n) {
   meta_set(&n->class_section_id, "DMENE");
   n->kind = SOM_META_KIND_COMPLEX;
   meta_set(&n->type_name, "DomainEnumEntry");
-  meta_set(&n->doc_comment, "A single domain enum (form + values).\n\nOne named closed value set: its name, backing value type, default value and\nthe ordered list of members. Maps to the `domainEnum` **member kind** — the\nenum name becomes the generated enum type and each member becomes a constant\n— and doubles as a closed-choice discriminator source (csm-7-4): the enum\nname identifies the choice set and [values] supply the cases.");
-  meta_set(&n->class_doc_comment, "A single domain enum (form + values).\n\nOne named closed value set: its name, backing value type, default value and\nthe ordered list of members. Maps to the `domainEnum` **member kind** — the\nenum name becomes the generated enum type and each member becomes a constant\n— and doubles as a closed-choice discriminator source (csm-7-4): the enum\nname identifies the choice set and [values] supply the cases.");
+  meta_set(&n->doc_comment, "A single domain enum (form + values).\n\nOne named closed value set: its name, backing value type, default value and\nthe ordered list of members. Maps to the `domainEnum` **member kind** — the\nenum name becomes the generated enum type and each member becomes a constant\n— and doubles as a closed-choice discriminator source: the enum\nname identifies the choice set and [values] supply the cases.");
+  meta_set(&n->class_doc_comment, "A single domain enum (form + values).\n\nOne named closed value set: its name, backing value type, default value and\nthe ordered list of members. Maps to the `domainEnum` **member kind** — the\nenum name becomes the generated enum type and each member becomes a constant\n— and doubles as a closed-choice discriminator source: the enum\nname identifies the choice set and [values] supply the cases.");
 }
 static void meta_build_domain_enum_value_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "DomainEnumValueEntry");
@@ -64662,8 +64662,8 @@ static void meta_build_error_code_registry_error_codes_elem(SomMetaNode *n) {
   meta_set(&n->class_section_id, "ERCEN");
   n->kind = SOM_META_KIND_COMPLEX;
   meta_set(&n->type_name, "ErrorCodeEntry");
-  meta_set(&n->doc_comment, "A single shared application error code (form).\n\nOne entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key\nreferenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,\na default severity, a retryable hint, an optional HTTP-status hint and a\ncopy-key reference into the CE-TX message registry (csm-7-3). Maps to the\nCE-ER `errorResult` part — the code vocabulary the Result envelope's error\narm draws from.");
-  meta_set(&n->class_doc_comment, "A single shared application error code (form).\n\nOne entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key\nreferenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,\na default severity, a retryable hint, an optional HTTP-status hint and a\ncopy-key reference into the CE-TX message registry (csm-7-3). Maps to the\nCE-ER `errorResult` part — the code vocabulary the Result envelope's error\narm draws from.");
+  meta_set(&n->doc_comment, "A single shared application error code (form).\n\nOne entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key\nreferenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,\na default severity, a retryable hint, an optional HTTP-status hint and a\ncopy-key reference into the CE-TX message registry. Maps to the\nCE-ER `errorResult` part — the code vocabulary the Result envelope's error\narm draws from.");
+  meta_set(&n->class_doc_comment, "A single shared application error code (form).\n\nOne entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key\nreferenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,\na default severity, a retryable hint, an optional HTTP-status hint and a\ncopy-key reference into the CE-TX message registry. Maps to the\nCE-ER `errorResult` part — the code vocabulary the Result envelope's error\narm draws from.");
 }
 static void meta_build_error_handling_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ErrorHandling");
@@ -66805,7 +66805,7 @@ static void meta_build_export_field_mapping_entry_numeric_output(SomMetaNode *n)
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 2;
-  meta_set(&n->doc_comment, "Numeric-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for integer and decimal fields; carries only the numeric\noutput pattern and separators.");
+  meta_set(&n->doc_comment, "Numeric-kind output format — a promoted `@OneOf` case.\n\nPresent only for integer and decimal fields; carries only the numeric\noutput pattern and separators.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -66838,7 +66838,7 @@ static void meta_build_export_field_mapping_entry_temporal_output(SomMetaNode *n
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 3;
-  meta_set(&n->doc_comment, "Temporal-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for date and date-time fields; carries only the temporal\noutput pattern and timezone handling.");
+  meta_set(&n->doc_comment, "Temporal-kind output format — a promoted `@OneOf` case.\n\nPresent only for date and date-time fields; carries only the temporal\noutput pattern and timezone handling.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -66871,7 +66871,7 @@ static void meta_build_export_field_mapping_entry_boolean_output(SomMetaNode *n)
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 4;
-  meta_set(&n->doc_comment, "Boolean-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for boolean fields; this is the only case in which the\nemitted true/false literals are meaningful.");
+  meta_set(&n->doc_comment, "Boolean-kind output format — a promoted `@OneOf` case.\n\nPresent only for boolean fields; this is the only case in which the\nemitted true/false literals are meaningful.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -66902,7 +66902,7 @@ static void meta_build_export_field_mapping_entry_enumeration_output(SomMetaNode
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 5;
-  meta_set(&n->doc_comment, "Enumeration-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for enumeration fields; carries which face of the value set\nis emitted and what happens to a value outside it.");
+  meta_set(&n->doc_comment, "Enumeration-kind output format — a promoted `@OneOf` case.\n\nPresent only for enumeration fields; carries which face of the value set\nis emitted and what happens to a value outside it.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -66933,7 +66933,7 @@ static void meta_build_export_field_mapping_entry_text_output(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 6;
-  meta_set(&n->doc_comment, "Text-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for text fields; carries the character-length truncation\nthat only a string field can have. Moved out of `inclusion`, where it sat\nbeside type-independent default and inclusion rules.");
+  meta_set(&n->doc_comment, "Text-kind output format — a promoted `@OneOf` case.\n\nPresent only for text fields; carries the character-length truncation\nthat only a string field can have. Moved out of `inclusion`, where it sat\nbeside type-independent default and inclusion rules.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -77681,7 +77681,7 @@ static void meta_build_information_and_data_model_domain_enum_registry(SomMetaNo
   n->has_serialization_order = 1;
   n->serialization_order = 5;
   meta_set(&n->doc_comment, "7.5. Domain Enum Registry.");
-  meta_set(&n->class_doc_comment, "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator (csm-7-4) can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.");
+  meta_set(&n->class_doc_comment, "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
 static void meta_build_information_and_data_model_error_code_registry(SomMetaNode *n) {
@@ -77693,7 +77693,7 @@ static void meta_build_information_and_data_model_error_code_registry(SomMetaNod
   n->has_serialization_order = 1;
   n->serialization_order = 6;
   meta_set(&n->doc_comment, "7.6. Error Code Registry.");
-  meta_set(&n->class_doc_comment, "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (csm5 cross-cutting\nfinding #2; `codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.");
+  meta_set(&n->class_doc_comment, "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (`codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
 static void meta_build_information_and_data_model_result_envelope(SomMetaNode *n) {
@@ -77705,7 +77705,7 @@ static void meta_build_information_and_data_model_result_envelope(SomMetaNode *n
   n->has_serialization_order = 1;
   n->serialization_order = 7;
   meta_set(&n->doc_comment, "7.7. Result Envelope.");
-  meta_set(&n->class_doc_comment, "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared` (csmb4): every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.");
+  meta_set(&n->class_doc_comment, "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared`: every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
 static void meta_build_information_and_data_model_message_key_registry(SomMetaNode *n) {
@@ -77717,7 +77717,7 @@ static void meta_build_information_and_data_model_message_key_registry(SomMetaNo
   n->has_serialization_order = 1;
   n->serialization_order = 8;
   meta_set(&n->doc_comment, "7.8. Message Key Registry.");
-  meta_set(&n->class_doc_comment, "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Before this registry existed, copy was\nscattered across per-field `*Resource` keys and `ValidationMessageTemplate`\nas unvalidated free text, so the \"author once, reference everywhere\"\ninvariant could not hold and the same string could diverge between the\nscreen element, the validation message and the error copy (csm5\ncross-cutting finding #1; `codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\ncsmb3 and csmb5 already modelled their `copyKey` references as plain\nmessage-key strings anticipating this registry; those keys now resolve\nagainst `MessageKeyEntry.key`.");
+  meta_set(&n->class_doc_comment, "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Without one registry, copy scattered across\nper-field `*Resource` keys and `ValidationMessageTemplate` as unvalidated\nfree text could diverge between the screen element, the validation message\nand the error copy, and the \"author once, reference everywhere\" invariant\ncould not hold (`codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\nThe domain enum registry and the error code registry hold their `copyKey`\nreferences as plain message-key strings; those keys resolve against\n`MessageKeyEntry.key`.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
 static void meta_build_information_and_data_model_server_operation_registry(SomMetaNode *n) {
@@ -116438,7 +116438,7 @@ static void meta_build_report_column_entry_numeric_format(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 3;
-  meta_set(&n->doc_comment, "Numeric-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for integer and decimal columns; carries only the numeric\ndisplay pattern (no currency code, no boolean labels).");
+  meta_set(&n->doc_comment, "Numeric-kind column format — a promoted `@OneOf` case.\n\nPresent only for integer and decimal columns; carries only the numeric\ndisplay pattern (no currency code, no boolean labels).");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -116471,7 +116471,7 @@ static void meta_build_report_column_entry_currency_format(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 4;
-  meta_set(&n->doc_comment, "Currency-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for currency columns; this is the only case in which a\ncurrency code is meaningful.");
+  meta_set(&n->doc_comment, "Currency-kind column format — a promoted `@OneOf` case.\n\nPresent only for currency columns; this is the only case in which a\ncurrency code is meaningful.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 3;
   n->form->fields = (SomFormFieldMeta *)calloc(3, sizeof(SomFormFieldMeta));
@@ -116508,7 +116508,7 @@ static void meta_build_report_column_entry_date_format(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 5;
-  meta_set(&n->doc_comment, "Date-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for date columns; carries only the temporal display pattern.");
+  meta_set(&n->doc_comment, "Date-kind column format — a promoted `@OneOf` case.\n\nPresent only for date columns; carries only the temporal display pattern.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -116539,7 +116539,7 @@ static void meta_build_report_column_entry_boolean_format(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 6;
-  meta_set(&n->doc_comment, "Boolean-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for boolean columns; this is the only case in which the\ntrue/false display labels are meaningful.");
+  meta_set(&n->doc_comment, "Boolean-kind column format — a promoted `@OneOf` case.\n\nPresent only for boolean columns; this is the only case in which the\ntrue/false display labels are meaningful.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -116570,7 +116570,7 @@ static void meta_build_report_column_entry_text_format(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 7;
-  meta_set(&n->doc_comment, "Text-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for text columns; carries only the overflow handling a\nvariable-length string column needs.");
+  meta_set(&n->doc_comment, "Text-kind column format — a promoted `@OneOf` case.\n\nPresent only for text columns; carries only the overflow handling a\nvariable-length string column needs.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -117624,7 +117624,7 @@ static void meta_build_report_filter_entry_text_filter_options(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 2;
-  meta_set(&n->doc_comment, "Text-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for text filters; carries the free-text control and its\nmatch semantics (no value source, no date bounds).");
+  meta_set(&n->doc_comment, "Text-kind filter options — a promoted `@OneOf` case.\n\nPresent only for text filters; carries the free-text control and its\nmatch semantics (no value source, no date bounds).");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 3;
   n->form->fields = (SomFormFieldMeta *)calloc(3, sizeof(SomFormFieldMeta));
@@ -117661,7 +117661,7 @@ static void meta_build_report_filter_entry_numeric_filter_options(SomMetaNode *n
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 3;
-  meta_set(&n->doc_comment, "Numeric-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for numeric filters; carries the numeric control and its\nvalue bounds.");
+  meta_set(&n->doc_comment, "Numeric-kind filter options — a promoted `@OneOf` case.\n\nPresent only for numeric filters; carries the numeric control and its\nvalue bounds.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 3;
   n->form->fields = (SomFormFieldMeta *)calloc(3, sizeof(SomFormFieldMeta));
@@ -117700,7 +117700,7 @@ static void meta_build_report_filter_entry_date_filter_options(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 4;
-  meta_set(&n->doc_comment, "Temporal-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for date/date-time filters; carries the temporal control —\nincluding the range picker that the former free-text `DateRange` type\nstood for — and the selectable window.");
+  meta_set(&n->doc_comment, "Temporal-kind filter options — a promoted `@OneOf` case.\n\nPresent only for date/date-time filters; carries the temporal control —\nincluding the range picker that the former free-text `DateRange` type\nstood for — and the selectable window.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 3;
   n->form->fields = (SomFormFieldMeta *)calloc(3, sizeof(SomFormFieldMeta));
@@ -117739,7 +117739,7 @@ static void meta_build_report_filter_entry_boolean_filter_options(SomMetaNode *n
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 5;
-  meta_set(&n->doc_comment, "Boolean-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for boolean filters; carries only the two-valued control.");
+  meta_set(&n->doc_comment, "Boolean-kind filter options — a promoted `@OneOf` case.\n\nPresent only for boolean filters; carries only the two-valued control.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -117770,7 +117770,7 @@ static void meta_build_report_filter_entry_select_filter_options(SomMetaNode *n)
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 6;
-  meta_set(&n->doc_comment, "Selection-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for enumeration filters; this is the only case in which a\nvalue source, static value list, cascade parent and multi-select are\nmeaningful.");
+  meta_set(&n->doc_comment, "Selection-kind filter options — a promoted `@OneOf` case.\n\nPresent only for enumeration filters; this is the only case in which a\nvalue source, static value list, cascade parent and multi-select are\nmeaningful.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 5;
   n->form->fields = (SomFormFieldMeta *)calloc(5, sizeof(SomFormFieldMeta));
@@ -117822,7 +117822,7 @@ static void meta_build_report_filter_entry_entity_filter_options(SomMetaNode *n)
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 7;
-  meta_set(&n->doc_comment, "Entity-reference filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for entity-reference filters; carries the lookup control and\nthe entity query that backs it. Distinct from the enumeration case\nbecause the value set is resolved from an entity, not a declared list.");
+  meta_set(&n->doc_comment, "Entity-reference filter options — a promoted `@OneOf` case.\n\nPresent only for entity-reference filters; carries the lookup control and\nthe entity query that backs it. Distinct from the enumeration case\nbecause the value set is resolved from an entity, not a declared list.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 4;
   n->form->fields = (SomFormFieldMeta *)calloc(4, sizeof(SomFormFieldMeta));
@@ -121061,8 +121061,8 @@ static void meta_build_result_envelope_field_details_elem(SomMetaNode *n) {
   meta_set(&n->class_section_id, "RSFDE");
   n->kind = SOM_META_KIND_COMPLEX;
   meta_set(&n->type_name, "ResultFieldDetailEntry");
-  meta_set(&n->doc_comment, "A single field-level error detail (form).\n\nOne entry in a [ResultEnvelope] error arm's field-detail list: the offending\nfield path, an error code referencing the [ErrorCodeRegistry], and an\noptional default message (user copy resolves from the code via CE-TX). The\nmodel-side counterpart of the per-application field-error type authored in\n`<app>_codespec_shared` beside the envelope (csmb4).");
-  meta_set(&n->class_doc_comment, "A single field-level error detail (form).\n\nOne entry in a [ResultEnvelope] error arm's field-detail list: the offending\nfield path, an error code referencing the [ErrorCodeRegistry], and an\noptional default message (user copy resolves from the code via CE-TX). The\nmodel-side counterpart of the per-application field-error type authored in\n`<app>_codespec_shared` beside the envelope (csmb4).");
+  meta_set(&n->doc_comment, "A single field-level error detail (form).\n\nOne entry in a [ResultEnvelope] error arm's field-detail list: the offending\nfield path, an error code referencing the [ErrorCodeRegistry], and an\noptional default message (user copy resolves from the code via CE-TX). The\nmodel-side counterpart of the per-application field-error type authored in\n`<app>_codespec_shared` beside the envelope.");
+  meta_set(&n->class_doc_comment, "A single field-level error detail (form).\n\nOne entry in a [ResultEnvelope] error arm's field-detail list: the offending\nfield path, an error code referencing the [ErrorCodeRegistry], and an\noptional default message (user copy resolves from the code via CE-TX). The\nmodel-side counterpart of the per-application field-error type authored in\n`<app>_codespec_shared` beside the envelope.");
 }
 static void meta_build_result_field_detail_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ResultFieldDetailEntry");
@@ -126683,7 +126683,7 @@ static void meta_build_scheduled_job_entry_work_steps(SomMetaNode *n) {
   n->has_serialization_order = 1;
   n->serialization_order = 6;
   meta_set(&n->content_help, "Add one entry per step of the work, in the order it runs. Leave the list empty for a job whose work is a single action — the Work Summary then stands alone.");
-  meta_set(&n->doc_comment, "The ordered steps the work runs in — one entry per step.\n\nThis is the structure `SCJOB-WORK` cannot carry. `workSummary` says what\nthe job achieves; these entries say in what order it gets there, as\nsections that can be addressed, conditioned and traced one at a time. It\nis the surface `codespecs_derivation_contract.md` §2.4 derives a\n**form-3b** work body from — one statement per step, in list order, each a\ncall on the job's abstract collaborator.\n\n**Optional, and empty is a real answer.** A job whose work is genuinely\none action lists no steps, and `codespecs_derivation_contract.md` §2.4's\nfallback then emits the form-3a body from `workSummary` exactly as before.\nThe list is how a job that *is* multi-step stops having to say so in a\nsentence.");
+  meta_set(&n->doc_comment, "The ordered steps the work runs in — one entry per step.\n\nThis is the structure `SCJOB-WORK` cannot carry. `workSummary` says what\nthe job achieves; these entries say in what order it gets there, as\nsections that can be addressed, conditioned and traced one at a time. It\nis the surface `codespecs_derivation_contract.md` §2.4 derives a\n**form-3b** work body from — one statement per step, in list order, each a\ncall on the job's abstract collaborator.\n\n**Optional, and empty is a real answer.** A job whose work is genuinely\none action lists no steps, and `codespecs_derivation_contract.md` §2.4's\nfallback then emits the form-3a body from `workSummary`.\nThe list is how a job that *is* multi-step stops having to say so in a\nsentence.");
   n->extra_len = 1;
   n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
   n->extra[0].annotation = som_strdup("StandardReferences");
@@ -128211,7 +128211,7 @@ static void meta_build_screen_element_entry_element_action(SomMetaNode *n) {
   meta_set(&n->type_name, "ScreenElementAction");
   n->has_serialization_order = 1;
   n->serialization_order = 6;
-  meta_set(&n->doc_comment, "10.2.1.n.m.k.1. Element Action.\n\nPresent only for action-kind elements (`@OneOf` case, csmb6).");
+  meta_set(&n->doc_comment, "10.2.1.n.m.k.1. Element Action.\n\nPresent only for action-kind elements (`@OneOf` case).");
   meta_set(&n->class_doc_comment, "Action specification for an action-type element (form).\n\nDefines button/link behavior: action reference, confirmation, navigation.");
   n->extra_len = 2;
   n->extra = (SomMetaExtra *)calloc(2, sizeof(SomMetaExtra));
@@ -128228,7 +128228,7 @@ static void meta_build_screen_element_entry_field_spec(SomMetaNode *n) {
   meta_set(&n->type_name, "ScreenElementFieldSpec");
   n->has_serialization_order = 1;
   n->serialization_order = 7;
-  meta_set(&n->doc_comment, "10.2.1.n.m.k.2. Element Field Spec.\n\nPresent only for input-kind elements (`@OneOf` case, csmb6).");
+  meta_set(&n->doc_comment, "10.2.1.n.m.k.2. Element Field Spec.\n\nPresent only for input-kind elements (`@OneOf` case).");
   meta_set(&n->class_doc_comment, "Field specification for an input-type element (form).\n\nDefines input behavior: data type, constraints, validation trigger, masks.");
   n->extra_len = 6;
   n->extra = (SomMetaExtra *)calloc(6, sizeof(SomMetaExtra));
@@ -128253,7 +128253,7 @@ static void meta_build_screen_element_entry_data_display(SomMetaNode *n) {
   meta_set(&n->type_name, "ScreenElementDataDisplay");
   n->has_serialization_order = 1;
   n->serialization_order = 8;
-  meta_set(&n->doc_comment, "10.2.1.n.m.k.3. Element Data Display.\n\nPresent only for display-kind elements (`@OneOf` case, csmb6).");
+  meta_set(&n->doc_comment, "10.2.1.n.m.k.3. Element Data Display.\n\nPresent only for display-kind elements (`@OneOf` case).");
   meta_set(&n->class_doc_comment, "Data display specification for display-type elements (form).\n\nDefines how data is presented: format, empty state, refresh, drill-down.");
   n->extra_len = 9;
   n->extra = (SomMetaExtra *)calloc(9, sizeof(SomMetaExtra));
@@ -128400,7 +128400,7 @@ static void meta_build_screen_element_field_spec_number_options(SomMetaNode *n) 
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 2;
-  meta_set(&n->doc_comment, "Number-kind options — a promoted `@OneOf` case (csmb6).\n\nPresent only for numeric field kinds; carries only numeric constraints\n(no length or option-source attributes).");
+  meta_set(&n->doc_comment, "Number-kind options — a promoted `@OneOf` case.\n\nPresent only for numeric field kinds; carries only numeric constraints\n(no length or option-source attributes).");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 3;
   n->form->fields = (SomFormFieldMeta *)calloc(3, sizeof(SomFormFieldMeta));
@@ -128441,7 +128441,7 @@ static void meta_build_screen_element_field_spec_date_options(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 3;
-  meta_set(&n->doc_comment, "Date-kind options — a promoted `@OneOf` case (csmb6).\n\nPresent only for date/time field kinds; carries only temporal\nconstraints (no numeric precision or length attributes).");
+  meta_set(&n->doc_comment, "Date-kind options — a promoted `@OneOf` case.\n\nPresent only for date/time field kinds; carries only temporal\nconstraints (no numeric precision or length attributes).");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 3;
   n->form->fields = (SomFormFieldMeta *)calloc(3, sizeof(SomFormFieldMeta));
@@ -128482,7 +128482,7 @@ static void meta_build_screen_element_field_spec_text_options(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 4;
-  meta_set(&n->doc_comment, "Text-kind options — a promoted `@OneOf` case (csmb6).\n\nPresent only for free-text field kinds; carries only length constraints.");
+  meta_set(&n->doc_comment, "Text-kind options — a promoted `@OneOf` case.\n\nPresent only for free-text field kinds; carries only length constraints.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -128570,7 +128570,7 @@ static void meta_build_screen_element_field_spec_select_options(SomMetaNode *n) 
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 6;
-  meta_set(&n->doc_comment, "Select-kind options — a promoted `@OneOf` case (csmb6).\n\nPresent only for the enumeration (select) field kind; carries only the\noption-source and selection-mode attributes.");
+  meta_set(&n->doc_comment, "Select-kind options — a promoted `@OneOf` case.\n\nPresent only for the enumeration (select) field kind; carries only the\noption-source and selection-mode attributes.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 4;
   n->form->fields = (SomFormFieldMeta *)calloc(4, sizeof(SomFormFieldMeta));
@@ -128613,7 +128613,7 @@ static void meta_build_screen_element_field_spec_file_options(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 7;
-  meta_set(&n->doc_comment, "File-kind options — a promoted `@OneOf` case (csrb8).\n\nPresent only for the file field kind; carries what may be chosen and how\nthe chosen file is shown. The **storage group** is deliberately absent: a\nfile's group is authored once on its CE-DB file-reference column\n(`codespecs_mapping.md` §5.13.1) and derived here, so the two can never\nname different groups. So is a download affordance, which follows from the\nfield being wired for transfer and the file being stored\n(`codespecs_mapping.md` §5.18).");
+  meta_set(&n->doc_comment, "File-kind options — a promoted `@OneOf` case.\n\nPresent only for the file field kind; carries what may be chosen and how\nthe chosen file is shown. The **storage group** is deliberately absent: a\nfile's group is authored once on its CE-DB file-reference column\n(`codespecs_mapping.md` §5.13.1) and derived here, so the two can never\nname different groups. So is a download affordance, which follows from the\nfield being wired for transfer and the file being stored\n(`codespecs_mapping.md` §5.18).");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 4;
   n->form->fields = (SomFormFieldMeta *)calloc(4, sizeof(SomFormFieldMeta));
@@ -129127,7 +129127,7 @@ static void meta_build_screen_field_entry_text_constraints(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 4;
-  meta_set(&n->doc_comment, "Text-kind input constraints — a promoted `@OneOf` case (csra4).");
+  meta_set(&n->doc_comment, "Text-kind input constraints — a promoted `@OneOf` case.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 3;
   n->form->fields = (SomFormFieldMeta *)calloc(3, sizeof(SomFormFieldMeta));
@@ -129175,7 +129175,7 @@ static void meta_build_screen_field_entry_numeric_constraints(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 5;
-  meta_set(&n->doc_comment, "Numeric-kind input constraints — a promoted `@OneOf` case (csra4).");
+  meta_set(&n->doc_comment, "Numeric-kind input constraints — a promoted `@OneOf` case.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -129210,7 +129210,7 @@ static void meta_build_screen_field_entry_temporal_constraints(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 6;
-  meta_set(&n->doc_comment, "Temporal-kind input constraints — a promoted `@OneOf` case (csra4).\n\nKept apart from [numericConstraints] because a date boundary is expressed\nas a date or a relative expression (\"today + 30d\"), not as a number.");
+  meta_set(&n->doc_comment, "Temporal-kind input constraints — a promoted `@OneOf` case.\n\nKept apart from [numericConstraints] because a date boundary is expressed\nas a date or a relative expression (\"today + 30d\"), not as a number.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -129245,7 +129245,7 @@ static void meta_build_screen_field_entry_choice_options(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 7;
-  meta_set(&n->doc_comment, "Choice-kind option source — a promoted `@OneOf` case (csra4).");
+  meta_set(&n->doc_comment, "Choice-kind option source — a promoted `@OneOf` case.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -129278,7 +129278,7 @@ static void meta_build_screen_field_entry_file_constraints(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 8;
-  meta_set(&n->doc_comment, "File-kind input constraints — a promoted `@OneOf` case (csrb8).\n\nConstraints only. **How** the file is presented — link, dropzone or\nthumbnail — is the D09 design pass's `fileOptions`\n(`ScreenElementFieldSpec`), because a requirement names the kind of value\na user supplies and the design names the concrete control. The storage\ngroup is neither side's: it is authored on the CE-DB file-reference column\n(`codespecs_mapping.md` §5.13.1).");
+  meta_set(&n->doc_comment, "File-kind input constraints — a promoted `@OneOf` case.\n\nConstraints only. **How** the file is presented — link, dropzone or\nthumbnail — is the D09 design pass's `fileOptions`\n(`ScreenElementFieldSpec`), because a requirement names the kind of value\na user supplies and the design names the concrete control. The storage\ngroup is neither side's: it is authored on the CE-DB file-reference column\n(`codespecs_mapping.md` §5.13.1).");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -147598,8 +147598,8 @@ static void meta_build_system_quality_goals_interaction_capability(SomMetaNode *
   meta_set(&n->type_name, "InteractionCapabilityCharacteristic");
   n->has_serialization_order = 1;
   n->serialization_order = 15;
-  meta_set(&n->doc_comment, "11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).");
-  meta_set(&n->class_doc_comment, "11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.");
+  meta_set(&n->doc_comment, "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).");
+  meta_set(&n->class_doc_comment, "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_system_quality_goals_reliability(SomMetaNode *n) {

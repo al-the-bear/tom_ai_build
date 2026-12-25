@@ -34,7 +34,7 @@ const String kChangeReportDocSpec = 'change-report/1.0';
 /// The DocSpecs schema of a change report that lists the dependency update's
 /// planning writes (its section `PLANNING`): `change-report/1.2`, which adds
 /// that section to 1.1. A report without planning writes declares
-/// [kChangeReportDocSpec] as before.
+/// [kChangeReportDocSpec].
 const String kChangeReportPlanningDocSpec = 'change-report/1.2';
 
 /// The `$id` of the JSON Schema of a change report's embedded section

@@ -1,4 +1,4 @@
-/// The generic, meta-model-driven modification API (YRD7).
+/// The generic, meta-model-driven modification API.
 ///
 /// [SpecEditor] lets a consumer walk any document's meta tree and
 /// create/modify/delete sections, list items, headlines, ids, content and
@@ -199,7 +199,7 @@ class SpecEditor {
     return r;
   }
 
-  // --- headlines (YRD3) ----------------------------------------------------
+  // --- headlines -----------------------------------------------------------
 
   /// The stored headline at [path], or `null` when the section renders its
   /// effective default title.

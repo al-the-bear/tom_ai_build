@@ -516,7 +516,7 @@ writing commands take the release from its `PRM`:
 
 | Option | What it does |
 | --- | --- |
-| `--prm <file>` | The release document of the release the documents belong to. Without it nothing is marked, as before. |
+| `--prm <file>` | The release document of the release the documents belong to. Without it nothing is marked. |
 | `--change-items <ids>` | The change items the write serves, comma-separated: `CHI-ITEM-<n>` of the release, or `<version>:CHI-ITEM-<n>` of a release taken in. Required when the `PRM` marks its writes. |
 | `--allow-released` | Write the documents of a released or withdrawn release anyway, plain. |
 

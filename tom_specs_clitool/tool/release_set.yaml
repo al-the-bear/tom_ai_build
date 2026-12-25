@@ -123,18 +123,40 @@ unpublished_drift:
   tom_som_dart_v0: >-
     Since 1.25.1: the Meridian sample document's rendition restamped at
     model 1.25 (build_tom 02_wst9a) and the test families in buildkit.yaml
-    (50928db4); no code change. Published with the facade's next release.
+    (50928db4); 1.25.2 regenerated from model 1.25.2, whose doc comments
+    state the current model only (tom_specs 07_rcy4); no code change.
+    Published with the facade's next release.
   tom_specs_model: >-
     Since 1.25.1: documentation only, the versions line of
-    llm_and_d4rt_tools.md (tom_spec_engine on tom_d4rt_dcli ^2.11.0).
-    Published with the model's next release.
+    llm_and_d4rt_tools.md (tom_spec_engine on tom_d4rt_dcli ^2.11.0); 1.25.2
+    rewords the doc comments, annotation notes and doc/ to state the current
+    state (no work-item ids, no history; tom_specs 07_rcy4). Published with
+    the model's next release.
   tom_specs_clitool: >-
     Since 0.38.0: :spec-release-create copies the base's test mapping
     quality/tests_map.yaml into the new release folder, with its test;
     release_tools.md and process_checks.md name the mapping's place; the
     bundled schemas carry dependency-change 1.3, and release_tools.md and
     process_checks.md describe a dependency change a later release needs
-    (`spec.neededBy.release`). Published with the clitool's next release.
+    (`spec.neededBy.release`); comments, README and doc/ reworded to state
+    the current state, the run-time paths declared in buildkit.yaml
+    (tom_specs 07_rcy4). Published with the clitool's next release.
+  tom_specs_core: >-
+    Since 0.5.9: documentation only — comments, README and doc/ reworded to
+    state the current state (tom_specs 07_rcy4). Published with the
+    package's next release.
+  tom_doc_scanner: >-
+    Since 0.3.2: documentation only — a comment and the README reworded, the
+    README's links point at the tom_doc_specs README (tom_specs 07_rcy4).
+    Published with the package's next release.
+  tom_doc_specs: >-
+    Since 0.5.4: documentation only — a comment and the README no longer cite
+    the AI-state layer (tom_specs 07_rcy4). Published with the package's next
+    release.
+  tom_som_dart_runtime: >-
+    Since 1.36.0: documentation only — comments and the README reworded to
+    state the current state (tom_specs 07_rcy4). Published with the
+    runtime's next release.
 
   tom_code_specs: >-
     Since 0.20.0: documentation only — the README and doc/ formatted with

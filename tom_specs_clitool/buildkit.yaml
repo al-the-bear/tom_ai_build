@@ -9,3 +9,12 @@ versioner:
   # → TomSpecsClitoolVersionInfo (lib/src/version.versioner.dart)
   variable-prefix: tomSpecsClitool
   includeGitCommit: true
+
+checks:
+  settings:
+    docs.no-ai-citations:
+      # What the tools read and write in whichever workspace they run in, not
+      # citations: `:spec-dep-check` reads the quests root (`_ai/quests` by
+      # default), `:spec-release-report` writes the two change-report files.
+      runtimePaths: [_ai/trail/, _ai/quests]
+      runtimeNames: [quest.yaml, live-trail.md, base-to-release.change-report.md, generated-artefacts.md]

@@ -3720,7 +3720,7 @@ section-types:
   daatt-dtbi:
     prefix: DAATT_DTBI
     format: daatt-dtbi-form
-    description: "Binary-kind type options — a promoted `@OneOf` case (csra4)."
+    description: "Binary-kind type options — a promoted `@OneOf` case."
   daatt-dten:
     prefix: DAATT_DTEN
     format: daatt-dten-form
@@ -3728,19 +3728,19 @@ section-types:
   daatt-dtfr:
     prefix: DAATT_DTFR
     format: daatt-dtfr-form
-    description: "File-reference type options — a promoted `@OneOf` case (csra10)."
+    description: "File-reference type options — a promoted `@OneOf` case."
   daatt-dtnu:
     prefix: DAATT_DTNU
     format: daatt-dtnu-form
-    description: "Numeric-kind type options — a promoted `@OneOf` case (csra4)."
+    description: "Numeric-kind type options — a promoted `@OneOf` case."
   daatt-dttm:
     prefix: DAATT_DTTM
     format: daatt-dttm-form
-    description: "Temporal-kind type options — a promoted `@OneOf` case (csra4)."
+    description: "Temporal-kind type options — a promoted `@OneOf` case."
   daatt-dttx:
     prefix: DAATT_DTTX
     format: daatt-dttx-form
-    description: "Text-kind type options — a promoted `@OneOf` case (csra4)."
+    description: "Text-kind type options — a promoted `@OneOf` case."
   daatt-iden:
     prefix: DAATT_IDEN
     format: daatt-iden-form
@@ -5973,23 +5973,23 @@ section-types:
   efmefb:
     prefix: EFMEFB
     format: efmefb-form
-    description: "Boolean-kind output format — a promoted `@OneOf` case (csra4)."
+    description: "Boolean-kind output format — a promoted `@OneOf` case."
   efmefd:
     prefix: EFMEFD
     format: efmefd-form
-    description: "Temporal-kind output format — a promoted `@OneOf` case (csra4)."
+    description: "Temporal-kind output format — a promoted `@OneOf` case."
   efmefe:
     prefix: EFMEFE
     format: efmefe-form
-    description: "Enumeration-kind output format — a promoted `@OneOf` case (csra4)."
+    description: "Enumeration-kind output format — a promoted `@OneOf` case."
   efmefn:
     prefix: EFMEFN
     format: efmefn-form
-    description: "Numeric-kind output format — a promoted `@OneOf` case (csra4)."
+    description: "Numeric-kind output format — a promoted `@OneOf` case."
   efmeft:
     prefix: EFMEFT
     format: efmeft-form
-    description: "Text-kind output format — a promoted `@OneOf` case (csra4)."
+    description: "Text-kind output format — a promoted `@OneOf` case."
   emmapr:
     prefix: EMMAPR
     subsection-types:
@@ -6787,19 +6787,19 @@ section-types:
   recofb:
     prefix: RECOFB
     format: recofb-form
-    description: "Boolean-kind column format — a promoted `@OneOf` case (csra4)."
+    description: "Boolean-kind column format — a promoted `@OneOf` case."
   recofc:
     prefix: RECOFC
     format: recofc-form
-    description: "Currency-kind column format — a promoted `@OneOf` case (csra4)."
+    description: "Currency-kind column format — a promoted `@OneOf` case."
   recofd:
     prefix: RECOFD
     format: recofd-form
-    description: "Date-kind column format — a promoted `@OneOf` case (csra4)."
+    description: "Date-kind column format — a promoted `@OneOf` case."
   recofn:
     prefix: RECOFN
     format: recofn-form
-    description: "Numeric-kind column format — a promoted `@OneOf` case (csra4)."
+    description: "Numeric-kind column format — a promoted `@OneOf` case."
   recofo:
     prefix: RECOFO
     format: recofo-form
@@ -6807,7 +6807,7 @@ section-types:
   recoft:
     prefix: RECOFT
     format: recoft-form
-    description: "Text-kind column format — a promoted `@OneOf` case (csra4)."
+    description: "Text-kind column format — a promoted `@OneOf` case."
   recoin:
     prefix: RECOIN
     format: recoin-form
@@ -8118,27 +8118,27 @@ section-types:
   rfeib:
     prefix: RFEIB
     format: rfeib-form
-    description: "Boolean-kind filter options — a promoted `@OneOf` case (csra4)."
+    description: "Boolean-kind filter options — a promoted `@OneOf` case."
   rfeid:
     prefix: RFEID
     format: rfeid-form
-    description: "Temporal-kind filter options — a promoted `@OneOf` case (csra4)."
+    description: "Temporal-kind filter options — a promoted `@OneOf` case."
   rfeie:
     prefix: RFEIE
     format: rfeie-form
-    description: "Entity-reference filter options — a promoted `@OneOf` case (csra4)."
+    description: "Entity-reference filter options — a promoted `@OneOf` case."
   rfein:
     prefix: RFEIN
     format: rfein-form
-    description: "Numeric-kind filter options — a promoted `@OneOf` case (csra4)."
+    description: "Numeric-kind filter options — a promoted `@OneOf` case."
   rfeis:
     prefix: RFEIS
     format: rfeis-form
-    description: "Selection-kind filter options — a promoted `@OneOf` case (csra4)."
+    description: "Selection-kind filter options — a promoted `@OneOf` case."
   rfeit:
     prefix: RFEIT
     format: rfeit-form
-    description: "Text-kind filter options — a promoted `@OneOf` case (csra4)."
+    description: "Text-kind filter options — a promoted `@OneOf` case."
   rrrbt:
     prefix: RRRBT
     format: rrrbt-form
@@ -8228,7 +8228,7 @@ section-types:
   sefsd:
     prefix: SEFSD
     format: sefsd-form
-    description: "Date-kind options — a promoted `@OneOf` case (csmb6)."
+    description: "Date-kind options — a promoted `@OneOf` case."
   sefsf:
     prefix: SEFSF
     format: sefsf-form
@@ -8236,19 +8236,19 @@ section-types:
   sefsn:
     prefix: SEFSN
     format: sefsn-form
-    description: "Number-kind options — a promoted `@OneOf` case (csmb6)."
+    description: "Number-kind options — a promoted `@OneOf` case."
   sefss:
     prefix: SEFSS
     format: sefss-form
-    description: "Select-kind options — a promoted `@OneOf` case (csmb6)."
+    description: "Select-kind options — a promoted `@OneOf` case."
   sefst:
     prefix: SEFST
     format: sefst-form
-    description: "Text-kind options — a promoted `@OneOf` case (csmb6)."
+    description: "Text-kind options — a promoted `@OneOf` case."
   sefsu:
     prefix: SEFSU
     format: sefsu-form
-    description: "File-kind options — a promoted `@OneOf` case (csrb8)."
+    description: "File-kind options — a promoted `@OneOf` case."
   sefsv:
     prefix: SEFSV
     format: sefsv-form

@@ -913,9 +913,9 @@ class SomCppEmitter {
   /// The reachable enums, mapped onto this emitter's own [_EnumType].
   ///
   /// The *rule* — which enums a facade must declare — lives once in
-  /// [somReachableEnums]. It used to live in nine private copies, eight of
-  /// which collected only `SpecFieldKind.enumValue` fields; the model declares
-  /// none of those, so eight facades emitted no enum at all.
+  /// [somReachableEnums], shared by every facade emitter: it collects the
+  /// enum-typed `@Form` fields, where the model declares its enums, and not
+  /// only `SpecFieldKind.enumValue` fields, of which the model declares none.
   List<_EnumType> _reachableEnums(Set<String> reachable) => [
     for (final e in somReachableEnums(model, reachable))
       _EnumType(e.name, e.values, e.docs),

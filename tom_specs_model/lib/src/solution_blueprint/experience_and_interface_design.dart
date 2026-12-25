@@ -356,7 +356,7 @@ enum ScreenElementFieldKind {
   file,
 }
 
-/// The closed set of report-column value types (`ReportColumnEntry`, csra4).
+/// The closed set of report-column value types (`ReportColumnEntry`).
 ///
 /// The discriminator enum for the `ReportColumnEntry` `@OneOf` group: it picks
 /// which formatting subsection applies — a numeric column carries
@@ -410,8 +410,7 @@ enum ReportColumnKind {
   boolean,
 }
 
-/// The closed set of export-field value types (`ExportFieldMappingEntry`,
-/// csra4).
+/// The closed set of export-field value types (`ExportFieldMappingEntry`).
 ///
 /// The discriminator enum for the `ExportFieldMappingEntry` `@OneOf` group: it
 /// picks which per-type serialization subsection applies. Replaces the former
@@ -468,7 +467,7 @@ enum ExportFieldKind {
   enumeration,
 }
 
-/// The closed set of report-filter value types (`ReportFilterEntry`, csra4).
+/// The closed set of report-filter value types (`ReportFilterEntry`).
 ///
 /// The discriminator enum for the `ReportFilterEntry` `@OneOf` group: it picks
 /// which input-control and value-bound subsection applies — a numeric filter
@@ -2184,7 +2183,7 @@ Sections map to Flutter layout widgets:
 @CodeSpecKind(
   [CodeSpecPart.layout],
   note:
-      'CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).',
+      'CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).',
 )
 class ScreenSectionEntry extends DocSpecsSection {
   @Form([
@@ -2519,7 +2518,7 @@ class ScreenElementEntry extends DocSpecsSection {
 
   /// 10.2.1.n.m.k.1. Element Action.
   ///
-  /// Present only for action-kind elements (`@OneOf` case, csmb6).
+  /// Present only for action-kind elements (`@OneOf` case).
   @Case(ScreenElementKind.actionButton)
   @Case(ScreenElementKind.link)
   @SerializationOrder(6)
@@ -2527,7 +2526,7 @@ class ScreenElementEntry extends DocSpecsSection {
 
   /// 10.2.1.n.m.k.2. Element Field Spec.
   ///
-  /// Present only for input-kind elements (`@OneOf` case, csmb6).
+  /// Present only for input-kind elements (`@OneOf` case).
   @Case(ScreenElementKind.textField)
   @Case(ScreenElementKind.numberField)
   @Case(ScreenElementKind.dateField)
@@ -2539,7 +2538,7 @@ class ScreenElementEntry extends DocSpecsSection {
 
   /// 10.2.1.n.m.k.3. Element Data Display.
   ///
-  /// Present only for display-kind elements (`@OneOf` case, csmb6).
+  /// Present only for display-kind elements (`@OneOf` case).
   @Case(ScreenElementKind.dataDisplay)
   @Case(ScreenElementKind.dataTable)
   @Case(ScreenElementKind.card)
@@ -2806,7 +2805,7 @@ class ScreenElementFieldSpec extends DocSpecsSection {
   @SerializationOrder(1)
   DocSpecsSection? formatting;
 
-  /// Number-kind options — a promoted `@OneOf` case (csmb6).
+  /// Number-kind options — a promoted `@OneOf` case.
   ///
   /// Present only for numeric field kinds; carries only numeric constraints
   /// (no length or option-source attributes).
@@ -2841,7 +2840,7 @@ class ScreenElementFieldSpec extends DocSpecsSection {
   @SerializationOrder(2)
   DocSpecsSection? numberOptions;
 
-  /// Date-kind options — a promoted `@OneOf` case (csmb6).
+  /// Date-kind options — a promoted `@OneOf` case.
   ///
   /// Present only for date/time field kinds; carries only temporal
   /// constraints (no numeric precision or length attributes).
@@ -2871,7 +2870,7 @@ class ScreenElementFieldSpec extends DocSpecsSection {
   @SerializationOrder(3)
   DocSpecsSection? dateOptions;
 
-  /// Text-kind options — a promoted `@OneOf` case (csmb6).
+  /// Text-kind options — a promoted `@OneOf` case.
   ///
   /// Present only for free-text field kinds; carries only length constraints.
   @SectionId('SEFST')
@@ -2931,7 +2930,7 @@ class ScreenElementFieldSpec extends DocSpecsSection {
   @SerializationOrder(5)
   DocSpecsSection? validation;
 
-  /// Select-kind options — a promoted `@OneOf` case (csmb6).
+  /// Select-kind options — a promoted `@OneOf` case.
   ///
   /// Present only for the enumeration (select) field kind; carries only the
   /// option-source and selection-mode attributes.
@@ -2967,7 +2966,7 @@ class ScreenElementFieldSpec extends DocSpecsSection {
   @SerializationOrder(6)
   DocSpecsSection? selectOptions;
 
-  /// File-kind options — a promoted `@OneOf` case (csrb8).
+  /// File-kind options — a promoted `@OneOf` case.
   ///
   /// Present only for the file field kind; carries what may be chosen and how
   /// the chosen file is shown. The **storage group** is deliberately absent: a
@@ -3658,7 +3657,7 @@ class EntryPointEntry extends DocSpecsSection {
 @CodeSpecKind(
   [CodeSpecPart.layout],
   note:
-      'CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).',
+      'CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).',
 )
 class ScreenResponsiveRuleEntry extends DocSpecsSection {
   @Form([
@@ -6893,7 +6892,7 @@ class ReportSectionEntry extends DocSpecsSection {
 @OneOf(
   discriminator: 'dataType',
   note:
-      'Report-column value-type closed choice (csra4): the column data type '
+      'Report-column value-type closed choice: the column data type '
       'selects its promoted formatting subsection (numeric / currency / date / '
       'boolean / text), so a Date column no longer carries booleanTrueDisplay '
       'and an Integer column no longer carries currencyCode.',
@@ -6994,7 +6993,7 @@ class ReportColumnEntry extends DocSpecsSection {
   @SerializationOrder(2)
   DocSpecsSection? formatting;
 
-  /// Numeric-kind column format — a promoted `@OneOf` case (csra4).
+  /// Numeric-kind column format — a promoted `@OneOf` case.
   ///
   /// Present only for integer and decimal columns; carries only the numeric
   /// display pattern (no currency code, no boolean labels).
@@ -7022,7 +7021,7 @@ class ReportColumnEntry extends DocSpecsSection {
   @SerializationOrder(3)
   DocSpecsSection? numericFormat;
 
-  /// Currency-kind column format — a promoted `@OneOf` case (csra4).
+  /// Currency-kind column format — a promoted `@OneOf` case.
   ///
   /// Present only for currency columns; this is the only case in which a
   /// currency code is meaningful.
@@ -7058,7 +7057,7 @@ class ReportColumnEntry extends DocSpecsSection {
   @SerializationOrder(4)
   DocSpecsSection? currencyFormat;
 
-  /// Date-kind column format — a promoted `@OneOf` case (csra4).
+  /// Date-kind column format — a promoted `@OneOf` case.
   ///
   /// Present only for date columns; carries only the temporal display pattern.
   @SectionId('RECOFD')
@@ -7084,7 +7083,7 @@ class ReportColumnEntry extends DocSpecsSection {
   @SerializationOrder(5)
   DocSpecsSection? dateFormat;
 
-  /// Boolean-kind column format — a promoted `@OneOf` case (csra4).
+  /// Boolean-kind column format — a promoted `@OneOf` case.
   ///
   /// Present only for boolean columns; this is the only case in which the
   /// true/false display labels are meaningful.
@@ -7110,7 +7109,7 @@ class ReportColumnEntry extends DocSpecsSection {
   @SerializationOrder(6)
   DocSpecsSection? booleanFormat;
 
-  /// Text-kind column format — a promoted `@OneOf` case (csra4).
+  /// Text-kind column format — a promoted `@OneOf` case.
   ///
   /// Present only for text columns; carries only the overflow handling a
   /// variable-length string column needs.
@@ -7508,7 +7507,7 @@ class ReportChartAxes extends DocSpecsSection {
 @OneOf(
   discriminator: 'dataType',
   note:
-      'Report-filter value-type closed choice (csra4): the filter value type '
+      'Report-filter value-type closed choice: the filter value type '
       'selects both its input control and its value bounds (text / numeric / '
       'date / boolean / select / entity-reference). This replaces the former '
       'unconstrained `dataType` + `inputType` free-text pair, in which a Date '
@@ -7576,7 +7575,7 @@ class ReportFilterEntry extends DocSpecsSection {
   @SerializationOrder(1)
   DocSpecsSection? input;
 
-  /// Text-kind filter options — a promoted `@OneOf` case (csra4).
+  /// Text-kind filter options — a promoted `@OneOf` case.
   ///
   /// Present only for text filters; carries the free-text control and its
   /// match semantics (no value source, no date bounds).
@@ -7599,7 +7598,7 @@ class ReportFilterEntry extends DocSpecsSection {
   @SerializationOrder(2)
   DocSpecsSection? textFilterOptions;
 
-  /// Numeric-kind filter options — a promoted `@OneOf` case (csra4).
+  /// Numeric-kind filter options — a promoted `@OneOf` case.
   ///
   /// Present only for numeric filters; carries the numeric control and its
   /// value bounds.
@@ -7623,7 +7622,7 @@ class ReportFilterEntry extends DocSpecsSection {
   @SerializationOrder(3)
   DocSpecsSection? numericFilterOptions;
 
-  /// Temporal-kind filter options — a promoted `@OneOf` case (csra4).
+  /// Temporal-kind filter options — a promoted `@OneOf` case.
   ///
   /// Present only for date/date-time filters; carries the temporal control —
   /// including the range picker that the former free-text `DateRange` type
@@ -7658,7 +7657,7 @@ class ReportFilterEntry extends DocSpecsSection {
   @SerializationOrder(4)
   DocSpecsSection? dateFilterOptions;
 
-  /// Boolean-kind filter options — a promoted `@OneOf` case (csra4).
+  /// Boolean-kind filter options — a promoted `@OneOf` case.
   ///
   /// Present only for boolean filters; carries only the two-valued control.
   @SectionId('RFEIB')
@@ -7683,7 +7682,7 @@ class ReportFilterEntry extends DocSpecsSection {
   @SerializationOrder(5)
   DocSpecsSection? booleanFilterOptions;
 
-  /// Selection-kind filter options — a promoted `@OneOf` case (csra4).
+  /// Selection-kind filter options — a promoted `@OneOf` case.
   ///
   /// Present only for enumeration filters; this is the only case in which a
   /// value source, static value list, cascade parent and multi-select are
@@ -7732,7 +7731,7 @@ class ReportFilterEntry extends DocSpecsSection {
   @SerializationOrder(6)
   DocSpecsSection? selectFilterOptions;
 
-  /// Entity-reference filter options — a promoted `@OneOf` case (csra4).
+  /// Entity-reference filter options — a promoted `@OneOf` case.
   ///
   /// Present only for entity-reference filters; carries the lookup control and
   /// the entity query that backs it. Distinct from the enumeration case
@@ -8782,7 +8781,7 @@ class ExportSizeSettings extends DocSpecsSection {
 @OneOf(
   discriminator: 'dataType',
   note:
-      'Export-field value-type closed choice (csra4): the field data type '
+      'Export-field value-type closed choice: the field data type '
       'selects its promoted output subsection (numeric / temporal / boolean / '
       'enumeration / text), so a single `formatPattern` no longer has to mean '
       'both "dd.MM.yyyy" and "#,##0.00" depending on a free-text type.',
@@ -8854,7 +8853,7 @@ class ExportFieldMappingEntry extends DocSpecsSection {
   @SerializationOrder(1)
   DocSpecsSection? formatting;
 
-  /// Numeric-kind output format — a promoted `@OneOf` case (csra4).
+  /// Numeric-kind output format — a promoted `@OneOf` case.
   ///
   /// Present only for integer and decimal fields; carries only the numeric
   /// output pattern and separators.
@@ -8882,7 +8881,7 @@ class ExportFieldMappingEntry extends DocSpecsSection {
   @SerializationOrder(2)
   DocSpecsSection? numericOutput;
 
-  /// Temporal-kind output format — a promoted `@OneOf` case (csra4).
+  /// Temporal-kind output format — a promoted `@OneOf` case.
   ///
   /// Present only for date and date-time fields; carries only the temporal
   /// output pattern and timezone handling.
@@ -8913,7 +8912,7 @@ class ExportFieldMappingEntry extends DocSpecsSection {
   @SerializationOrder(3)
   DocSpecsSection? temporalOutput;
 
-  /// Boolean-kind output format — a promoted `@OneOf` case (csra4).
+  /// Boolean-kind output format — a promoted `@OneOf` case.
   ///
   /// Present only for boolean fields; this is the only case in which the
   /// emitted true/false literals are meaningful.
@@ -8939,7 +8938,7 @@ class ExportFieldMappingEntry extends DocSpecsSection {
   @SerializationOrder(4)
   DocSpecsSection? booleanOutput;
 
-  /// Enumeration-kind output format — a promoted `@OneOf` case (csra4).
+  /// Enumeration-kind output format — a promoted `@OneOf` case.
   ///
   /// Present only for enumeration fields; carries which face of the value set
   /// is emitted and what happens to a value outside it.
@@ -8968,7 +8967,7 @@ class ExportFieldMappingEntry extends DocSpecsSection {
   @SerializationOrder(5)
   DocSpecsSection? enumerationOutput;
 
-  /// Text-kind output format — a promoted `@OneOf` case (csra4).
+  /// Text-kind output format — a promoted `@OneOf` case.
   ///
   /// Present only for text fields; carries the character-length truncation
   /// that only a string field can have. Moved out of `inclusion`, where it sat
@@ -12192,7 +12191,7 @@ class AccessibilityCheckEntry extends DocSpecsSection {
 @CodeSpecKind(
   [CodeSpecPart.layout],
   note:
-      'CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).',
+      'CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).',
 )
 class ResponsiveDesign extends DocSpecsSection {
   @ContentHelp(
@@ -12299,7 +12298,7 @@ class ResponsiveDesign extends DocSpecsSection {
 @CodeSpecKind(
   [CodeSpecPart.layout],
   note:
-      'CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).',
+      'CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).',
 )
 class BreakpointConfiguration extends DocSpecsSection {
   @ContentHelp(
@@ -12407,7 +12406,7 @@ class BreakpointConfiguration extends DocSpecsSection {
 @CodeSpecKind(
   [CodeSpecPart.layout],
   note:
-      'CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).',
+      'CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).',
 )
 class BreakpointEntry extends DocSpecsSection {
   @Form([
@@ -12509,7 +12508,7 @@ class BreakpointEntry extends DocSpecsSection {
 @CodeSpecKind(
   [CodeSpecPart.layout],
   note:
-      'CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).',
+      'CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).',
 )
 class ResponsiveBehavior extends DocSpecsSection {
   @ContentHelp(
@@ -12717,7 +12716,7 @@ class ResponsiveBehavior extends DocSpecsSection {
 @CodeSpecKind(
   [CodeSpecPart.layout],
   note:
-      'CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).',
+      'CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).',
 )
 class ResponsiveScreenRuleEntry extends DocSpecsSection {
   @Form([
@@ -14643,7 +14642,7 @@ class ComponentActionEntry extends DocSpecsSection {
 @CodeSpecKind(
   [CodeSpecPart.layout],
   note:
-      'CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).',
+      'CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).',
 )
 class ComponentSlotEntry extends DocSpecsSection {
   @Form([

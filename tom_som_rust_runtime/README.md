@@ -65,11 +65,11 @@ path routes, version pinning, and `cargo package` from source.
 ### Modules
 
 | File | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `spec_paths.rs` | The section-path grammar (root / child / list-item segments). |
 | `spec_model.rs` | The meta-data loader — the exported class graph (`SpecModel`, `SpecRoot`, `SpecClass`, `SpecField`, …). |
 | `spec_model_links.rs` | The typed link readers (`tom_specs_model_rules.md` §9.7): `SpecSync` (`SpecListRelation`), `SpecSummaryOf`, `SpecDerivation`, `SpecInverseOf`, `SpecExtractsLinks`, `SpecSameAs`, read through `synced_with`, `summary_of`, `derived_from`, `extracts_links`, `same_as` on classes and fields and the form-field qualifiers `derived_from` / `inverse_of` / `summary_of`; a string → string argument keeps the meta's order. |
-| `spec_place.rs` | The place and filter grammar of the link vocabulary: `SpecPlace` and `SpecPlaceFilter` (`|` alternatives) resolved under an anchor without reading a value (`SpecPlaceResolution`, `SpecPlaceError` with its `SPEC_PLACE_PROBLEM_*`), `spec_same_as_bindings`, `spec_section_positions`. |
+| `spec_place.rs` | The place and filter grammar of the link vocabulary: `SpecPlace` and `SpecPlaceFilter` (`\|` alternatives) resolved under an anchor without reading a value (`SpecPlaceResolution`, `SpecPlaceError` with its `SPEC_PLACE_PROBLEM_*`), `spec_same_as_bindings`, `spec_section_positions`. |
 | `spec_links_validator.rs` | `validate_links` — the link checks of one document: derived values against their sources, summaries against their detail lists, each end of a link against the other, ids named in a text against the link rows, `@SameAs` copies against their holders, pending changes read with every mark rejected; `SpecLinkValidator` collects beside each finding the fix `deriveFields` writes (`SpecLinkFix`). |
 | `spec_document_set.rs` | A project's specification documents read side by side, one per root (`SpecDocumentSet`, built from documents, fragments or files), and their validation: `sync_report` compares the places each Phase 3 document shares with the Solution Blueprint, pair by pair, and checks the links across two documents (`SpecSyncReport`, `SpecSyncFinding`); `rename_id` renames a section id in every document at once. |
 | `spec_derive_fields.rs` | `derive_fields` — the derived places of one document written, plain or as inline marks: link ends and generated rows, derived values and lists, summary repeats, `@SameAs` copies, counts, products and ranks (`SpecDeriveResult`, `SpecDeriveChange`); it ends with each `@SameAs` copy's lists in its holder's order and every list numbered positionally (`renamed` maps the old item paths). |
@@ -80,7 +80,7 @@ path routes, version pinning, and `cargo package` from source.
 | `spec_document.rs` | A sparse in-memory document — values keyed by section path. `SpecDocument::move_list_item` moves a list item to another position of its list, or into another list of the same element class: the affected lists are renumbered, every value under each item travels with it, and an anonymous item whose position changed keeps its old id (`SpecListItemMove`; refusals are `SpecListMoveError`). `rekey_review` (`spec_document_yaml.rs`) re-keys a `review:` pass with the move's `renamed` pairs. |
 | `spec_document_assembly.rs` | Assembling one document from fragments written in parallel (`SpecDocument::assemble`, `assemble_spec_documents`): a refusing merge of the plain-data stores — a content path, form field, list, headline or code-spec location two fragments both write is a `SpecAssemblyOverlap`, and an assembly with any overlap has no document. |
 | `spec_typed_values.rs` | Parse/format at the store boundary — the one place the text form of an `int` / `double` / `num` / `bool` / enum-name is decided. |
-| `spec_editor.rs` | The generic meta-model-driven modification API (`SpecEditor`, YRD7) — typed edits over any path, without a generated facade. |
+| `spec_editor.rs` | The generic meta-model-driven modification API (`SpecEditor`) — typed edits over any path, without a generated facade. |
 | `spec_validator.rs` | Validates a document's values against the model; a typed value or reference holding inline marks is read as its old value (SOM §11.9.3), a `countOf` target as a `SpecPlaceFilter`. `spec_derived_numbers` gives the value every `countOf`, `productOf` and `rankOf` field calls for. `validate_document` runs the ten phases of SOM §9, the link checks of `validate_links` as phases 9 and 10, then the review annotations. |
 | `spec_text_pattern.rs` | The portable pattern subset (`SomTextPattern`) — a hand-written leftmost-first backtracker over UTF-16 code units, so match spans agree with every other runtime (std ships no regex, and the `regex` crate would be both a dependency this crate does not take and a different grammar). |
 | `spec_query.rs` | The lexical/structural query surface (`SpecQueryEngine`, `SpecQuery`, `SpecQueryCursor`) plus the flat tier-1 node projection (`SpecNodeProjection`). |
@@ -106,7 +106,7 @@ path routes, version pinning, and `cargo package` from source.
 | `spec_document_strip.rs` | Stripped renditions (SOM §11.10). The strip of one value: `strip_notation_text(value, &options)` drops, unmarks or moves to the appendix the secondary prose of the named kinds (`provenance`, `trace`, `editorial`, `aside`, `linked`, `derived`, `comments`) and returns a `SpecStripTextResult` — the text, the counts per kind, `marks_dropped`, the appendix entries (`SpecAppendixEntry`) and the pieces it removed (`SpecStripPiece`, UTF-16 offsets); a value with a notation error is refused unchanged. `SpecStripOptions::from_names` reads the kind names a user gives (`all`, comma-joined lists) and refuses a misuse with `SpecStripUsageError`. The strip of a document: `SpecDocumentStrip::strip` strips every value into a copy with the emptying rule and writes its readable rendition, the readable header (`SpecReadableHeader`, `SpecReadableSource`) and the appendix *Notes* included (`SpecStripResult`); dropping or unmarking `linked` / `derived` leaves the markers / generated parts out. |
 | `spec_document_merge.rs` | The merge back of an edited stripped rendition (SOM §11.10): `merge_stripped_value` puts one value's removed pieces back into its edited text (`SpecStripValueMerge`, `SpecStripMergePlaced`, `SpecStripMergeConflict`); `SpecStripMerge::merge` merges an edited readable rendition onto its document — the switches from the readable header, a stale original merged three ways from a base (`SpecStripMergeOptions`, `SpecStripMerge::git_show_file`), structural edits refused (`SpecStripMergeRefusal`), the result checked (`SpecStripMergeResult` with `merged`, `report()`, `exit_code()`; `SpecStripMergedValue`, `spec_strip_merge_label`). |
 | `spec_notation.rs` | The reading notation's scanner (DocSpecs Reading Notation): `scan_notation` returns a value's divs, spans and citations (`NotationElement`, UTF-16 ranges) and the notation's findings (`NotationFinding`, `NotationFindingCode`, `notation_severity`), which the DocSpecs validator reports as rules. |
-| `spec_section_id.rs` | List-item section ids (AA1): `generate_list_item_section_id`, `encode_two_letter_date`, `effective_list_item_section_id`, `K_SECTION_ID_SLOT`. |
+| `spec_section_id.rs` | List-item section ids: `generate_list_item_section_id`, `encode_two_letter_date`, `effective_list_item_section_id`, `K_SECTION_ID_SLOT`. |
 | `spec_serialization_order.rs` | `SpecSerializationOrder` — the model's member order, which every codec writes in. |
 | `docspecs_validator.rs` | DocSpecs Markdown documents: the schema-free parse (`parse_docspecs_document`, `DocSpecsDocument`) and the schema check (`DocSpecsValidator`), with the nine reading-notation rules (`DocSpecsValidator::with_tom_specs(schema, true)`: scanned per form-field value, unknown kinds and classless divs reported); it reads the reading view's form tables, list bodies (`refs`, `records`), section tables (headed `TomSpecField` or `DocSpecsField`, any case) and styled-div headings. |
 | `spec_schema_validation.rs` | `validate_spec_document` — the DocSpecs schema tier over a document's Markdown rendition. |
@@ -219,7 +219,7 @@ rendition.
 
 ## Architecture
 
-```
+```text
         typed path                          generic path
    tom_som_rust_v0        ─────▶   SomNode / SomScalar / SomList<T>
             │                                   │
@@ -237,7 +237,7 @@ rendition.
 ```
 
 | Type | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `SpecDocument` | The sparse, path-keyed store of a document's content, form and list values. |
 | `SpecDocument::assemble` | One document from fragments written in parallel — refusing any place two fragments both write. |
 | `SpecModel` | The exported class graph — roots, classes, fields, annotations. |
@@ -263,7 +263,7 @@ rendition.
 
 ## Ecosystem
 
-```
+```text
   tom_specs_model ──▶ tom_specs_clitool ──tomspecs :som-generate──▶ tom_som_rust_v0
    (the model)          (the generator)                     (typed facade)
                                                                   │ depends on
@@ -280,7 +280,7 @@ rendition.
 **TomSpecs subject matter** — the authorities this crate implements:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of every TomSpecs subject-matter document, and the `§` citation convention. |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | What a SOM runtime must contain, the two access paths, the `*.tomspecs.md` and `*.tomspecs.yaml` formats, the validator, and the conformance corpus. |
 | [som_toolchains.md](../tom_specs_model/doc/som_toolchains.md) | This language plane's build and verify toolchain, and the reference host. |
@@ -289,13 +289,13 @@ rendition.
 **This crate** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [readme_howtointegrate.md](readme_howtointegrate.md) | Every dependency route and how to pin the version. |
 
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_som_rust_v0](../tom_som_rust_v0) | The generated typed facade over this runtime — the normal path. |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The Dart reference this port transcribes. |
 | [tom_som_conformance](../tom_som_conformance) | The shared corpus and the cross-language drivers that run every port against it. |

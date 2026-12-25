@@ -165,9 +165,9 @@ class SomPythonEmitter {
   /// The reachable enums, mapped onto this emitter's own [_EnumType].
   ///
   /// The *rule* — which enums a facade must declare — lives once in
-  /// [somReachableEnums]. It used to live in nine private copies, eight of
-  /// which collected only `SpecFieldKind.enumValue` fields; the model declares
-  /// none of those, so eight facades emitted no enum at all.
+  /// [somReachableEnums], shared by every facade emitter: it collects the
+  /// enum-typed `@Form` fields, where the model declares its enums, and not
+  /// only `SpecFieldKind.enumValue` fields, of which the model declares none.
   List<_EnumType> _reachableEnums(Set<String> reachable) => [
     for (final e in somReachableEnums(model, reachable))
       _EnumType(e.name, e.values, e.docs),
@@ -395,7 +395,7 @@ class SomPythonEmitter {
       case SpecFieldKind.list:
         _writeComment(b, f.doc, '    ');
         // A pattern-bearing list passes its `@SectionIdPattern` so the facade
-        // can auto-generate section ids on `add` (AA1 criteria 3–5); a scalar
+        // can auto-generate section ids on `add`; a scalar
         // list omits it (pattern-less, `add` ignores id args).
         final patternArg = f.sectionIdPattern != null
             ? ", pattern=\"${_pystr(f.sectionIdPattern!)}\""
@@ -448,7 +448,7 @@ class SomPythonEmitter {
       ..writeln('        self.doc.set_content($childPath, value)');
   }
 
-  /// Emits the typed **section class** for a `@Form` field (YRB2): the section's
+  /// Emits the typed **section class** for a `@Form` field: the section's
   /// own `content` text FIRST, then one correctly-typed member per `@Form`
   /// `Field(name, Type, …)` entry, in declaration order. A member's declared
   /// scalar type (`int`/`double`/`num`/`bool`) becomes its parsed Python return
@@ -499,7 +499,7 @@ class SomPythonEmitter {
     b
       ..writeln()
       ..writeln('    @property');
-    // YRD7: an enum-valued form member returns the generated `Enum` rather
+    // An enum-valued form member returns the generated `Enum` rather
     // than its token. The STORED value is unchanged — `.value` is the token
     // the other ports read — so typing the accessor cannot make a document
     // written here unreadable elsewhere.

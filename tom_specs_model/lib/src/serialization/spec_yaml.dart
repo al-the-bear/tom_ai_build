@@ -210,7 +210,7 @@ class _Projector {
   }
 
   /// Writes the two per-section markers every node may carry: the stored
-  /// headline (YRD3) and the forward DocSpecs→CodeSpecs link
+  /// headline and the forward DocSpecs→CodeSpecs link
   /// (codespecs_mapping.md §9.2). Both are sparse — empty means "unset".
   ///
   /// [DocSpecsSection.id] is deliberately **not** written: outside a list it is

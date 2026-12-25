@@ -134,8 +134,7 @@ enum ObjectLifecycleKind {
   error,
 }
 
-/// The closed set of logical attribute data types (`DataAttributeEntry`,
-/// csra4).
+/// The closed set of logical attribute data types (`DataAttributeEntry`).
 ///
 /// The discriminator enum for the `DataAttributeEntry` `@OneOf` group: it picks
 /// which type-specific options subsection applies — a text attribute carries
@@ -191,7 +190,7 @@ enum DataAttributeKind {
   binary,
 
   /// An attribute whose stored value is the **address of a stored file**, not
-  /// the file's content (csra10).
+  /// the file's content.
   ///
   /// Separate from [binary] on the axis of *what the record holds*: a binary
   /// attribute holds the bytes, so its options constrain their stored size; a
@@ -1079,7 +1078,7 @@ class DataEntityEntry extends DocSpecsSection {
     DataAttributeKind.json,
   ],
   note:
-      'Attribute data-type closed choice (csra4): the logical type selects its '
+      'Attribute data-type closed choice: the logical type selects its '
       'promoted options subsection (text / numeric / temporal / binary / file '
       'reference / enumeration); boolean, uuid and json carry only the common '
       'type and constraint subsections, each for the reason stated at its '
@@ -1089,7 +1088,7 @@ class DataEntityEntry extends DocSpecsSection {
   [CodeSpecPart.dataAccess, CodeSpecPart.serverApi],
   note:
       'A persisted attribute becomes a table column; a file-reference '
-      'attribute becomes a file-reference column (csra10); display/label '
+      'attribute becomes a file-reference column; display/label '
       'detail feeds CE-TX/CE-ST via DisplayPropertyEntry. The attribute '
       'set also types the CE-API entity wire DTO of an entity that '
       'crosses the wire (codespecs_derivation_contract.md §3.2.11).',
@@ -1148,7 +1147,7 @@ class DataAttributeEntry extends DocSpecsSection {
 
   // ---------------------------------------------------------------------------
   // Data Type Specification — the @OneOf discriminator plus the attributes
-  // that apply to every logical type (csra4).
+  // that apply to every logical type.
   // ---------------------------------------------------------------------------
   /// The logical type of the attribute, and the physical form it is realised
   /// in.
@@ -1184,7 +1183,7 @@ class DataAttributeEntry extends DocSpecsSection {
   @SerializationOrder(2)
   DocSpecsSection? dataTypeSpec;
 
-  /// Text-kind type options — a promoted `@OneOf` case (csra4).
+  /// Text-kind type options — a promoted `@OneOf` case.
   ///
   /// Present only for the `string` logical type; carries only the character
   /// length and collation attributes (no numeric precision, no timezone).
@@ -1206,7 +1205,7 @@ class DataAttributeEntry extends DocSpecsSection {
   @SerializationOrder(3)
   DocSpecsSection? textTypeOptions;
 
-  /// Numeric-kind type options — a promoted `@OneOf` case (csra4).
+  /// Numeric-kind type options — a promoted `@OneOf` case.
   ///
   /// Present only for numeric logical types; carries only the precision and
   /// scale attributes (no length, collation or timezone).
@@ -1229,7 +1228,7 @@ class DataAttributeEntry extends DocSpecsSection {
   @SerializationOrder(4)
   DocSpecsSection? numericTypeOptions;
 
-  /// Temporal-kind type options — a promoted `@OneOf` case (csra4).
+  /// Temporal-kind type options — a promoted `@OneOf` case.
   ///
   /// Present only for date/time logical types; carries only the timezone
   /// handling attribute.
@@ -1251,13 +1250,13 @@ class DataAttributeEntry extends DocSpecsSection {
   @SerializationOrder(5)
   DocSpecsSection? temporalTypeOptions;
 
-  /// Binary-kind type options — a promoted `@OneOf` case (csra4).
+  /// Binary-kind type options — a promoted `@OneOf` case.
   ///
   /// Present only for the `binary` logical type — the record holds the **bytes
   /// themselves** — so it carries only the stored size. Separated from the text
   /// `length` because a byte size and a character length are different
   /// constraints on different types. An attribute that holds a file's *address*
-  /// instead is `DataAttributeKind.fileReference` (csra10), not a storage mode
+  /// instead is `DataAttributeKind.fileReference`, not a storage mode
   /// of this one: a mode field would restate the logical type and could then
   /// disagree with it.
   @SectionId('DAATT-DTBI')
@@ -1276,7 +1275,7 @@ class DataAttributeEntry extends DocSpecsSection {
   @SerializationOrder(6)
   DocSpecsSection? binaryTypeOptions;
 
-  /// File-reference type options — a promoted `@OneOf` case (csra10).
+  /// File-reference type options — a promoted `@OneOf` case.
   ///
   /// Present only for the `fileReference` logical type: the attribute stores
   /// the **address of a stored file**, so what a specification must say is
@@ -5651,7 +5650,7 @@ Author the further change as a new entry with the next version.
 ///    a backing value and a copy reference into the CE-TX message registry.
 /// 2. **Closed-choice discriminator source** — because each enum is *named* and
 ///    exposes an *enumerable* set of value ids, a future `@OneOf`
-///    discriminator (csm-7-4) can name a `DomainEnumEntry` as its source and
+///    discriminator can name a `DomainEnumEntry` as its source and
 ///    match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry
 ///    provides that source; the `@OneOf`/`@Case` annotations themselves are a
 ///    separate part.
@@ -5698,7 +5697,7 @@ Domain enums authored here are the single source for:
 /// One named closed value set: its name, backing value type, default value and
 /// the ordered list of members. Maps to the `domainEnum` **member kind** — the
 /// enum name becomes the generated enum type and each member becomes a constant
-/// — and doubles as a closed-choice discriminator source (csm-7-4): the enum
+/// — and doubles as a closed-choice discriminator source: the enum
 /// name identifies the choice set and [values] supply the cases.
 @StandardReferences(
   [
@@ -5714,7 +5713,7 @@ Domain enums authored here are the single source for:
       'A closed value set becomes a domain enum / value type: the '
       'enum name is the generated type, each value id + backing value a '
       'constant, and each member copy resolves via CE-TX. The enum also '
-      'serves as the closed-choice (@OneOf) discriminator source (csm-7-4).',
+      'serves as the closed-choice (@OneOf) discriminator source.',
 )
 class DomainEnumEntry extends DocSpecsSection {
   @Form([
@@ -5766,9 +5765,8 @@ class DomainEnumEntry extends DocSpecsSection {
 /// One member of a [DomainEnumEntry]: a stable value id (the generated enum
 /// constant and the `@Case` discriminator token), an optional backing value
 /// (the persisted/serialized code), and a copy reference — a message key into
-/// the CE-TX message registry (csm-7-3) rather than an inline literal, so the
-/// display label is authored once and referenced everywhere (csm5 cross-cutting
-/// finding #1).
+/// the CE-TX message registry rather than an inline literal, so the
+/// display label is authored once and referenced everywhere.
 @StandardReferences(
   [
     'ISO/IEC 11179 — metadata registries / value-domain enumerations',
@@ -5818,8 +5816,7 @@ class DomainEnumValueEntry extends DocSpecsSection {
 ///
 /// The single, shared **application error-code vocabulary** — the spine that
 /// CE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all
-/// reference so they never invent divergent code strings (csm5 cross-cutting
-/// finding #2; `codespecs_mapping.md` §5.21).
+/// reference so they never invent divergent code strings (`codespecs_mapping.md` §5.21).
 ///
 /// This is distinct from D09's `SystemErrorCodeEntry`, which is framed as a
 /// *system/network/display* error catalogue (HTTP status, presentation,
@@ -5874,7 +5871,7 @@ from D09's system/network/display error catalogue.
 /// One entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key
 /// referenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,
 /// a default severity, a retryable hint, an optional HTTP-status hint and a
-/// copy-key reference into the CE-TX message registry (csm-7-3). Maps to the
+/// copy-key reference into the CE-TX message registry. Maps to the
 /// CE-ER `errorResult` part — the code vocabulary the Result envelope's error
 /// arm draws from.
 @StandardReferences(
@@ -5973,7 +5970,7 @@ class ErrorCodeEntry extends DocSpecsSection {
 /// The SOM home for the canonical **success-or-error Result envelope** (CE-ER,
 /// the `codespecs_mapping.md` §7 server contract). This is the model-side
 /// counterpart of the result/error envelope authored per application in
-/// `<app>_codespec_shared` (csmb4): every application outcome — success *or*
+/// `<app>_codespec_shared`: every application outcome — success *or*
 /// structured error — is returned in a normal (2xx-transport) body as this one
 /// envelope; only 5xx are transport failures.
 ///
@@ -5997,8 +5994,7 @@ class ErrorCodeEntry extends DocSpecsSection {
       'CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm '
       'or a structured error arm carrying a code (from the error-code '
       'registry), field-level details, and retryable/severity. Realised per '
-      'application in <app>_codespec_shared; no framework counterpart '
-      '(csmb4).',
+      'application in <app>_codespec_shared; no framework counterpart.',
 )
 @DetailedIn(D03InformationModel)
 @SyncedWith(D03InformationModel)
@@ -6062,7 +6058,7 @@ class ResultEnvelope extends DocSpecsSection {
 /// field path, an error code referencing the [ErrorCodeRegistry], and an
 /// optional default message (user copy resolves from the code via CE-TX). The
 /// model-side counterpart of the per-application field-error type authored in
-/// `<app>_codespec_shared` beside the envelope (csmb4).
+/// `<app>_codespec_shared` beside the envelope.
 @StandardReferences(
   [
     'ISO 9241-143:2012 — form-based interaction and input validation',
@@ -6114,12 +6110,11 @@ class ResultFieldDetailEntry extends DocSpecsSection {
 /// 7.8. Message Key Registry.
 ///
 /// The single **author-copy-once, reference-everywhere** home for user-facing
-/// copy — the CE-TX (`text`) part. Before this registry existed, copy was
-/// scattered across per-field `*Resource` keys and `ValidationMessageTemplate`
-/// as unvalidated free text, so the "author once, reference everywhere"
-/// invariant could not hold and the same string could diverge between the
-/// screen element, the validation message and the error copy (csm5
-/// cross-cutting finding #1; `codespecs_mapping.md` §5.21).
+/// copy — the CE-TX (`text`) part. Without one registry, copy scattered across
+/// per-field `*Resource` keys and `ValidationMessageTemplate` as unvalidated
+/// free text could diverge between the screen element, the validation message
+/// and the error copy, and the "author once, reference everywhere" invariant
+/// could not hold (`codespecs_mapping.md` §5.21).
 ///
 /// Each [MessageKeyEntry] declares a stable message key, its default (base
 /// locale) copy, and any [MessageKeyEntry.localeVariants] — so a single key
@@ -6131,9 +6126,9 @@ class ResultFieldDetailEntry extends DocSpecsSection {
 /// - **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);
 /// - **CE-VA** validation-failure messages.
 ///
-/// csmb3 and csmb5 already modelled their `copyKey` references as plain
-/// message-key strings anticipating this registry; those keys now resolve
-/// against `MessageKeyEntry.key`.
+/// The domain enum registry and the error code registry hold their `copyKey`
+/// references as plain message-key strings; those keys resolve against
+/// `MessageKeyEntry.key`.
 @StandardReferences(
   [
     'ISO/IEC 11179 — metadata registries / data element definitions',

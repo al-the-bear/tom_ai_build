@@ -40,9 +40,9 @@ enum MetaNodeKind {
   section,
 
   /// A free-prose content leaf: a plain `String` member, or a
-  /// `DocSpecsSection` member (YRD5). The two classify identically — the
-  /// runtime representation of a simple section *is* its String content — so
-  /// the exported tree is unchanged by the YRD5 refactor.
+  /// `DocSpecsSection` member. The two classify identically — the runtime
+  /// representation of a simple section *is* its String content — so the
+  /// exported tree is the same for both.
   content,
 
   /// An enum-typed member. Its legal values are listed in
@@ -148,12 +148,12 @@ class MetaFormField {
   /// The field's 0-based position within the `@Form` field list.
   final int order;
 
-  /// Enum constant names when [typeName] is a model enum (YRD7); empty for
+  /// Enum constant names when [typeName] is a model enum; empty for
   /// non-enum field types.
   final List<String> enumValues;
 
   /// The registry key(s) this field's value is an id drawn from, each written
-  /// `<SECTIONID>.<formFieldName>` (csrb3). Empty for a non-reference field.
+  /// `<SECTIONID>.<formFieldName>`. Empty for a non-reference field.
   /// Carried into every language's meta so the eight non-Dart runtimes can run
   /// the instance-tier dangling-reference check too.
   final List<String> refersTo;
@@ -366,7 +366,7 @@ class MetaNode {
   /// `@ContentHelp(guidance)`.
   final String? contentHelp;
 
-  /// `@Headline(text)` — the predefined DEFAULT headline (YRD4). Field-level
+  /// `@Headline(text)` — the predefined DEFAULT headline. Field-level
   /// wins over the target class's class-level one. Render precedence is
   /// `stored headline > this default > name derivation`.
   final String? headline;
@@ -711,8 +711,8 @@ class MetaTreeBuilder {
     }
 
     return MetaNode(
-      // metaTypeName keeps `DocSpecsSection` members byte-identical to the
-      // former `String` members in the exported tree (YRD5).
+      // metaTypeName exports `DocSpecsSection` members byte-identical to
+      // `String` members in the exported tree.
       className: _baseTypeName(
         field.isList
             ? (field.metaListElementTypeName ?? 'Object')
@@ -745,7 +745,7 @@ class MetaTreeBuilder {
   /// cycle detection), or a leaf node for non-class element types.
   MetaNode? _listElementNode(ModelField field, {required Set<String> stack}) {
     // metaListElementTypeName maps `List<DocSpecsSection>` elements to the
-    // `String` content leaf they replaced (YRD5).
+    // `String` content leaf.
     final elementTypeName = field.metaListElementTypeName;
     if (elementTypeName == null) return null;
     final target = classes[elementTypeName];
@@ -780,8 +780,8 @@ class MetaTreeBuilder {
     if (f.isSectionType) return MetaNodeKind.section;
     if (f.isEnum) return MetaNodeKind.enumValue;
     // Content nodes: plain `String` members and `DocSpecsSection` members
-    // (YRD5) — a DocSpecsSection member IS a simple content section, so it
-    // lands exactly where the former String member landed. DocSpecsSection
+    // — a DocSpecsSection member IS a simple content section, so it
+    // lands exactly where a String member lands. DocSpecsSection
     // *subclasses* stay on the expandable class path below: they are the
     // sections with subsections, which this tree has always represented via
     // [MetaNodeKind.complex] class expansion.

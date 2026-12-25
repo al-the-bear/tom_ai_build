@@ -21,7 +21,7 @@ import 'spec_section_id.dart';
 ///   * [_content] — `content`/`scalar` leaves: path → string value.
 ///   * [_form] — `@Form` sections: path → (form-field name → value).
 ///   * [_listItems] — lists: list path → ordered item paths.
-///   * [_headline] — stored headlines (YRD3): any section path → the headline
+///   * [_headline] — stored headlines: any section path → the headline
 ///     the document actually renders/rendered. Sparse like content: unset means
 ///     "use the effective default" (`@Headline` default, else name derivation).
 ///
@@ -30,7 +30,7 @@ import 'spec_section_id.dart';
 /// for the item's lifetime and never silently re-points after a removal — the
 /// `-1`, `-2` suffixes in the spec are these sequence numbers (D3).
 ///
-/// Each list item also carries a **section id** (AA1 criteria 3–6): the
+/// Each list item also carries a **section id**: the
 /// document-semantic identity generated from the list field's
 /// `@SectionIdPattern` (prefix + two-letter-date + within-day number, see
 /// [generateListItemSectionId]). This is distinct from the internal `-$seq`
@@ -381,11 +381,11 @@ class SpecDocument {
   }
 
   /// The stored headline at [path], or `null` when the section renders its
-  /// effective default title (YRD3 — headlines are sparse like content).
+  /// effective default title (headlines are sparse like content).
   String? headline(String path) => _headline[_key(path)];
 
   /// Sets the stored headline at [path]. An empty value clears it, returning
-  /// the section to its effective default title (YRD3).
+  /// the section to its effective default title.
   void setHeadline(String path, String value) {
     _dropValueIndex();
     final key = _key(path);
@@ -493,7 +493,7 @@ class SpecDocument {
   /// Appends a new item to the list at [listPath] and returns its stable path.
   ///
   /// When [sectionId] is given it becomes the item's section id after a
-  /// uniqueness check against the list's other items (AA1 criterion 5); a
+  /// uniqueness check against the list's other items; a
   /// collision raises [SpecSectionIdCollision]. Section-id *generation* from a
   /// `@SectionIdPattern` lives in the caller (it needs the pattern); this layer
   /// only stores and guards uniqueness.
@@ -510,10 +510,10 @@ class SpecDocument {
   }
 
   /// The section id assigned to the list item at [itemPath], or `null` if none
-  /// has been set (AA1 criterion 1 read path).
+  /// has been set.
   String? itemSectionId(String itemPath) => _itemSectionId[_key(itemPath)];
 
-  /// Overrides the section id of the list item at [itemPath] (AA1 criterion 5).
+  /// Overrides the section id of the list item at [itemPath].
   ///
   /// Validates that the new [id] is unique among the *other* items of the same
   /// owning list; a collision raises [SpecSectionIdCollision]. Assigning an id
@@ -563,7 +563,7 @@ class SpecDocument {
   }
 
   /// Moves the list item at [itemPath] to position [toIndex] (0-based) of its
-  /// list, or of [toList], another list of the same element class (vsctsa44).
+  /// list, or of [toList], another list of the same element class.
   ///
   /// **A path is a position, the section id is the identity.** Every affected
   /// list is renumbered to `<list>-1 … <list>-n` in its new order, and every
@@ -794,7 +794,7 @@ class SpecDocument {
 
   /// Drops every value at [prefix] or nested beneath it — content, form
   /// entries, list items (with their nested values, ids and counters), and
-  /// stored headlines (YRD7 generic modification API: "clear section").
+  /// stored headlines (the generic modification API's "clear section").
   ///
   /// The predicate is the same one [hasValuesUnder] uses, so after this call
   /// `hasValuesUnder(prefix)` is `false`. Note this clears *values under a

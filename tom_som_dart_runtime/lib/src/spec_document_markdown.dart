@@ -5,14 +5,14 @@
 /// section is one markdown heading whose machine-readable identity is the
 /// DocSpecs headline comment `<!--[SECTION-ID]-->` and whose text is the
 /// section's **stored headline** when one exists, else the human-readable
-/// Title-Case member name (YRD3: md is a full-fidelity format — stored
+/// Title-Case member name (md is a full-fidelity format — stored
 /// headlines round-trip). Content values are **normal markdown
 /// text** under their heading (no fences, no anchors); `@Form` sections use the
 /// DocSpecs plain-text `FieldName: value` format; a list emits its `-LST`
 /// **container heading** (the id the generated schema keys its container type by),
 /// with the numbered items one level deeper, each carrying the item's
-/// **stored section id** when one exists (an AA1 date-lettered generated id or
-/// a criterion-5 override), else the anonymous positional id — the
+/// **stored section id** when one exists (a date-lettered generated id or
+/// an override), else the anonymous positional id — the
 /// `@SectionIdPattern` resolved with the 1-based position (`GOAL-ITEM-xxx` →
 /// `GOAL-ITEM-1`), else `<member>-<pos>` for a pattern-less list. The container
 /// carries no content of its own. On parse, anonymous positional ids recover
@@ -188,7 +188,7 @@ class SpecMarkdownResult {
   /// [SpecDocument.toJson] shape), recovered from the item headings.
   final Map<String, Map<String, Object?>> lists;
 
-  /// Stored headlines (YRD3): path → heading text, staged only when the
+  /// Stored headlines: path → heading text, staged only when the
   /// parsed heading text differs from the effective default title (keeping
   /// untouched documents byte-stable).
   final Map<String, String> headlines;
@@ -636,7 +636,7 @@ class SpecDocumentMarkdown {
   /// by a slot marker (SOM §11.6): text after anything already written, a form
   /// preamble that is not the region's default target, and a form whose labels
   /// another form of the region shares. A body the parser reads correctly
-  /// without markers gets none, so such documents render as before.
+  /// without markers gets none, so such documents carry no marker lines.
   void _writeSectionBody(StringBuffer b, SomMetaNode node, String path) {
     final slots = _bodySlots(node);
     final formSlots = [
@@ -776,7 +776,7 @@ class SpecDocumentMarkdown {
   /// container is a real section — the id the generated schema keys its container
   /// type by — but carries **no content of its own** (schema content
   /// min/max-text-length 0). Item identity is the stored id when one exists,
-  /// else positional (YRD3).
+  /// else positional.
   void _writeList(
     StringBuffer b,
     SomMetaNode node,
@@ -802,7 +802,7 @@ class SpecDocumentMarkdown {
     // no element class — its element `typeName` is literally `String`, which
     // would render "String 1", "String 2". Derive the stem from the list FIELD
     // instead (its member name, Title-Cased like the container heading) so a
-    // populated scalar list gets meaningful per-item headings (YRC5).
+    // populated scalar list gets meaningful per-item headings.
     final stem = itemStemOf(node);
     final pattern = node.sectionIdPattern ?? node.elementNode?.sectionIdPattern;
     if (_writeReferenceLine(b, node, items, pattern) ||
@@ -812,8 +812,8 @@ class SpecDocumentMarkdown {
     for (var i = 0; i < items.length; i++) {
       final itemPath = items[i];
       final pos = i + 1;
-      // YRD3: the heading id is the item's STORED section
-      // id when one exists (an AA1 generated id or a criterion-5 override);
+      // The heading id is the item's STORED section
+      // id when one exists (a generated id or an override);
       // only anonymous items fall back to the positional id — the
       // `@SectionIdPattern` resolved with the 1-based position
       // (`GOAL-ITEM-xxx` → `GOAL-ITEM-1`), else `<member>-<pos>` for a
@@ -1672,13 +1672,13 @@ class SpecDocumentMarkdown {
     return out.join('\n');
   }
 
-  /// The effective DEFAULT title of [node] (YRD4): the `@Headline` default
+  /// The effective DEFAULT title of [node]: the `@Headline` default
   /// when authored, else the name derivation. The stored headline (checked by
   /// callers first) always wins over this.
   static String _titleOf(SomMetaNode node) =>
       node.headline ?? titleCase(node.memberName ?? node.className);
 
-  /// The effective default item-title stem of list [node] (YRD4): the element
+  /// The effective default item-title stem of list [node]: the element
   /// class's `@Headline` default when authored, else the SOM §11.5 derivation
   /// (element class name with `Entry` dropped; member name for scalar lists).
   static String itemStemOf(SomMetaNode node) {
@@ -2429,7 +2429,7 @@ class _Parser {
           copy: !container && codec._isCopyNode(c),
         );
         final title = titleWith(anchor);
-        // YRD3: stage the heading text as a stored headline only when it
+        // Stage the heading text as a stored headline only when it
         // differs from the effective default title (byte-stability).
         if (title.isNotEmpty && title != SpecDocumentMarkdown._titleOf(c)) {
           headlines[path] = title;
@@ -2502,7 +2502,7 @@ class _Parser {
   /// free one) and the id it stores (or null). The `<member>-<n>` fallback id
   /// is positional and stores nothing; any other id — the
   /// `@SectionIdPattern` resolved with a number included — is stored, on the
-  /// next item (YRD3: stored ids round-trip through md as well as yaml; the
+  /// next item (stored ids round-trip through md as well as yaml; the
   /// path is only the item's position, SOM §11.6).
   (int?, String?) _itemIdentity(SomMetaNode listNode, String id) {
     final anon = RegExp(
@@ -2527,8 +2527,8 @@ class _Parser {
       if (seg == id) {
         final tree = codec._treeFor(root.type);
         rootPrefixes.add(seg);
-        // YRD3: stage a renamed root heading as a stored headline —
-        // "renamed" relative to the effective default (YRD4: `@Headline`
+        // Stage a renamed root heading as a stored headline —
+        // "renamed" relative to the effective default (the `@Headline`
         // default, else the `@Document` title).
         if (title.isNotEmpty && title != (tree.root.headline ?? root.title)) {
           headlines[seg] = title;
@@ -2574,7 +2574,7 @@ class _Parser {
   /// path number); a stored-id item gets the next free number instead, the
   /// number its id may hold included. The
   /// heading [title] is staged as a stored headline when it differs from the
-  /// default item title `<stem> <number>` (YRD3).
+  /// default item title `<stem> <number>`.
   String _openItem(
     int level,
     String listPath,
@@ -2929,7 +2929,7 @@ class _Parser {
   /// each row's `Section` cell names a child form section, or a list item as
   /// `<LIST> / <ITEM>`, an empty cell the row above's; its `TomSpecField` and
   /// `Value` cells are staged as that child's form fields. The table's lines
-  /// are blanked so the rest of the body binds as before.
+  /// are blanked so the rest of the body binds to its own sections.
   void _extractSectionTables(_Frame frame, SomMetaNode node) {
     final body = frame.body;
     final fence = MarkdownFenceTracker();

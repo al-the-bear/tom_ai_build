@@ -2814,7 +2814,7 @@ class CsCollaboratorSignatureCheck extends CodeSpecsCheck {
 /// emits perfectly plausible output every time — it is only the *second* run
 /// that shows the difference.
 ///
-/// tscomp17's derivation is where this stops being hypothetical. B1 orders a 3b
+/// The 3b derivation is where this stops being hypothetical. B1 orders a 3b
 /// body's statements by `codespecs_derivation_contract.md` §2.1 N8 document
 /// order, and B4 names a guard method out of two headlines; both are
 /// derivations over collections, and both would still compile if the collection

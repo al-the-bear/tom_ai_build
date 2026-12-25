@@ -194,9 +194,9 @@ class SomTypeScriptEmitter {
   /// The reachable enums, mapped onto this emitter's own [_EnumType].
   ///
   /// The *rule* — which enums a facade must declare — lives once in
-  /// [somReachableEnums]. It used to live in nine private copies, eight of
-  /// which collected only `SpecFieldKind.enumValue` fields; the model declares
-  /// none of those, so eight facades emitted no enum at all.
+  /// [somReachableEnums], shared by every facade emitter: it collects the
+  /// enum-typed `@Form` fields, where the model declares its enums, and not
+  /// only `SpecFieldKind.enumValue` fields, of which the model declares none.
   List<_EnumType> _reachableEnums(Set<String> reachable) => [
     for (final e in somReachableEnums(model, reachable))
       _EnumType(e.name, e.values, e.docs),
@@ -466,7 +466,7 @@ class SomTypeScriptEmitter {
       case SpecFieldKind.list:
         _writeComment(b, f.doc, '  ');
         // The `@SectionIdPattern` (if any) becomes SomList's 4th constructor
-        // argument, driving list-item section-id generation (AA1 criteria 3–5).
+        // argument, driving list-item section-id generation.
         final patternArg = f.sectionIdPattern != null
             ? ', "${_jstr(f.sectionIdPattern!)}"'
             : '';
@@ -518,7 +518,7 @@ class SomTypeScriptEmitter {
       ..writeln('  }');
   }
 
-  /// Emits the typed **section class** for a `@Form` field (YRB2): the section's
+  /// Emits the typed **section class** for a `@Form` field: the section's
   /// own `content` text FIRST, then one correctly-typed member per `@Form`
   /// `Field(name, Type, …)` entry, in declaration order. A member's declared
   /// scalar type (`int`/`double`/`num` → `number`, `bool` → `boolean`) becomes
@@ -567,7 +567,7 @@ class SomTypeScriptEmitter {
     // identifier is keyword-sanitised.
     final acc = _acc(ff.name);
     b.writeln();
-    // YRD7: an enum-valued form member is declared as the generated value
+    // An enum-valued form member is declared as the generated value
     // union rather than a bare `string`. The STORED value is unchanged — it is
     // the same token every other port reads — so typing the accessor cannot
     // make a document written here unreadable elsewhere.

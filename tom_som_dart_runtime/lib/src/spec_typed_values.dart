@@ -1,4 +1,4 @@
-/// Shared typed-value conversion at the store boundary (YRD7).
+/// Shared typed-value conversion at the store boundary.
 ///
 /// A [SpecDocument]'s stores hold **plain strings** — that is what the md/yaml
 /// serialization writes (`FieldName: value`) and what keeps every language

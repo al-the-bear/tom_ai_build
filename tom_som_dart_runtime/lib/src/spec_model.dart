@@ -177,7 +177,7 @@ class FormFieldSpec {
   /// document; an unfilled model is not thereby invalid.
   final bool required;
 
-  /// Enum constant names when [type] is a model enum (YRD7); empty for
+  /// Enum constant names when [type] is a model enum; empty for
   /// non-enum field types. Lets consumers validate and convert values
   /// without the analyzer.
   final List<String> enumValues;
@@ -193,31 +193,31 @@ class FormFieldSpec {
   final Map<String, String> enumValueDocs;
 
   /// The registry key(s) this field's value is an id drawn from, each written
-  /// `<SECTIONID>.<formFieldName>` (csrb3); empty for a non-reference field. A
+  /// `<SECTIONID>.<formFieldName>`; empty for a non-reference field. A
   /// reference field holds a free-text id that must already be declared by some
   /// entry of the named registry, so a runtime can resolve it and report a
   /// dangling id instead of generating broken code.
   final List<String> refersTo;
 
-  /// The entries this field's value counts (`Field.countOf`, vsctsa43), each
+  /// The entries this field's value counts (`Field.countOf`), each
   /// `<SECTIONID>` or `<SECTIONID>.<formField>=<value>`; empty for a field
   /// that states no count. The instance tier holds the stated number to the
   /// document (`countMismatch`).
   final List<String> countOf;
 
   /// Whether this reference field holds several comma-separated ids
-  /// (`Field.multiple`, uamtc17); a reference field without it holds one, and
+  /// (`Field.multiple`); a reference field without it holds one, and
   /// the instance tier reports a list in it (`multipleReferences`).
   final bool multiple;
 
-  /// The operands this field's value is the product of (`Field.productOf`,
-  /// uamtc10), each a form field of the same form or `<FORMSECTIONID>.<field>`
+  /// The operands this field's value is the product of (`Field.productOf`),
+  /// each a form field of the same form or `<FORMSECTIONID>.<field>`
   /// of a sibling form; empty for a field that states no product. The instance
   /// tier holds the stated number to it (`derivedValueMismatch`).
   final List<String> productOf;
 
   /// The form field of the same form this field's value ranks by, highest
-  /// first (`Field.rankOf`, uamtc10); `null` for a field that states no rank.
+  /// first (`Field.rankOf`); `null` for a field that states no rank.
   final String? rankOf;
 
   /// Whether the value is code rather than prose (`Field.code`): the markdown
@@ -932,7 +932,7 @@ class SpecField with AnnotatedSpecNode {
   /// `description:` (SOM §13).
   final String? help;
 
-  /// The `@Headline(text)` default headline (YRD4), or `null`. Render
+  /// The `@Headline(text)` default headline, or `null`. Render
   /// precedence: stored headline > this default > name derivation.
   final String? headline;
 
@@ -957,7 +957,7 @@ class SpecField with AnnotatedSpecNode {
 
   /// The member's serialization ordinal from `@SerializationOrder(n)` (SOM
   /// source declaration order), or `null` when unannotated. Drives the YAML
-  /// member emission order (AA1 criterion 7).
+  /// member emission order.
   final int? serializationOrder;
 
   // list
@@ -1293,7 +1293,7 @@ class SpecClass with AnnotatedSpecNode {
   /// has to reach for it here deliberately.
   final String? help;
 
-  /// The class-level `@Headline(text)` default headline (YRD4), or `null`.
+  /// The class-level `@Headline(text)` default headline, or `null`.
   /// A field-level `@Headline` on the instantiating field wins over this.
   final String? headline;
 

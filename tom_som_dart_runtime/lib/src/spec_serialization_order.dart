@@ -1,4 +1,4 @@
-/// Model-aware member ordering for YAML serialization (AA1 criterion 7).
+/// Model-aware member ordering for YAML serialization.
 ///
 /// A [SpecDocument] is a flat, path-keyed store; the native YAML codec normally
 /// emits keys in alphabetical order for clean diffs. Criterion 7 instead

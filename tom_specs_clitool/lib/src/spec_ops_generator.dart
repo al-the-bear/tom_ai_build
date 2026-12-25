@@ -147,7 +147,7 @@ class SpecOpsGenerator {
       ..sort();
 
     buffer.writeln('  // --- Section content leaves (tom_specs_core) ---');
-    // YRD5: the universal section base type itself is a content leaf — model
+    // The universal section base type itself is a content leaf — model
     // members typed `DocSpecsSection?` / `List<DocSpecsSection>` hold plain
     // instances of it unless a subclass was assigned.
     _writeContentLeaf(buffer, 'DocSpecsSection');
@@ -205,9 +205,9 @@ class SpecOpsGenerator {
   }
 
   void _writeContentLeaf(StringBuffer b, String type) {
-    // YRD5: section leaves extend DocSpecsSection, so the shallow clone copies
+    // Section leaves extend DocSpecsSection, so the shallow clone copies
     // the full stored state — headline, id, content, the parsed form and the
-    // csmb1 codeSpec forward link.
+    // codeSpec forward link.
     b.writeln('  SpecRegistry.register($type, SpecClassOps(');
     b.writeln('    slots: (o) => const [],');
     b.writeln('    cloneShallow: (o) {');
@@ -458,7 +458,7 @@ class SpecOpsGenerator {
   }
 
   bool _isChildNode(ModelField f) {
-    // YRD5: `DocSpecsSection` members are child nodes of the object tree (the
+    // `DocSpecsSection` members are child nodes of the object tree (the
     // engine recurses into them), even though the *meta* tree renders them as
     // content leaves.
     if (f.isList) {

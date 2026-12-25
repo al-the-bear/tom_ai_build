@@ -315,7 +315,7 @@ class OutlineWriter {
 
   void _writeListField(ModelField field, int depth, Set<String> ancestors) {
     final indent = _indent(depth + 1);
-    // YRD5: `List<DocSpecsSection>` renders as the pre-YRD5 `String` inline
+    // `List<DocSpecsSection>` renders as a `String` inline
     // content list so outlines stay byte-identical.
     final innerType = field.metaListElementTypeName ?? 'Unknown';
 

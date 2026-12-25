@@ -8376,7 +8376,7 @@ void buildBatchJobManagementChildren(som::SomMetaNode& parent, std::vector<std::
     (*n).serializationOrder = 1;
     (*n).contentType = som::SomContentTypeMeta{"text", ""};
     (*n).contentHelp = "Describe the shape of the scheduled workload in a short paragraph: what the batch surface of this system is mostly made of, and why it exists. This is orientation, not the job inventory — every job is declared individually in Scheduled Jobs (SCJOB). Do not list jobs here; a list in two places is a list that can disagree with itself.";
-    (*n).docComment = "Workload shape — orientation above the job list, deliberately narrative.\n\nWhat kind of batch surface this system has, in prose: mostly a nightly\nfinancial rollup with a small maintenance tail, or a continuous\nintegration-sync load, or a report factory. It is the paragraph a reader\nwants *before* thirty [scheduledJobs] entries, for the same reason an\narchitecture overview sits above a component list.\n\n**It is narrative and not a form, on purpose.** This section used to carry\nfive fixed category slots — data processing, report generation,\nnotification, maintenance, integration sync. A form of five slots each\nlabelled \"… Jobs\" *is* an inventory grouped by category, whatever the help\ntext says, so it became a second place to state which jobs exist and could\ndisagree with [scheduledJobs] — which is authoritative and is what the\nCodeSpecs generator reads. The fixed five were also a closed taxonomy with\nno basis: a system whose batch work is model retraining or index\nrebuilding had no slot. One prose field can describe any workload and\ncannot be mistaken for the inventory.\n\n[scheduledJobs] remains the only place a job comes into existence. A shape\ndescribed here that no entry there realises is a workload the\nspecification has not actually declared.";
+    (*n).docComment = "Workload shape — orientation above the job list, deliberately narrative.\n\nWhat kind of batch surface this system has, in prose: mostly a nightly\nfinancial rollup with a small maintenance tail, or a continuous\nintegration-sync load, or a report factory. It is the paragraph a reader\nwants *before* thirty [scheduledJobs] entries, for the same reason an\narchitecture overview sits above a component list.\n\n**It is narrative and not a form, on purpose.** It carries no fixed\ncategory slots (data processing, report generation, notification,\nmaintenance, integration sync). A form of such slots, each labelled\n\"… Jobs\", *is* an inventory grouped by category, whatever the help text\nsays: a second place to state which jobs exist, able to disagree with\n[scheduledJobs] — which is authoritative and is what the CodeSpecs\ngenerator reads. A fixed set of categories is also a closed taxonomy with\nno basis: a system whose batch work is model retraining or index\nrebuilding has no slot in it. One prose field can describe any workload\nand cannot be mistaken for the inventory.\n\n[scheduledJobs] remains the only place a job comes into existence. A shape\ndescribed here that no entry there realises is a workload the\nspecification has not actually declared.";
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"Google SRE — eliminating toil and operational procedures\",\"ITIL 4 — change enablement and maintenance windows\"],\"connotation\":\"The shape of the scheduled workload — what kind of batch surface the system has, as orientation above the job list.\"}", nullptr)});
     parent.addChild(std::move(n));
   }
@@ -20850,8 +20850,8 @@ void buildD03InformationModelChildren(som::SomMetaNode& parent, std::vector<std:
         n.typeName = "DomainEnumRegistry";
         n.hasSerializationOrder = true;
         n.serializationOrder = 16;
-        n.docComment = "Domain enum registry — the closed value sets the data model relies on\n(`domainEnum` home + closed-choice discriminator source, csmb3).";
-        n.classDocComment = "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator (csm-7-4) can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.";
+        n.docComment = "Domain enum registry — the closed value sets the data model relies on\n(`domainEnum` home + closed-choice discriminator source).";
+        n.classDocComment = "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.";
         n.detailedIn = "D03InformationModel";
       },
       buildDomainEnumRegistryChildren);
@@ -20867,8 +20867,8 @@ void buildD03InformationModelChildren(som::SomMetaNode& parent, std::vector<std:
         n.typeName = "ErrorCodeRegistry";
         n.hasSerializationOrder = true;
         n.serializationOrder = 17;
-        n.docComment = "Error code registry — the shared application error-code vocabulary\nreferenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy\n(csmb5).";
-        n.classDocComment = "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (csm5 cross-cutting\nfinding #2; `codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.";
+        n.docComment = "Error code registry — the shared application error-code vocabulary\nreferenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy.";
+        n.classDocComment = "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (`codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.";
         n.detailedIn = "D03InformationModel";
       },
       buildErrorCodeRegistryChildren);
@@ -20884,8 +20884,8 @@ void buildD03InformationModelChildren(som::SomMetaNode& parent, std::vector<std:
         n.typeName = "ResultEnvelope";
         n.hasSerializationOrder = true;
         n.serializationOrder = 18;
-        n.docComment = "Result envelope — the canonical CE-ER `codespecs_mapping.md` §7 contract.\n\nThe success-or-error `Result` envelope; CE-ER home. Realised per\napplication in `<app>_codespec_shared` — a response envelope is\napplication domain, so no framework type backs it (csmb5).";
-        n.classDocComment = "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared` (csmb4): every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.";
+        n.docComment = "Result envelope — the canonical CE-ER `codespecs_mapping.md` §7 contract.\n\nThe success-or-error `Result` envelope; CE-ER home. Realised per\napplication in `<app>_codespec_shared` — a response envelope is\napplication domain, so no framework type backs it.";
+        n.classDocComment = "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared`: every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.";
         n.detailedIn = "D03InformationModel";
       },
       buildResultEnvelopeChildren);
@@ -20901,8 +20901,8 @@ void buildD03InformationModelChildren(som::SomMetaNode& parent, std::vector<std:
         n.typeName = "MessageKeyRegistry";
         n.hasSerializationOrder = true;
         n.serializationOrder = 19;
-        n.docComment = "Message key registry — the single author-copy-once home for user-facing\ncopy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes\n(csmb7).";
-        n.classDocComment = "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Before this registry existed, copy was\nscattered across per-field `*Resource` keys and `ValidationMessageTemplate`\nas unvalidated free text, so the \"author once, reference everywhere\"\ninvariant could not hold and the same string could diverge between the\nscreen element, the validation message and the error copy (csm5\ncross-cutting finding #1; `codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\ncsmb3 and csmb5 already modelled their `copyKey` references as plain\nmessage-key strings anticipating this registry; those keys now resolve\nagainst `MessageKeyEntry.key`.";
+        n.docComment = "Message key registry — the single author-copy-once home for user-facing\ncopy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes.";
+        n.classDocComment = "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Without one registry, copy scattered across\nper-field `*Resource` keys and `ValidationMessageTemplate` as unvalidated\nfree text could diverge between the screen element, the validation message\nand the error copy, and the \"author once, reference everywhere\" invariant\ncould not hold (`codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\nThe domain enum registry and the error code registry hold their `copyKey`\nreferences as plain message-key strings; those keys resolve against\n`MessageKeyEntry.key`.";
         n.detailedIn = "D03InformationModel";
       },
       buildMessageKeyRegistryChildren);
@@ -22588,8 +22588,8 @@ void buildD10QualityAcceptancePlanChildren(som::SomMetaNode& parent, std::vector
         n.typeName = "InteractionCapabilityCharacteristic";
         n.hasSerializationOrder = true;
         n.serializationOrder = 8;
-        n.docComment = "Interaction capability (ISO/IEC 25010:2023; formerly Usability).";
-        n.classDocComment = "11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.";
+        n.docComment = "Interaction capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).";
+        n.classDocComment = "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.";
         n.detailedIn = "D10QualityAcceptancePlan";
       },
       buildInteractionCapabilityCharacteristicChildren);
@@ -23411,7 +23411,7 @@ void buildD13CodeSpecsProjectionChildren(som::SomMetaNode& parent, std::vector<s
         n.serializationOrder = 2;
         n.comment = "locus: shared — domainEnum (member kind)";
         n.docComment = "Domain enum registry — the closed value sets, shared by client & server.\n\n`domainEnum` is a **member kind, not a part** (`codespecs_mapping.md`\n§4.1): each enum is authored once here and realised as a plain Dart `enum`\nmarked `@CsEnum`, placed in the shared project iff a shared contract type\nreferences it — which is what this registry's shared locus assumes —\notherwise in the project of the part that introduces it.";
-        n.classDocComment = "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator (csm-7-4) can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.";
+        n.classDocComment = "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.";
         n.detailedIn = "D03InformationModel";
       },
       buildDomainEnumRegistryChildren);
@@ -23429,7 +23429,7 @@ void buildD13CodeSpecsProjectionChildren(som::SomMetaNode& parent, std::vector<s
         n.serializationOrder = 3;
         n.comment = "locus: shared — CE-ER";
         n.docComment = "Error code registry — CE-ER shared error-code vocabulary.";
-        n.classDocComment = "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (csm5 cross-cutting\nfinding #2; `codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.";
+        n.classDocComment = "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (`codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.";
         n.detailedIn = "D03InformationModel";
       },
       buildErrorCodeRegistryChildren);
@@ -23447,7 +23447,7 @@ void buildD13CodeSpecsProjectionChildren(som::SomMetaNode& parent, std::vector<s
         n.serializationOrder = 4;
         n.comment = "locus: shared — CE-ER";
         n.docComment = "Result envelope — the canonical CE-ER `codespecs_mapping.md` §7 contract.\n\nThe shared success-or-error envelope: success payload **or** structured\nerror (code, message, field-level details).";
-        n.classDocComment = "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared` (csmb4): every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.";
+        n.classDocComment = "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared`: every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.";
         n.detailedIn = "D03InformationModel";
       },
       buildResultEnvelopeChildren);
@@ -23465,7 +23465,7 @@ void buildD13CodeSpecsProjectionChildren(som::SomMetaNode& parent, std::vector<s
         n.serializationOrder = 5;
         n.comment = "locus: shared — CE-TX";
         n.docComment = "Message key registry — CE-TX author-copy-once keys, shared.";
-        n.classDocComment = "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Before this registry existed, copy was\nscattered across per-field `*Resource` keys and `ValidationMessageTemplate`\nas unvalidated free text, so the \"author once, reference everywhere\"\ninvariant could not hold and the same string could diverge between the\nscreen element, the validation message and the error copy (csm5\ncross-cutting finding #1; `codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\ncsmb3 and csmb5 already modelled their `copyKey` references as plain\nmessage-key strings anticipating this registry; those keys now resolve\nagainst `MessageKeyEntry.key`.";
+        n.classDocComment = "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Without one registry, copy scattered across\nper-field `*Resource` keys and `ValidationMessageTemplate` as unvalidated\nfree text could diverge between the screen element, the validation message\nand the error copy, and the \"author once, reference everywhere\" invariant\ncould not hold (`codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\nThe domain enum registry and the error code registry hold their `copyKey`\nreferences as plain message-key strings; those keys resolve against\n`MessageKeyEntry.key`.";
         n.detailedIn = "D03InformationModel";
       },
       buildMessageKeyRegistryChildren);
@@ -24322,7 +24322,7 @@ void buildDataAttributeEntryChildren(som::SomMetaNode& parent, std::vector<std::
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 3;
-    (*n).docComment = "Text-kind type options — a promoted `@OneOf` case (csra4).\n\nPresent only for the `string` logical type; carries only the character\nlength and collation attributes (no numeric precision, no timezone).";
+    (*n).docComment = "Text-kind type options — a promoted `@OneOf` case.\n\nPresent only for the `string` logical type; carries only the character\nlength and collation attributes (no numeric precision, no timezone).";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"length", "String", "Length", false, "Maximum character length", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"collation", "String", "Collation", false, "Character collation for text (e.g., utf8_general_ci)", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -24339,7 +24339,7 @@ void buildDataAttributeEntryChildren(som::SomMetaNode& parent, std::vector<std::
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 4;
-    (*n).docComment = "Numeric-kind type options — a promoted `@OneOf` case (csra4).\n\nPresent only for numeric logical types; carries only the precision and\nscale attributes (no length, collation or timezone).";
+    (*n).docComment = "Numeric-kind type options — a promoted `@OneOf` case.\n\nPresent only for numeric logical types; carries only the precision and\nscale attributes (no length, collation or timezone).";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"precision", "String", "Precision", false, "Total digits for numeric types", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"scale", "String", "Scale", false, "Decimal places for numeric types", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -24357,7 +24357,7 @@ void buildDataAttributeEntryChildren(som::SomMetaNode& parent, std::vector<std::
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 5;
-    (*n).docComment = "Temporal-kind type options — a promoted `@OneOf` case (csra4).\n\nPresent only for date/time logical types; carries only the timezone\nhandling attribute.";
+    (*n).docComment = "Temporal-kind type options — a promoted `@OneOf` case.\n\nPresent only for date/time logical types; carries only the timezone\nhandling attribute.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"timezone", "String", "Timezone", false, "For datetime: UTC | Local | WithOffset", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO 8601-1:2019 — representation of dates and times\",\"ISO 8601-2:2019 — extensions including time-zone offsets\"],\"connotation\":\"The timezone handling for a date or date-time attribute.\"}", nullptr)});
@@ -24374,7 +24374,7 @@ void buildDataAttributeEntryChildren(som::SomMetaNode& parent, std::vector<std::
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 6;
-    (*n).docComment = "Binary-kind type options — a promoted `@OneOf` case (csra4).\n\nPresent only for the `binary` logical type — the record holds the **bytes\nthemselves** — so it carries only the stored size. Separated from the text\n`length` because a byte size and a character length are different\nconstraints on different types. An attribute that holds a file's *address*\ninstead is `DataAttributeKind.fileReference` (csra10), not a storage mode\nof this one: a mode field would restate the logical type and could then\ndisagree with it.";
+    (*n).docComment = "Binary-kind type options — a promoted `@OneOf` case.\n\nPresent only for the `binary` logical type — the record holds the **bytes\nthemselves** — so it carries only the stored size. Separated from the text\n`length` because a byte size and a character length are different\nconstraints on different types. An attribute that holds a file's *address*\ninstead is `DataAttributeKind.fileReference`, not a storage mode\nof this one: a mode field would restate the logical type and could then\ndisagree with it.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"maxSizeBytes", "String", "Max Size (Bytes)", false, "Maximum stored size in bytes", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO/IEC 11179 — permissible value and representation of a data element\"],\"connotation\":\"The stored size constraints for a binary attribute.\"}", nullptr)});
@@ -24390,7 +24390,7 @@ void buildDataAttributeEntryChildren(som::SomMetaNode& parent, std::vector<std::
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 7;
-    (*n).docComment = "File-reference type options — a promoted `@OneOf` case (csra10).\n\nPresent only for the `fileReference` logical type: the attribute stores\nthe **address of a stored file**, so what a specification must say is\nwhere the file is filed, which store holds it, whether it dies with its\nrecord, and what may be uploaded into it.\n\nThe address itself is never authored — it is generated when the file is\nstored, so a specification chooses only the group it is filed under. The\nvocabulary here is deliberately storage-neutral (`codespecs_mapping.md`\n§1.2): a *file store* is named, never a storage technology.\n\nTwo decisions that look like they belong here are elsewhere by design:\n**who may fetch the file** is the attribute's own access classification —\nthe address is an ordinary attribute, so its security classification\nalready governs it — and **how the file appears on screen** (a thumbnail,\na link, a download) is a screen-element concern, authored where the\nelement is.";
+    (*n).docComment = "File-reference type options — a promoted `@OneOf` case.\n\nPresent only for the `fileReference` logical type: the attribute stores\nthe **address of a stored file**, so what a specification must say is\nwhere the file is filed, which store holds it, whether it dies with its\nrecord, and what may be uploaded into it.\n\nThe address itself is never authored — it is generated when the file is\nstored, so a specification chooses only the group it is filed under. The\nvocabulary here is deliberately storage-neutral (`codespecs_mapping.md`\n§1.2): a *file store* is named, never a storage technology.\n\nTwo decisions that look like they belong here are elsewhere by design:\n**who may fetch the file** is the attribute's own access classification —\nthe address is an ordinary attribute, so its security classification\nalready governs it — and **how the file appears on screen** (a thumbnail,\na link, a download) is a screen-element concern, authored where the\nelement is.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"storageGroup", "String", "Storage Group", true, "Naming group the files are filed under — sets their retention and access partition (e.g. documents/attachment)", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"fileStore", "String", "File Store", false, "Name of the configured file store holding the files; empty means the deployment default store", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -33232,8 +33232,8 @@ void buildDomainEnumEntryChildren(som::SomMetaNode& parent, std::vector<std::str
         n.classSectionId = "DMEVA";
         n.kind = som::kSomMetaKindComplex;
         n.typeName = "DomainEnumValueEntry";
-        n.docComment = "A single domain-enum value (form).\n\nOne member of a [DomainEnumEntry]: a stable value id (the generated enum\nconstant and the `@Case` discriminator token), an optional backing value\n(the persisted/serialized code), and a copy reference — a message key into\nthe CE-TX message registry (csm-7-3) rather than an inline literal, so the\ndisplay label is authored once and referenced everywhere (csm5 cross-cutting\nfinding #1).";
-        n.classDocComment = "A single domain-enum value (form).\n\nOne member of a [DomainEnumEntry]: a stable value id (the generated enum\nconstant and the `@Case` discriminator token), an optional backing value\n(the persisted/serialized code), and a copy reference — a message key into\nthe CE-TX message registry (csm-7-3) rather than an inline literal, so the\ndisplay label is authored once and referenced everywhere (csm5 cross-cutting\nfinding #1).";
+        n.docComment = "A single domain-enum value (form).\n\nOne member of a [DomainEnumEntry]: a stable value id (the generated enum\nconstant and the `@Case` discriminator token), an optional backing value\n(the persisted/serialized code), and a copy reference — a message key into\nthe CE-TX message registry rather than an inline literal, so the\ndisplay label is authored once and referenced everywhere.";
+        n.classDocComment = "A single domain-enum value (form).\n\nOne member of a [DomainEnumEntry]: a stable value id (the generated enum\nconstant and the `@Case` discriminator token), an optional backing value\n(the persisted/serialized code), and a copy reference — a message key into\nthe CE-TX message registry rather than an inline literal, so the\ndisplay label is authored once and referenced everywhere.";
       },
       buildDomainEnumValueEntryChildren);
     parent.addChild(std::move(ln));
@@ -33273,8 +33273,8 @@ void buildDomainEnumRegistryChildren(som::SomMetaNode& parent, std::vector<std::
         n.classSectionId = "DMENE";
         n.kind = som::kSomMetaKindComplex;
         n.typeName = "DomainEnumEntry";
-        n.docComment = "A single domain enum (form + values).\n\nOne named closed value set: its name, backing value type, default value and\nthe ordered list of members. Maps to the `domainEnum` **member kind** — the\nenum name becomes the generated enum type and each member becomes a constant\n— and doubles as a closed-choice discriminator source (csm-7-4): the enum\nname identifies the choice set and [values] supply the cases.";
-        n.classDocComment = "A single domain enum (form + values).\n\nOne named closed value set: its name, backing value type, default value and\nthe ordered list of members. Maps to the `domainEnum` **member kind** — the\nenum name becomes the generated enum type and each member becomes a constant\n— and doubles as a closed-choice discriminator source (csm-7-4): the enum\nname identifies the choice set and [values] supply the cases.";
+        n.docComment = "A single domain enum (form + values).\n\nOne named closed value set: its name, backing value type, default value and\nthe ordered list of members. Maps to the `domainEnum` **member kind** — the\nenum name becomes the generated enum type and each member becomes a constant\n— and doubles as a closed-choice discriminator source: the enum\nname identifies the choice set and [values] supply the cases.";
+        n.classDocComment = "A single domain enum (form + values).\n\nOne named closed value set: its name, backing value type, default value and\nthe ordered list of members. Maps to the `domainEnum` **member kind** — the\nenum name becomes the generated enum type and each member becomes a constant\n— and doubles as a closed-choice discriminator source: the enum\nname identifies the choice set and [values] supply the cases.";
       },
       buildDomainEnumEntryChildren);
     parent.addChild(std::move(ln));
@@ -35485,8 +35485,8 @@ void buildErrorCodeRegistryChildren(som::SomMetaNode& parent, std::vector<std::s
         n.classSectionId = "ERCEN";
         n.kind = som::kSomMetaKindComplex;
         n.typeName = "ErrorCodeEntry";
-        n.docComment = "A single shared application error code (form).\n\nOne entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key\nreferenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,\na default severity, a retryable hint, an optional HTTP-status hint and a\ncopy-key reference into the CE-TX message registry (csm-7-3). Maps to the\nCE-ER `errorResult` part — the code vocabulary the Result envelope's error\narm draws from.";
-        n.classDocComment = "A single shared application error code (form).\n\nOne entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key\nreferenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,\na default severity, a retryable hint, an optional HTTP-status hint and a\ncopy-key reference into the CE-TX message registry (csm-7-3). Maps to the\nCE-ER `errorResult` part — the code vocabulary the Result envelope's error\narm draws from.";
+        n.docComment = "A single shared application error code (form).\n\nOne entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key\nreferenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,\na default severity, a retryable hint, an optional HTTP-status hint and a\ncopy-key reference into the CE-TX message registry. Maps to the\nCE-ER `errorResult` part — the code vocabulary the Result envelope's error\narm draws from.";
+        n.classDocComment = "A single shared application error code (form).\n\nOne entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key\nreferenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,\na default severity, a retryable hint, an optional HTTP-status hint and a\ncopy-key reference into the CE-TX message registry. Maps to the\nCE-ER `errorResult` part — the code vocabulary the Result envelope's error\narm draws from.";
       },
       buildErrorCodeEntryChildren);
     parent.addChild(std::move(ln));
@@ -36954,7 +36954,7 @@ void buildExportFieldMappingEntryChildren(som::SomMetaNode& parent, std::vector<
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 2;
-    (*n).docComment = "Numeric-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for integer and decimal fields; carries only the numeric\noutput pattern and separators.";
+    (*n).docComment = "Numeric-kind output format — a promoted `@OneOf` case.\n\nPresent only for integer and decimal fields; carries only the numeric\noutput pattern and separators.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"formatPattern", "String", "Format Pattern", false, "Numeric output format, e.g. #,##0.00", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"decimalSeparator", "String", "Decimal Separator", false, "Character used as the decimal mark, e.g. . or ,", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -36972,7 +36972,7 @@ void buildExportFieldMappingEntryChildren(som::SomMetaNode& parent, std::vector<
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 3;
-    (*n).docComment = "Temporal-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for date and date-time fields; carries only the temporal\noutput pattern and timezone handling.";
+    (*n).docComment = "Temporal-kind output format — a promoted `@OneOf` case.\n\nPresent only for date and date-time fields; carries only the temporal\noutput pattern and timezone handling.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"formatPattern", "String", "Format Pattern", false, "Temporal output format, e.g. dd.MM.yyyy", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"timezoneHandling", "String", "Timezone Handling", false, "UTC / Local / With-Offset", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -36990,7 +36990,7 @@ void buildExportFieldMappingEntryChildren(som::SomMetaNode& parent, std::vector<
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 4;
-    (*n).docComment = "Boolean-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for boolean fields; this is the only case in which the\nemitted true/false literals are meaningful.";
+    (*n).docComment = "Boolean-kind output format — a promoted `@OneOf` case.\n\nPresent only for boolean fields; this is the only case in which the\nemitted true/false literals are meaningful.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"trueLiteral", "String", "True Literal", false, "Emitted for true, e.g. true / Y / 1", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"falseLiteral", "String", "False Literal", false, "Emitted for false, e.g. false / N / 0", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -37007,7 +37007,7 @@ void buildExportFieldMappingEntryChildren(som::SomMetaNode& parent, std::vector<
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 5;
-    (*n).docComment = "Enumeration-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for enumeration fields; carries which face of the value set\nis emitted and what happens to a value outside it.";
+    (*n).docComment = "Enumeration-kind output format — a promoted `@OneOf` case.\n\nPresent only for enumeration fields; carries which face of the value set\nis emitted and what happens to a value outside it.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"emittedForm", "String", "Emitted Form", false, "Value-Id / Display-Label / Numeric-Ordinal", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"unmappedValueBehavior", "String", "Unmapped Value Behavior", false, "Emit-Raw / Emit-Empty / Fail-Export", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -37024,7 +37024,7 @@ void buildExportFieldMappingEntryChildren(som::SomMetaNode& parent, std::vector<
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 6;
-    (*n).docComment = "Text-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for text fields; carries the character-length truncation\nthat only a string field can have. Moved out of `inclusion`, where it sat\nbeside type-independent default and inclusion rules.";
+    (*n).docComment = "Text-kind output format — a promoted `@OneOf` case.\n\nPresent only for text fields; carries the character-length truncation\nthat only a string field can have. Moved out of `inclusion`, where it sat\nbeside type-independent default and inclusion rules.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"maxLength", "int", "Max Length", false, "Truncate output to this character length", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"padding", "String", "Padding", false, "None / Left-Pad / Right-Pad for fixed-width output", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -43536,7 +43536,7 @@ void buildInformationAndDataModelChildren(som::SomMetaNode& parent, std::vector<
         n.hasSerializationOrder = true;
         n.serializationOrder = 5;
         n.docComment = "7.5. Domain Enum Registry.";
-        n.classDocComment = "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator (csm-7-4) can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.";
+        n.classDocComment = "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.";
         n.detailedIn = "D03InformationModel";
       },
       buildDomainEnumRegistryChildren);
@@ -43553,7 +43553,7 @@ void buildInformationAndDataModelChildren(som::SomMetaNode& parent, std::vector<
         n.hasSerializationOrder = true;
         n.serializationOrder = 6;
         n.docComment = "7.6. Error Code Registry.";
-        n.classDocComment = "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (csm5 cross-cutting\nfinding #2; `codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.";
+        n.classDocComment = "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (`codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.";
         n.detailedIn = "D03InformationModel";
       },
       buildErrorCodeRegistryChildren);
@@ -43570,7 +43570,7 @@ void buildInformationAndDataModelChildren(som::SomMetaNode& parent, std::vector<
         n.hasSerializationOrder = true;
         n.serializationOrder = 7;
         n.docComment = "7.7. Result Envelope.";
-        n.classDocComment = "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared` (csmb4): every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.";
+        n.classDocComment = "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared`: every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.";
         n.detailedIn = "D03InformationModel";
       },
       buildResultEnvelopeChildren);
@@ -43587,7 +43587,7 @@ void buildInformationAndDataModelChildren(som::SomMetaNode& parent, std::vector<
         n.hasSerializationOrder = true;
         n.serializationOrder = 8;
         n.docComment = "7.8. Message Key Registry.";
-        n.classDocComment = "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Before this registry existed, copy was\nscattered across per-field `*Resource` keys and `ValidationMessageTemplate`\nas unvalidated free text, so the \"author once, reference everywhere\"\ninvariant could not hold and the same string could diverge between the\nscreen element, the validation message and the error copy (csm5\ncross-cutting finding #1; `codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\ncsmb3 and csmb5 already modelled their `copyKey` references as plain\nmessage-key strings anticipating this registry; those keys now resolve\nagainst `MessageKeyEntry.key`.";
+        n.classDocComment = "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Without one registry, copy scattered across\nper-field `*Resource` keys and `ValidationMessageTemplate` as unvalidated\nfree text could diverge between the screen element, the validation message\nand the error copy, and the \"author once, reference everywhere\" invariant\ncould not hold (`codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\nThe domain enum registry and the error code registry hold their `copyKey`\nreferences as plain message-key strings; those keys resolve against\n`MessageKeyEntry.key`.";
         n.detailedIn = "D03InformationModel";
       },
       buildMessageKeyRegistryChildren);
@@ -67002,7 +67002,7 @@ void buildReportColumnEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 3;
-    (*n).docComment = "Numeric-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for integer and decimal columns; carries only the numeric\ndisplay pattern (no currency code, no boolean labels).";
+    (*n).docComment = "Numeric-kind column format — a promoted `@OneOf` case.\n\nPresent only for integer and decimal columns; carries only the numeric\ndisplay pattern (no currency code, no boolean labels).";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"formatPattern", "String", "Format Pattern", false, "Numeric display format, e.g. #,##0.00", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"negativeDisplay", "String", "Negative Display", false, "Minus-Sign / Parentheses / Red", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -67020,7 +67020,7 @@ void buildReportColumnEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 4;
-    (*n).docComment = "Currency-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for currency columns; this is the only case in which a\ncurrency code is meaningful.";
+    (*n).docComment = "Currency-kind column format — a promoted `@OneOf` case.\n\nPresent only for currency columns; this is the only case in which a\ncurrency code is meaningful.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"formatPattern", "String", "Format Pattern", false, "Monetary display format, e.g. #,##0.00", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"currencyCode", "String", "Currency Code", false, "ISO 4217 code, e.g. EUR / USD", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -67038,7 +67038,7 @@ void buildReportColumnEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 5;
-    (*n).docComment = "Date-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for date columns; carries only the temporal display pattern.";
+    (*n).docComment = "Date-kind column format — a promoted `@OneOf` case.\n\nPresent only for date columns; carries only the temporal display pattern.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"formatPattern", "String", "Format Pattern", false, "Date display format, e.g. yyyy-MM-dd", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"timezoneDisplay", "String", "Timezone Display", false, "UTC / Local / With-Offset", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -67055,7 +67055,7 @@ void buildReportColumnEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 6;
-    (*n).docComment = "Boolean-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for boolean columns; this is the only case in which the\ntrue/false display labels are meaningful.";
+    (*n).docComment = "Boolean-kind column format — a promoted `@OneOf` case.\n\nPresent only for boolean columns; this is the only case in which the\ntrue/false display labels are meaningful.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"booleanTrueDisplay", "String", "Boolean True Display", false, "Display for true, e.g. Yes / ✓", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"booleanFalseDisplay", "String", "Boolean False Display", false, "Display for false, e.g. No / —", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -67072,7 +67072,7 @@ void buildReportColumnEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 7;
-    (*n).docComment = "Text-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for text columns; carries only the overflow handling a\nvariable-length string column needs.";
+    (*n).docComment = "Text-kind column format — a promoted `@OneOf` case.\n\nPresent only for text columns; carries only the overflow handling a\nvariable-length string column needs.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"overflowBehavior", "String", "Overflow Behavior", false, "Truncate / Ellipsis / Wrap / Clip", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"maxDisplayLength", "int", "Max Display Length", false, "Character limit before overflow handling applies", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -67650,7 +67650,7 @@ void buildReportFilterEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 2;
-    (*n).docComment = "Text-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for text filters; carries the free-text control and its\nmatch semantics (no value source, no date bounds).";
+    (*n).docComment = "Text-kind filter options — a promoted `@OneOf` case.\n\nPresent only for text filters; carries the free-text control and its\nmatch semantics (no value source, no date bounds).";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"inputType", "String", "Input Type", false, "Text-Field / Autocomplete", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"matchMode", "String", "Match Mode", false, "Contains / Starts-With / Exact / Regex", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -67668,7 +67668,7 @@ void buildReportFilterEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 3;
-    (*n).docComment = "Numeric-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for numeric filters; carries the numeric control and its\nvalue bounds.";
+    (*n).docComment = "Numeric-kind filter options — a promoted `@OneOf` case.\n\nPresent only for numeric filters; carries the numeric control and its\nvalue bounds.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"inputType", "String", "Input Type", false, "Number-Field / Slider / Range-Slider", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"minValue", "String", "Min Value", false, "Lowest accepted value", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -67687,7 +67687,7 @@ void buildReportFilterEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 4;
-    (*n).docComment = "Temporal-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for date/date-time filters; carries the temporal control —\nincluding the range picker that the former free-text `DateRange` type\nstood for — and the selectable window.";
+    (*n).docComment = "Temporal-kind filter options — a promoted `@OneOf` case.\n\nPresent only for date/date-time filters; carries the temporal control —\nincluding the range picker that the former free-text `DateRange` type\nstood for — and the selectable window.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"inputType", "String", "Input Type", false, "Date-Picker / Date-Range-Picker / Relative-Period", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"earliestDate", "String", "Earliest Date", false, "Earliest selectable date/time", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -67706,7 +67706,7 @@ void buildReportFilterEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 5;
-    (*n).docComment = "Boolean-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for boolean filters; carries only the two-valued control.";
+    (*n).docComment = "Boolean-kind filter options — a promoted `@OneOf` case.\n\nPresent only for boolean filters; carries only the two-valued control.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"inputType", "String", "Input Type", false, "Checkbox / Toggle / Radio-Pair", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"includeIndeterminate", "String", "Include Indeterminate", false, "Yes / No — offer an \"any\" third state", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -67723,7 +67723,7 @@ void buildReportFilterEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 6;
-    (*n).docComment = "Selection-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for enumeration filters; this is the only case in which a\nvalue source, static value list, cascade parent and multi-select are\nmeaningful.";
+    (*n).docComment = "Selection-kind filter options — a promoted `@OneOf` case.\n\nPresent only for enumeration filters; this is the only case in which a\nvalue source, static value list, cascade parent and multi-select are\nmeaningful.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"inputType", "String", "Input Type", false, "Select / Multi-Select / Radio-Group / Cascading-Select", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"availableValuesSource", "String", "Available Values Source", false, "Source for dropdown/select values: static list, entity query, API endpoint", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -67743,7 +67743,7 @@ void buildReportFilterEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 7;
-    (*n).docComment = "Entity-reference filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for entity-reference filters; carries the lookup control and\nthe entity query that backs it. Distinct from the enumeration case\nbecause the value set is resolved from an entity, not a declared list.";
+    (*n).docComment = "Entity-reference filter options — a promoted `@OneOf` case.\n\nPresent only for entity-reference filters; carries the lookup control and\nthe entity query that backs it. Distinct from the enumeration case\nbecause the value set is resolved from an entity, not a declared list.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"inputType", "String", "Input Type", false, "Autocomplete / Dialog-Picker / Tree-Picker", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"entityType", "String", "Entity Type", false, "The entity this filter selects — an entity name the entity registry (DAENT) declares", 1, std::vector<std::string>{}, std::vector<std::string>{"DAENT.entityName"}, false, false, std::nullopt, false});
@@ -69757,8 +69757,8 @@ void buildResultEnvelopeChildren(som::SomMetaNode& parent, std::vector<std::stri
         n.classSectionId = "RSFDE";
         n.kind = som::kSomMetaKindComplex;
         n.typeName = "ResultFieldDetailEntry";
-        n.docComment = "A single field-level error detail (form).\n\nOne entry in a [ResultEnvelope] error arm's field-detail list: the offending\nfield path, an error code referencing the [ErrorCodeRegistry], and an\noptional default message (user copy resolves from the code via CE-TX). The\nmodel-side counterpart of the per-application field-error type authored in\n`<app>_codespec_shared` beside the envelope (csmb4).";
-        n.classDocComment = "A single field-level error detail (form).\n\nOne entry in a [ResultEnvelope] error arm's field-detail list: the offending\nfield path, an error code referencing the [ErrorCodeRegistry], and an\noptional default message (user copy resolves from the code via CE-TX). The\nmodel-side counterpart of the per-application field-error type authored in\n`<app>_codespec_shared` beside the envelope (csmb4).";
+        n.docComment = "A single field-level error detail (form).\n\nOne entry in a [ResultEnvelope] error arm's field-detail list: the offending\nfield path, an error code referencing the [ErrorCodeRegistry], and an\noptional default message (user copy resolves from the code via CE-TX). The\nmodel-side counterpart of the per-application field-error type authored in\n`<app>_codespec_shared` beside the envelope.";
+        n.classDocComment = "A single field-level error detail (form).\n\nOne entry in a [ResultEnvelope] error arm's field-detail list: the offending\nfield path, an error code referencing the [ErrorCodeRegistry], and an\noptional default message (user copy resolves from the code via CE-TX). The\nmodel-side counterpart of the per-application field-error type authored in\n`<app>_codespec_shared` beside the envelope.";
       },
       buildResultFieldDetailEntryChildren);
     parent.addChild(std::move(ln));
@@ -72929,7 +72929,7 @@ void buildScheduledJobEntryChildren(som::SomMetaNode& parent, std::vector<std::s
     (*ln).hasSerializationOrder = true;
     (*ln).serializationOrder = 6;
     (*ln).contentHelp = "Add one entry per step of the work, in the order it runs. Leave the list empty for a job whose work is a single action — the Work Summary then stands alone.";
-    (*ln).docComment = "The ordered steps the work runs in — one entry per step.\n\nThis is the structure `SCJOB-WORK` cannot carry. `workSummary` says what\nthe job achieves; these entries say in what order it gets there, as\nsections that can be addressed, conditioned and traced one at a time. It\nis the surface `codespecs_derivation_contract.md` §2.4 derives a\n**form-3b** work body from — one statement per step, in list order, each a\ncall on the job's abstract collaborator.\n\n**Optional, and empty is a real answer.** A job whose work is genuinely\none action lists no steps, and `codespecs_derivation_contract.md` §2.4's\nfallback then emits the form-3a body from `workSummary` exactly as before.\nThe list is how a job that *is* multi-step stops having to say so in a\nsentence.";
+    (*ln).docComment = "The ordered steps the work runs in — one entry per step.\n\nThis is the structure `SCJOB-WORK` cannot carry. `workSummary` says what\nthe job achieves; these entries say in what order it gets there, as\nsections that can be addressed, conditioned and traced one at a time. It\nis the surface `codespecs_derivation_contract.md` §2.4 derives a\n**form-3b** work body from — one statement per step, in list order, each a\ncall on the job's abstract collaborator.\n\n**Optional, and empty is a real answer.** A job whose work is genuinely\none action lists no steps, and `codespecs_derivation_contract.md` §2.4's\nfallback then emits the form-3a body from `workSummary`.\nThe list is how a job that *is* multi-step stops having to say so in a\nsentence.";
     (*ln).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"Cockburn — Writing Effective Use Cases: numbered step sequences\",\"Google SRE — eliminating toil and operational procedures\"],\"connotation\":\"The ordered steps a background job performs its work in.\"}", nullptr)});
     ln->elementNode = metaCx("ScheduledJobStepEntry", stack,
       [](som::SomMetaNode& n) {
@@ -73765,7 +73765,7 @@ void buildScreenElementEntryChildren(som::SomMetaNode& parent, std::vector<std::
         n.typeName = "ScreenElementAction";
         n.hasSerializationOrder = true;
         n.serializationOrder = 6;
-        n.docComment = "10.2.1.n.m.k.1. Element Action.\n\nPresent only for action-kind elements (`@OneOf` case, csmb6).";
+        n.docComment = "10.2.1.n.m.k.1. Element Action.\n\nPresent only for action-kind elements (`@OneOf` case).";
         n.classDocComment = "Action specification for an action-type element (form).\n\nDefines button/link behavior: action reference, confirmation, navigation.";
         n.extra.push_back(som::SomMetaExtra{"Case", som::jsonParse("{\"value\":\"ScreenElementKind.actionButton\"}", nullptr)});
         n.extra.push_back(som::SomMetaExtra{"Case", som::jsonParse("{\"value\":\"ScreenElementKind.link\"}", nullptr)});
@@ -73783,7 +73783,7 @@ void buildScreenElementEntryChildren(som::SomMetaNode& parent, std::vector<std::
         n.typeName = "ScreenElementFieldSpec";
         n.hasSerializationOrder = true;
         n.serializationOrder = 7;
-        n.docComment = "10.2.1.n.m.k.2. Element Field Spec.\n\nPresent only for input-kind elements (`@OneOf` case, csmb6).";
+        n.docComment = "10.2.1.n.m.k.2. Element Field Spec.\n\nPresent only for input-kind elements (`@OneOf` case).";
         n.classDocComment = "Field specification for an input-type element (form).\n\nDefines input behavior: data type, constraints, validation trigger, masks.";
         n.extra.push_back(som::SomMetaExtra{"Case", som::jsonParse("{\"value\":\"ScreenElementKind.textField\"}", nullptr)});
         n.extra.push_back(som::SomMetaExtra{"Case", som::jsonParse("{\"value\":\"ScreenElementKind.numberField\"}", nullptr)});
@@ -73805,7 +73805,7 @@ void buildScreenElementEntryChildren(som::SomMetaNode& parent, std::vector<std::
         n.typeName = "ScreenElementDataDisplay";
         n.hasSerializationOrder = true;
         n.serializationOrder = 8;
-        n.docComment = "10.2.1.n.m.k.3. Element Data Display.\n\nPresent only for display-kind elements (`@OneOf` case, csmb6).";
+        n.docComment = "10.2.1.n.m.k.3. Element Data Display.\n\nPresent only for display-kind elements (`@OneOf` case).";
         n.classDocComment = "Data display specification for display-type elements (form).\n\nDefines how data is presented: format, empty state, refresh, drill-down.";
         n.extra.push_back(som::SomMetaExtra{"Case", som::jsonParse("{\"value\":\"ScreenElementKind.dataDisplay\"}", nullptr)});
         n.extra.push_back(som::SomMetaExtra{"Case", som::jsonParse("{\"value\":\"ScreenElementKind.dataTable\"}", nullptr)});
@@ -73891,7 +73891,7 @@ void buildScreenElementFieldSpecChildren(som::SomMetaNode& parent, std::vector<s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 2;
-    (*n).docComment = "Number-kind options — a promoted `@OneOf` case (csmb6).\n\nPresent only for numeric field kinds; carries only numeric constraints\n(no length or option-source attributes).";
+    (*n).docComment = "Number-kind options — a promoted `@OneOf` case.\n\nPresent only for numeric field kinds; carries only numeric constraints\n(no length or option-source attributes).";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"minValue", "String", "Min Value", false, "Minimum allowed numeric value", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"maxValue", "String", "Max Value", false, "Maximum allowed numeric value", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -73911,7 +73911,7 @@ void buildScreenElementFieldSpecChildren(som::SomMetaNode& parent, std::vector<s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 3;
-    (*n).docComment = "Date-kind options — a promoted `@OneOf` case (csmb6).\n\nPresent only for date/time field kinds; carries only temporal\nconstraints (no numeric precision or length attributes).";
+    (*n).docComment = "Date-kind options — a promoted `@OneOf` case.\n\nPresent only for date/time field kinds; carries only temporal\nconstraints (no numeric precision or length attributes).";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"firstDate", "String", "First Date", false, "Earliest selectable date/time", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"lastDate", "String", "Last Date", false, "Latest selectable date/time", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -73931,7 +73931,7 @@ void buildScreenElementFieldSpecChildren(som::SomMetaNode& parent, std::vector<s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 4;
-    (*n).docComment = "Text-kind options — a promoted `@OneOf` case (csmb6).\n\nPresent only for free-text field kinds; carries only length constraints.";
+    (*n).docComment = "Text-kind options — a promoted `@OneOf` case.\n\nPresent only for free-text field kinds; carries only length constraints.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"maxLength", "int", "Max Length", false, "Character limit", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"minLength", "int", "Min Length", false, "Minimum length", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -73972,7 +73972,7 @@ void buildScreenElementFieldSpecChildren(som::SomMetaNode& parent, std::vector<s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 6;
-    (*n).docComment = "Select-kind options — a promoted `@OneOf` case (csmb6).\n\nPresent only for the enumeration (select) field kind; carries only the\noption-source and selection-mode attributes.";
+    (*n).docComment = "Select-kind options — a promoted `@OneOf` case.\n\nPresent only for the enumeration (select) field kind; carries only the\noption-source and selection-mode attributes.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"autocompleteSource", "String", "Autocomplete Source", false, "Source reference for autocomplete suggestions", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"optionsSource", "String", "Options Source", false, "For select fields: static list, API endpoint, or entity query", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -73991,7 +73991,7 @@ void buildScreenElementFieldSpecChildren(som::SomMetaNode& parent, std::vector<s
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 7;
-    (*n).docComment = "File-kind options — a promoted `@OneOf` case (csrb8).\n\nPresent only for the file field kind; carries what may be chosen and how\nthe chosen file is shown. The **storage group** is deliberately absent: a\nfile's group is authored once on its CE-DB file-reference column\n(`codespecs_mapping.md` §5.13.1) and derived here, so the two can never\nname different groups. So is a download affordance, which follows from the\nfield being wired for transfer and the file being stored\n(`codespecs_mapping.md` §5.18).";
+    (*n).docComment = "File-kind options — a promoted `@OneOf` case.\n\nPresent only for the file field kind; carries what may be chosen and how\nthe chosen file is shown. The **storage group** is deliberately absent: a\nfile's group is authored once on its CE-DB file-reference column\n(`codespecs_mapping.md` §5.13.1) and derived here, so the two can never\nname different groups. So is a download affordance, which follows from the\nfield being wired for transfer and the file being stored\n(`codespecs_mapping.md` §5.18).";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"acceptedContentKinds", "String", "Accepted Content Kinds", false, "What may be chosen: a content-kind family (any/image/video/audio) and/or the accepted file extensions", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"maxFileSize", "String", "Maximum File Size", false, "Largest file the field accepts, e.g. 10 MB", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -74318,7 +74318,7 @@ void buildScreenFieldEntryChildren(som::SomMetaNode& parent, std::vector<std::st
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 4;
-    (*n).docComment = "Text-kind input constraints — a promoted `@OneOf` case (csra4).";
+    (*n).docComment = "Text-kind input constraints — a promoted `@OneOf` case.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"minLength", "String", "Minimum Length", false, "Minimum allowed input length in characters", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"maxLength", "String", "Maximum Length", false, "Maximum allowed input length in characters", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -74341,7 +74341,7 @@ void buildScreenFieldEntryChildren(som::SomMetaNode& parent, std::vector<std::st
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 5;
-    (*n).docComment = "Numeric-kind input constraints — a promoted `@OneOf` case (csra4).";
+    (*n).docComment = "Numeric-kind input constraints — a promoted `@OneOf` case.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"minValue", "String", "Minimum Value", false, "Smallest value the field accepts", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"maxValue", "String", "Maximum Value", false, "Largest value the field accepts", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -74360,7 +74360,7 @@ void buildScreenFieldEntryChildren(som::SomMetaNode& parent, std::vector<std::st
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 6;
-    (*n).docComment = "Temporal-kind input constraints — a promoted `@OneOf` case (csra4).\n\nKept apart from [numericConstraints] because a date boundary is expressed\nas a date or a relative expression (\"today + 30d\"), not as a number.";
+    (*n).docComment = "Temporal-kind input constraints — a promoted `@OneOf` case.\n\nKept apart from [numericConstraints] because a date boundary is expressed\nas a date or a relative expression (\"today + 30d\"), not as a number.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"earliestValue", "String", "Earliest Accepted Value", false, "Earliest accepted date/time, absolute or relative (e.g. today)", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"latestValue", "String", "Latest Accepted Value", false, "Latest accepted date/time, absolute or relative (e.g. today + 30d)", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -74379,7 +74379,7 @@ void buildScreenFieldEntryChildren(som::SomMetaNode& parent, std::vector<std::st
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 7;
-    (*n).docComment = "Choice-kind option source — a promoted `@OneOf` case (csra4).";
+    (*n).docComment = "Choice-kind option source — a promoted `@OneOf` case.";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"optionSource", "String", "Option Source (static, API, entity)", false, "Where the options come from: static, API, or entity", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"staticOptions", "String", "Static Option Values", false, "The option values, when the source is static", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -74397,7 +74397,7 @@ void buildScreenFieldEntryChildren(som::SomMetaNode& parent, std::vector<std::st
     (*n).typeName = "String";
     (*n).hasSerializationOrder = true;
     (*n).serializationOrder = 8;
-    (*n).docComment = "File-kind input constraints — a promoted `@OneOf` case (csrb8).\n\nConstraints only. **How** the file is presented — link, dropzone or\nthumbnail — is the D09 design pass's `fileOptions`\n(`ScreenElementFieldSpec`), because a requirement names the kind of value\na user supplies and the design names the concrete control. The storage\ngroup is neither side's: it is authored on the CE-DB file-reference column\n(`codespecs_mapping.md` §5.13.1).";
+    (*n).docComment = "File-kind input constraints — a promoted `@OneOf` case.\n\nConstraints only. **How** the file is presented — link, dropzone or\nthumbnail — is the D09 design pass's `fileOptions`\n(`ScreenElementFieldSpec`), because a requirement names the kind of value\na user supplies and the design names the concrete control. The storage\ngroup is neither side's: it is authored on the CE-DB file-reference column\n(`codespecs_mapping.md` §5.13.1).";
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"acceptedContentKinds", "String", "Accepted Content Kinds", false, "What may be supplied: a content-kind family (any/image/video/audio) and/or the accepted file extensions", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"maxFileSize", "String", "Maximum File Size", false, "Largest file the field accepts, e.g. 10 MB", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -85591,8 +85591,8 @@ void buildSystemQualityGoalsChildren(som::SomMetaNode& parent, std::vector<std::
         n.typeName = "InteractionCapabilityCharacteristic";
         n.hasSerializationOrder = true;
         n.serializationOrder = 15;
-        n.docComment = "11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).";
-        n.classDocComment = "11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.";
+        n.docComment = "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).";
+        n.classDocComment = "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.";
         n.detailedIn = "D10QualityAcceptancePlan";
       },
       buildInteractionCapabilityCharacteristicChildren);

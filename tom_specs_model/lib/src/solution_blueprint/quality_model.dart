@@ -279,7 +279,7 @@ class SystemQualityGoals extends DocSpecsSection {
   @SerializationOrder(14)
   CompatibilityCharacteristic compatibility = CompatibilityCharacteristic();
 
-  /// 11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).
+  /// 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
   @SerializationOrder(15)
   InteractionCapabilityCharacteristic interactionCapability =
       InteractionCapabilityCharacteristic();
@@ -798,7 +798,7 @@ class FunctionalSuitabilityCharacteristic extends DocSpecsSection {
   Correctness correctness = Correctness();
 }
 
-/// 11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).
+/// 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 ///
 /// Degree to which the product can be interacted with effectively, efficiently
 /// and satisfactorily by users. Re-homes the former user-bucket usability leaf

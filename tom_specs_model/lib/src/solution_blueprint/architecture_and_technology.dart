@@ -28799,16 +28799,16 @@ subsections below carry the defaults those declarations inherit.
   /// wants *before* thirty [scheduledJobs] entries, for the same reason an
   /// architecture overview sits above a component list.
   ///
-  /// **It is narrative and not a form, on purpose.** This section used to carry
-  /// five fixed category slots — data processing, report generation,
-  /// notification, maintenance, integration sync. A form of five slots each
-  /// labelled "… Jobs" *is* an inventory grouped by category, whatever the help
-  /// text says, so it became a second place to state which jobs exist and could
-  /// disagree with [scheduledJobs] — which is authoritative and is what the
-  /// CodeSpecs generator reads. The fixed five were also a closed taxonomy with
+  /// **It is narrative and not a form, on purpose.** It carries no fixed
+  /// category slots (data processing, report generation, notification,
+  /// maintenance, integration sync). A form of such slots, each labelled
+  /// "… Jobs", *is* an inventory grouped by category, whatever the help text
+  /// says: a second place to state which jobs exist, able to disagree with
+  /// [scheduledJobs] — which is authoritative and is what the CodeSpecs
+  /// generator reads. A fixed set of categories is also a closed taxonomy with
   /// no basis: a system whose batch work is model retraining or index
-  /// rebuilding had no slot. One prose field can describe any workload and
-  /// cannot be mistaken for the inventory.
+  /// rebuilding has no slot in it. One prose field can describe any workload
+  /// and cannot be mistaken for the inventory.
   ///
   /// [scheduledJobs] remains the only place a job comes into existence. A shape
   /// described here that no entry there realises is a workload the
@@ -29270,7 +29270,7 @@ Controls (BJME). An entry that repeats the default is a second copy of it.
   ///
   /// **Optional, and empty is a real answer.** A job whose work is genuinely
   /// one action lists no steps, and `codespecs_derivation_contract.md` §2.4's
-  /// fallback then emits the form-3a body from `workSummary` exactly as before.
+  /// fallback then emits the form-3a body from `workSummary`.
   /// The list is how a job that *is* multi-step stops having to say so in a
   /// sentence.
   @StandardReferences([

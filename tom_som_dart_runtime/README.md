@@ -82,7 +82,7 @@ and how to pin.
 ### Modules
 
 | Module | Responsibility |
-| ------ | -------------- |
+| --- | --- |
 | `spec_paths.dart` | The section-path grammar (root / child / list-item segments). |
 | `spec_model.dart` | The meta-data loader — the exported class graph (`SpecModel`, `SpecRoot`, `SpecClass`, `SpecField`, …). |
 | `spec_meta.dart`, `spec_meta_bridge.dart`, `spec_meta_diff.dart` | The metadata tree (`SomMetaNode`, `SomMetaTree`, `buildSomMetaTree`) and its comparison (`SOM §7`). |
@@ -90,7 +90,7 @@ and how to pin.
 | `spec_place.dart` | The places and filters the link annotations name (`tom_specs_model_rules.md` §9.7): `SpecPlace` parses `FRED.description`, `FRE.@headline`, `./RQDEP`, a `/` path, and resolves it under an anchor to the document path its value is stored at; `SpecPlaceFilter` parses `X`, `./X`, `X.f=a\|b` (what `countOf` and every `where:` read); `specSameAsBindings` finds the holder of each `@SameAs` copy. The typed readers of the links themselves (`syncedWith`, `summaryOf`, `derivedFrom`, `extractsLinks`, `sameAs`, and the form-field qualifiers) are in `spec_model.dart`. |
 | `spec_document.dart` | A sparse in-memory document — values keyed by section path; beside the values, a section's stored headline, `codeSpec`, generation `units` and heading change ids (SOM §11.2 `changes`: `changes(path)` answers the change items as written, `CHI-ITEM-3` or `1.4.1:CHI-ITEM-2`; `setChanges(path, items)`, an empty list clearing them; `changesPaths`; carried in `toJson` / `loadJson` as a `changes` map of item lists, and moved, re-keyed, cleared, merged and assembled as `units` is). |
 | `spec_typed_values.dart` | Parse/format at the store boundary — the one place the text form of an `int` / `double` / `num` / `bool` / enum-name is decided. |
-| `spec_editor.dart` | The generic meta-model-driven modification API (`SpecEditor`, YRD7) — typed edits over any path, without a generated facade; an embedded member is written through `setEmbedded`. |
+| `spec_editor.dart` | The generic meta-model-driven modification API (`SpecEditor`) — typed edits over any path, without a generated facade; an embedded member is written through `setEmbedded`. |
 | `spec_embedded.dart` | Embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8): a member annotated `@ContentType('Embedded', …)` holds a YAML value checked against a JSON Schema (the release document's `DEPCH`). On `SpecDocument` (extension `SpecDocumentEmbedded`): `embedded(path)` — the parsed value (lists, `Map<String, Object?>`s, strings, numbers, booleans, null; `content(path)` stays the YAML text); `setEmbedded(path, value, model:, schemas:)` — writes it as canonical YAML (keys in the schema's `properties` order, a `$ref`'d schema's first; two-space indent; block style, `[]` / `{}` for an empty list / map; strings plain where YAML allows, else a `\|-` block or double-quoted), refusing a value its schema does not accept (`embeddedSchema`, `embeddedDuplicateKey`, `embeddedSchemaNotFound`) and a stored block that does not parse (`embeddedParse`) with a `SpecEmbeddedException`; `embeddedEntry(path, key, model:)` — the list entry whose item key is `key` (`DEPCH#DEP-3`). Every writer goes through the canonical writing: a document bound with `SpecDocument.embeddedBinding = SpecEmbeddedBinding(model)` (or `SpecEmbeddedBinding.ofTree(tree)`; `SpecDocument.fromYaml` binds a tree holding an embedded member) writes an embedded member canonically in `setContent` — typed facade setters and the review operations included — or refuses it; a review decision is refused for that value alone (`SpecMarkReport.refused`); `renameId`, the review merge and the strip keep the value canonical while it reads (`embeddedCanonicalText`). The pieces: `SpecEmbeddedContent` (media type, schema, shape, item key; from a model member, a meta node or a DocSpecs `content:` block), `specEmbeddedContentAt`, `parseEmbeddedYaml`, `writeEmbeddedYaml` / `embeddedYamlLines`, `checkEmbeddedYaml` / `checkEmbeddedValue` / `checkEmbeddedStored` (`SpecEmbeddedFinding`), `findEmbeddedYamlBlock` and `embeddedYamlFence` (the rendition's fenced block). |
 | `spec_json_schema.dart` | The JSON Schemas of embedded sections. `SpecSchemaResolver(overrideDirs:, baseDir:)` finds a schema — a `$id` in each override folder (`<dir>/<id>/<version>/<id>.schema.json`, the file's own `$id` matching), then in the bundled copies; a path relative to `baseDir` (the DocSpecs schema file's folder); never the network; another version of a schema is another `$id`. `SpecJsonSchemaChecker` checks a value against one, with no dependency, supporting exactly the keywords the bundled schemas use (`$ref`, `type`, `enum`, `const`, `minLength`, `pattern`, `format` `date` / `uri`, `minimum`, `maximum`, `minItems`, `uniqueItems`, `items`, `contains`, `required`, `minProperties`, `properties`, `additionalProperties`, `propertyNames`, `allOf`, `anyOf`, `oneOf`, `if` / `then` / `else`; the annotations ignored): any other keyword is a finding, `embeddedSchemaUnsupported`. Each error carries its JSON path (`$[1].provider`). `SpecSchemaView` is the key order the canonical writing follows. |
 | `spec_bundled_schemas.g.dart` | Generated (`tom_som_conformance/tool/bundle_embedded_schemas.dart`): `specBundledJsonSchemas`, the published `dependency-change` 1.0 / 1.1 and `todo` 1.0 / 1.1 / 1.2 schemas by `$id`, each file's text byte for byte. |
@@ -286,7 +286,7 @@ dart analyze
 
 ## Architecture
 
-```
+```text
         typed path                          generic path
   tom_som_dart_v0 facade   ─────▶   SomNode / SomScalar / SomList
             │                                   │
@@ -304,7 +304,7 @@ dart analyze
 ```
 
 | Type | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `SpecDocument` | The sparse, path-keyed store of a document's content, form and list values. |
 | `SpecModel` | The exported class graph — roots, classes, fields, annotations. |
 | `SpecReflection` | Resolves and enumerates paths against the model without reading values. |
@@ -327,7 +327,7 @@ dart analyze
 
 ## Ecosystem
 
-```
+```text
   tom_specs_model ──▶ tom_specs_clitool ──tomspecs :som-generate──▶ tom_som_dart_v0
    (the model)          (the generator)                     (typed facade)
                                                                   │ depends on
@@ -344,7 +344,7 @@ dart analyze
 **TomSpecs subject matter** — the authorities this package implements:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of every TomSpecs subject-matter document, and the `§` citation convention. |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | What a SOM runtime must contain, the two access paths, the `*.tomspecs.md` and `*.tomspecs.yaml` formats, the validator, and the conformance corpus. |
 | [som_toolchains.md](../tom_specs_model/doc/som_toolchains.md) | This language plane's build and verify toolchain, and the reference host. |
@@ -359,13 +359,13 @@ packages, as opposed to this package's own `example/`:
 **This package** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [readme_howtointegrate.md](readme_howtointegrate.md) | Every dependency route and how to pin the version. |
 
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_som_dart_v0](../tom_som_dart_v0) | The generated typed facade over this runtime — the normal path. |
 | [tom_som_conformance](../tom_som_conformance) | The shared corpus and the cross-language drivers that run every port against it. |
 | [tom_specs_clitool](../tom_specs_clitool) | The generator (`tomspecs :som-generate`) and the model-inspection tools. |

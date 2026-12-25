@@ -88,7 +88,7 @@ items:
     criterion: Requirements traceable
     inspect: Every requirement has an id of its own.
     method: query
-    how: SBP/INSC/RO — FR/FRE-REQU-LST[], TR1/TERQ-REQU-LST[], SR1/SECRQ-REQU-LST[], OR/ORRQ-REQU-LST[]; each item's stored section id.
+    how: "`SBP/INSC/RO` — `FR/FRE-REQU-LST[]`, `TR1/TERQ-REQU-LST[]`, `SR1/SECRQ-REQU-LST[]`, `OR/ORRQ-REQU-LST[]`; each item's stored section id."
     evidence: The requirement count per list and every item with no stored id.
     pass: Every requirement carries a stored section id.
   - id: G2-REQ-2
@@ -142,7 +142,7 @@ items:
     criterion: Non-functional targets set
     inspect: Performance, security, availability and capacity each have at least one target.
     method: query
-    how: SBP/INSC/RO/TR1/TERQ-REQU-LST[] by category, with SBP/QACM/SYQG/RELC/AVQU (availability) and SBP/SOAT/TECH/SOAM/CPS (capacity).
+    how: "`SBP/INSC/RO/TR1/TERQ-REQU-LST[]` by category, with `SBP/QACM/SYQG/RELC/AVQU` (availability) and `SBP/SOAT/TECH/SOAM/CPS` (capacity)."
     evidence: The targets found per class.
     pass: Each of the four classes has at least one target.
   - id: G2-NFR-2

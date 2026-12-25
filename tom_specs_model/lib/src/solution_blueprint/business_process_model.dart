@@ -1,12 +1,11 @@
 /// Section 6: Target business process facets.
 ///
-/// Defines the two former children of the Target Business Process Model — now
-/// re-parented by the csm-8-1 split: [BusinessProcessDescriptions] (process
-/// narrative, seeds → TOM, ORG/OPS follow-up) and
-/// [ProcessStepsAndActorInteractions] (actor interactions, seeds → ISC,
-/// CodeSpecs CE-SU/CE-SC). The former `TargetBusinessProcessModel` grouping
-/// container is dissolved: [BusinessProcessDescriptions] now sits in the SBP.7
-/// ORG/OPS follow-up subtree (`OrganizationAndProcessConcept`) and
+/// Defines the two target business process facets:
+/// [BusinessProcessDescriptions] (process narrative, seeds → TOM, ORG/OPS
+/// follow-up) and [ProcessStepsAndActorInteractions] (actor interactions,
+/// seeds → ISC, CodeSpecs CE-SU/CE-SC). They have no common grouping
+/// container: [BusinessProcessDescriptions] sits in the SBP.7 ORG/OPS
+/// follow-up subtree (`OrganizationAndProcessConcept`) and
 /// [ProcessStepsAndActorInteractions] is the SBP.7 CodeSpecs subtree.
 /// Follows BPM best practices (BPMN 2.0, APQC PCF, BPM CBOK).
 library;

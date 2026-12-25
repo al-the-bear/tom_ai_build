@@ -467,8 +467,8 @@ over the runtime and waits for it.
 
 Webwork is where TomSpecs documents are reviewed and consolidated by people who
 do not work in VS Code — business reviewers among them, who have no git access
-to the repositories the documents live in. The webwork quest's D39
-(`wave1b.spec_review.webwork.md`) specifies two areas, **Review** (the
+to the repositories the documents live in. Webwork's own specification of its
+review areas specifies two areas, **Review** (the
 reviewer's: the reviews waiting for me, their documents, the outline and the
 review items) and **Team Review** (the coordinator's: review sets, rounds,
 members and their copies, the merged document).
@@ -716,8 +716,8 @@ working there; the process no longer depends on it.
 The features proposed to close these gaps — one review component for every
 host, review copies that travel without the user, the runtime remote control,
 and more — are collected, with their evidence, owners, sizes and
-recommendations, in the tom_specs quest's
-`_ai/quests/tom_specs/tooling/tom_specs_tooling_suggestions.md`, which also
+recommendations, in the tom_specs quest's register of tooling suggestions
+(outside this package), which also
 states what became of the suggestions already carried out (the status matrix,
 gate buttons on every gate, notifications when a step waits, step folders
 without copies, write tools keeping a document's model version, the

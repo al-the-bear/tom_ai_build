@@ -3,8 +3,7 @@
 /// attributes, source ranges and nesting, and the findings the DocSpecs
 /// specification lists for the notation and SOM §14 adds for TomSpecs renditions.
 ///
-/// The grammar is the DocSpecs specification's *Reading Notation* section
-/// (`_ai/quests/doc_specs/doc_specs_specification.md`, RN-1 … RN-13):
+/// The grammar is the DocSpecs specification's *Reading Notation* section:
 ///
 /// - a **fenced div** is a line of at least three colons, indented up to three
 ///   spaces, then attribute braces (`::: {.provenance}`) or a bare kind word

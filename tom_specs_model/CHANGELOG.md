@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.25.2
+
+- No structural change. The doc comments and annotation notes state the
+  current model only: they name no work items and narrate no history, and the
+  generated packages carry the reworded text.
+
 ## 1.25.1
 
 - No model change. Republishes the generated facade `tom_som_dart_v0` with its

@@ -378,7 +378,7 @@ String _packageJson(String name, String runtimeRel, {required String version}) {
     // git-ignored `dist/src/index.d.ts`; on a clean checkout that file does not
     // exist yet, so `tsc` on the facade would fail against a missing/stale
     // runtime `dist/`. Building the runtime first makes `npm run build` work
-    // with no manual pre-step (CS4-D6). Same relative path as the `file:` dep.
+    // with no manual pre-step. Same relative path as the `file:` dep.
     // `prepack` runs before `npm pack`/`npm publish` builds the tarball, so a
     // published/git install always ships freshly-compiled `dist/`.
     'scripts': <String, Object?>{

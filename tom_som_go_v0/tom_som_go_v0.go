@@ -552,7 +552,7 @@ const (
 	// than a storage mode of this one.
 	DataAttributeKindBinary DataAttributeKind = "binary"
 	// An attribute whose stored value is the **address of a stored file**, not
-	// the file's content (csra10).
+	// the file's content.
 	//
 	// Separate from [binary] on the axis of *what the record holds*: a binary
 	// attribute holds the bytes, so its options constrain their stored size; a
@@ -6175,16 +6175,16 @@ func (x *BatchJobManagement) Content() *BatchJobManagementContentForm {
 // wants *before* thirty [scheduledJobs] entries, for the same reason an
 // architecture overview sits above a component list.
 //
-// **It is narrative and not a form, on purpose.** This section used to carry
-// five fixed category slots — data processing, report generation,
-// notification, maintenance, integration sync. A form of five slots each
-// labelled "… Jobs" *is* an inventory grouped by category, whatever the help
-// text says, so it became a second place to state which jobs exist and could
-// disagree with [scheduledJobs] — which is authoritative and is what the
-// CodeSpecs generator reads. The fixed five were also a closed taxonomy with
+// **It is narrative and not a form, on purpose.** It carries no fixed
+// category slots (data processing, report generation, notification,
+// maintenance, integration sync). A form of such slots, each labelled
+// "… Jobs", *is* an inventory grouped by category, whatever the help text
+// says: a second place to state which jobs exist, able to disagree with
+// [scheduledJobs] — which is authoritative and is what the CodeSpecs
+// generator reads. A fixed set of categories is also a closed taxonomy with
 // no basis: a system whose batch work is model retraining or index
-// rebuilding had no slot. One prose field can describe any workload and
-// cannot be mistaken for the inventory.
+// rebuilding has no slot in it. One prose field can describe any workload
+// and cannot be mistaken for the inventory.
 //
 // [scheduledJobs] remains the only place a job comes into existence. A shape
 // described here that no entry there realises is a workload the
@@ -12723,14 +12723,13 @@ func (x *D03InformationModel) IntegrityConstraints() *IntegrityConstraints {
 }
 
 // Domain enum registry — the closed value sets the data model relies on
-// (`domainEnum` home + closed-choice discriminator source, csmb3).
+// (`domainEnum` home + closed-choice discriminator source).
 func (x *D03InformationModel) DomainEnumRegistry() *DomainEnumRegistry {
 	return NewDomainEnumRegistry(x.Doc(), x.Path()+"/domainEnumRegistry")
 }
 
 // Error code registry — the shared application error-code vocabulary
-// referenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy
-// (csmb5).
+// referenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy.
 func (x *D03InformationModel) ErrorCodeRegistry() *ErrorCodeRegistry {
 	return NewErrorCodeRegistry(x.Doc(), x.Path()+"/errorCodeRegistry")
 }
@@ -12739,14 +12738,13 @@ func (x *D03InformationModel) ErrorCodeRegistry() *ErrorCodeRegistry {
 //
 // The success-or-error `Result` envelope; CE-ER home. Realised per
 // application in `<app>_codespec_shared` — a response envelope is
-// application domain, so no framework type backs it (csmb5).
+// application domain, so no framework type backs it.
 func (x *D03InformationModel) ResultEnvelope() *ResultEnvelope {
 	return NewResultEnvelope(x.Doc(), x.Path()+"/resultEnvelope")
 }
 
 // Message key registry — the single author-copy-once home for user-facing
-// copy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes
-// (csmb7).
+// copy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes.
 func (x *D03InformationModel) MessageKeyRegistry() *MessageKeyRegistry {
 	return NewMessageKeyRegistry(x.Doc(), x.Path()+"/messageKeyRegistry")
 }
@@ -13809,7 +13807,7 @@ func (x *D10QualityAcceptancePlan) Compatibility() *CompatibilityCharacteristic 
 	return NewCompatibilityCharacteristic(x.Doc(), x.Path()+"/compatibility")
 }
 
-// Interaction capability (ISO/IEC 25010:2023; formerly Usability).
+// Interaction capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 func (x *D10QualityAcceptancePlan) InteractionCapability() *InteractionCapabilityCharacteristic {
 	return NewInteractionCapabilityCharacteristic(x.Doc(), x.Path()+"/interactionCapability")
 }
@@ -14857,7 +14855,7 @@ func (x *DataAttributeEntry) DataTypeSpec() *DataAttributeEntryDataTypeSpecForm 
 	return NewDataAttributeEntryDataTypeSpecForm(x.Doc(), x.Path()+"/DAATT-DATA")
 }
 
-// Text-kind type options — a promoted `@OneOf` case (csra4).
+// Text-kind type options — a promoted `@OneOf` case.
 //
 // Present only for the `string` logical type; carries only the character
 // length and collation attributes (no numeric precision, no timezone).
@@ -14865,7 +14863,7 @@ func (x *DataAttributeEntry) TextTypeOptions() *DataAttributeEntryTextTypeOption
 	return NewDataAttributeEntryTextTypeOptionsForm(x.Doc(), x.Path()+"/DAATT-DTTX")
 }
 
-// Numeric-kind type options — a promoted `@OneOf` case (csra4).
+// Numeric-kind type options — a promoted `@OneOf` case.
 //
 // Present only for numeric logical types; carries only the precision and
 // scale attributes (no length, collation or timezone).
@@ -14873,7 +14871,7 @@ func (x *DataAttributeEntry) NumericTypeOptions() *DataAttributeEntryNumericType
 	return NewDataAttributeEntryNumericTypeOptionsForm(x.Doc(), x.Path()+"/DAATT-DTNU")
 }
 
-// Temporal-kind type options — a promoted `@OneOf` case (csra4).
+// Temporal-kind type options — a promoted `@OneOf` case.
 //
 // Present only for date/time logical types; carries only the timezone
 // handling attribute.
@@ -14881,20 +14879,20 @@ func (x *DataAttributeEntry) TemporalTypeOptions() *DataAttributeEntryTemporalTy
 	return NewDataAttributeEntryTemporalTypeOptionsForm(x.Doc(), x.Path()+"/DAATT-DTTM")
 }
 
-// Binary-kind type options — a promoted `@OneOf` case (csra4).
+// Binary-kind type options — a promoted `@OneOf` case.
 //
 // Present only for the `binary` logical type — the record holds the **bytes
 // themselves** — so it carries only the stored size. Separated from the text
 // `length` because a byte size and a character length are different
 // constraints on different types. An attribute that holds a file's *address*
-// instead is `DataAttributeKind.fileReference` (csra10), not a storage mode
+// instead is `DataAttributeKind.fileReference`, not a storage mode
 // of this one: a mode field would restate the logical type and could then
 // disagree with it.
 func (x *DataAttributeEntry) BinaryTypeOptions() *DataAttributeEntryBinaryTypeOptionsForm {
 	return NewDataAttributeEntryBinaryTypeOptionsForm(x.Doc(), x.Path()+"/DAATT-DTBI")
 }
 
-// File-reference type options — a promoted `@OneOf` case (csra10).
+// File-reference type options — a promoted `@OneOf` case.
 //
 // Present only for the `fileReference` logical type: the attribute stores
 // the **address of a stored file**, so what a specification must say is
@@ -19649,7 +19647,7 @@ func (x *DomainBusinessRules) Rules() *som.SomList[*DomainBusinessRuleEntry] {
 // One named closed value set: its name, backing value type, default value and
 // the ordered list of members. Maps to the `domainEnum` **member kind** — the
 // enum name becomes the generated enum type and each member becomes a constant
-// — and doubles as a closed-choice discriminator source (csm-7-4): the enum
+// — and doubles as a closed-choice discriminator source: the enum
 // name identifies the choice set and [values] supply the cases.
 type DomainEnumEntry struct {
 	som.SomNode
@@ -19691,7 +19689,7 @@ func (x *DomainEnumEntry) Values() *som.SomList[*DomainEnumValueEntry] {
 //    a backing value and a copy reference into the CE-TX message registry.
 // 2. **Closed-choice discriminator source** — because each enum is *named* and
 //    exposes an *enumerable* set of value ids, a future `@OneOf`
-//    discriminator (csm-7-4) can name a `DomainEnumEntry` as its source and
+//    discriminator can name a `DomainEnumEntry` as its source and
 //    match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry
 //    provides that source; the `@OneOf`/`@Case` annotations themselves are a
 //    separate part.
@@ -19733,9 +19731,8 @@ func (x *DomainEnumRegistry) Enums() *som.SomList[*DomainEnumEntry] {
 // One member of a [DomainEnumEntry]: a stable value id (the generated enum
 // constant and the `@Case` discriminator token), an optional backing value
 // (the persisted/serialized code), and a copy reference — a message key into
-// the CE-TX message registry (csm-7-3) rather than an inline literal, so the
-// display label is authored once and referenced everywhere (csm5 cross-cutting
-// finding #1).
+// the CE-TX message registry rather than an inline literal, so the
+// display label is authored once and referenced everywhere.
 type DomainEnumValueEntry struct {
 	som.SomNode
 }
@@ -20997,7 +20994,7 @@ func (x *ErrorBudgetTracking) Governance() *ErrorBudgetTrackingGovernanceForm {
 // One entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key
 // referenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,
 // a default severity, a retryable hint, an optional HTTP-status hint and a
-// copy-key reference into the CE-TX message registry (csm-7-3). Maps to the
+// copy-key reference into the CE-TX message registry. Maps to the
 // CE-ER `errorResult` part — the code vocabulary the Result envelope's error
 // arm draws from.
 type ErrorCodeEntry struct {
@@ -21035,8 +21032,7 @@ func (x *ErrorCodeEntry) CodeExamples() *som.SomList[*FacetExampleEntry] {
 //
 // The single, shared **application error-code vocabulary** — the spine that
 // CE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all
-// reference so they never invent divergent code strings (csm5 cross-cutting
-// finding #2; `codespecs_mapping.md` §5.21).
+// reference so they never invent divergent code strings (`codespecs_mapping.md` §5.21).
 //
 // This is distinct from D09's `SystemErrorCodeEntry`, which is framed as a
 // *system/network/display* error catalogue (HTTP status, presentation,
@@ -21878,7 +21874,7 @@ func (x *ExportFieldMappingEntry) Formatting() *ExportFieldMappingEntryFormattin
 	return NewExportFieldMappingEntryFormattingForm(x.Doc(), x.Path()+"/EFMEF")
 }
 
-// Numeric-kind output format — a promoted `@OneOf` case (csra4).
+// Numeric-kind output format — a promoted `@OneOf` case.
 //
 // Present only for integer and decimal fields; carries only the numeric
 // output pattern and separators.
@@ -21886,7 +21882,7 @@ func (x *ExportFieldMappingEntry) NumericOutput() *ExportFieldMappingEntryNumeri
 	return NewExportFieldMappingEntryNumericOutputForm(x.Doc(), x.Path()+"/EFMEFN")
 }
 
-// Temporal-kind output format — a promoted `@OneOf` case (csra4).
+// Temporal-kind output format — a promoted `@OneOf` case.
 //
 // Present only for date and date-time fields; carries only the temporal
 // output pattern and timezone handling.
@@ -21894,7 +21890,7 @@ func (x *ExportFieldMappingEntry) TemporalOutput() *ExportFieldMappingEntryTempo
 	return NewExportFieldMappingEntryTemporalOutputForm(x.Doc(), x.Path()+"/EFMEFD")
 }
 
-// Boolean-kind output format — a promoted `@OneOf` case (csra4).
+// Boolean-kind output format — a promoted `@OneOf` case.
 //
 // Present only for boolean fields; this is the only case in which the
 // emitted true/false literals are meaningful.
@@ -21902,7 +21898,7 @@ func (x *ExportFieldMappingEntry) BooleanOutput() *ExportFieldMappingEntryBoolea
 	return NewExportFieldMappingEntryBooleanOutputForm(x.Doc(), x.Path()+"/EFMEFB")
 }
 
-// Enumeration-kind output format — a promoted `@OneOf` case (csra4).
+// Enumeration-kind output format — a promoted `@OneOf` case.
 //
 // Present only for enumeration fields; carries which face of the value set
 // is emitted and what happens to a value outside it.
@@ -21910,7 +21906,7 @@ func (x *ExportFieldMappingEntry) EnumerationOutput() *ExportFieldMappingEntryEn
 	return NewExportFieldMappingEntryEnumerationOutputForm(x.Doc(), x.Path()+"/EFMEFE")
 }
 
-// Text-kind output format — a promoted `@OneOf` case (csra4).
+// Text-kind output format — a promoted `@OneOf` case.
 //
 // Present only for text fields; carries the character-length truncation
 // that only a string field can have. Moved out of `inclusion`, where it sat
@@ -26124,7 +26120,7 @@ func (x *InteractionBusinessRules) Content() *InteractionBusinessRulesContentFor
 	return NewInteractionBusinessRulesContentForm(x.Doc(), x.Path()+"/content")
 }
 
-// 11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).
+// 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 //
 // Degree to which the product can be interacted with effectively, efficiently
 // and satisfactorily by users. Re-homes the former user-bucket usability leaf
@@ -29264,12 +29260,11 @@ func (x *MessageKeyEntry) LocaleVariants() *som.SomList[*MessageLocaleVariantEnt
 // 7.8. Message Key Registry.
 //
 // The single **author-copy-once, reference-everywhere** home for user-facing
-// copy — the CE-TX (`text`) part. Before this registry existed, copy was
-// scattered across per-field `*Resource` keys and `ValidationMessageTemplate`
-// as unvalidated free text, so the "author once, reference everywhere"
-// invariant could not hold and the same string could diverge between the
-// screen element, the validation message and the error copy (csm5
-// cross-cutting finding #1; `codespecs_mapping.md` §5.21).
+// copy — the CE-TX (`text`) part. Without one registry, copy scattered across
+// per-field `*Resource` keys and `ValidationMessageTemplate` as unvalidated
+// free text could diverge between the screen element, the validation message
+// and the error copy, and the "author once, reference everywhere" invariant
+// could not hold (`codespecs_mapping.md` §5.21).
 //
 // Each [MessageKeyEntry] declares a stable message key, its default (base
 // locale) copy, and any [MessageKeyEntry.localeVariants] — so a single key
@@ -29281,9 +29276,9 @@ func (x *MessageKeyEntry) LocaleVariants() *som.SomList[*MessageLocaleVariantEnt
 // - **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);
 // - **CE-VA** validation-failure messages.
 //
-// csmb3 and csmb5 already modelled their `copyKey` references as plain
-// message-key strings anticipating this registry; those keys now resolve
-// against `MessageKeyEntry.key`.
+// The domain enum registry and the error code registry hold their `copyKey`
+// references as plain message-key strings; those keys resolve against
+// `MessageKeyEntry.key`.
 type MessageKeyRegistry struct {
 	som.SomNode
 }
@@ -38188,7 +38183,7 @@ func (x *ReportColumnEntry) Formatting() *ReportColumnEntryFormattingForm {
 	return NewReportColumnEntryFormattingForm(x.Doc(), x.Path()+"/RECOFO")
 }
 
-// Numeric-kind column format — a promoted `@OneOf` case (csra4).
+// Numeric-kind column format — a promoted `@OneOf` case.
 //
 // Present only for integer and decimal columns; carries only the numeric
 // display pattern (no currency code, no boolean labels).
@@ -38196,7 +38191,7 @@ func (x *ReportColumnEntry) NumericFormat() *ReportColumnEntryNumericFormatForm 
 	return NewReportColumnEntryNumericFormatForm(x.Doc(), x.Path()+"/RECOFN")
 }
 
-// Currency-kind column format — a promoted `@OneOf` case (csra4).
+// Currency-kind column format — a promoted `@OneOf` case.
 //
 // Present only for currency columns; this is the only case in which a
 // currency code is meaningful.
@@ -38204,14 +38199,14 @@ func (x *ReportColumnEntry) CurrencyFormat() *ReportColumnEntryCurrencyFormatFor
 	return NewReportColumnEntryCurrencyFormatForm(x.Doc(), x.Path()+"/RECOFC")
 }
 
-// Date-kind column format — a promoted `@OneOf` case (csra4).
+// Date-kind column format — a promoted `@OneOf` case.
 //
 // Present only for date columns; carries only the temporal display pattern.
 func (x *ReportColumnEntry) DateFormat() *ReportColumnEntryDateFormatForm {
 	return NewReportColumnEntryDateFormatForm(x.Doc(), x.Path()+"/RECOFD")
 }
 
-// Boolean-kind column format — a promoted `@OneOf` case (csra4).
+// Boolean-kind column format — a promoted `@OneOf` case.
 //
 // Present only for boolean columns; this is the only case in which the
 // true/false display labels are meaningful.
@@ -38219,7 +38214,7 @@ func (x *ReportColumnEntry) BooleanFormat() *ReportColumnEntryBooleanFormatForm 
 	return NewReportColumnEntryBooleanFormatForm(x.Doc(), x.Path()+"/RECOFB")
 }
 
-// Text-kind column format — a promoted `@OneOf` case (csra4).
+// Text-kind column format — a promoted `@OneOf` case.
 //
 // Present only for text columns; carries only the overflow handling a
 // variable-length string column needs.
@@ -38456,7 +38451,7 @@ func (x *ReportFilterEntry) Input() *ReportFilterEntryInputForm {
 	return NewReportFilterEntryInputForm(x.Doc(), x.Path()+"/RFEI")
 }
 
-// Text-kind filter options — a promoted `@OneOf` case (csra4).
+// Text-kind filter options — a promoted `@OneOf` case.
 //
 // Present only for text filters; carries the free-text control and its
 // match semantics (no value source, no date bounds).
@@ -38464,7 +38459,7 @@ func (x *ReportFilterEntry) TextFilterOptions() *ReportFilterEntryTextFilterOpti
 	return NewReportFilterEntryTextFilterOptionsForm(x.Doc(), x.Path()+"/RFEIT")
 }
 
-// Numeric-kind filter options — a promoted `@OneOf` case (csra4).
+// Numeric-kind filter options — a promoted `@OneOf` case.
 //
 // Present only for numeric filters; carries the numeric control and its
 // value bounds.
@@ -38472,7 +38467,7 @@ func (x *ReportFilterEntry) NumericFilterOptions() *ReportFilterEntryNumericFilt
 	return NewReportFilterEntryNumericFilterOptionsForm(x.Doc(), x.Path()+"/RFEIN")
 }
 
-// Temporal-kind filter options — a promoted `@OneOf` case (csra4).
+// Temporal-kind filter options — a promoted `@OneOf` case.
 //
 // Present only for date/date-time filters; carries the temporal control —
 // including the range picker that the former free-text `DateRange` type
@@ -38481,14 +38476,14 @@ func (x *ReportFilterEntry) DateFilterOptions() *ReportFilterEntryDateFilterOpti
 	return NewReportFilterEntryDateFilterOptionsForm(x.Doc(), x.Path()+"/RFEID")
 }
 
-// Boolean-kind filter options — a promoted `@OneOf` case (csra4).
+// Boolean-kind filter options — a promoted `@OneOf` case.
 //
 // Present only for boolean filters; carries only the two-valued control.
 func (x *ReportFilterEntry) BooleanFilterOptions() *ReportFilterEntryBooleanFilterOptionsForm {
 	return NewReportFilterEntryBooleanFilterOptionsForm(x.Doc(), x.Path()+"/RFEIB")
 }
 
-// Selection-kind filter options — a promoted `@OneOf` case (csra4).
+// Selection-kind filter options — a promoted `@OneOf` case.
 //
 // Present only for enumeration filters; this is the only case in which a
 // value source, static value list, cascade parent and multi-select are
@@ -38497,7 +38492,7 @@ func (x *ReportFilterEntry) SelectFilterOptions() *ReportFilterEntrySelectFilter
 	return NewReportFilterEntrySelectFilterOptionsForm(x.Doc(), x.Path()+"/RFEIS")
 }
 
-// Entity-reference filter options — a promoted `@OneOf` case (csra4).
+// Entity-reference filter options — a promoted `@OneOf` case.
 //
 // Present only for entity-reference filters; carries the lookup control and
 // the entity query that backs it. Distinct from the enumeration case
@@ -39747,7 +39742,7 @@ func (x *ResponsiveScreenRuleEntry) Content() *ResponsiveScreenRuleEntryContentF
 // The SOM home for the canonical **success-or-error Result envelope** (CE-ER,
 // the `codespecs_mapping.md` §7 server contract). This is the model-side
 // counterpart of the result/error envelope authored per application in
-// `<app>_codespec_shared` (csmb4): every application outcome — success *or*
+// `<app>_codespec_shared`: every application outcome — success *or*
 // structured error — is returned in a normal (2xx-transport) body as this one
 // envelope; only 5xx are transport failures.
 //
@@ -39787,7 +39782,7 @@ func (x *ResultEnvelope) FieldDetails() *som.SomList[*ResultFieldDetailEntry] {
 // field path, an error code referencing the [ErrorCodeRegistry], and an
 // optional default message (user copy resolves from the code via CE-TX). The
 // model-side counterpart of the per-application field-error type authored in
-// `<app>_codespec_shared` beside the envelope (csmb4).
+// `<app>_codespec_shared` beside the envelope.
 type ResultFieldDetailEntry struct {
 	som.SomNode
 }
@@ -41543,7 +41538,7 @@ func (x *ScheduledJobEntry) WorkDefinition() *ScheduledJobEntryWorkDefinitionFor
 //
 // **Optional, and empty is a real answer.** A job whose work is genuinely
 // one action lists no steps, and `codespecs_derivation_contract.md` §2.4's
-// fallback then emits the form-3a body from `workSummary` exactly as before.
+// fallback then emits the form-3a body from `workSummary`.
 // The list is how a job that *is* multi-step stops having to say so in a
 // sentence.
 func (x *ScheduledJobEntry) WorkSteps() *som.SomList[*ScheduledJobStepEntry] {
@@ -42034,21 +42029,21 @@ func (x *ScreenElementEntry) Presentation() *ScreenElementEntryPresentationForm 
 
 // 10.2.1.n.m.k.1. Element Action.
 //
-// Present only for action-kind elements (`@OneOf` case, csmb6).
+// Present only for action-kind elements (`@OneOf` case).
 func (x *ScreenElementEntry) ElementAction() *ScreenElementAction {
 	return NewScreenElementAction(x.Doc(), x.Path()+"/elementAction")
 }
 
 // 10.2.1.n.m.k.2. Element Field Spec.
 //
-// Present only for input-kind elements (`@OneOf` case, csmb6).
+// Present only for input-kind elements (`@OneOf` case).
 func (x *ScreenElementEntry) FieldSpec() *ScreenElementFieldSpec {
 	return NewScreenElementFieldSpec(x.Doc(), x.Path()+"/fieldSpec")
 }
 
 // 10.2.1.n.m.k.3. Element Data Display.
 //
-// Present only for display-kind elements (`@OneOf` case, csmb6).
+// Present only for display-kind elements (`@OneOf` case).
 func (x *ScreenElementEntry) DataDisplay() *ScreenElementDataDisplay {
 	return NewScreenElementDataDisplay(x.Doc(), x.Path()+"/dataDisplay")
 }
@@ -42084,7 +42079,7 @@ func (x *ScreenElementFieldSpec) Formatting() *ScreenElementFieldSpecFormattingF
 	return NewScreenElementFieldSpecFormattingForm(x.Doc(), x.Path()+"/SEFSF")
 }
 
-// Number-kind options — a promoted `@OneOf` case (csmb6).
+// Number-kind options — a promoted `@OneOf` case.
 //
 // Present only for numeric field kinds; carries only numeric constraints
 // (no length or option-source attributes).
@@ -42092,7 +42087,7 @@ func (x *ScreenElementFieldSpec) NumberOptions() *ScreenElementFieldSpecNumberOp
 	return NewScreenElementFieldSpecNumberOptionsForm(x.Doc(), x.Path()+"/SEFSN")
 }
 
-// Date-kind options — a promoted `@OneOf` case (csmb6).
+// Date-kind options — a promoted `@OneOf` case.
 //
 // Present only for date/time field kinds; carries only temporal
 // constraints (no numeric precision or length attributes).
@@ -42100,7 +42095,7 @@ func (x *ScreenElementFieldSpec) DateOptions() *ScreenElementFieldSpecDateOption
 	return NewScreenElementFieldSpecDateOptionsForm(x.Doc(), x.Path()+"/SEFSD")
 }
 
-// Text-kind options — a promoted `@OneOf` case (csmb6).
+// Text-kind options — a promoted `@OneOf` case.
 //
 // Present only for free-text field kinds; carries only length constraints.
 func (x *ScreenElementFieldSpec) TextOptions() *ScreenElementFieldSpecTextOptionsForm {
@@ -42112,7 +42107,7 @@ func (x *ScreenElementFieldSpec) Validation() *ScreenElementFieldSpecValidationF
 	return NewScreenElementFieldSpecValidationForm(x.Doc(), x.Path()+"/SEFSV")
 }
 
-// Select-kind options — a promoted `@OneOf` case (csmb6).
+// Select-kind options — a promoted `@OneOf` case.
 //
 // Present only for the enumeration (select) field kind; carries only the
 // option-source and selection-mode attributes.
@@ -42120,7 +42115,7 @@ func (x *ScreenElementFieldSpec) SelectOptions() *ScreenElementFieldSpecSelectOp
 	return NewScreenElementFieldSpecSelectOptionsForm(x.Doc(), x.Path()+"/SEFSS")
 }
 
-// File-kind options — a promoted `@OneOf` case (csrb8).
+// File-kind options — a promoted `@OneOf` case.
 //
 // Present only for the file field kind; carries what may be chosen and how
 // the chosen file is shown. The **storage group** is deliberately absent: a
@@ -42260,17 +42255,17 @@ func (x *ScreenFieldEntry) Validation() *ScreenFieldEntryValidationForm {
 	return NewScreenFieldEntryValidationForm(x.Doc(), x.Path()+"/SCFIVA")
 }
 
-// Text-kind input constraints — a promoted `@OneOf` case (csra4).
+// Text-kind input constraints — a promoted `@OneOf` case.
 func (x *ScreenFieldEntry) TextConstraints() *ScreenFieldEntryTextConstraintsForm {
 	return NewScreenFieldEntryTextConstraintsForm(x.Doc(), x.Path()+"/SCFIVT")
 }
 
-// Numeric-kind input constraints — a promoted `@OneOf` case (csra4).
+// Numeric-kind input constraints — a promoted `@OneOf` case.
 func (x *ScreenFieldEntry) NumericConstraints() *ScreenFieldEntryNumericConstraintsForm {
 	return NewScreenFieldEntryNumericConstraintsForm(x.Doc(), x.Path()+"/SCFIVN")
 }
 
-// Temporal-kind input constraints — a promoted `@OneOf` case (csra4).
+// Temporal-kind input constraints — a promoted `@OneOf` case.
 //
 // Kept apart from [numericConstraints] because a date boundary is expressed
 // as a date or a relative expression ("today + 30d"), not as a number.
@@ -42278,12 +42273,12 @@ func (x *ScreenFieldEntry) TemporalConstraints() *ScreenFieldEntryTemporalConstr
 	return NewScreenFieldEntryTemporalConstraintsForm(x.Doc(), x.Path()+"/SCFIVD")
 }
 
-// Choice-kind option source — a promoted `@OneOf` case (csra4).
+// Choice-kind option source — a promoted `@OneOf` case.
 func (x *ScreenFieldEntry) ChoiceOptions() *ScreenFieldEntryChoiceOptionsForm {
 	return NewScreenFieldEntryChoiceOptionsForm(x.Doc(), x.Path()+"/SCFICH")
 }
 
-// File-kind input constraints — a promoted `@OneOf` case (csrb8).
+// File-kind input constraints — a promoted `@OneOf` case.
 //
 // Constraints only. **How** the file is presented — link, dropzone or
 // thumbnail — is the D09 design pass's `fileOptions`
@@ -48113,7 +48108,7 @@ func (x *SystemQualityGoals) Compatibility() *CompatibilityCharacteristic {
 	return NewCompatibilityCharacteristic(x.Doc(), x.Path()+"/compatibility")
 }
 
-// 11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).
+// 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 func (x *SystemQualityGoals) InteractionCapability() *InteractionCapabilityCharacteristic {
 	return NewInteractionCapabilityCharacteristic(x.Doc(), x.Path()+"/interactionCapability")
 }

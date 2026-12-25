@@ -14,7 +14,7 @@
 /// The register was once two quest documents. Consolidating the editor
 /// specification deleted them without folding them in, and 71 citations across
 /// 16 distinct ids went on pointing at nothing for as long as nobody happened to
-/// try one. Three `deferred.tom_specs.md` entries paid for it by restating in
+/// try one. Three deferred-work notes paid for it by restating in
 /// prose what an id meant. This gate makes the next such deletion fail a build
 /// step instead of decaying quietly.
 ///

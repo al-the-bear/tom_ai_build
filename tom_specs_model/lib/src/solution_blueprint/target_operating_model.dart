@@ -1,7 +1,7 @@
 /// SBP.7 — Target Operating Model (concept).
 ///
 /// Consolidates the future-state operating concept as two cleanly separated
-/// subtrees (csm-8-1 split):
+/// subtrees:
 ///
 /// - [OrganizationAndProcessConcept] — the **ORG/OPS follow-up** subtree: the
 ///   target organizational structure (from [OrganizationalFramework]) and the

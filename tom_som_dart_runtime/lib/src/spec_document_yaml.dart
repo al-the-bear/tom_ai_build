@@ -10,8 +10,8 @@
 /// Sections nest their children, list items appear under their container keyed
 /// by their stored section id (or an anonymous positional `<member>-<n>` key),
 /// a node's own body text uses the literal key `content`, a node's **stored
-/// headline** (YRD3) uses the literal key `headline`, a node's **stored
-/// codeSpec** (csmb1 — the codespecs_mapping.md §9.2 DocSpecs→CodeSpecs forward
+/// headline** uses the literal key `headline`, a node's **stored
+/// codeSpec** (the codespecs_mapping.md §9.2 DocSpecs→CodeSpecs forward
 /// link, a comma-joined list of code locations) uses the literal key
 /// `codeSpec`, a node's **stored units** (SOM §11.2, the comma-joined
 /// generation-unit ids) uses the literal key `units` right after `codeSpec`,
@@ -572,7 +572,7 @@ class _Encoder {
   String _mappingBody(SomMetaNode node, String path, int indent) {
     final b = StringBuffer();
 
-    // The node's own stored headline — the literal `headline` key (YRD3).
+    // The node's own stored headline — the literal `headline` key.
     final ownHeadline = _headlines.remove(path);
     if (ownHeadline != null) {
       if (node.children.any((c) => SpecDocumentYaml.nodeKey(c) == 'headline')) {
@@ -694,7 +694,7 @@ class _Encoder {
 
   /// Emits a scalar-valued node (content/scalar/enum leaf) that carries a
   /// stored headline, a codeSpec mapping and/or units as a `{headline?: …,
-  /// codeSpec?: …, units?: …, content?: …}` mapping (YRD3 +
+  /// codeSpec?: …, units?: …, content?: …}` mapping (
   /// codespecs_mapping.md §9.2 + SOM §12.3 rule 6). At least one of
   /// [headline]/[codeSpec]/[units] is non-null at every call site.
   void _writeScalarWithMeta(
@@ -922,7 +922,7 @@ class _Encoder {
       if (element == null) {
         // Scalar list: the item is a direct value — unless it carries a stored
         // headline, codeSpec and/or units, in which case it becomes a
-        // `{headline?: …, codeSpec?: …, units?: …, content: …}` mapping (YRD3 +
+        // `{headline?: …, codeSpec?: …, units?: …, content: …}` mapping (
         // codespecs_mapping.md §9.2 + SOM §12.3 rule 6).
         final v = _content.remove(itemPath);
         final ih = _headlines.remove(itemPath);
@@ -1091,7 +1091,7 @@ class _Decoder {
       case SomMetaKind.scalar:
       case SomMetaKind.enumValue:
         if (value is Map) {
-          // Headline-extended scalar node (YRD3): `{headline: …, content: …}`.
+          // Headline-extended scalar node: `{headline: …, content: …}`.
           _loadScalarWithMeta(path, key, value);
         } else {
           doc.setContent(path, _scalarOf(value, path));
@@ -1208,7 +1208,7 @@ class _Decoder {
     items.forEach((rawKey, value) {
       final key = '$rawKey';
       if (key == 'headline') {
-        // The list container's own stored headline (YRD3), not an item.
+        // The list container's own stored headline, not an item.
         doc.setHeadline(path, _scalarOf(value, '$path (headline)'));
         return;
       }
@@ -1236,7 +1236,7 @@ class _Decoder {
       if (element == null) {
         // Scalar list item: the value is the item itself — or a
         // `{headline: …, content: …}` mapping when it carries a stored
-        // headline (YRD3).
+        // headline.
         if (value is Map) {
           _loadScalarWithMeta(itemPath, key, value);
           return;
@@ -1260,7 +1260,7 @@ class _Decoder {
     });
   }
 
-  /// Loads a headline-/codeSpec-/units-extended scalar node (YRD3 +
+  /// Loads a headline-/codeSpec-/units-extended scalar node (
   /// codespecs_mapping.md §9.2 + SOM §12.3 rule 6): a mapping holding only the
   /// literal keys `headline`, `codeSpec`, `units` and `content`.
   void _loadScalarWithMeta(String path, String key, Map value) {

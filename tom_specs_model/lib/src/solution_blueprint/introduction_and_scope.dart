@@ -12,8 +12,7 @@ import '../common/enums.dart';
 
 import '../document_stubs.dart';
 
-/// The closed set of requirement-side screen field types (`ScreenFieldEntry`,
-/// csra4).
+/// The closed set of requirement-side screen field types (`ScreenFieldEntry`).
 ///
 /// The discriminator enum for the `ScreenFieldEntry` `@OneOf` group: it picks
 /// which type-specific constraint and presentation subsections apply — a text
@@ -176,7 +175,7 @@ a quick understanding without reading the full specification.
   @SerializationOrder(3)
   SystemDescription systemDescription = SystemDescription();
 
-  // YRD4: field-level `@Headline` — the default heading title for this
+  // Field-level `@Headline` — the default heading title for this
   // section; it wins over the target class's class-level `@Headline`, and a
   // stored headline in a document wins over both.
   /// 4.2. Goals — the outcomes the project is answerable for.
@@ -5986,7 +5985,7 @@ class JourneyStageEntry extends DocSpecsSection {
 // 4.2 Goals
 // ---------------------------------------------------------------------------
 
-// YRD4: class-level `@Headline` — used when a referencing field carries no
+// Class-level `@Headline` — used when a referencing field carries no
 // field-level `@Headline` (here the `goals` field does, so the field's
 // 'Project Goals' wins; this one documents the precedence).
 /// 4.2. Goals — the outcomes the project is answerable for, in three bands.
@@ -6065,7 +6064,7 @@ class Goals extends DocSpecsSection {
 // 4.2.1 Business Goals
 // ---------------------------------------------------------------------------
 
-// YRD4: class-level `@Headline` with no competing field-level one — the
+// Class-level `@Headline` with no competing field-level one — the
 // referencing `businessGoals` field renders this default title.
 /// 4.2.1. Business Goals — the outcomes that justify the spend.
 ///
@@ -9359,7 +9358,7 @@ class RequirementUiSpecification extends DocSpecsSection {
   discriminator: 'fieldType',
   noCase: [ScreenFieldKind.boolean],
   note:
-      'Screen field type closed choice (csra4): the field type selects its '
+      'Screen field type closed choice: the field type selects its '
       'type-specific constraint and presentation subsections, so a Date field '
       'no longer carries a regex pattern and a Text field no longer carries a '
       'dropdown source. Boolean binds no case: a truth value has nothing to '
@@ -9506,7 +9505,7 @@ class ScreenFieldEntry extends DocSpecsSection {
   @SerializationOrder(3)
   DocSpecsSection? validation;
 
-  /// Text-kind input constraints — a promoted `@OneOf` case (csra4).
+  /// Text-kind input constraints — a promoted `@OneOf` case.
   @SectionId('SCFIVT')
   @StandardReferences(
     [
@@ -9546,7 +9545,7 @@ class ScreenFieldEntry extends DocSpecsSection {
   @SerializationOrder(4)
   DocSpecsSection? textConstraints;
 
-  /// Numeric-kind input constraints — a promoted `@OneOf` case (csra4).
+  /// Numeric-kind input constraints — a promoted `@OneOf` case.
   @SectionId('SCFIVN')
   @StandardReferences(
     [
@@ -9576,7 +9575,7 @@ class ScreenFieldEntry extends DocSpecsSection {
   @SerializationOrder(5)
   DocSpecsSection? numericConstraints;
 
-  /// Temporal-kind input constraints — a promoted `@OneOf` case (csra4).
+  /// Temporal-kind input constraints — a promoted `@OneOf` case.
   ///
   /// Kept apart from [numericConstraints] because a date boundary is expressed
   /// as a date or a relative expression ("today + 30d"), not as a number.
@@ -9610,7 +9609,7 @@ class ScreenFieldEntry extends DocSpecsSection {
   @SerializationOrder(6)
   DocSpecsSection? temporalConstraints;
 
-  /// Choice-kind option source — a promoted `@OneOf` case (csra4).
+  /// Choice-kind option source — a promoted `@OneOf` case.
   @SectionId('SCFICH')
   @StandardReferences(
     [
@@ -9639,7 +9638,7 @@ class ScreenFieldEntry extends DocSpecsSection {
   @SerializationOrder(7)
   DocSpecsSection? choiceOptions;
 
-  /// File-kind input constraints — a promoted `@OneOf` case (csrb8).
+  /// File-kind input constraints — a promoted `@OneOf` case.
   ///
   /// Constraints only. **How** the file is presented — link, dropzone or
   /// thumbnail — is the D09 design pass's `fileOptions`

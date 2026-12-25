@@ -24,7 +24,7 @@ empty list that reads like a pass.** This is the single distinction tooling
 authors miss, so it comes before anything else here.
 
 | Tier | Checks | Where it lives | When it runs |
-|------|--------|----------------|--------------|
+| --- | --- | --- | --- |
 | **Static** | the **model's own annotations** — field-type rules, `@ContentType` compatibility, cycles, the `tom_specs_model_rules.md` §10.2 structural invariants | `tom_specs_clitool/lib/src/validator.dart` | **once, at generation time** |
 | **Instance** | a **document's values** against the model | each runtime's `validateDocument` (SOM §9) | whenever you ask |
 | **Document** | a **markdown rendition** against the generated schema | `DocSpecsValidator` (SOM §14) | whenever you ask |
@@ -54,7 +54,7 @@ The sample shows this rather than asserting it:
 ## What the run covers
 
 | § | | |
-|---|---|---|
+| --- | --- | --- |
 | 0 | | The document being inspected |
 | 1 | **Reflection** | What the model *can* hold: the two version stamps, the snapshot check, roots and fields, a form's slots, the annotations the meta carries into all nine languages, path resolution |
 | 2 | **Generic access** | What a document *does* hold, with no compile-time knowledge of its shape — and where paths come from, since a tool must never hard-code one |
@@ -108,7 +108,7 @@ The individual APIs are demonstrated one at a time in `tom_som_dart_v0`'s
 `example/`, and this sample links them rather than restating them:
 
 | Example | Shows | Runs from a hosted install? |
-|---------|-------|------------------------------|
+| --- | --- | --- |
 | `b_generic_document.dart` | generic read/write over string paths | yes |
 | `c_reflection_metadata.dart` | the reflection surface | yes |
 | `d_`, `e_`, `f_sample_*.dart` | typed / generic / hybrid access to a real document | **no** |
@@ -128,15 +128,15 @@ checked by reading one function.
 ## Files
 
 | Path | |
-|------|--|
+| --- | --- |
 | `bin/build_a_specification_tool.dart` | The run, and `specificationCoverage` — the tool itself |
 | `expected_output.txt` | What `dart run` prints; the samples driver diffs it |
 
 ## Reading on
 
 | Document | For |
-|----------|-----|
+| --- | --- |
 | `tom_specs_model/doc/som_multiplatform_spec_model.md` | The SOM authority: the metadata tree, the runtime classes, serialization, schema generation, the embedded validator |
 | `tom_specs_model/doc/tom_specs_model_meta_schema.md` | The on-disk schema of `spec_model.meta.json`, its two version stamps, and the `validateSpecModelMeta` contract |
 | `tom_specs_model/doc/tom_specs_model_rules.md` | The model-authoring authority — including `tom_specs_model_rules.md` §10.2's structural invariants, which are what the static tier checks |
-| `_ai/quests/doc_specs/doc_specs_specification.md` | The DocSpecs format the document tier validates against |
+| `tom_doc_specs/README.md` | The DocSpecs format the document tier validates against: schemas, section types, validation rules |

@@ -40,7 +40,7 @@ const proseContentTypes = {'text', 'description'};
 ///   same terms;
 /// - `pattern-check-id:` (list-element types only) is the exact
 ///   `@SectionIdPattern` with `xxx` compiled to `.+` (`^DAENT-ENTI-.+$`) —
-///   a stem check, since YRD3 renders stored item ids in md; SOM §13 keeps the
+///   a stem check, since the md format renders stored item ids; SOM §13 keeps the
 ///   untransformed id here. An explicit `@PatternCheckId` is the author's own
 ///   rule and overrides the derived stem check;
 /// - `max-subsection-levels:` from `@MaxDepth`; `allowed-tags:` from
@@ -89,7 +89,7 @@ const proseContentTypes = {'text', 'description'};
 /// annotation `tom_specs_core` declares must name a destination, and a
 /// destination named there must actually be emitted here.
 ///
-/// Versioning (S2, CS2-D7): [generateAll]/[generateFor] take the integer model
+/// Versioning: [generateAll]/[generateFor] take the integer model
 /// stamp `modelVersion` and the optional full build `modelLabel` (the
 /// `tom_specs_model` version stamp, e.g. `1.3.0+5.abc1234`). The emitted schema
 /// `version` is routed through [somModelVersionString] — the *same*
@@ -228,7 +228,7 @@ class DocSpecsSchemaGenerator {
     // custom tag because DocumentStructure has no title property.
     final rootId =
         rootClass.getAnnotation('SectionId')?.arguments['id'] as String?;
-    // YRD4: a root-class @Headline default wins over the @Document name and
+    // A root-class @Headline default wins over the @Document name and
     // the PascalCase-split fallback, mirroring the md exporter's H1 title.
     final docName =
         tree.headline ?? tree.document?.name ?? _splitPascal(rootName);
@@ -238,7 +238,7 @@ class DocSpecsSchemaGenerator {
 
     return DocSpecSchema(
       id: _schemaId(rootClass),
-      // Single-sourced with the `_v0` facades (CS2-D7): a genuine authoring
+      // Single-sourced with the `_v0` facades: a genuine authoring
       // minor from `modelLabel` is preserved; unstamped falls back to
       // `<modelVersion>.0`.
       version: somModelVersionString(modelVersion, modelLabel),
@@ -356,7 +356,7 @@ class DocSpecsSchemaGenerator {
   /// pinned to `0` (`<id>.<major>.0.docspecs-schema.yaml`). A minor bump moves
   /// the in-file [DocSpecSchema.version] string (e.g. `1.3`) but leaves the
   /// filename at `<major>.0`, so the committed schema tree does not churn
-  /// filenames — only the in-file version tracks the minor (CS2-D7).
+  /// filenames — only the in-file version tracks the minor.
   static String fileNameFor(DocSpecSchema schema) {
     final major = schema.version.split('.').first;
     return '${schema.id}.$major.0.docspecs-schema.yaml';
@@ -570,7 +570,7 @@ class _SchemaBuilder {
       exactId: exactId,
       node: element,
       listNode: node,
-      // SOM §13: the exact @SectionIdPattern with `xxx` compiled to `.+` (YRD3).
+      // SOM §13: the exact @SectionIdPattern with `xxx` compiled to `.+`.
       patternCheckId: pattern == null
           ? null
           : PatternCheckDef(
@@ -588,7 +588,7 @@ class _SchemaBuilder {
 
     // The `*-LST` container. When the list has no own @SectionId (legacy
     // uncovered list) there is no container level, so hoist the item type
-    // directly under the parent (pre-DRA1 behaviour).
+    // directly under the parent.
     final containerId = node.keyId;
     if (containerId == null) {
       return [
@@ -896,7 +896,7 @@ class _SchemaBuilder {
   /// Compiles a `@SectionIdPattern` to a regex body: `xxx` → `.+`, all
   /// other characters taken literally.
   ///
-  /// YRD3: since the md format renders **stored** item section ids (AA1
+  /// Since the md format renders **stored** item section ids (the
   /// date-lettered generated ids like `GOAL-ITEM-GN1`, or criterion-5
   /// overrides) in the item headings, the schema's `pattern-check-id` is a
   /// **stem** check — anonymous positional numbering and stored-id shape are

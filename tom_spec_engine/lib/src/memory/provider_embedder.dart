@@ -13,7 +13,7 @@
 /// [EmbeddingModelIdentity] ([SpecProviderEmbedder.identity]); never mix this
 /// embedder's vectors
 /// with another model's in one store (cosine math across identities is
-/// meaningless — see `memory_specification.md` § 7.4). The consumer picks the
+/// meaningless: each model spans its own vector space). The consumer picks the
 /// embedder **once** at boot via [SpecProviderEmbedder.probe] and keeps it for
 /// the store's lifetime;
 /// it must not fall back to a different embedder per call.

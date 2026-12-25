@@ -986,7 +986,7 @@ class SomCMetaEmitter {
           '"${_cStr(ff.hint ?? '')}");',
         )
         ..writeln('\tn->form->fields[$i].order = $i;');
-      // YRD7: enum-typed fields carry their value domain; calloc already
+      // Enum-typed fields carry their value domain; calloc already
       // zero-inits enum_values/enum_values_len for the non-enum case.
       if (ff.enumValues.isNotEmpty) {
         b
@@ -1005,7 +1005,7 @@ class SomCMetaEmitter {
           );
         }
       }
-      // csrb3: reference fields carry their target registry key(s); calloc has
+      // Reference fields carry their target registry key(s); calloc has
       // already zero-inited refers_to/refers_to_len for the non-reference case.
       if (ff.refersTo.isNotEmpty) {
         b

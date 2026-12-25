@@ -474,8 +474,8 @@ class SomJavaMetaEmitter {
             '${ff.hint != null ? _str(ff.hint!) : 'null'}, ';
         // Java has no named arguments, so the trailing list members are carried
         // by overloads: the 6-arg form for a plain field, the 7-arg form for an
-        // enum-typed one (YRD7), and the 8-arg form once a reference target is
-        // present (csrb3) — which must then also pass the (possibly empty)
+        // enum-typed one, and the 8-arg form once a reference target is
+        // present — which must then also pass the (possibly empty)
         // enum domain positionally — the 9-arg form for a code field, and the
         // 10-arg form for a multi-paragraph one (`Field.multiParagraph`), and
         // the 11-arg form for a deprecated one (`Field.deprecated`), and the

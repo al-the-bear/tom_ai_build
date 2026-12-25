@@ -4,7 +4,7 @@
 /// release folder the documents belong to), `--change-items <ids>` and
 /// `--allow-released` (SOM §11.9.3, *Release change marks*).
 ///
-/// Without `--prm` nothing is marked, as before. With it, the command writes
+/// Without `--prm` nothing is marked. With it, the command writes
 /// release change marks naming the change items when the release is in work
 /// and not the initial development (`specChangeMode`); a released or
 /// withdrawn release refuses every write unless `--allow-released`.

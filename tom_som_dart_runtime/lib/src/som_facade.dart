@@ -75,7 +75,7 @@ abstract class SomNode {
   /// content node's `unused` flag in the metadata instead.
   bool get canHaveContent => false;
 
-  /// This node's section id when it is a list item (AA1 criterion 1 read),
+  /// This node's section id when it is a list item (read),
   /// or `null` for non-list nodes (roots, complex/section children — their id
   /// is the fixed `@SectionId` already embedded in [path]).
   ///
@@ -86,7 +86,7 @@ abstract class SomNode {
   /// own `sectionId` getter/setter alongside this one.
   String? get $sectionId => doc.itemSectionId(path);
 
-  /// Overrides this list item's section id (AA1 criterion 5): an arbitrary
+  /// Overrides this list item's section id (an override): an arbitrary
   /// suffix, validated unique within the owning list. Raises
   /// [SpecSectionIdCollision] on a duplicate, or [ArgumentError] if this node
   /// is not a live list item.
@@ -100,13 +100,13 @@ abstract class SomNode {
   /// The type now refuses the call rather than swallowing it.
   set $sectionId(String id) => doc.setItemSectionId(path, id);
 
-  /// This section's **stored headline** (YRD3), or `null` when the section
+  /// This section's **stored headline**, or `null` when the section
   /// renders its effective default title (`@Headline` default, else name
   /// derivation). Available on every node — fixed sections and list items
   /// alike — and `$`-prefixed for the same collision-proofing as [$sectionId].
   String? get $headline => doc.headline(path);
 
-  /// Sets or clears this section's stored headline (YRD3). `null` or an empty
+  /// Sets or clears this section's stored headline. `null` or an empty
   /// string clears the store, returning the section to its default title.
   set $headline(String? value) => doc.setHeadline(path, value ?? '');
 
@@ -171,7 +171,7 @@ class SomList<T> {
 
   /// The list field's `@SectionIdPattern` (e.g. `DACEN-ITEM-xxx`), or `null`
   /// for a pattern-less (scalar) list. Drives section-id generation on [add]
-  /// (AA1 criteria 3–5).
+  /// (generated, or a caller's override).
   final String? pattern;
 
   /// Takes the document, the list **container** path (never an item path) and
@@ -197,8 +197,8 @@ class SomList<T> {
 
   /// Appends a new item and returns its element facade.
   ///
-  /// When the list has a [pattern], the new item is assigned a section id
-  /// (AA1 criteria 3–5): [sectionId] if given (an override, validated unique —
+  /// When the list has a [pattern], the new item is assigned a section id:
+  /// [sectionId] if given (an override, validated unique —
   /// raises [SpecSectionIdCollision] on a collision), otherwise one generated
   /// from the pattern using [date] (defaulting to now) for the two-letter-date
   /// component. A pattern-less list ignores both arguments.

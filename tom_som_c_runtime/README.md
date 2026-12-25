@@ -70,7 +70,7 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 ### Modules
 
 | File | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `spec_paths.c` | The section-path grammar (root / child / list-item segments). |
 | `spec_model.c` | The meta-data loader — the exported class graph (`SpecModel`, `SpecRoot`, `SpecClass`, `SpecField`, …). |
 | `spec_model_links.c` | The typed link readers (`tom_specs_model_rules.md` §9.7): `SpecSync` (`SpecListRelation`), `SpecSummaryOf`, `SpecDerivation`, `SpecInverseOf`, `SpecExtractsLinks`, `SpecSameAs`, read through `spec_annotations_synced_with`, `_summary_of`, `_derived_from`, `_extracts_links`, `_same_as` over a class's or a field's annotations and the form-field qualifiers `derived_from` / `inverse_of` / `summary_of`; a string → string argument keeps the meta's order (`SpecStringPairs`). |
@@ -85,7 +85,7 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `spec_document.c` | A sparse in-memory document — values keyed by section path. |
 | `spec_document_assembly.c` | Assembling one document from fragments written in parallel (`spec_document_assemble`) — a refusing merge of the plain-data stores: any place two fragments both write is a `SpecAssemblyOverlap`, and an assembly with an overlap yields no document. |
 | `spec_typed_values.c` | Parse/format at the store boundary — the one place the text form of an `int` / `double` / `num` / `bool` / enum-name is decided; also the tagged `SomValue` typed positions travel as. |
-| `spec_editor.c` | The generic meta-model-driven modification API (`SpecEditor`, YRD7) — typed edits over any path, without a generated facade. |
+| `spec_editor.c` | The generic meta-model-driven modification API (`SpecEditor`) — typed edits over any path, without a generated facade. |
 | `spec_validator.c` | Validates a document's values against the model; a typed value or reference holding inline marks is read as its old value (SOM §11.9.3), a `countOf` target as a `SpecPlaceFilter`. `spec_derived_numbers` gives the value every `countOf`, `productOf` and `rankOf` field calls for. `validate_document` runs the ten phases of SOM §9, the link checks of `spec_validate_links` as phases 9 and 10, then the review annotations. |
 | `spec_text_pattern.c` | The portable pattern subset (`SomTextPattern`) — a hand-written leftmost-first backtracker over UTF-16 code units, so match spans agree with every other runtime (standard C has no regex at all, and POSIX `regex.h` would be both a dependency and a different grammar). |
 | `spec_query.c` | The lexical/structural query surface (`SpecQueryEngine`, `SpecQuery`, `SpecQueryCursor`) plus the flat tier-1 node projection (`SpecNodeProjection`). |
@@ -111,7 +111,7 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `spec_meta.c` | The metadata tree types (`SomMetaTree`, `SomMetaNode`, …) the YAML codec and the facade navigate by. |
 | `spec_meta_bridge.c` | `som_build_meta_tree` — the metadata tree of a model, for one root or all. |
 | `spec_meta_diff.c` | `som_meta_node_diff` — the first difference between two metadata trees, or NULL. |
-| `spec_section_id.c` | List-item section ids (AA1): `spec_generate_list_item_section_id`, `spec_effective_list_item_section_id`, `spec_section_id_pattern_prefix`. |
+| `spec_section_id.c` | List-item section ids: `spec_generate_list_item_section_id`, `spec_effective_list_item_section_id`, `spec_section_id_pattern_prefix`. |
 | `spec_serialization_order.c` | The model's member order, which every codec writes in (`spec_serialization_order_paths`, `spec_serialization_order_order_key`, `spec_serialization_order_form_fields`). |
 | `docspecs_validator.c` | DocSpecs Markdown documents: the schema-free parse (`docspecs_parse_document`, `docspecs_document_all_sections`) and the schema check (`docspecs_validator_new`, `docspecs_validator_new_with` for a TomSpecs rendition, `docspecs_validator_validate_markdown`), the reading notation's nine rules included; it reads both form layouts (a form table's field column headed `TomSpecField` or `DocSpecsField`, any case), `refs` / `records` list bodies, section tables and styled-div headings (SOM §14), and the rendition's `linked` marker and generated blocks as no text. |
 | `spec_document_merge.c` | The merge back (SOM §11.10): `spec_merge_stripped_value` puts the pieces of one value's strip back into its edited text, `spec_strip_merge` merges an edited readable rendition onto its document (three ways from the original at the export when it moved, structural edits refused, the result checked to strip back), `spec_strip_merge_git_show_file` reads that original from git. |
@@ -243,7 +243,7 @@ make test CORPUS=/path/to/corpus
 
 ## Architecture
 
-```
+```text
         typed path                          generic path
      tom_som_c_v0         ─────▶   SomNode / SomScalar / SomList
             │                                   │
@@ -261,7 +261,7 @@ make test CORPUS=/path/to/corpus
 ```
 
 | Type | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `SpecDocument` | The sparse, path-keyed store of a document's content, form and list values. |
 | `spec_document_assemble` | One document from ordered name/document fragments; `SpecDocumentAssembly` carries the document or every overlap. |
 | `spec_document_move_list_item` | Moves a list item within its list or to another list of its element class, renumbering the affected lists and carrying every value under each item; `SpecListItemMove` names the renames and pinned ids, and `spec_yaml_rekey_review` re-keys a `review:` pass by them. |
@@ -287,7 +287,7 @@ make test CORPUS=/path/to/corpus
 
 ## Ecosystem
 
-```
+```text
   tom_specs_model ──▶ tom_specs_clitool ──tomspecs :som-generate──▶ tom_som_c_v0
    (the model)          (the generator)                     (typed facade)
                                                                   │ links
@@ -304,7 +304,7 @@ make test CORPUS=/path/to/corpus
 **TomSpecs subject matter** — the authorities this library implements:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of every TomSpecs subject-matter document, and the `§` citation convention. |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | What a SOM runtime must contain, the two access paths, the `*.tomspecs.md` and `*.tomspecs.yaml` formats, the validator, and the conformance corpus. |
 | [som_toolchains.md](../tom_specs_model/doc/som_toolchains.md) | This language plane's build and verify toolchain, and the reference host. |
@@ -313,13 +313,13 @@ make test CORPUS=/path/to/corpus
 **This library** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [readme_howtointegrate.md](readme_howtointegrate.md) | Every dependency route and how to pin the version. |
 
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_som_c_v0](../tom_som_c_v0) | The generated typed facade over this runtime — the normal path. |
 | [tom_som_cpp_runtime](../tom_som_cpp_runtime) | The idiomatic-C++ port transcribed from this one. |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The Dart reference this port transcribes. |

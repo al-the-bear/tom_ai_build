@@ -519,7 +519,7 @@ section-types:
   scfich:
     prefix: SCFICH
     format: scfich-form
-    description: "Choice-kind option source — a promoted `@OneOf` case (csra4)."
+    description: "Choice-kind option source — a promoted `@OneOf` case."
   scfico:
     prefix: SCFICO
     format: scfico-form
@@ -527,7 +527,7 @@ section-types:
   scfifi:
     prefix: SCFIFI
     format: scfifi-form
-    description: "File-kind input constraints — a promoted `@OneOf` case (csrb8)."
+    description: "File-kind input constraints — a promoted `@OneOf` case."
   scfila:
     prefix: SCFILA
     format: scfila-form
@@ -539,15 +539,15 @@ section-types:
   scfivd:
     prefix: SCFIVD
     format: scfivd-form
-    description: "Temporal-kind input constraints — a promoted `@OneOf` case (csra4)."
+    description: "Temporal-kind input constraints — a promoted `@OneOf` case."
   scfivn:
     prefix: SCFIVN
     format: scfivn-form
-    description: "Numeric-kind input constraints — a promoted `@OneOf` case (csra4)."
+    description: "Numeric-kind input constraints — a promoted `@OneOf` case."
   scfivt:
     prefix: SCFIVT
     format: scfivt-form
-    description: "Text-kind input constraints — a promoted `@OneOf` case (csra4)."
+    description: "Text-kind input constraints — a promoted `@OneOf` case."
   dochd:
     prefix: DOCHD
     description: Standard TomSpecs document header.

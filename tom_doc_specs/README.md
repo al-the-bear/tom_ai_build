@@ -1,14 +1,13 @@
 # tom_doc_specs — schema validation for markdown
 
 > **Cross-references.**
-> The [DocSpecs specification](../../../_ai/quests/doc_specs/doc_specs_specification.md)
-> owns the **DocSpecs format itself** — what a schema may declare, what a
-> section type is, and what makes a document conforming.
+> This README describes the **DocSpecs format itself** — what a schema may
+> declare, what a section type is, and what makes a document conforming.
 > [`tom_specs_model/doc/som_multiplatform_spec_model.md`](../tom_specs_model/doc/som_multiplatform_spec_model.md)
 > owns the **TomSpecs specification format** written on top of it (SOM §11) and
-> the schemas TomSpecs generates to validate it (SOM §13). This README is the
-> catalogue of *what this package checks and how to drive it*; those documents
-> own *what the rules are* and *why*.
+> the schemas TomSpecs generates to validate it (SOM §13). This README is also the
+> catalogue of *what this package checks and how to drive it*; the SOM document
+> owns *what the TomSpecs rules are* and *why*.
 
 Document schema validation for structured markdown, extending DocScanner with
 typed sections.
@@ -90,7 +89,7 @@ dart pub global activate tom_doc_specs
 ### Schemas
 
 | Feature | Behaviour |
-| ------- | --------- |
+| --- | --- |
 | Schema declaration | `<!-- schema=id/version -->` in the document's first headline |
 | Section types | Named types, each claiming sections by an id `prefix`, matched in YAML declaration order against the id with every run of non-alphanumeric characters replaced by `_` (`D00-OVR` matches `D00_OVR`), case-insensitively; the raw id matching counts too |
 | Document structure | Which sections are required, their order, which are `optional: true` |
@@ -102,7 +101,7 @@ dart pub global activate tom_doc_specs
 ### Typed access
 
 | Feature | Behaviour |
-| ------- | --------- |
+| --- | --- |
 | `SpecDoc` | A `Document` with `schemaId`, `validationErrors`, `validationWarnings`, `isValid` and `wasValidated`; a warning is reported but leaves `isValid` true |
 | `SpecSection` | A `Section` with its resolved `type`, `tags`, `format`, `formFields` and `preamble`; `formEntries` lists every value with its line, `isVirtual` marks a list item or child that has no heading of its own |
 | By id or access key | `doc['note-001']` and `doc['overview']` both reach the same section |
@@ -113,7 +112,7 @@ dart pub global activate tom_doc_specs
 ### Validation and generation
 
 | Feature | Behaviour |
-| ------- | --------- |
+| --- | --- |
 | Structural validation | Missing required sections, unknown sections, wrong order, id/type mismatches, missing form fields |
 | Reading forms | The forms the DocSpecs specification lets a document use instead of headings and `Fieldname:` lines, read into the same tree: **form tables** (`\| TomSpecField \| Value \|` or `\| DocSpecsField \| Value \|`, one row per field), **`refs` bodies** (`::: {.refs}` — a list container's items as a line of references), **`records` bodies** (`::: {.records}` — the items as a table, `Id` first, `Title` optional, then form fields) and **section tables** (`\| Section \| TomSpecField \| Value \|` — the children's values in the parent's body); list items and children without a heading become virtual sections |
 | Reading findings | Broken tables and reading notation are reported with a `code` on `ValidationError`: `malformedBlock`, `unknownField`, `unknownSection`, and of the reading notation (category `notation`) `unclosedDiv`, `strayClosingFence`, `unclosedSpan`, `markAcrossNotation`, `annotationInsideDiv`, `divInsideAnnotation`, `rejectedBlock`; a field's pattern finding points at the row or line that gave it |
@@ -279,7 +278,7 @@ section-types:
 ```
 
 | Key | Meaning |
-| --- | ------- |
+| --- | --- |
 | `media-type` | Required. The content's media type. |
 | `schema` | Required. A JSON Schema `$id` (a value with a URI scheme), or a path relative to the DocSpecs schema file. |
 | `shape` | `list`, `map` or `value` (default). |
@@ -296,7 +295,7 @@ The section's text is exactly one fenced `yaml` block. It is parsed as YAML
 with string keys, lists, strings, numbers, booleans and null — then checked:
 
 | Code | Raised when |
-| ---- | ----------- |
+| --- | --- |
 | `embeddedMissing` | no fenced `yaml` block, more than one, or text beside the block |
 | `embeddedParse` | the YAML does not parse, or a map key is not a string; the line is the document's |
 | `embeddedSchema` | one per schema error, the message starting with the JSON path (`$[1].versions[1]`), the line the node's; also a top level that does not fit `shape` |
@@ -413,7 +412,7 @@ output, `--no-ai` skips the language-model pass, and `-help` prints the full
 option list. The exit code is the machine-readable answer:
 
 | Code | Meaning |
-| ---- | ------- |
+| --- | --- |
 | `0` | Every document validated |
 | `1` | At least one document is invalid (or the command was unknown); warnings alone (`embeddedComments`) are printed and do not fail |
 | `2` | The named schema could not be resolved |
@@ -440,7 +439,7 @@ option list. The exit code is the machine-readable answer:
 ```
 
 | Type | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `DocSpecs` | The façade — `scanDocument`, `scanDocuments`, `scanTree`, `loadSchema`, `validate`, `listSchemas`, each with a `Sync` twin |
 | `DocSpecSchema` | A parsed schema: `id`, `version`, its `SectionTypeDef`s, its `DocumentStructure`, and the optional `FormTypeDef`s, subsection declarations and custom tags |
 | `SchemaLoader` | Reads one `*.docspecs-schema.yaml` into a `DocSpecSchema` |
@@ -484,7 +483,6 @@ lets the package be used on any structured markdown at all.
 
 | Document | Authority for |
 | --- | --- |
-| [doc_specs_specification.md](../../../_ai/quests/doc_specs/doc_specs_specification.md) | The DocSpecs format itself: schemas, section types, validation rules |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of the whole TomSpecs document set, and the `§` citation convention used throughout it |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | The TomSpecs markdown format (SOM §11), the schemas generated to validate it (SOM §13), and why the non-Dart runtimes embed their own validator instead of porting this one (SOM §14) |
 | [tom_specs_project_flow.md](../tom_specs_model/doc/tom_specs_project_flow.md) | The TomSpecs creation process — the phases whose documents these schemas hold |

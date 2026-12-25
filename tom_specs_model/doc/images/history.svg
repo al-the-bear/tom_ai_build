@@ -5,7 +5,7 @@
 flowchart LR
   subgraph M2["Major 2: 2.0.0 … 2.4.3"]
     R20["2.0.0"] --> R21["2.1.0"] --> R243["2.4.3"]
-    NOTE2["revision entries grow per release;<br/>change marks live within one release;<br/>heading change ids stripped at every new base"]
+    NOTEB["revision entries grow per release;<br/>change marks live within one release;<br/>heading change ids stripped at every new base"]
   end
   R243 -- "3.0.0 starts" --> M3
   subgraph M3["Major 3: starts clean"]

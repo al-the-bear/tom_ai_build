@@ -23,8 +23,8 @@ once below — if two documents could answer the same question, one
 of them is wrong. Read the *Authority for* column, not the title: the title says
 what a document is about, the authority says what it decides.
 
-Quest bookkeeping — progress logs, todo yamls, session trails — lives in
-`_ai/quests/tom_specs/` and is deliberately **not** part of this folder. So does
+Quest bookkeeping — progress logs, todo yamls, session trails — lives in the
+quest's own folder outside this package and is deliberately **not** part of this folder. So does
 campaign history: these documents state the current design only.
 
 That applies to a document's own header as much as to its prose. A document here
@@ -53,16 +53,16 @@ says about the present, or only what it says about the past?**
   others from the editor's `lib/`, `test/`, `pubspec.yaml` and `buildkit.yaml`)
   is the same construct one level out: a row survives its work because the
   comment at the seam still names it. It states what an id *refers to* in the
-  present tense and leaves what is still *open* about it to
-  `_ai/quests/tom_specs/deferred.tom_specs.md`.
+  present tense and leaves what is still *open* about it to the quest's
+  register of deferred work, outside this package.
 - A **`Done:` condition** on a plan step (`tom_specs_editor_specification.md`
   §20) is an **acceptance criterion**, not a claim that the step is finished.
-  Which steps *are* finished is progress state and lives in
-  `_ai/quests/tom_specs/progress.tom_specs.md`. A plan step that marks itself
+  Which steps *are* finished is progress state and lives in the quest's
+  progress log, outside this package. A plan step that marks itself
   complete has crossed the line and gets stripped.
 - A **hazard list** of API names that are easy to get wrong
   (`codespecs_mapping.md` §4.1.2) states current facts about the framework, and
-  is kept. A table of *what a name used to be* states nothing current and is
+  is kept. A table of a name's *earlier spellings* states nothing current and is
   not — that is precisely what git is for.
 
 So: keep the construct, phrase it in the present tense, and say in the document
@@ -203,7 +203,7 @@ Two subjects this folder uses but does not own:
 
 | Where | Authority for |
 | --- | --- |
-| [`_ai/quests/doc_specs/doc_specs_specification.md`](../../../../_ai/quests/doc_specs/doc_specs_specification.md) | The DocSpecs format itself — schemas, section types, validation. |
+| [`tom_doc_specs`](../../tom_doc_specs/README.md) and its schemas | The DocSpecs format itself — schemas, section types, validation. |
 | Per-package `README.md` files and `doc/` folders | Per-package usage — how to use *that package's code*. Their shape is decided by [tom_specs_documentation_standard.md](tom_specs_documentation_standard.md); their content is decided by each package. **Every one is linked below**, so a reader reaches any package's documentation from here in one hop. |
 | [`package/index.md`](package/index.md) | **This package's own package-tier documentation** — authoring a model class in Dart, the container root and its fourteen entry points, and the snapshot/serialization engine. It lives in a subfolder of this one because `tom_specs_model` is the only package whose `doc/` hosts both tiers ([tom_specs_documentation_standard.md](tom_specs_documentation_standard.md) §3.1); its API summaries are in [`api/`](api/api_summary_index.md). |
 

@@ -12,3 +12,10 @@ versioner:
   # → TomSpecsModelVersionInfo (lib/src/version.versioner.dart)
   variable-prefix: tomSpecsModel
   includeGitCommit: true
+
+checks:
+  settings:
+    docs.no-ai-citations:
+      # The editor specification lists the files each editor opens in the
+      # workspace it runs in, among them the chat variables under `_ai/local/`.
+      runtimePaths: [_ai/trail/, _ai/local/]

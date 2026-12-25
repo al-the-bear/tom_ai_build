@@ -1,4 +1,4 @@
-/// The end of a tool run with an exit code, thrown where a tool used to call
+/// The end of a tool run with an exit code, thrown in place of a call to
 /// `exit()`: the tool's run function catches it and returns the code, so the
 /// `tomspecs` binary can run several tools' commands in one process.
 library;

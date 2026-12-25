@@ -319,5 +319,5 @@ SpecReleaseReport releaseReport(
 }
 
 /// The planning writes of a report in the index's file list: nothing when
-/// it lists none, so a release without them reads as before.
+/// it lists none, so a release without them reads as a report without a planning section.
 String _planning(int n) => n == 0 ? '' : ', $n planning write(s)';

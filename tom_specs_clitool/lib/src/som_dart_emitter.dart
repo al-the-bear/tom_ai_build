@@ -154,15 +154,14 @@ class SomDartEmitter {
       somReachableClasses(model, rootTypes);
 
   /// The distinct enum types referenced by reachable classes, with their
-  /// values — both `enum`-kind leaves and enum-typed `@Form` fields (YRD7,
-  /// which carry their constant names in [FormFieldSpec.enumValues]).
+  /// values — both `enum`-kind leaves and enum-typed `@Form` fields
+  /// (which carry their constant names in [FormFieldSpec.enumValues]).
   /// The reachable enums, mapped onto this emitter's own [_EnumType].
   ///
   /// The *rule* — which enums a facade must declare — lives once in
-  /// [somReachableEnums]. This emitter's copy used to be the only correct one:
-  /// it walked `@Form` fields, where the model's enums actually live, while the
-  /// other eight collected only `SpecFieldKind.enumValue` fields and therefore
-  /// emitted nothing.
+  /// [somReachableEnums], shared by every facade emitter: it walks `@Form`
+  /// fields, where the model's enums actually live, and not only
+  /// `SpecFieldKind.enumValue` fields, of which the model declares none.
   List<_EnumType> _reachableEnums(Set<String> reachable) => [
     for (final e in somReachableEnums(model, reachable))
       _EnumType(e.name, e.values, e.docs),
@@ -443,7 +442,7 @@ class SomDartEmitter {
     }
   }
 
-  /// Emits the typed **section class** for a `@Form` field (YRB2): the
+  /// Emits the typed **section class** for a `@Form` field: the
   /// section's own `content` text FIRST, then one correctly-typed member per
   /// `@Form` `Field(name, Type, …)` entry, in declaration order. The `@Form`
   /// members are the only place typed non-String scalars legitimately appear;
@@ -503,7 +502,7 @@ class SomDartEmitter {
     final n = _acc(ff.name);
     final key = _escape(ff.name);
     _writeFormMemberDoc(b, ff);
-    // YRD7: enum-typed form fields expose the generated enum natively; the
+    // Enum-typed form fields expose the generated enum natively; the
     // stored value stays the constant name (`_parse<Enum>` / `.name`).
     if (ff.enumValues.isNotEmpty) {
       final et = _scalarBaseName(ff.type);
@@ -518,7 +517,7 @@ class SomDartEmitter {
         );
       return;
     }
-    // YRD7: primitive typed members convert through the SAME shared boundary
+    // Primitive typed members convert through the SAME shared boundary
     // helpers the generic SpecEditor uses (spec_typed_values.dart), so the
     // facade is provably a thin layer over the generic API.
     switch (_scalarType(ff.type)) {

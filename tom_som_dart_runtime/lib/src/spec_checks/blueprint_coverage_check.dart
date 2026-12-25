@@ -1,5 +1,6 @@
-// The Blueprint's upper-level lists held to the lower levels they sum up
-// (tom_specs uamsau3; tom_uam's phaseoqthree43 F5).
+// The Blueprint's upper-level lists held to the lower levels they sum up:
+// each requirement in scope once, every handler declared and named, every
+// caller screen holding the action that calls its operation.
 //
 // Three lists cannot be derived item by item: their items group or select what
 // the lower levels hold, and carry prose no source gives. So they are checked,

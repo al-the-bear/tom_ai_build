@@ -45,7 +45,7 @@ enum SomStructuralMember {
   /// The list-item section id (`$sectionId` / `SectionID` / `spec_section_id`).
   sectionId,
 
-  /// The stored headline (YRD3).
+  /// The stored headline.
   headline,
 
   /// The CodeSpecs forward link (`codespecs_mapping.md` §9.2).

@@ -208,7 +208,7 @@ nine runners. Each port states "may not be written" in its own idiom: `null`
 (Dart, TypeScript, JavaScript, Java), `None` (Python, Rust), `""` (Go), `NULL`
 (C, whose answer points at one of its two arguments and is never freed) and
 `std::nullopt` (C++); Go, Rust, C and C++ read an absent stamp as `""`, the
-CS4-D2 sentinel.
+sentinel for "no stamp".
 
 The meta-data file additionally carries the integer model major (`modelVersion`)
 and a build label (`modelVersionLabel`) for the generic path.
@@ -553,7 +553,7 @@ language mirrors it:
   (`1.0E7`, `1e-07`, `1e+06`, `1000000000000000000000`). `typed_value_cases.json`
   holds all nine to both rules.
 - `spec_editor.dart` — `SpecEditor`, the generic meta-model-driven modification
-  API (YRD7): typed `value`/`setValue`, form field access, headline, list-item
+  API: typed `value`/`setValue`, form field access, headline, list-item
   add/remove and section clearing, over any path. Reads are forgiving
   (unparsable text → no value), writes are strict (a wrong-typed value or an
   out-of-domain enum name is an error), and enums travel as validated constant
@@ -1070,8 +1070,8 @@ means "clear" on two accessors and "do nothing at all" on the third.
 
 Dart is now the exception: its setter takes a non-nullable `String`, so the call
 cannot be written. Making the nine agree is a contract decision (refuse / add a
-clear operation / one documented uniform no-op) recorded in
-`open_topics.tom_specs.md`, topic 6, with the per-runtime table.
+clear operation / one documented uniform no-op) that is still open; the
+per-runtime behaviour is the one described above.
 
 The reserved set is a single table, `SomStructuralMember` ×
 `SomLanguage` in `tom_specs_clitool/lib/src/som_structural_accessors.dart`, from
@@ -1115,7 +1115,7 @@ nine languages at once.
 
 `doc` is the one every emitter already renders. The other three were reaching
 the meta-data and stopping there. The Dart reference emitter renders all four
-as of the tsdoc14 sweep, and **the other eight emitters should do the same**:
+and **the other eight emitters should do the same**:
 the text is language-neutral, so each needs only its own comment syntax around
 the same strings. It is the largest single documentation win available in the
 generated tier, and it costs one change per emitter.
@@ -2077,7 +2077,7 @@ region, or one that is not the default target; a form preamble on the same
 terms; and a form whose field labels another form of the region shares, unless
 it is the first form and nothing precedes it. `<rel>` is the slot's path
 relative to its owner, through transparent sections. A body that reads back
-correctly without markers gets none, so most documents render as before, and
+correctly without markers gets none, so most documents render without any, and
 a reader of the rendered markdown sees nothing.
 
 On parse a marker ends any open field and sends the text after it to the named
@@ -2339,7 +2339,7 @@ comment id:
 **Comment ids.** Ids have the form `C-<n>` and are numbered **per document**.
 When fragments are assembled (§12.9), the document is the assembled whole. A
 comment written without an id gets one from the runtime API on import or save
-(annot2). The API writes `**C-<n>**` directly after the marker and changes
+(the annotation API below). The API writes `**C-<n>**` directly after the marker and changes
 nothing else, so the operation is byte-stable apart from the inserted id.
 `<n>` is the highest number already used in the document plus one, and bare
 comments are numbered in document order.
@@ -2664,7 +2664,7 @@ marked again detaches and keeps its old quote:
 `after {~~ 30 ~> 15 ~~}{>> [~~ 30 ~> 15 ~~] why? <<} minutes` set to `after 10
 minutes` becomes `after {~~ 30 ~> 10 ~~}{>> [~~ 30 ~> 15 ~~] why? <<}
 minutes`: the comment follows the new mark, detached. Other comment marks and
-highlights are removed, as before.
+highlights are removed.
 
 **Accepting and rejecting.** A change mark is decided one of two ways:
 accepting takes the change, rejecting undoes it. A highlight or a comment
@@ -2874,7 +2874,7 @@ section it sits in**, never as structure:
   there.
 
 The instance tier (`validateDocument`) reports malformed or misplaced
-annotations as findings (annot2, annot3). They never cause a parse rejection.
+annotations as findings (the annotation API and the form-field cases below). They never cause a parse rejection.
 The rest of the document still validates and imports.
 
 | Code | When |
@@ -2917,7 +2917,7 @@ Two choices of the API are part of the contract:
   then form paths sorted with their field names sorted, then the headlines
   holding an inline mark, by path (§11.9.3).
 
-**Annotation API (annot2):**
+**Annotation API:**
 
 1. **List.** A document holding a comment block in each of the three header
    forms, a single question block, a combined form block and each of the five
@@ -2951,7 +2951,7 @@ Two choices of the API are part of the contract:
    header `**C-x**`, and an `**Answer:**` line inside a comment block each
    produce their §11.9.5 code at the value's path.
 
-**Form fields (annot3).** Cases 1–3 are in `corpus/markdown_import_cases.json`. Case 4 is in `corpus/docspecs_cases.json` (`annotationsInFormPreambleAndText`, `annotationCountsAsSectionText`). `tom_doc_specs` and `tom_doc_scanner` carry their own tests. In `tom_doc_specs`, a block after the fields is listed by `SpecSection.misplacedAnnotations` and reported as a `format` error.
+**Form fields.** Cases 1–3 are in `corpus/markdown_import_cases.json`. Case 4 is in `corpus/docspecs_cases.json` (`annotationsInFormPreambleAndText`, `annotationCountsAsSectionText`). `tom_doc_specs` and `tom_doc_scanner` carry their own tests. In `tom_doc_specs`, a block after the fields is listed by `SpecSection.misplacedAnnotations` and reported as a `format` error.
 
 1. A form whose preamble holds a combined question block and a comment block
    parses to the same field values as the same form without them, in the SOM
@@ -2963,9 +2963,8 @@ Two choices of the API are part of the contract:
    inferred subsection or field. A block in a list container's body is a
    `max-text-length` violation.
 
-annot4 (accepting and rejecting inline marks), annot5 (writing changes as
-marks) and annot6 (extracting answers into a step folder) carry their own cases
-on top of these.
+Accepting and rejecting inline marks, writing changes as marks and extracting
+answers into a step folder carry their own cases on top of these.
 
 **Release change marks.** The cases to write, with the runtime implementation
 of §11.9.3 *Release change marks* and §11.2 `changes`:
@@ -2994,8 +2993,8 @@ of §11.9.3 *Release change marks* and §11.2 `changes`:
 #### 11.9.7 Answers for a step folder
 
 From step 02 on, every (sub-)step of the TomSpecs process opens by collecting
-what the reviewer wrote into its step folder's `answers.md`
-(`_ai/processes/tom_specs/tom_specs.md`). The annotations stay in the document
+what the reviewer wrote into its step folder's `answers.md` (the TomSpecs
+process description). The annotations stay in the document
 while they are processed; the extraction reads them through the listing of
 §11.9.6 and never writes to the document.
 
@@ -3073,7 +3072,7 @@ same passage differently. Four notations carry that, all built on §11.9.1–11.
 - a **conflict block** for a paragraph two members changed differently;
 - an **`open:` answer or decision** for an item the team leaves unresolved.
 
-A document with none of them is read exactly as before, and a reader that
+A document with none of them follows §11.9.1–11.9.3 alone, and a reader that
 knows only §11.9.1–11.9.3 reads all four as ordinary text. The documents a
 review hands out, the copies that come back and the merged documents live in one
 folder per review (§11.9.9, *The review folder*).
@@ -4119,9 +4118,9 @@ the object tree against the §7 metadata tree, binds each value onto the
 preamble, the `document:` wrapper, indexed list keys, sparseness, headlines,
 sibling order and the scalar-style fallback are decided in exactly one place.
 
-The two used to be independent derivations of this section and had drifted in
-six ways, each of which alone made a `SpecYaml` file unreadable by any runtime.
-What holds the merge is `tom_specs_model/test/real_model_round_trip_test.dart`:
+Two independent derivations of this section drift apart, and each difference
+alone makes a `SpecYaml` file unreadable by any runtime. What holds the one
+encoder in place is `tom_specs_model/test/real_model_round_trip_test.dart`:
 a fully populated `D00SolutionBlueprint` written by `SpecYaml`, parsed by
 `SpecDocumentYaml`, re-encoded, and compared byte-for-byte **and** path-for-path.
 
@@ -4235,8 +4234,8 @@ Because stored ids render in md (`tom_specs_model_rules.md` §7.6), the generate
 `pattern-check-id` compiles `@SectionIdPattern` `xxx` to **`.+`** — a *stem
 check* (`^GOAL-ITEM-.+$`), mirroring the md parser's pattern matcher. Numbering
 of anonymous items and list-scoped id uniqueness are **runtime-owned**, not
-schema-owned. Every facade-authored document — anonymous positional ids, AA1
-date-lettered ids, or explicit overrides — therefore validates against its own
+schema-owned. Every facade-authored document — anonymous positional ids,
+date-lettered generated ids, or explicit overrides — therefore validates against its own
 schema; only an id that drops the pattern stem is an `idPatternMismatch`.
 
 ## 14. Embedded per-runtime docspecs parse/validate API

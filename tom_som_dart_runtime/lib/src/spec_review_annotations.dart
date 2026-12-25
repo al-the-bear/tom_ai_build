@@ -4551,7 +4551,7 @@ class SpecReviewAnnotations {
 }
 
 // ---------------------------------------------------------------------------
-// Writing changes as inline marks (SOM §11.9.3, annot5).
+// Writing changes as inline marks (SOM §11.9.3).
 // ---------------------------------------------------------------------------
 
 /// A value written as a marked change.

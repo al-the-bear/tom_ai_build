@@ -91,7 +91,7 @@ const String _sectionIdSlot = '@sectionId';
       // bare primitive list and remains an error.
       if (field.isList) {
         final inner = field.listElementTypeName ?? '';
-        // YRD5: `List<DocSpecsSection>` replaces `List<String>` as the inline
+        // `List<DocSpecsSection>` is, like `List<String>`, an inline
         // content sub-section list shape — same annotated-pair requirement.
         if (_isPrimitive(inner) || field.listElementIsContentSection) {
           final isInlineContentList =
@@ -119,7 +119,7 @@ const String _sectionIdSlot = '@sectionId';
         );
       }
 
-      // `tom_specs_model_rules.md` §5.1 (YRB1) — canonical field shapes. The
+      // `tom_specs_model_rules.md` §5.1 — canonical field shapes. The
       // name `content` is reserved
       // for the section's OWN content (shapes (1)/(2)): its section id comes
       // from the class, so it must be a String and must NOT carry a
@@ -141,8 +141,8 @@ const String _sectionIdSlot = '@sectionId';
         }
       } else if (field.isContentLike &&
           field.getAnnotation('SectionId') == null) {
-        // YRD5: inline sub-sections are `DocSpecsSection?` members (formerly
-        // `String?`); both shapes must carry the field-level @SectionId.
+        // Inline sub-sections are `DocSpecsSection?` or `String?` members;
+        // both shapes must carry the field-level @SectionId.
         errors.add(
           '$_shapes field-shape: $className.${field.name} — a non-"content" '
           'section field must carry a field-level @SectionId (it is an inline '
@@ -196,10 +196,10 @@ const String _sectionIdSlot = '@sectionId';
     }
   }
 
-  // YRD5 — once the model has adopted the DocSpecsSection base class, EVERY
+  // Once the model has adopted the DocSpecsSection base class, EVERY
   // model class must extend it (tom_specs_model_rules.md §5.2). The
   // check only activates when at least one class extends the base, so
-  // synthetic test fixtures that predate YRD5 keep validating.
+  // synthetic test fixtures without the base class keep validating.
   if (classes.values.any((c) => c.extendsDocSpecsSection)) {
     for (final className in reachable) {
       final cls = classes[className];
@@ -213,7 +213,7 @@ const String _sectionIdSlot = '@sectionId';
     }
   }
 
-  // YRD7 — a form field's type must be a supported scalar: a primitive
+  // A form field's type must be a supported scalar: a primitive
   // (String/int/double/num/bool) or a model enum (resolved to its constant
   // names at read time). Anything else cannot get a typed accessor or a
   // plain-text `FieldName: value` serialization.
@@ -376,7 +376,7 @@ List<String> checkEmbeddedContentType(
 ///   `D00SolutionBlueprint` to `C` (inclusive) must carry `@MapsTo(D)`.
 /// - **Detail-count per `@Document` class** — warns if a `@Document`-tagged
 ///   class has zero `@DetailedIn` entries in the SBP tree (likely omission).
-/// - **Root-independent section-id resolution (dsa4)** — a class reachable
+/// - **Root-independent section-id resolution** — a class reachable
 ///   from more than one `@Document` root must resolve to the same section id
 ///   from every root. Both id mechanisms are root-independent by construction:
 ///   a class-level `@SectionId` is a fixed property of the class, and a
@@ -389,8 +389,8 @@ List<String> checkEmbeddedContentType(
 ///   standalone complex section field (→ addressed by its own class-level
 ///   `@SectionId`) resolves to a different id depending on the traversal root
 ///   and is rejected. `@Reference` edges are excluded.
-/// - **Collapsible-wrapper detection** (`tom_specs_model_rules.md` §5.8 /
-///   TSMA4–TSMA5) — warns when a
+/// - **Collapsible-wrapper detection** (`tom_specs_model_rules.md` §5.8) —
+///   warns when a
 ///   *single-subsection wrapper* with vacuous content adds a redundant
 ///   hierarchy level: a class referenced by exactly one complex parent field
 ///   (unshared), holding exactly one subsection field, whose every other field
@@ -423,7 +423,7 @@ List<String> checkEmbeddedContentType(
 /// The embedded `_validateStructuralInvariants` check emits the same gaps as
 /// warnings, but only from the `D00SolutionBlueprint` root. This helper is
 /// root-parametric so a caller can assert coverage from *every* `@Document`
-/// root independently (dsa5), rather than relying on the pure-projection
+/// root independently, rather than relying on the pure-projection
 /// invariant to transfer SBP coverage to the projection roots.
 List<String> sectionIdCoverageGaps(
   Map<String, ModelClass> classes,
@@ -903,7 +903,7 @@ void _validateStructuralInvariants(
   // --- Step 5 — `tom_specs_model_rules.md` §10.2 invariant PURE-PROJECTION: (T2, N12)
   //
   // The twelve Phase 3 roots are `@Document(basedOn: [D00SolutionBlueprint])`
-  // *projections*: they aggregate SBP00 sections and own no content of their own
+  // *projections*: they aggregate SBP sections and own no content of their own
   // (`tom_specs_editor_specification.md` §14). The single-tree model is sound
   // only if a projection root contains
   // **no content absent from the Project Definition** — otherwise the global
@@ -933,9 +933,9 @@ void _validateStructuralInvariants(
   }
 
   // --- Step 6 — `tom_specs_model_rules.md` §10.2 invariant NO-WRAPPER: collapsible wrappers
-  // `tom_specs_model_rules.md` §5.8 / TSMA4–TSMA5.
+  // `tom_specs_model_rules.md` §5.8.
   //
-  // The dual of the TSMA1/TSMA2 leaf collapse: a *single-subsection wrapper*
+  // The dual of the leaf collapse: a *single-subsection wrapper*
   // adds a redundant hierarchy level when its own content carries no meaning of
   // its own. Such a wrapper W:
   //   * is referenced by EXACTLY ONE parent field as a single complex field
@@ -949,11 +949,11 @@ void _validateStructuralInvariants(
   //   * declares NO named leaf besides `content` — a named scalar is
   //     independent meaning that would be orphaned.
   // When all hold, the wrapper level is pure indirection and should be
-  // collapsed (promote the subsection onto the parent field — TSMA4). This is
+  // collapsed (promote the subsection onto the parent field). This is
   // the operational "content has no meaning by itself" test: content is absent
   // or a bare `content` with no form / help / refs / non-Form type and no
   // sibling named scalar. The keep-a-level exemptions
-  // (`tom_specs_model_rules.md` §5.8 / TSMA5) — a form-bearing wrapper, a
+  // (`tom_specs_model_rules.md` §5.8) — a form-bearing wrapper, a
   // meaningful-content wrapper, or a shared/multi-referrer wrapper — are
   // canonical `tom_specs_model_rules.md` §5.1 shape (4)/(5) sections and are
   // NOT
@@ -963,7 +963,7 @@ void _validateStructuralInvariants(
   // enforced rather than periodically re-surveyed.
   final containerRootName = findContainerRoot(classes);
 
-  // Referrer counts across the whole model (matches keep-a-class / TSMA3
+  // Referrer counts across the whole model (matches keep-a-class
   // sharing semantics): a class reached by >1 field anywhere is shared.
   final complexReferrers = <String, int>{};
   final listReferrers = <String, int>{};
@@ -1007,7 +1007,7 @@ void _validateStructuralInvariants(
     // Every non-subsection field must be a leaf (String/enum).
     if (others.any((f) => !f.isLeaf)) continue;
 
-    // Keep-a-level exemptions (TSMA5) — do NOT flag these.
+    // Keep-a-level exemptions — do NOT flag these.
     final classForm =
         cls.getAnnotation('Form') != null || cls.formFields.isNotEmpty;
     final anyFieldForm = cls.fields.any(
@@ -1042,7 +1042,7 @@ void _validateStructuralInvariants(
     );
   }
 
-  // --- Step 7 — `tom_specs_model_rules.md` §10.2 invariant ID-ROOT-FREE: root-independent ids (dsa4)
+  // --- Step 7 — `tom_specs_model_rules.md` §10.2 invariant ID-ROOT-FREE: root-independent ids
   //
   // A class reachable from more than one @Document root must resolve to the
   // SAME section id from every root. Both id mechanisms are root-independent by
@@ -1129,8 +1129,8 @@ void _validateStructuralInvariants(
     errors,
     warnings,
   );
-  // The same contract for a field stating a count of entries (`countOf`,
-  // vsctsa43): each target must name a class whose instances are list
+  // The same contract for a field stating a count of entries (`countOf`):
+  // each target must name a class whose instances are list
   // entries, and a filter a form field those entries actually carry.
   _validateCountTargets(classes, reachable, errors);
   _validateDerivedFields(classes, reachable, errors);
@@ -1464,7 +1464,7 @@ String _entrySubject(String className) =>
 
 /// `tom_specs_model_rules.md` §8 rule 4, name half: a list-entry section stores
 /// its name in its headline, so no form field beneath it may hold that same
-/// name (csre3).
+/// name.
 ///
 /// The check walks from the field's owning class **up to the nearest enclosing
 /// list-entry class**, because an entry's identification block is as often an
@@ -1584,7 +1584,7 @@ void _validateEntryNameFields(
   errors.addAll(violations);
 }
 
-/// Static enforcement of `Field.countOf` (vsctsa43), under `tom_specs_model_rules.md` §10.2 invariant
+/// Static enforcement of `Field.countOf`, under `tom_specs_model_rules.md` §10.2 invariant
 /// `REFERS-TO`. Each target is `<SECTIONID>` or
 /// `<SECTIONID>.<formField>=<value>`, optionally scoped `./` (beneath the
 /// section holding the form) or `../` (beneath that section's parent), and
@@ -1677,7 +1677,7 @@ void _validateCountTargets(
   }
 }
 
-/// Static enforcement of `Field.productOf` and `Field.rankOf` (uamtc10), under
+/// Static enforcement of `Field.productOf` and `Field.rankOf`, under
 /// `tom_specs_model_rules.md` §10.2 invariant `REFERS-TO`. The instance tier
 /// can only derive what the declaration resolves:
 ///
@@ -1847,7 +1847,7 @@ void _validateOneOfGroups(
     }
 
     // (i) The discriminator resolves to a @Form field whose type is a model
-    // enum (its enum constants are resolved at read time — YRD7).
+    // enum (its enum constants are resolved at read time).
     final formFields = _allFormFields(cls);
     FormFieldInfo? discField;
     for (final f in formFields) {
@@ -1979,7 +1979,7 @@ void _validateOneOfGroups(
 }
 
 /// Static enforcement of the cross-registry id reference declaration
-/// (`Field.refersTo`, csrb3).
+/// (`Field.refersTo`).
 ///
 /// A `refersTo` entry is a *registry key* written `<SECTIONID>.<slot>` — e.g.
 /// `'SCRTEN.routeId'`. The check confirms the declaration is resolvable end to
@@ -2007,7 +2007,7 @@ void _validateOneOfGroups(
 /// naming the outer entry instead would fail (iii), since the outer class
 /// declares no such form field.
 ///
-/// **The `@sectionId` slot (csrd1).** A slot may instead be the reserved key
+/// **The `@sectionId` slot.** A slot may instead be the reserved key
 /// `@sectionId`, meaning *the entry's own stored section id*. Some registries
 /// keep their id nowhere else: a functional requirement's id is its section id,
 /// supplied by the owning list's `@SectionIdPattern`, and
@@ -2020,7 +2020,7 @@ void _validateOneOfGroups(
 /// namespace: any other `@`-prefixed slot is an error, so a future key cannot
 /// be mistaken for a form field that simply does not exist.
 ///
-/// **Co-reachability (csre2).** A sixth check, (vi), asks whether the
+/// **Co-reachability.** A sixth check, (vi), asks whether the
 /// declaration can ever be *run*; see [_validateReferenceCoReachability].
 void _validateReferenceTargets(
   Map<String, ModelClass> classes,
@@ -2204,7 +2204,7 @@ void _validateReferenceTargets(
 }
 
 /// Check (vi) of the `refersTo` contract: every reference declaration must be
-/// *runnable somewhere* (csre2).
+/// *runnable somewhere*.
 ///
 /// The instance tier (`spec_validator.dart`) resolves a reference against the
 /// registries present in **one document**, and a document holds exactly the

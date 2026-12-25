@@ -63,13 +63,13 @@ and how to pin.
 ### Modules
 
 | Module | Responsibility |
-| ------ | -------------- |
+| --- | --- |
 | `spec_paths.js` | The section-path grammar (root / child / list-item segments). |
 | `spec_model.js` | The meta-data loader — the exported class graph (`SpecModel`, `SpecRoot`, `SpecClass`, `SpecField`, …). |
 | `spec_reflection.js` | Value-free enumeration + path resolution (`SpecReflection`, `SpecResolution`, `SpecNodeKind`). |
 | `spec_document.js` | A sparse in-memory document — values keyed by section path. |
 | `spec_typed_values.js` | Parse/format at the store boundary — the one place the text form of an `int` / `double` / `num` / `bool` / enum-name is decided. |
-| `spec_editor.js` | The generic meta-model-driven modification API (`SpecEditor`, YRD7) — typed edits over any path, without a generated facade. |
+| `spec_editor.js` | The generic meta-model-driven modification API (`SpecEditor`) — typed edits over any path, without a generated facade. |
 | `spec_validator.js` | Validates a document's values against the model. `validateDocument` runs the ten phases of SOM §9, the link checks of `validateLinks` as phases 9 and 10, then the review annotations. `deprecatedFieldFindings` lists the filled form fields the model declares deprecated, as warnings. |
 | `spec_text_pattern.js` | The portable pattern subset (`SomTextPattern`) — a hand-written leftmost-first backtracker over UTF-16 code units, so match spans agree with every other runtime (`RegExp` is the ECMAScript grammar, which accepts far more than the subset and would let a pattern that only works here into the corpus). |
 | `spec_query.js` | The lexical/structural query surface (`SpecQueryEngine`, `SpecQuery`, `SpecQueryCursor`) plus the flat tier-1 node projection (`SpecNodeProjection`). |
@@ -102,7 +102,7 @@ and how to pin.
 | `spec_meta_bridge.js` | `buildSomMetaTree` — the metadata tree of a model, for one root or all. |
 | `spec_meta_diff.js` | `somMetaNodeDiff` — the first difference between two metadata trees, or `null` (form fields compared with their `code` and `multiParagraph` flags and their `deprecated` reason). |
 | `spec_notation.js` | The reading notation's scanner (DocSpecs Reading Notation): `scanNotation` returns a value's divs, spans and citations (`NotationElement`, UTF-16 ranges) and the notation's findings (`NotationFinding`, `NotationFindingCode`, `notationSeverity`), which the DocSpecs validator reports as rules. |
-| `spec_section_id.js` | List-item section ids (AA1): `generateListItemSectionId`, `encodeTwoLetterDate`, `effectiveListItemSectionId`, `K_SECTION_ID_SLOT`, `SpecSectionIdCollision`. |
+| `spec_section_id.js` | List-item section ids: `generateListItemSectionId`, `encodeTwoLetterDate`, `effectiveListItemSectionId`, `K_SECTION_ID_SLOT`, `SpecSectionIdCollision`. |
 | `spec_serialization_order.js` | `SpecSerializationOrder` — the model's member order, which every codec writes in. |
 | `spec_schema_validation.js` | `validateSpecDocument` — the DocSpecs schema tier over a document's Markdown rendition. |
 | `yaml.js` | The YAML reader the codec uses (`parse`, `parseMap`, the typed reading of the review pass) and `YamlFloat` / `formatYamlFloat`, the review pass's float form. |
@@ -115,7 +115,7 @@ the TypeScript spellings `K_CODE_SPECS_*` / `K_CODE_SPEC_KIND_ANNOTATION` beside
 **positional optional parameters**, JavaScript takes **one options object**:
 
 | TypeScript | JavaScript |
-| ---------- | ---------- |
+| --- | --- |
 | `editor.addListItem(listPath, sectionId, month, day)` | `editor.addListItem(listPath, { sectionId, month, day })` |
 | `creator.add(parentPath, childSegment, itemId, month, day)` | `creator.add(parentPath, childSegment, { itemId, month, day })` |
 | `SomTextPattern.compile(source, caseInsensitive)` | `SomTextPattern.compile(source, { caseInsensitive })` |
@@ -196,7 +196,7 @@ wrapper (`tests/conformance.test.js`).
 
 ## Architecture
 
-```
+```text
         typed path                          generic path
   tom_som_javascript_v0     ─────▶   SomNode / SomScalar / SomList
             │                                   │
@@ -214,7 +214,7 @@ wrapper (`tests/conformance.test.js`).
 ```
 
 | Type | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `SpecDocument` | The sparse, path-keyed store of a document's content, form and list values. |
 | `SpecDocument.assemble` | Merges fragment documents written in parallel into one, refusing every place two fragments both write (`SpecDocumentAssembly`, `SpecAssemblyOverlap`). |
 | `SpecDocument.moveListItem` | Moves a list item within its list or to another list of the same element class, renumbering paths and pinning anonymous ids (`SpecListItemMove`); `SpecDocumentYaml.rekeyReview` re-keys the `review:` pass to match. |
@@ -234,7 +234,7 @@ wrapper (`tests/conformance.test.js`).
 
 ## Ecosystem
 
-```
+```text
   tom_specs_model ──▶ tom_specs_clitool ──tomspecs :som-generate──▶ tom_som_javascript_v0
    (the model)          (the generator)                     (typed facade)
                                                                   │ depends on
@@ -251,7 +251,7 @@ wrapper (`tests/conformance.test.js`).
 **TomSpecs subject matter** — the authorities this package implements:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of every TomSpecs subject-matter document, and the `§` citation convention. |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | What a SOM runtime must contain, the two access paths, the `*.tomspecs.md` and `*.tomspecs.yaml` formats, the validator, and the conformance corpus. |
 | [som_toolchains.md](../tom_specs_model/doc/som_toolchains.md) | This language plane's build and verify toolchain, and the reference host. |
@@ -260,13 +260,13 @@ wrapper (`tests/conformance.test.js`).
 **This package** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [readme_howtointegrate.md](readme_howtointegrate.md) | Every dependency route and how to pin the version. |
 
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_som_javascript_v0](../tom_som_javascript_v0) | The generated typed facade over this runtime — the normal path. |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The Dart reference this port transcribes. |
 | [tom_som_conformance](../tom_som_conformance) | The shared corpus and the cross-language drivers that run every port against it. |

@@ -86,7 +86,7 @@ class D10QualityAcceptancePlan extends DocSpecsSection {
   @SerializationOrder(7)
   CompatibilityCharacteristic compatibility = CompatibilityCharacteristic();
 
-  /// Interaction capability (ISO/IEC 25010:2023; formerly Usability).
+  /// Interaction capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
   @SerializationOrder(8)
   InteractionCapabilityCharacteristic interactionCapability =
       InteractionCapabilityCharacteristic();

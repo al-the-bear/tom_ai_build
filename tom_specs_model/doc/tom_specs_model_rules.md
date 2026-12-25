@@ -316,8 +316,8 @@ the logically primary target format. Everything the model expresses must be
 expressible as a DocSpecs document, and a DocSpecs document must be *parseable
 back into* the model. That constrains the model to one universal shape. The SOM
 document format is compatible with the doc_scanner / doc_specs format and
-describable as a DocSpecs schema
-(`_ai/quests/doc_specs/doc_specs_specification.md`).
+describable as a DocSpecs schema (the DocSpecs format of
+[`tom_doc_specs`](../../tom_doc_specs/README.md)).
 
 Every document is a tree of **sections**. Always, at every level, a section is
 exactly:
@@ -1455,7 +1455,7 @@ A `List<Foo> field` with `@SectionId('FOO-FLD-LST')` +
 
 ### 7.6 Stored per-item section ids
 
-List items can carry **stored** section ids: AA1 date-lettered generated ids
+List items can carry **stored** section ids: date-lettered generated ids
 (`GOAL-ITEM-GL1`) or explicit overrides (`SpecDocument.setItemSectionId`,
 `SomNode.$sectionId`, `SomList.add(sectionId:)`), validated for list-scoped
 uniqueness. Items without a stored id are **anonymous** — identified by their
@@ -1471,7 +1471,7 @@ item `<n>` (never stored); any other id under the container opens the next item
 
 Schema interaction: the generated `pattern-check-id` compiles the
 `@SectionIdPattern` `xxx` to `.+` — a **stem check** (`^FOO-FLD-.+$`). Numbering
-and list-scoped uniqueness are runtime-owned, not schema-owned, so surfaced AA1
+and list-scoped uniqueness are runtime-owned, not schema-owned, so surfaced
 date-lettered ids and explicit overrides validate against their own schema.
 
 ### 7.7 Instance numbering in live documents
@@ -2553,8 +2553,8 @@ enforceable rather than aspirational.
     projection is a root whose `@Document` is `basedOn` the Blueprint; a root
     without `basedOn` is a document of its own (the release document `PRM`,
     §2.7), owns its content and is outside this invariant.
-15. **`NO-WRAPPER`** — **No collapsible wrapper** (§5.8 / TSMA4–TSMA5) — the dual of the TSMA1 /
-    TSMA2 leaf collapse. A class that is referenced by exactly one complex field
+15. **`NO-WRAPPER`** — **No collapsible wrapper** (§5.8, wrapper levels) — the dual of the §5.8
+    leaf collapse (a leaf sub-section as a field). A class that is referenced by exactly one complex field
     (never as a list element), has exactly one subsection field, whose every
     other field is a bare `content` leaf, and which carries no `@Form`, no
     substantive `@ContentHelp` / `@StandardReferences` / non-Form `@ContentType`
@@ -3379,9 +3379,9 @@ runtime relationship).
 | Per-annotation reference | `tom_specs_core/README.md` |
 | Structural invariants (implementation) | `tom_specs_clitool/lib/src/validator.dart` (`validateStructuralInvariants()`) |
 | Generator config / meta-schema / toolchains | `som_generator_config.md`, `tom_specs_model_meta_schema.md`, `som_toolchains.md` |
-| DocSpecs format itself (schemas, section types, validation) | `_ai/quests/doc_specs/doc_specs_specification.md` |
+| DocSpecs format itself (schemas, section types, validation) | `tom_doc_specs/README.md` |
 | DocSpecs ↔ CodeSpecs link, `@CodeSpecKind`, the parts catalogue | `codespecs_mapping.md` |
-| Creation process / phases | `tom_specs_project_flow.md` §PF-PHA, `overview.tom_specs.md` |
+| Creation process / phases | `tom_specs_project_flow.md` §PF-PHA |
 | Roles / quality gates | `tom_specs_project_flow.md` §PF-ROL, §PF-GAT |
 | Solution Blueprint → Phase 3 document mapping | `tom_specs_project_flow.md` §PF-FLW |
 | Issue workflow / upgrade cycles | `tom_specs_project_flow.md` §PF-ISS, §PF-UPG |

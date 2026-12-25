@@ -308,7 +308,7 @@ char *parse_context_relationship_type(const char *token);
 // than a storage mode of this one.
 #define DATA_ATTRIBUTE_KIND_BINARY "binary"
 // An attribute whose stored value is the **address of a stored file**, not
-// the file's content (csra10).
+// the file's content.
 //
 // Separate from [binary] on the axis of *what the record holds*: a binary
 // attribute holds the bytes, so its options constrain their stored size; a
@@ -7781,16 +7781,16 @@ BatchJobManagementContentForm batch_job_management_content(const BatchJobManagem
 // wants *before* thirty [scheduledJobs] entries, for the same reason an
 // architecture overview sits above a component list.
 //
-// **It is narrative and not a form, on purpose.** This section used to carry
-// five fixed category slots — data processing, report generation,
-// notification, maintenance, integration sync. A form of five slots each
-// labelled "… Jobs" *is* an inventory grouped by category, whatever the help
-// text says, so it became a second place to state which jobs exist and could
-// disagree with [scheduledJobs] — which is authoritative and is what the
-// CodeSpecs generator reads. The fixed five were also a closed taxonomy with
+// **It is narrative and not a form, on purpose.** It carries no fixed
+// category slots (data processing, report generation, notification,
+// maintenance, integration sync). A form of such slots, each labelled
+// "… Jobs", *is* an inventory grouped by category, whatever the help text
+// says: a second place to state which jobs exist, able to disagree with
+// [scheduledJobs] — which is authoritative and is what the CodeSpecs
+// generator reads. A fixed set of categories is also a closed taxonomy with
 // no basis: a system whose batch work is model retraining or index
-// rebuilding had no slot. One prose field can describe any workload and
-// cannot be mistaken for the inventory.
+// rebuilding has no slot in it. One prose field can describe any workload
+// and cannot be mistaken for the inventory.
 //
 // [scheduledJobs] remains the only place a job comes into existence. A shape
 // described here that no entry there realises is a workload the
@@ -11235,21 +11235,19 @@ ValidationConstraints d03_information_model_validation_constraints(const D03Info
 // `List<IntegrityConstraints>` (L34C-12 SR-25).
 IntegrityConstraints d03_information_model_integrity_constraints(const D03InformationModel *self);
 // Domain enum registry — the closed value sets the data model relies on
-// (`domainEnum` home + closed-choice discriminator source, csmb3).
+// (`domainEnum` home + closed-choice discriminator source).
 DomainEnumRegistry d03_information_model_domain_enum_registry(const D03InformationModel *self);
 // Error code registry — the shared application error-code vocabulary
-// referenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy
-// (csmb5).
+// referenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy.
 ErrorCodeRegistry d03_information_model_error_code_registry(const D03InformationModel *self);
 // Result envelope — the canonical CE-ER `codespecs_mapping.md` §7 contract.
 //
 // The success-or-error `Result` envelope; CE-ER home. Realised per
 // application in `<app>_codespec_shared` — a response envelope is
-// application domain, so no framework type backs it (csmb5).
+// application domain, so no framework type backs it.
 ResultEnvelope d03_information_model_result_envelope(const D03InformationModel *self);
 // Message key registry — the single author-copy-once home for user-facing
-// copy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes
-// (csmb7).
+// copy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes.
 MessageKeyRegistry d03_information_model_message_key_registry(const D03InformationModel *self);
 // Server operation registry — the system's own operation surface (CE-API):
 // one entry per operation the server answers.
@@ -11741,7 +11739,7 @@ FunctionalSuitabilityCharacteristic d10_quality_acceptance_plan_functional_suita
 PerformanceEfficiencyCharacteristic d10_quality_acceptance_plan_performance_efficiency(const D10QualityAcceptancePlan *self);
 // Compatibility (ISO/IEC 25010:2023).
 CompatibilityCharacteristic d10_quality_acceptance_plan_compatibility(const D10QualityAcceptancePlan *self);
-// Interaction capability (ISO/IEC 25010:2023; formerly Usability).
+// Interaction capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 InteractionCapabilityCharacteristic d10_quality_acceptance_plan_interaction_capability(const D10QualityAcceptancePlan *self);
 // Reliability (ISO/IEC 25010:2023).
 ReliabilityCharacteristic d10_quality_acceptance_plan_reliability(const D10QualityAcceptancePlan *self);
@@ -12306,32 +12304,32 @@ DataAttributeEntryIdentityForm data_attribute_entry_identity(const DataAttribute
 // length, a precision or a timezone belongs to its kind's options, not here,
 // so that an attribute can never carry a constraint its type cannot honour.
 DataAttributeEntryDataTypeSpecForm data_attribute_entry_data_type_spec(const DataAttributeEntry *self);
-// Text-kind type options — a promoted `@OneOf` case (csra4).
+// Text-kind type options — a promoted `@OneOf` case.
 //
 // Present only for the `string` logical type; carries only the character
 // length and collation attributes (no numeric precision, no timezone).
 DataAttributeEntryTextTypeOptionsForm data_attribute_entry_text_type_options(const DataAttributeEntry *self);
-// Numeric-kind type options — a promoted `@OneOf` case (csra4).
+// Numeric-kind type options — a promoted `@OneOf` case.
 //
 // Present only for numeric logical types; carries only the precision and
 // scale attributes (no length, collation or timezone).
 DataAttributeEntryNumericTypeOptionsForm data_attribute_entry_numeric_type_options(const DataAttributeEntry *self);
-// Temporal-kind type options — a promoted `@OneOf` case (csra4).
+// Temporal-kind type options — a promoted `@OneOf` case.
 //
 // Present only for date/time logical types; carries only the timezone
 // handling attribute.
 DataAttributeEntryTemporalTypeOptionsForm data_attribute_entry_temporal_type_options(const DataAttributeEntry *self);
-// Binary-kind type options — a promoted `@OneOf` case (csra4).
+// Binary-kind type options — a promoted `@OneOf` case.
 //
 // Present only for the `binary` logical type — the record holds the **bytes
 // themselves** — so it carries only the stored size. Separated from the text
 // `length` because a byte size and a character length are different
 // constraints on different types. An attribute that holds a file's *address*
-// instead is `DataAttributeKind.fileReference` (csra10), not a storage mode
+// instead is `DataAttributeKind.fileReference`, not a storage mode
 // of this one: a mode field would restate the logical type and could then
 // disagree with it.
 DataAttributeEntryBinaryTypeOptionsForm data_attribute_entry_binary_type_options(const DataAttributeEntry *self);
-// File-reference type options — a promoted `@OneOf` case (csra10).
+// File-reference type options — a promoted `@OneOf` case.
 //
 // Present only for the `fileReference` logical type: the attribute stores
 // the **address of a stored file**, so what a specification must say is
@@ -14900,7 +14898,7 @@ SomList domain_business_rules_rules(const DomainBusinessRules *self);
 // One named closed value set: its name, backing value type, default value and
 // the ordered list of members. Maps to the `domainEnum` **member kind** — the
 // enum name becomes the generated enum type and each member becomes a constant
-// — and doubles as a closed-choice discriminator source (csm-7-4): the enum
+// — and doubles as a closed-choice discriminator source: the enum
 // name identifies the choice set and [values] supply the cases.
 // Binds a DomainEnumEntry facade to a document and a path (path copied).
 void domain_enum_entry_init(DomainEnumEntry *self, SpecDocument *doc, const char *path);
@@ -14932,7 +14930,7 @@ SomList domain_enum_entry_values(const DomainEnumEntry *self);
 //    a backing value and a copy reference into the CE-TX message registry.
 // 2. **Closed-choice discriminator source** — because each enum is *named* and
 //    exposes an *enumerable* set of value ids, a future `@OneOf`
-//    discriminator (csm-7-4) can name a `DomainEnumEntry` as its source and
+//    discriminator can name a `DomainEnumEntry` as its source and
 //    match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry
 //    provides that source; the `@OneOf`/`@Case` annotations themselves are a
 //    separate part.
@@ -14955,9 +14953,8 @@ SomList domain_enum_registry_enums(const DomainEnumRegistry *self);
 // One member of a [DomainEnumEntry]: a stable value id (the generated enum
 // constant and the `@Case` discriminator token), an optional backing value
 // (the persisted/serialized code), and a copy reference — a message key into
-// the CE-TX message registry (csm-7-3) rather than an inline literal, so the
-// display label is authored once and referenced everywhere (csm5 cross-cutting
-// finding #1).
+// the CE-TX message registry rather than an inline literal, so the
+// display label is authored once and referenced everywhere.
 // Binds a DomainEnumValueEntry facade to a document and a path (path copied).
 void domain_enum_value_entry_init(DomainEnumValueEntry *self, SpecDocument *doc, const char *path);
 void domain_enum_value_entry_free(DomainEnumValueEntry *self);
@@ -15681,7 +15678,7 @@ ErrorBudgetTrackingGovernanceForm error_budget_tracking_governance(const ErrorBu
 // One entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key
 // referenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,
 // a default severity, a retryable hint, an optional HTTP-status hint and a
-// copy-key reference into the CE-TX message registry (csm-7-3). Maps to the
+// copy-key reference into the CE-TX message registry. Maps to the
 // CE-ER `errorResult` part — the code vocabulary the Result envelope's error
 // arm draws from.
 // Binds a ErrorCodeEntry facade to a document and a path (path copied).
@@ -15705,8 +15702,7 @@ SomList error_code_entry_code_examples(const ErrorCodeEntry *self);
 //
 // The single, shared **application error-code vocabulary** — the spine that
 // CE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all
-// reference so they never invent divergent code strings (csm5 cross-cutting
-// finding #2; `codespecs_mapping.md` §5.21).
+// reference so they never invent divergent code strings (`codespecs_mapping.md` §5.21).
 //
 // This is distinct from D09's `SystemErrorCodeEntry`, which is framed as a
 // *system/network/display* error catalogue (HTTP status, presentation,
@@ -16146,27 +16142,27 @@ int export_field_mapping_entry_can_have_content(const ExportFieldMappingEntry *s
 ExportFieldMappingEntryContentForm export_field_mapping_entry_content(const ExportFieldMappingEntry *self);
 // Ordering and formatting settings.
 ExportFieldMappingEntryFormattingForm export_field_mapping_entry_formatting(const ExportFieldMappingEntry *self);
-// Numeric-kind output format — a promoted `@OneOf` case (csra4).
+// Numeric-kind output format — a promoted `@OneOf` case.
 //
 // Present only for integer and decimal fields; carries only the numeric
 // output pattern and separators.
 ExportFieldMappingEntryNumericOutputForm export_field_mapping_entry_numeric_output(const ExportFieldMappingEntry *self);
-// Temporal-kind output format — a promoted `@OneOf` case (csra4).
+// Temporal-kind output format — a promoted `@OneOf` case.
 //
 // Present only for date and date-time fields; carries only the temporal
 // output pattern and timezone handling.
 ExportFieldMappingEntryTemporalOutputForm export_field_mapping_entry_temporal_output(const ExportFieldMappingEntry *self);
-// Boolean-kind output format — a promoted `@OneOf` case (csra4).
+// Boolean-kind output format — a promoted `@OneOf` case.
 //
 // Present only for boolean fields; this is the only case in which the
 // emitted true/false literals are meaningful.
 ExportFieldMappingEntryBooleanOutputForm export_field_mapping_entry_boolean_output(const ExportFieldMappingEntry *self);
-// Enumeration-kind output format — a promoted `@OneOf` case (csra4).
+// Enumeration-kind output format — a promoted `@OneOf` case.
 //
 // Present only for enumeration fields; carries which face of the value set
 // is emitted and what happens to a value outside it.
 ExportFieldMappingEntryEnumerationOutputForm export_field_mapping_entry_enumeration_output(const ExportFieldMappingEntry *self);
-// Text-kind output format — a promoted `@OneOf` case (csra4).
+// Text-kind output format — a promoted `@OneOf` case.
 //
 // Present only for text fields; carries the character-length truncation
 // that only a string field can have. Moved out of `inclusion`, where it sat
@@ -18507,7 +18503,7 @@ int interaction_business_rules_can_have_content(const InteractionBusinessRules *
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 InteractionBusinessRulesContentForm interaction_business_rules_content(const InteractionBusinessRules *self);
 
-// 11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).
+// 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 //
 // Degree to which the product can be interacted with effectively, efficiently
 // and satisfactorily by users. Re-homes the former user-bucket usability leaf
@@ -20218,12 +20214,11 @@ SomList message_key_entry_locale_variants(const MessageKeyEntry *self);
 // 7.8. Message Key Registry.
 //
 // The single **author-copy-once, reference-everywhere** home for user-facing
-// copy — the CE-TX (`text`) part. Before this registry existed, copy was
-// scattered across per-field `*Resource` keys and `ValidationMessageTemplate`
-// as unvalidated free text, so the "author once, reference everywhere"
-// invariant could not hold and the same string could diverge between the
-// screen element, the validation message and the error copy (csm5
-// cross-cutting finding #1; `codespecs_mapping.md` §5.21).
+// copy — the CE-TX (`text`) part. Without one registry, copy scattered across
+// per-field `*Resource` keys and `ValidationMessageTemplate` as unvalidated
+// free text could diverge between the screen element, the validation message
+// and the error copy, and the "author once, reference everywhere" invariant
+// could not hold (`codespecs_mapping.md` §5.21).
 //
 // Each [MessageKeyEntry] declares a stable message key, its default (base
 // locale) copy, and any [MessageKeyEntry.localeVariants] — so a single key
@@ -20235,9 +20230,9 @@ SomList message_key_entry_locale_variants(const MessageKeyEntry *self);
 // - **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);
 // - **CE-VA** validation-failure messages.
 //
-// csmb3 and csmb5 already modelled their `copyKey` references as plain
-// message-key strings anticipating this registry; those keys now resolve
-// against `MessageKeyEntry.key`.
+// The domain enum registry and the error code registry hold their `copyKey`
+// references as plain message-key strings; those keys resolve against
+// `MessageKeyEntry.key`.
 // Binds a MessageKeyRegistry facade to a document and a path (path copied).
 void message_key_registry_init(MessageKeyRegistry *self, SpecDocument *doc, const char *path);
 void message_key_registry_free(MessageKeyRegistry *self);
@@ -24981,26 +24976,26 @@ ReportColumnEntryContentForm report_column_entry_content(const ReportColumnEntry
 ReportColumnEntryDataSourceForm report_column_entry_data_source(const ReportColumnEntry *self);
 // Display formatting.
 ReportColumnEntryFormattingForm report_column_entry_formatting(const ReportColumnEntry *self);
-// Numeric-kind column format — a promoted `@OneOf` case (csra4).
+// Numeric-kind column format — a promoted `@OneOf` case.
 //
 // Present only for integer and decimal columns; carries only the numeric
 // display pattern (no currency code, no boolean labels).
 ReportColumnEntryNumericFormatForm report_column_entry_numeric_format(const ReportColumnEntry *self);
-// Currency-kind column format — a promoted `@OneOf` case (csra4).
+// Currency-kind column format — a promoted `@OneOf` case.
 //
 // Present only for currency columns; this is the only case in which a
 // currency code is meaningful.
 ReportColumnEntryCurrencyFormatForm report_column_entry_currency_format(const ReportColumnEntry *self);
-// Date-kind column format — a promoted `@OneOf` case (csra4).
+// Date-kind column format — a promoted `@OneOf` case.
 //
 // Present only for date columns; carries only the temporal display pattern.
 ReportColumnEntryDateFormatForm report_column_entry_date_format(const ReportColumnEntry *self);
-// Boolean-kind column format — a promoted `@OneOf` case (csra4).
+// Boolean-kind column format — a promoted `@OneOf` case.
 //
 // Present only for boolean columns; this is the only case in which the
 // true/false display labels are meaningful.
 ReportColumnEntryBooleanFormatForm report_column_entry_boolean_format(const ReportColumnEntry *self);
-// Text-kind column format — a promoted `@OneOf` case (csra4).
+// Text-kind column format — a promoted `@OneOf` case.
 //
 // Present only for text columns; carries only the overflow handling a
 // variable-length string column needs.
@@ -25120,33 +25115,33 @@ int report_filter_entry_can_have_content(const ReportFilterEntry *self);
 ReportFilterEntryContentForm report_filter_entry_content(const ReportFilterEntry *self);
 // Input and value configuration.
 ReportFilterEntryInputForm report_filter_entry_input(const ReportFilterEntry *self);
-// Text-kind filter options — a promoted `@OneOf` case (csra4).
+// Text-kind filter options — a promoted `@OneOf` case.
 //
 // Present only for text filters; carries the free-text control and its
 // match semantics (no value source, no date bounds).
 ReportFilterEntryTextFilterOptionsForm report_filter_entry_text_filter_options(const ReportFilterEntry *self);
-// Numeric-kind filter options — a promoted `@OneOf` case (csra4).
+// Numeric-kind filter options — a promoted `@OneOf` case.
 //
 // Present only for numeric filters; carries the numeric control and its
 // value bounds.
 ReportFilterEntryNumericFilterOptionsForm report_filter_entry_numeric_filter_options(const ReportFilterEntry *self);
-// Temporal-kind filter options — a promoted `@OneOf` case (csra4).
+// Temporal-kind filter options — a promoted `@OneOf` case.
 //
 // Present only for date/date-time filters; carries the temporal control —
 // including the range picker that the former free-text `DateRange` type
 // stood for — and the selectable window.
 ReportFilterEntryDateFilterOptionsForm report_filter_entry_date_filter_options(const ReportFilterEntry *self);
-// Boolean-kind filter options — a promoted `@OneOf` case (csra4).
+// Boolean-kind filter options — a promoted `@OneOf` case.
 //
 // Present only for boolean filters; carries only the two-valued control.
 ReportFilterEntryBooleanFilterOptionsForm report_filter_entry_boolean_filter_options(const ReportFilterEntry *self);
-// Selection-kind filter options — a promoted `@OneOf` case (csra4).
+// Selection-kind filter options — a promoted `@OneOf` case.
 //
 // Present only for enumeration filters; this is the only case in which a
 // value source, static value list, cascade parent and multi-select are
 // meaningful.
 ReportFilterEntrySelectFilterOptionsForm report_filter_entry_select_filter_options(const ReportFilterEntry *self);
-// Entity-reference filter options — a promoted `@OneOf` case (csra4).
+// Entity-reference filter options — a promoted `@OneOf` case.
 //
 // Present only for entity-reference filters; carries the lookup control and
 // the entity query that backs it. Distinct from the enumeration case
@@ -25821,7 +25816,7 @@ ResponsiveScreenRuleEntryContentForm responsive_screen_rule_entry_content(const 
 // The SOM home for the canonical **success-or-error Result envelope** (CE-ER,
 // the `codespecs_mapping.md` §7 server contract). This is the model-side
 // counterpart of the result/error envelope authored per application in
-// `<app>_codespec_shared` (csmb4): every application outcome — success *or*
+// `<app>_codespec_shared`: every application outcome — success *or*
 // structured error — is returned in a normal (2xx-transport) body as this one
 // envelope; only 5xx are transport failures.
 //
@@ -25851,7 +25846,7 @@ SomList result_envelope_field_details(const ResultEnvelope *self);
 // field path, an error code referencing the [ErrorCodeRegistry], and an
 // optional default message (user copy resolves from the code via CE-TX). The
 // model-side counterpart of the per-application field-error type authored in
-// `<app>_codespec_shared` beside the envelope (csmb4).
+// `<app>_codespec_shared` beside the envelope.
 // Binds a ResultFieldDetailEntry facade to a document and a path (path copied).
 void result_field_detail_entry_init(ResultFieldDetailEntry *self, SpecDocument *doc, const char *path);
 void result_field_detail_entry_free(ResultFieldDetailEntry *self);
@@ -26835,7 +26830,7 @@ ScheduledJobEntryWorkDefinitionForm scheduled_job_entry_work_definition(const Sc
 //
 // **Optional, and empty is a real answer.** A job whose work is genuinely
 // one action lists no steps, and `codespecs_derivation_contract.md` §2.4's
-// fallback then emits the form-3a body from `workSummary` exactly as before.
+// fallback then emits the form-3a body from `workSummary`.
 // The list is how a job that *is* multi-step stops having to say so in a
 // sentence.
 // Returns the list view; element type: ScheduledJobStepEntry (construct from item paths).
@@ -27123,15 +27118,15 @@ AuthorizationRequirementSpec screen_element_entry_access(const ScreenElementEntr
 ScreenElementEntryPresentationForm screen_element_entry_presentation(const ScreenElementEntry *self);
 // 10.2.1.n.m.k.1. Element Action.
 //
-// Present only for action-kind elements (`@OneOf` case, csmb6).
+// Present only for action-kind elements (`@OneOf` case).
 ScreenElementAction screen_element_entry_element_action(const ScreenElementEntry *self);
 // 10.2.1.n.m.k.2. Element Field Spec.
 //
-// Present only for input-kind elements (`@OneOf` case, csmb6).
+// Present only for input-kind elements (`@OneOf` case).
 ScreenElementFieldSpec screen_element_entry_field_spec(const ScreenElementEntry *self);
 // 10.2.1.n.m.k.3. Element Data Display.
 //
-// Present only for display-kind elements (`@OneOf` case, csmb6).
+// Present only for display-kind elements (`@OneOf` case).
 ScreenElementDataDisplay screen_element_entry_data_display(const ScreenElementEntry *self);
 // Contains 0+× ElementValidationRule.
 // Returns the list view; element type: ElementValidationRuleEntry (construct from item paths).
@@ -27151,28 +27146,28 @@ int screen_element_field_spec_can_have_content(const ScreenElementFieldSpec *sel
 ScreenElementFieldSpecContentForm screen_element_field_spec_content(const ScreenElementFieldSpec *self);
 // Prefix, suffix, and formatting.
 ScreenElementFieldSpecFormattingForm screen_element_field_spec_formatting(const ScreenElementFieldSpec *self);
-// Number-kind options — a promoted `@OneOf` case (csmb6).
+// Number-kind options — a promoted `@OneOf` case.
 //
 // Present only for numeric field kinds; carries only numeric constraints
 // (no length or option-source attributes).
 ScreenElementFieldSpecNumberOptionsForm screen_element_field_spec_number_options(const ScreenElementFieldSpec *self);
-// Date-kind options — a promoted `@OneOf` case (csmb6).
+// Date-kind options — a promoted `@OneOf` case.
 //
 // Present only for date/time field kinds; carries only temporal
 // constraints (no numeric precision or length attributes).
 ScreenElementFieldSpecDateOptionsForm screen_element_field_spec_date_options(const ScreenElementFieldSpec *self);
-// Text-kind options — a promoted `@OneOf` case (csmb6).
+// Text-kind options — a promoted `@OneOf` case.
 //
 // Present only for free-text field kinds; carries only length constraints.
 ScreenElementFieldSpecTextOptionsForm screen_element_field_spec_text_options(const ScreenElementFieldSpec *self);
 // Validation behavior.
 ScreenElementFieldSpecValidationForm screen_element_field_spec_validation(const ScreenElementFieldSpec *self);
-// Select-kind options — a promoted `@OneOf` case (csmb6).
+// Select-kind options — a promoted `@OneOf` case.
 //
 // Present only for the enumeration (select) field kind; carries only the
 // option-source and selection-mode attributes.
 ScreenElementFieldSpecSelectOptionsForm screen_element_field_spec_select_options(const ScreenElementFieldSpec *self);
-// File-kind options — a promoted `@OneOf` case (csrb8).
+// File-kind options — a promoted `@OneOf` case.
 //
 // Present only for the file field kind; carries what may be chosen and how
 // the chosen file is shown. The **storage group** is deliberately absent: a
@@ -27251,18 +27246,18 @@ ScreenFieldEntryDataBindingForm screen_field_entry_data_binding(const ScreenFiel
 ScreenFieldEntryConditionsForm screen_field_entry_conditions(const ScreenFieldEntry *self);
 // Validation rules that apply whatever the field type is.
 ScreenFieldEntryValidationForm screen_field_entry_validation(const ScreenFieldEntry *self);
-// Text-kind input constraints — a promoted `@OneOf` case (csra4).
+// Text-kind input constraints — a promoted `@OneOf` case.
 ScreenFieldEntryTextConstraintsForm screen_field_entry_text_constraints(const ScreenFieldEntry *self);
-// Numeric-kind input constraints — a promoted `@OneOf` case (csra4).
+// Numeric-kind input constraints — a promoted `@OneOf` case.
 ScreenFieldEntryNumericConstraintsForm screen_field_entry_numeric_constraints(const ScreenFieldEntry *self);
-// Temporal-kind input constraints — a promoted `@OneOf` case (csra4).
+// Temporal-kind input constraints — a promoted `@OneOf` case.
 //
 // Kept apart from [numericConstraints] because a date boundary is expressed
 // as a date or a relative expression ("today + 30d"), not as a number.
 ScreenFieldEntryTemporalConstraintsForm screen_field_entry_temporal_constraints(const ScreenFieldEntry *self);
-// Choice-kind option source — a promoted `@OneOf` case (csra4).
+// Choice-kind option source — a promoted `@OneOf` case.
 ScreenFieldEntryChoiceOptionsForm screen_field_entry_choice_options(const ScreenFieldEntry *self);
-// File-kind input constraints — a promoted `@OneOf` case (csrb8).
+// File-kind input constraints — a promoted `@OneOf` case.
 //
 // Constraints only. **How** the file is presented — link, dropzone or
 // thumbnail — is the D09 design pass's `fileOptions`
@@ -30399,7 +30394,7 @@ FunctionalSuitabilityCharacteristic system_quality_goals_functional_suitability(
 PerformanceEfficiencyCharacteristic system_quality_goals_performance_efficiency(const SystemQualityGoals *self);
 // 11.4. Compatibility (ISO/IEC 25010:2023).
 CompatibilityCharacteristic system_quality_goals_compatibility(const SystemQualityGoals *self);
-// 11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).
+// 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 InteractionCapabilityCharacteristic system_quality_goals_interaction_capability(const SystemQualityGoals *self);
 // 11.6. Reliability (ISO/IEC 25010:2023).
 ReliabilityCharacteristic system_quality_goals_reliability(const SystemQualityGoals *self);

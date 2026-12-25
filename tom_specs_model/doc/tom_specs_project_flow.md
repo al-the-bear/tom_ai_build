@@ -40,7 +40,7 @@ upgrade cycle. The tooling that carries it is
   [`tom_specs_model/doc/som_multiplatform_spec_model.md`](som_multiplatform_spec_model.md),
   the SOM authority.
 - The **DocSpecs document format** itself — see
-  [`doc_specs_specification.md`](../../../../_ai/quests/doc_specs/doc_specs_specification.md).
+  [`tom_doc_specs`](../../tom_doc_specs/README.md).
 - The **CodeSpecs annotation framework and part catalogue** — see
   [`codespecs_mapping.md`](../../tom_core_codespecs/doc/codespecs_mapping.md).
 - **Language-level coding standards** — see `_agent_guidelines/dart/`.
@@ -1438,7 +1438,7 @@ it can contribute to its phase gate:
 | **1 Draft validation** | Document created or significantly modified | DocSpecs schema validity; section-ID format; required sections present; no placeholder-only required sections; file naming |
 | **2 Content review** | Draft validation passed | Completeness against the source; fidelity to the Blueprint region it expands; ambiguity scan; terminology consistency; specificity (is every statement testable?) |
 | **3 Cross-document verification** | Content review passed | Cross-reference resolution; consistency with related documents; dependency satisfaction (does everything it relies on exist and agree?) |
-| **4 Acceptance** | Verification passed | Human review where the phase requires it; acceptance record written to `_ai/quality/evidence/documents/` |
+| **4 Acceptance** | Verification passed | Human review where the phase requires it; acceptance record written to the spec root's `quality/evidence/documents/` |
 
 **Status board.** `tomspecs :spec-status <spec-root>` writes the per-phase
 board to `<spec-root>/quality/status.md`, derived each run from the documents,
@@ -1504,7 +1504,7 @@ a human review of the per-deliverable loop (PF-ITR-DEL) — runs in four steps:
    else it is cited with the document in front (`SBP C-12`).
 4. **Remove.** Only once the item is applied and recorded does the agent
    remove its block or mark. An inline mark is removed by accepting or
-   rejecting it (annot4). A comment or question it could not apply stays,
+   rejecting it (§11.9.3 of `som_multiplatform_spec_model.md`). A comment or question it could not apply stays,
    together with its new question, for the next round.
 
 **Never strip in bulk.** Annotations are never removed all at once before the
@@ -1879,7 +1879,7 @@ step.
                                                           updated
 ```
 
-**The test comes before the fix — always.** A defect that cannot be reproduced
+**The test is written first and the fix second — always.** A defect that cannot be reproduced
 in a test is not understood well enough to be fixed. This holds for one-line
 changes.
 
@@ -1906,7 +1906,7 @@ changes.
 | Fails for the right reason | The failure relates to the reported issue, not to a setup error |
 | Conventions followed | File location, naming and structure per the test guidelines |
 
-**Implement** — trigger: after the fix (tests should now pass).
+**Implement** — trigger: the fix is written (tests should now pass).
 
 | Check | Pass condition |
 | --- | --- |
@@ -2066,7 +2066,7 @@ what the change did stays visible after every round.
 
 A small change — one requirement reworded, one field added, one screen's text
 — does not need nine gates. It is a release on the **short path** of
-`tom_specs`, Phase S (`_ai/processes/tom_specs/tom_specs.md` § Releases and
+`tom_specs`, Phase S (the TomSpecs process description, § Releases and
 paths): Phase 0 plans the release and walks its impact, and its path proposal
 chooses the short path when the change set is small — a few sections, no new
 document, no new entity or interface operation, no assumption broken, at most
@@ -2203,7 +2203,7 @@ are specified elsewhere; that is the division of labour.
 | --- | --- |
 | `tom_specs_model_rules.md` | The model-authoring authority: object-model layout, field shapes, field classification, form decomposition, section IDs, headlines, annotations — the links between places among them (§9) —, structural invariants, and the outliner tool (§11) |
 | `som_multiplatform_spec_model.md` | The SOM authority: the nine-language generation, the metadata tree, the generated SOM surfaces, markdown and YAML serialization, schema generation, the embedded validator, the document-set operations, and packaging |
-| `_ai/quests/doc_specs/doc_specs_specification.md` | The DocSpecs format itself: schemas, section types, validation |
+| `tom_doc_specs/README.md` | The DocSpecs format itself: schemas, section types, validation |
 
 ### PF-REF-CSP CodeSpecs Mechanics
 

@@ -1,4 +1,4 @@
-/// Predefined DEFAULT headline for a section (YRD4).
+/// Predefined DEFAULT headline for a section.
 ///
 /// Applied to fields or classes. A field-level `@Headline` wins over the
 /// target class's class-level one (same precedence rule as `@SectionId`).

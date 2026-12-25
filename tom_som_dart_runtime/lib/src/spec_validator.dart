@@ -38,11 +38,11 @@ enum SpecValidationCode {
 
   /// A `@OneOf` container carries a case-bound subsection that the chosen
   /// discriminator value does not select, or more than one subsection for the
-  /// chosen case (`codespecs_mapping.md` §8.2, csmb6).
+  /// chosen case (`codespecs_mapping.md` §8.2).
   oneOfCaseMismatch,
 
   /// A reference form field (`Field.refersTo`) holds an id that no entry of any
-  /// of its target registries declares (csrb3).
+  /// of its target registries declares.
   danglingReference,
 
   /// A form field whose model type is an enum holds a token the enum does not
@@ -61,7 +61,7 @@ enum SpecValidationCode {
 
   /// A form field that states a count (`Field.countOf`) holds a number that
   /// is not the number of entries the document holds, or no whole number at
-  /// all (vsctsa43). A total kept by hand drifts from the list it describes
+  /// all. A total kept by hand drifts from the list it describes
   /// the first time the list changes and the total does not.
   countMismatch,
 
@@ -76,8 +76,8 @@ enum SpecValidationCode {
 
   /// A form field whose value is derived from other fields — a product
   /// (`Field.productOf`) or a rank by a sibling field (`Field.rankOf`) — holds
-  /// a value the fields it is derived from do not give, or no number at all
-  /// (uamtc10). A risk score kept by hand drifts the first time probability or
+  /// a value the fields it is derived from do not give, or no number at all.
+  /// A risk score kept by hand drifts the first time probability or
   /// impact changes and the score does not.
   ///
   /// The link checks (`validateLinks`) report it too: a value or list derived
@@ -85,7 +85,7 @@ enum SpecValidationCode {
   /// value a `@SummaryOf` row repeats that its detail element does not hold.
   derivedValueMismatch,
 
-  /// A form the document holds leaves a `required` field empty (uamtc16).
+  /// A form the document holds leaves a `required` field empty.
   ///
   /// Checked for every form instance that holds at least one field value —
   /// a class-level form, a form declared on a section member, in a list item
@@ -95,7 +95,7 @@ enum SpecValidationCode {
   missingRequiredField,
 
   /// A reference field that holds one id (no `Field.multiple`) holds a
-  /// comma-separated list (uamtc17). A field meant for one reference must not
+  /// comma-separated list. A field meant for one reference must not
   /// silently hold several; each id of the list is still resolved, so a
   /// dangling one is a `danglingReference` as well.
   multipleReferences,
@@ -169,7 +169,7 @@ enum SpecValidationCode {
   derivedLookupMiss,
 
   /// A stored reference list derived by `@DerivedFrom.rows` names ids that
-  /// none of its source rows give (uamsau3): the value holds what the rows
+  /// none of its source rows give: the value holds what the rows
   /// lack, so deriving it would drop those ids. Reported instead of
   /// [derivedValueMismatch], with the ids. `deriveFields` leaves the value and
   /// proposes one source row per id, typed by the derivation's `where`; a row
@@ -177,12 +177,12 @@ enum SpecValidationCode {
   derivedValueUnbacked,
 
   /// A list derived by `@DerivedFrom.rows` with `map` (one item per source
-  /// row) lacks the item a source row gives (uamsau3); reported at the list,
+  /// row) lacks the item a source row gives; reported at the list,
   /// once per row. `deriveFields` adds the item.
   derivedItemMissing,
 
   /// An item of a list derived by `@DerivedFrom.rows` with `map` that no
-  /// source row gives (uamsau3); reported at the item, which keeps its own
+  /// source row gives; reported at the item, which keeps its own
   /// subsections. `deriveFields` proposes its deletion (marked): a reviewer
   /// who rejects it adds the row the item stands for.
   derivedItemUnbacked,
@@ -486,7 +486,7 @@ List<SpecValidationError> validateDocument(
     }
   }
 
-  // 4. @OneOf discriminated subsection groups (instance tier, csmb6).
+  // 4. @OneOf discriminated subsection groups (instance tier).
   //
   // A concrete `@OneOf` container must carry ONLY the subsections whose `@Case`
   // matches the chosen discriminator value (plus the common, un-`@Case`d ones),
@@ -496,7 +496,7 @@ List<SpecValidationError> validateDocument(
   // *values* against them.
   errors.addAll(_validateOneOfInstances(refl, doc));
 
-  // 5. Cross-registry id references (instance tier, csrb3).
+  // 5. Cross-registry id references (instance tier).
   //
   // A reference form field holds an id that must already be declared by some
   // entry of a target registry. The static tier (validator.dart) has checked
@@ -504,12 +504,12 @@ List<SpecValidationError> validateDocument(
   // a document actually wrote is one the document also declares.
   errors.addAll(_validateReferenceInstances(refl, doc));
 
-  // 6. Stated counts (instance tier, vsctsa43).
+  // 6. Stated counts (instance tier).
   //
   // A form field declaring `countOf` states how many entries the document
   // holds; only the instance tier can count them.
   errors.addAll(_validateCountInstances(refl, doc));
-  // 7. Derived values (instance tier, uamtc10).
+  // 7. Derived values (instance tier).
   errors.addAll(_validateDerivedValues(refl, doc));
 
   // 8. Generation units (SOM §11.2 `units`, instance-tier phase 8): the ids a
@@ -603,7 +603,7 @@ String _caseConstant(String token) {
   return dot >= 0 ? token.substring(dot + 1) : token;
 }
 
-/// Instance-tier `@OneOf`/`@Case` check (csmb6): for every `@OneOf` container
+/// Instance-tier `@OneOf`/`@Case` check: for every `@OneOf` container
 /// instance present in [doc], verify the populated case subsections match the
 /// chosen discriminator value.
 List<SpecValidationError> _validateOneOfInstances(
@@ -709,7 +709,7 @@ List<SpecValidationError> _validateOneOfInstances(
   return errors;
 }
 
-/// Instance-tier cross-registry reference check (csrb3): every id written into
+/// Instance-tier cross-registry reference check: every id written into
 /// a `refersTo` form field must be declared by some entry of one of its target
 /// registries *in this document*.
 ///
@@ -738,7 +738,7 @@ List<SpecValidationError> _validateOneOfInstances(
 /// which is the schema-completeness concern this validator deliberately leaves
 /// to its caller.
 ///
-/// **Cross-document references (csre2).** A reference whose target registry the
+/// **Cross-document references.** A reference whose target registry the
 /// document's own root cannot reach is skipped rather than reported. Such a
 /// reference is a *cross-document* one — a delivery acceptance criterion citing
 /// a functional requirement, a screen citing an authorization role — and the
@@ -861,7 +861,7 @@ List<SpecValidationError> _validateReferenceInstances(
   return errors;
 }
 
-/// Instance-tier stated-count check (vsctsa43): every non-empty value of a
+/// Instance-tier stated-count check: every non-empty value of a
 /// `countOf` form field must be a whole number equal to the number of entries
 /// the document holds.
 ///
@@ -976,7 +976,7 @@ List<SpecValidationError> _validateCountInstances(
   return errors;
 }
 
-/// Instance-tier derived-value check (uamtc10): a `productOf` field must hold
+/// Instance-tier derived-value check: a `productOf` field must hold
 /// the product of its operands, and a `rankOf` field must rank the instances
 /// of its form by their score, highest first.
 ///
@@ -1384,8 +1384,7 @@ String _registrySectionId(String target) {
 }
 
 /// The registry section ids that are **in scope** for [doc]: the `@SectionId`
-/// of every class reachable from a document root the document actually uses
-/// (csre2).
+/// of every class reachable from a document root the document actually uses.
 ///
 /// A `refersTo` target names its registry by section id, and a document can
 /// only ever declare entries of registries its own root reaches. Anything

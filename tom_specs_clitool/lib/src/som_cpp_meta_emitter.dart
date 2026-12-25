@@ -850,14 +850,14 @@ class SomCppMetaEmitter {
     b.writeln('$indent$recv.form = som::SomFormMeta{};');
     for (var i = 0; i < fields.length; i++) {
       final ff = fields[i];
-      // YRD7: every field emits the enumValues aggregate member explicitly so
+      // Every field emits the enumValues aggregate member explicitly so
       // the initializer stays complete under -Werror=missing-field-initializers;
       // enum-typed fields carry their value domain, non-enum fields an empty
       // vector.
       final enumArg =
           ', std::vector<std::string>{'
           '${ff.enumValues.map((e) => '"${_cppStr(e)}"').join(', ')}}';
-      // csrb3: same reasoning for the reference-target member — always emitted,
+      // Same reasoning for the reference-target member — always emitted,
       // empty for a non-reference field.
       final refersToArg =
           ', std::vector<std::string>{'

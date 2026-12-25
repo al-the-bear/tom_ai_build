@@ -1059,7 +1059,7 @@ section-types:
   daatt-dtbi:
     prefix: DAATT_DTBI
     format: daatt-dtbi-form
-    description: "Binary-kind type options — a promoted `@OneOf` case (csra4)."
+    description: "Binary-kind type options — a promoted `@OneOf` case."
   daatt-dten:
     prefix: DAATT_DTEN
     format: daatt-dten-form
@@ -1067,19 +1067,19 @@ section-types:
   daatt-dtfr:
     prefix: DAATT_DTFR
     format: daatt-dtfr-form
-    description: "File-reference type options — a promoted `@OneOf` case (csra10)."
+    description: "File-reference type options — a promoted `@OneOf` case."
   daatt-dtnu:
     prefix: DAATT_DTNU
     format: daatt-dtnu-form
-    description: "Numeric-kind type options — a promoted `@OneOf` case (csra4)."
+    description: "Numeric-kind type options — a promoted `@OneOf` case."
   daatt-dttm:
     prefix: DAATT_DTTM
     format: daatt-dttm-form
-    description: "Temporal-kind type options — a promoted `@OneOf` case (csra4)."
+    description: "Temporal-kind type options — a promoted `@OneOf` case."
   daatt-dttx:
     prefix: DAATT_DTTX
     format: daatt-dttx-form
-    description: "Text-kind type options — a promoted `@OneOf` case (csra4)."
+    description: "Text-kind type options — a promoted `@OneOf` case."
   daatt-iden:
     prefix: DAATT_IDEN
     format: daatt-iden-form

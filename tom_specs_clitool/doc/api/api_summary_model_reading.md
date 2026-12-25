@@ -42,7 +42,7 @@ validator enforces, see
 The module declares **17 classes** and **1 enums** across 10 source file(s).
 
 | Source file | Holds |
-|-------------|-------|
+| --- | --- |
 | `analyzer_bootstrap.dart` | Analyzer driver construction — *(no public types)* |
 | `model_reader.dart` | The class-graph reader — `AnnotationData`, `FormFieldInfo`, `ModelField`, `ModelClass`, `ModelEnum`, `ModelReader` |
 | `model_version_stamp.dart` | The model version stamp — `ModelVersionStamp`, `ModelVersionStampException` |
@@ -56,7 +56,7 @@ The module declares **17 classes** and **1 enums** across 10 source file(s).
 
 ## Class Hierarchy
 
-```
+```text
 Object
 ├── AnnotationData
 ├── FormFieldInfo
@@ -84,6 +84,7 @@ Object
 Annotation data extracted from the analyzer element model.
 
 #### Constructors
+
 ```dart
 AnnotationData(this.name, [this.arguments = const {}]);
 ```
@@ -91,14 +92,14 @@ AnnotationData(this.name, [this.arguments = const {}]);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The declared name. |
 | `arguments` | `Map<String, Object?>` | The annotation arguments, keyed by parameter name. |
 
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A compact diagnostic rendering. |
 
 ### FormFieldInfo
@@ -106,6 +107,7 @@ AnnotationData(this.name, [this.arguments = const {}]);
 A form field extracted from a `@Form([Field(...)])` annotation.
 
 #### Constructors
+
 ```dart
 FormFieldInfo({
   required this.name,
@@ -133,14 +135,14 @@ FormFieldInfo({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The declared name. |
 | `typeName` | `String` | The declared Dart type name. |
 | `description` | `String` | The declared description. |
 | `required` | `bool` | Whether the field is declared required. |
 | `hint` | `String` | Optional hint text guiding valid values/formats for this form field. |
-| `enumValues` | `List<String>` | Enum constant names when [typeName] is a model enum (YRD7); empty for non-enum field types. |
-| `refersTo` | `List<String>` | The registry key(s) this field's value is an id drawn from, each `<SECTIONID>.<formFieldName>` (csrb3). |
+| `enumValues` | `List<String>` | Enum constant names when [typeName] is a model enum; empty for non-enum field types. |
+| `refersTo` | `List<String>` | The registry key(s) this field's value is an id drawn from, each `<SECTIONID>.<formFieldName>`. |
 | `derivedFrom` | `Map<String, Object?>?` | `Field.derivedFrom`: `{kind, source, where?, take?, key?, by?, map?, note?}`, enum values bare; null when not stated. |
 | `inverseOf` | `Map<String, Object?>?` | `Field.inverseOf`: `{fields: [...], where?}`; null when not stated. |
 | `summaryOf` | `Map<String, Object?>?` | `Field.summaryOf`: `{detail, document?, match?, relation, repeats?, note?}`; null when not stated. |
@@ -151,6 +153,7 @@ FormFieldInfo({
 Thrown by `ModelReader.analyzePackage` when an annotation argument cannot be written into the meta (an object of a class outside `tom_specs_core`, a map with a non-string key); the generation stops instead of losing the argument.
 
 #### Constructors
+
 ```dart
 const UnserializableAnnotationArgument({
   required this.className,
@@ -164,7 +167,7 @@ const UnserializableAnnotationArgument({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `className` | `String` | The class the annotation stands in. |
 | `member` | `String` | The member it stands on; the class name for a class annotation, `<member>/<field>` for a form-field qualifier. |
 | `annotation` | `String` | The annotation's class name (`Field` for a form-field qualifier). |
@@ -176,6 +179,7 @@ const UnserializableAnnotationArgument({
 A resolved field from a model class.
 
 #### Constructors
+
 ```dart
 ModelField({
   required this.name,
@@ -200,7 +204,7 @@ ModelField({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The declared name. |
 | `typeName` | `String` | The declared Dart type name. |
 | `isList` | `bool` | Whether the field is a `List<T>`. |
@@ -211,8 +215,8 @@ ModelField({
 | `listElementTypeName` | `String?` | For list fields, the inner type name. |
 | `listElementIsComplex` | `bool` | Whether the inner type of a list is a complex (class) type. |
 | `isSectionType` | `bool` | Whether this field's type is a known section type (TextSection, etc.). |
-| `isContentSection` | `bool` | Whether this field's declared type is `DocSpecsSection` (YRD5): the universal simple-section base type from `tom_specs_core` that replaced the former `String` section members of the model. |
-| `listElementIsContentSection` | `bool` | Whether the inner type of a list is `DocSpecsSection` (the YRD5 replacement of `List<String>` inline content lists). |
+| `isContentSection` | `bool` | Whether this field's declared type is `DocSpecsSection`: the universal simple-section base type from `tom_specs_core` that the model's simple-section members are typed with. |
+| `listElementIsContentSection` | `bool` | Whether the inner type of a list is `DocSpecsSection` (an inline content list). |
 | `sectionContentType` | `String?` | The content type marker for section types (e.g., 'text', 'mermaid-er'). |
 | `formFields` | `List<FormFieldInfo>` | Form fields extracted from a `@Form` annotation on this field. |
 | `docComment` | `String` | The cleaned doc-comment text on the field declaration, if any. |
@@ -220,7 +224,7 @@ ModelField({
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `getAnnotation(String name)` | `AnnotationData?` | The annotation with the given name, or `null`. |
 
 ### ModelClass
@@ -228,6 +232,7 @@ ModelField({
 A resolved model class.
 
 #### Constructors
+
 ```dart
 ModelClass({
   required this.name,
@@ -242,18 +247,18 @@ ModelClass({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The declared name. |
 | `fields` | `List<ModelField>` | The declared fields, in source order. |
 | `annotations` | `List<AnnotationData>` | The annotations on this declaration. |
 | `docComment` | `String` | The cleaned doc-comment text on the class declaration, if any. |
 | `formFields` | `List<FormFieldInfo>` | Form fields extracted from a class-level `@Form` annotation (form section classes such as `UserRegistrationProcess`). |
-| `extendsDocSpecsSection` | `bool` | Whether this class (directly or transitively) extends the `DocSpecsSection` base type from `tom_specs_core` (YRD5). |
+| `extendsDocSpecsSection` | `bool` | Whether this class (directly or transitively) extends the `DocSpecsSection` base type from `tom_specs_core`. |
 
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `getAnnotation(String name)` | `AnnotationData?` | The annotation with the given name, or `null`. |
 
 ### ModelEnum
@@ -261,6 +266,7 @@ ModelClass({
 A resolved enum type.
 
 #### Constructors
+
 ```dart
 ModelEnum({required this.name, required this.values});
 ```
@@ -268,7 +274,7 @@ ModelEnum({required this.name, required this.values});
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The declared name. |
 | `values` | `List<String>` | The declared values. |
 
@@ -277,6 +283,7 @@ ModelEnum({required this.name, required this.values});
 Reads model classes from Dart source files using the analyzer.
 
 #### Constructors
+
 ```dart
 ModelReader(this._driver);
 ```
@@ -284,7 +291,7 @@ ModelReader(this._driver);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `classes` | `Map<String, ModelClass>` | The resolved classes, keyed by name. |
 | `enums` | `Map<String, ModelEnum>` | The resolved enums, keyed by name. |
 | `name` | `String?` | The declared name. |
@@ -293,7 +300,7 @@ ModelReader(this._driver);
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `analyzePackage(String packageLibPath)` | `Future<void>` | Analyzes all .dart files under [packageLibPath] and collects model classes and enums. |
 
 ### ModelVersionStamp
@@ -301,6 +308,7 @@ ModelReader(this._driver);
 The model version stamp generated into `tom_specs_model` by `buildkit :versioner`.
 
 #### Constructors
+
 ```dart
 const ModelVersionStamp({
   required this.version,
@@ -313,7 +321,7 @@ const ModelVersionStamp({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `version` | `String` | The semantic version (e.g. |
 | `buildNumber` | `int` | The monotonically increasing build counter. |
 | `gitCommit` | `String` | The short git commit the build ran against; empty when unavailable. |
@@ -323,9 +331,10 @@ const ModelVersionStamp({
 
 Thrown when the version stamp is missing or unparseable.
 
-**implements Exception**
+Implements `Exception`.
 
 #### Constructors
+
 ```dart
 ModelVersionStampException(this.message);
 ```
@@ -333,13 +342,13 @@ ModelVersionStampException(this.message);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `message` | `String` | What went wrong, in one sentence. |
 
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A compact diagnostic rendering. |
 
 ### ModelJsonStamp
@@ -347,6 +356,7 @@ ModelVersionStampException(this.message);
 The version stamp a `spec_model.json` export is written with.
 
 #### Constructors
+
 ```dart
 const ModelJsonStamp(this.version, this.label);
 ModelJsonStamp.from(ModelVersionStamp versioner);
@@ -355,14 +365,14 @@ ModelJsonStamp.from(ModelVersionStamp versioner);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `version` | `int` | The `modelVersion` counter: the model major. |
 | `label` | `String?` | The `modelVersionLabel`, or `null` when the export carries no label. |
 
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A compact diagnostic rendering. |
 
 ### ModelJsonExporter
@@ -370,6 +380,7 @@ ModelJsonStamp.from(ModelVersionStamp versioner);
 Serializes the resolved [ModelClass] graph into a JSON-ready map that a UI (e.g.
 
 #### Constructors
+
 ```dart
 ModelJsonExporter(
   this.classes, {
@@ -381,7 +392,7 @@ ModelJsonExporter(
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `classes` | `Map<String, ModelClass>` | The resolved classes, keyed by name. |
 | `modelVersion` | `int` | The S2 model-version counter (counts up as the object model changes). |
 | `modelVersionLabel` | `String?` | A human-readable build label for the same stamp (e.g. |
@@ -389,7 +400,7 @@ ModelJsonExporter(
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `export()` | `Map<String, Object?>` | Builds the full JSON-ready map. |
 
 ### ModelSurface
@@ -397,6 +408,7 @@ ModelJsonExporter(
 The state of `tom_specs_model` at the moment the committed `tom_som_*` packages were generated from it.
 
 #### Constructors
+
 ```dart
 const ModelSurface({
   required this.fingerprint,
@@ -411,7 +423,7 @@ const ModelSurface({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `fingerprint` | `String` | Hash over the model's rendered token stream — the single value the guard compares. |
 | `fileCount` | `int` | Model source files that went into the fingerprint. |
 | `declarationCount` | `int` | Top-level declarations across those files, for the same reason. |
@@ -420,7 +432,7 @@ const ModelSurface({
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toJson()` | `Map<String, Object?>` | A JSON view of this value. |
 | `fromJson(Map<String, Object?> json)` | `ModelSurface` | Reads a stamp back from its committed JSON form. |
 
@@ -429,6 +441,7 @@ const ModelSurface({
 The fingerprint of one set of Dart source files.
 
 #### Constructors
+
 ```dart
 const LibrarySurface(this.hash, this.fileCount, this.declarationCount);
 ```
@@ -436,7 +449,7 @@ const LibrarySurface(this.hash, this.fileCount, this.declarationCount);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `hash` | `String` | The fingerprint of the model source this stamp was taken over. |
 | `fileCount` | `int` | How many source files the fingerprint covered. |
 | `declarationCount` | `int` | How many declarations the fingerprint covered. |
@@ -446,6 +459,7 @@ const LibrarySurface(this.hash, this.fileCount, this.declarationCount);
 Generates the outline text from the model class tree.
 
 #### Constructors
+
 ```dart
 OutlineWriter({
   required this.classes,
@@ -459,7 +473,7 @@ OutlineWriter({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `classes` | `Map<String, ModelClass>` | The resolved classes, keyed by name. |
 | `enums` | `Map<String, ModelEnum>` | The resolved enums, keyed by name. |
 | `maxLineLength` | `int` | Where the renderer wraps a line. |
@@ -469,7 +483,7 @@ OutlineWriter({
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `generate(String rootTypeName)` | `String` | Emits this artefact and returns what it wrote. |
 
 ### InvariantCitation
@@ -477,6 +491,7 @@ OutlineWriter({
 A citation naming an invariant of `tom_specs_model_rules.md` §10.2, found in some source.
 
 #### Constructors
+
 ```dart
 InvariantCitation({
   required this.id,
@@ -489,7 +504,7 @@ InvariantCitation({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The invariant id the citation names, or the ordinal it wrote instead when [isOrdinal] is true. |
 | `source` | `String` | A human-readable name for the file the citation was found in. |
 | `line` | `int` | 1-based line number within that file. |
@@ -498,7 +513,7 @@ InvariantCitation({
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A compact diagnostic rendering. |
 
 ### InvariantEntry
@@ -506,6 +521,7 @@ InvariantCitation({
 One numbered entry of the invariant list in `tom_specs_model_rules.md` §10.2.
 
 #### Constructors
+
 ```dart
 InvariantEntry(this.id, this.number, this.title);
 ```
@@ -513,7 +529,7 @@ InvariantEntry(this.id, this.number, this.title);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `id` | `String` | The stable invariant id — the entry's first inline-code span, and the only thing anything is allowed to cite it by. |
 | `number` | `int` | The list ordinal, as written in the markdown. |
 | `title` | `String` | The entry's leading text after the id, trimmed to a single readable line. |
@@ -521,7 +537,7 @@ InvariantEntry(this.id, this.number, this.title);
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A compact diagnostic rendering. |
 
 ### InvariantCorrespondence
@@ -529,6 +545,7 @@ InvariantEntry(this.id, this.number, this.title);
 The result of comparing the two sides, plus the corpus citation scan.
 
 #### Constructors
+
 ```dart
 InvariantCorrespondence({
   required this.entries,
@@ -543,7 +560,7 @@ InvariantCorrespondence({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `entries` | `List<InvariantEntry>` | The `tom_specs_model_rules.md` §10.2 entries, in document order. |
 | `tags` | `List<InvariantCitation>` | Every citation found in the validator source — the tags. |
 | `citations` | `List<InvariantCitation>` | Every citation found anywhere in the scanned corpus, tags included. |
@@ -557,6 +574,7 @@ InvariantCorrespondence({
 Outcome of a [stampSerializationOrder] run.
 
 #### Constructors
+
 ```dart
 const SerializationStampResult({
   required this.filesChanged,
@@ -569,7 +587,7 @@ const SerializationStampResult({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `filesChanged` | `int` | How many source files the run rewrote (0 on a fully-stamped, unchanged model — the idempotent case). |
 | `membersStamped` | `int` | How many member annotations were (re)written in total. |
 | `membersRestamped` | `int` | How many pre-existing `@SerializationOrder` annotations were stripped and replaced (the renumber count). |
@@ -582,7 +600,7 @@ const SerializationStampResult({
 A **committed** `spec_model.json` asset.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `editor` | The spec-authoring app's bundled asset. |
 | `reviewer` | The object-model review app's committed snapshot, refreshed periodically. |
 

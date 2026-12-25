@@ -411,7 +411,7 @@ const ContentHelp(this.guidance);
 
 #### Headline
 
-Predefined DEFAULT headline for a section (YRD4).
+Predefined DEFAULT headline for a section.
 
 **Target:** Class or member
 
@@ -637,7 +637,7 @@ const ValidationPrompt(this.prompt);
 
 #### OneOf
 
-Declares a **discriminated subsection group** (closed choice) on a container section class (`codespecs_mapping.md` §8.2, csm-7-4/csmb6).
+Declares a **discriminated subsection group** (closed choice) on a container section class (`codespecs_mapping.md` §8.2).
 
 **Target:** Class (a container)
 
@@ -661,7 +661,7 @@ const OneOf({
 
 #### Case
 
-Binds one complex-subsection field of a [OneOf] container to a discriminator value (`codespecs_mapping.md` §8.2, csm-7-4/csmb6).
+Binds one complex-subsection field of a [OneOf] container to a discriminator value (`codespecs_mapping.md` §8.2).
 
 **Target:** Member (repeatable)
 

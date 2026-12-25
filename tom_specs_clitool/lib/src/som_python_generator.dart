@@ -244,8 +244,8 @@ SomPythonGenerationResult writeSomPythonProject({
 
   // ── wheel data inclusion + installed-location resolution ──────────────────
   // A `py-modules` distribution ships only the listed .py files, so without
-  // these the wheel would carry neither meta/ nor schemas/ (the tspubb1 PyPI
-  // data gap). The two data trees become importable data packages via the
+  // these the wheel would carry neither meta/ nor schemas/ (a PyPI
+  // install would find no data). The two data trees become importable data packages via the
   // `[tool.setuptools.package-dir]` mapping in the manifest below; the
   // `__init__.py` markers make them packageable, and `<package>_data.py` is
   // the resolution front door that works in both layouts (checkout sibling

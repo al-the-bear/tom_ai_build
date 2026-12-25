@@ -112,14 +112,14 @@ class SomFormFieldMeta {
   /// Declaration order within the form.
   final int order;
 
-  /// Enum constant names when [typeName] is a model enum (YRD7); empty for
+  /// Enum constant names when [typeName] is a model enum; empty for
   /// non-enum field types. The complete value domain of an enum-typed form
   /// field, so editors and the generic modification API can validate and
   /// convert without generated code.
   final List<String> enumValues;
 
   /// The registry key(s) this field's value is an id drawn from, each written
-  /// `<SECTIONID>.<formFieldName>` (csrb3); empty for a non-reference field. A
+  /// `<SECTIONID>.<formFieldName>`; empty for a non-reference field. A
   /// reference field holds a free-text id that must already be declared by some
   /// entry of the named registry, so a runtime can resolve it and report a
   /// dangling id instead of generating broken code.
@@ -289,7 +289,7 @@ class SomMetaNode {
   /// `@ContentHelp(guidance)`, when annotated.
   final String? contentHelp;
 
-  /// The `@Headline(text)` predefined DEFAULT headline (YRD4; field-level wins
+  /// The `@Headline(text)` predefined DEFAULT headline (field-level wins
   /// over the target class's), when annotated.
   ///
   /// Render precedence: `stored headline > this default > name derivation`.

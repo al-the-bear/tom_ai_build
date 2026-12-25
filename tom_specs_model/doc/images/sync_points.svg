@@ -15,8 +15,8 @@ flowchart LR
   CHK -- "equal: the point passes, agreed versions written" --> UA
   CHK -- "changedHere / changedThere: a candidate where it must follow" --> CAND["candidates group of the follower"]
   CHK -- "conflict: a person decides" --> YOU["the user"]
-  SP1["sync point before Phase 4<br/>gate before Phase 4"] --- CHK
-  SP2["sync point before the release<br/>release gate"] --- CHK
+  SPA["sync point before Phase 4<br/>gate before Phase 4"] --- CHK
+  SPB["sync point before the release<br/>release gate"] --- CHK
 ]]></tom:source>
   </metadata>
   <defs><marker id="a555" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker><marker id="a777" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#777"/></marker><marker id="ac06a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c06a12"/></marker></defs>

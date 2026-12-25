@@ -81,15 +81,14 @@ every section base type (`sections/sections.dart`).
 
 ### Section base types
 
-**`DocSpecsSection`** (YRD5) is the universal section base type of the TomSpecs
+**`DocSpecsSection`** is the universal section base type of the TomSpecs
 object model: it stores a section's `headline`, `id`, body `content`, and an
 optional parsed **`DocSpecsForm form`** (one parsed value per `@Form` field). A
 form's free text — the preamble before its first field line (SOM §11.4 rule 7) —
 is the section's own `content`, the slot a non-form section's body already uses,
 so body text has one home whether or not the section is a form. Every
-`tom_specs_model` class extends it, and model
-members formerly typed `String?` / `List<String>` are now
-`DocSpecsSection?` / `List<DocSpecsSection>` — so a `*.md` document can be
+`tom_specs_model` class extends it, and its section members are typed
+`DocSpecsSection?` / `List<DocSpecsSection>` rather than plain strings — so a `*.md` document can be
 parsed into the model with full headline/id fidelity. See
 [`tom_specs_model_rules.md`](../tom_specs_model/doc/tom_specs_model_rules.md)
 §5.2 for the mapping contract
@@ -159,7 +158,7 @@ annotation here without deciding where it lands fails a test.
 | `@Form` | `Form(List<Field> fields)` | M | Collapses a form class's scalar fields into a single annotation on `content`. |
 | `Field` | `Field(String name, Type type, String description, {bool required, String? hint, List<String> refersTo, List<String> countOf, bool multiple, List<String> productOf, String? rankOf, bool code, bool url, bool multiParagraph, DerivedFrom? derivedFrom, InverseOf? inverseOf, SummaryOf? summaryOf})` | — | One form field: its name, scalar type (`String`/`int`/`double`/enum), description, requiredness, and author hint. `refersTo` names the registry an id value is drawn from, and `multiple` lets it hold several ids comma-separated (otherwise a list is `multipleReferences`); `countOf` names the entries a count value counts (`<SECTIONID>` or `<SECTIONID>.<formField>=<value>`, summed; `./` counts only beneath the section holding the form), which the instance tier holds to the document as `countMismatch`; `productOf` and `rankOf` state a value derived from other fields (a product, a rank by score), held as `derivedValueMismatch`; `code` writes the value as an inline code span; `url` marks a value that is a URL, stored bare and never normalized as Markdown, which the markdown rendition writes as an autolink; `multiParagraph` marks a value holding paragraphs or blocks, which the markdown rendition writes as a `Field:` paragraph rather than a form-table row; `derivedFrom`, `inverseOf` and `summaryOf` link the field to other places (see *Links between places*). |
 | `@ContentHelp` | `ContentHelp(String guidance)` | C, M | Actionable "how to fill this in" guidance for authors/AI. |
-| `@Headline` | `Headline(String text)` | C, M | Predefined DEFAULT headline for a fixed-meaning section: editor prefill + render fallback. Precedence: stored headline > `@Headline` default > name derivation; a member-level annotation wins over the target class's. (YRD4) |
+| `@Headline` | `Headline(String text)` | C, M | Predefined DEFAULT headline for a fixed-meaning section: editor prefill + render fallback. Precedence: stored headline > `@Headline` default > name derivation; a member-level annotation wins over the target class's. |
 | `@TextRequired` | `TextRequired()` | C, M | The section's text content is the primary deliverable; empty is invalid. |
 | `@Unused` | `Unused()` | M | The `content` field is not expected (container-only class); text is ignored. |
 | `@Comment` | `Comment(String text)` | C, M | Free-form informational metadata for downstream generators (e.g. `Seeds → BP, UC`). |
@@ -175,7 +174,7 @@ annotation here without deciding where it lands fails a test.
 | `@PatternCheckId` | `PatternCheckId(String pattern, {String? errorMessage})` | C | Validates the full section-ID format of children. |
 | `@PatternCheck` | `PatternCheck(String pattern, {String? errorMessage})` | M | Validates a field value against a regex. |
 | `@ValidationPrompt` | `ValidationPrompt(String prompt)` | C, M | AI-assisted validation prompt. |
-| `@OneOf` | `OneOf({required String discriminator, List<Object> noCase = const [], String? note})` | C | Marks a container class as a **discriminated subsection group** (`codespecs_mapping.md` §8.2). `discriminator` names a `@Form` field of the container whose type is a **model enum** (YRD7); the enum value chosen at author time selects which `@Case`-bound subsection fields are present. `noCase` lists the discriminator constants that deliberately bind no case — kinds whose whole surface is the common subsections — so the coverage check can tell an attribute-free kind from a forgotten one. A `noCase` entry that is not a constant of the discriminator enum, or that a `@Case` does cover, is an error. |
+| `@OneOf` | `OneOf({required String discriminator, List<Object> noCase = const [], String? note})` | C | Marks a container class as a **discriminated subsection group** (`codespecs_mapping.md` §8.2). `discriminator` names a `@Form` field of the container whose type is a **model enum**; the enum value chosen at author time selects which `@Case`-bound subsection fields are present. `noCase` lists the discriminator constants that deliberately bind no case — kinds whose whole surface is the common subsections — so the coverage check can tell an attribute-free kind from a forgotten one. A `noCase` entry that is not a constant of the discriminator enum, or that a `@Case` does cover, is an error. |
 | `@Case` | `Case(Object value)` | M | Repeatable. Binds a complex subsection field to one enum constant of the enclosing `@OneOf` discriminator (`value` is the qualified `EnumType.constant`). A subsection with no `@Case` is *common* (present under any case). Enforced statically (validator.dart `tom_specs_model_rules.md` §10.2 one-of) and at instance level (runtime `validateDocument`, `oneOfCaseMismatch`). |
 
 #### Cross-references & relationships

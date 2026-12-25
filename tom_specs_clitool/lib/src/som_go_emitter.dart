@@ -149,7 +149,7 @@ class SomGoEmitter {
     final reachable = _reachableClasses(rootTypes);
     final enums = _reachableEnums(reachable);
     final sortedClasses = reachable.toList()..sort();
-    // YRB2: typed `@Form` members parse their stored text via `strconv`, so the
+    // Typed `@Form` members parse their stored text via `strconv`, so the
     // module imports it only when at least one non-String scalar member exists.
     final needsStrconv = _hasTypedFormMember(reachable);
 
@@ -315,9 +315,9 @@ class SomGoEmitter {
   /// The reachable enums, mapped onto this emitter's own [_EnumType].
   ///
   /// The *rule* — which enums a facade must declare — lives once in
-  /// [somReachableEnums]. It used to live in nine private copies, eight of
-  /// which collected only `SpecFieldKind.enumValue` fields; the model declares
-  /// none of those, so eight facades emitted no enum at all.
+  /// [somReachableEnums], shared by every facade emitter: it collects the
+  /// enum-typed `@Form` fields, where the model declares its enums, and not
+  /// only `SpecFieldKind.enumValue` fields, of which the model declares none.
   List<_EnumType> _reachableEnums(Set<String> reachable) => [
     for (final e in somReachableEnums(model, reachable))
       _EnumType(e.name, e.values, e.docs),
@@ -732,7 +732,7 @@ class SomGoEmitter {
       ..writeln('}');
   }
 
-  /// Emits the typed **section class** for a `@Form` field (YRB2): the section's
+  /// Emits the typed **section class** for a `@Form` field: the section's
   /// own `content` text FIRST, then one correctly-typed member per `@Form`
   /// `Field(name, Type, …)` entry, in declaration order. A member's declared
   /// scalar type (`int` → `*int`, `double`/`num` → `*float64`, `bool` →

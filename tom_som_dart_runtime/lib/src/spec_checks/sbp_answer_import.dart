@@ -33,7 +33,7 @@
 // reordered, headlines — and refuses any change outside it. Both renditions
 // are parsed and applied to a copy of the document; the stores that differ
 // are the edits. The new document is encoded whole and verified by decoding
-// (the MD Browser's Edit with the holder, sauvoc8).
+// (the MD Browser's Edit with the holder).
 //
 // What a question block and its answer are is read by the runtime's
 // review-annotation API (`sbp_answers.dart`), not parsed here.

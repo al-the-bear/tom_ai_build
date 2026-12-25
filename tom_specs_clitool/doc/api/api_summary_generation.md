@@ -51,7 +51,7 @@ emitted per language, see
 The module declares **24 classes** and **6 enums** across 11 source file(s).
 
 | Source file | Holds |
-|-------------|-------|
+| --- | --- |
 | `spec_object_model_config.dart` | The generator config block — `SpecObjectModelConfigException`, `SomLanguageTarget`, `SpecObjectModelConfig`, `SomLanguage` |
 | `meta_tree.dart` | The language-neutral metadata tree — `MetaContentType`, `MetaFormField`, `MetaFormInfo`, `MetaDocumentInfo`, `MetaExtraAnnotation`, `MetaNode`, `MetaTreeBuilder`, `MetaNodeKind` |
 | `som_structural_accessors.dart` | The structural-accessor surface — `SomStructuralMember` |
@@ -66,7 +66,7 @@ The module declares **24 classes** and **6 enums** across 11 source file(s).
 
 ## Class Hierarchy
 
-```
+```text
 Object
 ├── SpecObjectModelConfigException  implements Exception
 ├── SomLanguageTarget
@@ -99,9 +99,10 @@ Object
 
 Raised when the `tom-spec-object-model` config block is malformed — an unknown/duplicate language, an empty target set, a wrong-typed value, or a missing top-level block in a YAML document.
 
-**implements Exception**
+Implements `Exception`.
 
 #### Constructors
+
 ```dart
 SpecObjectModelConfigException(this.message);
 ```
@@ -109,13 +110,13 @@ SpecObjectModelConfigException(this.message);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `message` | `String` | What went wrong, in one sentence. |
 
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A compact diagnostic rendering. |
 
 ### SomLanguageTarget
@@ -123,6 +124,7 @@ SpecObjectModelConfigException(this.message);
 One generation target: a [language] and the **output root** the generated `tom_som_<slug>_<label>` project is written into (an explicit `output:` override, or the default `<output-base>/tom_som_<slug>_<label>`).
 
 #### Constructors
+
 ```dart
 const SomLanguageTarget({required this.language, required this.outputRoot});
 ```
@@ -130,14 +132,14 @@ const SomLanguageTarget({required this.language, required this.outputRoot});
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `language` | `SomLanguage` | The SOM language this target generates. |
 | `outputRoot` | `String` | Where the generated project is written, relative to the config file. |
 
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A compact diagnostic rendering. |
 
 ### SpecObjectModelConfig
@@ -147,13 +149,13 @@ The typed `tom-spec-object-model` config: which languages to generate, where eac
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `message` | `String` | What went wrong, in one sentence. |
 
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toString()` | `String` | A compact diagnostic rendering. |
 
 ### MetaContentType
@@ -161,6 +163,7 @@ The typed `tom-spec-object-model` config: which languages to generate, where eac
 `@ContentType(type, description)` — or the implied content type of a known section type (`TextSection` → `text`, …) with an empty description.
 
 #### Constructors
+
 ```dart
 const MetaContentType(this.type, [this.description = '']);
 ```
@@ -168,7 +171,7 @@ const MetaContentType(this.type, [this.description = '']);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `type` | `String` | The declared type. |
 | `description` | `String` | The declared description. |
 
@@ -177,6 +180,7 @@ const MetaContentType(this.type, [this.description = '']);
 One `Field(...)` entry of a `@Form([...])` annotation.
 
 #### Constructors
+
 ```dart
 const MetaFormField({
   required this.name,
@@ -197,21 +201,22 @@ const MetaFormField({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The declared name. |
 | `typeName` | `String` | The declared Dart type name. |
 | `description` | `String?` | Human-readable display label of the field; null when absent. |
 | `required` | `bool` | Whether the field is required (`Field.required`). |
 | `hint` | `String?` | Optional hint text guiding valid values/formats; null when absent. |
 | `order` | `int` | The field's 0-based position within the `@Form` field list. |
-| `enumValues` | `List<String>` | Enum constant names when [typeName] is a model enum (YRD7); empty for non-enum field types. |
-| `refersTo` | `List<String>` | The registry key(s) this field's value is an id drawn from, each written `<SECTIONID>.<formFieldName>` (csrb3). |
+| `enumValues` | `List<String>` | Enum constant names when [typeName] is a model enum; empty for non-enum field types. |
+| `refersTo` | `List<String>` | The registry key(s) this field's value is an id drawn from, each written `<SECTIONID>.<formFieldName>`. |
 
 ### MetaFormInfo
 
 `@Form([...])` metadata for a `kind == form` node.
 
 #### Constructors
+
 ```dart
 const MetaFormInfo(this.fields);
 ```
@@ -219,7 +224,7 @@ const MetaFormInfo(this.fields);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `fields` | `List<MetaFormField>` | The declared fields, in source order. |
 
 ### MetaDocumentInfo
@@ -227,6 +232,7 @@ const MetaFormInfo(this.fields);
 `@Document(name, description, basedOn)` — present on document root nodes.
 
 #### Constructors
+
 ```dart
 const MetaDocumentInfo({
   required this.name,
@@ -238,7 +244,7 @@ const MetaDocumentInfo({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The declared name. |
 | `description` | `String` | The declared description. |
 | `basedOn` | `List<String>` | Class names of the upstream documents this one is based on. |
@@ -248,6 +254,7 @@ const MetaDocumentInfo({
 A captured annotation without a dedicated slot (SOM §7.1: `extra`), kept losslessly as its name plus the analyzer-resolved constant arguments.
 
 #### Constructors
+
 ```dart
 const MetaExtraAnnotation(this.name, [this.arguments = const {}]);
 ```
@@ -255,7 +262,7 @@ const MetaExtraAnnotation(this.name, [this.arguments = const {}]);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `name` | `String` | The declared name. |
 | `arguments` | `Map<String, Object?>` | The annotation arguments, keyed by parameter name. |
 
@@ -264,6 +271,7 @@ const MetaExtraAnnotation(this.name, [this.arguments = const {}]);
 One node of the canonical metadata tree (SOM §7.1).
 
 #### Constructors
+
 ```dart
 const MetaNode({
   required this.className,
@@ -297,7 +305,7 @@ const MetaNode({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `className` | `String` | Exact model class name backing this node (`IntroductionAndScope`), or the scalar/section type name for leaves (`String`, `TextSection`). |
 | `memberName` | `String?` | Exact field name in the parent class; null on the document root and on list element nodes. |
 | `sectionId` | `String?` | Effective `@SectionId` (field-level wins over class-level). |
@@ -307,7 +315,7 @@ const MetaNode({
 | `unused` | `bool` | Whether `@Unused` is present (field- or class-level). |
 | `contentType` | `MetaContentType?` | The node's declared content format, or `null` when it declares none. |
 | `contentHelp` | `String?` | `@ContentHelp(guidance)`. |
-| `headline` | `String?` | `@Headline(text)` — the predefined DEFAULT headline (YRD4). |
+| `headline` | `String?` | `@Headline(text)` — the predefined DEFAULT headline. |
 | `comment` | `String?` | `@Comment(text)`. |
 | `docComment` | `String?` | Cleaned `///` doc comment; the member's wins over the class's. |
 | `classDocComment` | `String?` | The class doc comment, carried additionally when it exists and differs from [docComment] (SOM §7.1 note). |
@@ -324,7 +332,7 @@ const MetaNode({
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `walk()` | `Iterable<MetaNode>` | Depth-first pre-order walk over this node, its [children], and (for lists) the [elementNode] subtree. |
 | `toJson()` | `Map<String, Object?>` | Deterministic JSON-ready projection (stable key order, sparse: absent slots are omitted). |
 
@@ -333,6 +341,7 @@ const MetaNode({
 Builds [MetaNode] trees from the resolved [ModelClass] graph.
 
 #### Constructors
+
 ```dart
 MetaTreeBuilder(this.classes, {this.enums = const {}});
 ```
@@ -340,7 +349,7 @@ MetaTreeBuilder(this.classes, {this.enums = const {}});
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `classes` | `Map<String, ModelClass>` | The resolved classes, keyed by name. |
 | `enums` | `Map<String, ModelEnum>` | The resolved enums, keyed by name. |
 | `children` | `List<MetaNode>` | The child nodes, in serialization order. |
@@ -349,7 +358,7 @@ MetaTreeBuilder(this.classes, {this.enums = const {}});
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `buildAllDocumentRoots()` | `Map<String, MetaNode>` | Builds the tree for every `@Document`-annotated root class, keyed by root class name. |
 | `build(String rootClassName)` | `MetaNode` | Builds the fully-expanded tree rooted at [rootClassName]. |
 | `classifyField(ModelField f)` | `MetaNodeKind` | Classifies a field into its SOM §7.1 kind. |
@@ -359,6 +368,7 @@ MetaTreeBuilder(this.classes, {this.enums = const {}});
 Generates DocSpecs schemas (`*.docspecs-schema.yaml`) from the canonical The metadata tree ([MetaTreeBuilder]/[MetaNode]), applying the SOM §13 generation rules (SOM §13).
 
 #### Constructors
+
 ```dart
 DocSpecsSchemaGenerator(this.classes, {this.enums = const {}});
 ```
@@ -366,14 +376,14 @@ DocSpecsSchemaGenerator(this.classes, {this.enums = const {}});
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `classes` | `Map<String, ModelClass>` | The full resolved class graph (as produced by [ModelReader]). |
 | `enums` | `Map<String, ModelEnum>` | Enum registry, forwarded to the [MetaTreeBuilder]. |
 
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `toYamlString(DocSpecSchema schema)` | `String` | Serialises a schema to YAML text for writing to `.tom/docspecs-schema/`. |
 | `fileNameFor(DocSpecSchema schema)` | `String` | The on-disk filename for a schema (e.g. |
 
@@ -382,6 +392,7 @@ DocSpecsSchemaGenerator(this.classes, {this.enums = const {}});
 Generates a standalone JSON Schema (Draft-07) for the on-disk `*.tomspecs.yaml` **document wire format**.
 
 #### Constructors
+
 ```dart
 DocspecsYamlSchemaGenerator({int? formatVersion});
 ```
@@ -389,13 +400,13 @@ DocspecsYamlSchemaGenerator({int? formatVersion});
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `formatVersion` | `int` | The on-disk format version the schema targets. |
 
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `generate()` | `Map<String, Object?>` | Builds the Draft-07 JSON Schema as a plain JSON-encodable map. |
 | `toJsonString()` | `String` | The emitted schema as pretty-printed, newline-terminated JSON text. |
 
@@ -404,6 +415,7 @@ DocspecsYamlSchemaGenerator({int? formatVersion});
 One annotation's declared destination in a generated DocSpecs schema.
 
 #### Constructors
+
 ```dart
 const DocSpecsAnnotationBinding(
   this.annotation, {
@@ -425,7 +437,7 @@ const DocSpecsAnnotationBinding(
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `annotation` | `String` | The annotation class name as declared in `tom_specs_core`. |
 | `schemaKey` | `String?` | The DocSpecs YAML key this annotation feeds (e.g. |
 | `owner` | `DocSpecsOwner?` | The `tom_doc_specs` schema object that owns [schemaKey] — the block a reader should look in (`section-types` entry, `document.sections` entry, …). |
@@ -437,6 +449,7 @@ const DocSpecsAnnotationBinding(
 The result of diffing the declared bindings against the annotation classes `tom_specs_core` actually declares.
 
 #### Constructors
+
 ```dart
 AnnotationCatalogueCorrespondence({
   required this.declared,
@@ -447,7 +460,7 @@ AnnotationCatalogueCorrespondence({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `declared` | `Set<String>` | Annotation class names found in `tom_specs_core/lib/src/annotations/`. |
 | `bound` | `Set<String>` | Annotation names named by [docSpecsAnnotationBindings]. |
 | `undeclaredDestination` | `Set<String> get` | Declared in `tom_specs_core` but absent from the mapping table — an annotation with no decision about what it means downstream. |
@@ -456,7 +469,7 @@ AnnotationCatalogueCorrespondence({
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `describeMismatch()` | `String?` | A human-readable failure report, or null when consistent. |
 
 ### SbpPath
@@ -464,6 +477,7 @@ AnnotationCatalogueCorrespondence({
 One field reachable from the Solution Blueprint root by a static member chain: its dotted [path], its own [member] name (the tie-breaker when a type occurs more than once), the Dart [expr]ession that reads it from the local `b`, and whether that expression can yield null.
 
 #### Constructors
+
 ```dart
 const SbpPath(this.path, this.expr, this.nullable);
 ```
@@ -471,7 +485,7 @@ const SbpPath(this.path, this.expr, this.nullable);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `path` | `String` | The path this binding writes to. |
 | `expr` | `String` | The Dart expression that reads the value. |
 | `nullable` | `bool` | Whether the read expression can yield null. |
@@ -482,6 +496,7 @@ const SbpPath(this.path, this.expr, this.nullable);
 Emits the `spec_ops.g.dart` registry that adopts the snapshot/serialization contract across every TomSpecs model class **without editing their source** (OE-2).
 
 #### Constructors
+
 ```dart
 SpecOpsGenerator(this.classes);
 ```
@@ -489,13 +504,13 @@ SpecOpsGenerator(this.classes);
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `classes` | `Map<String, ModelClass>` | The resolved classes, keyed by name. |
 
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `generate()` | `String` | Emits this artefact and returns what it wrote. |
 
 ### SpecOpsResult
@@ -503,6 +518,7 @@ SpecOpsGenerator(this.classes);
 What one [generateSpecOpsRegistry] run produced.
 
 #### Constructors
+
 ```dart
 const SpecOpsResult({
   required this.outputPath,
@@ -514,7 +530,7 @@ const SpecOpsResult({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `outputPath` | `String` | Where the registry was written. |
 | `classCount` | `int` | Model classes the reader resolved — the registry's input size. |
 | `changed` | `bool` | Whether the emitted source differs from what was already on disk. |
@@ -524,6 +540,7 @@ const SpecOpsResult({
 One documented way to add the library as a dependency (registry, git, path, vendored, …) rendered into `readme_howtointegrate.md`.
 
 #### Constructors
+
 ```dart
 const PackagingRoute({required this.heading, required this.body});
 ```
@@ -531,7 +548,7 @@ const PackagingRoute({required this.heading, required this.body});
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `heading` | `String` | The route's sub-heading (e.g. |
 | `body` | `String` | The route's markdown body (commands / snippet). |
 
@@ -540,6 +557,7 @@ const PackagingRoute({required this.heading, required this.body});
 The per-language data the shared renderers and hooks consume.
 
 #### Constructors
+
 ```dart
 const PackagingDescriptor({
   required this.language,
@@ -568,7 +586,7 @@ const PackagingDescriptor({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `language` | `SomLanguage` | The SOM language this describes. |
 | `displayName` | `String` | Human-readable language name for prose (e.g. |
 | `runtimePackageName` | `String` | The runtime package's ecosystem name (e.g. |
@@ -595,6 +613,7 @@ const PackagingDescriptor({
 One runnable sample in the facade package's hand-written examples tree, rendered as a row of the README's Examples table (`tom_specs_documentation_standard.md` §2.1 row 9).
 
 #### Constructors
+
 ```dart
 const PackagingExample({required this.file, required this.demonstrates});
 ```
@@ -602,7 +621,7 @@ const PackagingExample({required this.file, required this.demonstrates});
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `file` | `String` | The sample's path relative to the examples directory (e.g. |
 | `demonstrates` | `String` | What the sample shows — the table's second column. |
 
@@ -611,6 +630,7 @@ const PackagingExample({required this.file, required this.demonstrates});
 One `## Usage` sub-section: a capability, one sentence of context, and a short runnable block (`tom_specs_documentation_standard.md` §2.1 row 10).
 
 #### Constructors
+
 ```dart
 const PackagingUsage({
   required this.heading,
@@ -622,7 +642,7 @@ const PackagingUsage({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `heading` | `String` | The sub-section heading (e.g. |
 | `intro` | `String` | One or two sentences placing the snippet. |
 | `snippet` | `String` | The runnable block, rendered in the descriptor's [PackagingDescriptor.codeFence]. |
@@ -632,6 +652,7 @@ const PackagingUsage({
 One `@Document` root of the generated facade, read back from the meta-data file the emitter has just written.
 
 #### Constructors
+
 ```dart
 const FacadeDocumentRoot({
   required this.type,
@@ -643,7 +664,7 @@ const FacadeDocumentRoot({
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `type` | `String` | The generated root type's name (`D00SolutionBlueprint`). |
 | `sectionId` | `String` | The root's section id, the first segment of every path beneath it. |
 | `title` | `String` | The document's human title. |
@@ -653,6 +674,7 @@ const FacadeDocumentRoot({
 The surface a facade README reports: its document roots and the model's class count.
 
 #### Constructors
+
 ```dart
 const FacadeSurface({required this.roots, required this.modelClassCount});
 ```
@@ -660,7 +682,7 @@ const FacadeSurface({required this.roots, required this.modelClassCount});
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `roots` | `List<FacadeDocumentRoot>` | Every `@Document` root the facade generates, in model order. |
 | `modelClassCount` | `int` | The number of **model classes** the meta-data declares — neither the generated type count (higher) nor what one run covered (lower). |
 
@@ -672,6 +694,7 @@ type for, and the model classes reachable from them. This is what the nine
 `emittedClassCount`.
 
 #### Constructors
+
 ```dart
 const SomEmittedSurface({required this.roots, required this.classNames});
 ```
@@ -679,7 +702,7 @@ const SomEmittedSurface({required this.roots, required this.classNames});
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `roots` | `List<SpecRoot>` | The selected roots, in model order. |
 | `classNames` | `Set<String>` | The names of the model classes reachable from `roots`. |
 | `rootCount` | `int` | How many roots this run generated a typed root type for. |
@@ -692,7 +715,7 @@ const SomEmittedSurface({required this.roots, required this.classNames});
 A language the SOM (specification object model) generator can target.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `dart` | Dart (pub). |
 | `java` | Java (Maven). |
 | `javascript` | JavaScript (npm). |
@@ -708,18 +731,18 @@ A language the SOM (specification object model) generator can target.
 Field/section render kind (SOM §7.1: list | form | section | content | enum | complex | scalar).
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 
 ### SomStructuralMember
 
 A structural member of the runtime `SomNode` that every generated facade carries, independent of the model.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `doc` | The bound generic document (`doc`). |
 | `path` | The bound section path (`path`). |
 | `sectionId` | The list-item section id (`$sectionId` / `SectionID` / `spec_section_id`). |
-| `headline` | The stored headline (YRD3). |
+| `headline` | The stored headline. |
 | `codeSpec` | The CodeSpecs forward link (`codespecs_mapping.md` §9.2). |
 | `isEmpty` | The "is this subtree empty *now*?" state predicate (SOM §21). |
 | `canHaveContent` | The "*can* this section type hold body text?" schema predicate (SOM §21). |
@@ -729,7 +752,7 @@ A structural member of the runtime `SomNode` that every generated facade carries
 Why an annotation has no DocSpecs schema counterpart.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `traceability` | Describes how the model maps onto other documents or onto CodeSpecs — a statement about the model, not about an instance document. |
 | `generation` | Governs code generation across the nine language runtimes (member order, discriminated groups, projection markers). |
 | `structural` | Consumed by the generator to *shape* the schema rather than to fill a property — the annotation's effect is structural (a section vanishes, a name is derived) and leaves no property of its own. |
@@ -739,7 +762,7 @@ Why an annotation has no DocSpecs schema counterpart.
 The schema block that owns a [DocSpecsAnnotationBinding.schemaKey].
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `sectionType` | A `section-types:` entry (`SectionTypeDef`). |
 | `subsectionConstraint` | A `subsection-types:` entry of a section type (`SubsectionConstraint`). |
 | `formField` | A `form-types:` field (`FormFieldDef`). |
@@ -752,7 +775,7 @@ The schema block that owns a [DocSpecsAnnotationBinding.schemaKey].
 The manifest a runtime package uses to declare its own version.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `pubspec` | `pubspec.yaml` — `version: X.Y.Z`. |
 | `pyproject` | `pyproject.toml` — `version = "X.Y.Z"` (PEP 621 `[project]`). |
 | `packageJson` | `package.json` — `"version": "X.Y.Z"`. |
@@ -769,8 +792,7 @@ the nine metadata emitters and the nine generators all call them, so a run's
 reported coverage cannot disagree with what it wrote.
 
 | Function | Signature | Description |
-|----------|-----------|-------------|
+| --- | --- | --- |
 | `somSelectedRoots` | `List<SpecRoot> somSelectedRoots(SpecModel, List<String>)` | The `@Document` roots a run with those `documentRoots` generates for; empty ⇒ every root. A named root the model does not declare is silently absent — the filter selects, it does not assert. |
 | `somReachableClasses` | `Set<String> somReachableClasses(SpecModel, Set<String>)` | The model classes reachable from those root types, following `complex`/`section` through `type` and `list` through `elementType`. `form`, `content`, `enum` and `scalar` terminate the walk. |
 | `somEmittedSurface` | `SomEmittedSurface somEmittedSurface(SpecModel, {List<String> documentRoots})` | The two composed — what one generation run covers. |
-

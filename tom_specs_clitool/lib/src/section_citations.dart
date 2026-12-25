@@ -434,19 +434,15 @@ const defaultCitedDocFolders = [
 /// (`tom_specs_clitool/lib/src/packaging.dart`) rather than in the output.
 ///
 /// **Every citing root is listed, and the rule that decides membership is about
-/// citing rather than about comment syntax.** Four roots used to sit outside
-/// the gate — `tom_som_dart_v0/test`, `tom_som_dart_v0/example`,
-/// `tom_specs_editor/test` and `tom_som_c_v0/tool` — not by any judgement about
-/// what documentation is, but because each cites from a comment form no lift
-/// read: the first three head their files with plain `//`, the fourth comments
-/// in `/* … */`. Both lifts learned those forms, so a root is now in or out on
-/// whether it cites, which is what the rule always said.
+/// citing rather than about comment syntax.** `tom_som_dart_v0/test`,
+/// `tom_som_dart_v0/example`, `tom_specs_editor/test` and `tom_som_c_v0/tool`
+/// are in the gate because they cite, although the first three head their
+/// files with plain `//` and the fourth comments in `/* … */`: both lifts read
+/// those forms, so a root is in or out on whether it cites.
 ///
-/// That there was a syntax gap at all is the point worth keeping: a rule of
-/// citing enforced by a lift that reads three of four comment forms is a rule
-/// of syntax wearing a rule of citing's words, and it excluded 492 `§`-carrying
-/// lines — **362 of which already named their document**, written to the
-/// convention by authors no gate was holding.
+/// A rule of citing enforced by a lift that read only some comment forms would
+/// be a rule of syntax wearing a rule of citing's words: the corpus carries 492
+/// `§`-carrying `//` lines, **362 of which already name their document**.
 const defaultCitedSourceRoots = [
   'tom_ai/ai_build/tom_code_specs/lib',
   'tom_ai/ai_build/tom_som_c_v0/tool',
@@ -567,11 +563,10 @@ List<String> listMarkdownSources(String root) {
 /// Without the lift, a citation whose document name wrapped onto the previous
 /// line would read as bare: the lookback crosses a soft wrap but not a `///`.
 ///
-/// **Every comment is lifted, `//` as well as `///`, and that is a measured
-/// reversal of an earlier position.** The rule used to be `///` only, on the
-/// reasoning that a `//` note is implementation commentary rather than
-/// something a reader follows as documentation. The corpus disagrees with that
-/// reading of itself: it carries **492** `§`-citing `//` lines, and **362 of
+/// **Every comment is lifted, `//` as well as `///`, and that is measured.**
+/// A `///`-only rule would rest on the reasoning that a `//` note is
+/// implementation commentary rather than something a reader follows as
+/// documentation. The corpus disagrees with that reading of itself: it carries **492** `§`-citing `//` lines, and **362 of
 /// them already name their document** — authors were applying the citation
 /// convention there voluntarily, in comments no gate has ever read. A rule that
 /// called them undocumentation would have been describing a practice nobody

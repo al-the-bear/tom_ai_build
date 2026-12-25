@@ -184,11 +184,11 @@ class MarkdownParser {
 
         // A section id may instead sit in an HTML comment on the line *after*
         // the heading — `## Overview` followed by `<!--[note-001] -->`. Both
-        // placements are documented and both occur in practice, but only the
-        // in-heading one used to be read, so the following-line form fell back
-        // to an id derived from the heading text. That failure is silent: the
-        // section still scans, it just carries a different id, and whether
-        // anything noticed depended on luck of naming.
+        // placements are documented and both occur in practice, so both are
+        // read. Reading only the in-heading form would let the following-line
+        // form fall back to an id derived from the heading text, and that
+        // failure is silent: the section still scans, it just carries a
+        // different id.
         //
         // Deliberately only the IMMEDIATELY next line, and only when it is a
         // comment rather than a heading. Scanning further would let a comment

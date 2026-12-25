@@ -71,7 +71,7 @@ class FormFieldInfo {
   /// Optional hint text guiding valid values/formats for this form field.
   final String hint;
 
-  /// Enum constant names when [typeName] is a model enum (YRD7); empty for
+  /// Enum constant names when [typeName] is a model enum; empty for
   /// non-enum field types. Resolved at read time so every downstream consumer
   /// (meta JSON, meta emitters, facade emitters) sees the values without
   /// needing the analyzer.
@@ -91,12 +91,12 @@ class FormFieldInfo {
   final Map<String, String> enumValueDocs;
 
   /// The registry key(s) this field's value is an id drawn from, each
-  /// `<SECTIONID>.<formFieldName>` (csrb3). Empty for a field that is not a
+  /// `<SECTIONID>.<formFieldName>`. Empty for a field that is not a
   /// cross-registry reference. See `Field.refersTo` in `tom_specs_core`.
   final List<String> refersTo;
 
   /// The entries this field's value counts, each `<SECTIONID>` or
-  /// `<SECTIONID>.<formField>=<value>` (vsctsa43). Empty for a field that
+  /// `<SECTIONID>.<formField>=<value>`. Empty for a field that
   /// states no count. See `Field.countOf` in `tom_specs_core`.
   final List<String> countOf;
 
@@ -236,7 +236,7 @@ class ModelField {
   /// list types written `List<Inner>`, and interface types reduced to their
   /// bare class name (no library prefix, no type arguments beyond the list
   /// element). Use [metaTypeName] for what the exported meta tree should
-  /// report — the two differ for `DocSpecsSection` members (YRD5).
+  /// report — the two differ for `DocSpecsSection` members.
   final String typeName;
 
   /// Whether the declared type is `List<T>`. This is tested before every
@@ -286,17 +286,17 @@ class ModelField {
   /// Whether this field's type is a known section type (TextSection, etc.).
   final bool isSectionType;
 
-  /// Whether this field's declared type is `DocSpecsSection` (YRD5): the
-  /// universal simple-section base type from `tom_specs_core` that replaced
-  /// the former `String` section members of the model. Such members are
-  /// classified as **content** nodes — the runtime representation of a simple
-  /// section is its String content (headline/id are stored per node by the
-  /// YRD3 runtime) — so the exported meta tree stays identical to the
-  /// pre-YRD5 String-member model (see [metaTypeName]).
+  /// Whether this field's declared type is `DocSpecsSection`: the universal
+  /// simple-section base type from `tom_specs_core` that the model's simple
+  /// sections are typed with. Such members are classified as **content** nodes
+  /// — the runtime representation of a simple section is its String content
+  /// (headline/id are stored per node by the runtime) — so the exported meta
+  /// tree is the one a `String`-member model would export (see
+  /// [metaTypeName]).
   final bool isContentSection;
 
-  /// Whether the inner type of a list is `DocSpecsSection` (the YRD5
-  /// replacement of `List<String>` inline content lists).
+  /// Whether the inner type of a list is `DocSpecsSection` (an inline
+  /// content list).
   final bool listElementIsContentSection;
 
   /// The content type marker for section types (e.g., 'text', 'mermaid-er').
@@ -338,11 +338,9 @@ class ModelField {
   /// Whether this member's declared type is one of Dart's primitives —
   /// `String`, `int`, `double`, `bool`, `num`, `DateTime` — nullable or not.
   ///
-  /// **The single statement of that set.** It used to be written out four
-  /// times: here (as the negation `_isComplexType`), in `MetaTreeBuilder`, in
-  /// `ModelJsonExporter` and in `validator.dart`. Four copies of one fact is
-  /// four things to keep current, and the copies were not the problem by
-  /// themselves — [isComplex] not consulting any of them was.
+  /// **The single statement of that set.** `MetaTreeBuilder`,
+  /// `ModelJsonExporter`, `validator.dart` and [isComplex] all consult it, so
+  /// there is one fact to keep current rather than one copy per consumer.
   ///
   /// A list is never primitive whatever it holds: `List<int>` is a list, and
   /// its element type is [listElementTypeName]'s business.
@@ -369,7 +367,7 @@ class ModelField {
   bool get isComplex => !isLeaf && !isList && !isSectionType && !isPrimitive;
 
   /// Whether this member terminates the tree: a `DocSpecsSection` content
-  /// member (YRD5), or a `String` / `String?` / enum member.
+  /// member, or a `String` / `String?` / enum member.
   ///
   /// Note the narrowness — this is *not* "any non-class type", and it is not
   /// the complement of [isComplex] either. Numeric, boolean and `DateTime`
@@ -390,14 +388,14 @@ class ModelField {
       (typeName == 'String' || typeName == 'String?') && !isEnum;
 
   /// Whether this member is a content node: a plain `String` member (legacy
-  /// shape) or a `DocSpecsSection` member (YRD5 shape). Classification,
+  /// shape) or a `DocSpecsSection` member (section-typed shape). Classification,
   /// validation and export treat the two identically.
   bool get isContentLike => isString || isContentSection;
 
   /// The type name this member contributes to the exported meta tree.
   ///
   /// `DocSpecsSection` members report `String`/`String?` — the meta contract
-  /// (SOM §7.1) models a simple section by its String content, and the YRD5
+  /// (SOM §7.1) models a simple section by its String content, and the `DocSpecsSection`
   /// refactor must keep the exported tree byte-identical. All other members
   /// report their declared [typeName].
   String get metaTypeName => isContentSection
@@ -470,7 +468,7 @@ class ModelClass {
   ///
   /// Statics and enum constants are skipped, and inherited members are not
   /// included: the members a class gains from the `DocSpecsSection` base
-  /// type (YRD5) are runtime infrastructure, not document sections, and
+  /// type are runtime infrastructure, not document sections, and
   /// deliberately never appear as nodes. Pulling a member up into a base
   /// class therefore removes it from the model.
   final List<ModelField> fields;
@@ -491,7 +489,7 @@ class ModelClass {
   final List<FormFieldInfo> formFields;
 
   /// Whether this class (directly or transitively) extends the
-  /// `DocSpecsSection` base type from `tom_specs_core` (YRD5). Every model
+  /// `DocSpecsSection` base type from `tom_specs_core`. Every model
   /// class must; the structural validator enforces it once any class in the
   /// model has adopted the base.
   final bool extendsDocSpecsSection;
@@ -535,7 +533,7 @@ class ModelClass {
 ///
 /// Identification is by ownership: a non-`@Document` class that declares a
 /// (non-list) field whose type is `D00SolutionBlueprint`. Only the container
-/// holds SBP by value — the projection roots reference SBP00 *sections*, not the
+/// holds SBP by value — the projection roots reference SBP *sections*, not the
 /// SBP root itself — so this is unambiguous. Returns the class name, or `null`
 /// if no container is present (e.g. a small synthetic model).
 String? findContainerRoot(Map<String, ModelClass> classes) {
@@ -780,7 +778,7 @@ class ModelReader {
   }
 
   /// Whether [element] extends `DocSpecsSection` anywhere in its superclass
-  /// chain (YRD5). The base type lives in `tom_specs_core`, outside the
+  /// chain. The base type lives in `tom_specs_core`, outside the
   /// scanned package, so the walk is over resolved supertypes.
   static bool _extendsDocSpecsSection(ClassElement element) {
     var supertype = element.supertype;
@@ -891,7 +889,7 @@ class ModelReader {
         : displayName;
     final sectionType = _sectionTypes[baseName];
 
-    // Scalar, content section (YRD5) or complex
+    // Scalar, content section or complex
     return ModelField(
       name: name,
       typeName: displayName,
@@ -905,7 +903,7 @@ class ModelReader {
     );
   }
 
-  /// The universal simple-section base type (YRD5, `tom_specs_core`).
+  /// The universal simple-section base type (`tom_specs_core`).
   static const _contentSectionType = 'DocSpecsSection';
 
   String _typeDisplayName(DartType type) {
@@ -1240,7 +1238,7 @@ class ModelReader {
         );
 
         // Extract type name from the Type literal; resolve enum constant
-        // names right here (YRD7) so downstream consumers need no analyzer.
+        // names right here so downstream consumers need no analyzer.
         String typeName = 'String';
         var enumValues = const <String>[];
         var enumValueDocs = const <String, String>{};

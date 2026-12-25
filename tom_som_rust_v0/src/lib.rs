@@ -1160,7 +1160,7 @@ pub const DATA_ATTRIBUTE_KIND_DATE_TIME: &str = "dateTime";
 /// than a storage mode of this one.
 pub const DATA_ATTRIBUTE_KIND_BINARY: &str = "binary";
 /// An attribute whose stored value is the **address of a stored file**, not
-/// the file's content (csra10).
+/// the file's content.
 ///
 /// Separate from [binary] on the axis of *what the record holds*: a binary
 /// attribute holds the bytes, so its options constrain their stored size; a
@@ -1254,7 +1254,7 @@ pub enum DataAttributeKind {
     /// than a storage mode of this one.
     Binary,
     /// An attribute whose stored value is the **address of a stored file**, not
-    /// the file's content (csra10).
+    /// the file's content.
     ///
     /// Separate from [binary] on the axis of *what the record holds*: a binary
     /// attribute holds the bytes, so its options constrain their stored size; a
@@ -9951,16 +9951,16 @@ impl BatchJobManagement {
     /// wants *before* thirty [scheduledJobs] entries, for the same reason an
     /// architecture overview sits above a component list.
     ///
-    /// **It is narrative and not a form, on purpose.** This section used to carry
-    /// five fixed category slots — data processing, report generation,
-    /// notification, maintenance, integration sync. A form of five slots each
-    /// labelled "… Jobs" *is* an inventory grouped by category, whatever the help
-    /// text says, so it became a second place to state which jobs exist and could
-    /// disagree with [scheduledJobs] — which is authoritative and is what the
-    /// CodeSpecs generator reads. The fixed five were also a closed taxonomy with
+    /// **It is narrative and not a form, on purpose.** It carries no fixed
+    /// category slots (data processing, report generation, notification,
+    /// maintenance, integration sync). A form of such slots, each labelled
+    /// "… Jobs", *is* an inventory grouped by category, whatever the help text
+    /// says: a second place to state which jobs exist, able to disagree with
+    /// [scheduledJobs] — which is authoritative and is what the CodeSpecs
+    /// generator reads. A fixed set of categories is also a closed taxonomy with
     /// no basis: a system whose batch work is model retraining or index
-    /// rebuilding had no slot. One prose field can describe any workload and
-    /// cannot be mistaken for the inventory.
+    /// rebuilding has no slot in it. One prose field can describe any workload
+    /// and cannot be mistaken for the inventory.
     ///
     /// [scheduledJobs] remains the only place a job comes into existence. A shape
     /// described here that no entry there realises is a workload the
@@ -17866,14 +17866,13 @@ impl D03InformationModel {
     }
 
     /// Domain enum registry — the closed value sets the data model relies on
-    /// (`domainEnum` home + closed-choice discriminator source, csmb3).
+    /// (`domainEnum` home + closed-choice discriminator source).
     pub fn domain_enum_registry(&self) -> DomainEnumRegistry {
         DomainEnumRegistry::new(self.node.doc(), format!("{}/{}", self.node.path(), "domainEnumRegistry"))
     }
 
     /// Error code registry — the shared application error-code vocabulary
-    /// referenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy
-    /// (csmb5).
+    /// referenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy.
     pub fn error_code_registry(&self) -> ErrorCodeRegistry {
         ErrorCodeRegistry::new(self.node.doc(), format!("{}/{}", self.node.path(), "errorCodeRegistry"))
     }
@@ -17882,14 +17881,13 @@ impl D03InformationModel {
     ///
     /// The success-or-error `Result` envelope; CE-ER home. Realised per
     /// application in `<app>_codespec_shared` — a response envelope is
-    /// application domain, so no framework type backs it (csmb5).
+    /// application domain, so no framework type backs it.
     pub fn result_envelope(&self) -> ResultEnvelope {
         ResultEnvelope::new(self.node.doc(), format!("{}/{}", self.node.path(), "resultEnvelope"))
     }
 
     /// Message key registry — the single author-copy-once home for user-facing
-    /// copy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes
-    /// (csmb7).
+    /// copy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes.
     pub fn message_key_registry(&self) -> MessageKeyRegistry {
         MessageKeyRegistry::new(self.node.doc(), format!("{}/{}", self.node.path(), "messageKeyRegistry"))
     }
@@ -18957,7 +18955,7 @@ impl D10QualityAcceptancePlan {
         CompatibilityCharacteristic::new(self.node.doc(), format!("{}/{}", self.node.path(), "compatibility"))
     }
 
-    /// Interaction capability (ISO/IEC 25010:2023; formerly Usability).
+    /// Interaction capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
     pub fn interaction_capability(&self) -> InteractionCapabilityCharacteristic {
         InteractionCapabilityCharacteristic::new(self.node.doc(), format!("{}/{}", self.node.path(), "interactionCapability"))
     }
@@ -20073,7 +20071,7 @@ impl DataAttributeEntry {
         DataAttributeEntryDataTypeSpecForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "DAATT-DATA"))
     }
 
-    /// Text-kind type options — a promoted `@OneOf` case (csra4).
+    /// Text-kind type options — a promoted `@OneOf` case.
     ///
     /// Present only for the `string` logical type; carries only the character
     /// length and collation attributes (no numeric precision, no timezone).
@@ -20081,7 +20079,7 @@ impl DataAttributeEntry {
         DataAttributeEntryTextTypeOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "DAATT-DTTX"))
     }
 
-    /// Numeric-kind type options — a promoted `@OneOf` case (csra4).
+    /// Numeric-kind type options — a promoted `@OneOf` case.
     ///
     /// Present only for numeric logical types; carries only the precision and
     /// scale attributes (no length, collation or timezone).
@@ -20089,7 +20087,7 @@ impl DataAttributeEntry {
         DataAttributeEntryNumericTypeOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "DAATT-DTNU"))
     }
 
-    /// Temporal-kind type options — a promoted `@OneOf` case (csra4).
+    /// Temporal-kind type options — a promoted `@OneOf` case.
     ///
     /// Present only for date/time logical types; carries only the timezone
     /// handling attribute.
@@ -20097,20 +20095,20 @@ impl DataAttributeEntry {
         DataAttributeEntryTemporalTypeOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "DAATT-DTTM"))
     }
 
-    /// Binary-kind type options — a promoted `@OneOf` case (csra4).
+    /// Binary-kind type options — a promoted `@OneOf` case.
     ///
     /// Present only for the `binary` logical type — the record holds the **bytes
     /// themselves** — so it carries only the stored size. Separated from the text
     /// `length` because a byte size and a character length are different
     /// constraints on different types. An attribute that holds a file's *address*
-    /// instead is `DataAttributeKind.fileReference` (csra10), not a storage mode
+    /// instead is `DataAttributeKind.fileReference`, not a storage mode
     /// of this one: a mode field would restate the logical type and could then
     /// disagree with it.
     pub fn binary_type_options(&self) -> DataAttributeEntryBinaryTypeOptionsForm {
         DataAttributeEntryBinaryTypeOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "DAATT-DTBI"))
     }
 
-    /// File-reference type options — a promoted `@OneOf` case (csra10).
+    /// File-reference type options — a promoted `@OneOf` case.
     ///
     /// Present only for the `fileReference` logical type: the attribute stores
     /// the **address of a stored file**, so what a specification must say is
@@ -25887,7 +25885,7 @@ impl DomainBusinessRules {
 /// One named closed value set: its name, backing value type, default value and
 /// the ordered list of members. Maps to the `domainEnum` **member kind** — the
 /// enum name becomes the generated enum type and each member becomes a constant
-/// — and doubles as a closed-choice discriminator source (csm-7-4): the enum
+/// — and doubles as a closed-choice discriminator source: the enum
 /// name identifies the choice set and [values] supply the cases.
 pub struct DomainEnumEntry {
     pub node: som::SomNode,
@@ -25941,7 +25939,7 @@ impl DomainEnumEntry {
 ///    a backing value and a copy reference into the CE-TX message registry.
 /// 2. **Closed-choice discriminator source** — because each enum is *named* and
 ///    exposes an *enumerable* set of value ids, a future `@OneOf`
-///    discriminator (csm-7-4) can name a `DomainEnumEntry` as its source and
+///    discriminator can name a `DomainEnumEntry` as its source and
 ///    match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry
 ///    provides that source; the `@OneOf`/`@Case` annotations themselves are a
 ///    separate part.
@@ -25990,9 +25988,8 @@ impl DomainEnumRegistry {
 /// One member of a [DomainEnumEntry]: a stable value id (the generated enum
 /// constant and the `@Case` discriminator token), an optional backing value
 /// (the persisted/serialized code), and a copy reference — a message key into
-/// the CE-TX message registry (csm-7-3) rather than an inline literal, so the
-/// display label is authored once and referenced everywhere (csm5 cross-cutting
-/// finding #1).
+/// the CE-TX message registry rather than an inline literal, so the
+/// display label is authored once and referenced everywhere.
 pub struct DomainEnumValueEntry {
     pub node: som::SomNode,
 }
@@ -27548,7 +27545,7 @@ impl ErrorBudgetTracking {
 /// One entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key
 /// referenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,
 /// a default severity, a retryable hint, an optional HTTP-status hint and a
-/// copy-key reference into the CE-TX message registry (csm-7-3). Maps to the
+/// copy-key reference into the CE-TX message registry. Maps to the
 /// CE-ER `errorResult` part — the code vocabulary the Result envelope's error
 /// arm draws from.
 pub struct ErrorCodeEntry {
@@ -27601,8 +27598,7 @@ impl ErrorCodeEntry {
 ///
 /// The single, shared **application error-code vocabulary** — the spine that
 /// CE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all
-/// reference so they never invent divergent code strings (csm5 cross-cutting
-/// finding #2; `codespecs_mapping.md` §5.21).
+/// reference so they never invent divergent code strings (`codespecs_mapping.md` §5.21).
 ///
 /// This is distinct from D09's `SystemErrorCodeEntry`, which is framed as a
 /// *system/network/display* error catalogue (HTTP status, presentation,
@@ -28583,7 +28579,7 @@ impl ExportFieldMappingEntry {
         ExportFieldMappingEntryFormattingForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "EFMEF"))
     }
 
-    /// Numeric-kind output format — a promoted `@OneOf` case (csra4).
+    /// Numeric-kind output format — a promoted `@OneOf` case.
     ///
     /// Present only for integer and decimal fields; carries only the numeric
     /// output pattern and separators.
@@ -28591,7 +28587,7 @@ impl ExportFieldMappingEntry {
         ExportFieldMappingEntryNumericOutputForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "EFMEFN"))
     }
 
-    /// Temporal-kind output format — a promoted `@OneOf` case (csra4).
+    /// Temporal-kind output format — a promoted `@OneOf` case.
     ///
     /// Present only for date and date-time fields; carries only the temporal
     /// output pattern and timezone handling.
@@ -28599,7 +28595,7 @@ impl ExportFieldMappingEntry {
         ExportFieldMappingEntryTemporalOutputForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "EFMEFD"))
     }
 
-    /// Boolean-kind output format — a promoted `@OneOf` case (csra4).
+    /// Boolean-kind output format — a promoted `@OneOf` case.
     ///
     /// Present only for boolean fields; this is the only case in which the
     /// emitted true/false literals are meaningful.
@@ -28607,7 +28603,7 @@ impl ExportFieldMappingEntry {
         ExportFieldMappingEntryBooleanOutputForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "EFMEFB"))
     }
 
-    /// Enumeration-kind output format — a promoted `@OneOf` case (csra4).
+    /// Enumeration-kind output format — a promoted `@OneOf` case.
     ///
     /// Present only for enumeration fields; carries which face of the value set
     /// is emitted and what happens to a value outside it.
@@ -28615,7 +28611,7 @@ impl ExportFieldMappingEntry {
         ExportFieldMappingEntryEnumerationOutputForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "EFMEFE"))
     }
 
-    /// Text-kind output format — a promoted `@OneOf` case (csra4).
+    /// Text-kind output format — a promoted `@OneOf` case.
     ///
     /// Present only for text fields; carries the character-length truncation
     /// that only a string field can have. Moved out of `inclusion`, where it sat
@@ -33857,7 +33853,7 @@ impl InteractionBusinessRules {
     }
 }
 
-/// 11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).
+/// 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 ///
 /// Degree to which the product can be interacted with effectively, efficiently
 /// and satisfactorily by users. Re-homes the former user-bucket usability leaf
@@ -37733,12 +37729,11 @@ impl MessageKeyEntry {
 /// 7.8. Message Key Registry.
 ///
 /// The single **author-copy-once, reference-everywhere** home for user-facing
-/// copy — the CE-TX (`text`) part. Before this registry existed, copy was
-/// scattered across per-field `*Resource` keys and `ValidationMessageTemplate`
-/// as unvalidated free text, so the "author once, reference everywhere"
-/// invariant could not hold and the same string could diverge between the
-/// screen element, the validation message and the error copy (csm5
-/// cross-cutting finding #1; `codespecs_mapping.md` §5.21).
+/// copy — the CE-TX (`text`) part. Without one registry, copy scattered across
+/// per-field `*Resource` keys and `ValidationMessageTemplate` as unvalidated
+/// free text could diverge between the screen element, the validation message
+/// and the error copy, and the "author once, reference everywhere" invariant
+/// could not hold (`codespecs_mapping.md` §5.21).
 ///
 /// Each [MessageKeyEntry] declares a stable message key, its default (base
 /// locale) copy, and any [MessageKeyEntry.localeVariants] — so a single key
@@ -37750,9 +37745,9 @@ impl MessageKeyEntry {
 /// - **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);
 /// - **CE-VA** validation-failure messages.
 ///
-/// csmb3 and csmb5 already modelled their `copyKey` references as plain
-/// message-key strings anticipating this registry; those keys now resolve
-/// against `MessageKeyEntry.key`.
+/// The domain enum registry and the error code registry hold their `copyKey`
+/// references as plain message-key strings; those keys resolve against
+/// `MessageKeyEntry.key`.
 pub struct MessageKeyRegistry {
     pub node: som::SomNode,
 }
@@ -48765,7 +48760,7 @@ impl ReportColumnEntry {
         ReportColumnEntryFormattingForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "RECOFO"))
     }
 
-    /// Numeric-kind column format — a promoted `@OneOf` case (csra4).
+    /// Numeric-kind column format — a promoted `@OneOf` case.
     ///
     /// Present only for integer and decimal columns; carries only the numeric
     /// display pattern (no currency code, no boolean labels).
@@ -48773,7 +48768,7 @@ impl ReportColumnEntry {
         ReportColumnEntryNumericFormatForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "RECOFN"))
     }
 
-    /// Currency-kind column format — a promoted `@OneOf` case (csra4).
+    /// Currency-kind column format — a promoted `@OneOf` case.
     ///
     /// Present only for currency columns; this is the only case in which a
     /// currency code is meaningful.
@@ -48781,14 +48776,14 @@ impl ReportColumnEntry {
         ReportColumnEntryCurrencyFormatForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "RECOFC"))
     }
 
-    /// Date-kind column format — a promoted `@OneOf` case (csra4).
+    /// Date-kind column format — a promoted `@OneOf` case.
     ///
     /// Present only for date columns; carries only the temporal display pattern.
     pub fn date_format(&self) -> ReportColumnEntryDateFormatForm {
         ReportColumnEntryDateFormatForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "RECOFD"))
     }
 
-    /// Boolean-kind column format — a promoted `@OneOf` case (csra4).
+    /// Boolean-kind column format — a promoted `@OneOf` case.
     ///
     /// Present only for boolean columns; this is the only case in which the
     /// true/false display labels are meaningful.
@@ -48796,7 +48791,7 @@ impl ReportColumnEntry {
         ReportColumnEntryBooleanFormatForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "RECOFB"))
     }
 
-    /// Text-kind column format — a promoted `@OneOf` case (csra4).
+    /// Text-kind column format — a promoted `@OneOf` case.
     ///
     /// Present only for text columns; carries only the overflow handling a
     /// variable-length string column needs.
@@ -49082,7 +49077,7 @@ impl ReportFilterEntry {
         ReportFilterEntryInputForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "RFEI"))
     }
 
-    /// Text-kind filter options — a promoted `@OneOf` case (csra4).
+    /// Text-kind filter options — a promoted `@OneOf` case.
     ///
     /// Present only for text filters; carries the free-text control and its
     /// match semantics (no value source, no date bounds).
@@ -49090,7 +49085,7 @@ impl ReportFilterEntry {
         ReportFilterEntryTextFilterOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "RFEIT"))
     }
 
-    /// Numeric-kind filter options — a promoted `@OneOf` case (csra4).
+    /// Numeric-kind filter options — a promoted `@OneOf` case.
     ///
     /// Present only for numeric filters; carries the numeric control and its
     /// value bounds.
@@ -49098,7 +49093,7 @@ impl ReportFilterEntry {
         ReportFilterEntryNumericFilterOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "RFEIN"))
     }
 
-    /// Temporal-kind filter options — a promoted `@OneOf` case (csra4).
+    /// Temporal-kind filter options — a promoted `@OneOf` case.
     ///
     /// Present only for date/date-time filters; carries the temporal control —
     /// including the range picker that the former free-text `DateRange` type
@@ -49107,14 +49102,14 @@ impl ReportFilterEntry {
         ReportFilterEntryDateFilterOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "RFEID"))
     }
 
-    /// Boolean-kind filter options — a promoted `@OneOf` case (csra4).
+    /// Boolean-kind filter options — a promoted `@OneOf` case.
     ///
     /// Present only for boolean filters; carries only the two-valued control.
     pub fn boolean_filter_options(&self) -> ReportFilterEntryBooleanFilterOptionsForm {
         ReportFilterEntryBooleanFilterOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "RFEIB"))
     }
 
-    /// Selection-kind filter options — a promoted `@OneOf` case (csra4).
+    /// Selection-kind filter options — a promoted `@OneOf` case.
     ///
     /// Present only for enumeration filters; this is the only case in which a
     /// value source, static value list, cascade parent and multi-select are
@@ -49123,7 +49118,7 @@ impl ReportFilterEntry {
         ReportFilterEntrySelectFilterOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "RFEIS"))
     }
 
-    /// Entity-reference filter options — a promoted `@OneOf` case (csra4).
+    /// Entity-reference filter options — a promoted `@OneOf` case.
     ///
     /// Present only for entity-reference filters; carries the lookup control and
     /// the entity query that backs it. Distinct from the enumeration case
@@ -50665,7 +50660,7 @@ impl ResponsiveScreenRuleEntry {
 /// The SOM home for the canonical **success-or-error Result envelope** (CE-ER,
 /// the `codespecs_mapping.md` §7 server contract). This is the model-side
 /// counterpart of the result/error envelope authored per application in
-/// `<app>_codespec_shared` (csmb4): every application outcome — success *or*
+/// `<app>_codespec_shared`: every application outcome — success *or*
 /// structured error — is returned in a normal (2xx-transport) body as this one
 /// envelope; only 5xx are transport failures.
 ///
@@ -50717,7 +50712,7 @@ impl ResultEnvelope {
 /// field path, an error code referencing the [ErrorCodeRegistry], and an
 /// optional default message (user copy resolves from the code via CE-TX). The
 /// model-side counterpart of the per-application field-error type authored in
-/// `<app>_codespec_shared` beside the envelope (csmb4).
+/// `<app>_codespec_shared` beside the envelope.
 pub struct ResultFieldDetailEntry {
     pub node: som::SomNode,
 }
@@ -52899,7 +52894,7 @@ impl ScheduledJobEntry {
     ///
     /// **Optional, and empty is a real answer.** A job whose work is genuinely
     /// one action lists no steps, and `codespecs_derivation_contract.md` §2.4's
-    /// fallback then emits the form-3a body from `workSummary` exactly as before.
+    /// fallback then emits the form-3a body from `workSummary`.
     /// The list is how a job that *is* multi-step stops having to say so in a
     /// sentence.
     pub fn work_steps(&self) -> som::SomList<ScheduledJobStepEntry> {
@@ -53516,21 +53511,21 @@ impl ScreenElementEntry {
 
     /// 10.2.1.n.m.k.1. Element Action.
     ///
-    /// Present only for action-kind elements (`@OneOf` case, csmb6).
+    /// Present only for action-kind elements (`@OneOf` case).
     pub fn element_action(&self) -> ScreenElementAction {
         ScreenElementAction::new(self.node.doc(), format!("{}/{}", self.node.path(), "elementAction"))
     }
 
     /// 10.2.1.n.m.k.2. Element Field Spec.
     ///
-    /// Present only for input-kind elements (`@OneOf` case, csmb6).
+    /// Present only for input-kind elements (`@OneOf` case).
     pub fn field_spec(&self) -> ScreenElementFieldSpec {
         ScreenElementFieldSpec::new(self.node.doc(), format!("{}/{}", self.node.path(), "fieldSpec"))
     }
 
     /// 10.2.1.n.m.k.3. Element Data Display.
     ///
-    /// Present only for display-kind elements (`@OneOf` case, csmb6).
+    /// Present only for display-kind elements (`@OneOf` case).
     pub fn data_display(&self) -> ScreenElementDataDisplay {
         ScreenElementDataDisplay::new(self.node.doc(), format!("{}/{}", self.node.path(), "dataDisplay"))
     }
@@ -53578,7 +53573,7 @@ impl ScreenElementFieldSpec {
         ScreenElementFieldSpecFormattingForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SEFSF"))
     }
 
-    /// Number-kind options — a promoted `@OneOf` case (csmb6).
+    /// Number-kind options — a promoted `@OneOf` case.
     ///
     /// Present only for numeric field kinds; carries only numeric constraints
     /// (no length or option-source attributes).
@@ -53586,7 +53581,7 @@ impl ScreenElementFieldSpec {
         ScreenElementFieldSpecNumberOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SEFSN"))
     }
 
-    /// Date-kind options — a promoted `@OneOf` case (csmb6).
+    /// Date-kind options — a promoted `@OneOf` case.
     ///
     /// Present only for date/time field kinds; carries only temporal
     /// constraints (no numeric precision or length attributes).
@@ -53594,7 +53589,7 @@ impl ScreenElementFieldSpec {
         ScreenElementFieldSpecDateOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SEFSD"))
     }
 
-    /// Text-kind options — a promoted `@OneOf` case (csmb6).
+    /// Text-kind options — a promoted `@OneOf` case.
     ///
     /// Present only for free-text field kinds; carries only length constraints.
     pub fn text_options(&self) -> ScreenElementFieldSpecTextOptionsForm {
@@ -53606,7 +53601,7 @@ impl ScreenElementFieldSpec {
         ScreenElementFieldSpecValidationForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SEFSV"))
     }
 
-    /// Select-kind options — a promoted `@OneOf` case (csmb6).
+    /// Select-kind options — a promoted `@OneOf` case.
     ///
     /// Present only for the enumeration (select) field kind; carries only the
     /// option-source and selection-mode attributes.
@@ -53614,7 +53609,7 @@ impl ScreenElementFieldSpec {
         ScreenElementFieldSpecSelectOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SEFSS"))
     }
 
-    /// File-kind options — a promoted `@OneOf` case (csrb8).
+    /// File-kind options — a promoted `@OneOf` case.
     ///
     /// Present only for the file field kind; carries what may be chosen and how
     /// the chosen file is shown. The **storage group** is deliberately absent: a
@@ -53781,17 +53776,17 @@ impl ScreenFieldEntry {
         ScreenFieldEntryValidationForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SCFIVA"))
     }
 
-    /// Text-kind input constraints — a promoted `@OneOf` case (csra4).
+    /// Text-kind input constraints — a promoted `@OneOf` case.
     pub fn text_constraints(&self) -> ScreenFieldEntryTextConstraintsForm {
         ScreenFieldEntryTextConstraintsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SCFIVT"))
     }
 
-    /// Numeric-kind input constraints — a promoted `@OneOf` case (csra4).
+    /// Numeric-kind input constraints — a promoted `@OneOf` case.
     pub fn numeric_constraints(&self) -> ScreenFieldEntryNumericConstraintsForm {
         ScreenFieldEntryNumericConstraintsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SCFIVN"))
     }
 
-    /// Temporal-kind input constraints — a promoted `@OneOf` case (csra4).
+    /// Temporal-kind input constraints — a promoted `@OneOf` case.
     ///
     /// Kept apart from [numericConstraints] because a date boundary is expressed
     /// as a date or a relative expression ("today + 30d"), not as a number.
@@ -53799,12 +53794,12 @@ impl ScreenFieldEntry {
         ScreenFieldEntryTemporalConstraintsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SCFIVD"))
     }
 
-    /// Choice-kind option source — a promoted `@OneOf` case (csra4).
+    /// Choice-kind option source — a promoted `@OneOf` case.
     pub fn choice_options(&self) -> ScreenFieldEntryChoiceOptionsForm {
         ScreenFieldEntryChoiceOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "SCFICH"))
     }
 
-    /// File-kind input constraints — a promoted `@OneOf` case (csrb8).
+    /// File-kind input constraints — a promoted `@OneOf` case.
     ///
     /// Constraints only. **How** the file is presented — link, dropzone or
     /// thumbnail — is the D09 design pass's `fileOptions`
@@ -60906,7 +60901,7 @@ impl SystemQualityGoals {
         CompatibilityCharacteristic::new(self.node.doc(), format!("{}/{}", self.node.path(), "compatibility"))
     }
 
-    /// 11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).
+    /// 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
     pub fn interaction_capability(&self) -> InteractionCapabilityCharacteristic {
         InteractionCapabilityCharacteristic::new(self.node.doc(), format!("{}/{}", self.node.path(), "interactionCapability"))
     }

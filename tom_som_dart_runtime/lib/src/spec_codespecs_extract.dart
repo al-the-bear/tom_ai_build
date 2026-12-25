@@ -55,7 +55,7 @@ import 'spec_reflection.dart';
 /// copy-only (stored headline, else the `@Headline` type default, else null).
 ///
 /// 3: entries carry `instanceId` — the nearest enclosing list-item instance's
-/// **stored** section id (the `<!--[…]-->` id the document serializes, AA1),
+/// **stored** section id (the `<!--[…]-->` id the document serializes),
 /// copy-only; null when no enclosing instance stores one. The render-time
 /// positional default (`CARD-2`) is derived, never stored, so it is never
 /// carried — that would be the composition C1 forbids.
@@ -158,8 +158,8 @@ class CodeSpecsExtractEntry {
   final String sectionId;
 
   /// The headline of the enclosing section instance the value belongs to —
-  /// the document's stored headline at the class node's path (YRD3), else the
-  /// class's `@Headline(text)` default (YRD4); `null` when neither exists.
+  /// the document's stored headline at the class node's path, else the
+  /// class's `@Headline(text)` default; `null` when neither exists.
   ///
   /// Copy-only, like [value]: both sources are source text, so carrying it is
   /// within C1 — and it is what gives naming rule N1
@@ -170,7 +170,7 @@ class CodeSpecsExtractEntry {
   final String? headline;
 
   /// The document instance id of the enclosing section instance — the
-  /// **stored** section id (AA1, the `<!--[…]-->` id the document serializes)
+  /// **stored** section id (the `<!--[…]-->` id the document serializes)
   /// of the nearest enclosing list item that carries one, walking outward;
   /// `null` when none does.
   ///
@@ -1189,12 +1189,12 @@ class CodeSpecsExtractor {
         : null;
 
     // The enclosing instance's headline, resolved once per class node with the
-    // model's own render precedence (stored YRD3 > `@Headline` default YRD4)
+    // model's own render precedence (stored headline > `@Headline` default)
     // and copied onto every entry emitted below it. Copying is all this is —
     // when neither source exists the entries carry `null`, never a derivation.
     final headline = document.headline(path) ?? cls.headline;
 
-    // The nearest enclosing list-item instance's **stored** section id (AA1),
+    // The nearest enclosing list-item instance's **stored** section id,
     // resolved once per class node: the document's stored id when this node is
     // a list item carrying one, else whatever the walk inherited. Copy-only —
     // the positional render default (`CARD-2`) is derived, never stored, so an

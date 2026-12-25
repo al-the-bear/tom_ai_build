@@ -141,13 +141,12 @@ class D03InformationModel extends DocSpecsSection {
   IntegrityConstraints integrityConstraints = IntegrityConstraints();
 
   /// Domain enum registry — the closed value sets the data model relies on
-  /// (`domainEnum` home + closed-choice discriminator source, csmb3).
+  /// (`domainEnum` home + closed-choice discriminator source).
   @SerializationOrder(16)
   DomainEnumRegistry domainEnumRegistry = DomainEnumRegistry();
 
   /// Error code registry — the shared application error-code vocabulary
-  /// referenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy
-  /// (csmb5).
+  /// referenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy.
   @SerializationOrder(17)
   ErrorCodeRegistry errorCodeRegistry = ErrorCodeRegistry();
 
@@ -155,13 +154,12 @@ class D03InformationModel extends DocSpecsSection {
   ///
   /// The success-or-error `Result` envelope; CE-ER home. Realised per
   /// application in `<app>_codespec_shared` — a response envelope is
-  /// application domain, so no framework type backs it (csmb5).
+  /// application domain, so no framework type backs it.
   @SerializationOrder(18)
   ResultEnvelope resultEnvelope = ResultEnvelope();
 
   /// Message key registry — the single author-copy-once home for user-facing
-  /// copy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes
-  /// (csmb7).
+  /// copy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes.
   @SerializationOrder(19)
   MessageKeyRegistry messageKeyRegistry = MessageKeyRegistry();
 

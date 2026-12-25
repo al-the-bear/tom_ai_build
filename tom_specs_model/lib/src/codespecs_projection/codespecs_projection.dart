@@ -2,8 +2,8 @@
 ///
 /// The Phase-4 CodeSpecs generation input: an `@Document` projection —
 /// analogous to the D01–D12 Phase-3 projections — that reaches the isolated
-/// CodeSpecs subtrees carved out by the Band-F follow-up splits (csmc1..csmc5)
-/// and the earlier TOM/IFM splits. Where D01–D12 are the *document* projections
+/// CodeSpecs subtrees split out of the Solution Blueprint and of the TOM and
+/// IFM documents. Where D01–D12 are the *document* projections
 /// over the Solution Blueprint, D13 is the *code* projection: the concrete set
 /// of SBP sections the Phase-4 generator consumes to emit skeletal
 /// `Cs*`-annotated Dart.

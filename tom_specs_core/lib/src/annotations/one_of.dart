@@ -1,5 +1,5 @@
 /// Declares a **discriminated subsection group** (closed choice) on a
-/// container section class (`codespecs_mapping.md` §8.2, csm-7-4/csmb6).
+/// container section class (`codespecs_mapping.md` §8.2).
 ///
 /// A section that must resolve to **exactly one of a closed set of typed
 /// alternatives** carries `@OneOf` naming the `@Form` field whose value picks
@@ -9,9 +9,8 @@
 /// `resources` / `layout`).
 ///
 /// The [discriminator] **must be a model enum** `@Form` field (per
-/// `codespecs_mapping.md` §8.2 item 1 / the domain-enum registry, and YRD7
-/// which already requires form-field enum types
-/// to be model enums). Keeping the discriminator an enum is what lets the
+/// `codespecs_mapping.md` §8.2 item 1 / the domain-enum registry, and the
+/// rule that every form-field enum type is a model enum). Keeping the discriminator an enum is what lets the
 /// static validator check case coverage and lets the instance validator pick
 /// the single active alternative.
 ///

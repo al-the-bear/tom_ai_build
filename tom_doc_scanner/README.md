@@ -6,8 +6,8 @@
 > headline-comment section ids, the uncapped heading depth and the parse
 > contract (SOM §11), and the schemas those documents are validated against
 > (SOM §13). The
-> [DocSpecs specification](../../../_ai/quests/doc_specs/doc_specs_specification.md)
-> owns the **DocSpecs format itself**. This README is the catalogue of *what
+> [tom_doc_specs README](../tom_doc_specs/README.md) describes the
+> **DocSpecs format itself**. This README is the catalogue of *what
 > this parser produces and how to drive it*; those documents own *what a
 > conforming document looks like* and *why*.
 
@@ -89,7 +89,7 @@ dart pub global activate tom_doc_scanner
 ### Parsing
 
 | Feature | Behaviour |
-| ------- | --------- |
+| --- | --- |
 | Headline levels | `#` through any number of `#` — **no upper bound**. Levels beyond 6 are parsed as sections; CommonMark renderers show `#######` as literal text, but for a machine format the tree is authoritative (SOM §11.2) |
 | Styled-div headings | A heading of level 7 or deeper may be written as one HTML line, `<div class="heading7" style="…"><!--[ID]--> Title</div>` (N >= 7, `class` first, the whole line at column 0), so a Markdown preview shows it as a heading; it nests exactly like `#######`. A `heading6` div or a div over several lines is text (DocSpecs specification, *Styled-div headings*) |
 | Fenced code | A `#` line or a heading div inside a fenced code block (backticks or tildes) is text, not a heading |
@@ -104,7 +104,7 @@ dart pub global activate tom_doc_scanner
 ### Provenance
 
 | Feature | Behaviour |
-| ------- | --------- |
+| --- | --- |
 | Line numbers | 1-based source line of every headline |
 | Workspace paths | Path relative to a `workspaceRoot` you supply (default: the current directory) |
 | Project detection | Owning project — the first path segment below the `workspaceRoot` — with the project-relative path and the project root |
@@ -113,7 +113,7 @@ dart pub global activate tom_doc_scanner
 ### Entry points
 
 | Feature | Behaviour |
-| ------- | --------- |
+| --- | --- |
 | One file | `DocScanner.scanDocument` / `scanDocumentSync` |
 | Several files | `DocScanner.scanDocuments` / `scanDocumentsSync` |
 | A directory tree | `DocScanner.scanTree` / `scanTreeSync`, recursing into subfolders |
@@ -270,7 +270,7 @@ same base name, holding the section tree and the document's path information.
 
 ## Architecture
 
-```
+```text
   markdown text
         │
         ▼
@@ -291,7 +291,7 @@ same base name, holding the section tree and the document's path information.
 ```
 
 | Type | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `DocScanner` | The entry points — `scanDocument`, `scanDocuments`, `scanTree`, each with a `Sync` twin. Holds the tree-building and provenance logic |
 | `MarkdownParser` | Headline recognition, id extraction (both syntaxes), key/value field parsing, id generation and depth calculation. Pure and static |
 | `ParsedHeadline` | One recognised headline before it becomes a node: level, name, id, raw text, fields |
@@ -302,7 +302,7 @@ same base name, holding the section tree and the document's path information.
 
 ## Ecosystem
 
-```
+```text
               tom_doc_scanner        ← this package (depends only on `path`)
                      ▲
       ┌──────────────┴───────────────┬─────────────────────┐
@@ -327,16 +327,16 @@ three consumers sit side by side.
 **TomSpecs subject matter** — the authorities this package's readers need:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of the whole TomSpecs document set, and the `§` citation convention used throughout it |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | The markdown format TomSpecs documents use — section ids, uncapped depth, the parse contract (SOM §11) — the schemas they are validated against (SOM §13), and why the non-Dart runtimes embed their own reader instead of porting this one (SOM §14) |
-| [doc_specs_specification.md](../../../_ai/quests/doc_specs/doc_specs_specification.md) | The DocSpecs format itself: schemas, section types, validation rules |
+| [tom_doc_specs README](../tom_doc_specs/README.md) | The DocSpecs format itself: schemas, section types, validation rules |
 | [tom_specs_project_flow.md](../tom_specs_model/doc/tom_specs_project_flow.md) | The TomSpecs creation process — the phases whose documents this parser reads |
 
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_doc_specs](../tom_doc_specs) | Schemas, typed sections and validation on top of these trees |
 | [tom_specs_clitool](../tom_specs_clitool) | Generates the DocSpecs schemas TomSpecs documents are validated against |
 | [tom_specs_model](../tom_specs_model) | The Specification Object Model those schemas are generated from |

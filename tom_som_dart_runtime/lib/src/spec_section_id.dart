@@ -1,5 +1,5 @@
-/// Section-ID derivation for list/pattern sections (§ "auto section-id
-/// generation", AA1 acceptance criteria 3–6).
+/// Section-ID derivation for list/pattern sections: generated, overridden,
+/// stored and positional ids.
 ///
 /// A single-valued section carries a *fixed* id — its `@SectionId`, which is
 /// already the path segment, so nothing is derived. A **list item**, by
@@ -55,10 +55,10 @@ String sectionIdPatternPrefix(String pattern) =>
 const String kSectionIdSlot = '@sectionId';
 
 /// The id a list item is *identified by* — its [storedId] when it has one, and
-/// otherwise the positional id derived from the list's [pattern] (YRD3).
+/// otherwise the positional id derived from the list's [pattern].
 ///
-/// An item acquires a stored id when it is created through the editor (an AA1
-/// generated id) or when a document overrides one (criterion 5). Items authored
+/// An item acquires a stored id when it is created through the editor (a
+/// generated id) or when a document overrides one. Items authored
 /// without one are **anonymous** and are identified by their 1-based
 /// [position] — the pattern with its `xxx` placeholder replaced
 /// (`GOAL-ITEM-xxx` → `GOAL-ITEM-1`), falling back to

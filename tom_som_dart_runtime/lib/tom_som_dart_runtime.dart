@@ -25,7 +25,7 @@
 ///     carries, what each says, and when one must be suppressed. Shared so the
 ///     editor and the reviewer cannot disagree about what a marker means while
 ///     each renders it in its own idiom;
-///   * [SpecEditor] — the generic, meta-validated modification API (YRD7):
+///   * [SpecEditor] — the generic, meta-validated modification API:
 ///     typed value/form-field access (via the shared `somParse*`/`somFormat*`
 ///     boundary helpers), headline/id editing, list-item and clear-section
 ///     operations — the layer the generated typed facades are a thin veneer

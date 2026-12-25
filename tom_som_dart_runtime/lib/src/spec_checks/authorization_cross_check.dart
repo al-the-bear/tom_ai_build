@@ -1,5 +1,5 @@
 // The authorization cross-check of a Solution Blueprint (in a project's
-// requirements, e.g. RC-353): the operation
+// requirements): the operation
 // registry, the role matrix, the screens and the use cases must agree.
 //
 // Six checks, each answering one question:

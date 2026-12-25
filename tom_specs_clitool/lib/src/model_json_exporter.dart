@@ -189,7 +189,7 @@ class ModelJsonExporter {
     switch (out['kind']) {
       case 'list':
         // metaListElementTypeName maps `List<DocSpecsSection>` back to the
-        // pre-YRD5 `String` element so the exported JSON stays byte-identical.
+        // `String` element of an inline content list so the exported JSON stays byte-identical.
         out['elementType'] = f.metaListElementTypeName;
         out['elementIsComplex'] = f.listElementIsComplex;
         final min = f.getAnnotation('Min')?.arguments['count'];
@@ -206,7 +206,7 @@ class ModelJsonExporter {
                 if (ff.hint.isNotEmpty) 'hint': ff.hint,
                 'type': ff.typeName,
                 'required': ff.required,
-                // YRD7: enum-typed form fields carry their constant names
+                // Enum-typed form fields carry their constant names
                 // so runtimes can validate/convert without the analyzer.
                 if (ff.enumValues.isNotEmpty) 'enumValues': ff.enumValues,
                 // The per-constant text that makes a CLOSED vocabulary
@@ -216,19 +216,19 @@ class ModelJsonExporter {
                 // and no consumer has to index two lists in step.
                 if (ff.enumValueDocs.isNotEmpty)
                   'enumValueDocs': ff.enumValueDocs,
-                // csrb3: the registry key(s) this field's id value is drawn
+                // The registry key(s) this field's id value is drawn
                 // from, each `<SECTIONID>.<formFieldName>`. Carried across so
                 // the eight non-Dart runtimes can run the instance-tier
                 // dangling-reference check too.
                 if (ff.refersTo.isNotEmpty) 'refersTo': ff.refersTo,
-                // vsctsa43: the entries this field's stated value counts, each
+                // The entries this field's stated value counts, each
                 // `<SECTIONID>` or `<SECTIONID>.<formField>=<value>`, so every
                 // runtime's instance tier can hold the count to the document.
                 if (ff.countOf.isNotEmpty) 'countOf': ff.countOf,
-                // uamtc17: a reference field holding several ids; without it
+                // A reference field holding several ids; without it
                 // a field holds one, and a list in it is reported.
                 if (ff.multiple) 'multiple': true,
-                // uamtc10: a value derived from other fields — a product of
+                // A value derived from other fields — a product of
                 // operands, or a rank by a sibling field — held to them by
                 // every runtime's instance tier (derivedValueMismatch).
                 if (ff.productOf.isNotEmpty) 'productOf': ff.productOf,

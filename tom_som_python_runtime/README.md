@@ -62,7 +62,7 @@ editable routes and how to pin.
 ### Modules
 
 | Module | Responsibility |
-| ------ | -------------- |
+| --- | --- |
 | `spec_paths` | The section-path grammar (root / child / list-item segments). |
 | `spec_model` | The meta-data loader — the exported class graph (`SpecModel`), with the typed readers of the link annotations (`tom_specs_model_rules.md` §9.7: `SpecSync`, `SpecSummaryOf`, `SpecDerivation`, `SpecInverseOf`, `SpecExtractsLinks`, `SpecSameAs`, and the form-field qualifiers `derived_from`, `inverse_of`, `summary_of`). |
 | `spec_place` | The place and filter grammar of the links between places (`tom_specs_model_rules.md` §9.7): `SpecPlace` (parsed, resolved under an anchor to the path its value is stored at, list items written `<list>-*`), `SpecPlaceFilter` (`<SECTIONID>.<field>=<value>`, `\|` alternatives, read by `countOf` too), the `@SameAs` bindings (`spec_same_as_bindings`) and the section positions of a root. |
@@ -75,7 +75,7 @@ editable routes and how to pin.
 | `spec_document` | A sparse in-memory document — values keyed by section path. |
 | `spec_document_assembly` | Assembles one document from fragments written in parallel (`SpecDocument.assemble`, `assemble_spec_documents`) — a refusing merge: a place two fragments both write is reported as a `SpecAssemblyOverlap` and yields no document. |
 | `spec_typed_values` | Parse/format at the store boundary — the one place the text form of an `int` / `double` / `num` / `bool` / enum-name is decided; a typed value holding inline marks reads as its old value (`som_typed_reading`, SOM §11.9.3). |
-| `spec_editor` | The generic meta-model-driven modification API (`SpecEditor`, YRD7) — typed edits over any path, without a generated facade. |
+| `spec_editor` | The generic meta-model-driven modification API (`SpecEditor`) — typed edits over any path, without a generated facade. |
 | `spec_validator` | Validates a document's values against the model (typed values and references under review read as their old value); `spec_derived_numbers` gives the values `countOf`, `productOf` and `rankOf` call for. `validate_document` runs the ten phases of SOM §9, the link checks of `validate_links` as phases 9 and 10, then the review annotations. |
 | `spec_text_pattern` | The portable pattern subset (`SomTextPattern`) — a hand-written leftmost-first backtracker over UTF-16 code units, so match spans agree with every other runtime. `re` is not used, and this module converts to code units explicitly (`utf16_units`) rather than iterating characters: a Python string is a sequence of *code points*, which agrees with code units throughout the BMP and diverges above it. |
 | `spec_query` | The lexical/structural query surface (`SpecQueryEngine`, `SpecQuery`, `SpecQueryCursor`) plus the flat tier-1 node projection (`SpecNodeProjection`). |
@@ -98,7 +98,7 @@ editable routes and how to pin.
 | `spec_meta_diff` | `som_meta_node_diff` — the first difference between two metadata trees, or `None` (form fields compared with their `code`, `url` and `multi_paragraph` flags). |
 | `spec_notation` | The reading notation's scanner (DocSpecs Reading Notation): `scan_notation` returns a value's divs, spans and citations (`NotationElement`, UTF-16 ranges) and the notation's findings (`NotationFinding`, `NotationFindingCode`, `notation_severity`), which the DocSpecs validator reports as rules. |
 | `spec_document_strip` | Stripped renditions (SOM §11.10): `strip_notation_text` drops, unmarks or moves to an appendix the secondary prose of named kinds of one value (`SpecStripOptions`, `SpecStripOptions.from_names`, `SpecStripUsageError`) and answers the stripped text with its counts, appendix entries and pieces (`SpecStripTextResult`, `SpecAppendixEntry`, `SpecStripPiece`, UTF-16 offsets); `SpecDocumentStrip.strip` strips a whole document with the emptying rule and writes its readable rendition, the readable header (`SpecReadableHeader`, `SpecReadableSource`) and the appendix *Notes* included (`SpecStripResult`, `SpecStripValueRef`, `SpecStrippedValue`, `SpecStripKept`, `SpecStripFinding`); dropping or unmarking `linked` / `derived` leaves the markers / generated parts out. |
-| `spec_section_id` | List-item section ids (AA1): `generate_list_item_section_id`, `encode_two_letter_date`, `effective_list_item_section_id`. |
+| `spec_section_id` | List-item section ids: `generate_list_item_section_id`, `encode_two_letter_date`, `effective_list_item_section_id`. |
 | `spec_serialization_order` | `SpecSerializationOrder` — the model's member order, which every codec writes in. |
 | `spec_document_merge` | The merge back (SOM §11.10): `merge_stripped_value` merges one edited value onto its original (`SpecStripValueMerge`, `SpecStripMergePlaced`, `SpecStripMergeConflict`), `SpecStripMerge.merge` an edited `.readable.md` onto its document — pieces put back or placed, conflicts and refused edits reported (`SpecStripMergeRefusal`), a stale original merged three ways from the original at the export (`SpecStripMerge.git_show_file` reads it from git; `SpecStripMergeResult` with `merged`, `report`, `exit_code`; `SpecStripMergedValue`, `spec_strip_merge_label`). |
 | `docspecs_validator` | DocSpecs Markdown documents: the schema-free parse (`DocSpecsDocument`) and the schema check (`DocSpecsValidator`), with the nine reading-notation rules (`tom_specs=True`: scanned per form-field value, unknown kinds and classless divs reported); it reads the reading view's form tables (headed `TomSpecField` or `DocSpecsField`, any case), list bodies (`refs`, `records`), section tables and styled-div headings; a stripped rendition's readable header and appendix are skipped. |
@@ -138,8 +138,8 @@ print(validate_document(model, doc) == [])
 
 ### Requirements
 
-* Python ≥ 3.9
-* PyYAML ≥ 6.0 (the YAML decoder + the encoder's self-verification, mirroring
+- Python ≥ 3.9
+- PyYAML ≥ 6.0 (the YAML decoder + the encoder's self-verification, mirroring
   Dart's `package:yaml`).
 
 This is the one SOM runtime with an external dependency; the other eight ship
@@ -172,7 +172,7 @@ cases naming it, the real model of `tom_som_dart_v0/meta/`.
 
 ## Architecture
 
-```
+```text
         typed path                          generic path
   tom_som_python_v0 facade  ─────▶   SomNode / SomScalar / SomList
             │                                   │
@@ -190,7 +190,7 @@ cases naming it, the real model of `tom_som_dart_v0/meta/`.
 ```
 
 | Type | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `SpecDocument` | The sparse, path-keyed store of a document's content, form and list values. |
 | `SpecDocument.assemble` | Merges ordered `(name, document)` fragments into one document, refusing any place two fragments both write (`SpecDocumentAssembly`, `SpecAssemblyOverlap`). |
 | `SpecDocument.move_list_item` | Moves a list item to another position of its list, or into another list of the same element class; renumbers the affected lists, carries every value under each item and pins the old id of an anonymous item whose position changed (`SpecListItemMove`). `rekey_review` re-keys a `review:` pass with the move's `renamed` map. |
@@ -210,7 +210,7 @@ cases naming it, the real model of `tom_som_dart_v0/meta/`.
 
 ## Ecosystem
 
-```
+```text
   tom_specs_model ──▶ tom_specs_clitool ──tomspecs :som-generate──▶ tom_som_python_v0
    (the model)          (the generator)                     (typed facade)
                                                                   │ depends on
@@ -227,7 +227,7 @@ cases naming it, the real model of `tom_som_dart_v0/meta/`.
 **TomSpecs subject matter** — the authorities this package implements:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of every TomSpecs subject-matter document, and the `§` citation convention. |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | What a SOM runtime must contain, the two access paths, the `*.tomspecs.md` and `*.tomspecs.yaml` formats, the validator, and the conformance corpus. |
 | [som_toolchains.md](../tom_specs_model/doc/som_toolchains.md) | This language plane's build and verify toolchain, and the reference host. |
@@ -236,13 +236,13 @@ cases naming it, the real model of `tom_som_dart_v0/meta/`.
 **This package** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [readme_howtointegrate.md](readme_howtointegrate.md) | Every dependency route and how to pin the version. |
 
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_som_python_v0](../tom_som_python_v0) | The generated typed facade over this runtime — the normal path. |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The Dart reference this port transcribes. |
 | [tom_som_conformance](../tom_som_conformance) | The shared corpus and the cross-language drivers that run every port against it. |

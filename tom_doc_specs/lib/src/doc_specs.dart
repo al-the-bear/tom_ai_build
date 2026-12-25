@@ -454,8 +454,8 @@ class DocSpecs {
 
   /// The in-headline form: `# <!-- schema=<id> --> Title`.
   ///
-  /// What `doc_specs_specification.md` documents and what this parser read
-  /// before it read anything else.
+  /// The in-headline declaration the DocSpecs format documents, read beside
+  /// the standalone comment form.
   static final RegExp _schemaField = RegExp(r'schema\s*=\s*([^\s>]+)');
 
   /// Parses a document's schema declaration out of its preamble.

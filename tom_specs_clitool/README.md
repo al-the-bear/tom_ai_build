@@ -138,7 +138,7 @@ Each fails a build step rather than reporting a warning.
 | Todo citations | Every cited quest-todo id resolves to exactly one open todo | `tomspecs :gate-todo-citations`, `test/todo_citations_test.dart` |
 | Section citations | Every `§` citation resolves to a real heading under `index.md`'s convention | `tomspecs :gate-section-citations`, `test/section_citations_test.dart` |
 | `OE-` citations | Every cited open-ends id has a register row | `tomspecs :gate-oe-citations`, `test/oe_citations_test.dart` |
-| Frozen locks (SCC45) | No package in `tom_ai/ai_build` — samples and nested fixtures included — resolves a `tom_*` version behind one already in the pub cache, and no sample declares a chain floor below it. The repo's own copy of the d4rt model guard, run here because this is the suite the repo runs routinely and `test/` is not shipped | `test/scc45_resolution_guard_test.dart` |
+| Frozen locks | No package in `tom_ai/ai_build` — samples and nested fixtures included — resolves a `tom_*` version behind one already in the pub cache, and no sample declares a chain floor below it. The repo's own copy of the d4rt model guard, run here because this is the suite the repo runs routinely and `test/` is not shipped | `test/scc45_resolution_guard_test.dart` |
 | Nine-plane parity | Every capability the contract names is carried by all nine language runtimes | `tomspecs :som-parity`, `test/som_parity_test.dart` |
 | Release closure | The release-1 package set is dependency-closed | `tomspecs :gate-release-closure`, `test/release_closure_test.dart` |
 | Release drift | Every release member is at its published tree, or says why not | `tomspecs :gate-release-drift`, `test/release_drift_test.dart` |
@@ -847,7 +847,7 @@ resolve against the Open-Ends Register in `tom_specs_editor_specification.md`
 §22. That register was once a pair of quest documents, and consolidating the
 editor specification deleted them without folding them in; 71 citations across
 16 ids went on resolving to nothing until someone tried one, and three
-`deferred.tom_specs.md` entries paid for it by restating in prose what an id
+deferred-work notes paid for it by restating in prose what an id
 meant. `tomspecs :gate-oe-citations` makes the next such deletion fail a build step.
 
 Two things about it are deliberate:

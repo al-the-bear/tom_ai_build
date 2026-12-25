@@ -37,7 +37,7 @@ target trio of project names per `codespecs_mapping.md` §4.2.
 The prompt executes three stages, in order, and stops at the first failure:
 
 | Stage | Does | Fails how |
-|-------|------|-----------|
+| --- | --- | --- |
 | **A · Mechanical** (§4) | Runs every check a program can decide, over the document alone | Rejection, before a single area is read |
 | **B · Per-area judgment** (§6) | For each of the 27 active areas of the areas catalogue — the 26 active parts of `codespecs_mapping.md` §4.1 plus CE-EN, the `domainEnum` member kind's extract home — reads that area's extract and returns one of three verdicts | Rejection, naming the missing inputs area by area |
 | **C · Instantiation** (§7) | Creates the L0/L1/L2 rungs of `codespecs_mapping.md` §1.1.3's todo tree | — |
@@ -212,7 +212,7 @@ matter when its section is required.
 #### 4.4.2 The required-argument table
 
 | Area | Marker | Argument | Source | Resolves to | Applies when |
-|------|--------|----------|--------|-------------|--------------|
+| --- | --- | --- | --- | --- | --- |
 | `CE-TX` | `@CsText` | `baseCopy` | `MessageKeyEntry.content.defaultCopy` | — | — |
 | `CE-VA` | `@CsFieldRule`/`@CsFormRule` | `errorKey` | `ElementValidationRuleEntry.content.errorMessageResource` | — | — |
 | `CE-EL` | `@CsElement` | `kind` | `ScreenElementEntry.content.elementType` | — | — |
@@ -292,7 +292,7 @@ one is a `missingCarrier` finding naming the carrier and the section that
 introduced it. The area catalogue carries the table as `gate.carriers`.
 
 | Carrier | Introduced by |
-|---------|---------------|
+| --- | --- |
 | `ScheduledJobEntry.workSteps` | `codespecs_derivation_contract.md` §2.4 B8 (job work steps) |
 | `ScheduledJobStepEntry.content.systemAction` | `codespecs_derivation_contract.md` §2.4 B8 (job work steps) |
 | `ScheduledJobStepEntry.content.condition` | `codespecs_derivation_contract.md` §2.4 B4 (step guard) |
@@ -404,7 +404,7 @@ Three properties of that phrasing are deliberate.
 ### 6.2 The three verdicts
 
 | Verdict | Means | Run continues? |
-|---------|-------|----------------|
+| --- | --- | --- |
 | **sufficient** | Every input `codespecs_derivation_contract.md` §3 requires, for every element in the extract, is present | yes |
 | **not applicable** | This project has no elements of this area at all | yes |
 | **insufficient** | At least one required input is absent | **no** |
@@ -480,7 +480,7 @@ the scope machine-readable: the validator's extract reader scopes checks 35 and
 36 to the `sufficient` areas **iff** this file is present, requires it to carry
 a verdict for every extract it reads, and rejects a `not applicable` entry
 whose extract has routed entries (§6.4's evidence rule, held mechanically).
-Without the record, the whole extract tree is the obligation set, as before.
+Without the record, the whole extract tree is the obligation set.
 
 **A hook the framework cannot host yet is insufficient.** A CE-SU extract may
 hold a `FeatureHookEntry` whose hook's catalogue entry is not available
@@ -534,7 +534,7 @@ On pass, the prompt creates the todo tree's upper rungs per
 `CLAUDE.md`:
 
 | Rung | Created | From |
-|------|---------|------|
+| --- | --- | --- |
 | **L0** `csopen<n>` | one per open question the gate surfaced, all `decision-needed` | stage B's insufficient lines, plus any question raised at stage A that a reading resolved into a decision rather than a defect |
 | **L1** `csproj<n>` | the scaffolding of one package per generation unit — the trio when the specification declares no units | the document's generation-unit register (`codespecs_mapping.md` §1.1.1 item 4), else `codespecs_mapping.md` §4.2 |
 | **L2** `csgen<n>` | the thirty-one authoring steps, each naming the IR documents it writes — `<spec-root>/irspecs/<CE-CODE>_<canonical id>.ir.yaml`, one per area the step covers — and the units its extracts' entries go to | `codespecs_mapping.md` §4.4.6's step table, and the entries' `units` |
@@ -578,7 +578,7 @@ Every placeholder is read off something this design already fixes; none is
 composed.
 
 | Placeholder | Bound from | Which is |
-|---|---|---|
+| --- | --- | --- |
 | `<DOC>` | path to the filled specification document | the run's input |
 | `<ROOT>` | its document root type | §5 — the document's own root, never all fourteen and never `D13CodeSpecsProjection` |
 | `<EXTRACTS>` | the extract folder | `codespecs_mapping.md` §1.1.1 item 1 fixes name and location |
@@ -733,7 +733,7 @@ clean on both tiers, so the case §6.4 exists to catch has to be made: delete th
 is legal — and re-measure.
 
 | | as shipped | registry deleted |
-|---|---|---|
+| --- | --- | --- |
 | **A1** — DocSpecs schema (completeness) | **0** violations | **0** violations — unchanged |
 | **A2** — `validateDocument` (values) | **0** violations | **12** violations, every one a `danglingReference` on `MSGKE.key` |
 | **CE-TX extract** | 34 entries | **0** entries |
@@ -750,7 +750,7 @@ Take the same sample and clear the four `aggregateRoot` form fields — one
 required structured field, populated as shipped.
 
 | | as shipped | gutted |
-|---|---|---|
+| --- | --- | --- |
 | **A1** — DocSpecs schema (completeness) | **0** violations | **4** violations, each `missingRequiredField [DAENT-CLAS] — required form field "aggregateRoot" of "daent-clas-form" is missing` |
 | **A2** — `validateDocument` (values) | **0** violations | **4** violations, each `missingRequiredField` at the classification form |
 
@@ -759,6 +759,7 @@ condition. A2 reports the same four places, because each classification form
 still holds other values and its required field is empty.
 
 The tiers part only where a value is absent rather than empty:
+
 - **A required section that is missing:** only A1 reports it.
 - **A whole form cleared in an optional section:** neither tier reports it.
   The source A4 checks is then empty, so A4 reports it (§4.4).

@@ -34,12 +34,12 @@ enum SpecCreationCode {
   unknownChild,
 
   /// A caller-proposed list-item id does not keep the prefix mandated by the
-  /// list's `@SectionIdPattern` (AA1 criterion 3/5: an override replaces the
+  /// list's `@SectionIdPattern` (an override replaces the
   /// suffix, the pattern prefix stays).
   patternMismatch,
 
   /// A caller-proposed list-item id collides with another item's section id in
-  /// the same list (AA1 criterion 5: section ids within a list must be unique).
+  /// the same list (section ids within a list must be unique).
   duplicateSectionId,
 
   /// A single-valued (non-list) child already holds a value — only one is
@@ -192,7 +192,7 @@ class SpecNodeCreator {
 
   /// Adds child [childSegment] under [parentPath] and returns the new node's
   /// path. For a list field this appends a fresh item (`…/<segment>-<seq>`),
-  /// assigning its **section id** (AA1 criteria 3–5): [itemId] if given
+  /// assigning its **section id**: [itemId] if given
   /// (override), otherwise one generated from the field's `@SectionIdPattern`
   /// using [date] (defaulting to now) for the two-letter-date component. Lists
   /// with no pattern (scalar lists) get no section id. For a single-valued

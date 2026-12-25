@@ -367,7 +367,7 @@ blocks** (`Field.multiParagraph`). Consumers use it in the markdown renderer,
 which writes such a value as a `Field:` paragraph and never as a row of the
 form table. Like `code`, it changes only how the value is written and never
 constrains it. The key is optional, so `metaSchemaVersion` stays `1`: a reader
-that does not know it renders the field as before.
+that does not know it renders the field as it renders any other.
 
 `deprecated: "<text>"` states that the field is **closed to new values**
 (`Field.deprecated`); the text says why and where the value belongs now. It
@@ -376,7 +376,7 @@ every runtime refuses a non-empty value for it, and every runtime's
 `deprecatedFieldFindings` reports a filled one as a warning, never as an
 error; each runtime's meta emitter writes the key into its generated facade. The key is optional, so
 `metaSchemaVersion` stays `1`: a reader that does not know it reads and writes
-the field as before.
+the field as it does any other.
 
 ## Validation contract
 

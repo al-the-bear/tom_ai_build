@@ -19,7 +19,7 @@
 /// when complete, its Markdown rendition rendered beside it — in
 /// `--stage-folder` when given (and kept there), else beside the document of
 /// record (and removed once written: a step folder holds no copy of the
-/// documents, `tom_specs.md` § The step folders). Only when
+/// documents: it holds the step's own work). Only when
 /// the stage is complete is it copied over the document of record and its
 /// rendition (`<stem>.tomspecs.md` beside the YAML), each through a temporary
 /// file and a rename.
@@ -1383,7 +1383,7 @@ class _Set {
     _writeAtomic(stagedYaml, yaml);
     // The step folder's copy is the record's rendition with its links to the
     // documents the folder does not hold relinked to the record's folder
-    // (`tom_specs.md` § The step folders), so it has no dead link.
+    // (a step folder holds no copy of the documents), so it has no dead link.
     final inStepFolder =
         stageFolder != null &&
         p.normalize(stageDir.absolute.path) !=

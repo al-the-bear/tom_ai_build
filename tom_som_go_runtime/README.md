@@ -67,7 +67,7 @@ tag / path-`replace` routes and how to pin.
 ### Modules
 
 | File | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `spec_paths.go` | The section-path grammar (root / child / list-item segments). |
 | `spec_model.go` | The meta-data loader — the exported class graph (`SpecModel`, `SpecRoot`, `SpecClass`, `SpecField`, …). |
 | `spec_model_links.go` | The typed readers of the link annotations (`tom_specs_model_rules.md` §9.7): `SpecSync`, `SpecSummaryOf`, `SpecDerivation`, `SpecInverseOf`, `SpecExtractsLinks`, `SpecSameAs` on classes and fields, and the form-field qualifiers `DerivedFrom`, `InverseOf`, `SummaryOf`. |
@@ -81,7 +81,7 @@ tag / path-`replace` routes and how to pin.
 | `spec_document.go` | A sparse in-memory document — values keyed by section path. |
 | `spec_document_assembly.go` | Assembles one document from fragments written in parallel (`AssembleSpecDocuments`, `SpecDocumentAssemble`) — a refusing merge: a place two fragments both write is reported as a `SpecAssemblyOverlap` and yields no document. |
 | `spec_typed_values.go` | Parse/format at the store boundary — the one place the text form of an `int` / `double` / `num` / `bool` / enum-name is decided; a typed value holding inline marks reads as its old value (`SomTypedReading`, SOM §11.9.3). |
-| `spec_editor.go` | The generic meta-model-driven modification API (`SpecEditor`, YRD7) — typed edits over any path, without a generated facade. |
+| `spec_editor.go` | The generic meta-model-driven modification API (`SpecEditor`) — typed edits over any path, without a generated facade. |
 | `spec_validator.go` | Validates a document's values against the model (typed values and references under review read as their old value); `SpecDerivedNumbers` gives the values `countOf`, `productOf` and `rankOf` call for. `ValidateDocument` runs the ten phases of SOM §9, the link checks of `ValidateLinks` as phases 9 and 10, then the review annotations. |
 | `spec_text_pattern.go` | The portable pattern subset (`SomTextPattern`) — a hand-written leftmost-first backtracker over UTF-16 code units, so match spans agree with every other runtime (Go's RE2-based `regexp` is leftmost-longest and would not). |
 | `spec_query.go` | The lexical/structural query surface (`SpecQueryEngine`, `SpecQuery`, `SpecQueryCursor`) plus the flat tier-1 node projection (`SpecNodeProjection`). |
@@ -105,7 +105,7 @@ tag / path-`replace` routes and how to pin.
 | `spec_meta_bridge.go` | `BuildSomMetaTree` — the metadata tree of a model, for one root or all. |
 | `spec_meta_diff.go` | `SomMetaNodeDiff` — the first difference between two metadata trees, or `""` (form fields compared with their `Code`, `URL` and `MultiParagraph` flags); an optional position prefix. |
 | `spec_notation.go` | The reading notation's scanner (DocSpecs Reading Notation): `ScanNotation` returns a value's divs, spans and citations (`NotationElement`, UTF-16 ranges) and the notation's findings (`NotationFinding`, `NotationFindingCode`, `NotationSeverity`), which the DocSpecs validator reports as rules. |
-| `spec_section_id.go` | List-item section ids (AA1): `GenerateListItemSectionID`, `EncodeTwoLetterDate`, `EffectiveListItemSectionID`, `SectionIDPatternPrefix`, `SpecSectionIDCollision`. |
+| `spec_section_id.go` | List-item section ids: `GenerateListItemSectionID`, `EncodeTwoLetterDate`, `EffectiveListItemSectionID`, `SectionIDPatternPrefix`, `SpecSectionIDCollision`. |
 | `spec_serialization_order.go` | `SpecSerializationOrder` — the model's member order (`OrderKey`, `OrderPaths`, `OrderFormFields`), which every codec writes in. |
 | `docspecs_validator.go` | DocSpecs Markdown documents: the schema-free parse (`DocSpecsDocument`, its sections and `AllSections`), the schema check (`DocSpecsValidator`, with the nine reading-notation rules; `NewDocSpecsValidatorWithTomSpecs(schema, true)`: scanned per form-field value, unknown kinds and classless divs reported; it reads the reading view's form tables (headed `TomSpecField` or `DocSpecsField`, any case), list bodies (`refs`, `records`), section tables and styled-div headings, `docspecs_validator_tables.go`; a stripped rendition's readable header and appendix are skipped) and `DocSpecsReplaceSectionBody`. |
 | `spec_schema_validation.go` | `ValidateSpecDocument` — the DocSpecs schema tier over a document's Markdown rendition. |
@@ -221,7 +221,7 @@ guard and the `ROUTE-TOTAL` error cases), the stripped renditions
 
 ## Architecture
 
-```
+```text
         typed path                          generic path
     tom_som_go_v0         ─────▶   SomNode / SomScalar / SomList[T]
             │                                   │
@@ -239,7 +239,7 @@ guard and the `ROUTE-TOTAL` error cases), the stripped renditions
 ```
 
 | Type | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `SpecDocument` | The sparse, path-keyed store of a document's content, form and list values. |
 | `AssembleSpecDocuments` | Merges an ordered slice of named fragments into one document, refusing any place two fragments both write (`SpecDocumentAssembly`, `SpecAssemblyOverlap`). |
 | `SpecDocument.MoveListItem` | Moves a list item to another position of its list, or into another list of the same element class; renumbers the affected lists, carries every value under each item and pins the old id of an anonymous item whose position changed (`SpecListItemMove`). `RekeyReview` re-keys a `review:` pass with the move's `Renamed` map. |
@@ -263,7 +263,7 @@ guard and the `ROUTE-TOTAL` error cases), the stripped renditions
 
 ## Ecosystem
 
-```
+```text
   tom_specs_model ──▶ tom_specs_clitool ──tomspecs :som-generate──▶ tom_som_go_v0
    (the model)          (the generator)                     (typed facade)
                                                                   │ requires
@@ -280,7 +280,7 @@ guard and the `ROUTE-TOTAL` error cases), the stripped renditions
 **TomSpecs subject matter** — the authorities this module implements:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of every TomSpecs subject-matter document, and the `§` citation convention. |
 | [som_multiplatform_spec_model.md](../tom_specs_model/doc/som_multiplatform_spec_model.md) | What a SOM runtime must contain, the two access paths, the `*.tomspecs.md` and `*.tomspecs.yaml` formats, the validator, and the conformance corpus. |
 | [som_toolchains.md](../tom_specs_model/doc/som_toolchains.md) | This language plane's build and verify toolchain, and the reference host. |
@@ -289,13 +289,13 @@ guard and the `ROUTE-TOTAL` error cases), the stripped renditions
 **This module** — its own guides:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [readme_howtointegrate.md](readme_howtointegrate.md) | Every dependency route and how to pin the version. |
 
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_som_go_v0](../tom_som_go_v0) | The generated typed facade over this runtime — the normal path. |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The Dart reference this port transcribes. |
 | [tom_som_conformance](../tom_som_conformance) | The shared corpus and the cross-language drivers that run every port against it. |

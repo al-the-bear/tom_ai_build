@@ -20,14 +20,14 @@
 /// `@DocSpec`/`DocRef` annotations annotate CodeSpecs *code* and therefore live
 /// in the `tom_code_specs` framework package.
 ///
-/// "CodeSpecsMapping" (used in the csm todo descriptions) is the descriptive
-/// alias for this general type-level mapping concept; the annotation type itself
-/// is `@CodeSpecKind` (the one canonical symbol — csm1).
+/// "CodeSpecsMapping" is the descriptive alias for this general type-level
+/// mapping concept; the annotation type itself is `@CodeSpecKind` (the one
+/// canonical symbol).
 ///
 /// A section type — or a form field — may realise **more than one** CodeSpecs
 /// kind (e.g. a field that is both a `screenElement` and a `dataAccess` column;
 /// a setting that is both `clientConfiguration` and `userSettings`), so
-/// [kinds] is a **list** (csm2r2, `codespecs_mapping.md` §9.1). A single-kind
+/// [kinds] is a **list** (`codespecs_mapping.md` §9.1). A single-kind
 /// mapping is the one-element list form.
 ///
 /// Example:

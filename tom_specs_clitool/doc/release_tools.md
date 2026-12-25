@@ -237,7 +237,7 @@ embedded value holding only planning writes is no change and changes no
 section; one holding others too stays a change, its planning writes marked
 `planning`. A report that lists planning writes declares `change-report/1.2`
 (and its embedded section the JSON Schema `change-report/1.1`); every other
-report declares `change-report/1.0` as before. The format is
+report declares `change-report/1.0`. The format is
 `tom_specs_model/doc/tom_specs_change_report.md`.
 
 `--report-only` writes the report and removes no mark. `--dry-run` writes

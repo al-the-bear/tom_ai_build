@@ -2003,7 +2003,7 @@ List<_MarkAt> _findMarks(String t) {
       }
     }
     // A release change mark's tokens go with it (SOM §11.9.3); a review
-    // mark's attribution token alone is left as before.
+    // mark's attribution token alone is left in place.
     var tokenEnd = close + 3;
     if (opener == '{++' || opener == '{--' || opener == '{~~') {
       final attributed = _tokenAt(t, close + 3, '@');

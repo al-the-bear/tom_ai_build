@@ -1120,7 +1120,7 @@ section-types:
         max-count: 1
       usaql:
         max-count: 1
-    description: Interaction capability (ISO/IEC 25010:2023; formerly Usability).
+    description: Interaction capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
   isoq:
     prefix: ISOQ
     subsection-types:

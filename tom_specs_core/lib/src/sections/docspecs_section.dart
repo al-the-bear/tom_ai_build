@@ -1,4 +1,4 @@
-/// The universal section base type of the TomSpecs object model (YRD5).
+/// The universal section base type of the TomSpecs object model.
 ///
 /// Per `tom_specs_model/doc/tom_specs_model_rules.md` §5.2, every section of a
 /// DocSpecs document follows one structural shape — headline (with an
@@ -7,17 +7,16 @@
 /// a section with no subsections, holding exactly the stored [headline], the
 /// stored [id] and the body [content].
 ///
-/// In `tom_specs_model` this type replaces every former `String` section
-/// member (`String? foo` → `DocSpecsSection? foo`, `List<String>` →
-/// `List<DocSpecsSection>`), and **every model class extends it** — so the
-/// whole model becomes an object model into which a `*.md` document can
+/// In `tom_specs_model` every section member is typed with it
+/// (`DocSpecsSection? foo`, `List<DocSpecsSection>`) rather than `String`, and
+/// **every model class extends it** — so the whole model is an object model into which a `*.md` document can
 /// actually be parsed. A `@Form`-annotated section is no exception: its free
 /// text lives in [content] like any other section's body (the DocSpecs form
 /// *preamble*, `${text[]}`, SOM §11.4 rule 7), and its parsed field values
 /// live in the optional [form] member. There is exactly one home for a
 /// section's free text, whether or not the section carries a form.
 ///
-/// Why this lives in `tom_specs_core` (decision, YRD5): the clitool's
+/// Why this lives in `tom_specs_core`: the clitool's
 /// analyzer-based `ModelReader` scans `tom_specs_model/lib/src` and reflects
 /// every class it finds into the document meta tree. The base type is
 /// *infrastructure of the metamodel* — like `TextSection` and the other
@@ -25,8 +24,8 @@
 /// it must stay outside the scanned package. Members typed `DocSpecsSection`
 /// are classified as `content` nodes by the tooling (the runtime
 /// representation of a simple section is its `String` content; headline and
-/// id are stored per node by the YRD3 runtime), which keeps the exported meta
-/// tree identical to the pre-YRD5 `String`-member model.
+/// id are stored per node by the runtime), which keeps the exported meta tree
+/// the same as a model with plain `String` members.
 class DocSpecsSection {
   /// Creates a section.
   ///
@@ -42,8 +41,8 @@ class DocSpecsSection {
     List<String>? codeSpec,
   }) : codeSpec = codeSpec ?? <String>[];
 
-  /// The stored headline of this section (YRD3 decision (b): the stored value
-  /// is authoritative; `@Headline` on the member only supplies the default).
+  /// The stored headline of this section (the stored value is authoritative;
+  /// `@Headline` on the member only supplies the default).
   String? headline;
 
   /// The stored section id (the `<!--[ID]-->` marker), when present.
@@ -70,15 +69,15 @@ class DocSpecsSection {
   DocSpecsForm? form;
 }
 
-/// The parsed field values of a `@Form`-annotated section (YRD5).
+/// The parsed field values of a `@Form`-annotated section.
 ///
 /// A form section's text consists of free-text preamble followed by the form's
 /// field lines. Parsing splits the two: the preamble stays in
 /// [DocSpecsSection.content] — the one home a section's free text has, form or
 /// not — and this holds one entry per parsed form field, keyed by the field
 /// name declared in the `@Form([Field(...)])` annotation. Values are kept as
-/// `Object?` — YRD7 introduces the *typed* per-field members on the generated
-/// SOM classes; this class is the generic model-side holder.
+/// `Object?` — the generated SOM classes carry the *typed* per-field members;
+/// this class is the generic model-side holder.
 class DocSpecsForm {
   /// Creates a form-value holder.
   ///
