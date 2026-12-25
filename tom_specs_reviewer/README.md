@@ -196,7 +196,7 @@ Expected stamp after a clean refresh:
 
 | Key | Value |
 | --- | --- |
-| `modelVersion` / `modelVersionLabel` | `1` / `1.25.2+65.0e152bdb` |
+| `modelVersion` / `modelVersionLabel` | `1` / `1.26.0+66.351503b7` |
 | `metaSchemaVersion` | `1` |
 | `classCount` | 1297 |
 | `rootCount` | 15 |
@@ -250,7 +250,7 @@ TOM_SPECS_REVIEW_FILE=/path/to/review/my_pass.yaml flutter run
 Five source files, split by responsibility, over the two shared layers in
 `tom_som_dart_runtime`:
 
-```
+```text
                     assets/spec_model.json          structure_review.yaml
                              │                                │
                              ▼                                ▼
@@ -290,7 +290,7 @@ The **readers** (`SpecModel`, `SpecRoot`, `SpecClass`, `SpecField`,
 
 ## Ecosystem
 
-```
+```text
             tom_specs_model              ← the SOM source model
                     │
                     │  exported by `tomspecs :model-json`
@@ -322,7 +322,7 @@ graph, never a document (`tom_specs_reviewer_specification.md` §2.4).
 **TomSpecs subject matter** — the authorities this package serves:
 
 | Document | Authority for |
-|----------|---------------|
+| --- | --- |
 | [index.md](../tom_specs_model/doc/index.md) | The catalogue of the whole TomSpecs document set, and the `§` citation convention used throughout it |
 | [tom_specs_reviewer_specification.md](../tom_specs_model/doc/tom_specs_reviewer_specification.md) | What this app must be — purpose, inputs, the start page, the tree, the review vocabulary, persistence |
 | [tom_specs_model_meta_schema.md](../tom_specs_model/doc/tom_specs_model_meta_schema.md) | The snapshot's on-disk schema, its two version stamps, and the refresh procedure for both committed assets |
@@ -330,17 +330,16 @@ graph, never a document (`tom_specs_reviewer_specification.md` §2.4).
 | [codespecs_mapping.md](../tom_core_codespecs/doc/codespecs_mapping.md) | The `CodeSpecPart` catalogue and the three routing verdicts `@CodeSpecKind` / `@FollowUpKind` / `@NoArtifact` that this app records judgements against |
 | [tom_specs_editor_specification.md](../tom_specs_model/doc/tom_specs_editor_specification.md) | The *other* app — what a specification editor is, and why this one is not it |
 
-
 **This package** — its own guide:
 
 | Guide | Covers |
-|-------|--------|
+| --- | --- |
 | [doc/review_workflow.md](doc/review_workflow.md) | The reviewer's path through the tool: refresh the snapshot, open a root, walk the tree, record a finding, and find the review file afterwards |
 
 **Siblings** — packages you will reach for next:
 
 | Package | What it is |
-|---------|-----------|
+| --- | --- |
 | [tom_specs_model](../tom_specs_model) | The SOM source model this app reviews |
 | [tom_specs_clitool](../tom_specs_clitool) | The exporter that produces `assets/spec_model.json` |
 | [tom_som_dart_runtime](../tom_som_dart_runtime) | The shared readers and annotation display semantics |

@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: architecture-technology-specification/1.25
+# Schema: architecture-technology-specification/1.26
 
 title-format: "# <!--[ATS]--> Architecture & Technology Specification"
 section-types:
@@ -16336,7 +16336,7 @@ form-types:
   trrefo-form:
     fields:
       - fieldname: dateTimeFormatting
-        description: "intl DateFormat, custom"
+        description: "How dates and times are shown per locale: the patterns, 12- or 24-hour clock, the time zone shown; intl DateFormat, custom"
       - fieldname: numberFormatting
         description: "intl NumberFormat, custom"
       - fieldname: currencyFormatting

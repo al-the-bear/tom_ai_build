@@ -16,13 +16,13 @@
 - release: `ReleaseDefinition`
   - content @Form(product, version, kind, line, path, status, base, plannedStart, actualStart, plannedRelease, actualRelease, tag, nextReview)
   - takenIn: `TakenInRelease`[]
-    - content @Form(version, date)
+    - content @Form(version, date, changeItems, how, reason, amendment)
   - replays: `ReplayedRelease`[]
     - content @Form(version)
   - owedReplays: `OwedReplay`[]
     - content @Form(version, date)
 - changeSet: `ChangeItemEntry`[]
-  - content @Form(category, todo, source, features, requirements, stages, status, statusReason, replaces, intendedEffect, exclusions, userVisibleOutcome)
+  - content @Form(category, todo, source, features, requirements, stages, status, statusReason, replaces, intendedEffect, exclusions, userVisibleOutcome, impact, workaround)
   - `DefectDetail`
     - content @Form(rootCause, clarifications, regressionTests, escapeNote)
     - evidence: `EvidenceRun`[]
@@ -38,9 +38,9 @@
 - impactSet: `ImpactSetReference`
   - content @Form(path)
 - `DeliveryRecord`
-  - content @Form(stagesDelivered, changeReport)
+  - content @Form(stagesDelivered, changeReport, delivers, requirementsDelivered, artifactsDelivered, notDelivered, rollback)
   - items: `DeliveredItem`[]
-    - content @Form(changeItem, delivered, released, acceptancePassed, dependenciesInProduction, enabledForUsers, documentationUpdated)
+    - content @Form(changeItem, delivered, readyForRelease, released, acceptancePassed, dependenciesInProduction, enabledForUsers, documentationUpdated)
   - switchedOff: `SwitchedOffFeature`[]
     - content @Form(feature, dependency)
   - featureStatus: `FeatureDeliveryStatus`[]

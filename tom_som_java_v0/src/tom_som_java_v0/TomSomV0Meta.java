@@ -258,15 +258,16 @@ public final class TomSomV0Meta {
         n.serializationOrder = 0;
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         n.form = new SomFormMeta(Arrays.asList(
-            new SomFormFieldMeta("given", "String", "Given (precondition/context)", false, "Precondition or context that holds before the action", 0),
-            new SomFormFieldMeta("when", "String", "When (action/trigger)", false, "Action or trigger that occurs", 1),
-            new SomFormFieldMeta("then", "String", "Then (expected outcome)", true, "Expected outcome after the action", 2),
-            new SomFormFieldMeta("and", "String", "And (additional outcomes)", false, "Any additional expected outcomes", 3),
-            new SomFormFieldMeta("verificationMethod", "String", "Verification Method (Manual, Automated, Inspection, Demo)", false, "Manual, Automated, Inspection, or Demo", 4),
-            new SomFormFieldMeta("testType", "String", "Test Type (Unit, Integration, System, Acceptance, UAT)", false, "Unit, Integration, System, Acceptance, or UAT", 5),
-            new SomFormFieldMeta("priority", "ImportanceBand", "Priority", false, "Qualitative priority band.", 6, java.util.List.of("critical", "high", "medium", "low")),
-            new SomFormFieldMeta("status", "String", "Status (Draft, Ready, Passed, Failed, Blocked)", false, "Draft, Ready, Passed, Failed, or Blocked", 7),
-            new SomFormFieldMeta("origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 8)));
+            new SomFormFieldMeta("statement", "String", "Statement", false, "The rule the criterion checks, in one or two sentences; given, when and then illustrate it with one case.", 0, java.util.List.of(), java.util.List.of(), false, true),
+            new SomFormFieldMeta("given", "String", "Given (precondition/context)", false, "Precondition or context that holds before the action", 1),
+            new SomFormFieldMeta("when", "String", "When (action/trigger)", false, "Action or trigger that occurs", 2),
+            new SomFormFieldMeta("then", "String", "Then (expected outcome)", true, "Expected outcome after the action", 3),
+            new SomFormFieldMeta("and", "String", "And (additional outcomes)", false, "Any additional expected outcomes", 4),
+            new SomFormFieldMeta("verificationMethod", "String", "Verification Method (Manual, Automated, Inspection, Demo)", false, "Manual, Automated, Inspection, or Demo", 5),
+            new SomFormFieldMeta("testType", "String", "Test Type (Unit, Integration, System, Acceptance, UAT)", false, "Unit, Integration, System, Acceptance, or UAT", 6),
+            new SomFormFieldMeta("priority", "ImportanceBand", "Priority", false, "Qualitative priority band.", 7, java.util.List.of("critical", "high", "medium", "low")),
+            new SomFormFieldMeta("status", "String", "Status (Draft, Ready, Passed, Failed, Blocked)", false, "Draft, Ready, Passed, Failed, or Blocked", 8),
+            new SomFormFieldMeta("origin", "String", "Origin", false, "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.", 9)));
         out.add(n);
       }
       return out;
@@ -12205,14 +12206,16 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("todo", "String", "Todo", false, "The todo the item is planned as: <quest>/<id>.", 1),
             new SomFormFieldMeta("source", "ChangeSource", "Source", false, "request, issue, feature, stage or team.", 2, java.util.List.of("request", "issue", "feature", "stage", "team")),
             new SomFormFieldMeta("features", "String", "Features", false, "The Blueprint features it concerns (FPE-…), comma-separated.", 3, java.util.List.of(), java.util.List.of("FPE.@sectionId")),
-            new SomFormFieldMeta("requirements", "String", "Requirements", false, "The Blueprint requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated.", 4, java.util.List.of(), java.util.List.of("FRE.@sectionId", "TERQ.@sectionId", "SECRQ.@sectionId", "ORRQ.@sectionId")),
+            new SomFormFieldMeta("requirements", "String", "Requirements", false, "The requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated: the Blueprint's, or the Requirements Specification's where a requirement lives only there.", 4, java.util.List.of(), java.util.List.of("FRE.@sectionId", "TERQ.@sectionId", "SECRQ.@sectionId", "ORRQ.@sectionId")),
             new SomFormFieldMeta("stages", "String", "Stages", false, "The Blueprint stages it concerns (STAGE-…), comma-separated.", 5, java.util.List.of(), java.util.List.of("STAGE.@sectionId")),
             new SomFormFieldMeta("status", "ChangeItemStatus", "Status", true, "proposed, taken, specified, realized, delivered, dropped or moved.", 6, java.util.List.of("proposed", "taken", "specified", "realized", "delivered", "dropped", "moved")),
             new SomFormFieldMeta("statusReason", "String", "Reason", false, "Why the item was dropped or moved.", 7),
             new SomFormFieldMeta("replaces", "String", "Replaces", false, "For a replay: the replayed release's item, <version>:CHI-ITEM-<n>.", 8),
             new SomFormFieldMeta("intendedEffect", "String", "Intended Effect", false, "What the item changes in the system.", 9, java.util.List.of(), java.util.List.of(), false, true),
             new SomFormFieldMeta("exclusions", "String", "Exclusions", false, "What it deliberately leaves as it is.", 10, java.util.List.of(), java.util.List.of(), false, true),
-            new SomFormFieldMeta("userVisibleOutcome", "String", "User-Visible Outcome", false, "What its users notice.", 11, java.util.List.of(), java.util.List.of(), false, true)));
+            new SomFormFieldMeta("userVisibleOutcome", "String", "User-Visible Outcome", false, "What its users notice.", 11, java.util.List.of(), java.util.List.of(), false, true),
+            new SomFormFieldMeta("impact", "String", "Impact", false, "For a defect or an emergency: who is affected, what fails for them, and since when.", 12, java.util.List.of(), java.util.List.of(), false, true),
+            new SomFormFieldMeta("workaround", "String", "Workaround", false, "What its users can do until the release is in production, or none.", 13, java.util.List.of(), java.util.List.of(), false, true)));
         out.add(n);
       }
       out.add(metaCx("DefectDetail", s, DefectDetailNav::metaChildren, (r, c) -> {
@@ -31312,12 +31315,13 @@ public final class TomSomV0Meta {
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("changeItem", "String", "Change Item", true, "The change item (CHI-ITEM-…).", 0, java.util.List.of(), java.util.List.of("CHI.@sectionId")),
-            new SomFormFieldMeta("delivered", "bool", "Delivered", true, "true only when every condition below holds.", 1),
-            new SomFormFieldMeta("released", "bool", "Released", false, "Part of the released version.", 2),
-            new SomFormFieldMeta("acceptancePassed", "bool", "Acceptance Passed", false, "Its acceptance passed in this release.", 3),
-            new SomFormFieldMeta("dependenciesInProduction", "bool", "Dependencies in Production", false, "Every change it needs is in production at its provider.", 4),
-            new SomFormFieldMeta("enabledForUsers", "bool", "Enabled for Users", false, "Not behind a switch that is off.", 5),
-            new SomFormFieldMeta("documentationUpdated", "bool", "Documentation Updated", false, "Its documentation is updated.", 6)));
+            new SomFormFieldMeta("delivered", "bool", "Delivered", true, "true only when every condition below holds; set at the release (R4), once it is released.", 1),
+            new SomFormFieldMeta("readyForRelease", "bool", "Ready for Release", false, "true when every condition below but released holds: the record before the release (R3) says the item is ready.", 2),
+            new SomFormFieldMeta("released", "bool", "Released", false, "Part of the released version.", 3),
+            new SomFormFieldMeta("acceptancePassed", "bool", "Acceptance Passed", false, "Its acceptance passed in this release.", 4),
+            new SomFormFieldMeta("dependenciesInProduction", "bool", "Dependencies in Production", false, "Every change it needs is in production at its provider.", 5),
+            new SomFormFieldMeta("enabledForUsers", "bool", "Enabled for Users", false, "Not behind a switch that is off.", 6),
+            new SomFormFieldMeta("documentationUpdated", "bool", "Documentation Updated", false, "Its documentation is updated.", 7)));
         out.add(n);
       }
       return out;
@@ -31463,7 +31467,12 @@ public final class TomSomV0Meta {
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("stagesDelivered", "String", "Stages Delivered", false, "The Blueprint stages delivered (STAGE-…), comma-separated.", 0, java.util.List.of(), java.util.List.of("STAGE.@sectionId")),
-            new SomFormFieldMeta("changeReport", "String", "Change Report", false, "The exported release change report: change_report/…", 1)));
+            new SomFormFieldMeta("changeReport", "String", "Change Report", false, "The exported release change report: change_report/…", 1),
+            new SomFormFieldMeta("delivers", "String", "Delivers", false, "What the release delivers, planned against delivered: the behaviour, by requirement and change item.", 2, java.util.List.of(), java.util.List.of(), false, true),
+            new SomFormFieldMeta("requirementsDelivered", "String", "Requirements Delivered", false, "The requirements the release delivers (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated: the Blueprint's, or the Requirements Specification's where a requirement lives only there.", 3),
+            new SomFormFieldMeta("artifactsDelivered", "String", "Artifacts Delivered", false, "What is handed over: code and programs, tests, guides, plans; by path.", 4, java.util.List.of(), java.util.List.of(), false, true),
+            new SomFormFieldMeta("notDelivered", "String", "Not Delivered", false, "What was planned or specified and is not delivered, and where it goes (a later release, a candidate).", 5, java.util.List.of(), java.util.List.of(), false, true),
+            new SomFormFieldMeta("rollback", "String", "Rollback", false, "How the release is rolled back: back to which version, when it is decided, the steps, what happens to data, and what proves it works.", 6, java.util.List.of(), java.util.List.of(), false, true)));
         out.add(n);
       }
       {
@@ -99786,7 +99795,11 @@ public final class TomSomV0Meta {
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("version", "String", "Version", true, "The version taken in, e.g. \"1.4.1\".", 0),
-            new SomFormFieldMeta("date", "String", "Date", false, "ISO 8601 date of the take-in.", 1)));
+            new SomFormFieldMeta("date", "String", "Date", false, "ISO 8601 date of the take-in.", 1),
+            new SomFormFieldMeta("changeItems", "String", "Change Items", false, "The change items taken in, qualified by their release: <version>:CHI-ITEM-<n>, comma-separated.", 2),
+            new SomFormFieldMeta("how", "String", "How", false, "How they were taken in: by the take-in tool (tomspecs :spec-take-in) or by hand, and what was decided at a conflict.", 3, java.util.List.of(), java.util.List.of(), false, true),
+            new SomFormFieldMeta("reason", "String", "Reason", false, "Why this release takes the other line's release in.", 4, java.util.List.of(), java.util.List.of(), false, true),
+            new SomFormFieldMeta("amendment", "String", "Amendment", false, "What was changed in the taken-in items to fit this release, or none.", 5, java.util.List.of(), java.util.List.of(), false, true)));
         out.add(n);
       }
       return out;
@@ -105992,7 +106005,7 @@ public final class TomSomV0Meta {
         n.serializationOrder = 3;
         n.docComment = "Locale-specific formatting rules.";
         n.form = new SomFormMeta(Arrays.asList(
-            new SomFormFieldMeta("dateTimeFormatting", "String", "Date/Time Formatting", false, "intl DateFormat, custom", 0),
+            new SomFormFieldMeta("dateTimeFormatting", "String", "Date/Time Formatting", false, "How dates and times are shown per locale: the patterns, 12- or 24-hour clock, the time zone shown; intl DateFormat, custom", 0),
             new SomFormFieldMeta("numberFormatting", "String", "Number Formatting", false, "intl NumberFormat, custom", 1),
             new SomFormFieldMeta("currencyFormatting", "String", "Currency Formatting", false, "Currency display and conversion", 2),
             new SomFormFieldMeta("measurementUnits", "String", "Measurement Units", false, "Metric, imperial, locale-based", 3)));

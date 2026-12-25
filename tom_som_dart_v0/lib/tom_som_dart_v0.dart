@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, unused_import, document_ignores
 
 /// The generated typed object model for the TomSpecs specification documents
-/// (`v0`), model version `1.25`.
+/// (`v0`), model version `1.26`.
 ///
 /// **Generated — do not edit.** Regenerate with `tomspecs :som-generate`; a hand
 /// edit is overwritten by the next run. The generator is
@@ -10760,7 +10760,7 @@ class CutoverProcedure extends SomNode {
 /// per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10853,7 +10853,7 @@ class D00SolutionBlueprint extends SomNode {
 /// and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10943,7 +10943,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 /// cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11040,7 +11040,7 @@ class D02TargetOperatingModel extends SomNode {
 /// integrity constraints.
 class D03InformationModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11183,7 +11183,7 @@ class D03InformationModel extends SomNode {
 /// and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11275,7 +11275,7 @@ class D04RequirementsSpecification extends SomNode {
 /// and traceability.
 class D05InteractionScenarios extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11363,7 +11363,7 @@ class D05InteractionScenarios extends SomNode {
 /// and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11465,7 +11465,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 /// migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11565,7 +11565,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 /// compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11666,7 +11666,7 @@ class D08SecurityAccessSpecification extends SomNode {
 /// mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11772,7 +11772,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 /// Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11896,7 +11896,7 @@ class D10QualityAcceptancePlan extends SomNode {
 /// framework.
 class D11DeliveryRoadmap extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11990,7 +11990,7 @@ class D11DeliveryRoadmap extends SomNode {
 /// transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12106,7 +12106,7 @@ class D12TransitionRolloutPlan extends SomNode {
 /// models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12312,7 +12312,7 @@ class D13CodeSpecsProjection extends SomNode {
 /// delivery record.
 class D14ProductReleaseManagement extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.25';
+  static const String modelVersion = '1.26';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -46626,6 +46626,12 @@ class AcceptanceCriterionEntryContentForm extends SomNode {
   String get content => doc.content(path) ?? '';
   set content(String value) => doc.setContent(path, value);
 
+  /// Statement.
+  ///
+  /// The rule the criterion checks, in one or two sentences; given, when and then illustrate it with one case.
+  String get statement => doc.formField(path, 'statement') ?? '';
+  set statement(String value) => doc.setFormField(path, 'statement', value);
+
   /// Given (precondition/context).
   ///
   /// Precondition or context that holds before the action
@@ -59160,7 +59166,7 @@ class ChangeItemEntryContentForm extends SomNode {
 
   /// Requirements.
   ///
-  /// The Blueprint requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated.
+  /// The requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated: the Blueprint's, or the Requirements Specification's where a requirement lives only there.
   String get requirements => doc.formField(path, 'requirements') ?? '';
   set requirements(String value) => doc.setFormField(path, 'requirements', value);
 
@@ -59209,6 +59215,18 @@ class ChangeItemEntryContentForm extends SomNode {
   /// What its users notice.
   String get userVisibleOutcome => doc.formField(path, 'userVisibleOutcome') ?? '';
   set userVisibleOutcome(String value) => doc.setFormField(path, 'userVisibleOutcome', value);
+
+  /// Impact.
+  ///
+  /// For a defect or an emergency: who is affected, what fails for them, and since when.
+  String get impact => doc.formField(path, 'impact') ?? '';
+  set impact(String value) => doc.setFormField(path, 'impact', value);
+
+  /// Workaround.
+  ///
+  /// What its users can do until the release is in production, or none.
+  String get workaround => doc.formField(path, 'workaround') ?? '';
+  set workaround(String value) => doc.setFormField(path, 'workaround', value);
 }
 
 /// Generated section facade for the `content` `@Form` section:
@@ -75646,11 +75664,17 @@ class DeliveredItemContentForm extends SomNode {
 
   /// Delivered.
   ///
-  /// true only when every condition below holds.
+  /// true only when every condition below holds; set at the release (R4), once it is released.
   ///
   /// **Required** — a document that leaves this empty fails validation.
   bool? get delivered => somParseBool(doc.formField(path, 'delivered'));
   set delivered(bool? value) => doc.setFormField(path, 'delivered', somFormatBool(value));
+
+  /// Ready for Release.
+  ///
+  /// true when every condition below but released holds: the record before the release (R3) says the item is ready.
+  bool? get readyForRelease => somParseBool(doc.formField(path, 'readyForRelease'));
+  set readyForRelease(bool? value) => doc.setFormField(path, 'readyForRelease', somFormatBool(value));
 
   /// Released.
   ///
@@ -75889,6 +75913,36 @@ class DeliveryRecordContentForm extends SomNode {
   /// The exported release change report: change_report/…
   String get changeReport => doc.formField(path, 'changeReport') ?? '';
   set changeReport(String value) => doc.setFormField(path, 'changeReport', value);
+
+  /// Delivers.
+  ///
+  /// What the release delivers, planned against delivered: the behaviour, by requirement and change item.
+  String get delivers => doc.formField(path, 'delivers') ?? '';
+  set delivers(String value) => doc.setFormField(path, 'delivers', value);
+
+  /// Requirements Delivered.
+  ///
+  /// The requirements the release delivers (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated: the Blueprint's, or the Requirements Specification's where a requirement lives only there.
+  String get requirementsDelivered => doc.formField(path, 'requirementsDelivered') ?? '';
+  set requirementsDelivered(String value) => doc.setFormField(path, 'requirementsDelivered', value);
+
+  /// Artifacts Delivered.
+  ///
+  /// What is handed over: code and programs, tests, guides, plans; by path.
+  String get artifactsDelivered => doc.formField(path, 'artifactsDelivered') ?? '';
+  set artifactsDelivered(String value) => doc.setFormField(path, 'artifactsDelivered', value);
+
+  /// Not Delivered.
+  ///
+  /// What was planned or specified and is not delivered, and where it goes (a later release, a candidate).
+  String get notDelivered => doc.formField(path, 'notDelivered') ?? '';
+  set notDelivered(String value) => doc.setFormField(path, 'notDelivered', value);
+
+  /// Rollback.
+  ///
+  /// How the release is rolled back: back to which version, when it is decided, the steps, what happens to data, and what proves it works.
+  String get rollback => doc.formField(path, 'rollback') ?? '';
+  set rollback(String value) => doc.setFormField(path, 'rollback', value);
 }
 
 /// Generated section facade for the `cache` `@Form` section:
@@ -146709,6 +146763,30 @@ class TakenInReleaseContentForm extends SomNode {
   /// ISO 8601 date of the take-in.
   String get date => doc.formField(path, 'date') ?? '';
   set date(String value) => doc.setFormField(path, 'date', value);
+
+  /// Change Items.
+  ///
+  /// The change items taken in, qualified by their release: <version>:CHI-ITEM-<n>, comma-separated.
+  String get changeItems => doc.formField(path, 'changeItems') ?? '';
+  set changeItems(String value) => doc.setFormField(path, 'changeItems', value);
+
+  /// How.
+  ///
+  /// How they were taken in: by the take-in tool (tomspecs :spec-take-in) or by hand, and what was decided at a conflict.
+  String get how => doc.formField(path, 'how') ?? '';
+  set how(String value) => doc.setFormField(path, 'how', value);
+
+  /// Reason.
+  ///
+  /// Why this release takes the other line's release in.
+  String get reason => doc.formField(path, 'reason') ?? '';
+  set reason(String value) => doc.setFormField(path, 'reason', value);
+
+  /// Amendment.
+  ///
+  /// What was changed in the taken-in items to fit this release, or none.
+  String get amendment => doc.formField(path, 'amendment') ?? '';
+  set amendment(String value) => doc.setFormField(path, 'amendment', value);
 }
 
 /// Generated section facade for the `architecture` `@Form` section:
@@ -153654,7 +153732,7 @@ class TranslationRequirementsFormattingForm extends SomNode {
 
   /// Date/Time Formatting.
   ///
-  /// intl DateFormat, custom
+  /// How dates and times are shown per locale: the patterns, 12- or 24-hour clock, the time zone shown; intl DateFormat, custom
   String get dateTimeFormatting => doc.formField(path, 'dateTimeFormatting') ?? '';
   set dateTimeFormatting(String value) => doc.setFormField(path, 'dateTimeFormatting', value);
 

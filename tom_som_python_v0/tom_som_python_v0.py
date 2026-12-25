@@ -10406,7 +10406,7 @@ class D00SolutionBlueprint(SomNode):
     per the public-standards order of the `@StandardReferences` below.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SBP")
@@ -10533,7 +10533,7 @@ class D01CurrentLandscapeAssessment(SomNode):
     and the inventory / migration plan for the systems being replaced.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CLA")
@@ -10647,7 +10647,7 @@ class D02TargetOperatingModel(SomNode):
     cross-process analysis, exception handling, and KPIs.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TOM")
@@ -10772,7 +10772,7 @@ class D03InformationModel(SomNode):
     integrity constraints.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IFM")
@@ -10959,7 +10959,7 @@ class D04RequirementsSpecification(SomNode):
     and coverage analysis.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "RSP")
@@ -11076,7 +11076,7 @@ class D05InteractionScenarios(SomNode):
     and traceability.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ISC")
@@ -11186,7 +11186,7 @@ class D06ArchitectureTechnologySpecification(SomNode):
     and translation handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ATS")
@@ -11320,7 +11320,7 @@ class D07IntegrationInterfaceSpecification(SomNode):
     migration, operational concerns, and cross-boundary error handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IIS")
@@ -11450,7 +11450,7 @@ class D08SecurityAccessSpecification(SomNode):
     compliance framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SAS")
@@ -11577,7 +11577,7 @@ class D09ExperienceDesignSpecification(SomNode):
     mockups.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "XDS")
@@ -11717,7 +11717,7 @@ class D10QualityAcceptancePlan(SomNode):
     Full quality plan combining quality goals and the acceptance plan.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "QAP")
@@ -11887,7 +11887,7 @@ class D11DeliveryRoadmap(SomNode):
     framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "DRM")
@@ -12007,7 +12007,7 @@ class D12TransitionRolloutPlan(SomNode):
     transfer, and warranty/support.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TRP")
@@ -12157,7 +12157,7 @@ class D13CodeSpecsProjection(SomNode):
     models, the process-step interactions, and the client-side experience seed.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CGP")
@@ -12401,7 +12401,7 @@ class D14ProductReleaseManagement(SomNode):
     delivery record.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.25'
+    model_version = '1.26'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "PRM")
@@ -46882,6 +46882,14 @@ class AcceptanceCriterionEntryContentForm(SomNode):
         self.doc.set_content(self.path, value)
 
     @property
+    def statement(self) -> str:
+        return self.doc.form_field(self.path, "statement") or ""
+
+    @statement.setter
+    def statement(self, value):
+        self.doc.set_form_field(self.path, "statement", value)
+
+    @property
     def given(self) -> str:
         return self.doc.form_field(self.path, "given") or ""
 
@@ -63203,6 +63211,22 @@ class ChangeItemEntryContentForm(SomNode):
     @userVisibleOutcome.setter
     def userVisibleOutcome(self, value):
         self.doc.set_form_field(self.path, "userVisibleOutcome", value)
+
+    @property
+    def impact(self) -> str:
+        return self.doc.form_field(self.path, "impact") or ""
+
+    @impact.setter
+    def impact(self, value):
+        self.doc.set_form_field(self.path, "impact", value)
+
+    @property
+    def workaround(self) -> str:
+        return self.doc.form_field(self.path, "workaround") or ""
+
+    @workaround.setter
+    def workaround(self, value):
+        self.doc.set_form_field(self.path, "workaround", value)
 
 class ChangeNotificationRulesContentForm(SomNode):
     """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
@@ -84608,6 +84632,15 @@ class DeliveredItemContentForm(SomNode):
         self.doc.set_form_field(self.path, "delivered", "" if value is None else ("true" if value else "false"))
 
     @property
+    def readyForRelease(self) -> "bool | None":
+        v = self.doc.form_field(self.path, "readyForRelease")
+        return None if v is None else (v == "true")
+
+    @readyForRelease.setter
+    def readyForRelease(self, value):
+        self.doc.set_form_field(self.path, "readyForRelease", "" if value is None else ("true" if value else "false"))
+
+    @property
     def released(self) -> "bool | None":
         v = self.doc.form_field(self.path, "released")
         return None if v is None else (v == "true")
@@ -84914,6 +84947,46 @@ class DeliveryRecordContentForm(SomNode):
     @changeReport.setter
     def changeReport(self, value):
         self.doc.set_form_field(self.path, "changeReport", value)
+
+    @property
+    def delivers(self) -> str:
+        return self.doc.form_field(self.path, "delivers") or ""
+
+    @delivers.setter
+    def delivers(self, value):
+        self.doc.set_form_field(self.path, "delivers", value)
+
+    @property
+    def requirementsDelivered(self) -> str:
+        return self.doc.form_field(self.path, "requirementsDelivered") or ""
+
+    @requirementsDelivered.setter
+    def requirementsDelivered(self, value):
+        self.doc.set_form_field(self.path, "requirementsDelivered", value)
+
+    @property
+    def artifactsDelivered(self) -> str:
+        return self.doc.form_field(self.path, "artifactsDelivered") or ""
+
+    @artifactsDelivered.setter
+    def artifactsDelivered(self, value):
+        self.doc.set_form_field(self.path, "artifactsDelivered", value)
+
+    @property
+    def notDelivered(self) -> str:
+        return self.doc.form_field(self.path, "notDelivered") or ""
+
+    @notDelivered.setter
+    def notDelivered(self, value):
+        self.doc.set_form_field(self.path, "notDelivered", value)
+
+    @property
+    def rollback(self) -> str:
+        return self.doc.form_field(self.path, "rollback") or ""
+
+    @rollback.setter
+    def rollback(self, value):
+        self.doc.set_form_field(self.path, "rollback", value)
 
 class DependencyHealthMonitoringCacheForm(SomNode):
     """Generated section facade for the `cache` @Form section: its own content text followed by one typed member per form field."""
@@ -176885,6 +176958,38 @@ class TakenInReleaseContentForm(SomNode):
     @date.setter
     def date(self, value):
         self.doc.set_form_field(self.path, "date", value)
+
+    @property
+    def changeItems(self) -> str:
+        return self.doc.form_field(self.path, "changeItems") or ""
+
+    @changeItems.setter
+    def changeItems(self, value):
+        self.doc.set_form_field(self.path, "changeItems", value)
+
+    @property
+    def how(self) -> str:
+        return self.doc.form_field(self.path, "how") or ""
+
+    @how.setter
+    def how(self, value):
+        self.doc.set_form_field(self.path, "how", value)
+
+    @property
+    def reason(self) -> str:
+        return self.doc.form_field(self.path, "reason") or ""
+
+    @reason.setter
+    def reason(self, value):
+        self.doc.set_form_field(self.path, "reason", value)
+
+    @property
+    def amendment(self) -> str:
+        return self.doc.form_field(self.path, "amendment") or ""
+
+    @amendment.setter
+    def amendment(self, value):
+        self.doc.set_form_field(self.path, "amendment", value)
 
 class TargetPlatformEntryArchitectureForm(SomNode):
     """Generated section facade for the `architecture` @Form section: its own content text followed by one typed member per form field."""

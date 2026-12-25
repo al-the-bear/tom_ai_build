@@ -258,7 +258,8 @@ bool takeInFlowsForward(SpecReleasePart from, SpecReleasePart into) {
 ///    heading change ids of the section it belongs to; a section [from]
 ///    names no item for takes the nearest ancestor's, else the change is
 ///    written plain;
-/// 3. the `PRM`'s `takenIn` gets `{version, date}`;
+/// 3. the `PRM`'s `takenIn` gets `{version, date, changeItems, how}`: the
+///    qualified items the marks name, and the tool;
 /// 4. the document-set checks ([syncReport]) run over the merged set;
 /// 5. every taken-in path is set against [impact] (the release's impact
 ///    set: its `written` and `reliedOn` rows) — the overlap report.
@@ -559,7 +560,12 @@ SpecTakeInResult takeIn(
     prm,
     'takenIn',
     '${kindName[0].toUpperCase()}${kindName.substring(1)} $version taken in',
-    {'version': version, 'date': date},
+    {
+      'version': version,
+      'date': date,
+      'changeItems': _itemsOf(marks),
+      'how': 'tomspecs :spec-take-in',
+    },
   );
 
   // The document-set checks over the merged set.
@@ -608,6 +614,13 @@ SpecTakeInResult takeIn(
     changedPaths: paths,
     overlaps: overlaps,
   );
+}
+
+/// The qualified items [marks] name, each once in the order they first
+/// appear, comma-separated; null when they name none.
+String? _itemsOf(List<SpecTakeInMark> marks) {
+  final items = <String>{for (final m in marks) ...m.items};
+  return items.isEmpty ? null : items.join(', ');
 }
 
 /// The path of the `PRM`'s release part list [member] (`takenIn`, `replays`,

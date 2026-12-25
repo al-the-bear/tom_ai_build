@@ -450,6 +450,40 @@ class TakenInRelease extends DocSpecsSection {
       hint: 'The version taken in, e.g. "1.4.1".',
     ),
     Field('date', String, 'Date', hint: 'ISO 8601 date of the take-in.'),
+    Field(
+      'changeItems',
+      String,
+      'Change Items',
+      hint:
+          'The change items taken in, qualified by their release: '
+          '<version>:CHI-ITEM-<n>, comma-separated.',
+      multiple: true,
+    ),
+    Field(
+      'how',
+      String,
+      'How',
+      hint:
+          'How they were taken in: by the take-in tool (tomspecs '
+          ':spec-take-in) or by hand, and what was decided at a conflict.',
+      multiParagraph: true,
+    ),
+    Field(
+      'reason',
+      String,
+      'Reason',
+      hint: 'Why this release takes the other line\'s release in.',
+      multiParagraph: true,
+    ),
+    Field(
+      'amendment',
+      String,
+      'Amendment',
+      hint:
+          'What was changed in the taken-in items to fit this release, or '
+          'none.',
+      multiParagraph: true,
+    ),
   ])
   @override
   @SerializationOrder(0)
@@ -543,8 +577,9 @@ class ChangeItemEntry extends DocSpecsSection {
       String,
       'Requirements',
       hint:
-          'The Blueprint requirements it concerns (FRE-…, TERQ-…, SECRQ-…, '
-          'ORRQ-…), comma-separated.',
+          'The requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), '
+          'comma-separated: the Blueprint\'s, or the Requirements '
+          'Specification\'s where a requirement lives only there.',
       refersTo: [
         'FRE.@sectionId',
         'TERQ.@sectionId',
@@ -602,6 +637,24 @@ class ChangeItemEntry extends DocSpecsSection {
       String,
       'User-Visible Outcome',
       hint: 'What its users notice.',
+      multiParagraph: true,
+    ),
+    Field(
+      'impact',
+      String,
+      'Impact',
+      hint:
+          'For a defect or an emergency: who is affected, what fails for '
+          'them, and since when.',
+      multiParagraph: true,
+    ),
+    Field(
+      'workaround',
+      String,
+      'Workaround',
+      hint:
+          'What its users can do until the release is in production, or '
+          'none.',
       multiParagraph: true,
     ),
   ])
@@ -954,6 +1007,52 @@ class DeliveryRecord extends DocSpecsSection {
       'Change Report',
       hint: 'The exported release change report: change_report/…',
     ),
+    Field(
+      'delivers',
+      String,
+      'Delivers',
+      hint:
+          'What the release delivers, planned against delivered: the '
+          'behaviour, by requirement and change item.',
+      multiParagraph: true,
+    ),
+    Field(
+      'requirementsDelivered',
+      String,
+      'Requirements Delivered',
+      hint:
+          'The requirements the release delivers (FRE-…, TERQ-…, SECRQ-…, '
+          'ORRQ-…), comma-separated: the Blueprint\'s, or the Requirements '
+          'Specification\'s where a requirement lives only there.',
+      multiple: true,
+    ),
+    Field(
+      'artifactsDelivered',
+      String,
+      'Artifacts Delivered',
+      hint:
+          'What is handed over: code and programs, tests, guides, plans; by '
+          'path.',
+      multiParagraph: true,
+    ),
+    Field(
+      'notDelivered',
+      String,
+      'Not Delivered',
+      hint:
+          'What was planned or specified and is not delivered, and where it '
+          'goes (a later release, a candidate).',
+      multiParagraph: true,
+    ),
+    Field(
+      'rollback',
+      String,
+      'Rollback',
+      hint:
+          'How the release is rolled back: back to which version, when it is '
+          'decided, the steps, what happens to data, and what proves it works.',
+      multiParagraph: true,
+    ),
   ])
   @override
   @SerializationOrder(0)
@@ -1005,7 +1104,17 @@ class DeliveredItem extends DocSpecsSection {
       bool,
       'Delivered',
       required: true,
-      hint: 'true only when every condition below holds.',
+      hint:
+          'true only when every condition below holds; set at the release '
+          '(R4), once it is released.',
+    ),
+    Field(
+      'readyForRelease',
+      bool,
+      'Ready for Release',
+      hint:
+          'true when every condition below but released holds: the record '
+          'before the release (R3) says the item is ready.',
     ),
     Field('released', bool, 'Released', hint: 'Part of the released version.'),
     Field(

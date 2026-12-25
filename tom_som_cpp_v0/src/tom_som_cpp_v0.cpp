@@ -21837,6 +21837,12 @@ std::string AcceptanceCriterionEntryContentForm::content() const {
 void AcceptanceCriterionEntryContentForm::setContent(const std::string& value) {
   doc().setContent(path(), value);
 }
+std::string AcceptanceCriterionEntryContentForm::statement() const {
+  return doc().formField(path(), "statement");
+}
+void AcceptanceCriterionEntryContentForm::setStatement(const std::string& value) {
+  doc().setFormField(path(), "statement", value);
+}
 std::string AcceptanceCriterionEntryContentForm::given() const {
   return doc().formField(path(), "given");
 }
@@ -33042,6 +33048,18 @@ std::string ChangeItemEntryContentForm::userVisibleOutcome() const {
 }
 void ChangeItemEntryContentForm::setUserVisibleOutcome(const std::string& value) {
   doc().setFormField(path(), "userVisibleOutcome", value);
+}
+std::string ChangeItemEntryContentForm::impact() const {
+  return doc().formField(path(), "impact");
+}
+void ChangeItemEntryContentForm::setImpact(const std::string& value) {
+  doc().setFormField(path(), "impact", value);
+}
+std::string ChangeItemEntryContentForm::workaround() const {
+  return doc().formField(path(), "workaround");
+}
+void ChangeItemEntryContentForm::setWorkaround(const std::string& value) {
+  doc().setFormField(path(), "workaround", value);
 }
 
 ChangeNotificationRulesContentForm::ChangeNotificationRulesContentForm(som::SpecDocument& doc, std::string path)
@@ -47514,6 +47532,14 @@ std::optional<bool> DeliveredItemContentForm::delivered() const {
 void DeliveredItemContentForm::setDelivered(std::optional<bool> value) {
   doc().setFormField(path(), "delivered", value.has_value() ? (*value ? "true" : "false") : "");
 }
+std::optional<bool> DeliveredItemContentForm::readyForRelease() const {
+  const std::string v = doc().formField(path(), "readyForRelease");
+  if (v.empty()) return std::nullopt;
+  return v == "true";
+}
+void DeliveredItemContentForm::setReadyForRelease(std::optional<bool> value) {
+  doc().setFormField(path(), "readyForRelease", value.has_value() ? (*value ? "true" : "false") : "");
+}
 std::optional<bool> DeliveredItemContentForm::released() const {
   const std::string v = doc().formField(path(), "released");
   if (v.empty()) return std::nullopt;
@@ -47724,6 +47750,36 @@ std::string DeliveryRecordContentForm::changeReport() const {
 }
 void DeliveryRecordContentForm::setChangeReport(const std::string& value) {
   doc().setFormField(path(), "changeReport", value);
+}
+std::string DeliveryRecordContentForm::delivers() const {
+  return doc().formField(path(), "delivers");
+}
+void DeliveryRecordContentForm::setDelivers(const std::string& value) {
+  doc().setFormField(path(), "delivers", value);
+}
+std::string DeliveryRecordContentForm::requirementsDelivered() const {
+  return doc().formField(path(), "requirementsDelivered");
+}
+void DeliveryRecordContentForm::setRequirementsDelivered(const std::string& value) {
+  doc().setFormField(path(), "requirementsDelivered", value);
+}
+std::string DeliveryRecordContentForm::artifactsDelivered() const {
+  return doc().formField(path(), "artifactsDelivered");
+}
+void DeliveryRecordContentForm::setArtifactsDelivered(const std::string& value) {
+  doc().setFormField(path(), "artifactsDelivered", value);
+}
+std::string DeliveryRecordContentForm::notDelivered() const {
+  return doc().formField(path(), "notDelivered");
+}
+void DeliveryRecordContentForm::setNotDelivered(const std::string& value) {
+  doc().setFormField(path(), "notDelivered", value);
+}
+std::string DeliveryRecordContentForm::rollback() const {
+  return doc().formField(path(), "rollback");
+}
+void DeliveryRecordContentForm::setRollback(const std::string& value) {
+  doc().setFormField(path(), "rollback", value);
 }
 
 DependencyHealthMonitoringCacheForm::DependencyHealthMonitoringCacheForm(som::SpecDocument& doc, std::string path)
@@ -109931,6 +109987,30 @@ std::string TakenInReleaseContentForm::date() const {
 }
 void TakenInReleaseContentForm::setDate(const std::string& value) {
   doc().setFormField(path(), "date", value);
+}
+std::string TakenInReleaseContentForm::changeItems() const {
+  return doc().formField(path(), "changeItems");
+}
+void TakenInReleaseContentForm::setChangeItems(const std::string& value) {
+  doc().setFormField(path(), "changeItems", value);
+}
+std::string TakenInReleaseContentForm::how() const {
+  return doc().formField(path(), "how");
+}
+void TakenInReleaseContentForm::setHow(const std::string& value) {
+  doc().setFormField(path(), "how", value);
+}
+std::string TakenInReleaseContentForm::reason() const {
+  return doc().formField(path(), "reason");
+}
+void TakenInReleaseContentForm::setReason(const std::string& value) {
+  doc().setFormField(path(), "reason", value);
+}
+std::string TakenInReleaseContentForm::amendment() const {
+  return doc().formField(path(), "amendment");
+}
+void TakenInReleaseContentForm::setAmendment(const std::string& value) {
+  doc().setFormField(path(), "amendment", value);
 }
 
 TargetPlatformEntryArchitectureForm::TargetPlatformEntryArchitectureForm(som::SpecDocument& doc, std::string path)

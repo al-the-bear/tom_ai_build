@@ -8896,6 +8896,15 @@ class RequirementAcceptanceCriteria extends DocSpecsSection {
 class AcceptanceCriterionEntry extends DocSpecsSection {
   @Form([
     Field(
+      'statement',
+      String,
+      'Statement',
+      hint:
+          'The rule the criterion checks, in one or two sentences; given, '
+          'when and then illustrate it with one case.',
+      multiParagraph: true,
+    ),
+    Field(
       'given',
       String,
       'Given (precondition/context)',

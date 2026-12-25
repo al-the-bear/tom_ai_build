@@ -11156,7 +11156,7 @@ class CutoverProcedure : public som::SomNode {
 class D00SolutionBlueprint : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11225,7 +11225,7 @@ class D00SolutionBlueprint : public som::SomNode {
 class D01CurrentLandscapeAssessment : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11292,7 +11292,7 @@ class D01CurrentLandscapeAssessment : public som::SomNode {
 class D02TargetOperatingModel : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11365,7 +11365,7 @@ class D02TargetOperatingModel : public som::SomNode {
 class D03InformationModel : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11479,7 +11479,7 @@ class D03InformationModel : public som::SomNode {
 class D04RequirementsSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11549,7 +11549,7 @@ class D04RequirementsSpecification : public som::SomNode {
 class D05InteractionScenarios : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11615,7 +11615,7 @@ class D05InteractionScenarios : public som::SomNode {
 class D06ArchitectureTechnologySpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11689,7 +11689,7 @@ class D06ArchitectureTechnologySpecification : public som::SomNode {
 class D07IntegrationInterfaceSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11766,7 +11766,7 @@ class D07IntegrationInterfaceSpecification : public som::SomNode {
 class D08SecurityAccessSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11842,7 +11842,7 @@ class D08SecurityAccessSpecification : public som::SomNode {
 class D09ExperienceDesignSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11919,7 +11919,7 @@ class D09ExperienceDesignSpecification : public som::SomNode {
 class D10QualityAcceptancePlan : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12008,7 +12008,7 @@ class D10QualityAcceptancePlan : public som::SomNode {
 class D11DeliveryRoadmap : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12078,7 +12078,7 @@ class D11DeliveryRoadmap : public som::SomNode {
 class D12TransitionRolloutPlan : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12165,7 +12165,7 @@ class D12TransitionRolloutPlan : public som::SomNode {
 class D13CodeSpecsProjection : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12342,7 +12342,7 @@ class D13CodeSpecsProjection : public som::SomNode {
 class D14ProductReleaseManagement : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.25";
+  static constexpr const char* kModelVersion = "1.26";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -34469,6 +34469,8 @@ class AcceptanceCriterionEntryContentForm : public som::SomNode {
   // The section's own free-text content, before the form fields.
   std::string content() const;
   void setContent(const std::string& value);
+  std::string statement() const;
+  void setStatement(const std::string& value);
   std::string given() const;
   void setGiven(const std::string& value);
   std::string when() const;
@@ -40285,6 +40287,10 @@ class ChangeItemEntryContentForm : public som::SomNode {
   void setExclusions(const std::string& value);
   std::string userVisibleOutcome() const;
   void setUserVisibleOutcome(const std::string& value);
+  std::string impact() const;
+  void setImpact(const std::string& value);
+  std::string workaround() const;
+  void setWorkaround(const std::string& value);
 };
 
 // Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
@@ -47993,6 +47999,8 @@ class DeliveredItemContentForm : public som::SomNode {
   void setChangeItem(const std::string& value);
   std::optional<bool> delivered() const;
   void setDelivered(std::optional<bool> value);
+  std::optional<bool> readyForRelease() const;
+  void setReadyForRelease(std::optional<bool> value);
   std::optional<bool> released() const;
   void setReleased(std::optional<bool> value);
   std::optional<bool> acceptancePassed() const;
@@ -48109,6 +48117,16 @@ class DeliveryRecordContentForm : public som::SomNode {
   void setStagesDelivered(const std::string& value);
   std::string changeReport() const;
   void setChangeReport(const std::string& value);
+  std::string delivers() const;
+  void setDelivers(const std::string& value);
+  std::string requirementsDelivered() const;
+  void setRequirementsDelivered(const std::string& value);
+  std::string artifactsDelivered() const;
+  void setArtifactsDelivered(const std::string& value);
+  std::string notDelivered() const;
+  void setNotDelivered(const std::string& value);
+  std::string rollback() const;
+  void setRollback(const std::string& value);
 };
 
 // Generated section facade for the `cache` @Form section: its own `content` text followed by one typed member per form field.
@@ -81041,6 +81059,14 @@ class TakenInReleaseContentForm : public som::SomNode {
   void setVersion(const std::string& value);
   std::string date() const;
   void setDate(const std::string& value);
+  std::string changeItems() const;
+  void setChangeItems(const std::string& value);
+  std::string how() const;
+  void setHow(const std::string& value);
+  std::string reason() const;
+  void setReason(const std::string& value);
+  std::string amendment() const;
+  void setAmendment(const std::string& value);
 };
 
 // Generated section facade for the `architecture` @Form section: its own `content` text followed by one typed member per form field.

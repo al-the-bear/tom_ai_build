@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.26.0
+
+- The release document records what a release delivers: the delivery record
+  (`DLR`) gains `delivers`, `requirementsDelivered`, `artifactsDelivered`,
+  `notDelivered` and `rollback`, and a delivered item (`DELITE`) gains
+  `readyForRelease`, the record before the release.
+- A change item (`CHI`) gains `impact` and `workaround`; its `requirements` may
+  name the Requirements Specification's requirements.
+- A taken-in release (`TAKREL`) gains `changeItems`, `how`, `reason` and
+  `amendment`.
+- An acceptance criterion (`ACE`) gains `statement`, the rule it checks.
+
 ## 1.25.2
 
 - No structural change. The doc comments and annotation notes state the

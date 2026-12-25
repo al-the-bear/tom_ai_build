@@ -10958,7 +10958,7 @@ class CutoverProcedure extends SomNode {
 // per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11088,7 +11088,7 @@ class D00SolutionBlueprint extends SomNode {
 // and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11205,7 +11205,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 // cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11333,7 +11333,7 @@ class D02TargetOperatingModel extends SomNode {
 // integrity constraints.
 class D03InformationModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11523,7 +11523,7 @@ class D03InformationModel extends SomNode {
 // and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11643,7 +11643,7 @@ class D04RequirementsSpecification extends SomNode {
 // and traceability.
 class D05InteractionScenarios extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11756,7 +11756,7 @@ class D05InteractionScenarios extends SomNode {
 // and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11893,7 +11893,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 // migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12026,7 +12026,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 // compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12156,7 +12156,7 @@ class D08SecurityAccessSpecification extends SomNode {
 // mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12299,7 +12299,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 // Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12472,7 +12472,7 @@ class D10QualityAcceptancePlan extends SomNode {
 // framework.
 class D11DeliveryRoadmap extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12595,7 +12595,7 @@ class D11DeliveryRoadmap extends SomNode {
 // transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12748,7 +12748,7 @@ class D12TransitionRolloutPlan extends SomNode {
 // models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12995,7 +12995,7 @@ class D13CodeSpecsProjection extends SomNode {
 // delivery record.
 class D14ProductReleaseManagement extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.25";
+  static MODEL_VERSION = "1.26";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -49019,6 +49019,14 @@ class AcceptanceCriterionEntryContentForm extends SomNode {
     this.doc.setContent(this.path, value);
   }
 
+  get statement() {
+    return this.doc.formField(this.path, "statement") || '';
+  }
+
+  set statement(value) {
+    this.doc.setFormField(this.path, "statement", value);
+  }
+
   get given() {
     return this.doc.formField(this.path, "given") || '';
   }
@@ -65884,6 +65892,22 @@ class ChangeItemEntryContentForm extends SomNode {
 
   set userVisibleOutcome(value) {
     this.doc.setFormField(this.path, "userVisibleOutcome", value);
+  }
+
+  get impact() {
+    return this.doc.formField(this.path, "impact") || '';
+  }
+
+  set impact(value) {
+    this.doc.setFormField(this.path, "impact", value);
+  }
+
+  get workaround() {
+    return this.doc.formField(this.path, "workaround") || '';
+  }
+
+  set workaround(value) {
+    this.doc.setFormField(this.path, "workaround", value);
   }
 }
 
@@ -87950,6 +87974,15 @@ class DeliveredItemContentForm extends SomNode {
     this.doc.setFormField(this.path, "delivered", value == null ? '' : (value ? 'true' : 'false'));
   }
 
+  get readyForRelease() {
+    const v = this.doc.formField(this.path, "readyForRelease");
+    return v == null ? null : v === 'true';
+  }
+
+  set readyForRelease(value) {
+    this.doc.setFormField(this.path, "readyForRelease", value == null ? '' : (value ? 'true' : 'false'));
+  }
+
   get released() {
     const v = this.doc.formField(this.path, "released");
     return v == null ? null : v === 'true';
@@ -88270,6 +88303,46 @@ class DeliveryRecordContentForm extends SomNode {
 
   set changeReport(value) {
     this.doc.setFormField(this.path, "changeReport", value);
+  }
+
+  get delivers() {
+    return this.doc.formField(this.path, "delivers") || '';
+  }
+
+  set delivers(value) {
+    this.doc.setFormField(this.path, "delivers", value);
+  }
+
+  get requirementsDelivered() {
+    return this.doc.formField(this.path, "requirementsDelivered") || '';
+  }
+
+  set requirementsDelivered(value) {
+    this.doc.setFormField(this.path, "requirementsDelivered", value);
+  }
+
+  get artifactsDelivered() {
+    return this.doc.formField(this.path, "artifactsDelivered") || '';
+  }
+
+  set artifactsDelivered(value) {
+    this.doc.setFormField(this.path, "artifactsDelivered", value);
+  }
+
+  get notDelivered() {
+    return this.doc.formField(this.path, "notDelivered") || '';
+  }
+
+  set notDelivered(value) {
+    this.doc.setFormField(this.path, "notDelivered", value);
+  }
+
+  get rollback() {
+    return this.doc.formField(this.path, "rollback") || '';
+  }
+
+  set rollback(value) {
+    this.doc.setFormField(this.path, "rollback", value);
   }
 }
 
@@ -182835,6 +182908,38 @@ class TakenInReleaseContentForm extends SomNode {
 
   set date(value) {
     this.doc.setFormField(this.path, "date", value);
+  }
+
+  get changeItems() {
+    return this.doc.formField(this.path, "changeItems") || '';
+  }
+
+  set changeItems(value) {
+    this.doc.setFormField(this.path, "changeItems", value);
+  }
+
+  get how() {
+    return this.doc.formField(this.path, "how") || '';
+  }
+
+  set how(value) {
+    this.doc.setFormField(this.path, "how", value);
+  }
+
+  get reason() {
+    return this.doc.formField(this.path, "reason") || '';
+  }
+
+  set reason(value) {
+    this.doc.setFormField(this.path, "reason", value);
+  }
+
+  get amendment() {
+    return this.doc.formField(this.path, "amendment") || '';
+  }
+
+  set amendment(value) {
+    this.doc.setFormField(this.path, "amendment", value);
   }
 }
 

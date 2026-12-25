@@ -17246,7 +17246,7 @@ pub struct D00SolutionBlueprint {
 }
 
 /// D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D00_SOLUTION_BLUEPRINT_MODEL_VERSION: &str = "1.25";
+pub const D00_SOLUTION_BLUEPRINT_MODEL_VERSION: &str = "1.26";
 
 impl D00SolutionBlueprint {
     /// Creates the typed facade at the document root and verifies the
@@ -17391,7 +17391,7 @@ pub struct D01CurrentLandscapeAssessment {
 }
 
 /// D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION: &str = "1.25";
+pub const D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION: &str = "1.26";
 
 impl D01CurrentLandscapeAssessment {
     /// Creates the typed facade at the document root and verifies the
@@ -17533,7 +17533,7 @@ pub struct D02TargetOperatingModel {
 }
 
 /// D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D02_TARGET_OPERATING_MODEL_MODEL_VERSION: &str = "1.25";
+pub const D02_TARGET_OPERATING_MODEL_MODEL_VERSION: &str = "1.26";
 
 impl D02TargetOperatingModel {
     /// Creates the typed facade at the document root and verifies the
@@ -17691,7 +17691,7 @@ pub struct D03InformationModel {
 }
 
 /// D03_INFORMATION_MODEL_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D03_INFORMATION_MODEL_MODEL_VERSION: &str = "1.25";
+pub const D03_INFORMATION_MODEL_MODEL_VERSION: &str = "1.26";
 
 impl D03InformationModel {
     /// Creates the typed facade at the document root and verifies the
@@ -17922,7 +17922,7 @@ pub struct D04RequirementsSpecification {
 }
 
 /// D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION: &str = "1.25";
+pub const D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION: &str = "1.26";
 
 impl D04RequirementsSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18068,7 +18068,7 @@ pub struct D05InteractionScenarios {
 }
 
 /// D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D05_INTERACTION_SCENARIOS_MODEL_VERSION: &str = "1.25";
+pub const D05_INTERACTION_SCENARIOS_MODEL_VERSION: &str = "1.26";
 
 impl D05InteractionScenarios {
     /// Creates the typed facade at the document root and verifies the
@@ -18206,7 +18206,7 @@ pub struct D06ArchitectureTechnologySpecification {
 }
 
 /// D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION: &str = "1.25";
+pub const D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION: &str = "1.26";
 
 impl D06ArchitectureTechnologySpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18363,7 +18363,7 @@ pub struct D07IntegrationInterfaceSpecification {
 }
 
 /// D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION: &str = "1.25";
+pub const D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION: &str = "1.26";
 
 impl D07IntegrationInterfaceSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18536,7 +18536,7 @@ pub struct D08SecurityAccessSpecification {
 }
 
 /// D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION: &str = "1.25";
+pub const D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION: &str = "1.26";
 
 impl D08SecurityAccessSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18686,7 +18686,7 @@ pub struct D09ExperienceDesignSpecification {
 }
 
 /// D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION: &str = "1.25";
+pub const D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION: &str = "1.26";
 
 impl D09ExperienceDesignSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18849,7 +18849,7 @@ pub struct D10QualityAcceptancePlan {
 }
 
 /// D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION: &str = "1.25";
+pub const D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION: &str = "1.26";
 
 impl D10QualityAcceptancePlan {
     /// Creates the typed facade at the document root and verifies the
@@ -19042,7 +19042,7 @@ pub struct D11DeliveryRoadmap {
 }
 
 /// D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D11_DELIVERY_ROADMAP_MODEL_VERSION: &str = "1.25";
+pub const D11_DELIVERY_ROADMAP_MODEL_VERSION: &str = "1.26";
 
 impl D11DeliveryRoadmap {
     /// Creates the typed facade at the document root and verifies the
@@ -19190,7 +19190,7 @@ pub struct D12TransitionRolloutPlan {
 }
 
 /// D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION: &str = "1.25";
+pub const D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION: &str = "1.26";
 
 impl D12TransitionRolloutPlan {
     /// Creates the typed facade at the document root and verifies the
@@ -19363,7 +19363,7 @@ pub struct D13CodeSpecsProjection {
 }
 
 /// D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D13_CODE_SPECS_PROJECTION_MODEL_VERSION: &str = "1.25";
+pub const D13_CODE_SPECS_PROJECTION_MODEL_VERSION: &str = "1.26";
 
 impl D13CodeSpecsProjection {
     /// Creates the typed facade at the document root and verifies the
@@ -19625,7 +19625,7 @@ pub struct D14ProductReleaseManagement {
 }
 
 /// D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION: &str = "1.25";
+pub const D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION: &str = "1.26";
 
 impl D14ProductReleaseManagement {
     /// Creates the typed facade at the document root and verifies the
@@ -69087,6 +69087,15 @@ impl AcceptanceCriterionEntryContentForm {
         self.node.doc().borrow_mut().set_content(&path, value);
     }
 
+    pub fn statement(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "statement")
+    }
+
+    pub fn set_statement(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "statement", value);
+    }
+
     pub fn given(&self) -> String {
         self.node.doc().borrow().form_field_or(self.node.path(), "given")
     }
@@ -90908,6 +90917,24 @@ impl ChangeItemEntryContentForm {
     pub fn set_user_visible_outcome(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "userVisibleOutcome", value);
+    }
+
+    pub fn impact(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "impact")
+    }
+
+    pub fn set_impact(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "impact", value);
+    }
+
+    pub fn workaround(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "workaround")
+    }
+
+    pub fn set_workaround(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "workaround", value);
     }
 }
 
@@ -119503,6 +119530,17 @@ impl DeliveredItemContentForm {
         self.node.doc().borrow_mut().set_form_field(&path, "delivered", &text);
     }
 
+    pub fn ready_for_release(&self) -> Option<bool> {
+        let v = self.node.doc().borrow().form_field_or(self.node.path(), "readyForRelease");
+        if v.is_empty() { None } else { Some(v == "true") }
+    }
+
+    pub fn set_ready_for_release(&self, value: Option<bool>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(true) => "true".to_string(), Some(false) => "false".to_string(), None => String::new() };
+        self.node.doc().borrow_mut().set_form_field(&path, "readyForRelease", &text);
+    }
+
     pub fn released(&self) -> Option<bool> {
         let v = self.node.doc().borrow().form_field_or(self.node.path(), "released");
         if v.is_empty() { None } else { Some(v == "true") }
@@ -119928,6 +119966,51 @@ impl DeliveryRecordContentForm {
     pub fn set_change_report(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "changeReport", value);
+    }
+
+    pub fn delivers(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "delivers")
+    }
+
+    pub fn set_delivers(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "delivers", value);
+    }
+
+    pub fn requirements_delivered(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "requirementsDelivered")
+    }
+
+    pub fn set_requirements_delivered(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "requirementsDelivered", value);
+    }
+
+    pub fn artifacts_delivered(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "artifactsDelivered")
+    }
+
+    pub fn set_artifacts_delivered(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "artifactsDelivered", value);
+    }
+
+    pub fn not_delivered(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "notDelivered")
+    }
+
+    pub fn set_not_delivered(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "notDelivered", value);
+    }
+
+    pub fn rollback(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "rollback")
+    }
+
+    pub fn set_rollback(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "rollback", value);
     }
 }
 
@@ -242462,6 +242545,42 @@ impl TakenInReleaseContentForm {
     pub fn set_date(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "date", value);
+    }
+
+    pub fn change_items(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "changeItems")
+    }
+
+    pub fn set_change_items(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "changeItems", value);
+    }
+
+    pub fn how(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "how")
+    }
+
+    pub fn set_how(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "how", value);
+    }
+
+    pub fn reason(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "reason")
+    }
+
+    pub fn set_reason(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "reason", value);
+    }
+
+    pub fn amendment(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "amendment")
+    }
+
+    pub fn set_amendment(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "amendment", value);
     }
 }
 

@@ -1546,35 +1546,35 @@ char *parse_translation_review_status(const char *token);
 char *parse_user_attribute_placement(const char *token);
 
 // D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version the D00SolutionBlueprint object model was generated against (SOM §4.2).
-#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.25"
+#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.26"
 // D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version the D01CurrentLandscapeAssessment object model was generated against (SOM §4.2).
-#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.25"
+#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.26"
 // D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version the D02TargetOperatingModel object model was generated against (SOM §4.2).
-#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.25"
+#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.26"
 // D03_INFORMATION_MODEL_MODEL_VERSION is the model version the D03InformationModel object model was generated against (SOM §4.2).
-#define D03_INFORMATION_MODEL_MODEL_VERSION "1.25"
+#define D03_INFORMATION_MODEL_MODEL_VERSION "1.26"
 // D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version the D04RequirementsSpecification object model was generated against (SOM §4.2).
-#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.25"
+#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.26"
 // D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version the D05InteractionScenarios object model was generated against (SOM §4.2).
-#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.25"
+#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.26"
 // D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version the D06ArchitectureTechnologySpecification object model was generated against (SOM §4.2).
-#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.25"
+#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.26"
 // D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version the D07IntegrationInterfaceSpecification object model was generated against (SOM §4.2).
-#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.25"
+#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.26"
 // D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version the D08SecurityAccessSpecification object model was generated against (SOM §4.2).
-#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.25"
+#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.26"
 // D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version the D09ExperienceDesignSpecification object model was generated against (SOM §4.2).
-#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.25"
+#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.26"
 // D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version the D10QualityAcceptancePlan object model was generated against (SOM §4.2).
-#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.25"
+#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.26"
 // D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version the D11DeliveryRoadmap object model was generated against (SOM §4.2).
-#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.25"
+#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.26"
 // D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version the D12TransitionRolloutPlan object model was generated against (SOM §4.2).
-#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.25"
+#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.26"
 // D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version the D13CodeSpecsProjection object model was generated against (SOM §4.2).
-#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.25"
+#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.26"
 // D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version the D14ProductReleaseManagement object model was generated against (SOM §4.2).
-#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.25"
+#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.26"
 
 // Typed facade structs — each binds a node (document + path).
 typedef struct { SomNode node; } AcceptanceCriteriaList;
@@ -33892,6 +33892,8 @@ void acceptance_criterion_entry_content_form_free(AcceptanceCriterionEntryConten
 // The section's own free-text content, before the form fields (owned).
 char *acceptance_criterion_entry_content_form_content(const AcceptanceCriterionEntryContentForm *self);
 void acceptance_criterion_entry_content_form_set_content(AcceptanceCriterionEntryContentForm *self, const char *value);
+char *acceptance_criterion_entry_content_form_statement(const AcceptanceCriterionEntryContentForm *self);
+void acceptance_criterion_entry_content_form_set_statement(AcceptanceCriterionEntryContentForm *self, const char *value);
 char *acceptance_criterion_entry_content_form_given(const AcceptanceCriterionEntryContentForm *self);
 void acceptance_criterion_entry_content_form_set_given(AcceptanceCriterionEntryContentForm *self, const char *value);
 char *acceptance_criterion_entry_content_form_when(const AcceptanceCriterionEntryContentForm *self);
@@ -38772,6 +38774,10 @@ char *change_item_entry_content_form_exclusions(const ChangeItemEntryContentForm
 void change_item_entry_content_form_set_exclusions(ChangeItemEntryContentForm *self, const char *value);
 char *change_item_entry_content_form_user_visible_outcome(const ChangeItemEntryContentForm *self);
 void change_item_entry_content_form_set_user_visible_outcome(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_impact(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_impact(ChangeItemEntryContentForm *self, const char *value);
+char *change_item_entry_content_form_workaround(const ChangeItemEntryContentForm *self);
+void change_item_entry_content_form_set_workaround(ChangeItemEntryContentForm *self, const char *value);
 
 // ChangeNotificationRulesContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
 void change_notification_rules_content_form_init(ChangeNotificationRulesContentForm *self, SpecDocument *doc, const char *path);
@@ -45211,6 +45217,8 @@ char *delivered_item_content_form_change_item(const DeliveredItemContentForm *se
 void delivered_item_content_form_set_change_item(DeliveredItemContentForm *self, const char *value);
 bool delivered_item_content_form_delivered(const DeliveredItemContentForm *self);
 void delivered_item_content_form_set_delivered(DeliveredItemContentForm *self, bool value);
+bool delivered_item_content_form_ready_for_release(const DeliveredItemContentForm *self);
+void delivered_item_content_form_set_ready_for_release(DeliveredItemContentForm *self, bool value);
 bool delivered_item_content_form_released(const DeliveredItemContentForm *self);
 void delivered_item_content_form_set_released(DeliveredItemContentForm *self, bool value);
 bool delivered_item_content_form_acceptance_passed(const DeliveredItemContentForm *self);
@@ -45306,6 +45314,16 @@ char *delivery_record_content_form_stages_delivered(const DeliveryRecordContentF
 void delivery_record_content_form_set_stages_delivered(DeliveryRecordContentForm *self, const char *value);
 char *delivery_record_content_form_change_report(const DeliveryRecordContentForm *self);
 void delivery_record_content_form_set_change_report(DeliveryRecordContentForm *self, const char *value);
+char *delivery_record_content_form_delivers(const DeliveryRecordContentForm *self);
+void delivery_record_content_form_set_delivers(DeliveryRecordContentForm *self, const char *value);
+char *delivery_record_content_form_requirements_delivered(const DeliveryRecordContentForm *self);
+void delivery_record_content_form_set_requirements_delivered(DeliveryRecordContentForm *self, const char *value);
+char *delivery_record_content_form_artifacts_delivered(const DeliveryRecordContentForm *self);
+void delivery_record_content_form_set_artifacts_delivered(DeliveryRecordContentForm *self, const char *value);
+char *delivery_record_content_form_not_delivered(const DeliveryRecordContentForm *self);
+void delivery_record_content_form_set_not_delivered(DeliveryRecordContentForm *self, const char *value);
+char *delivery_record_content_form_rollback(const DeliveryRecordContentForm *self);
+void delivery_record_content_form_set_rollback(DeliveryRecordContentForm *self, const char *value);
 
 // DependencyHealthMonitoringCacheForm is the generated section facade for the `cache` @Form section: its own `content` text followed by one typed member per form field.
 void dependency_health_monitoring_cache_form_init(DependencyHealthMonitoringCacheForm *self, SpecDocument *doc, const char *path);
@@ -72847,6 +72865,14 @@ char *taken_in_release_content_form_version(const TakenInReleaseContentForm *sel
 void taken_in_release_content_form_set_version(TakenInReleaseContentForm *self, const char *value);
 char *taken_in_release_content_form_date(const TakenInReleaseContentForm *self);
 void taken_in_release_content_form_set_date(TakenInReleaseContentForm *self, const char *value);
+char *taken_in_release_content_form_change_items(const TakenInReleaseContentForm *self);
+void taken_in_release_content_form_set_change_items(TakenInReleaseContentForm *self, const char *value);
+char *taken_in_release_content_form_how(const TakenInReleaseContentForm *self);
+void taken_in_release_content_form_set_how(TakenInReleaseContentForm *self, const char *value);
+char *taken_in_release_content_form_reason(const TakenInReleaseContentForm *self);
+void taken_in_release_content_form_set_reason(TakenInReleaseContentForm *self, const char *value);
+char *taken_in_release_content_form_amendment(const TakenInReleaseContentForm *self);
+void taken_in_release_content_form_set_amendment(TakenInReleaseContentForm *self, const char *value);
 
 // TargetPlatformEntryArchitectureForm is the generated section facade for the `architecture` @Form section: its own `content` text followed by one typed member per form field.
 void target_platform_entry_architecture_form_init(TargetPlatformEntryArchitectureForm *self, SpecDocument *doc, const char *path);

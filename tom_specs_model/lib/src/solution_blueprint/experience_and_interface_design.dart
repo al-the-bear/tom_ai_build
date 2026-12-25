@@ -16020,7 +16020,9 @@ class TranslationRequirements extends DocSpecsSection {
       'dateTimeFormatting',
       String,
       'Date/Time Formatting',
-      hint: 'intl DateFormat, custom',
+      hint:
+          'How dates and times are shown per locale: the patterns, 12- or '
+          '24-hour clock, the time zone shown; intl DateFormat, custom',
     ),
     Field(
       'numberFormatting',

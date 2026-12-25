@@ -237,7 +237,7 @@
         - acceptanceCriteria: `RequirementAcceptanceCriteria`
           - content @description
           - criteria: `AcceptanceCriterionEntry`[]
-            - content @Form(given, when, then, and, verificationMethod, testType, priority, status, origin)
+            - content @Form(statement, given, when, then, and, verificationMethod, testType, priority, status, origin)
         - businessRules: `RequirementBusinessRules`
           - content @description
           - rules: `RequirementBusinessRuleEntry`[]
@@ -276,7 +276,7 @@
         - acceptanceCriteria: `RequirementAcceptanceCriteria`
           - content @description
           - criteria: `AcceptanceCriterionEntry`[]
-            - content @Form(given, when, then, and, verificationMethod, testType, priority, status, origin)
+            - content @Form(statement, given, when, then, and, verificationMethod, testType, priority, status, origin)
         - dependencies: `RequirementDependencies`
           - content @description
           - items: `RequirementDependencyEntry`[]
@@ -294,7 +294,7 @@
         - acceptanceCriteria: `RequirementAcceptanceCriteria`
           - content @description
           - criteria: `AcceptanceCriterionEntry`[]
-            - content @Form(given, when, then, and, verificationMethod, testType, priority, status, origin)
+            - content @Form(statement, given, when, then, and, verificationMethod, testType, priority, status, origin)
         - controls: `SecurityControls`
           - content @description
           - controls: `SecurityControlEntry`[]
@@ -316,7 +316,7 @@
         - acceptanceCriteria: `RequirementAcceptanceCriteria`
           - content @description
           - criteria: `AcceptanceCriterionEntry`[]
-            - content @Form(given, when, then, and, verificationMethod, testType, priority, status, origin)
+            - content @Form(statement, given, when, then, and, verificationMethod, testType, priority, status, origin)
         - implementationPlan: `OrgRequirementImplementationPlan`
           - content, planForm
           - activities: `OrgImplementationActivity`[]

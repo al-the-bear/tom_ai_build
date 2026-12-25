@@ -726,7 +726,8 @@ A take-in is offered at the next step boundary after the other release is
 tagged, and a person starts it; on the short path up to the start of S2.
 
 **By hand.** When the tool cannot take a release in, its changes may be written
-by hand: the version recorded in the `PRM`'s `takenIn` first, then each change
+by hand: the version recorded in the `PRM`'s `takenIn` first (with the items
+taken in, how and why, and any amendment), then each change
 written with the qualified item `<version>:CHI-ITEM-<n>` as its change item —
 the write tools accept a qualified item of a version the `PRM` names in
 `takenIn` — and the owed code merge recorded as above.
@@ -1281,7 +1282,7 @@ specification, so the candidates play no part in it.
 | --- | --- |
 | **R1 Regression** | The regression against the base release's frozen baseline, and the check that every test mapped to a clarification still runs. |
 | **R2 Final Documents and Release Report** | Revision entries; the last round's end; the release change report with its completeness check. |
-| **R3 Delivery Record**, then the release review | Per change item, delivered or not; the features switched off; the stages delivered; then the dependency update. A person accepts the release: its change set against its delivery record, and its report. |
+| **R3 Delivery Record**, then the release review | What the release delivers against what was planned, the requirements and artifacts it delivers, what it does not; per change item ready for the release (delivered once released, in R4); the features switched off; the stages delivered; the rollback; then the dependency update. A person accepts the release: its change set against its delivery record, and its report. |
 | **Gate GR — Release Ready** | The synchronization points before the release; the release report written and complete; the delivery record complete; the suite check passed; no emergency specification of the product overdue. |
 | **R4 Tag, Merge and Hand Over** | The release tag; the code's merge into its line; the **binaries** built and the **documentation updated**; the hand-over to the product's deployment process, or to a person while the product has none; the `PRM` set to `released`. The tag is an event that offers a take-in or a replay to the product's other open releases, and the replays this release owes start. |
 

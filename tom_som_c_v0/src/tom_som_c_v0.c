@@ -52550,6 +52550,13 @@ char *acceptance_criterion_entry_content_form_content(const AcceptanceCriterionE
 void acceptance_criterion_entry_content_form_set_content(AcceptanceCriterionEntryContentForm *self, const char *value) {
   spec_document_set_content(self->node.doc, self->node.path, value);
 }
+char *acceptance_criterion_entry_content_form_statement(const AcceptanceCriterionEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "statement");
+  return som_strdup(v != NULL ? v : "");
+}
+void acceptance_criterion_entry_content_form_set_statement(AcceptanceCriterionEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "statement", value);
+}
 char *acceptance_criterion_entry_content_form_given(const AcceptanceCriterionEntryContentForm *self) {
   const char *v = spec_document_form_field(self->node.doc, self->node.path, "given");
   return som_strdup(v != NULL ? v : "");
@@ -66385,6 +66392,20 @@ char *change_item_entry_content_form_user_visible_outcome(const ChangeItemEntryC
 }
 void change_item_entry_content_form_set_user_visible_outcome(ChangeItemEntryContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "userVisibleOutcome", value);
+}
+char *change_item_entry_content_form_impact(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "impact");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_impact(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "impact", value);
+}
+char *change_item_entry_content_form_workaround(const ChangeItemEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "workaround");
+  return som_strdup(v != NULL ? v : "");
+}
+void change_item_entry_content_form_set_workaround(ChangeItemEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "workaround", value);
 }
 
 void change_notification_rules_content_form_init(ChangeNotificationRulesContentForm *self, SpecDocument *doc, const char *path) {
@@ -84555,6 +84576,13 @@ bool delivered_item_content_form_delivered(const DeliveredItemContentForm *self)
 void delivered_item_content_form_set_delivered(DeliveredItemContentForm *self, bool value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "delivered", value ? "true" : "false");
 }
+bool delivered_item_content_form_ready_for_release(const DeliveredItemContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "readyForRelease");
+  return v != NULL && strcmp(v, "true") == 0;
+}
+void delivered_item_content_form_set_ready_for_release(DeliveredItemContentForm *self, bool value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "readyForRelease", value ? "true" : "false");
+}
 bool delivered_item_content_form_released(const DeliveredItemContentForm *self) {
   const char *v = spec_document_form_field(self->node.doc, self->node.path, "released");
   return v != NULL && strcmp(v, "true") == 0;
@@ -84813,6 +84841,41 @@ char *delivery_record_content_form_change_report(const DeliveryRecordContentForm
 }
 void delivery_record_content_form_set_change_report(DeliveryRecordContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "changeReport", value);
+}
+char *delivery_record_content_form_delivers(const DeliveryRecordContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "delivers");
+  return som_strdup(v != NULL ? v : "");
+}
+void delivery_record_content_form_set_delivers(DeliveryRecordContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "delivers", value);
+}
+char *delivery_record_content_form_requirements_delivered(const DeliveryRecordContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "requirementsDelivered");
+  return som_strdup(v != NULL ? v : "");
+}
+void delivery_record_content_form_set_requirements_delivered(DeliveryRecordContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "requirementsDelivered", value);
+}
+char *delivery_record_content_form_artifacts_delivered(const DeliveryRecordContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "artifactsDelivered");
+  return som_strdup(v != NULL ? v : "");
+}
+void delivery_record_content_form_set_artifacts_delivered(DeliveryRecordContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "artifactsDelivered", value);
+}
+char *delivery_record_content_form_not_delivered(const DeliveryRecordContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "notDelivered");
+  return som_strdup(v != NULL ? v : "");
+}
+void delivery_record_content_form_set_not_delivered(DeliveryRecordContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "notDelivered", value);
+}
+char *delivery_record_content_form_rollback(const DeliveryRecordContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "rollback");
+  return som_strdup(v != NULL ? v : "");
+}
+void delivery_record_content_form_set_rollback(DeliveryRecordContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "rollback", value);
 }
 
 void dependency_health_monitoring_cache_form_init(DependencyHealthMonitoringCacheForm *self, SpecDocument *doc, const char *path) {
@@ -162738,6 +162801,34 @@ char *taken_in_release_content_form_date(const TakenInReleaseContentForm *self) 
 }
 void taken_in_release_content_form_set_date(TakenInReleaseContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "date", value);
+}
+char *taken_in_release_content_form_change_items(const TakenInReleaseContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "changeItems");
+  return som_strdup(v != NULL ? v : "");
+}
+void taken_in_release_content_form_set_change_items(TakenInReleaseContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "changeItems", value);
+}
+char *taken_in_release_content_form_how(const TakenInReleaseContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "how");
+  return som_strdup(v != NULL ? v : "");
+}
+void taken_in_release_content_form_set_how(TakenInReleaseContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "how", value);
+}
+char *taken_in_release_content_form_reason(const TakenInReleaseContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "reason");
+  return som_strdup(v != NULL ? v : "");
+}
+void taken_in_release_content_form_set_reason(TakenInReleaseContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "reason", value);
+}
+char *taken_in_release_content_form_amendment(const TakenInReleaseContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "amendment");
+  return som_strdup(v != NULL ? v : "");
+}
+void taken_in_release_content_form_set_amendment(TakenInReleaseContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "amendment", value);
 }
 
 void target_platform_entry_architecture_form_init(TargetPlatformEntryArchitectureForm *self, SpecDocument *doc, const char *path) {

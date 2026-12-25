@@ -263,6 +263,27 @@
               "name": "date",
               "label": "date",
               "type": "String"
+            },
+            {
+              "name": "changeItems",
+              "label": "changeItems",
+              "type": "String",
+              "multiple": true
+            },
+            {
+              "name": "how",
+              "label": "how",
+              "type": "String"
+            },
+            {
+              "name": "reason",
+              "label": "reason",
+              "type": "String"
+            },
+            {
+              "name": "amendment",
+              "label": "amendment",
+              "type": "String"
             }
           ],
           "serializationOrder": 0

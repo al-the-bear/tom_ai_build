@@ -299,7 +299,7 @@ function _get(m: unknown, key: string): unknown {
  *    its own qualifier), and those items are added to the heading change ids
  *    of the section it belongs to; a section `from` names no item for takes
  *    the nearest ancestor's, else the change is written plain;
- * 3. the `PRM`'s `takenIn` gets `{version, date}`;
+ * 3. the `PRM`'s `takenIn` gets `{version, date, changeItems, how}`: the qualified items the marks name, and the tool;
  * 4. the document-set checks ({@link syncReport}) run over the merged set;
  * 5. every taken-in path is set against `impact` (the release's impact set:
  *    its `written` and `reliedOn` rows) — the overlap report.
@@ -530,7 +530,7 @@ export function takeIn(model: SpecModel, options: TakeInOptions): SpecTakeInResu
     prm,
     'takenIn',
     `${kindName[0].toUpperCase()}${kindName.substring(1)} ${version} taken in`,
-    { version, date },
+    { version, date, changeItems: _itemsOf(marks), how: 'tomspecs :spec-take-in' },
   );
 
   // The document-set checks over the merged set.
@@ -640,6 +640,13 @@ export function _addReleaseEntry(
     if (value !== null && value !== undefined) prm.setFormField(form, key, value);
   }
   return item;
+}
+
+/** The qualified items `marks` name, each once in the order they first appear, comma-separated; null when they name none. */
+function _itemsOf(marks: SpecTakeInMark[]): string | null {
+  const items = new Set<string>();
+  for (const m of marks) for (const x of m.items) items.add(x);
+  return items.size === 0 ? null : [...items].join(', ');
 }
 
 /** The list path of the item at `item` (`<list>-<n>`). */

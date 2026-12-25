@@ -20,7 +20,7 @@ import (
 // Version is the semantic version of this generated facade module, matching the
 // object-model version it was generated against (vMAJOR.MINOR.PATCH). It is the
 // in-source counterpart of the VCS tag used to pin the module (SOM §4.2).
-const Version = "v1.25.0"
+const Version = "v1.26.0"
 
 // ActionTriggerKind is the generated named type for `ActionTriggerKind` values. Its underlying type is
 // `string` and its value IS the stored token, byte-identical across every
@@ -12116,7 +12116,7 @@ type D00SolutionBlueprint struct {
 
 // D00SolutionBlueprintModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D00SolutionBlueprintModelVersion = "1.25"
+const D00SolutionBlueprintModelVersion = "1.26"
 
 // NewD00SolutionBlueprint creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12266,7 +12266,7 @@ type D01CurrentLandscapeAssessment struct {
 
 // D01CurrentLandscapeAssessmentModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D01CurrentLandscapeAssessmentModelVersion = "1.25"
+const D01CurrentLandscapeAssessmentModelVersion = "1.26"
 
 // NewD01CurrentLandscapeAssessment creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12407,7 +12407,7 @@ type D02TargetOperatingModel struct {
 
 // D02TargetOperatingModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D02TargetOperatingModelModelVersion = "1.25"
+const D02TargetOperatingModelModelVersion = "1.26"
 
 // NewD02TargetOperatingModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12561,7 +12561,7 @@ type D03InformationModel struct {
 
 // D03InformationModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D03InformationModelModelVersion = "1.25"
+const D03InformationModelModelVersion = "1.26"
 
 // NewD03InformationModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12779,7 +12779,7 @@ type D04RequirementsSpecification struct {
 
 // D04RequirementsSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D04RequirementsSpecificationModelVersion = "1.25"
+const D04RequirementsSpecificationModelVersion = "1.26"
 
 // NewD04RequirementsSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12923,7 +12923,7 @@ type D05InteractionScenarios struct {
 
 // D05InteractionScenariosModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D05InteractionScenariosModelVersion = "1.25"
+const D05InteractionScenariosModelVersion = "1.26"
 
 // NewD05InteractionScenarios creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13060,7 +13060,7 @@ type D06ArchitectureTechnologySpecification struct {
 
 // D06ArchitectureTechnologySpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D06ArchitectureTechnologySpecificationModelVersion = "1.25"
+const D06ArchitectureTechnologySpecificationModelVersion = "1.26"
 
 // NewD06ArchitectureTechnologySpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13219,7 +13219,7 @@ type D07IntegrationInterfaceSpecification struct {
 
 // D07IntegrationInterfaceSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D07IntegrationInterfaceSpecificationModelVersion = "1.25"
+const D07IntegrationInterfaceSpecificationModelVersion = "1.26"
 
 // NewD07IntegrationInterfaceSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13382,7 +13382,7 @@ type D08SecurityAccessSpecification struct {
 
 // D08SecurityAccessSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D08SecurityAccessSpecificationModelVersion = "1.25"
+const D08SecurityAccessSpecificationModelVersion = "1.26"
 
 // NewD08SecurityAccessSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13534,7 +13534,7 @@ type D09ExperienceDesignSpecification struct {
 
 // D09ExperienceDesignSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D09ExperienceDesignSpecificationModelVersion = "1.25"
+const D09ExperienceDesignSpecificationModelVersion = "1.26"
 
 // NewD09ExperienceDesignSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13699,7 +13699,7 @@ type D10QualityAcceptancePlan struct {
 
 // D10QualityAcceptancePlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D10QualityAcceptancePlanModelVersion = "1.25"
+const D10QualityAcceptancePlanModelVersion = "1.26"
 
 // NewD10QualityAcceptancePlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13894,7 +13894,7 @@ type D11DeliveryRoadmap struct {
 
 // D11DeliveryRoadmapModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D11DeliveryRoadmapModelVersion = "1.25"
+const D11DeliveryRoadmapModelVersion = "1.26"
 
 // NewD11DeliveryRoadmap creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14041,7 +14041,7 @@ type D12TransitionRolloutPlan struct {
 
 // D12TransitionRolloutPlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D12TransitionRolloutPlanModelVersion = "1.25"
+const D12TransitionRolloutPlanModelVersion = "1.26"
 
 // NewD12TransitionRolloutPlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14216,7 +14216,7 @@ type D13CodeSpecsProjection struct {
 
 // D13CodeSpecsProjectionModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D13CodeSpecsProjectionModelVersion = "1.25"
+const D13CodeSpecsProjectionModelVersion = "1.26"
 
 // NewD13CodeSpecsProjection creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14483,7 +14483,7 @@ type D14ProductReleaseManagement struct {
 
 // D14ProductReleaseManagementModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D14ProductReleaseManagementModelVersion = "1.25"
+const D14ProductReleaseManagementModelVersion = "1.26"
 
 // NewD14ProductReleaseManagement creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -54796,6 +54796,14 @@ func (x *AcceptanceCriterionEntryContentForm) SetContent(value string) {
 	x.Doc().SetContent(x.Path(), value)
 }
 
+func (x *AcceptanceCriterionEntryContentForm) Statement() string {
+	return x.Doc().FormFieldOr(x.Path(), "statement")
+}
+
+func (x *AcceptanceCriterionEntryContentForm) SetStatement(value string) {
+	x.Doc().SetFormField(x.Path(), "statement", value)
+}
+
 func (x *AcceptanceCriterionEntryContentForm) Given() string {
 	return x.Doc().FormFieldOr(x.Path(), "given")
 }
@@ -75689,6 +75697,22 @@ func (x *ChangeItemEntryContentForm) UserVisibleOutcome() string {
 
 func (x *ChangeItemEntryContentForm) SetUserVisibleOutcome(value string) {
 	x.Doc().SetFormField(x.Path(), "userVisibleOutcome", value)
+}
+
+func (x *ChangeItemEntryContentForm) Impact() string {
+	return x.Doc().FormFieldOr(x.Path(), "impact")
+}
+
+func (x *ChangeItemEntryContentForm) SetImpact(value string) {
+	x.Doc().SetFormField(x.Path(), "impact", value)
+}
+
+func (x *ChangeItemEntryContentForm) Workaround() string {
+	return x.Doc().FormFieldOr(x.Path(), "workaround")
+}
+
+func (x *ChangeItemEntryContentForm) SetWorkaround(value string) {
+	x.Doc().SetFormField(x.Path(), "workaround", value)
 }
 
 // ChangeNotificationRulesContentForm is the generated section facade for the `content` @Form section: its own
@@ -102059,6 +102083,27 @@ func (x *DeliveredItemContentForm) SetDelivered(value *bool) {
 	}
 }
 
+func (x *DeliveredItemContentForm) ReadyForRelease() *bool {
+	v := x.Doc().FormFieldOr(x.Path(), "readyForRelease")
+	if v == "" {
+		return nil
+	}
+	result := v == "true"
+	return &result
+}
+
+func (x *DeliveredItemContentForm) SetReadyForRelease(value *bool) {
+	if value == nil {
+		x.Doc().SetFormField(x.Path(), "readyForRelease", "")
+		return
+	}
+	if *value {
+		x.Doc().SetFormField(x.Path(), "readyForRelease", "true")
+	} else {
+		x.Doc().SetFormField(x.Path(), "readyForRelease", "false")
+	}
+}
+
 func (x *DeliveredItemContentForm) Released() *bool {
 	v := x.Doc().FormFieldOr(x.Path(), "released")
 	if v == "" {
@@ -102488,6 +102533,46 @@ func (x *DeliveryRecordContentForm) ChangeReport() string {
 
 func (x *DeliveryRecordContentForm) SetChangeReport(value string) {
 	x.Doc().SetFormField(x.Path(), "changeReport", value)
+}
+
+func (x *DeliveryRecordContentForm) Delivers() string {
+	return x.Doc().FormFieldOr(x.Path(), "delivers")
+}
+
+func (x *DeliveryRecordContentForm) SetDelivers(value string) {
+	x.Doc().SetFormField(x.Path(), "delivers", value)
+}
+
+func (x *DeliveryRecordContentForm) RequirementsDelivered() string {
+	return x.Doc().FormFieldOr(x.Path(), "requirementsDelivered")
+}
+
+func (x *DeliveryRecordContentForm) SetRequirementsDelivered(value string) {
+	x.Doc().SetFormField(x.Path(), "requirementsDelivered", value)
+}
+
+func (x *DeliveryRecordContentForm) ArtifactsDelivered() string {
+	return x.Doc().FormFieldOr(x.Path(), "artifactsDelivered")
+}
+
+func (x *DeliveryRecordContentForm) SetArtifactsDelivered(value string) {
+	x.Doc().SetFormField(x.Path(), "artifactsDelivered", value)
+}
+
+func (x *DeliveryRecordContentForm) NotDelivered() string {
+	return x.Doc().FormFieldOr(x.Path(), "notDelivered")
+}
+
+func (x *DeliveryRecordContentForm) SetNotDelivered(value string) {
+	x.Doc().SetFormField(x.Path(), "notDelivered", value)
+}
+
+func (x *DeliveryRecordContentForm) Rollback() string {
+	return x.Doc().FormFieldOr(x.Path(), "rollback")
+}
+
+func (x *DeliveryRecordContentForm) SetRollback(value string) {
+	x.Doc().SetFormField(x.Path(), "rollback", value)
 }
 
 // DependencyHealthMonitoringCacheForm is the generated section facade for the `cache` @Form section: its own
@@ -216320,6 +216405,38 @@ func (x *TakenInReleaseContentForm) Date() string {
 
 func (x *TakenInReleaseContentForm) SetDate(value string) {
 	x.Doc().SetFormField(x.Path(), "date", value)
+}
+
+func (x *TakenInReleaseContentForm) ChangeItems() string {
+	return x.Doc().FormFieldOr(x.Path(), "changeItems")
+}
+
+func (x *TakenInReleaseContentForm) SetChangeItems(value string) {
+	x.Doc().SetFormField(x.Path(), "changeItems", value)
+}
+
+func (x *TakenInReleaseContentForm) How() string {
+	return x.Doc().FormFieldOr(x.Path(), "how")
+}
+
+func (x *TakenInReleaseContentForm) SetHow(value string) {
+	x.Doc().SetFormField(x.Path(), "how", value)
+}
+
+func (x *TakenInReleaseContentForm) Reason() string {
+	return x.Doc().FormFieldOr(x.Path(), "reason")
+}
+
+func (x *TakenInReleaseContentForm) SetReason(value string) {
+	x.Doc().SetFormField(x.Path(), "reason", value)
+}
+
+func (x *TakenInReleaseContentForm) Amendment() string {
+	return x.Doc().FormFieldOr(x.Path(), "amendment")
+}
+
+func (x *TakenInReleaseContentForm) SetAmendment(value string) {
+	x.Doc().SetFormField(x.Path(), "amendment", value)
 }
 
 // TargetPlatformEntryArchitectureForm is the generated section facade for the `architecture` @Form section: its own
