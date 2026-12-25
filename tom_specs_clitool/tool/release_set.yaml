@@ -124,13 +124,18 @@ unpublished_drift:
     Since 1.25.1: the Meridian sample document's rendition restamped at
     model 1.25 (build_tom 02_wst9a) and the test families in buildkit.yaml
     (50928db4); 1.25.2 regenerated from model 1.25.2, whose doc comments
-    state the current model only (tom_specs 07_rcy4); no code change.
-    Published with the facade's next release.
+    state the current model only (tom_specs 07_rcy4); no code change;
+    1.26.0 regenerated from model 1.26.0 (the release document's delivery
+    record, take-ins and change items, the criterion's statement; tom_specs
+    rcytrial7). Published with the facade's next release.
   tom_specs_model: >-
     Since 1.25.1: documentation only, the versions line of
     llm_and_d4rt_tools.md (tom_spec_engine on tom_d4rt_dcli ^2.11.0); 1.25.2
     rewords the doc comments, annotation notes and doc/ to state the current
-    state (no work-item ids, no history; tom_specs 07_rcy4). Published with
+    state (no work-item ids, no history; tom_specs 07_rcy4); 1.26.0 adds the
+    release document's delivery record fields, a take-in's items, how,
+    reason and amendment, a change item's impact and workaround, and the
+    acceptance criterion's statement (tom_specs rcytrial7). Published with
     the model's next release.
   tom_specs_clitool: >-
     Since 0.38.0: :spec-release-create copies the base's test mapping
