@@ -66,7 +66,8 @@ typedef SpecReleaseStageHook = void Function(String stage, String target);
 
 /// `:spec-release-create` `--to <folder> --version <v> --kind <kind>`
 /// `[--line] [--product] [--from <folder>] [--releases <dir>]`
-/// `[--stage-folder <dir>] [--dry-run] [--json]`.
+/// `[--stage-folder <dir>] [--date <date>] [--author <id>] [--dry-run]`
+/// `[--json]`.
 ArgParser specReleaseCreateParser() => ArgParser()
   ..addOption(
     'to',
@@ -120,6 +121,18 @@ ArgParser specReleaseCreateParser() => ArgParser()
         'keep that copy. Without it the stage is a scratch folder beside '
         '--to, removed once the folder is in place.',
     valueHelp: 'dir',
+  )
+  ..addOption(
+    'date',
+    help:
+        "The date of the release document's first revision entry; default "
+        'today.',
+    valueHelp: 'YYYY-MM-DD',
+  )
+  ..addOption(
+    'author',
+    help: 'The author of that entry; default "tomspecs :spec-release-create".',
+    valueHelp: 'id',
   )
   ..addFlag(
     'dry-run',
@@ -240,6 +253,9 @@ int _create(ArgResults r, StringSink o, SpecReleaseStageHook? onStaged) {
       line: r.option('line'),
       base: base?.asBase,
       releases: releases,
+      date:
+          r.option('date') ?? DateTime.now().toIso8601String().substring(0, 10),
+      author: r.option('author'),
     );
   } on SpecReleaseFolderRefusal catch (x) {
     throw _Refused({'refused': x.toJson()}, x.message);
@@ -2576,6 +2592,28 @@ Map<String, SpecDocument> _documentsOf(String folder) {
   return docs;
 }
 
+/// The renditions in [folder]'s `documents/` without their YAML of record
+/// (`<name>.tomspecs.md` beside no `<name>.tomspecs.yaml`), each as
+/// `<folder name>/documents/<file>`, in name order: documents the release
+/// tools cannot read.
+List<String> _withoutYaml(String folder) {
+  final dir = Directory(p.join(folder, 'documents'));
+  if (!dir.existsSync()) return const [];
+  final names = {
+    for (final f in dir.listSync().whereType<File>()) p.basename(f.path),
+  };
+  return [
+    for (final n in names.toList()..sort())
+      if (n.endsWith('.tomspecs.md') &&
+          !names.contains(n.replaceFirst(RegExp(r'\.md$'), '.yaml')))
+        p.posix.join(
+          p.basename(p.normalize(p.absolute(folder))),
+          'documents',
+          n,
+        ),
+  ];
+}
+
 /// Adds [folder]'s release documents to [docs], unless [docs] holds a
 /// fragment of their root already (a release document split into fragments
 /// in `documents/`).
@@ -2730,6 +2768,10 @@ int _releaseReport(ArgResults r, StringSink o) {
       baseVersion: baseVersion,
       artefacts: artefacts,
       schemas: tomSpecsSchemaResolver(),
+      notCovered: [
+        if (base != null) ..._withoutYaml(base),
+        ..._withoutYaml(release),
+      ],
     );
   } on SpecSectionHistoryRefusal catch (x) {
     throw _Refused({'refused': x.toJson()}, x.message);
@@ -2751,7 +2793,7 @@ int _releaseReport(ArgResults r, StringSink o) {
       written.addAll(_recordChangeReport(prmPath, p.join(outDir, 'index.md')));
     }
   }
-  final exit = report.escaped.isEmpty ? 0 : 1;
+  final exit = report.escaped.isEmpty && report.notCovered.isEmpty ? 0 : 1;
   if (json) {
     o.writeln(
       jsonEncode({
@@ -2771,6 +2813,12 @@ int _releaseReport(ArgResults r, StringSink o) {
     );
     for (final x in report.escaped) {
       o.writeln('  escapedChange: ${x.toJson()['message']}');
+    }
+    for (final f in report.notCovered) {
+      o.writeln(
+        '  notCovered: $f — a document without its YAML of record; the '
+        'report does not cover it',
+      );
     }
   }
   return exit;
@@ -4611,6 +4659,8 @@ int _replay(ArgResults r, StringSink o) {
       line: r.option('line'),
       select: r.wasParsed('select') ? select : null,
       releases: releases,
+      // The new release document's first revision entry is dated today.
+      date: DateTime.now().toIso8601String().substring(0, 10),
     );
   } on SpecReplayRefusal catch (x) {
     throw _Refused({'refused': x.toJson()}, x.message);
@@ -9667,6 +9717,7 @@ Future<int> _rootMigrate(
     product: product,
     version: version,
     kind: 'initial',
+    date: DateTime.now().toIso8601String().substring(0, 10),
   );
   final prm = folder.prm;
   prm.setFormField(kPrmReleaseForm, 'path', 'initial');

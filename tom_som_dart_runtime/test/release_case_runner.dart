@@ -137,6 +137,7 @@ Map<String, Object?> releaseMeta() {
   final classes = [
     _class('D14ProductReleaseManagement', 'PRM', [
       text,
+      _list('revisionHistory', 'RVENT-REVS', 'RevisionEntry'),
       _complex('release', 'ReleaseDefinition'),
       _list('changeSet', 'CHI-ITEM', 'ChangeItemEntry'),
       _list('providers', 'PRV-PROV', 'ProviderEntry'),
@@ -145,6 +146,14 @@ Map<String, Object?> releaseMeta() {
       _complex('impactSet', 'ImpactSetReference'),
       _complex('deliveryRecord', 'DeliveryRecord'),
     ], document: 'Product and Release Management'),
+    _class('RevisionEntry', 'RVENT', [
+      _form([
+        _ff('version', required: true),
+        _ff('date', required: true),
+        _ff('author', required: true),
+        _ff('summary'),
+      ]),
+    ]),
     _class('ReleaseDefinition', 'REL', [
       _form([
         _ff('product', required: true),

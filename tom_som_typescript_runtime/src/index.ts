@@ -675,6 +675,7 @@ export {
   K_FINISHED_DEPENDENCY_CHANGE_STATUSES,
   K_OPEN_SYNC_POINT_STATES,
   K_NEW_RELEASE_STATUS,
+  K_RELEASE_FOLDER_AUTHOR,
   createReleaseFolder,
   compareReleaseVersions,
   releaseVersionBump,

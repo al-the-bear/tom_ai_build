@@ -3,7 +3,7 @@
   "modelVersion": 1,
   "modelVersionLabel": "candidates-sync-1.0",
   "generatedAt": "2026-12-08T08:00:00.000000Z",
-  "classCount": 29,
+  "classCount": 30,
   "rootCount": 2,
   "roots": [
     {
@@ -45,10 +45,19 @@
           "serializationOrder": 0
         },
         {
+          "name": "revisionHistory",
+          "kind": "list",
+          "sectionId": "RVENT-REVS-LST",
+          "sectionIdPattern": "RVENT-REVS-xxx",
+          "elementType": "RevisionEntry",
+          "elementIsComplex": true,
+          "serializationOrder": 1
+        },
+        {
           "name": "release",
           "kind": "complex",
           "type": "ReleaseDefinition",
-          "serializationOrder": 1
+          "serializationOrder": 2
         },
         {
           "name": "changeSet",
@@ -57,7 +66,7 @@
           "sectionIdPattern": "CHI-ITEM-xxx",
           "elementType": "ChangeItemEntry",
           "elementIsComplex": true,
-          "serializationOrder": 2
+          "serializationOrder": 3
         },
         {
           "name": "providers",
@@ -66,7 +75,7 @@
           "sectionIdPattern": "PRV-PROV-xxx",
           "elementType": "ProviderEntry",
           "elementIsComplex": true,
-          "serializationOrder": 3
+          "serializationOrder": 4
         },
         {
           "name": "synchronizationPoints",
@@ -75,25 +84,69 @@
           "sectionIdPattern": "SYNPOI-SYNC-xxx",
           "elementType": "SyncPointEntry",
           "elementIsComplex": true,
-          "serializationOrder": 4
+          "serializationOrder": 5
         },
         {
           "name": "dependencyChanges",
           "kind": "complex",
           "type": "DependencyChanges",
-          "serializationOrder": 5
+          "serializationOrder": 6
         },
         {
           "name": "impactSet",
           "kind": "complex",
           "type": "ImpactSetReference",
-          "serializationOrder": 6
+          "serializationOrder": 7
         },
         {
           "name": "deliveryRecord",
           "kind": "complex",
           "type": "DeliveryRecord",
-          "serializationOrder": 7
+          "serializationOrder": 8
+        }
+      ]
+    },
+    "RevisionEntry": {
+      "name": "RevisionEntry",
+      "sectionId": "RVENT",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "RVENT"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "version",
+              "label": "version",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "date",
+              "label": "date",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "author",
+              "label": "author",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "summary",
+              "label": "summary",
+              "type": "String"
+            }
+          ],
+          "serializationOrder": 0
         }
       ]
     },

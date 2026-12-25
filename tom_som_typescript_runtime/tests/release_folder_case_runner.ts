@@ -155,6 +155,8 @@ export function runReleaseFolderCase(c: Case, ctx: ReleaseCaseContext): Map<stri
           kind: _str(request, 'kind'),
           line: _optStr(request, 'line'),
           prmName: _optStr(request, 'prmName'),
+          date: _optStr(request, 'date'),
+          author: _optStr(request, 'author'),
           base,
           releases,
         });

@@ -189,6 +189,10 @@ export interface ReplayOptions {
   prmName?: string | null;
   /** Where the embedded members' schemas are found. */
   schemas?: SpecSchemaResolver | null;
+  /** The date of the new `PRM`'s first revision entry ({@link createReleaseFolder}). */
+  date?: string | null;
+  /** The author of that entry ({@link createReleaseFolder}). */
+  author?: string | null;
 }
 
 /** The options of {@link oweReplay}. */
@@ -284,6 +288,8 @@ export function replay(model: SpecModel, options: ReplayOptions): SpecReplayResu
     releases: options.releases ?? [],
     prmName: options.prmName ?? null,
     schemas: options.schemas ?? null,
+    date: options.date ?? null,
+    author: options.author ?? null,
   });
 
   const prm = folder.prm;

@@ -1472,6 +1472,121 @@
       }
     },
     {
+      "name": "dated: the PRM carries its first revision entry",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.2.0",
+        "kind": "minor",
+        "date": "2027-03-01"
+      },
+      "base": {
+        "prm": {
+          "name": "release.prm.tomspecs.yaml",
+          "file": "release/release.prm.tomspecs.yaml",
+          "edits": [
+            {
+              "op": "formField",
+              "path": "PRM/release/content",
+              "field": "status",
+              "value": "released"
+            }
+          ]
+        },
+        "documents": [
+          {
+            "name": "release.sbp.tomspecs.yaml",
+            "file": "release/release.sbp.tomspecs.yaml",
+            "edits": []
+          }
+        ]
+      },
+      "releases": [],
+      "expect": {
+        "refused": null,
+        "folder": {
+          "prm": "tom_uam.prm.tomspecs.yaml",
+          "release": {
+            "product": "tom_uam",
+            "version": "1.2.0",
+            "kind": "minor",
+            "line": "1.x",
+            "status": "planned",
+            "base": "1.1.0"
+          },
+          "documents": [
+            "release.sbp.tomspecs.yaml"
+          ],
+          "stripped": {
+            "release.sbp.tomspecs.yaml": [
+              "SBP/requirements/FRE-REQU-LST-1",
+              "SBP/requirements/FRE-REQU-LST-2/FACRIT-CRIT-LST-1",
+              "SBP/requirements/TERQ-REQU-LST-1"
+            ]
+          },
+          "carried": {
+            "dependencyChanges": [
+              "DEP-1"
+            ],
+            "synchronizationPoints": [
+              "SYNPOI-SYNC-1"
+            ],
+            "providers": [
+              "PRV-PROV-1"
+            ]
+          },
+          "left": {
+            "dependencyChanges": [],
+            "synchronizationPoints": []
+          }
+        },
+        "documents": {
+          "release.sbp.tomspecs.yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  SBP D00SolutionBlueprint:\n    content: |2-\n      The Tom UAM Solution Blueprint, cut down.\n    REQS requirements:\n      FRE-REQU-LST functionalRequirements:\n        FRE-REQU-1:\n          content:\n            statement: |2-\n              Tenant export\n            description: |2-\n              A tenant administrator exports the tenant.\n        FRE-REQU-2:\n          content:\n            statement: |2-\n              Delegation expiry\n            description: |2-\n              A delegation ends at the end of its validity window.\n          FACRIT-CRIT-LST acceptanceCriteria:\n            FACRIT-CRIT-1:\n              content:\n                given: |2-\n                  a delegation valid until 2027-03-01 in a tenant in UTC+2\n                when: |2-\n                  the clock reaches 2027-03-01T00:00+02:00\n                then: |2-\n                  the delegate loses access\n                origin: |2-\n                  1.1.0:CHI-ITEM-2\n      TERQ-REQU-LST technicalRequirements:\n        TERQ-REQU-1:\n          content:\n            statement: |2-\n              Signed archives\n      SECRQ-REQU-LST securityRequirements:\n        SECRQ-REQU-1:\n          content:\n            statement: |2-\n              Export is audited\n      ORRQ-REQU-LST organizationalRequirements:\n        ORRQ-REQU-1:\n          content:\n            statement: |2-\n              Review deadlines\n    FPE-ITEM-LST features:\n      FPE-ITEM-1:\n        content:\n          name: |2-\n            Tenant export\n      FPE-ITEM-2:\n        content:\n          name: |2-\n            Invoice export\n    STAGE-STAG-LST stages:\n      STAGE-STAG-1:\n        content:\n          name: |2-\n            Stage 1\n      STAGE-STAG-2:\n        content:\n          name: |2-\n            Stage 2\n    SHSEC-SHAR-LST sharedSections:\n      SHSEC-SHAR-1:\n        content:\n          localSection: |2-\n            SBP/EXTINT-ITEM-LST-1\n          partnerProduct: |2-\n            tom_core\n          relation: |2-\n            equal\n    EXTINT-ITEM-LST externalInterfaces:\n      EXTINT-ITEM-1:\n        content:\n          name: |2-\n            Tenant export API\n          provider: |2-\n            tom_core\n"
+        },
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    RVENT-REVS-LST revisionHistory:\n      RVENT-REVS-1:\n        headline: |2-\n          1.2.0\n        content:\n          version: |2-\n            1.2.0\n          date: |2-\n            2027-03-01\n          author: |2-\n            tomspecs :spec-release-create\n          summary: |2-\n            The release document of tom_uam@1.2.0 (minor) created from its base 1.1.0.\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.2.0\n        kind: |2-\n          minor\n        line: |2-\n          1.x\n        status: |2-\n          planned\n        base: |2-\n          1.1.0\n    PRV-PROV-LST providers:\n      PRV-PROV-1:\n        headline: |2-\n          Tom Core\n        content:\n          kind: |2-\n            internalTomSpecs\n          quest: |2-\n            tom_core\n          flow: |2-\n            candidate\n    SYNPOI-SYNC-LST synchronizationPoints:\n      SYNPOI-SYNC-1:\n        content:\n          partnerProduct: |2-\n            PRV-PROV-1\n          partnerRelease: |2-\n            2.3.0\n          position: |2-\n            beforePhase4\n          state: |2-\n            open\n        SYNPOI-SHAR-REF sharedSections:\n          refs: |2-\n            SHSEC-SHAR-1\n    DEPCH dependencyChanges:\n      content:\n        - id: DEP-1\n          title: Tenant export API in tom_core\n          description: The export endpoint the tenant export calls.\n          status: in-progress\n          due: 2027-03-15\n          item_types:\n            - dependency-change\n          spec:\n            provider: PRV-PROV-1\n            form: candidate\n            interface: SBP/EXTINT-ITEM-LST-1\n            neededBy:\n              changeItems:\n                - CHI-ITEM-1\n              features:\n                - FPE-ITEM-1\n              stages:\n                - STAGE-STAG-2\n              byContract: phase4\n            changeItems:\n              - tom_uam@1.1.0#CHI-ITEM-1\n            generated:\n              - todo: tom_core/cand_algs-tenant-export\n                flow: candidate@tom_core\n                status: completed\n"
+      }
+    },
+    {
+      "name": "dated and authored, the initial development",
+      "kind": "create",
+      "request": {
+        "product": "tom_uam",
+        "version": "1.0.0",
+        "kind": "initial",
+        "date": "2027-01-15",
+        "author": "agent_release_master"
+      },
+      "base": null,
+      "releases": [],
+      "expect": {
+        "refused": null,
+        "folder": {
+          "prm": "tom_uam.prm.tomspecs.yaml",
+          "release": {
+            "product": "tom_uam",
+            "version": "1.0.0",
+            "kind": "initial",
+            "line": "1.x",
+            "status": "planned",
+            "base": null
+          },
+          "documents": [],
+          "stripped": {},
+          "carried": {
+            "dependencyChanges": [],
+            "synchronizationPoints": [],
+            "providers": []
+          },
+          "left": {
+            "dependencyChanges": [],
+            "synchronizationPoints": []
+          }
+        },
+        "documents": {},
+        "prm": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\ndocument:\n  PRM D14ProductReleaseManagement:\n    RVENT-REVS-LST revisionHistory:\n      RVENT-REVS-1:\n        headline: |2-\n          1.0.0\n        content:\n          version: |2-\n            1.0.0\n          date: |2-\n            2027-01-15\n          author: |2-\n            agent_release_master\n          summary: |2-\n            The release document of tom_uam@1.0.0 (initial) created.\n    REL release:\n      content:\n        product: |2-\n          tom_uam\n        version: |2-\n          1.0.0\n        kind: |2-\n          initial\n        line: |2-\n          1.x\n        status: |2-\n          planned\n"
+      }
+    },
+    {
       "name": "line-and-name-given",
       "kind": "create",
       "request": {

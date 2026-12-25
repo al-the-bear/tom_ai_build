@@ -1222,6 +1222,7 @@ The paths are relative to the release folder `<spec-root>/releases/<version>/`.
 | --- | --- | --- |
 | Synchronization points before the release | Cross-product check | Every `beforeRelease` synchronization point passed, or your answer for it is recorded |
 | Release report complete | Tool check | `change_report/` holds the release report (`tomspecs :spec-release-report`) and its completeness check passed |
+| Every document has its YAML of record | Tool check | Every rendition in `documents/` has its YAML of record beside it: the release report names none as `notCovered` |
 | Delivery record complete | `PRM` check 7 | The delivery record names every change item delivered or not, the features switched off after a late slip and the stages delivered |
 | Suite check passed | Tool check | `tomspecs :spec-suite-check` reports no finding: every test mapped to a clarification still runs and passes; a mapped test missing or a clarification without its test is a finding |
 | No emergency specification overdue | Content check | No emergency release of the product has its E3 past its `specifyWithin` deadline |

@@ -280,6 +280,16 @@ List<Map<String, Object?>> releaseFolderCaseInputs() {
       ],
     ),
     create('initial-development', {'version': '1.0.0', 'kind': 'initial'}),
+    create('dated: the PRM carries its first revision entry', {
+      ...minor('1.2.0'),
+      'date': '2027-03-01',
+    }, base: base()),
+    create('dated and authored, the initial development', {
+      'version': '1.0.0',
+      'kind': 'initial',
+      'date': '2027-01-15',
+      'author': 'agent_release_master',
+    }),
     create('line-and-name-given', {
       ...minor('1.2.0'),
       'line': 'one',
@@ -502,6 +512,8 @@ Map<String, Object?> runReleaseFolderCase(
           kind: request['kind'] as String,
           line: request['line'] as String?,
           prmName: request['prmName'] as String?,
+          date: request['date'] as String?,
+          author: request['author'] as String?,
           base: base,
           releases: releases,
         );

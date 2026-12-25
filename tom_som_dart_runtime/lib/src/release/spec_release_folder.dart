@@ -210,6 +210,10 @@ const List<String> kFinishedDependencyChangeStatuses = [
 /// person's decision to go on).
 const List<String> kOpenSyncPointStates = ['open', 'differences'];
 
+/// The author a new `PRM`'s first revision entry names when the caller names
+/// none.
+const String kReleaseFolderAuthor = 'tomspecs :spec-release-create';
+
 /// The status a new release folder's `PRM` is written with.
 const String kNewReleaseStatus = 'planned';
 
@@ -224,7 +228,11 @@ const String kNewReleaseStatus = 'planned';
 ///   `<major>.x` of the version), status `planned`, base (the base's
 ///   version) — with an empty change set and no tag; the base's providers,
 ///   its dependency changes not yet finished and its synchronization points
-///   not yet reached, copied as they are with their ids.
+///   not yet reached, copied as they are with their ids;
+/// - with a [date], the `PRM`'s first revision entry (`RVENT-REVS-1`): the
+///   version, the date, [author] (default [kReleaseFolderAuthor]) and a
+///   summary naming the release and its base — when the model's release
+///   document has a revision history.
 ///
 /// The initial development (`initial`, no [base]) gets no document and a
 /// `PRM` without a base (`tom_specs_release_cycles.md` §RCY-FLD-INI).
@@ -246,6 +254,8 @@ SpecReleaseFolder createReleaseFolder(
   List<SpecRelease> releases = const <SpecRelease>[],
   String? prmName,
   SpecSchemaResolver? schemas,
+  String? date,
+  String? author,
 }) {
   Never refuse(
     SpecReleaseFolderRefusalCode code,
@@ -473,6 +483,18 @@ SpecReleaseFolder createReleaseFolder(
     if (entries.isNotEmpty) builder.dependencyChanges(entries);
   }
 
+  if (date != null && date.isNotEmpty) {
+    final from = release['base'];
+    builder.revision(
+      version: version,
+      date: date,
+      author: author == null || author.isEmpty ? kReleaseFolderAuthor : author,
+      summary:
+          'The release document of $product@$version ($kind) created'
+          '${from == null ? '' : ' from its base $from'}.',
+    );
+  }
+
   return SpecReleaseFolder(
     prmName: name,
     prm: builder.doc,
@@ -664,6 +686,28 @@ class _PrmBuilder {
       }
     }
     doc.loadJson(dst);
+  }
+
+  /// The first entry of the revision history, when the model's release
+  /// document has one.
+  void revision({
+    required String version,
+    required String date,
+    required String author,
+    required String summary,
+  }) {
+    final list = tree.root.childByMember('revisionHistory');
+    if (list == null) return;
+    final item = doc.addListItem(
+      _member('revisionHistory'),
+      sectionId: 'RVENT-REVS-1',
+    );
+    doc.setHeadline(item, version);
+    final form = '$item/content';
+    doc.setFormField(form, 'version', version);
+    doc.setFormField(form, 'date', date);
+    doc.setFormField(form, 'author', author);
+    doc.setFormField(form, 'summary', summary);
   }
 
   void dependencyChanges(List<Map<String, Object?>> entries) {

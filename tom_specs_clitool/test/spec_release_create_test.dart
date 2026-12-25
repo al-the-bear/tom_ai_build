@@ -414,6 +414,46 @@ void main() {
     expect(prm.formField(_rel, 'base'), isNull);
     expect(prm.formField(_rel, 'status'), 'planned');
     expect(prm.listItemCount('PRM/CHI-ITEM-LST'), 0);
+    // Its first revision entry, dated today by the tool.
+    expect(prm.listItemCount('PRM/RVENT-REVS-LST'), 1);
+    expect(
+      prm.formField('PRM/RVENT-REVS-LST-1/content', 'date'),
+      DateTime.now().toIso8601String().substring(0, 10),
+    );
+    expect(
+      prm.formField('PRM/RVENT-REVS-LST-1/content', 'author'),
+      kReleaseFolderAuthor,
+    );
+  });
+
+  test('--date and --author name the release document\'s first revision '
+      'entry', () async {
+    final (code, out, err) = await run([
+      '--to',
+      to,
+      '--version',
+      '1.0.0',
+      '--kind',
+      'initial',
+      '--product',
+      'tom_uam',
+      '--date',
+      '2027-01-15',
+      '--author',
+      'agent_release_master',
+    ]);
+    expect(code, 0, reason: '$out$err');
+    final prm = _decode('$to/tom_uam.prm.tomspecs.yaml', _prmRoot).document;
+    const form = 'PRM/RVENT-REVS-LST-1/content';
+    expect(prm.itemSectionId('PRM/RVENT-REVS-LST-1'), 'RVENT-REVS-1');
+    expect(prm.headline('PRM/RVENT-REVS-LST-1'), '1.0.0');
+    expect(prm.formField(form, 'version'), '1.0.0');
+    expect(prm.formField(form, 'date'), '2027-01-15');
+    expect(prm.formField(form, 'author'), 'agent_release_master');
+    expect(
+      prm.formField(form, 'summary'),
+      'The release document of tom_uam@1.0.0 (initial) created.',
+    );
   });
 
   group('--releases: the line', () {

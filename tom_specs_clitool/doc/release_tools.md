@@ -35,7 +35,7 @@ paths.
 
 | Command | Arguments | What it does |
 | --- | --- | --- |
-| `:spec-release-create` | `--to <folder> --version <version> --kind <kind> [--from <folder>] [--product <product>] [--line <line>] [--releases <dir>] [--stage-folder <dir>] [--dry-run] [--json]` | Creates a release folder from its base release's folder; see [Creating a release folder](#creating-a-release-folder). |
+| `:spec-release-create` | `--to <folder> --version <version> --kind <kind> [--from <folder>] [--product <product>] [--line <line>] [--releases <dir>] [--stage-folder <dir>] [--date <date>] [--author <id>] [--dry-run] [--json]` | Creates a release folder from its base release's folder; see [Creating a release folder](#creating-a-release-folder). |
 | `:spec-round-end` | `--release <folder> --from-commit <commit> --out <step folder> [--round <n>] [--step <step>] [--prm <file>] [--report-only] [--stage-folder <dir>] [--expected-revision <file>=<revision>]... [--dry-run] [--json]` | Ends a review round: the round change report, then the release change marks removed; see [Ending a review round](#ending-a-review-round). |
 | `:spec-section-history` | `--release <folder> --section <path> --out <file> [--reports <file>]... [--document <name>] [--if-stale] [--json]` | Writes one section's history through the release from its round reports; see [A section's history](#a-sections-history). |
 | `:spec-diff` | `(--from <file\|folder>... \| --from-ref <ref>:<path> \| --from-empty) (--to <file\|folder>... \| --to-ref <ref>:<path>) [--repo <dir>] [--path <document path>] [--marks accept\|reject\|keep] [--json] [--out <file.md>]` | Compares two versions of the specification: every change added, removed, moved or changed; see [The semantic diff](#the-semantic-diff). |
@@ -107,6 +107,11 @@ The new release document holds:
 - the **release part**: the product (`--product`, default the base's), the
   version, the kind, the line (`--line`, default `<major>.x` of the version),
   the status `planned` and the base (the base's version); no tag, no dates;
+- its **first revision entry** (`RVENT-REVS-1`): the version, the date
+  (`--date`, default today), the author (`--author`, default
+  `tomspecs :spec-release-create`) and a summary naming the release and its
+  base. Every document of the release starts with the base's revision
+  history; the release document starts with its own;
 - an **empty change set** — the planning fills it;
 - the **open state of the base** (`tom_specs_release_cycles.md`
   §RCY-FLD-CRE, §RCY-MAJ): its providers, its dependency changes not yet
@@ -122,6 +127,15 @@ The **initial development** (`--kind initial`, no `--from`;
 `tom_specs_release_cycles.md` §RCY-FLD-INI) gets an empty `documents/`, an
 empty `ideas/` and a release document without a base; `--product` is
 required.
+
+**Every document has a YAML of record.** A release folder's documents are
+`<project>.<abbr>.tomspecs.yaml`, each with its rendition
+`<project>.<abbr>.tomspecs.md` beside it, and a rendition links the others
+by those names. A rendition without its YAML cannot be written by the
+tools, is not covered by the release report (`notCovered`, below) and
+cannot be the base of a release (`notYaml`): the documents written into an
+initial development come with their YAML. A rendition alone is imported
+first (the extension's `tomAi_specConvert` with `import: true`).
 
 ### What it refuses
 
@@ -614,6 +628,11 @@ review round, or after the last one — is an **escaped change**
 (`escapedChange`): listed in the index's completeness section and in
 `--json`, exit `1`. The report is still written; the escaped change is
 reviewed, not hidden.
+
+A rendition in the base's or the release's `documents/` without its YAML of
+record cannot be read, so the report cannot cover it: it is named as
+**not covered** (`notCovered`) in the index's summary, in `--json` and on
+stdout, exit `1`. The report is still written.
 
 An initial development (`--from-empty`, no `--base`) compares against
 nothing: its base-to-release report lists every section as added, and the

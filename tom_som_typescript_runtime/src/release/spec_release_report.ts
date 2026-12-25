@@ -104,6 +104,8 @@ export class SpecReleaseReport {
   readonly artefacts: readonly SpecReleaseArtefactPart[];
   /** The index (`index.md`, DocSpecs `change-report/1.1`, `Kind: release`). */
   readonly index: string;
+  /** The documents the report does not cover, as given (a rendition without its YAML of record), in order. */
+  readonly notCovered: readonly string[];
 
   constructor(init: {
     rounds: Array<[string, string]>;
@@ -113,6 +115,7 @@ export class SpecReleaseReport {
     checked: boolean;
     artefacts: readonly SpecReleaseArtefactPart[];
     index: string;
+    notCovered?: readonly string[];
   }) {
     this.rounds = init.rounds;
     this.baseToRelease = init.baseToRelease;
@@ -121,6 +124,7 @@ export class SpecReleaseReport {
     this.checked = init.checked;
     this.artefacts = init.artefacts;
     this.index = init.index;
+    this.notCovered = init.notCovered ?? [];
   }
 
   /** The canonical JSON form (without the texts). */
@@ -141,6 +145,7 @@ export class SpecReleaseReport {
         escaped: this.escaped.map((e) => e.toJson()),
       },
       artefacts: this.artefacts.map((a) => a.toJson()),
+      ...(this.notCovered.length > 0 ? { notCovered: [...this.notCovered] } : {}),
     };
   }
 }
@@ -165,6 +170,11 @@ export interface ReleaseReportOptions {
   artefacts?: readonly SpecReleaseArtefactPart[];
   /** Where the schemas are found (default: the bundled copies). */
   schemas?: SpecSchemaResolver | null;
+  /**
+   * The documents the caller found and could not read (a rendition without
+   * its YAML of record): the index's summary names them. Default none.
+   */
+  notCovered?: readonly string[];
 }
 
 /**
@@ -194,6 +204,7 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
   const kind = options.kind ?? null;
   const baseVersion = options.baseVersion ?? null;
   const artefacts = options.artefacts ?? [];
+  const notCovered = [...(options.notCovered ?? [])];
   const schemas = options.schemas ?? null;
 
   // 1. The round reports.
@@ -277,7 +288,8 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
   w(
     `Summary: ${files.length} round report(s), ${b2r.changes.length} ` +
       `change(s) from the base in ${b2r.sections.length} section(s), ` +
-      `${initial ? 'not checked (initial development)' : `${escaped.length} escaped`}`,
+      `${initial ? 'not checked (initial development)' : `${escaped.length} escaped`}` +
+      `${notCovered.length === 0 ? '' : `; not covered, no YAML of record: ${notCovered.join(', ')}`}`,
   );
   w();
   w('## <!--[FILES]--> Files');
@@ -344,6 +356,7 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
     checked: !initial,
     artefacts,
     index: b.join(''),
+    notCovered,
   });
 }
 

@@ -80,8 +80,10 @@ List<Map<String, Object?>> releaseReportCaseInputs() {
     String kind = 'minor',
     String? baseVersion = '1.0.0',
     bool initial = false,
+    List<String>? notCovered,
   }) => {
     'name': name,
+    'notCovered': ?notCovered,
     'rounds': rounds,
     'base': initial ? null : (base ?? [_doc(changeMarksSbpFile)]),
     'release': release ?? [_doc(releaseReportReleaseFile)],
@@ -121,6 +123,13 @@ List<Map<String, Object?>> releaseReportCaseInputs() {
       ],
     ),
     c('the rounds numbered in the order given', rounds: [2, 0, 1]),
+    c(
+      'documents without their YAML of record are named as not covered',
+      notCovered: [
+        'release/documents/r.ifm.tomspecs.md',
+        'release/documents/r.rsp.tomspecs.md',
+      ],
+    ),
     c('no round report: every change escapes', rounds: []),
     c(
       'an initial development: nothing to compare with, not checked',
@@ -177,6 +186,7 @@ Map<String, Object?> runReleaseReportCase(
         SpecReleaseArtefactPart('ir', true, '1 file(s), +3 -1 lines'),
       ],
       schemas: ctx.schemas,
+      notCovered: [...((c['notCovered'] as List?) ?? const []).cast<String>()],
     );
     return {
       'refused': null,

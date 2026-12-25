@@ -395,6 +395,28 @@ void main() {
     expect(artefacts, contains('1 file(s) changed, +3 -0 lines.'));
   });
 
+  test('a rendition without its YAML of record is named as not covered, '
+      'exit 1', () async {
+    final out = p.join(tmp.path, 'not_covered');
+    final orphan = File(p.join(release, 'documents', 'tom_uam.ifm.tomspecs.md'))
+      ..writeAsStringSync('# A rendition without its YAML\n');
+    addTearDown(orphan.deleteSync);
+    final (c, text, err) = await run([
+      '--release',
+      release,
+      '--from-empty',
+      '--out',
+      out,
+      '--dry-run',
+      '--json',
+    ]);
+    expect(c, 1, reason: '$text$err');
+    final json = jsonDecode(text) as Map<String, dynamic>;
+    expect(json['notCovered'], [
+      '${p.basename(release)}/documents/tom_uam.ifm.tomspecs.md',
+    ]);
+  });
+
   test('--dry-run writes nothing', () async {
     final out = p.join(tmp.path, 'dry');
     final (c, text, _) = await run(args(out, ['--dry-run']));

@@ -1959,6 +1959,27 @@ exceptions:
       `corpus/release_report_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
 
+  - token: notCovered
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the change report of a release names the documents it
+      cannot cover (a rendition without its YAML of record, rcytrial8):
+      `releaseReport`'s `notCovered`, in the index's summary and its JSON,
+      exists in the Dart and TypeScript runtimes, both replaying
+      `corpus/release_report_cases.json`; the other planes port it with the
+      release report in 14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: revisionHistory
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: a new release folder's release document carries its first
+      revision entry (`createReleaseFolder` with a `date`, rcytrial8), in the
+      Dart and TypeScript runtimes, both replaying
+      `corpus/release_folder_cases.json`; the token is the `PRM` member the
+      entry is written to, which the corpus's release model now declares. The
+      other planes port the release folder in
+      14_rcy3_alfj-round-end-section-history-diff-merge.
+
   - token: applyChangeSetOps
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-

@@ -9,7 +9,7 @@
 formatVersion: 1
 gate: GR
 title: Release Ready
-checklistVersion: 1.0.0
+checklistVersion: 1.1.0
 criteria: tom_specs_project_flow.md §PF-GAT-GR
 document: the PRM, change_report/
 items:
@@ -27,6 +27,13 @@ items:
     how: "tomspecs :spec-release-report --release <release folder> --base <base folder> --out change_report/ (its completeness check), or the report written at R2 and the check's result."
     evidence: "The report and the check's output."
     pass: "The report exists and the completeness check passes."
+  - id: GR-YAML-1
+    criterion: "Every document has its YAML of record"
+    inspect: "Every rendition in documents/ (<project>.<abbr>.tomspecs.md) has its YAML of record beside it, so the release report covers it and the release can be the base of the next."
+    method: tool
+    how: "The release report's notCovered (tomspecs :spec-release-report: the index's summary, --json notCovered, exit 1). A rendition alone is imported first: tomAi_specConvert with import: true, then rendered again from its YAML."
+    evidence: "The report's output."
+    pass: "notCovered is empty."
   - id: GR-DELIV-1
     criterion: "Delivery record complete"
     inspect: "The delivery record names every change item delivered or not, the features switched off after a late slip and the stages delivered (the PRM check 7)."

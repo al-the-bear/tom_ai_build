@@ -100,6 +100,10 @@ class SpecReleaseReport {
   /// The index (`index.md`, DocSpecs `change-report/1.1`, `Kind: release`).
   final String index;
 
+  /// The documents the report does not cover, as given (a rendition without
+  /// its YAML of record), in order.
+  final List<String> notCovered;
+
   /// Creates a report.
   const SpecReleaseReport({
     required this.rounds,
@@ -109,6 +113,7 @@ class SpecReleaseReport {
     required this.checked,
     required this.artefacts,
     required this.index,
+    this.notCovered = const [],
   });
 
   /// The canonical JSON form (without the texts).
@@ -128,6 +133,7 @@ class SpecReleaseReport {
       'escaped': [for (final e in escaped) e.toJson()],
     },
     'artefacts': [for (final a in artefacts) a.toJson()],
+    if (notCovered.isNotEmpty) 'notCovered': notCovered,
   };
 }
 
@@ -150,6 +156,10 @@ class SpecReleaseReport {
 ///    listing the dependency update's planning writes says how many (they
 ///    are no changes, so the completeness check never reads them).
 ///
+/// [notCovered] names the documents the caller found and could not read
+/// (a rendition without its YAML of record): the index's summary names them,
+/// so the report never leaves a document out without saying so.
+///
 /// [product], [version], [kind] and [baseVersion] name the release (its
 /// `PRM`). Throws a [SpecSectionHistoryRefusal] for a round report and a
 /// [SpecRoundEndRefusal] for documents that do not form a set.
@@ -164,6 +174,7 @@ SpecReleaseReport releaseReport(
   String? baseVersion,
   List<SpecReleaseArtefactPart> artefacts = const [],
   SpecSchemaResolver? schemas,
+  List<String> notCovered = const [],
 }) {
   // 1. The round reports.
   final read = <SpecChangeReport>[];
@@ -246,7 +257,8 @@ SpecReleaseReport releaseReport(
     ..writeln(
       'Summary: ${files.length} round report(s), ${b2r.changes.length} '
       'change(s) from the base in ${b2r.sections.length} section(s), '
-      '${initial ? 'not checked (initial development)' : '${escaped.length} escaped'}',
+      '${initial ? 'not checked (initial development)' : '${escaped.length} escaped'}'
+      '${notCovered.isEmpty ? '' : '; not covered, no YAML of record: ${notCovered.join(', ')}'}',
     )
     ..writeln()
     ..writeln('## <!--[FILES]--> Files')
@@ -324,6 +336,7 @@ SpecReleaseReport releaseReport(
     checked: !initial,
     artefacts: artefacts,
     index: b.toString(),
+    notCovered: List.unmodifiable(notCovered),
   );
 }
 

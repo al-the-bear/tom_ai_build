@@ -187,7 +187,8 @@ class SpecOwedReplayState {
 /// [select], else every item it did not drop or move — with title,
 /// category and links copied, `replaces: <items version>:<item>`, status
 /// `proposed` and no todo (the todos are filed by the caller); its `PRM`
-/// gets the version of [items] in its `replays`.
+/// gets the version of [items] in its `replays`, and with a [date] its
+/// first revision entry ([createReleaseFolder]).
 ///
 /// Refused ([SpecReplayRefusal], nothing set up): `prmInvalid`,
 /// `notReleased` ([items] or [onto]), `productMismatch`, `alreadyTakenIn`
@@ -205,6 +206,8 @@ SpecReplayResult replay(
   List<SpecRelease> releases = const <SpecRelease>[],
   String? prmName,
   SpecSchemaResolver? schemas,
+  String? date,
+  String? author,
 }) {
   final from = _releaseOf(model, items, 'the replayed release');
   final into = _releaseOf(model, onto.prm, 'the release replayed onto');
@@ -270,6 +273,8 @@ SpecReplayResult replay(
     releases: releases,
     prmName: prmName,
     schemas: schemas,
+    date: date,
+    author: author,
   );
 
   final prm = folder.prm;

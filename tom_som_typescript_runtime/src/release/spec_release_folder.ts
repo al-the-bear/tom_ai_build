@@ -224,6 +224,9 @@ export const K_FINISHED_DEPENDENCY_CHANGE_STATUSES: readonly string[] = Object.f
  */
 export const K_OPEN_SYNC_POINT_STATES: readonly string[] = Object.freeze(['open', 'differences']);
 
+/** The author a new `PRM`'s first revision entry names when the caller names none. */
+export const K_RELEASE_FOLDER_AUTHOR = 'tomspecs :spec-release-create';
+
 /** The status a new release folder's `PRM` is written with. */
 export const K_NEW_RELEASE_STATUS = 'planned';
 
@@ -245,6 +248,10 @@ export interface CreateReleaseFolderOptions {
   prmName?: string | null;
   /** Where the embedded members' schemas are found (default: the bundled copies). */
   schemas?: SpecSchemaResolver | null;
+  /** The date of the `PRM`'s first revision entry; none writes no entry. */
+  date?: string | null;
+  /** The author of that entry; default {@link K_RELEASE_FOLDER_AUTHOR}. */
+  author?: string | null;
 }
 
 /**
@@ -258,7 +265,11 @@ export interface CreateReleaseFolderOptions {
  *   `<major>.x` of the version), status `planned`, base (the base's version)
  *   — with an empty change set and no tag; the base's providers, its
  *   dependency changes not yet finished and its synchronization points not
- *   yet reached, copied as they are with their ids.
+ *   yet reached, copied as they are with their ids;
+ * - with a `date`, the `PRM`'s first revision entry (`RVENT-REVS-1`): the
+ *   version, the date, `author` (default {@link K_RELEASE_FOLDER_AUTHOR}) and a
+ *   summary naming the release and its base — when the model's release
+ *   document has a revision history.
  *
  * The initial development (`initial`, no `base`) gets no document and a `PRM`
  * without a base (`tom_specs_release_cycles.md` §RCY-FLD-INI).
@@ -479,6 +490,20 @@ export function createReleaseFolder(
     if (entries.length > 0) builder.dependencyChanges(entries);
   }
 
+  const date = options.date ?? null;
+  if (date !== null && date.length > 0) {
+    const from = release.base ?? null;
+    const author = options.author ?? null;
+    builder.revision({
+      version,
+      date,
+      author: author === null || author.length === 0 ? K_RELEASE_FOLDER_AUTHOR : author,
+      summary:
+        `The release document of ${product}@${version} (${kind}) created` +
+        `${from === null ? '' : ` from its base ${from}`}.`,
+    });
+  }
+
   return new SpecReleaseFolder({
     prmName: name,
     prm: builder.doc,
@@ -676,6 +701,18 @@ class _PrmBuilder {
       }
     }
     this.doc.loadJson(dst);
+  }
+
+  /** The first entry of the revision history, when the model's release document has one. */
+  revision(e: { version: string; date: string; author: string; summary: string }): void {
+    if (this.tree.root.childByMember('revisionHistory') === null) return;
+    const item = this.doc.addListItem(this._member('revisionHistory'), 'RVENT-REVS-1');
+    this.doc.setHeadline(item, e.version);
+    const form = `${item}/content`;
+    this.doc.setFormField(form, 'version', e.version);
+    this.doc.setFormField(form, 'date', e.date);
+    this.doc.setFormField(form, 'author', e.author);
+    this.doc.setFormField(form, 'summary', e.summary);
   }
 
   dependencyChanges(entries: readonly ReadonlyMap<string, unknown>[]): void {

@@ -135,6 +135,7 @@ export function runReleaseReportCase(c: Case, ctx: ChangeMarksContext, reports: 
         new SpecReleaseArtefactPart('ir', true, '1 file(s), +3 -1 lines'),
       ],
       schemas: ctx.schemas,
+      notCovered: (_get(c, 'notCovered') as string[] | null | undefined) ?? [],
     });
     return _o([
       ['refused', null],

@@ -31,6 +31,11 @@ import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_schemas.dart';
 import 'package:tom_specs_model/codespecs_areas.dart';
 
+/// The stem of the specification's file names: each document is
+/// `build/<stem>.<root id>.tomspecs.yaml` with its rendition beside it, the
+/// names a release folder gives them and its renditions link by.
+const _stem = 'room_booking';
+
 Future<void> main() async {
   final env = _Environment.load();
   final out = Directory('build')..createSync(recursive: true);
@@ -105,7 +110,7 @@ String _phase1() {
 
 /// The Solution Blueprint, having passed gate G2.
 SpecDocument _phase2(_Environment env, String idea) {
-  _phase(2, 'Solution Blueprint', 'build/02_solution_blueprint.{md,yaml}');
+  _phase(2, 'Solution Blueprint', 'build/$_stem.sbp.tomspecs.{yaml,md}');
   print('  IN   the Project Idea, plus the answers to its two clarifications');
   print('  OUT  ONE schema-bound DocSpecs document covering the whole system');
   print('       at overview depth — the first binding definition of what will');
@@ -116,9 +121,13 @@ SpecDocument _phase2(_Environment env, String idea) {
   final doc = SpecDocument();
   _authorBlueprint(D00SolutionBlueprint(doc));
 
-  final markdown = doc.toMarkdown(env.model, rootType: 'D00SolutionBlueprint');
-  File('build/02_solution_blueprint.tomspecs.md').writeAsStringSync(markdown);
-  File('build/02_solution_blueprint.tomspecs.yaml').writeAsStringSync(
+  final markdown = SpecDocumentMarkdown(
+    env.model,
+    doc,
+    fileStem: _stem,
+  ).exportRoot(env.model.rootByType('D00SolutionBlueprint'));
+  File('build/$_stem.sbp.tomspecs.md').writeAsStringSync(markdown);
+  File('build/$_stem.sbp.tomspecs.yaml').writeAsStringSync(
     SpecDocumentYaml.encode(
       document: doc,
       tree: d00SolutionBlueprintMetaTree,
@@ -186,7 +195,11 @@ SpecDocument _phase2(_Environment env, String idea) {
 
 /// The Phase-3 documents this walkthrough carries, having passed gate G3.
 Map<String, SpecDocument> _phase3(_Environment env, SpecDocument sbp) {
-  _phase(3, 'Detailed Specifications', 'build/03_*.tomspecs.md');
+  _phase(
+    3,
+    'Detailed Specifications',
+    'build/$_stem.{ifm,rsp}.tomspecs.{yaml,md}',
+  );
   print('  IN   the accepted Blueprint and the SBP → target section mapping');
   print('  OUT  the twelve specification documents, each at the depth needed');
   print('       to derive code and tests without further interpretation.');
@@ -212,13 +225,44 @@ Map<String, SpecDocument> _phase3(_Environment env, SpecDocument sbp) {
     'RSP': 'D04RequirementsSpecification',
   };
   final schemas = {'IFM': env.ifmSchema, 'RSP': env.rspSchema};
+  final trees = {
+    'IFM': d03InformationModelMetaTree,
+    'RSP': d04RequirementsSpecificationMetaTree,
+  };
+
+  // Every document has its YAML of record beside its rendition, named
+  // `<project>.<abbr>.tomspecs.*`, and the renditions are rendered as one
+  // set: each links the others by those names, and only where the target
+  // exists. A release folder made from these files needs no repair.
+  final renditions = renderSpecDocumentSet(env.model, [
+    SpecSetRenditionMember(
+      '$_stem.sbp.tomspecs.md',
+      sbp,
+      env.model.rootByType('D00SolutionBlueprint'),
+    ),
+    for (final entry in docs.entries)
+      SpecSetRenditionMember(
+        '$_stem.${entry.key.toLowerCase()}.tomspecs.md',
+        entry.value,
+        env.model.rootByType(roots[entry.key]!),
+      ),
+  ]);
+  File(
+    'build/$_stem.sbp.tomspecs.md',
+  ).writeAsStringSync(renditions['$_stem.sbp.tomspecs.md']!);
 
   final results = <String, ({int schema, int values})>{};
   for (final entry in docs.entries) {
-    final md = entry.value.toMarkdown(env.model, rootType: roots[entry.key]!);
-    File(
-      'build/03_${entry.key.toLowerCase()}.tomspecs.md',
-    ).writeAsStringSync(md);
+    final name = '$_stem.${entry.key.toLowerCase()}';
+    final md = renditions['$name.tomspecs.md']!;
+    File('build/$name.tomspecs.md').writeAsStringSync(md);
+    File('build/$name.tomspecs.yaml').writeAsStringSync(
+      SpecDocumentYaml.encode(
+        document: entry.value,
+        tree: trees[entry.key]!,
+        modelVersion: env.model.modelVersionString,
+      ),
+    );
     results[entry.key] = (
       schema: DocSpecsValidator(
         schemas[entry.key]!,

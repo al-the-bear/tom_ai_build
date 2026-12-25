@@ -38,7 +38,7 @@ PHASE 1 — Project Idea
 --------------------------------------------------------------------------
 PHASE 2 — Solution Blueprint
 --------------------------------------------------------------------------
-  artifact: build/02_solution_blueprint.{md,yaml}
+  artifact: build/room_booking.sbp.tomspecs.{yaml,md}
 
   IN   the Project Idea, plus the answers to its two clarifications
   OUT  ONE schema-bound DocSpecs document covering the whole system
@@ -74,7 +74,7 @@ PHASE 2 — Solution Blueprint
 --------------------------------------------------------------------------
 PHASE 3 — Detailed Specifications
 --------------------------------------------------------------------------
-  artifact: build/03_*.tomspecs.md
+  artifact: build/room_booking.{ifm,rsp}.tomspecs.{yaml,md}
 
   IN   the accepted Blueprint and the SBP → target section mapping
   OUT  the twelve specification documents, each at the depth needed
