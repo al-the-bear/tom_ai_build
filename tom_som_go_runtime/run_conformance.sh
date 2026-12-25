@@ -10,4 +10,6 @@ cd "$here"
 
 go build ./...
 go vet ./...
-go test ./tests/ -run Conformance -v "$@"
+# -count=1: the corpus lies outside the module, so go test's result cache
+# does not see it change and would report the last run's result.
+go test ./tests/ -run Conformance -count=1 -v "$@"

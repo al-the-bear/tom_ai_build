@@ -2,3 +2,77 @@
 # buildkit configuration of author_solution_blueprint
 
 project_id: TSSASB
+
+# The sample and its eight ports must print expected_output.txt (testkit :test
+# records `example > <port>`); the model version and timestamps differ from run to
+# run and are matched by shape.
+examples:
+  expect: expected_output.txt
+  placeholders:
+    model-version: '\d+\.\d+(?:\.\d+)?(?:\+\d+\.[0-9a-f]+)?'
+    timestamp: '\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z'
+  run:
+    dart:
+      build: [dart pub get]
+      command: dart run
+    python:
+      dir: python
+      command: PYTHONPATH="$PWD/../../../tom_som_python_runtime:$PWD/../../../tom_som_python_v0" python3 main.py
+      needs: python3
+    javascript:
+      dir: javascript
+      build: [npm install --no-audit --no-fund]
+      command: node index.js
+      needs: npm
+    typescript:
+      dir: typescript
+      build: [npm install --no-audit --no-fund, npm run build]
+      command: node dist/index.js
+      needs: npm
+    go:
+      dir: go
+      build:
+        - mkdir -p build
+        - printf 'go 1.21\n\nuse (\n\t%s\n\t%s\n\t%s\n)\n' "$PWD" "$PWD/../../../tom_som_go_runtime" "$PWD/../../../tom_som_go_v0" > build/go.work
+      command: GOWORK="$PWD/build/go.work" go run .
+      needs: go
+    rust:
+      dir: rust
+      build: [cargo build --quiet]
+      command: cargo run --quiet
+      needs: cargo
+    java:
+      dir: java
+      build:
+        - cd ../../../tom_som_java_runtime && mvn -q -B install
+        - cd ../../../tom_som_java_v0 && mvn -q -B install
+      command: mvn -q -B "-Dtom.som.version=$(sed -n '/<artifactId>tom_som_java_v0<\/artifactId>/,/<version>/s/.*<version>\(.*\)<\/version>.*/\1/p' ../../../tom_som_java_v0/pom.xml | head -n 1)" compile exec:java
+      needs: mvn
+    c:
+      dir: c
+      build: [make -s -j4]
+      command: ./build/sample
+      needs: [make, cc]
+    cpp:
+      dir: cpp
+      build: [make -s -j4]
+      command: ./build/sample
+      needs: [make, c++]
+
+test-profiles:
+  # The C and C++ ports under AddressSanitizer + UBSan (clean, same output) and
+  # a leak checker (`testkit :test --profile memcheck`).
+  memcheck:
+    memcheck:
+      c:
+        dir: c
+        build: [make -s -j4 all, make -s -j4 asan]
+        program: build/sample
+        sanitized: build/sample_asan
+        needs: make
+      cpp:
+        dir: cpp
+        build: [make -s -j4 all, make -s -j4 asan]
+        program: build/sample
+        sanitized: build/sample_asan
+        needs: make

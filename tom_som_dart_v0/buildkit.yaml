@@ -3,3 +3,67 @@
 
 project_id: SOMDART0
 natures: [tom-framework]
+
+# The nine-way golden harness (SOM §19): each language's writer reads the shared
+# Meridian sample through every access path and writes a canonical log; testkit
+# :test records `golden > <language>`, passed when the log is byte-identical to
+# this package's (the reference).
+golden:
+  reference: dart
+  writers:
+    dart:
+      command: dart run tool/golden_log.dart
+      output: ../tom_som_conformance/golden/dart.log
+    python:
+      dir: ../tom_som_python_v0
+      command: python3 tool/golden_log.py
+      output: ../tom_som_conformance/golden/python.log
+      needs: python3
+    javascript:
+      dir: ../tom_som_javascript_v0
+      command: node tool/golden_log.js
+      output: ../tom_som_conformance/golden/javascript.log
+      needs: node
+    typescript:
+      dir: ../tom_som_typescript_v0
+      build:
+        - cd ../tom_som_typescript_runtime && npm run --silent build
+        - npm run --silent build
+      command: node dist/tool/golden_log.js
+      output: ../tom_som_conformance/golden/typescript.log
+      needs: npm
+    go:
+      dir: ../tom_som_go_v0
+      command: go run ./tool
+      output: ../tom_som_conformance/golden/go.log
+      needs: go
+    java:
+      dir: ../tom_som_java_v0
+      build:
+        - javac -d build_tool -sourcepath src:../tom_som_java_runtime/src tool/GoldenLog.java
+      command: java -cp build_tool GoldenLog
+      output: ../tom_som_conformance/golden/java.log
+      needs: javac
+    rust:
+      dir: ../tom_som_rust_v0
+      command: cargo run --quiet --example golden_log
+      output: ../tom_som_conformance/golden/rust.log
+      needs: cargo
+    c:
+      dir: ../tom_som_c_v0
+      build:
+        - make --no-print-directory -C ../tom_som_c_runtime
+        - make --no-print-directory RUNTIME_DIR=../tom_som_c_runtime
+        - cc -std=c11 -Wall -Wextra -O2 -Iinclude -I../tom_som_c_runtime/include tool/golden_log.c build/libtom_som_c_v0.a ../tom_som_c_runtime/build/libtom_som_c_runtime.a -o build/golden_log
+      command: ./build/golden_log
+      output: ../tom_som_conformance/golden/c.log
+      needs: [make, cc]
+    cpp:
+      dir: ../tom_som_cpp_v0
+      build:
+        - make --no-print-directory -C ../tom_som_cpp_runtime
+        - make --no-print-directory RUNTIME_DIR=../tom_som_cpp_runtime
+        - g++ -std=c++17 -Wall -Wextra -O2 -Iinclude -I../tom_som_cpp_runtime/include tool/golden_log.cpp build/libtom_som_cpp_v0.a ../tom_som_cpp_runtime/build/libtom_som_cpp_runtime.a -o build/golden_log
+      command: ./build/golden_log
+      output: ../tom_som_conformance/golden/cpp.log
+      needs: [make, g++]

@@ -3,3 +3,44 @@
 
 project_id: SOMDARTR
 natures: [tom-framework]
+
+# The shared corpus replayed by every language's runner (testkit :test records
+# `conformance > <language>`); the parity table names the corpus files only some
+# runners replay yet (testkit :parity flips one expectation and requires every
+# named runner to fail).
+conformance:
+  corpus: ../tom_som_conformance/corpus
+  runners:
+    dart: dart test test/conformance_test.dart
+    python: {dir: ../tom_som_python_runtime, command: python3 tests/conformance_runner.py, needs: python3}
+    javascript: {dir: ../tom_som_javascript_runtime, command: ./run_conformance.sh, needs: node}
+    typescript: {dir: ../tom_som_typescript_runtime, command: ./run_conformance.sh, needs: npm}
+    java: {dir: ../tom_som_java_runtime, command: ./run_conformance.sh, needs: javac}
+    go: {dir: ../tom_som_go_runtime, command: ./run_conformance.sh, needs: go}
+    rust: {dir: ../tom_som_rust_runtime, command: cargo test --quiet --test conformance, needs: cargo}
+    c: {dir: ../tom_som_c_runtime, command: ./run_conformance.sh, needs: [make, cc]}
+    cpp: {dir: ../tom_som_cpp_runtime, command: ./run_conformance.sh, needs: [make, c++]}
+  parity:
+    embedded_cases.json: [dart, typescript]
+    release_check_cases.json: [dart, typescript]
+    release_mark_cases.json: [dart, typescript]
+    change_write_cases.json: [dart, typescript]
+    release_folder_cases.json: [dart, typescript]
+    round_end_cases.json: [dart, typescript]
+    section_history_cases.json: [dart, typescript]
+    diff_cases.json: [dart, typescript]
+    impact_set_cases.json: [dart, typescript]
+    release_report_cases.json: [dart, typescript]
+    change_set_cases.json: [dart, typescript]
+    three_way_merge_cases.json: [dart, typescript]
+    take_in_cases.json: [dart, typescript]
+    replay_cases.json: [dart, typescript]
+    sync_check_cases.json: [dart, typescript]
+    consolidate_cases.json: [dart, typescript]
+    major_baseline_cases.json: [dart, typescript]
+    release_views_cases.json: [dart, typescript]
+    defect_criteria_cases.json: [dart, typescript]
+    dep_check_cases.json: [dart, typescript]
+    dep_update_cases.json: [dart, typescript]
+    candidates_sync_cases.json: [dart, typescript]
+    review_form_cases.json: [dart, typescript]
