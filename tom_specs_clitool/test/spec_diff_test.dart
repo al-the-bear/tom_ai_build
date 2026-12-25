@@ -104,6 +104,65 @@ void main() {
     tmp.deleteSync(recursive: true);
   });
 
+  test('a release\'s documents/ brings the release document beside it, '
+      'in the folder and at a ref', () async {
+    final relRepo = Directory.systemTemp.createTempSync('spec_diff_prm_');
+    addTearDown(() => relRepo.deleteSync(recursive: true));
+    _git(relRepo.path, ['init', '-q']);
+    _git(relRepo.path, ['config', 'user.email', 'test@example.com']);
+    _git(relRepo.path, ['config', 'user.name', 'test']);
+    final release = p.join(relRepo.path, 'releases', '1.1.0');
+    final relDocs = p.join(release, 'documents');
+    Directory(relDocs).createSync(recursive: true);
+    File(
+      p.join(relDocs, 'tom_uam.sbp.tomspecs.yaml'),
+    ).writeAsStringSync(_yaml(v1));
+    final prmTree = _tree('D14ProductReleaseManagement');
+    final prm = SpecDocumentYaml.decode(
+      File('$_corpus/release/release.prm.tomspecs.yaml').readAsStringSync(),
+      prmTree,
+    ).document;
+    final prmFile = p.join(release, 'tom_uam.prm.tomspecs.yaml');
+    String prmYaml(SpecDocument d) => SpecDocumentYaml.encode(
+      document: d,
+      tree: prmTree,
+      modelVersion: somSpecModel.modelVersionString,
+    );
+    File(prmFile).writeAsStringSync(prmYaml(prm));
+    _git(relRepo.path, ['add', '-A']);
+    _git(relRepo.path, ['commit', '-q', '-m', 'start']);
+    prm.setFormField(
+      'PRM/CHI-ITEM-LST-1/content',
+      'intendedEffect',
+      'Exports are signed.',
+    );
+    File(prmFile).writeAsStringSync(prmYaml(prm));
+
+    final o = StringBuffer(), e = StringBuffer();
+    final code = await runSpecDiff(
+      [
+        '--from-ref',
+        'HEAD:releases/1.1.0/documents',
+        '--to',
+        relDocs,
+        '--repo',
+        relRepo.path,
+        '--json',
+      ],
+      out: o,
+      err: e,
+    );
+    expect(code, 1, reason: '$e');
+    final result = json('$o');
+    expect([
+      for (final d in result['documents'] as List) (d as Map)['document'],
+    ], contains('tom_uam.prm.tomspecs.yaml'));
+    expect(
+      changes(result),
+      contains('changed PRM/CHI-ITEM-LST-1/content intendedEffect'),
+    );
+  });
+
   test('a folder against itself: equal, exit 0', () async {
     final (code, text, err) = await run([
       '--from',

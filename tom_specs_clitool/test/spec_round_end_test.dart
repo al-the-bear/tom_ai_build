@@ -200,6 +200,45 @@ void main() {
     schemas: tomSpecsSchemaResolver(),
   ).validateMarkdown(report);
 
+  group('the release document in the round', () {
+    test('its marked changes are reported and its marks removed', () async {
+      writeRelease();
+      final from = start();
+      // The intent round writes the change item's intended effect.
+      final prmFile = '$release/tom_uam.prm.tomspecs.yaml';
+      final prm = _read(prmFile, _prmRoot);
+      _writer(prm).setFormField(
+        'PRM/CHI-ITEM-LST-1/content',
+        'intendedEffect',
+        'Exports are signed.',
+      );
+      File(prmFile).writeAsStringSync(_yaml(prm, _prmRoot));
+      _git(repo, ['commit', '-q', '-am', 'the intent round']);
+
+      final (code, out, err) = await run(args(from));
+      expect(code, 0, reason: '$out$err');
+      expect(out, contains('MARKS    tom_uam.prm.tomspecs.yaml'));
+      final changes =
+          (data(File(reportFile()).readAsStringSync())['changes'] as List)
+              .cast<Map>();
+      final intent = changes.firstWhere(
+        (c) =>
+            c['document'] == 'tom_uam.prm.tomspecs.yaml' &&
+            c['field'] == 'intendedEffect',
+      );
+      expect(intent['path'], 'PRM/CHI-ITEM-LST-1/content');
+      expect(intent['unattributed'], false);
+      expect(intent['changeItems'], ['CHI-ITEM-1']);
+
+      // The PRM's change is kept, its mark gone.
+      final after = _read(prmFile, _prmRoot);
+      expect(
+        after.formField('PRM/CHI-ITEM-LST-1/content', 'intendedEffect'),
+        'Exports are signed.',
+      );
+    });
+  });
+
   group('a round with marked and unmarked changes', () {
     late String from;
     setUp(() {

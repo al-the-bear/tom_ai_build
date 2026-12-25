@@ -29,6 +29,14 @@ import {
  */
 export const K_RELEASE_REPORT_INDEX_DOC_SPEC = 'change-report/1.1';
 
+/**
+ * Whether `path` lies in the release document's own facts (`PRM/release`), which the release tools write
+ * (`:spec-release-create`, the release's status at R4) and no round covers.
+ */
+function _isReleaseFact(path: string): boolean {
+  return path === 'PRM/release' || path.startsWith('PRM/release/');
+}
+
 /** One change from the base that no round report covers (`escapedChange`). */
 export class SpecEscapedChange {
   constructor(
@@ -239,6 +247,9 @@ export function releaseReport(model: SpecModel, options: ReleaseReportOptions): 
       }
     }
     for (const c of b2r.changes) {
+      // The release document's own facts (version, base, kind, status) are
+      // written by the release tools, never in a round.
+      if (_isReleaseFact(c.change.path)) continue;
       const paths = [c.change.path];
       if (c.change.fromPath !== null) paths.push(c.change.fromPath);
       const hit = paths.some((p) =>

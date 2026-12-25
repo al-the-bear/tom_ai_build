@@ -185,15 +185,17 @@ writes the files around it.
 tomspecs :spec-round-end \
   --release products/tom_uam/releases/1.2.0 \
   --from-commit 4f2a9c1 \
-  --out products/tom_uam/releases/1.2.0/phase2_solution_blueprint/03_review \
+  --out "products/tom_uam/releases/1.2.0/phase2_solution_blueprint/03_review/02_Review round 2" \
   --round 2
 ```
 
 Every review round of a release in work ends here, as the first step after
 the review, once its answers are taken in (`tom_specs_release_cycles.md`
-§RCY-MRK-RND): the **round change report** is written into the review's step
-folder, and then **every release change mark** is removed from the
-documents. The report's format is `tom_specs_change_report.md` (in
+§RCY-MRK-RND): the **round change report** is written into the review
+round's folder (`<review step folder>/<NN>_Review round <n>/`, one per round:
+a folder holding a round's report refuses a second, `reportExists`), and then
+**every release change mark** is removed from the documents and the release
+document. The report's format is `tom_specs_change_report.md` (in
 `tom_specs_model/doc/`).
 
 ### What the round end reads
@@ -204,7 +206,9 @@ documents. The report's format is `tom_specs_change_report.md` (in
   and attributes none (`tom_specs_release_cycles.md` §RCY-MRK-BND).
 - The documents as they are now: every `*.tomspecs.yaml` directly in the
   release folder's `documents/`, the files of one root fragments of one
-  document.
+  document, and the release document when it lies in the release folder (its
+  intent, take-ins, defect details and dependency changes are written in
+  rounds too) — unless `documents/` holds a fragment of its root already.
 - The documents as they were at the round start: the same folder at
   `--from-commit`, its file list through `git ls-tree` and each file through
   `git show <commit>:<path>` — never a checkout, so the working tree is not
@@ -374,8 +378,8 @@ Each side is given once:
 
 | Side | What is read |
 | --- | --- |
-| `--from` / `--to` (repeatable) | Document files — `*.tomspecs.yaml`, or SOM-rendered `*.tomspecs.md` imported — or a folder, of which every `*.tomspecs.yaml` directly in it is read (a rendition beside a document is never read). The files of one root are fragments of one document, assembled. |
-| `--from-ref` / `--to-ref` `<ref>:<path>` | The path (a file or a folder, relative to `--repo <dir>`, default the current folder) at a git version: the folder's files listed with `git ls-tree`, each read with `git show` — never a checkout. A ref not available locally is refused, naming it (fetch it first). |
+| `--from` / `--to` (repeatable) | Document files — `*.tomspecs.yaml`, or SOM-rendered `*.tomspecs.md` imported — or a folder, of which every `*.tomspecs.yaml` directly in it is read (a rendition beside a document is never read). The files of one root are fragments of one document, assembled. A release's `documents/` folder brings the release document beside it (`../*.prm.tomspecs.yaml`). |
+| `--from-ref` / `--to-ref` `<ref>:<path>` | The path (a file or a folder, relative to `--repo <dir>`, default the current folder) at a git version: the folder's files listed with `git ls-tree`, each read with `git show` — never a checkout. A ref not available locally is refused, naming it (fetch it first). A release's `documents/` brings the release document beside it at the same version. |
 | `--from-empty` | Nothing: every document of the later side is added — an initial development's base-to-release report. |
 
 Both sides are read with the installed model, which reads older stamps: a
@@ -582,7 +586,10 @@ The change report of a release (BP-9, `tom_specs_release_cycles.md`
 §RCY-MRK-REP): everything the release changed, from its base release's
 specification to its own, round by round and as a whole, and what that
 changed in the generated artefacts. It is written at the release, into the
-release folder's `change_report/`; the extension's tool passes the paths.
+release folder's `change_report/`; the extension's tool passes the paths. Both
+sides read the folder's documents and its release document; the release
+document's own facts (`PRM/release`: version, base, kind, status), which the
+release tools write, are no escaped change.
 
 ### The folder it writes
 

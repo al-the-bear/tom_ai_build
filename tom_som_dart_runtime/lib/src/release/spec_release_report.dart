@@ -21,6 +21,12 @@ import 'spec_section_history.dart';
 /// which adds the release's index (`Kind: release`) to `change-report/1.0`.
 const String kReleaseReportIndexDocSpec = 'change-report/1.1';
 
+/// Whether [path] lies in the release document's own facts (`PRM/release`),
+/// which the release tools write (`:spec-release-create`, the release's
+/// status at R4) and no round covers.
+bool _isReleaseFact(String path) =>
+    path == 'PRM/release' || path.startsWith('PRM/release/');
+
 /// One change from the base that no round report covers (`escapedChange`).
 class SpecEscapedChange {
   /// The change, as the base-to-release report lists it.
@@ -211,6 +217,9 @@ SpecReleaseReport releaseReport(
       }
     }
     for (final c in b2r.changes) {
+      // The release document's own facts (version, base, kind, status) are
+      // written by the release tools, never in a round.
+      if (_isReleaseFact(c.change.path)) continue;
       final hit = {c.change.path, ?c.change.fromPath}.any(
         (p) => covered.contains('${c.document}\u0000$p\u0000${c.change.field}'),
       );

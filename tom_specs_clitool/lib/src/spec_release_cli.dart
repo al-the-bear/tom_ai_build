@@ -896,6 +896,24 @@ int _roundEnd(ArgResults r, StringSink o, SpecReleaseStageHook? onStaged) {
       );
     }
   }
+  // The release document is part of the round: its intent, takenIn, defect
+  // details and dependency changes are written in rounds like the documents.
+  final prmInFolder = p.equals(
+    p.dirname(p.absolute(prmPath)),
+    p.absolute(release),
+  );
+  // Unless documents/ holds a fragment of the PRM's root already.
+  final prmJoins =
+      prmInFolder &&
+      !_holdsRootOf([for (final d in now.values) d.contents.document], prm);
+  if (prmJoins) {
+    final text = File(prmPath).readAsStringSync();
+    now[p.basename(prmPath)] = _NowDocument(
+      prmPath,
+      text,
+      _decodeText(prmPath, text),
+    );
+  }
   for (final spec in r.multiOption('expected-revision')) {
     final eq = spec.lastIndexOf('=');
     if (eq <= 0) {
@@ -984,6 +1002,24 @@ int _roundEnd(ArgResults r, StringSink o, SpecReleaseStageHook? onStaged) {
       '$fromCommit:$path',
       text,
     ).document;
+  }
+  if (prmJoins) {
+    final prmRel = p.posix.joinAll(
+      p.split(
+        p.relative(
+          File(prmPath).resolveSymbolicLinksSync(),
+          from: Directory(top).resolveSymbolicLinksSync(),
+        ),
+      ),
+    );
+    final text = _git(top, ['show', '$start:$prmRel']);
+    // A release document new since the round start is compared with none.
+    if (text != null) {
+      from[p.posix.basename(prmRel)] = _decodeText(
+        '$fromCommit:$prmRel',
+        text,
+      ).document;
+    }
   }
 
   // The round end.
@@ -1093,7 +1129,8 @@ int _roundEnd(ArgResults r, StringSink o, SpecReleaseStageHook? onStaged) {
       );
     }
     for (final MapEntry(:key, :value) in result.removed.entries) {
-      o.writeln('MARKS    documents/$key: ${value.length} value(s) cleaned');
+      final where = key.endsWith('.prm.tomspecs.yaml') ? key : 'documents/$key';
+      o.writeln('MARKS    $where: ${value.length} value(s) cleaned');
     }
     o.writeln(
       'round-end: ${result.changes.length} change(s) in '
@@ -1777,6 +1814,14 @@ _Side _readSide(ArgResults r, String side) {
       for (final x in inFolder) {
         docs[p.basename(x.path)] = _sideDocument(x.path, x.readAsStringSync());
       }
+      // A release's documents/ brings the release document beside it.
+      if (p.basename(p.normalize(f)) == 'documents') {
+        _addReleaseDocuments(
+          docs,
+          p.dirname(p.normalize(p.absolute(f))),
+          _sideDocument,
+        );
+      }
     } else if (File(f).existsSync()) {
       if (!f.endsWith('.tomspecs.yaml') && !f.endsWith('.tomspecs.md')) {
         throw _UsageError(
@@ -1841,6 +1886,21 @@ _Side _readRefSide(String spec, {String? repo}) {
             .toList()
           ..sort())
       : [rel];
+  // A release's documents/ at the ref brings the release document beside it.
+  final prms = type == 'tree' && p.posix.basename(rel) == 'documents'
+      ? ((_git(top, [
+                  'ls-tree',
+                  '--name-only',
+                  commit,
+                  '--',
+                  '${p.posix.dirname(rel)}/',
+                ]) ??
+                '')
+            .split('\n')
+            .where((l) => l.endsWith('.prm.tomspecs.yaml'))
+            .toList()
+          ..sort())
+      : const <String>[];
   final docs = <String, SpecDocument>{};
   for (final file in listed) {
     final text = _git(top, ['show', '$commit:$file']);
@@ -1850,6 +1910,14 @@ _Side _readRefSide(String spec, {String? repo}) {
       }, '$file does not read at $ref');
     }
     docs[p.posix.basename(file)] = _sideDocument('$ref:$file', text);
+  }
+  // A release's documents/ at the ref brings the release document beside it.
+  for (final file in prms) {
+    final text = _git(top, ['show', '$commit:$file']);
+    if (text == null) continue;
+    final doc = _sideDocument('$ref:$file', text);
+    if (_holdsRootOf(docs.values, doc)) continue;
+    docs[p.posix.basename(file)] = doc;
   }
   return (docs, spec);
 }
@@ -2484,7 +2552,8 @@ Future<int> runSpecReleaseReport(
   }
 }
 
-/// The documents directly in [folder]'s `documents/`, by file name.
+/// The documents directly in [folder]'s `documents/`, and its release
+/// document (`*.prm.tomspecs.yaml` directly in [folder]), by file name.
 Map<String, SpecDocument> _documentsOf(String folder) {
   final dir = Directory(p.join(folder, 'documents'));
   if (!dir.existsSync()) {
@@ -2499,10 +2568,58 @@ Map<String, SpecDocument> _documentsOf(String folder) {
           .where((f) => f.path.endsWith('.tomspecs.yaml'))
           .toList()
         ..sort((a, b) => a.path.compareTo(b.path));
-  return {
+  final docs = {
     for (final f in files)
       p.basename(f.path): _decodeToRead(f.path, f.readAsStringSync()),
   };
+  _addReleaseDocuments(docs, folder, _decodeToRead);
+  return docs;
+}
+
+/// Adds [folder]'s release documents to [docs], unless [docs] holds a
+/// fragment of their root already (a release document split into fragments
+/// in `documents/`).
+void _addReleaseDocuments(
+  Map<String, SpecDocument> docs,
+  String folder,
+  SpecDocument Function(String path, String text) read,
+) {
+  for (final prm in _prmFilesOf(folder)) {
+    final doc = read(prm, File(prm).readAsStringSync());
+    if (_holdsRootOf(docs.values, doc)) continue;
+    docs[p.basename(prm)] = doc;
+  }
+}
+
+/// Whether a document of [docs] holds a value under a root [doc] holds.
+bool _holdsRootOf(Iterable<SpecDocument> docs, SpecDocument doc) {
+  final roots = _rootIds(doc);
+  return docs.any((d) => _rootIds(d).any(roots.contains));
+}
+
+/// The first path segments of [doc]'s values: the roots it holds.
+Set<String> _rootIds(SpecDocument doc) => {
+  for (final path in [
+    ...doc.contentPaths,
+    ...doc.formPaths,
+    ...doc.listPaths,
+    ...doc.headlinePaths,
+  ])
+    path.split('/').first,
+};
+
+/// The release documents directly in [folder] (`*.prm.tomspecs.yaml`), in
+/// name order; none when [folder] does not exist.
+List<String> _prmFilesOf(String folder) {
+  final dir = Directory(folder);
+  if (!dir.existsSync()) return const [];
+  return dir
+      .listSync()
+      .whereType<File>()
+      .map((f) => f.path)
+      .where((f) => f.endsWith('.prm.tomspecs.yaml'))
+      .toList()
+    ..sort();
 }
 
 /// The release named by the release document at [path].

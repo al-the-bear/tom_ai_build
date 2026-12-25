@@ -471,9 +471,13 @@ stay for the whole release: they lead to every section the release changed.
 
 At the end of every review round:
 
-1. the **round change report** is written into the review's step folder: every
-   changed section as original and with all its markers, heading change ids
-   included, plus the round's start and end commits;
+1. the **round change report** is written into the review round's folder
+   (`<review step folder>/<NN>_Review round <n>/`, one folder per round):
+   every changed section as original and with all its markers, heading change
+   ids included, plus the round's start and end commits. The round covers the
+   release's documents and its release document (`PRM`): an intent, a take-in
+   or a defect detail written in the round is reported like the
+   specification's changes;
 2. a change found **without a mark** is recorded as unattributed in the report;
    the round does not stop, and the gate lists it as a finding. The planning
    status the dependency update writes into the `PRM` (RCY-DEP-UPD) is no

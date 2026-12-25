@@ -307,6 +307,9 @@ void main() {
     ).readAsStringSync();
     expect(b2r, contains('Kind: base-to-release\n'));
     expect(b2r, contains('Base: 1.0.0\n'));
+    // The release document is compared too: its release facts changed from
+    // the base's (and are no escaped change: the release tools write them).
+    expect(b2r, contains('document: tom_uam.prm.tomspecs.yaml'));
     expect(_validate(b2r, 'change-report/1.0'), isEmpty);
     final index = File(p.join(out, 'index.md')).readAsStringSync();
     expect(index, contains('Kind: release\n'));
