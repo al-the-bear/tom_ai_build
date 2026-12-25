@@ -177,6 +177,7 @@ const {
   validateDocument,
   specDerivedNumbers,
   deprecatedFieldFindings,
+  preambleProseFindings,
 } = require('./spec_validator');
 const { validateLinks } = require('./spec_links_validator');
 const {
@@ -542,6 +543,7 @@ module.exports = {
   validateDocument,
   specDerivedNumbers,
   deprecatedFieldFindings,
+  preambleProseFindings,
   // the link checks of one document (tom_specs_model_rules.md §9.7)
   validateLinks,
   // deriveFields: the derived places of one document, written (§9.7)

@@ -18,7 +18,7 @@ use crate::spec_reflection::{
     SpecReflection, SpecResolution, SPEC_NODE_KIND_FORM, SPEC_NODE_KIND_LIST,
     SPEC_NODE_KIND_SCALAR, SPEC_NODE_KIND_SECTION,
 };
-use crate::spec_review_annotations::apply_inline_marks_text;
+use crate::spec_review_annotations::{apply_inline_marks_text, strip_annotations_text};
 use crate::spec_section_id::{effective_list_item_section_id, K_SECTION_ID_SLOT};
 use crate::spec_typed_values::{
     is_int_text, som_format_double, som_is_typed_field, som_scalar_base, som_typed_reading,
@@ -1859,6 +1859,49 @@ pub fn deprecated_field_findings(
                 reason: reason.clone(),
             });
         }
+    }
+    out
+}
+
+/// One form whose preamble holds prose (SOM §11.4 rule 7).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpecPreambleProse {
+    /// The form's document path.
+    pub path: String,
+    /// The preamble's prose: its review annotations left out
+    /// (`strip_annotations_text`), trimmed.
+    pub text: String,
+}
+
+impl std::fmt::Display for SpecPreambleProse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "[preambleProse] {}: {}", self.path, self.text)
+    }
+}
+
+/// The forms of `doc` whose preamble holds text once its review annotations
+/// are left out, in path order.
+///
+/// A warning, never a finding of [`validate_document`]: prose in a preamble is
+/// legal; the warning says the form says more than its fields. A preamble
+/// holding only annotations, and text that is no form's preamble (a content
+/// value, a section's body), are never listed.
+pub fn preamble_prose_findings(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecPreambleProse> {
+    let refl = SpecReflection::new(model);
+    let mut paths = doc.content_paths();
+    paths.sort();
+    let mut out = Vec::new();
+    for path in paths {
+        match refl.resolve(&path) {
+            Some(res) if res.kind == SPEC_NODE_KIND_FORM => {}
+            _ => continue,
+        }
+        let content = doc.content(&path).map(|s| s.as_str()).unwrap_or("");
+        let text = strip_annotations_text(content).trim().to_string();
+        if text.is_empty() {
+            continue;
+        }
+        out.push(SpecPreambleProse { path, text });
     }
     out
 }

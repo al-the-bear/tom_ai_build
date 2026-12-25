@@ -1,0 +1,80 @@
+{
+  "description": "Form preambles holding prose (SOM §11.4 rule 7, §9 *Warnings beside the tiers*): the corpus model (model.meta.json), one ordered script on one document, like deprecated_field_cases.json. setFormField and setContent write the document directly (setContent with an empty value clears the text). preambleProseFindings lists, in path order, every form whose preamble still holds text once its review annotations are left out — comment, question and conflict blocks removed, inline marks accepted (stripAnnotationsText) — with that text trimmed; a preamble holding only annotations, and text that is no form's preamble (a content value, a section's body), are never listed. validateDocument never reports it: prose in a preamble is legal, the warning says the form says more than its fields.",
+  "model": "model.meta.json",
+  "steps": [
+    {
+      "op": "setFormField",
+      "path": "DEMO/DET",
+      "field": "owner",
+      "value": "Bob"
+    },
+    {
+      "op": "setContent",
+      "path": "DEMO/SUM",
+      "value": "The demo's summary: a content value, never a preamble."
+    },
+    {
+      "op": "preambleProseFindings",
+      "expect": []
+    },
+    {
+      "op": "setContent",
+      "path": "DEMO/DET",
+      "value": "> ⬆️ **C-1** (agent_spec_author, 2026-12-25T10:00+01:00): Is Bob the owner?"
+    },
+    {
+      "op": "preambleProseFindings",
+      "expect": []
+    },
+    {
+      "op": "setContent",
+      "path": "DEMO/DET",
+      "value": "> **❓ Q-1 — owner:** Who owns the demo?\n> - (a) Bob\n> - **(b)** Ann\n>\n> **Answer:**"
+    },
+    {
+      "op": "preambleProseFindings",
+      "expect": []
+    },
+    {
+      "op": "setContent",
+      "path": "DEMO/DET",
+      "value": "Bob owns it {>>for now<<}."
+    },
+    {
+      "op": "preambleProseFindings",
+      "expect": [
+        {
+          "path": "DEMO/DET",
+          "text": "Bob owns it."
+        }
+      ]
+    },
+    {
+      "op": "setContent",
+      "path": "DEMO/DET",
+      "value": "The owner is {++the team lead, ++}Bob.\n\n> ⬆️ **C-1** (agent_spec_author, 2026-12-25T10:00+01:00): Is Bob the owner?"
+    },
+    {
+      "op": "preambleProseFindings",
+      "expect": [
+        {
+          "path": "DEMO/DET",
+          "text": "The owner is the team lead, Bob."
+        }
+      ]
+    },
+    {
+      "op": "validateDocument",
+      "expect": []
+    },
+    {
+      "op": "setContent",
+      "path": "DEMO/DET",
+      "value": ""
+    },
+    {
+      "op": "preambleProseFindings",
+      "expect": []
+    }
+  ]
+}

@@ -244,4 +244,30 @@ void spec_deprecated_field_findings(const SpecModel *model,
                                     SpecDeprecatedFields *out);
 void spec_deprecated_fields_free(SpecDeprecatedFields *f);
 
+/* One form whose preamble (the form's own content value) still holds prose
+ * once its review annotations are left out (SOM §11.4 rule 7): the form's
+ * document path and that prose, `spec_strip_annotations_text` of the content,
+ * trimmed. Strings owned. */
+typedef struct {
+  char *path;
+  char *text;
+} SpecPreambleProse;
+
+typedef struct {
+  SpecPreambleProse *items;
+  size_t len;
+  size_t cap;
+} SpecPreambleProses;
+
+/* The forms of `doc` whose preamble holds prose, in path order. A warning,
+ * never a finding of `validate_document` (SOM §9 *Warnings beside the tiers*):
+ * prose in a preamble is legal, the warning says the form says more than its
+ * fields. A preamble holding only annotations, and text that is no form's
+ * preamble (a content value, a section's body), are never listed. `*out`
+ * initialised by the callee; release with `spec_preamble_proses_free`. */
+void spec_preamble_prose_findings(const SpecModel *model,
+                                  const SpecDocument *doc,
+                                  SpecPreambleProses *out);
+void spec_preamble_proses_free(SpecPreambleProses *f);
+
 #endif /* SPEC_VALIDATOR_H */

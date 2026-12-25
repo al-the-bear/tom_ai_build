@@ -109,7 +109,9 @@ use tom_som_rust_runtime::spec_section_id::{
 };
 use tom_som_rust_runtime::spec_serialization_order::SpecSerializationOrder;
 use tom_som_rust_runtime::spec_text_pattern::SomTextPattern;
-use tom_som_rust_runtime::spec_validator::{deprecated_field_findings, validate_document};
+use tom_som_rust_runtime::spec_validator::{
+    deprecated_field_findings, preamble_prose_findings, validate_document,
+};
 use tom_som_rust_runtime::spec_value_markdown::{
     spec_normalize_url_value, spec_normalize_value_markdown, spec_url_autolink,
 };
@@ -254,6 +256,7 @@ fn conformance() {
     test_operations(&mut c);
     test_editor(&mut c, &model);
     test_deprecated_fields(&mut c);
+    test_preamble_prose(&mut c);
     test_section_id(&mut c);
     test_schema_id(&mut c);
     test_serialization_order(&mut c);
@@ -2081,6 +2084,50 @@ fn test_deprecated_fields(c: &mut Checker) {
                             e.str_or("reason"),
                         )
                     })
+                    .collect();
+                c.check(&tag, got == want, &format!("{:?} != {:?}", got, want));
+            }
+            "validateDocument" => {
+                let got: Vec<String> = validate_document(&model, &doc)
+                    .iter()
+                    .map(|v| v.to_string())
+                    .collect();
+                let want = str_list(expect);
+                c.check(&tag, got == want, &format!("{:?} != {:?}", got, want));
+            }
+            other => c.check(&format!("{}.unknown", tag), false, other),
+        }
+    }
+}
+
+/// Form preambles holding prose (SOM §11.4 rule 7): one ordered script on one
+/// document, replayed against the model the table names — `setFormField` and
+/// `setContent` write the document directly, `preamble_prose_findings` lists
+/// the forms whose preamble holds text once its annotations are left out, in
+/// path order, and `validate_document` never reports them.
+fn test_preamble_prose(c: &mut Checker) {
+    let table = read_json("preamble_prose_cases.json");
+    let model = SpecModel::from_json(&read_json(&table.str_or("model")));
+    let mut doc = SpecDocument::new();
+    let steps = table.get("steps").and_then(|v| v.as_array()).unwrap_or(&[]);
+    for (n, s) in steps.iter().enumerate() {
+        let op = s.str_or("op");
+        let path = s.str_or("path");
+        let expect = s.get("expect");
+        let tag = format!("preambleProse[{}].{} {}", n, op, path);
+        match op.as_str() {
+            "setFormField" => doc.set_form_field(&path, &s.str_or("field"), &s.str_or("value")),
+            "setContent" => doc.set_content(&path, &s.str_or("value")),
+            "preambleProseFindings" => {
+                let got: Vec<(String, String)> = preamble_prose_findings(&model, &doc)
+                    .into_iter()
+                    .map(|f| (f.path, f.text))
+                    .collect();
+                let want: Vec<(String, String)> = expect
+                    .and_then(|v| v.as_array())
+                    .unwrap_or(&[])
+                    .iter()
+                    .map(|e| (e.str_or("path"), e.str_or("text")))
                     .collect();
                 c.check(&tag, got == want, &format!("{:?} != {:?}", got, want));
             }

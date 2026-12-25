@@ -1304,6 +1304,45 @@ def deprecated_field_findings(
     return out
 
 
+class SpecPreambleProse(NamedTuple):
+    """One form whose preamble (the content stored at the form's own path,
+    SOM §11.4 rule 7) holds prose beside its review annotations."""
+
+    #: The form's document path.
+    path: str
+    #: The preamble's prose, its review annotations stripped and trimmed.
+    text: str
+
+    def __str__(self) -> str:
+        return f"[preambleProse] {self.path}: {self.text}"
+
+
+def preamble_prose_findings(
+    model: SpecModel, doc: SpecDocument
+) -> list[SpecPreambleProse]:
+    """The forms of *doc* whose preamble holds prose, in path order.
+
+    A warning beside the tiers (SOM §9, *Warnings beside the tiers*), never a
+    finding of :func:`validate_document`: prose in a preamble is legal, it may
+    say what no field holds or qualify what the fields say; the warning says
+    the form says more than its fields. A preamble holding only annotations,
+    and text that is no form's preamble, are never listed."""
+    # Imported here: spec_review_annotations imports this module.
+    from .spec_review_annotations import strip_annotations_text
+
+    refl = SpecReflection(model)
+    out: list[SpecPreambleProse] = []
+    for path in sorted(doc.content_paths):
+        res = refl.resolve(path)
+        if res is None or res.kind != SpecNodeKind.FORM:
+            continue
+        text = strip_annotations_text(doc.content(path) or "").strip()
+        if not text:
+            continue
+        out.append(SpecPreambleProse(path, text))
+    return out
+
+
 class SpecDerivedNumber(NamedTuple):
     """One derived number :func:`spec_derived_numbers` computes: the value the
     form field *field* of the form at *path* should hold."""

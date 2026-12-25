@@ -935,6 +935,28 @@ answer null, and the typed setters refuse to store it. The validator reports it
 where the text came from elsewhere — a hand edit, a markdown import, a raw
 store write. Empty text is absence and is not reported.
 
+### Warnings beside the tiers
+
+Two checks report what a valid document should make a reader look at twice.
+They are warnings, never findings of `validateDocument`: the document stays
+valid, and all nine runtimes carry both, each with its corpus script.
+
+- `deprecatedFieldFindings(model, doc)` lists the filled form fields the model
+  declares deprecated (`Field.deprecated`, `tom_specs_model_rules.md` §6.2), in
+  path order, then field order, each with its value and the reason
+  (`deprecated_field_cases.json`).
+- `preambleProseFindings(model, doc)` lists the forms whose preamble (§11.4
+  rule 7) holds prose, in path order: the preamble's text with its review
+  annotations left out — comment, question and conflict blocks removed, inline
+  marks accepted (`stripAnnotationsText`) — trimmed, and listed when anything
+  is left (`preamble_prose_cases.json`). The preamble is the home of review
+  annotations about the form's fields, and prose there is legal: it may say
+  what no field holds, or qualify what the fields say. The warning says the
+  form says more than its fields, so whoever reads or changes the fields reads
+  the prose with them. The body of a section that is no form is never listed.
+
+`tomspecs :spec-validate` prints both beside its three tiers.
+
 ### Moving a list item
 
 `SpecDocument.moveListItem(model, itemPath, toIndex, {toList})` reorders an
@@ -1795,6 +1817,10 @@ ReviewCount: 3
    the ones that follow a label: the parser reaches the first label before it
    knows where the preamble ended, so an unescaped `Word:` line at column 0
    would mis-split into a field.
+   Prose in a preamble is legal and is read with the fields: it may say what
+   no field holds, or qualify what they say. `preambleProseFindings` (§9,
+   *Warnings beside the tiers*) lists every preamble holding prose beside its
+   review annotations.
 8. **Code fields.** A field declared `code: true` (`tom_specs_model_rules.md`
    §6.2.3) holds code, not prose, and a single-line value is written as an
    inline code span, so markdown leaves a regex's `](` literal instead of

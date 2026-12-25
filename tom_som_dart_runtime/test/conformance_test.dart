@@ -863,6 +863,45 @@ void main() {
     }
   });
 
+  test('preamble_prose_cases.json (form preambles holding prose) replays', () {
+    final table =
+        jsonDecode(read('preamble_prose_cases.json')) as Map<String, dynamic>;
+    final m = SpecModel.fromJson(
+      jsonDecode(read(table['model'] as String)) as Map<String, dynamic>,
+    );
+    final d = SpecDocument();
+    for (final s in (table['steps'] as List).cast<Map<String, dynamic>>()) {
+      final at = '${s['op']} ${s['path'] ?? ''}';
+      switch (s['op']) {
+        case 'setFormField':
+          d.setFormField(
+            s['path'] as String,
+            s['field'] as String,
+            s['value'] as String,
+          );
+        case 'setContent':
+          d.setContent(s['path'] as String, s['value'] as String);
+        case 'preambleProseFindings':
+          expect(
+            [
+              for (final f in preambleProseFindings(m, d))
+                {'path': f.path, 'text': f.text},
+            ],
+            s['expect'],
+            reason: at,
+          );
+        case 'validateDocument':
+          expect(
+            [for (final v in validateDocument(m, d)) v.toString()],
+            s['expect'],
+            reason: at,
+          );
+        default:
+          fail('unknown op ${s['op']}');
+      }
+    }
+  });
+
   test('editor script replays with the committed results', () {
     final steps = jsonDecode(read('editor_cases.json')) as List;
     final d = SpecDocument();

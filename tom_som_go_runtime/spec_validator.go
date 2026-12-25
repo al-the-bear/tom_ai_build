@@ -1409,6 +1409,44 @@ func DeprecatedFieldFindings(model *SpecModel, doc *SpecDocument) []SpecDeprecat
 	return out
 }
 
+// SpecPreambleProse is one form whose preamble holds prose (SOM §11.4 rule 7).
+type SpecPreambleProse struct {
+	// Path is the form's document path.
+	Path string
+	// Text is the preamble's prose: its review annotations left out
+	// (StripAnnotationsText), trimmed.
+	Text string
+}
+
+func (f SpecPreambleProse) String() string {
+	return "[preambleProse] " + f.Path + ": " + f.Text
+}
+
+// PreambleProseFindings returns the forms of doc whose preamble holds text
+// once its review annotations are left out, in path order.
+//
+// A warning, never a finding of ValidateDocument: prose in a preamble is
+// legal; the warning says the form says more than its fields. A preamble
+// holding only annotations, and text that is no form's preamble (a content
+// value, a section's body), are never listed.
+func PreambleProseFindings(model *SpecModel, doc *SpecDocument) []SpecPreambleProse {
+	refl := NewSpecReflection(model)
+	out := []SpecPreambleProse{}
+	for _, path := range doc.SortedContentPaths() {
+		res := refl.Resolve(path)
+		if res == nil || res.Kind != SpecNodeKindForm {
+			continue
+		}
+		content, _ := doc.Content(path)
+		text := strings.TrimSpace(StripAnnotationsText(content))
+		if text == "" {
+			continue
+		}
+		out = append(out, SpecPreambleProse{Path: path, Text: text})
+	}
+	return out
+}
+
 // registrySectionID returns the section id part of a registry key written
 // `<SECTIONID>.<slot>`. A key with no dot is malformed — the static tier reports
 // it — and is treated whole here so it simply fails to match any section id.

@@ -355,9 +355,11 @@ from .spec_typed_values import (
 from .spec_validator import (
     SpecDeprecatedField,
     SpecDerivedNumber,
+    SpecPreambleProse,
     SpecValidationCode,
     SpecValidationError,
     deprecated_field_findings,
+    preamble_prose_findings,
     spec_derived_numbers,
     validate_document,
 )
@@ -674,6 +676,8 @@ __all__ = [
     "spec_derived_numbers",
     "SpecDeprecatedField",
     "deprecated_field_findings",
+    "SpecPreambleProse",
+    "preamble_prose_findings",
     "validate_links",
     "SpecDeriveChange",
     "SpecDeriveResult",

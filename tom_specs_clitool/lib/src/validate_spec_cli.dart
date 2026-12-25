@@ -13,10 +13,11 @@
 ///    minima, `refersTo` resolution (values, SOM §9).
 ///
 /// Beside the tiers it reports **warnings**: the filled form fields the model
-/// declares deprecated (`Field.deprecated`, `deprecatedFieldFindings`). A
+/// declares deprecated (`Field.deprecated`, `deprecatedFieldFindings`), and
+/// the form preambles holding prose (`preambleProseFindings`, SOM §9). A
 /// warning never fails the run — a document written before a field was
-/// deprecated stays valid until it is migrated — and never changes the exit
-/// code.
+/// deprecated stays valid until it is migrated, and prose in a preamble is
+/// legal — and never changes the exit code.
 ///
 /// The root is detected from the document — the root key of a YAML file, the
 /// title id of a markdown file — and `--root` overrides it. The model and the
@@ -191,6 +192,7 @@ Future<int> runValidateSpec(
     final findings = <SpecValidationFinding>[];
     final notRun = <Map<String, Object?>>[];
     final warnings = <SpecDeprecatedField>[];
+    final preambles = <SpecPreambleProse>[];
 
     // Tier 1 — decode every fragment, then assemble them.
     final decoded = <String, SpecDocument>{};
@@ -311,6 +313,8 @@ Future<int> runValidateSpec(
 
       // Not a tier: the deprecated fields the document still fills.
       warnings.addAll(deprecatedFieldFindings(specModel, doc));
+      // Not a tier: the form preambles holding prose, read with their fields.
+      preambles.addAll(preambleProseFindings(specModel, doc));
 
       // Tier 3 — the instance tier.
       for (final e in validateDocument(specModel, doc)) {
@@ -374,6 +378,13 @@ Future<int> runValidateSpec(
                 'value': w.value,
                 'message': w.reason,
               },
+            for (final p in preambles)
+              {
+                'code': 'preambleProse',
+                'severity': 'warning',
+                'location': p.path,
+                'message': p.text,
+              },
           ],
           'violations': [
             for (final f in findings)
@@ -417,9 +428,20 @@ Future<int> runValidateSpec(
           'WARNING  [deprecatedField] ${w.path} ${w.field}: ${w.reason}',
         );
       }
+      for (final p in preambles) {
+        stderrSink.writeln(
+          'WARNING  [preambleProse] ${p.path}: the form says more than its '
+          'fields: ${p.text}',
+        );
+      }
       if (warnings.isNotEmpty) {
         stdoutSink.writeln(
           'warnings ${warnings.length} deprecated field(s) filled',
+        );
+      }
+      if (preambles.isNotEmpty) {
+        stdoutSink.writeln(
+          'warnings ${preambles.length} form preamble(s) holding prose',
         );
       }
       for (final t in kSpecValidationTiers) {

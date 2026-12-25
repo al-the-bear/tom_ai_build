@@ -282,6 +282,23 @@ struct SpecDeprecatedField {
 std::vector<SpecDeprecatedField>
 deprecatedFieldFindings(const SpecModel& model, const SpecDocument& doc);
 
+/* One form whose preamble (the form's own content value) still holds prose
+ * once its review annotations are left out (SOM §11.4 rule 7): the form's path
+ * and that prose, `stripAnnotationsText` of the content, trimmed. */
+struct SpecPreambleProse {
+  std::string path;
+  std::string text;
+};
+
+/* The forms of `doc` whose preamble holds prose, in path order.
+ *
+ * A warning, never a finding of `validateDocument` (SOM §9 *Warnings beside
+ * the tiers*): prose in a preamble is legal, the warning says the form says
+ * more than its fields. A preamble holding only annotations, and text that is
+ * no form's preamble (a content value, a section's body), are never listed. */
+std::vector<SpecPreambleProse> preambleProseFindings(const SpecModel& model,
+                                                     const SpecDocument& doc);
+
 } // namespace som
 
 #endif // SPEC_VALIDATOR_HPP

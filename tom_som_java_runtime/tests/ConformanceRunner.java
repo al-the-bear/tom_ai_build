@@ -56,6 +56,7 @@ import tom_som_runtime.SpecBackfill;
 import tom_som_runtime.SpecBackfillError;
 import tom_som_runtime.SpecBackfillOptions;
 import tom_som_runtime.SpecDeprecatedField;
+import tom_som_runtime.SpecPreambleProse;
 import tom_som_runtime.SpecDeriveFields;
 import tom_som_runtime.SpecDeriveOptions;
 import tom_som_runtime.SpecDeriveResult;
@@ -2320,6 +2321,57 @@ public final class ConformanceRunner {
         }
         default:
           check("deprecated[" + n + "].unknown", false, kind);
+      }
+    }
+  }
+
+  /**
+   * Form preambles holding prose ({@code preamble_prose_cases.json}): one
+   * ordered script on one document against the table's own model — raw writes
+   * fill form fields and form preambles, {@link SpecValidator#preambleProseFindings}
+   * lists each form whose preamble holds prose once its review annotations are
+   * stripped, and {@link SpecValidator#validateDocument} never reports it.
+   */
+  @SuppressWarnings("unchecked")
+  private static void testPreambleProse() throws IOException {
+    Map<String, Object> table = readJsonObject("preamble_prose_cases.json");
+    SpecModel m = SpecModel.fromJson(readJsonObject((String) table.get("model")));
+    SpecDocument doc = new SpecDocument();
+    List<Object> steps = (List<Object>) table.get("steps");
+    for (int n = 0; n < steps.size(); n++) {
+      Map<String, Object> s = (Map<String, Object>) steps.get(n);
+      String kind = (String) s.get("op");
+      String path = (String) s.get("path");
+      String at = "preamble[" + n + "]." + kind + " " + path;
+      switch (kind) {
+        case "setFormField":
+          doc.setFormField(path, (String) s.get("field"), (String) s.get("value"));
+          break;
+        case "setContent":
+          doc.setContent(path, (String) s.get("value"));
+          break;
+        case "preambleProseFindings": {
+          List<Map<String, Object>> got = new ArrayList<>();
+          for (SpecPreambleProse f : SpecValidator.preambleProseFindings(m, doc)) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("path", f.path);
+            row.put("text", f.text);
+            got.add(row);
+          }
+          check(at, got.equals(s.get("expect")), got + " != " + s.get("expect"));
+          break;
+        }
+        case "validateDocument": {
+          List<String> got = new ArrayList<>();
+          for (SpecValidationError e : SpecValidator.validateDocument(m, doc)) {
+            got.add(e.toString());
+          }
+          List<String> want = stringList(s.get("expect"));
+          check(at, got.equals(want), got + " != " + want);
+          break;
+        }
+        default:
+          check("preamble[" + n + "].unknown", false, kind);
       }
     }
   }
@@ -5629,6 +5681,7 @@ public final class ConformanceRunner {
     testOperations();
     testEditor(model);
     testDeprecatedFields();
+    testPreambleProse();
     testSectionId();
     testSchemaId();
     testSerializationOrder();

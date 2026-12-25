@@ -142,6 +142,7 @@ from tom_som_runtime import (  # noqa: E402
     spec_url_autolink,
     validate_document,
     deprecated_field_findings,
+    preamble_prose_findings,
     validate_spec_document,
     rekey_review,
     stale_review_paths,
@@ -822,6 +823,35 @@ def test_deprecated_fields() -> None:
                 {"path": f.path, "field": f.field, "value": f.value,
                  "reason": f.reason}
                 for f in deprecated_field_findings(m, doc)
+            ]
+            _check(at, got == s["expect"], json.dumps(got))
+        elif kind == "validateDocument":
+            got = [str(v) for v in validate_document(m, doc)]
+            _check(at, got == s["expect"], json.dumps(got))
+        else:
+            _check(at, False, f"unknown op {kind}")
+
+
+def test_preamble_prose() -> None:
+    """Form preambles holding prose (``preamble_prose_cases.json``):
+    :func:`preamble_prose_findings` lists each form whose own content holds
+    text once its review annotations are stripped, in path order, and
+    :func:`validate_document` never reports it. One ordered script on one
+    document, against the corpus model the table names."""
+    table = _read_json("preamble_prose_cases.json")
+    m = SpecModel.from_json(_read_json(table["model"]))
+    doc = SpecDocument()
+    for n, s in enumerate(table["steps"]):
+        kind = s["op"]
+        at = f"preamble[{n}].{kind} {s.get('path', '')}"
+        if kind == "setFormField":
+            doc.set_form_field(s["path"], s["field"], s["value"])
+        elif kind == "setContent":
+            doc.set_content(s["path"], s["value"])
+        elif kind == "preambleProseFindings":
+            got = [
+                {"path": f.path, "text": f.text}
+                for f in preamble_prose_findings(m, doc)
             ]
             _check(at, got == s["expect"], json.dumps(got))
         elif kind == "validateDocument":
@@ -4131,6 +4161,7 @@ def main() -> int:
     test_operations()
     test_editor(model)
     test_deprecated_fields()
+    test_preamble_prose()
     test_section_id()
     test_schema_id()
     test_serialization_order()

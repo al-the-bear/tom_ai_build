@@ -14,7 +14,7 @@ dart run tom_specs_clitool:tomspecs :spec-validate doc.tomspecs.yaml --json
 ```
 
 | Option | Meaning |
-|--------|---------|
+| --- | --- |
 | `--root <type or section id>` | The document root. Default: detected — the key under `document:` in a YAML file (`SBP D00SolutionBlueprint`), the id of the title heading in a markdown rendition (`# <!--[SBP]--> …`). Every one of the fourteen roots is accepted. |
 | `--assembled-out <file>` | Write the assembled document as a `*.tomspecs.yaml` — with one input, that document re-encoded. |
 | `--markdown-out <file>` | Also write the document's markdown rendition — the text the schema tier checks, in the table layout (SOM §11.4, §11.5). |
@@ -51,7 +51,7 @@ run — schema and instance after a failed decode — is reported as not run, an
 the document does not pass.
 
 | Tier | Question | What reports it |
-|------|----------|-----------------|
+| --- | --- | --- |
 | `decode` | Does the file load against the model? A YAML key the model does not have, a markdown block that resolves to no section. | `SpecDocument.fromYaml` / `SpecDocument.fromMarkdown` |
 | `schema` | Is the document **complete**? Required sections and required form fields, against the generated DocSpecs schema of its root (SOM §13). | `DocSpecsValidator` over the rendition |
 | `instance` | Are its **values** valid? Field kinds, enum values, list minima, references into registries, and the link checks of the document — derived values, summaries, link ends, `@SameAs` copies (SOM §9, phases 9 and 10). | `validateDocument` |
@@ -60,6 +60,19 @@ Neither of the last two implies the other. Removing a required form field moves
 the schema tier and not the instance tier — an absent value is not an invalid
 one — and a reference into an empty registry passes the schema tier and fails
 the instance tier. That is why both run.
+
+## Warnings beside the tiers
+
+Two things are reported as warnings, on stderr as `WARNING  [code] location:
+message` with a count line on stdout. A warning never fails the run and never
+changes the exit code (SOM §9, *Warnings beside the tiers*):
+
+- `deprecatedField` — a filled form field the model declares deprecated; the
+  message says where its value belongs now.
+- `preambleProse` — a form whose preamble, the free text before its first
+  field, holds prose beside its review annotations. Prose there is legal: it
+  may say what no field holds, or qualify what the fields say. The warning says
+  the form says more than its fields, so the prose is read with them.
 
 ## Reading the report
 
@@ -88,6 +101,8 @@ The `--json` report (format `spec-validation`, version 1) has the shape
 tier whether it ran and its finding count), `notRun`, and `violations` — per
 finding its `tier`, `code`, `severity`, `file`, `line`, `location` (the
 document path), `sectionId` (a schema finding's section id) and `message`.
+`warnings` lists each warning with its `code`, `severity` `warning`,
+`location` and `message` (a deprecated field also its `field` and `value`).
 
 ## What it checks against
 

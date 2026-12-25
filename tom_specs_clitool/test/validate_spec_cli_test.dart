@@ -176,6 +176,58 @@ void main() {
     );
   });
 
+  test('a form preamble holding prose is a warning, never a finding '
+      '(SOM §9, preambleProse)', () async {
+    // The first entity's DAENT-CLAS form gets a preamble beside its fields:
+    // prose, and a comment block that is left out of the warning's text.
+    final text = File(_meridian).readAsStringSync().replaceFirstMapped(
+      RegExp(r'\n( *)aggregateRoot: \|2-'),
+      (m) =>
+          '\n${m[1]}content: |2-\n'
+          '${m[1]}  The root also owns the order lines.\n'
+          '${m[1]}\n'
+          '${m[1]}  > ⬆️ **C-1** (agent_spec_author, 2026-12-25T10:00+01:00): '
+          'Is it the root?\n'
+          '${m[1]}aggregateRoot: |2-',
+    );
+    final path = _write('preamble_prose.tomspecs.yaml', text);
+    final json = await _json([path], exit: 0);
+    expect(json['passed'], isTrue);
+    expect(
+      [
+        for (final w in (json['warnings'] as List).cast<Map>())
+          if (w['code'] == 'preambleProse' &&
+              (w['location'] as String).contains('DAENT-ENTI-LST-1/'))
+            w,
+      ],
+      [
+        {
+          'code': 'preambleProse',
+          'severity': 'warning',
+          'location':
+              'SBP/informationAndDataModel/dataModel/DAENT-ENTI-LST-1/DAENT-CLAS',
+          'message': 'The root also owns the order lines.',
+        },
+      ],
+    );
+    final (code, out, err) = await _run([path]);
+    expect(code, 0);
+    expect(
+      err,
+      contains(
+        'WARNING  [preambleProse] '
+        'SBP/informationAndDataModel/dataModel/DAENT-ENTI-LST-1/DAENT-CLAS: '
+        'the form says more than its fields: '
+        'The root also owns the order lines.',
+      ),
+    );
+    // The sample holds preamble prose elsewhere too; every one is counted.
+    expect(
+      out,
+      matches(RegExp(r'warnings \d+ form preamble\(s\) holding prose')),
+    );
+  });
+
   test('instance: a reference to no registry entry fails, which the schema '
       'tier cannot see', () async {
     final text = File(_meridian).readAsStringSync().replaceFirstMapped(

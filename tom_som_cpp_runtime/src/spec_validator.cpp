@@ -1532,4 +1532,22 @@ deprecatedFieldFindings(const SpecModel& model, const SpecDocument& doc) {
   return out;
 }
 
+std::vector<SpecPreambleProse> preambleProseFindings(const SpecModel& model,
+                                                     const SpecDocument& doc) {
+  const SpecReflection refl(model);
+  std::vector<SpecPreambleProse> out;
+  std::vector<std::string> paths = doc.contentPaths();
+  std::sort(paths.begin(), paths.end());
+  for (const std::string& path : paths) {
+    std::optional<SpecResolution> res = refl.resolve(path);
+    if (!res.has_value() || res->kind != kSpecNodeKindForm)
+      continue;
+    std::string text = trimmed(stripAnnotationsText(doc.content(path)));
+    if (text.empty())
+      continue;
+    out.push_back({path, text});
+  }
+  return out;
+}
+
 } // namespace som

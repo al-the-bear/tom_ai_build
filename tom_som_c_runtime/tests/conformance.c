@@ -1685,6 +1685,83 @@ static void test_deprecated_fields(Checker *c) {
   som_json_free(table);
 }
 
+/* Form preambles holding prose (SOM §11.4 rule 7): the corpus model, one
+ * ordered script on one document, like deprecated_field_cases.json. Raw
+ * writes, `spec_preamble_prose_findings` listing every form whose preamble
+ * holds text once its review annotations are left out (trimmed), and
+ * `validate_document` never reporting it. */
+static void test_preamble_prose(Checker *c) {
+  SomJson *table = read_json("preamble_prose_cases.json");
+  char *model_text = read_corpus(som_json_str_or(table, "model"));
+  char *merr = NULL;
+  SpecModel *model = spec_model_from_json_str(model_text, &merr);
+  free(model_text);
+  if (model == NULL) {
+    check(c, "preambleProse.model", 0, merr != NULL ? merr : "");
+    free(merr);
+    som_json_free(table);
+    return;
+  }
+  SpecDocument doc;
+  spec_document_init(&doc);
+  const SomJson *steps = som_json_get(table, "steps");
+  size_t n = som_json_array_len(steps);
+  for (size_t i = 0; i < n; i++) {
+    const SomJson *s = som_json_array_at(steps, i);
+    const char *op = som_json_str_or(s, "op");
+    const char *path = som_json_str_or(s, "path");
+    char tag[640];
+    snprintf(tag, sizeof(tag), "preambleProse[%zu].%s %s", i, op, path);
+    if (strcmp(op, "setFormField") == 0) {
+      spec_document_set_form_field(&doc, path, som_json_str_or(s, "field"),
+                                   som_json_str_or(s, "value"));
+    } else if (strcmp(op, "setContent") == 0) {
+      spec_document_set_content(&doc, path, som_json_str_or(s, "value"));
+    } else if (strcmp(op, "preambleProseFindings") == 0) {
+      SpecPreambleProses got;
+      spec_preamble_prose_findings(model, &doc, &got);
+      const SomJson *want = som_json_get(s, "expect");
+      size_t wn = som_json_array_len(want);
+      char detail[256];
+      snprintf(detail, sizeof(detail), "%zu findings != %zu", got.len, wn);
+      check(c, tag, got.len == wn, detail);
+      for (size_t k = 0; k < got.len && k < wn; k++) {
+        const SomJson *w = som_json_array_at(want, k);
+        const SpecPreambleProse *g = &got.items[k];
+        char line[2048];
+        snprintf(line, sizeof(line), "%s %s", g->path, g->text);
+        check(c, tag,
+              strcmp(g->path, som_json_str_or(w, "path")) == 0 &&
+                  strcmp(g->text, som_json_str_or(w, "text")) == 0,
+              line);
+      }
+      spec_preamble_proses_free(&got);
+    } else if (strcmp(op, "validateDocument") == 0) {
+      SpecValidationErrors errs;
+      validate_document(model, &doc, &errs);
+      const SomJson *want = som_json_get(s, "expect");
+      size_t wn = som_json_array_len(want);
+      char detail[1024];
+      snprintf(detail, sizeof(detail), "%zu findings != %zu: %s", errs.len, wn,
+               errs.len > 0 ? errs.items[0].message : "");
+      check(c, tag, errs.len == wn, detail);
+      for (size_t k = 0; k < errs.len && k < wn; k++) {
+        const char *w = som_json_as_str(som_json_array_at(want, k));
+        check(c, tag,
+              w != NULL && strstr(w, errs.items[k].message) != NULL &&
+                  strstr(w, errs.items[k].path) != NULL,
+              errs.items[k].message);
+      }
+      spec_validation_errors_free(&errs);
+    } else {
+      check(c, tag, 0, "unknown op");
+    }
+  }
+  spec_document_free(&doc);
+  spec_model_free(model);
+  som_json_free(table);
+}
+
 static void test_operations(Checker *c) {
   SpecDocument doc;
   spec_document_init(&doc);
@@ -7175,6 +7252,7 @@ int main(int argc, char **argv) {
   test_operations(&c);
   test_editor(&c, model);
   test_deprecated_fields(&c);
+  test_preamble_prose(&c);
   test_section_id(&c);
   test_schema_id(&c);
   test_serialization_order(&c);

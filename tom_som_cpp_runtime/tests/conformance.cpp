@@ -1257,6 +1257,71 @@ static void test_deprecated_fields(Checker& c) {
   }
 }
 
+/* preamble_prose_cases.json: form preambles holding prose (SOM §11.4 rule 7).
+ * One ordered script on one document, like deprecated_field_cases.json: raw
+ * writes, `preambleProseFindings` listing every form whose preamble holds text
+ * once its review annotations are left out (trimmed), and `validateDocument`
+ * never reporting it. */
+static void test_preamble_prose(Checker& c) {
+  som::JsonPtr table = read_json("preamble_prose_cases.json");
+  std::string err;
+  auto m = som::SpecModel::fromJsonStr(
+      read_corpus(som::jsonStrOr(table, "model")), &err);
+  c.check("preambleProse.model", m != nullptr, err);
+  if (m == nullptr)
+    return;
+  som::SpecDocument doc;
+  som::JsonRef steps = som::jsonGet(table, "steps");
+  std::size_t n = som::jsonArrayLen(steps);
+  c.check("preambleProse.steps", n > 0, "no steps");
+  for (std::size_t i = 0; i < n; i++) {
+    som::JsonRef s = som::jsonArrayAt(steps, i);
+    std::string op = som::jsonStrOr(s, "op");
+    std::string path = som::jsonStrOr(s, "path");
+    std::string tag =
+        "preambleProse[" + std::to_string(i) + "]." + op + " " + path;
+    try {
+      if (op == "setFormField") {
+        doc.setFormField(path, som::jsonStrOr(s, "field"),
+                         som::jsonStrOr(s, "value"));
+      } else if (op == "setContent") {
+        doc.setContent(path, som::jsonStrOr(s, "value"));
+      } else if (op == "preambleProseFindings") {
+        std::vector<som::SpecPreambleProse> got =
+            som::preambleProseFindings(*m, doc);
+        som::JsonRef want = som::jsonGet(s, "expect");
+        std::size_t wn = som::jsonArrayLen(want);
+        bool ok = got.size() == wn;
+        std::string detail;
+        for (const som::SpecPreambleProse& f : got) {
+          detail += "[" + f.path + ": " + f.text + "]";
+        }
+        for (std::size_t k = 0; ok && k < wn; k++) {
+          som::JsonRef w = som::jsonArrayAt(want, k);
+          ok = got[k].path == som::jsonStrOr(w, "path") &&
+               got[k].text == som::jsonStrOr(w, "text");
+        }
+        c.check(tag, ok, detail);
+      } else if (op == "validateDocument") {
+        std::vector<som::SpecValidationError> got =
+            som::validateDocument(*m, doc);
+        std::vector<std::string> want =
+            json_str_list(som::jsonGet(s, "expect"));
+        std::vector<std::string> gotText;
+        for (const som::SpecValidationError& e : got) {
+          gotText.push_back("[" + e.code + "] " + e.path + ": " + e.message);
+        }
+        c.check(tag, want.empty() ? gotText.empty() : gotText == want,
+                join(gotText));
+      } else {
+        c.check(tag + ".unknown", false, op);
+      }
+    } catch (const std::exception& e) {
+      c.check(tag, false, std::string("threw: ") + e.what());
+    }
+  }
+}
+
 /* A JSON string array as a vector; non-string / missing entries drop out. */
 static std::vector<std::string> json_str_list(const som::JsonRef& arr) {
   std::vector<std::string> out;
@@ -4739,6 +4804,7 @@ int main(int argc, char** argv) {
   test_operations(c);
   test_editor(c, *model);
   test_deprecated_fields(c);
+  test_preamble_prose(c);
   test_section_id(c);
   test_schema_id(c);
   test_serialization_order(c);

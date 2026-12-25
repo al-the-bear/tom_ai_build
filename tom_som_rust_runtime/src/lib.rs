@@ -264,8 +264,9 @@ pub use spec_typed_values::{
     som_parse_num, som_scalar_base, som_typed_reading, som_typed_text_readable, SomNum,
 };
 pub use spec_validator::{
-    deprecated_field_findings, spec_derived_numbers, spec_validation_code_index, validate_document,
-    SpecDeprecatedField, SpecDerivedNumber, SpecValidationError, SPEC_VALIDATION_ALL_CODES,
+    deprecated_field_findings, preamble_prose_findings, spec_derived_numbers,
+    spec_validation_code_index, validate_document, SpecDeprecatedField, SpecDerivedNumber,
+    SpecPreambleProse, SpecValidationError, SPEC_VALIDATION_ALL_CODES,
     SPEC_VALIDATION_CODE_ANNOTATION_MALFORMED, SPEC_VALIDATION_CODE_ANNOTATION_MISPLACED,
     SPEC_VALIDATION_CODE_COUNT_MISMATCH, SPEC_VALIDATION_CODE_DANGLING_PATH,
     SPEC_VALIDATION_CODE_DANGLING_REFERENCE, SPEC_VALIDATION_CODE_DERIVED_ITEM_MISSING,

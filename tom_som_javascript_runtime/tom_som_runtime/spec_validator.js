@@ -15,7 +15,7 @@ const { SpecFieldKind } = require('./spec_model');
 const { specPathJoin } = require('./spec_paths');
 const { SpecNodeKind, SpecReflection } = require('./spec_reflection');
 const { K_SECTION_ID_SLOT, effectiveListItemSectionId } = require('./spec_section_id');
-const { applyInlineMarksText } = require('./spec_review_annotations');
+const { applyInlineMarksText, stripAnnotationsText } = require('./spec_review_annotations');
 const { SpecPlaceFilter } = require('./spec_place');
 const {
   somFormatDouble,
@@ -1661,6 +1661,35 @@ function deprecatedFieldFindings(model, doc) {
   return out;
 }
 
+/**
+ * The forms of `doc` whose preamble still holds text once its review
+ * annotations are left out (`stripAnnotationsText`), in path order
+ * (SOM §11.4 rule 7).
+ *
+ * A warning, never a finding of {@link validateDocument} (SOM §9, *Warnings
+ * beside the tiers*): prose in a preamble is legal, the warning says the form
+ * says more than its fields. A preamble holding only annotations, and text that
+ * is no form's preamble, are never listed.
+ *
+ * @returns {{path: string, text: string}[]}
+ */
+function preambleProseFindings(model, doc) {
+  const refl = new SpecReflection(model);
+  const out = [];
+  for (const path of Array.from(doc.contentPaths).sort()) {
+    const res = refl.resolve(path);
+    if (!res || res.kind !== SpecNodeKind.FORM) {
+      continue;
+    }
+    const text = stripAnnotationsText(doc.content(path) ?? '').trim();
+    if (text === '') {
+      continue;
+    }
+    out.push({ path, text });
+  }
+  return out;
+}
+
 module.exports = {
   SpecValidationCode,
   SpecValidationError,
@@ -1668,4 +1697,5 @@ module.exports = {
   specValidationCodeIndex,
   specDerivedNumbers,
   deprecatedFieldFindings,
+  preambleProseFindings,
 };

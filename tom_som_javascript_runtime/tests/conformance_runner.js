@@ -169,6 +169,7 @@ const {
   specRenditionAnchors,
   renderSpecDocumentSet,
   deprecatedFieldFindings,
+  preambleProseFindings,
 } = require(path.join(_PKG_ROOT, 'tom_som_runtime', 'index.js'));
 const { YamlFloat, formatYamlFloat } = require(path.join(_PKG_ROOT, 'tom_som_runtime', 'index.js'));
 
@@ -1409,6 +1410,39 @@ function testDeprecatedFields() {
         field: f.field,
         value: f.value,
         reason: f.reason,
+      }));
+      _check(at, _deepEqual(got, s.expect), JSON.stringify(got));
+    } else if (s.op === 'validateDocument') {
+      const got = validateDocument(model, doc).map((v) => String(v));
+      _check(at, _deepEqual(got, s.expect), JSON.stringify(got));
+    } else {
+      _check(at, false, `unknown op ${s.op}`);
+    }
+  }
+}
+
+/**
+ * `preamble_prose_cases.json`: form preambles holding prose (SOM §11.4 rule 7,
+ * §9 *Warnings beside the tiers*) on the corpus model. One ordered script on
+ * one document, like `deprecated_field_cases.json`; setFormField and
+ * setContent write the document directly.
+ */
+function testPreambleProse() {
+  const table = _readJson('preamble_prose_cases.json');
+  const model = SpecModel.fromJson(_readJson(table.model));
+  const doc = new SpecDocument();
+  const steps = table.steps;
+  for (let n = 0; n < steps.length; n++) {
+    const s = steps[n];
+    const at = `preamble[${n}].${s.op} ${s.path || ''}`;
+    if (s.op === 'setFormField') {
+      doc.setFormField(s.path, s.field, s.value);
+    } else if (s.op === 'setContent') {
+      doc.setContent(s.path, s.value);
+    } else if (s.op === 'preambleProseFindings') {
+      const got = preambleProseFindings(model, doc).map((f) => ({
+        path: f.path,
+        text: f.text,
       }));
       _check(at, _deepEqual(got, s.expect), JSON.stringify(got));
     } else if (s.op === 'validateDocument') {
@@ -4367,6 +4401,7 @@ function main() {
   testValidation(model);
   testEditor(model);
   testDeprecatedFields();
+  testPreambleProse();
   testOperations();
   testSectionId();
   testSchemaId();

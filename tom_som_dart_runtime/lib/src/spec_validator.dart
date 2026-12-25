@@ -1715,3 +1715,44 @@ List<SpecDeprecatedField> deprecatedFieldFindings(
   }
   return out;
 }
+
+/// One form preamble that holds prose (SOM §11.4 rule 7).
+class SpecPreambleProse {
+  /// The form's document path.
+  final String path;
+
+  /// The prose the preamble holds once its review annotations are left out:
+  /// its comment, question and conflict blocks removed, its inline marks
+  /// accepted ([stripAnnotationsText]), trimmed.
+  final String text;
+
+  /// Both parts are required: a warning names the place and the text a
+  /// reader of the form's fields would miss.
+  const SpecPreambleProse({required this.path, required this.text});
+
+  @override
+  String toString() => '[preambleProse] $path: $text';
+}
+
+/// The forms of [doc] whose preamble holds prose, in path order.
+///
+/// A form's preamble — the free text before its first field — is legal SOM
+/// text (SOM §11.4 rule 7), the home of review annotations about the form's
+/// fields. Prose there is allowed too: it may say what no field holds, or
+/// qualify what the fields say. A warning, never a finding of
+/// [validateDocument]: it tells a reader, and the steps of a process, that
+/// the form says more than its fields, so the prose is read with them.
+List<SpecPreambleProse> preambleProseFindings(
+  SpecModel model,
+  SpecDocument doc,
+) {
+  final refl = SpecReflection(model);
+  final out = <SpecPreambleProse>[];
+  for (final path in doc.contentPaths.toList()..sort()) {
+    if (refl.resolve(path)?.kind != SpecNodeKind.form) continue;
+    final text = stripAnnotationsText(doc.content(path) ?? '').trim();
+    if (text.isEmpty) continue;
+    out.add(SpecPreambleProse(path: path, text: text));
+  }
+  return out;
+}

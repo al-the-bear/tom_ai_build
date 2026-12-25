@@ -1102,6 +1102,40 @@ public final class SpecValidator {
     return out;
   }
 
+  // --- form preambles holding prose ------------------------------------------
+
+  /**
+   * The forms of {@code doc} whose preamble (the content at the form's own path)
+   * holds prose once its review annotations are stripped, in path order.
+   *
+   * <p>A warning beside the tiers (SOM §9, <i>Warnings beside the tiers</i>),
+   * never a finding of {@link #validateDocument}: prose in a preamble is legal,
+   * it may say what no field holds or qualify what the fields say; the warning
+   * says the form says more than its fields. A preamble holding only
+   * annotations, and text that is no form's preamble, are never listed.
+   */
+  public static List<SpecPreambleProse> preambleProseFindings(
+      SpecModel model, SpecDocument doc) {
+    SpecReflection refl = new SpecReflection(model);
+    List<SpecPreambleProse> out = new ArrayList<>();
+    List<String> paths = new ArrayList<>(doc.contentPaths());
+    Collections.sort(paths);
+    for (String path : paths) {
+      SpecResolution res = refl.resolve(path);
+      if (res == null || res.kind != SpecNodeKind.FORM) {
+        continue;
+      }
+      String content = doc.content(path);
+      String text =
+          SpecReviewAnnotations.stripAnnotationsText(content == null ? "" : content).trim();
+      if (text.isEmpty()) {
+        continue;
+      }
+      out.add(new SpecPreambleProse(path, text));
+    }
+    return out;
+  }
+
   // --- the derived numbers (deriveFields step 3) -----------------------------
 
   /**

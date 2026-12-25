@@ -221,11 +221,13 @@ export {
   validateDocument,
   specDerivedNumbers,
   deprecatedFieldFindings,
+  preambleProseFindings,
 } from './spec_validator';
 export type {
   SpecValidationCodeValue,
   SpecDerivedNumber,
   SpecDeprecatedField,
+  SpecPreambleProse,
 } from './spec_validator';
 
 // embedded sections (SOM §11.3 rule 7, SOM §12.3 rule 8): YAML values checked

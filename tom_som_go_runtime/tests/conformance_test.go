@@ -228,6 +228,7 @@ func TestConformance(t *testing.T) {
 	testOperations(c, t)
 	testEditor(c, t, model)
 	testDeprecatedFields(c, t)
+	testPreambleProse(c, t)
 	testSectionId(c, t)
 	testSchemaId(c, t)
 	testSerializationOrder(c, t)
@@ -1456,6 +1457,70 @@ func testDeprecatedFields(c *checker, t *testing.T) {
 				got = append(got, map[string]string{
 					"path": f.Path, "field": f.Field, "value": f.Value, "reason": f.Reason,
 				})
+			}
+			var exp []map[string]string
+			if err := json.Unmarshal(s.Expect, &exp); err != nil {
+				t.Fatalf("decode %s expect: %v", tag, err)
+			}
+			if exp == nil {
+				exp = []map[string]string{}
+			}
+			c.check(tag, canonJSON(t, got) == canonJSON(t, exp), canonJSON(t, got))
+		case "validateDocument":
+			got := []string{}
+			for _, v := range som.ValidateDocument(model, doc) {
+				got = append(got, v.String())
+			}
+			var exp []string
+			if err := json.Unmarshal(s.Expect, &exp); err != nil {
+				t.Fatalf("decode %s expect: %v", tag, err)
+			}
+			if exp == nil {
+				exp = []string{}
+			}
+			c.check(tag, sliceEq(got, exp), join(got))
+		default:
+			c.check(tag+".unknown", false, s.Op)
+		}
+	}
+}
+
+// preambleProseCase is one step of preamble_prose_cases.json.
+type preambleProseCase struct {
+	Op     string          `json:"op"`
+	Path   string          `json:"path"`
+	Field  string          `json:"field"`
+	Value  json.RawMessage `json:"value"`
+	Expect json.RawMessage `json:"expect"`
+}
+
+// testPreambleProse replays preamble_prose_cases.json: the corpus model, one
+// ordered script on one document. setFormField and setContent write the
+// document directly, PreambleProseFindings lists the forms whose preamble
+// holds prose once its annotations are left out, and ValidateDocument never
+// reports them.
+func testPreambleProse(c *checker, t *testing.T) {
+	var table struct {
+		Model string              `json:"model"`
+		Steps []preambleProseCase `json:"steps"`
+	}
+	readJSON(t, "preamble_prose_cases.json", &table)
+	model, err := som.SpecModelFromJSON([]byte(readCorpus(t, table.Model)))
+	if err != nil {
+		t.Fatalf("load model %s: %v", table.Model, err)
+	}
+	doc := som.NewSpecDocument()
+	for n, s := range table.Steps {
+		tag := "preambleProse[" + itoa(n) + "]." + s.Op + " " + s.Path
+		switch s.Op {
+		case "setFormField":
+			doc.SetFormField(s.Path, s.Field, jsonString(t, s.Value))
+		case "setContent":
+			doc.SetContent(s.Path, jsonString(t, s.Value))
+		case "preambleProseFindings":
+			got := []map[string]string{}
+			for _, f := range som.PreambleProseFindings(model, doc) {
+				got = append(got, map[string]string{"path": f.Path, "text": f.Text})
 			}
 			var exp []map[string]string
 			if err := json.Unmarshal(s.Expect, &exp); err != nil {

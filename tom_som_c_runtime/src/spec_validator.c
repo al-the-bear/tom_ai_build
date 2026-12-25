@@ -2531,3 +2531,55 @@ void spec_deprecated_fields_free(SpecDeprecatedFields *f) {
   f->len = 0;
   f->cap = 0;
 }
+
+void spec_preamble_prose_findings(const SpecModel *model,
+                                  const SpecDocument *doc,
+                                  SpecPreambleProses *out) {
+  out->items = NULL;
+  out->len = 0;
+  out->cap = 0;
+  SpecReflection refl = spec_reflection_make(model);
+  SomStrList paths;
+  spec_document_content_paths(doc, &paths); /* byte-sorted */
+  for (size_t i = 0; i < paths.len; i++) {
+    const char *path = paths.items[i];
+    SpecResolution res;
+    if (!spec_reflection_resolve(&refl, path, &res)) {
+      continue;
+    }
+    int is_form = strcmp(res.kind, SPEC_NODE_KIND_FORM) == 0;
+    spec_resolution_free(&res);
+    if (!is_form) {
+      continue;
+    }
+    const char *content = spec_document_content(doc, path);
+    char *stripped =
+        spec_strip_annotations_text(content != NULL ? content : "");
+    char *text = trim_dup(stripped);
+    free(stripped);
+    if (text[0] == '\0') {
+      free(text);
+      continue;
+    }
+    if (out->len == out->cap) {
+      out->cap = out->cap ? out->cap * 2 : 4;
+      out->items = (SpecPreambleProse *)realloc(
+          out->items, out->cap * sizeof(SpecPreambleProse));
+    }
+    out->items[out->len].path = som_strdup(path);
+    out->items[out->len].text = text;
+    out->len++;
+  }
+  som_strlist_free(&paths);
+}
+
+void spec_preamble_proses_free(SpecPreambleProses *f) {
+  for (size_t i = 0; i < f->len; i++) {
+    free(f->items[i].path);
+    free(f->items[i].text);
+  }
+  free(f->items);
+  f->items = NULL;
+  f->len = 0;
+  f->cap = 0;
+}
