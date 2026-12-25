@@ -297,6 +297,7 @@ const PENDING_PARITY = new Set([
   'SpecThreeWayChange',
   'SpecThreeWayReport',
   'SpecThreeWayResult',
+  'SpecThreeWayRename',
   'mergeThreeWay',
   'splitIntoFragments',
   // The take-in: release/spec_take_in.ts — ported by
