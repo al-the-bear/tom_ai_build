@@ -22,9 +22,8 @@ String _containerRoot() =>
 
 /// Gives [dir] a pubspec that has something to resolve.
 void _pubspecWithDependency(String dir) {
-  File(
-    p.join(dir, 'pubspec.yaml'),
-  ).writeAsStringSync('name: pkg\ndependencies:\n  path: ^1.9.0\n');
+  File(p.join(dir, 'pubspec.yaml'))
+      .writeAsStringSync('name: pkg\ndependencies:\n  path: ^1.9.0\n');
 }
 
 /// Gives [dir] the package config `dart pub get` would write.
@@ -127,9 +126,8 @@ void main() {
       final lib = Directory(p.join(tmp.path, 'pkg', 'lib'))
         ..createSync(recursive: true);
       _pubspecWithDependency(p.join(tmp.path, 'pkg'));
-      File(
-        p.join(lib.path, 'ugly.dart'),
-      ).writeAsStringSync('void   main( ) {print("x") ;}\n');
+      File(p.join(lib.path, 'ugly.dart'))
+          .writeAsStringSync('void   main( ) {print("x") ;}\n');
 
       final report = checkFormatting(
         containerRoot: tmp.path,

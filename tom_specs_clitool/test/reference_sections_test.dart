@@ -50,11 +50,9 @@ const _multiRefs = {'WAE-PART-REF', 'SDR-DECI-REF', 'SYARSP-DECI-REF'};
 void main() {
   final model = SpecModel.fromJson(
     jsonDecode(
-          File(
-            p.join(_aiBuild, 'tom_som_dart_v0', 'meta', 'spec_model.meta.json'),
-          ).readAsStringSync(),
-        )
-        as Map<String, dynamic>,
+      File(p.join(_aiBuild, 'tom_som_dart_v0', 'meta', 'spec_model.meta.json'))
+          .readAsStringSync(),
+    ) as Map<String, dynamic>,
   );
   final refl = SpecReflection(model);
 

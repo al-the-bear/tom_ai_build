@@ -1482,9 +1482,8 @@ int _sectionHistory(ArgResults r, StringSink o) {
       };
       try {
         final set = SpecDocumentSet.fromFragments(somSpecModel, now);
-        final root = SpecReflection(
-          somSpecModel,
-        ).rootForSegment(section.split('/').first);
+        final root = SpecReflection(somSpecModel)
+            .rootForSegment(section.split('/').first);
         final name = root == null ? null : set.nameOf(root.type);
         final doc = name == null ? null : set[name];
         if (doc != null && doc.hasValuesUnder(section)) {
@@ -9115,9 +9114,8 @@ List<_Run> _runSide(String dir, String command, int n, List<String> tests) => [
       );
       final text = '${r.stdout}\n${r.stderr}';
       if (r.exitCode == 0) return _Run(i, command, 'pass', 0, false);
-      final compile = RegExp(
-        r'(Compilation failed|Failed to load|: Error: )',
-      ).hasMatch(text);
+      final compile = RegExp(r'(Compilation failed|Failed to load|: Error: )')
+          .hasMatch(text);
       if (!compile) return _Run(i, command, 'fail', r.exitCode, false);
       final inTest = RegExp(r'^\s*(\S+\.dart):\d+:\d+: Error', multiLine: true)
           .allMatches(text)
@@ -11013,9 +11011,8 @@ int _depUpdate(ArgResults r, StringSink o) {
       );
   final phaseDates = <String, String>{};
   for (final spec in r.multiOption('phase-date')) {
-    final m = RegExp(
-      r'^(phase[1-9])=([0-9]{4}-[0-9]{2}-[0-9]{2})$',
-    ).firstMatch(spec);
+    final m = RegExp(r'^(phase[1-9])=([0-9]{4}-[0-9]{2}-[0-9]{2})$')
+        .firstMatch(spec);
     if (m == null) {
       throw _UsageError('--phase-date $spec is not phase<n>=YYYY-MM-DD');
     }
@@ -11265,9 +11262,8 @@ String? _checkDepUpdatePlan(Map<String, Object?> plan) {
   final resolver = tomSpecsSchemaResolver();
   final schema = resolver.lookupId(kDepUpdatePlanSchemaId);
   if (schema == null) return 'the schema is not bundled';
-  final result = SpecJsonSchemaChecker(
-    resolver,
-  ).check(jsonDecode(jsonEncode(plan)), schema, kDepUpdatePlanSchemaId);
+  final result = SpecJsonSchemaChecker(resolver)
+      .check(jsonDecode(jsonEncode(plan)), schema, kDepUpdatePlanSchemaId);
   return result.passed ? null : result.errors.first.toString();
 }
 
@@ -11490,9 +11486,8 @@ String? _checkCandidatesSyncPlan(Map<String, Object?> plan) {
   final resolver = tomSpecsSchemaResolver();
   final schema = resolver.lookupId(kCandidatesSyncPlanSchemaId);
   if (schema == null) return 'the schema is not bundled';
-  final result = SpecJsonSchemaChecker(
-    resolver,
-  ).check(jsonDecode(jsonEncode(plan)), schema, kCandidatesSyncPlanSchemaId);
+  final result = SpecJsonSchemaChecker(resolver)
+      .check(jsonDecode(jsonEncode(plan)), schema, kCandidatesSyncPlanSchemaId);
   return result.passed ? null : result.errors.first.toString();
 }
 

@@ -267,9 +267,8 @@ SomRustGenerationResult writeSomRustProject({
       .relative(p.normalize(runtimePackagePath), from: p.normalize(outputRoot))
       .replaceAll('\\', '/');
   final cargoTomlPath = p.join(outputRoot, 'Cargo.toml');
-  File(
-    cargoTomlPath,
-  ).writeAsStringSync(_cargoToml(crateName, runtimeRel, packageVersion));
+  File(cargoTomlPath)
+      .writeAsStringSync(_cargoToml(crateName, runtimeRel, packageVersion));
 
   return SomRustGenerationResult(
     outputRoot: outDir.path,

@@ -776,9 +776,9 @@ String liftComments(String path, String source) {
 /// ranges. `and`, `to` and `through` are in because the documents write
 /// `§4.1 and §4.2`; an em dash is out because it opens a clause, and a `|` is <!-- section-cite: exhibit 4.1 4.2 -->
 /// out because it ends a table cell.
-bool _runJoiner(String gap) => RegExp(
-  r'^[\s,;/&+~–-]*(?:(?:and|or|to|through|plus)[\s,;/&+~–-]*)?$',
-).hasMatch(gap);
+bool _runJoiner(String gap) =>
+    RegExp(r'^[\s,;/&+~–-]*(?:(?:and|or|to|through|plus)[\s,;/&+~–-]*)?$')
+        .hasMatch(gap);
 
 /// One heading that carries a section id.
 class SectionHeading {

@@ -21,11 +21,9 @@ final _aiBuild = p.normalize(p.join(Directory.current.path, '..'));
 
 SpecModel _model() => SpecModel.fromJson(
   jsonDecode(
-        File(
-          p.join(_aiBuild, 'tom_som_dart_v0', 'meta', 'spec_model.meta.json'),
-        ).readAsStringSync(),
-      )
-      as Map<String, dynamic>,
+    File(p.join(_aiBuild, 'tom_som_dart_v0', 'meta', 'spec_model.meta.json'))
+        .readAsStringSync(),
+  ) as Map<String, dynamic>,
 );
 
 /// Renders the document at [yamlPath] and parses the rendition back; expects

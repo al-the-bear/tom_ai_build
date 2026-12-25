@@ -111,9 +111,8 @@ Future<List<String>> writeDartTom(
 ) async {
   for (final document in documents.take(1)) {
     for (final project in document.projects) {
-      Directory(
-        p.join(outDir, project.packageName),
-      ).createSync(recursive: true);
+      Directory(p.join(outDir, project.packageName))
+          .createSync(recursive: true);
     }
   }
   final written = <String>[];

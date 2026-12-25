@@ -586,23 +586,20 @@ void main() {
       expect((sides['base'] as Map)['result'], 'fail');
       expect((sides['release'] as Map)['result'], 'pass');
       expect(
-        File(
-          p.join(release, 'evidence', 'CHI-ITEM-1', 'red_green.yaml'),
-        ).existsSync(),
+        File(p.join(release, 'evidence', 'CHI-ITEM-1', 'red_green.yaml'))
+            .existsSync(),
         isTrue,
       );
       expect(
-        File(
-          p.join(release, 'evidence', 'CHI-ITEM-1', 'red_green.md'),
-        ).readAsStringSync(),
+        File(p.join(release, 'evidence', 'CHI-ITEM-1', 'red_green.md'))
+            .readAsStringSync(),
         contains('red-green'),
       );
       final rel = SpecRelease.read(
         SpecDocumentSet(somSpecModel, {
           'prm': SpecDocumentYaml.decode(
-            File(
-              p.join(release, 'tom_uam.prm.tomspecs.yaml'),
-            ).readAsStringSync(),
+            File(p.join(release, 'tom_uam.prm.tomspecs.yaml'))
+                .readAsStringSync(),
             _tree(_prmRoot),
           ).document,
         }),
@@ -626,9 +623,8 @@ void main() {
       final again = SpecRelease.read(
         SpecDocumentSet(somSpecModel, {
           'prm': SpecDocumentYaml.decode(
-            File(
-              p.join(release, 'tom_uam.prm.tomspecs.yaml'),
-            ).readAsStringSync(),
+            File(p.join(release, 'tom_uam.prm.tomspecs.yaml'))
+                .readAsStringSync(),
             _tree(_prmRoot),
           ).document,
         }),
@@ -677,9 +673,8 @@ void main() {
         );
         expect(c, 1);
         expect(j['verdict'], 'unstable');
-        final prm = File(
-          p.join(release, 'tom_uam.prm.tomspecs.yaml'),
-        ).readAsStringSync();
+        final prm = File(p.join(release, 'tom_uam.prm.tomspecs.yaml'))
+            .readAsStringSync();
         expect(prm, isNot(contains('red_green.yaml')));
       },
     );

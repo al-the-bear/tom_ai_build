@@ -758,9 +758,8 @@ List<SpecLintFinding> _lintValues(
   try {
     File('${dir.path}/.markdownlint-cli2.jsonc').writeAsStringSync(config);
     for (var i = 0; i < values.length; i++) {
-      File(
-        '${dir.path}/${specLintFileName(i)}',
-      ).writeAsStringSync(specLintFileText(values[i]));
+      File('${dir.path}/${specLintFileName(i)}')
+          .writeAsStringSync(specLintFileText(values[i]));
     }
     final ProcessResult result;
     try {

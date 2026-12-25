@@ -31,9 +31,8 @@ void main() {
   });
 
   test('AB-2 a package without dependencies needs no package config', () {
-    File(
-      p.join(dir.path, 'pubspec.yaml'),
-    ).writeAsStringSync('name: m\nenvironment:\n  sdk: ^3.11.0\n');
+    File(p.join(dir.path, 'pubspec.yaml'))
+        .writeAsStringSync('name: m\nenvironment:\n  sdk: ^3.11.0\n');
     expect(createAnalysisDriver(dir.path), isNotNull);
   });
 }

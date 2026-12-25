@@ -112,9 +112,9 @@ void main() {
 
     // Build manifest records a *relative* runtime source path (portable across
     // checkouts) that resolves back to the java runtime src.
-    final manifest =
-        jsonDecode(File(result.manifestPath).readAsStringSync())
-            as Map<String, Object?>;
+    final manifest = jsonDecode(
+      File(result.manifestPath).readAsStringSync(),
+    ) as Map<String, Object?>;
     expect(manifest['package'], 'tom_som_java_v0');
     final rtPath = manifest['runtimeSourcePath'] as String;
     expect(
@@ -142,9 +142,9 @@ void main() {
       reason: 'a Maven POM must declare its schema modelVersion',
     );
     // The first (project) <version> is the model version 1.0.0 (label major).
-    final firstVersion = RegExp(
-      r'<version>([^<]*)</version>',
-    ).firstMatch(pom)!.group(1);
+    final firstVersion = RegExp(r'<version>([^<]*)</version>')
+        .firstMatch(pom)!
+        .group(1);
     expect(
       firstVersion,
       '1.0.0',

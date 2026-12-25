@@ -21,9 +21,8 @@ void main() {
     p.join(Directory.current.path, '..', 'tom_specs_model'),
   );
   final commonDir = Directory(p.join(modelRoot, 'lib', 'src', 'common'));
-  final page = File(
-    p.join(modelRoot, 'doc', 'api', 'api_summary_common.md'),
-  ).readAsStringSync();
+  final page = File(p.join(modelRoot, 'doc', 'api', 'api_summary_common.md'))
+      .readAsStringSync();
 
   final enumPattern = RegExp(r'^enum (\w+)\b', multiLine: true);
   final classPattern = RegExp(

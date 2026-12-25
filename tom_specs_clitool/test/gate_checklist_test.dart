@@ -97,9 +97,8 @@ const _gates = [
 ];
 
 void main() {
-  final flow = File(
-    p.join(_docDir, 'tom_specs_project_flow.md'),
-  ).readAsStringSync();
+  final flow = File(p.join(_docDir, 'tom_specs_project_flow.md'))
+      .readAsStringSync();
   final files =
       Directory(p.join(_docDir, 'gate_checklists'))
           .listSync()

@@ -158,9 +158,9 @@ List<ScanSetGap> findScanSetGaps({
     for (final name in _sourceDirs) {
       final source = Directory(p.join(dir.path, name));
       if (!source.existsSync() || sources.contains(rel(source.path))) continue;
-      final citing = listScannedSources(
-        source.path,
-      ).map(File.new).any(_citesInComments);
+      final citing = listScannedSources(source.path)
+          .map(File.new)
+          .any(_citesInComments);
       if (citing) {
         gaps.add(ScanSetGap(path: rel(source.path), kind: 'source tree'));
       }

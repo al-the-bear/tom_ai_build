@@ -29,8 +29,7 @@ const mdExportOptions = <OptionDefinition>[
   ),
   OptionDefinition.option(
     name: 'kind-css',
-    description:
-        'A CSS file in place of the built-in kinds stylesheet of the HTML export',
+    description: 'A CSS file in place of the built-in kinds stylesheet of the HTML export',
     valueName: 'file',
   ),
   OptionDefinition.option(

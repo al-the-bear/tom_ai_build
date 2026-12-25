@@ -47,9 +47,10 @@ document:
             featureId: $prototypeFeature
 ''';
 
-List<String> rules(String yaml) => checkFeatureRegister(
-  yaml,
-).findings.map((f) => '${f.rule} ${f.id}').toList();
+List<String> rules(String yaml) =>
+    checkFeatureRegister(yaml).findings
+        .map((f) => '${f.rule} ${f.id}')
+        .toList();
 
 /// The workspace root, from the package folder `dart test` runs in
 /// (tom_ai/ai_build/tom_specs_clitool).

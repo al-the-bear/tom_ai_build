@@ -160,9 +160,8 @@ func TestNotImplemented(t *testing.T) {
 	}
 }
 ''');
-      File(
-        p.join(moduleDir(), 'server', 'router_probe_helper_test.go'),
-      ).writeAsStringSync('''
+      File(p.join(moduleDir(), 'server', 'router_probe_helper_test.go'))
+          .writeAsStringSync('''
 package server
 
 import "$_module/shared"
@@ -175,9 +174,8 @@ func shared_request() shared.AmendOrderLineRequest {
         _expectOk(_run(_go!, ['test', './server/'], moduleDir()), 'go test');
       } finally {
         probe.deleteSync();
-        File(
-          p.join(moduleDir(), 'server', 'router_probe_helper_test.go'),
-        ).deleteSync();
+        File(p.join(moduleDir(), 'server', 'router_probe_helper_test.go'))
+            .deleteSync();
       }
     },
     skip: skip,
@@ -244,9 +242,9 @@ func shared_request() shared.AmendOrderLineRequest {
   });
 
   test('IRGO5: the wire types and the entities agree with the JSON Schema', () {
-    final schema =
-        jsonDecode(emitJsonSchema(documents).files.values.single)
-            as Map<String, dynamic>;
+    final schema = jsonDecode(
+      emitJsonSchema(documents).files.values.single,
+    ) as Map<String, dynamic>;
     final defs = schema[r'$defs'] as Map<String, dynamic>;
     final go = files.entries
         .where((e) => e.key.endsWith('.go'))

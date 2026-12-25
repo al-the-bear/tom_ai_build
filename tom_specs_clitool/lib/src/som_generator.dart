@@ -325,15 +325,13 @@ SomGenerationResult writeSomDartProject({
       runtimeFloor: dartPackageVersion(runtimePackagePath),
     ),
   );
-  File(
-    p.join(outputRoot, 'pubspec_overrides.yaml'),
-  ).writeAsStringSync(_pubspecOverrides(runtimeRel));
+  File(p.join(outputRoot, 'pubspec_overrides.yaml'))
+      .writeAsStringSync(_pubspecOverrides(runtimeRel));
 
   // Pin the analyzer config so a committed checkout analyses identically to the
   // emitter's own clean-analysis guarantee.
-  File(
-    p.join(outputRoot, 'analysis_options.yaml'),
-  ).writeAsStringSync(_analysisOptions);
+  File(p.join(outputRoot, 'analysis_options.yaml'))
+      .writeAsStringSync(_analysisOptions);
 
   return SomGenerationResult(
     outputRoot: outDir.path,

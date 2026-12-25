@@ -13,12 +13,10 @@ import 'package:tom_specs_clitool/tom_specs_clitool.dart';
 /// the transcribed kind values must be exactly the `CodeSpecPart` enum's active
 /// members (agreement with the code the mapping document says it generates).
 void main() {
-  final mapping = File(
-    '../tom_core_codespecs/doc/codespecs_mapping.md',
-  ).readAsStringSync();
-  final prompt = File(
-    '../tom_specs_model/doc/codespecs_prompt.md',
-  ).readAsStringSync();
+  final mapping = File('../tom_core_codespecs/doc/codespecs_mapping.md')
+      .readAsStringSync();
+  final prompt = File('../tom_specs_model/doc/codespecs_prompt.md')
+      .readAsStringSync();
 
   group('codespecs_areas.json', () {
     test(
@@ -47,13 +45,9 @@ void main() {
       // A row naming a field the model never had would make A4 vacuous (no
       // instance carries it) or A5 fail on a model that is fine, so the
       // transcription is held to the meta all nine runtimes are built from.
-      final meta =
-          jsonDecode(
-                File(
-                  '../tom_som_dart_v0/meta/spec_model.meta.json',
-                ).readAsStringSync(),
-              )
-              as Map<String, dynamic>;
+      final meta = jsonDecode(
+        File('../tom_som_dart_v0/meta/spec_model.meta.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       final classes = (meta['classes'] as Map).cast<String, dynamic>();
       String? missing(Map ref) {
         final cls = classes[ref['className']] as Map?;
@@ -110,9 +104,9 @@ void main() {
       final source = File(
         '../tom_specs_core/lib/src/annotations/code_spec_kind.dart',
       ).readAsStringSync();
-      final body = RegExp(
-        r'enum CodeSpecPart\s*\{([\s\S]*?)\n\}',
-      ).firstMatch(source)?.group(1);
+      final body = RegExp(r'enum CodeSpecPart\s*\{([\s\S]*?)\n\}')
+          .firstMatch(source)
+          ?.group(1);
       expect(body, isNotNull, reason: 'CodeSpecPart enum not found');
 
       // Enum members are the identifiers at the start of a declaration line;

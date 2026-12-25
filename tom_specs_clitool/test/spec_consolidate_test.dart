@@ -100,12 +100,10 @@ void _folder(
     prm.setFormField('$_dlr/content', 'stagesDelivered', stages);
   }
   Directory(p.join(dir, 'documents')).createSync(recursive: true);
-  File(
-    p.join(dir, 'tom_uam.prm.tomspecs.yaml'),
-  ).writeAsStringSync(_yaml(prm, _prmRoot));
-  File(
-    p.join(dir, 'documents', 'tom_uam.sbp.tomspecs.yaml'),
-  ).writeAsStringSync(_yaml(_blueprint(), _sbpRoot));
+  File(p.join(dir, 'tom_uam.prm.tomspecs.yaml'))
+      .writeAsStringSync(_yaml(prm, _prmRoot));
+  File(p.join(dir, 'documents', 'tom_uam.sbp.tomspecs.yaml'))
+      .writeAsStringSync(_yaml(_blueprint(), _sbpRoot));
 }
 
 void main() {

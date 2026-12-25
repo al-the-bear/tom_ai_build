@@ -46,9 +46,8 @@ class Alpha {
       expect(result.membersStamped, 3);
       expect(result.membersRestamped, 0);
 
-      final out = File(
-        p.join(pkg.path, 'lib', 'src', 'model.dart'),
-      ).readAsStringSync();
+      final out = File(p.join(pkg.path, 'lib', 'src', 'model.dart'))
+          .readAsStringSync();
       expect(out, contains('@SerializationOrder(0)'));
       expect(out, contains('@SerializationOrder(1)'));
       expect(out, contains('@SerializationOrder(2)'));
@@ -81,9 +80,8 @@ class Beta {
       final result = stampSerializationOrder(packagePath: pkg.path);
       // Only the instance field `a` is stamped, at ordinal 0.
       expect(result.membersStamped, 1);
-      final out = File(
-        p.join(pkg.path, 'lib', 'src', 'model.dart'),
-      ).readAsStringSync();
+      final out = File(p.join(pkg.path, 'lib', 'src', 'model.dart'))
+          .readAsStringSync();
       expect(out, contains('@SerializationOrder(0)'));
       expect(out, isNot(contains('@SerializationOrder(1)')));
       // The static field keeps no ordinal.
@@ -106,9 +104,8 @@ class Gamma {
       final first = stampSerializationOrder(packagePath: pkg.path);
       expect(first.membersStamped, 2);
       expect(first.membersRestamped, 0);
-      final afterFirst = File(
-        p.join(pkg.path, 'lib', 'src', 'model.dart'),
-      ).readAsStringSync();
+      final afterFirst = File(p.join(pkg.path, 'lib', 'src', 'model.dart'))
+          .readAsStringSync();
 
       // A second run strips the old ordinals and rewrites identical ones.
       final second = stampSerializationOrder(packagePath: pkg.path);
@@ -117,9 +114,8 @@ class Gamma {
         2,
         reason: 'the two pre-existing ordinals are removed & rewritten',
       );
-      final afterSecond = File(
-        p.join(pkg.path, 'lib', 'src', 'model.dart'),
-      ).readAsStringSync();
+      final afterSecond = File(p.join(pkg.path, 'lib', 'src', 'model.dart'))
+          .readAsStringSync();
       expect(
         afterSecond,
         afterFirst,
@@ -139,18 +135,16 @@ class Delta {
 ''');
       addTearDown(() => pkg.deleteSync(recursive: true));
 
-      final before = File(
-        p.join(pkg.path, 'lib', 'src', 'model.dart'),
-      ).readAsStringSync();
+      final before = File(p.join(pkg.path, 'lib', 'src', 'model.dart'))
+          .readAsStringSync();
       final result = stampSerializationOrder(
         packagePath: pkg.path,
         dryRun: true,
       );
       expect(result.filesChanged, 1);
       expect(result.membersStamped, 1);
-      final after = File(
-        p.join(pkg.path, 'lib', 'src', 'model.dart'),
-      ).readAsStringSync();
+      final after = File(p.join(pkg.path, 'lib', 'src', 'model.dart'))
+          .readAsStringSync();
       expect(after, before, reason: 'dry-run must not touch the file');
     });
 
@@ -169,9 +163,8 @@ class Two {
       addTearDown(() => pkg.deleteSync(recursive: true));
 
       stampSerializationOrder(packagePath: pkg.path);
-      final out = File(
-        p.join(pkg.path, 'lib', 'src', 'model.dart'),
-      ).readAsStringSync();
+      final out = File(p.join(pkg.path, 'lib', 'src', 'model.dart'))
+          .readAsStringSync();
       // One: a→0, b→1; Two: x→0. So ordinal 0 appears twice, 1 once.
       expect('@SerializationOrder(0)'.allMatches(out).length, 2);
       expect('@SerializationOrder(1)'.allMatches(out).length, 1);

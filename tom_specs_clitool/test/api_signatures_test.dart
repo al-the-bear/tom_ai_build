@@ -75,9 +75,8 @@ void main() {
       final dir = p.join(_containerRoot(), 'tom_ai', 'ai_build', package);
       final text = File(p.join(dir, 'doc', 'api', summary)).readAsStringSync();
       expect(text, contains(from), reason: 'the anchor is gone; pick another');
-      File(
-        p.join(scratch.path, summary),
-      ).writeAsStringSync(text.replaceFirst(from, to));
+      File(p.join(scratch.path, summary))
+          .writeAsStringSync(text.replaceFirst(from, to));
       final report = await checkApiSignatures(
         packageDir: dir,
         docDir: scratch.path,

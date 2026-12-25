@@ -499,9 +499,8 @@ void main() {
           SomRustMetaEmitter(_fixtureModel()).generateLibrary(),
         );
         File(p.join(dir.path, 'src', 'main.rs')).writeAsStringSync(_checkMain);
-        File(
-          p.join(dir.path, 'fixture.json'),
-        ).writeAsStringSync(jsonEncode(_fixtureJson()));
+        File(p.join(dir.path, 'fixture.json'))
+            .writeAsStringSync(jsonEncode(_fixtureJson()));
         final depPath = runtimeDir.replaceAll('\\', '/');
         File(p.join(dir.path, 'Cargo.toml')).writeAsStringSync(
           '[package]\n'
@@ -575,9 +574,8 @@ void main() {
     // registry instead of hand-listing it, so an emitter that drops it
     // silently un-gates fourteen roots in nine languages at once.
     test('the document-root registry carries one entry per root (SOM §8)', () {
-      final all = SomRustMetaEmitter(
-        SpecModel.fromJson(_twoRootJson()),
-      ).generateLibrary();
+      final all = SomRustMetaEmitter(SpecModel.fromJson(_twoRootJson()))
+          .generateLibrary();
       expect(all, contains('type_name: "SolutionBlueprint"'));
       expect(all, contains('type_name: "Aux"'));
       expect(all, contains('tree: solution_blueprint_meta_tree'));
@@ -593,9 +591,8 @@ void main() {
 
     test('an Embedded content type carries the embedded arguments the '
         'annotation gives (SOM §11.3)', () {
-      final source = SomRustMetaEmitter(
-        SpecModel.fromJson(_embeddedJson()),
-      ).generateLibrary();
+      final source = SomRustMetaEmitter(SpecModel.fromJson(_embeddedJson()))
+          .generateLibrary();
       expect(
         source,
         contains(

@@ -139,13 +139,9 @@ void main() {
     final v0 = p.join('..', 'tom_som_dart_v0');
 
     test('the meta carries the dependency changes\' four fields', () {
-      final meta =
-          jsonDecode(
-                File(
-                  p.join(v0, 'meta', 'spec_model.meta.json'),
-                ).readAsStringSync(),
-              )
-              as Map<String, Object?>;
+      final meta = jsonDecode(
+        File(p.join(v0, 'meta', 'spec_model.meta.json')).readAsStringSync(),
+      ) as Map<String, Object?>;
       expect(validateSpecModelMeta(meta), isEmpty);
       final classes = meta['classes'] as Map<String, Object?>;
       final fields =
@@ -166,18 +162,16 @@ void main() {
     });
 
     test('the PRM schema holds format yaml and the content: block', () {
-      final schema =
-          loadYaml(
-                File(
-                  p.join(
-                    v0,
-                    'schemas',
-                    'product-and-release-management',
-                    'product-and-release-management.1.0.docspecs-schema.yaml',
-                  ),
-                ).readAsStringSync(),
-              )
-              as YamlMap;
+      final schema = loadYaml(
+        File(
+          p.join(
+            v0,
+            'schemas',
+            'product-and-release-management',
+            'product-and-release-management.1.0.docspecs-schema.yaml',
+          ),
+        ).readAsStringSync(),
+      ) as YamlMap;
       final depch = (schema['section-types'] as YamlMap)['depch'] as YamlMap;
       expect(depch['format'], 'yaml');
       expect(depch['content'], {

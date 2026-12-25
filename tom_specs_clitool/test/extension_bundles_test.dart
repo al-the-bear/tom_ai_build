@@ -57,9 +57,8 @@ void main() {
   /// What the copy step of `som:pack` writes.
   void copyResources() {
     for (final e in extensionCodeSpecsResources.entries) {
-      File(
-        p.join(aiBuild, e.value),
-      ).copySync(p.join(extension, 'resources', 'codespecs', e.key));
+      File(p.join(aiBuild, e.value))
+          .copySync(p.join(extension, 'resources', 'codespecs', e.key));
     }
   }
 
@@ -74,9 +73,8 @@ void main() {
     aiBuild = p.join(scratch.absolute.path, 'ai_build');
     Directory(aiBuild).createSync();
     extension = p.join(scratch.absolute.path, 'vscode', 'tom_vscode_extension');
-    Directory(
-      p.join(extension, 'resources', 'codespecs'),
-    ).createSync(recursive: true);
+    Directory(p.join(extension, 'resources', 'codespecs'))
+        .createSync(recursive: true);
     git(['init', '-q']);
     git(['config', 'user.email', 'test@example.com']);
     git(['config', 'user.name', 'test']);

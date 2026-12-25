@@ -22,8 +22,9 @@ void main() {
 
     test('the anchor and the id comment of a rendition heading', () {
       final h =
-          read('### <!--[DAENT-ENTI-GRANT]--> <a id="DAENT-ENTI-GRANT"></a> Grant')
-                  .single
+          read(
+                '### <!--[DAENT-ENTI-GRANT]--> <a id="DAENT-ENTI-GRANT"></a> Grant',
+              ).single
               as MdHeading;
       expect(h.anchors, ['DAENT-ENTI-GRANT']);
       expect(mdPlainText(h.text), 'Grant');
@@ -126,9 +127,8 @@ void main() {
 
     test('a records div around a table', () {
       final d =
-          read(
-                '::: {.records}\n| Id | When |\n| --- | --- |\n| A | B |\n:::',
-              ).single
+          read('::: {.records}\n| Id | When |\n| --- | --- |\n| A | B |\n:::')
+                  .single
               as MdDiv;
       expect(d.kind, 'records');
       expect(d.blocks.single, isA<MdTable>());

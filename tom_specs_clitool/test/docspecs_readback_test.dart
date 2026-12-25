@@ -49,11 +49,10 @@ final String _fieldsFixture = p.join(
 SpecDoc _scan(Directory dir, String name, String md, DocSpecSchema schema) {
   final file = File(p.join(dir.path, name))..writeAsStringSync(md);
   return DocScanner.scanDocumentSync(
-        filepath: file.path,
-        workspaceRoot: dir.path,
-        factory: DocSpecsFactory(schema: schema),
-      )
-      as SpecDoc;
+    filepath: file.path,
+    workspaceRoot: dir.path,
+    factory: DocSpecsFactory(schema: schema),
+  ) as SpecDoc;
 }
 
 /// The findings of [doc], each `<code or category>|<section>|<message>`
@@ -87,9 +86,8 @@ void main() {
     );
     final reader = ModelReader(createAnalysisDriver(modelPath));
     await reader.analyzePackage(p.join(modelPath, 'lib'));
-    schema = DocSpecsSchemaGenerator(
-      reader.classes,
-    ).generateFor('D00SolutionBlueprint');
+    schema = DocSpecsSchemaGenerator(reader.classes)
+        .generateFor('D00SolutionBlueprint');
 
     fieldsMd = File(_fieldsFixture).readAsStringSync();
     final imported = SpecDocument.fromMarkdown(fieldsMd, somSpecModel);

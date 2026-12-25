@@ -29,11 +29,9 @@ final _trios = {
 final _areas = IrAreaIndex(
   CodeSpecsAreaCatalog.fromJson(
     jsonDecode(
-          File(
-            '../tom_specs_model/generated-doc/codespecs/codespecs_areas.json',
-          ).readAsStringSync(),
-        )
-        as Map<String, dynamic>,
+      File('../tom_specs_model/generated-doc/codespecs/codespecs_areas.json')
+          .readAsStringSync(),
+    ) as Map<String, dynamic>,
   ),
 );
 
@@ -132,9 +130,9 @@ void main() {
 
       test('the steps survive the YAML round trip', () {
         final back = [for (final d in documents) readIrYaml(writeIrYaml(d))];
-        String shape(List<IrBodySteps> rs) => [
-          for (final r in rs) '${r.owner}.${r.body}=${_render(r.steps!)}',
-        ].join('\n');
+        String shape(List<IrBodySteps> rs) =>
+            [for (final r in rs) '${r.owner}.${r.body}=${_render(r.steps!)}']
+                .join('\n');
         expect(shape(_records(back)), shape(records));
         expect(validateIrSteps(back), isEmpty);
       });

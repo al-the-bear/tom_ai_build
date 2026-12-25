@@ -423,9 +423,8 @@ void main() {
           _write(dir, files);
           final module = p.join(dir.path, _server);
           _expectOk(_run(sqlc!, ['generate'], module), 'sqlc generate');
-          final generated = File(
-            p.join(module, 'db', 'acc_posting.sql.go'),
-          ).readAsStringSync();
+          final generated = File(p.join(module, 'db', 'acc_posting.sql.go'))
+              .readAsStringSync();
           expect(generated, contains('func (q *Queries) FindPostingById('));
           expect(generated, contains('func (q *Queries) DeletePostingById('));
           _expectOk(_run(go!, ['mod', 'tidy'], module), 'go mod tidy');

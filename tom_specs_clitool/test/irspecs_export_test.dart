@@ -98,9 +98,8 @@ void main() {
       'reads back to the same records', () {
     for (final name in yamlNames()) {
       final yamlText = File(p.join(ir, name)).readAsStringSync();
-      final jsonText = File(
-        p.join(out, irJsonFileName(name)),
-      ).readAsStringSync();
+      final jsonText = File(p.join(out, irJsonFileName(name)))
+          .readAsStringSync();
       // The same data, key for key and in the same order.
       final jsonData = jsonDecode(jsonText);
       final yamlData = plainYaml(loadYaml(yamlText));

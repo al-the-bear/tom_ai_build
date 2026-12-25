@@ -105,9 +105,9 @@ void main() {
     // package.json: the runtime is a PEER (one shared instance, and a packed
     // tarball installs without a symlink), linked for the local build by a
     // *relative* `file:` devDependency that resolves back to the TS runtime.
-    final manifest =
-        jsonDecode(File(result.packageJsonPath).readAsStringSync())
-            as Map<String, Object?>;
+    final manifest = jsonDecode(
+      File(result.packageJsonPath).readAsStringSync(),
+    ) as Map<String, Object?>;
     expect(manifest['name'], 'tom_som_typescript_v0');
     expect(manifest['main'], 'dist/tom_som_typescript_v0.js');
     expect(manifest.containsKey('dependencies'), isFalse);
@@ -119,9 +119,8 @@ void main() {
 
     // The schema accessor module ships and is exported, beside the files.
     expect(
-      File(
-        p.join(result.outputRoot, 'tom_som_typescript_v0_schemas.ts'),
-      ).readAsStringSync(),
+      File(p.join(result.outputRoot, 'tom_som_typescript_v0_schemas.ts'))
+          .readAsStringSync(),
       contains('export function somDocSpecsSchema(id: string)'),
     );
     final exportsMap = manifest['exports'] as Map<String, Object?>;

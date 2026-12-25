@@ -67,11 +67,9 @@ void main() {
     _git(repo, ['config', 'user.name', 'test']);
     docs = p.join(repo, 'documents');
     Directory(docs).createSync();
-    final cut =
-        jsonDecode(
-              File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final cut = jsonDecode(
+      File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     v1 = SpecDocument()..loadJson(cut['blueprint'] as Map);
     sbpFile = p.join(docs, 'tom_uam.sbp.tomspecs.yaml');
     File(sbpFile).writeAsStringSync(_yaml(v1));
@@ -114,9 +112,8 @@ void main() {
     final release = p.join(relRepo.path, 'releases', '1.1.0');
     final relDocs = p.join(release, 'documents');
     Directory(relDocs).createSync(recursive: true);
-    File(
-      p.join(relDocs, 'tom_uam.sbp.tomspecs.yaml'),
-    ).writeAsStringSync(_yaml(v1));
+    File(p.join(relDocs, 'tom_uam.sbp.tomspecs.yaml'))
+        .writeAsStringSync(_yaml(v1));
     final prmTree = _tree('D14ProductReleaseManagement');
     final prm = SpecDocumentYaml.decode(
       File('$_corpus/release/release.prm.tomspecs.yaml').readAsStringSync(),
@@ -260,14 +257,12 @@ void main() {
     final side = Directory(p.join(tmp.path, 'side'))..createSync();
     // v1, and its glossary as a fragment of its own, stamped with an older
     // minor.
-    File(
-      p.join(side.path, 'tom_uam.sbp.tomspecs.yaml'),
-    ).writeAsStringSync(_yaml(v1));
+    File(p.join(side.path, 'tom_uam.sbp.tomspecs.yaml'))
+        .writeAsStringSync(_yaml(v1));
     final glossary = SpecDocument()
       ..setContent('SBP/glossaryAndAbbreviations/content', 'The terms.');
-    File(
-      p.join(side.path, 'tom_uam.sbp.glossary.tomspecs.yaml'),
-    ).writeAsStringSync(_yaml(glossary, stamp: '1.0'));
+    File(p.join(side.path, 'tom_uam.sbp.glossary.tomspecs.yaml'))
+        .writeAsStringSync(_yaml(glossary, stamp: '1.0'));
     final (code, text, err) = await run([
       '--from-ref',
       'v1:documents',

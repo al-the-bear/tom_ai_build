@@ -372,9 +372,10 @@ List<File> specRootDocuments(String specRoot) {
   return [
     for (final f in folders)
       if (Directory(p.join(specRoot, f)).existsSync())
-        ...Directory(p.join(specRoot, f)).listSync().whereType<File>().where(
-          (x) => x.path.endsWith('.tomspecs.yaml'),
-        ),
+        ...Directory(p.join(specRoot, f))
+            .listSync()
+            .whereType<File>()
+            .where((x) => x.path.endsWith('.tomspecs.yaml')),
   ]..sort((a, b) => a.path.compareTo(b.path));
 }
 

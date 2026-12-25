@@ -232,14 +232,12 @@ dependencies:
         final libDir = Directory(p.join(dir.path, 'lib'))..createSync();
         // The facade exports its sibling meta library (SOM §8), so write both —
         // the export in the facade is by the committed package file name.
-        File(
-          p.join(libDir.path, 'tom_som_dart_v0.dart'),
-        ).writeAsStringSync(source);
-        File(
-          p.join(libDir.path, 'tom_som_dart_v0_meta.dart'),
-        ).writeAsStringSync(
-          SomDartMetaEmitter(_fixtureModel()).generateLibrary(),
-        );
+        File(p.join(libDir.path, 'tom_som_dart_v0.dart'))
+            .writeAsStringSync(source);
+        File(p.join(libDir.path, 'tom_som_dart_v0_meta.dart'))
+            .writeAsStringSync(
+              SomDartMetaEmitter(_fixtureModel()).generateLibrary(),
+            );
         final pubGet = await Process.run('dart', [
           'pub',
           'get',
@@ -320,9 +318,8 @@ dependencies:
     );
 
     test('colliding form-class names are disambiguated (no duplicates)', () {
-      final source = SomDartEmitter(
-        SpecModel.fromJson(_formCollisionJson()),
-      ).generateLibrary();
+      final source = SomDartEmitter(SpecModel.fromJson(_formCollisionJson()))
+          .generateLibrary();
       // Collect every emitted class declaration name.
       final decls = RegExp(
         r'^class (\w+) extends SomNode',

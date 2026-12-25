@@ -90,11 +90,9 @@ void main() {
     _git(repo, ['config', 'user.name', 'test']);
     _git(repo, ['config', 'commit.gpgsign', 'false']);
 
-    final cut =
-        jsonDecode(
-              File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final cut = jsonDecode(
+      File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final sbp = SpecDocument()..loadJson(cut['blueprint'] as Map);
     base = p.join(repo, 'releases', '1.0.0');
     write(

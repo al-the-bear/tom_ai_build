@@ -361,9 +361,8 @@ void main() {
           p.join(Directory.current.path, '..', 'tom_som_python_runtime'),
         );
         File(p.join(dir.path, 'generated_meta.py')).writeAsStringSync(source);
-        File(
-          p.join(dir.path, 'fixture.json'),
-        ).writeAsStringSync(jsonEncode(_fixtureJson()));
+        File(p.join(dir.path, 'fixture.json'))
+            .writeAsStringSync(jsonEncode(_fixtureJson()));
         File(p.join(dir.path, 'check.py')).writeAsStringSync(_checkProgram);
 
         final run = await Process.run(
@@ -433,9 +432,8 @@ void main() {
     // registry instead of hand-listing it, so an emitter that drops it
     // silently un-gates fourteen roots in nine languages at once.
     test('the document-root registry carries one entry per root (SOM §8)', () {
-      final all = SomPythonMetaEmitter(
-        SpecModel.fromJson(_twoRootJson()),
-      ).generateLibrary();
+      final all = SomPythonMetaEmitter(SpecModel.fromJson(_twoRootJson()))
+          .generateLibrary();
       expect(
         all,
         contains(

@@ -11,13 +11,9 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 void main() {
-  final meta =
-      jsonDecode(
-            File(
-              '../tom_som_dart_v0/meta/spec_model.meta.json',
-            ).readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+  final meta = jsonDecode(
+    File('../tom_som_dart_v0/meta/spec_model.meta.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final classes = meta['classes'] as Map<String, dynamic>;
 
   /// (class, form field) pairs that must stay optional.

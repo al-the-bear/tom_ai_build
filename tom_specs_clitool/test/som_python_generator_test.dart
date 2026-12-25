@@ -51,131 +51,128 @@ void main() {
     generatedAt: generatedAt,
   );
 
-  test(
-    'writes the full Python v0 artefact tree with a valid, stamped meta-data',
-    () {
-      final dir = Directory.systemTemp.createTempSync('som_py_gen_');
-      addTearDown(() => dir.deleteSync(recursive: true));
-      final result = writeInto(dir);
+  test('writes the full Python v0 artefact tree with a valid, stamped meta-data', () {
+    final dir = Directory.systemTemp.createTempSync('som_py_gen_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final result = writeInto(dir);
 
-      // Meta-data exists, validates, and carries the stable build stamp.
-      final metaFile = File(result.metaJsonPath);
-      expect(metaFile.existsSync(), isTrue);
-      final meta =
-          jsonDecode(metaFile.readAsStringSync()) as Map<String, Object?>;
-      expect(validateSpecModelMeta(meta), isEmpty);
-      expect(
-        meta['generatedAt'],
-        generatedAt,
-        reason: 'generatedAt must be the stable model build instant',
-      );
-      expect(meta['modelVersion'], modelVersion);
-      expect(meta['modelVersionLabel'], modelLabel);
+    // Meta-data exists, validates, and carries the stable build stamp.
+    final metaFile = File(result.metaJsonPath);
+    expect(metaFile.existsSync(), isTrue);
+    final meta =
+        jsonDecode(metaFile.readAsStringSync()) as Map<String, Object?>;
+    expect(validateSpecModelMeta(meta), isEmpty);
+    expect(
+      meta['generatedAt'],
+      generatedAt,
+      reason: 'generatedAt must be the stable model build instant',
+    );
+    expect(meta['modelVersion'], modelVersion);
+    expect(meta['modelVersionLabel'], modelLabel);
 
-      // Typed facade module exists and declares the global root class.
-      final module = File(result.modulePath).readAsStringSync();
-      expect(module, contains('class D00SolutionBlueprint'));
-      expect(result.modulePath, endsWith('tom_som_python_v0.py'));
+    // Typed facade module exists and declares the global root class.
+    final module = File(result.modulePath).readAsStringSync();
+    expect(module, contains('class D00SolutionBlueprint'));
+    expect(result.modulePath, endsWith('tom_som_python_v0.py'));
 
-      // The generated metadata module (SOM §8) is written alongside the
-      // facade and carries the populated trees + access surfaces. Read from the
-      // result rather than re-derived from [modulePath]: the result names the
-      // file precisely so a caller need not reconstruct where it went.
-      final metaModule = File(result.metaModulePath);
-      expect(result.metaModulePath, endsWith('tom_som_python_v0_meta.py'));
-      expect(metaModule.existsSync(), isTrue);
-      expect(
-        metaModule.readAsStringSync(),
-        contains('d00SolutionBlueprintMetaTree = SomMetaTree('),
-      );
+    // The generated metadata module (SOM §8) is written alongside the
+    // facade and carries the populated trees + access surfaces. Read from the
+    // result rather than re-derived from [modulePath]: the result names the
+    // file precisely so a caller need not reconstruct where it went.
+    final metaModule = File(result.metaModulePath);
+    expect(result.metaModulePath, endsWith('tom_som_python_v0_meta.py'));
+    expect(metaModule.existsSync(), isTrue);
+    expect(
+      metaModule.readAsStringSync(),
+      contains('d00SolutionBlueprintMetaTree = SomMetaTree('),
+    );
 
-      // One DocSpecs schema per @Document root (15).
-      expect(result.schemaPaths.length, 15);
-      for (final s in result.schemaPaths) {
-        expect(File(s).existsSync(), isTrue);
-      }
+    // One DocSpecs schema per @Document root (15).
+    expect(result.schemaPaths.length, 15);
+    for (final s in result.schemaPaths) {
+      expect(File(s).existsSync(), isTrue);
+    }
 
-      // pyproject.toml is a publishable PEP 517 manifest (SOM §17.3): it declares a
-      // build backend, the facade module as a single top-level py-module, the
-      // facade version pinned to the model version, and a hosted runtime
-      // dependency. It *also* records a *relative* runtime path (portable across
-      // checkouts) for local, unpublished development.
-      final pyproject = File(result.pyprojectPath).readAsStringSync();
-      expect(pyproject, contains('name = "tom_som_python_v0"'));
-      expect(
-        pyproject,
-        contains('[build-system]'),
-        reason: 'a PEP 517 dist must declare a build backend',
-      );
-      expect(pyproject, contains('build-backend = "setuptools.build_meta"'));
-      expect(
-        pyproject,
-        contains('version = "1.0.0"'),
-        reason: 'facade version is the TomSpecs model version',
-      );
-      expect(
-        pyproject,
-        contains(
-          'py-modules = ["tom_som_python_v0", "tom_som_python_v0_meta", '
-          '"tom_som_python_v0_data"]',
-        ),
-        reason:
-            'the facade, its generated metadata module and the data '
-            'resolution module must be listed explicitly so setuptools skips '
-            'flat-layout auto-discovery',
-      );
-      // The shipped data trees (meta/ + schemas/) are mapped into the wheel as
-      // importable data packages, so an installed dist carries the meta-data and
-      // the DocSpecs schemas (not just the code).
-      expect(
-        pyproject,
-        contains(
-          'packages = ["tom_som_python_v0_meta_data", '
-          '"tom_som_python_v0_schemas"]',
-        ),
-        reason: 'the wheel must carry the data packages',
-      );
-      expect(pyproject, contains('"tom_som_python_v0_meta_data" = "meta"'));
-      expect(pyproject, contains('"tom_som_python_v0_schemas" = "schemas"'));
-      // The mapped directories are packageable (marker inits) and the resolution
-      // module resolves them installed-or-checkout.
-      expect(
-        File(p.join(result.outputRoot, 'meta', '__init__.py')).existsSync(),
-        isTrue,
-        reason: 'meta/ needs an __init__.py marker to be wheel-packageable',
-      );
-      expect(
-        File(p.join(result.outputRoot, 'schemas', '__init__.py')).existsSync(),
-        isTrue,
-        reason: 'schemas/ needs an __init__.py marker to be wheel-packageable',
-      );
-      final dataModule = File(
-        p.join(result.outputRoot, 'tom_som_python_v0_data.py'),
-      );
-      expect(dataModule.existsSync(), isTrue);
-      final dataSource = dataModule.readAsStringSync();
-      expect(dataSource, contains('def spec_model_meta_path()'));
-      expect(dataSource, contains('def schemas_root()'));
-      expect(
-        pyproject,
-        contains('tom_som_python_runtime>=1.0.0'),
-        reason: 'the runtime dep must be pinned to the model version',
-      );
-      final rtPath = RegExp(
-        r'runtime-path\s*=\s*"([^"]+)"',
-      ).firstMatch(pyproject)!.group(1)!;
-      expect(
-        p.isRelative(rtPath),
-        isTrue,
-        reason: 'runtime path must be relative, got $rtPath',
-      );
-      expect(
-        p.normalize(p.join(result.outputRoot, rtPath)),
-        p.normalize(p.join(pyRuntimeDir, 'tom_som_runtime')),
-        reason: 'relative path must resolve to the python runtime module',
-      );
-    },
-  );
+    // pyproject.toml is a publishable PEP 517 manifest (SOM §17.3): it declares a
+    // build backend, the facade module as a single top-level py-module, the
+    // facade version pinned to the model version, and a hosted runtime
+    // dependency. It *also* records a *relative* runtime path (portable across
+    // checkouts) for local, unpublished development.
+    final pyproject = File(result.pyprojectPath).readAsStringSync();
+    expect(pyproject, contains('name = "tom_som_python_v0"'));
+    expect(
+      pyproject,
+      contains('[build-system]'),
+      reason: 'a PEP 517 dist must declare a build backend',
+    );
+    expect(pyproject, contains('build-backend = "setuptools.build_meta"'));
+    expect(
+      pyproject,
+      contains('version = "1.0.0"'),
+      reason: 'facade version is the TomSpecs model version',
+    );
+    expect(
+      pyproject,
+      contains(
+        'py-modules = ["tom_som_python_v0", "tom_som_python_v0_meta", '
+        '"tom_som_python_v0_data"]',
+      ),
+      reason:
+          'the facade, its generated metadata module and the data '
+          'resolution module must be listed explicitly so setuptools skips '
+          'flat-layout auto-discovery',
+    );
+    // The shipped data trees (meta/ + schemas/) are mapped into the wheel as
+    // importable data packages, so an installed dist carries the meta-data and
+    // the DocSpecs schemas (not just the code).
+    expect(
+      pyproject,
+      contains(
+        'packages = ["tom_som_python_v0_meta_data", '
+        '"tom_som_python_v0_schemas"]',
+      ),
+      reason: 'the wheel must carry the data packages',
+    );
+    expect(pyproject, contains('"tom_som_python_v0_meta_data" = "meta"'));
+    expect(pyproject, contains('"tom_som_python_v0_schemas" = "schemas"'));
+    // The mapped directories are packageable (marker inits) and the resolution
+    // module resolves them installed-or-checkout.
+    expect(
+      File(p.join(result.outputRoot, 'meta', '__init__.py')).existsSync(),
+      isTrue,
+      reason: 'meta/ needs an __init__.py marker to be wheel-packageable',
+    );
+    expect(
+      File(p.join(result.outputRoot, 'schemas', '__init__.py')).existsSync(),
+      isTrue,
+      reason: 'schemas/ needs an __init__.py marker to be wheel-packageable',
+    );
+    final dataModule = File(
+      p.join(result.outputRoot, 'tom_som_python_v0_data.py'),
+    );
+    expect(dataModule.existsSync(), isTrue);
+    final dataSource = dataModule.readAsStringSync();
+    expect(dataSource, contains('def spec_model_meta_path()'));
+    expect(dataSource, contains('def schemas_root()'));
+    expect(
+      pyproject,
+      contains('tom_som_python_runtime>=1.0.0'),
+      reason: 'the runtime dep must be pinned to the model version',
+    );
+    final rtPath = RegExp(r'runtime-path\s*=\s*"([^"]+)"')
+        .firstMatch(pyproject)!
+        .group(1)!;
+    expect(
+      p.isRelative(rtPath),
+      isTrue,
+      reason: 'runtime path must be relative, got $rtPath',
+    );
+    expect(
+      p.normalize(p.join(result.outputRoot, rtPath)),
+      p.normalize(p.join(pyRuntimeDir, 'tom_som_runtime')),
+      reason: 'relative path must resolve to the python runtime module',
+    );
+  });
 
   test('the Python meta-data is byte-identical to the Dart path', () {
     // Both languages share the same language-agnostic meta-data; prove it by

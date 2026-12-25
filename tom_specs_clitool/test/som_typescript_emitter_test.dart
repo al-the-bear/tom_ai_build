@@ -234,9 +234,8 @@ void main() {
       final source = SomTypeScriptEmitter(_fixtureModel()).generateLibrary();
       // The facade imports its sibling meta module (SOM §8), so the meta
       // golden is pinned alongside — the compile test type-checks both.
-      final metaSource = SomTypeScriptMetaEmitter(
-        _fixtureModel(),
-      ).generateLibrary();
+      final metaSource = SomTypeScriptMetaEmitter(_fixtureModel())
+          .generateLibrary();
       final golden = File(goldenPath);
       final metaGolden = File(metaGoldenPath);
       // Bootstrap / intentional regeneration: `UPDATE_GOLDEN=1 dart test ...`.
@@ -271,18 +270,15 @@ void main() {
         return;
       }
       final source = SomTypeScriptEmitter(_fixtureModel()).generateLibrary();
-      final metaSource = SomTypeScriptMetaEmitter(
-        _fixtureModel(),
-      ).generateLibrary();
+      final metaSource = SomTypeScriptMetaEmitter(_fixtureModel())
+          .generateLibrary();
       final dir = Directory.systemTemp.createTempSync('som_ts_emit_');
       try {
-        File(
-          p.join(dir.path, 'tom_som_typescript_v0.ts'),
-        ).writeAsStringSync(source);
+        File(p.join(dir.path, 'tom_som_typescript_v0.ts'))
+            .writeAsStringSync(source);
         // The facade imports its sibling meta module (SOM §8).
-        File(
-          p.join(dir.path, 'tom_som_typescript_v0_meta.ts'),
-        ).writeAsStringSync(metaSource);
+        File(p.join(dir.path, 'tom_som_typescript_v0_meta.ts'))
+            .writeAsStringSync(metaSource);
         // Resolve the bare `tom_som_typescript_runtime` specifier to the runtime
         // *source* (index.ts) via a compile-time `paths` mapping — a pure
         // type-check, no `node_modules` link or `node` run required.
@@ -317,9 +313,8 @@ void main() {
           },
           'include': <String>['*.ts'],
         };
-        File(
-          p.join(dir.path, 'tsconfig.json'),
-        ).writeAsStringSync(jsonEncode(tsconfig));
+        File(p.join(dir.path, 'tsconfig.json'))
+            .writeAsStringSync(jsonEncode(tsconfig));
         final r = Process.runSync(tsc, runInShell: Platform.isWindows, [
           '-p',
           'tsconfig.json',
@@ -334,28 +329,25 @@ void main() {
       }
     });
 
-    test(
-      'a typed mutation is visible through the generic path and vice-versa',
-      () {
-        // Mirror the generated facade's path derivation against a live document —
-        // the behavioural contract the TS facade encodes (pure-Dart variant).
-        final doc = SpecDocument();
-        final ref = SpecReflection(_fixtureModel());
-        final root = ref.model.roots.single;
-        final rootSeg = ref.rootSegment(root);
+    test('a typed mutation is visible through the generic path and vice-versa', () {
+      // Mirror the generated facade's path derivation against a live document —
+      // the behavioural contract the TS facade encodes (pure-Dart variant).
+      final doc = SpecDocument();
+      final ref = SpecReflection(_fixtureModel());
+      final root = ref.model.roots.single;
+      final rootSeg = ref.rootSegment(root);
 
-        doc.setContent('$rootSeg/vision', 'A clear vision');
-        expect(doc.content('$rootSeg/vision'), 'A clear vision');
+      doc.setContent('$rootSeg/vision', 'A clear vision');
+      expect(doc.content('$rootSeg/vision'), 'A clear vision');
 
-        final itemPath = doc.addListItem('$rootSeg/risks');
-        doc.setContent('$itemPath/title', 'Schedule slip');
-        expect(doc.listItemCount('$rootSeg/risks'), 1);
-        expect(
-          doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
-          'Schedule slip',
-        );
-      },
-    );
+      final itemPath = doc.addListItem('$rootSeg/risks');
+      doc.setContent('$itemPath/title', 'Schedule slip');
+      expect(doc.listItemCount('$rootSeg/risks'), 1);
+      expect(
+        doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
+        'Schedule slip',
+      );
+    });
 
     test('the model-version accessor returns the generated v0 version', () {
       final emitter = SomTypeScriptEmitter(_fixtureModel());
@@ -390,9 +382,8 @@ void main() {
 
     test('TS reserved words are sanitised in accessors, '
         'but path segments and enum tokens are preserved', () {
-      final source = SomTypeScriptEmitter(
-        SpecModel.fromJson(_keywordJson()),
-      ).generateLibrary();
+      final source = SomTypeScriptEmitter(SpecModel.fromJson(_keywordJson()))
+          .generateLibrary();
       // Field `class` → accessor `class_`, path segment `cls` untouched.
       expect(source, contains('get class_(): string'));
       expect(source, contains('set class_(value: string)'));

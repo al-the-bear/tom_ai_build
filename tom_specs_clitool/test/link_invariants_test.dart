@@ -290,9 +290,8 @@ void main() {
     final result = validateStructuralInvariants(_model());
     final link = [
       for (final e in result.errors)
-        if (RegExp(
-          r'§10\.2 (SYNC|SHARED|SUMMARY|DERIVE|INVERSE|EXTRACT|SAME)-',
-        ).hasMatch(e))
+        if (RegExp(r'§10\.2 (SYNC|SHARED|SUMMARY|DERIVE|INVERSE|EXTRACT|SAME)-')
+            .hasMatch(e))
           e,
     ];
     expect(link, isEmpty, reason: link.join('\n'));

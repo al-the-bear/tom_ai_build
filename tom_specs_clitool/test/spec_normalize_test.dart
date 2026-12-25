@@ -197,10 +197,9 @@ void main() {
   test('NRM-9: a document that does not decode is refused, naming the '
       'file, not thrown', () async {
     File(doc).writeAsStringSync(
-      File(doc).readAsStringSync().replaceFirst(
-        'DOCTL documentControl:',
-        'NOPE noSuchMember:',
-      ),
+      File(doc)
+          .readAsStringSync()
+          .replaceFirst('DOCTL documentControl:', 'NOPE noSuchMember:'),
     );
     final (code, out, err) = await _run([doc, '--json']);
     expect(code, 2);

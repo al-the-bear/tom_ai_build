@@ -432,15 +432,12 @@ void main() {
       try {
         final pkgDir = Directory(p.join(dir.path, 'src', 'tom_som_java_v0'))
           ..createSync(recursive: true);
-        File(
-          p.join(pkgDir.path, 'TomSomV0Meta.java'),
-        ).writeAsStringSync(source);
-        File(
-          p.join(pkgDir.path, 'MetaCheck.java'),
-        ).writeAsStringSync(_checkProgram);
-        File(
-          p.join(dir.path, 'fixture.json'),
-        ).writeAsStringSync(jsonEncode(_fixtureJson()));
+        File(p.join(pkgDir.path, 'TomSomV0Meta.java'))
+            .writeAsStringSync(source);
+        File(p.join(pkgDir.path, 'MetaCheck.java'))
+            .writeAsStringSync(_checkProgram);
+        File(p.join(dir.path, 'fixture.json'))
+            .writeAsStringSync(jsonEncode(_fixtureJson()));
         final outDir = Directory(p.join(dir.path, 'out'))..createSync();
         final sep = Platform.isWindows ? ';' : ':';
 
@@ -492,9 +489,8 @@ void main() {
         ),
       );
       expect(source, contains('new SomContentTypeMeta("text", "")'));
-      final all = SomJavaMetaEmitter(
-        SpecModel.fromJson(_withSchemaJson()),
-      ).generateLibrary();
+      final all = SomJavaMetaEmitter(SpecModel.fromJson(_withSchemaJson()))
+          .generateLibrary();
       expect(
         all,
         contains(
@@ -537,9 +533,8 @@ void main() {
     // registry instead of hand-listing it, so an emitter that drops it
     // silently un-gates fourteen roots in nine languages at once.
     test('the document-root registry carries one entry per root (SOM §8)', () {
-      final all = SomJavaMetaEmitter(
-        SpecModel.fromJson(_twoRootJson()),
-      ).generateLibrary();
+      final all = SomJavaMetaEmitter(SpecModel.fromJson(_twoRootJson()))
+          .generateLibrary();
       expect(
         all,
         contains(

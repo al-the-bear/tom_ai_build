@@ -42,9 +42,9 @@ SpecYamlContents _decode(String path, String root) =>
 
 /// The cut's Blueprint and Requirements Specification.
 Map<String, SpecDocument> _cut() {
-  final cut =
-      jsonDecode(File('$_corpus/uam_requirements_cut.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final cut = jsonDecode(
+    File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   return {
     'SBP': SpecDocument()..loadJson(cut['blueprint'] as Map),
     'RSP': SpecDocument()..loadJson(cut['rsp'] as Map),
@@ -66,9 +66,8 @@ SpecDocument _prm(Map<String, String> fields) {
 /// `tom_uam.prm.tomspecs.yaml`.
 void _releaseFolder(String dir, SpecDocument prm) {
   Directory(dir).createSync(recursive: true);
-  File(
-    '$dir/tom_uam.prm.tomspecs.yaml',
-  ).writeAsStringSync(_yaml(prm, _prmRoot));
+  File('$dir/tom_uam.prm.tomspecs.yaml')
+      .writeAsStringSync(_yaml(prm, _prmRoot));
 }
 
 /// Every file below [dir] with its bytes, by relative path.
@@ -95,12 +94,10 @@ void main() {
     cut['RSP']!.setChanges(_rspFre1, ['CHI-ITEM-1', 'CHI-ITEM-2']);
     final docs = '$base/documents';
     Directory(docs).createSync(recursive: true);
-    File(
-      '$docs/tom_uam.sbp.tomspecs.yaml',
-    ).writeAsStringSync(_yaml(cut['SBP']!, _sbpRoot, stamp: sbpStamp));
-    File(
-      '$docs/tom_uam.rsp.tomspecs.yaml',
-    ).writeAsStringSync(_yaml(cut['RSP']!, _rspRoot));
+    File('$docs/tom_uam.sbp.tomspecs.yaml')
+        .writeAsStringSync(_yaml(cut['SBP']!, _sbpRoot, stamp: sbpStamp));
+    File('$docs/tom_uam.rsp.tomspecs.yaml')
+        .writeAsStringSync(_yaml(cut['RSP']!, _rspRoot));
     File('$docs/tom_uam.sbp.tomspecs.md').writeAsStringSync('stale\n');
     File('$docs/notes.txt').writeAsStringSync('kept as it is\n');
     File('$base/checks/coverage_rows.yaml')
@@ -194,9 +191,8 @@ void main() {
       ).document.toJson()..remove('changes');
       expect(jsonEncode(sbp.document.toJson()), jsonEncode(baseSbp));
 
-      final md = File(
-        '$to/documents/tom_uam.sbp.tomspecs.md',
-      ).readAsStringSync();
+      final md = File('$to/documents/tom_uam.sbp.tomspecs.md')
+          .readAsStringSync();
       expect(md, isNot('stale\n'));
       expect(md, isNot(contains('changes=')));
       expect(File('$to/documents/tom_uam.rsp.tomspecs.md').existsSync(), true);
@@ -232,9 +228,10 @@ void main() {
       // The base is never written, and no stage is left behind.
       expect(_snapshot(base), before);
       expect(
-        Directory(
-          '${tmp.path}/releases',
-        ).listSync().map((e) => p.basename(e.path)).toSet(),
+        Directory('${tmp.path}/releases')
+            .listSync()
+            .map((e) => p.basename(e.path))
+            .toSet(),
         {'1.1.0', '1.2.0'},
       );
     });
@@ -328,12 +325,10 @@ void main() {
         ..setContent('$glossary/content', 'The terms of Tom UAM.')
         ..setChanges(glossary, ['CHI-ITEM-3']);
       final rest = sbp;
-      File(
-        '$docs/tom_uam.sbp.tomspecs.yaml',
-      ).writeAsStringSync(_yaml(rest, _sbpRoot));
-      File(
-        '$docs/tom_uam.sbp.intro.tomspecs.yaml',
-      ).writeAsStringSync(_yaml(intro, _sbpRoot));
+      File('$docs/tom_uam.sbp.tomspecs.yaml')
+          .writeAsStringSync(_yaml(rest, _sbpRoot));
+      File('$docs/tom_uam.sbp.intro.tomspecs.yaml')
+          .writeAsStringSync(_yaml(intro, _sbpRoot));
       final (code, out, err) = await run(minor());
       expect(code, 0, reason: '$out$err');
       for (final n in [

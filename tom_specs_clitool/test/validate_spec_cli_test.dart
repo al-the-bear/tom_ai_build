@@ -145,10 +145,9 @@ void main() {
   test('schema and instance: a required form field removed fails both '
       'tiers', () async {
     // Every entity's `aggregateRoot` (DAENT-CLAS) removed, key and value.
-    final text = File(_meridian).readAsStringSync().replaceAll(
-      RegExp(r'\n( *)aggregateRoot: \|2-\n\1  [^\n]*'),
-      '',
-    );
+    final text = File(_meridian)
+        .readAsStringSync()
+        .replaceAll(RegExp(r'\n( *)aggregateRoot: \|2-\n\1  [^\n]*'), '');
     final json = await _json([
       _write('no_aggregate.tomspecs.yaml', text),
     ], exit: 1);
@@ -204,8 +203,7 @@ void main() {
         {
           'code': 'preambleProse',
           'severity': 'warning',
-          'location':
-              'SBP/informationAndDataModel/dataModel/DAENT-ENTI-LST-1/DAENT-CLAS',
+          'location': 'SBP/informationAndDataModel/dataModel/DAENT-ENTI-LST-1/DAENT-CLAS',
           'message': 'The root also owns the order lines.',
         },
       ],

@@ -4657,9 +4657,8 @@ class CsRepositoryKeyTypeCheck extends CodeSpecsCheck {
       if (!d.isTopLevel) continue;
       final marker = d.marker('CsRepository');
       if (marker == null) continue;
-      final match = RegExp(
-        r'^TomRepository<(.*)>$',
-      ).firstMatch((d.superclass ?? '').trim());
+      final match = RegExp(r'^TomRepository<(.*)>$')
+          .firstMatch((d.superclass ?? '').trim());
       final arguments = match == null
           ? const <String>[]
           : _csTypeArguments(match.group(1)!);

@@ -228,9 +228,8 @@ class HtmlExporter {
         'was not found; pass --md-browser <dir> or set TOM_VSCODE_EXTENSION',
       );
     }
-    if (!File(
-      p.join(ext, 'media', 'markdownBrowser', 'blocks.js'),
-    ).existsSync()) {
+    if (!File(p.join(ext, 'media', 'markdownBrowser', 'blocks.js'))
+        .existsSync()) {
       throw HtmlExportUnavailable(
         '$ext holds no media/markdownBrowser/blocks.js',
       );

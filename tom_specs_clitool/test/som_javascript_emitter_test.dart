@@ -230,9 +230,8 @@ void main() {
       final source = SomJavaScriptEmitter(_fixtureModel()).generateLibrary();
       // The facade requires its sibling meta module (SOM §8), so the meta
       // golden is pinned alongside — the runtime facade test loads both.
-      final metaSource = SomJavaScriptMetaEmitter(
-        _fixtureModel(),
-      ).generateLibrary();
+      final metaSource = SomJavaScriptMetaEmitter(_fixtureModel())
+          .generateLibrary();
       final golden = File(goldenPath);
       final metaGolden = File(metaGoldenPath);
       // Bootstrap / intentional regeneration: `UPDATE_GOLDEN=1 dart test ...`.
@@ -268,9 +267,8 @@ void main() {
         return;
       }
       final source = SomJavaScriptEmitter(_fixtureModel()).generateLibrary();
-      final metaSource = SomJavaScriptMetaEmitter(
-        _fixtureModel(),
-      ).generateLibrary();
+      final metaSource = SomJavaScriptMetaEmitter(_fixtureModel())
+          .generateLibrary();
       // Physical path: package.json carries a relative tomSom.runtimePath, and
       // node resolves it from the physical module dir — a symlinked temp path
       // (macOS /var/folders → /private/var) would break the `..` walk.
@@ -283,9 +281,8 @@ void main() {
         const moduleName = 'tom_som_javascript_v0';
         File(p.join(dir.path, '$moduleName.js')).writeAsStringSync(source);
         // The facade requires its sibling meta module (SOM §8).
-        File(
-          p.join(dir.path, '${moduleName}_meta.js'),
-        ).writeAsStringSync(metaSource);
+        File(p.join(dir.path, '${moduleName}_meta.js'))
+            .writeAsStringSync(metaSource);
         // The module resolves the runtime via tomSom.runtimePath in this
         // package.json (relative to the module's own dir).
         final runtimeRel = p
@@ -334,28 +331,25 @@ process.stdout.write('OK');
       }
     });
 
-    test(
-      'a typed mutation is visible through the generic path and vice-versa',
-      () {
-        // Mirror the generated facade's path derivation against a live document —
-        // the behavioural contract the JS facade encodes (pure-Dart variant).
-        final doc = SpecDocument();
-        final ref = SpecReflection(_fixtureModel());
-        final root = ref.model.roots.single;
-        final rootSeg = ref.rootSegment(root);
+    test('a typed mutation is visible through the generic path and vice-versa', () {
+      // Mirror the generated facade's path derivation against a live document —
+      // the behavioural contract the JS facade encodes (pure-Dart variant).
+      final doc = SpecDocument();
+      final ref = SpecReflection(_fixtureModel());
+      final root = ref.model.roots.single;
+      final rootSeg = ref.rootSegment(root);
 
-        doc.setContent('$rootSeg/vision', 'A clear vision');
-        expect(doc.content('$rootSeg/vision'), 'A clear vision');
+      doc.setContent('$rootSeg/vision', 'A clear vision');
+      expect(doc.content('$rootSeg/vision'), 'A clear vision');
 
-        final itemPath = doc.addListItem('$rootSeg/risks');
-        doc.setContent('$itemPath/title', 'Schedule slip');
-        expect(doc.listItemCount('$rootSeg/risks'), 1);
-        expect(
-          doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
-          'Schedule slip',
-        );
-      },
-    );
+      final itemPath = doc.addListItem('$rootSeg/risks');
+      doc.setContent('$itemPath/title', 'Schedule slip');
+      expect(doc.listItemCount('$rootSeg/risks'), 1);
+      expect(
+        doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
+        'Schedule slip',
+      );
+    });
 
     test('the model-version accessor returns the generated v0 version', () {
       final emitter = SomJavaScriptEmitter(_fixtureModel());
@@ -387,9 +381,8 @@ process.stdout.write('OK');
 
     test('JS reserved words are sanitised in accessors, '
         'but path segments and enum tokens are preserved', () {
-      final source = SomJavaScriptEmitter(
-        SpecModel.fromJson(_keywordJson()),
-      ).generateLibrary();
+      final source = SomJavaScriptEmitter(SpecModel.fromJson(_keywordJson()))
+          .generateLibrary();
       // Field `class` → accessor `class_`, path segment `cls` untouched.
       expect(source, contains('get class_()'));
       expect(source, contains('set class_(value)'));
@@ -438,9 +431,9 @@ process.stdout.write('OK');
         reason: 'risks getter must pass the pattern to SomList',
       );
       // The pattern-less scalar `tags` list must NOT get a pattern argument.
-      final tagsBody = RegExp(
-        r'get tags\(\) \{\n.*return new SomList\(.*\);',
-      ).firstMatch(source)!.group(0)!;
+      final tagsBody = RegExp(r'get tags\(\) \{\n.*return new SomList\(.*\);')
+          .firstMatch(source)!
+          .group(0)!;
       expect(tagsBody, isNot(contains('RISK-ITEM-xxx')));
       expect(tagsBody, endsWith('new SomScalar(d, p));'));
     });

@@ -346,28 +346,25 @@ void main() {
       expect(dupes, isEmpty, reason: 'duplicate struct declarations: $dupes');
     });
 
-    test(
-      'a typed mutation is visible through the generic path and vice-versa',
-      () {
-        // Mirror the generated facade's path derivation against a live document —
-        // the behavioural contract the Rust facade encodes (pure-Dart variant).
-        final doc = SpecDocument();
-        final ref = SpecReflection(_fixtureModel());
-        final root = ref.model.roots.single;
-        final rootSeg = ref.rootSegment(root);
+    test('a typed mutation is visible through the generic path and vice-versa', () {
+      // Mirror the generated facade's path derivation against a live document —
+      // the behavioural contract the Rust facade encodes (pure-Dart variant).
+      final doc = SpecDocument();
+      final ref = SpecReflection(_fixtureModel());
+      final root = ref.model.roots.single;
+      final rootSeg = ref.rootSegment(root);
 
-        doc.setContent('$rootSeg/vision', 'A clear vision');
-        expect(doc.content('$rootSeg/vision'), 'A clear vision');
+      doc.setContent('$rootSeg/vision', 'A clear vision');
+      expect(doc.content('$rootSeg/vision'), 'A clear vision');
 
-        final itemPath = doc.addListItem('$rootSeg/risks');
-        doc.setContent('$itemPath/title', 'Schedule slip');
-        expect(doc.listItemCount('$rootSeg/risks'), 1);
-        expect(
-          doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
-          'Schedule slip',
-        );
-      },
-    );
+      final itemPath = doc.addListItem('$rootSeg/risks');
+      doc.setContent('$itemPath/title', 'Schedule slip');
+      expect(doc.listItemCount('$rootSeg/risks'), 1);
+      expect(
+        doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
+        'Schedule slip',
+      );
+    });
 
     test('the model-version accessor returns the generated v0 version', () {
       final emitter = SomRustEmitter(_fixtureModel());
@@ -402,9 +399,8 @@ void main() {
 
     test('keyword field names gain a trailing underscore, '
         'but path segments are preserved', () {
-      final source = SomRustEmitter(
-        SpecModel.fromJson(_keywordJson()),
-      ).generateLibrary();
+      final source = SomRustEmitter(SpecModel.fromJson(_keywordJson()))
+          .generateLibrary();
       // Field `type` → accessor `type_()` (a bare `type` is a Rust keyword);
       // path segment `typ` is untouched.
       expect(source, contains('pub fn type_(&self) -> String'));
@@ -447,9 +443,8 @@ void main() {
     });
 
     test('colliding form-struct names are disambiguated (no duplicates)', () {
-      final source = SomRustEmitter(
-        SpecModel.fromJson(_formCollisionJson()),
-      ).generateLibrary();
+      final source = SomRustEmitter(SpecModel.fromJson(_formCollisionJson()))
+          .generateLibrary();
       final decls = RegExp(
         r'pub struct (\w+) \{',
         multiLine: true,

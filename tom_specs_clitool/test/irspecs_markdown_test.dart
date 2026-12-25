@@ -61,9 +61,8 @@ void main() {
     ir = p.join(scratch.path, 'ir');
     Directory(ir).createSync();
     for (final d in documents) {
-      File(
-        p.join(ir, areas.fileNameOf(d.area)),
-      ).writeAsStringSync(writeIrYaml(d));
+      File(p.join(ir, areas.fileNameOf(d.area)))
+          .writeAsStringSync(writeIrYaml(d));
     }
     out = p.join(scratch.path, 'md');
     final buffer = StringBuffer();
@@ -86,9 +85,10 @@ void main() {
   tearDownAll(() => scratch.deleteSync(recursive: true));
 
   test('IRMD1: one document per IR document, named like it, and index.md', () {
-    final names = Directory(
-      out,
-    ).listSync().map((e) => p.basename(e.path)).toList();
+    final names = Directory(out)
+        .listSync()
+        .map((e) => p.basename(e.path))
+        .toList();
     final areas = IrAreaIndex(_catalog());
     final expected = {
       for (final d in documents)
@@ -136,9 +136,8 @@ void main() {
     final md = File(p.join(out, 'CE-DB_data_access.md')).readAsStringSync();
     final db = documents.firstWhere((d) => d.area == 'CE-DB');
     final headingIds = markdownHeadingSectionIds(
-      File(
-        _spec.replaceFirst('.tomspecs.yaml', '.tomspecs.md'),
-      ).readAsStringSync(),
+      File(_spec.replaceFirst('.tomspecs.yaml', '.tomspecs.md'))
+          .readAsStringSync(),
     );
     var linked = 0;
     var plain = 0;

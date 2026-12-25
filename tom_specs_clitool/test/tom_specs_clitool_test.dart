@@ -79,36 +79,30 @@ void main() {
       classes = reader.classes;
     });
 
-    test(
-      'tom_specs_model_rules.md §10.2: no duplicate @SectionId strings across D00SolutionBlueprint tree',
-      () {
-        final result = validateStructuralInvariants(classes);
-        final dupeErrors = result.errors
-            .where(
-              (e) => e.contains(
-                'tom_specs_model_rules.md §10.2 @SectionId uniqueness',
-              ),
-            )
-            .toList();
-        expect(dupeErrors, isEmpty, reason: dupeErrors.join('\n'));
-      },
-    );
+    test('tom_specs_model_rules.md §10.2: no duplicate @SectionId strings across D00SolutionBlueprint tree', () {
+      final result = validateStructuralInvariants(classes);
+      final dupeErrors = result.errors
+          .where(
+            (e) => e.contains(
+              'tom_specs_model_rules.md §10.2 @SectionId uniqueness',
+            ),
+          )
+          .toList();
+      expect(dupeErrors, isEmpty, reason: dupeErrors.join('\n'));
+    });
 
-    test(
-      'tom_specs_model_rules.md §10.2: every reachable class has @SectionId (or is @SectionIdPattern-covered)',
-      () {
-        final result = validateStructuralInvariants(classes);
-        final coverageWarnings = result.warnings
-            .where(
-              (w) => w.contains(
-                'tom_specs_model_rules.md §10.2 @SectionId coverage',
-              ),
-            )
-            .toList();
-        // CS-02 (dsa5) is complete — zero coverage gaps from the SBP root.
-        expect(coverageWarnings, isEmpty, reason: coverageWarnings.join('\n'));
-      },
-    );
+    test('tom_specs_model_rules.md §10.2: every reachable class has @SectionId (or is @SectionIdPattern-covered)', () {
+      final result = validateStructuralInvariants(classes);
+      final coverageWarnings = result.warnings
+          .where(
+            (w) => w.contains(
+              'tom_specs_model_rules.md §10.2 @SectionId coverage',
+            ),
+          )
+          .toList();
+      // CS-02 (dsa5) is complete — zero coverage gaps from the SBP root.
+      expect(coverageWarnings, isEmpty, reason: coverageWarnings.join('\n'));
+    });
 
     test('tom_specs_model_rules.md §10.2: the link invariants hold on the '
         'real model, SHARED-COVER warning once per @DetailedIn', () {
@@ -163,50 +157,47 @@ void main() {
       );
     });
 
-    test(
-      'tom_specs_model_rules.md §10.2: @SectionId coverage is complete from every one of the 14 roots '
-      '(dsa5 CS-02) — including D00SolutionBlueprint and the container',
-      () {
-        // The SBP-anchored warning path only proves coverage from
-        // D00SolutionBlueprint. Assert it independently from every @Document
-        // root (D00 + D01..D12 + D13 CodeSpecs projection) and the canonical
-        // container, so the guarantee does not silently depend on the
-        // pure-projection invariant.
-        const roots = <String>[
-          'DocSpecsProject', // canonical container (union of all roots)
-          'D00SolutionBlueprint',
-          'D01CurrentLandscapeAssessment',
-          'D02TargetOperatingModel',
-          'D03InformationModel',
-          'D04RequirementsSpecification',
-          'D05InteractionScenarios',
-          'D06ArchitectureTechnologySpecification',
-          'D07IntegrationInterfaceSpecification',
-          'D08SecurityAccessSpecification',
-          'D09ExperienceDesignSpecification',
-          'D10QualityAcceptancePlan',
-          'D11DeliveryRoadmap',
-          'D12TransitionRolloutPlan',
-          'D13CodeSpecsProjection',
-        ];
-        final gapReport = <String>[];
-        for (final root in roots) {
-          expect(
-            classes.containsKey(root),
-            isTrue,
-            reason: 'root type $root not found in the model',
+    test('tom_specs_model_rules.md §10.2: @SectionId coverage is complete from every one of the 14 roots '
+        '(dsa5 CS-02) — including D00SolutionBlueprint and the container', () {
+      // The SBP-anchored warning path only proves coverage from
+      // D00SolutionBlueprint. Assert it independently from every @Document
+      // root (D00 + D01..D12 + D13 CodeSpecs projection) and the canonical
+      // container, so the guarantee does not silently depend on the
+      // pure-projection invariant.
+      const roots = <String>[
+        'DocSpecsProject', // canonical container (union of all roots)
+        'D00SolutionBlueprint',
+        'D01CurrentLandscapeAssessment',
+        'D02TargetOperatingModel',
+        'D03InformationModel',
+        'D04RequirementsSpecification',
+        'D05InteractionScenarios',
+        'D06ArchitectureTechnologySpecification',
+        'D07IntegrationInterfaceSpecification',
+        'D08SecurityAccessSpecification',
+        'D09ExperienceDesignSpecification',
+        'D10QualityAcceptancePlan',
+        'D11DeliveryRoadmap',
+        'D12TransitionRolloutPlan',
+        'D13CodeSpecsProjection',
+      ];
+      final gapReport = <String>[];
+      for (final root in roots) {
+        expect(
+          classes.containsKey(root),
+          isTrue,
+          reason: 'root type $root not found in the model',
+        );
+        final gaps = sectionIdCoverageGaps(classes, root);
+        if (gaps.isNotEmpty) {
+          gapReport.add(
+            '$root: ${gaps.length} gap(s) — '
+            '${gaps.take(10).join(', ')}',
           );
-          final gaps = sectionIdCoverageGaps(classes, root);
-          if (gaps.isNotEmpty) {
-            gapReport.add(
-              '$root: ${gaps.length} gap(s) — '
-              '${gaps.take(10).join(', ')}',
-            );
-          }
         }
-        expect(gapReport, isEmpty, reason: gapReport.join('\n'));
-      },
-    );
+      }
+      expect(gapReport, isEmpty, reason: gapReport.join('\n'));
+    });
 
     test(
       'tom_specs_model_rules.md §10.2: no duplicate @SectionIdPattern strings',
@@ -223,78 +214,66 @@ void main() {
       },
     );
 
-    test(
-      'tom_specs_model_rules.md §10.2: every @DetailedIn(D) class has @MapsTo(D) on itself or an ancestor',
-      () {
-        final result = validateStructuralInvariants(classes);
-        final ancestorErrors = result.errors
-            .where(
-              (e) => e.contains(
-                'tom_specs_model_rules.md §10.2 @DetailedIn ancestor check',
-              ),
-            )
-            .toList();
-        expect(ancestorErrors, isEmpty, reason: ancestorErrors.join('\n'));
-      },
-    );
+    test('tom_specs_model_rules.md §10.2: every @DetailedIn(D) class has @MapsTo(D) on itself or an ancestor', () {
+      final result = validateStructuralInvariants(classes);
+      final ancestorErrors = result.errors
+          .where(
+            (e) => e.contains(
+              'tom_specs_model_rules.md §10.2 @DetailedIn ancestor check',
+            ),
+          )
+          .toList();
+      expect(ancestorErrors, isEmpty, reason: ancestorErrors.join('\n'));
+    });
 
-    test(
-      'tom_specs_model_rules.md §10.2: every @Document class has at least one @DetailedIn entry in SBP tree',
-      () {
-        final result = validateStructuralInvariants(classes);
-        final detailCountWarnings = result.warnings
-            .where(
-              (w) => w.contains('tom_specs_model_rules.md §10.2 detail-count'),
-            )
-            .toList();
-        expect(
-          detailCountWarnings,
-          isEmpty,
-          reason: detailCountWarnings.join('\n'),
-        );
-      },
-    );
+    test('tom_specs_model_rules.md §10.2: every @Document class has at least one @DetailedIn entry in SBP tree', () {
+      final result = validateStructuralInvariants(classes);
+      final detailCountWarnings = result.warnings
+          .where(
+            (w) => w.contains('tom_specs_model_rules.md §10.2 detail-count'),
+          )
+          .toList();
+      expect(
+        detailCountWarnings,
+        isEmpty,
+        reason: detailCountWarnings.join('\n'),
+      );
+    });
 
-    test(
-      'tom_specs_model_rules.md §10.2: section ids resolve identically from every @Document root '
-      '(dsa4 root-independence)',
-      () {
-        final result = validateStructuralInvariants(classes);
-        final rootIdErrors = result.errors
-            .where(
-              (e) => e.contains(
-                'tom_specs_model_rules.md §10.2 root-independent id',
-              ),
-            )
-            .toList();
-        // Every class must have a single id-resolution mode: a class-level
-        // @SectionId XOR being a @SectionIdPattern list element. A class mixing
-        // both resolves to different ids depending on the traversal root.
-        expect(rootIdErrors, isEmpty, reason: rootIdErrors.join('\n'));
-      },
-    );
+    test('tom_specs_model_rules.md §10.2: section ids resolve identically from every @Document root '
+        '(dsa4 root-independence)', () {
+      final result = validateStructuralInvariants(classes);
+      final rootIdErrors = result.errors
+          .where(
+            (e) => e.contains(
+              'tom_specs_model_rules.md §10.2 root-independent id',
+            ),
+          )
+          .toList();
+      // Every class must have a single id-resolution mode: a class-level
+      // @SectionId XOR being a @SectionIdPattern list element. A class mixing
+      // both resolves to different ids depending on the traversal root.
+      expect(rootIdErrors, isEmpty, reason: rootIdErrors.join('\n'));
+    });
 
-    test(
-      'tom_specs_model_rules.md §10.2: no reachable complex List<T> field lacks @SectionIdPattern '
-      '(excluding @Reference)',
-      () {
-        final result = validateStructuralInvariants(classes);
-        final listCoverageErrors = result.errors
-            .where(
-              (e) => e.contains(
-                'tom_specs_model_rules.md §10.2 @SectionIdPattern list-coverage',
-              ),
-            )
-            .toList();
-        // Every repeated section (complex List<T> field that is not
-        // @Reference) must carry a numbering pattern.
-        expect(
-          listCoverageErrors,
-          isEmpty,
-          reason: listCoverageErrors.join('\n'),
-        );
-      },
-    );
+    test('tom_specs_model_rules.md §10.2: no reachable complex List<T> field lacks @SectionIdPattern '
+        '(excluding @Reference)', () {
+      final result = validateStructuralInvariants(classes);
+      final listCoverageErrors = result.errors
+          .where(
+            (e) => e.contains(
+              'tom_specs_model_rules.md §10.2 @SectionIdPattern list-coverage',
+            ),
+          )
+          .toList();
+      // Every repeated section (complex List<T> field that is not
+      // @Reference) must carry a numbering pattern.
+      expect(
+        listCoverageErrors,
+        isEmpty,
+        reason: listCoverageErrors.join('\n'),
+      );
+    });
 
     test('tom_specs_model_rules.md §10.2: list container IDs are per-class unique and pattern-paired '
         '(field-suffix scheme)', () {
@@ -765,33 +744,30 @@ void main() {
   });
 
   group('unit: @SectionId coverage check', () {
-    test(
-      'warns when a reachable class has no @SectionId and no @SectionIdPattern coverage',
-      () {
-        final classes = {
-          'D00SolutionBlueprint': _cls(
-            'D00SolutionBlueprint',
-            [
-              AnnotationData('SectionId', {'id': 'TST'}),
-            ],
-            [_field('noId', 'NoId')],
-          ),
-          'NoId': _cls('NoId', []), // deliberately missing @SectionId
-        };
-        final result = validateStructuralInvariants(classes);
-        expect(
-          result.warnings.any(
-            (w) =>
-                w.contains(
-                  'tom_specs_model_rules.md §10.2 @SectionId coverage',
-                ) &&
-                w.contains('NoId'),
-          ),
-          isTrue,
-          reason: 'Expected a coverage warning for class NoId',
-        );
-      },
-    );
+    test('warns when a reachable class has no @SectionId and no @SectionIdPattern coverage', () {
+      final classes = {
+        'D00SolutionBlueprint': _cls(
+          'D00SolutionBlueprint',
+          [
+            AnnotationData('SectionId', {'id': 'TST'}),
+          ],
+          [_field('noId', 'NoId')],
+        ),
+        'NoId': _cls('NoId', []), // deliberately missing @SectionId
+      };
+      final result = validateStructuralInvariants(classes);
+      expect(
+        result.warnings.any(
+          (w) =>
+              w.contains(
+                'tom_specs_model_rules.md §10.2 @SectionId coverage',
+              ) &&
+              w.contains('NoId'),
+        ),
+        isTrue,
+        reason: 'Expected a coverage warning for class NoId',
+      );
+    });
 
     test(
       'does not warn for list-element types covered by @SectionIdPattern',
@@ -892,66 +868,60 @@ void main() {
     });
   });
 
-  group(
-    'unit: unreachableClasses (invariant REACHABLE — document reachability)',
-    () {
-      Map<String, ModelClass> withOrphan({required bool orphaned}) => {
-        'DocSpecsProject': _cls('DocSpecsProject', const [], [
-          _field('blueprint', 'D00SolutionBlueprint'),
+  group('unit: unreachableClasses (invariant REACHABLE — document reachability)', () {
+    Map<String, ModelClass> withOrphan({required bool orphaned}) => {
+      'DocSpecsProject': _cls('DocSpecsProject', const [], [
+        _field('blueprint', 'D00SolutionBlueprint'),
+      ]),
+      'D00SolutionBlueprint': _cls(
+        'D00SolutionBlueprint',
+        [
+          AnnotationData('Document', {'name': 'SBP'}),
+          AnnotationData('SectionId', {'id': 'TST'}),
+        ],
+        [if (!orphaned) _field('stray', 'Stray')],
+      ),
+      'Stray': _cls('Stray', [
+        AnnotationData('SectionId', {'id': 'STR'}),
+      ]),
+    };
+
+    test('reports a class no @Document root reaches', () {
+      expect(unreachableClasses(withOrphan(orphaned: true)), equals(['Stray']));
+    });
+
+    test('is empty once some root points at it', () {
+      expect(unreachableClasses(withOrphan(orphaned: false)), isEmpty);
+    });
+
+    test('the container root is exempt — nothing points at the tree root', () {
+      // DocSpecsProject is unreachable by construction; it must not be flagged.
+      expect(
+        unreachableClasses(withOrphan(orphaned: true)),
+        isNot(contains('DocSpecsProject')),
+      );
+    });
+
+    test('a model with no @Document root is silent, not all-unreachable', () {
+      final classes = {
+        'RootA': _cls('RootA', [
+          AnnotationData('SectionId', {'id': 'A'}),
         ]),
-        'D00SolutionBlueprint': _cls(
-          'D00SolutionBlueprint',
-          [
-            AnnotationData('Document', {'name': 'SBP'}),
-            AnnotationData('SectionId', {'id': 'TST'}),
-          ],
-          [if (!orphaned) _field('stray', 'Stray')],
-        ),
-        'Stray': _cls('Stray', [
-          AnnotationData('SectionId', {'id': 'STR'}),
+        'Loose': _cls('Loose', [
+          AnnotationData('SectionId', {'id': 'L'}),
         ]),
       };
+      expect(unreachableClasses(classes), isEmpty);
+    });
 
-      test('reports a class no @Document root reaches', () {
-        expect(
-          unreachableClasses(withOrphan(orphaned: true)),
-          equals(['Stray']),
-        );
-      });
-
-      test('is empty once some root points at it', () {
-        expect(unreachableClasses(withOrphan(orphaned: false)), isEmpty);
-      });
-
-      test('the container root is exempt — nothing points at the tree root', () {
-        // DocSpecsProject is unreachable by construction; it must not be flagged.
-        expect(
-          unreachableClasses(withOrphan(orphaned: true)),
-          isNot(contains('DocSpecsProject')),
-        );
-      });
-
-      test('a model with no @Document root is silent, not all-unreachable', () {
-        final classes = {
-          'RootA': _cls('RootA', [
-            AnnotationData('SectionId', {'id': 'A'}),
-          ]),
-          'Loose': _cls('Loose', [
-            AnnotationData('SectionId', {'id': 'L'}),
-          ]),
-        };
-        expect(unreachableClasses(classes), isEmpty);
-      });
-
-      test('the invariant surfaces as a validator error, not only a query', () {
-        final result = validateStructuralInvariants(withOrphan(orphaned: true));
-        expect(
-          result.errors.where((e) => e.contains('document reachability')),
-          hasLength(1),
-        );
-      });
-    },
-  );
+    test('the invariant surfaces as a validator error, not only a query', () {
+      final result = validateStructuralInvariants(withOrphan(orphaned: true));
+      expect(
+        result.errors.where((e) => e.contains('document reachability')),
+        hasLength(1),
+      );
+    });
+  });
 
   group('unit: @SectionIdPattern list-coverage check', () {
     test('errors when a complex List<T> field lacks @SectionIdPattern', () {
@@ -1027,45 +997,42 @@ void main() {
       expect(listCoverageErrors, isEmpty);
     });
 
-    test(
-      'does not error for a @Reference list field without @SectionIdPattern',
-      () {
-        final classes = {
-          'D00SolutionBlueprint': _cls(
-            'D00SolutionBlueprint',
-            [
-              AnnotationData('SectionId', {'id': 'TST'}),
-            ],
-            [_field('container', 'Container')],
-          ),
-          'Container': _cls(
-            'Container',
-            [
-              AnnotationData('SectionId', {'id': 'TST-CON'}),
-            ],
-            [
-              // @Reference list fields point at sections owned elsewhere —
-              // they are exempt from the list-coverage requirement.
-              _listField('refs', 'ListItem', [
-                AnnotationData('Reference', {'label': 'Referenced Items'}),
-              ]),
-            ],
-          ),
-          'ListItem': _cls('ListItem', [
-            AnnotationData('SectionId', {'id': 'ITM'}),
-          ]),
-        };
-        final result = validateStructuralInvariants(classes);
-        final listCoverageErrors = result.errors
-            .where(
-              (e) => e.contains(
-                'tom_specs_model_rules.md §10.2 @SectionIdPattern list-coverage',
-              ),
-            )
-            .toList();
-        expect(listCoverageErrors, isEmpty);
-      },
-    );
+    test('does not error for a @Reference list field without @SectionIdPattern', () {
+      final classes = {
+        'D00SolutionBlueprint': _cls(
+          'D00SolutionBlueprint',
+          [
+            AnnotationData('SectionId', {'id': 'TST'}),
+          ],
+          [_field('container', 'Container')],
+        ),
+        'Container': _cls(
+          'Container',
+          [
+            AnnotationData('SectionId', {'id': 'TST-CON'}),
+          ],
+          [
+            // @Reference list fields point at sections owned elsewhere —
+            // they are exempt from the list-coverage requirement.
+            _listField('refs', 'ListItem', [
+              AnnotationData('Reference', {'label': 'Referenced Items'}),
+            ]),
+          ],
+        ),
+        'ListItem': _cls('ListItem', [
+          AnnotationData('SectionId', {'id': 'ITM'}),
+        ]),
+      };
+      final result = validateStructuralInvariants(classes);
+      final listCoverageErrors = result.errors
+          .where(
+            (e) => e.contains(
+              'tom_specs_model_rules.md §10.2 @SectionIdPattern list-coverage',
+            ),
+          )
+          .toList();
+      expect(listCoverageErrors, isEmpty);
+    });
   });
 
   group('unit: list container-ID (-LST) checks', () {
@@ -1125,136 +1092,120 @@ void main() {
       },
     );
 
-    test(
-      'errors when two sibling lists share a container ID (per-class uniqueness)',
-      () {
-        final result = validateStructuralInvariants(
-          twoSiblingLists(
-            idA: 'ITM-LST',
-            patA: 'ITM-xxx',
-            idB: 'ITM-LST',
-            patB: 'ITM-xxx',
-          ),
-        );
-        expect(
-          result.errors.any(
-            (e) =>
-                e.contains(
-                  'tom_specs_model_rules.md §10.2 @SectionId per-class uniqueness',
-                ) &&
-                e.contains('Scope.inItems') &&
-                e.contains('Scope.outItems'),
-          ),
-          isTrue,
-          reason:
-              'Expected a per-class uniqueness error for the shared ITM-LST',
-        );
-      },
-    );
+    test('errors when two sibling lists share a container ID (per-class uniqueness)', () {
+      final result = validateStructuralInvariants(
+        twoSiblingLists(
+          idA: 'ITM-LST',
+          patA: 'ITM-xxx',
+          idB: 'ITM-LST',
+          patB: 'ITM-xxx',
+        ),
+      );
+      expect(
+        result.errors.any(
+          (e) =>
+              e.contains(
+                'tom_specs_model_rules.md §10.2 @SectionId per-class uniqueness',
+              ) &&
+              e.contains('Scope.inItems') &&
+              e.contains('Scope.outItems'),
+        ),
+        isTrue,
+        reason: 'Expected a per-class uniqueness error for the shared ITM-LST',
+      );
+    });
 
-    test(
-      'errors when one container ID maps to two element types (type-consistency)',
-      () {
-        final classes = {
-          'D00SolutionBlueprint': _cls(
-            'D00SolutionBlueprint',
-            [
-              AnnotationData('SectionId', {'id': 'TST'}),
-            ],
-            [_field('a', 'AHolder'), _field('b', 'BHolder')],
+    test('errors when one container ID maps to two element types (type-consistency)', () {
+      final classes = {
+        'D00SolutionBlueprint': _cls(
+          'D00SolutionBlueprint',
+          [
+            AnnotationData('SectionId', {'id': 'TST'}),
+          ],
+          [_field('a', 'AHolder'), _field('b', 'BHolder')],
+        ),
+        'AHolder': _cls(
+          'AHolder',
+          [
+            AnnotationData('SectionId', {'id': 'TST-AH'}),
+          ],
+          [
+            _listField('xs', 'Alpha', [
+              AnnotationData('SectionId', {'id': 'SHARED-XS-LST'}),
+              AnnotationData('SectionIdPattern', {'pattern': 'SHARED-XS-xxx'}),
+            ]),
+          ],
+        ),
+        'BHolder': _cls(
+          'BHolder',
+          [
+            AnnotationData('SectionId', {'id': 'TST-BH'}),
+          ],
+          [
+            _listField('xs', 'Beta', [
+              AnnotationData('SectionId', {'id': 'SHARED-XS-LST'}),
+              AnnotationData('SectionIdPattern', {'pattern': 'SHARED-XS-xxx'}),
+            ]),
+          ],
+        ),
+        'Alpha': _cls('Alpha', [
+          AnnotationData('SectionId', {'id': 'ALP'}),
+        ]),
+        'Beta': _cls('Beta', [
+          AnnotationData('SectionId', {'id': 'BET'}),
+        ]),
+      };
+      final result = validateStructuralInvariants(classes);
+      expect(
+        result.errors.any(
+          (e) => e.contains(
+            'tom_specs_model_rules.md §10.2 @SectionId consistency',
           ),
-          'AHolder': _cls(
-            'AHolder',
-            [
-              AnnotationData('SectionId', {'id': 'TST-AH'}),
-            ],
-            [
-              _listField('xs', 'Alpha', [
-                AnnotationData('SectionId', {'id': 'SHARED-XS-LST'}),
-                AnnotationData('SectionIdPattern', {
-                  'pattern': 'SHARED-XS-xxx',
-                }),
-              ]),
-            ],
-          ),
-          'BHolder': _cls(
-            'BHolder',
-            [
-              AnnotationData('SectionId', {'id': 'TST-BH'}),
-            ],
-            [
-              _listField('xs', 'Beta', [
-                AnnotationData('SectionId', {'id': 'SHARED-XS-LST'}),
-                AnnotationData('SectionIdPattern', {
-                  'pattern': 'SHARED-XS-xxx',
-                }),
-              ]),
-            ],
-          ),
-          'Alpha': _cls('Alpha', [
-            AnnotationData('SectionId', {'id': 'ALP'}),
-          ]),
-          'Beta': _cls('Beta', [
-            AnnotationData('SectionId', {'id': 'BET'}),
-          ]),
-        };
-        final result = validateStructuralInvariants(classes);
-        expect(
-          result.errors.any(
-            (e) => e.contains(
-              'tom_specs_model_rules.md §10.2 @SectionId consistency',
-            ),
-          ),
-          isTrue,
-          reason: 'Expected a consistency error for SHARED-XS-LST → Alpha/Beta',
-        );
-      },
-    );
+        ),
+        isTrue,
+        reason: 'Expected a consistency error for SHARED-XS-LST → Alpha/Beta',
+      );
+    });
 
-    test(
-      'errors when @SectionIdPattern does not mirror the container ID (pairing)',
-      () {
-        final classes = {
-          'D00SolutionBlueprint': _cls(
-            'D00SolutionBlueprint',
-            [
-              AnnotationData('SectionId', {'id': 'TST'}),
-            ],
-            [_field('h', 'Holder')],
-          ),
-          'Holder': _cls(
-            'Holder',
-            [
-              AnnotationData('SectionId', {'id': 'TST-H'}),
-            ],
-            [
-              _listField('items', 'Item', [
-                AnnotationData('SectionId', {'id': 'ITM-ITEMS-LST'}),
-                // Mismatched pattern — should be ITM-ITEMS-xxx.
-                AnnotationData('SectionIdPattern', {
-                  'pattern': 'ITM-WRONG-xxx',
-                }),
-              ]),
-            ],
-          ),
-          'Item': _cls('Item', [
-            AnnotationData('SectionId', {'id': 'ITM'}),
-          ]),
-        };
-        final result = validateStructuralInvariants(classes);
-        expect(
-          result.errors.any(
-            (e) =>
-                e.contains(
-                  'tom_specs_model_rules.md §10.2 @SectionId/@SectionIdPattern pairing',
-                ) &&
-                e.contains('Holder.items'),
-          ),
-          isTrue,
-          reason: 'Expected a pairing error for Holder.items',
-        );
-      },
-    );
+    test('errors when @SectionIdPattern does not mirror the container ID (pairing)', () {
+      final classes = {
+        'D00SolutionBlueprint': _cls(
+          'D00SolutionBlueprint',
+          [
+            AnnotationData('SectionId', {'id': 'TST'}),
+          ],
+          [_field('h', 'Holder')],
+        ),
+        'Holder': _cls(
+          'Holder',
+          [
+            AnnotationData('SectionId', {'id': 'TST-H'}),
+          ],
+          [
+            _listField('items', 'Item', [
+              AnnotationData('SectionId', {'id': 'ITM-ITEMS-LST'}),
+              // Mismatched pattern — should be ITM-ITEMS-xxx.
+              AnnotationData('SectionIdPattern', {'pattern': 'ITM-WRONG-xxx'}),
+            ]),
+          ],
+        ),
+        'Item': _cls('Item', [
+          AnnotationData('SectionId', {'id': 'ITM'}),
+        ]),
+      };
+      final result = validateStructuralInvariants(classes);
+      expect(
+        result.errors.any(
+          (e) =>
+              e.contains(
+                'tom_specs_model_rules.md §10.2 @SectionId/@SectionIdPattern pairing',
+              ) &&
+              e.contains('Holder.items'),
+        ),
+        isTrue,
+        reason: 'Expected a pairing error for Holder.items',
+      );
+    });
   });
 
   group('unit: @DetailedIn ancestor @MapsTo check', () {
@@ -1394,43 +1345,38 @@ void main() {
       },
     );
 
-    test(
-      'passes when a class carries @SectionId and is only ever a '
-      '@SectionIdPattern list element (the -LST prefix source is by design)',
-      () {
-        final classes = {
-          'D00SolutionBlueprint': _cls(
-            'D00SolutionBlueprint',
-            [
-              AnnotationData('SectionId', {'id': 'TST'}),
-            ],
-            [
-              _listField('items', 'Item', [
-                AnnotationData('SectionId', {'id': 'ITEM-ITEMS-LST'}),
-                AnnotationData('SectionIdPattern', {
-                  'pattern': 'ITEM-ITEMS-xxx',
-                }),
-              ]),
-            ],
-          ),
-          // Element class carries @SectionId — this is the `<E>` prefix source
-          // for the list container/pattern ids (ITEM → ITEM-ITEMS-LST/-xxx), not
-          // a conflict, because it is never reached as a standalone section.
-          'Item': _cls('Item', [
-            AnnotationData('SectionId', {'id': 'ITEM'}),
-          ]),
-        };
-        final result = validateStructuralInvariants(classes);
-        final rootIdErrors = result.errors
-            .where(
-              (e) => e.contains(
-                'tom_specs_model_rules.md §10.2 root-independent id',
-              ),
-            )
-            .toList();
-        expect(rootIdErrors, isEmpty, reason: rootIdErrors.join('\n'));
-      },
-    );
+    test('passes when a class carries @SectionId and is only ever a '
+        '@SectionIdPattern list element (the -LST prefix source is by design)', () {
+      final classes = {
+        'D00SolutionBlueprint': _cls(
+          'D00SolutionBlueprint',
+          [
+            AnnotationData('SectionId', {'id': 'TST'}),
+          ],
+          [
+            _listField('items', 'Item', [
+              AnnotationData('SectionId', {'id': 'ITEM-ITEMS-LST'}),
+              AnnotationData('SectionIdPattern', {'pattern': 'ITEM-ITEMS-xxx'}),
+            ]),
+          ],
+        ),
+        // Element class carries @SectionId — this is the `<E>` prefix source
+        // for the list container/pattern ids (ITEM → ITEM-ITEMS-LST/-xxx), not
+        // a conflict, because it is never reached as a standalone section.
+        'Item': _cls('Item', [
+          AnnotationData('SectionId', {'id': 'ITEM'}),
+        ]),
+      };
+      final result = validateStructuralInvariants(classes);
+      final rootIdErrors = result.errors
+          .where(
+            (e) => e.contains(
+              'tom_specs_model_rules.md §10.2 root-independent id',
+            ),
+          )
+          .toList();
+      expect(rootIdErrors, isEmpty, reason: rootIdErrors.join('\n'));
+    });
 
     test('passes when a class with @SectionId is only ever a standalone '
         'complex section (never a list element)', () {
@@ -1688,9 +1634,9 @@ void main() {
     };
 
     List<String> routingErrors(Map<String, ModelClass> classes) =>
-        validateStructuralInvariants(
-          classes,
-        ).errors.where((e) => e.contains('CodeSpecs part routing:')).toList();
+        validateStructuralInvariants(classes).errors
+            .where((e) => e.contains('CodeSpecs part routing:'))
+            .toList();
 
     test('a @CodeSpecKind inside a follow-up subtree passes when the part has '
         'a projection-reachable bearer', () {
@@ -1785,9 +1731,9 @@ void main() {
     ], fields);
 
     List<String> totalityErrors(Map<String, ModelClass> classes) =>
-        validateStructuralInvariants(
-          classes,
-        ).errors.where((e) => e.contains('routing totality:')).toList();
+        validateStructuralInvariants(classes).errors
+            .where((e) => e.contains('routing totality:'))
+            .toList();
 
     test('a class reachable both under a follow-up root and by a path that '
         'never passes through one is reported', () {
@@ -1966,23 +1912,20 @@ void main() {
       },
     );
 
-    test(
-      'passes when a non-"content" String field carries a field-level @SectionId',
-      () {
-        final classes = {
-          'Sec': _cls(
-            'Sec',
-            [
-              AnnotationData('SectionId', {'id': 'SEC'}),
-            ],
-            [
-              idField('purpose', 'String'), // shape (3), id present
-            ],
-          ),
-        };
-        expect(shapeErrors(classes, 'Sec'), isEmpty);
-      },
-    );
+    test('passes when a non-"content" String field carries a field-level @SectionId', () {
+      final classes = {
+        'Sec': _cls(
+          'Sec',
+          [
+            AnnotationData('SectionId', {'id': 'SEC'}),
+          ],
+          [
+            idField('purpose', 'String'), // shape (3), id present
+          ],
+        ),
+      };
+      expect(shapeErrors(classes, 'Sec'), isEmpty);
+    });
 
     test(
       'passes for the reserved "content" String field without an id (shape 1)',
@@ -2044,32 +1987,29 @@ void main() {
       },
     );
 
-    test(
-      'errors when the reserved "content" field carries a field-level @SectionId',
-      () {
-        final classes = {
-          'Sec': _cls(
-            'Sec',
-            [
-              AnnotationData('SectionId', {'id': 'SEC'}),
-            ],
-            [
-              _field('content', 'String', [
-                AnnotationData('SectionId', {'id': 'SEC-CONTENT'}),
-              ]),
-            ],
-          ),
-        };
-        final errs = shapeErrors(classes, 'Sec');
-        expect(
-          errs.any(
-            (e) => e.contains('Sec.content') && e.contains('must not carry'),
-          ),
-          isTrue,
-          reason: errs.join('\n'),
-        );
-      },
-    );
+    test('errors when the reserved "content" field carries a field-level @SectionId', () {
+      final classes = {
+        'Sec': _cls(
+          'Sec',
+          [
+            AnnotationData('SectionId', {'id': 'SEC'}),
+          ],
+          [
+            _field('content', 'String', [
+              AnnotationData('SectionId', {'id': 'SEC-CONTENT'}),
+            ]),
+          ],
+        ),
+      };
+      final errs = shapeErrors(classes, 'Sec');
+      expect(
+        errs.any(
+          (e) => e.contains('Sec.content') && e.contains('must not carry'),
+        ),
+        isTrue,
+        reason: errs.join('\n'),
+      );
+    });
 
     test('the field-shape rule does not fire for a non-String int scalar '
         '(that is the separate scalar rule)', () {
@@ -2749,24 +2689,21 @@ void main() {
       },
     );
 
-    test(
-      'omits yamlScalar for a multi-scalar class without a content field',
-      () {
-        final classes = <String, ModelClass>{
-          'Multi': _cls('Multi', const [], [
-            _field('alpha', 'String'),
-            _field('beta', 'String'),
-          ]),
-        };
-        final src = SpecOpsGenerator(classes).generate();
-        // Two scalars, neither named `content` → no yamlScalar emitted (deferred
-        // multi-scalar packing). cloneShallow still copies both.
-        final multiBlock = src.substring(src.indexOf('register(Multi,'));
-        expect(multiBlock, isNot(contains('yamlScalar:')));
-        expect(src, contains('..alpha = n.alpha'));
-        expect(src, contains('..beta = n.beta'));
-      },
-    );
+    test('omits yamlScalar for a multi-scalar class without a content field', () {
+      final classes = <String, ModelClass>{
+        'Multi': _cls('Multi', const [], [
+          _field('alpha', 'String'),
+          _field('beta', 'String'),
+        ]),
+      };
+      final src = SpecOpsGenerator(classes).generate();
+      // Two scalars, neither named `content` → no yamlScalar emitted (deferred
+      // multi-scalar packing). cloneShallow still copies both.
+      final multiBlock = src.substring(src.indexOf('register(Multi,'));
+      expect(multiBlock, isNot(contains('yamlScalar:')));
+      expect(src, contains('..alpha = n.alpha'));
+      expect(src, contains('..beta = n.beta'));
+    });
 
     test(
       'stamps each slot with the section id SpecYaml keys it on (SOM §12.2)',
@@ -3398,13 +3335,13 @@ void main() {
     };
 
     List<String> oneOfErrors(Map<String, ModelClass> classes) =>
-        validateStructuralInvariants(
-          classes,
-        ).errors.where((e) => e.contains('one-of')).toList();
+        validateStructuralInvariants(classes).errors
+            .where((e) => e.contains('one-of'))
+            .toList();
     List<String> oneOfWarnings(Map<String, ModelClass> classes) =>
-        validateStructuralInvariants(
-          classes,
-        ).warnings.where((e) => e.contains('one-of')).toList();
+        validateStructuralInvariants(classes).warnings
+            .where((e) => e.contains('one-of'))
+            .toList();
 
     final alphaBeta = {
       'Alpha': _cls('Alpha', [
@@ -3673,13 +3610,13 @@ void main() {
     };
 
     List<String> refErrors(Map<String, ModelClass> classes) =>
-        validateStructuralInvariants(
-          classes,
-        ).errors.where((e) => e.contains('refersTo')).toList();
+        validateStructuralInvariants(classes).errors
+            .where((e) => e.contains('refersTo'))
+            .toList();
     List<String> refWarnings(Map<String, ModelClass> classes) =>
-        validateStructuralInvariants(
-          classes,
-        ).warnings.where((e) => e.contains('refersTo')).toList();
+        validateStructuralInvariants(classes).warnings
+            .where((e) => e.contains('refersTo'))
+            .toList();
 
     test('a resolvable target produces no errors or warnings', () {
       final classes = model(refersTo: ['RTEN.routeId']);
@@ -3733,37 +3670,34 @@ void main() {
       expect(errs.single, contains('declares no @Form field "screenId"'));
     });
 
-    test(
-      'an optional target form field is rejected — a key must be required',
-      () {
-        // `OptionalKeyEntry` is a proper list element, but its id may be omitted,
-        // so an entry can decline to declare the id a reference names.
-        final errs = refErrors(
-          model(
-            refersTo: ['OKEN.optionalId'],
-            rootExtraFields: [
-              _listField('optionals', 'OptionalKeyEntry', [
-                AnnotationData('SectionId', {'id': 'OK-LST'}),
-                AnnotationData('SectionIdPattern', {'pattern': 'OK-xxx'}),
-              ]),
-            ],
-            extra: {
-              'OptionalKeyEntry': ModelClass(
-                name: 'OptionalKeyEntry',
-                annotations: [
-                  AnnotationData('SectionId', {'id': 'OKEN'}),
-                ],
-                formFields: [
-                  FormFieldInfo(name: 'optionalId', typeName: 'String'),
-                ],
-              ),
-            },
-          ),
-        );
-        expect(errs, hasLength(1));
-        expect(errs.single, contains('is not required'));
-      },
-    );
+    test('an optional target form field is rejected — a key must be required', () {
+      // `OptionalKeyEntry` is a proper list element, but its id may be omitted,
+      // so an entry can decline to declare the id a reference names.
+      final errs = refErrors(
+        model(
+          refersTo: ['OKEN.optionalId'],
+          rootExtraFields: [
+            _listField('optionals', 'OptionalKeyEntry', [
+              AnnotationData('SectionId', {'id': 'OK-LST'}),
+              AnnotationData('SectionIdPattern', {'pattern': 'OK-xxx'}),
+            ]),
+          ],
+          extra: {
+            'OptionalKeyEntry': ModelClass(
+              name: 'OptionalKeyEntry',
+              annotations: [
+                AnnotationData('SectionId', {'id': 'OKEN'}),
+              ],
+              formFields: [
+                FormFieldInfo(name: 'optionalId', typeName: 'String'),
+              ],
+            ),
+          },
+        ),
+      );
+      expect(errs, hasLength(1));
+      expect(errs.single, contains('is not required'));
+    });
 
     test('a target that is not enumerated is rejected', () {
       // `Preamble` hangs off the document root, so it exists once per document
@@ -4070,9 +4004,9 @@ void main() {
         );
 
     List<String> coReachErrors(Map<String, ModelClass> classes) =>
-        validateStructuralInvariants(
-          classes,
-        ).errors.where((e) => e.contains('co-reachability')).toList();
+        validateStructuralInvariants(classes).errors
+            .where((e) => e.contains('co-reachability'))
+            .toList();
 
     test('a root reaching both ends satisfies the rule', () {
       final classes = {
@@ -4230,9 +4164,9 @@ void main() {
     };
 
     List<String> nameErrors(Map<String, ModelClass> classes) =>
-        validateStructuralInvariants(
-          classes,
-        ).errors.where((e) => e.contains('entry name:')).toList();
+        validateStructuralInvariants(classes).errors
+            .where((e) => e.contains('entry name:'))
+            .toList();
 
     test('a list entry naming itself is rejected', () {
       final classes = nameModel(
@@ -4387,9 +4321,10 @@ void main() {
       List<String> errorsMentioning(
         Map<String, ModelClass> classes,
         String slot,
-      ) => validateStructuralInvariants(
-        classes,
-      ).errors.where((e) => e.contains(slot)).toList();
+      ) =>
+          validateStructuralInvariants(classes).errors
+              .where((e) => e.contains(slot))
+              .toList();
 
       test('an id-shaped field restating its own entry is accepted', () {
         final classes = nameModel(

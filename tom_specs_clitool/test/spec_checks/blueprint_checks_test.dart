@@ -144,28 +144,25 @@ void main() {
       },
     );
 
-    test(
-      'BCK-1.4: an action whose operation the screen cannot reach is reported (B)',
-      () {
-        if (!_hasRealData) {
-          return markTestSkipped(_noRealData);
-        }
-        // setUpInstallation is reachable by the operations role only, which the
-        // application screen does not admit.
-        final broken = _once(
-          yaml,
-          'Makes one of the application\'s presets its guest preset through\n'
-              '                          `updatePreset`',
-          'Makes one of the application\'s presets its guest preset through\n'
-              '                          `setUpInstallation`',
-        );
-        final r = crossCheckAuthorization(broken, config);
-        expect(
-          r.findings['B screen actions']!.single,
-          startsWith('APPLICATION-DETAIL SCRAC-ITEM-GUEST: setUpInstallation'),
-        );
-      },
-    );
+    test('BCK-1.4: an action whose operation the screen cannot reach is reported (B)', () {
+      if (!_hasRealData) {
+        return markTestSkipped(_noRealData);
+      }
+      // setUpInstallation is reachable by the operations role only, which the
+      // application screen does not admit.
+      final broken = _once(
+        yaml,
+        'Makes one of the application\'s presets its guest preset through\n'
+            '                          `updatePreset`',
+        'Makes one of the application\'s presets its guest preset through\n'
+            '                          `setUpInstallation`',
+      );
+      final r = crossCheckAuthorization(broken, config);
+      expect(
+        r.findings['B screen actions']!.single,
+        startsWith('APPLICATION-DETAIL SCRAC-ITEM-GUEST: setUpInstallation'),
+      );
+    });
 
     test('BCK-1.6: a key covers its sub-keys, not its parent (FR-26)', () {
       final model = RoleModel.parse(

@@ -97,8 +97,7 @@ void main() {
     test('one comment may cite several invariants', () {
       final report = compareInvariants(
         rulesMarkdown: _rulesWith(['ALPHA-ONE', 'BETA-TWO']),
-        validatorSource:
-            '  // --- Step 1 — §10.2 invariants ALPHA-ONE + BETA-TWO: pair ---\n',
+        validatorSource: '  // --- Step 1 — §10.2 invariants ALPHA-ONE + BETA-TWO: pair ---\n',
       );
 
       expect(report.tags.map((t) => t.id), ['ALPHA-ONE', 'BETA-TWO']);

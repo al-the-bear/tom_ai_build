@@ -190,9 +190,8 @@ void main() {
     setUp(() {
       classes = _fixture();
       runtimeStub = Directory.systemTemp.createTempSync('som_rt_');
-      File(
-        p.join(runtimeStub.path, 'pubspec.yaml'),
-      ).writeAsStringSync('name: tom_som_dart_runtime\nversion: 1.0.0\n');
+      File(p.join(runtimeStub.path, 'pubspec.yaml'))
+          .writeAsStringSync('name: tom_som_dart_runtime\nversion: 1.0.0\n');
     });
 
     tearDown(() => runtimeStub.deleteSync(recursive: true));
@@ -270,9 +269,8 @@ void main() {
       addTearDown(() => dir.deleteSync(recursive: true));
       final runtimeStub = Directory.systemTemp.createTempSync('som_rt_');
       addTearDown(() => runtimeStub.deleteSync(recursive: true));
-      File(
-        p.join(runtimeStub.path, 'pubspec.yaml'),
-      ).writeAsStringSync('name: tom_som_dart_runtime\nversion: 1.0.0\n');
+      File(p.join(runtimeStub.path, 'pubspec.yaml'))
+          .writeAsStringSync('name: tom_som_dart_runtime\nversion: 1.0.0\n');
 
       final result = writeSomDartProject(
         classes: _fixture(),

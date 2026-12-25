@@ -254,13 +254,11 @@ void main() {
         dartLanguageVersionOf(pkg.path),
         DartFormatter.latestLanguageVersion,
       );
-      File(
-        p.join(pkg.path, 'pubspec.yaml'),
-      ).writeAsStringSync('name: pkg\nenvironment:\n  sdk: ^3.11.4\n');
+      File(p.join(pkg.path, 'pubspec.yaml'))
+          .writeAsStringSync('name: pkg\nenvironment:\n  sdk: ^3.11.4\n');
       expect(dartLanguageVersionOf(pkg.path), Version(3, 11, 0));
-      File(
-        p.join(pkg.path, 'pubspec.yaml'),
-      ).writeAsStringSync('name: pkg\nenvironment:\n  sdk: any\n');
+      File(p.join(pkg.path, 'pubspec.yaml'))
+          .writeAsStringSync('name: pkg\nenvironment:\n  sdk: any\n');
       expect(
         dartLanguageVersionOf(pkg.path),
         DartFormatter.latestLanguageVersion,
@@ -268,9 +266,8 @@ void main() {
     });
 
     test('a pubspec above the package root is not read', () {
-      File(
-        p.join(dir.path, 'pubspec.yaml'),
-      ).writeAsStringSync('name: outer\nenvironment:\n  sdk: ^3.0.0\n');
+      File(p.join(dir.path, 'pubspec.yaml'))
+          .writeAsStringSync('name: outer\nenvironment:\n  sdk: ^3.0.0\n');
       final pkg = Directory(p.join(dir.path, 'pkg'))..createSync();
       expect(
         dartLanguageVersionOf(pkg.path),

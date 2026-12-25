@@ -440,18 +440,16 @@ void main() {
       final dir = await Directory.systemTemp.createTemp('som_ts_meta_emit_');
       try {
         File(p.join(dir.path, 'generated_meta.ts')).writeAsStringSync(source);
-        File(
-          p.join(dir.path, 'fixture.json'),
-        ).writeAsStringSync(jsonEncode(_fixtureJson()));
+        File(p.join(dir.path, 'fixture.json'))
+            .writeAsStringSync(jsonEncode(_fixtureJson()));
         File(p.join(dir.path, 'check.ts')).writeAsStringSync(_checkProgram);
         // Both modules import the runtime by bare specifier — wire resolution
         // for `tsc` (types) and `node` (compiled js) through a node_modules
         // link onto the real runtime package.
         final nm = Directory(p.join(dir.path, 'node_modules'))
           ..createSync(recursive: true);
-        Link(
-          p.join(nm.path, 'tom_som_typescript_runtime'),
-        ).createSync(runtimeDir);
+        Link(p.join(nm.path, 'tom_som_typescript_runtime'))
+            .createSync(runtimeDir);
         // `@types/node` resolves from the runtime's own node_modules (the
         // temp dir carries only the runtime link) — same as the facade
         // compile test.
@@ -475,9 +473,8 @@ void main() {
           },
           'include': <String>['*.ts'],
         };
-        File(
-          p.join(dir.path, 'tsconfig.json'),
-        ).writeAsStringSync(jsonEncode(tsconfig));
+        File(p.join(dir.path, 'tsconfig.json'))
+            .writeAsStringSync(jsonEncode(tsconfig));
 
         final compile = await Process.run(tsc, runInShell: Platform.isWindows, [
           '-p',
@@ -554,9 +551,8 @@ void main() {
     // registry instead of hand-listing it, so an emitter that drops it
     // silently un-gates fourteen roots in nine languages at once.
     test('the document-root registry carries one entry per root (SOM §8)', () {
-      final all = SomTypeScriptMetaEmitter(
-        SpecModel.fromJson(_twoRootJson()),
-      ).generateLibrary();
+      final all = SomTypeScriptMetaEmitter(SpecModel.fromJson(_twoRootJson()))
+          .generateLibrary();
       expect(
         all,
         contains(

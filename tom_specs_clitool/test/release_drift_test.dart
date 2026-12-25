@@ -119,9 +119,8 @@ void main() {
     test('comments and blank lines are not entries', () {
       final dir = Directory.systemTemp.createTempSync('pubignore');
       addTearDown(() => dir.deleteSync(recursive: true));
-      File(
-        p.join(dir.path, '.pubignore'),
-      ).writeAsStringSync('# why\n\ntool/\n  test/x.dart  \n');
+      File(p.join(dir.path, '.pubignore'))
+          .writeAsStringSync('# why\n\ntool/\n  test/x.dart  \n');
       expect(readPubIgnore(dir.path), ['tool/', 'test/x.dart']);
     });
 

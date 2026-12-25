@@ -459,9 +459,8 @@ void main() {
     });
 
     test('a name that names another area is refused', () {
-      File(
-        p.join(dir.path, 'CE-API_server_api.ir.yaml'),
-      ).writeAsStringSync(writeIrYaml(document));
+      File(p.join(dir.path, 'CE-API_server_api.ir.yaml'))
+          .writeAsStringSync(writeIrYaml(document));
       expect(
         () => readIrFolder(dir.path),
         throwsA(

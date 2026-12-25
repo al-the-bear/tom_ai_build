@@ -116,9 +116,9 @@ void main() {
     );
     final overrideText = overrides.readAsStringSync();
     expect(overrideText, contains('dependency_overrides:'));
-    final depPath = RegExp(
-      r'path:\s*(\S+)',
-    ).firstMatch(overrideText)!.group(1)!;
+    final depPath = RegExp(r'path:\s*(\S+)')
+        .firstMatch(overrideText)!
+        .group(1)!;
     expect(
       p.isRelative(depPath),
       isTrue,
@@ -197,9 +197,8 @@ void main() {
   test('a runtime without a readable version refuses the generation', () {
     final runtime = Directory.systemTemp.createTempSync('som_rt_nover_');
     addTearDown(() => runtime.deleteSync(recursive: true));
-    File(
-      p.join(runtime.path, 'pubspec.yaml'),
-    ).writeAsStringSync('name: tom_som_dart_runtime\n');
+    File(p.join(runtime.path, 'pubspec.yaml'))
+        .writeAsStringSync('name: tom_som_dart_runtime\n');
     expect(
       () => dartPackageVersion(runtime.path),
       throwsA(

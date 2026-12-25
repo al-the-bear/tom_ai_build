@@ -279,23 +279,20 @@ void main() {
       return seen!;
     }
 
-    test(
-      ':ir-* commands: the IR operation first, then the options and positionals',
-      () async {
-        expect(
-          await argumentsOf([
-            ':ir-export',
-            '--format',
-            'json',
-            '--ir',
-            'i',
-            '--out',
-            'o',
-          ]),
-          ['export', '--out', 'o', '--ir', 'i', '--format', 'json'],
-        );
-      },
-    );
+    test(':ir-* commands: the IR operation first, then the options and positionals', () async {
+      expect(
+        await argumentsOf([
+          ':ir-export',
+          '--format',
+          'json',
+          '--ir',
+          'i',
+          '--out',
+          'o',
+        ]),
+        ['export', '--out', 'o', '--ir', 'i', '--format', 'json'],
+      );
+    });
 
     test(
       ':spec-* checks: --spec-root before the check, its options after',

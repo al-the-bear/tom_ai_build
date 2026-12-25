@@ -176,9 +176,9 @@ void main() {
   });
 
   test('IRTS4: the wire types agree with the JSON Schema', () {
-    final schema =
-        jsonDecode(emitJsonSchema(documents).files.values.single)
-            as Map<String, dynamic>;
+    final schema = jsonDecode(
+      emitJsonSchema(documents).files.values.single,
+    ) as Map<String, dynamic>;
     final defs = (schema[r'$defs'] as Map<String, dynamic>);
     final shared = files.entries
         .where((e) => e.key.startsWith('meridian_codespec_shared/'))

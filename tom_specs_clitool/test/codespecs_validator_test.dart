@@ -39,11 +39,9 @@ Object _skipThroughIr() => _throughIr ? _textOnly : false;
 final _areas = IrAreaIndex(
   CodeSpecsAreaCatalog.fromJson(
     jsonDecode(
-          File(
-            '../tom_specs_model/generated-doc/codespecs/codespecs_areas.json',
-          ).readAsStringSync(),
-        )
-        as Map<String, dynamic>,
+      File('../tom_specs_model/generated-doc/codespecs/codespecs_areas.json')
+          .readAsStringSync(),
+    ) as Map<String, dynamic>,
   ),
 );
 
@@ -720,8 +718,7 @@ class OrderService {
       // make the check fire on every emitted accessor.
       final input = _input(
         server: {
-          'lib/a.dart':
-              "class S { String get name => throw UnsupportedError('The name.'); }",
+          'lib/a.dart': "class S { String get name => throw UnsupportedError('The name.'); }",
         },
       );
       expect(_forCheck(6, input), isEmpty);
@@ -839,8 +836,7 @@ class orderForm {}
     test('one back-link without the other fails', () {
       final input = _input(
         client: {
-          'lib/a.dart':
-              "@CodeSpec('ce-fm.orderForm', source: ['SBP.4.1']) class orderForm {}",
+          'lib/a.dart': "@CodeSpec('ce-fm.orderForm', source: ['SBP.4.1']) class orderForm {}",
         },
       );
       expect(
@@ -1563,26 +1559,23 @@ class ServerConfig {
       expect(_forCheck(19, input), isEmpty);
     });
 
-    test(
-      'with no extracts there is no declared-key set, so it does not run',
-      () {
-        // The back-link token cannot tell the two CE-CF shapes apart — both ride
-        // narrative-borne forms — so the declared keys come from the extracts,
-        // and without them the check has no second side.
-        final input = _input(
-          server: {
-            'lib/a.dart': '''
+    test('with no extracts there is no declared-key set, so it does not run', () {
+      // The back-link token cannot tell the two CE-CF shapes apart — both ride
+      // narrative-borne forms — so the declared keys come from the extracts,
+      // and without them the check has no second side.
+      final input = _input(
+        server: {
+          'lib/a.dart': '''
 class ServerConfig {
   @CsServerConfig('logStorage.sinkPassword',
       overridableBy: CsOverridableBy.none, secret: true)
   static late final String sinkPassword;
 }
 ''',
-          },
-        );
-        expect(_forCheck(19, input), isEmpty);
-      },
-    );
+        },
+      );
+      expect(_forCheck(19, input), isEmpty);
+    });
   });
 
   group('20 — setting keys share one namespace (§2.1 N10)', () {
@@ -2221,24 +2214,21 @@ abstract class OrderServiceCollaborator {
       },
     );
 
-    test(
-      'a form-1 or form-2 declaration is covered by P2, not by this rule',
-      () {
-        // No body anywhere, so the declaration is not form-3 and its members are
-        // not held to P3.
-        final input = _input(
-          server: {
-            'lib/a.dart': '''
+    test('a form-1 or form-2 declaration is covered by P2, not by this rule', () {
+      // No body anywhere, so the declaration is not form-3 and its members are
+      // not held to P3.
+      final input = _input(
+        server: {
+          'lib/a.dart': '''
 @CsTable('orders')
 class Order {
   String? reference;
 }
 ''',
-          },
-        );
-        expect(_forCheck(25, input), isEmpty);
-      },
-    );
+        },
+      );
+      expect(_forCheck(25, input), isEmpty);
+    });
 
     test('every method of a form-3 declaration, not only the form-3 ones', () {
       // P3 attaches to the declaration: one method that throws makes the whole
@@ -4147,9 +4137,8 @@ const userSavePutBinding = 'PUT /users';
   group('readCsFeatureCatalogue', () {
     test("reads tom_code_specs' own vocabulary", () {
       final catalogue = readCsFeatureCatalogue([
-        File(
-          '../tom_code_specs/lib/src/annotations/vocabulary.dart',
-        ).readAsStringSync(),
+        File('../tom_code_specs/lib/src/annotations/vocabulary.dart')
+            .readAsStringSync(),
       ])!;
       expect(
         catalogue.entry('scim2Server', 'scimStore'),
@@ -4286,9 +4275,8 @@ const csFeatureReservedPaths = {};
     // tom_core ships the contract, and the framework's /saml2 endpoints are
     // never re-declared.
     CsFeatureCatalogue real() => readCsFeatureCatalogue([
-      File(
-        '../tom_code_specs/lib/src/annotations/vocabulary.dart',
-      ).readAsStringSync(),
+      File('../tom_code_specs/lib/src/annotations/vocabulary.dart')
+          .readAsStringSync(),
     ])!;
 
     test('check 40: a SAML hook is refused until tom_core ships it', () {
@@ -4344,9 +4332,8 @@ const csFeatureReservedPaths = {};
     // trio implementing one is refused until tom_core ships the contract, and
     // the framework's endpoints are never re-declared.
     CsFeatureCatalogue real() => readCsFeatureCatalogue([
-      File(
-        '../tom_code_specs/lib/src/annotations/vocabulary.dart',
-      ).readAsStringSync(),
+      File('../tom_code_specs/lib/src/annotations/vocabulary.dart')
+          .readAsStringSync(),
     ])!;
 
     test('check 40: a receiver hook alone owes the stream registry', () {

@@ -137,9 +137,9 @@ Map<String, String> mapCsharpAspnet(
     );
   }
 
-  final openApi =
-      jsonDecode(emitOpenApi(everything).files[kOpenApiFile]!)
-          as Map<String, dynamic>;
+  final openApi = jsonDecode(
+    emitOpenApi(everything).files[kOpenApiFile]!,
+  ) as Map<String, dynamic>;
   out['$serverDir/Program.cs'] = _program(
     root,
     dbContext,

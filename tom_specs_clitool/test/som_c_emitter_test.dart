@@ -303,9 +303,8 @@ void _expectCBuilds(
     // thread the per-root tree from it). Always emit the header; emit the meta
     // source too when the caller wants the symbols to link.
     final meta = metaEmitter;
-    File(
-      p.join(dir.path, 'tom_som_c_v0_meta.h'),
-    ).writeAsStringSync(meta?.generateHeader() ?? _metaHeaderFor(source));
+    File(p.join(dir.path, 'tom_som_c_v0_meta.h'))
+        .writeAsStringSync(meta?.generateHeader() ?? _metaHeaderFor(source));
     final runtimeInclude = p.join(runtimeDir, 'include');
     final build = Process.runSync(cc, [
       '-std=c11',
@@ -327,9 +326,8 @@ void _expectCBuilds(
       reason: 'C compile failed:\n${build.stdout}\n${build.stderr}',
     );
     if (meta != null) {
-      File(
-        p.join(dir.path, 'tom_som_c_v0_meta.c'),
-      ).writeAsStringSync(meta.generateSource());
+      File(p.join(dir.path, 'tom_som_c_v0_meta.c'))
+          .writeAsStringSync(meta.generateSource());
       final metaBuild = Process.runSync(cc, [
         '-std=c11',
         '-Wall',
@@ -362,9 +360,10 @@ void _expectCBuilds(
 /// supplied) still resolves the declaration without emitting the whole metadata
 /// module.
 String _metaHeaderFor(String source) {
-  final fns = RegExp(
-    r'\b(\w+_meta_tree)\(\)',
-  ).allMatches(source).map((m) => m.group(1)!).toSet();
+  final fns = RegExp(r'\b(\w+_meta_tree)\(\)')
+      .allMatches(source)
+      .map((m) => m.group(1)!)
+      .toSet();
   final b = StringBuffer()
     ..writeln('#ifndef TOM_SOM_C_V0_META_H')
     ..writeln('#define TOM_SOM_C_V0_META_H')
@@ -522,28 +521,25 @@ void main() {
       expect(dupes, isEmpty, reason: 'duplicate function names: $dupes');
     });
 
-    test(
-      'a typed mutation is visible through the generic path and vice-versa',
-      () {
-        // Mirror the generated facade's path derivation against a live document —
-        // the behavioural contract the C facade encodes (pure-Dart variant).
-        final doc = SpecDocument();
-        final ref = SpecReflection(_fixtureModel());
-        final root = ref.model.roots.single;
-        final rootSeg = ref.rootSegment(root);
+    test('a typed mutation is visible through the generic path and vice-versa', () {
+      // Mirror the generated facade's path derivation against a live document —
+      // the behavioural contract the C facade encodes (pure-Dart variant).
+      final doc = SpecDocument();
+      final ref = SpecReflection(_fixtureModel());
+      final root = ref.model.roots.single;
+      final rootSeg = ref.rootSegment(root);
 
-        doc.setContent('$rootSeg/vision', 'A clear vision');
-        expect(doc.content('$rootSeg/vision'), 'A clear vision');
+      doc.setContent('$rootSeg/vision', 'A clear vision');
+      expect(doc.content('$rootSeg/vision'), 'A clear vision');
 
-        final itemPath = doc.addListItem('$rootSeg/risks');
-        doc.setContent('$itemPath/title', 'Schedule slip');
-        expect(doc.listItemCount('$rootSeg/risks'), 1);
-        expect(
-          doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
-          'Schedule slip',
-        );
-      },
-    );
+      final itemPath = doc.addListItem('$rootSeg/risks');
+      doc.setContent('$itemPath/title', 'Schedule slip');
+      expect(doc.listItemCount('$rootSeg/risks'), 1);
+      expect(
+        doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
+        'Schedule slip',
+      );
+    });
 
     test('the model-version accessor returns the generated v0 version', () {
       final emitter = SomCEmitter(_fixtureModel());
@@ -619,9 +615,8 @@ void main() {
     });
 
     test('colliding form-struct names are disambiguated (no duplicates)', () {
-      final header = SomCEmitter(
-        SpecModel.fromJson(_formCollisionJson()),
-      ).generateHeader();
+      final header = SomCEmitter(SpecModel.fromJson(_formCollisionJson()))
+          .generateHeader();
       final decls = RegExp(
         r'typedef struct \{ SomNode node; \} (\w+);',
         multiLine: true,
@@ -764,9 +759,8 @@ void main() {
     // registry instead of hand-listing it, so an emitter that drops it
     // silently un-gates fourteen roots in nine languages at once.
     test('the document-root registry carries one entry per root (SOM §8)', () {
-      final all = SomCMetaEmitter(
-        SpecModel.fromJson(_twoRootJson()),
-      ).generateSource();
+      final all = SomCMetaEmitter(SpecModel.fromJson(_twoRootJson()))
+          .generateSource();
       expect(all, contains('out[i].type = "SolutionBlueprint";'));
       expect(all, contains('out[i].segment = "PD00";'));
       expect(all, contains('out[i].nav = solution_blueprint_meta(t).ref;'));

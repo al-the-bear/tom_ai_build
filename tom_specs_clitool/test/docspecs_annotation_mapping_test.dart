@@ -278,9 +278,8 @@ void main() {
     late DocSpecSchema schema;
 
     setUp(() {
-      schema = DocSpecsSchemaGenerator(
-        _allAnnotationsModel(),
-      ).generateFor('EveryAnnotationDoc');
+      schema = DocSpecsSchemaGenerator(_allAnnotationsModel())
+          .generateFor('EveryAnnotationDoc');
       yaml = schema.toYaml();
     });
 

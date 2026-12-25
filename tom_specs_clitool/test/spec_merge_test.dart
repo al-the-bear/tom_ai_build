@@ -71,11 +71,9 @@ void main() {
     _git(repo, ['config', 'user.name', 'test']);
     _git(repo, ['config', 'commit.gpgsign', 'false']);
     _git(repo, ['config', 'tag.gpgsign', 'false']);
-    final cut =
-        jsonDecode(
-              File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final cut = jsonDecode(
+      File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     base = SpecDocument()..loadJson(cut['blueprint'] as Map);
     docs = p.join(repo, 'docs');
     oursFile = p.join(docs, 'tom_uam.sbp.tomspecs.yaml');
@@ -184,9 +182,8 @@ void main() {
     expect(code2, 0, reason: err2);
     expect(File(oursFile).readAsStringSync(), before);
     expect(
-      _read(
-        p.join(out, 'tom_uam.sbp.tomspecs.yaml'),
-      ).formField('$_fre-1/FRED', 'description'),
+      _read(p.join(out, 'tom_uam.sbp.tomspecs.yaml'))
+          .formField('$_fre-1/FRED', 'description'),
       'Theirs.',
     );
     expect(File(p.join(out, 'tom_uam.sbp.tomspecs.md')).existsSync(), isTrue);

@@ -107,16 +107,14 @@ void main() {
     setUp(() {
       dir = Directory.systemTemp.createTempSync('model_version_');
       Directory(p.join(dir.path, 'lib', 'src')).createSync(recursive: true);
-      File(
-        p.join(dir.path, 'lib', 'src', 'a.dart'),
-      ).writeAsStringSync('class A { final int x = 1; }\n');
+      File(p.join(dir.path, 'lib', 'src', 'a.dart'))
+          .writeAsStringSync('class A { final int x = 1; }\n');
     });
     tearDown(() => dir.deleteSync(recursive: true));
 
     String fingerprintAt(String version) {
-      File(
-        p.join(dir.path, 'pubspec.yaml'),
-      ).writeAsStringSync('name: m\nversion: $version\n');
+      File(p.join(dir.path, 'pubspec.yaml'))
+          .writeAsStringSync('name: m\nversion: $version\n');
       return computeModelSurface(
         modelPackagePath: dir.path,
         packages: const ['tom_som_dart_v0'],
@@ -130,20 +128,18 @@ void main() {
 
     test('MF-V1.2 the versioner stamp does not enter it', () {
       final before = fingerprintAt('1.8.0');
-      File(
-        p.join(dir.path, 'lib', 'src', 'version.versioner.dart'),
-      ).writeAsStringSync("const String version = '1.8.0';\n");
+      File(p.join(dir.path, 'lib', 'src', 'version.versioner.dart'))
+          .writeAsStringSync("const String version = '1.8.0';\n");
       expect(fingerprintAt('1.8.0'), before);
     });
 
     test('MF-V1.3 a stamp left from an earlier build is refused', () {
       fingerprintAt('1.8.0');
-      File(
-        p.join(dir.path, 'lib', 'src', 'version.versioner.dart'),
-      ).writeAsStringSync(
-        "static const String version = '1.3.2';\n"
-        'static const int buildNumber = 1;\n',
-      );
+      File(p.join(dir.path, 'lib', 'src', 'version.versioner.dart'))
+          .writeAsStringSync(
+            "static const String version = '1.3.2';\n"
+            'static const int buildNumber = 1;\n',
+          );
       expect(
         () => readModelVersionStamp(dir.path),
         throwsA(

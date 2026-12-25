@@ -165,9 +165,8 @@ String _index(
       ..writeln('| Unit | Kind | Areas (mapper) | Emitters |')
       ..writeln('| --- | --- | --- | --- |');
     for (final u in units) {
-      final mapped = [
-        for (final m in u.mappings) '${m.area} (${m.mapping})',
-      ].join(', ');
+      final mapped = [for (final m in u.mappings) '${m.area} (${m.mapping})']
+          .join(', ');
       b.writeln(
         specMarkdownTableRow([
           _code(u.unitId),

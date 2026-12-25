@@ -258,9 +258,8 @@ void main() {
     });
 
     test('the outliner renders the int on the leaf line, not as a subtree', () {
-      final outline = OutlineWriter(
-        classes: modelWithIntMember(),
-      ).generate('Root');
+      final outline = OutlineWriter(classes: modelWithIntMember())
+          .generate('Root');
 
       // The failure was SILENT, not a crash, which is why it survived: with
       // `isComplex` true the outliner emitted

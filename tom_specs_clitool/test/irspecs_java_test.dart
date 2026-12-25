@@ -215,9 +215,9 @@ void main() {
   });
 
   test('IRJV3: the wire types and the entities agree with the JSON Schema', () {
-    final schema =
-        jsonDecode(emitJsonSchema(documents).files.values.single)
-            as Map<String, dynamic>;
+    final schema = jsonDecode(
+      emitJsonSchema(documents).files.values.single,
+    ) as Map<String, dynamic>;
     final defs = schema[r'$defs'] as Map<String, dynamic>;
     var compared = 0;
     for (final MapEntry(key: name, value: def) in defs.entries) {

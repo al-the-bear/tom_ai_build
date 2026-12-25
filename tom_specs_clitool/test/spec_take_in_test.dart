@@ -68,12 +68,10 @@ void main() {
       ..setFormField(_rel, 'status', status)
       ..setFormField(_rel, 'base', baseVersion);
     Directory(p.join(dir, 'documents')).createSync(recursive: true);
-    File(
-      p.join(dir, 'tom_uam.prm.tomspecs.yaml'),
-    ).writeAsStringSync(_yaml(prm, _prmRoot));
-    File(
-      p.join(dir, 'documents', 'tom_uam.sbp.tomspecs.yaml'),
-    ).writeAsStringSync(_yaml(sbp, _sbpRoot));
+    File(p.join(dir, 'tom_uam.prm.tomspecs.yaml'))
+        .writeAsStringSync(_yaml(prm, _prmRoot));
+    File(p.join(dir, 'documents', 'tom_uam.sbp.tomspecs.yaml'))
+        .writeAsStringSync(_yaml(sbp, _sbpRoot));
   }
 
   SpecDocument copy() => SpecDocument()..loadJson(cut.toJson());
@@ -84,11 +82,9 @@ void main() {
     base = p.join(releases, '1.0.0');
     patch = p.join(releases, '1.0.2');
     minor = p.join(releases, '1.1.0');
-    final json =
-        jsonDecode(
-              File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final json = jsonDecode(
+      File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     cut = SpecDocument()..loadJson(json['blueprint'] as Map);
     folder(base, '1.0.0', 'minor', 'released', '', copy());
     // The patch changes FRE-REQU-2's description, its section naming its
@@ -208,9 +204,8 @@ void main() {
       p.join(patch, 'documents', 'tom_uam.sbp.tomspecs.yaml'),
       _sbpRoot,
     )..setFormField('$_fre-1/FRED', 'description', 'Theirs.');
-    File(
-      p.join(patch, 'documents', 'tom_uam.sbp.tomspecs.yaml'),
-    ).writeAsStringSync(_yaml(sbp, _sbpRoot));
+    File(p.join(patch, 'documents', 'tom_uam.sbp.tomspecs.yaml'))
+        .writeAsStringSync(_yaml(sbp, _sbpRoot));
     final (code, _, err) = await run(args());
     expect(code, 1, reason: err);
     final doc = _read(sbpFile, _sbpRoot);

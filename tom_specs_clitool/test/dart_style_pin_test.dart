@@ -17,9 +17,9 @@ void main() {
   final root = Directory.current.path;
 
   test('the pubspec pins dart_style exactly to kDartStyleVersion', () {
-    final pubspec =
-        loadYaml(File(p.join(root, 'pubspec.yaml')).readAsStringSync())
-            as YamlMap;
+    final pubspec = loadYaml(
+      File(p.join(root, 'pubspec.yaml')).readAsStringSync(),
+    ) as YamlMap;
     final pin = (pubspec['dependencies'] as YamlMap)['dart_style'];
     expect(
       '$pin',

@@ -266,9 +266,8 @@ SomPythonGenerationResult writeSomPythonProject({
       contents: 'the DocSpecs schemas (one folder per document root)',
     ),
   );
-  File(
-    p.join(outputRoot, '${packageName}_data.py'),
-  ).writeAsStringSync(_dataResolutionModule(packageName));
+  File(p.join(outputRoot, '${packageName}_data.py'))
+      .writeAsStringSync(_dataResolutionModule(packageName));
 
   // ── project manifest (relative runtime path for portability) ───────────────
   final runtimeRel = p.relative(

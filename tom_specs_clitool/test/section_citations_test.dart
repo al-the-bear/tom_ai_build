@@ -215,25 +215,22 @@ void main() {
       );
     });
 
-    test(
-      'a first cell that mixes prose with a citation does not scope the row',
-      () {
-        // The near-miss this narrowness was written for: a serialization table
-        // whose column one cites another document and whose column two cites the
-        // table's own. An unrestricted row scope resolves column two against the
-        // wrong file and reports nothing.
-        final citations = classify(
-          '| Stored `codeSpec` (`other.md` §9.2) | Emitted per §7.7 |',
-          corpus: corpus,
-          ownSections: ['7.7'],
-        );
+    test('a first cell that mixes prose with a citation does not scope the row', () {
+      // The near-miss this narrowness was written for: a serialization table
+      // whose column one cites another document and whose column two cites the
+      // table's own. An unrestricted row scope resolves column two against the
+      // wrong file and reports nothing.
+      final citations = classify(
+        '| Stored `codeSpec` (`other.md` §9.2) | Emitted per §7.7 |',
+        corpus: corpus,
+        ownSections: ['7.7'],
+      );
 
-        expect(citations, hasLength(2));
-        expect(citations.first.document, 'other.md');
-        expect(citations[1].source, SectionQualifierSource.bare);
-        expect(citations[1].verdict, SectionCitationVerdict.self);
-      },
-    );
+      expect(citations, hasLength(2));
+      expect(citations.first.document, 'other.md');
+      expect(citations[1].source, SectionQualifierSource.bare);
+      expect(citations[1].verdict, SectionCitationVerdict.self);
+    });
 
     test('a column headed by a document scopes the cells beneath it', () {
       // The transpose of the row rule, written for a table that indexes a
@@ -696,28 +693,25 @@ class A {}
       expect(citations.single.verdict, SectionCitationVerdict.unverifiable);
     });
 
-    test(
-      'without the rule the citation would pass as a correct self-reference',
-      () {
-        // Why this rule is not a tolerance widening but a defect fix. The citing
-        // document declares a §6 of its own, so reading the ISO citation as bare <!-- section-cite: exhibit 6 -->
-        // resolved it — silently, to the wrong document. A false alarm is
-        // findable; this was not.
-        final citations = classify(
-          'ISO/IEC/IEEE 29148 §6 front matter, and §6 of this document.',
-          corpus: corpusOf({
-            'own.md': ['6'],
-          }),
-          ownSections: ['6'],
-        );
+    test('without the rule the citation would pass as a correct self-reference', () {
+      // Why this rule is not a tolerance widening but a defect fix. The citing
+      // document declares a §6 of its own, so reading the ISO citation as bare <!-- section-cite: exhibit 6 -->
+      // resolved it — silently, to the wrong document. A false alarm is
+      // findable; this was not.
+      final citations = classify(
+        'ISO/IEC/IEEE 29148 §6 front matter, and §6 of this document.',
+        corpus: corpusOf({
+          'own.md': ['6'],
+        }),
+        ownSections: ['6'],
+      );
 
-        expect(citations, hasLength(2));
-        expect(citations.first.verdict, SectionCitationVerdict.unverifiable);
-        // The second is a genuine self-reference and must stay one: the rule
-        // qualifies the citation the designator stands before, not the sentence.
-        expect(citations.last.verdict, SectionCitationVerdict.self);
-      },
-    );
+      expect(citations, hasLength(2));
+      expect(citations.first.verdict, SectionCitationVerdict.unverifiable);
+      // The second is a genuine self-reference and must stay one: the rule
+      // qualifies the citation the designator stands before, not the sentence.
+      expect(citations.last.verdict, SectionCitationVerdict.self);
+    });
 
     test(
       'a bare body name does not qualify — the standard number is required',
@@ -1109,9 +1103,8 @@ class A {}
     test('code after a block close is not lifted', () {
       // The block tracker must end at `*/`, or every line after an unclosed
       // comment would be read as prose.
-      final lines = slashComments(
-        '/* note */\nint n = 1; // §4.1 tail\n',
-      ).split('\n');
+      final lines = slashComments('/* note */\nint n = 1; // §4.1 tail\n')
+          .split('\n');
       expect(
         lines[1],
         isEmpty,
@@ -1166,9 +1159,9 @@ class A {}
 
     test('SCC10-1: markdown under build/ (the generated API reference) is '
         'left out; a hand-written doc/reference/ folder is scanned', () {
-      final found = listMarkdownSources(
-        root.path,
-      ).map((f) => p.split(p.relative(f, from: root.path)).join('/')).toList();
+      final found = listMarkdownSources(root.path)
+          .map((f) => p.split(p.relative(f, from: root.path)).join('/'))
+          .toList();
       expect(found, ['doc/guide.md', 'doc/reference/terms.md']);
     });
   });

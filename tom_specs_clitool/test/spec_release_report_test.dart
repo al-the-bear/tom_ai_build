@@ -148,11 +148,9 @@ void main() {
 
     // The base release 1.0.0, released.
     base = p.join(repo, 'releases', '1.0.0');
-    final cut =
-        jsonDecode(
-              File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final cut = jsonDecode(
+      File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final sbp = SpecDocument()..loadJson(cut['blueprint'] as Map);
     write(
       p.join(base, 'documents', 'tom_uam.sbp.tomspecs.yaml'),
@@ -295,16 +293,13 @@ void main() {
 
     // Copied as the rounds wrote them.
     expect(
-      File(
-        p.join(out, 'rounds', '01_round-1.change-report.md'),
-      ).readAsStringSync(),
-      File(
-        p.join(release, 'phase3', '03_review_1', 'round-1.change-report.md'),
-      ).readAsStringSync(),
+      File(p.join(out, 'rounds', '01_round-1.change-report.md'))
+          .readAsStringSync(),
+      File(p.join(release, 'phase3', '03_review_1', 'round-1.change-report.md'))
+          .readAsStringSync(),
     );
-    final b2r = File(
-      p.join(out, 'base-to-release.change-report.md'),
-    ).readAsStringSync();
+    final b2r = File(p.join(out, 'base-to-release.change-report.md'))
+        .readAsStringSync();
     expect(b2r, contains('Kind: base-to-release\n'));
     expect(b2r, contains('Base: 1.0.0\n'));
     // The release document is compared too: its release facts changed from
@@ -318,9 +313,8 @@ void main() {
     expect(index, contains('- ir: 1 file(s), +1 -0 lines\n'));
     expect(index, contains('- tests: 1 file(s), +1 -0 lines\n'));
 
-    final artefacts = File(
-      p.join(out, 'generated-artefacts.md'),
-    ).readAsStringSync();
+    final artefacts = File(p.join(out, 'generated-artefacts.md'))
+        .readAsStringSync();
     expect(artefacts, contains('From $_tag to HEAD.'));
     expect(artefacts, contains('1 change(s) of '));
     expect(artefacts, contains('- changed: '));
@@ -371,14 +365,14 @@ void main() {
       args(out, ['--base-ref', _tag, '--code', base, '--code', code]),
     );
     expect(c, 1, reason: '$text$err');
-    String stamp(String file) => RegExp(
-      r'^<!-- docspec: (change-report/[0-9.]+) -->',
-    ).firstMatch(File(p.join(out, file)).readAsStringSync())!.group(1)!;
+    String stamp(String file) =>
+        RegExp(r'^<!-- docspec: (change-report/[0-9.]+) -->')
+            .firstMatch(File(p.join(out, file)).readAsStringSync())!
+            .group(1)!;
     expect(stamp('index.md'), 'change-report/1.1');
     expect(stamp('base-to-release.change-report.md'), stamp('index.md'));
-    final artefacts = File(
-      p.join(out, 'generated-artefacts.md'),
-    ).readAsLinesSync();
+    final artefacts = File(p.join(out, 'generated-artefacts.md'))
+        .readAsLinesSync();
     expect(artefacts, contains('No change.'));
     for (var i = 1; i < artefacts.length; i++) {
       if (artefacts[i].startsWith('#')) {
@@ -410,14 +404,12 @@ void main() {
     final json = jsonDecode(text) as Map<String, dynamic>;
     expect((json['completeness'] as Map)['checked'], isFalse);
     expect(json['rounds'], ['rounds/01_round-1.change-report.md']);
-    final b2r = File(
-      p.join(out, 'base-to-release.change-report.md'),
-    ).readAsStringSync();
+    final b2r = File(p.join(out, 'base-to-release.change-report.md'))
+        .readAsStringSync();
     expect(_validate(b2r, 'change-report/1.0'), isEmpty);
     expect(b2r, contains('Base: -\n'));
-    final artefacts = File(
-      p.join(out, 'generated-artefacts.md'),
-    ).readAsStringSync();
+    final artefacts = File(p.join(out, 'generated-artefacts.md'))
+        .readAsStringSync();
     expect(artefacts, contains('From nothing (an initial development)'));
     expect(artefacts, contains('1 file(s) changed, +3 -0 lines.'));
   });
@@ -456,9 +448,8 @@ void main() {
       'neither --base nor --from-empty', () async {
     final notReleased = p.join(tmp.path, 'not_released');
     Directory(p.join(notReleased, 'documents')).createSync(recursive: true);
-    File(
-      p.join(notReleased, 'tom_uam.prm.tomspecs.yaml'),
-    ).writeAsStringSync(File(prmFile).readAsStringSync());
+    File(p.join(notReleased, 'tom_uam.prm.tomspecs.yaml'))
+        .writeAsStringSync(File(prmFile).readAsStringSync());
     final (c, text, _) = await run([
       '--release',
       release,

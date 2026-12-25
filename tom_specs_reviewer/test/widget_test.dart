@@ -318,12 +318,11 @@ SpecModel _oneOfModel() =>
 /// choice is fully covered.
 SpecModel _completeOneOfModel() => SpecModel.fromJson(
   json.decode(
-        _oneOfJson.replaceAll(
-          '"action", "input", "display", "divider"',
-          '"action", "input", "display"',
-        ),
-      )
-      as Map<String, dynamic>,
+    _oneOfJson.replaceAll(
+      '"action", "input", "display", "divider"',
+      '"action", "input", "display"',
+    ),
+  ) as Map<String, dynamic>,
 );
 
 /// A model carrying the annotations TSRA5 renders: the `@Unused` marker, the
@@ -1954,9 +1953,8 @@ entries:
     test('an unknown code survives a YAML round-trip', () {
       final file = _tempReviewFile('followup_unknown.yaml');
       if (file.existsSync()) file.deleteSync();
-      ReviewStore(
-        file,
-      ).update('p', (e) => e.suggestedFollowUpKinds = ['mig', 'sec']);
+      ReviewStore(file)
+          .update('p', (e) => e.suggestedFollowUpKinds = ['mig', 'sec']);
       final reloaded = ReviewStore(file)..load();
       final entry = reloaded.entryFor('p')!;
       expect(entry.suggestedFollowUpKinds, ['mig', 'sec']);
@@ -2007,9 +2005,8 @@ entries:
       final file = _tempReviewFile('no_artifact_reason.yaml');
       for (final reason in NoArtifactReason.values) {
         if (file.existsSync()) file.deleteSync();
-        ReviewStore(
-          file,
-        ).update('p', (e) => e.suggestedNoArtifactReason = reason);
+        ReviewStore(file)
+            .update('p', (e) => e.suggestedNoArtifactReason = reason);
         expect(
           (ReviewStore(file)..load()).entryFor('p')!.suggestedNoArtifactReason,
           reason,
@@ -2065,19 +2062,16 @@ entries:
       if (file.existsSync()) file.deleteSync();
     });
 
-    test(
-      'a free-text comment that reads as a scalar survives the round-trip',
-      () {
-        // The store emits from one map now, and that map holds closed tokens and
-        // free text side by side. Quoting every string is what keeps `true` a
-        // comment rather than a bool on the way back in.
-        final file = _tempReviewFile('scalar_comment.yaml');
-        if (file.existsSync()) file.deleteSync();
-        ReviewStore(file).update('p', (e) => e.comment = 'true');
-        expect((ReviewStore(file)..load()).entryFor('p')!.comment, 'true');
-        file.deleteSync();
-      },
-    );
+    test('a free-text comment that reads as a scalar survives the round-trip', () {
+      // The store emits from one map now, and that map holds closed tokens and
+      // free text side by side. Quoting every string is what keeps `true` a
+      // comment rather than a bool on the way back in.
+      final file = _tempReviewFile('scalar_comment.yaml');
+      if (file.existsSync()) file.deleteSync();
+      ReviewStore(file).update('p', (e) => e.comment = 'true');
+      expect((ReviewStore(file)..load()).entryFor('p')!.comment, 'true');
+      file.deleteSync();
+    });
   });
 
   group('Structural feedback axes (TSRA7)', () {
@@ -2403,9 +2397,9 @@ entries:
     // none, so these tests pin it to the asset: refreshing to a model of a
     // different size fails here until the README is updated with it.
     final readme = File('README.md').readAsStringSync();
-    final stamp =
-        json.decode(File('assets/spec_model.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final stamp = json.decode(
+      File('assets/spec_model.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final model = SpecModel.fromJson(stamp);
 
     /// The value cell of the `| \`key\` | value |` row documenting [key].

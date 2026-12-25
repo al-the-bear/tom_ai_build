@@ -304,16 +304,13 @@ dependencies:
     path: $runtimePath
 ''');
         final libDir = Directory(p.join(dir.path, 'lib'))..createSync();
-        File(
-          p.join(libDir.path, 'generated_meta.dart'),
-        ).writeAsStringSync(source);
-        File(
-          p.join(dir.path, 'fixture.json'),
-        ).writeAsStringSync(jsonEncode(_fixtureJson()));
+        File(p.join(libDir.path, 'generated_meta.dart'))
+            .writeAsStringSync(source);
+        File(p.join(dir.path, 'fixture.json'))
+            .writeAsStringSync(jsonEncode(_fixtureJson()));
         final binDir = Directory(p.join(dir.path, 'bin'))..createSync();
-        File(
-          p.join(binDir.path, 'check.dart'),
-        ).writeAsStringSync(_checkProgram);
+        File(p.join(binDir.path, 'check.dart'))
+            .writeAsStringSync(_checkProgram);
 
         final pubGet = await Process.run('dart', [
           'pub',
@@ -368,9 +365,8 @@ dependencies:
     // registry instead of hand-listing it, so an emitter that drops it
     // silently un-gates fourteen roots in nine languages at once.
     test('the document-root registry carries one entry per root (SOM §8)', () {
-      final all = SomDartMetaEmitter(
-        SpecModel.fromJson(_twoRootJson()),
-      ).generateLibrary();
+      final all = SomDartMetaEmitter(SpecModel.fromJson(_twoRootJson()))
+          .generateLibrary();
       expect(
         all,
         contains(

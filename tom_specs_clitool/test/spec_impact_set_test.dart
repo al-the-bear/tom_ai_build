@@ -90,15 +90,12 @@ void main() {
     release = p.join(tmp.path, 'releases', '1.1.0');
     documents = p.join(release, 'documents');
     Directory(documents).createSync(recursive: true);
-    final cut =
-        jsonDecode(
-              File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final cut = jsonDecode(
+      File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     sbp = SpecDocument()..loadJson(cut['blueprint'] as Map);
-    File(
-      p.join(documents, 'tom_uam.sbp.tomspecs.yaml'),
-    ).writeAsStringSync(_yaml(sbp, _sbpRoot));
+    File(p.join(documents, 'tom_uam.sbp.tomspecs.yaml'))
+        .writeAsStringSync(_yaml(sbp, _sbpRoot));
     final prm = SpecDocumentYaml.decode(
       File('$_corpus/release/release.prm.tomspecs.yaml').readAsStringSync(),
       _tree(_prmRoot),
@@ -197,9 +194,8 @@ void main() {
       document: sbp,
       catalog: somCodeSpecsAreas,
     ).extractAll()) {
-      File(
-        p.join(extracts.path, '${x.fileStem}.yaml'),
-      ).writeAsStringSync(x.toYaml());
+      File(p.join(extracts.path, '${x.fileStem}.yaml'))
+          .writeAsStringSync(x.toYaml());
     }
     final id = sbp.itemSectionId('$_fre-1')!;
     final backlinks = p.join(release, 'backlinks.json');

@@ -108,9 +108,10 @@ void main() {
 
     test('a unit writes into its own folder and no other', () {
       expect(
-        Directory(
-          p.join(scratch.path, 'out'),
-        ).listSync().map((e) => p.basename(e.path)).toSet(),
+        Directory(p.join(scratch.path, 'out'))
+            .listSync()
+            .map((e) => p.basename(e.path))
+            .toSet(),
         _units.toSet(),
       );
     });

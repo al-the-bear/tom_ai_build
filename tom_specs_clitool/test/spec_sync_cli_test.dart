@@ -9,14 +9,12 @@ import 'package:tom_specs_clitool/src/spec_sync_cli.dart';
 /// The cut of Tom UAM's requirements the conformance corpus holds: its
 /// Blueprint and its Requirements Specification, as documents.
 Map<String, SpecDocument> _cut() {
-  final cut =
-      jsonDecode(
-            File(
-              '${Directory.current.path}/../tom_som_conformance/corpus/'
-              'uam_requirements_cut.json',
-            ).readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+  final cut = jsonDecode(
+    File(
+      '${Directory.current.path}/../tom_som_conformance/corpus/'
+      'uam_requirements_cut.json',
+    ).readAsStringSync(),
+  ) as Map<String, dynamic>;
   return {
     'SBP': SpecDocument()..loadJson(cut['blueprint'] as Map),
     'RSP': SpecDocument()..loadJson(cut['rsp'] as Map),
@@ -89,9 +87,8 @@ void main() {
     sbp = '${dir.path}/tom_uam.sbp.tomspecs.yaml';
     rsp = '${dir.path}/tom_uam.rsp.tomspecs.yaml';
     File(sbp).writeAsStringSync(_yaml(cut['SBP']!, 'D00SolutionBlueprint'));
-    File(
-      rsp,
-    ).writeAsStringSync(_yaml(cut['RSP']!, 'D04RequirementsSpecification'));
+    File(rsp)
+        .writeAsStringSync(_yaml(cut['RSP']!, 'D04RequirementsSpecification'));
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
@@ -327,9 +324,8 @@ void main() {
       // The step folder's copy is the rendition of record, its links to the
       // RSP, which the step folder does not hold, relinked to the record's
       // folder (uamsau11).
-      final recordMd = File(
-        '${dir.path}/tom_uam.sbp.tomspecs.md',
-      ).readAsStringSync();
+      final recordMd = File('${dir.path}/tom_uam.sbp.tomspecs.md')
+          .readAsStringSync();
       expect(recordMd, contains('](tom_uam.rsp.tomspecs.md#'));
       expect(
         File('$stage/tom_uam.sbp.tomspecs.md').readAsStringSync(),
@@ -448,9 +444,9 @@ void main() {
         r'^( +ref: )\|2-\n +([A-Z0-9-]+)$',
         multiLine: true,
       );
-      var text = File(
-        rsp,
-      ).readAsStringSync().replaceAllMapped(flowRef, (m) => '${m[1]}${m[2]}');
+      var text = File(rsp)
+          .readAsStringSync()
+          .replaceAllMapped(flowRef, (m) => '${m[1]}${m[2]}');
       const fields =
           '            requirementType: |2-\n'
           '              Workflow\n'
@@ -581,9 +577,8 @@ void main() {
         expect(m.authors, ['agent_test']);
       }
       expect(
-        {
-          for (final m in marks) specChangeSectionOf(m.path),
-        }.every((s) => doc.changes(s)?.contains('CHI-ITEM-1') ?? false),
+        {for (final m in marks) specChangeSectionOf(m.path)}
+            .every((s) => doc.changes(s)?.contains('CHI-ITEM-1') ?? false),
         isTrue,
       );
       final (_, again, _) = await run(runSpecDeriveFields, [

@@ -197,9 +197,8 @@ class Documented {
       final dir = await Directory.systemTemp.createTemp('doccov_');
       try {
         Directory(p.join(dir.path, 'lib')).createSync();
-        File(
-          p.join(dir.path, 'lib', 'a.dart'),
-        ).writeAsStringSync('/// Documented.\nclass C {}\n');
+        File(p.join(dir.path, 'lib', 'a.dart'))
+            .writeAsStringSync('/// Documented.\nclass C {}\n');
         final r = await measurePackage(
           packagePath: dir.path,
           relativePath: 'probe',
@@ -278,9 +277,9 @@ String _clitoolRoot() {
   var dir = Directory.current.path;
   while (dir != p.dirname(dir)) {
     if (File(p.join(dir, 'pubspec.yaml')).existsSync() &&
-        File(
-          p.join(dir, 'pubspec.yaml'),
-        ).readAsStringSync().contains('name: tom_specs_clitool')) {
+        File(p.join(dir, 'pubspec.yaml'))
+            .readAsStringSync()
+            .contains('name: tom_specs_clitool')) {
       return dir;
     }
     dir = p.dirname(dir);

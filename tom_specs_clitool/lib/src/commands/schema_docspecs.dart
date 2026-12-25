@@ -111,9 +111,8 @@ Future<void> _mainDocspecsSchema(List<String> arguments) async {
   final reader = ModelReader(driver);
   await reader.analyzePackage(libPath);
 
-  final schemas = DocSpecsSchemaGenerator(
-    reader.classes,
-  ).generateAll(modelVersion: modelVersion, modelLabel: modelLabel);
+  final schemas = DocSpecsSchemaGenerator(reader.classes)
+      .generateAll(modelVersion: modelVersion, modelLabel: modelLabel);
   stdout.writeln(
     'Generated ${schemas.length} schema(s) at version '
     '$versionString.',

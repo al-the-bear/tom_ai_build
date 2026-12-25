@@ -97,9 +97,9 @@ void main() {
 
     // package.json records a *relative* runtime path (portable across checkouts)
     // that resolves back to the JS runtime package.
-    final manifest =
-        jsonDecode(File(result.packageJsonPath).readAsStringSync())
-            as Map<String, Object?>;
+    final manifest = jsonDecode(
+      File(result.packageJsonPath).readAsStringSync(),
+    ) as Map<String, Object?>;
     expect(manifest['name'], 'tom_som_javascript_v0');
     expect(manifest['main'], 'tom_som_javascript_v0.js');
     final tomSom = manifest['tomSom'] as Map<String, Object?>;
@@ -144,9 +144,8 @@ void main() {
     expect(exports['./schemas'], './tom_som_javascript_v0_schemas.js');
     expect(exports['./schemas/*'], './schemas/*');
     expect(
-      File(
-        p.join(result.outputRoot, 'tom_som_javascript_v0_schemas.js'),
-      ).readAsStringSync(),
+      File(p.join(result.outputRoot, 'tom_som_javascript_v0_schemas.js'))
+          .readAsStringSync(),
       contains('function somDocSpecsSchema(id)'),
     );
     final deps = manifest['dependencies'] as Map<String, Object?>;

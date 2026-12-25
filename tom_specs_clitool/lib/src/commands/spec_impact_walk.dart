@@ -69,14 +69,12 @@ ArgParser specImpactWalkParser() => ArgParser()
   )
   ..addMultiOption(
     'tests',
-    help:
-        'A folder holding the project\'s tests (repeatable); reported present or absent.',
+    help: 'A folder holding the project\'s tests (repeatable); reported present or absent.',
     valueHelp: 'dir',
   )
   ..addMultiOption(
     'code',
-    help:
-        'A folder holding the project\'s code (repeatable); reported present or absent.',
+    help: 'A folder holding the project\'s code (repeatable); reported present or absent.',
     valueHelp: 'dir',
   )
   ..addOption(

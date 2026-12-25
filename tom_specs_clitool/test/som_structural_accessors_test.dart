@@ -190,45 +190,39 @@ void main() {
       }
     });
 
-    test(
-      'SSA3: rust and c record an empty surface deliberately [2026-07-28]',
-      () {
-        // Rust composes the node (`pub node: SomNode`) and C allocates every
-        // function name from one flat deduplicated namespace, so neither can
-        // shadow. Pinning this keeps the emptiness a recorded decision: if either
-        // facade ever switches to inheritance, this test is the reminder.
-        expect(somReservedAccessorNames(SomLanguage.rust), isEmpty);
-        expect(somReservedAccessorNames(SomLanguage.c), isEmpty);
-      },
-    );
+    test('SSA3: rust and c record an empty surface deliberately [2026-07-28]', () {
+      // Rust composes the node (`pub node: SomNode`) and C allocates every
+      // function name from one flat deduplicated namespace, so neither can
+      // shadow. Pinning this keeps the emptiness a recorded decision: if either
+      // facade ever switches to inheritance, this test is the reminder.
+      expect(somReservedAccessorNames(SomLanguage.rust), isEmpty);
+      expect(somReservedAccessorNames(SomLanguage.c), isEmpty);
+    });
   });
 
   group('emitters honour the structural surface', () {
     final colliding = _emitAll(SpecModel.fromJson(_modelJson(safe: false)));
     final baseline = _emitAll(SpecModel.fromJson(_modelJson(safe: true)));
 
-    test(
-      'SSA4: a colliding model adds no structural-named accessor [2026-07-28]',
-      () {
-        // Every facade emits some structural members of its own — `canHaveContent`
-        // is overridden on every content-bearing section, for instance. Counting
-        // occurrences in the *baseline* (same model shape, non-colliding names)
-        // and requiring the colliding model to match it isolates exactly the
-        // field-derived accessors, with no need to guess at intent.
-        for (final language in SomLanguage.values) {
-          for (final name in somReservedAccessorNames(language)) {
-            expect(
-              _countAccessors(colliding[language]!, language, name),
-              _countAccessors(baseline[language]!, language, name),
-              reason:
-                  '${language.name} emits an extra accessor named `$name` '
-                  'when a model field carries that name — it shadows the '
-                  'structural member instead of being renamed',
-            );
-          }
+    test('SSA4: a colliding model adds no structural-named accessor [2026-07-28]', () {
+      // Every facade emits some structural members of its own — `canHaveContent`
+      // is overridden on every content-bearing section, for instance. Counting
+      // occurrences in the *baseline* (same model shape, non-colliding names)
+      // and requiring the colliding model to match it isolates exactly the
+      // field-derived accessors, with no need to guess at intent.
+      for (final language in SomLanguage.values) {
+        for (final name in somReservedAccessorNames(language)) {
+          expect(
+            _countAccessors(colliding[language]!, language, name),
+            _countAccessors(baseline[language]!, language, name),
+            reason:
+                '${language.name} emits an extra accessor named `$name` '
+                'when a model field carries that name — it shadows the '
+                'structural member instead of being renamed',
+          );
         }
-      },
-    );
+      }
+    });
 
     test('SSA5: the collision is resolved, not dropped [2026-07-28]', () {
       // The counterpart to SSA4: an emitter that silently *skipped* a colliding
@@ -250,24 +244,21 @@ void main() {
       expect(dart, contains(r"doc.content('$path/isempty')"));
     });
 
-    test(
-      'SSA6: every language emits one accessor pair per field [2026-07-28]',
-      () {
-        // The renaming must not collapse two fields onto one accessor, in any
-        // language. Comparing generated line counts against the baseline catches
-        // a dropped or merged member.
-        for (final language in SomLanguage.values) {
-          expect(
-            colliding[language]!.split('\n').length,
-            baseline[language]!.split('\n').length,
-            reason:
-                '${language.name} emits a different number of lines for a '
-                'colliding model than for the same model with safe names — a '
-                'field was dropped or merged rather than renamed',
-          );
-        }
-      },
-    );
+    test('SSA6: every language emits one accessor pair per field [2026-07-28]', () {
+      // The renaming must not collapse two fields onto one accessor, in any
+      // language. Comparing generated line counts against the baseline catches
+      // a dropped or merged member.
+      for (final language in SomLanguage.values) {
+        expect(
+          colliding[language]!.split('\n').length,
+          baseline[language]!.split('\n').length,
+          reason:
+              '${language.name} emits a different number of lines for a '
+              'colliding model than for the same model with safe names — a '
+              'field was dropped or merged rather than renamed',
+        );
+      }
+    });
   });
 }
 

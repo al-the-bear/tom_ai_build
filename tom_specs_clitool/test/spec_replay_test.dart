@@ -68,12 +68,10 @@ void main() {
       ..setFormField(_rel, 'status', status);
     edit?.call(prm);
     Directory(p.join(dir, 'documents')).createSync(recursive: true);
-    File(
-      p.join(dir, 'tom_uam.prm.tomspecs.yaml'),
-    ).writeAsStringSync(_yaml(prm, _prmRoot));
-    File(
-      p.join(dir, 'documents', 'tom_uam.sbp.tomspecs.yaml'),
-    ).writeAsStringSync(_yaml(sbp, _sbpRoot));
+    File(p.join(dir, 'tom_uam.prm.tomspecs.yaml'))
+        .writeAsStringSync(_yaml(prm, _prmRoot));
+    File(p.join(dir, 'documents', 'tom_uam.sbp.tomspecs.yaml'))
+        .writeAsStringSync(_yaml(sbp, _sbpRoot));
   }
 
   setUp(() {
@@ -81,11 +79,9 @@ void main() {
     releases = p.join(tmp.path, 'releases');
     emergency = p.join(releases, '1.0.3');
     minor = p.join(releases, '1.1.0');
-    final json =
-        jsonDecode(
-              File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final json = jsonDecode(
+      File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     sbp = SpecDocument()..loadJson(json['blueprint'] as Map);
     // The emergency's items, the feature and the internal one turned into a
     // fix and a request: a patch takes neither.
@@ -118,9 +114,8 @@ void main() {
     expect(text, contains('ITEM     CHI-ITEM-1 replaces 1.0.3:CHI-ITEM-1'));
     final patch = p.join(releases, '1.1.1');
     expect(
-      File(
-        p.join(patch, 'documents', 'tom_uam.sbp.tomspecs.yaml'),
-      ).existsSync(),
+      File(p.join(patch, 'documents', 'tom_uam.sbp.tomspecs.yaml'))
+          .existsSync(),
       isTrue,
     );
     expect(File(p.join(patch, 'tom_uam.prm.tomspecs.md')).existsSync(), isTrue);

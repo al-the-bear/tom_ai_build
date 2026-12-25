@@ -107,11 +107,9 @@ void main() {
     release = p.join(repo, 'releases', '1.1.0');
     final docs = p.join(release, 'documents');
     Directory(docs).createSync(recursive: true);
-    final cut =
-        jsonDecode(
-              File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final cut = jsonDecode(
+      File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     sbpFile = p.join(docs, 'tom_uam.sbp.tomspecs.yaml');
     File(sbpFile).writeAsStringSync(
       _yaml(SpecDocument()..loadJson(cut['blueprint'] as Map), _sbpRoot),

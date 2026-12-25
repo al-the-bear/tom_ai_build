@@ -278,9 +278,8 @@ SomTypeScriptGenerationResult writeSomTypeScriptProject({
     packageName: packageName,
     plane: SomScriptPlane.typescript,
   );
-  File(
-    p.join(outputRoot, schemasEmitter.fileName),
-  ).writeAsStringSync(schemasEmitter.generateModule());
+  File(p.join(outputRoot, schemasEmitter.fileName))
+      .writeAsStringSync(schemasEmitter.generateModule());
 
   // ── package.json (relative `file:` dependency on the runtime) ──────────────
   // Unlike the JS path, the generated TS module imports the runtime by a fixed

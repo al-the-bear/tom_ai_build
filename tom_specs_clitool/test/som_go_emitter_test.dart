@@ -313,9 +313,8 @@ void _expectGoBuilds(String source, String metaSource) {
   try {
     File(p.join(dir.path, 'tom_som_go_v0.go')).writeAsStringSync(source);
     // The facade references the meta module's `<Root>MetaTree` vars (SOM §8).
-    File(
-      p.join(dir.path, 'tom_som_go_v0_meta.go'),
-    ).writeAsStringSync(metaSource);
+    File(p.join(dir.path, 'tom_som_go_v0_meta.go'))
+        .writeAsStringSync(metaSource);
     final replaceTarget = runtimeDir.replaceAll('\\', '/');
     const runtimeModule =
         'github.com/al-the-bear/tom_ai_build/tom_som_go_runtime';
@@ -437,9 +436,8 @@ void main() {
     });
 
     test('a New-prefixed type name does not collide with a constructor', () {
-      final source = SomGoEmitter(
-        SpecModel.fromJson(_newPrefixCollisionJson()),
-      ).generateLibrary();
+      final source = SomGoEmitter(SpecModel.fromJson(_newPrefixCollisionJson()))
+          .generateLibrary();
       // The type `NewOrganizationStructure` exists, so `OrganizationStructure`'s
       // idiomatic constructor `NewOrganizationStructure` is renamed; both the
       // type and the (now-renamed) constructor must be declared exactly once.
@@ -465,34 +463,30 @@ void main() {
       // And it must actually compile (the original failure was a go build error).
       _expectGoBuilds(
         source,
-        SomGoMetaEmitter(
-          SpecModel.fromJson(_newPrefixCollisionJson()),
-        ).generateLibrary(),
+        SomGoMetaEmitter(SpecModel.fromJson(_newPrefixCollisionJson()))
+            .generateLibrary(),
       );
     });
 
-    test(
-      'a typed mutation is visible through the generic path and vice-versa',
-      () {
-        // Mirror the generated facade's path derivation against a live document —
-        // the behavioural contract the Go facade encodes (pure-Dart variant).
-        final doc = SpecDocument();
-        final ref = SpecReflection(_fixtureModel());
-        final root = ref.model.roots.single;
-        final rootSeg = ref.rootSegment(root);
+    test('a typed mutation is visible through the generic path and vice-versa', () {
+      // Mirror the generated facade's path derivation against a live document —
+      // the behavioural contract the Go facade encodes (pure-Dart variant).
+      final doc = SpecDocument();
+      final ref = SpecReflection(_fixtureModel());
+      final root = ref.model.roots.single;
+      final rootSeg = ref.rootSegment(root);
 
-        doc.setContent('$rootSeg/vision', 'A clear vision');
-        expect(doc.content('$rootSeg/vision'), 'A clear vision');
+      doc.setContent('$rootSeg/vision', 'A clear vision');
+      expect(doc.content('$rootSeg/vision'), 'A clear vision');
 
-        final itemPath = doc.addListItem('$rootSeg/risks');
-        doc.setContent('$itemPath/title', 'Schedule slip');
-        expect(doc.listItemCount('$rootSeg/risks'), 1);
-        expect(
-          doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
-          'Schedule slip',
-        );
-      },
-    );
+      final itemPath = doc.addListItem('$rootSeg/risks');
+      doc.setContent('$itemPath/title', 'Schedule slip');
+      expect(doc.listItemCount('$rootSeg/risks'), 1);
+      expect(
+        doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
+        'Schedule slip',
+      );
+    });
 
     test('the model-version accessor returns the generated v0 version', () {
       final emitter = SomGoEmitter(_fixtureModel());
@@ -527,9 +521,8 @@ void main() {
 
     test('Doc/Path-shadowing field names are guarded, '
         'but path segments are preserved', () {
-      final source = SomGoEmitter(
-        SpecModel.fromJson(_guardJson()),
-      ).generateLibrary();
+      final source = SomGoEmitter(SpecModel.fromJson(_guardJson()))
+          .generateLibrary();
       // Field `doc` → accessor `Doc_()` (a `Doc()` would shadow the promoted
       // SomNode.Doc() and self-recurse); path segment `doc` is untouched.
       expect(source, contains('func (x *Root) Doc_() string'));
@@ -543,9 +536,8 @@ void main() {
     });
 
     test('accessors colliding under Pascal-casing are de-duplicated', () {
-      final source = SomGoEmitter(
-        SpecModel.fromJson(_accessorCollisionJson()),
-      ).generateLibrary();
+      final source = SomGoEmitter(SpecModel.fromJson(_accessorCollisionJson()))
+          .generateLibrary();
       // `my_field` and `myField` both Pascal-case to `MyField`; the second
       // gets a numeric suffix so getter and setter never collide.
       expect(source, contains('func (x *Root) MyField() string'));
@@ -600,9 +592,8 @@ void main() {
     });
 
     test('colliding form-struct names are disambiguated (no duplicates)', () {
-      final source = SomGoEmitter(
-        SpecModel.fromJson(_formCollisionJson()),
-      ).generateLibrary();
+      final source = SomGoEmitter(SpecModel.fromJson(_formCollisionJson()))
+          .generateLibrary();
       final decls = RegExp(
         r'type (\w+) struct \{',
         multiLine: true,

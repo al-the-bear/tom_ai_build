@@ -67,13 +67,11 @@ void main() {
 
       final pkg = Directory(p.join(tmp.path, 'tom_ai', 'ai_build', 'tom_fake'))
         ..createSync(recursive: true);
-      File(
-        p.join(pkg.path, 'README.md'),
-      ).writeAsStringSync('See `som_multiplatform_spec_model.md` §12.');
+      File(p.join(pkg.path, 'README.md'))
+          .writeAsStringSync('See `som_multiplatform_spec_model.md` §12.');
       Directory(p.join(pkg.path, 'doc')).createSync();
-      File(
-        p.join(pkg.path, 'doc', 'guide.md'),
-      ).writeAsStringSync('Per `tom_specs_model_rules.md` §5.2.');
+      File(p.join(pkg.path, 'doc', 'guide.md'))
+          .writeAsStringSync('Per `tom_specs_model_rules.md` §5.2.');
       Directory(p.join(pkg.path, 'lib')).createSync();
       File(
         p.join(pkg.path, 'lib', 'fake.dart'),
@@ -186,9 +184,8 @@ void main() {
         ..createSync(recursive: true);
       File(p.join(pkg.path, 'README.md')).writeAsStringSync('No citations.');
       Directory(p.join(pkg.path, 'lib')).createSync();
-      File(
-        p.join(pkg.path, 'lib', 'quiet.dart'),
-      ).writeAsStringSync('/// Plain prose.\nclass A {}');
+      File(p.join(pkg.path, 'lib', 'quiet.dart'))
+          .writeAsStringSync('/// Plain prose.\nclass A {}');
 
       expect(
         findScanSetGaps(

@@ -164,9 +164,10 @@ void main() {
   });
 
   group('RND-0 the stamp policy: a rendition declares its YAML\'s stamp', () {
-    String stampOf(String text) => RegExp(
-      r'^<!-- docspec: [^/\s]+/([0-9]+\.[0-9]+) -->',
-    ).firstMatch(text)!.group(1)!;
+    String stampOf(String text) =>
+        RegExp(r'^<!-- docspec: [^/\s]+/([0-9]+\.[0-9]+) -->')
+            .firstMatch(text)!
+            .group(1)!;
 
     test('RND-0.1 :spec-render writes the rendition at the document\'s stamp, '
         'not the model\'s', () {

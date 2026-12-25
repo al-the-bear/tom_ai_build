@@ -72,9 +72,8 @@ void main() {
         modelVersion: somSpecModel.modelVersionString,
       ),
     );
-    File(
-      p.join(docs.path, 'acme.rsp.tomspecs.yaml'),
-    ).writeAsStringSync(_rspYaml());
+    File(p.join(docs.path, 'acme.rsp.tomspecs.yaml'))
+        .writeAsStringSync(_rspYaml());
     // The RSP's rendition lies beside it, as in a set of record.
     final rsp = p.join(docs.path, 'acme.rsp.tomspecs.yaml');
     final ro = StringBuffer();

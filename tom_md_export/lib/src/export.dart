@@ -50,9 +50,9 @@ Set<String> documentNamesOf(
   Set<String> extra = const {},
 }) {
   final names = {...extra, ?name};
-  final of = RegExp(
-    r'<!-- readable:[^>]*\bof=([^;@ >]+)',
-  ).firstMatch(markdown)?.group(1);
+  final of = RegExp(r'<!-- readable:[^>]*\bof=([^;@ >]+)')
+      .firstMatch(markdown)
+      ?.group(1);
   if (of != null) {
     final stem = of.replaceFirst(RegExp(r'\.tomspecs\.(yaml|md)$'), '');
     names

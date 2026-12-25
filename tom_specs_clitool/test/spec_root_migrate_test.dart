@@ -262,9 +262,8 @@ void main() {
     // The moved Blueprint itself is unchanged.
     expect(
       read('shop/tom_specs/releases/1.0.0/documents/shop.sbp.tomspecs.yaml'),
-      File(
-        '$_fixture/shop/tom_specs/documents/shop.sbp.tomspecs.yaml',
-      ).readAsStringSync(),
+      File('$_fixture/shop/tom_specs/documents/shop.sbp.tomspecs.yaml')
+          .readAsStringSync(),
     );
   });
 
@@ -318,13 +317,9 @@ void main() {
     expect(readme, contains(kSpecRootLayoutStart));
     expect(readme, contains('[`releases/`](releases/)'));
     expect(
-      git([
-        'diff',
-        '--cached',
-        '--name-only',
-        '--',
-        'quest',
-      ]).trim().split('\n'),
+      git(['diff', '--cached', '--name-only', '--', 'quest'])
+          .trim()
+          .split('\n'),
       ['quest/notes.md', 'quest/todos.yaml'],
     );
 
@@ -491,9 +486,9 @@ void main() {
       () async {
         final (code, _, _) = await run(
           ['--commit'],
-          onMoved: (release) => File(
-            p.join(release, 'gates', 'G1.checklist.yaml'),
-          ).writeAsStringSync('changed\n', mode: FileMode.append),
+          onMoved: (release) =>
+              File(p.join(release, 'gates', 'G1.checklist.yaml'))
+                  .writeAsStringSync('changed\n', mode: FileMode.append),
         );
         expect(code, 1);
         expect(git(['log', '--oneline']).trim().split('\n'), hasLength(1));
@@ -587,9 +582,9 @@ void main() {
     test('a moved file changed', () async {
       final (code, out, _) = await run(
         ['--json'],
-        onMoved: (release) => File(
-          p.join(release, 'gates', 'G1.checklist.yaml'),
-        ).writeAsStringSync('changed\n', mode: FileMode.append),
+        onMoved: (release) =>
+            File(p.join(release, 'gates', 'G1.checklist.yaml'))
+                .writeAsStringSync('changed\n', mode: FileMode.append),
       );
       expect(code, 1);
       final j = jsonDecode(out) as Map<String, dynamic>;

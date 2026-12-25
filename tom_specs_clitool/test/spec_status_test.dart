@@ -179,9 +179,8 @@ void main() {
         'phase3_detailed_specifications/04_Implement Answers',
         'phase2_solution_blueprint/03_01_01_Questions Round',
       ]) {
-        File(
-          p.join(root.path, folder, 'revision.md'),
-        ).createSync(recursive: true);
+        File(p.join(root.path, folder, 'revision.md'))
+            .createSync(recursive: true);
       }
       expect(stepFoldersHolding(root.path, 'x.cla', phase: 3), [
         'phase3_detailed_specifications/04_Implement Answers',
@@ -189,59 +188,52 @@ void main() {
       expect(stepFoldersHolding(root.path, 'x.cla'), isEmpty);
     });
 
-    test(
-      'SS-2.3 the command writes the matrix and prints its summary',
-      () async {
-        final docs = Directory(p.join(root.path, 'documents'))..createSync();
-        File(
-          _meridian,
-        ).copySync(p.join(docs.path, 'meridian.sbp.tomspecs.yaml'));
-        final step = Directory(
-          p.join(root.path, 'phase2_solution_blueprint', '01_Initial Version'),
-        )..createSync(recursive: true);
-        File(
-          _meridian,
-        ).copySync(p.join(step.path, 'meridian.sbp.tomspecs.yaml'));
-        gateReport('G2_1.gate.yaml', 'G2', '2099-01-01T00:00:00Z', 'pass');
+    test('SS-2.3 the command writes the matrix and prints its summary', () async {
+      final docs = Directory(p.join(root.path, 'documents'))..createSync();
+      File(_meridian).copySync(p.join(docs.path, 'meridian.sbp.tomspecs.yaml'));
+      final step = Directory(
+        p.join(root.path, 'phase2_solution_blueprint', '01_Initial Version'),
+      )..createSync(recursive: true);
+      File(_meridian).copySync(p.join(step.path, 'meridian.sbp.tomspecs.yaml'));
+      gateReport('G2_1.gate.yaml', 'G2', '2099-01-01T00:00:00Z', 'pass');
 
-        final report = buildSpecStatus(root.path);
-        final d = report.documents.single;
-        expect([d.rootId, d.phase, d.decoded], ['SBP', 2, isTrue]);
-        expect(d.lastRound, 'phase2_solution_blueprint/01_Initial Version');
-        expect(d.gate!.label, 'pass 2099-01-01 (1/2)');
+      final report = buildSpecStatus(root.path);
+      final d = report.documents.single;
+      expect([d.rootId, d.phase, d.decoded], ['SBP', 2, isTrue]);
+      expect(d.lastRound, 'phase2_solution_blueprint/01_Initial Version');
+      expect(d.gate!.label, 'pass 2099-01-01 (1/2)');
 
-        final out = StringBuffer();
-        final err = StringBuffer();
-        expect(await runSpecStatus([root.path], out: out, err: err), 0);
-        final written = File(p.join(root.path, 'quality', 'status.md'));
-        final markdown = written.readAsStringSync();
-        expect(markdown, report.toMarkdown());
-        expect(markdown, contains('## Phase 2'));
-        expect(
-          markdown,
-          contains(
-            '| Document | Status | Draft | Review | Verify | Accepted | Notes |',
-          ),
-        );
-        expect(
-          markdown,
-          contains('[SBP](../documents/meridian.sbp.tomspecs.yaml)'),
-        );
-        expect(
-          markdown,
-          contains('(../phase2_solution_blueprint/01_Initial%20Version)'),
-        );
-        expect(
-          out.toString(),
-          startsWith('written   ${written.path}\nPhase 2: '),
-        );
+      final out = StringBuffer();
+      final err = StringBuffer();
+      expect(await runSpecStatus([root.path], out: out, err: err), 0);
+      final written = File(p.join(root.path, 'quality', 'status.md'));
+      final markdown = written.readAsStringSync();
+      expect(markdown, report.toMarkdown());
+      expect(markdown, contains('## Phase 2'));
+      expect(
+        markdown,
+        contains(
+          '| Document | Status | Draft | Review | Verify | Accepted | Notes |',
+        ),
+      );
+      expect(
+        markdown,
+        contains('[SBP](../documents/meridian.sbp.tomspecs.yaml)'),
+      );
+      expect(
+        markdown,
+        contains('(../phase2_solution_blueprint/01_Initial%20Version)'),
+      );
+      expect(
+        out.toString(),
+        startsWith('written   ${written.path}\nPhase 2: '),
+      );
 
-        final summary = StringBuffer();
-        expect(await runSpecStatus([root.path, '--summary'], out: summary), 0);
-        expect(summary.toString(), '${report.summaryLines().join('\n')}\n');
-        expect(summary.toString(), contains('gates: G2 pass 2099-01-01 (1/2)'));
-      },
-    );
+      final summary = StringBuffer();
+      expect(await runSpecStatus([root.path, '--summary'], out: summary), 0);
+      expect(summary.toString(), '${report.summaryLines().join('\n')}\n');
+      expect(summary.toString(), contains('gates: G2 pass 2099-01-01 (1/2)'));
+    });
 
     test('SS-2.4 usage errors', () async {
       final err = StringBuffer();

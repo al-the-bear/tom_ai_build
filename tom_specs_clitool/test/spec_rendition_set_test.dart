@@ -87,9 +87,8 @@ void main() {
 
   test('SRS-2: a counterpart missing: a requirement the RSP does not hold is '
       'named as plain text, not linked', () async {
-    final text = File(
-      p.join(_tmp.path, 'set', 'acme.sbp.tomspecs.md'),
-    ).readAsStringSync();
+    final text = File(p.join(_tmp.path, 'set', 'acme.sbp.tomspecs.md'))
+        .readAsStringSync();
     expect(text, contains('RSP FRE-REQU-SYNC-PRICING'));
     expect(text, isNot(contains('[RSP FRE-REQU-SYNC-PRICING]')));
     expect(text, isNot(contains('rsp.tomspecs.md#FRE-REQU-SYNC-PRICING')));
@@ -132,9 +131,9 @@ void main() {
       final links = readMdLinks(File(copy));
       expect([for (final l in links) l.dead], ['noFile', null]);
       expect(
-        readMdLinks(
-          File(p.join(p.dirname(record), 'acme.sbp.tomspecs.md')),
-        ).single.dead,
+        readMdLinks(File(p.join(p.dirname(record), 'acme.sbp.tomspecs.md')))
+            .single
+            .dead,
         isNull,
       );
     });

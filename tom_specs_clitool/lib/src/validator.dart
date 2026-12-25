@@ -1654,9 +1654,9 @@ void _validateCountTargets(
         }
         final filterField = m.group(2);
         if (filterField == null) continue;
-        final ff = _allFormFields(
-          target0,
-        ).where((f) => f.name == filterField).firstOrNull;
+        final ff = _allFormFields(target0)
+            .where((f) => f.name == filterField)
+            .firstOrNull;
         if (ff == null) {
           errors.add(
             '$_invariants countOf: $where filters "$target" on form field '

@@ -6,9 +6,8 @@ import 'package:test/test.dart';
 import 'package:tom_md_export/tom_md_export.dart';
 
 String typst(String md, {TypstOptions options = const TypstOptions()}) =>
-    TypstEmitter(
-      options,
-    ).emit(MarkdownReader(notation: options.notation).parse(md));
+    TypstEmitter(options)
+        .emit(MarkdownReader(notation: options.notation).parse(md));
 
 /// The content after the setup and the kind styles.
 String body(String md, {TypstOptions options = const TypstOptions()}) {

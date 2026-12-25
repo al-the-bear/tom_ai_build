@@ -395,12 +395,10 @@ void main() {
       ).generateLibrary();
       final dir = await Directory.systemTemp.createTemp('som_go_meta_emit_');
       try {
-        File(
-          p.join(dir.path, 'generated_meta.go'),
-        ).writeAsStringSync(mainSource);
-        File(
-          p.join(dir.path, 'fixture.json'),
-        ).writeAsStringSync(jsonEncode(_fixtureJson()));
+        File(p.join(dir.path, 'generated_meta.go'))
+            .writeAsStringSync(mainSource);
+        File(p.join(dir.path, 'fixture.json'))
+            .writeAsStringSync(jsonEncode(_fixtureJson()));
         File(p.join(dir.path, 'check.go')).writeAsStringSync(_checkProgram);
         final replaceTarget = runtimeDir.replaceAll('\\', '/');
         const runtimeModule =
@@ -452,9 +450,8 @@ void main() {
         source,
         contains('&som.SomContentTypeMeta{Type: "text", Description: ""}'),
       );
-      final all = SomGoMetaEmitter(
-        SpecModel.fromJson(_withSchemaJson()),
-      ).generateLibrary();
+      final all = SomGoMetaEmitter(SpecModel.fromJson(_withSchemaJson()))
+          .generateLibrary();
       expect(
         all,
         contains(
@@ -533,9 +530,8 @@ void main() {
     // registry instead of hand-listing it, so an emitter that drops it
     // silently un-gates fourteen roots in nine languages at once.
     test('the document-root registry carries one entry per root (SOM §8)', () {
-      final all = SomGoMetaEmitter(
-        SpecModel.fromJson(_twoRootJson()),
-      ).generateLibrary();
+      final all = SomGoMetaEmitter(SpecModel.fromJson(_twoRootJson()))
+          .generateLibrary();
       expect(
         all,
         contains(

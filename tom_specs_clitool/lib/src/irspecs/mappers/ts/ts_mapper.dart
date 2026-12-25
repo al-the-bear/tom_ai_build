@@ -106,9 +106,9 @@ Map<String, String> mapTypeScript(
 
   // The API client (client) and the routes (server), from the OpenAPI
   // document of the whole folder.
-  final openApi =
-      jsonDecode(emitOpenApi(everything).files[kOpenApiFile]!)
-          as Map<String, dynamic>;
+  final openApi = jsonDecode(
+    emitOpenApi(everything).files[kOpenApiFile]!,
+  ) as Map<String, dynamic>;
   if (locus == CsLocus.client) {
     const module = 'src/api/api_client.ts';
     out['$package/$module'] = _apiClient(openApi, symbols, package, module);
@@ -1034,9 +1034,8 @@ class _FileWriter {
       if (varchar != null) {
         return ('varchar', 'varchar($n, { length: ${varchar.group(1)} })');
       }
-      final numeric = RegExp(
-        r'^(?:numeric|decimal)\((\d+),\s*(\d+)\)$',
-      ).firstMatch(sql);
+      final numeric = RegExp(r'^(?:numeric|decimal)\((\d+),\s*(\d+)\)$')
+          .firstMatch(sql);
       if (numeric != null) {
         return (
           'numeric',

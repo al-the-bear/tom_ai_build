@@ -359,18 +359,16 @@ void main() {
                   '> IS > content > content':
               'BQ-78',
         });
-        File(
-          '${scratch.path}/tom_uam.sbp.tomspecs.yaml',
-        ).writeAsStringSync(yaml);
+        File('${scratch.path}/tom_uam.sbp.tomspecs.yaml')
+            .writeAsStringSync(yaml);
         final real = AnswerImporter.forYaml(_sbp, yaml);
         var edited = answerIn(real.rendition, 'BQ-125', ['b']);
         edited = answerIn(edited, 'BQ-78', [
           'rec',
           'and publish it as the sample.',
         ]);
-        File(
-          '${scratch.path}/tom_uam.sbp.tomspecs.md',
-        ).writeAsStringSync(edited);
+        File('${scratch.path}/tom_uam.sbp.tomspecs.md')
+            .writeAsStringSync(edited);
 
         final plan = real.plan(edited);
         expect(plan.isRefused, isFalse, reason: plan.refusals.join('\n'));
@@ -395,9 +393,8 @@ void main() {
             '> **Answer:** rec\n${' ' * 20}> and publish it as the sample.\n',
           ),
         );
-        File(
-          '${scratch.path}/tom_uam.sbp.tomspecs.yaml.imported',
-        ).writeAsStringSync(plan.newYaml!);
+        File('${scratch.path}/tom_uam.sbp.tomspecs.yaml.imported')
+            .writeAsStringSync(plan.newYaml!);
         expect(_sbp.render(plan.newDocument!), edited);
         // The import adds no finding.
         final after = _sbp.validate(plan.newDocument!);

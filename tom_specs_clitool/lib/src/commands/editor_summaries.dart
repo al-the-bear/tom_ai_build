@@ -149,14 +149,13 @@ Future<void> _mainSummaries(List<String> arguments) async {
   final sw = Stopwatch()..start();
   try {
     final bundle =
-        await GroupedPackageBundleBuilder(
-          resourceProvider: resourceProvider,
-        ).buildFromDirs(
-          packageDirs,
-          sdkPath: sdkPath,
-          embedderYamlPath: embedder,
-          onLog: print,
-        );
+        await GroupedPackageBundleBuilder(resourceProvider: resourceProvider)
+            .buildFromDirs(
+              packageDirs,
+              sdkPath: sdkPath,
+              embedderYamlPath: embedder,
+              onLog: print,
+            );
     final pkgOut = io.File(p.join(outDir, 'packages.sum'));
     pkgOut.writeAsBytesSync(bundle.bytes);
     print('Done in ${sw.elapsedMilliseconds}ms');

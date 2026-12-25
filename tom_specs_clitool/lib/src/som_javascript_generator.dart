@@ -258,9 +258,8 @@ SomJavaScriptGenerationResult writeSomJavaScriptProject({
     packageName: packageName,
     plane: SomScriptPlane.javascript,
   );
-  File(
-    p.join(outputRoot, schemasEmitter.fileName),
-  ).writeAsStringSync(schemasEmitter.generateModule());
+  File(p.join(outputRoot, schemasEmitter.fileName))
+      .writeAsStringSync(schemasEmitter.generateModule());
 
   // ── package.json (relative runtime path for portability) ───────────────────
   // The Node analog of pubspec.yaml / pyproject.toml: zero external deps. It

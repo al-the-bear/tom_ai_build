@@ -411,9 +411,8 @@ Future<int> runValidateCodespecs(
         });
       }
       if (recorded.isNotEmpty) {
-        File(
-          p.join(p.normalize(p.absolute(dir)), kCsCoverageGapFile),
-        ).writeAsStringSync(writeCsCoverageGaps(record));
+        File(p.join(p.normalize(p.absolute(dir)), kCsCoverageGapFile))
+            .writeAsStringSync(writeCsCoverageGaps(record));
       }
     }
     if (results.flag('json')) {

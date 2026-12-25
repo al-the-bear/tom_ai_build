@@ -59,9 +59,8 @@ String? findGradle({String version = '8.14'}) {
   if (!dists.existsSync()) return null;
   final found = <String, String>{};
   for (final dist in dists.listSync().whereType<Directory>()) {
-    final m = RegExp(
-      r'^gradle-(8\.[0-9.]+)-(all|bin)$',
-    ).firstMatch(p.basename(dist.path));
+    final m = RegExp(r'^gradle-(8\.[0-9.]+)-(all|bin)$')
+        .firstMatch(p.basename(dist.path));
     if (m == null) continue;
     for (final hash in dist.listSync().whereType<Directory>()) {
       final bin = File(p.join(hash.path, 'gradle-${m[1]}', 'bin', 'gradle'));

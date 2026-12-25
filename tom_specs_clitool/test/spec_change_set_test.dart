@@ -61,11 +61,9 @@ void main() {
       ),
     );
     // The Tom UAM requirements cut, with two features and two stages.
-    final cut =
-        jsonDecode(
-              File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final cut = jsonDecode(
+      File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final sbp = SpecDocument()..loadJson(cut['blueprint'] as Map);
     const plan = 'SBP/deliveryTransitionAndRollout/systemStagePlan';
     for (final (list, ids) in [

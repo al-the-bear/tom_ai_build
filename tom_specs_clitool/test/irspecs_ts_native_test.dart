@@ -263,9 +263,8 @@ void main() {
     final cliOut = Directory.systemTemp.createTempSync('irspecs_ts_native_out');
     try {
       for (final d in documents) {
-        File(
-          p.join(ir.path, '${d.area}.ir.yaml'),
-        ).writeAsStringSync(writeIrYaml(d));
+        File(p.join(ir.path, '${d.area}.ir.yaml'))
+            .writeAsStringSync(writeIrYaml(d));
       }
       for (final mapper in [kTsSharedMapper, kTsReactNativeClientMapper]) {
         final err = StringBuffer();
@@ -276,11 +275,9 @@ void main() {
         );
         expect(code, 0, reason: '$err');
       }
-      final root =
-          jsonDecode(
-                File(p.join(cliOut.path, 'package.json')).readAsStringSync(),
-              )
-              as Map;
+      final root = jsonDecode(
+        File(p.join(cliOut.path, 'package.json')).readAsStringSync(),
+      ) as Map;
       expect(
         root['workspaces'],
         containsAll([
@@ -290,9 +287,8 @@ void main() {
         ]),
       );
       expect(
-        File(
-          p.join(cliOut.path, 'meridian_codespec_client', 'src', 'main.ts'),
-        ).existsSync(),
+        File(p.join(cliOut.path, 'meridian_codespec_client', 'src', 'main.ts'))
+            .existsSync(),
         isTrue,
       );
     } finally {

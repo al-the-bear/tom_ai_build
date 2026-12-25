@@ -190,9 +190,8 @@ void main() {
       final source = SomPythonEmitter(_fixtureModel()).generateLibrary();
       // The facade wildcard-imports its sibling meta module (SOM §8), so the
       // meta golden is pinned alongside — the runtime facade test loads both.
-      final metaSource = SomPythonMetaEmitter(
-        _fixtureModel(),
-      ).generateLibrary();
+      final metaSource = SomPythonMetaEmitter(_fixtureModel())
+          .generateLibrary();
       final golden = File(goldenPath);
       final metaGolden = File(metaGoldenPath);
       // Bootstrap / intentional regeneration: `UPDATE_GOLDEN=1 dart test ...`.
@@ -237,28 +236,25 @@ void main() {
       }
     });
 
-    test(
-      'a typed mutation is visible through the generic path and vice-versa',
-      () {
-        // Mirror the generated facade's path derivation against a live document —
-        // the behavioural contract the Python facade encodes.
-        final doc = SpecDocument();
-        final ref = SpecReflection(_fixtureModel());
-        final root = ref.model.roots.single;
-        final rootSeg = ref.rootSegment(root);
+    test('a typed mutation is visible through the generic path and vice-versa', () {
+      // Mirror the generated facade's path derivation against a live document —
+      // the behavioural contract the Python facade encodes.
+      final doc = SpecDocument();
+      final ref = SpecReflection(_fixtureModel());
+      final root = ref.model.roots.single;
+      final rootSeg = ref.rootSegment(root);
 
-        doc.setContent('$rootSeg/vision', 'A clear vision');
-        expect(doc.content('$rootSeg/vision'), 'A clear vision');
+      doc.setContent('$rootSeg/vision', 'A clear vision');
+      expect(doc.content('$rootSeg/vision'), 'A clear vision');
 
-        final itemPath = doc.addListItem('$rootSeg/risks');
-        doc.setContent('$itemPath/title', 'Schedule slip');
-        expect(doc.listItemCount('$rootSeg/risks'), 1);
-        expect(
-          doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
-          'Schedule slip',
-        );
-      },
-    );
+      final itemPath = doc.addListItem('$rootSeg/risks');
+      doc.setContent('$itemPath/title', 'Schedule slip');
+      expect(doc.listItemCount('$rootSeg/risks'), 1);
+      expect(
+        doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
+        'Schedule slip',
+      );
+    });
 
     test('the model-version accessor returns the generated v0 version', () {
       final emitter = SomPythonEmitter(_fixtureModel());
@@ -289,9 +285,8 @@ void main() {
     );
 
     test('colliding form-class names are disambiguated (no duplicates)', () {
-      final source = SomPythonEmitter(
-        SpecModel.fromJson(_formCollisionJson()),
-      ).generateLibrary();
+      final source = SomPythonEmitter(SpecModel.fromJson(_formCollisionJson()))
+          .generateLibrary();
       final decls = RegExp(
         r'^class (\w+)\(SomNode\):',
         multiLine: true,
@@ -326,9 +321,9 @@ void main() {
         reason: 'risks getter must pass pattern= to SomList',
       );
       // The pattern-less scalar `tags` list must NOT get a pattern argument.
-      final tagsBody = RegExp(
-        r'def tags\(self\):\n.*return SomList\(.*\)',
-      ).firstMatch(source)!.group(0)!;
+      final tagsBody = RegExp(r'def tags\(self\):\n.*return SomList\(.*\)')
+          .firstMatch(source)!
+          .group(0)!;
       expect(tagsBody, isNot(contains('pattern=')));
     });
 

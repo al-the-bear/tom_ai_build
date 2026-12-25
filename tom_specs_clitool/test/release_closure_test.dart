@@ -68,9 +68,8 @@ dev_dependencies:
 $devDeps
 ''');
       if (overridesFile != null) {
-        File(
-          p.join(pkgDir.path, 'pubspec_overrides.yaml'),
-        ).writeAsStringSync(overridesFile);
+        File(p.join(pkgDir.path, 'pubspec_overrides.yaml'))
+            .writeAsStringSync(overridesFile);
       }
     }
 

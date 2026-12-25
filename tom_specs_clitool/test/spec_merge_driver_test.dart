@@ -317,12 +317,9 @@ void main() {
       expect(j['configSet'], isEmpty);
       expect(attributes.readAsStringSync(), once);
       expect(
-        git([
-          'config',
-          '--local',
-          '--get',
-          'merge.tomspecs.driver',
-        ]).stdout.toString().trim(),
+        git(['config', '--local', '--get', 'merge.tomspecs.driver']).stdout
+            .toString()
+            .trim(),
         'tomspecs :spec-merge-driver %O %A %B %P',
       );
 

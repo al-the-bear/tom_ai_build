@@ -215,35 +215,30 @@ void main() {
   );
 
   group('SomJavaEmitter', () {
-    test(
-      'emitted output matches the committed golden files (facade + meta)',
-      () {
-        final source = SomJavaEmitter(_fixtureModel()).generateLibrary();
-        final metaSource = SomJavaMetaEmitter(
-          _fixtureModel(),
-        ).generateLibrary();
-        final golden = File(goldenPath);
-        final metaGolden = File(metaGoldenPath);
-        // Bootstrap / intentional regeneration: `UPDATE_GOLDEN=1 dart test ...`.
-        if (Platform.environment['UPDATE_GOLDEN'] == '1') {
-          golden.parent.createSync(recursive: true);
-          golden.writeAsStringSync(source);
-          metaGolden.writeAsStringSync(metaSource);
-        }
-        expect(
-          golden.existsSync(),
-          isTrue,
-          reason: 'run with UPDATE_GOLDEN=1 to create the golden file',
-        );
-        expect(
-          metaGolden.existsSync(),
-          isTrue,
-          reason: 'run with UPDATE_GOLDEN=1 to create the golden file',
-        );
-        expect(source, golden.readAsStringSync());
-        expect(metaSource, metaGolden.readAsStringSync());
-      },
-    );
+    test('emitted output matches the committed golden files (facade + meta)', () {
+      final source = SomJavaEmitter(_fixtureModel()).generateLibrary();
+      final metaSource = SomJavaMetaEmitter(_fixtureModel()).generateLibrary();
+      final golden = File(goldenPath);
+      final metaGolden = File(metaGoldenPath);
+      // Bootstrap / intentional regeneration: `UPDATE_GOLDEN=1 dart test ...`.
+      if (Platform.environment['UPDATE_GOLDEN'] == '1') {
+        golden.parent.createSync(recursive: true);
+        golden.writeAsStringSync(source);
+        metaGolden.writeAsStringSync(metaSource);
+      }
+      expect(
+        golden.existsSync(),
+        isTrue,
+        reason: 'run with UPDATE_GOLDEN=1 to create the golden file',
+      );
+      expect(
+        metaGolden.existsSync(),
+        isTrue,
+        reason: 'run with UPDATE_GOLDEN=1 to create the golden file',
+      );
+      expect(source, golden.readAsStringSync());
+      expect(metaSource, metaGolden.readAsStringSync());
+    });
 
     test('the generated source compiles against the runtime (javac)', () {
       final javac = findJavac();
@@ -265,9 +260,8 @@ void main() {
         final pkgDir = Directory(p.join(dir.path, 'src', 'tom_som_java_v0'))
           ..createSync(recursive: true);
         File(p.join(pkgDir.path, 'TomSomV0.java')).writeAsStringSync(source);
-        File(
-          p.join(pkgDir.path, 'TomSomV0Meta.java'),
-        ).writeAsStringSync(metaSource);
+        File(p.join(pkgDir.path, 'TomSomV0Meta.java'))
+            .writeAsStringSync(metaSource);
         final outDir = Directory(p.join(dir.path, 'out'))..createSync();
         final sep = Platform.isWindows ? ';' : ':';
         final r = Process.runSync('javac', [
@@ -289,28 +283,25 @@ void main() {
       }
     });
 
-    test(
-      'a typed mutation is visible through the generic path and vice-versa',
-      () {
-        // Mirror the generated facade's path derivation against a live document —
-        // the behavioural contract the Java facade encodes.
-        final doc = SpecDocument();
-        final ref = SpecReflection(_fixtureModel());
-        final root = ref.model.roots.single;
-        final rootSeg = ref.rootSegment(root);
+    test('a typed mutation is visible through the generic path and vice-versa', () {
+      // Mirror the generated facade's path derivation against a live document —
+      // the behavioural contract the Java facade encodes.
+      final doc = SpecDocument();
+      final ref = SpecReflection(_fixtureModel());
+      final root = ref.model.roots.single;
+      final rootSeg = ref.rootSegment(root);
 
-        doc.setContent('$rootSeg/vision', 'A clear vision');
-        expect(doc.content('$rootSeg/vision'), 'A clear vision');
+      doc.setContent('$rootSeg/vision', 'A clear vision');
+      expect(doc.content('$rootSeg/vision'), 'A clear vision');
 
-        final itemPath = doc.addListItem('$rootSeg/risks');
-        doc.setContent('$itemPath/title', 'Schedule slip');
-        expect(doc.listItemCount('$rootSeg/risks'), 1);
-        expect(
-          doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
-          'Schedule slip',
-        );
-      },
-    );
+      final itemPath = doc.addListItem('$rootSeg/risks');
+      doc.setContent('$itemPath/title', 'Schedule slip');
+      expect(doc.listItemCount('$rootSeg/risks'), 1);
+      expect(
+        doc.content('${doc.listItems('$rootSeg/risks').single}/title'),
+        'Schedule slip',
+      );
+    });
 
     test('the model-version accessor returns the generated v0 version', () {
       final emitter = SomJavaEmitter(_fixtureModel());
@@ -342,9 +333,8 @@ void main() {
 
     test('Java reserved words are sanitised in accessors and enum constants, '
         'but path segments and tokens are preserved', () {
-      final source = SomJavaEmitter(
-        SpecModel.fromJson(_keywordJson()),
-      ).generateLibrary();
+      final source = SomJavaEmitter(SpecModel.fromJson(_keywordJson()))
+          .generateLibrary();
       // Field `class` → method `class_()`, path segment `cls` untouched.
       expect(source, contains('public String class_()'));
       expect(source, contains('path + "/cls"'));
@@ -355,9 +345,8 @@ void main() {
     });
 
     test('colliding form-class names are disambiguated (no duplicates)', () {
-      final source = SomJavaEmitter(
-        SpecModel.fromJson(_formCollisionJson()),
-      ).generateLibrary();
+      final source = SomJavaEmitter(SpecModel.fromJson(_formCollisionJson()))
+          .generateLibrary();
       final decls = RegExp(
         r'class (\w+) extends SomNode',
         multiLine: true,

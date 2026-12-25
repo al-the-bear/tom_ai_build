@@ -503,6 +503,7 @@ export 'src/packaging.dart'
         ensureGitignoreContent,
         writeFacadePackaging,
         alignRuntimeManifestVersion;
+
 // Summary package-config helpers now live in tom_analyzer_shared (the base-first
 // home for analyzer-summary infrastructure). Re-exported here so existing
 // consumers (and tests) keep the same import surface.

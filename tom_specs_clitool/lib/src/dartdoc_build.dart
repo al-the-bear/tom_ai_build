@@ -273,9 +273,9 @@ Map<String, String> _packageRoots(String packageDir) {
 }
 
 Set<String> _directDependencies(String packageDir) {
-  final pubspec =
-      loadYaml(File(p.join(packageDir, 'pubspec.yaml')).readAsStringSync())
-          as YamlMap;
+  final pubspec = loadYaml(
+    File(p.join(packageDir, 'pubspec.yaml')).readAsStringSync(),
+  ) as YamlMap;
   final deps = pubspec['dependencies'];
   return deps is YamlMap ? {for (final k in deps.keys) k as String} : {};
 }

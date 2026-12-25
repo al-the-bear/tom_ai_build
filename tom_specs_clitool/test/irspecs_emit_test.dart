@@ -263,9 +263,8 @@ void main() {
       final ir = p.join(scratch.path, 'ir');
       Directory(ir).createSync();
       for (final d in meridian) {
-        File(
-          p.join(ir, irDocumentFileName(d.area)),
-        ).writeAsStringSync(writeIrYaml(d));
+        File(p.join(ir, irDocumentFileName(d.area)))
+            .writeAsStringSync(writeIrYaml(d));
       }
       final out = StringBuffer();
       final code = await runIrspecs([
@@ -279,9 +278,8 @@ void main() {
       ], out: out);
       expect(code, 0);
       expect(
-        File(
-          p.join(scratch.path, 'emitted', 'openapi.json'),
-        ).readAsStringSync(),
+        File(p.join(scratch.path, 'emitted', 'openapi.json'))
+            .readAsStringSync(),
         emitOpenApi(meridian).files['openapi.json'],
       );
       for (final line in emitOpenApi(meridian).notExpressed) {
@@ -298,9 +296,8 @@ void main() {
         ir = p.join(scratch.path, 'ir_unit');
         Directory(ir).createSync(recursive: true);
         for (final d in meridian) {
-          File(
-            p.join(ir, irDocumentFileName(d.area)),
-          ).writeAsStringSync(writeIrYaml(d));
+          File(p.join(ir, irDocumentFileName(d.area)))
+              .writeAsStringSync(writeIrYaml(d));
         }
       });
 
@@ -473,9 +470,8 @@ class ReleaseReservations {}
 @CsJob(trigger: CsJobTrigger.cron, cron: '0 2 * * *')
 class CloseTheDay {}
 ''');
-    Directory(
-      p.join(root.path, 'app_client', 'lib'),
-    ).createSync(recursive: true);
+    Directory(p.join(root.path, 'app_client', 'lib'))
+        .createSync(recursive: true);
 
     final emission = emitAsyncApi(_ir(root.path, 'app'));
     final doc = _json(emission);

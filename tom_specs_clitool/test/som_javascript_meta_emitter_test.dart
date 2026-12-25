@@ -375,9 +375,8 @@ void main() {
       // node resolves it from the physical module dir — a symlinked temp path
       // (macOS /var/folders → /private/var) would break the `..` walk.
       final dir = Directory(
-        (await Directory.systemTemp.createTemp(
-          'som_js_meta_emit_',
-        )).resolveSymbolicLinksSync(),
+        (await Directory.systemTemp.createTemp('som_js_meta_emit_'))
+            .resolveSymbolicLinksSync(),
       );
       try {
         final runtimePath = p.normalize(
@@ -397,9 +396,8 @@ void main() {
             'tomSom': {'runtimePath': runtimeRel},
           }),
         );
-        File(
-          p.join(dir.path, 'fixture.json'),
-        ).writeAsStringSync(jsonEncode(_fixtureJson()));
+        File(p.join(dir.path, 'fixture.json'))
+            .writeAsStringSync(jsonEncode(_fixtureJson()));
         File(p.join(dir.path, 'check.js')).writeAsStringSync(_checkProgram);
 
         final run = await Process.run(node, [
@@ -465,9 +463,8 @@ void main() {
     // registry instead of hand-listing it, so an emitter that drops it
     // silently un-gates fourteen roots in nine languages at once.
     test('the document-root registry carries one entry per root (SOM §8)', () {
-      final all = SomJavaScriptMetaEmitter(
-        SpecModel.fromJson(_twoRootJson()),
-      ).generateLibrary();
+      final all = SomJavaScriptMetaEmitter(SpecModel.fromJson(_twoRootJson()))
+          .generateLibrary();
       expect(
         all,
         contains(

@@ -141,9 +141,8 @@ SpecDocument _phase2(_Environment env, String idea) {
   print('    · staff cancel their own bookings only   → no approval flow');
   print('');
 
-  final schemaViolations = DocSpecsValidator(
-    env.sbpSchema,
-  ).validateMarkdown(markdown);
+  final schemaViolations = DocSpecsValidator(env.sbpSchema)
+      .validateMarkdown(markdown);
   final valueErrors = validateDocument(env.model, doc);
 
   _gate('G2', 'Solution Blueprint Complete', 'business (human review)', [
@@ -247,9 +246,8 @@ Map<String, SpecDocument> _phase3(_Environment env, SpecDocument sbp) {
         env.model.rootByType(roots[entry.key]!),
       ),
   ]);
-  File(
-    'build/$_stem.sbp.tomspecs.md',
-  ).writeAsStringSync(renditions['$_stem.sbp.tomspecs.md']!);
+  File('build/$_stem.sbp.tomspecs.md')
+      .writeAsStringSync(renditions['$_stem.sbp.tomspecs.md']!);
 
   final results = <String, ({int schema, int values})>{};
   for (final entry in docs.entries) {
@@ -264,9 +262,9 @@ Map<String, SpecDocument> _phase3(_Environment env, SpecDocument sbp) {
       ),
     );
     results[entry.key] = (
-      schema: DocSpecsValidator(
-        schemas[entry.key]!,
-      ).validateMarkdown(md).length,
+      schema: DocSpecsValidator(schemas[entry.key]!)
+          .validateMarkdown(md)
+          .length,
       values: validateDocument(env.model, entry.value).length,
     );
   }
@@ -969,14 +967,12 @@ bool get _withExtractsPassed => _checksPassed.hasMatch(_withExtracts);
 final _checksPassed = RegExp(r'codespecs: \d+ checks passed');
 
 /// Stage-4's recorded validator output, kept current by `tool/validate.sh`.
-final String _validationReport = File(
-  'codespec/validation_report.txt',
-).readAsStringSync();
+final String _validationReport = File('codespec/validation_report.txt')
+    .readAsStringSync();
 
 /// Phase 6's recorded `dart test` / `dart analyze` output, same script.
-final String _testReport = File(
-  'spec/06_implementation_report.txt',
-).readAsStringSync();
+final String _testReport = File('spec/06_implementation_report.txt')
+    .readAsStringSync();
 
 /// The model, the three schemas and the CodeSpecs area catalogue.
 class _Environment {

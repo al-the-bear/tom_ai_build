@@ -637,9 +637,9 @@ class MetaTreeBuilder {
     List<MetaNode> children = const [];
     if (!recursive) {
       final nextStack = {...stack, cls.name};
-      children = _orderedFields(
-        cls,
-      ).map((f) => _fieldNode(f, stack: nextStack)).toList();
+      children = _orderedFields(cls)
+          .map((f) => _fieldNode(f, stack: nextStack))
+          .toList();
     }
 
     final fieldDoc = field?.docComment ?? '';

@@ -560,9 +560,8 @@ void main() {
     });
 
     test('CS2-D7: generateAll threads the label to every schema', () {
-      final schemas = DocSpecsSchemaGenerator(
-        classes,
-      ).generateAll(modelVersion: 1, modelLabel: '2.5.0+9.deadbee');
+      final schemas = DocSpecsSchemaGenerator(classes)
+          .generateAll(modelVersion: 1, modelLabel: '2.5.0+9.deadbee');
       expect(schemas.values, isNotEmpty);
       for (final schema in schemas.values) {
         expect(schema.version, '2.5');
@@ -590,9 +589,8 @@ void main() {
       // A root that no longer exists leaves a whole directory behind.
       final goneRoot = Directory(p.join(dir.path, 'schemas', 'retired-doc'))
         ..createSync(recursive: true);
-      File(
-        p.join(goneRoot.path, 'retired-doc.1.0.docspecs-schema.yaml'),
-      ).writeAsStringSync('stale');
+      File(p.join(goneRoot.path, 'retired-doc.1.0.docspecs-schema.yaml'))
+          .writeAsStringSync('stale');
 
       final written = DocSpecsSchemaGenerator.writeSchemaTree(
         dir.path,
@@ -653,19 +651,17 @@ void main() {
         'kebabCase of each root title in the generated meta is a schema id '
         '(titles holding an ampersand once gave a double dash)', () {
       final ids = DocSpecsSchemaGenerator(classes).generateAll().keys.toSet();
-      final meta =
-          jsonDecode(
-                File(
-                  p.join(
-                    modelPath,
-                    '..',
-                    'tom_som_dart_v0',
-                    'meta',
-                    'spec_model.meta.json',
-                  ),
-                ).readAsStringSync(),
-              )
-              as Map<String, dynamic>;
+      final meta = jsonDecode(
+        File(
+          p.join(
+            modelPath,
+            '..',
+            'tom_som_dart_v0',
+            'meta',
+            'spec_model.meta.json',
+          ),
+        ).readAsStringSync(),
+      ) as Map<String, dynamic>;
       for (final root in (meta['roots'] as List).cast<Map<String, dynamic>>()) {
         final title = root['title'] as String;
         expect(
@@ -676,53 +672,49 @@ void main() {
       }
     });
 
-    test(
-      'schema-gen: the generated SBP schema is SOM §13-structured — lower-cased type '
-      'names, legal prefixes, subsection-types, title-format',
-      () {
-        final schema = DocSpecsSchemaGenerator(
-          classes,
-        ).generateFor('D00SolutionBlueprint');
-        expect(schema.id, 'solution-blueprint');
-        expect(schema.sectionTypes, isNotEmpty);
-        // All type names are lower-cased ids; all prefixes satisfy the DocSpecs
-        // prefix grammar.
-        for (final entry in schema.sectionTypes.entries) {
-          expect(
-            entry.key,
-            equals(entry.key.toLowerCase()),
-            reason: 'type name ${entry.key} must be lower-cased',
-          );
-          expect(
-            RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(entry.value.prefix!),
-            isTrue,
-            reason: 'prefix ${entry.value.prefix} must be DocSpecs-legal',
-          );
-        }
-        // At least one section-bearing container carries subsection-types.
+    test('schema-gen: the generated SBP schema is SOM §13-structured — lower-cased type '
+        'names, legal prefixes, subsection-types, title-format', () {
+      final schema = DocSpecsSchemaGenerator(classes)
+          .generateFor('D00SolutionBlueprint');
+      expect(schema.id, 'solution-blueprint');
+      expect(schema.sectionTypes, isNotEmpty);
+      // All type names are lower-cased ids; all prefixes satisfy the DocSpecs
+      // prefix grammar.
+      for (final entry in schema.sectionTypes.entries) {
         expect(
-          schema.sectionTypes.values.any(
-            (t) => t.subsectionTypes != null && t.subsectionTypes!.isNotEmpty,
-          ),
-          isTrue,
+          entry.key,
+          equals(entry.key.toLowerCase()),
+          reason: 'type name ${entry.key} must be lower-cased',
         );
-        // Every pattern check compiles and is anchored.
-        for (final t in schema.sectionTypes.values) {
-          final check = t.patternCheckId;
-          if (check == null) continue;
-          expect(() => RegExp(check.pattern), returnsNormally);
-          expect(check.pattern, startsWith('^'));
-          expect(check.pattern, endsWith(r'$'));
-        }
-        // SOM §13 rule 4 title format.
-        expect(schema.customTags['title-format'], startsWith('# <!--['));
-        // The document lists top-level slots referencing existing types.
-        expect(schema.document.sections, isNotEmpty);
-        for (final s in schema.document.sections.values) {
-          expect(schema.sectionTypes, contains(s.sectionType));
-        }
-      },
-    );
+        expect(
+          RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(entry.value.prefix!),
+          isTrue,
+          reason: 'prefix ${entry.value.prefix} must be DocSpecs-legal',
+        );
+      }
+      // At least one section-bearing container carries subsection-types.
+      expect(
+        schema.sectionTypes.values.any(
+          (t) => t.subsectionTypes != null && t.subsectionTypes!.isNotEmpty,
+        ),
+        isTrue,
+      );
+      // Every pattern check compiles and is anchored.
+      for (final t in schema.sectionTypes.values) {
+        final check = t.patternCheckId;
+        if (check == null) continue;
+        expect(() => RegExp(check.pattern), returnsNormally);
+        expect(check.pattern, startsWith('^'));
+        expect(check.pattern, endsWith(r'$'));
+      }
+      // SOM §13 rule 4 title format.
+      expect(schema.customTags['title-format'], startsWith('# <!--['));
+      // The document lists top-level slots referencing existing types.
+      expect(schema.document.sections, isNotEmpty);
+      for (final s in schema.document.sections.values) {
+        expect(schema.sectionTypes, contains(s.sectionType));
+      }
+    });
 
     test('schema-gen: no schema constrains a section text body — '
         'pattern-check-text is never emitted '
@@ -748,9 +740,8 @@ void main() {
       // another list. It holds their section ids in its `refs` form field
       // (`refersTo: WSE.@sectionId`), resolved by the instance tier, so its
       // section type is a form with no item subsections of its own.
-      final schema = DocSpecsSchemaGenerator(
-        classes,
-      ).generateFor('D00SolutionBlueprint');
+      final schema = DocSpecsSchemaGenerator(classes)
+          .generateFor('D00SolutionBlueprint');
       final section = schema.sectionTypes['wae-part-ref']!;
       expect(section.format, 'wae-part-ref-form');
       expect(section.subsectionTypes ?? const {}, isEmpty);

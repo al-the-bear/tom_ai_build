@@ -107,17 +107,14 @@ void main() {
       },
     );
 
-    test(
-      'a literal resolving inside the package from the PACKAGE ROOT passes',
-      () {
-        // `File('../documents/x')` run with cwd = package root would escape, but
-        // the same literal read from bin/ resolves inside. Both bases are tried
-        // because which one applies is not visible from the literal.
-        write('documents/x.yaml', 'a: 1');
-        write('bin/a.dart', "var f = File('../documents/x.yaml');");
-        expect(findEscapingPaths(root), isEmpty);
-      },
-    );
+    test('a literal resolving inside the package from the PACKAGE ROOT passes', () {
+      // `File('../documents/x')` run with cwd = package root would escape, but
+      // the same literal read from bin/ resolves inside. Both bases are tried
+      // because which one applies is not visible from the literal.
+      write('documents/x.yaml', 'a: 1');
+      write('bin/a.dart', "var f = File('../documents/x.yaml');");
+      expect(findEscapingPaths(root), isEmpty);
+    });
 
     test(
       'a path that exists nowhere is reported even if it does not climb out',

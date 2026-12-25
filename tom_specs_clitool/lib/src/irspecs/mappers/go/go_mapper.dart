@@ -98,9 +98,9 @@ Map<String, String> mapGoServer(
     out['$module/$_server/config.go'] = _configGo(settings);
   }
 
-  final openApi =
-      jsonDecode(emitOpenApi(everything).files[kOpenApiFile]!)
-          as Map<String, dynamic>;
+  final openApi = jsonDecode(
+    emitOpenApi(everything).files[kOpenApiFile]!,
+  ) as Map<String, dynamic>;
   final router = _router(openApi, server, symbols, module);
   if (router != null) out['$module/$_server/router.go'] = router;
 

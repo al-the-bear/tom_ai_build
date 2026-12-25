@@ -81,11 +81,9 @@ void main() {
   /// Blueprint (FRE-REQU-1 with a heading change id from an earlier round)
   /// and Requirements Specification, the release document [prm].
   void writeRelease({SpecDocument? prm, bool fragments = false}) {
-    final cut =
-        jsonDecode(
-              File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    final cut = jsonDecode(
+      File('$_corpus/uam_requirements_cut.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final sbp = SpecDocument()..loadJson(cut['blueprint'] as Map);
     final rsp = SpecDocument()..loadJson(cut['rsp'] as Map);
     sbp.setChanges('$_fre-1', ['CHI-ITEM-2']);
@@ -97,19 +95,15 @@ void main() {
           'SBP/glossaryAndAbbreviations/content',
           'The terms of Tom UAM.',
         );
-      File(
-        '$docs/tom_uam.sbp.glossary.tomspecs.yaml',
-      ).writeAsStringSync(_yaml(glossary, _sbpRoot));
+      File('$docs/tom_uam.sbp.glossary.tomspecs.yaml')
+          .writeAsStringSync(_yaml(glossary, _sbpRoot));
     }
-    File(
-      '$docs/tom_uam.sbp.tomspecs.yaml',
-    ).writeAsStringSync(_yaml(sbp, _sbpRoot));
-    File(
-      '$docs/tom_uam.rsp.tomspecs.yaml',
-    ).writeAsStringSync(_yaml(rsp, _rspRoot));
-    File(
-      '$release/tom_uam.prm.tomspecs.yaml',
-    ).writeAsStringSync(_yaml(prm ?? _prm(), _prmRoot));
+    File('$docs/tom_uam.sbp.tomspecs.yaml')
+        .writeAsStringSync(_yaml(sbp, _sbpRoot));
+    File('$docs/tom_uam.rsp.tomspecs.yaml')
+        .writeAsStringSync(_yaml(rsp, _rspRoot));
+    File('$release/tom_uam.prm.tomspecs.yaml')
+        .writeAsStringSync(_yaml(prm ?? _prm(), _prmRoot));
     _git(repo, ['add', '-A']);
     _git(repo, ['commit', '-q', '-m', 'round start']);
   }
@@ -312,9 +306,9 @@ void main() {
       expect(md, contains('<!--[FRED] changes="CHI-ITEM-1"-->'));
       // Nothing staged is left behind.
       expect(
-        Directory(
-          docs,
-        ).listSync().where((f) => p.basename(f.path).startsWith('.')),
+        Directory(docs)
+            .listSync()
+            .where((f) => p.basename(f.path).startsWith('.')),
         isEmpty,
       );
     });

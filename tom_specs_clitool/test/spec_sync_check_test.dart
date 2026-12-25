@@ -98,12 +98,10 @@ void main() {
       ..setFormField(_rel, 'version', version)
       ..setFormField(_rel, 'status', status);
     Directory(p.join(dir, 'documents')).createSync(recursive: true);
-    File(
-      p.join(dir, '$product.prm.tomspecs.yaml'),
-    ).writeAsStringSync(_yaml(prm, _prmRoot));
-    File(
-      p.join(dir, 'documents', '$product.sbp.tomspecs.yaml'),
-    ).writeAsStringSync(_yaml(sbp, _sbpRoot));
+    File(p.join(dir, '$product.prm.tomspecs.yaml'))
+        .writeAsStringSync(_yaml(prm, _prmRoot));
+    File(p.join(dir, 'documents', '$product.sbp.tomspecs.yaml'))
+        .writeAsStringSync(_yaml(sbp, _sbpRoot));
   }
 
   void editSbp(String file, void Function(SpecDocument) edit) {
@@ -340,13 +338,12 @@ void main() {
     // A merged text: an extract file the person wrote.
     final merged = p.join(tmp.path, 'merged.agreed.tomspecs.yaml');
     File(merged).writeAsStringSync(
-      File(
-        p.join(agreedDir(), 'SHSEC-SHAR-1.agreed.tomspecs.yaml'),
-      ).readAsStringSync().replaceAll('https', 'https+grpc'),
+      File(p.join(agreedDir(), 'SHSEC-SHAR-1.agreed.tomspecs.yaml'))
+          .readAsStringSync()
+          .replaceAll('https', 'https+grpc'),
     );
-    File(
-      decision,
-    ).writeAsStringSync('sections:\n  SHSEC-SHAR-1:\n    merged: $merged\n');
+    File(decision)
+        .writeAsStringSync('sections:\n  SHSEC-SHAR-1:\n    merged: $merged\n');
     (code, text, err) = await agree([
       ...args,
       '--decision',
@@ -362,9 +359,8 @@ void main() {
       [true, true],
     );
     expect(
-      File(
-        p.join(agreedDir(), 'SHSEC-SHAR-1.agreed.tomspecs.yaml'),
-      ).readAsStringSync(),
+      File(p.join(agreedDir(), 'SHSEC-SHAR-1.agreed.tomspecs.yaml'))
+          .readAsStringSync(),
       contains('https+grpc'),
     );
   });

@@ -1019,13 +1019,11 @@ void writeFacadePackaging({
       surface: readFacadeSurface(outputRoot),
     ),
   );
-  File(
-    p.join(outputRoot, 'readme_howtointegrate.md'),
-  ).writeAsStringSync(renderHowToIntegrate(descriptor, version: version));
+  File(p.join(outputRoot, 'readme_howtointegrate.md'))
+      .writeAsStringSync(renderHowToIntegrate(descriptor, version: version));
   File(p.join(outputRoot, 'LICENSE')).writeAsStringSync(licenseText);
-  File(
-    p.join(outputRoot, 'CHANGELOG.md'),
-  ).writeAsStringSync(renderChangelog(descriptor, version: version));
+  File(p.join(outputRoot, 'CHANGELOG.md'))
+      .writeAsStringSync(renderChangelog(descriptor, version: version));
   final ignorePath = p.join(outputRoot, '.gitignore');
   final existing = File(ignorePath).existsSync()
       ? File(ignorePath).readAsStringSync()
@@ -1202,39 +1200,31 @@ void main() {
   buildArtifactIgnores: ['.dart_tool/', 'build/', 'doc/api/', '*.tar.gz'],
   runtimeManifestFileName: 'pubspec.yaml',
   runtimeManifestFormat: ManifestFormat.pubspec,
-  manifestDescription:
-      'Generated typed TomSpecs object model (v0). An editing facade over the generic tom_som_dart_runtime; see the meta-data file and DocSpecs schemas in this package. Regenerate with tom_specs_clitool tomspecs :som-generate.',
+  manifestDescription: 'Generated typed TomSpecs object model (v0). An editing facade over the generic tom_som_dart_runtime; see the meta-data file and DocSpecs schemas in this package. Regenerate with tom_specs_clitool tomspecs :som-generate.',
   manifestDescriptionFile: 'pubspec.yaml',
-  whereThisFitsSentence:
-      'Dart is the reference plane: the model, the generator and the conformance goldens are all authored here, and the other eight languages are transcribed from it.',
-  tutorialSentence:
-      'A Dart walkthrough end to end — add the dependency, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
+  whereThisFitsSentence: 'Dart is the reference plane: the model, the generator and the conformance goldens are all authored here, and the other eight languages are transcribed from it.',
+  tutorialSentence: 'A Dart walkthrough end to end — add the dependency, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
   exampleDirName: 'example',
   examples: [
     PackagingExample(
       file: 'a_typed_access.dart',
-      demonstrates:
-          'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
+      demonstrates: 'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
     ),
     PackagingExample(
       file: 'b_generic_document.dart',
-      demonstrates:
-          'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
+      demonstrates: 'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
     ),
     PackagingExample(
       file: 'c_reflection_metadata.dart',
-      demonstrates:
-          'The value-free reflection surface — take the whole model in one expression (`SOM §10.3`), enumerate roots and fields, resolve a path to the model node it lands on.',
+      demonstrates: 'The value-free reflection surface — take the whole model in one expression (`SOM §10.3`), enumerate roots and fields, resolve a path to the model node it lands on.',
     ),
     PackagingExample(
       file: 'd_sample_typed_access.dart',
-      demonstrates:
-          'The shared cross-language sample document read through typed getters.',
+      demonstrates: 'The shared cross-language sample document read through typed getters.',
     ),
     PackagingExample(
       file: 'e_sample_generic_access.dart',
-      demonstrates:
-          'The same sample read through raw string paths — identical output to (d).',
+      demonstrates: 'The same sample read through raw string paths — identical output to (d).',
     ),
     PackagingExample(
       file: 'f_sample_hybrid_access.dart',
@@ -1244,8 +1234,7 @@ void main() {
   usageSections: [
     PackagingUsage(
       heading: 'The generic store underneath',
-      intro:
-          'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
+      intro: 'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
       snippet: '''
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0.dart';
@@ -1267,8 +1256,7 @@ print(SpecDocumentYaml.encode(
     ),
     PackagingUsage(
       heading: 'Metadata and reflection',
-      intro:
-          'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`). The whole model is one expression — `somSpecModel` (`SOM §10.3`); it is also what `toMarkdown` and `validateDocument` take.',
+      intro: 'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`). The whole model is one expression — `somSpecModel` (`SOM §10.3`); it is also what `toMarkdown` and `validateDocument` take.',
       snippet: '''
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
@@ -1288,8 +1276,7 @@ print('kind=\${res.kind.name}  valueLeaf=\${res.isValueLeaf}');
     ),
     PackagingUsage(
       heading: 'The generated DocSpecs schemas',
-      intro:
-          'One schema per document root, embedded beside the model and reached by id — no file read, so it works from an AOT binary where a package-relative read returns nothing (`SOM §10.3`). The same schemas also ship as YAML under `schemas/`, which is what the other language runtimes read.',
+      intro: 'One schema per document root, embedded beside the model and reached by id — no file read, so it works from an AOT binary where a package-relative read returns nothing (`SOM §10.3`). The same schemas also ship as YAML under `schemas/`, which is what the other language runtimes read.',
       snippet: '''
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_schemas.dart';
@@ -1413,36 +1400,29 @@ print(blueprint.content)''',
   ],
   runtimeManifestFileName: 'pyproject.toml',
   runtimeManifestFormat: ManifestFormat.pyproject,
-  manifestDescription:
-      'Generated typed TomSpecs object model (v0). An editing facade over the generic tom_som_python_runtime; see the meta-data file and DocSpecs schemas in this package. Regenerate with tom_specs_clitool tomspecs :som-generate.',
+  manifestDescription: 'Generated typed TomSpecs object model (v0). An editing facade over the generic tom_som_python_runtime; see the meta-data file and DocSpecs schemas in this package. Regenerate with tom_specs_clitool tomspecs :som-generate.',
   manifestDescriptionFile: 'pyproject.toml',
-  whereThisFitsSentence:
-      'The facade is a single top-level module and the runtime ships the importable `tom_som_runtime` package, so both resolve from a plain `pip install` with no build step.',
-  tutorialSentence:
-      'A Python walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
+  whereThisFitsSentence: 'The facade is a single top-level module and the runtime ships the importable `tom_som_runtime` package, so both resolve from a plain `pip install` with no build step.',
+  tutorialSentence: 'A Python walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
   exampleDirName: 'examples',
   examples: [
     PackagingExample(
       file: 'a_typed_access.py',
-      demonstrates:
-          'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
+      demonstrates: 'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
     ),
     PackagingExample(
       file: 'b_generic_document.py',
-      demonstrates:
-          'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
+      demonstrates: 'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
     ),
     PackagingExample(
       file: 'c_reflection_metadata.py',
-      demonstrates:
-          'The value-free reflection surface — take the whole model in one expression (`SOM §10.3`), enumerate roots and fields, resolve a path to the model node it lands on.',
+      demonstrates: 'The value-free reflection surface — take the whole model in one expression (`SOM §10.3`), enumerate roots and fields, resolve a path to the model node it lands on.',
     ),
   ],
   usageSections: [
     PackagingUsage(
       heading: 'The generic store underneath',
-      intro:
-          'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
+      intro: 'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
       snippet: '''
 from tom_som_runtime import SpecDocument, yaml_encode
 from tom_som_python_v0_meta import d00SolutionBlueprintMetaTree
@@ -1462,8 +1442,7 @@ print(yaml_encode(doc, d00SolutionBlueprintMetaTree, model_version="1.0"))
     ),
     PackagingUsage(
       heading: 'Metadata and reflection',
-      intro:
-          'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
+      intro: 'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
       snippet: '''
 from tom_som_runtime import SpecReflection
 from tom_som_python_v0_data import spec_model
@@ -1564,36 +1543,29 @@ System.out.println(blueprint.content());''',
   buildArtifactIgnores: ['build/', 'build_tool/', '*.class', '*.jar'],
   runtimeManifestFileName: 'pom.xml',
   runtimeManifestFormat: ManifestFormat.pomXml,
-  manifestDescription:
-      'Generated typed TomSpecs object model (v0). An editing facade over the generic tom_som_java_runtime. Regenerate with tom_specs_clitool tomspecs :som-generate.',
+  manifestDescription: 'Generated typed TomSpecs object model (v0). An editing facade over the generic tom_som_java_runtime. Regenerate with tom_specs_clitool tomspecs :som-generate.',
   manifestDescriptionFile: 'pom.xml',
-  whereThisFitsSentence:
-      'Both halves are plain Maven `jar` artifacts with no third-party dependencies, so a JDK alone builds and runs them — `build_jar.sh` produces the same artifact `mvn package` would.',
-  tutorialSentence:
-      'A Java walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
+  whereThisFitsSentence: 'Both halves are plain Maven `jar` artifacts with no third-party dependencies, so a JDK alone builds and runs them — `build_jar.sh` produces the same artifact `mvn package` would.',
+  tutorialSentence: 'A Java walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
   exampleDirName: 'examples',
   examples: [
     PackagingExample(
       file: 'ATypedAccess.java',
-      demonstrates:
-          'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
+      demonstrates: 'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
     ),
     PackagingExample(
       file: 'BGenericDocument.java',
-      demonstrates:
-          'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
+      demonstrates: 'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
     ),
     PackagingExample(
       file: 'CReflectionMetadata.java',
-      demonstrates:
-          'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
+      demonstrates: 'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
     ),
   ],
   usageSections: [
     PackagingUsage(
       heading: 'The generic store underneath',
-      intro:
-          'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
+      intro: 'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
       snippet: '''
 import tom_som_runtime.SpecDocument;
 import tom_som_runtime.SpecDocumentYaml;
@@ -1614,8 +1586,7 @@ System.out.println(SpecDocumentYaml.encode(
     ),
     PackagingUsage(
       heading: 'Metadata and reflection',
-      intro:
-          'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
+      intro: 'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
       snippet: '''
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -1726,36 +1697,29 @@ console.log(blueprint.content);''',
   buildArtifactIgnores: ['node_modules/', '*.tgz'],
   runtimeManifestFileName: 'package.json',
   runtimeManifestFormat: ManifestFormat.packageJson,
-  manifestDescription:
-      'Generated typed TomSpecs object model (v0). An editing facade over the generic tom_som_javascript_runtime; see the meta-data file and DocSpecs schemas in this package. Regenerate with tom_specs_clitool tomspecs :som-generate.',
+  manifestDescription: 'Generated typed TomSpecs object model (v0). An editing facade over the generic tom_som_javascript_runtime; see the meta-data file and DocSpecs schemas in this package. Regenerate with tom_specs_clitool tomspecs :som-generate.',
   manifestDescriptionFile: 'package.json',
-  whereThisFitsSentence:
-      'Plain CommonJS with no build step and no runtime dependencies — `require` the package and the typed roots are there.',
-  tutorialSentence:
-      'A JavaScript walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
+  whereThisFitsSentence: 'Plain CommonJS with no build step and no runtime dependencies — `require` the package and the typed roots are there.',
+  tutorialSentence: 'A JavaScript walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
   exampleDirName: 'examples',
   examples: [
     PackagingExample(
       file: 'a_typed_access.js',
-      demonstrates:
-          'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
+      demonstrates: 'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
     ),
     PackagingExample(
       file: 'b_generic_document.js',
-      demonstrates:
-          'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
+      demonstrates: 'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
     ),
     PackagingExample(
       file: 'c_reflection_metadata.js',
-      demonstrates:
-          'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
+      demonstrates: 'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
     ),
   ],
   usageSections: [
     PackagingUsage(
       heading: 'The generic store underneath',
-      intro:
-          'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
+      intro: 'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
       snippet: '''
 const m = require('tom_som_javascript_v0');
 const { SpecDocument, yamlEncode } = require('tom_som_javascript_runtime');
@@ -1774,8 +1738,7 @@ console.log(yamlEncode(doc, m.d00SolutionBlueprintMetaTree, '1.0'));
     ),
     PackagingUsage(
       heading: 'Metadata and reflection',
-      intro:
-          'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
+      intro: 'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
       snippet: '''
 const fs = require('fs');
 const { SpecModel, SpecReflection } =
@@ -1897,36 +1860,29 @@ console.log(blueprint.content);''',
   buildArtifactIgnores: ['node_modules/', 'dist/', '*.tgz'],
   runtimeManifestFileName: 'package.json',
   runtimeManifestFormat: ManifestFormat.packageJson,
-  manifestDescription:
-      'Generated typed TomSpecs object model (v0). An editing facade over the generic tom_som_typescript_runtime; see the meta-data file and DocSpecs schemas in this package. Regenerate with tom_specs_clitool tomspecs :som-generate.',
+  manifestDescription: 'Generated typed TomSpecs object model (v0). An editing facade over the generic tom_som_typescript_runtime; see the meta-data file and DocSpecs schemas in this package. Regenerate with tom_specs_clitool tomspecs :som-generate.',
   manifestDescriptionFile: 'package.json',
-  whereThisFitsSentence:
-      'The package ships TypeScript sources and compiles to `dist/`, so consumers get the declaration files and the section types are checked by `tsc` rather than at run time.',
-  tutorialSentence:
-      'A TypeScript walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
+  whereThisFitsSentence: 'The package ships TypeScript sources and compiles to `dist/`, so consumers get the declaration files and the section types are checked by `tsc` rather than at run time.',
+  tutorialSentence: 'A TypeScript walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
   exampleDirName: 'examples',
   examples: [
     PackagingExample(
       file: 'a_typed_access.ts',
-      demonstrates:
-          'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
+      demonstrates: 'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
     ),
     PackagingExample(
       file: 'b_generic_document.ts',
-      demonstrates:
-          'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
+      demonstrates: 'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
     ),
     PackagingExample(
       file: 'c_reflection_metadata.ts',
-      demonstrates:
-          'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
+      demonstrates: 'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
     ),
   ],
   usageSections: [
     PackagingUsage(
       heading: 'The generic store underneath',
-      intro:
-          'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
+      intro: 'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
       snippet: '''
 import { SpecDocument, yamlEncode } from 'tom_som_typescript_runtime';
 import { d00SolutionBlueprintMetaTree } from 'tom_som_typescript_v0';
@@ -1945,8 +1901,7 @@ console.log(yamlEncode(doc, d00SolutionBlueprintMetaTree, '1.0'));
     ),
     PackagingUsage(
       heading: 'Metadata and reflection',
-      intro:
-          'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
+      intro: 'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
       snippet: '''
 import * as fs from 'fs';
 import { SpecModel, SpecReflection } from 'tom_som_typescript_runtime';
@@ -2063,36 +2018,29 @@ fmt.Println(blueprint.Content())''',
   buildArtifactIgnores: ['*.test', '*.out'],
   runtimeManifestFileName: 'doc.go',
   runtimeManifestFormat: ManifestFormat.goVersionConst,
-  manifestDescription:
-      'Typed object-model facade over the generic `tom_som_go_runtime` document.',
+  manifestDescription: 'Typed object-model facade over the generic `tom_som_go_runtime` document.',
   manifestDescriptionFile: 'tom_som_go_v0.go',
-  whereThisFitsSentence:
-      'Go versions live in VCS tags rather than a manifest, so each module also carries an in-source `Version` constant, and the generator writes a `require` plus a local `replace` so the module builds both standalone and in-repo.',
-  tutorialSentence:
-      'A Go walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
+  whereThisFitsSentence: 'Go versions live in VCS tags rather than a manifest, so each module also carries an in-source `Version` constant, and the generator writes a `require` plus a local `replace` so the module builds both standalone and in-repo.',
+  tutorialSentence: 'A Go walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
   exampleDirName: 'examples',
   examples: [
     PackagingExample(
       file: 'a_typed_access',
-      demonstrates:
-          'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
+      demonstrates: 'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
     ),
     PackagingExample(
       file: 'b_generic_document',
-      demonstrates:
-          'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
+      demonstrates: 'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
     ),
     PackagingExample(
       file: 'c_reflection_metadata',
-      demonstrates:
-          'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
+      demonstrates: 'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
     ),
   ],
   usageSections: [
     PackagingUsage(
       heading: 'The generic store underneath',
-      intro:
-          'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
+      intro: 'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
       snippet: '''
 import (
 	"fmt"
@@ -2119,8 +2067,7 @@ fmt.Print(yaml)
     ),
     PackagingUsage(
       heading: 'Metadata and reflection',
-      intro:
-          'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
+      intro: 'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
       snippet: '''
 data, err := os.ReadFile("meta/spec_model.meta.json")
 if err != nil {
@@ -2241,38 +2188,31 @@ fn main() {
   runtimeManifestFormat: ManifestFormat.cargoToml,
   manifestDescription: 'Generated typed TomSpecs object-model facade (Rust).',
   manifestDescriptionFile: 'Cargo.toml',
-  whereThisFitsSentence:
-      'The crate has no third-party dependencies — only the runtime crate — and because `cargo package` requires every dependency to carry a version, the `path` dependency on the runtime also pins the model version.',
-  tutorialSentence:
-      'A Rust walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
+  whereThisFitsSentence: 'The crate has no third-party dependencies — only the runtime crate — and because `cargo package` requires every dependency to carry a version, the `path` dependency on the runtime also pins the model version.',
+  tutorialSentence: 'A Rust walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
   exampleDirName: 'examples',
   examples: [
     PackagingExample(
       file: 'a_typed_access.rs',
-      demonstrates:
-          'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
+      demonstrates: 'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
     ),
     PackagingExample(
       file: 'b_generic_document.rs',
-      demonstrates:
-          'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
+      demonstrates: 'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
     ),
     PackagingExample(
       file: 'c_reflection_metadata.rs',
-      demonstrates:
-          'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
+      demonstrates: 'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
     ),
     PackagingExample(
       file: 'golden_log.rs',
-      demonstrates:
-          'The cross-language golden-log generator (`SOM §19`) — reads essentially every section both ways and asserts typed equals generic.',
+      demonstrates: 'The cross-language golden-log generator (`SOM §19`) — reads essentially every section both ways and asserts typed equals generic.',
     ),
   ],
   usageSections: [
     PackagingUsage(
       heading: 'The generic store underneath',
-      intro:
-          'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
+      intro: 'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
       snippet: '''
 use tom_som_rust_runtime as som;
 use tom_som_rust_v0::meta;
@@ -2294,8 +2234,7 @@ print!("{}", som::encode_yaml(&doc, &tree, "1.0").expect("encode_yaml"));
     ),
     PackagingUsage(
       heading: 'Metadata and reflection',
-      intro:
-          'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
+      intro: 'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
       snippet: '''
 use std::fs;
 
@@ -2437,33 +2376,27 @@ int main(void) {
   runtimeManifestFormat: ManifestFormat.makefileVar,
   manifestDescription: 'Generated typed TomSpecs object-model facade (C).',
   manifestDescriptionFile: 'Makefile',
-  whereThisFitsSentence:
-      'There is no registry: both halves build to a static and a shared library with a pkg-config `.pc` file, so `make install` and `pkg-config --cflags --libs` are the integration surface.',
-  tutorialSentence:
-      'A C walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
+  whereThisFitsSentence: 'There is no registry: both halves build to a static and a shared library with a pkg-config `.pc` file, so `make install` and `pkg-config --cflags --libs` are the integration surface.',
+  tutorialSentence: 'A C walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
   exampleDirName: 'examples',
   examples: [
     PackagingExample(
       file: 'a_typed_access.c',
-      demonstrates:
-          'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
+      demonstrates: 'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
     ),
     PackagingExample(
       file: 'b_generic_document.c',
-      demonstrates:
-          'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
+      demonstrates: 'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
     ),
     PackagingExample(
       file: 'c_reflection_metadata.c',
-      demonstrates:
-          'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
+      demonstrates: 'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
     ),
   ],
   usageSections: [
     PackagingUsage(
       heading: 'The generic store underneath',
-      intro:
-          'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
+      intro: 'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
       snippet: '''
 #include "tom_som_c_runtime.h"
 #include "tom_som_c_v0_meta.h"
@@ -2492,8 +2425,7 @@ spec_document_free(&doc);
     ),
     PackagingUsage(
       heading: 'Metadata and reflection',
-      intro:
-          'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
+      intro: 'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
       snippet: '''
 #include "tom_som_c_runtime.h"
 
@@ -2631,33 +2563,27 @@ int main() {
   runtimeManifestFormat: ManifestFormat.makefileVar,
   manifestDescription: 'Generated typed TomSpecs object-model facade (C++).',
   manifestDescriptionFile: 'Makefile',
-  whereThisFitsSentence:
-      'Idiomatic C++17 with RAII throughout — the document is a value that must outlive every facade bound to it, and getters return `std::string` by value, so there is nothing to free.',
-  tutorialSentence:
-      'A C++ walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
+  whereThisFitsSentence: 'Idiomatic C++17 with RAII throughout — the document is a value that must outlive every facade bound to it, and getters return `std::string` by value, so there is nothing to free.',
+  tutorialSentence: 'A C++ walkthrough end to end — install, open a document, read and edit a section, validate it, and serialize to `*.tomspecs.yaml` and Markdown.',
   exampleDirName: 'examples',
   examples: [
     PackagingExample(
       file: 'a_typed_access.cpp',
-      demonstrates:
-          'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
+      demonstrates: 'The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection.',
     ),
     PackagingExample(
       file: 'b_generic_document.cpp',
-      demonstrates:
-          'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
+      demonstrates: 'The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization.',
     ),
     PackagingExample(
       file: 'c_reflection_metadata.cpp',
-      demonstrates:
-          'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
+      demonstrates: 'The value-free reflection surface — load `meta/spec_model.meta.json`, enumerate roots and fields, resolve a path to the model node it lands on.',
     ),
   ],
   usageSections: [
     PackagingUsage(
       heading: 'The generic store underneath',
-      intro:
-          'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
+      intro: 'A facade is a view; the document is the value. Reach past the typed types whenever a path is computed rather than known — both sides address exactly the same store.',
       snippet: '''
 #include "tom_som_cpp_runtime.hpp"
 #include "tom_som_cpp_v0_meta.hpp"
@@ -2681,8 +2607,7 @@ std::cout << *yaml;
     ),
     PackagingUsage(
       heading: 'Metadata and reflection',
-      intro:
-          'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
+      intro: 'The exported class graph answers "what *can* the model hold?" with no document values involved — enumerate roots and fields, or resolve a concrete path to the model node it lands on (`SOM §7`).',
       snippet: '''
 #include "tom_som_cpp_runtime.hpp"
 
