@@ -1,4 +1,4 @@
-// Generated: 2026-12-24T16:56:13.667917 by tom_d4rt_generator 1.83.1
+// Generated: 2026-12-25T12:46:47.974243 by tom_d4rt_generator 1.84.0
 /// D4rt GEN-079 Relaxer Wrappers for tom_spec_engine
 ///
 /// Auto-generated wrapper classes and factory functions for generic
@@ -19,5 +19,5 @@ library;
 /// No-op: no GEN-079 relaxer wrappers for this package.
 void registerRelaxers() {}
 
-/// No-op: no RC-2 generic constructor factories for this package.
+/// No-op: no generic constructor factories for this package.
 void registerGenericConstructors() {}
