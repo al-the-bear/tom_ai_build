@@ -12,7 +12,7 @@
 formatVersion: 1
 gate: G5.1
 title: Test Suite Derived
-checklistVersion: 3.1.0
+checklistVersion: 3.2.0
 criteria: tom_specs_project_flow.md §PF-GAT-G5-1
 document: the derived test suite, the CodeSpecs trio and RSP, IIS, SAS, QAP
 items:
@@ -68,11 +68,11 @@ items:
     pass: None.
   - id: G5-RED-1
     criterion: Tests currently RED
-    inspect: Every derived test fails or skips — none passes before implementation.
+    inspect: Every derived test fails or skips — none passes before implementation, except a green guard.
     method: tool
-    how: testkit :test in each test project.
-    evidence: The testkit result column.
-    pass: No test passes (a test that passes now asserts nothing the implementation has to do).
+    how: testkit :test in each test project; the green guards read from the test mapping (quality/tests_map.yaml, greenGuard).
+    evidence: The testkit result column and the green guards with their reasons.
+    pass: No test passes unless the test mapping names it a green guard with its reason (a test that passes now and is no green guard asserts nothing the implementation has to do).
   - id: G5-CONV-1
     criterion: Conventions followed
     inspect: Test files, groups and ids follow the workspace convention (`<ID>`, colon, description).

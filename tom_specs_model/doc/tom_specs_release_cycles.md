@@ -1280,7 +1280,7 @@ specification, so the candidates play no part in it.
 
 | Step | What it does |
 | --- | --- |
-| **R1 Regression** | The regression against the base release's frozen baseline, and the check that every test mapped to a clarification still runs. |
+| **R1 Regression** | The regression against the base release's frozen baseline (a test that passed there and fails now is a regression; planned inversions and new tests are not), the check that every test mapped to a clarification still runs, and the run frozen as the release's own baseline (`quality/baseline/`). |
 | **R2 Final Documents and Release Report** | Revision entries; the last round's end; the release change report with its completeness check. |
 | **R3 Delivery Record**, then the release review | What the release delivers against what was planned, the requirements and artifacts it delivers, what it does not; per change item ready for the release (delivered once released, in R4); the features switched off; the stages delivered; the rollback; then the dependency update. A person accepts the release: its change set against its delivery record, and its report. |
 | **Gate GR — Release Ready** | The synchronization points before the release; the release report written and complete; the delivery record complete; the suite check passed; no emergency specification of the product overdue. |

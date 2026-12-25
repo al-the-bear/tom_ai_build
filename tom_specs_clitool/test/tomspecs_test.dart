@@ -82,6 +82,7 @@ const _tsb7 = [
   'spec-derivation-check',
   'spec-red-green',
   'spec-suite-check',
+  'spec-regression',
   'spec-root-migrate',
   'spec-merge-driver',
   'spec-release-view',

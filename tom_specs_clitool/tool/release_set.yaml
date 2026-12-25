@@ -158,7 +158,10 @@ unpublished_drift:
     :spec-suite-check reads testkit's ID column, a dart test JSON run and an
     empty back-link index, generated-artefacts.md is lint-clean (tom_specs
     rcytrial9); its SDK minimum raised to its lock's, ^3.13.0, and the code
-    formatted in that language version (locks.sdk, tom_specs rcytrial11b).
+    formatted in that language version (locks.sdk, tom_specs rcytrial11b);
+    :spec-regression compares a run with the base release's frozen baseline
+    and freezes the release's own, :spec-derivation-check reports a test
+    mapped to no section (tom_specs rcytrial12).
     Published with the clitool's next release.
   tom_specs_core: >-
     Since 0.5.9: documentation only — comments, README and doc/ reworded to

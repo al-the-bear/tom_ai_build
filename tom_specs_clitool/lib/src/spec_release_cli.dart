@@ -8504,8 +8504,9 @@ const _derivationUsage =
     '--backlinks <file>';
 
 /// `:spec-derivation-check`: every criterion and example has a mapped
-/// test, every mapped id exists, every category F item's clarification has
-/// a regression test, every item a test is derived from carries the facet.
+/// test, every test is mapped to a section, every mapped id exists, every
+/// category F item's clarification has a regression test, every item a test
+/// is derived from carries the facet.
 ///
 /// Exit codes: `0` clean; `1` findings; `2` a usage error or a refusal.
 Future<int> runSpecDerivationCheck(
@@ -8515,7 +8516,8 @@ Future<int> runSpecDerivationCheck(
 }) => _runRelease(
   _derivationUsage,
   'Check the derivation of tests from the specification: criteria and '
-  'examples without a mapped test, mapped ids that do not exist, category F '
+  'examples without a mapped test, tests mapped to no section, mapped ids '
+  'that do not exist, category F '
   'items whose clarifications have no regression test, tests derived from an '
   'item kind without the examples-and-criteria facet.',
   specDerivationCheckParser(),
@@ -8546,6 +8548,15 @@ int _derivationCheck(ArgResults r, StringSink o) {
     }
   }
   for (final t in tests) {
+    if (t.sections.isEmpty) {
+      findings.add({
+        'code': 'testWithoutSection',
+        'test': t.test,
+        'message':
+            '${t.test} is mapped to no section: every test tests a '
+            'criterion, an item or a document place',
+      });
+    }
     for (final s in t.sections) {
       if (!_itemIdPattern.hasMatch(s)) continue;
       final at = index[s];
@@ -8942,6 +8953,459 @@ int _suiteCheck(ArgResults r, StringSink o) {
       'suite-check: ${clarifications.length} clarification(s), '
       '${findings.length} finding(s)',
     );
+  }
+  return findings.isEmpty ? 0 : 1;
+}
+
+// -- :spec-regression ---------------------------------------------------------
+
+/// `:spec-regression` options.
+ArgParser specRegressionParser() => ArgParser()
+  ..addOption(
+    'baseline',
+    help:
+        "The base release's frozen baseline: a release folder (its "
+        'quality/baseline/), a folder of baselines, or one testkit baseline '
+        '(baseline_*.csv) or dart test JSON run. Left out for an initial '
+        'development: every test of the run must pass.',
+    valueHelp: 'folder|file',
+  )
+  ..addMultiOption(
+    'run',
+    help:
+        "Today's run: a testkit baseline (baseline_*.csv), a dart test JSON "
+        'run (dart test --reporter json > run.json), or a project folder (its '
+        'newest testlog/baseline_*.csv). Repeatable, one per package.',
+    valueHelp: 'file|folder',
+  )
+  ..addOption(
+    'inverted',
+    help:
+        'The planned inversions (inverted: [{test, archived, changeItems}]). '
+        'Default: quality/inverted.yaml of --release, when it exists.',
+    valueHelp: 'file',
+  )
+  ..addOption(
+    'release',
+    help: 'The release folder (its quality/inverted.yaml).',
+    valueHelp: 'folder',
+  )
+  ..addFlag(
+    'final',
+    help:
+        'A test still marked expected to fail is a finding (R1, gate GR, '
+        'GS-REG-1).',
+    negatable: false,
+  )
+  ..addOption(
+    'freeze',
+    help:
+        "Write the run as the release's frozen baseline into "
+        "<folder>/quality/baseline/ when there is no finding.",
+    valueHelp: 'release folder',
+  )
+  ..addOption('out', help: 'Write a Markdown report.', valueHelp: 'file.md')
+  ..addOption('result', help: 'Write the result as JSON.', valueHelp: 'file')
+  ..addFlag('json', help: 'Print the result as JSON.', negatable: false)
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    help: 'Show usage information.',
+    negatable: false,
+  );
+
+const _regressionUsage =
+    'spec-regression [--baseline <frozen baseline>] --run <suite>… '
+    '[--inverted <file>] [--freeze <release folder>]';
+
+/// `:spec-regression`: today's run against the base release's frozen
+/// baseline. A regression is a test that passed in the baseline and fails,
+/// did not run or is gone now; a test the change set made false is a planned
+/// inversion (`quality/inverted.yaml`), a test the baseline does not know a
+/// new test. `--freeze` leaves the run as the release's own frozen baseline.
+///
+/// Exit codes: `0` no finding; `1` findings; `2` a usage error.
+Future<int> runSpecRegression(
+  List<String> arguments, {
+  StringSink? out,
+  StringSink? err,
+}) => _runRelease(
+  _regressionUsage,
+  "Compare today's test run with the base release's frozen baseline: "
+  'regressions (pass to fail), planned inversions, new tests, fixed and '
+  "still failing tests; freeze the run as the release's baseline.",
+  specRegressionParser(),
+  arguments,
+  out,
+  err,
+  _regression,
+);
+
+/// The folder of a release's frozen baseline, relative to the release folder.
+const kFrozenBaselineFolder = 'quality/baseline';
+
+/// The files of the frozen baseline [path] names: a release folder's
+/// `quality/baseline/`, the baselines and JSON runs directly in a folder, or
+/// one file.
+List<String> _frozenBaselineFiles(String path) {
+  if (File(path).existsSync()) return [path];
+  if (!Directory(path).existsSync()) {
+    throw _UsageError('no such file or folder: $path');
+  }
+  final frozen = Directory(p.join(path, kFrozenBaselineFolder));
+  final dir = frozen.existsSync() ? frozen : Directory(path);
+  final files =
+      dir
+          .listSync()
+          .whereType<File>()
+          .map((f) => f.path)
+          .where((f) => f.endsWith('.csv') || f.endsWith('.json'))
+          .toList()
+        ..sort();
+  if (files.isEmpty) {
+    throw _UsageError(
+      '$path holds no frozen baseline ($kFrozenBaselineFolder/ or *.csv, '
+      '*.json)',
+    );
+  }
+  return files;
+}
+
+/// `(PASS)`, `(FAIL)` or `(FAIL <change-id>, …)` at the end of a test name:
+/// testkit's expectation suffix.
+final _expectationSuffix = RegExp(
+  r'\s*\((?:PASS|FAIL(?:\s+([^()\s,]+(?:\s*,\s*[^()\s,]+)*))?)\)\s*$',
+);
+
+/// One test of a run: its result and the change ids an expected-to-fail
+/// marker names.
+typedef _RunTest = ({String result, List<String> expectedFail});
+
+/// Every test of [files] by one name — `<groups> <name>`, the expectation
+/// suffix taken off: a testkit baseline's groups and `<ID>: <description>`,
+/// a dart test JSON run's full name, so both forms name a test alike.
+Map<String, _RunTest> _readRun(List<String> files) {
+  final out = <String, _RunTest>{};
+  void add(String name, String result) {
+    final m = _expectationSuffix.firstMatch(name);
+    final key = (m == null ? name : name.substring(0, m.start)).trim();
+    final ids = m?.group(1);
+    out[key] = (
+      result: result,
+      expectedFail: ids == null
+          ? const <String>[]
+          : [for (final id in ids.split(',')) id.trim()],
+    );
+  }
+
+  for (final file in files) {
+    if (file.endsWith('.json')) {
+      final groups = <int, String>{};
+      final names = <int, String>{};
+      for (final line in File(file).readAsLinesSync()) {
+        if (line.trim().isEmpty) continue;
+        final Object? event;
+        try {
+          event = jsonDecode(line);
+        } on FormatException catch (x) {
+          throw _UsageError('$file is no dart test JSON run: ${x.message}');
+        }
+        if (event is! Map) continue;
+        switch (event['type']) {
+          case 'group':
+            final g = event['group'];
+            if (g is Map && g['id'] is int) {
+              groups[g['id'] as int] = '${g['name'] ?? ''}';
+            }
+          case 'testStart':
+            final t = event['test'];
+            if (t is Map && t['id'] is int) {
+              names[t['id'] as int] = '${t['name'] ?? ''}';
+            }
+          case 'testDone':
+            if (event['hidden'] == true) break;
+            final name = names[event['testID']];
+            if (name == null) break;
+            add(
+              name,
+              event['skipped'] == true
+                  ? '--'
+                  : event['result'] == 'success'
+                  ? 'OK'
+                  : 'X',
+            );
+        }
+      }
+      continue;
+    }
+    final lines = File(file).readAsLinesSync();
+    for (final line in lines.skip(1)) {
+      if (line.trim().isEmpty) continue;
+      final f = _csvFields(line);
+      if (f.length < 4) continue;
+      final id = f[0].trim(), groups = f[1].trim(), description = f[2].trim();
+      final name = id.isEmpty ? description : '$id: $description';
+      add('$groups $name'.trim(), f.last.split('/').first.trim());
+    }
+  }
+  return out;
+}
+
+/// The name of [tests] that [name] means: itself, or the one name ending in
+/// ` <name>` (a name given without its groups).
+String? _runKey(Map<String, Object?> tests, String name) {
+  if (tests.containsKey(name)) return name;
+  final hits = [
+    for (final k in tests.keys)
+      if (k.endsWith(' $name')) k,
+  ];
+  return hits.length == 1 ? hits.single : null;
+}
+
+/// One planned inversion: the baseline's test, the inverted test that
+/// replaces it, the change items that made it false.
+typedef _Inversion = ({String test, String? archived, List<String> items});
+
+List<_Inversion> _readInversions(String path) {
+  final Object? doc;
+  try {
+    doc = _plain(loadYaml(_readFile(path)));
+  } on YamlException catch (x) {
+    throw _UsageError('$path does not read: ${x.message}');
+  }
+  if (doc is! Map || doc['inverted'] is! List) {
+    throw _UsageError('$path has no inverted list');
+  }
+  return [
+    for (final e in doc['inverted'] as List)
+      if (e is Map && e['test'] is String)
+        (
+          test: e['test'] as String,
+          archived: e['archived'] is String ? e['archived'] as String : null,
+          items: [for (final i in (e['changeItems'] as List?) ?? []) '$i'],
+        )
+      else
+        throw _UsageError(
+          '$path: an inversion has no test (inverted: [{test, archived, '
+          'changeItems}])',
+        ),
+  ];
+}
+
+int _regression(ArgResults r, StringSink o) {
+  final runs = r.multiOption('run');
+  if (runs.isEmpty) throw const _UsageError('give --run, today\'s test run');
+  final runFiles = [
+    for (final s in runs) s.endsWith('.json') ? s : _baselineOf(s),
+  ];
+  final run = _readRun(runFiles);
+  final baselinePath = r.option('baseline');
+  final baselineFiles = baselinePath == null
+      ? const <String>[]
+      : _frozenBaselineFiles(baselinePath);
+  final baseline = _readRun(baselineFiles);
+  final release = r.option('release');
+  var invertedPath = r.option('inverted');
+  if (invertedPath == null && release != null) {
+    final d = p.join(release, 'quality', 'inverted.yaml');
+    if (File(d).existsSync()) invertedPath = d;
+  }
+  final inversions = invertedPath == null
+      ? const <_Inversion>[]
+      : _readInversions(invertedPath);
+  final isFinal = r.flag('final');
+
+  final findings = <Map<String, Object?>>[];
+  final categories = <String, List<Map<String, Object?>>>{
+    'regression': [],
+    'plannedInversion': [],
+    'expectedToFail': [],
+    'newTest': [],
+    'fixed': [],
+    'stillFailing': [],
+    'unchanged': [],
+  };
+  void finding(String code, String test, String message, [Object? more]) =>
+      findings.add({
+        'code': code,
+        'test': test,
+        'message': message,
+        'changeItems': ?more,
+      });
+
+  // The inversions: the baseline's test may be gone or failing, the inverted
+  // test must run and pass; neither is a new test or a regression.
+  final covered = <String>{}, replacements = <String>{};
+  for (final inv in inversions) {
+    final base = _runKey(baseline, inv.test) ?? inv.test;
+    covered.add(base);
+    final entry = <String, Object?>{
+      'test': base,
+      'archived': inv.archived,
+      'changeItems': inv.items,
+    };
+    categories['plannedInversion']!.add(entry);
+    if (inv.items.isEmpty) {
+      finding(
+        'inversionWithoutChangeItem',
+        base,
+        'the inversion of $base names no change item',
+      );
+    }
+    if (inv.archived == null) continue;
+    final key = _runKey(run, inv.archived!);
+    if (key == null) {
+      finding(
+        'inversionMissing',
+        inv.archived!,
+        'the inverted test ${inv.archived} of $base is not in the run',
+      );
+      continue;
+    }
+    replacements.add(key);
+    if (run[key]!.result != 'OK') {
+      finding(
+        'inversionFailing',
+        key,
+        'the inverted test $key of $base '
+            '${run[key]!.result == '--' ? 'did not run' : 'fails'}',
+      );
+    }
+  }
+
+  final names = {...baseline.keys, ...run.keys}.toList()..sort();
+  for (final name in names) {
+    if (covered.contains(name) || replacements.contains(name)) continue;
+    final was = baseline[name]?.result;
+    final now = run[name];
+    final entry = <String, Object?>{
+      'test': name,
+      'baseline': was ?? 'absent',
+      'run': now?.result ?? 'absent',
+    };
+    if (now != null && now.expectedFail.isNotEmpty) {
+      entry['changeItems'] = now.expectedFail;
+      categories['expectedToFail']!.add(entry);
+      if (now.result == 'OK') {
+        finding(
+          'expectedToFailPasses',
+          name,
+          '$name is marked expected to fail by '
+              '${now.expectedFail.join(', ')} and passes: invert it, or the '
+              'marker is wrong',
+          now.expectedFail,
+        );
+      } else if (isFinal) {
+        finding(
+          'expectedToFailLeft',
+          name,
+          '$name is still marked expected to fail by '
+              '${now.expectedFail.join(', ')}: invert and archive it',
+          now.expectedFail,
+        );
+      }
+      continue;
+    }
+    if (was == null) {
+      categories['newTest']!.add(entry);
+      if (now!.result != 'OK') {
+        finding(
+          'newTestFailing',
+          name,
+          '$name, a test the baseline does not know, '
+              '${now.result == '--' ? 'did not run' : 'fails'}',
+        );
+      }
+      continue;
+    }
+    if (was == 'OK') {
+      if (now?.result == 'OK') {
+        categories['unchanged']!.add(entry);
+        continue;
+      }
+      categories['regression']!.add(entry);
+      finding(
+        'regression',
+        name,
+        now == null
+            ? '$name passed in the baseline and is gone, and no planned '
+                  'inversion names it'
+            : now.result == '--'
+            ? '$name passed in the baseline and did not run'
+            : '$name passed in the baseline and fails',
+      );
+      continue;
+    }
+    // Failing or skipped in the baseline.
+    if (now?.result == 'OK') {
+      categories['fixed']!.add(entry);
+    } else {
+      categories['stillFailing']!.add(entry);
+    }
+  }
+
+  String? frozen;
+  final freeze = r.option('freeze');
+  if (freeze != null && findings.isEmpty) {
+    if (!Directory(freeze).existsSync()) {
+      throw _UsageError('no such folder: $freeze');
+    }
+    final dir = Directory(p.join(freeze, kFrozenBaselineFolder))
+      ..createSync(recursive: true);
+    for (final f in dir.listSync().whereType<File>()) {
+      if (f.path.endsWith('.csv') || f.path.endsWith('.json')) f.deleteSync();
+    }
+    final used = <String>{};
+    for (var i = 0; i < runs.length; i++) {
+      final source = runFiles[i];
+      final ext = p.extension(source);
+      var name = File(runs[i]).existsSync()
+          ? p.basename(source)
+          : '${p.basename(p.normalize(runs[i]))}$ext';
+      if (!used.add(name)) name = '${i + 1}_$name';
+      used.add(name);
+      File(source).copySync(p.join(dir.path, name));
+    }
+    frozen = dir.path;
+  }
+
+  final json = <String, Object?>{
+    'baseline': baselineFiles,
+    'run': runFiles,
+    'inverted': invertedPath,
+    'counts': {
+      for (final MapEntry(:key, :value) in categories.entries)
+        key: value.length,
+    },
+    'categories': {
+      for (final MapEntry(:key, :value) in categories.entries)
+        if (key != 'unchanged') key: value,
+    },
+    'findings': findings,
+    'frozen': frozen,
+  };
+  _writeDefectOutputs(r, json, 'Regression', findings);
+  if (r.flag('json')) {
+    o.writeln(jsonEncode(json));
+  } else {
+    for (final f in findings) {
+      o.writeln('FINDING  ${f['code']}: ${f['message']}');
+    }
+    final c = json['counts'] as Map;
+    o.writeln(
+      'regression: ${baselineFiles.isEmpty ? 'no baseline (an initial '
+                'development: every test must pass)' : '${baseline.length} '
+                'baseline test(s)'}, ${run.length} run test(s); '
+      '${c['regression']} regression(s), ${c['plannedInversion']} planned '
+      'inversion(s), ${c['expectedToFail']} expected to fail, '
+      '${c['newTest']} new, ${c['fixed']} fixed, ${c['stillFailing']} still '
+      'failing; ${findings.length} finding(s)',
+    );
+    if (freeze != null) {
+      o.writeln(
+        frozen == null ? 'not frozen: the run has findings' : 'frozen: $frozen',
+      );
+    }
   }
   return findings.isEmpty ? 0 : 1;
 }

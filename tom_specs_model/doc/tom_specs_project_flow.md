@@ -1053,7 +1053,7 @@ quest's own todos parked for after G5.1 done. Their generic checklists are
 | Authorization covered | Test analysis | Each `SAS` rule has both a permitted and a denied case |
 | Integration scenarios defined | Content check | Every `IIS` interaction has an integration test |
 | Acceptance scenarios covered | Content check | Every `QAP` scenario has a corresponding test |
-| Tests currently RED | Test execution | All derived tests fail or skip — none passes before implementation |
+| Tests currently RED | Test execution | All derived tests fail or skip — none passes before implementation, except a green guard the test mapping names with its reason |
 | Conventions followed | Standards agent | Test file naming, grouping and ID conventions are met |
 | No redundant coverage | Redundancy check | Tests do not unnecessarily overlap |
 | Baseline recorded | Baseline check | A test baseline exists for Phase 6 comparison |
@@ -1196,13 +1196,13 @@ The paths are relative to the release folder `<spec-root>/releases/<version>/`.
 | --- | --- | --- |
 | Change limited to its impact | Change review | Every modification lies within the release's impact set or an accepted amendment, written as change marks naming its change items |
 | Changed documents valid | Validation | Every changed specification document is valid on every tier; the CodeSpecs and IR are valid when the short path reached them |
-| Regression passed | Full suite execution | The regression against the base release's frozen baseline shows 0 regressions, or the product has no code |
+| Regression passed | Full suite execution | The regression against the base release's frozen baseline (`tomspecs :spec-regression`) shows no regression — no test that passed there fails, did not run or is gone; planned inversions and new tests are no regressions —, or the product has no code |
 | No expected-to-fail test left | Test check | Every test a change item made false is inverted and archived |
 | Documents final | Content check | Every changed document is final: its last round ended, every revision entry it wrote carries the release version and its change items |
 | Nothing outside the impact | Diff review | The release's code branch, compared with the base release's tag, changes nothing outside the impact set and its accepted amendments |
 | Short path accepted | Sign-off check | Your review of S1 is confirmed and the escalation decision kept the short path |
 | Specification criteria met for what changed | Gate criteria | For the documents of Phases 1–3 the short path changed, the release criteria of G1–G3.1 hold: heading change ids, round reports, unattributed changes decided |
-| Derivation criteria met for what changed | Tool check | For the tests the short path changed or added, the criteria of G5.1 hold: the derivation check, and each category F item's regression tests derived from its clarification |
+| Derivation criteria met for what changed | Tool check | For the tests the short path changed or added, the criteria of G5.1 hold: the derivation check over the test mapping and the back-link index S2 wrote (every test mapped to a section), and each category F item's regression tests derived from its clarification |
 | Defects closed | `PRM` check 5 and evidence | For every category F item of the release, the defect criteria of G7 hold |
 | F4 gaps closed in their area | Decision check | For every F4 item the defect's own area is closed in this release; for each other area its escape note names, your answer is recorded: a second emergency release, or the next patch |
 | Synchronization points before Phase 4 | Cross-product check | Every `beforePhase4` synchronization point passed, or your answer for it is recorded (before S2) |
@@ -1215,7 +1215,7 @@ The paths are relative to the release folder `<spec-root>/releases/<version>/`.
 | --- | --- | --- |
 | Fix complete | Content check | Every change item of the emergency has its fix on `release/<version>`, cut from the production tag |
 | Red-green evidence recorded | Tool check | Each item's regression tests ran red on the production tag and green on the fix (`tomspecs :spec-red-green`, verdict `red-green`), recorded in `evidence/CI-<n>/red_green.yaml` and stable over its repeated runs; a flaky result is no evidence |
-| Regression passed | Full suite execution | The whole suite passes on the fix |
+| Regression passed | Full suite execution | The whole suite passes on the fix, compared with the production release's frozen baseline |
 | Synchronization points before the release | Cross-product check | Every `beforeRelease` synchronization point passed, or your answer for it is recorded |
 | Specification done or scheduled | Content check | E3 is done (specify first), or scheduled with its deadline `specifyWithin` in the `PRM` (release first) |
 | F4 gaps closed in their area | Decision check | For every F4 item the defect's own area is closed in this release; for each other area its escape note names, your answer is recorded: a second emergency release, or the next patch |
@@ -1230,6 +1230,7 @@ The paths are relative to the release folder `<spec-root>/releases/<version>/`.
 | Release report complete | Tool check | `change_report/` holds the release report (`tomspecs :spec-release-report`) and its completeness check passed |
 | Every document has its YAML of record | Tool check | Every rendition in `documents/` has its YAML of record beside it: the release report names none as `notCovered` |
 | Delivery record complete | `PRM` check 7 | The delivery record names every change item delivered or not, the features switched off after a late slip and the stages delivered |
+| Regression passed and the baseline frozen | Full suite execution | R1's run against the base release's frozen baseline (none for an initial development) shows no regression and no expected-to-fail test left, and is frozen as the release's baseline in `quality/baseline/` |
 | Suite check passed | Tool check | `tomspecs :spec-suite-check` reports no finding: every test mapped to a clarification still runs and passes; a mapped test missing or a clarification without its test is a finding |
 | No emergency specification overdue | Content check | No emergency release of the product has its E3 past its `specifyWithin` deadline |
 

@@ -10,7 +10,7 @@
 formatVersion: 1
 gate: GS
 title: Short Path Complete
-checklistVersion: 1.0.0
+checklistVersion: 1.1.0
 criteria: tom_specs_project_flow.md §PF-GAT-GS
 document: the documents the impact set names, the PRM
 items:
@@ -30,11 +30,11 @@ items:
     pass: "No finding on any tier; the IR validates when it was changed."
   - id: GS-REG-1
     criterion: "Regression passed"
-    inspect: "The regression against the base release's frozen baseline shows 0 regressions, or the product has no code."
+    inspect: "Today's run on the release's code branch against the base release's frozen baseline (quality/baseline/ of its folder) shows no regression — no test that passed there fails, did not run or is gone —, or the product has no code."
     method: tool
-    how: "testkit :test on the release's code branch against the frozen baseline of the base release."
-    evidence: "The run's result and its comparison with the baseline."
-    pass: "0 regressions, or the product has no code."
+    how: "tomspecs :spec-regression --baseline <the base release's folder> --run <each package's run> --release <release folder> --final (the planned inversions read from quality/inverted.yaml)."
+    evidence: "The command's JSON result: its categories and findings."
+    pass: "No finding (no regression, no inversion missing or failing, no new test failing), or the product has no code."
   - id: GS-TEST-1
     criterion: "No expected-to-fail test left"
     inspect: "Every test a change item made false is inverted and archived."
@@ -74,9 +74,9 @@ items:
     criterion: "Derivation criteria met for what changed"
     inspect: "For the tests the short path changed or added, the criteria of G5.1 hold."
     method: tool
-    how: "tomspecs :spec-derivation-check --release <release folder> --backlinks <index>, restricted to the items the short path changed."
+    how: "tomspecs :spec-derivation-check --release <release folder> --backlinks impact/backlinks.json --tests-map quality/tests_map.yaml (S2 writes both), restricted to the items the short path changed."
     evidence: "The check's result."
-    pass: "No criterionWithoutTest, mappedIdMissing or clarificationWithoutRegressionTest for those items."
+    pass: "No criterionWithoutTest, mappedIdMissing or clarificationWithoutRegressionTest for those items, and no testWithoutSection for the tests the short path changed or added."
   - id: GS-DEFECT-1
     criterion: "Defects closed"
     inspect: "For every category F item of the release, the defect criteria of G7 hold."

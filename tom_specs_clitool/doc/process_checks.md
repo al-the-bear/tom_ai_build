@@ -40,9 +40,10 @@ package folder does the same.
 | `:spec-consolidate` | `(--releases <folder>… \| --tag <tag>:<folder>…) [--repo <dir>] [--major <n>] [--out <file.md>] [--json]` | What the released releases of a major delivered; see [Consolidating a major](#consolidating-a-major). Exits `1` with findings. |
 | `:spec-dep-check` | `--prm <file> --quests-root <dir> [--blueprint <file>] [--integration <file>] [--prm-set <file>…] [--since <commit>] [--gate <id>] [--json]` | The release document's dependency changes and change items against the todo files, read-only; see [Checking dependencies against the todos](#checking-dependencies-against-the-todos). Exits `1` with findings. |
 | `:spec-dep-update` | `--prm <file> --quests-root <dir> --owner-quest <quest> … (--plan-out <file> \| --applied <file>)` | The dependency update: files, back-syncs, runs this check and writes the planning state into the `PRM`; see [`release_tools.md`, The dependency update](release_tools.md#the-dependency-update). Exits `1` with findings. |
-| `:spec-derivation-check` | `(--release <folder> \| --files <file>…) --backlinks <file> [--tests-map <file>] [--out <file.md>] [--result <file>] [--json]` | Every criterion and example has a mapped test, every mapped id exists, every category F item's clarification its regression test; see [The defect tools](#the-defect-tools). |
+| `:spec-derivation-check` | `(--release <folder> \| --files <file>…) --backlinks <file> [--tests-map <file>] [--out <file.md>] [--result <file>] [--json]` | Every criterion and example has a mapped test, every test a section, every mapped id exists, every category F item's clarification its regression test; see [The defect tools](#the-defect-tools). |
 | `:spec-red-green` | `--release <folder> --item <id> --repo <dir> --base-ref <tag> [--release-ref <ref>] [--worktrees <dir>] [--package <path>] [--repeat <n>] [--runner testkit\|command] [--test-command <template>] [--tests <id>…] [--backlinks <file>] [--tests-map <file>] [--dry-run] [--json]` | A defect item's regression tests on the base and on the release, the evidence recorded; see [The defect tools](#the-defect-tools). |
 | `:spec-suite-check` | `(--release <folder> \| --files <file>…) --backlinks <file> --suite <baseline>… [--result <file>] [--json]` | Every test mapped to a clarification is in the suite and passes; see [The defect tools](#the-defect-tools). |
+| `:spec-regression` | `[--baseline <frozen baseline>] --run <suite>… [--release <folder>] [--inverted <file>] [--final] [--freeze <release folder>] [--out <file.md>] [--result <file>] [--json]` | Today's run against the base release's frozen baseline: regressions, planned inversions, new tests; the run frozen as the release's baseline; see [The regression and the frozen baseline](#the-regression-and-the-frozen-baseline). Exits `1` with findings. |
 | `:spec-root-migrate` | `--spec-root <folder> --version <version> --product <id> [--refs <folder>…] [--providers <file>] [--commit] [--dry-run] [--json]` | Moves a spec root in today's layout into `releases/<version>/` with its release document, the references rewritten, then relinks the links out of the moved folders as a second step; see [Moving a spec root into the release layout](#moving-a-spec-root-into-the-release-layout). |
 | `:spec-release-view` | `--release <folder> [--later marked\|omitted] [--path <doc path>] [--out <file.md>] [--json]` | The release's documents filtered by the features it delivers; see [Release views, notes and traces](#release-views-notes-and-traces). |
 | `:spec-release-notes` | `--release <folder> [--base <folder>] [--out <file.md>] [--json]` | The release's change set, delivery and diff summary (DocSpecs `release-notes/1.0`); see [Release views, notes and traces](#release-views-notes-and-traces). |
@@ -880,7 +881,7 @@ dart run tom_specs_clitool:tomspecs :spec-suite-check \
 
 | Command | When | Findings or verdicts |
 | --- | --- | --- |
-| `:spec-derivation-check` | Gate G5.1, every release's Phase 5, an emergency's E3 (the clarification maps the tests E2 wrote) | `criterionWithoutTest`, `mappedIdMissing`, `clarificationWithoutRegressionTest` (a category F item of the `PRM`), `itemKindWithoutFacet` (a test derived from an item kind with no criterion place) |
+| `:spec-derivation-check` | Gate G5.1, every release's Phase 5, S2 and gate GS on the short path, an emergency's E3 (the clarification maps the tests E2 wrote) | `criterionWithoutTest`, `testWithoutSection` (a test of the test mapping with no section), `mappedIdMissing`, `clarificationWithoutRegressionTest` (a category F item of the `PRM`), `itemKindWithoutFacet` (a test derived from an item kind with no criterion place) |
 | `:spec-red-green` | A category F item's evidence, before its gate; an emergency red on the production tag, green on the fix | `red-green`, `notReproduced`, `redByCompileFailure` (`needsReviewerConfirmation`), `stillRed`, `unstable` |
 | `:spec-suite-check` | Every later release's regression run (R1) and gate GR | `clarificationTestMissing`, `clarificationWithoutTest`, `clarificationTestFailing` |
 
@@ -911,11 +912,49 @@ mapping (`--tests-map`) alone. A clarification that a change item of the release
 rewrote takes its tests with it: when the item's defect detail lists the
 clarification's id, a test still mapped to it is no finding.
 
+**The test mapping** (`--tests-map`, `quality/tests_map.yaml`, `tests:
+[{test, sections}]`) gives each test the sections it tests; a test mapped to
+no section is a finding (`testWithoutSection`). An entry may carry
+`greenGuard: <reason>`: a test of the change set that passes on the old code
+already; the checks read it like any other entry.
+
 **F4 defects** (a test type missing from the strategy) are closed in the
 defect's own area in its release; full coverage is your decision at the gate.
 The derivation and suite checks report each F4 item with the places of its
 escape note (`sameGapElsewhere`) covered by a change item and not, so the gate
 can offer those answers; they decide nothing.
+
+## The regression and the frozen baseline
+
+`:spec-regression` compares today's test run with the base release's
+**frozen baseline** — the run the base release's R1 passed on, kept in
+`quality/baseline/` of its release folder. `--baseline` takes that release
+folder, a folder of baselines, or one file; `--run` each package's run (a
+testkit `baseline_*.csv`, a `dart test --reporter json` run, or a project
+folder: its newest `testlog/baseline_*.csv`). Both name a test alike: a
+baseline's groups and `<ID>: <description>`, a JSON run's full name, the
+expectation suffix (`(FAIL …)`) taken off.
+
+```bash
+dart run tom_specs_clitool:tomspecs :spec-regression \
+  --baseline products/tom_uam/releases/1.0.0 \
+  --run ../tom_uam_code/tom_uam_server --release products/tom_uam/releases/1.1.0 \
+  --final --freeze products/tom_uam/releases/1.1.0
+```
+
+| Category | Meaning | Finding |
+| --- | --- | --- |
+| `regression` | passed in the baseline; fails, did not run or is gone now | `regression` |
+| `plannedInversion` | a test the change set made false, inverted and archived: `quality/inverted.yaml` of `--release` (or `--inverted`), `inverted: [{test, archived, changeItems}]` | `inversionMissing`, `inversionFailing` (the inverted test), `inversionWithoutChangeItem` |
+| `expectedToFail` | marked `(FAIL <change-id>)` | `expectedToFailPasses`; with `--final` also `expectedToFailLeft` |
+| `newTest` | not in the baseline | `newTestFailing` (failed or did not run) |
+| `fixed`, `stillFailing` | failing or skipped in the baseline, passing or not now | none |
+
+Without `--baseline` (an initial development) every test is a new test and
+must pass. `--freeze <release folder>` writes the run into its
+`quality/baseline/` (replacing the files there) when there is no finding;
+the folder is committed with the release folder, testkit's `testlog/` stays
+out of git. Exits `0` without a finding, `1` with findings, `2` on bad usage.
 
 ## Release views, notes and traces
 

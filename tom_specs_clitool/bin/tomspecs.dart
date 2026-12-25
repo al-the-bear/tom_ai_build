@@ -667,6 +667,12 @@ final List<TomspecsCommand> tomspecsCommands = [
     runSpecSuiteCheck,
   ),
   _tool(
+    'spec-regression',
+    "Compare today's test run with the base release's frozen baseline",
+    specRegressionParser,
+    runSpecRegression,
+  ),
+  _tool(
     'spec-root-migrate',
     "Move a spec root in today's layout into its first release folder",
     specRootMigrateParser,

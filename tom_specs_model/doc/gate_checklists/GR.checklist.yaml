@@ -9,7 +9,7 @@
 formatVersion: 1
 gate: GR
 title: Release Ready
-checklistVersion: 1.2.0
+checklistVersion: 1.3.0
 criteria: tom_specs_project_flow.md §PF-GAT-GR
 document: the PRM, change_report/
 items:
@@ -47,6 +47,16 @@ items:
     how: "tomAi_specSyncReport over the release's documents with its PRM: the release finding prmDelivery; the delivery record (DLR) read against the change set."
     evidence: "The findings and the delivery record."
     pass: "No prmDelivery finding; every change item has its entry."
+  - id: GR-REG-1
+    criterion: "Regression passed and the baseline frozen"
+    inspect: "R1's run against the base release's frozen baseline shows no regression and no expected-to-fail test left, and the run is frozen as this release's baseline in quality/baseline/."
+    method: tool
+    how: "tomspecs :spec-regression --baseline <the base release's folder> --run <each package's run> --release <release folder> --final --freeze <release folder> (an initial development without --baseline), or R1's result in regression.md."
+    evidence: "The command's JSON result and the files of quality/baseline/."
+    pass: "No finding, and quality/baseline/ holds the run."
+    notApplicable: >-
+      A product without code (no test suite): the run is empty and nothing is
+      frozen; the note names it.
   - id: GR-SUITE-1
     criterion: "Suite check passed"
     inspect: "Every test mapped to a clarification still runs and passes; a mapped test missing or a clarification without its test is a finding."

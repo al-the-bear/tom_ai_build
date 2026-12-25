@@ -8,7 +8,7 @@
 formatVersion: 1
 gate: GE
 title: Emergency Release Ready
-checklistVersion: 1.1.0
+checklistVersion: 1.2.0
 criteria: tom_specs_project_flow.md §PF-GAT-GE
 document: the PRM, evidence/
 items:
@@ -28,11 +28,11 @@ items:
     pass: "Verdict red-green for every item, the runs agreeing (no unstable); a flaky result is no evidence."
   - id: GE-REG-1
     criterion: "Regression passed"
-    inspect: "The whole suite passes on the fix."
+    inspect: "The whole suite passes on the fix, compared with the production release's frozen baseline."
     method: tool
-    how: "testkit :test on release/<version>."
-    evidence: "The run's result."
-    pass: "Every test passes, or a failure is the expected-to-fail marker of an emergency item."
+    how: "tomspecs :spec-regression --baseline <the production release's folder> --run <each package's run on release/<version>> --release <release folder>."
+    evidence: "The command's JSON result."
+    pass: "No finding: no regression and no new test failing; a test marked expected to fail by an emergency item is no finding."
     notApplicable: >-
       A package not set up for testkit: dart test stands in, run on
       release/<version> with --reporter json, the JSON kept as the evidence (the

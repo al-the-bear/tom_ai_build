@@ -1,5 +1,5 @@
-/// `tomspecs :spec-derivation-check`, `:spec-suite-check` and
-/// `:spec-red-green` (`lib/src/spec_release_cli.dart`). The checks run over a
+/// `tomspecs :spec-derivation-check`, `:spec-suite-check`, `:spec-regression`
+/// and `:spec-red-green` (`lib/src/spec_release_cli.dart`). The checks run over a
 /// release folder of tom_uam 1.1.0: a Blueprint whose operation has two facet
 /// criteria (the second a clarification of `CHI-ITEM-1`) and an example, a
 /// requirement with an acceptance criterion (a clarification of
@@ -275,6 +275,60 @@ void main() {
       );
     });
 
+    test('a test of the test mapping without a section', () async {
+      final map = p.join(tmp.path, 'tests_map.yaml');
+      write(
+        map,
+        'tests:\n'
+        '  - test: tom_uam/test/guide_test.dart#the guide example\n'
+        '    sections: []\n',
+      );
+      final (code, j, _) = await run(runSpecDerivationCheck, [
+        '--files',
+        p.join(release, 'documents', 'tom_uam.sbp.tomspecs.yaml'),
+        '--backlinks',
+        backlinks,
+        '--tests-map',
+        map,
+      ]);
+      expect(code, 1);
+      expect(codes(j), ['testWithoutSection']);
+    });
+
+    test('a short-path release: the test mapping and back-links S2 writes '
+        'pass the check (GS-DERIV-1)', () async {
+      // The release's defect items each with their clarification: CHI-ITEM-2
+      // (an F4 item whose clarification lives elsewhere) is not in it.
+      final prm = _prm()..removeListItem('$_items-2');
+      write(p.join(release, 'tom_uam.prm.tomspecs.yaml'), _yaml(prm, _prmRoot));
+      final map = p.join(release, 'quality', 'tests_map.yaml');
+      write(
+        map,
+        'tests:\n'
+        '  - test: tom_uam/test/order_test.dart#stores the order\n'
+        '    sections: [FACRIT-CRIT-1]\n'
+        '  - test: tom_uam/test/limit_test.dart#accepts the limit\n'
+        '    sections: [FACRIT-CRIT-2]\n'
+        '  - test: tom_uam/test/refuse_test.dart#refuses above\n'
+        '    sections: [FAEXM-EXAM-1]\n'
+        '  - test: tom_uam/test/zone_test.dart#stores in the zone\n'
+        '    sections: [ACE-CRIT-1]\n',
+      );
+      // A release whose code has no CodeSpecs back-links: the empty index.
+      final index = p.join(release, 'impact', 'backlinks.json');
+      write(index, '{}');
+      final (code, j, err) = await run(runSpecDerivationCheck, [
+        '--release',
+        release,
+        '--backlinks',
+        index,
+        '--tests-map',
+        map,
+      ]);
+      expect(j['findings'], isEmpty, reason: err);
+      expect(code, 0);
+    });
+
     test('--files without a release document: no item checks', () async {
       final (code, j, _) = await run(runSpecDerivationCheck, [
         '--files',
@@ -501,6 +555,174 @@ void main() {
       ]);
       expect(code, 0);
       expect(j['excused'], ['FACRIT-CRIT-7 tom_uam/test/old_test.dart#old']);
+    });
+  });
+
+  group(':spec-regression', () {
+    late String pkg, base;
+
+    void runCsv(String rows) => write(
+      p.join(pkg, 'testlog', 'baseline_1224_1400.csv'),
+      'ID,Groups,Description,Baseline [12-24 14:00]\n$rows',
+    );
+
+    setUp(() {
+      pkg = p.join(tmp.path, 'code', 'tom_uam');
+      base = p.join(tmp.path, 'releases', '1.0.0');
+      Directory(base).createSync(recursive: true);
+    });
+
+    test('the initial development: no baseline, every test passes, the run '
+        'frozen into the release folder', () async {
+      runCsv(
+        ',limits,accepts the limit,OK\n'
+        ',zones,stores in UTC,OK\n'
+        'RQ-1,orders,stores the order,OK\n',
+      );
+      final (code, j, err) = await run(runSpecRegression, [
+        '--run',
+        pkg,
+        '--final',
+        '--freeze',
+        base,
+      ]);
+      expect(j['findings'], isEmpty, reason: err);
+      expect(code, 0);
+      expect((j['counts'] as Map)['newTest'], 3);
+      expect(
+        File(p.join(base, 'quality', 'baseline', 'tom_uam.csv')).existsSync(),
+        isTrue,
+      );
+      expect(j['frozen'], p.join(base, kFrozenBaselineFolder));
+    });
+
+    test("a short-path release against the base's frozen baseline "
+        '(GS-REG-1): a planned inversion, a green guard and new tests are no '
+        'regressions', () async {
+      write(
+        p.join(base, 'quality', 'baseline', 'tom_uam.csv'),
+        'ID,Groups,Description,Baseline [12-23 07:00]\n'
+        ',limits,accepts the limit,OK\n'
+        ',zones,stores in UTC,OK\n'
+        'RQ-1,orders,stores the order,OK\n',
+      );
+      write(
+        p.join(release, 'quality', 'inverted.yaml'),
+        'inverted:\n'
+        '  - test: zones stores in UTC\n'
+        '    archived: zones no longer stores in UTC\n'
+        '    changeItems: [CHI-ITEM-3]\n',
+      );
+      runCsv(
+        ',limits,accepts the limit,OK\n'
+        ',zones,no longer stores in UTC,OK\n'
+        ',zones,stores in the tenant zone,OK\n'
+        ',limits,accepts an end of exactly 24:00,OK\n'
+        'RQ-1,orders,stores the order,OK\n',
+      );
+      final (code, j, err) = await run(runSpecRegression, [
+        '--baseline',
+        base,
+        '--run',
+        pkg,
+        '--release',
+        release,
+        '--final',
+        '--freeze',
+        release,
+      ]);
+      expect(j['findings'], isEmpty, reason: err);
+      expect(code, 0);
+      final counts = j['counts'] as Map;
+      expect(counts['regression'], 0);
+      expect(counts['plannedInversion'], 1);
+      expect(counts['newTest'], 2);
+      expect(counts['unchanged'], 2);
+      expect(
+        File(p.join(release, 'quality', 'baseline', 'tom_uam.csv'))
+            .existsSync(),
+        isTrue,
+      );
+    });
+
+    test('pass to fail, a test gone, a marker left, a new test failing: '
+        'findings, and nothing frozen', () async {
+      write(
+        p.join(base, 'quality', 'baseline', 'tom_uam.csv'),
+        'ID,Groups,Description,Baseline [12-23 07:00]\n'
+        ',limits,accepts the limit,OK\n'
+        ',zones,stores in UTC,OK\n'
+        ',orders,stores the order,OK\n'
+        ',orders,known gap,X\n',
+      );
+      runCsv(
+        ',limits,accepts the limit,X\n'
+        ',zones,stores in UTC (FAIL CHI-ITEM-3),X\n'
+        ',orders,known gap,X\n'
+        ',orders,refuses after midnight,X\n',
+      );
+      final (code, j, _) = await run(runSpecRegression, [
+        '--baseline',
+        base,
+        '--run',
+        pkg,
+        '--final',
+        '--freeze',
+        release,
+      ]);
+      expect(code, 1);
+      expect(codes(j).toSet(), {
+        'regression',
+        'expectedToFailLeft',
+        'newTestFailing',
+      });
+      expect(
+        [
+          for (final f in (j['findings'] as List).cast<Map>())
+            if (f['code'] == 'regression') f['test'],
+        ],
+        ['limits accepts the limit', 'orders stores the order'],
+      );
+      expect((j['counts'] as Map)['stillFailing'], 1);
+      expect(j['frozen'], isNull);
+      expect(
+        Directory(p.join(release, 'quality', 'baseline')).existsSync(),
+        isFalse,
+      );
+    });
+
+    test('an inverted test that is missing or fails', () async {
+      write(
+        p.join(base, 'quality', 'baseline', 'tom_uam.csv'),
+        'ID,Groups,Description,Baseline [12-23 07:00]\n'
+        ',zones,stores in UTC,OK\n'
+        ',zones,stores local time,OK\n',
+      );
+      final inv = p.join(tmp.path, 'inverted.yaml');
+      write(
+        inv,
+        'inverted:\n'
+        '  - test: stores in UTC\n'
+        '    archived: no longer stores in UTC\n'
+        '    changeItems: [CHI-ITEM-3]\n'
+        '  - test: stores local time\n'
+        '    archived: no longer stores local time\n',
+      );
+      runCsv(',zones,no longer stores in UTC,X\n');
+      final (code, j, _) = await run(runSpecRegression, [
+        '--baseline',
+        base,
+        '--run',
+        pkg,
+        '--inverted',
+        inv,
+      ]);
+      expect(code, 1);
+      expect(codes(j).toSet(), {
+        'inversionFailing',
+        'inversionMissing',
+        'inversionWithoutChangeItem',
+      });
     });
   });
 
