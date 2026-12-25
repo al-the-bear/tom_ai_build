@@ -128,23 +128,6 @@ unpublished_drift:
     process_checks.md describe a dependency change a later release needs
     (`spec.neededBy.release`). Published with the clitool's next release.
 
-  tom_som_dart_runtime: >-
-    Since 1.34.0: markChangeText splits a word's punctuation off when whole
-    words do not round-trip, so words inserted before leading punctuation are
-    marked alone instead of as whole lines (with mark_change_text_test.dart);
-    changeMarkText keeps the lines a write does not change as written, their
-    release change marks with their own items, and marks only the changed
-    lines again (with spec_change_marks_test.dart and the change-mark corpus
-    tier); doc/review_annotations.md says so; the conformance test holds the
-    white-space and punctuation cases of change_mark_cases.json and reads a
-    value of white space alone as empty; a dependency change reads
-    `spec.neededBy.release` (dependency-change 1.3, todo 1.3 bundled): the
-    dependency check leaves such an entry out of this release's gate, the
-    dependency update gives its todos no due date from this release's
-    phases, the release checks report another product or a malformed
-    version, and the folder creation makes an entry for the new release its
-    own (with corpus cases). Published with the runtime's next release.
-
   tom_code_specs: >-
     Since 0.20.0: documentation only — the README and doc/ formatted with
     buildkit :mdformat and markdownlint-clean (fences, tables, a heading

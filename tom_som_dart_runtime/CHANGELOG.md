@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.35.0
+## 1.36.0
 
 - A rendition's DocSpecs header declares the schema id the shipped schema
   folder has: the id of a `@Document` title turns every run of characters
@@ -14,6 +14,9 @@
   `content` child, is now among the node's searchable strings and found by a
   `text` query at the section's path (SOM §9, *The query tier*); before, a
   filled wrapper section matched no text query.
+
+## 1.35.0
+
 - `rewriteValues` (`:spec-import-answers`, `:spec-fill-frem`) and the
   in-place rewrite of `:spec-mark-secondary` accept a value's literal block
   scalar with any header — `|`, `|-`, `|+`, with or without an indentation
