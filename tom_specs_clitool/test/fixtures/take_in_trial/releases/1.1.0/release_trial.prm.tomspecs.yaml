@@ -1,0 +1,72 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.25"
+document:
+  PRM D14ProductReleaseManagement:
+    REL release:
+      content:
+        product: |2-
+          release_trial
+        version: |2-
+          1.1.0
+        kind: |2-
+          minor
+        line: |2-
+          1.x
+        status: |2-
+          inWork
+        base: |2-
+          1.0.0
+        actualStart: |2-
+          2026-12-24
+    CHI-ITEM-LST changeSet:
+      CHI-ITEM-1:
+        headline: |2-
+          Conflict message names the organiser's contact (request from the reception product)
+        content:
+          category: |2-
+            aRequest
+          todo: |2-
+            tom_specs/req_alwr-conflict-message-names-the-organiser-s-c
+          source: |2-
+            team
+          requirements: |2-
+            FRE-REQU-AA1
+          status: |2-
+            proposed
+          intendedEffect: |2-
+            When FR-001 refuses a booking because it overlaps an existing booking of the same room, the refusal names the organiser of that existing booking as the person to contact. The checking program's refusal text carries the organiser; the user guide's example 1 shows it.
+          exclusions: |2-
+            The overlap rule itself is unchanged: what counts as a conflict, the half-open intervals and the refusal as such stay as in 1.0.0. No contact details beyond the organiser's name (no e-mail or telephone), no notification of the organiser, and no change for a refusal that is not a conflict (a non-positive duration).
+          userVisibleOutcome: |2-
+            A person whose booking is refused reads whom to ask about the room: the refusal names the organiser of the booking it clashed with (for example *conflicts with "Team sync", organised by Ana — contact Ana*).
+      CHI-ITEM-2:
+        headline: |2-
+          A booking ending after midnight is accepted
+        content:
+          category: |2-
+            fDefect
+          todo: |2-
+            tom_specs/req_alwr-a-booking-ending-after-midnight-is-accep
+          source: |2-
+            team
+          requirements: |2-
+            FRE-REQU-AA1
+          status: |2-
+            proposed
+          intendedEffect: |2-
+            A booking is one half-open interval on a single day: its start and end lie within 00:00 and 24:00 of the day it is booked on (minutes 0 to 1440). The conflict check refuses a candidate with a start before 0 or an end after 1440 the same way it refuses a non-positive duration, and the specification states the day bounds as part of FR-001.
+          exclusions: |2-
+            No booking across midnight is introduced: a meeting past midnight is booked as two bookings, one per day. Bookings already stored are not migrated or rechecked, the overlap rule within a day is unchanged, and no time zone or daylight-saving handling is added.
+          userVisibleOutcome: |2-
+            A booking that would end after midnight (for example 23:00 to 01:00) is refused with the same message as an invalid duration, instead of being accepted beside the next morning's bookings. The user guide names the limit.
+        DEFDET defectDetail:
+          content:
+            rootCause: |2-
+              f3SpecificationImplicit
+            escapeNote: |2-
+              The day bounds were implicit in 1.0.0: the code's Booking doc, the user guide U1 and the RSP describe a booking as minutes from midnight on one day, but no criterion or example of FR-001 states the upper bound, so no test was derived for an end after 1440.
+    IMPSET impactSet:
+      content:
+        path: |2-
+          impact/impact_set.yaml

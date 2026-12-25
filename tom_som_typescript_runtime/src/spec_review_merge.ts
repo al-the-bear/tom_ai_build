@@ -1053,6 +1053,8 @@ export class _CanonicalPaths {
       const item = this._byCanonical.get(segs.slice(0, k).join('/'));
       if (item === undefined) continue;
       const rest = segs.slice(k).join('/');
+      // An item below it the document lacks: no path.
+      if (rest.includes('#')) return null;
       return `${item}${rest.length > 0 ? `/${rest}` : ''}`;
     }
     return canonical.includes('#') ? null : canonical;

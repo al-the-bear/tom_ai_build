@@ -698,7 +698,13 @@ While the release in work is still specifying:
    other release's qualified items (`1.4.1:CHI-ITEM-2`). The merge itself is
    `tomspecs :spec-merge` (`tom_specs_clitool`'s `doc/release_tools.md`): per
    document and per section, list items matched by section id, conflicts left
-   as blocks decided as a review round's are. `tomspecs :spec-take-in` does
+   as blocks decided as a review round's are. Each line numbers the items it
+   adds per list, so two lines can give different new items the same id: an
+   item the other line added under an id this release gave a different item
+   is taken beside it under a new id, and the references inside the items
+   taken in follow; an item both added alike is one item. A derived value
+   (the header from the newest revision entry) is no conflict: it follows the
+   merged sources. `tomspecs :spec-take-in` does
    the whole take-in: the merge, the marks naming the qualified items, the
    record in the `PRM`, the checks and the overlap with the impact set.
 2. **Recheck.** The consistency checks run over the merged document set.
@@ -709,9 +715,21 @@ While the release in work is still specifying:
 4. **Redo what it invalidates.** The steps already passed for the overlapping
    sections are repeated, from the earliest one that overlaps.
 5. **Continue.** The taken-in items are recorded in the release's `PRM`.
+6. **The code is owed.** A take-in carries the specification only: the other
+   release's code changes are recorded as an owed code merge (the release, its
+   tag, its items, the repositories) and carried into the release's branch by
+   its code step — Phase 6, or S2 on the short path — with their tests, which
+   name their items qualified (`1.4.1:CHI-ITEM-2`), never by the other
+   release's bare id.
 
 A take-in is offered at the next step boundary after the other release is
-tagged, and a person starts it.
+tagged, and a person starts it; on the short path up to the start of S2.
+
+**By hand.** When the tool cannot take a release in, its changes may be written
+by hand: the version recorded in the `PRM`'s `takenIn` first, then each change
+written with the qualified item `<version>:CHI-ITEM-<n>` as its change item —
+the write tools accept a qualified item of a version the `PRM` names in
+`takenIn` — and the owed code merge recorded as above.
 
 ### RCY-PAR-REP Replay, Once Phase 3 Is Passed
 

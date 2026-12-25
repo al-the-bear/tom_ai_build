@@ -146,6 +146,11 @@ class SpecThreeWayReport {
   /// The items moved (and taken).
   final moved = <SpecThreeWayChange>[];
 
+  /// Their items taken under a new id: both sides added an item to one list
+  /// under the same id, with different content (ids numbered per list on two
+  /// lines collide), so theirs is added beside ours, not merged into it.
+  final renamed = <SpecThreeWayRename>[];
+
   /// The canonical JSON form.
   Map<String, Object?> toJson() => {
     'merged': [for (final x in merged) x.toJson()],
@@ -153,7 +158,26 @@ class SpecThreeWayReport {
     'added': [for (final x in added) x.toJson()],
     'removed': [for (final x in removed) x.toJson()],
     'moved': [for (final x in moved) x.toJson()],
+    if (renamed.isNotEmpty) 'renamed': [for (final x in renamed) x.toJson()],
   };
+}
+
+/// Their item taken under a new id ([SpecThreeWayReport.renamed]).
+class SpecThreeWayRename {
+  /// The id both sides gave their (different) items.
+  final String from;
+
+  /// The id their item has in the merged document.
+  final String to;
+
+  /// Its path in the merged document.
+  final String path;
+
+  /// Creates a rename.
+  const SpecThreeWayRename(this.from, this.to, this.path);
+
+  /// The canonical JSON form.
+  Map<String, Object?> toJson() => {'from': from, 'to': to, 'path': path};
 }
 
 /// What [mergeThreeWay] answers.
@@ -331,6 +355,15 @@ class _ThreeWay {
   /// Blocks to append to a content value, by its path, in order.
   final appends = <String, List<String>>{};
 
+  /// Items both sides added under one id with different content (canonical):
+  /// theirs is added under a new id, so its values do not merge into ours.
+  final colliding = <String>{};
+
+  /// Their ids given a new one, old → new, and the merged paths of the items
+  /// taken from them, whose references to those ids follow.
+  final renames = <String, String>{};
+  final fromTheirs = <String>[];
+
   /// The canonical form of [path] in [side]: an item the base holds once is
   /// named by the base's canonical path wherever the side holds it.
   String identity(_Side side, String path) {
@@ -368,6 +401,8 @@ class _ThreeWay {
       final item = mergedSide.canon.pathOf(here ?? prefix);
       if (item == null) continue;
       final rest = segs.sublist(k).join('/');
+      // An item below the one found that the merged document lacks: none.
+      if (rest.contains('#')) return null;
       return rest.isEmpty ? item : '$item/$rest';
     }
     return node.contains('#') ? null : node;
@@ -431,6 +466,7 @@ class _ThreeWay {
   SpecThreeWayResult run() {
     structure();
     values();
+    applyRenames();
     for (final MapEntry(key: path, value: blocks) in appends.entries) {
       final value = merged.content(path) ?? '';
       merged.setContent(
@@ -607,7 +643,12 @@ class _ThreeWay {
   /// as [src] holds it at [srcPath] (default: [item] in theirs); answers
   /// its merged path, or null when the merged document lacks the list's
   /// parent.
-  String? insertFromTheirs(String item, SpecDocument src, [String? srcPath]) {
+  String? insertFromTheirs(
+    String item,
+    SpecDocument src, [
+    String? srcPath,
+    String? sectionId,
+  ]) {
     final list = _listOfCanonical(item);
     final listPath = mergedPath(identity(th, th.canon.pathOf(list)!));
     if (listPath == null) return null;
@@ -623,9 +664,13 @@ class _ThreeWay {
       }
     }
     final at = anchor == null ? 0 : ids.indexOf(anchor) + 1;
-    var path = merged.addListItem(listPath, sectionId: _idOfCanonical(item));
+    var path = merged.addListItem(
+      listPath,
+      sectionId: sectionId ?? _idOfCanonical(item),
+    );
     if (at < ids.length) path = merged.moveListItem(o.model, path, at).path;
     _copyItem(src, srcPath ?? th.canon.pathOf(item)!, merged, path, null, refl);
+    fromTheirs.add(path);
     return path;
   }
 
@@ -652,8 +697,32 @@ class _ThreeWay {
     for (final item in theirs) {
       final id = _idOfCanonical(item);
       if (b.byId.containsKey(id) || b.canon.pathOf(item) != null) continue;
-      if (ours != null && ours.contains(item)) continue; // values merge it
-      if (us.byId.containsKey(id)) continue; // ours holds it elsewhere
+      final theirSig = _itemSignature(th.doc, th.canon.pathOf(item)!);
+      if (ours != null && ours.contains(item)) {
+        // Both added an item under this id: alike, it is one item and its
+        // values merge; different, the ids collided (numbered per list on
+        // two lines) and theirs is added beside ours under a new id.
+        if (_itemSignature(us.doc, us.canon.pathOf(item)!) == theirSig) {
+          continue;
+        }
+        final fresh = _freshId(id);
+        final at = insertFromTheirs(item, th.doc, null, fresh);
+        if (at != null) {
+          colliding.add(item);
+          renames[id] = fresh;
+          report.added.add(SpecThreeWayChange(at, null, 'theirs', 'added'));
+          report.renamed.add(SpecThreeWayRename(id, fresh, at));
+        }
+        continue;
+      }
+      // Ours added the same item to another list: it is there already. An
+      // item of ours elsewhere that only shares the id is another item: a new
+      // item cannot have moved.
+      final elsewhere = us.byId[id];
+      if (elsewhere != null &&
+          _itemSignature(us.doc, us.canon.pathOf(elsewhere)!) == theirSig) {
+        continue;
+      }
       final at = insertFromTheirs(item, th.doc);
       if (at != null) {
         report.added.add(SpecThreeWayChange(at, null, 'theirs', 'added'));
@@ -789,6 +858,8 @@ class _ThreeWay {
       // keeping side holds it; its values are not merged again.
       if (_underAny(node, keptRemovedByThem)) rawTheirs = rawOurs;
       if (_underAny(node, keptRemovedByUs)) rawOurs = rawTheirs;
+      // Their item under a colliding id was added under a new one.
+      if (_underAny(node, colliding)) rawTheirs = rawOurs;
       if (kind == 'x' && !o.mergeChangeIds) continue;
       // Compared as the view reads them, written as each side holds them.
       String? seen(String? v) =>
@@ -807,7 +878,8 @@ class _ThreeWay {
       if (path == null) continue;
       if (ours == theirs) {
         if (ours != base) {
-          final from = _underAny(node, keptRemovedByThem)
+          final from =
+              _underAny(node, keptRemovedByThem) || _underAny(node, colliding)
               ? 'ours'
               : _underAny(node, keptRemovedByUs)
               ? 'theirs'
@@ -826,6 +898,15 @@ class _ThreeWay {
       }
       if (kind == 'x') {
         mergeChanges(path, base, ours, theirs);
+        continue;
+      }
+      // A derived value both sides changed (the header from the newest
+      // revision entry) is no conflict: ours stands, and `deriveFields`
+      // recomputes it from the merged sources.
+      if (kind == 'f' && ours != base && _isDerived(path, field!)) {
+        report.merged.add(
+          SpecThreeWayChange(path, label, 'ours', kindOf(base, ours)),
+        );
         continue;
       }
       if (ours == base) {
@@ -881,6 +962,68 @@ class _ThreeWay {
               field: label,
             ),
           );
+      }
+    }
+  }
+
+  /// Whether [field] of the form at [path] is derived (`Field.derivedFrom`).
+  bool _isDerived(String path, String field) {
+    final spec = refl.resolve(path)?.field?.formFields;
+    if (spec == null) return false;
+    for (final f in spec) {
+      if (f.name == field) return f.derivedFrom != null;
+    }
+    return false;
+  }
+
+  /// A new id for their item that collided with ours on [id]: the same stem,
+  /// numbered above every id of that stem in the merged document and in
+  /// theirs (`RQTSC-TEST-LX5` → `RQTSC-TEST-LX7`).
+  String _freshId(String id) {
+    final stem = RegExp(r'^(.*?)(\d*)$').firstMatch(id)!.group(1)!;
+    var top = 0;
+    final pattern = RegExp('^${RegExp.escape(stem)}(\\d+)\$');
+    for (final d in [merged, th.doc, b.doc]) {
+      final side = _Side(d, refl);
+      for (final l in d.listPaths) {
+        for (final i in d.listItems(l)) {
+          final m = pattern.firstMatch(side.canon.idOf(i));
+          if (m != null) top = math.max(top, int.parse(m.group(1)!));
+        }
+      }
+    }
+    for (final used in renames.values) {
+      final m = pattern.firstMatch(used);
+      if (m != null) top = math.max(top, int.parse(m.group(1)!));
+    }
+    return '$stem${top + 1}';
+  }
+
+  /// Carries [renames] into the values of the items taken from them: an id
+  /// they gave a new one is named by its new id where their items name it.
+  void applyRenames() {
+    if (renames.isEmpty) return;
+    final ids = renames.keys.toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    final token = RegExp(
+      '(?<![A-Za-z0-9_-])(${ids.map(RegExp.escape).join('|')})'
+      '(?![A-Za-z0-9_-])',
+    );
+    String rename(String v) =>
+        v.replaceAllMapped(token, (m) => renames[m.group(1)]!);
+    bool taken(String p) => fromTheirs.any((t) => p == t || _under(p, t));
+    for (final p in [...merged.contentPaths]) {
+      if (!taken(p)) continue;
+      final v = merged.content(p)!;
+      final r = rename(v);
+      if (r != v) merged.setContent(p, r);
+    }
+    for (final p in [...merged.formPaths]) {
+      if (!taken(p)) continue;
+      for (final f in [...merged.formFieldNames(p)]) {
+        final v = merged.formField(p, f)!;
+        final r = rename(v);
+        if (r != v) merged.setFormField(p, f, r);
       }
     }
   }

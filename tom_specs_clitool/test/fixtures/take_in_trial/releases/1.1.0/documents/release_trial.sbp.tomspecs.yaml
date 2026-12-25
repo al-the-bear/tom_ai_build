@@ -1,0 +1,254 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.25"
+document:
+  SBP D00SolutionBlueprint:
+    content: |2-
+      A booking service for the six meeting rooms in the Kings Cross office.
+    DOCTL documentControl:
+      DOCHD header:
+        changes:
+          - CHI-ITEM-1
+          - CHI-ITEM-2
+        content:
+          version: |2-
+            1.1.0
+          date: |2-
+            2026-12-24
+          author: |2-
+            agent_spec_author
+      RVENT-REVS-LST revisionHistory:
+        RVENT-REVS-LW1:
+          headline: |2-
+            1.0.0
+          content:
+            version: |2-
+              1.0.0
+            date: |2-
+              2026-12-23
+            author: |2-
+              agent_spec_author
+            summary: |2-
+              Release release_trial@1.0.0, the initial development: the document as released.
+        RVENT-REVS-LX1:
+          headline: |2-
+            1.1.0
+          changes:
+            - CHI-ITEM-1
+            - CHI-ITEM-2
+          content:
+            version: |2-
+              1.1.0
+            date: |2-
+              2026-12-24
+            author: |2-
+              agent_spec_author
+            summary: |2-
+              Release release_trial@1.1.0 (minor): Booking gains the attribute `organiser`, the person a clash refusal names as the contact, level with the IFM, and the refusal text's translation and the user guide follow (CHI-ITEM-1); a booking lies within 00:00 and 24:00 of its day, the FR-001 summary under Requirements says so, and the time formatting and the user guide name the limit (CHI-ITEM-2).
+    INSC introductionAndScope:
+      content: |2-
+        In scope: rooms, their bookings, and creating and cancelling a booking. Out of scope: recurring bookings, catering, equipment, calendar integration and approvals.
+    STKG stakeholdersAndGovernance:
+      content: |2-
+        Staff book rooms. The office manager owns the room list. IT runs the service on the existing internal host.
+    CULA currentLandscape:
+      content: |2-
+        Bookings are kept on paper sheets taped to each door. Double bookings occur about twice a week and nobody knows which rooms are used.
+      CUOPME-OPER-LST operationalMetrics:
+        CUOPME-OPER-AA1:
+          content: |2-
+            Double bookings: about 2 per week.
+        CUOPME-OPER-AA2:
+          content: |2-
+            Expected load: ~60 staff, ~30 bookings per day.
+    INDM informationAndDataModel:
+      DATMD dataModel:
+        DAENT-ENTI-LST entities:
+          DAENT-ENTI-AA1:
+            headline: |2-
+              Room
+            content: |2-
+              A bookable meeting room.
+            DAENT-IDEN identity:
+              entityName: |2-
+                Room
+              tableName: |2-
+                rooms
+              entityAlias: |2-
+                ROOM
+              description: |2-
+                A meeting room that staff can book.
+            DAENT-CLAS classification:
+              category: |2-
+                MasterData
+              boundedContext: |2-
+                Booking
+              aggregateRoot: |2-
+                Room
+            DAATT-ATTR-LST attributes:
+              DAATT-ATTR-AA1:
+                headline: |2-
+                  name
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    name
+                  description: |2-
+                    The name on the door.
+                DAATT-DATA dataTypeSpec:
+                  physicalType: |2-
+                    VARCHAR
+              DAATT-ATTR-AA2:
+                headline: |2-
+                  capacity
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    capacity
+                  description: |2-
+                    How many people the room seats.
+                DAATT-DATA dataTypeSpec:
+                  physicalType: |2-
+                    INTEGER
+            KEATT-KEYA-LST keyAttributes:
+              KEATT-KEYA-AA1:
+                headline: |2-
+                  pk_rooms
+                content:
+                  keyType: |2-
+                    Natural
+                  keyColumns: |2-
+                    name
+                  description: |2-
+                    A room is identified by the name on its door.
+          DAENT-ENTI-AA2:
+            headline: |2-
+              Booking
+            content: |2-
+              One room, held for one period, by one member of staff.
+            DAENT-IDEN identity:
+              entityName: |2-
+                Booking
+              tableName: |2-
+                bookings
+              entityAlias: |2-
+                BOOK
+              description: |2-
+                A held period on a room.
+            DAENT-CLAS classification:
+              category: |2-
+                TransactionData
+              boundedContext: |2-
+                Booking
+              aggregateRoot: |2-
+                Booking
+            DAATT-ATTR-LST attributes:
+              DAATT-ATTR-AA1:
+                headline: |2-
+                  bookingId
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    booking_id
+                  description: |2-
+                    The identifier the booking is filed under.
+                DAATT-DATA dataTypeSpec:
+                  physicalType: |2-
+                    UUID
+              DAATT-ATTR-AA2:
+                headline: |2-
+                  startsAt
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    starts_at
+                  description: |2-
+                    When the booking begins, inclusive.
+                DAATT-DATA dataTypeSpec:
+                  physicalType: |2-
+                    TIMESTAMP
+              DAATT-ATTR-AA3:
+                headline: |2-
+                  endsAt
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    ends_at
+                  description: |2-
+                    When the booking ends, exclusive.
+                DAATT-DATA dataTypeSpec:
+                  physicalType: |2-
+                    TIMESTAMP
+              DAATT-ATTR-LX1:
+                headline: |2-
+                  organiser
+                changes:
+                  - CHI-ITEM-1
+                  - CHI-ITEM-2
+                DAATT-IDEN identity:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  columnName: |2-
+                    organiser
+                  exampleValues: |2-
+                    Ana
+                  description: |2-
+                    The name of the person who made the booking. A refusal because a requested booking clashes with this one names this person as the contact.
+                DAATT-DATA dataTypeSpec:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  physicalType: |2-
+                    VARCHAR
+            KEATT-KEYA-LST keyAttributes:
+              KEATT-KEYA-AA1:
+                headline: |2-
+                  pk_bookings
+                content:
+                  keyType: |2-
+                    Primary
+                  keyColumns: |2-
+                    booking_id
+                  description: |2-
+                    The booking identifier.
+                KEAGN generation:
+                  generationStrategy: |2-
+                    UUID
+    REQS requirements:
+      changes:
+        - CHI-ITEM-1
+        - CHI-ITEM-2
+      content: |2-
+        FR-001 A booking is one period on a single day (00:00 to 24:00) and must not overlap an existing booking of the same room. This is the reason the system exists; everything else is convenience.
+      REQFU requirementsFollowUp:
+        LCTR localizationTranslation:
+          TRAREQ translationRequirements:
+            changes:
+              - CHI-ITEM-1
+              - CHI-ITEM-2
+            content: |2-
+              The refusal of a booking that clashes with an existing booking of the same room is one message with two placeholders, `{title}` for the existing booking and `{organiser}` for its organiser's name: *conflicts with "{title}", organised by {organiser} — contact {organiser}*. A translation keeps both placeholders; the organiser's name is shown as stored and never translated. The refusal of a booking that does not lie within its day is a message of its own, translated as one text: *a booking must lie within its day (00:00 to 24:00)*; a translation keeps the times 00:00 and 24:00 as written.
+            TRREFO formatting:
+              changes:
+                - CHI-ITEM-1
+                - CHI-ITEM-2
+              dateTimeFormatting: |2-
+                A time is shown as hours and minutes within the booking's one day, from 00:00 to 24:00; 24:00 appears only as an end, the exclusive end of a booking that runs to midnight. No date or time zone is shown with a time.
+        IFUR informationForUse:
+          DOANTR userDocumentation:
+            changes:
+              - CHI-ITEM-1
+              - CHI-ITEM-2
+            content: |2-
+              The user guide's example 1 shows a refused clash naming the existing booking's organiser as the person to contact, and its section *When a booking is refused* says that the refusal names the organiser by name only. The guide names the one-day limit: a booking lies within 00:00 and 24:00 of its day, and a meeting past midnight, such as 23:00 to 01:00, is refused and booked as two bookings.
+    SOAT solutionArchitectureAndTechnology:
+      content: |2-
+        One Tom server application on the existing internal host, with the existing database. No new infrastructure.
+      TECH technicalFramework:
+        SDR softwareDesign:
+          LAMS layeringAndModuleStructure:
+            BCE-BOUN-LST boundedContexts:
+              BCE-BOUN-AA1:
+                headline: |2-
+                  Booking
+                content:
+                  contextName: |2-
+                    Booking
+                  domainArea: |2-
+                    Facilities

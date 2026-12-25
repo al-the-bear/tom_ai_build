@@ -1436,6 +1436,8 @@ class _CanonicalPaths {
       final item = _byCanonical[segs.sublist(0, k).join('/')];
       if (item == null) continue;
       final rest = segs.sublist(k).join('/');
+      // An item below it the document lacks: no path.
+      if (rest.contains('#')) return null;
       return '$item${rest.isNotEmpty ? '/$rest' : ''}';
     }
     return canonical.contains('#') ? null : canonical;

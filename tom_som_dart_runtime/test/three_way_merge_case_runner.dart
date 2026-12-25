@@ -210,8 +210,8 @@ List<Map<String, Object?>> threeWayMergeCaseInputs() {
       theirs: _addFpe3,
     ),
     c(
-      'an item added on both sides with different content: its values merged '
-      'against nothing',
+      'an item added on both sides under one id with different content: two '
+      'items — theirs taken beside ours under a new id, no conflict',
       ours: _addFpe3,
       theirs: [
         _addFpe3.first,
@@ -380,6 +380,27 @@ List<Map<String, Object?>> threeWayMergeCaseInputs() {
       ]),
       'path': null,
     },
+    c(
+      'their item added under an item, its id that of another item of ours '
+      'in another list: taken, never dropped or written under an unplaced '
+      'path',
+      ours: [
+        {
+          'op': 'addItem',
+          'path': '$_fre2/FACRIT-CRIT-LST',
+          'sectionId': 'FACRIT-CRIT-5',
+        },
+        _ff('$_fre2/FACRIT-CRIT-LST-2/content', 'given', 'a delegation'),
+      ],
+      theirs: [
+        {
+          'op': 'addItem',
+          'path': '$_fre1/FACRIT-CRIT-LST',
+          'sectionId': 'FACRIT-CRIT-5',
+        },
+        _ff('$_fre1/FACRIT-CRIT-LST-1/content', 'given', 'a tenant export'),
+      ],
+    ),
   ];
 }
 

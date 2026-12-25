@@ -778,10 +778,10 @@ The merge works per document and per section, never as one text:
 
 | What | Merged |
 | --- | --- |
-| List items | Matched by section id. Added on one side: taken, after the item that precedes it there. Added on both with different content: its values merged against nothing. Removed on one side and unchanged on the other: removed. Removed on one side and changed (or moved) on the other: kept, with an `Item removed` block naming both. |
+| List items | Matched by section id. Added on one side: taken, after the item that precedes it there. Added on both under one id with different content — two lines numbering their new items per list —: theirs taken beside ours under a new id (the same stem, numbered above every id of it), listed in the report's `renamed`, the references inside the items taken from them following it; added on both alike: one item. An item they added that only shares its id with an item of ours in another list is taken. Removed on one side and unchanged on the other: removed. Removed on one side and changed (or moved) on the other: kept, with an `Item removed` block naming both. |
 | Moves | Within a list or to another parent (an item keeps its id): a move on one side is applied; different moves on both stay where ours put the item, with an `Item moved` block; a move and a change are both applied. |
 | Content values | Paragraph by paragraph; the whole value as one unit when the paragraph counts differ. A paragraph both changed differently keeps the base's, followed by a `Conflicting changes` block. |
-| Form fields | By name; both changed differently: the base value, and a block at the form. A typed field (a number, an enum) is compared as a value: `Value changed`. |
+| Form fields | By name; both changed differently: the base value, and a block at the form. A typed field (a number, an enum) is compared as a value: `Value changed`. A derived field (`derivedFrom`, the header from the newest revision entry) both changed is no conflict: ours stands, and `:spec-derive-fields` recomputes it. |
 | Headlines, `codeSpec`, `units` | As values: `Headline changed`, or `Value changed` naming the marker. |
 | Embedded values | As data: a keyed list's entries by the section type's item key, a mapping's entries by key. A place both changed differently keeps the base's, and one block at the nearest ancestor's content offers the three whole values. |
 | Heading change ids | As sets: an id one side added is added, one it removed is removed. |

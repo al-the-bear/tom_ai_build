@@ -1,0 +1,121 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.25"
+document:
+  PRM D14ProductReleaseManagement:
+    DOCHD header:
+      content:
+        version: |2-
+          1.0.1
+        date: |2-
+          2026-12-24
+        author: |2-
+          agent_spec_author
+    RVENT-REVS-LST revisionHistory:
+      RVENT-REVS-LX1:
+        headline: |2-
+          1.0.1
+        content:
+          version: |2-
+            1.0.1
+          date: |2-
+            2026-12-24
+          author: |2-
+            agent_spec_author
+          summary: |2-
+            Release release_trial@1.0.1 (emergency): the release document, with its change set CHI-ITEM-1 (room ids compared case-sensitively) and its defect detail (root cause, clarifications, regression tests, red-green evidence, escape note).
+    REL release:
+      content:
+        product: |2-
+          release_trial
+        version: |2-
+          1.0.1
+        kind: |2-
+          emergency
+        line: |2-
+          1.x
+        path: |2-
+          emergency
+        status: |2-
+          released
+        base: |2-
+          1.0.0
+        actualStart: |2-
+          2026-12-24
+        actualRelease: |2-
+          2026-12-24
+        tag: |2-
+          release_trial-v1.0.1
+    CHI-ITEM-LST changeSet:
+      CHI-ITEM-1:
+        headline: |2-
+          Room ids compared case-sensitively: the same room is double-booked
+        content:
+          category: |2-
+            fDefect
+          todo: |2-
+            tom_specs/req_alxi-room-ids-compared-case-sensitively
+          source: |2-
+            team
+          requirements: |2-
+            FRE-REQU-AA1
+          status: |2-
+            proposed
+          intendedEffect: |2-
+            FR-001's overlap check treats room ids that differ only in letter case or in surrounding spaces as the same room: `Room-3`, `room-3` and ` room-3 ` name one room, and a booking of one of them that overlaps a booking of another is refused as a conflict.
+          exclusions: |2-
+            Room ids are not normalised when stored and not shown differently; no other spelling variant (inner spaces, hyphen against underscore, Unicode look-alikes) is merged; the interval rule (half-open, one day) is unchanged; bookings already stored are not rechecked or migrated.
+          userVisibleOutcome: |2-
+            A booking of a room typed with another case or with surrounding spaces is refused when it overlaps an existing booking of that room, naming the booking it clashes with, instead of being accepted as a second booking of the same room.
+        DEFDET defectDetail:
+          content:
+            rootCause: |2-
+              f3SpecificationImplicit
+            clarifications: |2-
+              FRE-REQU-AA1 > ACE-CRIT-LX1, BIRU-BUSI-AA1 > BIRU-IDEN, DAENT-ENTI-AA1 > KEATT-KEYA-AA1, REQS
+            regressionTests: |2-
+              release_trial_code/test/booking_rules_test.dart#FR-001 room ids name rooms, not spellings (CHI-ITEM-1)
+            escapeNote: |2-
+              What makes two room ids name the same room was implicit in 1.0.0: FR-001 says *the same room*, but no criterion or example said how room ids are compared, so the code compared them exactly and no test was derived with ids differing in case or spaces. Confirmed by E2 (the regression tests red on 1.0.0, green on the fix) and E3 (the criterion FRE-REQU-AA1 > ACE-CRIT-LX1 now states the comparison; the same gap is closed in BR-001, the Room key and the Blueprint's FR-001 text).
+          EVIRUN-RUNS-LST evidence:
+            EVIRUN-RUNS-LX1:
+              content:
+                side: |2-
+                  base
+                commit: |2-
+                  9d7e72360c8d7a5605bb7de60798cd9df5e782c2
+                date: |2-
+                  2026-12-24
+                result: |2-
+                  fail
+                path: |2-
+                  evidence/CHI-ITEM-1/red-green.md
+            EVIRUN-RUNS-LX2:
+              content:
+                side: |2-
+                  release
+                commit: |2-
+                  eaa26c218e01b486d35ddc58e0573bba31ead8f7
+                date: |2-
+                  2026-12-24
+                result: |2-
+                  pass
+                path: |2-
+                  evidence/CHI-ITEM-1/red-green.md
+    DLR deliveryRecord:
+      content:
+        changeReport: |2-
+          change_report/index.md
+      DELITE-ITEM-LST items:
+        DELITE-ITEM-LX1:
+          headline: |2-
+            CHI-ITEM-1 Room ids compared case-sensitively
+          content:
+            changeItem: |2-
+              CHI-ITEM-1
+            delivered: true
+            released: true
+            acceptancePassed: true
+            dependenciesInProduction: true
+            enabledForUsers: true
+            documentationUpdated: true

@@ -1,0 +1,252 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.25"
+document:
+  RSP D04RequirementsSpecification:
+    content: |2-
+      The requirements behind the room-booking service, expanded from SBP.9. FR-001 is the one that justifies the project.
+    DOCHD header:
+      changes:
+        - CHI-ITEM-1
+      content:
+        version: |2-
+          1.0.1
+        date: |2-
+          2026-12-24
+        author: |2-
+          agent_spec_author
+    RVENT-REVS-LST revisionHistory:
+      RVENT-REVS-LW1:
+        headline: |2-
+          1.0.0
+        content:
+          version: |2-
+            1.0.0
+          date: |2-
+            2026-12-23
+          author: |2-
+            agent_spec_author
+          summary: |2-
+            Release release_trial@1.0.0, the initial development: the document as released.
+      RVENT-REVS-LX1:
+        headline: |2-
+          1.0.1
+        changes:
+          - CHI-ITEM-1
+        content:
+          version: |2-
+            1.0.1
+          date: |2-
+            2026-12-24
+          author: |2-
+            agent_spec_author
+          summary: |2-
+            Release release_trial@1.0.1 (emergency), change item CHI-ITEM-1 (room ids compared case-sensitively): FR-001's new criterion ACE-CRIT-LX1 states how room ids are compared, with the regression test cases RQTSC-TEST-LX1 … RQTSC-TEST-LX5.
+    FR functionalRequirements:
+      FRE-REQU-LST requirements:
+        FRE-REQU-AA1:
+          headline: |2-
+            FR-001 No overlapping bookings
+          content:
+            content: |2-
+              Creating a booking must be refused when the requested room is already booked for any part of the requested period. Periods are half-open: a booking ending at 11:00 and one starting at 11:00 are two bookings, not a clash. The refusal must name the booking that clashed.
+          FRED details:
+            requirementType: |2-
+              Functional
+            category: |2-
+              Booking
+            description: |2-
+              A booking must not overlap an existing booking of the same room.
+          FREP priority:
+            priority: |2-
+              must
+            businessValue: |2-
+              critical
+          FRES source:
+            source: |2-
+              Project Idea, "The problem"
+            rationale: |2-
+              Double bookings cost the sales team a client meeting room.
+          RAC acceptanceCriteria:
+            ACE-CRIT-LST criteria:
+              ACE-CRIT-LX1:
+                headline: |2-
+                  Room identity: room ids compare trimmed and case-insensitively
+                changes:
+                  - CHI-ITEM-1
+                content:
+                  given: |2-
+                    An existing booking of room `Room-3` from 10:00 to 11:00. Two bookings are of the same room when their room ids are equal after surrounding whitespace is removed and letter case is ignored; inner characters, inner spaces included, still distinguish rooms.
+                  when: |2-
+                    A booking of room `room-3` followed by a trailing space (lower case) is requested from 10:30 to 11:30.
+                  then: |2-
+                    The request is refused as an overlap, naming the existing `Room-3` booking.
+                  and: |2-
+                    A booking of room `room 3` (inner space) from 10:30 to 11:30 is not refused by this booking: `room 3` and `room-3` are different rooms.
+                  verificationMethod: |2-
+                    Automated
+                  testType: |2-
+                    Unit
+                  priority: |2-
+                    critical
+                  status: |2-
+                    Draft
+                  origin: |2-
+                    1.0.1:CHI-ITEM-1
+          RETECA testCases:
+            RQTSC-TEST-LST testCases:
+              RQTSC-TEST-LX1:
+                headline: |2-
+                  Regression: the same room differing only in case conflicts
+                changes:
+                  - CHI-ITEM-1
+                content:
+                  testType: |2-
+                    Regression
+                  testCategory: |2-
+                    Boundary
+                  preconditions: |2-
+                    Room ids are compared as the criterion [ACE-CRIT-LX1] states.
+                  origin: |2-
+                    1.0.1:CHI-ITEM-1
+                RTCEE execution:
+                  testSteps: |2-
+                    Call `findBookingConflict` with the candidate against the existing booking.
+                  testData: |2-
+                    Existing booking `Room-3` 10:00–11:00; candidate `room-3` 10:30–12:00.
+                  expectedResult: |2-
+                    A conflict is reported (the existing `Room-3` booking).
+                RTCEA automation:
+                  automationStatus: |2-
+                    Automated
+                  automationScript: |2-
+                    `release_trial_code/test/booking_rules_test.dart#FR-001 room ids name rooms, not spellings (CHI-ITEM-1) the same room differing only in case conflicts`
+                  priority: |2-
+                    critical
+                RQTSC-RELA-REF relatedCriterion:
+                  ref: |2-
+                    ACE-CRIT-LX1
+              RQTSC-TEST-LX2:
+                headline: |2-
+                  Regression: the same room differing only in surrounding spaces conflicts
+                changes:
+                  - CHI-ITEM-1
+                content:
+                  testType: |2-
+                    Regression
+                  testCategory: |2-
+                    Boundary
+                  preconditions: |2-
+                    Room ids are compared as the criterion [ACE-CRIT-LX1] states.
+                  origin: |2-
+                    1.0.1:CHI-ITEM-1
+                RTCEE execution:
+                  testSteps: |2-
+                    Call `findBookingConflict` with the candidate against the existing booking.
+                  testData: |2-
+                    Existing booking `room-3` 10:00–11:00; candidate ` room-3 ` (leading and trailing space) 10:30–12:00.
+                  expectedResult: |2-
+                    A conflict is reported.
+                RTCEA automation:
+                  automationStatus: |2-
+                    Automated
+                  automationScript: |2-
+                    `release_trial_code/test/booking_rules_test.dart#FR-001 room ids name rooms, not spellings (CHI-ITEM-1) the same room differing only in surrounding spaces conflicts`
+                  priority: |2-
+                    critical
+                RQTSC-RELA-REF relatedCriterion:
+                  ref: |2-
+                    ACE-CRIT-LX1
+              RQTSC-TEST-LX3:
+                headline: |2-
+                  Regression: the same room differing in case and spaces conflicts
+                changes:
+                  - CHI-ITEM-1
+                content:
+                  testType: |2-
+                    Regression
+                  testCategory: |2-
+                    Boundary
+                  preconditions: |2-
+                    Room ids are compared as the criterion [ACE-CRIT-LX1] states.
+                  origin: |2-
+                    1.0.1:CHI-ITEM-1
+                RTCEE execution:
+                  testSteps: |2-
+                    Call `findBookingConflict` with the candidate against the existing booking.
+                  testData: |2-
+                    Existing booking `ROOM-3 ` (trailing space) 10:00–11:00; candidate `room-3` 10:30–12:00.
+                  expectedResult: |2-
+                    A conflict is reported.
+                RTCEA automation:
+                  automationStatus: |2-
+                    Automated
+                  automationScript: |2-
+                    `release_trial_code/test/booking_rules_test.dart#FR-001 room ids name rooms, not spellings (CHI-ITEM-1) the same room differing in case and spaces conflicts`
+                  priority: |2-
+                    critical
+                RQTSC-RELA-REF relatedCriterion:
+                  ref: |2-
+                    ACE-CRIT-LX1
+              RQTSC-TEST-LX4:
+                headline: |2-
+                  Regression: a genuinely different room still does not conflict
+                changes:
+                  - CHI-ITEM-1
+                content:
+                  testType: |2-
+                    Regression
+                  testCategory: |2-
+                    Negative
+                  preconditions: |2-
+                    Room ids are compared as the criterion [ACE-CRIT-LX1] states.
+                  origin: |2-
+                    1.0.1:CHI-ITEM-1
+                RTCEE execution:
+                  testSteps: |2-
+                    Call `findBookingConflict` with the candidate against the existing booking.
+                  testData: |2-
+                    Existing booking `room-3` 10:00–11:00; candidate `room-4` 10:30–12:00.
+                  expectedResult: |2-
+                    No conflict is reported.
+                RTCEA automation:
+                  automationStatus: |2-
+                    Automated
+                  automationScript: |2-
+                    `release_trial_code/test/booking_rules_test.dart#FR-001 room ids name rooms, not spellings (CHI-ITEM-1) a genuinely different room still does not conflict`
+                  priority: |2-
+                    critical
+                RQTSC-RELA-REF relatedCriterion:
+                  ref: |2-
+                    ACE-CRIT-LX1
+              RQTSC-TEST-LX5:
+                headline: |2-
+                  Regression: an inner space makes a different room id, no conflict
+                changes:
+                  - CHI-ITEM-1
+                content:
+                  testType: |2-
+                    Regression
+                  testCategory: |2-
+                    Negative
+                  preconditions: |2-
+                    Room ids are compared as the criterion [ACE-CRIT-LX1] states.
+                  origin: |2-
+                    1.0.1:CHI-ITEM-1
+                RTCEE execution:
+                  testSteps: |2-
+                    Call `findBookingConflict` with the candidate against the existing booking.
+                  testData: |2-
+                    Existing booking `room-3` 10:00–11:00; candidate `room 3` (inner space) 10:30–12:00.
+                  expectedResult: |2-
+                    No conflict is reported: `room 3` and `room-3` are different rooms.
+                RTCEA automation:
+                  automationStatus: |2-
+                    Automated
+                  automationScript: |2-
+                    `release_trial_code/test/booking_rules_test.dart#FR-001 room ids name rooms, not spellings (CHI-ITEM-1) an inner space makes a different room id, no conflict`
+                  priority: |2-
+                    critical
+                RQTSC-RELA-REF relatedCriterion:
+                  ref: |2-
+                    ACE-CRIT-LX1

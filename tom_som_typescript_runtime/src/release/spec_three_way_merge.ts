@@ -159,6 +159,12 @@ export class SpecThreeWayReport {
   readonly removed: SpecThreeWayChange[] = [];
   /** The items moved (and taken). */
   readonly moved: SpecThreeWayChange[] = [];
+  /**
+   * Their items taken under a new id: both sides added an item to one list
+   * under the same id, with different content (ids numbered per list on two
+   * lines collide), so theirs is added beside ours, not merged into it.
+   */
+  readonly renamed: SpecThreeWayRename[] = [];
 
   /** The canonical JSON form. */
   toJson(): Record<string, unknown> {
@@ -168,7 +174,25 @@ export class SpecThreeWayReport {
       added: this.added.map((x) => x.toJson()),
       removed: this.removed.map((x) => x.toJson()),
       moved: this.moved.map((x) => x.toJson()),
+      ...(this.renamed.length > 0 ? { renamed: this.renamed.map((x) => x.toJson()) } : {}),
     };
+  }
+}
+
+/** Their item taken under a new id ({@link SpecThreeWayReport.renamed}). */
+export class SpecThreeWayRename {
+  constructor(
+    /** The id both sides gave their (different) items. */
+    readonly from: string,
+    /** The id their item has in the merged document. */
+    readonly to: string,
+    /** Its path in the merged document. */
+    readonly path: string,
+  ) {}
+
+  /** The canonical JSON form. */
+  toJson(): Record<string, unknown> {
+    return { from: this.from, to: this.to, path: this.path };
   }
 }
 
@@ -381,6 +405,17 @@ class _ThreeWay {
   private _nextConflict: number | null = null;
   /** Blocks to append to a content value, by its path, in order. */
   readonly appends = new Map<string, string[]>();
+  /**
+   * Items both sides added under one id with different content (canonical):
+   * theirs is added under a new id, so its values do not merge into ours.
+   */
+  readonly colliding = new Set<string>();
+  /**
+   * Their ids given a new one, old → new, and the merged paths of the items
+   * taken from them, whose references to those ids follow.
+   */
+  readonly renames = new Map<string, string>();
+  readonly fromTheirs: string[] = [];
   private _scopeRead = false;
   private _scopeValue: string | null = null;
   private readonly oursLabel: string;
@@ -455,6 +490,8 @@ class _ThreeWay {
       const item = mergedSide.canon.pathOf(here ?? prefix);
       if (item === null) continue;
       const rest = segs.slice(k).join('/');
+      // An item below the one found that the merged document lacks: none.
+      if (rest.includes('#')) return null;
       return rest.length === 0 ? item : `${item}/${rest}`;
     }
     return node.includes('#') ? null : node;
@@ -529,6 +566,7 @@ class _ThreeWay {
   run(): SpecThreeWayResult {
     this.structure();
     this.values();
+    this.applyRenames();
     for (const [path, blocks] of this.appends) {
       const value = this.merged.content(path) ?? '';
       this.merged.setContent(path, [...(value.length > 0 ? [value] : []), ...blocks].join('\n\n'));
@@ -679,7 +717,12 @@ class _ThreeWay {
    * holds it at `srcPath` (default: `item` in theirs); answers its merged
    * path, or null when the merged document lacks the list's parent.
    */
-  insertFromTheirs(item: string, src: SpecDocument, srcPath: string | null = null): string | null {
+  insertFromTheirs(
+    item: string,
+    src: SpecDocument,
+    srcPath: string | null = null,
+    sectionId: string | null = null,
+  ): string | null {
     const th = this.th;
     const list = _listOfCanonical(item);
     const listPath = this.mergedPath(this.identity(th, th.canon.pathOf(list) as string));
@@ -696,9 +739,10 @@ class _ThreeWay {
       }
     }
     const at = anchor === null ? 0 : ids.indexOf(anchor) + 1;
-    let path = this.merged.addListItem(listPath, _idOfCanonical(item));
+    let path = this.merged.addListItem(listPath, sectionId ?? _idOfCanonical(item));
     if (at < ids.length) path = this.merged.moveListItem(this.o.model, path, at).path;
     _copyItem(src, srcPath ?? (th.canon.pathOf(item) as string), this.merged, path, null, this.refl);
+    this.fromTheirs.push(path);
     return path;
   }
 
@@ -724,8 +768,32 @@ class _ThreeWay {
     for (const item of theirs) {
       const id = _idOfCanonical(item);
       if (this.b.byId.has(id) || this.b.canon.pathOf(item) !== null) continue;
-      if (ours !== null && ours.includes(item)) continue; // values merge it
-      if (this.us.byId.has(id)) continue; // ours holds it elsewhere
+      const theirSig = _itemSignature(this.th.doc, this.th.canon.pathOf(item) as string);
+      if (ours !== null && ours.includes(item)) {
+        // Both added an item under this id: alike, it is one item and its
+        // values merge; different, the ids collided (numbered per list on
+        // two lines) and theirs is added beside ours under a new id.
+        if (_itemSignature(this.us.doc, this.us.canon.pathOf(item) as string) === theirSig) continue;
+        const fresh = this._freshId(id);
+        const at = this.insertFromTheirs(item, this.th.doc, null, fresh);
+        if (at !== null) {
+          this.colliding.add(item);
+          this.renames.set(id, fresh);
+          this.report.added.push(new SpecThreeWayChange(at, null, 'theirs', 'added'));
+          this.report.renamed.push(new SpecThreeWayRename(id, fresh, at));
+        }
+        continue;
+      }
+      // Ours added the same item to another list: it is there already. An
+      // item of ours elsewhere that only shares the id is another item: a new
+      // item cannot have moved.
+      const elsewhere = this.us.byId.get(id);
+      if (
+        elsewhere !== undefined &&
+        _itemSignature(this.us.doc, this.us.canon.pathOf(elsewhere) as string) === theirSig
+      ) {
+        continue;
+      }
       const at = this.insertFromTheirs(item, this.th.doc);
       if (at !== null) this.report.added.push(new SpecThreeWayChange(at, null, 'theirs', 'added'));
     }
@@ -836,6 +904,8 @@ class _ThreeWay {
       // keeping side holds it; its values are not merged again.
       if (_underAny(node, this.keptRemovedByThem)) rawTheirs = rawOurs;
       if (_underAny(node, this.keptRemovedByUs)) rawOurs = rawTheirs;
+      // Their item under a colliding id was added under a new one.
+      if (_underAny(node, this.colliding)) rawTheirs = rawOurs;
       if (kind === 'x' && this.o.mergeChangeIds === false) continue;
       // Compared as the view reads them, written as each side holds them.
       const view = this.o.view ?? null;
@@ -857,7 +927,8 @@ class _ThreeWay {
       if (path === null) continue;
       if (ours === theirs) {
         if (ours !== base) {
-          const from = _underAny(node, this.keptRemovedByThem)
+          const from =
+            _underAny(node, this.keptRemovedByThem) || _underAny(node, this.colliding)
             ? 'ours'
             : _underAny(node, this.keptRemovedByUs)
               ? 'theirs'
@@ -872,6 +943,13 @@ class _ThreeWay {
       }
       if (kind === 'x') {
         this.mergeChanges(path, base, ours, theirs);
+        continue;
+      }
+      // A derived value both sides changed (the header from the newest
+      // revision entry) is no conflict: ours stands, and `deriveFields`
+      // recomputes it from the merged sources.
+      if (kind === 'f' && ours !== base && this._isDerived(path, field as string)) {
+        this.report.merged.push(new SpecThreeWayChange(path, label, 'ours', kindOf(base, ours)));
         continue;
       }
       if (ours === base) {
@@ -926,6 +1004,66 @@ class _ThreeWay {
               field: label,
             }),
           );
+      }
+    }
+  }
+
+  /** Whether `field` of the form at `path` is derived (`Field.derivedFrom`). */
+  private _isDerived(path: string, field: string): boolean {
+    const spec = this.refl.resolve(path)?.field?.formFields;
+    if (spec === undefined || spec === null) return false;
+    for (const f of spec) {
+      if (f.name === field) return f.derivedFrom !== null && f.derivedFrom !== undefined;
+    }
+    return false;
+  }
+
+  /**
+   * A new id for their item that collided with ours on `id`: the same stem,
+   * numbered above every id of that stem in the merged document and in theirs
+   * (`RQTSC-TEST-LX5` → `RQTSC-TEST-LX7`).
+   */
+  private _freshId(id: string): string {
+    const stem = (/^(.*?)(\d*)$/.exec(id) as RegExpExecArray)[1];
+    const escaped = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp(`^${escaped}(\\d+)$`);
+    let top = 0;
+    for (const d of [this.merged, this.th.doc, this.b.doc]) {
+      const side = new _Side(d, this.refl);
+      for (const l of d.listPaths) {
+        for (const i of d.listItems(l)) {
+          const m = pattern.exec(side.canon.idOf(i));
+          if (m !== null) top = Math.max(top, Number.parseInt(m[1], 10));
+        }
+      }
+    }
+    for (const used of this.renames.values()) {
+      const m = pattern.exec(used);
+      if (m !== null) top = Math.max(top, Number.parseInt(m[1], 10));
+    }
+    return `${stem}${top + 1}`;
+  }
+
+  /** Carries the renames into the values of the items taken from them: an id they gave a new one is named by its new id where their items name it. */
+  applyRenames(): void {
+    if (this.renames.size === 0) return;
+    const ids = [...this.renames.keys()].sort((a, b) => b.length - a.length);
+    const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const token = new RegExp(`(?<![A-Za-z0-9_-])(${ids.map(esc).join('|')})(?![A-Za-z0-9_-])`, 'g');
+    const rename = (v: string): string => v.replace(token, (_m, g: string) => this.renames.get(g) as string);
+    const taken = (p: string): boolean => this.fromTheirs.some((t) => _under(p, t));
+    for (const p of [...this.merged.contentPaths]) {
+      if (!taken(p)) continue;
+      const v = this.merged.content(p) as string;
+      const r = rename(v);
+      if (r !== v) this.merged.setContent(p, r);
+    }
+    for (const p of [...this.merged.formPaths]) {
+      if (!taken(p)) continue;
+      for (const f of [...this.merged.formFieldNames(p)]) {
+        const v = this.merged.formField(p, f) as string;
+        const r = rename(v);
+        if (r !== v) this.merged.setFormField(p, f, r);
       }
     }
   }

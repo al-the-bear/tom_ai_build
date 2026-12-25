@@ -1,0 +1,42 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.25"
+document:
+  PRM D14ProductReleaseManagement:
+    RVENT-REVS-LST revisionHistory:
+      RVENT-REVS-LW1:
+        headline: |2-
+          1.0.0
+        content:
+          version: |2-
+            1.0.0
+          date: |2-
+            2026-12-23
+          author: |2-
+            agent_spec_author
+          summary: |2-
+            Release release_trial@1.0.0, the initial development: the release document as the release reaches Phase R.
+    REL release:
+      content:
+        product: |2-
+          release_trial
+        version: |2-
+          1.0.0
+        kind: |2-
+          initial
+        line: |2-
+          1.x
+        path: |2-
+          initial
+        status: |2-
+          released
+        actualStart: |2-
+          2026-12-22
+        actualRelease: |2-
+          2026-12-23
+        tag: |2-
+          release_trial-v1.0.0
+    DLR deliveryRecord:
+      content:
+        changeReport: |2-
+          change_report/index.md

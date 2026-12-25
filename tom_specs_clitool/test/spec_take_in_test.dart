@@ -265,4 +265,89 @@ void main() {
     final (c2, t2, e2) = await run(args(['--releases', releases]));
     expect(c2, 0, reason: '$t2$e2');
   });
+
+  group('the trial release 07_rcy1: 1.0.1 taken into 1.1.0', () {
+    // The documents and release documents of release_trial as they stood
+    // before the take-in: the base 1.0.0, the emergency 1.0.1 (released), the
+    // minor 1.1.0 in work. Both lines numbered their new list items per list
+    // (`-LX1`, `-LX2`, ...), so their new items share ids.
+    late Directory trial;
+    late String rel;
+    setUp(() {
+      trial = Directory.systemTemp.createTempSync('spec_take_in_trial_');
+      rel = p.join(trial.path, 'releases');
+      final from = Directory(p.join('test', 'fixtures', 'take_in_trial'));
+      for (final f in from.listSync(recursive: true).whereType<File>()) {
+        final to = File(
+          p.join(trial.path, p.relative(f.path, from: from.path)),
+        );
+        to.parent.createSync(recursive: true);
+        f.copySync(to.path);
+      }
+    });
+    tearDown(() => trial.deleteSync(recursive: true));
+
+    test('writes without a crash, its conflicts only the real ones, their '
+        'items under colliding ids beside ours', () async {
+      final (code, out, err) = await run([
+        '--release',
+        p.join(rel, '1.1.0'),
+        '--from',
+        p.join(rel, '1.0.1'),
+        '--base',
+        p.join(rel, '1.0.0'),
+        '--releases',
+        rel,
+        '--phase',
+        '3',
+        '--date',
+        '2026-12-23',
+        '--json',
+      ]);
+      expect(code, anyOf(0, 1), reason: '$out$err');
+      final json = jsonDecode(out) as Map<String, dynamic>;
+      expect(json['written'], isNotEmpty);
+      final merges = (json['merges'] as Map).cast<String, dynamic>();
+      final conflicts = [
+        for (final m in merges.values)
+          for (final c in ((m as Map)['report'] ?? m)['conflicts'] as List)
+            '${(c as Map)['path']} ${c['field']}',
+      ]..sort();
+      // Both lines rewrote FR-001's statement and one business rule: those
+      // are real; no pair of unrelated items, no revision entry, no header.
+      expect(conflicts, [
+        'IFM/BIRU-BUSI-LST-1/BIRU-IDEN description',
+        'SBP/requirements/content null',
+      ]);
+      final renamed = [
+        for (final m in merges.values)
+          for (final r
+              in (((m as Map)['report'] ?? m)['renamed'] ?? const []) as List)
+            '${(r as Map)['from']} -> ${r['to']}',
+      ];
+      expect(renamed, contains('RVENT-REVS-LX1 -> RVENT-REVS-LX2'));
+      expect(renamed, contains('ACE-CRIT-LX1 -> ACE-CRIT-LX3'));
+
+      // The documents written read back and validate.
+      final rsp = File(
+        p.join(rel, '1.1.0', 'documents', 'release_trial.rsp.tomspecs.yaml'),
+      ).readAsStringSync();
+      final doc = SpecDocumentYaml.decode(
+        rsp,
+        _tree('D04RequirementsSpecification'),
+      ).document;
+      expect(
+        validateDocument(somSpecModel, doc).where((e) => !e.isWarning),
+        isEmpty,
+      );
+      // Their tests name their criterion by its new id.
+      expect(
+        rsp,
+        contains(
+          'Room ids are compared as the criterion '
+          '[ACE-CRIT-LX3] states.',
+        ),
+      );
+    });
+  });
 }

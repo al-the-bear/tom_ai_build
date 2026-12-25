@@ -1,0 +1,45 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.23"
+document:
+  RSP D04RequirementsSpecification:
+    content: |2-
+      The requirements behind the room-booking service, expanded from SBP.9. FR-001 is the one that justifies the project.
+    RVENT-REVS-LST revisionHistory:
+      RVENT-REVS-LW1:
+        headline: |2-
+          1.0.0
+        content:
+          version: |2-
+            1.0.0
+          date: |2-
+            2026-12-23
+          author: |2-
+            agent_spec_author
+          summary: |2-
+            Release release_trial@1.0.0, the initial development: the document as released.
+    FR functionalRequirements:
+      FRE-REQU-LST requirements:
+        FRE-REQU-AA1:
+          headline: |2-
+            FR-001 No overlapping bookings
+          content:
+            content: |2-
+              Creating a booking must be refused when the requested room is already booked for any part of the requested period. Periods are half-open: a booking ending at 11:00 and one starting at 11:00 are two bookings, not a clash. The refusal must name the booking that clashed.
+          FRED details:
+            requirementType: |2-
+              Functional
+            category: |2-
+              Booking
+            description: |2-
+              A booking must not overlap an existing booking of the same room.
+          FREP priority:
+            priority: |2-
+              must
+            businessValue: |2-
+              critical
+          FRES source:
+            source: |2-
+              Project Idea, "The problem"
+            rationale: |2-
+              Double bookings cost the sales team a client meeting room.

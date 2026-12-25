@@ -1,0 +1,182 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.23"
+document:
+  SBP D00SolutionBlueprint:
+    content: |2-
+      A booking service for the six meeting rooms in the Kings Cross office.
+    DOCTL documentControl:
+      RVENT-REVS-LST revisionHistory:
+        RVENT-REVS-LW1:
+          headline: |2-
+            1.0.0
+          content:
+            version: |2-
+              1.0.0
+            date: |2-
+              2026-12-23
+            author: |2-
+              agent_spec_author
+            summary: |2-
+              Release release_trial@1.0.0, the initial development: the document as released.
+    INSC introductionAndScope:
+      content: |2-
+        In scope: rooms, their bookings, and creating and cancelling a booking. Out of scope: recurring bookings, catering, equipment, calendar integration and approvals.
+    STKG stakeholdersAndGovernance:
+      content: |2-
+        Staff book rooms. The office manager owns the room list. IT runs the service on the existing internal host.
+    CULA currentLandscape:
+      content: |2-
+        Bookings are kept on paper sheets taped to each door. Double bookings occur about twice a week and nobody knows which rooms are used.
+      CUOPME-OPER-LST operationalMetrics:
+        CUOPME-OPER-AA1:
+          content: |2-
+            Double bookings: about 2 per week.
+        CUOPME-OPER-AA2:
+          content: |2-
+            Expected load: ~60 staff, ~30 bookings per day.
+    INDM informationAndDataModel:
+      DATMD dataModel:
+        DAENT-ENTI-LST entities:
+          DAENT-ENTI-AA1:
+            headline: |2-
+              Room
+            content: |2-
+              A bookable meeting room.
+            DAENT-IDEN identity:
+              entityName: |2-
+                Room
+              tableName: |2-
+                rooms
+              entityAlias: |2-
+                ROOM
+              description: |2-
+                A meeting room that staff can book.
+            DAENT-CLAS classification:
+              category: |2-
+                MasterData
+              boundedContext: |2-
+                Booking
+              aggregateRoot: |2-
+                Room
+            DAATT-ATTR-LST attributes:
+              DAATT-ATTR-AA1:
+                headline: |2-
+                  name
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    name
+                  description: |2-
+                    The name on the door.
+                DAATT-DATA dataTypeSpec:
+                  physicalType: |2-
+                    VARCHAR
+              DAATT-ATTR-AA2:
+                headline: |2-
+                  capacity
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    capacity
+                  description: |2-
+                    How many people the room seats.
+                DAATT-DATA dataTypeSpec:
+                  physicalType: |2-
+                    INTEGER
+            KEATT-KEYA-LST keyAttributes:
+              KEATT-KEYA-AA1:
+                headline: |2-
+                  pk_rooms
+                content:
+                  keyType: |2-
+                    Natural
+                  keyColumns: |2-
+                    name
+                  description: |2-
+                    A room is identified by the name on its door.
+          DAENT-ENTI-AA2:
+            headline: |2-
+              Booking
+            content: |2-
+              One room, held for one period, by one member of staff.
+            DAENT-IDEN identity:
+              entityName: |2-
+                Booking
+              tableName: |2-
+                bookings
+              entityAlias: |2-
+                BOOK
+              description: |2-
+                A held period on a room.
+            DAENT-CLAS classification:
+              category: |2-
+                TransactionData
+              boundedContext: |2-
+                Booking
+              aggregateRoot: |2-
+                Booking
+            DAATT-ATTR-LST attributes:
+              DAATT-ATTR-AA1:
+                headline: |2-
+                  bookingId
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    booking_id
+                  description: |2-
+                    The identifier the booking is filed under.
+                DAATT-DATA dataTypeSpec:
+                  physicalType: |2-
+                    UUID
+              DAATT-ATTR-AA2:
+                headline: |2-
+                  startsAt
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    starts_at
+                  description: |2-
+                    When the booking begins, inclusive.
+                DAATT-DATA dataTypeSpec:
+                  physicalType: |2-
+                    TIMESTAMP
+              DAATT-ATTR-AA3:
+                headline: |2-
+                  endsAt
+                DAATT-IDEN identity:
+                  columnName: |2-
+                    ends_at
+                  description: |2-
+                    When the booking ends, exclusive.
+                DAATT-DATA dataTypeSpec:
+                  physicalType: |2-
+                    TIMESTAMP
+            KEATT-KEYA-LST keyAttributes:
+              KEATT-KEYA-AA1:
+                headline: |2-
+                  pk_bookings
+                content:
+                  keyType: |2-
+                    Primary
+                  keyColumns: |2-
+                    booking_id
+                  description: |2-
+                    The booking identifier.
+                KEAGN generation:
+                  generationStrategy: |2-
+                    UUID
+    REQS requirements:
+      content: |2-
+        FR-001 A booking must not overlap an existing booking of the same room. This is the reason the system exists; everything else is convenience.
+    SOAT solutionArchitectureAndTechnology:
+      content: |2-
+        One Tom server application on the existing internal host, with the existing database. No new infrastructure.
+      TECH technicalFramework:
+        SDR softwareDesign:
+          LAMS layeringAndModuleStructure:
+            BCE-BOUN-LST boundedContexts:
+              BCE-BOUN-AA1:
+                headline: |2-
+                  Booking
+                content:
+                  contextName: |2-
+                    Booking
+                  domainArea: |2-
+                    Facilities

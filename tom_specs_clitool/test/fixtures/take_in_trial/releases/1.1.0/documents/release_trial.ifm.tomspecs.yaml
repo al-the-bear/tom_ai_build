@@ -1,0 +1,296 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.25"
+document:
+  IFM D03InformationModel:
+    content: |2-
+      The entities behind the room-booking service, expanded from SBP.8 to the depth Phase 4 derives persistence from.
+    DOCHD header:
+      changes:
+        - CHI-ITEM-1
+        - CHI-ITEM-2
+      content:
+        version: |2-
+          1.1.0
+        date: |2-
+          2026-12-24
+        author: |2-
+          agent_spec_author
+    RVENT-REVS-LST revisionHistory:
+      RVENT-REVS-LW1:
+        headline: |2-
+          1.0.0
+        content:
+          version: |2-
+            1.0.0
+          date: |2-
+            2026-12-23
+          author: |2-
+            agent_spec_author
+          summary: |2-
+            Release release_trial@1.0.0, the initial development: the document as released.
+      RVENT-REVS-LX1:
+        headline: |2-
+          1.1.0
+        changes:
+          - CHI-ITEM-1
+          - CHI-ITEM-2
+        content:
+          version: |2-
+            1.1.0
+          date: |2-
+            2026-12-24
+          author: |2-
+            agent_spec_author
+          summary: |2-
+            Release release_trial@1.1.0 (minor): Booking gains the attribute `organiser`, the person a clash refusal names as the contact (CHI-ITEM-1); BR-001 bounds a booking to its day, 00:00 to 24:00 (minutes 0 to 1440), refusing a booking outside it like a non-positive duration, with its affected object, function and examples (CHI-ITEM-2).
+    DAENT-ENTI-LST entities:
+      DAENT-ENTI-AA1:
+        headline: |2-
+          Room
+        content: |2-
+          A bookable meeting room.
+        DAENT-IDEN identity:
+          entityName: |2-
+            Room
+          tableName: |2-
+            rooms
+          entityAlias: |2-
+            ROOM
+          description: |2-
+            A meeting room that staff can book.
+        DAENT-CLAS classification:
+          category: |2-
+            MasterData
+          boundedContext: |2-
+            Booking
+          aggregateRoot: |2-
+            Room
+        DAATT-ATTR-LST attributes:
+          DAATT-ATTR-AA1:
+            headline: |2-
+              name
+            DAATT-IDEN identity:
+              columnName: |2-
+                name
+              description: |2-
+                The name on the door.
+            DAATT-DATA dataTypeSpec:
+              physicalType: |2-
+                VARCHAR
+          DAATT-ATTR-AA2:
+            headline: |2-
+              capacity
+            DAATT-IDEN identity:
+              columnName: |2-
+                capacity
+              description: |2-
+                How many people the room seats.
+            DAATT-DATA dataTypeSpec:
+              physicalType: |2-
+                INTEGER
+        KEATT-KEYA-LST keyAttributes:
+          KEATT-KEYA-AA1:
+            headline: |2-
+              pk_rooms
+            content:
+              keyType: |2-
+                Natural
+              keyColumns: |2-
+                name
+              description: |2-
+                A room is identified by the name on its door.
+      DAENT-ENTI-AA2:
+        headline: |2-
+          Booking
+        content: |2-
+          One room, held for one period, by one member of staff.
+        DAENT-IDEN identity:
+          entityName: |2-
+            Booking
+          tableName: |2-
+            bookings
+          entityAlias: |2-
+            BOOK
+          description: |2-
+            A held period on a room.
+        DAENT-CLAS classification:
+          category: |2-
+            TransactionData
+          boundedContext: |2-
+            Booking
+          aggregateRoot: |2-
+            Booking
+        DAATT-ATTR-LST attributes:
+          DAATT-ATTR-AA1:
+            headline: |2-
+              bookingId
+            DAATT-IDEN identity:
+              columnName: |2-
+                booking_id
+              description: |2-
+                The identifier the booking is filed under.
+            DAATT-DATA dataTypeSpec:
+              physicalType: |2-
+                UUID
+          DAATT-ATTR-AA2:
+            headline: |2-
+              startsAt
+            DAATT-IDEN identity:
+              columnName: |2-
+                starts_at
+              description: |2-
+                When the booking begins, inclusive.
+            DAATT-DATA dataTypeSpec:
+              physicalType: |2-
+                TIMESTAMP
+          DAATT-ATTR-AA3:
+            headline: |2-
+              endsAt
+            DAATT-IDEN identity:
+              columnName: |2-
+                ends_at
+              description: |2-
+                When the booking ends, exclusive.
+            DAATT-DATA dataTypeSpec:
+              physicalType: |2-
+                TIMESTAMP
+          DAATT-ATTR-LX1:
+            headline: |2-
+              organiser
+            changes:
+              - CHI-ITEM-1
+              - CHI-ITEM-2
+            DAATT-IDEN identity:
+              changes:
+                - CHI-ITEM-1
+                - CHI-ITEM-2
+              columnName: |2-
+                organiser
+              exampleValues: |2-
+                Ana
+              description: |2-
+                The name of the person who made the booking. A refusal because a requested booking clashes with this one names this person as the contact.
+            DAATT-DATA dataTypeSpec:
+              changes:
+                - CHI-ITEM-1
+                - CHI-ITEM-2
+              physicalType: |2-
+                VARCHAR
+        KEATT-KEYA-LST keyAttributes:
+          KEATT-KEYA-AA1:
+            headline: |2-
+              pk_bookings
+            content:
+              keyType: |2-
+                Primary
+              keyColumns: |2-
+                booking_id
+              description: |2-
+                The booking identifier.
+            KEAGN generation:
+              generationStrategy: |2-
+                UUID
+    BJOEN-OBJE-LST objectCatalog:
+      BJOEN-OBJE-AA1:
+        headline: |2-
+          Room
+        BJOEN-IDEN identity:
+          objectAlias: |2-
+            ROOM
+          description: |2-
+            A meeting room that staff can book.
+          category: |2-
+            MasterData
+      BJOEN-OBJE-AA2:
+        headline: |2-
+          Booking
+        BJOEN-IDEN identity:
+          objectAlias: |2-
+            BOOK
+          description: |2-
+            A held period on a room.
+          category: |2-
+            TransactionData
+    BIRU-BUSI-LST businessRules:
+      BIRU-BUSI-AA1:
+        headline: |2-
+          BR-001 Bookings of one room do not overlap
+        BIRU-IDEN identity:
+          changes:
+            - CHI-ITEM-1
+            - CHI-ITEM-2
+          description: |2-
+            Two bookings of the same room on the same day must not share any moment. A booking lies within its day: it starts at or after 00:00 and ends at or before 24:00 of the day it is booked on (minutes 0 to 1440).
+          businessStatement: |2-
+            Booking periods are half-open: a period is occupied from its start inclusive to its end exclusive, so a booking ending at 11:00 and one starting at 11:00 are two bookings and not a clash. A booking that starts before 00:00 or ends after 24:00 of its day is refused with its own message, *a booking must lie within its day (00:00 to 24:00)*, before it is compared with any other booking; a booking ending exactly at 24:00 lies within its day. A meeting past midnight is booked as two bookings, one per day.
+        BIRU-EXCE exceptionHandling:
+          changes:
+            - CHI-ITEM-2
+          exceptionHandling: |2-
+            A booking outside its day is refused with the message *a booking must lie within its day (00:00 to 24:00)*, and a booking whose end is not after its start with the message *a booking must end after it starts*, both before any overlap check; no clashing booking is named. A booking refused because it overlaps an existing booking of the same room names that booking and its organiser as the person to contact, by name only; the organiser is not notified.
+        AFOB-AFFE-LST affectedObjects:
+          AFOB-AFFE-LX1:
+            changes:
+              - CHI-ITEM-2
+              - CHI-ITEM-1
+            content:
+              affectedAttributes: |2-
+                startsAt, endsAt
+              impact: |2-
+                Validated
+              accessType: |2-
+                Read
+            AFOB-OBJE-REF objectRef:
+              changes:
+                - CHI-ITEM-1
+                - CHI-ITEM-2
+              ref: |2-
+                BJOEN-OBJE-AA2
+        AFFN-AFFE-LST affectedFunctions:
+          AFFN-AFFE-LX1:
+            changes:
+              - CHI-ITEM-2
+              - CHI-ITEM-1
+            content:
+              triggerPoint: |2-
+                Creating a booking ([FR-001](release_trial.rsp.tomspecs.md#FRE-REQU-AA1)), before the requested booking is compared with any other booking.
+              impact: |2-
+                A booking whose start is before 00:00 or whose end is after 24:00 of its day is refused.
+              isMandatory: |2-
+                Yes
+        RULEXM-EXAM-LST examples:
+          RULEXM-EXAM-LX1:
+            headline: |2-
+              23:00 to 01:00 is refused
+            changes:
+              - CHI-ITEM-2
+              - CHI-ITEM-1
+            content:
+              scenario: |2-
+                A booking of Room 2 from 23:00 to 01:00 is requested; Room 2 has no booking on the day.
+              inputData: |2-
+                Start minute 1380, end minute 1500.
+              expectedOutcome: |2-
+                Refused with the message *a booking must lie within its day (00:00 to 24:00)*; no clashing booking is named.
+              exampleType: |2-
+                Negative
+              origin: |2-
+                1.1.0:CHI-ITEM-2
+          RULEXM-EXAM-LX2:
+            headline: |2-
+              Ending exactly at 24:00 is accepted
+            changes:
+              - CHI-ITEM-2
+              - CHI-ITEM-1
+            content:
+              scenario: |2-
+                A booking of Room 2 from 23:00 to 24:00 is requested; Room 2 has no booking on the day.
+              inputData: |2-
+                Start minute 1380, end minute 1440.
+              expectedOutcome: |2-
+                Accepted: the end is exclusive, so the booking lies within its day.
+              exampleType: |2-
+                BoundaryCondition
+              origin: |2-
+                1.1.0:CHI-ITEM-2

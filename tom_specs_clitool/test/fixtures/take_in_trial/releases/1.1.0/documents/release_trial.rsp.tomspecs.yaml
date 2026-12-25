@@ -1,0 +1,475 @@
+# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
+version: 2
+modelVersion: "1.25"
+document:
+  RSP D04RequirementsSpecification:
+    content: |2-
+      The requirements behind the room-booking service, expanded from SBP.9. FR-001 is the one that justifies the project.
+    DOCHD header:
+      changes:
+        - CHI-ITEM-1
+        - CHI-ITEM-2
+      content:
+        version: |2-
+          1.1.0
+        date: |2-
+          2026-12-24
+        author: |2-
+          agent_spec_author
+    RVENT-REVS-LST revisionHistory:
+      RVENT-REVS-LW1:
+        headline: |2-
+          1.0.0
+        content:
+          version: |2-
+            1.0.0
+          date: |2-
+            2026-12-23
+          author: |2-
+            agent_spec_author
+          summary: |2-
+            Release release_trial@1.0.0, the initial development: the document as released.
+      RVENT-REVS-LX1:
+        headline: |2-
+          1.1.0
+        changes:
+          - CHI-ITEM-1
+          - CHI-ITEM-2
+        content:
+          version: |2-
+            1.1.0
+          date: |2-
+            2026-12-24
+          author: |2-
+            agent_spec_author
+          summary: |2-
+            Release release_trial@1.1.0 (minor), FR-001: a booking lies within 00:00 and 24:00 of its day and is refused otherwise (CHI-ITEM-2); a clash refusal names the organiser of the existing booking as the person to contact (CHI-ITEM-1).
+    FR functionalRequirements:
+      FRE-REQU-LST requirements:
+        FRE-REQU-AA1:
+          headline: |2-
+            FR-001 No overlapping bookings
+          content:
+            content: |2-
+              Creating a booking must be refused when the requested room is already booked for any part of the requested period. Periods are half-open: a booking ending at 11:00 and one starting at 11:00 are two bookings, not a clash. The refusal must name the booking that clashed.
+          FRED details:
+            changes:
+              - CHI-ITEM-1
+              - CHI-ITEM-2
+            requirementType: |2-
+              Functional
+            category: |2-
+              Booking
+            description: |2-
+              A booking must not overlap an existing booking of the same room. A refusal because of such an overlap names the organiser of the existing booking as the person to contact.
+          FREP priority:
+            priority: |2-
+              must
+            businessValue: |2-
+              critical
+          FRES source:
+            source: |2-
+              Project Idea, "The problem"
+            rationale: |2-
+              Double bookings cost the sales team a client meeting room.
+          RAC acceptanceCriteria:
+            ACE-CRIT-LST criteria:
+              ACE-CRIT-LX1:
+                headline: |2-
+                  A booking lies within its day
+                changes:
+                  - CHI-ITEM-2
+                  - CHI-ITEM-1
+                content:
+                  given: |2-
+                    A room on a day, with or without bookings.
+                  when: |2-
+                    A booking is requested whose start is before 00:00 (minute 0) or whose end is after 24:00 (minute 1440) of the day it is booked on, for example 23:00 to 01:00.
+                  then: |2-
+                    The booking is refused with the message *a booking must lie within its day (00:00 to 24:00)*, before it is compared with any other booking. It is not refused with the message of a booking that does not end after it starts.
+                  and: |2-
+                    A booking that ends exactly at 24:00 (minute 1440) is accepted: its end is exclusive, so it lies within its day.
+                  verificationMethod: |2-
+                    Automated
+                  testType: |2-
+                    Unit
+                  priority: |2-
+                    high
+                  status: |2-
+                    Draft
+                  origin: |2-
+                    1.1.0:CHI-ITEM-2
+              ACE-CRIT-LX2:
+                headline: |2-
+                  A clash refusal names the organiser to contact
+                changes:
+                  - CHI-ITEM-1
+                  - CHI-ITEM-2
+                content:
+                  given: |2-
+                    Room 2 has the booking "Team sync" from 10:00 to 11:00, organised by Ana.
+                  when: |2-
+                    A booking of Room 2 from 10:30 to 11:30 is requested.
+                  then: |2-
+                    The booking is refused, and the refusal names the existing booking and its organiser as the person to contact: *conflicts with "Team sync", organised by Ana — contact Ana*.
+                  and: |2-
+                    The refusal carries no contact details beyond the organiser's name, and Ana is not notified. A refusal that is not a clash names no organiser.
+                  verificationMethod: |2-
+                    Automated
+                  testType: |2-
+                    Unit
+                  priority: |2-
+                    high
+                  status: |2-
+                    Draft
+                  origin: |2-
+                    1.1.0:CHI-ITEM-1
+          RBR businessRules:
+            RQBIRU-RULE-LST rules:
+              RQBIRU-RULE-LX1:
+                headline: |2-
+                  Day bounds of a booking
+                changes:
+                  - CHI-ITEM-2
+                  - CHI-ITEM-1
+                content:
+                  ruleType: |2-
+                    Constraint
+                  ruleStatement: |2-
+                    IF a booking's start is before 00:00 (minute 0) or its end is after 24:00 (minute 1440) of the day it is booked on, THEN the booking is refused before any overlap check, with the message *a booking must lie within its day (00:00 to 24:00)*. A booking whose end is not after its start keeps its own message, *a booking must end after it starts*.
+                  source: |2-
+                    [BIRU-BUSI-AA1](release_trial.ifm.tomspecs.md#BIRU-BUSI-AA1) (BR-001), made explicit by release 1.1.0, CHI-ITEM-2
+                  exceptions: |2-
+                    None. A meeting past midnight is booked as two bookings, one per day.
+                  enforcement: |2-
+                    Hard
+                  impact: |2-
+                    A booking ending after midnight would be compared only with the bookings of its own day and would be accepted beside the next morning's bookings.
+          RDR dataRequirements:
+            changes:
+              - CHI-ITEM-1
+            DAENRE-ENTI-LST entities:
+              DAENRE-ENTI-LX1:
+                headline: |2-
+                  Booking: the organiser of a clashing booking
+                changes:
+                  - CHI-ITEM-1
+                  - CHI-ITEM-2
+                content:
+                  crudOperations: |2-
+                    Read
+                  attributes: |2-
+                    `organiser` of the existing booking the requested one clashes with, read only to name it in the refusal
+                  dataQualityRules: |2-
+                    Every stored booking has an organiser; only the organiser's name is shown, no other contact details.
+                DAENRE-RELA-REF relatedEntity:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  ref: |2-
+                    DAENT-ENTI-AA2
+          RUS uiSpecification:
+            SFE-FIEL-LST fields:
+              SFE-FIEL-LX1:
+                headline: |2-
+                  Start
+                changes:
+                  - CHI-ITEM-2
+                  - CHI-ITEM-1
+                content:
+                  fieldId: |2-
+                    fld-start
+                  fieldType: |2-
+                    time
+                FLDVL-VALI-LST validationRules:
+                  FLDVL-VALI-LX1:
+                    headline: |2-
+                      Start not before 00:00
+                    changes:
+                      - CHI-ITEM-2
+                      - CHI-ITEM-1
+                    content:
+                      ruleType: |2-
+                        Range
+                      ruleExpression: |2-
+                        The start lies at or after 00:00 (minute 0) of the booking's day.
+                      errorMessage: |2-
+                        a booking must lie within its day (00:00 to 24:00)
+                      severity: |2-
+                        Error
+                      triggerEvent: |2-
+                        OnSubmit
+              SFE-FIEL-LX2:
+                headline: |2-
+                  End
+                changes:
+                  - CHI-ITEM-2
+                  - CHI-ITEM-1
+                content:
+                  fieldId: |2-
+                    fld-end
+                  fieldType: |2-
+                    time
+                FLDVL-VALI-LST validationRules:
+                  FLDVL-VALI-LX1:
+                    headline: |2-
+                      End not after 24:00
+                    changes:
+                      - CHI-ITEM-2
+                      - CHI-ITEM-1
+                    content:
+                      ruleType: |2-
+                        Range
+                      ruleExpression: |2-
+                        The end lies at or before 24:00 (minute 1440) of the booking's day; 24:00 itself is accepted.
+                      errorMessage: |2-
+                        a booking must lie within its day (00:00 to 24:00)
+                      severity: |2-
+                        Error
+                      triggerEvent: |2-
+                        OnSubmit
+            RQSCAC-ACTI-LST actions:
+              RQSCAC-ACTI-LX1:
+                headline: |2-
+                  Book the room
+                changes:
+                  - CHI-ITEM-1
+                  - CHI-ITEM-2
+                content:
+                  actionId: |2-
+                    act-book
+                  actionType: |2-
+                    Submit
+                  buttonStyle: |2-
+                    Primary
+                  errorMessage: |2-
+                    On a clash: *conflicts with "{title}", organised by {organiser} — contact {organiser}*, where `{title}` names the existing booking and `{organiser}` is its organiser's name.
+                ACPR-PARA-LST parameters:
+                  ACPR-PARA-LX1:
+                    headline: |2-
+                      Organiser of the clashing booking
+                    changes:
+                      - CHI-ITEM-1
+                      - CHI-ITEM-2
+                    content:
+                      sourceType: |2-
+                        Context
+                      sourceValue: |2-
+                        The `organiser` of the existing booking the requested period overlaps, carried back with the refusal; absent when the refusal is not a clash.
+                      required: |2-
+                        No
+            SCBHV-BEHA-LST behaviors:
+              SCBHV-BEHA-LX1:
+                headline: |2-
+                  Refuse a booking outside its day
+                changes:
+                  - CHI-ITEM-2
+                  - CHI-ITEM-1
+                content:
+                  behaviorId: |2-
+                    bhv-day-bounds
+                  behaviorType: |2-
+                    CrossFieldValidation
+                  triggerEvent: |2-
+                    OnSubmit
+                  condition: |2-
+                    The start is before 00:00, the end is after 24:00, or the end is not after the start.
+                  affectedFields: |2-
+                    fld-start, fld-end
+                  action: |2-
+                    Validate
+                  description: |2-
+                    A booking whose start is before 00:00 or whose end is after 24:00 is refused with the message *a booking must lie within its day (00:00 to 24:00)*; a booking whose end is not after its start is refused with the message *a booking must end after it starts*. Either refusal comes before the booking is compared with any other booking; no overlap check runs for it.
+              SCBHV-BEHA-LX2:
+                headline: |2-
+                  Name the organiser of a clashing booking
+                changes:
+                  - CHI-ITEM-1
+                  - CHI-ITEM-2
+                content:
+                  behaviorId: |2-
+                    bhv-conflict-contact
+                  behaviorType: |2-
+                    CrossFieldValidation
+                  triggerEvent: |2-
+                    OnSubmit
+                  condition: |2-
+                    The requested period overlaps an existing booking of the same room.
+                  affectedFields: |2-
+                    fld-start, fld-end
+                  action: |2-
+                    Validate
+                  description: |2-
+                    The booking is refused with a message that names the existing booking and its organiser as the person to contact, for example *conflicts with "Team sync", organised by Ana — contact Ana*. Only the organiser's name is shown, and the organiser is not notified. A refusal that is not a clash (bhv-day-bounds) names no organiser.
+          RT traceability:
+            changes:
+              - CHI-ITEM-1
+              - CHI-ITEM-2
+            content: |2-
+              Release 1.1.0, CHI-ITEM-2 (defect, root cause F3 *specification implicit*): the day bounds of a booking, stated in the criterion [ACE-CRIT-LX1], the business rule [RQBIRU-RULE-LX1], the validation of the start and end fields, the behaviour [SCBHV-BEHA-LX1] and the tests [RQTSC-TEST-LX1], [RQTSC-TEST-LX2] and [RQTSC-TEST-LX3].
+
+              Release 1.1.0, CHI-ITEM-1 (request from the reception product): a clash refusal names the organiser of the existing booking as the person to contact, stated in the requirement's description, the data requirement [DAENRE-ENTI-LX1], the action [RQSCAC-ACTI-LX1], the behaviour [SCBHV-BEHA-LX2], the criterion [ACE-CRIT-LX2] and the test [RQTSC-TEST-LX4].
+            RETRAR artifacts:
+              changes:
+                - CHI-ITEM-1
+                - CHI-ITEM-2
+              relatedTestCases: |2-
+                RQTSC-TEST-LX1, RQTSC-TEST-LX2, RQTSC-TEST-LX3, RQTSC-TEST-LX4
+          RETECA testCases:
+            RQTSC-TEST-LST testCases:
+              RQTSC-TEST-LX1:
+                headline: |2-
+                  23:00 to 01:00 is refused
+                changes:
+                  - CHI-ITEM-2
+                  - CHI-ITEM-1
+                content:
+                  testType: |2-
+                    Regression
+                  testCategory: |2-
+                    Negative
+                  preconditions: |2-
+                    Room 2 has no booking on the day.
+                  origin: |2-
+                    1.1.0:CHI-ITEM-2
+                RTCEE execution:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  testSteps: |2-
+                    Request a booking of Room 2 from 23:00 to 01:00 (start minute 1380, end minute 1500).
+                  testData: |2-
+                    Start 1380, end 1500.
+                  expectedResult: |2-
+                    Refused with the message *a booking must lie within its day (00:00 to 24:00)*; no clashing booking is named.
+                RTCEA automation:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  automationStatus: |2-
+                    To Be Automated
+                  priority: |2-
+                    high
+                RQTSC-RELA-REF relatedCriterion:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  ref: |2-
+                    ACE-CRIT-LX1
+              RQTSC-TEST-LX2:
+                headline: |2-
+                  Ending exactly at 24:00 is accepted
+                changes:
+                  - CHI-ITEM-2
+                  - CHI-ITEM-1
+                content:
+                  testType: |2-
+                    Regression
+                  testCategory: |2-
+                    Boundary
+                  preconditions: |2-
+                    Room 2 has no booking on the day.
+                  origin: |2-
+                    1.1.0:CHI-ITEM-2
+                RTCEE execution:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  testSteps: |2-
+                    Request a booking of Room 2 from 23:00 to 24:00 (start minute 1380, end minute 1440).
+                  testData: |2-
+                    Start 1380, end 1440.
+                  expectedResult: |2-
+                    Accepted: no conflict and no refusal.
+                RTCEA automation:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  automationStatus: |2-
+                    To Be Automated
+                  priority: |2-
+                    high
+                RQTSC-RELA-REF relatedCriterion:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  ref: |2-
+                    ACE-CRIT-LX1
+              RQTSC-TEST-LX3:
+                headline: |2-
+                  A start before 00:00 is refused
+                changes:
+                  - CHI-ITEM-2
+                  - CHI-ITEM-1
+                content:
+                  testType: |2-
+                    Regression
+                  testCategory: |2-
+                    Negative
+                  preconditions: |2-
+                    Room 2 has no booking on the day.
+                  origin: |2-
+                    1.1.0:CHI-ITEM-2
+                RTCEE execution:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  testSteps: |2-
+                    Request a booking of Room 2 with start minute -30 and end minute 60.
+                  testData: |2-
+                    Start -30, end 60.
+                  expectedResult: |2-
+                    Refused with the message *a booking must lie within its day (00:00 to 24:00)*; no clashing booking is named.
+                RTCEA automation:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  automationStatus: |2-
+                    To Be Automated
+                  priority: |2-
+                    high
+                RQTSC-RELA-REF relatedCriterion:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  ref: |2-
+                    ACE-CRIT-LX1
+              RQTSC-TEST-LX4:
+                headline: |2-
+                  A clash refusal names the organiser
+                changes:
+                  - CHI-ITEM-1
+                  - CHI-ITEM-2
+                content:
+                  testType: |2-
+                    Functional
+                  testCategory: |2-
+                    Negative
+                  preconditions: |2-
+                    Room 2 has the booking "Team sync" from 10:00 to 11:00 (start minute 600, end minute 660), organised by Ana.
+                  origin: |2-
+                    1.1.0:CHI-ITEM-1
+                RTCEE execution:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  testSteps: |2-
+                    Request a booking of Room 2 from 10:30 to 11:30 (start minute 630, end minute 690).
+                  testData: |2-
+                    Start 630, end 690; existing booking "Team sync" from 600 to 660, organiser Ana.
+                  expectedResult: |2-
+                    Refused with *conflicts with "Team sync", organised by Ana — contact Ana*; no contact details other than the name.
+                RTCEA automation:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  automationStatus: |2-
+                    To Be Automated
+                  priority: |2-
+                    high
+                RQTSC-RELA-REF relatedCriterion:
+                  changes:
+                    - CHI-ITEM-1
+                    - CHI-ITEM-2
+                  ref: |2-
+                    ACE-CRIT-LX2

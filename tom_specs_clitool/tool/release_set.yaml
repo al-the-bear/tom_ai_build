@@ -163,8 +163,10 @@ unpublished_drift:
     release in work reads pending review proposals as proposed, as the set's
     derivedChangePending scan does (tom_specs rcytrial4); the release
     report's completeness check leaves the release document's own facts
-    (PRM/release) out (tom_specs rcytrial5). Published with the runtime's
-    next release.
+    (PRM/release) out (tom_specs rcytrial5); the three-way merge takes their
+    items under colliding ids beside ours, never writes an unplaced path, and
+    lets a derived value follow the merged sources (tom_specs rcytrial6).
+    Published with the runtime's next release.
 
   tom_code_specs: >-
     Since 0.20.0: documentation only — the README and doc/ formatted with

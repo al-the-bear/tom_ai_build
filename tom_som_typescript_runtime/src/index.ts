@@ -777,6 +777,7 @@ export type {
 export {
   SpecThreeWayConflict,
   SpecThreeWayChange,
+  SpecThreeWayRename,
   SpecThreeWayReport,
   SpecThreeWayResult,
   mergeThreeWay,
