@@ -154,8 +154,11 @@ unpublished_drift:
     the AI-state layer (tom_specs 07_rcy4). Published with the package's next
     release.
   tom_som_dart_runtime: >-
-    Since 1.36.0: documentation only — comments and the README reworded to
-    state the current state (tom_specs 07_rcy4). Published with the
+    Since 1.36.0: comments and the README reworded to state the current
+    state (tom_specs 07_rcy4); validateDocument reads a release in work's
+    release change marks accepted (phases 1-10), and deriveFields in a
+    release in work reads pending review proposals as proposed, as the set's
+    derivedChangePending scan does (tom_specs rcytrial4). Published with the
     runtime's next release.
 
   tom_code_specs: >-

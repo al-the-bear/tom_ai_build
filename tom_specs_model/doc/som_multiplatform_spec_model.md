@@ -816,7 +816,7 @@ by path, then the link checks of one document (phases 9 and 10, below):
 | `summaryDuplicate` | 10 | two summary rows naming one detail element (reported at the second) |
 | `derivedValueMismatch` | 10 | a value a `@SummaryOf` row repeats (`repeats`) that its detail element does not hold |
 | `sameAsMismatch` | 10 | a `@SameAs` copy holding a value its holder does not, or lacking one it holds |
-| `linkValuePending` | 9, 10 | a value a link check reads that holds pending change marks: it is read with every mark rejected (the reviewed state, §11.9.3) and listed, once |
+| `linkValuePending` | 9, 10 | a value a link check reads that holds pending change marks: it is read with every mark rejected (the reviewed state, §11.9.3) and listed, once; release change marks are no pending marks here, the release's view reads them accepted |
 
 **Embedded content (phase 11).** An embedded member (§11.3 rule 7) is
 parsed and checked against its schema as DocSpecs checks it, under the same
@@ -2771,6 +2771,15 @@ marked, and every mark names the change items it serves
   values.
 - **The heading.** The section a changed value belongs to accumulates the
   mark's items in its heading change ids (`changes`, §11.2).
+- **Read mid-round.** The release change marks are the release's own values:
+  the instance tier (§9, phases 1–10) checks a document of a release in work
+  as the release has it, its release change marks accepted
+  (`SpecChangeWriter.releaseView`), so a document whose only marks are release
+  change marks validates; embedded members are still checked as written. A
+  reviewer's proposal stays pending (`linkValuePending`). `deriveFields` in a
+  release in work runs on that view and reads the proposals still pending as
+  proposed, as the document set's `derivedChangePending` scan does, so the two
+  name the same changes.
 
 The release cycles call a release change mark a *change mark*; in this
 section, *change mark* alone keeps its meaning of any insert, delete or

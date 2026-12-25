@@ -19,6 +19,7 @@ import 'spec_paths.dart';
 import 'spec_place.dart';
 import 'spec_reflection.dart';
 import 'release/spec_change_items.dart';
+import 'release/spec_change_marks.dart' show SpecChangeWriter;
 import 'spec_section_id.dart';
 import 'spec_typed_values.dart';
 
@@ -298,7 +299,7 @@ class SpecValidationError {
   String toString() => '[${code.name}] $path: $message';
 }
 
-/// Validates [doc] against [model]. Returns an empty list when the document is
+/// Validates [stored] against [model]. Returns an empty list when the document is
 /// valid; otherwise one [SpecValidationError] per problem, in a stable order:
 /// the ten phases of SOM §9 (content paths, forms, lists, `@OneOf` cases,
 /// references, stated counts, derived values, generation units, then the link
@@ -308,11 +309,22 @@ class SpecValidationError {
 ///
 /// [schemas] finds the JSON Schemas of embedded members (SOM §11.3 rule 7);
 /// by default the copies bundled with the runtime.
+///
+/// A document of a release in work is checked as the release has it so far
+/// ([SpecChangeWriter.releaseView]): its release change marks (SOM §11.9.3)
+/// are the release's own values — no review decides them, a round end only
+/// removes them — so phases 1–10 read them accepted. Review marks stay
+/// pending as before. The embedded members (phase 11: checked as written,
+/// SOM §11.3), the review annotations and the heading change ids are checked
+/// on the document as stored.
 List<SpecValidationError> validateDocument(
   SpecModel model,
-  SpecDocument doc, {
+  SpecDocument stored, {
   SpecSchemaResolver? schemas,
 }) {
+  final doc = _holdsReleaseChangeMarks(stored)
+      ? SpecChangeWriter.releaseView(stored, model: model, schemas: schemas)
+      : stored;
   final refl = SpecReflection(model);
   final errors = <SpecValidationError>[];
 
@@ -528,18 +540,35 @@ List<SpecValidationError> validateDocument(
   // 11. Embedded members (SOM §11.3 rule 7): each filled embedded content
   // leaf, in path order, parsed and checked against its schema as DocSpecs
   // checks it.
-  errors.addAll(_validateEmbedded(model, refl, doc, schemas));
+  errors.addAll(_validateEmbedded(model, refl, stored, schemas));
 
   // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
   // comment blocks, question blocks and inline marks. Findings, never parse
   // rejections — the rest of the document still validates.
-  errors.addAll(SpecReviewAnnotations(doc).validate());
+  errors.addAll(SpecReviewAnnotations(stored).validate());
 
   // And the heading change ids (SOM §11.2 `changes`, SOM §11.9.5
   // `changesMalformed`), in path order.
-  errors.addAll(_validateChanges(doc));
+  errors.addAll(_validateChanges(stored));
 
   return errors;
+}
+
+/// Whether a value of [doc] (content, form field or headline) holds a release
+/// change mark.
+bool _holdsReleaseChangeMarks(SpecDocument doc) {
+  for (final p in doc.contentPaths) {
+    if (hasReleaseChangeMarks(doc.content(p)!)) return true;
+  }
+  for (final p in doc.formPaths) {
+    for (final f in doc.formFieldNames(p)) {
+      if (hasReleaseChangeMarks(doc.formField(p, f)!)) return true;
+    }
+  }
+  for (final p in doc.headlinePaths) {
+    if (hasReleaseChangeMarks(doc.headline(p)!)) return true;
+  }
+  return false;
 }
 
 /// One `changesMalformed` per section whose heading change ids are not a

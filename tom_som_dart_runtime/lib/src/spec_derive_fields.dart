@@ -117,10 +117,15 @@ class SpecDeriveResult {
 /// [scope] (paths): only places at or below one of them are written, the
 /// derived numbers included; a derivation outside stays as it is.
 ///
+/// [readProposed] (default [marked]): values holding pending review marks
+/// are read with the marks accepted, as proposed, else with them rejected.
+///
 /// [changes] (a release in work, SOM §11.9.3 *Release change marks*): the
 /// derivation runs plain on the release's view of the document
-/// ([SpecChangeWriter.releaseView]) and every change is written as release
-/// change marks of the context's items, attributed to its author and time
+/// ([SpecChangeWriter.releaseView]), reading the review marks still pending
+/// as proposed — what the document set's scan reports as
+/// `derivedChangePending` —, and every change is written as release change
+/// marks of the context's items, attributed to its author and time
 /// ([SpecChangeWriter.adopt]); [marked], [author] and [at] then do not
 /// apply to the marks ([at] still dates generated ids).
 SpecDeriveResult deriveFields(
@@ -134,6 +139,7 @@ SpecDeriveResult deriveFields(
   SpecDocument? baseline,
   Iterable<String>? scope,
   SpecChangeContext? changes,
+  bool? readProposed,
 }) {
   final target = dryRun ? (SpecDocument()..loadJson(doc.toJson())) : doc;
   if (changes != null) {
@@ -144,6 +150,7 @@ SpecDeriveResult deriveFields(
       model,
       view,
       marked: false,
+      readProposed: true,
       at: at,
       proposeUnbackedRows: proposeUnbackedRows,
       baseline: baseline,
@@ -160,13 +167,14 @@ SpecDeriveResult deriveFields(
     );
   }
   final d = _Deriver(model, target, marked, author, at)
+    ..readProposed = readProposed ?? marked
     ..proposeUnbackedRows = proposeUnbackedRows
     ..scope = scope?.toList();
   if (baseline != null && !proposeUnbackedRows) {
     d.baselineValues = (_LinkValidator(
       model,
       baseline,
-      readProposed: marked,
+      readProposed: readProposed ?? marked,
     )..run()).derivedValues;
   }
   d.run();
@@ -265,6 +273,9 @@ class _Deriver {
   final List<SpecValidationError> unresolved = [];
   final Set<String> _unresolvedKeys = {};
 
+  /// See [deriveFields]' `readProposed`.
+  late bool readProposed = marked;
+
   /// See [deriveFields]' `proposeUnbackedRows`.
   bool proposeUnbackedRows = true;
 
@@ -280,7 +291,7 @@ class _Deriver {
   _LinkValidator _check() => _LinkValidator(
     model,
     doc,
-    readProposed: marked,
+    readProposed: readProposed,
     proposeUnbackedRows: proposeUnbackedRows,
     baselineValues: baselineValues,
   )..run();
@@ -336,7 +347,11 @@ class _Deriver {
     }
 
     // Step 3: counts, products, ranks.
-    for (final n in specDerivedNumbers(model, doc, readProposed: marked)) {
+    for (final n in specDerivedNumbers(
+      model,
+      doc,
+      readProposed: readProposed,
+    )) {
       if (!_inScope(n.path)) continue;
       _write(3, n.path, n.field, n.value);
     }
@@ -439,7 +454,10 @@ class _Deriver {
   void _write(int step, String path, String? field, String value) {
     final current = _get(path, field);
     if (!marked) {
-      if (current.trim() == value.trim()) return;
+      final reading = readProposed
+          ? applyInlineMarksText(current, accept: true)
+          : current;
+      if (reading.trim() == value.trim()) return;
       _setPlain(path, field, value);
     } else {
       if (applyInlineMarksText(current, accept: true).trim() == value.trim()) {

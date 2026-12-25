@@ -150,12 +150,17 @@ export class SpecDeriveResult {
  * `scope` (paths): only places at or below one of them are written, the
  * derived numbers included; a derivation outside stays as it is.
  *
+ * `readProposed` (default `marked`): values holding pending review marks
+ * are read with the marks accepted, as proposed, else with them rejected.
+ *
  * `changes` (a release in work, SOM §11.9.3 *Release change marks*): the
  * derivation runs plain on the release's view of the document
- * ({@link SpecChangeWriter.releaseView}) and every change is written as
- * release change marks of the context's items, attributed to its author and
- * time ({@link SpecChangeWriter.adopt}); `marked`, `author` and `at` then do
- * not apply to the marks (`at` still dates generated ids).
+ * ({@link SpecChangeWriter.releaseView}), reading the review marks still
+ * pending as proposed — what the document set's scan reports as
+ * `derivedChangePending` —, and every change is written as release change
+ * marks of the context's items, attributed to its author and time
+ * ({@link SpecChangeWriter.adopt}); `marked`, `author` and `at` then do not
+ * apply to the marks (`at` still dates generated ids).
  */
 export function deriveFields(
   model: SpecModel,
@@ -169,6 +174,7 @@ export function deriveFields(
     baseline?: SpecDocument | null;
     scope?: Iterable<string> | null;
     changes?: SpecChangeContext | null;
+    readProposed?: boolean;
   } = {},
 ): SpecDeriveResult {
   let target = doc;
@@ -184,6 +190,7 @@ export function deriveFields(
     view.loadJson(before.toJson());
     const r = deriveFields(model, view, {
       marked: false,
+      readProposed: true,
       at: options.at ?? null,
       proposeUnbackedRows: options.proposeUnbackedRows,
       baseline: options.baseline ?? null,
@@ -206,11 +213,12 @@ export function deriveFields(
     options.author ?? null,
     options.at ?? null,
   );
+  d.readProposed = options.readProposed ?? options.marked !== false;
   d.proposeUnbackedRows = options.proposeUnbackedRows !== false;
   d.scope = options.scope != null ? Array.from(options.scope) : null;
   if (options.baseline != null && !d.proposeUnbackedRows) {
     d.baselineValues = new SpecLinkValidator(model, options.baseline, {
-      readProposed: options.marked !== false,
+      readProposed: d.readProposed,
     }).run().derivedValues;
   }
   d.run();
@@ -264,6 +272,9 @@ class _Deriver {
     });
   }
 
+  /** See {@link deriveFields}' `readProposed`. */
+  readProposed = true;
+
   /** See {@link deriveFields}' `proposeUnbackedRows`. */
   proposeUnbackedRows = true;
 
@@ -279,7 +290,7 @@ class _Deriver {
 
   private _check(): SpecLinkValidator {
     return new SpecLinkValidator(this.model, this.doc, {
-      readProposed: this.marked,
+      readProposed: this.readProposed,
       proposeUnbackedRows: this.proposeUnbackedRows,
       baselineValues: this.baselineValues,
     }).run();
@@ -342,7 +353,7 @@ class _Deriver {
     }
 
     // Step 3: counts, products, ranks.
-    for (const n of specDerivedNumbers(this.model, this.doc, { readProposed: this.marked })) {
+    for (const n of specDerivedNumbers(this.model, this.doc, { readProposed: this.readProposed })) {
       if (!this._inScope(n.path)) {
         continue;
       }
@@ -450,7 +461,8 @@ class _Deriver {
   private _write(step: number, path: string, field: string | null, value: string): void {
     const current = this._get(path, field);
     if (!this.marked) {
-      if (current.trim() === value.trim()) {
+      const reading = this.readProposed ? applyInlineMarksText(current, { accept: true }) : current;
+      if (reading.trim() === value.trim()) {
         return;
       }
       this._setPlain(path, field, value);

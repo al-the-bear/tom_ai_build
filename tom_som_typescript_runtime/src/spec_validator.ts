@@ -12,7 +12,8 @@
 
 import { SpecDocument } from './spec_document';
 import { validateLinks } from './spec_links_validator';
-import { SpecReviewAnnotations, applyInlineMarksText } from './spec_review_annotations';
+import { SpecReviewAnnotations, applyInlineMarksText, hasReleaseChangeMarks } from './spec_review_annotations';
+import { SpecChangeWriter } from './release/spec_change_marks';
 import {
   FormFieldSpec,
   SpecClass,
@@ -361,7 +362,7 @@ function _sorted(iterable: Iterable<string>): string[] {
 }
 
 /**
- * Validates `doc` against `model`. Returns an empty array when the document is
+ * Validates `stored` against `model`. Returns an empty array when the document is
  * valid; otherwise one {@link SpecValidationError} per problem, in a stable
  * order: the ten phases of SOM §9 (content paths, forms, lists, `@OneOf`
  * cases, references, stated counts, derived values, generation units, then the
@@ -371,12 +372,23 @@ function _sorted(iterable: Iterable<string>): string[] {
  *
  * `options.schemas` finds the JSON Schemas of embedded members (SOM §11.3
  * rule 7); by default the copies bundled with the runtime.
+ *
+ * A document of a release in work is checked as the release has it so far
+ * ({@link SpecChangeWriter.releaseView}): its release change marks (SOM
+ * §11.9.3) are the release's own values — no review decides them, a round end
+ * only removes them — so phases 1–10 read them accepted. Review marks stay
+ * pending as before. The embedded members (phase 11: checked as written,
+ * SOM §11.3), the review annotations and the heading change ids are checked
+ * on the document as stored.
  */
 export function validateDocument(
   model: SpecModel,
-  doc: SpecDocument,
+  stored: SpecDocument,
   options: { schemas?: SpecSchemaResolver | null } = {},
 ): SpecValidationError[] {
+  const doc = _holdsReleaseChangeMarks(stored)
+    ? SpecChangeWriter.releaseView(stored, { model, schemas: options.schemas ?? null })
+    : stored;
   const refl = new SpecReflection(model);
   const errors: SpecValidationError[] = [];
 
@@ -588,16 +600,16 @@ export function validateDocument(
   // 11. Embedded members (SOM §11.3 rule 7): each filled embedded content
   // leaf, in path order, parsed and checked against its schema as DocSpecs
   // checks it.
-  errors.push(..._validateEmbedded(model, refl, doc, options.schemas ?? null));
+  errors.push(..._validateEmbedded(model, refl, stored, options.schemas ?? null));
 
   // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
   // comment blocks, question blocks and inline marks. Findings, never parse
   // rejections — the rest of the document still validates.
-  errors.push(...new SpecReviewAnnotations(doc).validate());
+  errors.push(...new SpecReviewAnnotations(stored).validate());
 
   // And the heading change ids (SOM §11.2 `changes`, SOM §11.9.5
   // `changesMalformed`), in path order.
-  errors.push(..._validateChanges(doc));
+  errors.push(..._validateChanges(stored));
 
   return errors;
 }
@@ -626,6 +638,22 @@ function _validateChanges(doc: SpecDocument): SpecValidationError[] {
 }
 
 /** Phase 11: the findings of every filled embedded content leaf of `doc`. */
+/** Whether a value of `doc` (content, form field or headline) holds a release change mark. */
+function _holdsReleaseChangeMarks(doc: SpecDocument): boolean {
+  for (const p of doc.contentPaths) {
+    if (hasReleaseChangeMarks(doc.content(p) as string)) return true;
+  }
+  for (const p of doc.formPaths) {
+    for (const f of doc.formFieldNames(p)) {
+      if (hasReleaseChangeMarks(doc.formField(p, f) as string)) return true;
+    }
+  }
+  for (const p of doc.headlinePaths) {
+    if (hasReleaseChangeMarks(doc.headline(p) as string)) return true;
+  }
+  return false;
+}
+
 function _validateEmbedded(
   model: SpecModel,
   refl: SpecReflection,
