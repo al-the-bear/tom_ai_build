@@ -24,6 +24,7 @@ import (
 	"encoding/json"
 	"sort"
 	"strconv"
+	"strings"
 )
 
 // SpecStringPair is one entry of an ordered string → string argument
@@ -496,6 +497,10 @@ type SpecDerivation struct {
 	// Map is, for a list member, target element place ← row place, in the
 	// meta's order.
 	Map []SpecStringPair
+	// Newest is, for lookup, the row field ordering the rows, compared as a
+	// version (SpecCompareVersions); the row holding the highest wins. "":
+	// the last row in list order.
+	Newest string
 	// Note is the annotation's free-text note, "" when it carries none.
 	Note string
 }
@@ -509,6 +514,7 @@ func specDerivationFrom(a linkArguments) *SpecDerivation {
 		Key:    a.optString("key"),
 		By:     a.optString("by"),
 		Map:    a.stringPairs("map"),
+		Newest: a.optString("newest"),
 		Note:   a.optString("note"),
 	}
 }
@@ -533,10 +539,89 @@ func (d *SpecDerivation) ToJSON() map[string]any {
 		out["by"] = d.By
 	}
 	out["map"] = specStringPairsJSON(d.Map)
+	if d.Newest != "" {
+		out["newest"] = d.Newest
+	}
 	if d.Note != "" {
 		out["note"] = d.Note
 	}
 	return out
+}
+
+// SpecCompareVersions compares two version strings as
+// `DerivedFrom.lookup(newest:)` orders rows: split at `.`, `-` and `+`; two
+// numeric parts compare as numbers, any other pair as text; a version that is
+// a prefix of the other is the lower (`1.2` before `1.2.1`), and an empty
+// value is lower than any other. Returns a negative number, zero or a
+// positive number.
+func SpecCompareVersions(a, b string) int {
+	x, y := strings.TrimSpace(a), strings.TrimSpace(b)
+	if x == "" || y == "" {
+		e := func(s string) int {
+			if s == "" {
+				return 0
+			}
+			return 1
+		}
+		return e(x) - e(y)
+	}
+	pa, pb := specVersionParts(x), specVersionParts(y)
+	for i := 0; i < len(pa) && i < len(pb); i++ {
+		na, oka := specVersionNumber(pa[i])
+		nb, okb := specVersionNumber(pb[i])
+		var c int
+		if oka && okb {
+			c = cmpInt64(na, nb)
+		} else {
+			c = strings.Compare(pa[i], pb[i])
+		}
+		if c != 0 {
+			return c
+		}
+	}
+	return len(pa) - len(pb)
+}
+
+// specVersionParts splits a version at `.`, `-` and `+`, keeping empty parts
+// (Dart's `split`).
+func specVersionParts(s string) []string {
+	var parts []string
+	start := 0
+	for i := 0; i < len(s); i++ {
+		if s[i] == '.' || s[i] == '-' || s[i] == '+' {
+			parts = append(parts, s[start:i])
+			start = i + 1
+		}
+	}
+	return append(parts, s[start:])
+}
+
+// specVersionNumber reads a version part as a decimal integer (surrounding
+// blanks ignored, an optional sign, ASCII digits, 64 bits), as Dart's
+// `int.tryParse` reads it.
+func specVersionNumber(s string) (int64, bool) {
+	s = strings.TrimSpace(s)
+	digits := strings.TrimLeft(s, "+-")
+	if len(s)-len(digits) > 1 || digits == "" {
+		return 0, false
+	}
+	for i := 0; i < len(digits); i++ {
+		if digits[i] < '0' || digits[i] > '9' {
+			return 0, false
+		}
+	}
+	n, err := strconv.ParseInt(s, 10, 64)
+	return n, err == nil
+}
+
+func cmpInt64(a, b int64) int {
+	switch {
+	case a < b:
+		return -1
+	case a > b:
+		return 1
+	}
+	return 0
 }
 
 // SpecInverseOf is the `inverseOf:` qualifier of a reference form field: the

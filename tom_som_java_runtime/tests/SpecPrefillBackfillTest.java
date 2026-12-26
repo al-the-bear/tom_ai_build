@@ -114,7 +114,12 @@ public final class SpecPrefillBackfillTest {
     for (SpecBackfillChange c : r.changes) {
       kinds.add(c.kind);
     }
-    eq("backfill.kinds", kinds, List.of(SpecBackfillChange.VALUE, SpecBackfillChange.REVISION));
+    // The revision entry moves the Blueprint's newest version (a lookup with
+    // newest), a derived change.
+    eq(
+        "backfill.kinds",
+        kinds,
+        List.of(SpecBackfillChange.VALUE, SpecBackfillChange.REVISION, SpecBackfillChange.DERIVED));
     SpecBackfillChange value = r.changes.get(0);
     eq("backfill.value", List.of(value.pair, value.oldValue, value.newValue),
         List.of("REQS", "approved", "done"));

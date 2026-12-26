@@ -41,6 +41,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -489,6 +492,14 @@
             {
               "pair": "",
               "kind": "derived",
+              "path": "BLU/STA",
+              "field": "newestVersion",
+              "old": "1.0",
+              "new": "1.1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
               "path": "BLU/requirements/REQ-ITEM-LST-1/REQC",
               "field": "conflictsWith",
               "old": "REQ-PURGE",
@@ -564,6 +575,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -820,6 +834,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -1093,6 +1110,9 @@
                   "date": "2026-11-24",
                   "summary": "Backfilled from detail, screens: REQS",
                   "version": "1.1"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.1"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -1563,6 +1583,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -2000,6 +2023,14 @@
               "path": "BLU/RVENT-REVS-LST-2",
               "old": "",
               "new": "1.1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
+              "path": "BLU/STA",
+              "field": "newestVersion",
+              "old": "1.0",
+              "new": "1.1"
             }
           ],
           "left": [],
@@ -2037,6 +2068,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -2276,6 +2310,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -2519,6 +2556,9 @@
                   "date": "2026-11-24",
                   "summary": "Backfilled from detail, screens: REQS",
                   "version": "1.1"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.1"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -2971,6 +3011,9 @@
                 "date": "2026-11-01",
                 "summary": "First version.",
                 "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -3443,6 +3486,14 @@
               "field": "ref",
               "old": "",
               "new": "REQ-EXPORT"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
+              "path": "BLU/STA",
+              "field": "newestVersion",
+              "old": "1.0",
+              "new": "1.1"
             }
           ],
           "left": [],
@@ -3480,6 +3531,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -3738,6 +3792,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -4000,6 +4057,9 @@
                   "date": "2026-11-24",
                   "summary": "Backfilled from detail, screens: REQS",
                   "version": "1.1"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.1"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -4489,6 +4549,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -4961,6 +5024,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -5226,6 +5292,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -5477,6 +5546,9 @@
                   "date": "2026-11-01",
                   "summary": "First version.",
                   "version": "1.0"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -5932,6 +6004,9 @@
                 "date": "2026-11-01",
                 "summary": "First version.",
                 "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -6392,6 +6467,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -6672,6 +6750,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -6911,6 +6992,9 @@
                   "date": "2026-11-01",
                   "summary": "First version.",
                   "version": "1.0"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -14649,6 +14733,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -15087,6 +15174,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -15317,6 +15407,9 @@
                 "date": "2026-11-01",
                 "summary": "First version.",
                 "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -15552,6 +15645,9 @@
                   "date": "2026-11-01",
                   "summary": "First version.",
                   "version": "1.0"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -16002,6 +16098,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -16424,6 +16523,14 @@
               "path": "BLU/RVENT-REVS-LST-2",
               "old": "",
               "new": "1.1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
+              "path": "BLU/STA",
+              "field": "newestVersion",
+              "old": "1.0",
+              "new": "1.1"
             }
           ],
           "left": [],
@@ -16461,6 +16568,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -16699,6 +16809,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -16941,6 +17054,9 @@
                   "date": "2026-11-24",
                   "summary": "Backfilled from detail, screens: REQS",
                   "version": "1.1"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.1"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -17391,6 +17507,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -17825,6 +17944,14 @@
             {
               "pair": "",
               "kind": "derived",
+              "path": "BLU/STA",
+              "field": "newestVersion",
+              "old": "1.0",
+              "new": "1.1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
               "path": "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content",
               "field": "title",
               "old": "Export presets",
@@ -17866,6 +17993,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -18104,6 +18234,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -18346,6 +18479,9 @@
                   "date": "2026-11-24",
                   "summary": "Backfilled from detail, screens: REQS",
                   "version": "1.1"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.1"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -18796,6 +18932,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -19215,6 +19354,14 @@
               "path": "BLU/RVENT-REVS-LST-2",
               "old": "",
               "new": "1.1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
+              "path": "BLU/STA",
+              "field": "newestVersion",
+              "old": "1.0",
+              "new": "1.1"
             }
           ],
           "left": [],
@@ -19252,6 +19399,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -19490,6 +19640,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -19732,6 +19885,9 @@
                   "date": "2026-11-24",
                   "summary": "Backfilled from detail, screens: REQS",
                   "version": "1.1"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.1"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -20181,6 +20337,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -20647,6 +20806,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -20906,6 +21068,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -21145,6 +21310,9 @@
                   "date": "2026-11-01",
                   "summary": "First version.",
                   "version": "1.0"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -21592,6 +21760,9 @@
                 "date": "2026-11-01",
                 "summary": "First version.",
                 "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -22054,6 +22225,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -22312,6 +22486,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -22551,6 +22728,9 @@
                   "date": "2026-11-01",
                   "summary": "First version.",
                   "version": "1.0"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -22996,6 +23176,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -23418,6 +23601,14 @@
               "path": "BLU/RVENT-REVS-LST-2",
               "old": "",
               "new": "1.1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
+              "path": "BLU/STA",
+              "field": "newestVersion",
+              "old": "1.0",
+              "new": "1.1"
             }
           ],
           "left": [],
@@ -23455,6 +23646,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -23693,6 +23887,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -23935,6 +24132,9 @@
                   "date": "2026-11-24",
                   "summary": "Backfilled from detail, screens: REQS",
                   "version": "1.1"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.1"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -24385,6 +24585,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -24823,6 +25026,14 @@
             {
               "pair": "",
               "kind": "derived",
+              "path": "BLU/STA",
+              "field": "newestVersion",
+              "old": "1.0",
+              "new": "1.1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
               "path": "BLU/requirements/REQ-ITEM-LST-2/REQAB",
               "old": "",
               "new": "Presets are kept."
@@ -24872,6 +25083,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -25120,6 +25334,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -25372,6 +25589,9 @@
                   "date": "2026-11-24",
                   "summary": "Backfilled from detail, screens: REQS",
                   "version": "1.1"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.1"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -25843,6 +26063,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -26311,6 +26534,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -26572,6 +26798,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -26816,6 +27045,9 @@
                   "date": "2026-11-01",
                   "summary": "First version.",
                   "version": "1.0"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -27269,6 +27501,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -27735,6 +27970,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -27994,6 +28232,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -28233,6 +28474,9 @@
                   "date": "2026-11-01",
                   "summary": "First version.",
                   "version": "1.0"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -28680,6 +28924,9 @@
                 "date": "2026-11-01",
                 "summary": "First version.",
                 "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -29147,6 +29394,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -29406,6 +29656,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -29645,6 +29898,9 @@
                   "date": "2026-11-01",
                   "summary": "First version.",
                   "version": "1.0"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -30092,6 +30348,9 @@
                 "date": "2026-11-01",
                 "summary": "First version.",
                 "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -30588,6 +30847,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -30871,6 +31133,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -31110,6 +31375,9 @@
                   "date": "2026-11-01",
                   "summary": "First version.",
                   "version": "1.0"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -31562,6 +31830,9 @@
                 "date": "2026-11-01",
                 "summary": "First version.",
                 "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -32028,6 +32299,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -32287,6 +32561,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -32526,6 +32803,9 @@
                   "date": "2026-11-01",
                   "summary": "First version.",
                   "version": "1.0"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -32972,6 +33252,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -33390,6 +33673,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -33620,6 +33906,9 @@
                 "date": "2026-11-01",
                 "summary": "First version.",
                 "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -33855,6 +34144,9 @@
                   "date": "2026-11-01",
                   "summary": "First version.",
                   "version": "1.0"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -34281,6 +34573,9 @@
                 "date": "2026-11-01",
                 "summary": "First version.",
                 "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -34761,6 +35056,9 @@
                   "summary": "First version.",
                   "version": "1.0"
                 },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
+                },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
                 },
@@ -35206,6 +35504,9 @@
                 "date": "2026-11-01",
                 "summary": "First version.",
                 "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -35686,6 +35987,9 @@
                   "summary": "First version.",
                   "version": "1.0"
                 },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
+                },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
                 },
@@ -36134,6 +36438,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -36556,6 +36863,14 @@
               "path": "BLU/RVENT-REVS-LST-2",
               "old": "",
               "new": "1.1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
+              "path": "BLU/STA",
+              "field": "newestVersion",
+              "old": "1.0",
+              "new": "1.1"
             }
           ],
           "left": [],
@@ -36593,6 +36908,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -36810,6 +37128,14 @@
               "path": "BLU/RVENT-REVS-LST-2",
               "old": "",
               "new": "1.1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
+              "path": "BLU/STA",
+              "field": "newestVersion",
+              "old": "1.0",
+              "new": "1.1"
             }
           ],
           "left": [],
@@ -36847,6 +37173,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -37088,6 +37417,9 @@
                   "date": "2026-11-01",
                   "summary": "First version.",
                   "version": "1.0"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -37542,6 +37874,9 @@
                 "date": "2026-11-01",
                 "summary": "First version.",
                 "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -38008,6 +38343,9 @@
                 "summary": "Backfilled from detail, screens: CRIT",
                 "version": "1.1"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -38252,6 +38590,9 @@
                 "summary": "Backfilled from detail, screens: CRIT",
                 "version": "1.1"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -38466,7 +38807,7 @@
             ],
             [
               "derivedChangePending",
-              3
+              4
             ]
           ],
           "clean": false
@@ -38508,6 +38849,9 @@
                   "date": "2026-11-24",
                   "summary": "Backfilled from detail, screens: CRIT",
                   "version": "1.1"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -38974,6 +39318,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -39439,6 +39786,9 @@
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -39676,6 +40026,9 @@
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -39883,7 +40236,7 @@
             ],
             [
               "derivedChangePending",
-              1
+              2
             ]
           ],
           "clean": false
@@ -39925,6 +40278,9 @@
                   "date": "2026-11-24",
                   "summary": "Backfilled from detail, screens: REQS",
                   "version": "1.1"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.0"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -40380,6 +40736,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -40802,6 +41161,14 @@
               "path": "BLU/RVENT-REVS-LST-2",
               "old": "",
               "new": "1.1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
+              "path": "BLU/STA",
+              "field": "newestVersion",
+              "old": "1.0",
+              "new": "1.1"
             }
           ],
           "left": [],
@@ -40839,6 +41206,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -41077,6 +41447,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -41319,6 +41692,9 @@
                   "date": "2026-11-24",
                   "summary": "Backfilled from detail, screens: REQS",
                   "version": "1.1"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.1"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"
@@ -41769,6 +42145,9 @@
                 "summary": "First version.",
                 "version": "1.0"
               },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
               "BLU/acceptance/content": {
                 "owner": "quality team"
               },
@@ -42191,6 +42570,14 @@
               "path": "BLU/RVENT-REVS-LST-2",
               "old": "",
               "new": "1.1"
+            },
+            {
+              "pair": "",
+              "kind": "derived",
+              "path": "BLU/STA",
+              "field": "newestVersion",
+              "old": "1.0",
+              "new": "1.1"
             }
           ],
           "left": [],
@@ -42228,6 +42615,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -42466,6 +42856,9 @@
                 "date": "2026-11-24",
                 "summary": "Backfilled from detail, screens: REQS",
                 "version": "1.1"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.1"
               },
               "BLU/acceptance/content": {
                 "owner": "quality team"
@@ -42713,6 +43106,9 @@
                   "date": "2026-11-24",
                   "summary": "Backfilled from detail, screens: REQS",
                   "version": "1.1"
+                },
+                "BLU/STA": {
+                  "newestVersion": "1.1"
                 },
                 "BLU/acceptance/content": {
                   "owner": "quality team"

@@ -1756,6 +1756,26 @@ exceptions:
       `corpus/impact_set_cases.json`; the other planes port it in
       14_rcy3_alfj-round-end-section-history-diff-merge.
 
+  - token: newDocuments
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set's size measure (`measure`: `subtrees`,
+      `subtreePaths`, `sections`, `documents`, `newDocuments`; tom_specs
+      rcytrial13) belongs to `impactSet`, which exists in the Dart and
+      TypeScript runtimes only, both replaying
+      `corpus/impact_set_cases.json`; the other planes port it with the
+      impact set in 14_rcy3_alfj-round-end-section-history-diff-merge.
+
+  - token: subtreePaths
+    planes: [python, javascript, java, go, rust, c, cpp]
+    reason: >-
+      KNOWN GAP: the impact set's size measure (`measure`: `subtrees`,
+      `subtreePaths`, `sections`, `documents`, `newDocuments`; tom_specs
+      rcytrial13) belongs to `impactSet`, which exists in the Dart and
+      TypeScript runtimes only, both replaying
+      `corpus/impact_set_cases.json`; the other planes port it with the
+      impact set in 14_rcy3_alfj-round-end-section-history-diff-merge.
+
   - token: duplicateVerdict
     planes: [python, javascript, java, go, rust, c, cpp]
     reason: >-

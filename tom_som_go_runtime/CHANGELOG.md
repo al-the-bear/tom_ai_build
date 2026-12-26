@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.27.0
+
+- `DerivedFrom.lookup` takes `newest`, a row field ordering the rows as a
+  version: the derivation reads the matching row whose `newest` value is the
+  highest (a tie: the later row), and with `key` and `by` several matching
+  rows are no `derivedLookupMiss` (none still is). `SpecDerivation` reads
+  `newest` and writes it in its canonical JSON after `map`. New
+  `SpecCompareVersions` compares two versions: split at `.`, `-` and `+`,
+  numeric parts as numbers, others as text, a prefix lower, an empty value
+  lowest. The link validator lists the places such a lookup derives in
+  `HistoryPlaces`. Pinned by the corpus's `BLU/STA newestVersion`.
+
 ## 1.24.1
 
 - A rendition's DocSpecs header declares the schema id the shipped schema

@@ -602,6 +602,11 @@ class SpecDerivation {
   /// For a list member: target element place ← row place.
   final Map<String, String> map;
 
+  /// lookup: the row field ordering the rows, compared as a version
+  /// ([specCompareVersions]); the row holding the highest wins. Null: the
+  /// last row in list order.
+  final String? newest;
+
   /// The annotation's free-text note.
   final String? note;
 
@@ -614,6 +619,7 @@ class SpecDerivation {
     this.key,
     this.by,
     this.map = const {},
+    this.newest,
     this.note,
   });
 
@@ -627,6 +633,7 @@ class SpecDerivation {
         key: a['key'] as String?,
         by: a['by'] as String?,
         map: _stringMap(a['map']),
+        newest: a['newest'] as String?,
         note: a['note'] as String?,
       );
 
@@ -639,6 +646,7 @@ class SpecDerivation {
     if (key != null) 'key': key,
     if (by != null) 'by': by,
     'map': map,
+    if (newest != null) 'newest': newest,
     if (note != null) 'note': note,
   };
 }
@@ -1860,4 +1868,23 @@ class SpecModel {
       containerRoot: j['containerRoot'] as String?,
     );
   }
+}
+
+/// Compares two version strings as `DerivedFrom.lookup(newest:)` orders
+/// rows: split at `.`, `-` and `+`; two numeric parts compare as numbers,
+/// any other pair as text; a version that is a prefix of the other is the
+/// lower (`1.2` before `1.2.1`), and an empty value is lower than any other.
+/// Answers a negative number, zero or a positive number.
+int specCompareVersions(String a, String b) {
+  final x = a.trim(), y = b.trim();
+  if (x.isEmpty || y.isEmpty) return (x.isEmpty ? 0 : 1) - (y.isEmpty ? 0 : 1);
+  final pa = x.split(RegExp(r'[.\-+]')), pb = y.split(RegExp(r'[.\-+]'));
+  for (var i = 0; i < pa.length && i < pb.length; i++) {
+    final na = int.tryParse(pa[i]), nb = int.tryParse(pb[i]);
+    final c = na != null && nb != null
+        ? na.compareTo(nb)
+        : pa[i].compareTo(pb[i]);
+    if (c != 0) return c;
+  }
+  return pa.length.compareTo(pb.length);
 }

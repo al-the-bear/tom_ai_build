@@ -737,6 +737,57 @@ void main() {
       expect(found, hasLength(1), reason: found.join('\n'));
       expect(found.single, contains('a key and a by, or neither'));
     });
+
+    test('a lookup with newest naming a value of the row', () {
+      final found = _findings(
+        _model(
+          frecForm: [
+            _text(
+              'newestDependency',
+              derivedFrom: {
+                'kind': 'lookup',
+                'source': './RQDEP',
+                'take': ['RQDEP.description'],
+                'newest': 'RQDEP.description',
+              },
+            ),
+          ],
+        ),
+        'DERIVE-SOURCE',
+      );
+      expect(found, isEmpty, reason: found.join('\n'));
+    });
+
+    test('newest that does not resolve, or on rows, is an error', () {
+      final found = _findings(
+        _model(
+          frecForm: [
+            _text(
+              'newestDependency',
+              derivedFrom: {
+                'kind': 'lookup',
+                'source': './RQDEP',
+                'take': ['RQDEP.description'],
+                'newest': 'RQDEP.nowhere',
+              },
+            ),
+            _text(
+              'collected',
+              derivedFrom: {
+                'kind': 'rows',
+                'source': './RQDEP',
+                'take': ['RQDEP.description'],
+                'newest': 'RQDEP.description',
+              },
+            ),
+          ],
+        ),
+        'DERIVE-SOURCE',
+      );
+      expect(found, hasLength(2), reason: found.join('\n'));
+      expect(found.join('\n'), contains('newest "RQDEP.nowhere"'));
+      expect(found.join('\n'), contains('not of a rows'));
+    });
   });
 
   group('DERIVE-SOURCE, the rows of this element', () {

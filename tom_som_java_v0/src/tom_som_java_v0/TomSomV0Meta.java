@@ -21834,7 +21834,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -22053,7 +22053,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -22311,7 +22311,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -22713,7 +22713,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -22913,7 +22913,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -23116,7 +23116,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -23395,7 +23395,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -23683,7 +23683,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -23911,7 +23911,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -24216,7 +24216,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -24604,7 +24604,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -24840,7 +24840,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -25137,7 +25137,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -25453,7 +25453,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Standard TomSpecs document header.";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -35811,7 +35811,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOCHD";
         n.serializationOrder = 1;
         n.docComment = "Document header form (id, project, version, date, author, status).";
-        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
+        n.classDocComment = "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.";
         n.recursive = r;
         n.children = c;
         return n;

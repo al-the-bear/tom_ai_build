@@ -1642,6 +1642,7 @@ SpecDocument _baseBlueprint() {
   final ovr = d.addListItem('BLU/screenOverview/OVR-ITEM-LST');
   form('$ovr/content', {'screenRef': 'SCRN-LOGIN'});
   form('BLU/FOC', {'focusScreens': 'SCRN-LOGIN'});
+  form('BLU/STA', {'newestVersion': '1.0'});
   final rev = d.addListItem('BLU/RVENT-REVS-LST');
   form('$rev/content', {
     'version': '1.0',
@@ -1771,6 +1772,30 @@ Map<String, Object?> buildLinkValidationCases(Map<String, dynamic> meta) {
           'title',
           'Presets',
         ),
+      ),
+      kase(
+        'a lookup with newest: the highest version holds, though an older '
+        'revision entry stands last',
+        ['clean'],
+        (d) {
+          for (final v in ['1.2', '1.1']) {
+            final r = d.addListItem('BLU/RVENT-REVS-LST');
+            d.setFormField('$r/content', 'version', v);
+          }
+          d.setFormField('BLU/STA', 'newestVersion', '1.2');
+        },
+      ),
+      kase(
+        'a lookup with newest holding the last entry\'s version instead of '
+        'the highest',
+        ['derivedValueMismatch'],
+        (d) {
+          for (final v in ['1.2', '1.1']) {
+            final r = d.addListItem('BLU/RVENT-REVS-LST');
+            d.setFormField('$r/content', 'version', v);
+          }
+          d.setFormField('BLU/STA', 'newestVersion', '1.1');
+        },
       ),
       kase('a lookup finding no row', [
         'derivedLookupMiss',
@@ -2230,6 +2255,17 @@ Map<String, Object?> buildDeriveCases(Map<String, dynamic> meta) {
         'value and a @SameAs copy filled',
         ['step2', 'rowAdded', 'clean', 'idempotent'],
         clearDerived,
+      ),
+      kase(
+        'step 2: a lookup with newest takes the highest version, not the last '
+        'revision entry (1.10.0 after 1.9.2, an older entry appended)',
+        ['step2', 'idempotent'],
+        (d) {
+          for (final v in ['1.9.2', '1.10.0', '1.9.3']) {
+            final r = d.addListItem('BLU/RVENT-REVS-LST');
+            d.setFormField('$r/content', 'version', v);
+          }
+        },
       ),
       kase(
         'step 2: a @SameAs copy ahead of its holder — a text of its own, an '
@@ -4122,6 +4158,19 @@ Map<String, dynamic> buildLinksMeta() {
               'document': 'Screens',
               'relation': 'subset',
               'repeats': <String, String>{},
+            },
+          }),
+        ]),
+        // The newest revision entry, wherever it stands in the history
+        // (`newest`: the highest version wins, as the header's version does).
+        _form('status', 'STA', [
+          _ff('newestVersion', 'String', {
+            'derivedFrom': {
+              'kind': 'lookup',
+              'source': 'RVENT',
+              'take': ['RVENT.version'],
+              'map': <String, String>{},
+              'newest': 'RVENT.version',
             },
           }),
         ]),

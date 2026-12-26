@@ -90,6 +90,27 @@
           ]
         },
         {
+          "name": "status",
+          "kind": "form",
+          "sectionId": "STA",
+          "formFields": [
+            {
+              "name": "newestVersion",
+              "label": "NewestVersion",
+              "type": "String",
+              "derivedFrom": {
+                "kind": "lookup",
+                "source": "RVENT",
+                "take": [
+                  "RVENT.version"
+                ],
+                "map": {},
+                "newest": "RVENT.version"
+              }
+            }
+          ]
+        },
+        {
           "name": "revisions",
           "kind": "list",
           "sectionId": "REV-ITEM-LST",

@@ -40,6 +40,7 @@ const {
   DEFAULT_MAX_SNAPSHOT_AGE_MS,
   parseStampTimestamp,
   somModelVersionString,
+  specCompareVersions,
   MILLIS_PER_DAY,
 } = require('./spec_model');
 const { formatYamlFloat } = require('./yaml');
@@ -418,6 +419,7 @@ module.exports = {
   DEFAULT_MAX_SNAPSHOT_AGE_MS,
   parseStampTimestamp,
   somModelVersionString,
+  specCompareVersions,
   // reflection
   SpecNodeKind,
   SpecResolution,

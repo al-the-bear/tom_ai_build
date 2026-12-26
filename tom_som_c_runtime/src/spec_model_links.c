@@ -411,6 +411,7 @@ void spec_derivation_from_arguments(const SomJson *args, SpecDerivation *out) {
   out->key = arg_opt(args, "key");
   out->by = arg_opt(args, "by");
   arg_pairs(args, "map", &out->map);
+  out->newest = arg_opt(args, "newest");
   out->note = arg_opt(args, "note");
 }
 
@@ -422,6 +423,7 @@ void spec_derivation_free(SpecDerivation *d) {
   free(d->key);
   free(d->by);
   spec_string_pairs_free(&d->map);
+  free(d->newest);
   free(d->note);
   memset(d, 0, sizeof(*d));
 }
@@ -440,9 +442,101 @@ char *spec_derivation_to_json(const SpecDerivation *d) {
   put_opt_member(&b, &first, "by", d->by);
   put_key(&b, &first, "map");
   put_pairs(&b, &d->map);
+  put_opt_member(&b, &first, "newest", d->newest);
   put_opt_member(&b, &first, "note", d->note);
   som_buf_putc(&b, '}');
   return som_buf_take(&b);
+}
+
+/* One part of a version, [start, end) of the trimmed text. */
+typedef struct {
+  const char *start;
+  size_t len;
+} VersionPart;
+
+static int version_is_sep(char c) { return c == '.' || c == '-' || c == '+'; }
+
+/* The trimmed bounds of `s` (Dart's `trim`: ASCII whitespace). */
+static void version_trim(const char *s, const char **start, size_t *len) {
+  if (s == NULL)
+    s = "";
+  const char *e = s + strlen(s);
+  while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r' || *s == '\f' ||
+         *s == '\v')
+    s++;
+  while (e > s && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n' ||
+                   e[-1] == '\r' || e[-1] == '\f' || e[-1] == '\v'))
+    e--;
+  *start = s;
+  *len = (size_t)(e - s);
+}
+
+/* Whether a part is an integer (digits only, at least one), with its value
+ * in `*out` (saturating; parts this long do not occur in versions). */
+static int version_part_int(VersionPart p, unsigned long long *out) {
+  if (p.len == 0)
+    return 0;
+  unsigned long long n = 0;
+  for (size_t i = 0; i < p.len; i++) {
+    char c = p.start[i];
+    if (c < '0' || c > '9')
+      return 0;
+    unsigned long long d = (unsigned long long)(c - '0');
+    n = n > (~0ULL - d) / 10 ? ~0ULL : n * 10 + d;
+  }
+  *out = n;
+  return 1;
+}
+
+/* The next part of `*rest` (of `*left` bytes); 0 when none is left. */
+static int version_next(const char **rest, size_t *left, int *done,
+                        VersionPart *out) {
+  if (*done)
+    return 0;
+  const char *s = *rest;
+  size_t i = 0;
+  while (i < *left && !version_is_sep(s[i]))
+    i++;
+  out->start = s;
+  out->len = i;
+  if (i < *left) {
+    *rest = s + i + 1;
+    *left -= i + 1;
+  } else {
+    *done = 1;
+  }
+  return 1;
+}
+
+int spec_compare_versions(const char *a, const char *b) {
+  const char *x, *y;
+  size_t xl, yl;
+  version_trim(a, &x, &xl);
+  version_trim(b, &y, &yl);
+  if (xl == 0 || yl == 0)
+    return (xl == 0 ? 0 : 1) - (yl == 0 ? 0 : 1);
+  int xd = 0, yd = 0;
+  for (;;) {
+    VersionPart pa, pb;
+    int ha = version_next(&x, &xl, &xd, &pa);
+    int hb = version_next(&y, &yl, &yd, &pb);
+    if (!ha || !hb)
+      return ha - hb;
+    unsigned long long na, nb;
+    int c;
+    if (version_part_int(pa, &na) && version_part_int(pb, &nb)) {
+      c = na < nb ? -1 : na > nb ? 1 : 0;
+    } else {
+      size_t m = pa.len < pb.len ? pa.len : pb.len;
+      c = memcmp(pa.start, pb.start, m);
+      if (c == 0)
+        c = pa.len < pb.len ? -1 : pa.len > pb.len ? 1 : 0;
+      else
+        c = c < 0 ? -1 : 1;
+    }
+    if (c != 0)
+      return c;
+  }
 }
 
 void spec_inverse_of_from_arguments(const SomJson *args, SpecInverseOf *out) {

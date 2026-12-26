@@ -9,6 +9,8 @@
  *   `derivedChangePending`: the two name the same changes.
  * - A document whose only marks are release change marks validates: they are
  *   the release's own values, read accepted by every instance phase.
+ * - A place following the revision history (a lookup with `newest`) is
+ *   written plain in a release, the rest as release change marks.
  *
  * Build with `tsc`, then run `node dist/tests/release_derive_validation_test.js`.
  * Exit code 0 == all green.
@@ -128,6 +130,30 @@ function _releaseMarksValidate(): void {
   );
 }
 
+function _historyPlaceWrittenPlain(): void {
+  const doc = deriveFields(_model, _load(), { marked: false }).document;
+  // A newer revision entry: the newest version moves to 1.1; and a lookup
+  // source changed: the requirement's lastVersion moves too.
+  const r = doc.addListItem('BLU/RVENT-REVS-LST');
+  doc.setFormField(`${r}/content`, 'version', '1.1');
+  doc.setFormField('BLU/REV-ITEM-LST-1/content', 'version', '1.3');
+  const out = deriveFields(_model, doc, { changes: _CONTEXT }).document;
+
+  // The history place: plain, no mark, the new value.
+  _eq('the history place is plain', out.formField('BLU/STA', 'newestVersion'), '1.1');
+  // The other derived place: a release change mark naming the item.
+  const last = out.formField('BLU/requirements/REQ-ITEM-LST-1/content', 'lastVersion')!;
+  _check('the other place names the item', last.includes('CHI-ITEM-9'), `got ${last}`);
+  _eq(
+    'no mark at the history place',
+    new SpecReviewAnnotations(out)
+      .list()
+      .filter((a) => a.path === 'BLU/STA')
+      .map((a) => a.path),
+    [],
+  );
+}
+
 function _reviewMarkStillPending(): void {
   _check(
     'a review proposal is still pending',
@@ -139,6 +165,11 @@ function main(): number {
   for (const [name, fn] of [
     ['a release derive reads a pending review proposal as the set scan does', _releaseDeriveReadsProposals],
     ['a document holding only release change marks validates', _releaseMarksValidate],
+    [
+      'a place following the revision history (a lookup with newest) is ' +
+        'written plain in a release, the rest as release change marks',
+      _historyPlaceWrittenPlain,
+    ],
     ['a pending review mark is still read as pending', _reviewMarkStillPending],
   ] as Array<[string, () => void]>) {
     try {

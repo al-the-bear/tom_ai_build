@@ -1546,35 +1546,35 @@ char *parse_translation_review_status(const char *token);
 char *parse_user_attribute_placement(const char *token);
 
 // D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version the D00SolutionBlueprint object model was generated against (SOM §4.2).
-#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.26"
+#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.27"
 // D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version the D01CurrentLandscapeAssessment object model was generated against (SOM §4.2).
-#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.26"
+#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.27"
 // D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version the D02TargetOperatingModel object model was generated against (SOM §4.2).
-#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.26"
+#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.27"
 // D03_INFORMATION_MODEL_MODEL_VERSION is the model version the D03InformationModel object model was generated against (SOM §4.2).
-#define D03_INFORMATION_MODEL_MODEL_VERSION "1.26"
+#define D03_INFORMATION_MODEL_MODEL_VERSION "1.27"
 // D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version the D04RequirementsSpecification object model was generated against (SOM §4.2).
-#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.26"
+#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.27"
 // D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version the D05InteractionScenarios object model was generated against (SOM §4.2).
-#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.26"
+#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.27"
 // D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version the D06ArchitectureTechnologySpecification object model was generated against (SOM §4.2).
-#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.26"
+#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.27"
 // D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version the D07IntegrationInterfaceSpecification object model was generated against (SOM §4.2).
-#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.26"
+#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.27"
 // D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version the D08SecurityAccessSpecification object model was generated against (SOM §4.2).
-#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.26"
+#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.27"
 // D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version the D09ExperienceDesignSpecification object model was generated against (SOM §4.2).
-#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.26"
+#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.27"
 // D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version the D10QualityAcceptancePlan object model was generated against (SOM §4.2).
-#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.26"
+#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.27"
 // D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version the D11DeliveryRoadmap object model was generated against (SOM §4.2).
-#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.26"
+#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.27"
 // D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version the D12TransitionRolloutPlan object model was generated against (SOM §4.2).
-#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.26"
+#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.27"
 // D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version the D13CodeSpecsProjection object model was generated against (SOM §4.2).
-#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.26"
+#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.27"
 // D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version the D14ProductReleaseManagement object model was generated against (SOM §4.2).
-#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.26"
+#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.27"
 
 // Typed facade structs — each binds a node (document + path).
 typedef struct { SomNode node; } AcceptanceCriteriaList;
@@ -14678,8 +14678,9 @@ ReferenceDocuments document_control_reference_documents(const DocumentControl *s
 // All fields are optional strings representing the document's form fields.
 // The revision history is the holder of the document's version, date and
 // author: the header shows those of its newest revision entry (`RVENT`, the
-// last of the list, which is ordered newest last), derived from each
-// document's own history. A document without a revision entry derives
+// entry with the highest version, wherever it stands in the list), derived
+// from each document's own history; in a release in work they are written
+// plain, the revision entry being the change of record. A document without a revision entry derives
 // nothing. The id, the project and the status are the header's own.
 //
 // A leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share

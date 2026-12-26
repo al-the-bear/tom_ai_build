@@ -255,7 +255,17 @@ class SpecSummaryOf {
  * the value is derived from other places (`tom_specs_model_rules.md` §9.7).
  */
 class SpecDerivation {
-  constructor({ kind, source, where = null, take = [], key = null, by = null, map = {}, note = null }) {
+  constructor({
+    kind,
+    source,
+    where = null,
+    take = [],
+    key = null,
+    by = null,
+    map = {},
+    newest = null,
+    note = null,
+  }) {
     /** `copy`, `rows` or `lookup` (the `DerivationKind` constant name). @type {string} */
     this.kind = kind;
     /** copy: the place copied; rows / lookup: the rows read. @type {string} */
@@ -270,6 +280,13 @@ class SpecDerivation {
     this.by = by != null ? by : null;
     /** For a list member: target element place ← row place. @type {Object<string, string>} */
     this.map = map || {};
+    /**
+     * lookup: the row field ordering the rows, compared as a version
+     * ({@link specCompareVersions}); the row holding the highest wins. Null:
+     * the last row in list order.
+     * @type {?string}
+     */
+    this.newest = newest != null ? newest : null;
     /** The annotation's free-text note. @type {?string} */
     this.note = note != null ? note : null;
   }
@@ -284,6 +301,7 @@ class SpecDerivation {
       key: _optString(a.key),
       by: _optString(a.by),
       map: _stringMap(a.map),
+      newest: _optString(a.newest),
       note: _optString(a.note),
     });
   }
@@ -298,6 +316,7 @@ class SpecDerivation {
       ...(this.key != null ? { key: this.key } : {}),
       ...(this.by != null ? { by: this.by } : {}),
       map: this.map,
+      ...(this.newest != null ? { newest: this.newest } : {}),
       ...(this.note != null ? { note: this.note } : {}),
     };
   }
@@ -1319,6 +1338,42 @@ function somModelVersionString(major, label) {
   return `${major}.0`;
 }
 
+/**
+ * Compares two version strings as `DerivedFrom.lookup(newest:)` orders rows:
+ * split at `.`, `-` and `+`; two numeric parts compare as numbers, any other
+ * pair as text (UTF-16 code-unit order); a version that is a prefix of the
+ * other is the lower (`1.2` before `1.2.1`), and an empty value is lower than
+ * any other. Answers a negative number, zero or a positive number.
+ *
+ * @param {string} a
+ * @param {string} b
+ * @returns {number}
+ */
+function specCompareVersions(a, b) {
+  const x = String(a ?? '').trim();
+  const y = String(b ?? '').trim();
+  if (x === '' || y === '') {
+    return (x === '' ? 0 : 1) - (y === '' ? 0 : 1);
+  }
+  const pa = x.split(/[.\-+]/);
+  const pb = y.split(/[.\-+]/);
+  const numeric = /^[0-9]+$/;
+  for (let i = 0; i < pa.length && i < pb.length; i++) {
+    let c;
+    if (numeric.test(pa[i]) && numeric.test(pb[i])) {
+      const na = BigInt(pa[i]);
+      const nb = BigInt(pb[i]);
+      c = na < nb ? -1 : na > nb ? 1 : 0;
+    } else {
+      c = pa[i] < pb[i] ? -1 : pa[i] > pb[i] ? 1 : 0;
+    }
+    if (c !== 0) {
+      return c;
+    }
+  }
+  return pa.length - pb.length;
+}
+
 module.exports = {
   MILLIS_PER_DAY,
   SpecFieldKind,
@@ -1342,4 +1397,5 @@ module.exports = {
   DEFAULT_MAX_SNAPSHOT_AGE_MS,
   parseStampTimestamp,
   somModelVersionString,
+  specCompareVersions,
 };

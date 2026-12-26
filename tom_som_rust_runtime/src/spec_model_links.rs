@@ -369,6 +369,10 @@ pub struct SpecDerivation {
     /// For a list member, target element place ← row place, in the meta's
     /// order.
     pub map: Vec<SpecStringPair>,
+    /// For lookup, the row field ordering the rows, compared as a version
+    /// ([`spec_compare_versions`]); the row holding the highest wins. `""`:
+    /// the last row in list order.
+    pub newest: String,
     /// The annotation's free-text note, `""` when it carries none.
     pub note: String,
 }
@@ -383,6 +387,7 @@ impl SpecDerivation {
             key: a.opt_string("key"),
             by: a.opt_string("by"),
             map: a.string_pairs("map"),
+            newest: a.opt_string("newest"),
             note: a.opt_string("note"),
         }
     }
@@ -410,11 +415,45 @@ impl SpecDerivation {
             out.push(("by".to_string(), Json::Str(self.by.clone())));
         }
         out.push(("map".to_string(), string_pairs_json(&self.map)));
+        if !self.newest.is_empty() {
+            out.push(("newest".to_string(), Json::Str(self.newest.clone())));
+        }
         if !self.note.is_empty() {
             out.push(("note".to_string(), Json::Str(self.note.clone())));
         }
         Json::Object(out)
     }
+}
+
+/// Compares two version strings as `DerivedFrom.lookup(newest:)` orders rows:
+/// split at `.`, `-` and `+`; two numeric parts compare as numbers, any other
+/// pair as text; a version that is a prefix of the other is the lower (`1.2`
+/// before `1.2.1`), and an empty value is lower than any other. Answers a
+/// negative number, zero or a positive number.
+pub fn spec_compare_versions(a: &str, b: &str) -> i32 {
+    let (x, y) = (a.trim(), b.trim());
+    if x.is_empty() || y.is_empty() {
+        return i32::from(!x.is_empty()) - i32::from(!y.is_empty());
+    }
+    let is_sep = |c: char| c == '.' || c == '-' || c == '+';
+    let pa: Vec<&str> = x.split(is_sep).collect();
+    let pb: Vec<&str> = y.split(is_sep).collect();
+    for (sa, sb) in pa.iter().zip(pb.iter()) {
+        let c = match (parse_version_int(sa), parse_version_int(sb)) {
+            (Some(na), Some(nb)) => na.cmp(&nb),
+            _ => sa.as_bytes().cmp(sb.as_bytes()),
+        };
+        if c != std::cmp::Ordering::Equal {
+            return c as i32;
+        }
+    }
+    pa.len().cmp(&pb.len()) as i32
+}
+
+/// A version part as an integer (digits only once split), `None` when it is
+/// text.
+fn parse_version_int(s: &str) -> Option<i128> {
+    s.parse::<i128>().ok()
 }
 
 /// The `inverseOf:` qualifier of a reference form field: the other ends of the

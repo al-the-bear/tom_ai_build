@@ -322,14 +322,15 @@ order, a null field left out; an enum value inside it is the **bare** constant
 name (`rows`, `subset`), as in `enumValues`, not the qualified form of an
 `annotations` block. They are written after `rankOf`:
 
-- `derivedFrom` — `{kind, source, where?, take?, key?, by?, map?, note?}`: the
+- `derivedFrom` — `{kind, source, where?, take?, key?, by?, map?, newest?, note?}`: the
   value is derived from other places of its document. `kind` is `copy` (the
   value of the place `source`), `rows` (the places `take` collected from the
   rows of `source` that match the filter `where` and, with `key` and `by`, whose
   field `key` equals this element's `by`; `map`, a JSON object, maps a
   list member's element places to row places) or `lookup` (the places `take` of
-  the row of `source` whose field `key` equals this element's `by`, the last
-  in list order when several match; without `key` and `by`, the last row). Read by
+  the row of `source` whose field `key` equals this element's `by`; without
+  `key` and `by` every row; with `newest`, a field of the row, the matching row
+  holding the highest version, else the last in list order). Read by
   the derivation operation `deriveFields`, which writes the value; the static
   validator's `DERIVE-SOURCE` checks that every place resolves.
 - `inverseOf` — `{fields: [...], where?}`: the field is one end of a link

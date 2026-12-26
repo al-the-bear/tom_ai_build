@@ -87,7 +87,9 @@ func TestBackfill(t *testing.T) {
 	for _, c := range r.Changes {
 		kinds = append(kinds, c.Kind)
 	}
-	eq(t, "backfill.kinds", kinds, []string{"value", "revision"})
+	// The revision entry moves the Blueprint's newest version (a lookup with
+	// newest), a derived change.
+	eq(t, "backfill.kinds", kinds, []string{"value", "revision", "derived"})
 	eq(t, "backfill.value", []string{r.Changes[0].Pair, r.Changes[0].OldValue, r.Changes[0].NewValue},
 		[]string{"REQS", "approved", "done"})
 	rev := r.Changes[1].Path

@@ -49,6 +49,7 @@ import {
   releaseCleanText,
   specChangeSectionOf,
 } from '../src/index';
+import { SpecLinkValidator } from '../src/spec_links_validator';
 import { specRenamedPath } from '../src/spec_list_order';
 import { ChangeMarksContext, changeMarksStores } from './change_mark_case_runner';
 
@@ -106,8 +107,10 @@ function _sectionOfKey(key: string): string {
  * same operation) and `before` (the document both started from): the
  * release's text of each value is the plain one's; a changed value holds a
  * release change mark and its section the items, unless it lies under an item
- * the run added; an unchanged value is as it was. Answers how many values the
- * run marked.
+ * the run added; an unchanged value is as it was. A form field in
+ * `plainPlaces` (`path#field`: a place following the revision history, a
+ * lookup with `newest`) is written plain, as the plain run wrote it. Answers
+ * how many values the run marked.
  */
 function _checkAgainstPlain(
   before: SpecDocument,
@@ -115,6 +118,7 @@ function _checkAgainstPlain(
   marked: SpecDocument,
   reason: string,
   renamed: ReadonlyMap<string, string> = new Map(),
+  plainPlaces: ReadonlySet<string> = new Set(),
 ): number {
   const inverse = new Map<string, string>();
   for (const [k, v] of renamed) inverse.set(v, k);
@@ -182,6 +186,11 @@ function _checkAgainstPlain(
       continue;
     }
     if (underAdded(k)) continue;
+    const parts = k.split('|');
+    if (parts[0] === 'forms' && plainPlaces.has(`${parts[1]}#${parts[2]}`)) {
+      _eq(`${reason}: ${k} is written plain`, m.get(k) ?? null, p.get(k) ?? null);
+      continue;
+    }
     // A difference inside fenced code is never marked (SOM §11.9.3): the new
     // text is written plain there, and the heading records the change.
     _check(
@@ -355,7 +364,18 @@ function _derive(): void {
       `deriveFields ${c.name}: release change marks only`,
       new SpecReviewAnnotations(r.document).list().every((x) => x.releaseChange),
     );
-    marked += _checkAgainstPlain(before, plain.document, r.document, c.name, plain.renamed);
+    // A place following the revision history is written plain in a release.
+    const history = new SpecLinkValidator(_linkModel, plain.document, {
+      readProposed: true,
+    }).run().historyPlaces;
+    marked += _checkAgainstPlain(
+      before,
+      plain.document,
+      r.document,
+      c.name,
+      plain.renamed,
+      history,
+    );
   }
   _check('deriveFields marked values', marked > 0, String(marked));
 }

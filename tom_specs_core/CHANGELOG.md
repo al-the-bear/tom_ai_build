@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.10
+
+- `DerivedFrom.lookup(newest: '<row field>')`: the row whose field holds the
+  highest version wins, whatever the list order (the header's version, date
+  and author follow the newest revision entry); several matching rows are
+  then no finding. A place derived with `newest` follows the revision history
+  and is written plain in a release in work.
+
 ## 0.5.9
 
 - `Field(url: true)`: the field's value is a URL — stored bare, never

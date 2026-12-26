@@ -260,6 +260,7 @@ SpecDerivation SpecDerivation::fromArguments(const JsonRef& args) {
   d.key = a.optString("key");
   d.by = a.optString("by");
   d.map = a.stringPairs("map");
+  d.newest = a.optString("newest");
   d.note = a.optString("note");
   return d;
 }
@@ -272,8 +273,69 @@ std::string SpecDerivation::toJson() const {
   addOpt(out, "key", key);
   addOpt(out, "by", by);
   out += ",\"map\":" + specStringPairsToJson(map);
+  addOpt(out, "newest", newest);
   addOpt(out, "note", note);
   return out + "}";
+}
+
+namespace {
+
+/* `s` without leading and trailing ASCII whitespace (Dart's `trim`). */
+std::string versionTrim(const std::string& s) {
+  const char* ws = " \t\n\r\f\v";
+  const std::size_t b = s.find_first_not_of(ws);
+  if (b == std::string::npos)
+    return std::string();
+  return s.substr(b, s.find_last_not_of(ws) - b + 1);
+}
+
+/* The parts of a version, split at `.`, `-` and `+`. */
+std::vector<std::string> versionParts(const std::string& s) {
+  std::vector<std::string> out(1);
+  for (char c : s) {
+    if (c == '.' || c == '-' || c == '+')
+      out.emplace_back();
+    else
+      out.back() += c;
+  }
+  return out;
+}
+
+/* A part as an integer (digits only, at least one; saturating). */
+bool versionInt(const std::string& p, unsigned long long& out) {
+  if (p.empty())
+    return false;
+  unsigned long long n = 0;
+  for (char c : p) {
+    if (c < '0' || c > '9')
+      return false;
+    const auto d = static_cast<unsigned long long>(c - '0');
+    n = n > (~0ULL - d) / 10 ? ~0ULL : n * 10 + d;
+  }
+  out = n;
+  return true;
+}
+
+} // namespace
+
+int specCompareVersions(const std::string& a, const std::string& b) {
+  const std::string x = versionTrim(a), y = versionTrim(b);
+  if (x.empty() || y.empty())
+    return (x.empty() ? 0 : 1) - (y.empty() ? 0 : 1);
+  const std::vector<std::string> pa = versionParts(x), pb = versionParts(y);
+  for (std::size_t i = 0; i < pa.size() && i < pb.size(); i++) {
+    unsigned long long na = 0, nb = 0;
+    int c;
+    if (versionInt(pa[i], na) && versionInt(pb[i], nb)) {
+      c = na < nb ? -1 : na > nb ? 1 : 0;
+    } else {
+      const int r = pa[i].compare(pb[i]);
+      c = r < 0 ? -1 : r > 0 ? 1 : 0;
+    }
+    if (c != 0)
+      return c;
+  }
+  return pa.size() < pb.size() ? -1 : pa.size() > pb.size() ? 1 : 0;
 }
 
 SpecInverseOf SpecInverseOf::fromArguments(const JsonRef& args) {

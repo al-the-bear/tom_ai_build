@@ -1014,6 +1014,7 @@ const DerivedFrom.lookup(
   String? key,
   String? by,
   required List<String> take,
+  String? newest,
   String? note,
 });
 ```
@@ -1029,9 +1030,10 @@ const DerivedFrom.lookup(
 | `key` | `String?` | `rows` / `lookup`: the row field compared with `by` (both or neither). |
 | `by` | `String?` | `rows` / `lookup`: the field of this element holding the key. |
 | `map` | `Map<String, String>` | For a list member: target element place ← row place. |
+| `newest` | `String?` | `lookup`: the row field ordering the rows, compared as a version; the row holding the highest wins. |
 | `note` | `String?` | Free text for the reader of the model. |
 
-In `lookup`, when several rows match, the last in list order wins; without `key` and `by` every row matches, so the last row is read. In `rows`, `key` and `by` keep the rows that belong to this element.
+In `lookup`, without `key` and `by` every row matches; with `newest` the matching row holding the highest version wins whatever the list order (a tie: the later row), else the last row in list order. A place derived with `newest` follows the revision history and is written plain in a release in work. In `rows`, `key` and `by` keep the rows that belong to this element.
 
 #### InverseOf
 

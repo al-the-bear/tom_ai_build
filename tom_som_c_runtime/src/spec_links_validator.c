@@ -444,6 +444,7 @@ void spec_link_validator_init(SpecLinkValidator *v, const SpecModel *model,
   v->errors.cap = 0;
   som_map_init(&v->item_ids);
   som_map_init(&v->derived_values);
+  som_map_init(&v->history_places);
   v->read_proposed = read_proposed;
   v->model = model;
   v->doc = doc;
@@ -468,6 +469,7 @@ void spec_link_validator_free(SpecLinkValidator *v) {
   spec_validation_errors_free(&v->errors);
   som_map_free(&v->item_ids);
   som_map_free(&v->derived_values);
+  som_map_free(&v->history_places);
   if (v->cache != NULL) {
     SpecLinkValidatorCache *c = v->cache;
     som_map_free(&c->reported);
@@ -1046,7 +1048,8 @@ static int derive(SpecLinkValidator *v, const SpecDerivation *d,
       return 0;
     }
     int key_by = has_text(d->key) && has_text(d->by);
-    if (key_by && rows.len != 1) {
+    int newest = has_text(d->newest);
+    if (key_by && (newest ? rows.len == 0 : rows.len != 1)) {
       char *by = spec_link_validator_place_value(v, d->by, anchor);
       char n[32];
       snprintf(n, sizeof(n), "%zu", rows.len);
@@ -1062,7 +1065,26 @@ static int derive(SpecLinkValidator *v, const SpecDerivation *d,
       *out = som_strdup("");
       return 1;
     }
-    *out = take_line(v, &d->take, rows.items[rows.len - 1]);
+    /* With `newest`, the row holding the highest version (a tie: the later
+     * one); else the last row. */
+    size_t row = rows.len - 1;
+    if (newest) {
+      char *best =
+          spec_link_validator_place_value(v, d->newest, rows.items[row]);
+      for (size_t i = rows.len; i-- > 0;) {
+        char *val =
+            spec_link_validator_place_value(v, d->newest, rows.items[i]);
+        if (spec_compare_versions(val, best) > 0) {
+          row = i;
+          free(best);
+          best = val;
+        } else {
+          free(val);
+        }
+      }
+      free(best);
+    }
+    *out = take_line(v, &d->take, rows.items[row]);
     som_strlist_free(&rows);
     return 1;
   }
@@ -1568,6 +1590,8 @@ static void check_derivations(SpecLinkValidator *v, const LinkInstances *inst) {
       {
         char *dk = derived_key(t->path, t->field);
         som_map_set(&v->derived_values, dk, want);
+        if (strcmp(t->d->kind, "lookup") == 0 && has_text(t->d->newest))
+          som_map_set(&v->history_places, dk, "1");
         free(dk);
       }
       char *have = t->field == NULL

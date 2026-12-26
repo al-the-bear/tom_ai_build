@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.27.0
+
+- A `lookup` derivation with `newest` (`SpecDerivation.newest`, read from the
+  annotation and written in its canonical JSON after `map`) reads the
+  matching row holding the highest version, whatever the list order (a tie:
+  the later row); several matching rows are then no `derivedLookupMiss`, only
+  none is. The link validator lists the places such a lookup derives in
+  `history_places` (`<path>#<field>`).
+- New `spec_compare_versions(a, b)`: two version strings split at `.`, `-` and
+  `+`, numeric parts compared as numbers, others as text; a prefix is the
+  lower and an empty value is lower than any other. Pinned by the corpus's
+  `newestVersion` derive and validation cases.
+
 ## 1.24.1
 
 - A rendition's DocSpecs header declares the schema id the shipped schema

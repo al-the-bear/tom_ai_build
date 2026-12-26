@@ -138,6 +138,10 @@ typedef struct {
   const SomMap *baseline_values;
   /* Every derived value this check computed (`path#field` -> value). */
   SomMap derived_values;
+  /* The places, `<path>#<field>` (keys; the values are "1"), derived by a
+   * lookup with `newest`: they follow the revision history (the header's
+   * version, date and author), so a release in work writes them plain. */
+  SomMap history_places;
   const SpecModel *model;  /* borrowed */
   const SpecDocument *doc; /* borrowed */
   SpecReflection refl;

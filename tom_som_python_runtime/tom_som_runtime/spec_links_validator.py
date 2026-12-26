@@ -27,6 +27,7 @@ from .spec_model import (
     SpecInverseOf,
     SpecModel,
     SpecSummaryOf,
+    spec_compare_versions,
 )
 from .spec_place import (
     SpecPlace,
@@ -300,6 +301,10 @@ class SpecLinkValidator:
         self.baseline_values = baseline_values
         #: Every derived value this check computed (``path#field`` → value).
         self.derived_values: dict[str, str] = {}
+        #: The places, ``<path>#<field>``, derived by a lookup with
+        #: ``newest``: they follow the revision history (the header's
+        #: version, date and author).
+        self.history_places: set[str] = set()
         #: What ``deriveFields`` would write for each finding, collected beside
         #: it.
         self.fixes: list[SpecLinkFix] = []
@@ -593,6 +598,8 @@ class SpecLinkValidator:
             if want is None:
                 continue
             self.derived_values[f"{t.path}#{t.field if t.field is not None else ''}"] = want
+            if t.d.kind == "lookup" and t.d.newest is not None:
+                self.history_places.add(f"{t.path}#{t.field if t.field is not None else ''}")
             have = (
                 self.content_value(t.path)
                 if t.field is None
@@ -831,7 +838,7 @@ class SpecLinkValidator:
             if rows is None:
                 return None
             key_by = d.key is not None and d.by is not None
-            if key_by and len(rows) != 1:
+            if key_by and (len(rows) != 1 if d.newest is None else len(rows) == 0):
                 self.report(
                     SpecValidationCode.DERIVED_LOOKUP_MISS,
                     target_path,
@@ -842,7 +849,16 @@ class SpecLinkValidator:
                 return None
             if not rows:
                 return ""
+            # With ``newest``, the row holding the highest version (a tie: the
+            # later one); else the last row.
             row = rows[-1]
+            if d.newest is not None:
+                best = self.place_value(d.newest, row)
+                for r in reversed(rows):
+                    v = self.place_value(d.newest, r)
+                    if spec_compare_versions(v, best) > 0:
+                        row = r
+                        best = v
             return " — ".join(
                 v for v in (self.place_value(t, row) for t in d.take) if v != ""
             )

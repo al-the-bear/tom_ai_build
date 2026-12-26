@@ -953,6 +953,8 @@ void SpecLinkValidator::checkDerivations(
       continue;
     const std::string& want = *expected[k];
     derivedValues[t.path + "#" + t.field] = want;
+    if (t.d.kind == "lookup" && t.d.newest && !t.d.newest->empty())
+      historyPlaces.insert(t.path + "#" + t.field);
     const std::string have =
         t.field.empty() ? contentValue(t.path) : formValue(t.path, t.field);
     if (checkUnbacked(t.d, t.anchor, t.root, t.spec, t.path, t.field, have,
@@ -1208,7 +1210,8 @@ SpecLinkValidator::derive(const SpecDerivation& d, const std::string& anchor,
     if (!rs)
       return std::nullopt;
     const bool keyBy = d.key && !d.key->empty() && d.by && !d.by->empty();
-    if (keyBy && rs->size() != 1) {
+    const bool newest = d.newest && !d.newest->empty();
+    if (keyBy && (newest ? rs->empty() : rs->size() != 1)) {
       const std::string by = placeValue(*d.by, anchor);
       report(kSpecValidationCodeDerivedLookupMiss, targetPath,
              "the lookup in " + d.source + " by " + *d.key + " = \"" + by +
@@ -1217,7 +1220,19 @@ SpecLinkValidator::derive(const SpecDerivation& d, const std::string& anchor,
     }
     if (rs->empty())
       return std::string();
-    const std::string row = rs->back();
+    // With `newest`, the row holding the highest version (a tie: the later
+    // one); else the last row.
+    std::string row = rs->back();
+    if (newest) {
+      std::string best = placeValue(*d.newest, row);
+      for (auto r = rs->rbegin(); r != rs->rend(); ++r) {
+        std::string v = placeValue(*d.newest, *r);
+        if (specCompareVersions(v, best) > 0) {
+          row = *r;
+          best = std::move(v);
+        }
+      }
+    }
     std::vector<std::string> vals;
     for (const std::string& t : d.take)
       vals.push_back(placeValue(t, row));

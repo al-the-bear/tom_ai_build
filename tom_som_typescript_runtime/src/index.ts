@@ -49,6 +49,7 @@ export {
   DEFAULT_MAX_SNAPSHOT_AGE_MS,
   parseStampTimestamp,
   somModelVersionString,
+  specCompareVersions,
 } from './spec_model';
 export type { SpecFieldKindValue } from './spec_model';
 

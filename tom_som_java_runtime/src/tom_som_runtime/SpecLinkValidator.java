@@ -82,6 +82,12 @@ public final class SpecLinkValidator {
   public final Map<String, String> baselineValues;
   /** Every derived value this check computed ({@code path#field} → value). */
   public final Map<String, String> derivedValues = new HashMap<>();
+  /**
+   * The places, {@code <path>#<field>}, derived by a lookup with {@code newest}:
+   * they follow the revision history (the header's version, date and author),
+   * so a release in work writes them plain.
+   */
+  public final Set<String> historyPlaces = new HashSet<>();
 
   public final SpecModel model;
   public final SpecDocument doc;
@@ -631,6 +637,9 @@ public final class SpecLinkValidator {
         continue;
       }
       derivedValues.put(t.path + "#" + (t.field == null ? "" : t.field), want);
+      if (t.d.kind.equals("lookup") && t.d.newest != null) {
+        historyPlaces.add(t.path + "#" + (t.field == null ? "" : t.field));
+      }
       String have = t.field == null ? contentValue(t.path) : formValue(t.path, t.field);
       if (checkUnbacked(t.d, t.anchor, t.root, t.spec, t.path, t.field, have, want)) {
         continue;
@@ -976,7 +985,7 @@ public final class SpecLinkValidator {
             return null;
           }
           boolean keyBy = present(d.key) && present(d.by);
-          if (keyBy && rows.size() != 1) {
+          if (keyBy && (d.newest == null ? rows.size() != 1 : rows.isEmpty())) {
             report(
                 SpecValidationCode.DERIVED_LOOKUP_MISS,
                 targetPath,
@@ -987,7 +996,19 @@ public final class SpecLinkValidator {
           if (rows.isEmpty()) {
             return "";
           }
+          // With newest, the row holding the highest version (a tie: the later
+          // one); else the last row.
           String row = rows.get(rows.size() - 1);
+          if (d.newest != null) {
+            String best = placeValue(d.newest, row);
+            for (int r = rows.size() - 1; r >= 0; r--) {
+              String v = placeValue(d.newest, rows.get(r));
+              if (SpecDerivation.compareVersions(v, best) > 0) {
+                row = rows.get(r);
+                best = v;
+              }
+            }
+          }
           List<String> vals = new ArrayList<>();
           for (String t : d.take) {
             vals.add(placeValue(t, row));

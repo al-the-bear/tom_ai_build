@@ -20,7 +20,9 @@ use crate::spec_model::{
     FormFieldSpec, SpecClass, SpecField, SpecModel, SPEC_FIELD_KIND_COMPLEX,
     SPEC_FIELD_KIND_CONTENT, SPEC_FIELD_KIND_LIST, SPEC_FIELD_KIND_SECTION,
 };
-use crate::spec_model_links::{SpecDerivation, SpecInverseOf, SpecStringPair, SpecSummaryOf};
+use crate::spec_model_links::{
+    spec_compare_versions, SpecDerivation, SpecInverseOf, SpecStringPair, SpecSummaryOf,
+};
 use crate::spec_place::{
     place_class_of, spec_same_as_bindings, SpecPlace, SpecPlaceFilter, SpecPlaceResolution,
     SPEC_PLACE_KIND_CONTENT, SPEC_PLACE_KIND_FORM_FIELD, SPEC_PLACE_KIND_HEADLINE,
@@ -466,6 +468,10 @@ pub struct SpecLinkValidator<'a> {
     pub baseline_values: Option<HashMap<String, String>>,
     /// Every derived value this check computed (`path#field` → value).
     pub derived_values: HashMap<String, String>,
+    /// The places, `<path>#<field>`, derived by a lookup with `newest`: they
+    /// follow the revision history (the header's version, date and author),
+    /// so a release in work writes them plain.
+    pub history_places: HashSet<String>,
     pub model: &'a SpecModel,
     pub doc: &'a SpecDocument,
 
@@ -498,6 +504,7 @@ impl<'a> SpecLinkValidator<'a> {
             propose_unbacked_rows: true,
             baseline_values: None,
             derived_values: HashMap::new(),
+            history_places: HashSet::new(),
             model,
             doc,
             reported: HashSet::new(),
@@ -527,6 +534,7 @@ impl<'a> SpecLinkValidator<'a> {
             propose_unbacked_rows: self.propose_unbacked_rows,
             baseline_values: self.baseline_values.clone(),
             derived_values: self.derived_values.clone(),
+            history_places: self.history_places.clone(),
             model: self.model,
             doc,
             reported: self.reported.clone(),
@@ -913,6 +921,10 @@ impl<'a> SpecLinkValidator<'a> {
             };
             self.derived_values
                 .insert(format!("{}#{}", t.path, t.field), want.clone());
+            if t.d.kind == "lookup" && !t.d.newest.is_empty() {
+                self.history_places
+                    .insert(format!("{}#{}", t.path, t.field));
+            }
             let have = if t.field.is_empty() {
                 self.content_value(&t.path)
             } else {
@@ -1241,7 +1253,12 @@ impl<'a> SpecLinkValidator<'a> {
             "lookup" => {
                 let rows = self.rows(d, anchor, root)?;
                 let key_by = !d.key.is_empty() && !d.by.is_empty();
-                if key_by && rows.len() != 1 {
+                let miss = if d.newest.is_empty() {
+                    rows.len() != 1
+                } else {
+                    rows.is_empty()
+                };
+                if key_by && miss {
                     let by = self.place_value(&d.by, anchor);
                     self.report(
                         SPEC_VALIDATION_CODE_DERIVED_LOOKUP_MISS,
@@ -1256,10 +1273,22 @@ impl<'a> SpecLinkValidator<'a> {
                     );
                     return None;
                 }
-                let row = match rows.last() {
+                let mut row = match rows.last() {
                     Some(r) => r.clone(),
                     None => return Some(String::new()),
                 };
+                // With `newest`, the row holding the highest version (a tie:
+                // the later one); else the last row.
+                if !d.newest.is_empty() {
+                    let mut best = self.place_value(&d.newest, &row);
+                    for r in rows.iter().rev() {
+                        let v = self.place_value(&d.newest, r);
+                        if spec_compare_versions(&v, &best) > 0 {
+                            row = r.clone();
+                            best = v;
+                        }
+                    }
+                }
                 let vals: Vec<String> = d.take.iter().map(|t| self.place_value(t, &row)).collect();
                 Some(join_non_empty(&vals, " — "))
             }

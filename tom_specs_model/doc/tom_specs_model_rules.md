@@ -1967,9 +1967,14 @@ annotations are written into the meta like `@CodeSpecKind`
   matching `where` and, with `key` and `by`, whose field `key` equals this
   element's `by` — the rows of a list shared by all elements that belong to
   this one; on a list member `map` builds one element per row); `lookup(source,
-  {key, by, take})` (the places `take` of the row whose field `key` equals
-  this element's `by`; when several rows match, the last in list order wins;
-  without `key` and `by` every row matches, so the last row is read).
+  {key, by, take, newest})` (the places `take` of the row whose field `key`
+  equals this element's `by`; without `key` and `by` every row matches; with
+  `newest`, the matching row whose field `newest` holds the highest version
+  wins, whatever the list order — a tie goes to the later row —, else the last
+  row in list order, and with `key` and `by` exactly one row must match). A
+  place derived with `newest` follows the revision history: in a release in
+  work `deriveFields` writes it plain, not as a release change mark, the
+  revision entry it follows being the change of record.
   One `take` into a multi-valued reference field writes the ids
   comma-separated; several into a text field write one line per row, the
   values joined by ` — `. A field carries at most one of `derivedFrom`,
@@ -2111,9 +2116,12 @@ followed the same way.
 
 The document header follows the same rule: its `version`, `date` and `author`
 (`DOCHD`) are held by the revision history and derived from its newest entry,
-`derivedFrom: DerivedFrom.lookup('RVENT', take: ['RVENT.version'])` (a lookup
-without `key` and `by` reads the last row), in every document from its own
-history; `documentId`, `project` and `status` are the header's own.
+`derivedFrom: DerivedFrom.lookup('RVENT', take: ['RVENT.version'], newest:
+'RVENT.version')` (the entry with the highest version, wherever it stands: a
+take-in may append an older release's entry after a newer one), in every
+document from its own history; in a release in work they are written plain,
+the revision entry they follow being the change of record. `documentId`,
+`project` and `status` are the header's own.
 
 A directional dependency (prerequisite, parent-child, refinement, constrained
 by) is stored once, on the requirement it applies to; its converse ("required
@@ -2672,7 +2680,8 @@ enforceable rather than aspirational.
     `rows` and `lookup` read a list of sections or a list element. `where`
     names a field of the row (an enum's values among its constants); `take`
     places are values of the row; `key` (of the row) and `by` (of this element)
-    hold one type; `map` builds a derived list, each element place from a row
+    hold one type; `newest` (a `lookup` only) is a value of the row; `map`
+    builds a derived list, each element place from a row
     place of the same type. The taken values fit the target: one reference
     place into a `multiple` reference field, text places into a `String`
     field or a section, one place of its type into any other field. A derived

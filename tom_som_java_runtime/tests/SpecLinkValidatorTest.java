@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import tom_som_runtime.Json;
+import tom_som_runtime.SpecDerivation;
 import tom_som_runtime.SpecDerivedNumber;
 import tom_som_runtime.SpecDocument;
 import tom_som_runtime.SpecLinkFix;
@@ -289,6 +290,40 @@ public final class SpecLinkValidatorTest {
   }
 
   @SuppressWarnings("unchecked")
+  /**
+   * The version order of {@code DerivedFrom.lookup}'s {@code newest}: numeric
+   * parts as numbers, others as text, a prefix lower, an empty value lowest.
+   */
+  private static void compareVersions() {
+    String[][] cases = {
+      {"1.10.0", "1.9.2", "1"},
+      {"1.2", "1.2.1", "-1"},
+      {" 1.2 ", "1.2", "0"},
+      {"", "0", "-1"},
+      {"", "  ", "0"},
+      {"1.0-beta", "1.0-alpha", "1"},
+      {"1.0+2", "1.0+10", "-1"},
+      {"1.a", "1.10", "1"},
+    };
+    for (String[] c : cases) {
+      int got = Integer.signum(SpecDerivation.compareVersions(c[0], c[1]));
+      check(
+          "compareVersions(" + c[0] + ", " + c[1] + ")",
+          got == Integer.parseInt(c[2]),
+          "got " + got);
+    }
+  }
+
+  /** A lookup with {@code newest} lists its place in {@code historyPlaces}. */
+  private static void historyPlaces(SpecModel model) {
+    SpecDocument d = caseDoc("a derived value not written yet");
+    SpecLinkValidator v = new SpecLinkValidator(model, d, false).run();
+    check(
+        "historyPlaces",
+        v.historyPlaces.equals(java.util.Set.of("BLU/STA#newestVersion")),
+        v.historyPlaces.toString());
+  }
+
   public static void main(String[] args) throws IOException {
     SpecModel model = SpecPlaceTest.linksModel();
     String text =
@@ -303,6 +338,8 @@ public final class SpecLinkValidatorTest {
     derivedNumbers(model);
     typedReading();
     headlineField();
+    compareVersions();
+    historyPlaces(model);
     if (failed.isEmpty()) {
       System.out.println("OK: " + passed + " checks passed");
       System.exit(0);

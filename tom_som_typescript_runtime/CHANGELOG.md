@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.27.0
+
+- `DerivedFrom.lookup` takes `newest`, a row field (`RVENT.version`):
+  `SpecDerivation.newest` reads it and `toJson` writes it after `map`. The
+  lookup then takes the row whose `newest` value is the highest version (a
+  tie: the later row), not the last one, and several rows matching a `key`
+  and `by` are no `derivedLookupMiss`; no row still is.
+- New `specCompareVersions(a, b)`: versions split at `.`, `-` and `+`, two
+  numeric parts compared as numbers, any other pair as text; a prefix is the
+  lower and an empty value the lowest.
+- `deriveFields` in a release in work (`changes`) writes a place derived by
+  a lookup with `newest` plain, not as a release change mark: it follows the
+  revision history, whose entry is the change of record. The links validator
+  collects these places as `historyPlaces`.
+
 ## 1.24.1
 
 - A rendition's DocSpecs header declares the schema id the shipped schema

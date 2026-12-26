@@ -54,14 +54,17 @@ String _sectionOfKey(String key) {
 /// same operation) and [before] (the document both started from): the
 /// release's text of each value is the plain one's; a changed value holds a
 /// release change mark and its section the items, unless it lies under an
-/// item the run added; an unchanged value is as it was. Answers how many
-/// values the run marked.
+/// item the run added; an unchanged value is as it was. A form field named
+/// in [plainFields] (derived by a lookup with `newest`: it follows the
+/// revision history) is written plain, as the plain run wrote it. Answers how
+/// many values the run marked.
 int _checkAgainstPlain(
   SpecDocument before,
   SpecDocument plain,
   SpecDocument marked, {
   String? reason,
   Map<String, String> renamed = const {},
+  Set<String> plainFields = const {},
 }) {
   // The items the run kept (by their old paths) and added (by their new):
   // an item with a stored id is the old item of that id in its list, any
@@ -130,6 +133,11 @@ int _checkAgainstPlain(
       continue;
     }
     if (underAdded(k)) continue;
+    final parts = k.split('|');
+    if (parts[0] == 'forms' && plainFields.contains(parts[2])) {
+      expect(m[k], p[k], reason: '$reason: $k is written plain');
+      continue;
+    }
     // A difference inside fenced code is never marked (SOM §11.9.3): the
     // new text is written plain there, and the heading records the change.
     expect(
@@ -311,6 +319,16 @@ void main() {
     });
 
     test('deriveFields writes release change marks, never review marks', () {
+      // The fields that follow the revision history: written plain.
+      final history = {
+        for (final c in linkModel.classes.values)
+          for (final f in c.fields)
+            for (final ff in f.formFields)
+              if (ff.derivedFrom?.kind == 'lookup' &&
+                  ff.derivedFrom?.newest != null)
+                ff.name,
+      };
+      expect(history, isNotEmpty);
       var marked = 0;
       for (final c
           in (_cases('derive_cases.json')['cases'] as List)
@@ -343,6 +361,7 @@ void main() {
           r.document,
           reason: c['name'] as String,
           renamed: plain.renamed,
+          plainFields: history,
         );
       }
       expect(marked, greaterThan(0));

@@ -14,7 +14,7 @@
  * the document set checks it.
  */
 
-const { SpecFieldKind } = require('./spec_model');
+const { SpecFieldKind, specCompareVersions } = require('./spec_model');
 const {
   SpecPlace,
   SpecPlaceException,
@@ -308,6 +308,12 @@ class SpecLinkValidator {
     this.baselineValues = options.baselineValues ?? null;
     /** Every derived value this check computed (`path#field` → value). */
     this.derivedValues = new Map();
+    /**
+     * The places, `<path>#<field>`, derived by a lookup with `newest`: they
+     * follow the revision history (the header's version, date and author).
+     * @type {Set<string>}
+     */
+    this.historyPlaces = new Set();
   }
 
   report(code, path, message) {
@@ -646,6 +652,9 @@ class SpecLinkValidator {
         continue;
       }
       this.derivedValues.set(`${t.path}#${t.field !== null ? t.field : ''}`, want);
+      if (t.d.kind === 'lookup' && t.d.newest !== null) {
+        this.historyPlaces.add(`${t.path}#${t.field !== null ? t.field : ''}`);
+      }
       const have = t.field === null ? this.contentValue(t.path) : this.formValue(t.path, t.field);
       if (this._checkUnbacked(t.d, t.anchor, t.root, t.spec, t.path, t.field, have, want)) {
         continue;
@@ -909,7 +918,7 @@ class SpecLinkValidator {
           return null;
         }
         const keyBy = d.key !== null && d.by !== null;
-        if (keyBy && rows.length !== 1) {
+        if (keyBy && (d.newest === null ? rows.length !== 1 : rows.length === 0)) {
           this.report(
             SpecValidationCode.DERIVED_LOOKUP_MISS,
             targetPath,
@@ -922,7 +931,19 @@ class SpecLinkValidator {
         if (rows.length === 0) {
           return '';
         }
-        const row = rows[rows.length - 1];
+        // With `newest`, the row holding the highest version (a tie: the
+        // later one); else the last row.
+        let row = rows[rows.length - 1];
+        if (d.newest !== null) {
+          let best = this.placeValue(d.newest, row);
+          for (let i = rows.length - 1; i >= 0; i--) {
+            const v = this.placeValue(d.newest, rows[i]);
+            if (specCompareVersions(v, best) > 0) {
+              row = rows[i];
+              best = v;
+            }
+          }
+        }
         return d.take
           .map((t) => this.placeValue(t, row))
           .filter((s) => s !== '')

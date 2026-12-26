@@ -127,7 +127,9 @@ unpublished_drift:
     state the current model only (tom_specs 07_rcy4); no code change;
     1.26.0 regenerated from model 1.26.0 (the release document's delivery
     record, take-ins and change items, the criterion's statement; tom_specs
-    rcytrial7). Published with the facade's next release.
+    rcytrial7); 1.27.0 regenerated from model 1.27.0 (the header's lookup
+    with newest) on runtime ^1.37.0 (tom_specs rcytrial4b). Published with
+    the facade's next release.
   tom_specs_model: >-
     Since 1.25.1: documentation only, the versions line of
     llm_and_d4rt_tools.md (tom_spec_engine on tom_d4rt_dcli ^2.11.0); 1.25.2
@@ -138,7 +140,9 @@ unpublished_drift:
     acceptance criterion's statement (tom_specs rcytrial7); the gate
     checklists' not-applicable readings, fail-tool and the carry-over rule
     (doc only, tom_specs rcytrial10); Phase 7's stand-in deploy and
-    G8-TRP-1 without a TRP (doc only, tom_specs rcytrial11). Published with
+    G8-TRP-1 without a TRP (doc only, tom_specs rcytrial11); 1.27.0: the
+    header's version, date and author follow the highest-version revision
+    entry (DerivedFrom.lookup newest; tom_specs rcytrial4b). Published with
     the model's next release.
   tom_specs_clitool: >-
     Since 0.38.0: :spec-release-create copies the base's test mapping
@@ -164,11 +168,13 @@ unpublished_drift:
     mapped to no section (tom_specs rcytrial12); :spec-impact-set reports
     the size measure and keeps the analyst's part of impact/evaluation.md,
     :spec-release-create carries the base's impact/backlinks.json (tom_specs
-    rcytrial13).
+    rcytrial13); DERIVE-SOURCE checks a lookup's newest (tom_specs
+    rcytrial4b).
     Published with the clitool's next release.
   tom_specs_core: >-
-    Since 0.5.9: documentation only — comments, README and doc/ reworded to
-    state the current state (tom_specs 07_rcy4). Published with the
+    Since 0.5.9: comments, README and doc/ reworded to state the current
+    state (tom_specs 07_rcy4); 0.5.10: DerivedFrom.lookup(newest:), the row
+    holding the highest version (tom_specs rcytrial4b). Published with the
     package's next release.
   tom_doc_scanner: >-
     Since 0.3.2: documentation only — a comment and the README reworded, the
@@ -195,7 +201,9 @@ unpublished_drift:
     document's first revision entry, and releaseReport names the documents it
     cannot cover (tom_specs rcytrial8); the release report's completeness
     check matches by section id and its files carry one stamp (tom_specs
-    rcytrial9). Published with the runtime's next release.
+    rcytrial9); 1.37.0: a lookup with newest reads the highest-version row
+    (specCompareVersions), and deriveFields in a release writes such places
+    plain (tom_specs rcytrial4b). Published with the runtime's next release.
 
   tom_code_specs: >-
     Since 0.20.0: documentation only — the README and doc/ formatted with

@@ -127,7 +127,10 @@ class SpecDeriveResult {
 /// `derivedChangePending` —, and every change is written as release change
 /// marks of the context's items, attributed to its author and time
 /// ([SpecChangeWriter.adopt]); [marked], [author] and [at] then do not
-/// apply to the marks ([at] still dates generated ids).
+/// apply to the marks ([at] still dates generated ids). A place that follows
+/// the revision history — derived by a lookup with `newest`, the header's
+/// version, date and author — is written plain instead: the revision entry it
+/// follows is the change of record.
 SpecDeriveResult deriveFields(
   SpecModel model,
   SpecDocument doc, {
@@ -156,6 +159,22 @@ SpecDeriveResult deriveFields(
       baseline: baseline,
       scope: scope,
     );
+    // A place that follows the revision history (a lookup with `newest`,
+    // the header's version, date and author) is written plain: the revision
+    // entry it follows is the change of record, and no change item made it.
+    final history = (_LinkValidator(
+      model,
+      view,
+      readProposed: true,
+    )..run()).historyPlaces;
+    for (final c in r.changes) {
+      if (c.field == null || !history.contains('${c.path}#${c.field}')) {
+        continue;
+      }
+      final value = view.formField(c.path, c.field!) ?? '';
+      target.setFormField(c.path, c.field!, value);
+      before.setFormField(c.path, c.field!, value);
+    }
     if (r.changes.isNotEmpty || r.renamed.isNotEmpty) {
       writer.adopt(view, view: before, renamed: r.renamed);
     }

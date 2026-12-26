@@ -7,8 +7,9 @@ import '../snapshot/spec_node.dart';
 /// All fields are optional strings representing the document's form fields.
 /// The revision history is the holder of the document's version, date and
 /// author: the header shows those of its newest revision entry (`RVENT`, the
-/// last of the list, which is ordered newest last), derived from each
-/// document's own history. A document without a revision entry derives
+/// entry with the highest version, wherever it stands in the list), derived
+/// from each document's own history; in a release in work they are written
+/// plain, the revision entry being the change of record. A document without a revision entry derives
 /// nothing. The id, the project and the status are the header's own.
 ///
 /// A leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share
@@ -37,7 +38,11 @@ class DocumentHeader extends DocSpecsSection with SpecNode {
       hint:
           'Derived from the newest revision entry; add a revision, not this '
           'field.',
-      derivedFrom: DerivedFrom.lookup('RVENT', take: ['RVENT.version']),
+      derivedFrom: DerivedFrom.lookup(
+        'RVENT',
+        take: ['RVENT.version'],
+        newest: 'RVENT.version',
+      ),
     ),
     Field(
       'date',
@@ -46,7 +51,11 @@ class DocumentHeader extends DocSpecsSection with SpecNode {
       hint:
           'Derived from the newest revision entry; add a revision, not this '
           'field.',
-      derivedFrom: DerivedFrom.lookup('RVENT', take: ['RVENT.date']),
+      derivedFrom: DerivedFrom.lookup(
+        'RVENT',
+        take: ['RVENT.date'],
+        newest: 'RVENT.version',
+      ),
     ),
     Field(
       'author',
@@ -55,7 +64,11 @@ class DocumentHeader extends DocSpecsSection with SpecNode {
       hint:
           'Derived from the newest revision entry; add a revision, not this '
           'field.',
-      derivedFrom: DerivedFrom.lookup('RVENT', take: ['RVENT.author']),
+      derivedFrom: DerivedFrom.lookup(
+        'RVENT',
+        take: ['RVENT.author'],
+        newest: 'RVENT.version',
+      ),
     ),
     Field('status', String, 'Current status'),
   ])

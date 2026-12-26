@@ -101,6 +101,30 @@ void main() {
     );
   });
 
+  test('a place following the revision history (a lookup with newest) is '
+      'written plain in a release, the rest as release change marks', () {
+    final doc = deriveFields(model, load(), marked: false).document;
+    // A newer revision entry: the newest version moves to 1.1; and a lookup
+    // source changed: the requirement's lastVersion moves too.
+    final r = doc.addListItem('BLU/RVENT-REVS-LST');
+    doc.setFormField('$r/content', 'version', '1.1');
+    doc.setFormField('BLU/REV-ITEM-LST-1/content', 'version', '1.3');
+    final out = deriveFields(model, doc, changes: _context).document;
+
+    // The history place: plain, no mark, the new value.
+    expect(out.formField('BLU/STA', 'newestVersion'), '1.1');
+    // The other derived place: a release change mark naming the item.
+    final last = out.formField(
+      'BLU/requirements/REQ-ITEM-LST-1/content',
+      'lastVersion',
+    )!;
+    expect(last, contains('CHI-ITEM-9'));
+    expect(
+      SpecReviewAnnotations(out).list().where((a) => a.path == 'BLU/STA'),
+      isEmpty,
+    );
+  });
+
   test('a pending review mark is still read as pending', () {
     final doc = deriveFields(model, load(), marked: false).document;
     SpecReviewAnnotations(doc).setMarked(

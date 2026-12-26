@@ -288,6 +288,7 @@ from .spec_model import (
     SpecSameAs,
     parse_stamp_timestamp,
     som_model_version_string,
+    spec_compare_versions,
 )
 from .spec_review_annotations import K_SPEC_HEADLINE_FIELD, format_conflict_block
 from .spec_paths import (
@@ -414,6 +415,7 @@ __all__ = [
     "node_key",
     "plain_key",
     "som_model_version_string",
+    "spec_compare_versions",
     "write_header",
     "write_scalar",
     "yaml_key",

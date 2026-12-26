@@ -816,7 +816,7 @@ by path, then the link checks of one document (phases 9 and 10, below):
 | `derivedValueUnbacked` | 9 | a reference list collected by `rows` that names ids of its registry no source row gives; reported instead of `derivedValueMismatch`, with the ids. `deriveFields` leaves the value and proposes one row per id, typed by the derivation's `where` (marked in a document under review) |
 | `derivedItemMissing` | 9 | a list derived by `rows` with `map` (one item per row) lacking the item a source row gives; at the list, once per row. `deriveFields` adds the item |
 | `derivedItemUnbacked` | 9 | an item of a list derived by `rows` with `map` that no source row gives; at the item. `deriveFields` proposes its deletion (marked under review); the other items keep their own subsections |
-| `derivedLookupMiss` | 9 | a `@DerivedFrom` `lookup` finding no row for its key, or more than one |
+| `derivedLookupMiss` | 9 | a `@DerivedFrom` `lookup` finding no row for its key, or more than one (with `newest` several are no finding: the highest version wins, `specCompareVersions`) |
 | `duplicateLinkRow` | 10 | two link rows beneath one element naming the same id with the same type (reported at the second) |
 | `inverseMissing` | 10 | a link naming an entry whose other end (`inverseOf`) does not name it back, or a symmetric row without its counterpart; an end whose registry the document does not hold is skipped |
 | `extractedLinkMissing` | 10 | an id named in an `@ExtractsLinks` text without a row (an id with a row of any type is a reference to it); a text names an entry by its id or by the number its headline starts with (`FR-74 — …`), a number one entry carries |
@@ -2815,7 +2815,10 @@ marked, and every mark names the change items it serves
   reviewer's proposal stays pending (`linkValuePending`). `deriveFields` in a
   release in work runs on that view and reads the proposals still pending as
   proposed, as the document set's `derivedChangePending` scan does, so the two
-  name the same changes.
+  name the same changes. A place derived by a `lookup` with `newest` — the
+  header's version, date and author, following the revision history — is
+  written plain there, not as a release change mark: the revision entry it
+  follows is the change of record, and no change item made it.
 
 The release cycles call a release change mark a *change mark*; in this
 section, *change mark* alone keeps its meaning of any insert, delete or

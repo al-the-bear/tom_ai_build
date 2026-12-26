@@ -461,6 +461,12 @@ export class SpecDerivation {
   by: string | null;
   /** For a list member: target element place ← row place. */
   map: Record<string, string>;
+  /**
+   * lookup: the row field ordering the rows, compared as a version
+   * ({@link specCompareVersions}); the row holding the highest wins. Null: the
+   * last row in list order.
+   */
+  newest: string | null;
   /** The annotation's free-text note. */
   note: string | null;
 
@@ -472,6 +478,7 @@ export class SpecDerivation {
     key?: string | null;
     by?: string | null;
     map?: Record<string, string>;
+    newest?: string | null;
     note?: string | null;
   }) {
     this.kind = props.kind;
@@ -481,6 +488,7 @@ export class SpecDerivation {
     this.key = props.key != null ? props.key : null;
     this.by = props.by != null ? props.by : null;
     this.map = props.map || {};
+    this.newest = props.newest != null ? props.newest : null;
     this.note = props.note != null ? props.note : null;
   }
 
@@ -494,6 +502,7 @@ export class SpecDerivation {
       key: _optString(a.key),
       by: _optString(a.by),
       map: _stringMap(a.map),
+      newest: _optString(a.newest),
       note: _optString(a.note),
     });
   }
@@ -508,6 +517,7 @@ export class SpecDerivation {
       ...(this.key != null ? { key: this.key } : {}),
       ...(this.by != null ? { by: this.by } : {}),
       map: this.map,
+      ...(this.newest != null ? { newest: this.newest } : {}),
       ...(this.note != null ? { note: this.note } : {}),
     };
   }
@@ -1551,4 +1561,51 @@ export function somModelVersionString(
     }
   }
   return `${major}.0`;
+}
+
+/**
+ * Compares two version strings as `DerivedFrom.lookup(newest:)` orders
+ * rows: split at `.`, `-` and `+`; two numeric parts compare as numbers,
+ * any other pair as text; a version that is a prefix of the other is the
+ * lower (`1.2` before `1.2.1`), and an empty value is lower than any other.
+ * Answers a negative number, zero or a positive number.
+ */
+export function specCompareVersions(a: string, b: string): number {
+  const x = a.trim(),
+    y = b.trim();
+  if (x === '' || y === '') return (x === '' ? 0 : 1) - (y === '' ? 0 : 1);
+  const pa = x.split(/[.\-+]/),
+    pb = y.split(/[.\-+]/);
+  for (let i = 0; i < pa.length && i < pb.length; i++) {
+    const na = _versionInt(pa[i]),
+      nb = _versionInt(pb[i]);
+    const c =
+      na !== null && nb !== null
+        ? _compareNumber(na, nb)
+        : _compareCodeUnits(pa[i], pb[i]);
+    if (c !== 0) return c;
+  }
+  return _compareNumber(pa.length, pb.length);
+}
+
+/**
+ * Dart's `int.tryParse` on a version part: surrounding whitespace ignored,
+ * decimal digits or a `0x` hex number, null outside the 64-bit range.
+ */
+function _versionInt(s: string): bigint | null {
+  const t = s.trim();
+  let v: bigint;
+  if (/^[0-9]+$/.test(t)) v = BigInt(t);
+  else if (/^0[xX][0-9a-fA-F]+$/.test(t)) v = BigInt(t);
+  else return null;
+  return v <= 0x7fffffffffffffffn ? v : null;
+}
+
+function _compareNumber(a: number | bigint, b: number | bigint): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Dart's `String.compareTo`: code-unit order. */
+function _compareCodeUnits(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }

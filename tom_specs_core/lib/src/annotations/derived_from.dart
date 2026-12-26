@@ -52,7 +52,7 @@ class DerivedFrom {
   /// [DerivationKind.rows] and [DerivationKind.lookup]: the row field
   /// compared with [by]; only the rows whose [key] equals this element's [by]
   /// count. Null with [by] null: every row counts (a lookup then reads the
-  /// last row).
+  /// last row, or with [newest] the newest one).
   final String? key;
 
   /// [DerivationKind.rows] and [DerivationKind.lookup]: the field of this
@@ -61,6 +61,11 @@ class DerivedFrom {
 
   /// For a list member: target element place ← row place.
   final Map<String, String> map;
+
+  /// [DerivationKind.lookup]: the row field that orders the rows, compared as
+  /// a version (`1.10.0` after `1.9.2`); the row whose value is the highest
+  /// wins, whatever the list order. Null: the last row in list order wins.
+  final String? newest;
 
   /// Free text for the reader of the model.
   final String? note;
@@ -72,7 +77,8 @@ class DerivedFrom {
       take = const [],
       key = null,
       by = null,
-      map = const {};
+      map = const {},
+      newest = null;
 
   /// The value collects the places [take] from the rows of [source] that match
   /// [where]; on a list member, [map] builds one element per row.
@@ -96,18 +102,29 @@ class DerivedFrom {
     this.take = const [],
     this.map = const {},
     this.note,
-  }) : kind = DerivationKind.rows;
+  }) : kind = DerivationKind.rows,
+       newest = null;
 
   /// The value is read from the row of [source] whose field [key] equals this
-  /// element's field [by]: the places [take] of that row. When several rows
-  /// match, the last in list order wins; without [key] and [by] every row
-  /// matches, so the value is read from the last row (the header's version
-  /// from the newest revision entry):
+  /// element's field [by]: the places [take] of that row. Without [key] and
+  /// [by] every row matches.
+  ///
+  /// Which matching row: with [newest], the row whose [newest] field holds the
+  /// highest version (a tie: the later in list order), so the header's
+  /// version follows the newest revision entry even when a take-in appended
+  /// an older release's entry after it; several matching rows are then no
+  /// finding. Without [newest], the last row in list order, and with [key]
+  /// and [by] exactly one row must match:
   ///
   /// ```dart
   /// Field('version', String, 'Version',
-  ///     derivedFrom: DerivedFrom.lookup('RVENT', take: ['RVENT.version']))
+  ///     derivedFrom: DerivedFrom.lookup('RVENT',
+  ///         take: ['RVENT.version'], newest: 'RVENT.version'))
   /// ```
+  ///
+  /// A place derived with [newest] follows the revision history: in a release
+  /// in work `deriveFields` writes it plain, not as a release change mark —
+  /// the revision entry it follows is the change of record.
   ///
   /// [key] and [by] are given both or neither.
   const DerivedFrom.lookup(
@@ -115,6 +132,7 @@ class DerivedFrom {
     this.key,
     this.by,
     required this.take,
+    this.newest,
     this.note,
   }) : kind = DerivationKind.lookup,
        where = null,

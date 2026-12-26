@@ -94,11 +94,14 @@ void testBackfill() {
   const som::SpecBackfillResult r = som::backfill(s, options);
   check("backfill.inSet", s.blueprint() != nullptr &&
                               stores(*s.blueprint()) == stores(r.blueprint));
+  // The value, its revision entry, and the header's newest version (a lookup
+  // with `newest`) following that entry.
   check("backfill.kinds",
-        r.changes.size() == 2 &&
+        r.changes.size() == 3 &&
             r.changes[0].kind == som::SpecBackfillChangeKind::Value &&
-            r.changes[1].kind == som::SpecBackfillChangeKind::Revision);
-  if (r.changes.size() == 2) {
+            r.changes[1].kind == som::SpecBackfillChangeKind::Revision &&
+            r.changes[2].kind == som::SpecBackfillChangeKind::Derived);
+  if (r.changes.size() == 3) {
     check("backfill.value",
           r.changes[0].pair == "REQS" && r.changes[0].oldValue == "approved" &&
               r.changes[0].newValue == "done",

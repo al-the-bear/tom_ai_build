@@ -174,6 +174,11 @@ class _LinkValidator {
   /// Every derived value this check computed (`path#field` → value).
   final Map<String, String> derivedValues = {};
 
+  /// The places, `<path>#<field>`, derived by a lookup with `newest`: they
+  /// follow the revision history (the header's version, date and author),
+  /// so a release in work writes them plain (`deriveFields`' `changes`).
+  final Set<String> historyPlaces = {};
+
   final SpecModel model;
   final SpecDocument doc;
   final SpecReflection refl;
@@ -471,6 +476,9 @@ class _LinkValidator {
       final want = expected[k];
       if (want == null) continue;
       derivedValues['${t.path}#${t.field ?? ''}'] = want;
+      if (t.d.kind == 'lookup' && t.d.newest != null) {
+        historyPlaces.add('${t.path}#${t.field ?? ''}');
+      }
       final have = t.field == null
           ? _contentValue(t.path)
           : _formValue(t.path, t.field!);
@@ -696,7 +704,7 @@ class _LinkValidator {
         final rows = _rows(d, anchor, root);
         if (rows == null) return null;
         final keyBy = d.key != null && d.by != null;
-        if (keyBy && rows.length != 1) {
+        if (keyBy && (d.newest == null ? rows.length != 1 : rows.isEmpty)) {
           report(
             SpecValidationCode.derivedLookupMiss,
             targetPath,
@@ -707,7 +715,19 @@ class _LinkValidator {
           return null;
         }
         if (rows.isEmpty) return '';
-        final row = rows.last;
+        // With `newest`, the row holding the highest version (a tie: the
+        // later one); else the last row.
+        var row = rows.last;
+        if (d.newest != null) {
+          var best = _placeValue(d.newest!, row);
+          for (final r in rows.reversed) {
+            final v = _placeValue(d.newest!, r);
+            if (specCompareVersions(v, best) > 0) {
+              row = r;
+              best = v;
+            }
+          }
+        }
         return [
           for (final t in d.take) _placeValue(t, row),
         ].where((s) => s.isNotEmpty).join(' — ');

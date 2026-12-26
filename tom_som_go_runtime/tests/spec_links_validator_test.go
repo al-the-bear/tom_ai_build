@@ -224,3 +224,50 @@ func TestReviewHeadlineField(t *testing.T) {
 		t.Fatalf("accepted headline %q", got)
 	}
 }
+
+// TestSpecCompareVersions pins the version order of `DerivedFrom.lookup`'s
+// `newest`: numeric parts as numbers, others as text, a prefix lower, an
+// empty value lowest.
+func TestSpecCompareVersions(t *testing.T) {
+	sign := func(n int) int {
+		switch {
+		case n < 0:
+			return -1
+		case n > 0:
+			return 1
+		}
+		return 0
+	}
+	for _, c := range []struct {
+		a, b string
+		want int
+	}{
+		{"1.10.0", "1.9.2", 1},
+		{"1.2", "1.2.1", -1},
+		{" 1.2 ", "1.2", 0},
+		{"", "0", -1},
+		{"", "  ", 0},
+		{"1.0-beta", "1.0-alpha", 1},
+		{"1.0+2", "1.0+10", -1},
+		{"1.a", "1.10", 1},
+	} {
+		if got := sign(som.SpecCompareVersions(c.a, c.b)); got != c.want {
+			t.Errorf("SpecCompareVersions(%q, %q) = %d, want %d", c.a, c.b, got, c.want)
+		}
+	}
+}
+
+// TestSpecLinkHistoryPlaces: a lookup with `newest` lists its place in
+// HistoryPlaces; a lookup without it does not.
+func TestSpecLinkHistoryPlaces(t *testing.T) {
+	d := linkCaseDoc(t, "a derived value not written yet")
+	v := som.NewSpecLinkValidator(linksModel(t), d, false).Run()
+	if !v.HistoryPlaces["BLU/STA#newestVersion"] {
+		t.Fatalf("HistoryPlaces %v lacks BLU/STA#newestVersion", v.HistoryPlaces)
+	}
+	for p := range v.HistoryPlaces {
+		if p != "BLU/STA#newestVersion" {
+			t.Errorf("unexpected history place %q", p)
+		}
+	}
+}

@@ -125,7 +125,7 @@ def test_backfill() -> None:
     s = _set(_BACKFILL, "a differing enum value")
     r = backfill(s, author="agent_spec_author", date="2026-11-24")
     _check("backfill.same", r.blueprint is s.blueprint)
-    _eq("backfill.kinds", [c.kind for c in r.changes], ["value", "revision"])
+    _eq("backfill.kinds", [c.kind for c in r.changes], ["value", "revision", "derived"])
     _eq("backfill.value", (r.changes[0].pair, r.changes[0].old_value, r.changes[0].new_value),
         ("REQS", "approved", "done"))
     rev = r.changes[1].path

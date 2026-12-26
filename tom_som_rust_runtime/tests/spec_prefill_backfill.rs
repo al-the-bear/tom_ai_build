@@ -101,12 +101,23 @@ fn backfill_writes_leaves_and_refuses() {
         Some(r.blueprint.to_json())
     );
     let kinds: Vec<SpecBackfillChangeKind> = r.changes.iter().map(|c| c.kind).collect();
+    // The value, its revision entry, and the header's newest version (a
+    // lookup with `newest`) following that entry.
     assert_eq!(
         kinds,
         [
             SpecBackfillChangeKind::Value,
-            SpecBackfillChangeKind::Revision
+            SpecBackfillChangeKind::Revision,
+            SpecBackfillChangeKind::Derived
         ]
+    );
+    assert_eq!(
+        (
+            r.changes[2].path.as_str(),
+            r.changes[2].old_value.as_str(),
+            r.changes[2].new_value.as_str()
+        ),
+        ("BLU/STA", "1.0", "1.1")
     );
     assert_eq!(
         (

@@ -1368,6 +1368,20 @@ class LinkInvariants {
             ..add(br);
         }
       }
+      // newest (lookup only): the row field the rows are ordered by.
+      final newest = args['newest'];
+      if (newest is String) {
+        final nr = _resolveIn(newest, rowScope);
+        if (kind != 'lookup') {
+          fail('newest orders the rows of a lookup, not of a $kind');
+        } else if (!nr.ok) {
+          fail('newest "$newest" ${nr.problem}');
+        } else if (_valueType(nr) == null) {
+          fail('newest "$newest" is a whole section, not a value');
+        } else {
+          reads.add(nr);
+        }
+      }
       final map = args['map'];
       if (map is Map && map.isNotEmpty) {
         if (targetElement == null) {

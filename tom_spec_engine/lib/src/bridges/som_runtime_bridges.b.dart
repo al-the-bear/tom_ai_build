@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 62 files
-// Generated: 2026-12-25T16:11:30.923005 by tom_d4rt_generator 1.84.0
+// Generated: 2026-12-26T08:16:40.139895 by tom_d4rt_generator 1.85.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -400,6 +400,7 @@ class SomRuntimeBridge {
       _createSomTextPatternBridge(),
       _createSpecValidationErrorBridge(),
       _createSpecDeprecatedFieldBridge(),
+      _createSpecPreambleProseBridge(),
     ];
   }
 
@@ -729,6 +730,7 @@ class SomRuntimeBridge {
       'SomTextPattern': _createSomTextPatternBridge,
       'SpecValidationError': _createSpecValidationErrorBridge,
       'SpecDeprecatedField': _createSpecDeprecatedFieldBridge,
+      'SpecPreambleProse': _createSpecPreambleProseBridge,
     };
   }
 
@@ -1057,6 +1059,7 @@ class SomRuntimeBridge {
       'SomTextPattern': $tom_som_dart_runtime_59.SomTextPattern,
       'SpecValidationError': $tom_som_dart_runtime_61.SpecValidationError,
       'SpecDeprecatedField': $tom_som_dart_runtime_61.SpecDeprecatedField,
+      'SpecPreambleProse': $tom_som_dart_runtime_61.SpecPreambleProse,
     };
   }
 
@@ -1386,6 +1389,7 @@ class SomRuntimeBridge {
       'SomTextPattern': 'package:tom_som_dart_runtime/src/spec_text_pattern.dart',
       'SpecValidationError': 'package:tom_som_dart_runtime/src/spec_validator.dart',
       'SpecDeprecatedField': 'package:tom_som_dart_runtime/src/spec_validator.dart',
+      'SpecPreambleProse': 'package:tom_som_dart_runtime/src/spec_validator.dart',
     };
   }
 
@@ -2582,6 +2586,13 @@ class SomRuntimeBridge {
     }
     if (include == null || include('package:tom_som_dart_runtime/src/release/spec_release_folder.dart')) {
     try {
+      interpreter.registerGlobalVariable('kReleaseFolderAuthor', $tom_som_dart_runtime_15.kReleaseFolderAuthor, importPath, sourceUri: 'package:tom_som_dart_runtime/src/release/spec_release_folder.dart');
+    } catch (e) {
+      errors.add('Failed to register variable "kReleaseFolderAuthor": $e');
+    }
+    }
+    if (include == null || include('package:tom_som_dart_runtime/src/release/spec_release_folder.dart')) {
+    try {
       interpreter.registerGlobalVariable('kNewReleaseStatus', $tom_som_dart_runtime_15.kNewReleaseStatus, importPath, sourceUri: 'package:tom_som_dart_runtime/src/release/spec_release_folder.dart');
     } catch (e) {
       errors.add('Failed to register variable "kNewReleaseStatus": $e');
@@ -2839,7 +2850,9 @@ class SomRuntimeBridge {
             : const <$tom_som_dart_runtime_13.SpecRelease>[];
         final prmName = D4.getOptionalNamedArg<String?>(named, 'prmName');
         final schemas = D4.getOptionalNamedArg<$tom_som_dart_runtime_40.SpecSchemaResolver?>(named, 'schemas');
-        return $tom_som_dart_runtime_55.replay(model, items: items, onto: onto, version: version, line: line, select: select, releases: releases, prmName: prmName, schemas: schemas);
+        final date = D4.getOptionalNamedArg<String?>(named, 'date');
+        final author = D4.getOptionalNamedArg<String?>(named, 'author');
+        return $tom_som_dart_runtime_55.replay(model, items: items, onto: onto, version: version, line: line, select: select, releases: releases, prmName: prmName, schemas: schemas, date: date, author: author);
       },
       'oweReplay': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'oweReplay');
@@ -3355,6 +3368,12 @@ class SomRuntimeBridge {
         final raw = D4.getRequiredArg<String?>(positional, 0, 'raw', 'parseStampTimestamp');
         return $tom_som_dart_runtime_46.parseStampTimestamp(raw);
       },
+      'specCompareVersions': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 2, 'specCompareVersions');
+        final a = D4.getRequiredArg<String>(positional, 0, 'a', 'specCompareVersions');
+        final b = D4.getRequiredArg<String>(positional, 1, 'b', 'specCompareVersions');
+        return $tom_som_dart_runtime_46.specCompareVersions(a, b);
+      },
       'scanNotation': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'scanNotation');
         final text = D4.getRequiredArg<String>(positional, 0, 'text', 'scanNotation');
@@ -3863,7 +3882,9 @@ class SomRuntimeBridge {
             : const <$tom_som_dart_runtime_13.SpecRelease>[];
         final prmName = D4.getOptionalNamedArg<String?>(named, 'prmName');
         final schemas = D4.getOptionalNamedArg<$tom_som_dart_runtime_40.SpecSchemaResolver?>(named, 'schemas');
-        return $tom_som_dart_runtime_15.createReleaseFolder(model, product: product, version: version, kind: kind, line: line, base: base, releases: releases, prmName: prmName, schemas: schemas);
+        final date = D4.getOptionalNamedArg<String?>(named, 'date');
+        final author = D4.getOptionalNamedArg<String?>(named, 'author');
+        return $tom_som_dart_runtime_15.createReleaseFolder(model, product: product, version: version, kind: kind, line: line, base: base, releases: releases, prmName: prmName, schemas: schemas, date: date, author: author);
       },
       'compareReleaseVersions': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 2, 'compareReleaseVersions');
@@ -3900,7 +3921,10 @@ class SomRuntimeBridge {
             ? D4.coerceList<$tom_som_dart_runtime_16.SpecReleaseArtefactPart>(named['artefacts'], 'artefacts')
             : const <$tom_som_dart_runtime_16.SpecReleaseArtefactPart>[];
         final schemas = D4.getOptionalNamedArg<$tom_som_dart_runtime_40.SpecSchemaResolver?>(named, 'schemas');
-        return $tom_som_dart_runtime_16.releaseReport(model, rounds: rounds, base: base, release: release, product: product, version: version, kind: kind, baseVersion: baseVersion, artefacts: artefacts, schemas: schemas);
+        final notCovered = named.containsKey('notCovered') && named['notCovered'] != null
+            ? D4.coerceList<String>(named['notCovered'], 'notCovered')
+            : const <String>[];
+        return $tom_som_dart_runtime_16.releaseReport(model, rounds: rounds, base: base, release: release, product: product, version: version, kind: kind, baseVersion: baseVersion, artefacts: artefacts, schemas: schemas, notCovered: notCovered);
       },
       'releaseViewFeatures': (visitor, positional, named, typeArgs) {
         D4.requireMinArgs(positional, 1, 'releaseViewFeatures');
@@ -4192,6 +4216,12 @@ class SomRuntimeBridge {
         final doc = D4.getRequiredArg<$tom_som_dart_runtime_29.SpecDocument>(positional, 1, 'doc', 'deprecatedFieldFindings');
         return $tom_som_dart_runtime_61.deprecatedFieldFindings(model, doc);
       },
+      'preambleProseFindings': (visitor, positional, named, typeArgs) {
+        D4.requireMinArgs(positional, 2, 'preambleProseFindings');
+        final model = D4.getRequiredArg<$tom_som_dart_runtime_46.SpecModel>(positional, 0, 'model', 'preambleProseFindings');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_29.SpecDocument>(positional, 1, 'doc', 'preambleProseFindings');
+        return $tom_som_dart_runtime_61.preambleProseFindings(model, doc);
+      },
     };
   }
 
@@ -4302,6 +4332,7 @@ class SomRuntimeBridge {
       'somMetaNodeDiff': 'package:tom_som_dart_runtime/src/spec_meta_diff.dart',
       'somModelVersionString': 'package:tom_som_dart_runtime/src/spec_model.dart',
       'parseStampTimestamp': 'package:tom_som_dart_runtime/src/spec_model.dart',
+      'specCompareVersions': 'package:tom_som_dart_runtime/src/spec_model.dart',
       'scanNotation': 'package:tom_som_dart_runtime/src/spec_notation.dart',
       'checkAddNode': 'package:tom_som_dart_runtime/src/spec_node_creation.dart',
       'specPathJoin': 'package:tom_som_dart_runtime/src/spec_paths.dart',
@@ -4400,6 +4431,7 @@ class SomRuntimeBridge {
       'validateDocument': 'package:tom_som_dart_runtime/src/spec_validator.dart',
       'specDerivedNumbers': 'package:tom_som_dart_runtime/src/spec_validator.dart',
       'deprecatedFieldFindings': 'package:tom_som_dart_runtime/src/spec_validator.dart',
+      'preambleProseFindings': 'package:tom_som_dart_runtime/src/spec_validator.dart',
     };
   }
 
@@ -4434,7 +4466,7 @@ class SomRuntimeBridge {
       'markChangeText': 'SpecMarkedChange markChangeText(String oldValue, String newValue, {String? before, String? after})',
       'changeMarkText': 'SpecChangeMarkedText changeMarkText(String current, String text, {required List<String> changeItems, String? author, String? changedAt, bool canonical = false})',
       'mergeReviews': 'SpecReviewMergeResult<D> mergeReviews(D base, List<SpecReviewedCopy<D>> copies, SpecReviewMergeOptions options)',
-      'replay': 'SpecReplayResult replay(SpecModel model, {required SpecDocument items, required SpecReleaseFolderBase onto, required String version, String? line, List<String>? select, List<SpecRelease> releases = const <SpecRelease>[], String? prmName, SpecSchemaResolver? schemas})',
+      'replay': 'SpecReplayResult replay(SpecModel model, {required SpecDocument items, required SpecReleaseFolderBase onto, required String version, String? line, List<String>? select, List<SpecRelease> releases = const <SpecRelease>[], String? prmName, SpecSchemaResolver? schemas, String? date, String? author})',
       'oweReplay': 'SpecOweReplayResult oweReplay(SpecModel model, {required SpecDocument release, required SpecDocument items, String? date})',
       'owedReplayStates': 'List<SpecOwedReplayState> owedReplayStates(SpecRelease release, Iterable<SpecRelease> product)',
       'takeInFlowsForward': 'bool takeInFlowsForward(SpecReleasePart from, SpecReleasePart into)',
@@ -4507,6 +4539,7 @@ class SomRuntimeBridge {
       'somMetaNodeDiff': 'String? somMetaNodeDiff(SomMetaNode a, SomMetaNode b, {String at = \'<root>\'})',
       'somModelVersionString': 'String somModelVersionString(int major, String? label)',
       'parseStampTimestamp': 'DateTime? parseStampTimestamp(String? raw)',
+      'specCompareVersions': 'int specCompareVersions(String a, String b)',
       'scanNotation': 'NotationScan scanNotation(String text, {bool tomSpecs = false})',
       'checkAddNode': 'SpecCreationError? checkAddNode(SpecModel model, SpecDocument document, String parentPath, String childSegment, {String? itemId})',
       'specPathJoin': 'String specPathJoin(String parent, String segment)',
@@ -4563,10 +4596,10 @@ class SomRuntimeBridge {
       'releaseLineFindings': 'List<SpecReleaseFinding> releaseLineFindings(List<SpecRelease> releases)',
       'releaseLineOf': 'String releaseLineOf(SpecReleasePart release)',
       'dependencyChangeAvailable': 'bool dependencyChangeAvailable(SpecDependencyChange d, String? plannedRelease)',
-      'createReleaseFolder': 'SpecReleaseFolder createReleaseFolder(SpecModel model, {required String product, required String version, required String kind, String? line, SpecReleaseFolderBase? base, List<SpecRelease> releases = const <SpecRelease>[], String? prmName, SpecSchemaResolver? schemas})',
+      'createReleaseFolder': 'SpecReleaseFolder createReleaseFolder(SpecModel model, {required String product, required String version, required String kind, String? line, SpecReleaseFolderBase? base, List<SpecRelease> releases = const <SpecRelease>[], String? prmName, SpecSchemaResolver? schemas, String? date, String? author})',
       'compareReleaseVersions': 'int compareReleaseVersions(String a, String b)',
       'releaseVersionBump': 'String? releaseVersionBump(String base, String version)',
-      'releaseReport': 'SpecReleaseReport releaseReport(SpecModel model, {required List<(String, String)> rounds, required Map<String, SpecDocument>? base, required Map<String, SpecDocument> release, required String product, required String version, String? kind, String? baseVersion, List<SpecReleaseArtefactPart> artefacts = const [], SpecSchemaResolver? schemas})',
+      'releaseReport': 'SpecReleaseReport releaseReport(SpecModel model, {required List<(String, String)> rounds, required Map<String, SpecDocument>? base, required Map<String, SpecDocument> release, required String product, required String version, String? kind, String? baseVersion, List<SpecReleaseArtefactPart> artefacts = const [], SpecSchemaResolver? schemas, List<String> notCovered = const []})',
       'releaseViewFeatures': 'List<String> releaseViewFeatures(SpecRelease release)',
       'releaseView': 'SpecReleaseView releaseView(Map<String, SpecDocument> documents, {required List<String> features, SpecReleaseViewLater later = SpecReleaseViewLater.marked, String? path})',
       'releaseNotes': 'SpecReleaseNotes releaseNotes(SpecRelease release, {SpecDiff? diff})',
@@ -4605,6 +4638,7 @@ class SomRuntimeBridge {
       'validateDocument': 'List<SpecValidationError> validateDocument(SpecModel model, SpecDocument stored, {SpecSchemaResolver? schemas})',
       'specDerivedNumbers': 'List<({String field, String path, String value})> specDerivedNumbers(SpecModel model, SpecDocument doc, {bool readProposed = false})',
       'deprecatedFieldFindings': 'List<SpecDeprecatedField> deprecatedFieldFindings(SpecModel model, SpecDocument doc)',
+      'preambleProseFindings': 'List<SpecPreambleProse> preambleProseFindings(SpecModel model, SpecDocument doc)',
     };
   }
 
@@ -7701,6 +7735,7 @@ BridgedClass _createSpecReviewMergeResultBridge() {
           case $tom_som_dart_runtime_51.SpecPlaceFilter _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_51.SpecPlaceFilter>(merged, report);
           case $tom_som_dart_runtime_51.SpecPlaceResolution _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_51.SpecPlaceResolution>(merged, report);
           case $tom_som_dart_runtime_18.SpecPlanningWrite _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_18.SpecPlanningWrite>(merged, report);
+          case $tom_som_dart_runtime_61.SpecPreambleProse _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_61.SpecPreambleProse>(merged, report);
           case $tom_som_dart_runtime_32.SpecPrefillResult _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_32.SpecPrefillResult>(merged, report);
           case $tom_som_dart_runtime_13.SpecProvider _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_13.SpecProvider>(merged, report);
           case $tom_som_dart_runtime_52.SpecQuery _: return $tom_som_dart_runtime_55.SpecReviewMergeResult<$tom_som_dart_runtime_52.SpecQuery>(merged, report);
@@ -15244,8 +15279,9 @@ BridgedClass _createSpecDerivationBridge() {
         final map = named.containsKey('map') && named['map'] != null
             ? D4.coerceMap<String, String>(named['map'], 'map')
             : const <String, String>{};
+        final newest = D4.getOptionalNamedArg<String?>(named, 'newest');
         final note = D4.getOptionalNamedArg<String?>(named, 'note');
-        return $tom_som_dart_runtime_46.SpecDerivation(kind: kind, source: source, where: where, take: take, key: key, by: by, map: map, note: note);
+        return $tom_som_dart_runtime_46.SpecDerivation(kind: kind, source: source, where: where, take: take, key: key, by: by, map: map, newest: newest, note: note);
       },
       'fromArguments': (visitor, positional, named) {
         D4.requireMinArgs(positional, 1, 'SpecDerivation');
@@ -15264,6 +15300,7 @@ BridgedClass _createSpecDerivationBridge() {
       'key': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.SpecDerivation>(target, 'SpecDerivation').key,
       'by': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.SpecDerivation>(target, 'SpecDerivation').by,
       'map': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.SpecDerivation>(target, 'SpecDerivation').map,
+      'newest': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.SpecDerivation>(target, 'SpecDerivation').newest,
       'note': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_46.SpecDerivation>(target, 'SpecDerivation').note,
     },
     methods: {
@@ -15273,7 +15310,7 @@ BridgedClass _createSpecDerivationBridge() {
       },
     },
     constructorSignatures: {
-      '': 'const SpecDerivation({required String kind, required String source, String? where, List<String> take = const [], String? key, String? by, Map<String, String> map = const {}, String? note})',
+      '': 'const SpecDerivation({required String kind, required String source, String? where, List<String> take = const [], String? key, String? by, Map<String, String> map = const {}, String? newest, String? note})',
       'fromArguments': 'factory SpecDerivation.fromArguments(Map<String, Object?> a)',
     },
     methodSignatures: {
@@ -15287,6 +15324,7 @@ BridgedClass _createSpecDerivationBridge() {
       'key': 'String? get key',
       'by': 'String? get by',
       'map': 'Map<String, String> get map',
+      'newest': 'String? get newest',
       'note': 'String? get note',
     },
   );
@@ -21241,7 +21279,10 @@ BridgedClass _createSpecReleaseReportBridge() {
         }
         final artefacts = D4.coerceList<$tom_som_dart_runtime_16.SpecReleaseArtefactPart>(named['artefacts'], 'artefacts');
         final index = D4.getRequiredNamedArg<String>(named, 'index', 'SpecReleaseReport');
-        return $tom_som_dart_runtime_16.SpecReleaseReport(rounds: rounds, baseToRelease: baseToRelease, diff: diff, escaped: escaped, checked: checked, artefacts: artefacts, index: index);
+        final notCovered = named.containsKey('notCovered') && named['notCovered'] != null
+            ? D4.coerceList<String>(named['notCovered'], 'notCovered')
+            : const <String>[];
+        return $tom_som_dart_runtime_16.SpecReleaseReport(rounds: rounds, baseToRelease: baseToRelease, diff: diff, escaped: escaped, checked: checked, artefacts: artefacts, index: index, notCovered: notCovered);
       },
     },
     getters: {
@@ -21252,6 +21293,7 @@ BridgedClass _createSpecReleaseReportBridge() {
       'checked': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_16.SpecReleaseReport>(target, 'SpecReleaseReport').checked,
       'artefacts': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_16.SpecReleaseReport>(target, 'SpecReleaseReport').artefacts,
       'index': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_16.SpecReleaseReport>(target, 'SpecReleaseReport').index,
+      'notCovered': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_16.SpecReleaseReport>(target, 'SpecReleaseReport').notCovered,
     },
     methods: {
       'toJson': (visitor, target, positional, named, typeArgs) {
@@ -21260,7 +21302,7 @@ BridgedClass _createSpecReleaseReportBridge() {
       },
     },
     constructorSignatures: {
-      '': 'const SpecReleaseReport({required List<(String, String)> rounds, required SpecRoundEnd baseToRelease, required SpecDiff diff, required List<SpecEscapedChange> escaped, required bool checked, required List<SpecReleaseArtefactPart> artefacts, required String index})',
+      '': 'const SpecReleaseReport({required List<(String, String)> rounds, required SpecRoundEnd baseToRelease, required SpecDiff diff, required List<SpecEscapedChange> escaped, required bool checked, required List<SpecReleaseArtefactPart> artefacts, required String index, List<String> notCovered = const []})',
     },
     methodSignatures: {
       'toJson': 'Map<String, Object?> toJson()',
@@ -21273,6 +21315,7 @@ BridgedClass _createSpecReleaseReportBridge() {
       'checked': 'bool get checked',
       'artefacts': 'List<SpecReleaseArtefactPart> get artefacts',
       'index': 'String get index',
+      'notCovered': 'List<String> get notCovered',
     },
   );
 }
@@ -23322,6 +23365,45 @@ BridgedClass _createSpecDeprecatedFieldBridge() {
       'field': 'String get field',
       'value': 'String get value',
       'reason': 'String get reason',
+    },
+  );
+}
+
+// =============================================================================
+// SpecPreambleProse Bridge
+// =============================================================================
+
+BridgedClass _createSpecPreambleProseBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_runtime_61.SpecPreambleProse,
+    name: 'SpecPreambleProse',
+    isAssignable: (v) => v is $tom_som_dart_runtime_61.SpecPreambleProse,
+    constructors: {
+      '': (visitor, positional, named) {
+        final path = D4.getRequiredNamedArg<String>(named, 'path', 'SpecPreambleProse');
+        final text = D4.getRequiredNamedArg<String>(named, 'text', 'SpecPreambleProse');
+        return $tom_som_dart_runtime_61.SpecPreambleProse(path: path, text: text);
+      },
+    },
+    getters: {
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_61.SpecPreambleProse>(target, 'SpecPreambleProse').path,
+      'text': (visitor, target) => D4.validateTarget<$tom_som_dart_runtime_61.SpecPreambleProse>(target, 'SpecPreambleProse').text,
+    },
+    methods: {
+      'toString': (visitor, target, positional, named, typeArgs) {
+        final t = D4.validateTarget<$tom_som_dart_runtime_61.SpecPreambleProse>(target, 'SpecPreambleProse');
+        return t.toString();
+      },
+    },
+    constructorSignatures: {
+      '': 'const SpecPreambleProse({required String path, required String text})',
+    },
+    methodSignatures: {
+      'toString': 'String toString()',
+    },
+    getterSignatures: {
+      'path': 'String get path',
+      'text': 'String get text',
     },
   );
 }

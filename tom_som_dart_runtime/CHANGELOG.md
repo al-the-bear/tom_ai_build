@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.37.0
+
+- A `lookup` derivation with `newest` (`SpecDerivation.newest`) reads the
+  matching row holding the highest version (`specCompareVersions`), whatever
+  the list order, and several matching rows are then no `derivedLookupMiss`:
+  the header follows the newest revision entry after a take-in appended an
+  older one.
+- `deriveFields` in a release in work (`changes`) writes a place derived by a
+  lookup with `newest` plain, not as a release change mark: it follows the
+  revision history, whose entry is the change of record.
+
 ## 1.36.0
 
 - A rendition's DocSpecs header declares the schema id the shipped schema

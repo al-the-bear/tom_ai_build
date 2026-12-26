@@ -196,8 +196,9 @@ pub use spec_model::{
     SPEC_FIELD_KIND_SCALAR, SPEC_FIELD_KIND_SECTION,
 };
 pub use spec_model_links::{
-    annotations_named, spec_string_pair_value, SpecDerivation, SpecExtractsLinks, SpecInverseOf,
-    SpecListRelation, SpecSameAs, SpecStringPair, SpecSummaryOf, SpecSync,
+    annotations_named, spec_compare_versions, spec_string_pair_value, SpecDerivation,
+    SpecExtractsLinks, SpecInverseOf, SpecListRelation, SpecSameAs, SpecStringPair, SpecSummaryOf,
+    SpecSync,
 };
 pub use spec_node_creation::{
     check_add_node, SpecCreationCode, SpecCreationError, SpecNodeCreator,

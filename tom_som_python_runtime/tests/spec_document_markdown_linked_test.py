@@ -160,7 +160,8 @@ def test_navigation() -> None:
     _eq("item parts", nav.item_parts(item), ("BLU/requirements/REQ-ITEM-LST", "REQ-ITEM-LST-1"))
     _eq("no item", nav.item_parts("BLU/requirements"), None)
     _check("the copy is markable", nav.markable("BLU/criteriaSummary/criteria"))
-    _check("the root is not markable", not nav.markable("BLU"))
+    # The root holds a derived value of its own (`STA.newestVersion`).
+    _check("the root holding a derived value is markable", nav.markable("BLU"))
     _eq(
         "copy entry",
         nav.entries("BLU/criteriaSummary/criteria"),

@@ -140,11 +140,22 @@ struct SpecDerivation {
   /* For a list member, target element place <- row place, in the meta's
    * order. */
   SpecStringPairs map;
+  /* For lookup, the row field ordering the rows, compared as a version
+   * (specCompareVersions); the row holding the highest wins. Unset: the last
+   * row in list order. */
+  std::optional<std::string> newest;
   std::optional<std::string> note;
 
   static SpecDerivation fromArguments(const JsonRef& args);
   std::string toJson() const;
 };
+
+/* Compares two version strings as `DerivedFrom.lookup(newest:)` orders rows:
+ * trimmed, split at `.`, `-` and `+`; two numeric parts compare as numbers,
+ * any other pair byte-wise as text; a version that is a prefix of the other
+ * is the lower (`1.2` before `1.2.1`), and an empty value is lower than any
+ * other. Answers a negative number, zero or a positive number. */
+int specCompareVersions(const std::string& a, const std::string& b);
 
 /* The `inverseOf:` qualifier of a reference form field: the other ends of the
  * link. */

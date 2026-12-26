@@ -184,6 +184,10 @@ public:
   const std::map<std::string, std::string>* baselineValues = nullptr;
   /* Every derived value this check computed (`path#field` -> value). */
   std::map<std::string, std::string> derivedValues;
+  /* The places, `<path>#<field>`, derived by a lookup with `newest`: they
+   * follow the revision history (the header's version, date and author), so
+   * a release in work writes them plain. */
+  std::set<std::string> historyPlaces;
 
   const SpecModel& model() const { return *model_; }
   const SpecDocument& doc() const { return *doc_; }

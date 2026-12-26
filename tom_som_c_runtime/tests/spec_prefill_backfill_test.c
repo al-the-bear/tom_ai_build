@@ -123,11 +123,14 @@ static void test_backfill(void) {
   check("backfill.ok", spec_backfill(&s, &options, &r, &err), err.message);
   check("backfill.blueprint",
         same_doc(spec_document_set_blueprint(&s), &r.blueprint), NULL);
+  /* The value, its revision entry, and the header's newest version (a lookup
+   * with `newest`) following that entry. */
   check("backfill.kinds",
-        r.changes_len == 2 && r.changes[0].kind == SPEC_BACKFILL_CHANGE_VALUE &&
-            r.changes[1].kind == SPEC_BACKFILL_CHANGE_REVISION,
+        r.changes_len == 3 && r.changes[0].kind == SPEC_BACKFILL_CHANGE_VALUE &&
+            r.changes[1].kind == SPEC_BACKFILL_CHANGE_REVISION &&
+            r.changes[2].kind == SPEC_BACKFILL_CHANGE_DERIVED,
         NULL);
-  if (r.changes_len == 2) {
+  if (r.changes_len == 3) {
     check("backfill.value",
           strcmp(r.changes[0].pair, "REQS") == 0 &&
               strcmp(r.changes[0].old_value, "approved") == 0 &&

@@ -346,6 +346,10 @@ type SpecLinkValidator struct {
 	// DerivedValues are every derived value this check computed
 	// (`path#field` → value).
 	DerivedValues map[string]string
+	// HistoryPlaces are the places, `<path>#<field>`, derived by a lookup
+	// with `newest`: they follow the revision history (the header's version,
+	// date and author), so a release in work writes them plain.
+	HistoryPlaces map[string]bool
 
 	Model *SpecModel
 	Doc   *SpecDocument
@@ -376,6 +380,7 @@ func NewSpecLinkValidator(model *SpecModel, doc *SpecDocument, readProposed bool
 		ReadProposed:        readProposed,
 		ProposeUnbackedRows: true,
 		DerivedValues:       map[string]string{},
+		HistoryPlaces:       map[string]bool{},
 		Model:               model,
 		Doc:                 doc,
 		Refl:                NewSpecReflection(model),
@@ -722,6 +727,9 @@ func (v *SpecLinkValidator) checkDerivations(instances []linkInstance) {
 			continue
 		}
 		v.DerivedValues[t.path+"#"+t.field] = want.value
+		if t.d.Kind == "lookup" && t.d.Newest != "" {
+			v.HistoryPlaces[t.path+"#"+t.field] = true
+		}
 		var have string
 		if t.field == "" {
 			have = v.ContentValue(t.path)
@@ -1073,7 +1081,7 @@ func (v *SpecLinkValidator) derive(d *SpecDerivation, anchor, root string, spec 
 			return "", false
 		}
 		keyBy := d.Key != "" && d.By != ""
-		if keyBy && len(rows) != 1 {
+		if keyBy && ((d.Newest == "" && len(rows) != 1) || (d.Newest != "" && len(rows) == 0)) {
 			v.Report(SpecValidationCodeDerivedLookupMiss, targetPath,
 				"the lookup in "+d.Source+" by "+d.Key+" = \""+v.PlaceValue(d.By, anchor)+
 					"\" finds "+strconv.Itoa(len(rows))+" rows, not one")
@@ -1082,7 +1090,17 @@ func (v *SpecLinkValidator) derive(d *SpecDerivation, anchor, root string, spec 
 		if len(rows) == 0 {
 			return "", true
 		}
+		// With Newest, the row holding the highest version (a tie: the later
+		// one); else the last row.
 		row := rows[len(rows)-1]
+		if d.Newest != "" {
+			best := v.PlaceValue(d.Newest, row)
+			for i := len(rows) - 1; i >= 0; i-- {
+				if val := v.PlaceValue(d.Newest, rows[i]); SpecCompareVersions(val, best) > 0 {
+					row, best = rows[i], val
+				}
+			}
+		}
 		var vals []string
 		for _, t := range d.Take {
 			vals = append(vals, v.PlaceValue(t, row))

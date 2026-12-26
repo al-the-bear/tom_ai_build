@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.27.0
+
+- A `lookup` derivation reads the optional argument `newest`
+  (`SpecDerivation.newest`, written in the canonical JSON after `map`): the
+  matching row holding the highest version wins, whatever the list order (a
+  tie: the later row), and several matching rows are then no
+  `derivedLookupMiss`, so the header follows the newest revision entry after
+  a take-in appended an older one.
+- New `spec_compare_versions`: trimmed versions split at `.`, `-` and `+`,
+  numeric parts compared as numbers and others byte-wise as text, a prefix
+  lower than the longer version, an empty value lower than any other.
+- The link checker lists the places a lookup with `newest` derives in
+  `SpecLinkValidator.history_places`: they follow the revision history.
+
 ## 1.24.1
 
 - A rendition's DocSpecs header declares the schema id the shipped schema

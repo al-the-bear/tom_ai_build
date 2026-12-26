@@ -140,11 +140,23 @@ typedef struct {
   /* For a list member, target element place <- row place, in the meta's
    * order. */
   SpecStringPairs map;
+  /* For lookup, the row field ordering the rows, compared as a version
+   * (`spec_compare_versions`); the row holding the highest wins. NULL: the
+   * last row in list order. */
+  char *newest;
   char *note;
 } SpecDerivation;
 
 void spec_derivation_free(SpecDerivation *d);
 char *spec_derivation_to_json(const SpecDerivation *d);
+
+/* Compares two version strings as `DerivedFrom.lookup(newest:)` orders rows:
+ * trimmed, split at `.`, `-` and `+`; two numeric parts compare as numbers,
+ * any other pair byte-wise as text; a version that is a prefix of the other
+ * is the lower (`1.2` before `1.2.1`), and an empty value is lower than any
+ * other. Answers a negative number, zero or a positive number. NULL reads as
+ * "". */
+int spec_compare_versions(const char *a, const char *b);
 
 /* The `inverseOf:` qualifier of a reference form field: the other ends of the
  * link. */

@@ -457,6 +457,10 @@ class SpecDerivation:
     by: Optional[str] = None
     #: For a list member: target element place ← row place.
     map: dict[str, str] = field(default_factory=dict)
+    #: lookup: the row field ordering the rows, compared as a version
+    #: (:func:`spec_compare_versions`); the row holding the highest wins.
+    #: ``None``: the last row in list order.
+    newest: Optional[str] = None
     #: The annotation's free-text note.
     note: Optional[str] = None
 
@@ -472,6 +476,7 @@ class SpecDerivation:
             key=_opt_string(a.get("key")),
             by=_opt_string(a.get("by")),
             map=_string_map(a.get("map")),
+            newest=_opt_string(a.get("newest")),
             note=_opt_string(a.get("note")),
         )
 
@@ -487,6 +492,8 @@ class SpecDerivation:
         if self.by is not None:
             out["by"] = self.by
         out["map"] = dict(self.map)
+        if self.newest is not None:
+            out["newest"] = self.newest
         if self.note is not None:
             out["note"] = self.note
         return out
@@ -839,6 +846,35 @@ def som_model_version_string(major: int, label: Optional[str]) -> str:
             except ValueError:
                 pass
     return f"{major}.0"
+
+
+_VERSION_SEPARATOR = _re.compile(r"[.\-+]")
+_VERSION_NUMBER = _re.compile(r"[0-9]+")
+
+
+def spec_compare_versions(a: str, b: str) -> int:
+    """Compares two version strings as ``DerivedFrom.lookup(newest:)`` orders
+    rows — a port of the Dart ``specCompareVersions``.
+
+    Split at ``.``, ``-`` and ``+``; two numeric parts compare as numbers, any
+    other pair as text (ordinal order); a version that is a prefix of the
+    other is the lower (``1.2`` before ``1.2.1``), and an empty value is lower
+    than any other. Answers a negative number, zero or a positive number."""
+    x = (a or "").strip()
+    y = (b or "").strip()
+    if x == "" or y == "":
+        return (0 if x == "" else 1) - (0 if y == "" else 1)
+    pa = _VERSION_SEPARATOR.split(x)
+    pb = _VERSION_SEPARATOR.split(y)
+    for sa, sb in zip(pa, pb):
+        if _VERSION_NUMBER.fullmatch(sa) and _VERSION_NUMBER.fullmatch(sb):
+            na, nb = int(sa), int(sb)
+            c = (na > nb) - (na < nb)
+        else:
+            c = (sa > sb) - (sa < sb)
+        if c != 0:
+            return c
+    return len(pa) - len(pb)
 
 
 #: How old a snapshot may get before :meth:`SpecModel.check_stamp` calls it

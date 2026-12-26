@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.27.0
+
+- The header's `version`, `date` and `author` (`DocumentHeader`, `DOCHD`)
+  follow the revision entry with the highest version, wherever it stands in
+  the list: `DerivedFrom.lookup(newest: 'RVENT.version')` (tom_specs_core
+  0.5.10). In a release in work they are written plain, the revision entry
+  being the change of record.
+
 ## 1.26.0
 
 - The release document records what a release delivers: the delivery record
