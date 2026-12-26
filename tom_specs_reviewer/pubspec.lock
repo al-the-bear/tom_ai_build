@@ -206,14 +206,14 @@ packages:
       path: "../tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.36.0"
+    version: "1.37.0"
   tom_specs_core:
     dependency: "direct main"
     description:
       path: "../tom_specs_core"
       relative: true
     source: path
-    version: "0.5.9"
+    version: "0.5.10"
   vector_math:
     dependency: transitive
     description:
