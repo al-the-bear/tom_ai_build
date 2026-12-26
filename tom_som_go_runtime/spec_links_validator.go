@@ -364,8 +364,10 @@ type SpecLinkValidator struct {
 	items        map[string]bool
 	formsByOwner map[string][]string
 	entriesCache map[string]map[string]string
-	aliasesCache map[string]*linkAliases
-	valued       map[string]bool
+	// refEntriesCache holds refEntries by refersTo.
+	refEntriesCache map[string]map[string]string
+	aliasesCache    map[string]*linkAliases
+	valued          map[string]bool
 	// proposedRows are the rows checkUnbacked proposed in this check (list
 	// and values), so a link unbacked at both ends is proposed once.
 	proposedRows map[string]bool
@@ -389,6 +391,7 @@ func NewSpecLinkValidator(model *SpecModel, doc *SpecDocument, readProposed bool
 		derived:             map[string]string{},
 		items:               map[string]bool{},
 		entriesCache:        map[string]map[string]string{},
+		refEntriesCache:     map[string]map[string]string{},
 		aliasesCache:        map[string]*linkAliases{},
 		proposedRows:        map[string]bool{},
 	}
@@ -1501,6 +1504,64 @@ func (v *SpecLinkValidator) owner(path string, classes map[string]bool) (string,
 	return "", false
 }
 
+// refEntries returns Entries with the aliases a reference may name an entry by
+// (rule 8 of `tom_specs_model_rules.md` §6.2: the headline number or the whole
+// headline of an entry of a `@sectionId` registry, when unique): name → item
+// path.
+func (v *SpecLinkValidator) refEntries(refersTo []string) map[string]string {
+	key := strings.Join(refersTo, ",")
+	if hit, ok := v.refEntriesCache[key]; ok {
+		return hit
+	}
+	entries := v.Entries(refersTo)
+	var bySectionID []string
+	for _, t := range refersTo {
+		if strings.HasSuffix(t, "."+KSectionIDSlot) {
+			bySectionID = append(bySectionID, t)
+		}
+	}
+	out := entries
+	if len(bySectionID) > 0 {
+		idEntries := v.Entries(bySectionID)
+		headlines := map[string]string{}
+		for id, item := range idEntries {
+			// Read as the other values are, without reporting a pending mark:
+			// the headline is only a name here.
+			headlines[id] = strings.TrimSpace(
+				ApplyInlineMarksText(v.Doc.HeadlineOr(item), v.ReadProposed))
+		}
+		out = make(map[string]string, len(entries))
+		for name, item := range entries {
+			out[name] = item
+		}
+		for name, id := range specReferenceAliases(headlines) {
+			if _, taken := entries[name]; taken {
+				continue
+			}
+			if item, ok := idEntries[id]; ok {
+				out[name] = item
+			}
+		}
+	}
+	v.refEntriesCache[key] = out
+	return out
+}
+
+// namesEntry reports whether one of the references in value (by refersTo)
+// names the entry at item — by its id id or by an alias.
+func (v *SpecLinkValidator) namesEntry(value string, refersTo []string, item, id string) bool {
+	entries := v.refEntries(refersTo)
+	for _, x := range SpecLinkIDs(value) {
+		if x == id {
+			return true
+		}
+		if p, ok := entries[x]; ok && p == item {
+			return true
+		}
+	}
+	return false
+}
+
 func linkRegistryClasses(refersTo []string) map[string]bool {
 	out := map[string]bool{}
 	for _, t := range refersTo {
@@ -1527,7 +1588,7 @@ func (v *SpecLinkValidator) checkInverse(form string, ff *FormFieldSpec) {
 		return
 	}
 	inv := ff.InverseOf
-	entries := v.Entries(ff.RefersTo)
+	entries := v.refEntries(ff.RefersTo)
 	if inv.Symmetric() {
 		v.checkSymmetric(form, ff, inv, value, entries)
 		return
@@ -1569,7 +1630,7 @@ func (v *SpecLinkValidator) checkInverse(form string, ff *FormFieldSpec) {
 				writablePath, writableField, hasWritable = ends[0], r.Field(), true
 			}
 			for _, p := range ends {
-				if containsString(SpecLinkIDs(v.FormValue(p, r.Field())), aID) {
+				if v.namesEntry(v.FormValue(p, r.Field()), r.FormField.RefersTo, owner, aID) {
 					namesBack = true
 				}
 			}
@@ -1644,7 +1705,7 @@ func (v *SpecLinkValidator) checkSymmetric(form string, ff *FormFieldSpec, inv *
 					}
 				}
 			}
-			return containsString(SpecLinkIDs(v.FormValue(p, ff.Name)), aID)
+			return v.namesEntry(v.FormValue(p, ff.Name), ff.RefersTo, a, aID)
 		}
 		counterpart := false
 		for _, p := range v.Expand(bPath + rel) {

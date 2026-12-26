@@ -232,7 +232,7 @@ error.order.versionConflict
 - path: `SBP/informationAndDataModel/resultEnvelope/content`
 - routed by: `CodeSpecPart.errorResult` declared on `ResultEnvelope`
 - units: `meridian_codespec_shared`
-- routing note: CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in \<app>_codespec_shared; no framework counterpart (csmb4).
+- routing note: CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in \<app>_codespec_shared; no framework counterpart.
 
 ``` text
 success
@@ -243,7 +243,7 @@ success
 - path: `SBP/informationAndDataModel/resultEnvelope/content`
 - routed by: `CodeSpecPart.errorResult` declared on `ResultEnvelope`
 - units: `meridian_codespec_shared`
-- routing note: CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in \<app>_codespec_shared; no framework counterpart (csmb4).
+- routing note: CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in \<app>_codespec_shared; no framework counterpart.
 
 ``` text
 value
@@ -254,7 +254,7 @@ value
 - path: `SBP/informationAndDataModel/resultEnvelope/content`
 - routed by: `CodeSpecPart.errorResult` declared on `ResultEnvelope`
 - units: `meridian_codespec_shared`
-- routing note: CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in \<app>_codespec_shared; no framework counterpart (csmb4).
+- routing note: CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in \<app>_codespec_shared; no framework counterpart.
 
 ``` text
 error
@@ -265,7 +265,7 @@ error
 - path: `SBP/informationAndDataModel/resultEnvelope/content`
 - routed by: `CodeSpecPart.errorResult` declared on `ResultEnvelope`
 - units: `meridian_codespec_shared`
-- routing note: CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in \<app>_codespec_shared; no framework counterpart (csmb4).
+- routing note: CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in \<app>_codespec_shared; no framework counterpart.
 
 ``` text
 true
@@ -276,7 +276,7 @@ true
 - path: `SBP/informationAndDataModel/resultEnvelope/content`
 - routed by: `CodeSpecPart.errorResult` declared on `ResultEnvelope`
 - units: `meridian_codespec_shared`
-- routing note: CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in \<app>_codespec_shared; no framework counterpart (csmb4).
+- routing note: CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in \<app>_codespec_shared; no framework counterpart.
 
 ``` text
 Info | Warning | Error | Fatal

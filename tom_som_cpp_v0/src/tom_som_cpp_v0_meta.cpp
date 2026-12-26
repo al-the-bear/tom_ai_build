@@ -888,6 +888,7 @@ void buildQualityScenariosChildren(som::SomMetaNode& parent, std::vector<std::st
 void buildQualityStandardEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildQualityWeightEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildRaciEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
+void buildRateLimitClassEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildRateLimitingPolicyChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildReadabilityChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
 void buildReadinessCriteriaEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack);
@@ -3147,8 +3148,8 @@ void buildActorEntryChildren(som::SomMetaNode& parent, std::vector<std::string>&
     (*n).serializationOrder = 6;
     (*n).docComment = "Actor interactions summary.";
     (*n).form = som::SomFormMeta{};
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"primaryInteractions", "String", "Primary Interactions — main use cases", false, "List the main use cases the actor initiates or drives", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"secondaryInteractions", "String", "Secondary Interactions — supporting use cases", false, "List supporting use cases the actor takes part in", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"primaryInteractions", "String", "Primary Interactions — main use cases", false, "The use cases the actor initiates, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor as its INID.primaryActor", 0, std::vector<std::string>{}, std::vector<std::string>{"INEN.@sectionId"}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"secondaryInteractions", "String", "Secondary Interactions — supporting use cases", false, "The use cases the actor takes part in, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor among its INID.supportingActors", 1, std::vector<std::string>{}, std::vector<std::string>{"INEN.@sectionId"}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"interactionFrequency", "String", "Interaction Frequency — how often each type", false, "State how often each interaction type occurs", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"criticalInteractions", "String", "Critical Interactions — most important", false, "Highlight the actor’s most important interactions", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"complexInteractions", "String", "Complex Interactions — most challenging", false, "Note the actor’s most challenging interactions", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -9929,7 +9930,7 @@ void buildBusinessObjectEntryChildren(som::SomMetaNode& parent, std::vector<std:
     (*n).serializationOrder = 3;
     (*n).docComment = "The object's states at a glance — the digest, not the authority.\n\nThe authored lifecycle is the state list together with\n[LifecycleTransitionEntry], each transition carrying its own guard. This\nband is the summary a reader needs before descending into them: where an\ninstance starts, which states end it, and who owns the progression.\nBecause it is a digest it can go stale, and a state added below but not\nreflected here is a documentation defect rather than a change to the\nmodel.";
     (*n).form = som::SomFormMeta{};
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"keyStates", "String", "Key States", false, "Primary lifecycle states (e.g., Draft → Submitted → Confirmed → Closed)", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"keyStates", "String", "Key States", false, "The primary lifecycle states, comma-separated — values of the entity's state enum (e.g., draft, submitted, confirmed, closed)", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"initialState", "String", "Initial State", false, "State when object is created", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"terminalStates", "String", "Terminal States", false, "States where lifecycle ends (e.g., Closed, Cancelled, Deleted)", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"stateTransitionRules", "String", "State Transition Rules", false, "Summary of allowed state transitions", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -34551,9 +34552,10 @@ void buildEntityRelationshipEntryChildren(som::SomMetaNode& parent, std::vector<
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"navigability", "String", "Navigability", false, "Bidirectional | SourceToTarget | TargetToSource", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"loadingStrategy", "String", "Loading Strategy", false, "Eager | Lazy | Explicit | None", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"foreignKeyLocation", "String", "Foreign Key Location", false, "Where FK resides: Source | Target | JunctionTable", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"junctionTableName", "String", "Junction Table Name", false, "For many-to-many: name of the junction/bridge table", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"inverseRelationship", "String", "Inverse Relationship", false, "Name of the relationship from the other side", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"foreignKeyLocation", "ForeignKeyLocation", "Foreign Key Location", false, "Where the foreign key resides: source, target or junction table", 2, std::vector<std::string>{"source", "target", "junctionTable"}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"foreignKeyAttribute", "String", "Foreign Key Attribute", false, "The attribute holding the foreign key — a data attribute (DAATT-ATTR-…) by its section id or headline; none for a junction table", 3, std::vector<std::string>{}, std::vector<std::string>{"DAATT.@sectionId"}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"junctionTableName", "String", "Junction Table Name", false, "For many-to-many: name of the junction/bridge table", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"inverseRelationship", "String", "Inverse Relationship", false, "Name of the relationship from the other side", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     parent.addChild(std::move(n));
   }
   {
@@ -37804,14 +37806,15 @@ void buildExternalInterfaceEntryChildren(som::SomMetaNode& parent, std::vector<s
     (*n).serializationOrder = 1;
     (*n).docComment = "Which external system this interface reaches, and what kind of\nintegration it is.\n\nThe identity band of an interface: the party on the far side, who\nprovides it, the functional category it falls in, and the integration\npattern that governs how the two ends exchange control. It is kept apart\nfrom [technicalSpec] because the pattern is an architectural commitment —\nrequest-reply and pub-sub imply different failure modes and different\noperational obligations — while the technical band records how that\ncommitment is realised, which can change without the interface becoming a\ndifferent interface.\n\nIt is also the band that fixes the CE-SU service-unit boundary this entry\nmaps to (`codespecs_mapping.md` §5.1): one external system, one cohesive\ngrouping of operations.";
     (*n).form = som::SomFormMeta{};
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"externalSystem", "String", "External System Name", true, "Name of the external system being integrated", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"externalSystem", "String", "External System Name", true, "The external system being integrated — a system of the external system context (EXSYCO-SYST-…) by its section id or headline", 0, std::vector<std::string>{}, std::vector<std::string>{"EXSYCO.@sectionId"}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"externalSystemVendor", "String", "Vendor/Provider", false, "Vendor or provider that owns the external system", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"interfaceCategory", "String", "Category (Payment, Identity, Data, Messaging, etc.)", false, "Functional category of the interface", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"integrationPattern", "String", "Pattern (Request-Reply, Fire-and-Forget, Pub-Sub, Event-Driven)", false, "Primary integration pattern used", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"priority", "ImportanceBand", "Priority", false, "Relative importance of this interface.", 4, std::vector<std::string>{"critical", "high", "medium", "low"}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"status", "String", "Status (Existing, New, To be replaced)", false, "Lifecycle status of the interface", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"provider", "String", "Provider (PRV-PROV-…)", false, "The provider of the release document (PRM) that offers this interface, as its provider list names it (PRV-PROV-<n>); empty when no provider of the release is involved. The dependency check reports an interface naming a provider with no dependency change for it (depMissing).", 6, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"providerOffersAsIs", "bool", "Provider offers it as is", false, "Yes when the provider already offers this interface as specified, so it needs no dependency change: recorded by a person who knows, or has found out, what the provider offers.", 7, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"apiStyle", "ApiStyle", "API Style", false, "The style the interface is called in: Tom's POST contract, REST, a standard protocol or another style", 4, std::vector<std::string>{"tomPost", "rest", "standardProtocol", "other"}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"priority", "ImportanceBand", "Priority", false, "Relative importance of this interface.", 5, std::vector<std::string>{"critical", "high", "medium", "low"}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"status", "String", "Status (Existing, New, To be replaced)", false, "Lifecycle status of the interface", 6, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"provider", "String", "Provider (PRV-PROV-…)", false, "The provider of the release document (PRM) that offers this interface, as its provider list names it (PRV-PROV-<n>); empty when no provider of the release is involved. The dependency check reports an interface naming a provider with no dependency change for it (depMissing).", 7, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"providerOffersAsIs", "bool", "Provider offers it as is", false, "Yes when the provider already offers this interface as specified, so it needs no dependency change: recorded by a person who knows, or has found out, what the provider offers.", 8, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     parent.addChild(std::move(n));
   }
   {
@@ -45024,8 +45027,8 @@ void buildInteractionEntryChildren(som::SomMetaNode& parent, std::vector<std::st
     (*n).form->fields.push_back(som::SomFormFieldMeta{"processReference", "String", "Process Reference", false, "The business process this use case realizes — a section id (BPREN-PROC-…)", 1, std::vector<std::string>{}, std::vector<std::string>{"BPREN.@sectionId"}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"briefDescription", "String", "Brief Description — one sentence", false, "One-sentence summary of the goal", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"fullDescription", "String", "Full Description — complete explanation", false, "Fuller narrative of what the interaction achieves", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"primaryActor", "String", "Primary Actor — who initiates", false, "The actor with the goal who starts the interaction", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"supportingActors", "String", "Supporting Actors — who else participates", false, "Other actors or systems that contribute", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"primaryActor", "String", "Primary Actor — who initiates", false, "The actor with the goal who starts the interaction — an actor (ACEN-ACTO-…) by its section id or headline; the actor lists this use case in its ACINSU.primaryInteractions", 4, std::vector<std::string>{}, std::vector<std::string>{"ACEN.@sectionId"}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"supportingActors", "String", "Supporting Actors — who else participates", false, "The other actors that contribute, comma-separated — actors (ACEN-ACTO-…) by section id or headline; each lists this use case in its ACINSU.secondaryInteractions", 5, std::vector<std::string>{}, std::vector<std::string>{"ACEN.@sectionId"}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"goalLevel", "String", "Goal Level — summary (+), user goal (!), subfunction (-)", false, "Cockburn level: + summary, ! user goal, - subfunction", 6, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"priority", "Priority", "Priority", false, "MoSCoW band of this interaction — the interaction overview counts by it", 7, std::vector<std::string>{"must", "should", "could", "wontThisTime"}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"designScope", "String", "Design Scope — organization, system, subsystem, component", false, "Boundary in view: organization, system, subsystem, component", 8, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -45466,7 +45469,7 @@ void buildInterfaceBusinessContextChildren(som::SomMetaNode& parent, std::vector
     (*n).form->fields.push_back(som::SomFormFieldMeta{"businessPurpose", "String", "Business Purpose", false, "What business need this interface serves", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"businessValue", "String", "Business Value", false, "Value delivered by the integration", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"businessOwner", "String", "Business Owner", false, "Business stakeholder accountable for the interface", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"useCases", "String", "Primary Use Cases", false, "Main business use cases supported", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"useCases", "String", "Primary Use Cases", false, "The use cases the interface supports, comma-separated — interactions (INEN-INTE-…) by section id or headline number", 3, std::vector<std::string>{}, std::vector<std::string>{"INEN.@sectionId"}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"businessCriticality", "String", "Criticality (Mission Critical, Business Critical, Operational)", false, "How critical the interface is to the business", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"revenueImpact", "String", "Revenue Impact (Direct, Indirect, None)", false, "How the interface affects revenue", 5, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"regulatoryDriver", "String", "Regulatory/Compliance Driver", false, "Regulatory or compliance reason for the interface", 6, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
@@ -58271,9 +58274,9 @@ void buildParticipantEntryChildren(som::SomMetaNode& parent, std::vector<std::st
     (*n).serializationOrder = 0;
     (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
     (*n).form = som::SomFormMeta{};
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"sourceEntityName", "String", "Source Entity", false, "Name of the source/parent entity", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"sourceEntityName", "String", "Source Entity", false, "The source/parent entity — an entityName in the data entity list (DAENT)", 0, std::vector<std::string>{}, std::vector<std::string>{"DAENT.entityName"}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"sourceRole", "String", "Source Role", false, "Role name on the source end (e.g., \"placer\" in Customer places Order)", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"targetEntityName", "String", "Target Entity", false, "Name of the target/child entity", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"targetEntityName", "String", "Target Entity", false, "The target/child entity — an entityName in the data entity list (DAENT)", 2, std::vector<std::string>{}, std::vector<std::string>{"DAENT.entityName"}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"targetRole", "String", "Target Role", false, "Role name on the target end (e.g., \"placed\" in Customer places Order)", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     parent.addChild(std::move(n));
   }
@@ -65335,6 +65338,26 @@ void buildRaciEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& 
     (*n).form->fields.push_back(som::SomFormFieldMeta{"consulted", "String", "Consulted", false, "Roles asked before the work is done, comma-separated", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"informed", "String", "Informed", false, "Roles told after it is done, comma-separated", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"relatedProcess", "String", "Related Process", false, "The business process the activity belongs to (BPREN-…)", 5, std::vector<std::string>{}, std::vector<std::string>{"BPREN.@sectionId"}, false, false, std::nullopt, false});
+    parent.addChild(std::move(n));
+  }
+}
+
+void buildRateLimitClassEntryChildren(som::SomMetaNode& parent, std::vector<std::string>& stack) {
+  (void)stack;
+  {
+    auto n = std::make_unique<som::SomMetaNode>();
+    (*n).className = "RateLimitClassEntry";
+    (*n).memberName = "content";
+    (*n).kind = som::kSomMetaKindForm;
+    (*n).typeName = "String";
+    (*n).hasSerializationOrder = true;
+    (*n).serializationOrder = 0;
+    (*n).docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+    (*n).form = som::SomFormMeta{};
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"className", "String", "Class Name", true, "The name operations name in their rateLimitClass, e.g., administration", 0, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"limit", "String", "Limit", false, "How many calls the class allows per window, e.g., 60", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"window", "String", "Window", false, "The window the calls are counted in, e.g., 1 minute", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"scope", "String", "Scope", false, "What the count is kept per: a user, a client, an IP address, a tenant", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     parent.addChild(std::move(n));
   }
 }
@@ -74073,8 +74096,8 @@ void buildScreenEntryChildren(som::SomMetaNode& parent, std::vector<std::string>
     (*n).form->fields.push_back(som::SomFormFieldMeta{"relatedUseCases", "String", "Related Use Cases", false, "Use cases (interactions) this screen serves — interaction section ids (INEN-INTE-…), comma-separated", 0, std::vector<std::string>{}, std::vector<std::string>{"INEN.@sectionId"}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"relatedRequirements", "String", "Related Requirements", false, "Requirement ids this screen satisfies, comma-separated — each is a requirement section id (FRE-REQU-… / TERQ-REQU-… / SECRQ-REQU-… / ORRQ-REQU-…); a functional, technical or security requirement names this screen back in its RETRAR.relatedScreens", 1, std::vector<std::string>{}, std::vector<std::string>{"FRE.@sectionId", "TERQ.@sectionId", "SECRQ.@sectionId", "ORRQ.@sectionId"}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"relatedBusinessProcesses", "String", "Related Business Processes", false, "Business processes where this screen appears — process section ids (BPREN-PROC-…), comma-separated", 2, std::vector<std::string>{}, std::vector<std::string>{"BPREN.@sectionId"}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"dataEntities", "String", "Data Entities", false, "IFM entity references displayed/edited", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"primaryAction", "String", "Primary Action", false, "Main user action on this screen", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"dataEntities", "String", "Data Entities", false, "The data entities the screen displays or edits, comma-separated — entityNames in the data entity list (DAENT)", 3, std::vector<std::string>{}, std::vector<std::string>{"DAENT.entityName"}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"primaryAction", "String", "Primary Action", false, "The main user action on this screen — the operationName of the server operation it calls (SVOPE)", 4, std::vector<std::string>{}, std::vector<std::string>{"SVOPE.operationName"}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"serverOperations", "String", "Server Operations", false, "The server operations this screen calls, comma-separated — operationNames in the operation registry (SVOPE)", 5, std::vector<std::string>{}, std::vector<std::string>{"SVOPE.operationName"}, false, false, std::nullopt, false});
     (*n).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO 9241-210:2019 — linkage of screens to the user tasks and requirements they serve\",\"ISO/IEC 25010:2023 — interaction capability traced to product requirements\"],\"connotation\":\"The traceability metadata linking a screen to the use cases, requirements, and data entities it serves.\"}", nullptr)});
     parent.addChild(std::move(n));
@@ -77037,11 +77060,12 @@ void buildServerOperationEntryChildren(som::SomMetaNode& parent, std::vector<std
     (*n).form = som::SomFormMeta{};
     (*n).form->fields.push_back(som::SomFormFieldMeta{"idempotency", "OperationIdempotency", "Idempotency", false, "Whether repeating the call repeats its effect", 0, std::vector<std::string>{"idempotent", "idempotentWithKey", "notIdempotent"}, std::vector<std::string>{}, false, false, std::nullopt, false});
     (*n).form->fields.push_back(som::SomFormFieldMeta{"auditEvent", "String", "Audit Event", false, "The audit event the operation records, if any", 1, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"rateLimitClass", "String", "Rate-Limit Class", false, "The rate-limit class that throttles it", 2, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"callers", "String", "Callers", false, "Who calls it — client applications, services, roles", 3, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"callerScreens", "String", "Caller Screens", false, "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.", 4, std::vector<std::string>{}, std::vector<std::string>{"SCREN.@sectionId"}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"stepUp", "StepUpRequirement", "Step-Up", false, "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)", 5, std::vector<std::string>{"none", "always", "conditional", "tenantListed"}, std::vector<std::string>{}, false, false, std::nullopt, false});
-    (*n).form->fields.push_back(som::SomFormFieldMeta{"stepUpCondition", "String", "Step-Up Condition", false, "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)", 6, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"rateLimitClass", "String", "Rate-Limit Class", false, "The rate-limit class that throttles it — a className of the rate-limit classes (RLCLS)", 2, std::vector<std::string>{}, std::vector<std::string>{"RLCLS.className"}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"apiStyle", "ApiStyle", "API Style", false, "The style the operation is called in; empty reads as Tom's POST contract (codespecs_mapping.md §7)", 3, std::vector<std::string>{"tomPost", "rest", "standardProtocol", "other"}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"callers", "String", "Callers", false, "Who calls it — client applications, services, roles", 4, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"callerScreens", "String", "Caller Screens", false, "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.", 5, std::vector<std::string>{}, std::vector<std::string>{"SCREN.@sectionId"}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"stepUp", "StepUpRequirement", "Step-Up", false, "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)", 6, std::vector<std::string>{"none", "always", "conditional", "tenantListed"}, std::vector<std::string>{}, false, false, std::nullopt, false});
+    (*n).form->fields.push_back(som::SomFormFieldMeta{"stepUpCondition", "String", "Step-Up Condition", false, "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)", 7, std::vector<std::string>{}, std::vector<std::string>{}, false, false, std::nullopt, false});
     parent.addChild(std::move(n));
   }
   {
@@ -77174,6 +77198,31 @@ void buildServerOperationRegistryChildren(som::SomMetaNode& parent, std::vector<
         n.classDocComment = "A standard protocol server the framework provides, enabled by the system\n(form + hook list).\n\nThe framework owns the protocol's endpoints, wire format and error format;\nthe system writes no protocol endpoint of its own. What the system supplies\nare the **hooks** — the extension points through which the protocol reaches\nthe system's domain (`codespecs_mapping.md` §5.30).";
       },
       buildProtocolFeatureEntryChildren);
+    parent.addChild(std::move(ln));
+  }
+  {
+    auto ln = std::make_unique<som::SomMetaNode>();
+    (*ln).className = "ServerOperationRegistry";
+    (*ln).memberName = "rateLimitClasses";
+    (*ln).sectionId = "RLCLS-CLAS-LST";
+    (*ln).sectionIdPattern = "RLCLS-CLAS-xxx";
+    (*ln).kind = som::kSomMetaKindList;
+    (*ln).typeName = "RateLimitClassEntry";
+    (*ln).hasSerializationOrder = true;
+    (*ln).serializationOrder = 3;
+    (*ln).contentHelp = "Add one entry per rate-limit class an operation names in its rateLimitClass. Leave empty when no operation is throttled.";
+    (*ln).docComment = "7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`\nnames, each with its limit.";
+    (*ln).extra.push_back(som::SomMetaExtra{"StandardReferences", som::jsonParse("{\"standards\":[\"ISO/IEC/IEEE 42010 — architecture description (interface contracts)\"],\"connotation\":\"The rate-limit classes the server throttles its operations by.\"}", nullptr)});
+    ln->elementNode = metaCx("RateLimitClassEntry", stack,
+      [](som::SomMetaNode& n) {
+        n.className = "RateLimitClassEntry";
+        n.classSectionId = "RLCLS";
+        n.kind = som::kSomMetaKindComplex;
+        n.typeName = "RateLimitClassEntry";
+        n.docComment = "A rate-limit class: the name an operation's `rateLimitClass` names, and the\nlimit the server applies to every operation of the class.";
+        n.classDocComment = "A rate-limit class: the name an operation's `rateLimitClass` names, and the\nlimit the server applies to every operation of the class.";
+      },
+      buildRateLimitClassEntryChildren);
     parent.addChild(std::move(ln));
   }
 }
@@ -99045,6 +99094,9 @@ void* metaNavFactoryQualityWeightEntry(const som::SomMetaTree* tree, const std::
 void* metaNavFactoryRaciEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavRaciEntry{som::SomMetaRef(tree, path)};
 }
+void* metaNavFactoryRateLimitClassEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new NavRateLimitClassEntry{som::SomMetaRef(tree, path)};
+}
 void* metaNavFactoryReadinessCriteriaEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new NavReadinessCriteriaEntry{som::SomMetaRef(tree, path)};
 }
@@ -100658,6 +100710,9 @@ void* metaIdFactoryQualityWeightEntry(const som::SomMetaTree* tree, const std::s
 }
 void* metaIdFactoryRaciEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdRaciEntry{som::SomMetaRef(tree, path)};
+}
+void* metaIdFactoryRateLimitClassEntry(const som::SomMetaTree* tree, const std::string& path) {
+  return new IdRateLimitClassEntry{som::SomMetaRef(tree, path)};
 }
 void* metaIdFactoryReadinessCriteriaEntry(const som::SomMetaTree* tree, const std::string& path) {
   return new IdReadinessCriteriaEntry{som::SomMetaRef(tree, path)};
@@ -112186,6 +112241,9 @@ som::SomMetaRef navQualityWeightEntry_content(NavQualityWeightEntry x) {
 som::SomMetaRef navRaciEntry_content(NavRaciEntry x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
+som::SomMetaRef navRateLimitClassEntry_content(NavRateLimitClassEntry x) {
+  return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
+}
 som::SomMetaRef navRateLimitingPolicy_content(NavRateLimitingPolicy x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
 }
@@ -114090,6 +114148,9 @@ som::SomListMetaRef navServerOperationRegistry_operations(NavServerOperationRegi
 }
 som::SomListMetaRef navServerOperationRegistry_protocolFeatures(NavServerOperationRegistry x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "PROTF-FEAT-LST"), metaNavFactoryProtocolFeatureEntry);
+}
+som::SomListMetaRef navServerOperationRegistry_rateLimitClasses(NavServerOperationRegistry x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "RLCLS-CLAS-LST"), metaNavFactoryRateLimitClassEntry);
 }
 som::SomMetaRef navServerOsRequirements_content(NavServerOsRequirements x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "content"));
@@ -119222,6 +119283,9 @@ som::SomListMetaRef idD00SolutionBlueprint_SVOPE_OPER_LST(IdD00SolutionBlueprint
 som::SomListMetaRef idD00SolutionBlueprint_PROTF_FEAT_LST(IdD00SolutionBlueprint x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "informationAndDataModel/serverOperationRegistry/PROTF-FEAT-LST"), metaIdFactoryProtocolFeatureEntry);
 }
+som::SomListMetaRef idD00SolutionBlueprint_RLCLS_CLAS_LST(IdD00SolutionBlueprint x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "informationAndDataModel/serverOperationRegistry/RLCLS-CLAS-LST"), metaIdFactoryRateLimitClassEntry);
+}
 som::SomListMetaRef idD00SolutionBlueprint_DMFUE_ENFU_LST(IdD00SolutionBlueprint x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "informationAndDataModel/dataModelFollowUp/DMFUE-ENFU-LST"), metaIdFactoryEntityFollowUpEntry);
 }
@@ -122659,6 +122723,9 @@ som::SomListMetaRef idD03InformationModel_SVOPE_OPER_LST(IdD03InformationModel x
 }
 som::SomListMetaRef idD03InformationModel_PROTF_FEAT_LST(IdD03InformationModel x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "serverOperationRegistry/PROTF-FEAT-LST"), metaIdFactoryProtocolFeatureEntry);
+}
+som::SomListMetaRef idD03InformationModel_RLCLS_CLAS_LST(IdD03InformationModel x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "serverOperationRegistry/RLCLS-CLAS-LST"), metaIdFactoryRateLimitClassEntry);
 }
 som::SomListMetaRef idD03InformationModel_MIGTG_TARG_LST(IdD03InformationModel x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "schemaVersioningAndMigration/MIGTG-TARG-LST"), metaIdFactoryMigrationTargetEntry);
@@ -127924,6 +127991,9 @@ som::SomListMetaRef idD13CodeSpecsProjection_SVOPE_OPER_LST(IdD13CodeSpecsProjec
 }
 som::SomListMetaRef idD13CodeSpecsProjection_PROTF_FEAT_LST(IdD13CodeSpecsProjection x) {
   return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "serverOperationRegistry/PROTF-FEAT-LST"), metaIdFactoryProtocolFeatureEntry);
+}
+som::SomListMetaRef idD13CodeSpecsProjection_RLCLS_CLAS_LST(IdD13CodeSpecsProjection x) {
+  return som::SomListMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "serverOperationRegistry/RLCLS-CLAS-LST"), metaIdFactoryRateLimitClassEntry);
 }
 som::SomMetaRef idD13CodeSpecsProjection_ACOVNA(IdD13CodeSpecsProjection x) {
   return som::SomMetaRef(x.ref.tree, som::specPathJoin(x.ref.path, "processStepsAndActorInteractions/actorOverview/ACOVNA"));

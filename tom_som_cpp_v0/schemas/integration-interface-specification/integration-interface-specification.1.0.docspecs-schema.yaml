@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: integration-interface-specification/1.27
+# Schema: integration-interface-specification/1.28
 
 title-format: "# <!--[IIS]--> Integration & Interface Specification"
 section-types:
@@ -511,13 +511,15 @@ form-types:
     fields:
       - fieldname: externalSystem
         required: true
-        description: Name of the external system being integrated
+        description: The external system being integrated — a system of the external system context (EXSYCO-SYST-…) by its section id or headline
       - fieldname: externalSystemVendor
         description: Vendor or provider that owns the external system
       - fieldname: interfaceCategory
         description: Functional category of the interface
       - fieldname: integrationPattern
         description: Primary integration pattern used
+      - fieldname: apiStyle
+        description: "The style the interface is called in: Tom's POST contract, REST, a standard protocol or another style"
       - fieldname: priority
         description: Relative importance of this interface.
       - fieldname: status

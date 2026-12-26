@@ -2179,8 +2179,8 @@ public final class TomSomV0Meta {
         n.serializationOrder = 6;
         n.docComment = "Actor interactions summary.";
         n.form = new SomFormMeta(Arrays.asList(
-            new SomFormFieldMeta("primaryInteractions", "String", "Primary Interactions — main use cases", false, "List the main use cases the actor initiates or drives", 0),
-            new SomFormFieldMeta("secondaryInteractions", "String", "Secondary Interactions — supporting use cases", false, "List supporting use cases the actor takes part in", 1),
+            new SomFormFieldMeta("primaryInteractions", "String", "Primary Interactions — main use cases", false, "The use cases the actor initiates, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor as its INID.primaryActor", 0, java.util.List.of(), java.util.List.of("INEN.@sectionId")),
+            new SomFormFieldMeta("secondaryInteractions", "String", "Secondary Interactions — supporting use cases", false, "The use cases the actor takes part in, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor among its INID.supportingActors", 1, java.util.List.of(), java.util.List.of("INEN.@sectionId")),
             new SomFormFieldMeta("interactionFrequency", "String", "Interaction Frequency — how often each type", false, "State how often each interaction type occurs", 2),
             new SomFormFieldMeta("criticalInteractions", "String", "Critical Interactions — most important", false, "Highlight the actor’s most important interactions", 3),
             new SomFormFieldMeta("complexInteractions", "String", "Complex Interactions — most challenging", false, "Note the actor’s most challenging interactions", 4),
@@ -10121,7 +10121,7 @@ public final class TomSomV0Meta {
         n.serializationOrder = 3;
         n.docComment = "The object's states at a glance — the digest, not the authority.\n\nThe authored lifecycle is the state list together with\n[LifecycleTransitionEntry], each transition carrying its own guard. This\nband is the summary a reader needs before descending into them: where an\ninstance starts, which states end it, and who owns the progression.\nBecause it is a digest it can go stale, and a state added below but not\nreflected here is a documentation defect rather than a change to the\nmodel.";
         n.form = new SomFormMeta(Arrays.asList(
-            new SomFormFieldMeta("keyStates", "String", "Key States", false, "Primary lifecycle states (e.g., Draft → Submitted → Confirmed → Closed)", 0),
+            new SomFormFieldMeta("keyStates", "String", "Key States", false, "The primary lifecycle states, comma-separated — values of the entity's state enum (e.g., draft, submitted, confirmed, closed)", 0),
             new SomFormFieldMeta("initialState", "String", "Initial State", false, "State when object is created", 1),
             new SomFormFieldMeta("terminalStates", "String", "Terminal States", false, "States where lifecycle ends (e.g., Closed, Cancelled, Deleted)", 2),
             new SomFormFieldMeta("stateTransitionRules", "String", "State Transition Rules", false, "Summary of allowed state transitions", 3),
@@ -38346,9 +38346,10 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("navigability", "String", "Navigability", false, "Bidirectional | SourceToTarget | TargetToSource", 0),
             new SomFormFieldMeta("loadingStrategy", "String", "Loading Strategy", false, "Eager | Lazy | Explicit | None", 1),
-            new SomFormFieldMeta("foreignKeyLocation", "String", "Foreign Key Location", false, "Where FK resides: Source | Target | JunctionTable", 2),
-            new SomFormFieldMeta("junctionTableName", "String", "Junction Table Name", false, "For many-to-many: name of the junction/bridge table", 3),
-            new SomFormFieldMeta("inverseRelationship", "String", "Inverse Relationship", false, "Name of the relationship from the other side", 4)));
+            new SomFormFieldMeta("foreignKeyLocation", "ForeignKeyLocation", "Foreign Key Location", false, "Where the foreign key resides: source, target or junction table", 2, java.util.List.of("source", "target", "junctionTable")),
+            new SomFormFieldMeta("foreignKeyAttribute", "String", "Foreign Key Attribute", false, "The attribute holding the foreign key — a data attribute (DAATT-ATTR-…) by its section id or headline; none for a junction table", 3, java.util.List.of(), java.util.List.of("DAATT.@sectionId")),
+            new SomFormFieldMeta("junctionTableName", "String", "Junction Table Name", false, "For many-to-many: name of the junction/bridge table", 4),
+            new SomFormFieldMeta("inverseRelationship", "String", "Inverse Relationship", false, "Name of the relationship from the other side", 5)));
         out.add(n);
       }
       {
@@ -42054,14 +42055,15 @@ public final class TomSomV0Meta {
         n.serializationOrder = 1;
         n.docComment = "Which external system this interface reaches, and what kind of\nintegration it is.\n\nThe identity band of an interface: the party on the far side, who\nprovides it, the functional category it falls in, and the integration\npattern that governs how the two ends exchange control. It is kept apart\nfrom [technicalSpec] because the pattern is an architectural commitment —\nrequest-reply and pub-sub imply different failure modes and different\noperational obligations — while the technical band records how that\ncommitment is realised, which can change without the interface becoming a\ndifferent interface.\n\nIt is also the band that fixes the CE-SU service-unit boundary this entry\nmaps to (`codespecs_mapping.md` §5.1): one external system, one cohesive\ngrouping of operations.";
         n.form = new SomFormMeta(Arrays.asList(
-            new SomFormFieldMeta("externalSystem", "String", "External System Name", true, "Name of the external system being integrated", 0),
+            new SomFormFieldMeta("externalSystem", "String", "External System Name", true, "The external system being integrated — a system of the external system context (EXSYCO-SYST-…) by its section id or headline", 0, java.util.List.of(), java.util.List.of("EXSYCO.@sectionId")),
             new SomFormFieldMeta("externalSystemVendor", "String", "Vendor/Provider", false, "Vendor or provider that owns the external system", 1),
             new SomFormFieldMeta("interfaceCategory", "String", "Category (Payment, Identity, Data, Messaging, etc.)", false, "Functional category of the interface", 2),
             new SomFormFieldMeta("integrationPattern", "String", "Pattern (Request-Reply, Fire-and-Forget, Pub-Sub, Event-Driven)", false, "Primary integration pattern used", 3),
-            new SomFormFieldMeta("priority", "ImportanceBand", "Priority", false, "Relative importance of this interface.", 4, java.util.List.of("critical", "high", "medium", "low")),
-            new SomFormFieldMeta("status", "String", "Status (Existing, New, To be replaced)", false, "Lifecycle status of the interface", 5),
-            new SomFormFieldMeta("provider", "String", "Provider (PRV-PROV-…)", false, "The provider of the release document (PRM) that offers this interface, as its provider list names it (PRV-PROV-<n>); empty when no provider of the release is involved. The dependency check reports an interface naming a provider with no dependency change for it (depMissing).", 6),
-            new SomFormFieldMeta("providerOffersAsIs", "bool", "Provider offers it as is", false, "Yes when the provider already offers this interface as specified, so it needs no dependency change: recorded by a person who knows, or has found out, what the provider offers.", 7)));
+            new SomFormFieldMeta("apiStyle", "ApiStyle", "API Style", false, "The style the interface is called in: Tom's POST contract, REST, a standard protocol or another style", 4, java.util.List.of("tomPost", "rest", "standardProtocol", "other")),
+            new SomFormFieldMeta("priority", "ImportanceBand", "Priority", false, "Relative importance of this interface.", 5, java.util.List.of("critical", "high", "medium", "low")),
+            new SomFormFieldMeta("status", "String", "Status (Existing, New, To be replaced)", false, "Lifecycle status of the interface", 6),
+            new SomFormFieldMeta("provider", "String", "Provider (PRV-PROV-…)", false, "The provider of the release document (PRM) that offers this interface, as its provider list names it (PRV-PROV-<n>); empty when no provider of the release is involved. The dependency check reports an interface naming a provider with no dependency change for it (depMissing).", 7),
+            new SomFormFieldMeta("providerOffersAsIs", "bool", "Provider offers it as is", false, "Yes when the provider already offers this interface as specified, so it needs no dependency change: recorded by a person who knows, or has found out, what the provider offers.", 8)));
         out.add(n);
       }
       out.add(metaCx("InterfaceBusinessContext", s, InterfaceBusinessContextNav::metaChildren, (r, c) -> {
@@ -50659,8 +50661,8 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("processReference", "String", "Process Reference", false, "The business process this use case realizes — a section id (BPREN-PROC-…)", 1, java.util.List.of(), java.util.List.of("BPREN.@sectionId")),
             new SomFormFieldMeta("briefDescription", "String", "Brief Description — one sentence", false, "One-sentence summary of the goal", 2),
             new SomFormFieldMeta("fullDescription", "String", "Full Description — complete explanation", false, "Fuller narrative of what the interaction achieves", 3),
-            new SomFormFieldMeta("primaryActor", "String", "Primary Actor — who initiates", false, "The actor with the goal who starts the interaction", 4),
-            new SomFormFieldMeta("supportingActors", "String", "Supporting Actors — who else participates", false, "Other actors or systems that contribute", 5),
+            new SomFormFieldMeta("primaryActor", "String", "Primary Actor — who initiates", false, "The actor with the goal who starts the interaction — an actor (ACEN-ACTO-…) by its section id or headline; the actor lists this use case in its ACINSU.primaryInteractions", 4, java.util.List.of(), java.util.List.of("ACEN.@sectionId")),
+            new SomFormFieldMeta("supportingActors", "String", "Supporting Actors — who else participates", false, "The other actors that contribute, comma-separated — actors (ACEN-ACTO-…) by section id or headline; each lists this use case in its ACINSU.secondaryInteractions", 5, java.util.List.of(), java.util.List.of("ACEN.@sectionId")),
             new SomFormFieldMeta("goalLevel", "String", "Goal Level — summary (+), user goal (!), subfunction (-)", false, "Cockburn level: + summary, ! user goal, - subfunction", 6),
             new SomFormFieldMeta("priority", "Priority", "Priority", false, "MoSCoW band of this interaction — the interaction overview counts by it", 7, java.util.List.of("must", "should", "could", "wontThisTime")),
             new SomFormFieldMeta("designScope", "String", "Design Scope — organization, system, subsystem, component", false, "Boundary in view: organization, system, subsystem, component", 8)));
@@ -51148,7 +51150,7 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("businessPurpose", "String", "Business Purpose", false, "What business need this interface serves", 0),
             new SomFormFieldMeta("businessValue", "String", "Business Value", false, "Value delivered by the integration", 1),
             new SomFormFieldMeta("businessOwner", "String", "Business Owner", false, "Business stakeholder accountable for the interface", 2),
-            new SomFormFieldMeta("useCases", "String", "Primary Use Cases", false, "Main business use cases supported", 3),
+            new SomFormFieldMeta("useCases", "String", "Primary Use Cases", false, "The use cases the interface supports, comma-separated — interactions (INEN-INTE-…) by section id or headline number", 3, java.util.List.of(), java.util.List.of("INEN.@sectionId")),
             new SomFormFieldMeta("businessCriticality", "String", "Criticality (Mission Critical, Business Critical, Operational)", false, "How critical the interface is to the business", 4),
             new SomFormFieldMeta("revenueImpact", "String", "Revenue Impact (Direct, Indirect, None)", false, "How the interface affects revenue", 5),
             new SomFormFieldMeta("regulatoryDriver", "String", "Regulatory/Compliance Driver", false, "Regulatory or compliance reason for the interface", 6)));
@@ -66121,9 +66123,9 @@ public final class TomSomV0Meta {
         n.serializationOrder = 0;
         n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
         n.form = new SomFormMeta(Arrays.asList(
-            new SomFormFieldMeta("sourceEntityName", "String", "Source Entity", false, "Name of the source/parent entity", 0),
+            new SomFormFieldMeta("sourceEntityName", "String", "Source Entity", false, "The source/parent entity — an entityName in the data entity list (DAENT)", 0, java.util.List.of(), java.util.List.of("DAENT.entityName")),
             new SomFormFieldMeta("sourceRole", "String", "Source Role", false, "Role name on the source end (e.g., \"placer\" in Customer places Order)", 1),
-            new SomFormFieldMeta("targetEntityName", "String", "Target Entity", false, "Name of the target/child entity", 2),
+            new SomFormFieldMeta("targetEntityName", "String", "Target Entity", false, "The target/child entity — an entityName in the data entity list (DAENT)", 2, java.util.List.of(), java.util.List.of("DAENT.entityName")),
             new SomFormFieldMeta("targetRole", "String", "Target Role", false, "Role name on the target end (e.g., \"placed\" in Customer places Order)", 3)));
         out.add(n);
       }
@@ -74573,6 +74575,39 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("consulted", "String", "Consulted", false, "Roles asked before the work is done, comma-separated", 3),
             new SomFormFieldMeta("informed", "String", "Informed", false, "Roles told after it is done, comma-separated", 4),
             new SomFormFieldMeta("relatedProcess", "String", "Related Process", false, "The business process the activity belongs to (BPREN-…)", 5, java.util.List.of(), java.util.List.of("BPREN.@sectionId"))));
+        out.add(n);
+      }
+      return out;
+    }
+
+    public SomMetaRef content() {
+      return new SomMetaRef(tree, path + "/content");
+    }
+  }
+
+  // RateLimitClassEntryNav holds the dot-notation accessors of `RateLimitClassEntry` (SOM §8).
+  // Every method is one navigable position: `.path` is the absolute document
+  // path, `.meta()` the metadata node. Past a recursive re-entry `.path` chains
+  // remain valid document positions while `.meta()` throws (the metadata tree
+  // ends there).
+  public static final class RateLimitClassEntryNav extends SomMetaRef {
+    public RateLimitClassEntryNav(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+
+    // The metadata children of `RateLimitClassEntry` (SOM §7.2), bridge-identical.
+    static List<SomMetaNode> metaChildren(Set<String> s) {
+      List<SomMetaNode> out = new ArrayList<>();
+      {
+        SomMetaNode n = new SomMetaNode("RateLimitClassEntry", SomMetaKind.FORM, "String");
+        n.memberName = "content";
+        n.serializationOrder = 0;
+        n.docComment = "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.";
+        n.form = new SomFormMeta(Arrays.asList(
+            new SomFormFieldMeta("className", "String", "Class Name", true, "The name operations name in their rateLimitClass, e.g., administration", 0),
+            new SomFormFieldMeta("limit", "String", "Limit", false, "How many calls the class allows per window, e.g., 60", 1),
+            new SomFormFieldMeta("window", "String", "Window", false, "The window the calls are counted in, e.g., 1 minute", 2),
+            new SomFormFieldMeta("scope", "String", "Scope", false, "What the count is kept per: a user, a client, an IP address, a tenant", 3)));
         out.add(n);
       }
       return out;
@@ -84908,8 +84943,8 @@ public final class TomSomV0Meta {
             new SomFormFieldMeta("relatedUseCases", "String", "Related Use Cases", false, "Use cases (interactions) this screen serves — interaction section ids (INEN-INTE-…), comma-separated", 0, java.util.List.of(), java.util.List.of("INEN.@sectionId")),
             new SomFormFieldMeta("relatedRequirements", "String", "Related Requirements", false, "Requirement ids this screen satisfies, comma-separated — each is a requirement section id (FRE-REQU-… / TERQ-REQU-… / SECRQ-REQU-… / ORRQ-REQU-…); a functional, technical or security requirement names this screen back in its RETRAR.relatedScreens", 1, java.util.List.of(), java.util.List.of("FRE.@sectionId", "TERQ.@sectionId", "SECRQ.@sectionId", "ORRQ.@sectionId")),
             new SomFormFieldMeta("relatedBusinessProcesses", "String", "Related Business Processes", false, "Business processes where this screen appears — process section ids (BPREN-PROC-…), comma-separated", 2, java.util.List.of(), java.util.List.of("BPREN.@sectionId")),
-            new SomFormFieldMeta("dataEntities", "String", "Data Entities", false, "IFM entity references displayed/edited", 3),
-            new SomFormFieldMeta("primaryAction", "String", "Primary Action", false, "Main user action on this screen", 4),
+            new SomFormFieldMeta("dataEntities", "String", "Data Entities", false, "The data entities the screen displays or edits, comma-separated — entityNames in the data entity list (DAENT)", 3, java.util.List.of(), java.util.List.of("DAENT.entityName")),
+            new SomFormFieldMeta("primaryAction", "String", "Primary Action", false, "The main user action on this screen — the operationName of the server operation it calls (SVOPE)", 4, java.util.List.of(), java.util.List.of("SVOPE.operationName")),
             new SomFormFieldMeta("serverOperations", "String", "Server Operations", false, "The server operations this screen calls, comma-separated — operationNames in the operation registry (SVOPE)", 5, java.util.List.of(), java.util.List.of("SVOPE.operationName"))));
         n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("ISO 9241-210:2019 — linkage of screens to the user tasks and requirements they serve", "ISO/IEC 25010:2023 — interaction capability traced to product requirements"), "connotation", "The traceability metadata linking a screen to the use cases, requirements, and data entities it serves.")));
         out.add(n);
@@ -88332,11 +88367,12 @@ public final class TomSomV0Meta {
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("idempotency", "OperationIdempotency", "Idempotency", false, "Whether repeating the call repeats its effect", 0, java.util.List.of("idempotent", "idempotentWithKey", "notIdempotent")),
             new SomFormFieldMeta("auditEvent", "String", "Audit Event", false, "The audit event the operation records, if any", 1),
-            new SomFormFieldMeta("rateLimitClass", "String", "Rate-Limit Class", false, "The rate-limit class that throttles it", 2),
-            new SomFormFieldMeta("callers", "String", "Callers", false, "Who calls it — client applications, services, roles", 3),
-            new SomFormFieldMeta("callerScreens", "String", "Caller Screens", false, "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.", 4, java.util.List.of(), java.util.List.of("SCREN.@sectionId")),
-            new SomFormFieldMeta("stepUp", "StepUpRequirement", "Step-Up", false, "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)", 5, java.util.List.of("none", "always", "conditional", "tenantListed")),
-            new SomFormFieldMeta("stepUpCondition", "String", "Step-Up Condition", false, "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)", 6)));
+            new SomFormFieldMeta("rateLimitClass", "String", "Rate-Limit Class", false, "The rate-limit class that throttles it — a className of the rate-limit classes (RLCLS)", 2, java.util.List.of(), java.util.List.of("RLCLS.className")),
+            new SomFormFieldMeta("apiStyle", "ApiStyle", "API Style", false, "The style the operation is called in; empty reads as Tom's POST contract (codespecs_mapping.md §7)", 3, java.util.List.of("tomPost", "rest", "standardProtocol", "other")),
+            new SomFormFieldMeta("callers", "String", "Callers", false, "Who calls it — client applications, services, roles", 4),
+            new SomFormFieldMeta("callerScreens", "String", "Caller Screens", false, "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.", 5, java.util.List.of(), java.util.List.of("SCREN.@sectionId")),
+            new SomFormFieldMeta("stepUp", "StepUpRequirement", "Step-Up", false, "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)", 6, java.util.List.of("none", "always", "conditional", "tenantListed")),
+            new SomFormFieldMeta("stepUpCondition", "String", "Step-Up Condition", false, "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)", 7)));
         out.add(n);
       }
       {
@@ -88507,6 +88543,26 @@ public final class TomSomV0Meta {
         });
         out.add(n);
       }
+      {
+        SomMetaNode n = new SomMetaNode("ServerOperationRegistry", SomMetaKind.LIST, "RateLimitClassEntry");
+        n.memberName = "rateLimitClasses";
+        n.sectionId = "RLCLS-CLAS-LST";
+        n.sectionIdPattern = "RLCLS-CLAS-xxx";
+        n.serializationOrder = 3;
+        n.contentHelp = "Add one entry per rate-limit class an operation names in its rateLimitClass. Leave empty when no operation is throttled.";
+        n.docComment = "7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`\nnames, each with its limit.";
+        n.extra = Arrays.asList(new SomMetaExtra("StandardReferences", metaArgs("standards", Arrays.asList("ISO/IEC/IEEE 42010 — architecture description (interface contracts)"), "connotation", "The rate-limit classes the server throttles its operations by.")));
+        n.elementNode = metaCx("RateLimitClassEntry", s, RateLimitClassEntryNav::metaChildren, (r, c) -> {
+          SomMetaNode e = new SomMetaNode("RateLimitClassEntry", SomMetaKind.COMPLEX, "RateLimitClassEntry");
+          e.classSectionId = "RLCLS";
+          e.docComment = "A rate-limit class: the name an operation's `rateLimitClass` names, and the\nlimit the server applies to every operation of the class.";
+          e.classDocComment = "A rate-limit class: the name an operation's `rateLimitClass` names, and the\nlimit the server applies to every operation of the class.";
+          e.recursive = r;
+          e.children = c;
+          return e;
+        });
+        out.add(n);
+      }
       return out;
     }
 
@@ -88520,6 +88576,10 @@ public final class TomSomV0Meta {
 
     public SomListMetaRef<ProtocolFeatureEntryNav> protocolFeatures() {
       return new SomListMetaRef<>(tree, path + "/PROTF-FEAT-LST", (t, p) -> new ProtocolFeatureEntryNav(t, p));
+    }
+
+    public SomListMetaRef<RateLimitClassEntryNav> rateLimitClasses() {
+      return new SomListMetaRef<>(tree, path + "/RLCLS-CLAS-LST", (t, p) -> new RateLimitClassEntryNav(t, p));
     }
   }
 
@@ -115904,6 +115964,10 @@ public final class TomSomV0Meta {
       return new SomListMetaRef<>(tree, path + "/informationAndDataModel/serverOperationRegistry/PROTF-FEAT-LST", (t, p) -> new ProtocolFeatureEntryId(t, p));
     }
 
+    public SomListMetaRef<RateLimitClassEntryId> RLCLS_CLAS_LST() {
+      return new SomListMetaRef<>(tree, path + "/informationAndDataModel/serverOperationRegistry/RLCLS-CLAS-LST", (t, p) -> new RateLimitClassEntryId(t, p));
+    }
+
     public SomListMetaRef<EntityFollowUpEntryId> DMFUE_ENFU_LST() {
       return new SomListMetaRef<>(tree, path + "/informationAndDataModel/dataModelFollowUp/DMFUE-ENFU-LST", (t, p) -> new EntityFollowUpEntryId(t, p));
     }
@@ -120516,6 +120580,10 @@ public final class TomSomV0Meta {
 
     public SomListMetaRef<ProtocolFeatureEntryId> PROTF_FEAT_LST() {
       return new SomListMetaRef<>(tree, path + "/serverOperationRegistry/PROTF-FEAT-LST", (t, p) -> new ProtocolFeatureEntryId(t, p));
+    }
+
+    public SomListMetaRef<RateLimitClassEntryId> RLCLS_CLAS_LST() {
+      return new SomListMetaRef<>(tree, path + "/serverOperationRegistry/RLCLS-CLAS-LST", (t, p) -> new RateLimitClassEntryId(t, p));
     }
 
     public SomListMetaRef<MigrationTargetEntryId> MIGTG_TARG_LST() {
@@ -127638,6 +127706,10 @@ public final class TomSomV0Meta {
       return new SomListMetaRef<>(tree, path + "/serverOperationRegistry/PROTF-FEAT-LST", (t, p) -> new ProtocolFeatureEntryId(t, p));
     }
 
+    public SomListMetaRef<RateLimitClassEntryId> RLCLS_CLAS_LST() {
+      return new SomListMetaRef<>(tree, path + "/serverOperationRegistry/RLCLS-CLAS-LST", (t, p) -> new RateLimitClassEntryId(t, p));
+    }
+
     public SomMetaRef ACOVNA() {
       return new SomMetaRef(tree, path + "/processStepsAndActorInteractions/actorOverview/ACOVNA");
     }
@@ -132773,6 +132845,16 @@ public final class TomSomV0Meta {
   // surface.
   public static final class RaciEntryId extends SomMetaRef {
     public RaciEntryId(SomMetaTree tree, String path) {
+      super(tree, path);
+    }
+  }
+
+  // RateLimitClassEntryId holds the ID-tree accessors of `RateLimitClassEntry` (SOM §8): methods
+  // named by section id (`-` → `_`), hoisted through id-less members so every
+  // reachable id is one step. `.path` and `.meta()` agree with the dot-notation
+  // surface.
+  public static final class RateLimitClassEntryId extends SomMetaRef {
+    public RateLimitClassEntryId(SomMetaTree tree, String path) {
       super(tree, path);
     }
   }

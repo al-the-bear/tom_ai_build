@@ -15,8 +15,56 @@ extract:
     citableParts: ["CE-EN", "CE-TX", "CE-VA", "CE-API", "CE-DB", "CE-AZ", "CE-ER", "CE-AU", "CE-ID", "CE-MG", "CE-LG", "CE-NT", "CE-RP"]
   document:
     root: "SBP"
-    entryCount: 1
+    entryCount: 5
   entries:
+    - sectionId: "content"
+      headline: null
+      instanceId: "RLCLS-CLAS-1"
+      path: "SBP/informationAndDataModel/serverOperationRegistry/RLCLS-CLAS-LST-1/content"
+      className: "RateLimitClassEntry"
+      fieldName: "content"
+      formField: "className"
+      routedBy: "CodeSpecPart.serverConfiguration"
+      routedAt: "RateLimitClassEntry"
+      routingNote: "CE-CF — a rate-limit class becomes an entry of the server configuration the throttling reads; the operations name it."
+      units: ["meridian_codespec_server"]
+      value: "interactive"
+    - sectionId: "content"
+      headline: null
+      instanceId: "RLCLS-CLAS-1"
+      path: "SBP/informationAndDataModel/serverOperationRegistry/RLCLS-CLAS-LST-1/content"
+      className: "RateLimitClassEntry"
+      fieldName: "content"
+      formField: "limit"
+      routedBy: "CodeSpecPart.serverConfiguration"
+      routedAt: "RateLimitClassEntry"
+      routingNote: "CE-CF — a rate-limit class becomes an entry of the server configuration the throttling reads; the operations name it."
+      units: ["meridian_codespec_server"]
+      value: "120"
+    - sectionId: "content"
+      headline: null
+      instanceId: "RLCLS-CLAS-1"
+      path: "SBP/informationAndDataModel/serverOperationRegistry/RLCLS-CLAS-LST-1/content"
+      className: "RateLimitClassEntry"
+      fieldName: "content"
+      formField: "window"
+      routedBy: "CodeSpecPart.serverConfiguration"
+      routedAt: "RateLimitClassEntry"
+      routingNote: "CE-CF — a rate-limit class becomes an entry of the server configuration the throttling reads; the operations name it."
+      units: ["meridian_codespec_server"]
+      value: "1 minute"
+    - sectionId: "content"
+      headline: null
+      instanceId: "RLCLS-CLAS-1"
+      path: "SBP/informationAndDataModel/serverOperationRegistry/RLCLS-CLAS-LST-1/content"
+      className: "RateLimitClassEntry"
+      fieldName: "content"
+      formField: "scope"
+      routedBy: "CodeSpecPart.serverConfiguration"
+      routedAt: "RateLimitClassEntry"
+      routingNote: "CE-CF — a rate-limit class becomes an entry of the server configuration the throttling reads; the operations name it."
+      units: ["meridian_codespec_server"]
+      value: "per user"
     - sectionId: "content"
       headline: null
       instanceId: null

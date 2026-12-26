@@ -7,11 +7,15 @@ import 'package:tom_code_specs/tom_code_specs.dart';
 /// The application's own operation surface. Both operations return the shared
 /// Result envelope; the client-side handling of each call is stated on the
 /// interaction step that cites the operation.
-@CodeSpec('serverApi.SbpOperations', source: ['content'])
+@CodeSpec('serverApi.SbpOperations', source: ['content', 'SVOCT'])
 @DocSpec([
   DocRef(
     'content',
     'supplies the operation registry and the name of each operation it lists',
+  ),
+  DocRef(
+    'SVOCT',
+    'supplies each operation\'s rate-limit class and API style (Tom\'s POST contract)',
   ),
 ])
 class SbpOperations {

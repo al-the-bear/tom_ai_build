@@ -292,7 +292,9 @@ parallel-run gate passes.''');
     jsonDecode(metaFile.readAsStringSync()) as Map<String, dynamic>,
   );
   final markdown = doc.toMarkdown(model, rootType: 'D00SolutionBlueprint');
-  final mdFile = File('${samplesDir.path}/meridian_order_management.tomspecs.md');
+  final mdFile = File(
+    '${samplesDir.path}/meridian_order_management.tomspecs.md',
+  );
   mdFile.writeAsStringSync(markdown);
 
   // Gate, tier A1 — schema *completeness*: the emitted markdown must validate
@@ -336,7 +338,9 @@ parallel-run gate passes.''');
   stdout.writeln(
     '  meridian_order_management.tomspecs.yaml (${yaml.length} bytes)',
   );
-  stdout.writeln('  meridian_order_management.tomspecs.md (${markdown.length} bytes)');
+  stdout.writeln(
+    '  meridian_order_management.tomspecs.md (${markdown.length} bytes)',
+  );
   // Reported from the rendition's own `<!-- docspec: id/version -->` line
   // rather than a literal: the version tracks the model's minor, so a literal
   // here goes stale on the next version bump and says so to nobody.
@@ -391,11 +395,20 @@ const _authoredItemIdLists = {
   'SCREN-ITEM-LST',
 };
 
+/// Single items of renumbered lists whose ids the builder authors: the
+/// attributes a relationship's `foreignKeyAttribute` names. They keep their
+/// ids; their siblings are renumbered by position.
+const _authoredItemIds = {
+  _orderCustomerIdAttribute,
+  _orderLineOrderIdAttribute,
+  _orderLineProductIdAttribute,
+};
+
 /// Renumbers every patterned list item's stored section id to the anonymous
 /// 1-based form (`<PATTERN with xxx→pos>`), making the committed sample
 /// deterministic (independent of the build date) and schema-valid against
 /// the generated `pattern-check-id` regexes. Lists in [_authoredItemIdLists]
-/// keep the ids the builder authored.
+/// and the items in [_authoredItemIds] keep the ids the builder authored.
 void _normalizeListItemIds(SpecDocument doc, SomMetaTree tree) {
   for (final listPath in doc.listPaths) {
     final node = tree.byPath(listPath);
@@ -406,6 +419,7 @@ void _normalizeListItemIds(SpecDocument doc, SomMetaTree tree) {
       continue;
     final items = doc.listItems(listPath);
     for (var i = 0; i < items.length; i++) {
+      if (_authoredItemIds.contains(doc.itemSectionId(items[i]))) continue;
       doc.setItemSectionId(items[i], pattern.replaceAll('xxx', '${i + 1}'));
     }
   }
@@ -873,6 +887,8 @@ void _authorActorsAndUseCases(D00SolutionBlueprint sbp) {
     kind: ActorKind.human,
     unit: 'Order Operations',
     count: '25',
+    primary: 'INEN-INTE-UC-03',
+    secondary: 'INEN-INTE-UC-01',
   );
   _actor(
     actors.add(),
@@ -884,6 +900,7 @@ void _authorActorsAndUseCases(D00SolutionBlueprint sbp) {
     kind: ActorKind.human,
     unit: 'Order Operations',
     count: '4',
+    primary: 'INEN-INTE-UC-02',
   );
   _actor(
     actors.add(),
@@ -906,6 +923,7 @@ void _authorActorsAndUseCases(D00SolutionBlueprint sbp) {
     kind: ActorKind.internalSystem,
     unit: 'Integration',
     count: '1',
+    primary: 'INEN-INTE-UC-01',
   );
 
   // --- Use cases ---------------------------------------------------------
@@ -1208,8 +1226,15 @@ void _actor(
   required ActorKind kind,
   required String unit,
   required String count,
+  String primary = '',
+  String secondary = '',
 }) {
   a.$headline = '$id $name';
+  // The use cases it takes part in: the other end of the use cases'
+  // `primaryActor` / `supportingActors` (`inverseOf`).
+  a.interactions
+    ..primaryInteractions = primary
+    ..secondaryInteractions = secondary;
   a.identification
     ..actorType = type
     ..actorKind = kind
@@ -1337,7 +1362,7 @@ historical orders remain reproducible.''');
     sensitivity: 'Internal',
   );
   _attr(
-    order.attributes.add(),
+    order.attributes.add()..$sectionId = _orderCustomerIdAttribute,
     'customerId',
     'customer_id',
     'Reference to the ordering customer.',
@@ -1421,7 +1446,7 @@ historical orders remain reproducible.''');
     sensitivity: 'Internal',
   );
   _attr(
-    line.attributes.add(),
+    line.attributes.add()..$sectionId = _orderLineOrderIdAttribute,
     'orderId',
     'order_id',
     'Owning order reference.',
@@ -1431,7 +1456,7 @@ historical orders remain reproducible.''');
     sensitivity: 'Internal',
   );
   _attr(
-    line.attributes.add(),
+    line.attributes.add()..$sectionId = _orderLineProductIdAttribute,
     'productId',
     'product_id',
     'Referenced product.',
@@ -1645,7 +1670,8 @@ historical orders remain reproducible.''');
     'OrderLine',
     source: '1',
     target: '1..*',
-    fk: 'mom_order_line.order_id',
+    fk: ForeignKeyLocation.target,
+    fkAttribute: _orderLineOrderIdAttribute,
   );
   _rel(
     rels.items.add(),
@@ -1656,7 +1682,8 @@ historical orders remain reproducible.''');
     'Customer',
     source: '*',
     target: '1',
-    fk: 'mom_order.customer_id',
+    fk: ForeignKeyLocation.source,
+    fkAttribute: _orderCustomerIdAttribute,
   );
   _rel(
     rels.items.add(),
@@ -1667,7 +1694,8 @@ historical orders remain reproducible.''');
     'Product',
     source: '*',
     target: '1',
-    fk: 'mom_order_line.product_id',
+    fk: ForeignKeyLocation.source,
+    fkAttribute: _orderLineProductIdAttribute,
   );
 }
 
@@ -1741,7 +1769,8 @@ void _rel(
   String targetEntity, {
   required String source,
   required String target,
-  required String fk,
+  required ForeignKeyLocation fk,
+  required String fkAttribute,
 }) {
   r.$headline = name;
   r.identity
@@ -1755,10 +1784,18 @@ void _rel(
     ..targetCardinality = target;
   r.navigation
     ..navigability = 'Bidirectional'
-    ..foreignKeyLocation = fk;
+    ..foreignKeyLocation = fk
+    ..foreignKeyAttribute = fkAttribute;
   r.sourceEntityRef.ref = _entityIds[sourceEntity]!;
   r.targetEntityRef.ref = _entityIds[targetEntity]!;
 }
+
+/// The section ids of the attributes holding the relationships' foreign keys
+/// (`ENRLE-NAVI.foreignKeyAttribute`, `refersTo: DAATT.@sectionId`): stored
+/// ids, since the attribute names repeat across entities.
+const _orderCustomerIdAttribute = 'DAATT-ATTR-ORDER-CUSTOMER-ID';
+const _orderLineOrderIdAttribute = 'DAATT-ATTR-ORDER-LINE-ORDER-ID';
+const _orderLineProductIdAttribute = 'DAATT-ATTR-ORDER-LINE-PRODUCT-ID';
 
 /// The data classifications' section ids, by level.
 const _classificationIds = {
@@ -1823,7 +1860,7 @@ void _authorScreens(D00SolutionBlueprint sbp) {
         'FRE-REQU-ORDER-CAPTURE, FRE-REQU-CONFIRM-SLA, '
         'FRE-REQU-HOLD-RELEASE'
     ..dataEntities = 'Order'
-    ..primaryAction = 'Open selected order';
+    ..primaryAction = 'fetchOrderWorkList';
   wl.presentation
     ..pageTitleResource = 'screen.orders.title'
     ..layout = 'Master-detail';
@@ -1922,7 +1959,7 @@ void _authorScreens(D00SolutionBlueprint sbp) {
     ..relatedUseCases = 'INEN-INTE-UC-02, INEN-INTE-UC-03'
     ..relatedRequirements = 'FRE-REQU-AMEND-CANCEL, FRE-REQU-HOLD-RELEASE'
     ..dataEntities = 'Order, OrderLine'
-    ..primaryAction = 'Amend line';
+    ..primaryAction = 'amendOrderLine';
   detail.presentation
     ..pageTitleResource = 'screen.order.title'
     ..layout = 'Single column';
@@ -2133,6 +2170,13 @@ The application's own operation surface. Both operations return the shared
 Result envelope; the client-side handling of each call is stated on the
 interaction step that cites the operation.''');
 
+  // The one rate-limit class both operations are throttled by.
+  registry.rateLimitClasses.add().content
+    ..className = 'interactive'
+    ..limit = '120'
+    ..window = '1 minute'
+    ..scope = 'per user';
+
   // amendOrderLine — the amend-line flow's price/reservation call.
   final amend = registry.operations.add();
   amend.$headline = 'Amend Order Line';
@@ -2146,6 +2190,9 @@ re-reserving only the affected line under optimistic concurrency.''')
     ..errorCodes =
         'VALIDATION_FAILED, ORDER_ALREADY_DISPATCHED, '
         'ORDER_VERSION_CONFLICT';
+  amend.controls
+    ..rateLimitClass = 'interactive'
+    ..apiStyle = ApiStyle.tomPost;
   amend.authorization.content
     ..requirementKind = AuthorizationRequirementKind.role
     ..rationale =
@@ -2242,6 +2289,7 @@ re-reserving only the affected line under optimistic concurrency.''')
     ..primaryDataEntity = 'Order'
     ..descriptionKey = 'op.order.fetchWorkList'
     ..errorCodes = 'VALIDATION_FAILED';
+  workList.controls.rateLimitClass = 'interactive';
   workList.authorization.content
     ..requirementKind = AuthorizationRequirementKind.role
     ..rationale =

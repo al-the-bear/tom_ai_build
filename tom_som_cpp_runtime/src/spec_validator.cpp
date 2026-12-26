@@ -14,6 +14,7 @@
 #include "spec_links_validator.hpp"
 #include "spec_paths.hpp"
 #include "spec_place.hpp"
+#include "spec_reference_aliases_internal.hpp"
 #include "spec_reflection.hpp"
 #include "spec_review_annotations.hpp"
 #include "spec_section_id.hpp"
@@ -313,6 +314,9 @@ validateReferenceInstances(const SpecReflection& refl,
   // target names the entry, so `FRE.@sectionId` reads as "an id of some
   // functional-requirement entry". That half is what makes a registry keeping
   // its id nowhere but the section id referenceable at all.
+  // The headlines of the entries of each `@sectionId` registry: id ->
+  // headline.
+  std::map<std::string, std::map<std::string, std::string>> headlines;
   std::vector<std::string> listPaths = doc.listPaths();
   std::sort(listPaths.begin(), listPaths.end());
   for (const std::string& listPath : listPaths) {
@@ -333,11 +337,39 @@ validateReferenceInstances(const SpecReflection& refl,
           itemRes->targetClass->sectionId.empty()) {
         continue;
       }
-      declared[itemRes->targetClass->sectionId + "." + kSectionIdSlot].insert(
+      const std::string key =
+          itemRes->targetClass->sectionId + "." + kSectionIdSlot;
+      const std::string id =
           effectiveListItemSectionId(doc.itemSectionIdOpt(items[i]), pattern,
-                                     static_cast<long long>(i) + 1, stem));
+                                     static_cast<long long>(i) + 1, stem);
+      declared[key].insert(id);
+      const std::string* headline = doc.headlineOpt(items[i]);
+      headlines[key][id] =
+          applyInlineMarksText(headline != nullptr ? *headline : "", false);
     }
   }
+
+  // The aliases of a field's `@sectionId` registries (rule 8): computed over
+  // the union of its targets, so a name two of them carry names neither.
+  std::map<std::string, std::map<std::string, std::string>> aliasCache;
+  auto aliasesOf = [&](const std::vector<std::string>& targets)
+      -> const std::map<std::string, std::string>& {
+    std::string key;
+    for (const std::string& t : targets)
+      key += (key.empty() ? "" : ",") + t;
+    auto hit = aliasCache.find(key);
+    if (hit != aliasCache.end())
+      return hit->second;
+    std::map<std::string, std::string> all;
+    for (const std::string& t : targets) {
+      auto h = headlines.find(t);
+      if (h == headlines.end())
+        continue;
+      for (const auto& [id, headline] : h->second)
+        all[id] = headline;
+    }
+    return aliasCache.emplace(key, specReferenceAliases(all)).first->second;
+  };
 
   // 2. Resolve.
   for (const FormInstance& form : forms) {
@@ -414,6 +446,8 @@ validateReferenceInstances(const SpecReflection& refl,
               break;
             }
           }
+          if (!resolves)
+            resolves = aliasesOf(ff.refersTo).count(id) != 0;
           if (!resolves) {
             std::string targets;
             for (const std::string& t : ff.refersTo) {

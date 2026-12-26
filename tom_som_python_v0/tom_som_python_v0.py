@@ -100,6 +100,34 @@ def _parse_AlertSeverity(token):
             return v
     return None
 
+class ApiStyle(Enum):
+    """Generated enum for `ApiStyle` values."""
+
+    # Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,
+    # the operation name the identifier, every outcome in the Result envelope.
+    # The style of the application's own operations unless they say otherwise.
+    tomPost = "tomPost"
+    # REST: resources addressed by paths and HTTP methods, outcomes in status
+    # codes. Allowed, though not tom_core's primary choice; for the
+    # application's own REST interfaces and for other systems'.
+    rest = "rest"
+    # A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),
+    # whose wire shape the standard fixes.
+    standardProtocol = "standardProtocol"
+    # Another style (a file exchange, a message queue, a proprietary
+    # protocol); the interface's description says which.
+    other = "other"
+
+
+def _parse_ApiStyle(token):
+    """Parses a stored token into a ApiStyle, or None."""
+    if not token:
+        return None
+    for v in ApiStyle:
+        if v.value == token:
+            return v
+    return None
+
 class AuthorizationRequirementKind(Enum):
     """Generated enum for `AuthorizationRequirementKind` values."""
 
@@ -711,6 +739,26 @@ def _parse_FlowReturnPoint(token):
     if not token:
         return None
     for v in FlowReturnPoint:
+        if v.value == token:
+            return v
+    return None
+
+class ForeignKeyLocation(Enum):
+    """Generated enum for `ForeignKeyLocation` values."""
+
+    # On the source entity: the source holds the key of the target.
+    source = "source"
+    # On the target entity: the target holds the key of the source.
+    target = "target"
+    # In a junction table between the two (a many-to-many relationship).
+    junctionTable = "junctionTable"
+
+
+def _parse_ForeignKeyLocation(token):
+    """Parses a stored token into a ForeignKeyLocation, or None."""
+    if not token:
+        return None
+    for v in ForeignKeyLocation:
         if v.value == token:
             return v
     return None
@@ -10406,7 +10454,7 @@ class D00SolutionBlueprint(SomNode):
     per the public-standards order of the `@StandardReferences` below.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SBP")
@@ -10533,7 +10581,7 @@ class D01CurrentLandscapeAssessment(SomNode):
     and the inventory / migration plan for the systems being replaced.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CLA")
@@ -10647,7 +10695,7 @@ class D02TargetOperatingModel(SomNode):
     cross-process analysis, exception handling, and KPIs.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TOM")
@@ -10772,7 +10820,7 @@ class D03InformationModel(SomNode):
     integrity constraints.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IFM")
@@ -10957,7 +11005,7 @@ class D04RequirementsSpecification(SomNode):
     and coverage analysis.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "RSP")
@@ -11074,7 +11122,7 @@ class D05InteractionScenarios(SomNode):
     and traceability.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ISC")
@@ -11184,7 +11232,7 @@ class D06ArchitectureTechnologySpecification(SomNode):
     and translation handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "ATS")
@@ -11318,7 +11366,7 @@ class D07IntegrationInterfaceSpecification(SomNode):
     migration, operational concerns, and cross-boundary error handling.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "IIS")
@@ -11448,7 +11496,7 @@ class D08SecurityAccessSpecification(SomNode):
     compliance framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "SAS")
@@ -11575,7 +11623,7 @@ class D09ExperienceDesignSpecification(SomNode):
     mockups.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "XDS")
@@ -11714,7 +11762,7 @@ class D10QualityAcceptancePlan(SomNode):
     Full quality plan combining quality goals and the acceptance plan.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "QAP")
@@ -11884,7 +11932,7 @@ class D11DeliveryRoadmap(SomNode):
     framework.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "DRM")
@@ -12004,7 +12052,7 @@ class D12TransitionRolloutPlan(SomNode):
     transfer, and warranty/support.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "TRP")
@@ -12149,7 +12197,7 @@ class D13CodeSpecsProjection(SomNode):
     models, the process-step interactions, and the client-side experience seed.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "CGP")
@@ -12393,7 +12441,7 @@ class D14ProductReleaseManagement(SomNode):
     delivery record.
     """
     #: The model version this object model was generated against (SOM §4.2).
-    model_version = '1.27'
+    model_version = '1.28'
 
     def __init__(self, doc, document_version=None):
         super().__init__(doc, "PRM")
@@ -31874,6 +31922,20 @@ class RaciEntry(SomNode):
     def content(self):
         return RaciEntryContentForm(self.doc, f"{self.path}/content")
 
+class RateLimitClassEntry(SomNode):
+    """A rate-limit class: the name an operation's `rateLimitClass` names, and the
+    limit the server applies to every operation of the class.
+    """
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    # The section's body content. For a `@Form`-annotated member this is the
+    # form's **preamble** — the free text before the first field line (SOM
+    # §11.4 rule 7); the field values themselves live in the section's `form`.
+    @property
+    def content(self):
+        return RateLimitClassEntryContentForm(self.doc, f"{self.path}/content")
+
 class RateLimitingPolicy(SomNode):
     """Rate limiting and throttling."""
     def __init__(self, doc, path):
@@ -37548,6 +37610,12 @@ class ServerOperationRegistry(SomNode):
     @property
     def protocolFeatures(self):
         return SomList(self.doc, f"{self.path}/PROTF-FEAT-LST", lambda d, p: ProtocolFeatureEntry(d, p), pattern="PROTF-FEAT-xxx")
+
+    # 7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`
+    # names, each with its limit.
+    @property
+    def rateLimitClasses(self):
+        return SomList(self.doc, f"{self.path}/RLCLS-CLAS-LST", lambda d, p: RateLimitClassEntry(d, p), pattern="RLCLS-CLAS-xxx")
 
 class ServerOsRequirements(SomNode):
     """Server operating system requirements."""
@@ -92969,12 +93037,20 @@ class EntityRelationshipEntryNavigationForm(SomNode):
         self.doc.set_form_field(self.path, "loadingStrategy", value)
 
     @property
-    def foreignKeyLocation(self) -> str:
-        return self.doc.form_field(self.path, "foreignKeyLocation") or ""
+    def foreignKeyLocation(self) -> "ForeignKeyLocation | None":
+        return _parse_ForeignKeyLocation(self.doc.form_field(self.path, "foreignKeyLocation"))
 
     @foreignKeyLocation.setter
     def foreignKeyLocation(self, value):
-        self.doc.set_form_field(self.path, "foreignKeyLocation", value)
+        self.doc.set_form_field(self.path, "foreignKeyLocation", "" if value is None else value.value)
+
+    @property
+    def foreignKeyAttribute(self) -> str:
+        return self.doc.form_field(self.path, "foreignKeyAttribute") or ""
+
+    @foreignKeyAttribute.setter
+    def foreignKeyAttribute(self, value):
+        self.doc.set_form_field(self.path, "foreignKeyAttribute", value)
 
     @property
     def junctionTableName(self) -> str:
@@ -97887,6 +97963,14 @@ class ExternalInterfaceEntryIdentificationContentForm(SomNode):
     @integrationPattern.setter
     def integrationPattern(self, value):
         self.doc.set_form_field(self.path, "integrationPattern", value)
+
+    @property
+    def apiStyle(self) -> "ApiStyle | None":
+        return _parse_ApiStyle(self.doc.form_field(self.path, "apiStyle"))
+
+    @apiStyle.setter
+    def apiStyle(self, value):
+        self.doc.set_form_field(self.path, "apiStyle", "" if value is None else value.value)
 
     @property
     def priority(self) -> "ImportanceBand | None":
@@ -141785,6 +141869,55 @@ class RaciEntryContentForm(SomNode):
     def relatedProcess(self, value):
         self.doc.set_form_field(self.path, "relatedProcess", value)
 
+class RateLimitClassEntryContentForm(SomNode):
+    """Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field."""
+
+    def __init__(self, doc, path):
+        super().__init__(doc, path)
+
+    def can_have_content(self):
+        return True
+
+    @property
+    def content(self) -> str:
+        return self.doc.content(self.path) or ""
+
+    @content.setter
+    def content(self, value):
+        self.doc.set_content(self.path, value)
+
+    @property
+    def className(self) -> str:
+        return self.doc.form_field(self.path, "className") or ""
+
+    @className.setter
+    def className(self, value):
+        self.doc.set_form_field(self.path, "className", value)
+
+    @property
+    def limit(self) -> str:
+        return self.doc.form_field(self.path, "limit") or ""
+
+    @limit.setter
+    def limit(self, value):
+        self.doc.set_form_field(self.path, "limit", value)
+
+    @property
+    def window(self) -> str:
+        return self.doc.form_field(self.path, "window") or ""
+
+    @window.setter
+    def window(self, value):
+        self.doc.set_form_field(self.path, "window", value)
+
+    @property
+    def scope(self) -> str:
+        return self.doc.form_field(self.path, "scope") or ""
+
+    @scope.setter
+    def scope(self, value):
+        self.doc.set_form_field(self.path, "scope", value)
+
 class RateLimitingPolicyBehaviorForm(SomNode):
     """Generated section facade for the `behavior` @Form section: its own content text followed by one typed member per form field."""
 
@@ -161253,6 +161386,14 @@ class ServerOperationEntryControlsForm(SomNode):
     @rateLimitClass.setter
     def rateLimitClass(self, value):
         self.doc.set_form_field(self.path, "rateLimitClass", value)
+
+    @property
+    def apiStyle(self) -> "ApiStyle | None":
+        return _parse_ApiStyle(self.doc.form_field(self.path, "apiStyle"))
+
+    @apiStyle.setter
+    def apiStyle(self, value):
+        self.doc.set_form_field(self.path, "apiStyle", "" if value is None else value.value)
 
     @property
     def callers(self) -> str:

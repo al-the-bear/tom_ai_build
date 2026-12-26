@@ -26,7 +26,7 @@ extract:
       formField: "enumName"
       routedBy: "CodeSpecPart.domainEnum"
       routedAt: "DomainEnumEntry"
-      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source (csm-7-4)."
+      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source."
       units: ["meridian_codespec_shared"]
       value: "OrderChannel"
     - sectionId: "content"
@@ -38,7 +38,7 @@ extract:
       formField: "description"
       routedBy: "CodeSpecPart.domainEnum"
       routedAt: "DomainEnumEntry"
-      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source (csm-7-4)."
+      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source."
       units: ["meridian_codespec_shared"]
       value: "The capture channel an order arrived through. Types the Order.channel attribute."
     - sectionId: "content"
@@ -50,7 +50,7 @@ extract:
       formField: "backingType"
       routedBy: "CodeSpecPart.domainEnum"
       routedAt: "DomainEnumEntry"
-      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source (csm-7-4)."
+      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source."
       units: ["meridian_codespec_shared"]
       value: "String"
     - sectionId: "content"
@@ -134,7 +134,7 @@ extract:
       formField: "enumName"
       routedBy: "CodeSpecPart.domainEnum"
       routedAt: "DomainEnumEntry"
-      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source (csm-7-4)."
+      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source."
       units: ["meridian_codespec_shared"]
       value: "OrderStatus"
     - sectionId: "content"
@@ -146,7 +146,7 @@ extract:
       formField: "description"
       routedBy: "CodeSpecPart.domainEnum"
       routedAt: "DomainEnumEntry"
-      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source (csm-7-4)."
+      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source."
       units: ["meridian_codespec_shared"]
       value: "The order lifecycle state (Captured -> Validated -> Priced -> Reserved -> Confirmed -> Fulfilled -> Closed, with Hold and Cancelled). Types the Order.status attribute."
     - sectionId: "content"
@@ -158,7 +158,7 @@ extract:
       formField: "backingType"
       routedBy: "CodeSpecPart.domainEnum"
       routedAt: "DomainEnumEntry"
-      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source (csm-7-4)."
+      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source."
       units: ["meridian_codespec_shared"]
       value: "String"
     - sectionId: "content"
@@ -170,7 +170,7 @@ extract:
       formField: "defaultValue"
       routedBy: "CodeSpecPart.domainEnum"
       routedAt: "DomainEnumEntry"
-      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source (csm-7-4)."
+      routingNote: "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source."
       units: ["meridian_codespec_shared"]
       value: "captured"
     - sectionId: "content"

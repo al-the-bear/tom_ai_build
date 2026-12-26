@@ -4,10 +4,14 @@
 
 import 'package:tom_code_specs/tom_code_specs.dart';
 
-@CodeSpec('authorization.SbpRoles', source: ['content', 'ACID', 'ARES'])
+@CodeSpec(
+  'authorization.SbpRoles',
+  source: ['content', 'ACID', 'ACINSU', 'ARES'],
+)
 @DocSpec([
   DocRef('content', 'supplies the role, its scope and its permission set'),
   DocRef('ACID', 'records the actors these roles serve'),
+  DocRef('ACINSU', 'records the use cases each actor takes part in'),
   DocRef('ARES', 'supplies the role scope, inheritance and permission set'),
 ])
 class SbpRoles {

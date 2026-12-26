@@ -1192,7 +1192,7 @@ document:
               content: Exercise text.
               EIE-IDEN identificationContent:
                 content: Exercise form preamble.
-                externalSystem: "Exercise value."
+                externalSystem: "EXSYCO-SYST-1"
               INBUCO businessContext:
                 content:
                   content: Exercise form preamble.
@@ -3943,6 +3943,11 @@ document:
                   FEHOM-METH-1:
                     content:
                       content: Exercise form preamble.
+        RLCLS-CLAS-LST rateLimitClasses:
+          RLCLS-CLAS-1:
+            content:
+              content: Exercise form preamble.
+              className: "exercise-rlcls-classname"
       DMFU dataModelFollowUp:
         content: Exercise text.
         erDiagram:

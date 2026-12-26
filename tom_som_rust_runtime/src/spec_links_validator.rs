@@ -28,6 +28,7 @@ use crate::spec_place::{
     SPEC_PLACE_KIND_CONTENT, SPEC_PLACE_KIND_FORM_FIELD, SPEC_PLACE_KIND_HEADLINE,
     SPEC_PLACE_KIND_LIST, SPEC_PLACE_KIND_SECTION_ID,
 };
+use crate::spec_reference_aliases::spec_reference_aliases;
 use crate::spec_reflection::{SpecReflection, SPEC_NODE_KIND_LIST_ITEM_COMPLEX};
 use crate::spec_review_annotations::{apply_inline_marks_text, K_SPEC_HEADLINE_FIELD};
 use crate::spec_section_id::{effective_list_item_section_id, K_SECTION_ID_SLOT};
@@ -484,6 +485,7 @@ pub struct SpecLinkValidator<'a> {
     items: HashMap<String, bool>,
     forms_by_owner: Option<HashMap<String, Vec<String>>>,
     entries_cache: HashMap<String, BTreeMap<String, String>>,
+    ref_entries_cache: HashMap<String, BTreeMap<String, String>>,
     aliases_cache: HashMap<String, LinkAliases>,
     valued: Option<HashSet<String>>,
 }
@@ -513,6 +515,7 @@ impl<'a> SpecLinkValidator<'a> {
             items: HashMap::new(),
             forms_by_owner: None,
             entries_cache: HashMap::new(),
+            ref_entries_cache: HashMap::new(),
             aliases_cache: HashMap::new(),
             valued: None,
         }
@@ -543,6 +546,7 @@ impl<'a> SpecLinkValidator<'a> {
             items: self.items.clone(),
             forms_by_owner: self.forms_by_owner.clone(),
             entries_cache: self.entries_cache.clone(),
+            ref_entries_cache: self.ref_entries_cache.clone(),
             aliases_cache: self.aliases_cache.clone(),
             valued: self.valued.clone(),
         }
@@ -559,6 +563,7 @@ impl<'a> SpecLinkValidator<'a> {
         self.items = other.items.clone();
         self.forms_by_owner = other.forms_by_owner.clone();
         self.entries_cache = other.entries_cache.clone();
+        self.ref_entries_cache = other.ref_entries_cache.clone();
         self.aliases_cache = other.aliases_cache.clone();
         self.valued = other.valued.clone();
     }
@@ -1628,6 +1633,63 @@ impl<'a> SpecLinkValidator<'a> {
         out
     }
 
+    /// [`entries`](Self::entries) with the aliases a reference may name an
+    /// entry by (rule 8 of `tom_specs_model_rules.md` §6.2: the headline number
+    /// or the whole headline of an entry of a `@sectionId` registry, when
+    /// unique): name → item path.
+    fn ref_entries(&mut self, refers_to: &[String]) -> BTreeMap<String, String> {
+        let key = refers_to.join(",");
+        if let Some(hit) = self.ref_entries_cache.get(&key) {
+            return hit.clone();
+        }
+        let entries = self.entries(refers_to);
+        let slot = format!(".{}", K_SECTION_ID_SLOT);
+        let by_section_id: Vec<String> = refers_to
+            .iter()
+            .filter(|t| t.ends_with(&slot))
+            .cloned()
+            .collect();
+        let out = if by_section_id.is_empty() {
+            entries
+        } else {
+            let id_entries = self.entries(&by_section_id);
+            let headlines: BTreeMap<String, String> = id_entries
+                .iter()
+                .map(|(id, item)| {
+                    // Read as the other values are, without reporting a
+                    // pending mark: the headline is only a name here.
+                    let headline = self.doc.headline(item).map(String::as_str).unwrap_or("");
+                    (
+                        id.clone(),
+                        apply_inline_marks_text(headline, self.read_proposed)
+                            .trim()
+                            .to_string(),
+                    )
+                })
+                .collect();
+            let mut out = entries.clone();
+            for (name, id) in spec_reference_aliases(&headlines) {
+                if let Some(item) = id_entries.get(&id) {
+                    if !entries.contains_key(&name) {
+                        out.insert(name, item.clone());
+                    }
+                }
+            }
+            out
+        };
+        self.ref_entries_cache.insert(key, out.clone());
+        out
+    }
+
+    /// Whether one of the references in `value` (by `refers_to`) names the
+    /// entry at `item` — by its id `id` or by an alias.
+    fn names_entry(&mut self, value: &str, refers_to: &[String], item: &str, id: &str) -> bool {
+        let entries = self.ref_entries(refers_to);
+        spec_link_ids(value)
+            .iter()
+            .any(|x| x == id || entries.get(x).is_some_and(|p| p == item))
+    }
+
     /// How a text names the entries of `refers_to`: by id, or by the number
     /// its headline starts with (`FR-74` for `FRE-REQU-ITEM-SHARING`, whose
     /// headline is `FR-74 — Item sharing`). `ids` maps every word that names
@@ -1708,7 +1770,7 @@ impl<'a> SpecLinkValidator<'a> {
         if value.is_empty() {
             return;
         }
-        let entries = self.entries(&ff.refers_to);
+        let entries = self.ref_entries(&ff.refers_to);
         if inv.symmetric() {
             self.check_symmetric(form, ff, inv, &value, &entries);
             return;
@@ -1759,7 +1821,8 @@ impl<'a> SpecLinkValidator<'a> {
                     }
                 }
                 for p in &ends {
-                    if spec_link_ids(&self.form_value(p, r.field())).contains(&a) {
+                    let v = self.form_value(p, r.field());
+                    if self.names_entry(&v, &end_refers, &owner, &a) {
                         names_back = true;
                     }
                 }
@@ -1841,7 +1904,7 @@ impl<'a> SpecLinkValidator<'a> {
             };
             let mut counterpart = false;
             for p in self.expand(&format!("{}{}", b_path, rel)) {
-                if self.is_counterpart(&p, ff, inv, &filter_field, &where_values, &a_id) {
+                if self.is_counterpart(&p, ff, inv, &filter_field, &where_values, (&a, &a_id)) {
                     counterpart = true;
                     break;
                 }
@@ -1897,6 +1960,7 @@ impl<'a> SpecLinkValidator<'a> {
         }
     }
 
+    /// Whether the row at `p` names `entry` (its item path and id) back.
     fn is_counterpart(
         &mut self,
         p: &str,
@@ -1904,7 +1968,7 @@ impl<'a> SpecLinkValidator<'a> {
         inv: &SpecInverseOf,
         filter_field: &str,
         where_values: &HashSet<String>,
-        a_id: &str,
+        entry: (&str, &str),
     ) -> bool {
         let r = match self.nearest_item(p) {
             Some(r) => r,
@@ -1919,9 +1983,8 @@ impl<'a> SpecLinkValidator<'a> {
                 return false;
             }
         }
-        spec_link_ids(&self.form_value(p, &ff.name))
-            .iter()
-            .any(|id| id == a_id)
+        let v = self.form_value(p, &ff.name);
+        self.names_entry(&v, &ff.refers_to, entry.0, entry.1)
     }
 
     // --- @ExtractsLinks and the link rows -------------------------------------------

@@ -17,6 +17,7 @@ import 'spec_links_validator.dart' show validateLinks;
 import 'spec_model.dart';
 import 'spec_paths.dart';
 import 'spec_place.dart';
+import 'spec_reference_aliases.dart';
 import 'spec_reflection.dart';
 import 'release/spec_change_items.dart';
 import 'release/spec_change_marks.dart' show SpecChangeWriter;
@@ -793,6 +794,8 @@ List<SpecValidationError> _validateReferenceInstances(
 
   // 1. Declare.
   final declared = <String, Set<String>>{};
+  // The headlines of the entries of each `@sectionId` registry: id → headline.
+  final headlines = <String, Map<String, String>>{};
   for (final form in forms) {
     final sectionId = form.cls.sectionId;
     if (sectionId == null || sectionId.isEmpty) continue;
@@ -818,18 +821,27 @@ List<SpecValidationError> _validateReferenceInstances(
       final elementClass = refl.resolve(items[i])?.targetClass;
       final sectionId = elementClass?.sectionId;
       if (sectionId == null || sectionId.isEmpty) continue;
+      final id = effectiveListItemSectionId(
+        storedId: doc.itemSectionId(items[i]),
+        pattern: pattern,
+        position: i + 1,
+        fallbackStem: stem,
+      );
       declared
           .putIfAbsent('$sectionId.$kSectionIdSlot', () => <String>{})
-          .add(
-            effectiveListItemSectionId(
-              storedId: doc.itemSectionId(items[i]),
-              pattern: pattern,
-              position: i + 1,
-              fallbackStem: stem,
-            ),
-          );
+          .add(id);
+      headlines.putIfAbsent('$sectionId.$kSectionIdSlot', () => {})[id] =
+          applyInlineMarksText(doc.headline(items[i]) ?? '', accept: false);
     }
   }
+
+  // The aliases of a field's `@sectionId` registries (rule 8): computed over
+  // the union of its targets, so a name two of them carry names neither.
+  final aliasCache = <String, Map<String, String>>{};
+  Map<String, String> aliasesOf(List<String> targets) => aliasCache.putIfAbsent(
+    targets.join(','),
+    () => specReferenceAliases({for (final t in targets) ...?headlines[t]}),
+  );
 
   // 2. Resolve.
   for (final form in forms) {
@@ -869,9 +881,11 @@ List<SpecValidationError> _validateReferenceInstances(
       for (final segment in value.split(',')) {
         final id = segment.trim();
         if (id.isEmpty) continue;
-        final resolves = ff.refersTo.any(
-          (target) => declared[target]?.contains(id) ?? false,
-        );
+        final resolves =
+            ff.refersTo.any(
+              (target) => declared[target]?.contains(id) ?? false,
+            ) ||
+            aliasesOf(ff.refersTo).containsKey(id);
         if (resolves) continue;
         errors.add(
           SpecValidationError(

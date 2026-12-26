@@ -109,7 +109,7 @@ Order
 - routing note: CE-LO + CE-NV — a screen is a routable, laid-out page.
 
 ``` text
-Open selected order
+fetchOrderWorkList
 ```
 
 ### 8. `SCENPR` — `ScreenEntry.presentation.pageTitleResource`
@@ -145,7 +145,7 @@ Master-detail
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-1/sections/SCRSC-ITEM-LST-1/content`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 SCR-01-SEC-1
@@ -158,7 +158,7 @@ SCR-01-SEC-1
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-1/sections/SCRSC-ITEM-LST-1/content`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 Toolbar
@@ -171,7 +171,7 @@ Toolbar
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-1/sections/SCRSC-ITEM-LST-1/content`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 Filter the queue by lifecycle state.
@@ -184,7 +184,7 @@ Filter the queue by lifecycle state.
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-1/sections/SCRSC-ITEM-LST-1/SSEL`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 Horizontal
@@ -197,7 +197,7 @@ Horizontal
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-1/sections/SCRSC-ITEM-LST-1/SSEL`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 1
@@ -210,7 +210,7 @@ Horizontal
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-1/sections/SCRSC-ITEM-LST-2/content`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 SCR-01-SEC-2
@@ -223,7 +223,7 @@ SCR-01-SEC-2
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-1/sections/SCRSC-ITEM-LST-2/content`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 DataTable
@@ -236,7 +236,7 @@ DataTable
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-1/sections/SCRSC-ITEM-LST-2/content`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 The work list itself, keyboard-navigable for high-volume clerks.
@@ -249,7 +249,7 @@ The work list itself, keyboard-navigable for high-volume clerks.
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-1/sections/SCRSC-ITEM-LST-2/SSEL`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 Vertical
@@ -262,7 +262,7 @@ Vertical
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-1/sections/SCRSC-ITEM-LST-2/SSEL`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 2
@@ -369,7 +369,7 @@ Order, OrderLine
 - routing note: CE-LO + CE-NV — a screen is a routable, laid-out page.
 
 ``` text
-Amend line
+amendOrderLine
 ```
 
 ### 28. `SCENPR` — `ScreenEntry.presentation.pageTitleResource`
@@ -405,7 +405,7 @@ Single column
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-2/sections/SCRSC-ITEM-LST-1/content`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 SCR-02-SEC-1
@@ -418,7 +418,7 @@ SCR-02-SEC-1
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-2/sections/SCRSC-ITEM-LST-1/content`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 Timeline
@@ -431,7 +431,7 @@ Timeline
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-2/sections/SCRSC-ITEM-LST-1/content`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 Show every state transition with its authenticated actor.
@@ -444,7 +444,7 @@ Show every state transition with its authenticated actor.
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-2/sections/SCRSC-ITEM-LST-1/SSEL`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 Vertical
@@ -457,7 +457,7 @@ Vertical
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-2/sections/SCRSC-ITEM-LST-1/SSEL`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 1
@@ -470,7 +470,7 @@ Vertical
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-2/sections/SCRSC-ITEM-LST-2/content`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 SCR-02-SEC-2
@@ -483,7 +483,7 @@ SCR-02-SEC-2
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-2/sections/SCRSC-ITEM-LST-2/content`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 EditableTable
@@ -496,7 +496,7 @@ EditableTable
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-2/sections/SCRSC-ITEM-LST-2/content`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 Editable list of lines with price and reservation status.
@@ -509,7 +509,7 @@ Editable list of lines with price and reservation status.
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-2/sections/SCRSC-ITEM-LST-2/SSEL`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 Vertical
@@ -522,7 +522,7 @@ Vertical
 - path: `SBP/experienceAndInterfaceDesign/experienceCodeSpecs/screens/screenInventory/SCREN-ITEM-LST-2/sections/SCRSC-ITEM-LST-2/SSEL`
 - routed by: `CodeSpecPart.layout` declared on `ScreenSectionEntry`
 - units: `meridian_codespec_client`
-- routing note: CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis).
+- routing note: CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis).
 
 ``` text
 2

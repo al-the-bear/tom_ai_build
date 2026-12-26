@@ -1819,6 +1819,30 @@ Map<String, Object?> buildLinkValidationCases(Map<String, dynamic> meta) {
           d.setFormField('$list-1/content', 'relatedRequirements', '');
         }
       }),
+      // spchk1: an end named by its entry's headline names it back.
+      kase('an inverse end named by its headline', [], (d) {
+        for (final list in [_holder, _copy]) {
+          d.setFormField(
+            '$list-1/content',
+            'relatedRequirements',
+            'Export presets',
+          );
+        }
+      }),
+      kase(
+        'an inverse end named by a headline two entries share',
+        ['inverseMissing'],
+        (d) {
+          d.setHeadline(_rb, 'Export presets');
+          for (final list in [_holder, _copy]) {
+            d.setFormField(
+              '$list-1/content',
+              'relatedRequirements',
+              'Export presets',
+            );
+          }
+        },
+      ),
       kase(
         'an id named in a generate-mode text without a row',
         ['extractedLinkMissing'],

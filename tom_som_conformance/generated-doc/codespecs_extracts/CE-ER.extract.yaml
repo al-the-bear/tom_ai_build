@@ -218,7 +218,7 @@ extract:
       formField: "discriminatorField"
       routedBy: "CodeSpecPart.errorResult"
       routedAt: "ResultEnvelope"
-      routingNote: "CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in <app>_codespec_shared; no framework counterpart (csmb4)."
+      routingNote: "CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in <app>_codespec_shared; no framework counterpart."
       units: ["meridian_codespec_shared"]
       value: "success"
     - sectionId: "content"
@@ -230,7 +230,7 @@ extract:
       formField: "successArm"
       routedBy: "CodeSpecPart.errorResult"
       routedAt: "ResultEnvelope"
-      routingNote: "CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in <app>_codespec_shared; no framework counterpart (csmb4)."
+      routingNote: "CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in <app>_codespec_shared; no framework counterpart."
       units: ["meridian_codespec_shared"]
       value: "value"
     - sectionId: "content"
@@ -242,7 +242,7 @@ extract:
       formField: "errorArm"
       routedBy: "CodeSpecPart.errorResult"
       routedAt: "ResultEnvelope"
-      routingNote: "CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in <app>_codespec_shared; no framework counterpart (csmb4)."
+      routingNote: "CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in <app>_codespec_shared; no framework counterpart."
       units: ["meridian_codespec_shared"]
       value: "error"
     - sectionId: "content"
@@ -254,7 +254,7 @@ extract:
       formField: "retryable"
       routedBy: "CodeSpecPart.errorResult"
       routedAt: "ResultEnvelope"
-      routingNote: "CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in <app>_codespec_shared; no framework counterpart (csmb4)."
+      routingNote: "CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in <app>_codespec_shared; no framework counterpart."
       units: ["meridian_codespec_shared"]
       value: "true"
     - sectionId: "content"
@@ -266,7 +266,7 @@ extract:
       formField: "severity"
       routedBy: "CodeSpecPart.errorResult"
       routedAt: "ResultEnvelope"
-      routingNote: "CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in <app>_codespec_shared; no framework counterpart (csmb4)."
+      routingNote: "CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in <app>_codespec_shared; no framework counterpart."
       units: ["meridian_codespec_shared"]
       value: "Info | Warning | Error | Fatal"
     - sectionId: "content"

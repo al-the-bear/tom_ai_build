@@ -140,6 +140,8 @@
       - content @Form(hook)
       - methods: `HookMethodEntry`[]
         - content @Form(callsOperations, readsEntities, writesEntities)
+  - rateLimitClasses: `RateLimitClassEntry`[]
+    - content @Form(className, limit, window, scope)
 - `SchemaVersioningAndMigration`
   - content @Form(versioningStrategy, forwardOnly, baselineVersion, zeroDowntimeApproach)
   - migrationTargets: `MigrationTargetEntry`[]

@@ -78,6 +78,28 @@ struct AlertSeverity {
   AlertSeverity() = delete;
 };
 
+// Generated enum tokens for `ApiStyle` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct ApiStyle {
+  // Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,
+  // the operation name the identifier, every outcome in the Result envelope.
+  // The style of the application's own operations unless they say otherwise.
+  static constexpr const char* tomPost = "tomPost";
+  // REST: resources addressed by paths and HTTP methods, outcomes in status
+  // codes. Allowed, though not tom_core's primary choice; for the
+  // application's own REST interfaces and for other systems'.
+  static constexpr const char* rest = "rest";
+  // A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),
+  // whose wire shape the standard fixes.
+  static constexpr const char* standardProtocol = "standardProtocol";
+  // Another style (a file exchange, a message queue, a proprietary
+  // protocol); the interface's description says which.
+  static constexpr const char* other = "other";
+  // Returns the token when it is a known ApiStyle value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  ApiStyle() = delete;
+};
+
 // Generated enum tokens for `AuthorizationRequirementKind` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 struct AuthorizationRequirementKind {
@@ -565,6 +587,20 @@ struct FlowReturnPoint {
   // Returns the token when it is a known FlowReturnPoint value, else std::nullopt.
   static std::optional<std::string> parse(const std::string& token);
   FlowReturnPoint() = delete;
+};
+
+// Generated enum tokens for `ForeignKeyLocation` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+struct ForeignKeyLocation {
+  // On the source entity: the source holds the key of the target.
+  static constexpr const char* source = "source";
+  // On the target entity: the target holds the key of the source.
+  static constexpr const char* target = "target";
+  // In a junction table between the two (a many-to-many relationship).
+  static constexpr const char* junctionTable = "junctionTable";
+  // Returns the token when it is a known ForeignKeyLocation value, else std::nullopt.
+  static std::optional<std::string> parse(const std::string& token);
+  ForeignKeyLocation() = delete;
 };
 
 // Generated enum tokens for `GenerationUnitKind` values. The stored token is byte-
@@ -2581,6 +2617,7 @@ class QualityScenarios;
 class QualityStandardEntry;
 class QualityWeightEntry;
 class RaciEntry;
+class RateLimitClassEntry;
 class RateLimitingPolicy;
 class Readability;
 class ReadinessCriteriaEntry;
@@ -4882,6 +4919,7 @@ class QualityStandardEntryMaintenanceForm;
 class QualityStandardEntryProcessesForm;
 class QualityWeightEntryContentForm;
 class RaciEntryContentForm;
+class RateLimitClassEntryContentForm;
 class RateLimitingPolicyBehaviorForm;
 class RateLimitingPolicyContentForm;
 class RateLimitingPolicyLimitsForm;
@@ -11156,7 +11194,7 @@ class CutoverProcedure : public som::SomNode {
 class D00SolutionBlueprint : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11225,7 +11263,7 @@ class D00SolutionBlueprint : public som::SomNode {
 class D01CurrentLandscapeAssessment : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11292,7 +11330,7 @@ class D01CurrentLandscapeAssessment : public som::SomNode {
 class D02TargetOperatingModel : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11365,7 +11403,7 @@ class D02TargetOperatingModel : public som::SomNode {
 class D03InformationModel : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11477,7 +11515,7 @@ class D03InformationModel : public som::SomNode {
 class D04RequirementsSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11547,7 +11585,7 @@ class D04RequirementsSpecification : public som::SomNode {
 class D05InteractionScenarios : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11613,7 +11651,7 @@ class D05InteractionScenarios : public som::SomNode {
 class D06ArchitectureTechnologySpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11687,7 +11725,7 @@ class D06ArchitectureTechnologySpecification : public som::SomNode {
 class D07IntegrationInterfaceSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11764,7 +11802,7 @@ class D07IntegrationInterfaceSpecification : public som::SomNode {
 class D08SecurityAccessSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11840,7 +11878,7 @@ class D08SecurityAccessSpecification : public som::SomNode {
 class D09ExperienceDesignSpecification : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -11916,7 +11954,7 @@ class D09ExperienceDesignSpecification : public som::SomNode {
 class D10QualityAcceptancePlan : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12005,7 +12043,7 @@ class D10QualityAcceptancePlan : public som::SomNode {
 class D11DeliveryRoadmap : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12075,7 +12113,7 @@ class D11DeliveryRoadmap : public som::SomNode {
 class D12TransitionRolloutPlan : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12157,7 +12195,7 @@ class D12TransitionRolloutPlan : public som::SomNode {
 class D13CodeSpecsProjection : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -12334,7 +12372,7 @@ class D13CodeSpecsProjection : public som::SomNode {
 class D14ProductReleaseManagement : public som::SomNode {
  public:
   // The model version this object model was generated against (SOM §4.2).
-  static constexpr const char* kModelVersion = "1.27";
+  static constexpr const char* kModelVersion = "1.28";
   // Creates the typed facade at the document root and verifies the document's
   // authoring documentVersion is editable (SOM §4.2); throws som::SomVersionError
   // when it is not.
@@ -24893,6 +24931,17 @@ class RaciEntry : public som::SomNode {
   RaciEntryContentForm content() const;
 };
 
+// A rate-limit class: the name an operation's `rateLimitClass` names, and the
+// limit the server applies to every operation of the class.
+class RateLimitClassEntry : public som::SomNode {
+ public:
+  RateLimitClassEntry(som::SpecDocument& doc, std::string path);
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  RateLimitClassEntryContentForm content() const;
+};
+
 // Rate limiting and throttling.
 class RateLimitingPolicy : public som::SomNode {
  public:
@@ -28637,6 +28686,10 @@ class ServerOperationRegistry : public som::SomNode {
   // implements.
   // Returns the list view; element type: ProtocolFeatureEntry (construct from item paths).
   som::SomList protocolFeatures() const;
+  // 7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`
+  // names, each with its limit.
+  // Returns the list view; element type: RateLimitClassEntry (construct from item paths).
+  som::SomList rateLimitClasses() const;
   // This section type declares the standard `content` text leaf (SOM §21):
   // a structural, document-independent override of the `som::SomNode`
   // `canHaveContent` default (`false`).
@@ -51065,6 +51118,8 @@ class EntityRelationshipEntryNavigationForm : public som::SomNode {
   void setLoadingStrategy(const std::string& value);
   std::string foreignKeyLocation() const;
   void setForeignKeyLocation(const std::string& value);
+  std::string foreignKeyAttribute() const;
+  void setForeignKeyAttribute(const std::string& value);
   std::string junctionTableName() const;
   void setJunctionTableName(const std::string& value);
   std::string inverseRelationship() const;
@@ -52827,6 +52882,8 @@ class ExternalInterfaceEntryIdentificationContentForm : public som::SomNode {
   void setInterfaceCategory(const std::string& value);
   std::string integrationPattern() const;
   void setIntegrationPattern(const std::string& value);
+  std::string apiStyle() const;
+  void setApiStyle(const std::string& value);
   std::string priority() const;
   void setPriority(const std::string& value);
   std::string status() const;
@@ -68483,6 +68540,24 @@ class RaciEntryContentForm : public som::SomNode {
   void setRelatedProcess(const std::string& value);
 };
 
+// Generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+class RateLimitClassEntryContentForm : public som::SomNode {
+ public:
+  RateLimitClassEntryContentForm(som::SpecDocument& doc, std::string path);
+  bool canHaveContent() const override { return true; }
+  // The section's own free-text content, before the form fields.
+  std::string content() const;
+  void setContent(const std::string& value);
+  std::string className() const;
+  void setClassName(const std::string& value);
+  std::string limit() const;
+  void setLimit(const std::string& value);
+  std::string window() const;
+  void setWindow(const std::string& value);
+  std::string scope() const;
+  void setScope(const std::string& value);
+};
+
 // Generated section facade for the `behavior` @Form section: its own `content` text followed by one typed member per form field.
 class RateLimitingPolicyBehaviorForm : public som::SomNode {
  public:
@@ -75517,6 +75592,8 @@ class ServerOperationEntryControlsForm : public som::SomNode {
   void setAuditEvent(const std::string& value);
   std::string rateLimitClass() const;
   void setRateLimitClass(const std::string& value);
+  std::string apiStyle() const;
+  void setApiStyle(const std::string& value);
   std::string callers() const;
   void setCallers(const std::string& value);
   std::string callerScreens() const;

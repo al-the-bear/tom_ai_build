@@ -869,6 +869,7 @@ struct NavQualityScenarios { som::SomMetaRef ref; };
 struct NavQualityStandardEntry { som::SomMetaRef ref; };
 struct NavQualityWeightEntry { som::SomMetaRef ref; };
 struct NavRaciEntry { som::SomMetaRef ref; };
+struct NavRateLimitClassEntry { som::SomMetaRef ref; };
 struct NavRateLimitingPolicy { som::SomMetaRef ref; };
 struct NavReadability { som::SomMetaRef ref; };
 struct NavReadinessCriteriaEntry { som::SomMetaRef ref; };
@@ -1673,6 +1674,7 @@ struct IdQualityScenarioEntry { som::SomMetaRef ref; };
 struct IdQualityStandardEntry { som::SomMetaRef ref; };
 struct IdQualityWeightEntry { som::SomMetaRef ref; };
 struct IdRaciEntry { som::SomMetaRef ref; };
+struct IdRateLimitClassEntry { som::SomMetaRef ref; };
 struct IdReadinessCriteriaEntry { som::SomMetaRef ref; };
 struct IdRecoveryScenarioEntry { som::SomMetaRef ref; };
 struct IdReferenceDocumentEntry { som::SomMetaRef ref; };
@@ -5371,6 +5373,7 @@ som::SomMetaRef navQualityStandardEntry_certification(NavQualityStandardEntry x)
 som::SomMetaRef navQualityStandardEntry_maintenance(NavQualityStandardEntry x);
 som::SomMetaRef navQualityWeightEntry_content(NavQualityWeightEntry x);
 som::SomMetaRef navRaciEntry_content(NavRaciEntry x);
+som::SomMetaRef navRateLimitClassEntry_content(NavRateLimitClassEntry x);
 som::SomMetaRef navRateLimitingPolicy_content(NavRateLimitingPolicy x);
 som::SomMetaRef navRateLimitingPolicy_limits(NavRateLimitingPolicy x);
 som::SomMetaRef navRateLimitingPolicy_behavior(NavRateLimitingPolicy x);
@@ -6006,6 +6009,7 @@ som::SomMetaRef navServerOperationMemberEntry_content(NavServerOperationMemberEn
 som::SomMetaRef navServerOperationRegistry_content(NavServerOperationRegistry x);
 som::SomListMetaRef navServerOperationRegistry_operations(NavServerOperationRegistry x);
 som::SomListMetaRef navServerOperationRegistry_protocolFeatures(NavServerOperationRegistry x);
+som::SomListMetaRef navServerOperationRegistry_rateLimitClasses(NavServerOperationRegistry x);
 som::SomMetaRef navServerOsRequirements_content(NavServerOsRequirements x);
 som::SomMetaRef navServerOsRequirements_hardening(NavServerOsRequirements x);
 som::SomMetaRef navServerOsRequirements_security(NavServerOsRequirements x);
@@ -7718,6 +7722,7 @@ som::SomListMetaRef idD00SolutionBlueprint_RSFDE_FLDD_LST(IdD00SolutionBlueprint
 som::SomListMetaRef idD00SolutionBlueprint_MSGKE_MKEY_LST(IdD00SolutionBlueprint x);
 som::SomListMetaRef idD00SolutionBlueprint_SVOPE_OPER_LST(IdD00SolutionBlueprint x);
 som::SomListMetaRef idD00SolutionBlueprint_PROTF_FEAT_LST(IdD00SolutionBlueprint x);
+som::SomListMetaRef idD00SolutionBlueprint_RLCLS_CLAS_LST(IdD00SolutionBlueprint x);
 som::SomListMetaRef idD00SolutionBlueprint_DMFUE_ENFU_LST(IdD00SolutionBlueprint x);
 som::SomMetaRef idD00SolutionBlueprint_TRAREQ_TRAN(IdD00SolutionBlueprint x);
 som::SomMetaRef idD00SolutionBlueprint_TRRERT(IdD00SolutionBlueprint x);
@@ -8864,6 +8869,7 @@ som::SomListMetaRef idD03InformationModel_RSFDE_FLDD_LST(IdD03InformationModel x
 som::SomListMetaRef idD03InformationModel_MSGKE_MKEY_LST(IdD03InformationModel x);
 som::SomListMetaRef idD03InformationModel_SVOPE_OPER_LST(IdD03InformationModel x);
 som::SomListMetaRef idD03InformationModel_PROTF_FEAT_LST(IdD03InformationModel x);
+som::SomListMetaRef idD03InformationModel_RLCLS_CLAS_LST(IdD03InformationModel x);
 som::SomListMetaRef idD03InformationModel_MIGTG_TARG_LST(IdD03InformationModel x);
 som::SomListMetaRef idD03InformationModel_SCMST_STEP_LST(IdD03InformationModel x);
 som::SomListMetaRef idD04RequirementsSpecification_RVMEM_MEMB_LST(IdD04RequirementsSpecification x);
@@ -10619,6 +10625,7 @@ som::SomListMetaRef idD13CodeSpecsProjection_MIGTG_TARG_LST(IdD13CodeSpecsProjec
 som::SomListMetaRef idD13CodeSpecsProjection_SCMST_STEP_LST(IdD13CodeSpecsProjection x);
 som::SomListMetaRef idD13CodeSpecsProjection_SVOPE_OPER_LST(IdD13CodeSpecsProjection x);
 som::SomListMetaRef idD13CodeSpecsProjection_PROTF_FEAT_LST(IdD13CodeSpecsProjection x);
+som::SomListMetaRef idD13CodeSpecsProjection_RLCLS_CLAS_LST(IdD13CodeSpecsProjection x);
 som::SomMetaRef idD13CodeSpecsProjection_ACOVNA(IdD13CodeSpecsProjection x);
 som::SomListMetaRef idD13CodeSpecsProjection_ACEN_ACTO_LST(IdD13CodeSpecsProjection x);
 som::SomMetaRef idD13CodeSpecsProjection_ACCASU(IdD13CodeSpecsProjection x);

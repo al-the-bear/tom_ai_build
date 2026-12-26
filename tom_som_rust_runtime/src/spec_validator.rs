@@ -14,6 +14,7 @@ use crate::spec_model::{
 };
 use crate::spec_paths::spec_path_join;
 use crate::spec_place::SpecPlaceFilter;
+use crate::spec_reference_aliases::spec_reference_aliases;
 use crate::spec_reflection::{
     SpecReflection, SpecResolution, SPEC_NODE_KIND_FORM, SPEC_NODE_KIND_LIST,
     SPEC_NODE_KIND_SCALAR, SPEC_NODE_KIND_SECTION,
@@ -656,6 +657,8 @@ fn validate_reference_instances(
 
     // 1. Declare.
     let mut declared: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    // The headlines of the entries of each `@sectionId` registry: id → headline.
+    let mut headlines: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
     for form in &forms {
         if form.cls.section_id.is_empty() {
             continue;
@@ -703,17 +706,20 @@ fn validate_reference_instances(
                 _ => continue,
             };
             let stored = doc.item_section_id(item_path).cloned();
-            declared
-                .entry(format!("{}.{}", section_id, K_SECTION_ID_SLOT))
+            let id = effective_list_item_section_id(stored.as_deref(), &pattern, i + 1, &stem);
+            let key = format!("{}.{}", section_id, K_SECTION_ID_SLOT);
+            declared.entry(key.clone()).or_default().insert(id.clone());
+            let headline = doc.headline(item_path).map(String::as_str).unwrap_or("");
+            headlines
+                .entry(key)
                 .or_default()
-                .insert(effective_list_item_section_id(
-                    stored.as_deref(),
-                    &pattern,
-                    i + 1,
-                    &stem,
-                ));
+                .insert(id, apply_inline_marks_text(headline, false));
         }
     }
+
+    // The aliases of a field's `@sectionId` registries (rule 8): computed over
+    // the union of its targets, so a name two of them carry names neither.
+    let mut alias_cache: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
 
     // 2. Resolve.
     for form in &forms {
@@ -770,7 +776,19 @@ fn validate_reference_instances(
                 let resolves = ff
                     .refers_to
                     .iter()
-                    .any(|t| declared.get(t).is_some_and(|ids| ids.contains(id)));
+                    .any(|t| declared.get(t).is_some_and(|ids| ids.contains(id)))
+                    || alias_cache
+                        .entry(ff.refers_to.join(","))
+                        .or_insert_with(|| {
+                            let mut union = BTreeMap::new();
+                            for t in &ff.refers_to {
+                                if let Some(h) = headlines.get(t) {
+                                    union.extend(h.iter().map(|(k, v)| (k.clone(), v.clone())));
+                                }
+                            }
+                            spec_reference_aliases(&union)
+                        })
+                        .contains_key(id);
                 if resolves {
                     continue;
                 }

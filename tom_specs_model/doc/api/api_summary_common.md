@@ -37,6 +37,8 @@ For the rules that place these members, see
   - [DecisionState](#decisionstate)
   - [RoleMembershipSource](#rolemembershipsource)
   - [OperationIdempotency](#operationidempotency)
+  - [ApiStyle](#apistyle)
+  - [ForeignKeyLocation](#foreignkeylocation)
   - [StepUpRequirement](#stepuprequirement)
   - [ContextRelationshipType](#contextrelationshiptype)
   - [TranslationReviewStatus](#translationreviewstatus)
@@ -46,18 +48,18 @@ For the rules that place these members, see
 
 ## Overview
 
-The module declares **8 classes** and **20 enums** across four files.
+The module declares **8 classes** and **22 enums** across four files.
 
 | File | Holds |
-|------|-------|
+| --- | --- |
 | `document_header.dart` | The document header — `DocumentHeader` |
 | `review_team.dart` | Review teams and the reviewers of a revision — `ReviewTeam`, `ReviewTeamMember`, `DocumentReviewTeamEntry`, `ReviewerRecord` |
 | `authorization_requirement.dart` | Authorization requirements — `AuthorizationRequirementSpec`, `GradedAuthorizationRequirement`, `GradedAccessLevelEntry`, `AuthorizationRequirementKind`, `GradedAccessLevel`, `BasicAuthorizationRequirementKind` |
-| `enums.dart` | Shared enums — `Priority`, `ImportanceBand`, `Status`, `Probability`, `Impact`, `Iso25010Characteristic`, `AlertSeverity`, `ConstraintEnforcement`, `OverridableBy`, `ConfigValueType`, `DecisionState`, `RoleMembershipSource`, `OperationIdempotency`, `StepUpRequirement`, `ContextRelationshipType`, `TranslationReviewStatus`, `SpecDocumentType` |
+| `enums.dart` | Shared enums — `Priority`, `ImportanceBand`, `Status`, `Probability`, `Impact`, `Iso25010Characteristic`, `AlertSeverity`, `ConstraintEnforcement`, `OverridableBy`, `ConfigValueType`, `DecisionState`, `RoleMembershipSource`, `OperationIdempotency`, `ApiStyle`, `ForeignKeyLocation`, `StepUpRequirement`, `ContextRelationshipType`, `TranslationReviewStatus`, `SpecDocumentType` |
 
 ## Class Hierarchy
 
-```
+```text
 DocSpecsSection                          (tom_specs_core)
 ├── DocumentHeader   with SpecNode
 ├── ReviewTeam
@@ -85,13 +87,13 @@ Standard document header present at the top of every TomSpecs document.
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `content` | `String?` | The section body. On a form section this is the preamble; the field values live in `form`. |
 
 #### Methods
 
 | Method | Return Type | Description |
-|--------|-------------|-------------|
+| --- | --- | --- |
 | `cloneShallow()` | `DocumentHeader` | A shallow copy: same scalars, the same child references. Part of the `SpecNode` contract. |
 | `yamlScalar()` | `String?` | This node's own scalar payload — its `content`. Part of the `SpecNode` contract. |
 
@@ -108,7 +110,7 @@ document type, the Solution Blueprint's default `reviewTeam`
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `content` | `String?` | The section body. On a form section this is the preamble; the field values live in `form`. |
 | `members` | `List<ReviewTeamMember>` | The members (`RVMEM-MEMB-LST`). |
 
@@ -125,7 +127,7 @@ specification owner).
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `content` | `String?` | The section body. On a form section this is the preamble; the field values live in `form`. |
 
 ### DocumentReviewTeamEntry
@@ -138,7 +140,7 @@ with the required `documentType` (`SpecDocumentType`), and the members.
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `content` | `String?` | The section body. On a form section this is the preamble; the field values live in `form`. |
 | `members` | `List<ReviewTeamMember>` | The members (`RVMEM-MEMB-LST`). |
 
@@ -154,7 +156,7 @@ team the round started with, and `reviewers`, who returned a copy.
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `content` | `String?` | The section body. On a form section this is the preamble; the field values live in `form`. |
 
 ### AuthorizationRequirementSpec
@@ -166,7 +168,7 @@ What a caller must satisfy to reach the thing this section modifies (`codespecs_
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `content` | `String?` | The section body. On a form section this is the preamble; the field values live in `form`. |
 | `roleRequirement` | `DocSpecsSection?` | Role requirement payload — a promoted `@OneOf` case. |
 | `groupRequirement` | `DocSpecsSection?` | Group requirement payload — a promoted `@OneOf` case. |
@@ -184,7 +186,7 @@ A graded requirement: what a caller must satisfy for each access state (`codespe
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `content` | `String?` | The section body. On a form section this is the preamble; the field values live in `form`. |
 | `accessLevels` | `List<GradedAccessLevelEntry>` | The authored rungs of the ladder — contains 1..3× Graded Access Level. |
 
@@ -197,7 +199,7 @@ One rung of a graded access ladder: an access state and the non-graded requireme
 #### Properties
 
 | Property | Type | Description |
-|----------|------|-------------|
+| --- | --- | --- |
 | `content` | `String?` | The section body. On a form section this is the preamble; the field values live in `form`. |
 | `roleRequirement` | `DocSpecsSection?` | Role requirement payload — a promoted `@OneOf` case. |
 | `groupRequirement` | `DocSpecsSection?` | Group requirement payload — a promoted `@OneOf` case. |
@@ -217,7 +219,7 @@ document "None" reads as *no authorization needed* — the exact fail-open
 misreading the requirement model guards against.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `role` | The caller must hold one of a named set of roles. |
 | `group` | The caller must belong to one of a named set of groups. |
 | `entitlement` | The caller's entitlements must match one of a set of patterns. |
@@ -235,7 +237,7 @@ misreading the requirement model guards against.
 arm from recursing.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `role` | The caller must hold one of a named set of roles. |
 | `group` | The caller must belong to one of a named set of groups. |
 | `entitlement` | The caller's entitlements must match one of a set of patterns. |
@@ -257,7 +259,7 @@ specification attribute: no access hides the thing, `disabled` shows it locked,
 `read` shows its value, `full` makes it interactive.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `full` | Full, interactive access. |
 | `read` | The value is shown but cannot be changed. |
 | `disabled` | The thing is visible but locked. |
@@ -271,7 +273,7 @@ characteristic, and split *compatibility* out as first-class; this enum carries
 that 2023 spine.
 
 | Value |
-|-------|
+| --- |
 | `functionalSuitability` |
 | `performanceEfficiency` |
 | `compatibility` |
@@ -286,7 +288,7 @@ that 2023 spine.
 Priority level for requirements (MoSCoW).
 
 | Value |
-|-------|
+| --- |
 | `must` |
 | `should` |
 | `could` |
@@ -297,7 +299,7 @@ Priority level for requirements (MoSCoW).
 Status of a requirement or deliverable.
 
 | Value |
-|-------|
+| --- |
 | `draft` |
 | `proposed` |
 | `approved` |
@@ -311,7 +313,7 @@ Status of a requirement or deliverable.
 Probability level for risks.
 
 | Value |
-|-------|
+| --- |
 | `veryLow` |
 | `low` |
 | `medium` |
@@ -323,7 +325,7 @@ Probability level for risks.
 Impact level for risks.
 
 | Value |
-|-------|
+| --- |
 | `negligible` |
 | `minor` |
 | `moderate` |
@@ -335,7 +337,7 @@ Impact level for risks.
 The four-band qualitative scale — `critical` / `high` / `medium` / `low`.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `critical` | The top band: whatever this rates cannot be traded away, deferred or absorbed. On a priority it blocks the release; on a severity it stops work; on a criticality its loss stops the business function. If everything on a list is critical, the list has not been rated. |
 | `high` | Below `critical` but ahead of the ordinary queue: it is expected to be dealt with in the current cycle, and letting it slip is a decision somebody has to make rather than a routine outcome. |
 | `medium` | The ordinary band, and the default when nobody has actually assessed the item. A medium with no reasoning behind it is worth challenging — it is as often "not looked at" as it is "genuinely middling". |
@@ -346,7 +348,7 @@ The four-band qualitative scale — `critical` / `high` / `medium` / `low`.
 How severe an alert is — what its arrival asks of the person on call.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `critical` | Someone acts now: the service, or a promise it makes, is broken. |
 | `warning` | Someone acts soon: a threshold is crossed and the trend leads to a critical alert if nothing changes. |
 | `info` | No one has to act: recorded for the picture, not for a page. |
@@ -356,7 +358,7 @@ How severe an alert is — what its arrival asks of the person on call.
 How a rule about roles is enforced.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `hard` | The system refuses the combination; no override exists — including a combination that cannot arise by construction. |
 | `soft` | The system warns and the combination may stand, with the override the rule names (an approval, a recorded reason). |
 
@@ -365,7 +367,7 @@ How a rule about roles is enforced.
 The narrowest configuration scope permitted to shadow a key; every scope in between is opened too. Mirrors `CsOverridableBy` (`tom_code_specs`).
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `none` | Scope-pinned: no narrower scope may shadow the key. |
 | `client` | A per-install client configuration value may shadow the key. |
 | `user` | A per-user setting may shadow the key. |
@@ -376,7 +378,7 @@ The narrowest configuration scope permitted to shadow a key; every scope in betw
 The type of a configuration value.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `text` | Text. |
 | `integer` | A whole number. |
 | `decimal` | A decimal number. |
@@ -389,7 +391,7 @@ The type of a configuration value.
 A yes/no fact that may also legitimately be open.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `yes` | Yes, everywhere. |
 | `no` | No, everywhere. |
 | `depends` | Depends on the installation or context; the notes say on what. |
@@ -400,7 +402,7 @@ A yes/no fact that may also legitimately be open.
 How a role's membership arises.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `assigned` | Holders are assigned to the role directly. |
 | `derivedFromGrants` | Membership follows from grants the holder has: the role is a name for a set of grants, not something anyone is assigned. |
 | `both` | Both: holders are assigned, and a grant can also confer membership. |
@@ -410,17 +412,38 @@ How a role's membership arises.
 Whether repeating an operation with the same input repeats its effect.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `idempotent` | Repeating it has no further effect. |
 | `idempotentWithKey` | Repeating it has no further effect when the caller sends the same idempotency key. |
 | `notIdempotent` | Each call has its own effect; a retry must be decided by the caller. |
+
+### ApiStyle
+
+The API style an interface is called in: the application's own operations and the external interfaces alike (`tom_specs_model_rules.md` §6.4).
+
+| Value | Meaning |
+| --- | --- |
+| `tomPost` | Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation, the operation name the identifier, every outcome in the Result envelope. The style of the application's own operations unless they say otherwise. |
+| `rest` | REST: resources addressed by paths and HTTP methods, outcomes in status codes. Allowed, though not tom_core's primary choice; for the application's own REST interfaces and for other systems'. |
+| `standardProtocol` | A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …), whose wire shape the standard fixes. |
+| `other` | Another style (a file exchange, a message queue, a proprietary protocol); the interface's description says which. |
+
+### ForeignKeyLocation
+
+Where a relationship's foreign key resides, relative to its two ends.
+
+| Value | Meaning |
+| --- | --- |
+| `source` | On the source entity: the source holds the key of the target. |
+| `target` | On the target entity: the target holds the key of the source. |
+| `junctionTable` | In a junction table between the two (a many-to-many relationship). |
 
 ### StepUpRequirement
 
 Whether an operation asks the caller to step up their authentication (raise the assurance level) before it runs.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `none` | The operation runs at the session's current assurance level. |
 | `always` | Every call asks step-up. |
 | `conditional` | Only some calls ask step-up: the condition says which (a field changed, a value granted, a secret issued). |
@@ -431,7 +454,7 @@ Whether an operation asks the caller to step up their authentication (raise the 
 The relationship between two bounded contexts (context mapping, after Evans and Vernon).
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `partnership` | The two teams succeed or fail together and plan jointly. |
 | `sharedKernel` | The two share a small common model both depend on. |
 | `customerSupplier` | The downstream context's needs shape what the upstream provides. |
@@ -446,7 +469,7 @@ The relationship between two bounded contexts (context mapping, after Evans and 
 How far a translated text has been checked.
 
 | Value | Meaning |
-|-------|---------|
+| --- | --- |
 | `draft` | Written, not yet reviewed. |
 | `machineTranslated` | Produced by a machine, not yet reviewed by a person. |
 | `reviewed` | Reviewed by a person fluent in the language. |
@@ -460,7 +483,7 @@ first letter; the Solution Blueprint and the CodeSpecs projection are not
 listed.
 
 | Value |
-|-------|
+| --- |
 | `d01CurrentLandscapeAssessment` |
 | `d02TargetOperatingModel` |
 | `d03InformationModel` |

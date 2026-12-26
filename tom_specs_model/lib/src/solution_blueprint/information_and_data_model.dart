@@ -2227,9 +2227,19 @@ class EntityRelationshipEntry extends DocSpecsSection {
     ),
     Field(
       'foreignKeyLocation',
-      String,
+      ForeignKeyLocation,
       'Foreign Key Location',
-      hint: 'Where FK resides: Source | Target | JunctionTable',
+      hint: 'Where the foreign key resides: source, target or junction table',
+    ),
+    Field(
+      'foreignKeyAttribute',
+      String,
+      'Foreign Key Attribute',
+      hint:
+          'The attribute holding the foreign key — a data attribute '
+          '(DAATT-ATTR-…) by its section id or headline; none for a junction '
+          'table',
+      refersTo: ['DAATT.@sectionId'],
     ),
     Field(
       'junctionTableName',
@@ -3005,7 +3015,8 @@ class BusinessObjectEntry extends DocSpecsSection {
       String,
       'Key States',
       hint:
-          'Primary lifecycle states (e.g., Draft → Submitted → Confirmed → Closed)',
+          'The primary lifecycle states, comma-separated — values of the '
+          'entity\'s state enum (e.g., draft, submitted, confirmed, closed)',
     ),
     Field(
       'initialState',
@@ -5159,7 +5170,10 @@ class ParticipantEntry extends DocSpecsSection {
       'sourceEntityName',
       String,
       'Source Entity',
-      hint: 'Name of the source/parent entity',
+      hint:
+          'The source/parent entity — an entityName in the data entity list '
+          '(DAENT)',
+      refersTo: ['DAENT.entityName'],
     ),
     Field(
       'sourceRole',
@@ -5172,7 +5186,10 @@ class ParticipantEntry extends DocSpecsSection {
       'targetEntityName',
       String,
       'Target Entity',
-      hint: 'Name of the target/child entity',
+      hint:
+          'The target/child entity — an entityName in the data entity list '
+          '(DAENT)',
+      refersTo: ['DAENT.entityName'],
     ),
     Field(
       'targetRole',
@@ -6388,6 +6405,71 @@ systems are inventoried under External Interfaces (EXIN) instead.
   )
   @SerializationOrder(2)
   List<ProtocolFeatureEntry> protocolFeatures = [];
+
+  /// 7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`
+  /// names, each with its limit.
+  @StandardReferences([
+    'ISO/IEC/IEEE 42010 — architecture description (interface contracts)',
+  ], 'The rate-limit classes the server throttles its operations by.')
+  @SectionId('RLCLS-CLAS-LST')
+  @SectionIdPattern('RLCLS-CLAS-xxx')
+  @ContentHelp(
+    'Add one entry per rate-limit class an operation names in its '
+    'rateLimitClass. Leave empty when no operation is throttled.',
+  )
+  @SerializationOrder(3)
+  List<RateLimitClassEntry> rateLimitClasses = [];
+}
+
+/// A rate-limit class: the name an operation's `rateLimitClass` names, and the
+/// limit the server applies to every operation of the class.
+@StandardReferences(
+  ['ISO/IEC/IEEE 42010 — architecture description (interface contracts)'],
+  'A rate-limit class: its name, its limit, the window it is counted in and '
+  'the scope the count is kept per.',
+)
+@SectionId('RLCLS')
+@CodeSpecKind(
+  [CodeSpecPart.serverConfiguration],
+  note:
+      'CE-CF — a rate-limit class becomes an entry of the server '
+      'configuration the throttling reads; the operations name it.',
+)
+class RateLimitClassEntry extends DocSpecsSection {
+  @Form([
+    Field(
+      'className',
+      String,
+      'Class Name',
+      required: true,
+      hint:
+          'The name operations name in their rateLimitClass, e.g., '
+          'administration',
+    ),
+    Field(
+      'limit',
+      String,
+      'Limit',
+      hint: 'How many calls the class allows per window, e.g., 60',
+    ),
+    Field(
+      'window',
+      String,
+      'Window',
+      hint: 'The window the calls are counted in, e.g., 1 minute',
+    ),
+    Field(
+      'scope',
+      String,
+      'Scope',
+      hint:
+          'What the count is kept per: a user, a client, an IP address, a '
+          'tenant',
+    ),
+  ])
+  @override
+  @SerializationOrder(0)
+  String? content;
 }
 
 /// A single server operation (form + request/response members).
@@ -6552,7 +6634,18 @@ class ServerOperationEntry extends DocSpecsSection {
       'rateLimitClass',
       String,
       'Rate-Limit Class',
-      hint: 'The rate-limit class that throttles it',
+      hint:
+          'The rate-limit class that throttles it — a className of the '
+          'rate-limit classes (RLCLS)',
+      refersTo: ['RLCLS.className'],
+    ),
+    Field(
+      'apiStyle',
+      ApiStyle,
+      'API Style',
+      hint:
+          'The style the operation is called in; empty reads as Tom\'s POST '
+          'contract (codespecs_mapping.md §7)',
     ),
     Field(
       'callers',

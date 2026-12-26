@@ -15,6 +15,7 @@ import 'spec_document.dart';
 import 'spec_list_order.dart';
 import 'spec_model.dart';
 import 'spec_place.dart';
+import 'spec_reference_aliases.dart';
 import 'spec_reflection.dart';
 import 'spec_review_annotations.dart';
 import 'spec_section_id.dart';
@@ -976,6 +977,49 @@ class _LinkValidator {
     return null;
   }
 
+  /// [_entries] with the aliases a reference may name an entry by (rule 8 of
+  /// `tom_specs_model_rules.md` §6.2: the headline number or the whole
+  /// headline of an entry of a `@sectionId` registry, when unique): name →
+  /// item path.
+  Map<String, String> _refEntries(List<String> refersTo) =>
+      _refEntriesCache.putIfAbsent(refersTo.join(','), () {
+        final entries = _entries(refersTo);
+        final bySectionId = refersTo
+            .where((t) => t.endsWith('.$kSectionIdSlot'))
+            .toList();
+        if (bySectionId.isEmpty) return entries;
+        final idEntries = _entries(bySectionId);
+        final aliases = specReferenceAliases({
+          for (final MapEntry(key: id, value: item) in idEntries.entries)
+            // Read as the other values are, without reporting a pending mark:
+            // the headline is only a name here.
+            id: applyInlineMarksText(
+              doc.headline(item) ?? '',
+              accept: readProposed,
+            ).trim(),
+        });
+        return {
+          ...entries,
+          for (final MapEntry(key: name, value: id) in aliases.entries)
+            if (!entries.containsKey(name) && idEntries[id] != null)
+              name: idEntries[id]!,
+        };
+      });
+
+  final Map<String, Map<String, String>> _refEntriesCache = {};
+
+  /// Whether one of the references in [value] (by [refersTo]) names the entry
+  /// at [item] — by its id [id] or by an alias.
+  bool _namesEntry(
+    String value,
+    List<String> refersTo,
+    String item,
+    String id,
+  ) {
+    final entries = _refEntries(refersTo);
+    return _ids(value).any((x) => x == id || entries[x] == item);
+  }
+
   static Set<String> _registryClasses(List<String> refersTo) => {
     for (final t in refersTo) t.split('.').first,
   };
@@ -986,7 +1030,7 @@ class _LinkValidator {
     final value = _formValue(form, ff.name);
     if (value.isEmpty) return;
     final inv = ff.inverseOf!;
-    final entries = _entries(ff.refersTo);
+    final entries = _refEntries(ff.refersTo);
     if (inv.symmetric) {
       _checkSymmetric(form, ff, inv, value, entries);
       return;
@@ -1021,7 +1065,14 @@ class _LinkValidator {
           writable ??= (ends.first, r.field!);
         }
         for (final p in ends) {
-          if (_ids(_formValue(p, r.field!)).contains(aId)) namesBack = true;
+          if (_namesEntry(
+            _formValue(p, r.field!),
+            r.formField!.refersTo,
+            owner,
+            aId,
+          )) {
+            namesBack = true;
+          }
         }
       }
       if (resolved && !namesBack && writable != null) {
@@ -1084,7 +1135,7 @@ class _LinkValidator {
             !_ownValues(r, filter!.field!).toSet().containsAll(whereValues)) {
           return false;
         }
-        return _ids(_formValue(p, ff.name)).contains(aId);
+        return _namesEntry(_formValue(p, ff.name), ff.refersTo, a, aId);
       });
       if (!counterpart) {
         final star = rel.indexOf('-*');

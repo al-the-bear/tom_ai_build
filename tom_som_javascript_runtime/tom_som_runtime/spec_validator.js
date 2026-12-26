@@ -16,6 +16,7 @@ const { specPathJoin } = require('./spec_paths');
 const { SpecNodeKind, SpecReflection } = require('./spec_reflection');
 const { K_SECTION_ID_SLOT, effectiveListItemSectionId } = require('./spec_section_id');
 const { applyInlineMarksText, stripAnnotationsText } = require('./spec_review_annotations');
+const { specReferenceAliases } = require('./spec_reference_aliases');
 const { SpecPlaceFilter } = require('./spec_place');
 const {
   somFormatDouble,
@@ -695,6 +696,8 @@ function _validateReferenceInstances(refl, doc) {
     }
     declared.get(key).add(value);
   };
+  // The headlines of the entries of each `@sectionId` registry: id → headline.
+  const headlines = new Map();
   for (const form of forms) {
     const sectionId = form.cls.sectionId;
     if (!sectionId) {
@@ -726,17 +729,36 @@ function _validateReferenceInstances(refl, doc) {
       if (!sectionId) {
         continue;
       }
-      declare(
-        `${sectionId}.${K_SECTION_ID_SLOT}`,
-        effectiveListItemSectionId(
-          doc.itemSectionId(items[i]),
-          pattern,
-          i + 1,
-          stem,
-        ),
-      );
+      const id = effectiveListItemSectionId(doc.itemSectionId(items[i]), pattern, i + 1, stem);
+      const key = `${sectionId}.${K_SECTION_ID_SLOT}`;
+      declare(key, id);
+      if (!headlines.has(key)) {
+        headlines.set(key, new Map());
+      }
+      headlines
+        .get(key)
+        .set(id, applyInlineMarksText(doc.headline(items[i]) ?? '', { accept: false }));
     }
   }
+
+  // The aliases of a field's `@sectionId` registries (rule 8): computed over
+  // the union of its targets, so a name two of them carry names neither.
+  const aliasCache = new Map();
+  const aliasesOf = (targets) => {
+    const key = targets.join(',');
+    let aliases = aliasCache.get(key);
+    if (aliases === undefined) {
+      const union = new Map();
+      for (const t of targets) {
+        for (const [id, headline] of headlines.get(t) ?? []) {
+          union.set(id, headline);
+        }
+      }
+      aliases = specReferenceAliases(union);
+      aliasCache.set(key, aliases);
+    }
+    return aliases;
+  };
 
   // 2. Resolve.
   for (const form of forms) {
@@ -780,10 +802,11 @@ function _validateReferenceInstances(refl, doc) {
         if (id === '') {
           continue;
         }
-        const resolves = ff.refersTo.some((target) => {
-          const set = declared.get(target);
-          return set !== undefined && set.has(id);
-        });
+        const resolves =
+          ff.refersTo.some((target) => {
+            const set = declared.get(target);
+            return set !== undefined && set.has(id);
+          }) || aliasesOf(ff.refersTo).has(id);
         if (resolves) {
           continue;
         }

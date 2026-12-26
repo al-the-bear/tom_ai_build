@@ -31,6 +31,7 @@ import {
   specFormDeclaring,
 } from './spec_generation_units';
 import { specPathJoin } from './spec_paths';
+import { specReferenceAliases } from './spec_reference_aliases';
 import {
   SpecEmbeddedContent,
   checkEmbeddedStored,
@@ -905,6 +906,8 @@ function _validateReferenceInstances(
     }
     set.add(value);
   };
+  // The headlines of the entries of each `@sectionId` registry: id → headline.
+  const headlines = new Map<string, Map<string, string>>();
   for (const form of forms) {
     const sectionId = form.cls.sectionId;
     if (!sectionId) {
@@ -938,17 +941,36 @@ function _validateReferenceInstances(
       if (!sectionId) {
         continue;
       }
-      declare(
-        `${sectionId}.${K_SECTION_ID_SLOT}`,
-        effectiveListItemSectionId(
-          doc.itemSectionId(items[i]),
-          pattern,
-          i + 1,
-          stem,
-        ),
-      );
+      const id = effectiveListItemSectionId(doc.itemSectionId(items[i]), pattern, i + 1, stem);
+      const key = `${sectionId}.${K_SECTION_ID_SLOT}`;
+      declare(key, id);
+      let byId = headlines.get(key);
+      if (byId === undefined) {
+        byId = new Map<string, string>();
+        headlines.set(key, byId);
+      }
+      byId.set(id, applyInlineMarksText(doc.headline(items[i]) ?? '', { accept: false }));
     }
   }
+
+  // The aliases of a field's `@sectionId` registries (rule 8): computed over
+  // the union of its targets, so a name two of them carry names neither.
+  const aliasCache = new Map<string, Map<string, string>>();
+  const aliasesOf = (targets: string[]): Map<string, string> => {
+    const key = targets.join(',');
+    let aliases = aliasCache.get(key);
+    if (aliases === undefined) {
+      const union = new Map<string, string>();
+      for (const t of targets) {
+        for (const [id, headline] of headlines.get(t) ?? []) {
+          union.set(id, headline);
+        }
+      }
+      aliases = specReferenceAliases(union);
+      aliasCache.set(key, aliases);
+    }
+    return aliases;
+  };
 
   // 2. Resolve.
   for (const form of forms) {
@@ -992,10 +1014,11 @@ function _validateReferenceInstances(
         if (id === '') {
           continue;
         }
-        const resolves = ff.refersTo.some((target) => {
-          const set = declared.get(target);
-          return set !== undefined && set.has(id);
-        });
+        const resolves =
+          ff.refersTo.some((target) => {
+            const set = declared.get(target);
+            return set !== undefined && set.has(id);
+          }) || aliasesOf(ff.refersTo).has(id);
         if (resolves) {
           continue;
         }

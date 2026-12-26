@@ -1,6 +1,6 @@
 // D4rt Bridge - Generated file, do not edit
 // Sources: 3 files
-// Generated: 2026-12-26T11:11:59.661317 by tom_d4rt_generator 1.85.0
+// Generated: 2026-12-26T16:59:48.599538 by tom_d4rt_generator 1.85.0
 
 // ignore_for_file: unused_import, deprecated_member_use, prefer_function_declarations_over_variables, implementation_imports, sort_child_properties_last, non_constant_identifier_names, avoid_function_literals_in_foreach_calls, invalid_use_of_protected_member, unnecessary_non_null_assertion, invalid_use_of_visible_for_testing_member, unnecessary_cast, unused_local_variable, no_leading_underscores_for_local_identifiers, prefer_is_empty, unnecessary_question_mark, unreachable_switch_case, unintended_html_in_doc_comment, empty_constructor_bodies, prefer_const_constructors_in_immutables, prefer_final_fields, unused_field, must_call_super, no_logic_in_create_state, use_key_in_widget_constructors, annotate_overrides, non_const_argument_for_const_parameter, unnecessary_import
 // ignore_for_file: type=lint, strict_raw_type, inference_failure_on_instance_creation, inference_failure_on_function_invocation
@@ -875,6 +875,7 @@ class SomV0Bridge {
       _createQualityStandardEntryBridge(),
       _createQualityWeightEntryBridge(),
       _createRaciEntryBridge(),
+      _createRateLimitClassEntryBridge(),
       _createRateLimitingPolicyBridge(),
       _createReadabilityBridge(),
       _createReadinessCriteriaEntryBridge(),
@@ -3176,6 +3177,7 @@ class SomV0Bridge {
       _createQualityStandardEntryProcessesFormBridge(),
       _createQualityWeightEntryContentFormBridge(),
       _createRaciEntryContentFormBridge(),
+      _createRateLimitClassEntryContentFormBridge(),
       _createRateLimitingPolicyBehaviorFormBridge(),
       _createRateLimitingPolicyContentFormBridge(),
       _createRateLimitingPolicyLimitsFormBridge(),
@@ -5044,6 +5046,7 @@ class SomV0Bridge {
       _createQualityStandardEntry$NavBridge(),
       _createQualityWeightEntry$NavBridge(),
       _createRaciEntry$NavBridge(),
+      _createRateLimitClassEntry$NavBridge(),
       _createRateLimitingPolicy$NavBridge(),
       _createReadability$NavBridge(),
       _createReadinessCriteriaEntry$NavBridge(),
@@ -5844,6 +5847,7 @@ class SomV0Bridge {
       _createQualityStandardEntry$IdBridge(),
       _createQualityWeightEntry$IdBridge(),
       _createRaciEntry$IdBridge(),
+      _createRateLimitClassEntry$IdBridge(),
       _createReadinessCriteriaEntry$IdBridge(),
       _createRecoveryScenarioEntry$IdBridge(),
       _createReferenceDocumentEntry$IdBridge(),
@@ -6903,6 +6907,7 @@ class SomV0Bridge {
       'QualityStandardEntry': _createQualityStandardEntryBridge,
       'QualityWeightEntry': _createQualityWeightEntryBridge,
       'RaciEntry': _createRaciEntryBridge,
+      'RateLimitClassEntry': _createRateLimitClassEntryBridge,
       'RateLimitingPolicy': _createRateLimitingPolicyBridge,
       'Readability': _createReadabilityBridge,
       'ReadinessCriteriaEntry': _createReadinessCriteriaEntryBridge,
@@ -9204,6 +9209,7 @@ class SomV0Bridge {
       'QualityStandardEntryProcessesForm': _createQualityStandardEntryProcessesFormBridge,
       'QualityWeightEntryContentForm': _createQualityWeightEntryContentFormBridge,
       'RaciEntryContentForm': _createRaciEntryContentFormBridge,
+      'RateLimitClassEntryContentForm': _createRateLimitClassEntryContentFormBridge,
       'RateLimitingPolicyBehaviorForm': _createRateLimitingPolicyBehaviorFormBridge,
       'RateLimitingPolicyContentForm': _createRateLimitingPolicyContentFormBridge,
       'RateLimitingPolicyLimitsForm': _createRateLimitingPolicyLimitsFormBridge,
@@ -11072,6 +11078,7 @@ class SomV0Bridge {
       'QualityStandardEntry\$Nav': _createQualityStandardEntry$NavBridge,
       'QualityWeightEntry\$Nav': _createQualityWeightEntry$NavBridge,
       'RaciEntry\$Nav': _createRaciEntry$NavBridge,
+      'RateLimitClassEntry\$Nav': _createRateLimitClassEntry$NavBridge,
       'RateLimitingPolicy\$Nav': _createRateLimitingPolicy$NavBridge,
       'Readability\$Nav': _createReadability$NavBridge,
       'ReadinessCriteriaEntry\$Nav': _createReadinessCriteriaEntry$NavBridge,
@@ -11872,6 +11879,7 @@ class SomV0Bridge {
       'QualityStandardEntry\$Id': _createQualityStandardEntry$IdBridge,
       'QualityWeightEntry\$Id': _createQualityWeightEntry$IdBridge,
       'RaciEntry\$Id': _createRaciEntry$IdBridge,
+      'RateLimitClassEntry\$Id': _createRateLimitClassEntry$IdBridge,
       'ReadinessCriteriaEntry\$Id': _createReadinessCriteriaEntry$IdBridge,
       'RecoveryScenarioEntry\$Id': _createRecoveryScenarioEntry$IdBridge,
       'ReferenceDocumentEntry\$Id': _createReferenceDocumentEntry$IdBridge,
@@ -12930,6 +12938,7 @@ class SomV0Bridge {
       'QualityStandardEntry': $tom_som_dart_v0_1.QualityStandardEntry,
       'QualityWeightEntry': $tom_som_dart_v0_1.QualityWeightEntry,
       'RaciEntry': $tom_som_dart_v0_1.RaciEntry,
+      'RateLimitClassEntry': $tom_som_dart_v0_1.RateLimitClassEntry,
       'RateLimitingPolicy': $tom_som_dart_v0_1.RateLimitingPolicy,
       'Readability': $tom_som_dart_v0_1.Readability,
       'ReadinessCriteriaEntry': $tom_som_dart_v0_1.ReadinessCriteriaEntry,
@@ -15231,6 +15240,7 @@ class SomV0Bridge {
       'QualityStandardEntryProcessesForm': $tom_som_dart_v0_1.QualityStandardEntryProcessesForm,
       'QualityWeightEntryContentForm': $tom_som_dart_v0_1.QualityWeightEntryContentForm,
       'RaciEntryContentForm': $tom_som_dart_v0_1.RaciEntryContentForm,
+      'RateLimitClassEntryContentForm': $tom_som_dart_v0_1.RateLimitClassEntryContentForm,
       'RateLimitingPolicyBehaviorForm': $tom_som_dart_v0_1.RateLimitingPolicyBehaviorForm,
       'RateLimitingPolicyContentForm': $tom_som_dart_v0_1.RateLimitingPolicyContentForm,
       'RateLimitingPolicyLimitsForm': $tom_som_dart_v0_1.RateLimitingPolicyLimitsForm,
@@ -17099,6 +17109,7 @@ class SomV0Bridge {
       'QualityStandardEntry\$Nav': $tom_som_dart_v0_2.QualityStandardEntry$Nav,
       'QualityWeightEntry\$Nav': $tom_som_dart_v0_2.QualityWeightEntry$Nav,
       'RaciEntry\$Nav': $tom_som_dart_v0_2.RaciEntry$Nav,
+      'RateLimitClassEntry\$Nav': $tom_som_dart_v0_2.RateLimitClassEntry$Nav,
       'RateLimitingPolicy\$Nav': $tom_som_dart_v0_2.RateLimitingPolicy$Nav,
       'Readability\$Nav': $tom_som_dart_v0_2.Readability$Nav,
       'ReadinessCriteriaEntry\$Nav': $tom_som_dart_v0_2.ReadinessCriteriaEntry$Nav,
@@ -17899,6 +17910,7 @@ class SomV0Bridge {
       'QualityStandardEntry\$Id': $tom_som_dart_v0_2.QualityStandardEntry$Id,
       'QualityWeightEntry\$Id': $tom_som_dart_v0_2.QualityWeightEntry$Id,
       'RaciEntry\$Id': $tom_som_dart_v0_2.RaciEntry$Id,
+      'RateLimitClassEntry\$Id': $tom_som_dart_v0_2.RateLimitClassEntry$Id,
       'ReadinessCriteriaEntry\$Id': $tom_som_dart_v0_2.ReadinessCriteriaEntry$Id,
       'RecoveryScenarioEntry\$Id': $tom_som_dart_v0_2.RecoveryScenarioEntry$Id,
       'ReferenceDocumentEntry\$Id': $tom_som_dart_v0_2.ReferenceDocumentEntry$Id,
@@ -18958,6 +18970,7 @@ class SomV0Bridge {
       'QualityStandardEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'QualityWeightEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'RaciEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'RateLimitClassEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'RateLimitingPolicy': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'Readability': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ReadinessCriteriaEntry': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -21259,6 +21272,7 @@ class SomV0Bridge {
       'QualityStandardEntryProcessesForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'QualityWeightEntryContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'RaciEntryContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'RateLimitClassEntryContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'RateLimitingPolicyBehaviorForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'RateLimitingPolicyContentForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'RateLimitingPolicyLimitsForm': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -23127,6 +23141,7 @@ class SomV0Bridge {
       'QualityStandardEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'QualityWeightEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'RaciEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'RateLimitClassEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'RateLimitingPolicy\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'Readability\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ReadinessCriteriaEntry\$Nav': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -23927,6 +23942,7 @@ class SomV0Bridge {
       'QualityStandardEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'QualityWeightEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'RaciEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
+      'RateLimitClassEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ReadinessCriteriaEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'RecoveryScenarioEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
       'ReferenceDocumentEntry\$Id': 'package:tom_som_dart_v0/tom_som_dart_v0_meta.dart',
@@ -24989,6 +25005,7 @@ class SomV0Bridge {
       'QualityStandardEntry': ['SomNode'],
       'QualityWeightEntry': ['SomNode'],
       'RaciEntry': ['SomNode'],
+      'RateLimitClassEntry': ['SomNode'],
       'RateLimitingPolicy': ['SomNode'],
       'Readability': ['SomNode'],
       'ReadinessCriteriaEntry': ['SomNode'],
@@ -27290,6 +27307,7 @@ class SomV0Bridge {
       'QualityStandardEntryProcessesForm': ['SomNode'],
       'QualityWeightEntryContentForm': ['SomNode'],
       'RaciEntryContentForm': ['SomNode'],
+      'RateLimitClassEntryContentForm': ['SomNode'],
       'RateLimitingPolicyBehaviorForm': ['SomNode'],
       'RateLimitingPolicyContentForm': ['SomNode'],
       'RateLimitingPolicyLimitsForm': ['SomNode'],
@@ -29157,6 +29175,7 @@ class SomV0Bridge {
       'QualityStandardEntry\$Nav': ['SomMetaRef'],
       'QualityWeightEntry\$Nav': ['SomMetaRef'],
       'RaciEntry\$Nav': ['SomMetaRef'],
+      'RateLimitClassEntry\$Nav': ['SomMetaRef'],
       'RateLimitingPolicy\$Nav': ['SomMetaRef'],
       'Readability\$Nav': ['SomMetaRef'],
       'ReadinessCriteriaEntry\$Nav': ['SomMetaRef'],
@@ -29957,6 +29976,7 @@ class SomV0Bridge {
       'QualityStandardEntry\$Id': ['SomMetaRef'],
       'QualityWeightEntry\$Id': ['SomMetaRef'],
       'RaciEntry\$Id': ['SomMetaRef'],
+      'RateLimitClassEntry\$Id': ['SomMetaRef'],
       'ReadinessCriteriaEntry\$Id': ['SomMetaRef'],
       'RecoveryScenarioEntry\$Id': ['SomMetaRef'],
       'ReferenceDocumentEntry\$Id': ['SomMetaRef'],
@@ -30197,6 +30217,10 @@ class SomV0Bridge {
         name: 'AlertSeverity',
         values: $tom_som_dart_v0_1.AlertSeverity.values,
       ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.ApiStyle>(
+        name: 'ApiStyle',
+        values: $tom_som_dart_v0_1.ApiStyle.values,
+      ),
       BridgedEnumDefinition<$tom_som_dart_v0_1.AuthorizationRequirementKind>(
         name: 'AuthorizationRequirementKind',
         values: $tom_som_dart_v0_1.AuthorizationRequirementKind.values,
@@ -30280,6 +30304,10 @@ class SomV0Bridge {
       BridgedEnumDefinition<$tom_som_dart_v0_1.FlowReturnPoint>(
         name: 'FlowReturnPoint',
         values: $tom_som_dart_v0_1.FlowReturnPoint.values,
+      ),
+      BridgedEnumDefinition<$tom_som_dart_v0_1.ForeignKeyLocation>(
+        name: 'ForeignKeyLocation',
+        values: $tom_som_dart_v0_1.ForeignKeyLocation.values,
       ),
       BridgedEnumDefinition<$tom_som_dart_v0_1.GenerationUnitKind>(
         name: 'GenerationUnitKind',
@@ -30437,6 +30465,7 @@ class SomV0Bridge {
       'ActionTriggerKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ActorKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'AlertSeverity': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ApiStyle': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'AuthorizationRequirementKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'BasicAuthorizationRequirementKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'BindingErrorFormat': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -30458,6 +30487,7 @@ class SomV0Bridge {
       'ExampleKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'ExportFieldKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'FlowReturnPoint': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
+      'ForeignKeyLocation': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'GenerationUnitKind': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'GradedAccessLevel': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
       'Impact': 'package:tom_som_dart_v0/tom_som_dart_v0.dart',
@@ -30965,6 +30995,7 @@ class SomV0Bridge {
     'ActionTriggerKind',
     'ActorKind',
     'AlertSeverity',
+    'ApiStyle',
     'AuthorizationRequirementKind',
     'BasicAuthorizationRequirementKind',
     'BindingErrorFormat',
@@ -30986,6 +31017,7 @@ class SomV0Bridge {
     'ExampleKind',
     'ExportFieldKind',
     'FlowReturnPoint',
+    'ForeignKeyLocation',
     'GenerationUnitKind',
     'GradedAccessLevel',
     'Impact',
@@ -90116,6 +90148,68 @@ BridgedClass _createRaciEntryBridge() {
 }
 
 // =============================================================================
+// RateLimitClassEntry Bridge
+// =============================================================================
+
+BridgedClass _createRateLimitClassEntryBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.RateLimitClassEntry,
+    name: 'RateLimitClassEntry',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.RateLimitClassEntry,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'RateLimitClassEntry');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(positional, 0, 'doc', 'RateLimitClassEntry');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'RateLimitClassEntry');
+        return $tom_som_dart_v0_1.RateLimitClassEntry(doc, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').content,
+      'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').doc,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').path,
+      'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').isEmpty,
+      'canHaveContent': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').canHaveContent,
+      '\$sectionId': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').$sectionId,
+      '\$headline': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').$headline,
+      '\$codeSpec': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').$codeSpec,
+      '\$units': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').$units,
+    },
+    setters: {
+      '\$sectionId': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').$sectionId = D4.extractBridgedArg<String>(value, '\\\$sectionId'),
+      '\$headline': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').$headline = D4.extractBridgedArgOrNull<String>(value, '\\\$headline'),
+      '\$codeSpec': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').$codeSpec = D4.extractBridgedArgOrNull<String>(value, '\\\$codeSpec'),
+      '\$units': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntry>(target, 'RateLimitClassEntry').$units = D4.extractBridgedArgOrNull<String>(value, '\\\$units'),
+    },
+    constructorSignatures: {
+      '': 'RateLimitClassEntry(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'content': 'RateLimitClassEntryContentForm get content',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      'canHaveContent': 'bool get canHaveContent',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // RateLimitingPolicy Bridge
 // =============================================================================
 
@@ -101897,6 +101991,7 @@ BridgedClass _createServerOperationRegistryBridge() {
       'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationRegistry>(target, 'ServerOperationRegistry').content,
       'operations': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationRegistry>(target, 'ServerOperationRegistry').operations,
       'protocolFeatures': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationRegistry>(target, 'ServerOperationRegistry').protocolFeatures,
+      'rateLimitClasses': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationRegistry>(target, 'ServerOperationRegistry').rateLimitClasses,
       'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationRegistry>(target, 'ServerOperationRegistry').doc,
       'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationRegistry>(target, 'ServerOperationRegistry').path,
       'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationRegistry>(target, 'ServerOperationRegistry').isEmpty,
@@ -101925,6 +102020,7 @@ BridgedClass _createServerOperationRegistryBridge() {
       'content': 'String get content',
       'operations': 'SomList<ServerOperationEntry> get operations',
       'protocolFeatures': 'SomList<ProtocolFeatureEntry> get protocolFeatures',
+      'rateLimitClasses': 'SomList<RateLimitClassEntry> get rateLimitClasses',
       'doc': 'SpecDocument get doc',
       'path': 'String get path',
       'isEmpty': 'bool get isEmpty',
@@ -198753,6 +198849,7 @@ BridgedClass _createEntityRelationshipEntryNavigationFormBridge() {
       'navigability': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.EntityRelationshipEntryNavigationForm>(target, 'EntityRelationshipEntryNavigationForm').navigability,
       'loadingStrategy': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.EntityRelationshipEntryNavigationForm>(target, 'EntityRelationshipEntryNavigationForm').loadingStrategy,
       'foreignKeyLocation': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.EntityRelationshipEntryNavigationForm>(target, 'EntityRelationshipEntryNavigationForm').foreignKeyLocation,
+      'foreignKeyAttribute': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.EntityRelationshipEntryNavigationForm>(target, 'EntityRelationshipEntryNavigationForm').foreignKeyAttribute,
       'junctionTableName': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.EntityRelationshipEntryNavigationForm>(target, 'EntityRelationshipEntryNavigationForm').junctionTableName,
       'inverseRelationship': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.EntityRelationshipEntryNavigationForm>(target, 'EntityRelationshipEntryNavigationForm').inverseRelationship,
       'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.EntityRelationshipEntryNavigationForm>(target, 'EntityRelationshipEntryNavigationForm').doc,
@@ -198771,7 +198868,9 @@ BridgedClass _createEntityRelationshipEntryNavigationFormBridge() {
       'loadingStrategy': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.EntityRelationshipEntryNavigationForm>(target, 'EntityRelationshipEntryNavigationForm').loadingStrategy = D4.extractBridgedArg<String>(value, 'loadingStrategy'),
       'foreignKeyLocation': (visitor, target, value) => 
-        D4.validateTarget<$tom_som_dart_v0_1.EntityRelationshipEntryNavigationForm>(target, 'EntityRelationshipEntryNavigationForm').foreignKeyLocation = D4.extractBridgedArg<String>(value, 'foreignKeyLocation'),
+        D4.validateTarget<$tom_som_dart_v0_1.EntityRelationshipEntryNavigationForm>(target, 'EntityRelationshipEntryNavigationForm').foreignKeyLocation = D4.extractBridgedArgOrNull<$tom_som_dart_v0_1.ForeignKeyLocation>(value, 'foreignKeyLocation'),
+      'foreignKeyAttribute': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.EntityRelationshipEntryNavigationForm>(target, 'EntityRelationshipEntryNavigationForm').foreignKeyAttribute = D4.extractBridgedArg<String>(value, 'foreignKeyAttribute'),
       'junctionTableName': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.EntityRelationshipEntryNavigationForm>(target, 'EntityRelationshipEntryNavigationForm').junctionTableName = D4.extractBridgedArg<String>(value, 'junctionTableName'),
       'inverseRelationship': (visitor, target, value) => 
@@ -198793,7 +198892,8 @@ BridgedClass _createEntityRelationshipEntryNavigationFormBridge() {
       'content': 'String get content',
       'navigability': 'String get navigability',
       'loadingStrategy': 'String get loadingStrategy',
-      'foreignKeyLocation': 'String get foreignKeyLocation',
+      'foreignKeyLocation': 'ForeignKeyLocation? get foreignKeyLocation',
+      'foreignKeyAttribute': 'String get foreignKeyAttribute',
       'junctionTableName': 'String get junctionTableName',
       'inverseRelationship': 'String get inverseRelationship',
       'doc': 'SpecDocument get doc',
@@ -198808,7 +198908,8 @@ BridgedClass _createEntityRelationshipEntryNavigationFormBridge() {
       'content': 'set content(String value)',
       'navigability': 'set navigability(String value)',
       'loadingStrategy': 'set loadingStrategy(String value)',
-      'foreignKeyLocation': 'set foreignKeyLocation(String value)',
+      'foreignKeyLocation': 'set foreignKeyLocation(ForeignKeyLocation? value)',
+      'foreignKeyAttribute': 'set foreignKeyAttribute(String value)',
       'junctionTableName': 'set junctionTableName(String value)',
       'inverseRelationship': 'set inverseRelationship(String value)',
       '\$sectionId': 'set \$sectionId(String value)',
@@ -207034,6 +207135,7 @@ BridgedClass _createExternalInterfaceEntryIdentificationContentFormBridge() {
       'externalSystemVendor': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').externalSystemVendor,
       'interfaceCategory': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').interfaceCategory,
       'integrationPattern': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').integrationPattern,
+      'apiStyle': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').apiStyle,
       'priority': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').priority,
       'status': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').status,
       'provider': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').provider,
@@ -207057,6 +207159,8 @@ BridgedClass _createExternalInterfaceEntryIdentificationContentFormBridge() {
         D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').interfaceCategory = D4.extractBridgedArg<String>(value, 'interfaceCategory'),
       'integrationPattern': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').integrationPattern = D4.extractBridgedArg<String>(value, 'integrationPattern'),
+      'apiStyle': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').apiStyle = D4.extractBridgedArgOrNull<$tom_som_dart_v0_1.ApiStyle>(value, 'apiStyle'),
       'priority': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.ExternalInterfaceEntryIdentificationContentForm>(target, 'ExternalInterfaceEntryIdentificationContentForm').priority = D4.extractBridgedArgOrNull<$tom_som_dart_v0_1.ImportanceBand>(value, 'priority'),
       'status': (visitor, target, value) => 
@@ -207084,6 +207188,7 @@ BridgedClass _createExternalInterfaceEntryIdentificationContentFormBridge() {
       'externalSystemVendor': 'String get externalSystemVendor',
       'interfaceCategory': 'String get interfaceCategory',
       'integrationPattern': 'String get integrationPattern',
+      'apiStyle': 'ApiStyle? get apiStyle',
       'priority': 'ImportanceBand? get priority',
       'status': 'String get status',
       'provider': 'String get provider',
@@ -207102,6 +207207,7 @@ BridgedClass _createExternalInterfaceEntryIdentificationContentFormBridge() {
       'externalSystemVendor': 'set externalSystemVendor(String value)',
       'interfaceCategory': 'set interfaceCategory(String value)',
       'integrationPattern': 'set integrationPattern(String value)',
+      'apiStyle': 'set apiStyle(ApiStyle? value)',
       'priority': 'set priority(ImportanceBand? value)',
       'status': 'set status(String value)',
       'provider': 'set provider(String value)',
@@ -280030,6 +280136,91 @@ BridgedClass _createRaciEntryContentFormBridge() {
 }
 
 // =============================================================================
+// RateLimitClassEntryContentForm Bridge
+// =============================================================================
+
+BridgedClass _createRateLimitClassEntryContentFormBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_1.RateLimitClassEntryContentForm,
+    name: 'RateLimitClassEntryContentForm',
+    isAssignable: (v) => v is $tom_som_dart_v0_1.RateLimitClassEntryContentForm,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'RateLimitClassEntryContentForm');
+        final doc = D4.getRequiredArg<$tom_som_dart_runtime_2.SpecDocument>(positional, 0, 'doc', 'RateLimitClassEntryContentForm');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'RateLimitClassEntryContentForm');
+        return $tom_som_dart_v0_1.RateLimitClassEntryContentForm(doc, path);
+      },
+    },
+    getters: {
+      'canHaveContent': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').canHaveContent,
+      'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').content,
+      'className': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').className,
+      'limit': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').limit,
+      'window': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').window,
+      'scope': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').scope,
+      'doc': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').doc,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').path,
+      'isEmpty': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').isEmpty,
+      '\$sectionId': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').$sectionId,
+      '\$headline': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').$headline,
+      '\$codeSpec': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').$codeSpec,
+      '\$units': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').$units,
+    },
+    setters: {
+      'content': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').content = D4.extractBridgedArg<String>(value, 'content'),
+      'className': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').className = D4.extractBridgedArg<String>(value, 'className'),
+      'limit': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').limit = D4.extractBridgedArg<String>(value, 'limit'),
+      'window': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').window = D4.extractBridgedArg<String>(value, 'window'),
+      'scope': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').scope = D4.extractBridgedArg<String>(value, 'scope'),
+      '\$sectionId': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').$sectionId = D4.extractBridgedArg<String>(value, '\\\$sectionId'),
+      '\$headline': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').$headline = D4.extractBridgedArgOrNull<String>(value, '\\\$headline'),
+      '\$codeSpec': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').$codeSpec = D4.extractBridgedArgOrNull<String>(value, '\\\$codeSpec'),
+      '\$units': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.RateLimitClassEntryContentForm>(target, 'RateLimitClassEntryContentForm').$units = D4.extractBridgedArgOrNull<String>(value, '\\\$units'),
+    },
+    constructorSignatures: {
+      '': 'RateLimitClassEntryContentForm(SpecDocument doc, String path)',
+    },
+    getterSignatures: {
+      'canHaveContent': 'bool get canHaveContent',
+      'content': 'String get content',
+      'className': 'String get className',
+      'limit': 'String get limit',
+      'window': 'String get window',
+      'scope': 'String get scope',
+      'doc': 'SpecDocument get doc',
+      'path': 'String get path',
+      'isEmpty': 'bool get isEmpty',
+      '\$sectionId': 'String? get \$sectionId',
+      '\$headline': 'String? get \$headline',
+      '\$codeSpec': 'String? get \$codeSpec',
+      '\$units': 'String? get \$units',
+    },
+    setterSignatures: {
+      'content': 'set content(String value)',
+      'className': 'set className(String value)',
+      'limit': 'set limit(String value)',
+      'window': 'set window(String value)',
+      'scope': 'set scope(String value)',
+      '\$sectionId': 'set \$sectionId(String value)',
+      '\$headline': 'set \$headline(String? value)',
+      '\$codeSpec': 'set \$codeSpec(String? value)',
+      '\$units': 'set \$units(String? value)',
+    },
+  );
+}
+
+// =============================================================================
 // RateLimitingPolicyBehaviorForm Bridge
 // =============================================================================
 
@@ -313203,6 +313394,7 @@ BridgedClass _createServerOperationEntryControlsFormBridge() {
       'idempotency': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(target, 'ServerOperationEntryControlsForm').idempotency,
       'auditEvent': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(target, 'ServerOperationEntryControlsForm').auditEvent,
       'rateLimitClass': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(target, 'ServerOperationEntryControlsForm').rateLimitClass,
+      'apiStyle': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(target, 'ServerOperationEntryControlsForm').apiStyle,
       'callers': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(target, 'ServerOperationEntryControlsForm').callers,
       'callerScreens': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(target, 'ServerOperationEntryControlsForm').callerScreens,
       'stepUp': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(target, 'ServerOperationEntryControlsForm').stepUp,
@@ -313224,6 +313416,8 @@ BridgedClass _createServerOperationEntryControlsFormBridge() {
         D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(target, 'ServerOperationEntryControlsForm').auditEvent = D4.extractBridgedArg<String>(value, 'auditEvent'),
       'rateLimitClass': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(target, 'ServerOperationEntryControlsForm').rateLimitClass = D4.extractBridgedArg<String>(value, 'rateLimitClass'),
+      'apiStyle': (visitor, target, value) => 
+        D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(target, 'ServerOperationEntryControlsForm').apiStyle = D4.extractBridgedArgOrNull<$tom_som_dart_v0_1.ApiStyle>(value, 'apiStyle'),
       'callers': (visitor, target, value) => 
         D4.validateTarget<$tom_som_dart_v0_1.ServerOperationEntryControlsForm>(target, 'ServerOperationEntryControlsForm').callers = D4.extractBridgedArg<String>(value, 'callers'),
       'callerScreens': (visitor, target, value) => 
@@ -313250,6 +313444,7 @@ BridgedClass _createServerOperationEntryControlsFormBridge() {
       'idempotency': 'OperationIdempotency? get idempotency',
       'auditEvent': 'String get auditEvent',
       'rateLimitClass': 'String get rateLimitClass',
+      'apiStyle': 'ApiStyle? get apiStyle',
       'callers': 'String get callers',
       'callerScreens': 'String get callerScreens',
       'stepUp': 'StepUpRequirement? get stepUp',
@@ -313267,6 +313462,7 @@ BridgedClass _createServerOperationEntryControlsFormBridge() {
       'idempotency': 'set idempotency(OperationIdempotency? value)',
       'auditEvent': 'set auditEvent(String value)',
       'rateLimitClass': 'set rateLimitClass(String value)',
+      'apiStyle': 'set apiStyle(ApiStyle? value)',
       'callers': 'set callers(String value)',
       'callerScreens': 'set callerScreens(String value)',
       'stepUp': 'set stepUp(StepUpRequirement? value)',
@@ -403790,6 +403986,42 @@ BridgedClass _createRaciEntry$NavBridge() {
 }
 
 // =============================================================================
+// RateLimitClassEntry$Nav Bridge
+// =============================================================================
+
+BridgedClass _createRateLimitClassEntry$NavBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.RateLimitClassEntry$Nav,
+    name: 'RateLimitClassEntry\$Nav',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.RateLimitClassEntry$Nav,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'RateLimitClassEntry\$Nav');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(positional, 0, 'tree', 'RateLimitClassEntry\$Nav');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'RateLimitClassEntry\$Nav');
+        return $tom_som_dart_v0_2.RateLimitClassEntry$Nav(tree, path);
+      },
+    },
+    getters: {
+      'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.RateLimitClassEntry$Nav>(target, 'RateLimitClassEntry\$Nav').content,
+      'tree': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.RateLimitClassEntry$Nav>(target, 'RateLimitClassEntry\$Nav').tree,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.RateLimitClassEntry$Nav>(target, 'RateLimitClassEntry\$Nav').path,
+      'meta': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.RateLimitClassEntry$Nav>(target, 'RateLimitClassEntry\$Nav').meta,
+    },
+    constructorSignatures: {
+      '': 'RateLimitClassEntry\$Nav(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'content': 'SomMetaRef get content',
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
 // RateLimitingPolicy$Nav Bridge
 // =============================================================================
 
@@ -410957,6 +411189,7 @@ BridgedClass _createServerOperationRegistry$NavBridge() {
       'content': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationRegistry$Nav>(target, 'ServerOperationRegistry\$Nav').content,
       'operations': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationRegistry$Nav>(target, 'ServerOperationRegistry\$Nav').operations,
       'protocolFeatures': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationRegistry$Nav>(target, 'ServerOperationRegistry\$Nav').protocolFeatures,
+      'rateLimitClasses': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationRegistry$Nav>(target, 'ServerOperationRegistry\$Nav').rateLimitClasses,
       'tree': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationRegistry$Nav>(target, 'ServerOperationRegistry\$Nav').tree,
       'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationRegistry$Nav>(target, 'ServerOperationRegistry\$Nav').path,
       'meta': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.ServerOperationRegistry$Nav>(target, 'ServerOperationRegistry\$Nav').meta,
@@ -410968,6 +411201,7 @@ BridgedClass _createServerOperationRegistry$NavBridge() {
       'content': 'SomMetaRef get content',
       'operations': 'SomListMetaRef<ServerOperationEntry\$Nav> get operations',
       'protocolFeatures': 'SomListMetaRef<ProtocolFeatureEntry\$Nav> get protocolFeatures',
+      'rateLimitClasses': 'SomListMetaRef<RateLimitClassEntry\$Nav> get rateLimitClasses',
       'tree': 'SomMetaTree get tree',
       'path': 'String get path',
       'meta': 'SomMetaNode get meta',
@@ -426510,6 +426744,7 @@ BridgedClass _createD00SolutionBlueprint$IdBridge() {
       'MSGKE_MKEY_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').MSGKE_MKEY_LST,
       'SVOPE_OPER_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').SVOPE_OPER_LST,
       'PROTF_FEAT_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').PROTF_FEAT_LST,
+      'RLCLS_CLAS_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').RLCLS_CLAS_LST,
       'DMFUE_ENFU_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').DMFUE_ENFU_LST,
       'TRAREQ_TRAN': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').TRAREQ_TRAN,
       'TRRERT': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D00SolutionBlueprint$Id>(target, 'D00SolutionBlueprint\$Id').TRRERT,
@@ -427865,6 +428100,7 @@ BridgedClass _createD00SolutionBlueprint$IdBridge() {
       'MSGKE_MKEY_LST': 'SomListMetaRef<MessageKeyEntry\$Id> get MSGKE_MKEY_LST',
       'SVOPE_OPER_LST': 'SomListMetaRef<ServerOperationEntry\$Id> get SVOPE_OPER_LST',
       'PROTF_FEAT_LST': 'SomListMetaRef<ProtocolFeatureEntry\$Id> get PROTF_FEAT_LST',
+      'RLCLS_CLAS_LST': 'SomListMetaRef<RateLimitClassEntry\$Id> get RLCLS_CLAS_LST',
       'DMFUE_ENFU_LST': 'SomListMetaRef<EntityFollowUpEntry\$Id> get DMFUE_ENFU_LST',
       'TRAREQ_TRAN': 'SomMetaRef get TRAREQ_TRAN',
       'TRRERT': 'SomMetaRef get TRRERT',
@@ -429202,6 +429438,7 @@ BridgedClass _createD03InformationModel$IdBridge() {
       'MSGKE_MKEY_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D03InformationModel$Id>(target, 'D03InformationModel\$Id').MSGKE_MKEY_LST,
       'SVOPE_OPER_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D03InformationModel$Id>(target, 'D03InformationModel\$Id').SVOPE_OPER_LST,
       'PROTF_FEAT_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D03InformationModel$Id>(target, 'D03InformationModel\$Id').PROTF_FEAT_LST,
+      'RLCLS_CLAS_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D03InformationModel$Id>(target, 'D03InformationModel\$Id').RLCLS_CLAS_LST,
       'MIGTG_TARG_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D03InformationModel$Id>(target, 'D03InformationModel\$Id').MIGTG_TARG_LST,
       'SCMST_STEP_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D03InformationModel$Id>(target, 'D03InformationModel\$Id').SCMST_STEP_LST,
       'tree': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D03InformationModel$Id>(target, 'D03InformationModel\$Id').tree,
@@ -429228,6 +429465,7 @@ BridgedClass _createD03InformationModel$IdBridge() {
       'MSGKE_MKEY_LST': 'SomListMetaRef<MessageKeyEntry\$Id> get MSGKE_MKEY_LST',
       'SVOPE_OPER_LST': 'SomListMetaRef<ServerOperationEntry\$Id> get SVOPE_OPER_LST',
       'PROTF_FEAT_LST': 'SomListMetaRef<ProtocolFeatureEntry\$Id> get PROTF_FEAT_LST',
+      'RLCLS_CLAS_LST': 'SomListMetaRef<RateLimitClassEntry\$Id> get RLCLS_CLAS_LST',
       'MIGTG_TARG_LST': 'SomListMetaRef<MigrationTargetEntry\$Id> get MIGTG_TARG_LST',
       'SCMST_STEP_LST': 'SomListMetaRef<SchemaMigrationStepEntry\$Id> get SCMST_STEP_LST',
       'tree': 'SomMetaTree get tree',
@@ -432376,6 +432614,7 @@ BridgedClass _createD13CodeSpecsProjection$IdBridge() {
       'SCMST_STEP_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D13CodeSpecsProjection$Id>(target, 'D13CodeSpecsProjection\$Id').SCMST_STEP_LST,
       'SVOPE_OPER_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D13CodeSpecsProjection$Id>(target, 'D13CodeSpecsProjection\$Id').SVOPE_OPER_LST,
       'PROTF_FEAT_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D13CodeSpecsProjection$Id>(target, 'D13CodeSpecsProjection\$Id').PROTF_FEAT_LST,
+      'RLCLS_CLAS_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D13CodeSpecsProjection$Id>(target, 'D13CodeSpecsProjection\$Id').RLCLS_CLAS_LST,
       'ACOVNA': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D13CodeSpecsProjection$Id>(target, 'D13CodeSpecsProjection\$Id').ACOVNA,
       'ACEN_ACTO_LST': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D13CodeSpecsProjection$Id>(target, 'D13CodeSpecsProjection\$Id').ACEN_ACTO_LST,
       'ACCASU': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.D13CodeSpecsProjection$Id>(target, 'D13CodeSpecsProjection\$Id').ACCASU,
@@ -433149,6 +433388,7 @@ BridgedClass _createD13CodeSpecsProjection$IdBridge() {
       'SCMST_STEP_LST': 'SomListMetaRef<SchemaMigrationStepEntry\$Id> get SCMST_STEP_LST',
       'SVOPE_OPER_LST': 'SomListMetaRef<ServerOperationEntry\$Id> get SVOPE_OPER_LST',
       'PROTF_FEAT_LST': 'SomListMetaRef<ProtocolFeatureEntry\$Id> get PROTF_FEAT_LST',
+      'RLCLS_CLAS_LST': 'SomListMetaRef<RateLimitClassEntry\$Id> get RLCLS_CLAS_LST',
       'ACOVNA': 'SomMetaRef get ACOVNA',
       'ACEN_ACTO_LST': 'SomListMetaRef<ActorEntry\$Id> get ACEN_ACTO_LST',
       'ACCASU': 'SomMetaRef get ACCASU',
@@ -442806,6 +443046,40 @@ BridgedClass _createRaciEntry$IdBridge() {
     },
     constructorSignatures: {
       '': 'RaciEntry\$Id(SomMetaTree tree, String path)',
+    },
+    getterSignatures: {
+      'tree': 'SomMetaTree get tree',
+      'path': 'String get path',
+      'meta': 'SomMetaNode get meta',
+    },
+  );
+}
+
+// =============================================================================
+// RateLimitClassEntry$Id Bridge
+// =============================================================================
+
+BridgedClass _createRateLimitClassEntry$IdBridge() {
+  return BridgedClass(
+    nativeType: $tom_som_dart_v0_2.RateLimitClassEntry$Id,
+    name: 'RateLimitClassEntry\$Id',
+    isAssignable: (v) => v is $tom_som_dart_v0_2.RateLimitClassEntry$Id,
+    hierarchyDepth: 1,
+    constructors: {
+      '': (visitor, positional, named) {
+        D4.requireMinArgs(positional, 2, 'RateLimitClassEntry\$Id');
+        final tree = D4.getRequiredArg<$tom_som_dart_runtime_3.SomMetaTree>(positional, 0, 'tree', 'RateLimitClassEntry\$Id');
+        final path = D4.getRequiredArg<String>(positional, 1, 'path', 'RateLimitClassEntry\$Id');
+        return $tom_som_dart_v0_2.RateLimitClassEntry$Id(tree, path);
+      },
+    },
+    getters: {
+      'tree': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.RateLimitClassEntry$Id>(target, 'RateLimitClassEntry\$Id').tree,
+      'path': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.RateLimitClassEntry$Id>(target, 'RateLimitClassEntry\$Id').path,
+      'meta': (visitor, target) => D4.validateTarget<$tom_som_dart_v0_2.RateLimitClassEntry$Id>(target, 'RateLimitClassEntry\$Id').meta,
+    },
+    constructorSignatures: {
+      '': 'RateLimitClassEntry\$Id(SomMetaTree tree, String path)',
     },
     getterSignatures: {
       'tree': 'SomMetaTree get tree',

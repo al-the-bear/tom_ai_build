@@ -6136,6 +6136,54 @@ List<Map<String, dynamic>> _validationCases(SpecModel model) {
         anyRefs: 'ALPHA, NOPE',
       ),
     ),
+    // spchk1: a reference to an `@sectionId` registry also resolves by the
+    // number the entry's headline starts with (`ALP-01`) and by the entry's
+    // whole headline, each when exactly one entry of the field's targets
+    // carries it.
+    caseFor('referenceByHeadlineAlias', () {
+      final state = _registryState(
+        entryCode: 'ALPHA',
+        entryId: 'ALP-01',
+        anyRefs: 'Beta entry, ALPHA',
+        crossRefs: 'ALP-01, Beta entry',
+      );
+      state['headlines'] = {
+        'DEMO/REG/RGE-LST-1': 'ALP-01 — Alpha entry',
+        'DEMO/REG/RGE-LST-2': 'Beta entry',
+      };
+      return state;
+    }()),
+    // An alias two entries carry names none of them: the headline both
+    // entries share, and a headline number an entry of the second target
+    // registry carries too, dangle; a code is never read as an alias.
+    caseFor('referenceAliasAmbiguous', () {
+      final state = _registryState(
+        entryCode: 'Alpha entry',
+        entryId: 'Same name',
+        anyRefs: 'ALPHA',
+        crossRefs: 'ALP-01',
+      );
+      (state['forms'] as Map<String, Object?>)['DEMO/REG/RGE-LST-3/RGE-DET'] = {
+        'code': 'GAMMA',
+        'label': 'Gamma',
+      };
+      final entries =
+          (state['lists'] as Map<String, Object?>)['DEMO/REG/RGE-LST']
+              as Map<String, Object?>;
+      entries['seq'] = 3;
+      entries['items'] = [
+        'DEMO/REG/RGE-LST-1',
+        'DEMO/REG/RGE-LST-2',
+        'DEMO/REG/RGE-LST-3',
+      ];
+      state['headlines'] = {
+        'DEMO/REG/RGE-LST-1': 'ALP-01 — Alpha',
+        'DEMO/REG/RGE-LST-2': 'Same name',
+        'DEMO/REG/RGE-LST-3': 'Same name',
+        'DEMO/REG/RGL-LST-1': 'ALP-01 — Link',
+      };
+      return state;
+    }()),
     // A reference is skipped, not reported, when the document's own root
     // cannot reach the target registry: `Sidecar` reaches no registry, so its
     // unresolvable reference is a cross-document one and stays silent.

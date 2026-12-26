@@ -125,6 +125,40 @@ function _parseAlertSeverity(token: string | null | undefined): AlertSeverityVal
   return null;
 }
 
+// Generated enum for `ApiStyle` values.
+export const ApiStyle = Object.freeze({
+  // Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,
+  // the operation name the identifier, every outcome in the Result envelope.
+  // The style of the application's own operations unless they say otherwise.
+  "tomPost": "tomPost",
+  // REST: resources addressed by paths and HTTP methods, outcomes in status
+  // codes. Allowed, though not tom_core's primary choice; for the
+  // application's own REST interfaces and for other systems'.
+  "rest": "rest",
+  // A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),
+  // whose wire shape the standard fixes.
+  "standardProtocol": "standardProtocol",
+  // Another style (a file exchange, a message queue, a proprietary
+  // protocol); the interface's description says which.
+  "other": "other",
+});
+
+export type ApiStyleValue =
+  typeof ApiStyle[keyof typeof ApiStyle];
+
+// Parses a stored token into a ApiStyle value, or null.
+function _parseApiStyle(token: string | null | undefined): ApiStyleValue | null {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(ApiStyle)) {
+    if (value === token) {
+      return value as ApiStyleValue;
+    }
+  }
+  return null;
+}
+
 // Generated enum for `AuthorizationRequirementKind` values.
 export const AuthorizationRequirementKind = Object.freeze({
   // The caller must hold one of a named set of roles.
@@ -861,6 +895,32 @@ function _parseFlowReturnPoint(token: string | null | undefined): FlowReturnPoin
   for (const value of Object.values(FlowReturnPoint)) {
     if (value === token) {
       return value as FlowReturnPointValue;
+    }
+  }
+  return null;
+}
+
+// Generated enum for `ForeignKeyLocation` values.
+export const ForeignKeyLocation = Object.freeze({
+  // On the source entity: the source holds the key of the target.
+  "source": "source",
+  // On the target entity: the target holds the key of the source.
+  "target": "target",
+  // In a junction table between the two (a many-to-many relationship).
+  "junctionTable": "junctionTable",
+});
+
+export type ForeignKeyLocationValue =
+  typeof ForeignKeyLocation[keyof typeof ForeignKeyLocation];
+
+// Parses a stored token into a ForeignKeyLocation value, or null.
+function _parseForeignKeyLocation(token: string | null | undefined): ForeignKeyLocationValue | null {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(ForeignKeyLocation)) {
+    if (value === token) {
+      return value as ForeignKeyLocationValue;
     }
   }
   return null;
@@ -10992,7 +11052,7 @@ export class CutoverProcedure extends SomNode {
 // per the public-standards order of the `@StandardReferences` below.
 export class D00SolutionBlueprint extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11122,7 +11182,7 @@ export class D00SolutionBlueprint extends SomNode {
 // and the inventory / migration plan for the systems being replaced.
 export class D01CurrentLandscapeAssessment extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11239,7 +11299,7 @@ export class D01CurrentLandscapeAssessment extends SomNode {
 // cross-process analysis, exception handling, and KPIs.
 export class D02TargetOperatingModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11367,7 +11427,7 @@ export class D02TargetOperatingModel extends SomNode {
 // integrity constraints.
 export class D03InformationModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11551,7 +11611,7 @@ export class D03InformationModel extends SomNode {
 // and coverage analysis.
 export class D04RequirementsSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11671,7 +11731,7 @@ export class D04RequirementsSpecification extends SomNode {
 // and traceability.
 export class D05InteractionScenarios extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11784,7 +11844,7 @@ export class D05InteractionScenarios extends SomNode {
 // and translation handling.
 export class D06ArchitectureTechnologySpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11921,7 +11981,7 @@ export class D06ArchitectureTechnologySpecification extends SomNode {
 // migration, operational concerns, and cross-boundary error handling.
 export class D07IntegrationInterfaceSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12054,7 +12114,7 @@ export class D07IntegrationInterfaceSpecification extends SomNode {
 // compliance framework.
 export class D08SecurityAccessSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12184,7 +12244,7 @@ export class D08SecurityAccessSpecification extends SomNode {
 // mockups.
 export class D09ExperienceDesignSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12326,7 +12386,7 @@ export class D09ExperienceDesignSpecification extends SomNode {
 // Full quality plan combining quality goals and the acceptance plan.
 export class D10QualityAcceptancePlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12499,7 +12559,7 @@ export class D10QualityAcceptancePlan extends SomNode {
 // framework.
 export class D11DeliveryRoadmap extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12622,7 +12682,7 @@ export class D11DeliveryRoadmap extends SomNode {
 // transfer, and warranty/support.
 export class D12TransitionRolloutPlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12770,7 +12830,7 @@ export class D12TransitionRolloutPlan extends SomNode {
 // models, the process-step interactions, and the client-side experience seed.
 export class D13CodeSpecsProjection extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -13017,7 +13077,7 @@ export class D13CodeSpecsProjection extends SomNode {
 // delivery record.
 export class D14ProductReleaseManagement extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static readonly MODEL_VERSION: string = "1.27";
+  static readonly MODEL_VERSION: string = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -33090,6 +33150,21 @@ export class RaciEntry extends SomNode {
   }
 }
 
+// A rate-limit class: the name an operation's `rateLimitClass` names, and the
+// limit the server applies to every operation of the class.
+export class RateLimitClassEntry extends SomNode {
+  constructor(doc: SpecDocument, path: string) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content(): RateLimitClassEntryContentForm {
+    return new RateLimitClassEntryContentForm(this.doc, this.path + "/content");
+  }
+}
+
 // Rate limiting and throttling.
 export class RateLimitingPolicy extends SomNode {
   constructor(doc: SpecDocument, path: string) {
@@ -38954,6 +39029,12 @@ export class ServerOperationRegistry extends SomNode {
   // implements.
   get protocolFeatures(): SomList<ProtocolFeatureEntry> {
     return new SomList(this.doc, this.path + "/PROTF-FEAT-LST", (d: SpecDocument, p: string) => new ProtocolFeatureEntry(d, p), "PROTF-FEAT-xxx");
+  }
+
+  // 7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`
+  // names, each with its limit.
+  get rateLimitClasses(): SomList<RateLimitClassEntry> {
+    return new SomList(this.doc, this.path + "/RLCLS-CLAS-LST", (d: SpecDocument, p: string) => new RateLimitClassEntry(d, p), "RLCLS-CLAS-xxx");
   }
 }
 
@@ -96147,12 +96228,20 @@ export class EntityRelationshipEntryNavigationForm extends SomNode {
     this.doc.setFormField(this.path, "loadingStrategy", value);
   }
 
-  get foreignKeyLocation(): string {
-    return this.doc.formField(this.path, "foreignKeyLocation") || '';
+  get foreignKeyLocation(): ForeignKeyLocationValue | null {
+    return _parseForeignKeyLocation(this.doc.formField(this.path, "foreignKeyLocation"));
   }
 
-  set foreignKeyLocation(value: string) {
-    this.doc.setFormField(this.path, "foreignKeyLocation", value);
+  set foreignKeyLocation(value: ForeignKeyLocationValue | null) {
+    this.doc.setFormField(this.path, "foreignKeyLocation", value ?? '');
+  }
+
+  get foreignKeyAttribute(): string {
+    return this.doc.formField(this.path, "foreignKeyAttribute") || '';
+  }
+
+  set foreignKeyAttribute(value: string) {
+    this.doc.setFormField(this.path, "foreignKeyAttribute", value);
   }
 
   get junctionTableName(): string {
@@ -101194,6 +101283,14 @@ export class ExternalInterfaceEntryIdentificationContentForm extends SomNode {
 
   set integrationPattern(value: string) {
     this.doc.setFormField(this.path, "integrationPattern", value);
+  }
+
+  get apiStyle(): ApiStyleValue | null {
+    return _parseApiStyle(this.doc.formField(this.path, "apiStyle"));
+  }
+
+  set apiStyle(value: ApiStyleValue | null) {
+    this.doc.setFormField(this.path, "apiStyle", value ?? '');
   }
 
   get priority(): ImportanceBandValue | null {
@@ -146359,6 +146456,57 @@ export class RaciEntryContentForm extends SomNode {
   }
 }
 
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+export class RateLimitClassEntryContentForm extends SomNode {
+  constructor(doc: SpecDocument, path: string) {
+    super(doc, path);
+  }
+
+  get canHaveContent(): boolean {
+    return true;
+  }
+
+  get content(): string {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value: string) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get className(): string {
+    return this.doc.formField(this.path, "className") || '';
+  }
+
+  set className(value: string) {
+    this.doc.setFormField(this.path, "className", value);
+  }
+
+  get limit(): string {
+    return this.doc.formField(this.path, "limit") || '';
+  }
+
+  set limit(value: string) {
+    this.doc.setFormField(this.path, "limit", value);
+  }
+
+  get window(): string {
+    return this.doc.formField(this.path, "window") || '';
+  }
+
+  set window(value: string) {
+    this.doc.setFormField(this.path, "window", value);
+  }
+
+  get scope(): string {
+    return this.doc.formField(this.path, "scope") || '';
+  }
+
+  set scope(value: string) {
+    this.doc.setFormField(this.path, "scope", value);
+  }
+}
+
 // Generated section facade for the `behavior` @Form section: its own content text followed by one typed member per form field.
 export class RateLimitingPolicyBehaviorForm extends SomNode {
   constructor(doc: SpecDocument, path: string) {
@@ -166377,6 +166525,14 @@ export class ServerOperationEntryControlsForm extends SomNode {
 
   set rateLimitClass(value: string) {
     this.doc.setFormField(this.path, "rateLimitClass", value);
+  }
+
+  get apiStyle(): ApiStyleValue | null {
+    return _parseApiStyle(this.doc.formField(this.path, "apiStyle"));
+  }
+
+  set apiStyle(value: ApiStyleValue | null) {
+    this.doc.setFormField(this.path, "apiStyle", value ?? '');
   }
 
   get callers(): string {

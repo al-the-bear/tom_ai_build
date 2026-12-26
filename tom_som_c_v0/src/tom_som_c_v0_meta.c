@@ -910,6 +910,7 @@ static SomMetaNode **meta_children_quality_scenarios(SomStrList *stack, size_t *
 static SomMetaNode **meta_children_quality_standard_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_quality_weight_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_raci_entry(SomStrList *stack, size_t *len);
+static SomMetaNode **meta_children_rate_limit_class_entry(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_rate_limiting_policy(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_readability(SomStrList *stack, size_t *len);
 static SomMetaNode **meta_children_readiness_criteria_entry(SomStrList *stack, size_t *len);
@@ -5250,6 +5251,7 @@ static void meta_build_quality_standard_entry_certification(SomMetaNode *n);
 static void meta_build_quality_standard_entry_maintenance(SomMetaNode *n);
 static void meta_build_quality_weight_entry_content(SomMetaNode *n);
 static void meta_build_raci_entry_content(SomMetaNode *n);
+static void meta_build_rate_limit_class_entry_content(SomMetaNode *n);
 static void meta_build_rate_limiting_policy_content(SomMetaNode *n);
 static void meta_build_rate_limiting_policy_limits(SomMetaNode *n);
 static void meta_build_rate_limiting_policy_behavior(SomMetaNode *n);
@@ -5964,6 +5966,8 @@ static void meta_build_server_operation_registry_operations(SomMetaNode *n);
 static void meta_build_server_operation_registry_operations_elem(SomMetaNode *n);
 static void meta_build_server_operation_registry_protocol_features(SomMetaNode *n);
 static void meta_build_server_operation_registry_protocol_features_elem(SomMetaNode *n);
+static void meta_build_server_operation_registry_rate_limit_classes(SomMetaNode *n);
+static void meta_build_server_operation_registry_rate_limit_classes_elem(SomMetaNode *n);
 static void meta_build_server_os_requirements_content(SomMetaNode *n);
 static void meta_build_server_os_requirements_hardening(SomMetaNode *n);
 static void meta_build_server_os_requirements_security(SomMetaNode *n);
@@ -8937,6 +8941,11 @@ static void *meta_nav_factory_raci_entry(const SomMetaTree *tree, const char *pa
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
+static void *meta_nav_factory_rate_limit_class_entry(const SomMetaTree *tree, const char *path) {
+  som_nav_rate_limit_class_entry *r = (som_nav_rate_limit_class_entry *)malloc(sizeof(som_nav_rate_limit_class_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
 static void *meta_nav_factory_readiness_criteria_entry(const SomMetaTree *tree, const char *path) {
   som_nav_readiness_criteria_entry *r = (som_nav_readiness_criteria_entry *)malloc(sizeof(som_nav_readiness_criteria_entry));
   som_meta_ref_init(&r->ref, tree, path);
@@ -11624,6 +11633,11 @@ static void *meta_id_factory_quality_weight_entry(const SomMetaTree *tree, const
 }
 static void *meta_id_factory_raci_entry(const SomMetaTree *tree, const char *path) {
   som_id_raci_entry *r = (som_id_raci_entry *)malloc(sizeof(som_id_raci_entry));
+  som_meta_ref_init(&r->ref, tree, path);
+  return r;
+}
+static void *meta_id_factory_rate_limit_class_entry(const SomMetaTree *tree, const char *path) {
+  som_id_rate_limit_class_entry *r = (som_id_rate_limit_class_entry *)malloc(sizeof(som_id_rate_limit_class_entry));
   som_meta_ref_init(&r->ref, tree, path);
   return r;
 }
@@ -15555,14 +15569,20 @@ static void meta_build_actor_entry_interactions(SomMetaNode *n) {
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Primary Interactions — main use cases");
   n->form->fields[0].required = 0;
-  n->form->fields[0].hint = som_strdup("List the main use cases the actor initiates or drives");
+  n->form->fields[0].hint = som_strdup("The use cases the actor initiates, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor as its INID.primaryActor");
   n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("INEN.@sectionId");
   n->form->fields[1].name = som_strdup("secondaryInteractions");
   n->form->fields[1].type_name = som_strdup("String");
   n->form->fields[1].description = som_strdup("Secondary Interactions — supporting use cases");
   n->form->fields[1].required = 0;
-  n->form->fields[1].hint = som_strdup("List supporting use cases the actor takes part in");
+  n->form->fields[1].hint = som_strdup("The use cases the actor takes part in, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor among its INID.supportingActors");
   n->form->fields[1].order = 1;
+  n->form->fields[1].refers_to_len = 1;
+  n->form->fields[1].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[1].refers_to[0] = som_strdup("INEN.@sectionId");
   n->form->fields[2].name = som_strdup("interactionFrequency");
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("Interaction Frequency — how often each type");
@@ -26816,7 +26836,7 @@ static void meta_build_business_object_entry_lifecycle_summary(SomMetaNode *n) {
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Key States");
   n->form->fields[0].required = 0;
-  n->form->fields[0].hint = som_strdup("Primary lifecycle states (e.g., Draft → Submitted → Confirmed → Closed)");
+  n->form->fields[0].hint = som_strdup("The primary lifecycle states, comma-separated — values of the entity's state enum (e.g., draft, submitted, confirmed, closed)");
   n->form->fields[0].order = 0;
   n->form->fields[1].name = som_strdup("initialState");
   n->form->fields[1].type_name = som_strdup("String");
@@ -63051,8 +63071,8 @@ static void meta_build_entity_relationship_entry_navigation(SomMetaNode *n) {
   n->serialization_order = 5;
   meta_set(&n->doc_comment, "How the relationship is traversed in code, and where the key physically\nsits.\n\nThe implementation-facing band: which directions are navigable, whether\nthe far end is loaded eagerly or on demand, which table actually holds the\nforeign key, and what the inverse is called. It is kept apart from the\ncardinality band because none of it changes what the data means — a\nrelationship is the same relationship whether it is navigated from one\nside or both — while all of it changes how the relationship performs, and\nit is revisited on that basis alone.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 5;
-  n->form->fields = (SomFormFieldMeta *)calloc(5, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 6;
+  n->form->fields = (SomFormFieldMeta *)calloc(6, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("navigability");
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Navigability");
@@ -63066,23 +63086,37 @@ static void meta_build_entity_relationship_entry_navigation(SomMetaNode *n) {
   n->form->fields[1].hint = som_strdup("Eager | Lazy | Explicit | None");
   n->form->fields[1].order = 1;
   n->form->fields[2].name = som_strdup("foreignKeyLocation");
-  n->form->fields[2].type_name = som_strdup("String");
+  n->form->fields[2].type_name = som_strdup("ForeignKeyLocation");
   n->form->fields[2].description = som_strdup("Foreign Key Location");
   n->form->fields[2].required = 0;
-  n->form->fields[2].hint = som_strdup("Where FK resides: Source | Target | JunctionTable");
+  n->form->fields[2].hint = som_strdup("Where the foreign key resides: source, target or junction table");
   n->form->fields[2].order = 2;
-  n->form->fields[3].name = som_strdup("junctionTableName");
+  n->form->fields[2].enum_values_len = 3;
+  n->form->fields[2].enum_values = (char **)calloc(3, sizeof(char *));
+  n->form->fields[2].enum_values[0] = som_strdup("source");
+  n->form->fields[2].enum_values[1] = som_strdup("target");
+  n->form->fields[2].enum_values[2] = som_strdup("junctionTable");
+  n->form->fields[3].name = som_strdup("foreignKeyAttribute");
   n->form->fields[3].type_name = som_strdup("String");
-  n->form->fields[3].description = som_strdup("Junction Table Name");
+  n->form->fields[3].description = som_strdup("Foreign Key Attribute");
   n->form->fields[3].required = 0;
-  n->form->fields[3].hint = som_strdup("For many-to-many: name of the junction/bridge table");
+  n->form->fields[3].hint = som_strdup("The attribute holding the foreign key — a data attribute (DAATT-ATTR-…) by its section id or headline; none for a junction table");
   n->form->fields[3].order = 3;
-  n->form->fields[4].name = som_strdup("inverseRelationship");
+  n->form->fields[3].refers_to_len = 1;
+  n->form->fields[3].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[3].refers_to[0] = som_strdup("DAATT.@sectionId");
+  n->form->fields[4].name = som_strdup("junctionTableName");
   n->form->fields[4].type_name = som_strdup("String");
-  n->form->fields[4].description = som_strdup("Inverse Relationship");
+  n->form->fields[4].description = som_strdup("Junction Table Name");
   n->form->fields[4].required = 0;
-  n->form->fields[4].hint = som_strdup("Name of the relationship from the other side");
+  n->form->fields[4].hint = som_strdup("For many-to-many: name of the junction/bridge table");
   n->form->fields[4].order = 4;
+  n->form->fields[5].name = som_strdup("inverseRelationship");
+  n->form->fields[5].type_name = som_strdup("String");
+  n->form->fields[5].description = som_strdup("Inverse Relationship");
+  n->form->fields[5].required = 0;
+  n->form->fields[5].hint = som_strdup("Name of the relationship from the other side");
+  n->form->fields[5].order = 5;
 }
 static void meta_build_entity_relationship_entry_relationship_attributes(SomMetaNode *n) {
   meta_set(&n->class_name, "EntityRelationshipEntry");
@@ -68197,14 +68231,17 @@ static void meta_build_external_interface_entry_identification_content(SomMetaNo
   n->serialization_order = 1;
   meta_set(&n->doc_comment, "Which external system this interface reaches, and what kind of\nintegration it is.\n\nThe identity band of an interface: the party on the far side, who\nprovides it, the functional category it falls in, and the integration\npattern that governs how the two ends exchange control. It is kept apart\nfrom [technicalSpec] because the pattern is an architectural commitment —\nrequest-reply and pub-sub imply different failure modes and different\noperational obligations — while the technical band records how that\ncommitment is realised, which can change without the interface becoming a\ndifferent interface.\n\nIt is also the band that fixes the CE-SU service-unit boundary this entry\nmaps to (`codespecs_mapping.md` §5.1): one external system, one cohesive\ngrouping of operations.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 8;
-  n->form->fields = (SomFormFieldMeta *)calloc(8, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 9;
+  n->form->fields = (SomFormFieldMeta *)calloc(9, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("externalSystem");
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("External System Name");
   n->form->fields[0].required = 1;
-  n->form->fields[0].hint = som_strdup("Name of the external system being integrated");
+  n->form->fields[0].hint = som_strdup("The external system being integrated — a system of the external system context (EXSYCO-SYST-…) by its section id or headline");
   n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("EXSYCO.@sectionId");
   n->form->fields[1].name = som_strdup("externalSystemVendor");
   n->form->fields[1].type_name = som_strdup("String");
   n->form->fields[1].description = som_strdup("Vendor/Provider");
@@ -68223,36 +68260,48 @@ static void meta_build_external_interface_entry_identification_content(SomMetaNo
   n->form->fields[3].required = 0;
   n->form->fields[3].hint = som_strdup("Primary integration pattern used");
   n->form->fields[3].order = 3;
-  n->form->fields[4].name = som_strdup("priority");
-  n->form->fields[4].type_name = som_strdup("ImportanceBand");
-  n->form->fields[4].description = som_strdup("Priority");
+  n->form->fields[4].name = som_strdup("apiStyle");
+  n->form->fields[4].type_name = som_strdup("ApiStyle");
+  n->form->fields[4].description = som_strdup("API Style");
   n->form->fields[4].required = 0;
-  n->form->fields[4].hint = som_strdup("Relative importance of this interface.");
+  n->form->fields[4].hint = som_strdup("The style the interface is called in: Tom's POST contract, REST, a standard protocol or another style");
   n->form->fields[4].order = 4;
   n->form->fields[4].enum_values_len = 4;
   n->form->fields[4].enum_values = (char **)calloc(4, sizeof(char *));
-  n->form->fields[4].enum_values[0] = som_strdup("critical");
-  n->form->fields[4].enum_values[1] = som_strdup("high");
-  n->form->fields[4].enum_values[2] = som_strdup("medium");
-  n->form->fields[4].enum_values[3] = som_strdup("low");
-  n->form->fields[5].name = som_strdup("status");
-  n->form->fields[5].type_name = som_strdup("String");
-  n->form->fields[5].description = som_strdup("Status (Existing, New, To be replaced)");
+  n->form->fields[4].enum_values[0] = som_strdup("tomPost");
+  n->form->fields[4].enum_values[1] = som_strdup("rest");
+  n->form->fields[4].enum_values[2] = som_strdup("standardProtocol");
+  n->form->fields[4].enum_values[3] = som_strdup("other");
+  n->form->fields[5].name = som_strdup("priority");
+  n->form->fields[5].type_name = som_strdup("ImportanceBand");
+  n->form->fields[5].description = som_strdup("Priority");
   n->form->fields[5].required = 0;
-  n->form->fields[5].hint = som_strdup("Lifecycle status of the interface");
+  n->form->fields[5].hint = som_strdup("Relative importance of this interface.");
   n->form->fields[5].order = 5;
-  n->form->fields[6].name = som_strdup("provider");
+  n->form->fields[5].enum_values_len = 4;
+  n->form->fields[5].enum_values = (char **)calloc(4, sizeof(char *));
+  n->form->fields[5].enum_values[0] = som_strdup("critical");
+  n->form->fields[5].enum_values[1] = som_strdup("high");
+  n->form->fields[5].enum_values[2] = som_strdup("medium");
+  n->form->fields[5].enum_values[3] = som_strdup("low");
+  n->form->fields[6].name = som_strdup("status");
   n->form->fields[6].type_name = som_strdup("String");
-  n->form->fields[6].description = som_strdup("Provider (PRV-PROV-…)");
+  n->form->fields[6].description = som_strdup("Status (Existing, New, To be replaced)");
   n->form->fields[6].required = 0;
-  n->form->fields[6].hint = som_strdup("The provider of the release document (PRM) that offers this interface, as its provider list names it (PRV-PROV-<n>); empty when no provider of the release is involved. The dependency check reports an interface naming a provider with no dependency change for it (depMissing).");
+  n->form->fields[6].hint = som_strdup("Lifecycle status of the interface");
   n->form->fields[6].order = 6;
-  n->form->fields[7].name = som_strdup("providerOffersAsIs");
-  n->form->fields[7].type_name = som_strdup("bool");
-  n->form->fields[7].description = som_strdup("Provider offers it as is");
+  n->form->fields[7].name = som_strdup("provider");
+  n->form->fields[7].type_name = som_strdup("String");
+  n->form->fields[7].description = som_strdup("Provider (PRV-PROV-…)");
   n->form->fields[7].required = 0;
-  n->form->fields[7].hint = som_strdup("Yes when the provider already offers this interface as specified, so it needs no dependency change: recorded by a person who knows, or has found out, what the provider offers.");
+  n->form->fields[7].hint = som_strdup("The provider of the release document (PRM) that offers this interface, as its provider list names it (PRV-PROV-<n>); empty when no provider of the release is involved. The dependency check reports an interface naming a provider with no dependency change for it (depMissing).");
   n->form->fields[7].order = 7;
+  n->form->fields[8].name = som_strdup("providerOffersAsIs");
+  n->form->fields[8].type_name = som_strdup("bool");
+  n->form->fields[8].description = som_strdup("Provider offers it as is");
+  n->form->fields[8].required = 0;
+  n->form->fields[8].hint = som_strdup("Yes when the provider already offers this interface as specified, so it needs no dependency change: recorded by a person who knows, or has found out, what the provider offers.");
+  n->form->fields[8].order = 8;
 }
 static void meta_build_external_interface_entry_business_context(SomMetaNode *n) {
   meta_set(&n->class_name, "InterfaceBusinessContext");
@@ -80230,14 +80279,20 @@ static void meta_build_interaction_entry_identification(SomMetaNode *n) {
   n->form->fields[4].type_name = som_strdup("String");
   n->form->fields[4].description = som_strdup("Primary Actor — who initiates");
   n->form->fields[4].required = 0;
-  n->form->fields[4].hint = som_strdup("The actor with the goal who starts the interaction");
+  n->form->fields[4].hint = som_strdup("The actor with the goal who starts the interaction — an actor (ACEN-ACTO-…) by its section id or headline; the actor lists this use case in its ACINSU.primaryInteractions");
   n->form->fields[4].order = 4;
+  n->form->fields[4].refers_to_len = 1;
+  n->form->fields[4].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[4].refers_to[0] = som_strdup("ACEN.@sectionId");
   n->form->fields[5].name = som_strdup("supportingActors");
   n->form->fields[5].type_name = som_strdup("String");
   n->form->fields[5].description = som_strdup("Supporting Actors — who else participates");
   n->form->fields[5].required = 0;
-  n->form->fields[5].hint = som_strdup("Other actors or systems that contribute");
+  n->form->fields[5].hint = som_strdup("The other actors that contribute, comma-separated — actors (ACEN-ACTO-…) by section id or headline; each lists this use case in its ACINSU.secondaryInteractions");
   n->form->fields[5].order = 5;
+  n->form->fields[5].refers_to_len = 1;
+  n->form->fields[5].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[5].refers_to[0] = som_strdup("ACEN.@sectionId");
   n->form->fields[6].name = som_strdup("goalLevel");
   n->form->fields[6].type_name = som_strdup("String");
   n->form->fields[6].description = som_strdup("Goal Level — summary (+), user goal (!), subfunction (-)");
@@ -80953,8 +81008,11 @@ static void meta_build_interface_business_context_content(SomMetaNode *n) {
   n->form->fields[3].type_name = som_strdup("String");
   n->form->fields[3].description = som_strdup("Primary Use Cases");
   n->form->fields[3].required = 0;
-  n->form->fields[3].hint = som_strdup("Main business use cases supported");
+  n->form->fields[3].hint = som_strdup("The use cases the interface supports, comma-separated — interactions (INEN-INTE-…) by section id or headline number");
   n->form->fields[3].order = 3;
+  n->form->fields[3].refers_to_len = 1;
+  n->form->fields[3].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[3].refers_to[0] = som_strdup("INEN.@sectionId");
   n->form->fields[4].name = som_strdup("businessCriticality");
   n->form->fields[4].type_name = som_strdup("String");
   n->form->fields[4].description = som_strdup("Criticality (Mission Critical, Business Critical, Operational)");
@@ -101883,8 +101941,11 @@ static void meta_build_participant_entry_content(SomMetaNode *n) {
   n->form->fields[0].type_name = som_strdup("String");
   n->form->fields[0].description = som_strdup("Source Entity");
   n->form->fields[0].required = 0;
-  n->form->fields[0].hint = som_strdup("Name of the source/parent entity");
+  n->form->fields[0].hint = som_strdup("The source/parent entity — an entityName in the data entity list (DAENT)");
   n->form->fields[0].order = 0;
+  n->form->fields[0].refers_to_len = 1;
+  n->form->fields[0].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[0].refers_to[0] = som_strdup("DAENT.entityName");
   n->form->fields[1].name = som_strdup("sourceRole");
   n->form->fields[1].type_name = som_strdup("String");
   n->form->fields[1].description = som_strdup("Source Role");
@@ -101895,8 +101956,11 @@ static void meta_build_participant_entry_content(SomMetaNode *n) {
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("Target Entity");
   n->form->fields[2].required = 0;
-  n->form->fields[2].hint = som_strdup("Name of the target/child entity");
+  n->form->fields[2].hint = som_strdup("The target/child entity — an entityName in the data entity list (DAENT)");
   n->form->fields[2].order = 2;
+  n->form->fields[2].refers_to_len = 1;
+  n->form->fields[2].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[2].refers_to[0] = som_strdup("DAENT.entityName");
   n->form->fields[3].name = som_strdup("targetRole");
   n->form->fields[3].type_name = som_strdup("String");
   n->form->fields[3].description = som_strdup("Target Role");
@@ -113480,6 +113544,42 @@ static void meta_build_raci_entry_content(SomMetaNode *n) {
   n->form->fields[5].refers_to_len = 1;
   n->form->fields[5].refers_to = (char **)calloc(1, sizeof(char *));
   n->form->fields[5].refers_to[0] = som_strdup("BPREN.@sectionId");
+}
+static void meta_build_rate_limit_class_entry_content(SomMetaNode *n) {
+  meta_set(&n->class_name, "RateLimitClassEntry");
+  meta_set(&n->member_name, "content");
+  n->kind = SOM_META_KIND_FORM;
+  meta_set(&n->type_name, "String");
+  n->has_serialization_order = 1;
+  n->serialization_order = 0;
+  meta_set(&n->doc_comment, "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.");
+  n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
+  n->form->fields_len = 4;
+  n->form->fields = (SomFormFieldMeta *)calloc(4, sizeof(SomFormFieldMeta));
+  n->form->fields[0].name = som_strdup("className");
+  n->form->fields[0].type_name = som_strdup("String");
+  n->form->fields[0].description = som_strdup("Class Name");
+  n->form->fields[0].required = 1;
+  n->form->fields[0].hint = som_strdup("The name operations name in their rateLimitClass, e.g., administration");
+  n->form->fields[0].order = 0;
+  n->form->fields[1].name = som_strdup("limit");
+  n->form->fields[1].type_name = som_strdup("String");
+  n->form->fields[1].description = som_strdup("Limit");
+  n->form->fields[1].required = 0;
+  n->form->fields[1].hint = som_strdup("How many calls the class allows per window, e.g., 60");
+  n->form->fields[1].order = 1;
+  n->form->fields[2].name = som_strdup("window");
+  n->form->fields[2].type_name = som_strdup("String");
+  n->form->fields[2].description = som_strdup("Window");
+  n->form->fields[2].required = 0;
+  n->form->fields[2].hint = som_strdup("The window the calls are counted in, e.g., 1 minute");
+  n->form->fields[2].order = 2;
+  n->form->fields[3].name = som_strdup("scope");
+  n->form->fields[3].type_name = som_strdup("String");
+  n->form->fields[3].description = som_strdup("Scope");
+  n->form->fields[3].required = 0;
+  n->form->fields[3].hint = som_strdup("What the count is kept per: a user, a client, an IP address, a tenant");
+  n->form->fields[3].order = 3;
 }
 static void meta_build_rate_limiting_policy_content(SomMetaNode *n) {
   meta_set(&n->class_name, "RateLimitingPolicy");
@@ -128826,14 +128926,20 @@ static void meta_build_screen_entry_traceability(SomMetaNode *n) {
   n->form->fields[3].type_name = som_strdup("String");
   n->form->fields[3].description = som_strdup("Data Entities");
   n->form->fields[3].required = 0;
-  n->form->fields[3].hint = som_strdup("IFM entity references displayed/edited");
+  n->form->fields[3].hint = som_strdup("The data entities the screen displays or edits, comma-separated — entityNames in the data entity list (DAENT)");
   n->form->fields[3].order = 3;
+  n->form->fields[3].refers_to_len = 1;
+  n->form->fields[3].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[3].refers_to[0] = som_strdup("DAENT.entityName");
   n->form->fields[4].name = som_strdup("primaryAction");
   n->form->fields[4].type_name = som_strdup("String");
   n->form->fields[4].description = som_strdup("Primary Action");
   n->form->fields[4].required = 0;
-  n->form->fields[4].hint = som_strdup("Main user action on this screen");
+  n->form->fields[4].hint = som_strdup("The main user action on this screen — the operationName of the server operation it calls (SVOPE)");
   n->form->fields[4].order = 4;
+  n->form->fields[4].refers_to_len = 1;
+  n->form->fields[4].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[4].refers_to[0] = som_strdup("SVOPE.operationName");
   n->form->fields[5].name = som_strdup("serverOperations");
   n->form->fields[5].type_name = som_strdup("String");
   n->form->fields[5].description = som_strdup("Server Operations");
@@ -133325,8 +133431,8 @@ static void meta_build_server_operation_entry_controls(SomMetaNode *n) {
   n->serialization_order = 5;
   meta_set(&n->doc_comment, "Operational controls: how the operation behaves under retries, what it audits, how it is throttled and who calls it.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
-  n->form->fields_len = 7;
-  n->form->fields = (SomFormFieldMeta *)calloc(7, sizeof(SomFormFieldMeta));
+  n->form->fields_len = 8;
+  n->form->fields = (SomFormFieldMeta *)calloc(8, sizeof(SomFormFieldMeta));
   n->form->fields[0].name = som_strdup("idempotency");
   n->form->fields[0].type_name = som_strdup("OperationIdempotency");
   n->form->fields[0].description = som_strdup("Idempotency");
@@ -133348,41 +133454,56 @@ static void meta_build_server_operation_entry_controls(SomMetaNode *n) {
   n->form->fields[2].type_name = som_strdup("String");
   n->form->fields[2].description = som_strdup("Rate-Limit Class");
   n->form->fields[2].required = 0;
-  n->form->fields[2].hint = som_strdup("The rate-limit class that throttles it");
+  n->form->fields[2].hint = som_strdup("The rate-limit class that throttles it — a className of the rate-limit classes (RLCLS)");
   n->form->fields[2].order = 2;
-  n->form->fields[3].name = som_strdup("callers");
-  n->form->fields[3].type_name = som_strdup("String");
-  n->form->fields[3].description = som_strdup("Callers");
+  n->form->fields[2].refers_to_len = 1;
+  n->form->fields[2].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[2].refers_to[0] = som_strdup("RLCLS.className");
+  n->form->fields[3].name = som_strdup("apiStyle");
+  n->form->fields[3].type_name = som_strdup("ApiStyle");
+  n->form->fields[3].description = som_strdup("API Style");
   n->form->fields[3].required = 0;
-  n->form->fields[3].hint = som_strdup("Who calls it — client applications, services, roles");
+  n->form->fields[3].hint = som_strdup("The style the operation is called in; empty reads as Tom's POST contract (codespecs_mapping.md §7)");
   n->form->fields[3].order = 3;
-  n->form->fields[4].name = som_strdup("callerScreens");
+  n->form->fields[3].enum_values_len = 4;
+  n->form->fields[3].enum_values = (char **)calloc(4, sizeof(char *));
+  n->form->fields[3].enum_values[0] = som_strdup("tomPost");
+  n->form->fields[3].enum_values[1] = som_strdup("rest");
+  n->form->fields[3].enum_values[2] = som_strdup("standardProtocol");
+  n->form->fields[3].enum_values[3] = som_strdup("other");
+  n->form->fields[4].name = som_strdup("callers");
   n->form->fields[4].type_name = som_strdup("String");
-  n->form->fields[4].description = som_strdup("Caller Screens");
+  n->form->fields[4].description = som_strdup("Callers");
   n->form->fields[4].required = 0;
-  n->form->fields[4].hint = som_strdup("The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.");
+  n->form->fields[4].hint = som_strdup("Who calls it — client applications, services, roles");
   n->form->fields[4].order = 4;
-  n->form->fields[4].refers_to_len = 1;
-  n->form->fields[4].refers_to = (char **)calloc(1, sizeof(char *));
-  n->form->fields[4].refers_to[0] = som_strdup("SCREN.@sectionId");
-  n->form->fields[5].name = som_strdup("stepUp");
-  n->form->fields[5].type_name = som_strdup("StepUpRequirement");
-  n->form->fields[5].description = som_strdup("Step-Up");
+  n->form->fields[5].name = som_strdup("callerScreens");
+  n->form->fields[5].type_name = som_strdup("String");
+  n->form->fields[5].description = som_strdup("Caller Screens");
   n->form->fields[5].required = 0;
-  n->form->fields[5].hint = som_strdup("Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)");
+  n->form->fields[5].hint = som_strdup("The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.");
   n->form->fields[5].order = 5;
-  n->form->fields[5].enum_values_len = 4;
-  n->form->fields[5].enum_values = (char **)calloc(4, sizeof(char *));
-  n->form->fields[5].enum_values[0] = som_strdup("none");
-  n->form->fields[5].enum_values[1] = som_strdup("always");
-  n->form->fields[5].enum_values[2] = som_strdup("conditional");
-  n->form->fields[5].enum_values[3] = som_strdup("tenantListed");
-  n->form->fields[6].name = som_strdup("stepUpCondition");
-  n->form->fields[6].type_name = som_strdup("String");
-  n->form->fields[6].description = som_strdup("Step-Up Condition");
+  n->form->fields[5].refers_to_len = 1;
+  n->form->fields[5].refers_to = (char **)calloc(1, sizeof(char *));
+  n->form->fields[5].refers_to[0] = som_strdup("SCREN.@sectionId");
+  n->form->fields[6].name = som_strdup("stepUp");
+  n->form->fields[6].type_name = som_strdup("StepUpRequirement");
+  n->form->fields[6].description = som_strdup("Step-Up");
   n->form->fields[6].required = 0;
-  n->form->fields[6].hint = som_strdup("With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)");
+  n->form->fields[6].hint = som_strdup("Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)");
   n->form->fields[6].order = 6;
+  n->form->fields[6].enum_values_len = 4;
+  n->form->fields[6].enum_values = (char **)calloc(4, sizeof(char *));
+  n->form->fields[6].enum_values[0] = som_strdup("none");
+  n->form->fields[6].enum_values[1] = som_strdup("always");
+  n->form->fields[6].enum_values[2] = som_strdup("conditional");
+  n->form->fields[6].enum_values[3] = som_strdup("tenantListed");
+  n->form->fields[7].name = som_strdup("stepUpCondition");
+  n->form->fields[7].type_name = som_strdup("String");
+  n->form->fields[7].description = som_strdup("Step-Up Condition");
+  n->form->fields[7].required = 0;
+  n->form->fields[7].hint = som_strdup("With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)");
+  n->form->fields[7].order = 7;
 }
 static void meta_build_server_operation_entry_preconditions(SomMetaNode *n) {
   meta_set(&n->class_name, "ServerOperationEntry");
@@ -133537,6 +133658,30 @@ static void meta_build_server_operation_registry_protocol_features_elem(SomMetaN
   meta_set(&n->type_name, "ProtocolFeatureEntry");
   meta_set(&n->doc_comment, "A standard protocol server the framework provides, enabled by the system\n(form + hook list).\n\nThe framework owns the protocol's endpoints, wire format and error format;\nthe system writes no protocol endpoint of its own. What the system supplies\nare the **hooks** — the extension points through which the protocol reaches\nthe system's domain (`codespecs_mapping.md` §5.30).");
   meta_set(&n->class_doc_comment, "A standard protocol server the framework provides, enabled by the system\n(form + hook list).\n\nThe framework owns the protocol's endpoints, wire format and error format;\nthe system writes no protocol endpoint of its own. What the system supplies\nare the **hooks** — the extension points through which the protocol reaches\nthe system's domain (`codespecs_mapping.md` §5.30).");
+}
+static void meta_build_server_operation_registry_rate_limit_classes(SomMetaNode *n) {
+  meta_set(&n->class_name, "ServerOperationRegistry");
+  meta_set(&n->member_name, "rateLimitClasses");
+  meta_set(&n->section_id, "RLCLS-CLAS-LST");
+  meta_set(&n->section_id_pattern, "RLCLS-CLAS-xxx");
+  n->kind = SOM_META_KIND_LIST;
+  meta_set(&n->type_name, "RateLimitClassEntry");
+  n->has_serialization_order = 1;
+  n->serialization_order = 3;
+  meta_set(&n->content_help, "Add one entry per rate-limit class an operation names in its rateLimitClass. Leave empty when no operation is throttled.");
+  meta_set(&n->doc_comment, "7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`\nnames, each with its limit.");
+  n->extra_len = 1;
+  n->extra = (SomMetaExtra *)calloc(1, sizeof(SomMetaExtra));
+  n->extra[0].annotation = som_strdup("StandardReferences");
+  n->extra[0].args = som_json_parse("{\"standards\":[\"ISO/IEC/IEEE 42010 — architecture description (interface contracts)\"],\"connotation\":\"The rate-limit classes the server throttles its operations by.\"}", NULL);
+}
+static void meta_build_server_operation_registry_rate_limit_classes_elem(SomMetaNode *n) {
+  meta_set(&n->class_name, "RateLimitClassEntry");
+  meta_set(&n->class_section_id, "RLCLS");
+  n->kind = SOM_META_KIND_COMPLEX;
+  meta_set(&n->type_name, "RateLimitClassEntry");
+  meta_set(&n->doc_comment, "A rate-limit class: the name an operation's `rateLimitClass` names, and the\nlimit the server applies to every operation of the class.");
+  meta_set(&n->class_doc_comment, "A rate-limit class: the name an operation's `rateLimitClass` names, and the\nlimit the server applies to every operation of the class.");
 }
 static void meta_build_server_os_requirements_content(SomMetaNode *n) {
   meta_set(&n->class_name, "ServerOsRequirements");
@@ -189518,6 +189663,19 @@ static SomMetaNode **meta_children_raci_entry(SomStrList *stack, size_t *len) {
   return arr;
 }
 
+static SomMetaNode **meta_children_rate_limit_class_entry(SomStrList *stack, size_t *len) {
+  (void)stack;
+  SomMetaNode **arr = NULL;
+  size_t cap = 0;
+  *len = 0;
+  {
+    SomMetaNode *n = som_meta_node_new();
+    meta_build_rate_limit_class_entry_content(n);
+    meta_push(&arr, len, &cap, n);
+  }
+  return arr;
+}
+
 static SomMetaNode **meta_children_rate_limiting_policy(SomStrList *stack, size_t *len) {
   (void)stack;
   SomMetaNode **arr = NULL;
@@ -193785,6 +193943,12 @@ static SomMetaNode **meta_children_server_operation_registry(SomStrList *stack, 
     SomMetaNode *ln = som_meta_node_new();
     meta_build_server_operation_registry_protocol_features(ln);
     ln->element_node = meta_cx("ProtocolFeatureEntry", stack, meta_children_protocol_feature_entry, meta_build_server_operation_registry_protocol_features_elem);
+    meta_push(&arr, len, &cap, ln);
+  }
+  {
+    SomMetaNode *ln = som_meta_node_new();
+    meta_build_server_operation_registry_rate_limit_classes(ln);
+    ln->element_node = meta_cx("RateLimitClassEntry", stack, meta_children_rate_limit_class_entry, meta_build_server_operation_registry_rate_limit_classes_elem);
     meta_push(&arr, len, &cap, ln);
   }
   return arr;
@@ -226143,6 +226307,13 @@ SomMetaRef raci_entry_nav_content(som_nav_raci_entry x) {
   free(path);
   return out;
 }
+SomMetaRef rate_limit_class_entry_nav_content(som_nav_rate_limit_class_entry x) {
+  SomMetaRef out;
+  char *path = spec_path_join(x.ref.path, "content");
+  som_meta_ref_init(&out, x.ref.tree, path);
+  free(path);
+  return out;
+}
 SomMetaRef rate_limiting_policy_nav_content(som_nav_rate_limiting_policy x) {
   SomMetaRef out;
   char *path = spec_path_join(x.ref.path, "content");
@@ -230585,6 +230756,13 @@ SomListMetaRef server_operation_registry_nav_protocol_features(som_nav_server_op
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "PROTF-FEAT-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_protocol_feature_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef server_operation_registry_nav_rate_limit_classes(som_nav_server_operation_registry x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "RLCLS-CLAS-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_nav_factory_rate_limit_class_entry);
   free(path);
   return out;
 }
@@ -242559,6 +242737,13 @@ SomListMetaRef d00_solution_blueprint_id_protf_feat_lst(som_id_d00_solution_blue
   free(path);
   return out;
 }
+SomListMetaRef d00_solution_blueprint_id_rlcls_clas_lst(som_id_d00_solution_blueprint x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "informationAndDataModel/serverOperationRegistry/RLCLS-CLAS-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_rate_limit_class_entry);
+  free(path);
+  return out;
+}
 SomListMetaRef d00_solution_blueprint_id_dmfue_enfu_lst(som_id_d00_solution_blueprint x) {
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "informationAndDataModel/dataModelFollowUp/DMFUE-ENFU-LST");
@@ -250578,6 +250763,13 @@ SomListMetaRef d03_information_model_id_protf_feat_lst(som_id_d03_information_mo
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "serverOperationRegistry/PROTF-FEAT-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_protocol_feature_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef d03_information_model_id_rlcls_clas_lst(som_id_d03_information_model x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "serverOperationRegistry/RLCLS-CLAS-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_rate_limit_class_entry);
   free(path);
   return out;
 }
@@ -262863,6 +263055,13 @@ SomListMetaRef d13_code_specs_projection_id_protf_feat_lst(som_id_d13_code_specs
   SomListMetaRef out;
   char *path = spec_path_join(x.ref.path, "serverOperationRegistry/PROTF-FEAT-LST");
   som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_protocol_feature_entry);
+  free(path);
+  return out;
+}
+SomListMetaRef d13_code_specs_projection_id_rlcls_clas_lst(som_id_d13_code_specs_projection x) {
+  SomListMetaRef out;
+  char *path = spec_path_join(x.ref.path, "serverOperationRegistry/RLCLS-CLAS-LST");
+  som_list_meta_ref_init(&out, x.ref.tree, path, meta_id_factory_rate_limit_class_entry);
   free(path);
   return out;
 }

@@ -15536,7 +15536,10 @@ class ExternalInterfaceEntry extends DocSpecsSection {
       String,
       'External System Name',
       required: true,
-      hint: 'Name of the external system being integrated',
+      hint:
+          'The external system being integrated — a system of the external '
+          'system context (EXSYCO-SYST-…) by its section id or headline',
+      refersTo: ['EXSYCO.@sectionId'],
     ),
     Field(
       'externalSystemVendor',
@@ -15555,6 +15558,14 @@ class ExternalInterfaceEntry extends DocSpecsSection {
       String,
       'Pattern (Request-Reply, Fire-and-Forget, Pub-Sub, Event-Driven)',
       hint: 'Primary integration pattern used',
+    ),
+    Field(
+      'apiStyle',
+      ApiStyle,
+      'API Style',
+      hint:
+          'The style the interface is called in: Tom\'s POST contract, REST, '
+          'a standard protocol or another style',
     ),
     Field(
       'priority',
@@ -15692,7 +15703,11 @@ class InterfaceBusinessContext extends DocSpecsSection {
       'useCases',
       String,
       'Primary Use Cases',
-      hint: 'Main business use cases supported',
+      hint:
+          'The use cases the interface supports, comma-separated — '
+          'interactions (INEN-INTE-…) by section id or headline number',
+      refersTo: ['INEN.@sectionId'],
+      multiple: true,
     ),
     Field(
       'businessCriticality',

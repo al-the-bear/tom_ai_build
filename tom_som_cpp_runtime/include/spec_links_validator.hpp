@@ -310,6 +310,17 @@ private:
   std::optional<std::string>
   firstIdentity(const std::string& owner,
                 const std::vector<std::string>& refersTo);
+  /* `entries` with the aliases a reference may name an entry by (rule 8 of
+   * `tom_specs_model_rules.md` §6.2: the headline number or the whole
+   * headline of an entry of a `@sectionId` registry, when unique): name ->
+   * item path. */
+  const std::map<std::string, std::string>&
+  refEntries(const std::vector<std::string>& refersTo);
+  /* Whether one of the references in `value` (by `refersTo`) names the entry
+   * at `item` — by its id `id` or by an alias. */
+  bool namesEntry(const std::string& value,
+                  const std::vector<std::string>& refersTo,
+                  const std::string& item, const std::string& id);
   void checkInverse(const std::string& form, const FormFieldSpec& ff,
                     const SpecInverseOf& inv);
   void checkSymmetric(const std::string& form, const FormFieldSpec& ff,
@@ -318,7 +329,7 @@ private:
   bool isCounterpart(const std::string& p, const FormFieldSpec& ff,
                      const SpecInverseOf& inv, const std::string& filterField,
                      const std::set<std::string>& whereValues,
-                     const std::string& aId);
+                     const std::string& a, const std::string& aId);
 
   void checkExtracts(const Instance& i, const SpecField& f);
   const FormFieldSpec* refSpecFromModel(const SpecField& list,
@@ -348,6 +359,8 @@ private:
   std::unordered_map<std::string, std::map<std::string, std::string>>
       entriesCache_;
   std::unordered_map<std::string, Aliases> aliasesCache_;
+  std::unordered_map<std::string, std::map<std::string, std::string>>
+      refEntriesCache_;
   std::optional<std::unordered_set<std::string>> valued_;
 };
 

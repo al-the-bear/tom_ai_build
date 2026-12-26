@@ -624,6 +624,8 @@ func validateReferenceInstances(refl *SpecReflection, doc *SpecDocument) []SpecV
 		}
 		declared[key][value] = true
 	}
+	// The headlines of the entries of each `@sectionId` registry: id → headline.
+	headlines := map[string]map[string]string{}
 	for _, form := range forms {
 		if form.cls.SectionID == "" {
 			continue
@@ -659,11 +661,33 @@ func validateReferenceInstances(refl *SpecReflection, doc *SpecDocument) []SpecV
 				continue
 			}
 			storedID, hasStored := doc.ItemSectionID(itemPath)
-			declare(
-				itemRes.TargetClass.SectionID+"."+KSectionIDSlot,
-				EffectiveListItemSectionID(storedID, hasStored, pattern, i+1, stem),
-			)
+			key := itemRes.TargetClass.SectionID + "." + KSectionIDSlot
+			id := EffectiveListItemSectionID(storedID, hasStored, pattern, i+1, stem)
+			declare(key, id)
+			if headlines[key] == nil {
+				headlines[key] = map[string]string{}
+			}
+			headlines[key][id] = ApplyInlineMarksText(doc.HeadlineOr(itemPath), false)
 		}
+	}
+
+	// The aliases of a field's `@sectionId` registries (rule 8): computed over
+	// the union of its targets, so a name two of them carry names neither.
+	aliasCache := map[string]map[string]string{}
+	aliasesOf := func(targets []string) map[string]string {
+		key := strings.Join(targets, ",")
+		if hit, ok := aliasCache[key]; ok {
+			return hit
+		}
+		union := map[string]string{}
+		for _, t := range targets {
+			for id, headline := range headlines[t] {
+				union[id] = headline
+			}
+		}
+		hit := specReferenceAliases(union)
+		aliasCache[key] = hit
+		return hit
 	}
 
 	// 2. Resolve.
@@ -722,6 +746,9 @@ func validateReferenceInstances(refl *SpecReflection, doc *SpecDocument) []SpecV
 						resolves = true
 						break
 					}
+				}
+				if !resolves {
+					_, resolves = aliasesOf(ff.RefersTo)[id]
 				}
 				if resolves {
 					continue

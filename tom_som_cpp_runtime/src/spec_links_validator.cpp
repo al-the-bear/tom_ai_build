@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "som_json.hpp"
+#include "spec_reference_aliases_internal.hpp"
 #include "spec_review_annotations.hpp"
 #include "spec_section_id.hpp"
 
@@ -1538,6 +1539,57 @@ SpecLinkValidator::aliases(const std::vector<std::string>& refersTo) {
   return aliasesCache_.emplace(key, std::move(out)).first->second;
 }
 
+const std::map<std::string, std::string>&
+SpecLinkValidator::refEntries(const std::vector<std::string>& refersTo) {
+  const std::string key = join(refersTo, ",");
+  auto hit = refEntriesCache_.find(key);
+  if (hit != refEntriesCache_.end())
+    return hit->second;
+  std::map<std::string, std::string> out = entries(refersTo);
+  std::vector<std::string> bySectionId;
+  const std::string slot = std::string(".") + kSectionIdSlot;
+  for (const std::string& t : refersTo) {
+    if (t.size() >= slot.size() &&
+        t.compare(t.size() - slot.size(), slot.size(), slot) == 0) {
+      bySectionId.push_back(t);
+    }
+  }
+  if (!bySectionId.empty()) {
+    const std::map<std::string, std::string> idEntries = entries(bySectionId);
+    std::map<std::string, std::string> headlines;
+    for (const auto& [id, item] : idEntries) {
+      // Read as the other values are, without reporting a pending mark: the
+      // headline is only a name here.
+      const std::string* raw = doc_->headlineOpt(item);
+      headlines[id] = trimmed(
+          applyInlineMarksText(raw != nullptr ? *raw : "", readProposed));
+    }
+    std::map<std::string, std::string> named;
+    for (const auto& [name, id] : specReferenceAliases(headlines)) {
+      auto entry = idEntries.find(id);
+      if (out.count(name) == 0 && entry != idEntries.end())
+        named[name] = entry->second;
+    }
+    out.insert(named.begin(), named.end());
+  }
+  return refEntriesCache_.emplace(key, std::move(out)).first->second;
+}
+
+bool SpecLinkValidator::namesEntry(const std::string& value,
+                                   const std::vector<std::string>& refersTo,
+                                   const std::string& item,
+                                   const std::string& id) {
+  const std::map<std::string, std::string>& ents = refEntries(refersTo);
+  for (const std::string& x : specLinkIds(value)) {
+    if (x == id)
+      return true;
+    auto it = ents.find(x);
+    if (it != ents.end() && it->second == item)
+      return true;
+  }
+  return false;
+}
+
 std::optional<std::string>
 SpecLinkValidator::identity(const std::string& item,
                             const std::string& target) {
@@ -1590,7 +1642,7 @@ void SpecLinkValidator::checkInverse(const std::string& form,
   const std::string val = formValue(form, ff.name);
   if (val.empty())
     return;
-  const std::map<std::string, std::string> ents = entries(ff.refersTo);
+  const std::map<std::string, std::string> ents = refEntries(ff.refersTo);
   if (inv.symmetric()) {
     checkSymmetric(form, ff, inv, val, ents);
     return;
@@ -1630,9 +1682,7 @@ void SpecLinkValidator::checkInverse(const std::string& form,
         writable.emplace(ends.front(), r->field());
       }
       for (const std::string& p : ends) {
-        const std::vector<std::string> ids =
-            specLinkIds(formValue(p, r->field()));
-        if (std::find(ids.begin(), ids.end(), *aId) != ids.end())
+        if (namesEntry(formValue(p, r->field()), endRefers, *own, *aId))
           namesBack = true;
       }
     }
@@ -1697,7 +1747,7 @@ void SpecLinkValidator::checkSymmetric(
     const std::string bPath = bIt->second;
     bool counterpart = false;
     for (const std::string& p : expand(bPath + rel)) {
-      if (isCounterpart(p, ff, inv, filterField, whereValues, *aId)) {
+      if (isCounterpart(p, ff, inv, filterField, whereValues, *a, *aId)) {
         counterpart = true;
         break;
       }
@@ -1729,12 +1779,10 @@ void SpecLinkValidator::checkSymmetric(
   }
 }
 
-bool SpecLinkValidator::isCounterpart(const std::string& p,
-                                      const FormFieldSpec& ff,
-                                      const SpecInverseOf& inv,
-                                      const std::string& filterField,
-                                      const std::set<std::string>& whereValues,
-                                      const std::string& aId) {
+bool SpecLinkValidator::isCounterpart(
+    const std::string& p, const FormFieldSpec& ff, const SpecInverseOf& inv,
+    const std::string& filterField, const std::set<std::string>& whereValues,
+    const std::string& a, const std::string& aId) {
   const std::optional<std::string> r = nearestItem(p);
   if (!r)
     return false;
@@ -1748,8 +1796,7 @@ bool SpecLinkValidator::isCounterpart(const std::string& p,
         return false;
     }
   }
-  const std::vector<std::string> ids = specLinkIds(formValue(p, ff.name));
-  return std::find(ids.begin(), ids.end(), aId) != ids.end();
+  return namesEntry(formValue(p, ff.name), ff.refersTo, a, aId);
 }
 
 /* ---- @ExtractsLinks and the link rows ------------------------------------ */

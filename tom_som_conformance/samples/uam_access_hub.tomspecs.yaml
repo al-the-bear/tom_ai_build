@@ -444,6 +444,9 @@ document:
                   1-5 per tenant
                 geographicDistribution: |2-
                   Per customer site
+              ACINSU interactions:
+                primaryInteractions: |2-
+                  INEN-INTE-UC-01
             ACEN-ACTO-2:
               headline: |2-
                 Application owner
@@ -463,6 +466,9 @@ document:
                   1 per registered application
                 geographicDistribution: |2-
                   Distributed
+              ACINSU interactions:
+                secondaryInteractions: |2-
+                  INEN-INTE-UC-01
             ACEN-ACTO-3:
               headline: |2-
                 Provisioning bot
@@ -500,7 +506,7 @@ document:
                 primaryActor: |2-
                   Tenant administrator
                 supportingActors: |2-
-                  Authorization engine
+                  Application owner
                 goalLevel: |2-
                   User goal
                 designScope: |2-
@@ -1163,7 +1169,7 @@ document:
                 navigability: |2-
                   Source to target
                 foreignKeyLocation: |2-
-                  Target
+                  target
               ENRLE-SOUR-REF sourceEntityRef:
                 ref: DAENT-ENTI-1
               ENRLE-TARG-REF targetEntityRef:
@@ -1191,7 +1197,7 @@ document:
                 navigability: |2-
                   Source to target
                 foreignKeyLocation: |2-
-                  Target
+                  target
               ENRLE-SOUR-REF sourceEntityRef:
                 ref: DAENT-ENTI-1
               ENRLE-TARG-REF targetEntityRef:
@@ -1218,7 +1224,7 @@ document:
                 navigability: |2-
                   Bidirectional
                 foreignKeyLocation: |2-
-                  Target
+                  target
               ENRLE-SOUR-REF sourceEntityRef:
                 ref: DAENT-ENTI-3
               ENRLE-TARG-REF targetEntityRef:
@@ -1816,7 +1822,7 @@ document:
                   dataEntities: |2-
                     Role, RoleResourceGrant
                   primaryAction: |2-
-                    save-grant
+                    grantRoleOnResource
                 SCENPR presentation:
                   pageTitleResource: |2-
                     uam.grantEditor.title

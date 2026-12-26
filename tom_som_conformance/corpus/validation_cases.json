@@ -413,6 +413,114 @@
     ]
   },
   {
+    "name": "referenceByHeadlineAlias",
+    "state": {
+      "forms": {
+        "DEMO/REG/RGE-LST-1/RGE-DET": {
+          "code": "ALPHA",
+          "label": "Alpha"
+        },
+        "DEMO/REG/RGE-LST-2/RGE-DET": {
+          "code": "BETA",
+          "label": "Beta"
+        },
+        "DEMO/REG/RGL-LST-1/RGL-DET": {
+          "entryCode": "ALPHA",
+          "entryId": "ALP-01",
+          "anyRefs": "Beta entry, ALPHA",
+          "crossRefs": "ALP-01, Beta entry"
+        }
+      },
+      "lists": {
+        "DEMO/REG/RGE-LST": {
+          "seq": 2,
+          "items": [
+            "DEMO/REG/RGE-LST-1",
+            "DEMO/REG/RGE-LST-2"
+          ],
+          "ids": {
+            "DEMO/REG/RGE-LST-1": "RGE-ALPHA"
+          }
+        },
+        "DEMO/REG/RGL-LST": {
+          "seq": 1,
+          "items": [
+            "DEMO/REG/RGL-LST-1"
+          ]
+        }
+      },
+      "headlines": {
+        "DEMO/REG/RGE-LST-1": "ALP-01 — Alpha entry",
+        "DEMO/REG/RGE-LST-2": "Beta entry"
+      }
+    },
+    "errors": []
+  },
+  {
+    "name": "referenceAliasAmbiguous",
+    "state": {
+      "forms": {
+        "DEMO/REG/RGE-LST-1/RGE-DET": {
+          "code": "ALPHA",
+          "label": "Alpha"
+        },
+        "DEMO/REG/RGE-LST-2/RGE-DET": {
+          "code": "BETA",
+          "label": "Beta"
+        },
+        "DEMO/REG/RGL-LST-1/RGL-DET": {
+          "entryCode": "Alpha entry",
+          "entryId": "Same name",
+          "anyRefs": "ALPHA",
+          "crossRefs": "ALP-01"
+        },
+        "DEMO/REG/RGE-LST-3/RGE-DET": {
+          "code": "GAMMA",
+          "label": "Gamma"
+        }
+      },
+      "lists": {
+        "DEMO/REG/RGE-LST": {
+          "seq": 3,
+          "items": [
+            "DEMO/REG/RGE-LST-1",
+            "DEMO/REG/RGE-LST-2",
+            "DEMO/REG/RGE-LST-3"
+          ],
+          "ids": {
+            "DEMO/REG/RGE-LST-1": "RGE-ALPHA"
+          }
+        },
+        "DEMO/REG/RGL-LST": {
+          "seq": 1,
+          "items": [
+            "DEMO/REG/RGL-LST-1"
+          ]
+        }
+      },
+      "headlines": {
+        "DEMO/REG/RGE-LST-1": "ALP-01 — Alpha",
+        "DEMO/REG/RGE-LST-2": "Same name",
+        "DEMO/REG/RGE-LST-3": "Same name",
+        "DEMO/REG/RGL-LST-1": "ALP-01 — Link"
+      }
+    },
+    "errors": [
+      {
+        "path": "DEMO/REG/RGL-LST-1/RGL-DET",
+        "code": "danglingReference"
+      },
+      {
+        "path": "DEMO/REG/RGL-LST-1/RGL-DET",
+        "code": "danglingReference"
+      },
+      {
+        "path": "DEMO/REG/RGL-LST-1/RGL-DET",
+        "code": "danglingReference"
+      }
+    ]
+  },
+  {
     "name": "crossDocumentReferenceSkipped",
     "state": {
       "forms": {

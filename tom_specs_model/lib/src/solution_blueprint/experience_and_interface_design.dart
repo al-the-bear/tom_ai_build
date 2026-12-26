@@ -1967,13 +1967,20 @@ class ScreenEntry extends DocSpecsSection {
       'dataEntities',
       String,
       'Data Entities',
-      hint: 'IFM entity references displayed/edited',
+      hint:
+          'The data entities the screen displays or edits, comma-separated — '
+          'entityNames in the data entity list (DAENT)',
+      refersTo: ['DAENT.entityName'],
+      multiple: true,
     ),
     Field(
       'primaryAction',
       String,
       'Primary Action',
-      hint: 'Main user action on this screen',
+      hint:
+          'The main user action on this screen — the operationName of the '
+          'server operation it calls (SVOPE)',
+      refersTo: ['SVOPE.operationName'],
     ),
     Field(
       'serverOperations',

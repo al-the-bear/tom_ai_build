@@ -58,6 +58,22 @@ std::optional<std::string> AlertSeverity::parse(const std::string& token) {
   return std::nullopt;
 }
 
+std::optional<std::string> ApiStyle::parse(const std::string& token) {
+  if (token == tomPost) {
+    return token;
+  }
+  if (token == rest) {
+    return token;
+  }
+  if (token == standardProtocol) {
+    return token;
+  }
+  if (token == other) {
+    return token;
+  }
+  return std::nullopt;
+}
+
 std::optional<std::string> AuthorizationRequirementKind::parse(const std::string& token) {
   if (token == role) {
     return token;
@@ -464,6 +480,19 @@ std::optional<std::string> FlowReturnPoint::parse(const std::string& token) {
     return token;
   }
   if (token == endFlow) {
+    return token;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::string> ForeignKeyLocation::parse(const std::string& token) {
+  if (token == source) {
+    return token;
+  }
+  if (token == target) {
+    return token;
+  }
+  if (token == junctionTable) {
     return token;
   }
   return std::nullopt;
@@ -14977,6 +15006,12 @@ RaciEntryContentForm RaciEntry::content() const {
   return RaciEntryContentForm(doc(), som::joinPath(path(), "content"));
 }
 
+RateLimitClassEntry::RateLimitClassEntry(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+RateLimitClassEntryContentForm RateLimitClassEntry::content() const {
+  return RateLimitClassEntryContentForm(doc(), som::joinPath(path(), "content"));
+}
+
 RateLimitingPolicy::RateLimitingPolicy(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 RateLimitingPolicyContentForm RateLimitingPolicy::content() const {
@@ -17492,6 +17527,9 @@ som::SomList ServerOperationRegistry::operations() const {
 }
 som::SomList ServerOperationRegistry::protocolFeatures() const {
   return som::SomList(doc(), som::joinPath(path(), "PROTF-FEAT-LST"), "PROTF-FEAT-xxx");
+}
+som::SomList ServerOperationRegistry::rateLimitClasses() const {
+  return som::SomList(doc(), som::joinPath(path(), "RLCLS-CLAS-LST"), "RLCLS-CLAS-xxx");
 }
 
 ServerOsRequirements::ServerOsRequirements(som::SpecDocument& doc, std::string path)
@@ -53198,6 +53236,12 @@ std::string EntityRelationshipEntryNavigationForm::foreignKeyLocation() const {
 void EntityRelationshipEntryNavigationForm::setForeignKeyLocation(const std::string& value) {
   doc().setFormField(path(), "foreignKeyLocation", value);
 }
+std::string EntityRelationshipEntryNavigationForm::foreignKeyAttribute() const {
+  return doc().formField(path(), "foreignKeyAttribute");
+}
+void EntityRelationshipEntryNavigationForm::setForeignKeyAttribute(const std::string& value) {
+  doc().setFormField(path(), "foreignKeyAttribute", value);
+}
 std::string EntityRelationshipEntryNavigationForm::junctionTableName() const {
   return doc().formField(path(), "junctionTableName");
 }
@@ -56506,6 +56550,12 @@ std::string ExternalInterfaceEntryIdentificationContentForm::integrationPattern(
 }
 void ExternalInterfaceEntryIdentificationContentForm::setIntegrationPattern(const std::string& value) {
   doc().setFormField(path(), "integrationPattern", value);
+}
+std::string ExternalInterfaceEntryIdentificationContentForm::apiStyle() const {
+  return doc().formField(path(), "apiStyle");
+}
+void ExternalInterfaceEntryIdentificationContentForm::setApiStyle(const std::string& value) {
+  doc().setFormField(path(), "apiStyle", value);
 }
 std::string ExternalInterfaceEntryIdentificationContentForm::priority() const {
   return doc().formField(path(), "priority");
@@ -86307,6 +86357,39 @@ void RaciEntryContentForm::setRelatedProcess(const std::string& value) {
   doc().setFormField(path(), "relatedProcess", value);
 }
 
+RateLimitClassEntryContentForm::RateLimitClassEntryContentForm(som::SpecDocument& doc, std::string path)
+    : som::SomNode(doc, std::move(path)) {}
+std::string RateLimitClassEntryContentForm::content() const {
+  return doc().content(path());
+}
+void RateLimitClassEntryContentForm::setContent(const std::string& value) {
+  doc().setContent(path(), value);
+}
+std::string RateLimitClassEntryContentForm::className() const {
+  return doc().formField(path(), "className");
+}
+void RateLimitClassEntryContentForm::setClassName(const std::string& value) {
+  doc().setFormField(path(), "className", value);
+}
+std::string RateLimitClassEntryContentForm::limit() const {
+  return doc().formField(path(), "limit");
+}
+void RateLimitClassEntryContentForm::setLimit(const std::string& value) {
+  doc().setFormField(path(), "limit", value);
+}
+std::string RateLimitClassEntryContentForm::window() const {
+  return doc().formField(path(), "window");
+}
+void RateLimitClassEntryContentForm::setWindow(const std::string& value) {
+  doc().setFormField(path(), "window", value);
+}
+std::string RateLimitClassEntryContentForm::scope() const {
+  return doc().formField(path(), "scope");
+}
+void RateLimitClassEntryContentForm::setScope(const std::string& value) {
+  doc().setFormField(path(), "scope", value);
+}
+
 RateLimitingPolicyBehaviorForm::RateLimitingPolicyBehaviorForm(som::SpecDocument& doc, std::string path)
     : som::SomNode(doc, std::move(path)) {}
 std::string RateLimitingPolicyBehaviorForm::content() const {
@@ -99378,6 +99461,12 @@ std::string ServerOperationEntryControlsForm::rateLimitClass() const {
 }
 void ServerOperationEntryControlsForm::setRateLimitClass(const std::string& value) {
   doc().setFormField(path(), "rateLimitClass", value);
+}
+std::string ServerOperationEntryControlsForm::apiStyle() const {
+  return doc().formField(path(), "apiStyle");
+}
+void ServerOperationEntryControlsForm::setApiStyle(const std::string& value) {
+  doc().setFormField(path(), "apiStyle", value);
 }
 std::string ServerOperationEntryControlsForm::callers() const {
   return doc().formField(path(), "callers");

@@ -889,7 +889,7 @@ Order
 - routing note: CE-LO + CE-NV — a screen is a routable, laid-out page.
 
 ``` text
-Open selected order
+fetchOrderWorkList
 ```
 
 ### 73. `SCENPR` — `ScreenEntry.presentation.pageTitleResource`
@@ -1019,7 +1019,7 @@ Order, OrderLine
 - routing note: CE-LO + CE-NV — a screen is a routable, laid-out page.
 
 ``` text
-Amend line
+amendOrderLine
 ```
 
 ### 83. `SCENPR` — `ScreenEntry.presentation.pageTitleResource`

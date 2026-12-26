@@ -116,6 +116,37 @@ function _parseAlertSeverity(token) {
   return null;
 }
 
+// Generated enum for `ApiStyle` values.
+const ApiStyle = Object.freeze({
+  // Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,
+  // the operation name the identifier, every outcome in the Result envelope.
+  // The style of the application's own operations unless they say otherwise.
+  "tomPost": "tomPost",
+  // REST: resources addressed by paths and HTTP methods, outcomes in status
+  // codes. Allowed, though not tom_core's primary choice; for the
+  // application's own REST interfaces and for other systems'.
+  "rest": "rest",
+  // A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),
+  // whose wire shape the standard fixes.
+  "standardProtocol": "standardProtocol",
+  // Another style (a file exchange, a message queue, a proprietary
+  // protocol); the interface's description says which.
+  "other": "other",
+});
+
+// Parses a stored token into a ApiStyle value, or null.
+function _parseApiStyle(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(ApiStyle)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
 // Generated enum for `AuthorizationRequirementKind` values.
 const AuthorizationRequirementKind = Object.freeze({
   // The caller must hold one of a named set of roles.
@@ -787,6 +818,29 @@ function _parseFlowReturnPoint(token) {
     return null;
   }
   for (const value of Object.values(FlowReturnPoint)) {
+    if (value === token) {
+      return value;
+    }
+  }
+  return null;
+}
+
+// Generated enum for `ForeignKeyLocation` values.
+const ForeignKeyLocation = Object.freeze({
+  // On the source entity: the source holds the key of the target.
+  "source": "source",
+  // On the target entity: the target holds the key of the source.
+  "target": "target",
+  // In a junction table between the two (a many-to-many relationship).
+  "junctionTable": "junctionTable",
+});
+
+// Parses a stored token into a ForeignKeyLocation value, or null.
+function _parseForeignKeyLocation(token) {
+  if (!token) {
+    return null;
+  }
+  for (const value of Object.values(ForeignKeyLocation)) {
     if (value === token) {
       return value;
     }
@@ -10958,7 +11012,7 @@ class CutoverProcedure extends SomNode {
 // per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11088,7 +11142,7 @@ class D00SolutionBlueprint extends SomNode {
 // and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11205,7 +11259,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 // cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11333,7 +11387,7 @@ class D02TargetOperatingModel extends SomNode {
 // integrity constraints.
 class D03InformationModel extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11521,7 +11575,7 @@ class D03InformationModel extends SomNode {
 // and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11641,7 +11695,7 @@ class D04RequirementsSpecification extends SomNode {
 // and traceability.
 class D05InteractionScenarios extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11754,7 +11808,7 @@ class D05InteractionScenarios extends SomNode {
 // and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -11891,7 +11945,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 // migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12024,7 +12078,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 // compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12154,7 +12208,7 @@ class D08SecurityAccessSpecification extends SomNode {
 // mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12296,7 +12350,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 // Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12469,7 +12523,7 @@ class D10QualityAcceptancePlan extends SomNode {
 // framework.
 class D11DeliveryRoadmap extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12592,7 +12646,7 @@ class D11DeliveryRoadmap extends SomNode {
 // transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12740,7 +12794,7 @@ class D12TransitionRolloutPlan extends SomNode {
 // models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -12987,7 +13041,7 @@ class D13CodeSpecsProjection extends SomNode {
 // delivery record.
 class D14ProductReleaseManagement extends SomNode {
   // The model version this object model was generated against (SOM §4.2).
-  static MODEL_VERSION = "1.27";
+  static MODEL_VERSION = "1.28";
 
   // Creates the typed facade at the document root and verifies the
   // document's authoring documentVersion is editable (SOM §4.2).
@@ -33354,6 +33408,21 @@ class RaciEntry extends SomNode {
   }
 }
 
+// A rate-limit class: the name an operation's `rateLimitClass` names, and the
+// limit the server applies to every operation of the class.
+class RateLimitClassEntry extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  // The section's body content. For a `@Form`-annotated member this is the
+  // form's **preamble** — the free text before the first field line (SOM
+  // §11.4 rule 7); the field values themselves live in the section's `form`.
+  get content() {
+    return new RateLimitClassEntryContentForm(this.doc, this.path + "/content");
+  }
+}
+
 // Rate limiting and throttling.
 class RateLimitingPolicy extends SomNode {
   constructor(doc, path) {
@@ -39274,6 +39343,12 @@ class ServerOperationRegistry extends SomNode {
   // implements.
   get protocolFeatures() {
     return new SomList(this.doc, this.path + "/PROTF-FEAT-LST", (d, p) => new ProtocolFeatureEntry(d, p), "PROTF-FEAT-xxx");
+  }
+
+  // 7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`
+  // names, each with its limit.
+  get rateLimitClasses() {
+    return new SomList(this.doc, this.path + "/RLCLS-CLAS-LST", (d, p) => new RateLimitClassEntry(d, p), "RLCLS-CLAS-xxx");
   }
 }
 
@@ -96645,6 +96720,14 @@ class EntityRelationshipEntryNavigationForm extends SomNode {
     this.doc.setFormField(this.path, "foreignKeyLocation", value);
   }
 
+  get foreignKeyAttribute() {
+    return this.doc.formField(this.path, "foreignKeyAttribute") || '';
+  }
+
+  set foreignKeyAttribute(value) {
+    this.doc.setFormField(this.path, "foreignKeyAttribute", value);
+  }
+
   get junctionTableName() {
     return this.doc.formField(this.path, "junctionTableName") || '';
   }
@@ -101684,6 +101767,14 @@ class ExternalInterfaceEntryIdentificationContentForm extends SomNode {
 
   set integrationPattern(value) {
     this.doc.setFormField(this.path, "integrationPattern", value);
+  }
+
+  get apiStyle() {
+    return this.doc.formField(this.path, "apiStyle") || '';
+  }
+
+  set apiStyle(value) {
+    this.doc.setFormField(this.path, "apiStyle", value);
   }
 
   get priority() {
@@ -146849,6 +146940,57 @@ class RaciEntryContentForm extends SomNode {
   }
 }
 
+// Generated section facade for the `content` @Form section: its own content text followed by one typed member per form field.
+class RateLimitClassEntryContentForm extends SomNode {
+  constructor(doc, path) {
+    super(doc, path);
+  }
+
+  get canHaveContent() {
+    return true;
+  }
+
+  get content() {
+    return this.doc.content(this.path) || '';
+  }
+
+  set content(value) {
+    this.doc.setContent(this.path, value);
+  }
+
+  get className() {
+    return this.doc.formField(this.path, "className") || '';
+  }
+
+  set className(value) {
+    this.doc.setFormField(this.path, "className", value);
+  }
+
+  get limit() {
+    return this.doc.formField(this.path, "limit") || '';
+  }
+
+  set limit(value) {
+    this.doc.setFormField(this.path, "limit", value);
+  }
+
+  get window() {
+    return this.doc.formField(this.path, "window") || '';
+  }
+
+  set window(value) {
+    this.doc.setFormField(this.path, "window", value);
+  }
+
+  get scope() {
+    return this.doc.formField(this.path, "scope") || '';
+  }
+
+  set scope(value) {
+    this.doc.setFormField(this.path, "scope", value);
+  }
+}
+
 // Generated section facade for the `behavior` @Form section: its own content text followed by one typed member per form field.
 class RateLimitingPolicyBehaviorForm extends SomNode {
   constructor(doc, path) {
@@ -166867,6 +167009,14 @@ class ServerOperationEntryControlsForm extends SomNode {
 
   set rateLimitClass(value) {
     this.doc.setFormField(this.path, "rateLimitClass", value);
+  }
+
+  get apiStyle() {
+    return this.doc.formField(this.path, "apiStyle") || '';
+  }
+
+  set apiStyle(value) {
+    this.doc.setFormField(this.path, "apiStyle", value);
   }
 
   get callers() {
@@ -201275,6 +201425,7 @@ module.exports = {
   ActionTriggerKind,
   ActorKind,
   AlertSeverity,
+  ApiStyle,
   AuthorizationRequirementKind,
   BasicAuthorizationRequirementKind,
   BindingErrorFormat,
@@ -201296,6 +201447,7 @@ module.exports = {
   ExampleKind,
   ExportFieldKind,
   FlowReturnPoint,
+  ForeignKeyLocation,
   GenerationUnitKind,
   GradedAccessLevel,
   Impact,
@@ -202184,6 +202336,7 @@ module.exports = {
   QualityStandardEntry,
   QualityWeightEntry,
   RaciEntry,
+  RateLimitClassEntry,
   RateLimitingPolicy,
   Readability,
   ReadinessCriteriaEntry,
@@ -204485,6 +204638,7 @@ module.exports = {
   QualityStandardEntryProcessesForm,
   QualityWeightEntryContentForm,
   RaciEntryContentForm,
+  RateLimitClassEntryContentForm,
   RateLimitingPolicyBehaviorForm,
   RateLimitingPolicyContentForm,
   RateLimitingPolicyLimitsForm,

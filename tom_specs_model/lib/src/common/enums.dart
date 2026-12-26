@@ -408,6 +408,40 @@ enum OperationIdempotency {
   notIdempotent,
 }
 
+/// The API style an interface is called in: the application's own operations
+/// and the external interfaces alike (`tom_specs_model_rules.md` §6.4).
+enum ApiStyle {
+  /// Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,
+  /// the operation name the identifier, every outcome in the Result envelope.
+  /// The style of the application's own operations unless they say otherwise.
+  tomPost,
+
+  /// REST: resources addressed by paths and HTTP methods, outcomes in status
+  /// codes. Allowed, though not tom_core's primary choice; for the
+  /// application's own REST interfaces and for other systems'.
+  rest,
+
+  /// A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),
+  /// whose wire shape the standard fixes.
+  standardProtocol,
+
+  /// Another style (a file exchange, a message queue, a proprietary
+  /// protocol); the interface's description says which.
+  other,
+}
+
+/// Where a relationship's foreign key resides, relative to its two ends.
+enum ForeignKeyLocation {
+  /// On the source entity: the source holds the key of the target.
+  source,
+
+  /// On the target entity: the target holds the key of the source.
+  target,
+
+  /// In a junction table between the two (a many-to-many relationship).
+  junctionTable,
+}
+
 /// Whether an operation asks the caller to step up their authentication
 /// (raise the assurance level) before it runs.
 enum StepUpRequirement {

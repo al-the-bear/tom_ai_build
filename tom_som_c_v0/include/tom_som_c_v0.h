@@ -66,6 +66,25 @@ char *parse_actor_kind(const char *token);
 // parse_alert_severity returns the token (owned) when it is a known AlertSeverity value, else "".
 char *parse_alert_severity(const char *token);
 
+// Generated enum tokens for `ApiStyle` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,
+// the operation name the identifier, every outcome in the Result envelope.
+// The style of the application's own operations unless they say otherwise.
+#define API_STYLE_TOM_POST "tomPost"
+// REST: resources addressed by paths and HTTP methods, outcomes in status
+// codes. Allowed, though not tom_core's primary choice; for the
+// application's own REST interfaces and for other systems'.
+#define API_STYLE_REST "rest"
+// A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),
+// whose wire shape the standard fixes.
+#define API_STYLE_STANDARD_PROTOCOL "standardProtocol"
+// Another style (a file exchange, a message queue, a proprietary
+// protocol); the interface's description says which.
+#define API_STYLE_OTHER "other"
+// parse_api_style returns the token (owned) when it is a known ApiStyle value, else "".
+char *parse_api_style(const char *token);
+
 // Generated enum tokens for `AuthorizationRequirementKind` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
 // The caller must hold one of a named set of roles.
@@ -491,6 +510,17 @@ char *parse_export_field_kind(const char *token);
 #define FLOW_RETURN_POINT_END_FLOW "endFlow"
 // parse_flow_return_point returns the token (owned) when it is a known FlowReturnPoint value, else "".
 char *parse_flow_return_point(const char *token);
+
+// Generated enum tokens for `ForeignKeyLocation` values. The stored token is byte-
+// identical across every language port, so documents stay cross-compatible.
+// On the source entity: the source holds the key of the target.
+#define FOREIGN_KEY_LOCATION_SOURCE "source"
+// On the target entity: the target holds the key of the source.
+#define FOREIGN_KEY_LOCATION_TARGET "target"
+// In a junction table between the two (a many-to-many relationship).
+#define FOREIGN_KEY_LOCATION_JUNCTION_TABLE "junctionTable"
+// parse_foreign_key_location returns the token (owned) when it is a known ForeignKeyLocation value, else "".
+char *parse_foreign_key_location(const char *token);
 
 // Generated enum tokens for `GenerationUnitKind` values. The stored token is byte-
 // identical across every language port, so documents stay cross-compatible.
@@ -1546,35 +1576,35 @@ char *parse_translation_review_status(const char *token);
 char *parse_user_attribute_placement(const char *token);
 
 // D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version the D00SolutionBlueprint object model was generated against (SOM §4.2).
-#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.27"
+#define D00_SOLUTION_BLUEPRINT_MODEL_VERSION "1.28"
 // D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version the D01CurrentLandscapeAssessment object model was generated against (SOM §4.2).
-#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.27"
+#define D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION "1.28"
 // D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version the D02TargetOperatingModel object model was generated against (SOM §4.2).
-#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.27"
+#define D02_TARGET_OPERATING_MODEL_MODEL_VERSION "1.28"
 // D03_INFORMATION_MODEL_MODEL_VERSION is the model version the D03InformationModel object model was generated against (SOM §4.2).
-#define D03_INFORMATION_MODEL_MODEL_VERSION "1.27"
+#define D03_INFORMATION_MODEL_MODEL_VERSION "1.28"
 // D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version the D04RequirementsSpecification object model was generated against (SOM §4.2).
-#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.27"
+#define D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION "1.28"
 // D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version the D05InteractionScenarios object model was generated against (SOM §4.2).
-#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.27"
+#define D05_INTERACTION_SCENARIOS_MODEL_VERSION "1.28"
 // D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version the D06ArchitectureTechnologySpecification object model was generated against (SOM §4.2).
-#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.27"
+#define D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION "1.28"
 // D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version the D07IntegrationInterfaceSpecification object model was generated against (SOM §4.2).
-#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.27"
+#define D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION "1.28"
 // D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version the D08SecurityAccessSpecification object model was generated against (SOM §4.2).
-#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.27"
+#define D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION "1.28"
 // D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version the D09ExperienceDesignSpecification object model was generated against (SOM §4.2).
-#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.27"
+#define D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION "1.28"
 // D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version the D10QualityAcceptancePlan object model was generated against (SOM §4.2).
-#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.27"
+#define D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION "1.28"
 // D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version the D11DeliveryRoadmap object model was generated against (SOM §4.2).
-#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.27"
+#define D11_DELIVERY_ROADMAP_MODEL_VERSION "1.28"
 // D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version the D12TransitionRolloutPlan object model was generated against (SOM §4.2).
-#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.27"
+#define D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION "1.28"
 // D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version the D13CodeSpecsProjection object model was generated against (SOM §4.2).
-#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.27"
+#define D13_CODE_SPECS_PROJECTION_MODEL_VERSION "1.28"
 // D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version the D14ProductReleaseManagement object model was generated against (SOM §4.2).
-#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.27"
+#define D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION "1.28"
 
 // Typed facade structs — each binds a node (document + path).
 typedef struct { SomNode node; } AcceptanceCriteriaList;
@@ -2429,6 +2459,7 @@ typedef struct { SomNode node; } QualityScenarios;
 typedef struct { SomNode node; } QualityStandardEntry;
 typedef struct { SomNode node; } QualityWeightEntry;
 typedef struct { SomNode node; } RaciEntry;
+typedef struct { SomNode node; } RateLimitClassEntry;
 typedef struct { SomNode node; } RateLimitingPolicy;
 typedef struct { SomNode node; } Readability;
 typedef struct { SomNode node; } ReadinessCriteriaEntry;
@@ -4730,6 +4761,7 @@ typedef struct { SomNode node; } QualityStandardEntryMaintenanceForm;
 typedef struct { SomNode node; } QualityStandardEntryProcessesForm;
 typedef struct { SomNode node; } QualityWeightEntryContentForm;
 typedef struct { SomNode node; } RaciEntryContentForm;
+typedef struct { SomNode node; } RateLimitClassEntryContentForm;
 typedef struct { SomNode node; } RateLimitingPolicyBehaviorForm;
 typedef struct { SomNode node; } RateLimitingPolicyContentForm;
 typedef struct { SomNode node; } RateLimitingPolicyLimitsForm;
@@ -24457,6 +24489,18 @@ int raci_entry_can_have_content(const RaciEntry *self);
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 RaciEntryContentForm raci_entry_content(const RaciEntry *self);
 
+// A rate-limit class: the name an operation's `rateLimitClass` names, and the
+// limit the server applies to every operation of the class.
+// Binds a RateLimitClassEntry facade to a document and a path (path copied).
+void rate_limit_class_entry_init(RateLimitClassEntry *self, SpecDocument *doc, const char *path);
+void rate_limit_class_entry_free(RateLimitClassEntry *self);
+// Returns 1 iff this section type declares the standard `content` text leaf (SOM §21).
+int rate_limit_class_entry_can_have_content(const RateLimitClassEntry *self);
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+RateLimitClassEntryContentForm rate_limit_class_entry_content(const RateLimitClassEntry *self);
+
 // Rate limiting and throttling.
 // Binds a RateLimitingPolicy facade to a document and a path (path copied).
 void rate_limiting_policy_init(RateLimitingPolicy *self, SpecDocument *doc, const char *path);
@@ -28172,6 +28216,10 @@ SomList server_operation_registry_operations(const ServerOperationRegistry *self
 // implements.
 // Returns the list view; element type: ProtocolFeatureEntry (construct from item paths).
 SomList server_operation_registry_protocol_features(const ServerOperationRegistry *self);
+// 7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`
+// names, each with its limit.
+// Returns the list view; element type: RateLimitClassEntry (construct from item paths).
+SomList server_operation_registry_rate_limit_classes(const ServerOperationRegistry *self);
 
 // Server operating system requirements.
 // Binds a ServerOsRequirements facade to a document and a path (path copied).
@@ -47749,6 +47797,8 @@ char *entity_relationship_entry_navigation_form_loading_strategy(const EntityRel
 void entity_relationship_entry_navigation_form_set_loading_strategy(EntityRelationshipEntryNavigationForm *self, const char *value);
 char *entity_relationship_entry_navigation_form_foreign_key_location(const EntityRelationshipEntryNavigationForm *self);
 void entity_relationship_entry_navigation_form_set_foreign_key_location(EntityRelationshipEntryNavigationForm *self, const char *value);
+char *entity_relationship_entry_navigation_form_foreign_key_attribute(const EntityRelationshipEntryNavigationForm *self);
+void entity_relationship_entry_navigation_form_set_foreign_key_attribute(EntityRelationshipEntryNavigationForm *self, const char *value);
 char *entity_relationship_entry_navigation_form_junction_table_name(const EntityRelationshipEntryNavigationForm *self);
 void entity_relationship_entry_navigation_form_set_junction_table_name(EntityRelationshipEntryNavigationForm *self, const char *value);
 char *entity_relationship_entry_navigation_form_inverse_relationship(const EntityRelationshipEntryNavigationForm *self);
@@ -49220,6 +49270,8 @@ char *external_interface_entry_identification_content_form_interface_category(co
 void external_interface_entry_identification_content_form_set_interface_category(ExternalInterfaceEntryIdentificationContentForm *self, const char *value);
 char *external_interface_entry_identification_content_form_integration_pattern(const ExternalInterfaceEntryIdentificationContentForm *self);
 void external_interface_entry_identification_content_form_set_integration_pattern(ExternalInterfaceEntryIdentificationContentForm *self, const char *value);
+char *external_interface_entry_identification_content_form_api_style(const ExternalInterfaceEntryIdentificationContentForm *self);
+void external_interface_entry_identification_content_form_set_api_style(ExternalInterfaceEntryIdentificationContentForm *self, const char *value);
 char *external_interface_entry_identification_content_form_priority(const ExternalInterfaceEntryIdentificationContentForm *self);
 void external_interface_entry_identification_content_form_set_priority(ExternalInterfaceEntryIdentificationContentForm *self, const char *value);
 char *external_interface_entry_identification_content_form_status(const ExternalInterfaceEntryIdentificationContentForm *self);
@@ -62340,6 +62392,21 @@ void raci_entry_content_form_set_informed(RaciEntryContentForm *self, const char
 char *raci_entry_content_form_related_process(const RaciEntryContentForm *self);
 void raci_entry_content_form_set_related_process(RaciEntryContentForm *self, const char *value);
 
+// RateLimitClassEntryContentForm is the generated section facade for the `content` @Form section: its own `content` text followed by one typed member per form field.
+void rate_limit_class_entry_content_form_init(RateLimitClassEntryContentForm *self, SpecDocument *doc, const char *path);
+void rate_limit_class_entry_content_form_free(RateLimitClassEntryContentForm *self);
+// The section's own free-text content, before the form fields (owned).
+char *rate_limit_class_entry_content_form_content(const RateLimitClassEntryContentForm *self);
+void rate_limit_class_entry_content_form_set_content(RateLimitClassEntryContentForm *self, const char *value);
+char *rate_limit_class_entry_content_form_class_name(const RateLimitClassEntryContentForm *self);
+void rate_limit_class_entry_content_form_set_class_name(RateLimitClassEntryContentForm *self, const char *value);
+char *rate_limit_class_entry_content_form_limit(const RateLimitClassEntryContentForm *self);
+void rate_limit_class_entry_content_form_set_limit(RateLimitClassEntryContentForm *self, const char *value);
+char *rate_limit_class_entry_content_form_window(const RateLimitClassEntryContentForm *self);
+void rate_limit_class_entry_content_form_set_window(RateLimitClassEntryContentForm *self, const char *value);
+char *rate_limit_class_entry_content_form_scope(const RateLimitClassEntryContentForm *self);
+void rate_limit_class_entry_content_form_set_scope(RateLimitClassEntryContentForm *self, const char *value);
+
 // RateLimitingPolicyBehaviorForm is the generated section facade for the `behavior` @Form section: its own `content` text followed by one typed member per form field.
 void rate_limiting_policy_behavior_form_init(RateLimitingPolicyBehaviorForm *self, SpecDocument *doc, const char *path);
 void rate_limiting_policy_behavior_form_free(RateLimitingPolicyBehaviorForm *self);
@@ -68202,6 +68269,8 @@ char *server_operation_entry_controls_form_audit_event(const ServerOperationEntr
 void server_operation_entry_controls_form_set_audit_event(ServerOperationEntryControlsForm *self, const char *value);
 char *server_operation_entry_controls_form_rate_limit_class(const ServerOperationEntryControlsForm *self);
 void server_operation_entry_controls_form_set_rate_limit_class(ServerOperationEntryControlsForm *self, const char *value);
+char *server_operation_entry_controls_form_api_style(const ServerOperationEntryControlsForm *self);
+void server_operation_entry_controls_form_set_api_style(ServerOperationEntryControlsForm *self, const char *value);
 char *server_operation_entry_controls_form_callers(const ServerOperationEntryControlsForm *self);
 void server_operation_entry_controls_form_set_callers(ServerOperationEntryControlsForm *self, const char *value);
 char *server_operation_entry_controls_form_caller_screens(const ServerOperationEntryControlsForm *self);

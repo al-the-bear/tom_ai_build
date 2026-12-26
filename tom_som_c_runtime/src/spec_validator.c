@@ -9,6 +9,7 @@
 #include "spec_links_validator.h"
 #include "spec_paths.h"
 #include "spec_place.h"
+#include "spec_reference_aliases_internal.h"
 #include "spec_reflection.h"
 #include "spec_review_annotations.h"
 #include "spec_section_id.h"
@@ -202,6 +203,85 @@ static void reg_map_free(RegMap *m) {
   }
   free(m->items);
   reg_map_init(m);
+}
+
+/* ---- keyed string maps (key → SomMap) ------------------------------------ */
+
+/* The headlines of each `@sectionId` registry (key → id → headline), and the
+   aliases computed over a field's targets (joined targets → name → id). */
+typedef struct {
+  char *key;
+  SomMap map;
+} KeyedMap;
+
+typedef struct {
+  KeyedMap *items;
+  size_t len;
+  size_t cap;
+} KeyedMaps;
+
+static void keyed_maps_init(KeyedMaps *m) {
+  m->items = NULL;
+  m->len = 0;
+  m->cap = 0;
+}
+
+static SomMap *keyed_maps_get(const KeyedMaps *m, const char *key) {
+  for (size_t i = 0; i < m->len; i++) {
+    if (strcmp(m->items[i].key, key) == 0) {
+      return &m->items[i].map;
+    }
+  }
+  return NULL;
+}
+
+/* The map under `key`, added empty when missing. Borrowed. */
+static SomMap *keyed_maps_put(KeyedMaps *m, const char *key) {
+  SomMap *hit = keyed_maps_get(m, key);
+  if (hit != NULL) {
+    return hit;
+  }
+  if (m->len == m->cap) {
+    m->cap = m->cap ? m->cap * 2 : 8;
+    m->items = (KeyedMap *)realloc(m->items, m->cap * sizeof(KeyedMap));
+  }
+  m->items[m->len].key = som_strdup(key);
+  som_map_init(&m->items[m->len].map);
+  return &m->items[m->len++].map;
+}
+
+static void keyed_maps_free(KeyedMaps *m) {
+  for (size_t i = 0; i < m->len; i++) {
+    free(m->items[i].key);
+    som_map_free(&m->items[i].map);
+  }
+  free(m->items);
+  keyed_maps_init(m);
+}
+
+/* The aliases of a field's `@sectionId` registries (rule 8): computed over the
+   union of its targets, so a name two of them carry names neither. Cached in
+   `cache` by the joined targets; borrowed. */
+static const SomMap *aliases_of(KeyedMaps *cache, const KeyedMaps *headlines,
+                                const SomStrList *targets) {
+  char *key = som_strlist_join(targets, ",");
+  SomMap *hit = keyed_maps_get(cache, key);
+  if (hit == NULL) {
+    SomMap all;
+    som_map_init(&all);
+    for (size_t t = 0; t < targets->len; t++) {
+      const SomMap *h = keyed_maps_get(headlines, targets->items[t]);
+      for (size_t k = 0; h != NULL && k < h->len; k++) {
+        som_map_set(&all, h->entries[k].key, h->entries[k].val);
+      }
+    }
+    hit = keyed_maps_put(cache, key);
+    som_map_free(hit);
+    spec_reference_aliases(&all, hit);
+    som_map_free(&all);
+  }
+  free(key);
+  return hit;
 }
 
 /* ---- phase 4: @OneOf/@Case instances (csmb6) ----------------------------- */
@@ -531,6 +611,12 @@ static void validate_reference_instances(const SpecReflection *refl,
 
   RegMap declared;
   reg_map_init(&declared);
+  /* The headlines of the entries of each `@sectionId` registry: id → headline.
+   */
+  KeyedMaps headlines;
+  keyed_maps_init(&headlines);
+  KeyedMaps alias_cache;
+  keyed_maps_init(&alias_cache);
 
   /* 1. Declare: every form instance contributes `<SECTIONID>.<formField>`. */
   for (size_t i = 0; i < forms_len; i++) {
@@ -610,6 +696,11 @@ static void validate_reference_instances(const SpecReflection *refl,
       som_buf_puts(&kb, "." SPEC_SECTION_ID_SLOT);
       char *key = som_buf_take(&kb);
       reg_map_add(&declared, key, item_id);
+      const char *headline = spec_document_headline(doc, item_path);
+      char *applied =
+          spec_apply_inline_marks_text(headline != NULL ? headline : "", 0);
+      som_map_set(keyed_maps_put(&headlines, key), item_id, applied);
+      free(applied);
       free(key);
       free(item_id);
     }
@@ -714,6 +805,11 @@ static void validate_reference_instances(const SpecReflection *refl,
             resolves = reg_map_has(&declared, ff->refers_to.items[t], id);
           }
           if (!resolves) {
+            resolves = som_map_get(
+                           aliases_of(&alias_cache, &headlines, &ff->refers_to),
+                           id) != NULL;
+          }
+          if (!resolves) {
             char *targets = som_strlist_join(&ff->refers_to, ", ");
             SomBuf mb;
             som_buf_init(&mb);
@@ -744,6 +840,8 @@ static void validate_reference_instances(const SpecReflection *refl,
 
   form_instances_free(forms, forms_len);
   reg_map_free(&declared);
+  keyed_maps_free(&headlines);
+  keyed_maps_free(&alias_cache);
   som_strlist_free(&scope);
 }
 

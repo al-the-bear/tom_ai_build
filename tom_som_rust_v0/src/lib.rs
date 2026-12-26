@@ -254,6 +254,79 @@ pub fn parse_alert_severity(token: &str) -> String {
     }
 }
 
+/// Generated enum constants for `ApiStyle` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,
+/// the operation name the identifier, every outcome in the Result envelope.
+/// The style of the application's own operations unless they say otherwise.
+pub const API_STYLE_TOM_POST: &str = "tomPost";
+/// REST: resources addressed by paths and HTTP methods, outcomes in status
+/// codes. Allowed, though not tom_core's primary choice; for the
+/// application's own REST interfaces and for other systems'.
+pub const API_STYLE_REST: &str = "rest";
+/// A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),
+/// whose wire shape the standard fixes.
+pub const API_STYLE_STANDARD_PROTOCOL: &str = "standardProtocol";
+/// Another style (a file exchange, a message queue, a proprietary
+/// protocol); the interface's description says which.
+pub const API_STYLE_OTHER: &str = "other";
+
+/// ApiStyle is the generated enum for `ApiStyle` values.
+///
+/// The stored token is what [ApiStyle::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ApiStyle {
+    /// Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,
+    /// the operation name the identifier, every outcome in the Result envelope.
+    /// The style of the application's own operations unless they say otherwise.
+    TomPost,
+    /// REST: resources addressed by paths and HTTP methods, outcomes in status
+    /// codes. Allowed, though not tom_core's primary choice; for the
+    /// application's own REST interfaces and for other systems'.
+    Rest,
+    /// A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),
+    /// whose wire shape the standard fixes.
+    StandardProtocol,
+    /// Another style (a file exchange, a message queue, a proprietary
+    /// protocol); the interface's description says which.
+    Other,
+}
+
+impl ApiStyle {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ApiStyle::TomPost => "tomPost",
+            ApiStyle::Rest => "rest",
+            ApiStyle::StandardProtocol => "standardProtocol",
+            ApiStyle::Other => "other",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "tomPost" => Some(ApiStyle::TomPost),
+            "rest" => Some(ApiStyle::Rest),
+            "standardProtocol" => Some(ApiStyle::StandardProtocol),
+            "other" => Some(ApiStyle::Other),
+            _ => None,
+        }
+    }
+}
+
+/// parse_api_style returns token when it is a known ApiStyle value, else "".
+pub fn parse_api_style(token: &str) -> String {
+    match token {
+        API_STYLE_TOM_POST | API_STYLE_REST | API_STYLE_STANDARD_PROTOCOL | API_STYLE_OTHER => token.to_string(),
+        _ => String::new(),
+    }
+}
+
 /// Generated enum constants for `AuthorizationRequirementKind` values. The stored token is byte-
 /// identical across every language port, so documents stay cross-compatible.
 /// The caller must hold one of a named set of roles.
@@ -1887,6 +1960,61 @@ impl FlowReturnPoint {
 pub fn parse_flow_return_point(token: &str) -> String {
     match token {
         FLOW_RETURN_POINT_RESUME_AT_STEP | FLOW_RETURN_POINT_END_FLOW => token.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// Generated enum constants for `ForeignKeyLocation` values. The stored token is byte-
+/// identical across every language port, so documents stay cross-compatible.
+/// On the source entity: the source holds the key of the target.
+pub const FOREIGN_KEY_LOCATION_SOURCE: &str = "source";
+/// On the target entity: the target holds the key of the source.
+pub const FOREIGN_KEY_LOCATION_TARGET: &str = "target";
+/// In a junction table between the two (a many-to-many relationship).
+pub const FOREIGN_KEY_LOCATION_JUNCTION_TABLE: &str = "junctionTable";
+
+/// ForeignKeyLocation is the generated enum for `ForeignKeyLocation` values.
+///
+/// The stored token is what [ForeignKeyLocation::as_str] returns, byte-identical across every
+/// language port, so typing an accessor cannot make a document written here
+/// unreadable elsewhere.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ForeignKeyLocation {
+    /// On the source entity: the source holds the key of the target.
+    Source,
+    /// On the target entity: the target holds the key of the source.
+    Target,
+    /// In a junction table between the two (a many-to-many relationship).
+    JunctionTable,
+}
+
+impl ForeignKeyLocation {
+    /// The stored token for this value.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ForeignKeyLocation::Source => "source",
+            ForeignKeyLocation::Target => "target",
+            ForeignKeyLocation::JunctionTable => "junctionTable",
+        }
+    }
+
+    /// The value whose stored token is `token`, or `None` when the token is not
+    /// one this model declares — never a guess, and the same answer the ports
+    /// with a nullable accessor give as null.
+    pub fn from_token(token: &str) -> Option<Self> {
+        match token {
+            "source" => Some(ForeignKeyLocation::Source),
+            "target" => Some(ForeignKeyLocation::Target),
+            "junctionTable" => Some(ForeignKeyLocation::JunctionTable),
+            _ => None,
+        }
+    }
+}
+
+/// parse_foreign_key_location returns token when it is a known ForeignKeyLocation value, else "".
+pub fn parse_foreign_key_location(token: &str) -> String {
+    match token {
+        FOREIGN_KEY_LOCATION_SOURCE | FOREIGN_KEY_LOCATION_TARGET | FOREIGN_KEY_LOCATION_JUNCTION_TABLE => token.to_string(),
         _ => String::new(),
     }
 }
@@ -17246,7 +17374,7 @@ pub struct D00SolutionBlueprint {
 }
 
 /// D00_SOLUTION_BLUEPRINT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D00_SOLUTION_BLUEPRINT_MODEL_VERSION: &str = "1.27";
+pub const D00_SOLUTION_BLUEPRINT_MODEL_VERSION: &str = "1.28";
 
 impl D00SolutionBlueprint {
     /// Creates the typed facade at the document root and verifies the
@@ -17391,7 +17519,7 @@ pub struct D01CurrentLandscapeAssessment {
 }
 
 /// D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION: &str = "1.27";
+pub const D01_CURRENT_LANDSCAPE_ASSESSMENT_MODEL_VERSION: &str = "1.28";
 
 impl D01CurrentLandscapeAssessment {
     /// Creates the typed facade at the document root and verifies the
@@ -17533,7 +17661,7 @@ pub struct D02TargetOperatingModel {
 }
 
 /// D02_TARGET_OPERATING_MODEL_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D02_TARGET_OPERATING_MODEL_MODEL_VERSION: &str = "1.27";
+pub const D02_TARGET_OPERATING_MODEL_MODEL_VERSION: &str = "1.28";
 
 impl D02TargetOperatingModel {
     /// Creates the typed facade at the document root and verifies the
@@ -17691,7 +17819,7 @@ pub struct D03InformationModel {
 }
 
 /// D03_INFORMATION_MODEL_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D03_INFORMATION_MODEL_MODEL_VERSION: &str = "1.27";
+pub const D03_INFORMATION_MODEL_MODEL_VERSION: &str = "1.28";
 
 impl D03InformationModel {
     /// Creates the typed facade at the document root and verifies the
@@ -17920,7 +18048,7 @@ pub struct D04RequirementsSpecification {
 }
 
 /// D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION: &str = "1.27";
+pub const D04_REQUIREMENTS_SPECIFICATION_MODEL_VERSION: &str = "1.28";
 
 impl D04RequirementsSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18066,7 +18194,7 @@ pub struct D05InteractionScenarios {
 }
 
 /// D05_INTERACTION_SCENARIOS_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D05_INTERACTION_SCENARIOS_MODEL_VERSION: &str = "1.27";
+pub const D05_INTERACTION_SCENARIOS_MODEL_VERSION: &str = "1.28";
 
 impl D05InteractionScenarios {
     /// Creates the typed facade at the document root and verifies the
@@ -18204,7 +18332,7 @@ pub struct D06ArchitectureTechnologySpecification {
 }
 
 /// D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION: &str = "1.27";
+pub const D06_ARCHITECTURE_TECHNOLOGY_SPECIFICATION_MODEL_VERSION: &str = "1.28";
 
 impl D06ArchitectureTechnologySpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18361,7 +18489,7 @@ pub struct D07IntegrationInterfaceSpecification {
 }
 
 /// D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION: &str = "1.27";
+pub const D07_INTEGRATION_INTERFACE_SPECIFICATION_MODEL_VERSION: &str = "1.28";
 
 impl D07IntegrationInterfaceSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18534,7 +18662,7 @@ pub struct D08SecurityAccessSpecification {
 }
 
 /// D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION: &str = "1.27";
+pub const D08_SECURITY_ACCESS_SPECIFICATION_MODEL_VERSION: &str = "1.28";
 
 impl D08SecurityAccessSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18684,7 +18812,7 @@ pub struct D09ExperienceDesignSpecification {
 }
 
 /// D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION: &str = "1.27";
+pub const D09_EXPERIENCE_DESIGN_SPECIFICATION_MODEL_VERSION: &str = "1.28";
 
 impl D09ExperienceDesignSpecification {
     /// Creates the typed facade at the document root and verifies the
@@ -18846,7 +18974,7 @@ pub struct D10QualityAcceptancePlan {
 }
 
 /// D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION: &str = "1.27";
+pub const D10_QUALITY_ACCEPTANCE_PLAN_MODEL_VERSION: &str = "1.28";
 
 impl D10QualityAcceptancePlan {
     /// Creates the typed facade at the document root and verifies the
@@ -19039,7 +19167,7 @@ pub struct D11DeliveryRoadmap {
 }
 
 /// D11_DELIVERY_ROADMAP_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D11_DELIVERY_ROADMAP_MODEL_VERSION: &str = "1.27";
+pub const D11_DELIVERY_ROADMAP_MODEL_VERSION: &str = "1.28";
 
 impl D11DeliveryRoadmap {
     /// Creates the typed facade at the document root and verifies the
@@ -19187,7 +19315,7 @@ pub struct D12TransitionRolloutPlan {
 }
 
 /// D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION: &str = "1.27";
+pub const D12_TRANSITION_ROLLOUT_PLAN_MODEL_VERSION: &str = "1.28";
 
 impl D12TransitionRolloutPlan {
     /// Creates the typed facade at the document root and verifies the
@@ -19355,7 +19483,7 @@ pub struct D13CodeSpecsProjection {
 }
 
 /// D13_CODE_SPECS_PROJECTION_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D13_CODE_SPECS_PROJECTION_MODEL_VERSION: &str = "1.27";
+pub const D13_CODE_SPECS_PROJECTION_MODEL_VERSION: &str = "1.28";
 
 impl D13CodeSpecsProjection {
     /// Creates the typed facade at the document root and verifies the
@@ -19617,7 +19745,7 @@ pub struct D14ProductReleaseManagement {
 }
 
 /// D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION is the model version this object model was generated against (SOM §4.2).
-pub const D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION: &str = "1.27";
+pub const D14_PRODUCT_RELEASE_MANAGEMENT_MODEL_VERSION: &str = "1.28";
 
 impl D14ProductReleaseManagement {
     /// Creates the typed facade at the document root and verifies the
@@ -47588,6 +47716,33 @@ impl RaciEntry {
     }
 }
 
+/// A rate-limit class: the name an operation's `rateLimitClass` names, and the
+/// limit the server applies to every operation of the class.
+pub struct RateLimitClassEntry {
+    pub node: som::SomNode,
+}
+
+impl RateLimitClassEntry {
+    /// Binds a RateLimitClassEntry facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> RateLimitClassEntry {
+        RateLimitClassEntry { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        false
+    }
+
+    /// The section's body content. For a `@Form`-annotated member this is the
+    /// form's **preamble** — the free text before the first field line (SOM
+    /// §11.4 rule 7); the field values themselves live in the section's `form`.
+    pub fn content(&self) -> RateLimitClassEntryContentForm {
+        RateLimitClassEntryContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
+    }
+}
+
 /// Rate limiting and throttling.
 pub struct RateLimitingPolicy {
     pub node: som::SomNode,
@@ -55789,6 +55944,17 @@ impl ServerOperationRegistry {
             format!("{}/{}", self.node.path(), "PROTF-FEAT-LST"),
             Box::new(ProtocolFeatureEntry::new),
             "PROTF-FEAT-xxx".to_string(),
+        )
+    }
+
+    /// 7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`
+    /// names, each with its limit.
+    pub fn rate_limit_classes(&self) -> som::SomList<RateLimitClassEntry> {
+        som::SomList::new(
+            self.node.doc(),
+            format!("{}/{}", self.node.path(), "RLCLS-CLAS-LST"),
+            Box::new(RateLimitClassEntry::new),
+            "RLCLS-CLAS-xxx".to_string(),
         )
     }
 }
@@ -130871,13 +131037,23 @@ impl EntityRelationshipEntryNavigationForm {
         self.node.doc().borrow_mut().set_form_field(&path, "loadingStrategy", value);
     }
 
-    pub fn foreign_key_location(&self) -> String {
-        self.node.doc().borrow().form_field_or(self.node.path(), "foreignKeyLocation")
+    pub fn foreign_key_location(&self) -> Option<ForeignKeyLocation> {
+        ForeignKeyLocation::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "foreignKeyLocation"))
     }
 
-    pub fn set_foreign_key_location(&self, value: &str) {
+    pub fn set_foreign_key_location(&self, value: Option<ForeignKeyLocation>) {
         let path = self.node.path().to_string();
-        self.node.doc().borrow_mut().set_form_field(&path, "foreignKeyLocation", value);
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "foreignKeyLocation", text);
+    }
+
+    pub fn foreign_key_attribute(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "foreignKeyAttribute")
+    }
+
+    pub fn set_foreign_key_attribute(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "foreignKeyAttribute", value);
     }
 
     pub fn junction_table_name(&self) -> String {
@@ -137417,6 +137593,16 @@ impl ExternalInterfaceEntryIdentificationContentForm {
     pub fn set_integration_pattern(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "integrationPattern", value);
+    }
+
+    pub fn api_style(&self) -> Option<ApiStyle> {
+        ApiStyle::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "apiStyle"))
+    }
+
+    pub fn set_api_style(&self, value: Option<ApiStyle>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "apiStyle", text);
     }
 
     pub fn priority(&self) -> Option<ImportanceBand> {
@@ -195837,6 +196023,72 @@ impl RaciEntryContentForm {
     }
 }
 
+/// RateLimitClassEntryContentForm is the generated section facade for the `content` @Form section: its own
+/// content text followed by one typed member per form field.
+pub struct RateLimitClassEntryContentForm {
+    pub node: som::SomNode,
+}
+
+impl RateLimitClassEntryContentForm {
+    /// Binds a RateLimitClassEntryContentForm facade to a document and a path.
+    pub fn new(doc: som::DocRef, path: String) -> RateLimitClassEntryContentForm {
+        RateLimitClassEntryContentForm { node: som::SomNode::new(doc, path) }
+    }
+
+    /// Whether this section **type** declares the standard `content` text leaf
+    /// (SOM §21) — a **structural** predicate answering "can this section hold
+    /// body text?" as a compile-time constant, without probing the document.
+    pub fn can_have_content(&self) -> bool {
+        true
+    }
+
+    /// The section's own free-text content, before the form fields.
+    pub fn content(&self) -> String {
+        self.node.doc().borrow().content_or(self.node.path())
+    }
+
+    pub fn set_content(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_content(&path, value);
+    }
+
+    pub fn class_name(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "className")
+    }
+
+    pub fn set_class_name(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "className", value);
+    }
+
+    pub fn limit(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "limit")
+    }
+
+    pub fn set_limit(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "limit", value);
+    }
+
+    pub fn window(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "window")
+    }
+
+    pub fn set_window(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "window", value);
+    }
+
+    pub fn scope(&self) -> String {
+        self.node.doc().borrow().form_field_or(self.node.path(), "scope")
+    }
+
+    pub fn set_scope(&self, value: &str) {
+        let path = self.node.path().to_string();
+        self.node.doc().borrow_mut().set_form_field(&path, "scope", value);
+    }
+}
+
 /// RateLimitingPolicyBehaviorForm is the generated section facade for the `behavior` @Form section: its own
 /// content text followed by one typed member per form field.
 pub struct RateLimitingPolicyBehaviorForm {
@@ -221847,6 +222099,16 @@ impl ServerOperationEntryControlsForm {
     pub fn set_rate_limit_class(&self, value: &str) {
         let path = self.node.path().to_string();
         self.node.doc().borrow_mut().set_form_field(&path, "rateLimitClass", value);
+    }
+
+    pub fn api_style(&self) -> Option<ApiStyle> {
+        ApiStyle::from_token(&self.node.doc().borrow().form_field_or(self.node.path(), "apiStyle"))
+    }
+
+    pub fn set_api_style(&self, value: Option<ApiStyle>) {
+        let path = self.node.path().to_string();
+        let text = match value { Some(v) => v.as_str(), None => "" };
+        self.node.doc().borrow_mut().set_form_field(&path, "apiStyle", text);
     }
 
     pub fn callers(&self) -> String {

@@ -47,6 +47,7 @@ pub mod spec_paths;
 pub mod spec_place;
 pub mod spec_prefill;
 pub mod spec_query;
+pub(crate) mod spec_reference_aliases;
 pub mod spec_reflection;
 pub mod spec_review_annotations;
 pub mod spec_review_merge;

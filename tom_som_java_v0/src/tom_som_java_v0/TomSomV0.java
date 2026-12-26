@@ -148,6 +148,51 @@ public final class TomSomV0 {
     }
   }
 
+  // Generated enum for `ApiStyle` values.
+  public enum ApiStyle {
+    /**
+     * Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,
+     * the operation name the identifier, every outcome in the Result envelope.
+     * The style of the application's own operations unless they say otherwise.
+     */
+    tomPost("tomPost"),
+    /**
+     * REST: resources addressed by paths and HTTP methods, outcomes in status
+     * codes. Allowed, though not tom_core's primary choice; for the
+     * application's own REST interfaces and for other systems'.
+     */
+    rest("rest"),
+    /**
+     * A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),
+     * whose wire shape the standard fixes.
+     */
+    standardProtocol("standardProtocol"),
+    /**
+     * Another style (a file exchange, a message queue, a proprietary
+     * protocol); the interface's description says which.
+     */
+    other("other");
+
+    public final String token;
+
+    ApiStyle(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a ApiStyle, or null.
+    public static ApiStyle parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (ApiStyle v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
   // Generated enum for `AuthorizationRequirementKind` values.
   public enum AuthorizationRequirementKind {
     /**
@@ -1162,6 +1207,41 @@ public final class TomSomV0 {
         return null;
       }
       for (FlowReturnPoint v : values()) {
+        if (v.token.equals(token)) {
+          return v;
+        }
+      }
+      return null;
+    }
+  }
+
+  // Generated enum for `ForeignKeyLocation` values.
+  public enum ForeignKeyLocation {
+    /**
+     * On the source entity: the source holds the key of the target.
+     */
+    source("source"),
+    /**
+     * On the target entity: the target holds the key of the source.
+     */
+    target("target"),
+    /**
+     * In a junction table between the two (a many-to-many relationship).
+     */
+    junctionTable("junctionTable");
+
+    public final String token;
+
+    ForeignKeyLocation(String token) {
+      this.token = token;
+    }
+
+    // Parses a stored token into a ForeignKeyLocation, or null.
+    public static ForeignKeyLocation parse(String token) {
+      if (token == null || token.isEmpty()) {
+        return null;
+      }
+      for (ForeignKeyLocation v : values()) {
         if (v.token.equals(token)) {
           return v;
         }
@@ -11959,7 +12039,7 @@ public final class TomSomV0 {
   // per the public-standards order of the `@StandardReferences` below.
   public static final class D00SolutionBlueprint extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12097,7 +12177,7 @@ public final class TomSomV0 {
   // and the inventory / migration plan for the systems being replaced.
   public static final class D01CurrentLandscapeAssessment extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12222,7 +12302,7 @@ public final class TomSomV0 {
   // cross-process analysis, exception handling, and KPIs.
   public static final class D02TargetOperatingModel extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12358,7 +12438,7 @@ public final class TomSomV0 {
   // integrity constraints.
   public static final class D03InformationModel extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12550,7 +12630,7 @@ public final class TomSomV0 {
   // and coverage analysis.
   public static final class D04RequirementsSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12679,7 +12759,7 @@ public final class TomSomV0 {
   // and traceability.
   public static final class D05InteractionScenarios extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12800,7 +12880,7 @@ public final class TomSomV0 {
   // and translation handling.
   public static final class D06ArchitectureTechnologySpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -12945,7 +13025,7 @@ public final class TomSomV0 {
   // migration, operational concerns, and cross-boundary error handling.
   public static final class D07IntegrationInterfaceSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13086,7 +13166,7 @@ public final class TomSomV0 {
   // compliance framework.
   public static final class D08SecurityAccessSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13224,7 +13304,7 @@ public final class TomSomV0 {
   // mockups.
   public static final class D09ExperienceDesignSpecification extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13374,7 +13454,7 @@ public final class TomSomV0 {
   // Full quality plan combining quality goals and the acceptance plan.
   public static final class D10QualityAcceptancePlan extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13555,7 +13635,7 @@ public final class TomSomV0 {
   // framework.
   public static final class D11DeliveryRoadmap extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13686,7 +13766,7 @@ public final class TomSomV0 {
   // transfer, and warranty/support.
   public static final class D12TransitionRolloutPlan extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -13842,7 +13922,7 @@ public final class TomSomV0 {
   // models, the process-step interactions, and the client-side experience seed.
   public static final class D13CodeSpecsProjection extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -14097,7 +14177,7 @@ public final class TomSomV0 {
   // delivery record.
   public static final class D14ProductReleaseManagement extends SomNode {
     // The model version this object model was generated against (SOM §4.2).
-    public static final String MODEL_VERSION = "1.27";
+    public static final String MODEL_VERSION = "1.28";
 
     // Creates the typed facade over doc at the document root and verifies the
     // document's authoring documentVersion is editable (SOM §4.2).
@@ -34591,6 +34671,21 @@ public final class TomSomV0 {
     }
   }
 
+  // A rate-limit class: the name an operation's `rateLimitClass` names, and the
+  // limit the server applies to every operation of the class.
+  public static final class RateLimitClassEntry extends SomNode {
+    public RateLimitClassEntry(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    // The section's body content. For a `@Form`-annotated member this is the
+    // form's **preamble** — the free text before the first field line (SOM
+    // §11.4 rule 7); the field values themselves live in the section's `form`.
+    public RateLimitClassEntryContentForm content() {
+      return new RateLimitClassEntryContentForm(doc, path + "/content");
+    }
+  }
+
   // Rate limiting and throttling.
   public static final class RateLimitingPolicy extends SomNode {
     public RateLimitingPolicy(SpecDocument doc, String path) {
@@ -40565,6 +40660,12 @@ public final class TomSomV0 {
     // implements.
     public SomList<ProtocolFeatureEntry> protocolFeatures() {
       return new SomList<>(doc, path + "/PROTF-FEAT-LST", (d, p) -> new ProtocolFeatureEntry(d, p), "PROTF-FEAT-xxx");
+    }
+
+    // 7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`
+    // names, each with its limit.
+    public SomList<RateLimitClassEntry> rateLimitClasses() {
+      return new SomList<>(doc, path + "/RLCLS-CLAS-LST", (d, p) -> new RateLimitClassEntry(d, p), "RLCLS-CLAS-xxx");
     }
   }
 
@@ -104408,13 +104509,21 @@ public final class TomSomV0 {
       doc.setFormField(path, "loadingStrategy", value);
     }
 
-    public String foreignKeyLocation() {
-      String v = doc.formField(path, "foreignKeyLocation");
+    public ForeignKeyLocation foreignKeyLocation() {
+      return ForeignKeyLocation.parse(doc.formField(path, "foreignKeyLocation"));
+    }
+
+    public void setForeignKeyLocation(ForeignKeyLocation value) {
+      doc.setFormField(path, "foreignKeyLocation", value == null ? "" : value.token);
+    }
+
+    public String foreignKeyAttribute() {
+      String v = doc.formField(path, "foreignKeyAttribute");
       return v == null ? "" : v;
     }
 
-    public void foreignKeyLocation(String value) {
-      doc.setFormField(path, "foreignKeyLocation", value);
+    public void foreignKeyAttribute(String value) {
+      doc.setFormField(path, "foreignKeyAttribute", value);
     }
 
     public String junctionTableName() {
@@ -110138,6 +110247,14 @@ public final class TomSomV0 {
 
     public void integrationPattern(String value) {
       doc.setFormField(path, "integrationPattern", value);
+    }
+
+    public ApiStyle apiStyle() {
+      return ApiStyle.parse(doc.formField(path, "apiStyle"));
+    }
+
+    public void setApiStyle(ApiStyle value) {
+      doc.setFormField(path, "apiStyle", value == null ? "" : value.token);
     }
 
     public ImportanceBand priority() {
@@ -161373,6 +161490,64 @@ public final class TomSomV0 {
     }
   }
 
+  // Generated section facade for the `content` @Form section: its own content
+  // text followed by one typed member per form field.
+  public static final class RateLimitClassEntryContentForm extends SomNode {
+    public RateLimitClassEntryContentForm(SpecDocument doc, String path) {
+      super(doc, path);
+    }
+
+    @Override
+    public boolean canHaveContent() {
+      return true;
+    }
+
+    public String content() {
+      String v = doc.content(path);
+      return v == null ? "" : v;
+    }
+
+    public void content(String value) {
+      doc.setContent(path, value);
+    }
+
+    public String className() {
+      String v = doc.formField(path, "className");
+      return v == null ? "" : v;
+    }
+
+    public void className(String value) {
+      doc.setFormField(path, "className", value);
+    }
+
+    public String limit() {
+      String v = doc.formField(path, "limit");
+      return v == null ? "" : v;
+    }
+
+    public void limit(String value) {
+      doc.setFormField(path, "limit", value);
+    }
+
+    public String window() {
+      String v = doc.formField(path, "window");
+      return v == null ? "" : v;
+    }
+
+    public void window(String value) {
+      doc.setFormField(path, "window", value);
+    }
+
+    public String scope() {
+      String v = doc.formField(path, "scope");
+      return v == null ? "" : v;
+    }
+
+    public void scope(String value) {
+      doc.setFormField(path, "scope", value);
+    }
+  }
+
   // Generated section facade for the `behavior` @Form section: its own content
   // text followed by one typed member per form field.
   public static final class RateLimitingPolicyBehaviorForm extends SomNode {
@@ -184087,6 +184262,14 @@ public final class TomSomV0 {
 
     public void rateLimitClass(String value) {
       doc.setFormField(path, "rateLimitClass", value);
+    }
+
+    public ApiStyle apiStyle() {
+      return ApiStyle.parse(doc.formField(path, "apiStyle"));
+    }
+
+    public void setApiStyle(ApiStyle value) {
+      doc.setFormField(path, "apiStyle", value == null ? "" : value.token);
     }
 
     public String callers() {

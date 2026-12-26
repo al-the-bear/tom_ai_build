@@ -100,7 +100,7 @@ extract:
       routedAt: "ScreenEntry"
       routingNote: "CE-LO + CE-NV — a screen is a routable, laid-out page."
       units: ["meridian_codespec_client"]
-      value: "Open selected order"
+      value: "fetchOrderWorkList"
     - sectionId: "SCENPR"
       headline: "Order Work List"
       instanceId: "SCREN-ITEM-SCR-01"
@@ -134,7 +134,7 @@ extract:
       formField: "sectionId"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "SCR-01-SEC-1"
     - sectionId: "content"
@@ -146,7 +146,7 @@ extract:
       formField: "sectionType"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "Toolbar"
     - sectionId: "content"
@@ -158,7 +158,7 @@ extract:
       formField: "purpose"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "Filter the queue by lifecycle state."
     - sectionId: "SSEL"
@@ -170,7 +170,7 @@ extract:
       formField: "layoutDirection"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "Horizontal"
     - sectionId: "SSEL"
@@ -182,7 +182,7 @@ extract:
       formField: "displayOrder"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "1"
     - sectionId: "content"
@@ -194,7 +194,7 @@ extract:
       formField: "sectionId"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "SCR-01-SEC-2"
     - sectionId: "content"
@@ -206,7 +206,7 @@ extract:
       formField: "sectionType"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "DataTable"
     - sectionId: "content"
@@ -218,7 +218,7 @@ extract:
       formField: "purpose"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "The work list itself, keyboard-navigable for high-volume clerks."
     - sectionId: "SSEL"
@@ -230,7 +230,7 @@ extract:
       formField: "layoutDirection"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "Vertical"
     - sectionId: "SSEL"
@@ -242,7 +242,7 @@ extract:
       formField: "displayOrder"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "2"
     - sectionId: "content"
@@ -340,7 +340,7 @@ extract:
       routedAt: "ScreenEntry"
       routingNote: "CE-LO + CE-NV — a screen is a routable, laid-out page."
       units: ["meridian_codespec_client"]
-      value: "Amend line"
+      value: "amendOrderLine"
     - sectionId: "SCENPR"
       headline: "Order Detail"
       instanceId: "SCREN-ITEM-SCR-02"
@@ -374,7 +374,7 @@ extract:
       formField: "sectionId"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "SCR-02-SEC-1"
     - sectionId: "content"
@@ -386,7 +386,7 @@ extract:
       formField: "sectionType"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "Timeline"
     - sectionId: "content"
@@ -398,7 +398,7 @@ extract:
       formField: "purpose"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "Show every state transition with its authenticated actor."
     - sectionId: "SSEL"
@@ -410,7 +410,7 @@ extract:
       formField: "layoutDirection"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "Vertical"
     - sectionId: "SSEL"
@@ -422,7 +422,7 @@ extract:
       formField: "displayOrder"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "1"
     - sectionId: "content"
@@ -434,7 +434,7 @@ extract:
       formField: "sectionId"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "SCR-02-SEC-2"
     - sectionId: "content"
@@ -446,7 +446,7 @@ extract:
       formField: "sectionType"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "EditableTable"
     - sectionId: "content"
@@ -458,7 +458,7 @@ extract:
       formField: "purpose"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "Editable list of lines with price and reservation status."
     - sectionId: "SSEL"
@@ -470,7 +470,7 @@ extract:
       formField: "layoutDirection"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "Vertical"
     - sectionId: "SSEL"
@@ -482,6 +482,6 @@ extract:
       formField: "displayOrder"
       routedBy: "CodeSpecPart.layout"
       routedAt: "ScreenSectionEntry"
-      routingNote: "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+      routingNote: "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
       units: ["meridian_codespec_client"]
       value: "2"

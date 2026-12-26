@@ -20,7 +20,7 @@ import (
 // Version is the semantic version of this generated facade module, matching the
 // object-model version it was generated against (vMAJOR.MINOR.PATCH). It is the
 // in-source counterpart of the VCS tag used to pin the module (SOM §4.2).
-const Version = "v1.27.0"
+const Version = "v1.28.0"
 
 // ActionTriggerKind is the generated named type for `ActionTriggerKind` values. Its underlying type is
 // `string` and its value IS the stored token, byte-identical across every
@@ -121,6 +121,40 @@ func parseAlertSeverity(token string) AlertSeverity {
 	switch AlertSeverity(token) {
 	case AlertSeverityCritical, AlertSeverityWarning, AlertSeverityInfo:
 		return AlertSeverity(token)
+	}
+	return ""
+}
+
+// ApiStyle is the generated named type for `ApiStyle` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type ApiStyle string
+
+const (
+	// Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,
+	// the operation name the identifier, every outcome in the Result envelope.
+	// The style of the application's own operations unless they say otherwise.
+	ApiStyleTomPost ApiStyle = "tomPost"
+	// REST: resources addressed by paths and HTTP methods, outcomes in status
+	// codes. Allowed, though not tom_core's primary choice; for the
+	// application's own REST interfaces and for other systems'.
+	ApiStyleRest ApiStyle = "rest"
+	// A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),
+	// whose wire shape the standard fixes.
+	ApiStyleStandardProtocol ApiStyle = "standardProtocol"
+	// Another style (a file exchange, a message queue, a proprietary
+	// protocol); the interface's description says which.
+	ApiStyleOther ApiStyle = "other"
+)
+
+// parseApiStyle returns the ApiStyle whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseApiStyle(token string) ApiStyle {
+	switch ApiStyle(token) {
+	case ApiStyleTomPost, ApiStyleRest, ApiStyleStandardProtocol, ApiStyleOther:
+		return ApiStyle(token)
 	}
 	return ""
 }
@@ -862,6 +896,32 @@ func parseFlowReturnPoint(token string) FlowReturnPoint {
 	switch FlowReturnPoint(token) {
 	case FlowReturnPointResumeAtStep, FlowReturnPointEndFlow:
 		return FlowReturnPoint(token)
+	}
+	return ""
+}
+
+// ForeignKeyLocation is the generated named type for `ForeignKeyLocation` values. Its underlying type is
+// `string` and its value IS the stored token, byte-identical across every
+// language port, so documents stay cross-compatible while an accessor can still
+// name what it returns.
+type ForeignKeyLocation string
+
+const (
+	// On the source entity: the source holds the key of the target.
+	ForeignKeyLocationSource ForeignKeyLocation = "source"
+	// On the target entity: the target holds the key of the source.
+	ForeignKeyLocationTarget ForeignKeyLocation = "target"
+	// In a junction table between the two (a many-to-many relationship).
+	ForeignKeyLocationJunctionTable ForeignKeyLocation = "junctionTable"
+)
+
+// parseForeignKeyLocation returns the ForeignKeyLocation whose token is [token], or "" when the token is not
+// one this model declares — the same answer the ports with a real enum give as
+// null, and never a guess.
+func parseForeignKeyLocation(token string) ForeignKeyLocation {
+	switch ForeignKeyLocation(token) {
+	case ForeignKeyLocationSource, ForeignKeyLocationTarget, ForeignKeyLocationJunctionTable:
+		return ForeignKeyLocation(token)
 	}
 	return ""
 }
@@ -12116,7 +12176,7 @@ type D00SolutionBlueprint struct {
 
 // D00SolutionBlueprintModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D00SolutionBlueprintModelVersion = "1.27"
+const D00SolutionBlueprintModelVersion = "1.28"
 
 // NewD00SolutionBlueprint creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12266,7 +12326,7 @@ type D01CurrentLandscapeAssessment struct {
 
 // D01CurrentLandscapeAssessmentModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D01CurrentLandscapeAssessmentModelVersion = "1.27"
+const D01CurrentLandscapeAssessmentModelVersion = "1.28"
 
 // NewD01CurrentLandscapeAssessment creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12407,7 +12467,7 @@ type D02TargetOperatingModel struct {
 
 // D02TargetOperatingModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D02TargetOperatingModelModelVersion = "1.27"
+const D02TargetOperatingModelModelVersion = "1.28"
 
 // NewD02TargetOperatingModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12561,7 +12621,7 @@ type D03InformationModel struct {
 
 // D03InformationModelModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D03InformationModelModelVersion = "1.27"
+const D03InformationModelModelVersion = "1.28"
 
 // NewD03InformationModel creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12777,7 +12837,7 @@ type D04RequirementsSpecification struct {
 
 // D04RequirementsSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D04RequirementsSpecificationModelVersion = "1.27"
+const D04RequirementsSpecificationModelVersion = "1.28"
 
 // NewD04RequirementsSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -12921,7 +12981,7 @@ type D05InteractionScenarios struct {
 
 // D05InteractionScenariosModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D05InteractionScenariosModelVersion = "1.27"
+const D05InteractionScenariosModelVersion = "1.28"
 
 // NewD05InteractionScenarios creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13058,7 +13118,7 @@ type D06ArchitectureTechnologySpecification struct {
 
 // D06ArchitectureTechnologySpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D06ArchitectureTechnologySpecificationModelVersion = "1.27"
+const D06ArchitectureTechnologySpecificationModelVersion = "1.28"
 
 // NewD06ArchitectureTechnologySpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13217,7 +13277,7 @@ type D07IntegrationInterfaceSpecification struct {
 
 // D07IntegrationInterfaceSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D07IntegrationInterfaceSpecificationModelVersion = "1.27"
+const D07IntegrationInterfaceSpecificationModelVersion = "1.28"
 
 // NewD07IntegrationInterfaceSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13380,7 +13440,7 @@ type D08SecurityAccessSpecification struct {
 
 // D08SecurityAccessSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D08SecurityAccessSpecificationModelVersion = "1.27"
+const D08SecurityAccessSpecificationModelVersion = "1.28"
 
 // NewD08SecurityAccessSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13532,7 +13592,7 @@ type D09ExperienceDesignSpecification struct {
 
 // D09ExperienceDesignSpecificationModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D09ExperienceDesignSpecificationModelVersion = "1.27"
+const D09ExperienceDesignSpecificationModelVersion = "1.28"
 
 // NewD09ExperienceDesignSpecification creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13696,7 +13756,7 @@ type D10QualityAcceptancePlan struct {
 
 // D10QualityAcceptancePlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D10QualityAcceptancePlanModelVersion = "1.27"
+const D10QualityAcceptancePlanModelVersion = "1.28"
 
 // NewD10QualityAcceptancePlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -13891,7 +13951,7 @@ type D11DeliveryRoadmap struct {
 
 // D11DeliveryRoadmapModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D11DeliveryRoadmapModelVersion = "1.27"
+const D11DeliveryRoadmapModelVersion = "1.28"
 
 // NewD11DeliveryRoadmap creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14038,7 +14098,7 @@ type D12TransitionRolloutPlan struct {
 
 // D12TransitionRolloutPlanModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D12TransitionRolloutPlanModelVersion = "1.27"
+const D12TransitionRolloutPlanModelVersion = "1.28"
 
 // NewD12TransitionRolloutPlan creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14208,7 +14268,7 @@ type D13CodeSpecsProjection struct {
 
 // D13CodeSpecsProjectionModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D13CodeSpecsProjectionModelVersion = "1.27"
+const D13CodeSpecsProjectionModelVersion = "1.28"
 
 // NewD13CodeSpecsProjection creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -14475,7 +14535,7 @@ type D14ProductReleaseManagement struct {
 
 // D14ProductReleaseManagementModelVersion is the model version this object model was generated
 // against (SOM §4.2).
-const D14ProductReleaseManagementModelVersion = "1.27"
+const D14ProductReleaseManagementModelVersion = "1.28"
 
 // NewD14ProductReleaseManagement creates the typed facade at the document root and verifies the
 // document's authoring documentVersion is editable (SOM §4.2). A non-editable
@@ -37273,6 +37333,24 @@ func (x *RaciEntry) Content() *RaciEntryContentForm {
 	return NewRaciEntryContentForm(x.Doc(), x.Path()+"/content")
 }
 
+// A rate-limit class: the name an operation's `rateLimitClass` names, and the
+// limit the server applies to every operation of the class.
+type RateLimitClassEntry struct {
+	som.SomNode
+}
+
+// NewRateLimitClassEntry binds a RateLimitClassEntry facade to a document and a path.
+func NewRateLimitClassEntry(doc *som.SpecDocument, path string) *RateLimitClassEntry {
+	return &RateLimitClassEntry{SomNode: som.NewSomNode(doc, path)}
+}
+
+// The section's body content. For a `@Form`-annotated member this is the
+// form's **preamble** — the free text before the first field line (SOM
+// §11.4 rule 7); the field values themselves live in the section's `form`.
+func (x *RateLimitClassEntry) Content() *RateLimitClassEntryContentForm {
+	return NewRateLimitClassEntryContentForm(x.Doc(), x.Path()+"/content")
+}
+
 // Rate limiting and throttling.
 type RateLimitingPolicy struct {
 	som.SomNode
@@ -43924,6 +44002,14 @@ func (x *ServerOperationRegistry) ProtocolFeatures() *som.SomList[*ProtocolFeatu
 	return som.NewSomList(x.Doc(), x.Path()+"/PROTF-FEAT-LST", func(d *som.SpecDocument, p string) *ProtocolFeatureEntry {
 		return NewProtocolFeatureEntry(d, p)
 	}, "PROTF-FEAT-xxx")
+}
+
+// 7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`
+// names, each with its limit.
+func (x *ServerOperationRegistry) RateLimitClasses() *som.SomList[*RateLimitClassEntry] {
+	return som.NewSomList(x.Doc(), x.Path()+"/RLCLS-CLAS-LST", func(d *som.SpecDocument, p string) *RateLimitClassEntry {
+		return NewRateLimitClassEntry(d, p)
+	}, "RLCLS-CLAS-xxx")
 }
 
 // Server operating system requirements.
@@ -112718,12 +112804,20 @@ func (x *EntityRelationshipEntryNavigationForm) SetLoadingStrategy(value string)
 	x.Doc().SetFormField(x.Path(), "loadingStrategy", value)
 }
 
-func (x *EntityRelationshipEntryNavigationForm) ForeignKeyLocation() string {
-	return x.Doc().FormFieldOr(x.Path(), "foreignKeyLocation")
+func (x *EntityRelationshipEntryNavigationForm) ForeignKeyLocation() ForeignKeyLocation {
+	return parseForeignKeyLocation(x.Doc().FormFieldOr(x.Path(), "foreignKeyLocation"))
 }
 
-func (x *EntityRelationshipEntryNavigationForm) SetForeignKeyLocation(value string) {
-	x.Doc().SetFormField(x.Path(), "foreignKeyLocation", value)
+func (x *EntityRelationshipEntryNavigationForm) SetForeignKeyLocation(value ForeignKeyLocation) {
+	x.Doc().SetFormField(x.Path(), "foreignKeyLocation", string(value))
+}
+
+func (x *EntityRelationshipEntryNavigationForm) ForeignKeyAttribute() string {
+	return x.Doc().FormFieldOr(x.Path(), "foreignKeyAttribute")
+}
+
+func (x *EntityRelationshipEntryNavigationForm) SetForeignKeyAttribute(value string) {
+	x.Doc().SetFormField(x.Path(), "foreignKeyAttribute", value)
 }
 
 func (x *EntityRelationshipEntryNavigationForm) JunctionTableName() string {
@@ -118791,6 +118885,14 @@ func (x *ExternalInterfaceEntryIdentificationContentForm) IntegrationPattern() s
 
 func (x *ExternalInterfaceEntryIdentificationContentForm) SetIntegrationPattern(value string) {
 	x.Doc().SetFormField(x.Path(), "integrationPattern", value)
+}
+
+func (x *ExternalInterfaceEntryIdentificationContentForm) ApiStyle() ApiStyle {
+	return parseApiStyle(x.Doc().FormFieldOr(x.Path(), "apiStyle"))
+}
+
+func (x *ExternalInterfaceEntryIdentificationContentForm) SetApiStyle(value ApiStyle) {
+	x.Doc().SetFormField(x.Path(), "apiStyle", string(value))
 }
 
 func (x *ExternalInterfaceEntryIdentificationContentForm) Priority() ImportanceBand {
@@ -173277,6 +173379,64 @@ func (x *RaciEntryContentForm) SetRelatedProcess(value string) {
 	x.Doc().SetFormField(x.Path(), "relatedProcess", value)
 }
 
+// RateLimitClassEntryContentForm is the generated section facade for the `content` @Form section: its own
+// content text followed by one typed member per form field.
+type RateLimitClassEntryContentForm struct {
+	som.SomNode
+}
+
+// NewRateLimitClassEntryContentForm binds a RateLimitClassEntryContentForm facade to a document and a path.
+func NewRateLimitClassEntryContentForm(doc *som.SpecDocument, path string) *RateLimitClassEntryContentForm {
+	return &RateLimitClassEntryContentForm{SomNode: som.NewSomNode(doc, path)}
+}
+
+// CanHaveContent reports that this @Form section holds body text before its
+// form fields (SOM §21) — it shadows the embedded som.SomNode false default.
+func (x *RateLimitClassEntryContentForm) CanHaveContent() bool {
+	return true
+}
+
+// Content is the section's own free-text content, before the form fields.
+func (x *RateLimitClassEntryContentForm) Content() string {
+	return x.Doc().ContentOr(x.Path())
+}
+
+func (x *RateLimitClassEntryContentForm) SetContent(value string) {
+	x.Doc().SetContent(x.Path(), value)
+}
+
+func (x *RateLimitClassEntryContentForm) ClassName() string {
+	return x.Doc().FormFieldOr(x.Path(), "className")
+}
+
+func (x *RateLimitClassEntryContentForm) SetClassName(value string) {
+	x.Doc().SetFormField(x.Path(), "className", value)
+}
+
+func (x *RateLimitClassEntryContentForm) Limit() string {
+	return x.Doc().FormFieldOr(x.Path(), "limit")
+}
+
+func (x *RateLimitClassEntryContentForm) SetLimit(value string) {
+	x.Doc().SetFormField(x.Path(), "limit", value)
+}
+
+func (x *RateLimitClassEntryContentForm) Window() string {
+	return x.Doc().FormFieldOr(x.Path(), "window")
+}
+
+func (x *RateLimitClassEntryContentForm) SetWindow(value string) {
+	x.Doc().SetFormField(x.Path(), "window", value)
+}
+
+func (x *RateLimitClassEntryContentForm) Scope() string {
+	return x.Doc().FormFieldOr(x.Path(), "scope")
+}
+
+func (x *RateLimitClassEntryContentForm) SetScope(value string) {
+	x.Doc().SetFormField(x.Path(), "scope", value)
+}
+
 // RateLimitingPolicyBehaviorForm is the generated section facade for the `behavior` @Form section: its own
 // content text followed by one typed member per form field.
 type RateLimitingPolicyBehaviorForm struct {
@@ -197043,6 +197203,14 @@ func (x *ServerOperationEntryControlsForm) RateLimitClass() string {
 
 func (x *ServerOperationEntryControlsForm) SetRateLimitClass(value string) {
 	x.Doc().SetFormField(x.Path(), "rateLimitClass", value)
+}
+
+func (x *ServerOperationEntryControlsForm) ApiStyle() ApiStyle {
+	return parseApiStyle(x.Doc().FormFieldOr(x.Path(), "apiStyle"))
+}
+
+func (x *ServerOperationEntryControlsForm) SetApiStyle(value ApiStyle) {
+	x.Doc().SetFormField(x.Path(), "apiStyle", string(value))
 }
 
 func (x *ServerOperationEntryControlsForm) Callers() string {

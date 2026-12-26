@@ -104,6 +104,7 @@ public final class SpecLinkValidator {
   private Map<String, List<String>> formsByOwner;
   private final Map<String, Map<String, String>> entriesCache = new HashMap<>();
   private final Map<String, Aliases> aliasesCache = new HashMap<>();
+  private final Map<String, Map<String, String>> refEntriesCache = new HashMap<>();
   private Set<String> valued;
 
   /** The link checker of {@code doc} against {@code model}. */
@@ -1401,6 +1402,66 @@ public final class SpecLinkValidator {
     return null;
   }
 
+  /**
+   * {@link #entries} with the aliases a reference may name an entry by (rule 8 of
+   * {@code tom_specs_model_rules.md} §6.2: the headline number or the whole
+   * headline of an entry of a {@code @sectionId} registry, when unique): name →
+   * item path.
+   */
+  private Map<String, String> refEntries(List<String> refersTo) {
+    String key = String.join(",", refersTo);
+    Map<String, String> hit = refEntriesCache.get(key);
+    if (hit != null) {
+      return hit;
+    }
+    Map<String, String> entries = entries(refersTo);
+    List<String> bySectionId = new ArrayList<>();
+    for (String t : refersTo) {
+      if (t.endsWith("." + SpecSectionId.K_SECTION_ID_SLOT)) {
+        bySectionId.add(t);
+      }
+    }
+    Map<String, String> out = entries;
+    if (!bySectionId.isEmpty()) {
+      Map<String, String> idEntries = entries(bySectionId);
+      Map<String, String> headlines = new LinkedHashMap<>();
+      for (Map.Entry<String, String> e : idEntries.entrySet()) {
+        // Read as the other values are, without reporting a pending mark: the
+        // headline is only a name here.
+        String headline = doc.headline(e.getValue());
+        headlines.put(
+            e.getKey(),
+            SpecReviewAnnotations.applyInlineMarksText(
+                    headline == null ? "" : headline, readProposed)
+                .strip());
+      }
+      out = new LinkedHashMap<>(entries);
+      for (Map.Entry<String, String> e :
+          SpecReferenceAliases.specReferenceAliases(headlines).entrySet()) {
+        String item = idEntries.get(e.getValue());
+        if (!entries.containsKey(e.getKey()) && item != null) {
+          out.put(e.getKey(), item);
+        }
+      }
+    }
+    refEntriesCache.put(key, out);
+    return out;
+  }
+
+  /**
+   * Whether one of the references in {@code value} (by {@code refersTo}) names
+   * the entry at {@code item} — by its id {@code id} or by an alias.
+   */
+  private boolean namesEntry(String value, List<String> refersTo, String item, String id) {
+    Map<String, String> entries = refEntries(refersTo);
+    for (String x : linkIds(value)) {
+      if (x.equals(id) || item.equals(entries.get(x))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static Set<String> registryClasses(List<String> refersTo) {
     Set<String> out = new HashSet<>();
     for (String t : refersTo) {
@@ -1428,7 +1489,7 @@ public final class SpecLinkValidator {
       return;
     }
     SpecInverseOf inv = ff.inverseOf;
-    Map<String, String> entries = entries(ff.refersTo);
+    Map<String, String> entries = refEntries(ff.refersTo);
     if (inv.symmetric()) {
       checkSymmetric(form, ff, inv, value, entries);
       return;
@@ -1472,7 +1533,7 @@ public final class SpecLinkValidator {
           writableField = r.field();
         }
         for (String p : ends) {
-          if (linkIds(formValue(p, r.field())).contains(aId)) {
+          if (namesEntry(formValue(p, r.field()), r.formField.refersTo, owner, aId)) {
             namesBack = true;
           }
         }
@@ -1533,7 +1594,7 @@ public final class SpecLinkValidator {
       }
       boolean counterpart = false;
       for (String p : expand(bPath + rel)) {
-        if (isCounterpart(p, inv, filterField, whereValues, ff, aId)) {
+        if (isCounterpart(p, inv, filterField, whereValues, ff, a, aId)) {
           counterpart = true;
           break;
         }
@@ -1571,6 +1632,7 @@ public final class SpecLinkValidator {
       String filterField,
       Set<String> whereValues,
       FormFieldSpec ff,
+      String a,
       String aId) {
     String r = nearestItem(p);
     if (r == null || !passes(inv.where, r)) {
@@ -1582,7 +1644,7 @@ public final class SpecLinkValidator {
         return false;
       }
     }
-    return linkIds(formValue(p, ff.name)).contains(aId);
+    return namesEntry(formValue(p, ff.name), ff.refersTo, a, aId);
   }
 
   /** A list-item segment written as its pattern ({@code X-LST-3} → {@code X-LST-*}). */

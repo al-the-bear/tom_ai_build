@@ -1346,6 +1346,8 @@
           - content @Form(hook)
           - methods: `HookMethodEntry`[]
             - content @Form(callsOperations, readsEntities, writesEntities)
+      - rateLimitClasses: `RateLimitClassEntry`[]
+        - content @Form(className, limit, window, scope)
     - `DataModelFollowUp`
       - content, erDiagram @mermaid-er
       - entityFollowUps: `EntityFollowUpEntry`[]
@@ -3600,6 +3602,8 @@
         - content @Form(hook)
         - methods: `HookMethodEntry`[]
           - content @Form(callsOperations, readsEntities, writesEntities)
+    - rateLimitClasses: `RateLimitClassEntry`[]
+      - content @Form(className, limit, window, scope)
   - `SchemaVersioningAndMigration`
     - content @Form(versioningStrategy, forwardOnly, baselineVersion, zeroDowntimeApproach)
     - migrationTargets: `MigrationTargetEntry`[]
@@ -6754,6 +6758,8 @@
         - content @Form(hook)
         - methods: `HookMethodEntry`[]
           - content @Form(callsOperations, readsEntities, writesEntities)
+    - rateLimitClasses: `RateLimitClassEntry`[]
+      - content @Form(className, limit, window, scope)
   - `ProcessStepsAndActorInteractions` ← (locus: server(CE-SU)+client(CE-SC))
     - content
     - overview: `ProcessStepsOverview`

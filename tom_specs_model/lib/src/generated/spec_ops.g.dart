@@ -31835,6 +31835,17 @@ void registerSpecOps() {
     ),
   );
   SpecRegistry.register(
+    RateLimitClassEntry,
+    SpecClassOps(
+      slots: (o) => const [],
+      cloneShallow: (o) {
+        final n = o as RateLimitClassEntry;
+        return RateLimitClassEntry()..content = n.content;
+      },
+      yamlScalar: (o) => (o as RateLimitClassEntry).content,
+    ),
+  );
+  SpecRegistry.register(
     RateLimitingPolicy,
     SpecClassOps(
       slots: (o) {
@@ -37571,6 +37582,12 @@ void registerSpecOps() {
             label: 'protocolFeatures',
             sectionId: 'PROTF-FEAT-LST',
           ),
+          SpecSlot.list(
+            () => n.rateLimitClasses,
+            (v) => n.rateLimitClasses = v.cast<RateLimitClassEntry>(),
+            label: 'rateLimitClasses',
+            sectionId: 'RLCLS-CLAS-LST',
+          ),
         ];
       },
       cloneShallow: (o) {
@@ -37578,7 +37595,8 @@ void registerSpecOps() {
         return ServerOperationRegistry()
           ..content = n.content
           ..operations = n.operations
-          ..protocolFeatures = n.protocolFeatures;
+          ..protocolFeatures = n.protocolFeatures
+          ..rateLimitClasses = n.rateLimitClasses;
       },
       yamlScalar: (o) => (o as ServerOperationRegistry).content,
     ),

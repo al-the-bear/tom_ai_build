@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: experience-design-specification/1.27
+# Schema: experience-design-specification/1.28
 
 title-format: "# <!--[XDS]--> Experience Design Specification"
 section-types:
@@ -3159,9 +3159,9 @@ form-types:
       - fieldname: relatedBusinessProcesses
         description: "Business processes where this screen appears — process section ids (BPREN-PROC-…), comma-separated"
       - fieldname: dataEntities
-        description: IFM entity references displayed/edited
+        description: "The data entities the screen displays or edits, comma-separated — entityNames in the data entity list (DAENT)"
       - fieldname: primaryAction
-        description: Main user action on this screen
+        description: The main user action on this screen — the operationName of the server operation it calls (SVOPE)
       - fieldname: serverOperations
         description: "The server operations this screen calls, comma-separated — operationNames in the operation registry (SVOPE)"
   scenpr-form:

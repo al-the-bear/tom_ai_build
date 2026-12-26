@@ -864,6 +864,7 @@ typedef struct { SomMetaRef ref; } som_nav_quality_scenarios;
 typedef struct { SomMetaRef ref; } som_nav_quality_standard_entry;
 typedef struct { SomMetaRef ref; } som_nav_quality_weight_entry;
 typedef struct { SomMetaRef ref; } som_nav_raci_entry;
+typedef struct { SomMetaRef ref; } som_nav_rate_limit_class_entry;
 typedef struct { SomMetaRef ref; } som_nav_rate_limiting_policy;
 typedef struct { SomMetaRef ref; } som_nav_readability;
 typedef struct { SomMetaRef ref; } som_nav_readiness_criteria_entry;
@@ -1668,6 +1669,7 @@ typedef struct { SomMetaRef ref; } som_id_quality_scenario_entry;
 typedef struct { SomMetaRef ref; } som_id_quality_standard_entry;
 typedef struct { SomMetaRef ref; } som_id_quality_weight_entry;
 typedef struct { SomMetaRef ref; } som_id_raci_entry;
+typedef struct { SomMetaRef ref; } som_id_rate_limit_class_entry;
 typedef struct { SomMetaRef ref; } som_id_readiness_criteria_entry;
 typedef struct { SomMetaRef ref; } som_id_recovery_scenario_entry;
 typedef struct { SomMetaRef ref; } som_id_reference_document_entry;
@@ -5366,6 +5368,7 @@ SomMetaRef quality_standard_entry_nav_certification(som_nav_quality_standard_ent
 SomMetaRef quality_standard_entry_nav_maintenance(som_nav_quality_standard_entry x);
 SomMetaRef quality_weight_entry_nav_content(som_nav_quality_weight_entry x);
 SomMetaRef raci_entry_nav_content(som_nav_raci_entry x);
+SomMetaRef rate_limit_class_entry_nav_content(som_nav_rate_limit_class_entry x);
 SomMetaRef rate_limiting_policy_nav_content(som_nav_rate_limiting_policy x);
 SomMetaRef rate_limiting_policy_nav_limits(som_nav_rate_limiting_policy x);
 SomMetaRef rate_limiting_policy_nav_behavior(som_nav_rate_limiting_policy x);
@@ -6001,6 +6004,7 @@ SomMetaRef server_operation_member_entry_nav_content(som_nav_server_operation_me
 SomMetaRef server_operation_registry_nav_content(som_nav_server_operation_registry x);
 SomListMetaRef server_operation_registry_nav_operations(som_nav_server_operation_registry x);
 SomListMetaRef server_operation_registry_nav_protocol_features(som_nav_server_operation_registry x);
+SomListMetaRef server_operation_registry_nav_rate_limit_classes(som_nav_server_operation_registry x);
 SomMetaRef server_os_requirements_nav_content(som_nav_server_os_requirements x);
 SomMetaRef server_os_requirements_nav_hardening(som_nav_server_os_requirements x);
 SomMetaRef server_os_requirements_nav_security(som_nav_server_os_requirements x);
@@ -7713,6 +7717,7 @@ SomListMetaRef d00_solution_blueprint_id_rsfde_fldd_lst(som_id_d00_solution_blue
 SomListMetaRef d00_solution_blueprint_id_msgke_mkey_lst(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_svope_oper_lst(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_protf_feat_lst(som_id_d00_solution_blueprint x);
+SomListMetaRef d00_solution_blueprint_id_rlcls_clas_lst(som_id_d00_solution_blueprint x);
 SomListMetaRef d00_solution_blueprint_id_dmfue_enfu_lst(som_id_d00_solution_blueprint x);
 SomMetaRef d00_solution_blueprint_id_trareq_tran(som_id_d00_solution_blueprint x);
 SomMetaRef d00_solution_blueprint_id_trrert(som_id_d00_solution_blueprint x);
@@ -8859,6 +8864,7 @@ SomListMetaRef d03_information_model_id_rsfde_fldd_lst(som_id_d03_information_mo
 SomListMetaRef d03_information_model_id_msgke_mkey_lst(som_id_d03_information_model x);
 SomListMetaRef d03_information_model_id_svope_oper_lst(som_id_d03_information_model x);
 SomListMetaRef d03_information_model_id_protf_feat_lst(som_id_d03_information_model x);
+SomListMetaRef d03_information_model_id_rlcls_clas_lst(som_id_d03_information_model x);
 SomListMetaRef d03_information_model_id_migtg_targ_lst(som_id_d03_information_model x);
 SomListMetaRef d03_information_model_id_scmst_step_lst(som_id_d03_information_model x);
 SomListMetaRef d04_requirements_specification_id_rvmem_memb_lst(som_id_d04_requirements_specification x);
@@ -10614,6 +10620,7 @@ SomListMetaRef d13_code_specs_projection_id_migtg_targ_lst(som_id_d13_code_specs
 SomListMetaRef d13_code_specs_projection_id_scmst_step_lst(som_id_d13_code_specs_projection x);
 SomListMetaRef d13_code_specs_projection_id_svope_oper_lst(som_id_d13_code_specs_projection x);
 SomListMetaRef d13_code_specs_projection_id_protf_feat_lst(som_id_d13_code_specs_projection x);
+SomListMetaRef d13_code_specs_projection_id_rlcls_clas_lst(som_id_d13_code_specs_projection x);
 SomMetaRef d13_code_specs_projection_id_acovna(som_id_d13_code_specs_projection x);
 SomListMetaRef d13_code_specs_projection_id_acen_acto_lst(som_id_d13_code_specs_projection x);
 SomMetaRef d13_code_specs_projection_id_accasu(som_id_d13_code_specs_projection x);

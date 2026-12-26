@@ -39,6 +39,16 @@ char *parse_alert_severity(const char *token) {
   return som_strdup("");
 }
 
+char *parse_api_style(const char *token) {
+  if (strcmp(token, API_STYLE_TOM_POST) == 0 ||
+      strcmp(token, API_STYLE_REST) == 0 ||
+      strcmp(token, API_STYLE_STANDARD_PROTOCOL) == 0 ||
+      strcmp(token, API_STYLE_OTHER) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
 char *parse_authorization_requirement_kind(const char *token) {
   if (strcmp(token, AUTHORIZATION_REQUIREMENT_KIND_ROLE) == 0 ||
       strcmp(token, AUTHORIZATION_REQUIREMENT_KIND_GROUP) == 0 ||
@@ -269,6 +279,15 @@ char *parse_export_field_kind(const char *token) {
 char *parse_flow_return_point(const char *token) {
   if (strcmp(token, FLOW_RETURN_POINT_RESUME_AT_STEP) == 0 ||
       strcmp(token, FLOW_RETURN_POINT_END_FLOW) == 0) {
+    return som_strdup(token);
+  }
+  return som_strdup("");
+}
+
+char *parse_foreign_key_location(const char *token) {
+  if (strcmp(token, FOREIGN_KEY_LOCATION_SOURCE) == 0 ||
+      strcmp(token, FOREIGN_KEY_LOCATION_TARGET) == 0 ||
+      strcmp(token, FOREIGN_KEY_LOCATION_JUNCTION_TABLE) == 0) {
     return som_strdup(token);
   }
   return som_strdup("");
@@ -35155,6 +35174,24 @@ RaciEntryContentForm raci_entry_content(const RaciEntry *self) {
   return out;
 }
 
+void rate_limit_class_entry_init(RateLimitClassEntry *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void rate_limit_class_entry_free(RateLimitClassEntry *self) {
+  som_node_free(&self->node);
+}
+int rate_limit_class_entry_can_have_content(const RateLimitClassEntry *self) {
+  (void)self;
+  return 0;
+}
+RateLimitClassEntryContentForm rate_limit_class_entry_content(const RateLimitClassEntry *self) {
+  char *path = spec_path_join(self->node.path, "content");
+  RateLimitClassEntryContentForm out;
+  rate_limit_class_entry_content_form_init(&out, self->node.doc, path);
+  free(path);
+  return out;
+}
+
 void rate_limiting_policy_init(RateLimitingPolicy *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -41604,6 +41641,13 @@ SomList server_operation_registry_protocol_features(const ServerOperationRegistr
   char *path = spec_path_join(self->node.path, "PROTF-FEAT-LST");
   SomList out;
   som_list_init_pattern(&out, self->node.doc, path, "PROTF-FEAT-xxx");
+  free(path);
+  return out;
+}
+SomList server_operation_registry_rate_limit_classes(const ServerOperationRegistry *self) {
+  char *path = spec_path_join(self->node.path, "RLCLS-CLAS-LST");
+  SomList out;
+  som_list_init_pattern(&out, self->node.doc, path, "RLCLS-CLAS-xxx");
   free(path);
   return out;
 }
@@ -91679,6 +91723,13 @@ char *entity_relationship_entry_navigation_form_foreign_key_location(const Entit
 void entity_relationship_entry_navigation_form_set_foreign_key_location(EntityRelationshipEntryNavigationForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "foreignKeyLocation", value);
 }
+char *entity_relationship_entry_navigation_form_foreign_key_attribute(const EntityRelationshipEntryNavigationForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "foreignKeyAttribute");
+  return som_strdup(v != NULL ? v : "");
+}
+void entity_relationship_entry_navigation_form_set_foreign_key_attribute(EntityRelationshipEntryNavigationForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "foreignKeyAttribute", value);
+}
 char *entity_relationship_entry_navigation_form_junction_table_name(const EntityRelationshipEntryNavigationForm *self) {
   const char *v = spec_document_form_field(self->node.doc, self->node.path, "junctionTableName");
   return som_strdup(v != NULL ? v : "");
@@ -95834,6 +95885,13 @@ char *external_interface_entry_identification_content_form_integration_pattern(c
 }
 void external_interface_entry_identification_content_form_set_integration_pattern(ExternalInterfaceEntryIdentificationContentForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "integrationPattern", value);
+}
+char *external_interface_entry_identification_content_form_api_style(const ExternalInterfaceEntryIdentificationContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "apiStyle");
+  return som_strdup(v != NULL ? v : "");
+}
+void external_interface_entry_identification_content_form_set_api_style(ExternalInterfaceEntryIdentificationContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "apiStyle", value);
 }
 char *external_interface_entry_identification_content_form_priority(const ExternalInterfaceEntryIdentificationContentForm *self) {
   const char *v = spec_document_form_field(self->node.doc, self->node.path, "priority");
@@ -133050,6 +133108,48 @@ void raci_entry_content_form_set_related_process(RaciEntryContentForm *self, con
   spec_document_set_form_field(self->node.doc, self->node.path, "relatedProcess", value);
 }
 
+void rate_limit_class_entry_content_form_init(RateLimitClassEntryContentForm *self, SpecDocument *doc, const char *path) {
+  som_node_init(&self->node, doc, path);
+}
+void rate_limit_class_entry_content_form_free(RateLimitClassEntryContentForm *self) {
+  som_node_free(&self->node);
+}
+char *rate_limit_class_entry_content_form_content(const RateLimitClassEntryContentForm *self) {
+  const char *v = spec_document_content(self->node.doc, self->node.path);
+  return som_strdup(v != NULL ? v : "");
+}
+void rate_limit_class_entry_content_form_set_content(RateLimitClassEntryContentForm *self, const char *value) {
+  spec_document_set_content(self->node.doc, self->node.path, value);
+}
+char *rate_limit_class_entry_content_form_class_name(const RateLimitClassEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "className");
+  return som_strdup(v != NULL ? v : "");
+}
+void rate_limit_class_entry_content_form_set_class_name(RateLimitClassEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "className", value);
+}
+char *rate_limit_class_entry_content_form_limit(const RateLimitClassEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "limit");
+  return som_strdup(v != NULL ? v : "");
+}
+void rate_limit_class_entry_content_form_set_limit(RateLimitClassEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "limit", value);
+}
+char *rate_limit_class_entry_content_form_window(const RateLimitClassEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "window");
+  return som_strdup(v != NULL ? v : "");
+}
+void rate_limit_class_entry_content_form_set_window(RateLimitClassEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "window", value);
+}
+char *rate_limit_class_entry_content_form_scope(const RateLimitClassEntryContentForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "scope");
+  return som_strdup(v != NULL ? v : "");
+}
+void rate_limit_class_entry_content_form_set_scope(RateLimitClassEntryContentForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "scope", value);
+}
+
 void rate_limiting_policy_behavior_form_init(RateLimitingPolicyBehaviorForm *self, SpecDocument *doc, const char *path) {
   som_node_init(&self->node, doc, path);
 }
@@ -149555,6 +149655,13 @@ char *server_operation_entry_controls_form_rate_limit_class(const ServerOperatio
 }
 void server_operation_entry_controls_form_set_rate_limit_class(ServerOperationEntryControlsForm *self, const char *value) {
   spec_document_set_form_field(self->node.doc, self->node.path, "rateLimitClass", value);
+}
+char *server_operation_entry_controls_form_api_style(const ServerOperationEntryControlsForm *self) {
+  const char *v = spec_document_form_field(self->node.doc, self->node.path, "apiStyle");
+  return som_strdup(v != NULL ? v : "");
+}
+void server_operation_entry_controls_form_set_api_style(ServerOperationEntryControlsForm *self, const char *value) {
+  spec_document_set_form_field(self->node.doc, self->node.path, "apiStyle", value);
 }
 char *server_operation_entry_controls_form_callers(const ServerOperationEntryControlsForm *self) {
   const char *v = spec_document_form_field(self->node.doc, self->node.path, "callers");

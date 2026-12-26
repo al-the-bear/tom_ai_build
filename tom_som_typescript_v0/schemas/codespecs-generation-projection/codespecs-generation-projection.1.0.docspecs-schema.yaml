@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: codespecs-generation-projection/1.27
+# Schema: codespecs-generation-projection/1.28
 
 title-format: "# <!--[CGP]--> CodeSpecs Generation Projection"
 section-types:
@@ -1008,6 +1008,14 @@ section-types:
     min-text-length: 0
     max-text-length: 0
     description: Add one entry per relationship attribute.
+  rlcls-clas-lst:
+    prefix: RLCLS_CLAS_LST
+    subsection-types:
+      rlcls-clas:
+        max-count: infinite
+    min-text-length: 0
+    max-text-length: 0
+    description: Add one entry per rate-limit class an operation names in its rateLimitClass. Leave empty when no operation is throttled.
   rlcmb-comb-lst:
     prefix: RLCMB_COMB_LST
     subsection-types:
@@ -3103,6 +3111,12 @@ section-types:
       pattern: ^RELAT-RELA-.+$
       error-message: IDs of this section must match RELAT-RELA-xxx
     description: Add one entry per relationship attribute.
+  rlcls-clas:
+    prefix: RLCLS_CLAS_
+    pattern-check-id:
+      pattern: ^RLCLS-CLAS-.+$
+      error-message: IDs of this section must match RLCLS-CLAS-xxx
+    description: Add one entry per rate-limit class an operation names in its rateLimitClass. Leave empty when no operation is throttled.
   rlcmb-comb:
     prefix: RLCMB_COMB_
     subsection-types:
@@ -8344,6 +8358,8 @@ section-types:
         max-count: 1
       protf-feat-lst:
         max-count: 1
+      rlcls-clas-lst:
+        max-count: 1
     description: "Server operation registry — the application's **own** CE-API surface."
   tbdeb:
     prefix: TBDEB
@@ -13410,7 +13426,9 @@ form-types:
       - fieldname: loadingStrategy
         description: "Eager | Lazy | Explicit | None"
       - fieldname: foreignKeyLocation
-        description: "Where FK resides: Source | Target | JunctionTable"
+        description: "Where the foreign key resides: source, target or junction table"
+      - fieldname: foreignKeyAttribute
+        description: The attribute holding the foreign key — a data attribute (DAATT-ATTR-…) by its section id or headline; none for a junction table
       - fieldname: junctionTableName
         description: "For many-to-many: name of the junction/bridge table"
       - fieldname: inverseRelationship
@@ -23569,7 +23587,9 @@ form-types:
       - fieldname: auditEvent
         description: "The audit event the operation records, if any"
       - fieldname: rateLimitClass
-        description: The rate-limit class that throttles it
+        description: The rate-limit class that throttles it — a className of the rate-limit classes (RLCLS)
+      - fieldname: apiStyle
+        description: The style the operation is called in; empty reads as Tom's POST contract (codespecs_mapping.md §7)
       - fieldname: callers
         description: "Who calls it — client applications, services, roles"
       - fieldname: callerScreens
@@ -23655,9 +23675,9 @@ form-types:
   acinsu-form:
     fields:
       - fieldname: primaryInteractions
-        description: List the main use cases the actor initiates or drives
+        description: "The use cases the actor initiates, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor as its INID.primaryActor"
       - fieldname: secondaryInteractions
-        description: List supporting use cases the actor takes part in
+        description: "The use cases the actor takes part in, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor among its INID.supportingActors"
       - fieldname: interactionFrequency
         description: State how often each interaction type occurs
       - fieldname: criticalInteractions
@@ -23710,9 +23730,9 @@ form-types:
       - fieldname: fullDescription
         description: Fuller narrative of what the interaction achieves
       - fieldname: primaryActor
-        description: The actor with the goal who starts the interaction
+        description: The actor with the goal who starts the interaction — an actor (ACEN-ACTO-…) by its section id or headline; the actor lists this use case in its ACINSU.primaryInteractions
       - fieldname: supportingActors
-        description: Other actors or systems that contribute
+        description: "The other actors that contribute, comma-separated — actors (ACEN-ACTO-…) by section id or headline; each lists this use case in its ACINSU.secondaryInteractions"
       - fieldname: goalLevel
         description: "Cockburn level: + summary, ! user goal, - subfunction"
       - fieldname: priority
@@ -23942,9 +23962,9 @@ form-types:
       - fieldname: relatedBusinessProcesses
         description: "Business processes where this screen appears — process section ids (BPREN-PROC-…), comma-separated"
       - fieldname: dataEntities
-        description: IFM entity references displayed/edited
+        description: "The data entities the screen displays or edits, comma-separated — entityNames in the data entity list (DAENT)"
       - fieldname: primaryAction
-        description: Main user action on this screen
+        description: The main user action on this screen — the operationName of the server operation it calls (SVOPE)
       - fieldname: serverOperations
         description: "The server operations this screen calls, comma-separated — operationNames in the operation registry (SVOPE)"
   scenpr-form:

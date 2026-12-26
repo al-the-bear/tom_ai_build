@@ -880,7 +880,7 @@ extract:
       routedAt: "ScreenEntry"
       routingNote: "CE-LO + CE-NV — a screen is a routable, laid-out page."
       units: ["meridian_codespec_client"]
-      value: "Open selected order"
+      value: "fetchOrderWorkList"
     - sectionId: "SCENPR"
       headline: "Order Work List"
       instanceId: "SCREN-ITEM-SCR-01"
@@ -1000,7 +1000,7 @@ extract:
       routedAt: "ScreenEntry"
       routingNote: "CE-LO + CE-NV — a screen is a routable, laid-out page."
       units: ["meridian_codespec_client"]
-      value: "Amend line"
+      value: "amendOrderLine"
     - sectionId: "SCENPR"
       headline: "Order Detail"
       instanceId: "SCREN-ITEM-SCR-02"

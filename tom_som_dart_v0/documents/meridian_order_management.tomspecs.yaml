@@ -1,6 +1,6 @@
 # TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.
 version: 2
-modelVersion: "1.13"
+modelVersion: "1.28"
 document:
   SBP D00SolutionBlueprint:
     content: |2-
@@ -722,6 +722,11 @@ document:
                   Single distribution centre
                 description: |2-
                   Clears the order work list, amends lines, and cancels orders before dispatch.
+              ACINSU interactions:
+                primaryInteractions: |2-
+                  INEN-INTE-UC-03
+                secondaryInteractions: |2-
+                  INEN-INTE-UC-01
             ACEN-ACTO-2:
               headline: |2-
                 ACT-02 Order Supervisor
@@ -740,6 +745,9 @@ document:
                   Single distribution centre
                 description: |2-
                   Reviews orders on Hold and releases them back into the lifecycle.
+              ACINSU interactions:
+                primaryInteractions: |2-
+                  INEN-INTE-UC-02
             ACEN-ACTO-3:
               headline: |2-
                 ACT-03 Pricing Admin
@@ -776,6 +784,9 @@ document:
                   Single distribution centre
                 description: |2-
                   Machine account through which the wholesale EDI adapter submits orders.
+              ACINSU interactions:
+                primaryInteractions: |2-
+                  INEN-INTE-UC-01
         INCA interactionCatalog:
           INEN-INTE-LST interactions:
             INEN-INTE-UC-01:
@@ -1203,7 +1214,7 @@ document:
                     DCLSE-ITEM-1
                   isPii: |2-
                     false
-              DAATT-ATTR-2:
+              DAATT-ATTR-ORDER-CUSTOMER-ID:
                 headline: |2-
                   customerId
                 DAATT-IDEN identity:
@@ -1336,7 +1347,7 @@ document:
                     DCLSE-ITEM-1
                   isPii: |2-
                     false
-              DAATT-ATTR-2:
+              DAATT-ATTR-ORDER-LINE-ORDER-ID:
                 headline: |2-
                   orderId
                 DAATT-IDEN identity:
@@ -1354,7 +1365,7 @@ document:
                     DCLSE-ITEM-1
                   isPii: |2-
                     false
-              DAATT-ATTR-3:
+              DAATT-ATTR-ORDER-LINE-PRODUCT-ID:
                 headline: |2-
                   productId
                 DAATT-IDEN identity:
@@ -1697,7 +1708,9 @@ document:
                 navigability: |2-
                   Bidirectional
                 foreignKeyLocation: |2-
-                  mom_order_line.order_id
+                  target
+                foreignKeyAttribute: |2-
+                  DAATT-ATTR-ORDER-LINE-ORDER-ID
               ENRLE-SOUR-REF sourceEntityRef:
                 ref: |2-
                   DAENT-ENTI-1
@@ -1725,7 +1738,9 @@ document:
                 navigability: |2-
                   Bidirectional
                 foreignKeyLocation: |2-
-                  mom_order.customer_id
+                  source
+                foreignKeyAttribute: |2-
+                  DAATT-ATTR-ORDER-CUSTOMER-ID
               ENRLE-SOUR-REF sourceEntityRef:
                 ref: |2-
                   DAENT-ENTI-1
@@ -1753,7 +1768,9 @@ document:
                 navigability: |2-
                   Bidirectional
                 foreignKeyLocation: |2-
-                  mom_order_line.product_id
+                  source
+                foreignKeyAttribute: |2-
+                  DAATT-ATTR-ORDER-LINE-PRODUCT-ID
               ENRLE-SOUR-REF sourceEntityRef:
                 ref: |2-
                   DAENT-ENTI-2
@@ -2245,6 +2262,11 @@ document:
                   required: true
                   description: |2-
                     The order version after the amendment, for the next optimistic write.
+            SVOCT controls:
+              rateLimitClass: |2-
+                interactive
+              apiStyle: |2-
+                tomPost
           SVOPE-OPER-2:
             headline: |2-
               Fetch Order Work List
@@ -2311,6 +2333,20 @@ document:
                   required: true
                   description: |2-
                     Total matching orders across all pages.
+            SVOCT controls:
+              rateLimitClass: |2-
+                interactive
+        RLCLS-CLAS-LST rateLimitClasses:
+          RLCLS-CLAS-1:
+            content:
+              className: |2-
+                interactive
+              limit: |2-
+                120
+              window: |2-
+                1 minute
+              scope: |2-
+                per user
     REQS requirements:
       content: |2-
         Functional:
@@ -2687,7 +2723,7 @@ document:
                   dataEntities: |2-
                     Order
                   primaryAction: |2-
-                    Open selected order
+                    fetchOrderWorkList
                 SCENPR presentation:
                   pageTitleResource: |2-
                     screen.orders.title
@@ -2837,7 +2873,7 @@ document:
                   dataEntities: |2-
                     Order, OrderLine
                   primaryAction: |2-
-                    Amend line
+                    amendOrderLine
                 SCENPR presentation:
                   pageTitleResource: |2-
                     screen.order.title

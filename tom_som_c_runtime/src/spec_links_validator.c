@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "spec_reference_aliases_internal.h"
 #include "spec_review_annotations.h"
 #include "spec_section_id.h"
 
@@ -191,14 +192,6 @@ void spec_link_ids(const char *value, SomStrList *out) {
       break;
     s = comma + 1;
   }
-}
-
-static int ids_contain(const char *value, const char *id) {
-  SomStrList ids;
-  spec_link_ids(value, &ids);
-  int hit = som_strlist_contains(&ids, id);
-  som_strlist_free(&ids);
-  return hit;
 }
 
 void spec_expand_pattern(const SpecDocument *doc, const char *pattern,
@@ -424,6 +417,11 @@ struct SpecLinkValidatorCache {
   SomStrList form_paths; /* sorted */
   SomStrList entries_keys;
   SomMap *entries; /* parallel to entries_keys: id -> item path */
+  SomStrList ref_entries_keys;
+  /* parallel to ref_entries_keys: the entries with their aliases (name ->
+   * item path), each allocated on its own so a borrowed one stays put while
+   * another is added */
+  SomMap **ref_entries;
   SomStrList aliases_keys;
   /* parallel to aliases_keys: every word that names an entry -> its id */
   SomMap *alias_ids;
@@ -457,6 +455,7 @@ void spec_link_validator_init(SpecLinkValidator *v, const SpecModel *model,
   som_map_init(&v->cache->items);
   som_strlist_init(&v->cache->form_paths);
   som_strlist_init(&v->cache->entries_keys);
+  som_strlist_init(&v->cache->ref_entries_keys);
   som_strlist_init(&v->cache->aliases_keys);
   som_map_init(&v->cache->valued);
   som_map_init(&v->cache->proposed_rows);
@@ -481,6 +480,12 @@ void spec_link_validator_free(SpecLinkValidator *v) {
       som_map_free(&c->entries[i]);
     free(c->entries);
     som_strlist_free(&c->entries_keys);
+    for (size_t i = 0; i < c->ref_entries_keys.len; i++) {
+      som_map_free(c->ref_entries[i]);
+      free(c->ref_entries[i]);
+    }
+    free(c->ref_entries);
+    som_strlist_free(&c->ref_entries_keys);
     for (size_t i = 0; i < c->aliases_keys.len; i++) {
       som_map_free(&c->alias_ids[i]);
       som_map_free(&c->alias_prefixes[i]);
@@ -1993,6 +1998,95 @@ static const SomMap *entries_of(SpecLinkValidator *v,
   return &c->entries[c->entries_keys.len - 1];
 }
 
+/* A copy of `src` into `dst` (initialised here). */
+static void map_copy(SomMap *dst, const SomMap *src) {
+  som_map_init(dst);
+  for (size_t i = 0; i < src->len; i++)
+    som_map_set(dst, src->entries[i].key, src->entries[i].val);
+}
+
+/* `entries_of` with the aliases a reference may name an entry by (rule 8 of
+ * `tom_specs_model_rules.md` §6.2: the headline number or the whole headline
+ * of an entry of a `@sectionId` registry, when unique): name -> item path.
+ * Borrowed from the cache; it stays valid while others are added. */
+static const SomMap *ref_entries_of(SpecLinkValidator *v,
+                                    const SomStrList *refers_to) {
+  char *key = som_strlist_join(refers_to, ",");
+  SpecLinkValidatorCache *c = v->cache;
+  for (size_t i = 0; i < c->ref_entries_keys.len; i++) {
+    if (strcmp(c->ref_entries_keys.items[i], key) == 0) {
+      free(key);
+      return c->ref_entries[i];
+    }
+  }
+  SomMap *out = (SomMap *)malloc(sizeof(SomMap));
+  /* Copied at once: `entries_of` may move the map it lends on its next call. */
+  map_copy(out, entries_of(v, refers_to));
+  SomStrList by_section_id;
+  som_strlist_init(&by_section_id);
+  for (size_t t = 0; t < refers_to->len; t++) {
+    if (ends_with(refers_to->items[t], "." SPEC_SECTION_ID_SLOT))
+      som_strlist_push_copy(&by_section_id, refers_to->items[t]);
+  }
+  if (by_section_id.len > 0) {
+    SomMap id_entries;
+    map_copy(&id_entries, entries_of(v, &by_section_id));
+    SomMap headlines;
+    som_map_init(&headlines);
+    for (size_t k = 0; k < id_entries.len; k++) {
+      /* Read as the other values are, without reporting a pending mark: the
+       * headline is only a name here. */
+      const char *raw =
+          spec_document_headline(v->doc, id_entries.entries[k].val);
+      char *applied = spec_apply_inline_marks_text(raw != NULL ? raw : "",
+                                                   v->read_proposed);
+      char *text = trim_dup(applied);
+      free(applied);
+      som_map_set(&headlines, id_entries.entries[k].key, text);
+      free(text);
+    }
+    SomMap aliases;
+    spec_reference_aliases(&headlines, &aliases);
+    SomMap named;
+    som_map_init(&named);
+    for (size_t k = 0; k < aliases.len; k++) {
+      const char *name = aliases.entries[k].key;
+      const char *item = som_map_get(&id_entries, aliases.entries[k].val);
+      if (som_map_get(out, name) == NULL && item != NULL)
+        som_map_set(&named, name, item);
+    }
+    for (size_t k = 0; k < named.len; k++)
+      som_map_set(out, named.entries[k].key, named.entries[k].val);
+    som_map_free(&named);
+    som_map_free(&aliases);
+    som_map_free(&headlines);
+    som_map_free(&id_entries);
+  }
+  som_strlist_free(&by_section_id);
+  som_strlist_push(&c->ref_entries_keys, key);
+  c->ref_entries = (SomMap **)realloc(c->ref_entries, c->ref_entries_keys.len *
+                                                          sizeof(SomMap *));
+  c->ref_entries[c->ref_entries_keys.len - 1] = out;
+  return out;
+}
+
+/* Whether one of the references in `value` (by `refers_to`) names the entry
+ * at `item` — by its id `id` or by an alias. */
+static int names_entry(SpecLinkValidator *v, const char *value,
+                       const SomStrList *refers_to, const char *item,
+                       const char *id) {
+  const SomMap *entries = ref_entries_of(v, refers_to);
+  SomStrList ids;
+  spec_link_ids(value, &ids);
+  int hit = 0;
+  for (size_t k = 0; k < ids.len && !hit; k++) {
+    const char *named = som_map_get(entries, ids.items[k]);
+    hit = strcmp(ids.items[k], id) == 0 || str_eq(named, item);
+  }
+  som_strlist_free(&ids);
+  return hit;
+}
+
 /* The nearest item at or above `path` whose class is one of `classes` (the
  * registry ids of `refers_to`). Owned; NULL when none. */
 static char *owner_of(SpecLinkValidator *v, const char *path,
@@ -2155,7 +2249,7 @@ static void check_symmetric(SpecLinkValidator *v, const char *form,
       }
       if (ok) {
         char *val = spec_link_validator_form_value(v, p, ff->name);
-        counterpart = ids_contain(val, a_id);
+        counterpart = names_entry(v, val, &ff->refers_to, a, a_id);
         free(val);
       }
       free(r);
@@ -2220,7 +2314,7 @@ static void check_inverse(SpecLinkValidator *v, const char *form,
     return;
   }
   const SpecInverseOf *inv = ff->inverse_of;
-  const SomMap *entries = entries_of(v, &ff->refers_to);
+  const SomMap *entries = ref_entries_of(v, &ff->refers_to);
   if (spec_inverse_of_symmetric(inv)) {
     check_symmetric(v, form, ff, inv, value, entries);
     free(value);
@@ -2263,8 +2357,8 @@ static void check_inverse(SpecLinkValidator *v, const char *form,
       has_a_id = first_identity(v, owner, &r.form_field->refers_to, &a_id);
       if (a_id == NULL)
         a_id = som_strdup("");
-      free(owner);
       if (!has_a_id) {
+        free(owner);
         spec_place_resolution_free(&r);
         continue;
       }
@@ -2293,10 +2387,11 @@ static void check_inverse(SpecLinkValidator *v, const char *form,
       for (size_t k = 0; k < ends.len; k++) {
         char *val = spec_link_validator_form_value(
             v, ends.items[k], spec_place_resolution_field(&r));
-        if (ids_contain(val, a_id))
+        if (names_entry(v, val, &r.form_field->refers_to, owner, a_id))
           names_back = 1;
         free(val);
       }
+      free(owner);
       som_strlist_free(&ends);
       spec_place_resolution_free(&r);
     }

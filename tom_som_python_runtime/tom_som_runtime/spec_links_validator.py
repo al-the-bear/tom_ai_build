@@ -37,6 +37,7 @@ from .spec_place import (
     SpecPlaceResolution,
     spec_same_as_bindings,
 )
+from .spec_reference_aliases import spec_reference_aliases
 from .spec_reflection import SpecNodeKind, SpecReflection
 from .spec_review_annotations import K_SPEC_HEADLINE_FIELD, apply_inline_marks_text
 from .spec_section_id import K_SECTION_ID_SLOT, effective_list_item_section_id
@@ -324,6 +325,7 @@ class SpecLinkValidator:
         self._items: dict[str, bool] = {}
         self._forms_by_owner: Optional[dict[str, list[str]]] = None
         self._entries_cache: dict[str, dict[str, str]] = {}
+        self._ref_entries_cache: dict[str, dict[str, str]] = {}
         self._aliases_cache: dict[str, _Aliases] = {}
         self._valued: Optional[set[str]] = None
         self.model = model
@@ -1118,6 +1120,52 @@ class SpecLinkValidator:
             p = self.nearest_item(p[:slash])
         return None
 
+    def _ref_entries(self, refers_to: list[str]) -> dict[str, str]:
+        """:meth:`entries` with the aliases a reference may name an entry by
+        (rule 8 of ``tom_specs_model_rules.md`` §6.2: the headline number or
+        the whole headline of an entry of a ``@sectionId`` registry, when
+        unique): name → item path."""
+        key = ",".join(refers_to)
+        hit = self._ref_entries_cache.get(key)
+        if hit is None:
+            hit = self._compute_ref_entries(refers_to)
+            self._ref_entries_cache[key] = hit
+        return hit
+
+    def _compute_ref_entries(self, refers_to: list[str]) -> dict[str, str]:
+        entries = self.entries(refers_to)
+        by_section_id = [
+            t for t in refers_to if t.endswith(f".{K_SECTION_ID_SLOT}")
+        ]
+        if not by_section_id:
+            return entries
+        id_entries = self.entries(by_section_id)
+        # Read as the other values are, without reporting a pending mark: the
+        # headline is only a name here.
+        aliases = spec_reference_aliases(
+            {
+                id_: apply_inline_marks_text(
+                    self.doc.headline(item) or "", accept=self.read_proposed
+                ).strip()
+                for id_, item in id_entries.items()
+            }
+        )
+        out = dict(entries)
+        for name, id_ in aliases.items():
+            if name not in entries and id_entries.get(id_) is not None:
+                out[name] = id_entries[id_]
+        return out
+
+    def _names_entry(
+        self, value: str, refers_to: list[str], item: str, id_: str
+    ) -> bool:
+        """Whether one of the references in *value* (by *refers_to*) names
+        the entry at *item* — by its id *id_* or by an alias."""
+        entries = self._ref_entries(refers_to)
+        return any(
+            x == id_ or entries.get(x) == item for x in SpecLinkValidator.ids(value)
+        )
+
     @staticmethod
     def _registry_classes(refers_to: list[str]) -> set[str]:
         return {t.split(".")[0] for t in refers_to}
@@ -1138,7 +1186,7 @@ class SpecLinkValidator:
             return
         inv = ff.inverse_of
         assert inv is not None
-        entries = self.entries(ff.refers_to)
+        entries = self._ref_entries(ff.refers_to)
         if inv.symmetric:
             self._check_symmetric(form, ff, inv, value, entries)
             return
@@ -1180,7 +1228,12 @@ class SpecLinkValidator:
                 ):
                     writable = (ends[0], r.field)
                 for p in ends:
-                    if a_id in SpecLinkValidator.ids(self.form_value(p, r.field or "")):
+                    if self._names_entry(
+                        self.form_value(p, r.field or ""),
+                        r.form_field.refers_to,
+                        owner,
+                        a_id,
+                    ):
                         names_back = True
             if resolved and not names_back and writable is not None and a_id is not None:
                 self.fixes.append(SpecLinkFix.append(writable[0], writable[1], a_id))
@@ -1234,7 +1287,9 @@ class SpecLinkValidator:
                     own = set(self.own_values(r, filter_field))
                     if not where_values <= own:
                         return False
-                return a_id in SpecLinkValidator.ids(self.form_value(p, ff.name))
+                return self._names_entry(
+                    self.form_value(p, ff.name), ff.refers_to, a, a_id
+                )
 
             counterpart = any(is_counterpart(p) for p in self.expand(f"{b_path}{rel}"))
             if not counterpart:

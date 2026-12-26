@@ -907,6 +907,19 @@ Rules:
    cannot see the registry at all. That is legal. What is not legal is a target
    reachable from **no** root that reaches the referring class: such a
    declaration is dead, since no document could ever exercise it. See §6.2.1.
+8. **An `@sectionId` reference also resolves by its entry's name.** Authors name
+   a use case by the number its headline starts with (`UC-01` for
+   `UC-01 — Sign in`) and an actor by its headline (`Platform administrator`).
+   A value of a field with an `@sectionId` target therefore resolves when it is
+   an entry's effective id, the number its headline starts with (letters and
+   digits, a hyphen, digits, followed by a space or the end), or its whole
+   headline. A name counts only when exactly one entry of the field's
+   `@sectionId` targets carries it and it is no entry's id: a name two entries
+   share is dangling. A form-field slot (`DAENT.entityName`) compares the field
+   value only. In a `multiple` field the parts are split at commas, so a
+   headline holding a comma can be named only by its number or its id. The
+   inverse check (`inverseOf`, §9.7) reads the names the same way; an inverse
+   it writes back is the entry's id.
 
 Both validation tiers read this one declaration. The **static** tier
 (`tom_specs_clitool/lib/src/validator.dart`) checks the class graph: the target
@@ -1239,6 +1252,17 @@ extracted group becomes a new class with `@Form`, `@SectionId`, and
 `@ContentHelp`.
 
 ---
+
+### 6.4 API style of operations and interfaces
+
+A server operation (in its controls, `SVOCT`) and an external interface
+(`EIE-IDEN`) carry `apiStyle`, an `ApiStyle`: `tomPost` (one POST endpoint per operation, the Tom
+server's convention), `rest` (resources and HTTP verbs), `standardProtocol` (a
+protocol the standard defines, such as SCIM or OIDC) and `other`. The field is
+optional. An operation without one is `tomPost`; an external interface without
+one states nothing. `tomPost` is the server contract of
+`codespecs_mapping.md` §7; an operation of another style says in its
+description how it is called.
 
 ## 7. Section identity
 

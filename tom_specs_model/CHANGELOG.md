@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.28.0
+
+- Fields the model held as text are references (`refersTo`): a screen's
+  `dataEntities` and `primaryAction`; a use case's `primaryActor` and
+  `supportingActors`; an external interface's `externalSystem` and its
+  business context's `useCases`; a relationship's `sourceEntityName` and
+  `targetEntityName`; a navigation's new `foreignKeyAttribute`; an operation's
+  `rateLimitClass`.
+- A use case's actors and an actor's `primaryInteractions` /
+  `secondaryInteractions` are the two ends of one link (`inverseOf`).
+- The service operation registry gains the rate-limit classes (`RLCLS`), the
+  registry an operation's `rateLimitClass` names.
+- A navigation's `foreignKeyLocation` is the enum `ForeignKeyLocation`
+  (`source`, `target`, `junctionTable`); the attribute holding the key is
+  `foreignKeyAttribute`.
+- A lifecycle's `keyStates` is a comma-separated list of the entity's state
+  values.
+- A service operation's controls (`SVOCT`) and an external interface
+  (`EIE-IDEN`) gain `apiStyle` (`ApiStyle`: `tomPost`, `rest`, `standardProtocol`, `other`); an
+  operation without one is a POST operation of the Tom server.
+
 ## 1.27.1
 
 - Doc comments state the current model only: no plan ids, no account of

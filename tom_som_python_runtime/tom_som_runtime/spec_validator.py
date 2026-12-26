@@ -25,6 +25,7 @@ from .spec_model import (
 )
 from .spec_paths import spec_path_join
 from .spec_reflection import SpecNodeKind, SpecReflection, SpecResolution
+from .spec_reference_aliases import spec_reference_aliases
 from .spec_section_id import K_SECTION_ID_SLOT, effective_list_item_section_id
 from .spec_place import SpecPlaceFilter
 from .spec_typed_values import (
@@ -632,6 +633,9 @@ def _validate_reference_instances(
     document's own root cannot reach is skipped rather than reported; see
     :func:`_registry_scope`.
     """
+    # Imported here: spec_review_annotations imports this module.
+    from .spec_review_annotations import apply_inline_marks_text
+
     errors: list[SpecValidationError] = []
     scope = _registry_scope(refl, doc)
 
@@ -644,6 +648,8 @@ def _validate_reference_instances(
 
     # 1. Declare.
     declared: dict[str, set[str]] = {}
+    # The headlines of the entries of each `@sectionId` registry: id → headline.
+    headlines: dict[str, dict[str, str]] = {}
     for form_path, cls, field in forms:
         section_id = cls.section_id
         if not section_id:
@@ -674,14 +680,32 @@ def _validate_reference_instances(
             section_id = element_class.section_id if element_class is not None else None
             if not section_id:
                 continue
-            declared.setdefault(f"{section_id}.{K_SECTION_ID_SLOT}", set()).add(
-                effective_list_item_section_id(
-                    stored_id=doc.item_section_id(item_path),
-                    pattern=pattern,
-                    position=i + 1,
-                    fallback_stem=stem,
-                )
+            id_ = effective_list_item_section_id(
+                stored_id=doc.item_section_id(item_path),
+                pattern=pattern,
+                position=i + 1,
+                fallback_stem=stem,
             )
+            key = f"{section_id}.{K_SECTION_ID_SLOT}"
+            declared.setdefault(key, set()).add(id_)
+            headlines.setdefault(key, {})[id_] = apply_inline_marks_text(
+                doc.headline(item_path) or "", accept=False
+            )
+
+    # The aliases of a field's `@sectionId` registries (rule 8): computed over
+    # the union of its targets, so a name two of them carry names neither.
+    alias_cache: dict[str, dict[str, str]] = {}
+
+    def aliases_of(targets: list[str]) -> dict[str, str]:
+        key = ",".join(targets)
+        hit = alias_cache.get(key)
+        if hit is None:
+            union: dict[str, str] = {}
+            for t in targets:
+                union.update(headlines.get(t, {}))
+            hit = spec_reference_aliases(union)
+            alias_cache[key] = hit
+        return hit
 
     # 2. Resolve.
     for form_path, cls, field in forms:
@@ -719,7 +743,9 @@ def _validate_reference_instances(
                 id = segment.strip()
                 if not id:
                     continue
-                if any(id in declared.get(target, ()) for target in ff.refers_to):
+                if any(
+                    id in declared.get(target, ()) for target in ff.refers_to
+                ) or id in aliases_of(ff.refers_to):
                     continue
                 errors.append(
                     SpecValidationError(

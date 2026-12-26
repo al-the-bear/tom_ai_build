@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, unused_import, document_ignores
 
 /// The generated typed object model for the TomSpecs specification documents
-/// (`v0`), model version `1.27`.
+/// (`v0`), model version `1.28`.
 ///
 /// **Generated — do not edit.** Regenerate with `tomspecs :som-generate`; a hand
 /// edit is overwritten by the next run. The generator is
@@ -112,6 +112,36 @@ enum AlertSeverity {
 AlertSeverity? _parseAlertSeverity(String? token) {
   if (token == null || token.isEmpty) return null;
   for (final v in AlertSeverity.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `ApiStyle` values.
+enum ApiStyle {
+  /// Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,
+  /// the operation name the identifier, every outcome in the Result envelope.
+  /// The style of the application's own operations unless they say otherwise.
+  tomPost,
+
+  /// REST: resources addressed by paths and HTTP methods, outcomes in status
+  /// codes. Allowed, though not tom_core's primary choice; for the
+  /// application's own REST interfaces and for other systems'.
+  rest,
+
+  /// A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),
+  /// whose wire shape the standard fixes.
+  standardProtocol,
+
+  /// Another style (a file exchange, a message queue, a proprietary
+  /// protocol); the interface's description says which.
+  other;
+}
+
+/// Parses a stored token into a [ApiStyle], or `null`.
+ApiStyle? _parseApiStyle(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in ApiStyle.values) {
     if (v.name == token) return v;
   }
   return null;
@@ -794,6 +824,27 @@ enum FlowReturnPoint {
 FlowReturnPoint? _parseFlowReturnPoint(String? token) {
   if (token == null || token.isEmpty) return null;
   for (final v in FlowReturnPoint.values) {
+    if (v.name == token) return v;
+  }
+  return null;
+}
+
+/// Generated enum for `ForeignKeyLocation` values.
+enum ForeignKeyLocation {
+  /// On the source entity: the source holds the key of the target.
+  source,
+
+  /// On the target entity: the target holds the key of the source.
+  target,
+
+  /// In a junction table between the two (a many-to-many relationship).
+  junctionTable;
+}
+
+/// Parses a stored token into a [ForeignKeyLocation], or `null`.
+ForeignKeyLocation? _parseForeignKeyLocation(String? token) {
+  if (token == null || token.isEmpty) return null;
+  for (final v in ForeignKeyLocation.values) {
     if (v.name == token) return v;
   }
   return null;
@@ -10760,7 +10811,7 @@ class CutoverProcedure extends SomNode {
 /// per the public-standards order of the `@StandardReferences` below.
 class D00SolutionBlueprint extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10853,7 +10904,7 @@ class D00SolutionBlueprint extends SomNode {
 /// and the inventory / migration plan for the systems being replaced.
 class D01CurrentLandscapeAssessment extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -10943,7 +10994,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 /// cross-process analysis, exception handling, and KPIs.
 class D02TargetOperatingModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11040,7 +11091,7 @@ class D02TargetOperatingModel extends SomNode {
 /// integrity constraints.
 class D03InformationModel extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11181,7 +11232,7 @@ class D03InformationModel extends SomNode {
 /// and coverage analysis.
 class D04RequirementsSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11273,7 +11324,7 @@ class D04RequirementsSpecification extends SomNode {
 /// and traceability.
 class D05InteractionScenarios extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11361,7 +11412,7 @@ class D05InteractionScenarios extends SomNode {
 /// and translation handling.
 class D06ArchitectureTechnologySpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11463,7 +11514,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 /// migration, operational concerns, and cross-boundary error handling.
 class D07IntegrationInterfaceSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11563,7 +11614,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 /// compliance framework.
 class D08SecurityAccessSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11664,7 +11715,7 @@ class D08SecurityAccessSpecification extends SomNode {
 /// mockups.
 class D09ExperienceDesignSpecification extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11769,7 +11820,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 /// Full quality plan combining quality goals and the acceptance plan.
 class D10QualityAcceptancePlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11893,7 +11944,7 @@ class D10QualityAcceptancePlan extends SomNode {
 /// framework.
 class D11DeliveryRoadmap extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -11987,7 +12038,7 @@ class D11DeliveryRoadmap extends SomNode {
 /// transfer, and warranty/support.
 class D12TransitionRolloutPlan extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12098,7 +12149,7 @@ class D12TransitionRolloutPlan extends SomNode {
 /// models, the process-step interactions, and the client-side experience seed.
 class D13CodeSpecsProjection extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -12304,7 +12355,7 @@ class D13CodeSpecsProjection extends SomNode {
 /// delivery record.
 class D14ProductReleaseManagement extends SomNode {
   /// The model version this object model was generated against (SOM §4.2).
-  static const String modelVersion = '1.27';
+  static const String modelVersion = '1.28';
 
   /// Creates the typed facade over [doc] at the document root and verifies
   /// the document's authoring [documentVersion] is editable (SOM §4.2).
@@ -31706,6 +31757,22 @@ class RaciEntry extends SomNode {
   RaciEntryContentForm get content => RaciEntryContentForm(doc, '$path/content');
 }
 
+/// A rate-limit class: the name an operation's `rateLimitClass` names, and the
+/// limit the server applies to every operation of the class.
+class RateLimitClassEntry extends SomNode {
+  /// Names the `RateLimitClassEntry` section at [path] inside [doc].
+  ///
+  /// Constructing a facade node neither allocates storage nor validates —
+  /// it only names a path, so a node may be built for a section the
+  /// document does not yet carry.
+  RateLimitClassEntry(super.doc, super.path);
+
+  /// The section's body content. For a `@Form`-annotated member this is the
+  /// form's **preamble** — the free text before the first field line (SOM
+  /// §11.4 rule 7); the field values themselves live in the section's `form`.
+  RateLimitClassEntryContentForm get content => RateLimitClassEntryContentForm(doc, '$path/content');
+}
+
 /// Rate limiting and throttling.
 class RateLimitingPolicy extends SomNode {
   /// Names the `RateLimitingPolicy` section at [path] inside [doc].
@@ -37507,6 +37574,12 @@ class ServerOperationRegistry extends SomNode {
   ///
   /// **Authoring guidance.** Add one entry per standard protocol server the system enables. Leave empty when the system serves no standard protocol.
   SomList<ProtocolFeatureEntry> get protocolFeatures => SomList<ProtocolFeatureEntry>(doc, '$path/PROTF-FEAT-LST', (d, p) => ProtocolFeatureEntry(d, p), pattern: 'PROTF-FEAT-xxx');
+
+  /// 7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`
+  /// names, each with its limit.
+  ///
+  /// **Authoring guidance.** Add one entry per rate-limit class an operation names in its rateLimitClass. Leave empty when no operation is throttled.
+  SomList<RateLimitClassEntry> get rateLimitClasses => SomList<RateLimitClassEntry>(doc, '$path/RLCLS-CLAS-LST', (d, p) => RateLimitClassEntry(d, p), pattern: 'RLCLS-CLAS-xxx');
 }
 
 /// Server operating system requirements.
@@ -48592,13 +48665,13 @@ class ActorEntryInteractionsForm extends SomNode {
 
   /// Primary Interactions — main use cases.
   ///
-  /// List the main use cases the actor initiates or drives
+  /// The use cases the actor initiates, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor as its INID.primaryActor
   String get primaryInteractions => doc.formField(path, 'primaryInteractions') ?? '';
   set primaryInteractions(String value) => doc.setFormField(path, 'primaryInteractions', value);
 
   /// Secondary Interactions — supporting use cases.
   ///
-  /// List supporting use cases the actor takes part in
+  /// The use cases the actor takes part in, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor among its INID.supportingActors
   String get secondaryInteractions => doc.formField(path, 'secondaryInteractions') ?? '';
   set secondaryInteractions(String value) => doc.setFormField(path, 'secondaryInteractions', value);
 
@@ -57400,7 +57473,7 @@ class BusinessObjectEntryLifecycleSummaryForm extends SomNode {
 
   /// Key States.
   ///
-  /// Primary lifecycle states (e.g., Draft → Submitted → Confirmed → Closed)
+  /// The primary lifecycle states, comma-separated — values of the entity's state enum (e.g., draft, submitted, confirmed, closed)
   String get keyStates => doc.formField(path, 'keyStates') ?? '';
   set keyStates(String value) => doc.setFormField(path, 'keyStates', value);
 
@@ -82100,9 +82173,17 @@ class EntityRelationshipEntryNavigationForm extends SomNode {
 
   /// Foreign Key Location.
   ///
-  /// Where FK resides: Source | Target | JunctionTable
-  String get foreignKeyLocation => doc.formField(path, 'foreignKeyLocation') ?? '';
-  set foreignKeyLocation(String value) => doc.setFormField(path, 'foreignKeyLocation', value);
+  /// Where the foreign key resides: source, target or junction table
+  ///
+  /// Stored as one of: `source`, `target`, `junctionTable`.
+  ForeignKeyLocation? get foreignKeyLocation => _parseForeignKeyLocation(doc.formField(path, 'foreignKeyLocation'));
+  set foreignKeyLocation(ForeignKeyLocation? value) => doc.setFormField(path, 'foreignKeyLocation', value?.name ?? '');
+
+  /// Foreign Key Attribute.
+  ///
+  /// The attribute holding the foreign key — a data attribute (DAATT-ATTR-…) by its section id or headline; none for a junction table
+  String get foreignKeyAttribute => doc.formField(path, 'foreignKeyAttribute') ?? '';
+  set foreignKeyAttribute(String value) => doc.setFormField(path, 'foreignKeyAttribute', value);
 
   /// Junction Table Name.
   ///
@@ -85844,7 +85925,7 @@ class ExternalInterfaceEntryIdentificationContentForm extends SomNode {
 
   /// External System Name.
   ///
-  /// Name of the external system being integrated
+  /// The external system being integrated — a system of the external system context (EXSYCO-SYST-…) by its section id or headline
   ///
   /// **Required** — a document that leaves this empty fails validation.
   String get externalSystem => doc.formField(path, 'externalSystem') ?? '';
@@ -85867,6 +85948,14 @@ class ExternalInterfaceEntryIdentificationContentForm extends SomNode {
   /// Primary integration pattern used
   String get integrationPattern => doc.formField(path, 'integrationPattern') ?? '';
   set integrationPattern(String value) => doc.setFormField(path, 'integrationPattern', value);
+
+  /// API Style.
+  ///
+  /// The style the interface is called in: Tom's POST contract, REST, a standard protocol or another style
+  ///
+  /// Stored as one of: `tomPost`, `rest`, `standardProtocol`, `other`.
+  ApiStyle? get apiStyle => _parseApiStyle(doc.formField(path, 'apiStyle'));
+  set apiStyle(ApiStyle? value) => doc.setFormField(path, 'apiStyle', value?.name ?? '');
 
   /// Priority.
   ///
@@ -95126,13 +95215,13 @@ class InteractionEntryIdentificationForm extends SomNode {
 
   /// Primary Actor — who initiates.
   ///
-  /// The actor with the goal who starts the interaction
+  /// The actor with the goal who starts the interaction — an actor (ACEN-ACTO-…) by its section id or headline; the actor lists this use case in its ACINSU.primaryInteractions
   String get primaryActor => doc.formField(path, 'primaryActor') ?? '';
   set primaryActor(String value) => doc.setFormField(path, 'primaryActor', value);
 
   /// Supporting Actors — who else participates.
   ///
-  /// Other actors or systems that contribute
+  /// The other actors that contribute, comma-separated — actors (ACEN-ACTO-…) by section id or headline; each lists this use case in its ACINSU.secondaryInteractions
   String get supportingActors => doc.formField(path, 'supportingActors') ?? '';
   set supportingActors(String value) => doc.setFormField(path, 'supportingActors', value);
 
@@ -95572,7 +95661,7 @@ class InterfaceBusinessContextContentForm extends SomNode {
 
   /// Primary Use Cases.
   ///
-  /// Main business use cases supported
+  /// The use cases the interface supports, comma-separated — interactions (INEN-INTE-…) by section id or headline number
   String get useCases => doc.formField(path, 'useCases') ?? '';
   set useCases(String value) => doc.setFormField(path, 'useCases', value);
 
@@ -111152,7 +111241,7 @@ class ParticipantEntryContentForm extends SomNode {
 
   /// Source Entity.
   ///
-  /// Name of the source/parent entity
+  /// The source/parent entity — an entityName in the data entity list (DAENT)
   String get sourceEntityName => doc.formField(path, 'sourceEntityName') ?? '';
   set sourceEntityName(String value) => doc.setFormField(path, 'sourceEntityName', value);
 
@@ -111164,7 +111253,7 @@ class ParticipantEntryContentForm extends SomNode {
 
   /// Target Entity.
   ///
-  /// Name of the target/child entity
+  /// The target/child entity — an entityName in the data entity list (DAENT)
   String get targetEntityName => doc.formField(path, 'targetEntityName') ?? '';
   set targetEntityName(String value) => doc.setFormField(path, 'targetEntityName', value);
 
@@ -119597,6 +119686,46 @@ class RaciEntryContentForm extends SomNode {
   /// The business process the activity belongs to (BPREN-…)
   String get relatedProcess => doc.formField(path, 'relatedProcess') ?? '';
   set relatedProcess(String value) => doc.setFormField(path, 'relatedProcess', value);
+}
+
+/// Generated section facade for the `content` `@Form` section:
+/// its own `content` text followed by one typed member per form field.
+class RateLimitClassEntryContentForm extends SomNode {
+  /// Names the `content` form section at [path] inside [doc].
+  RateLimitClassEntryContentForm(super.doc, super.path);
+
+  @override
+  bool get canHaveContent => true;
+
+  /// The section's own free-text content, before the form fields.
+  String get content => doc.content(path) ?? '';
+  set content(String value) => doc.setContent(path, value);
+
+  /// Class Name.
+  ///
+  /// The name operations name in their rateLimitClass, e.g., administration
+  ///
+  /// **Required** — a document that leaves this empty fails validation.
+  String get className => doc.formField(path, 'className') ?? '';
+  set className(String value) => doc.setFormField(path, 'className', value);
+
+  /// Limit.
+  ///
+  /// How many calls the class allows per window, e.g., 60
+  String get limit => doc.formField(path, 'limit') ?? '';
+  set limit(String value) => doc.setFormField(path, 'limit', value);
+
+  /// Window.
+  ///
+  /// The window the calls are counted in, e.g., 1 minute
+  String get window => doc.formField(path, 'window') ?? '';
+  set window(String value) => doc.setFormField(path, 'window', value);
+
+  /// Scope.
+  ///
+  /// What the count is kept per: a user, a client, an IP address, a tenant
+  String get scope => doc.formField(path, 'scope') ?? '';
+  set scope(String value) => doc.setFormField(path, 'scope', value);
 }
 
 /// Generated section facade for the `behavior` `@Form` section:
@@ -131660,13 +131789,13 @@ class ScreenEntryTraceabilityForm extends SomNode {
 
   /// Data Entities.
   ///
-  /// IFM entity references displayed/edited
+  /// The data entities the screen displays or edits, comma-separated — entityNames in the data entity list (DAENT)
   String get dataEntities => doc.formField(path, 'dataEntities') ?? '';
   set dataEntities(String value) => doc.setFormField(path, 'dataEntities', value);
 
   /// Primary Action.
   ///
-  /// Main user action on this screen
+  /// The main user action on this screen — the operationName of the server operation it calls (SVOPE)
   String get primaryAction => doc.formField(path, 'primaryAction') ?? '';
   set primaryAction(String value) => doc.setFormField(path, 'primaryAction', value);
 
@@ -134764,9 +134893,17 @@ class ServerOperationEntryControlsForm extends SomNode {
 
   /// Rate-Limit Class.
   ///
-  /// The rate-limit class that throttles it
+  /// The rate-limit class that throttles it — a className of the rate-limit classes (RLCLS)
   String get rateLimitClass => doc.formField(path, 'rateLimitClass') ?? '';
   set rateLimitClass(String value) => doc.setFormField(path, 'rateLimitClass', value);
+
+  /// API Style.
+  ///
+  /// The style the operation is called in; empty reads as Tom's POST contract (codespecs_mapping.md §7)
+  ///
+  /// Stored as one of: `tomPost`, `rest`, `standardProtocol`, `other`.
+  ApiStyle? get apiStyle => _parseApiStyle(doc.formField(path, 'apiStyle'));
+  set apiStyle(ApiStyle? value) => doc.setFormField(path, 'apiStyle', value?.name ?? '');
 
   /// Callers.
   ///

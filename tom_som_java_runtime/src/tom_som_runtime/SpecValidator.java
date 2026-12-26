@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -454,6 +455,8 @@ public final class SpecValidator {
 
     // 1. Declare.
     Map<String, Set<String>> declared = new HashMap<>();
+    // The headlines of the entries of each `@sectionId` registry: id → headline.
+    Map<String, Map<String, String>> headlines = new HashMap<>();
     for (FormInstance form : forms) {
       String sectionId = form.cls.sectionId;
       if (sectionId == null || sectionId.isEmpty()) {
@@ -491,14 +494,22 @@ public final class SpecValidator {
         if (sectionId == null || sectionId.isEmpty()) {
           continue;
         }
-        declared
-            .computeIfAbsent(sectionId + "." + SpecSectionId.K_SECTION_ID_SLOT,
-                k -> new HashSet<>())
-            .add(
-                SpecSectionId.effectiveListItemSectionId(
-                    doc.itemSectionId(items.get(i)), pattern, i + 1, stem));
+        String id =
+            SpecSectionId.effectiveListItemSectionId(
+                doc.itemSectionId(items.get(i)), pattern, i + 1, stem);
+        String key = sectionId + "." + SpecSectionId.K_SECTION_ID_SLOT;
+        declared.computeIfAbsent(key, k -> new HashSet<>()).add(id);
+        String headline = doc.headline(items.get(i));
+        headlines
+            .computeIfAbsent(key, k -> new LinkedHashMap<>())
+            .put(id, SpecReviewAnnotations.applyInlineMarksText(
+                headline == null ? "" : headline, false));
       }
     }
+
+    // The aliases of a field's `@sectionId` registries (rule 8): computed over
+    // the union of its targets, so a name two of them carry names neither.
+    Map<String, Map<String, String>> aliasCache = new HashMap<>();
 
     // 2. Resolve.
     for (FormInstance form : forms) {
@@ -562,6 +573,22 @@ public final class SpecValidator {
               resolves = true;
               break;
             }
+          }
+          if (!resolves) {
+            Map<String, String> aliases =
+                aliasCache.computeIfAbsent(
+                    String.join(",", ff.refersTo),
+                    k -> {
+                      Map<String, String> union = new LinkedHashMap<>();
+                      for (String t : ff.refersTo) {
+                        Map<String, String> h = headlines.get(t);
+                        if (h != null) {
+                          union.putAll(h);
+                        }
+                      }
+                      return SpecReferenceAliases.specReferenceAliases(union);
+                    });
+            resolves = aliases.containsKey(id);
           }
           if (resolves) {
             continue;

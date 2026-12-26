@@ -1,5 +1,5 @@
 # Generated from the TomSpecs object model — do not edit.
-# Schema: interaction-scenarios/1.27
+# Schema: interaction-scenarios/1.28
 
 title-format: "# <!--[ISC]--> Interaction Scenarios"
 section-types:
@@ -697,9 +697,9 @@ form-types:
   acinsu-form:
     fields:
       - fieldname: primaryInteractions
-        description: List the main use cases the actor initiates or drives
+        description: "The use cases the actor initiates, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor as its INID.primaryActor"
       - fieldname: secondaryInteractions
-        description: List supporting use cases the actor takes part in
+        description: "The use cases the actor takes part in, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor among its INID.supportingActors"
       - fieldname: interactionFrequency
         description: State how often each interaction type occurs
       - fieldname: criticalInteractions
@@ -752,9 +752,9 @@ form-types:
       - fieldname: fullDescription
         description: Fuller narrative of what the interaction achieves
       - fieldname: primaryActor
-        description: The actor with the goal who starts the interaction
+        description: The actor with the goal who starts the interaction — an actor (ACEN-ACTO-…) by its section id or headline; the actor lists this use case in its ACINSU.primaryInteractions
       - fieldname: supportingActors
-        description: Other actors or systems that contribute
+        description: "The other actors that contribute, comma-separated — actors (ACEN-ACTO-…) by section id or headline; each lists this use case in its ACINSU.secondaryInteractions"
       - fieldname: goalLevel
         description: "Cockburn level: + summary, ! user goal, - subfunction"
       - fieldname: priority

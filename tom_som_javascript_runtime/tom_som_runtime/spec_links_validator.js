@@ -26,6 +26,7 @@ const {
 const { SpecNodeKind, SpecReflection } = require('./spec_reflection');
 const { K_SPEC_HEADLINE_FIELD, applyInlineMarksText } = require('./spec_review_annotations');
 const { K_SECTION_ID_SLOT, effectiveListItemSectionId } = require('./spec_section_id');
+const { specReferenceAliases } = require('./spec_reference_aliases');
 const { SpecValidationCode, SpecValidationError, specValidationCodeIndex } = require('./spec_validator');
 
 /**
@@ -284,6 +285,7 @@ class SpecLinkValidator {
     this._formsByOwner = null;
     this._entriesCache = new Map();
     this._aliasesCache = new Map();
+    this._refEntriesCache = new Map();
     this._valued = null;
     this.model = model;
     this.doc = doc;
@@ -1262,6 +1264,61 @@ class SpecLinkValidator {
     return null;
   }
 
+  /**
+   * {@link entries} with the aliases a reference may name an entry by (rule 8
+   * of `tom_specs_model_rules.md` §6.2: the headline number or the whole
+   * headline of an entry of a `@sectionId` registry, when unique): name →
+   * item path.
+   * @param {string[]} refersTo
+   * @returns {Map<string, string>}
+   */
+  _refEntries(refersTo) {
+    const key = refersTo.join(',');
+    let hit = this._refEntriesCache.get(key);
+    if (hit === undefined) {
+      hit = this._computeRefEntries(refersTo);
+      this._refEntriesCache.set(key, hit);
+    }
+    return hit;
+  }
+
+  _computeRefEntries(refersTo) {
+    const entries = this.entries(refersTo);
+    const bySectionId = refersTo.filter((t) => t.endsWith(`.${K_SECTION_ID_SLOT}`));
+    if (bySectionId.length === 0) {
+      return entries;
+    }
+    const idEntries = this.entries(bySectionId);
+    const headlines = new Map();
+    for (const [id, item] of idEntries) {
+      // Read as the other values are, without reporting a pending mark: the
+      // headline is only a name here.
+      headlines.set(
+        id,
+        applyInlineMarksText(this.doc.headline(item) ?? '', {
+          accept: this.readProposed,
+        }).trim(),
+      );
+    }
+    const out = new Map(entries);
+    for (const [name, id] of specReferenceAliases(headlines)) {
+      const item = idEntries.get(id);
+      if (!entries.has(name) && item !== undefined) {
+        out.set(name, item);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Whether one of the references in `value` (by `refersTo`) names the entry
+   * at `item` — by its id `id` or by an alias.
+   */
+  _namesEntry(value, refersTo, item, id) {
+    const entries = this._refEntries(refersTo);
+    return SpecLinkValidator.ids(value).some((x) => x === id || entries.get(x) === item);
+  }
+
   static _registryClasses(refersTo) {
     return new Set(refersTo.map((t) => t.split('.')[0]));
   }
@@ -1286,7 +1343,7 @@ class SpecLinkValidator {
       return;
     }
     const inv = ff.inverseOf;
-    const entries = this.entries(ff.refersTo);
+    const entries = this._refEntries(ff.refersTo);
     if (inv.symmetric) {
       this._checkSymmetric(form, ff, inv, value, entries);
       return;
@@ -1330,7 +1387,7 @@ class SpecLinkValidator {
           writable = [ends[0], r.field];
         }
         for (const p of ends) {
-          if (SpecLinkValidator.ids(this.formValue(p, r.field)).includes(aId)) {
+          if (this._namesEntry(this.formValue(p, r.field), r.formField.refersTo, owner, aId)) {
             namesBack = true;
           }
         }
@@ -1398,7 +1455,7 @@ class SpecLinkValidator {
             }
           }
         }
-        return SpecLinkValidator.ids(this.formValue(p, ff.name)).includes(aId);
+        return this._namesEntry(this.formValue(p, ff.name), ff.refersTo, a, aId);
       });
       if (!counterpart) {
         const star = rel.indexOf('-*');

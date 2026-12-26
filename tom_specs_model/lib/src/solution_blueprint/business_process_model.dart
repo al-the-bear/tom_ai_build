@@ -3630,13 +3630,25 @@ class ActorEntry extends DocSpecsSection {
       'primaryInteractions',
       String,
       'Primary Interactions — main use cases',
-      hint: 'List the main use cases the actor initiates or drives',
+      hint:
+          'The use cases the actor initiates, comma-separated — interactions '
+          '(INEN-INTE-…) by section id or headline number; each names this '
+          'actor as its INID.primaryActor',
+      refersTo: ['INEN.@sectionId'],
+      multiple: true,
+      inverseOf: InverseOf(['INID.primaryActor']),
     ),
     Field(
       'secondaryInteractions',
       String,
       'Secondary Interactions — supporting use cases',
-      hint: 'List supporting use cases the actor takes part in',
+      hint:
+          'The use cases the actor takes part in, comma-separated — '
+          'interactions (INEN-INTE-…) by section id or headline number; each '
+          'names this actor among its INID.supportingActors',
+      refersTo: ['INEN.@sectionId'],
+      multiple: true,
+      inverseOf: InverseOf(['INID.supportingActors']),
     ),
     Field(
       'interactionFrequency',
@@ -4211,13 +4223,24 @@ class InteractionEntry extends DocSpecsSection {
       'primaryActor',
       String,
       'Primary Actor — who initiates',
-      hint: 'The actor with the goal who starts the interaction',
+      hint:
+          'The actor with the goal who starts the interaction — an actor '
+          '(ACEN-ACTO-…) by its section id or headline; the actor lists this '
+          'use case in its ACINSU.primaryInteractions',
+      refersTo: ['ACEN.@sectionId'],
+      inverseOf: InverseOf(['ACINSU.primaryInteractions']),
     ),
     Field(
       'supportingActors',
       String,
       'Supporting Actors — who else participates',
-      hint: 'Other actors or systems that contribute',
+      hint:
+          'The other actors that contribute, comma-separated — actors '
+          '(ACEN-ACTO-…) by section id or headline; each lists this use case '
+          'in its ACINSU.secondaryInteractions',
+      refersTo: ['ACEN.@sectionId'],
+      multiple: true,
+      inverseOf: InverseOf(['ACINSU.secondaryInteractions']),
     ),
     Field(
       'goalLevel',
