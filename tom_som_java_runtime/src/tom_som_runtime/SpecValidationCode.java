@@ -183,7 +183,26 @@ public enum SpecValidationCode {
    * the document reaches ({@code INEN-INTE-UC-12}), that names no section of
    * the document ({@code tom_specs_model_rules.md} §6.2.8).
    */
-  DANGLING_PROSE_REFERENCE("danglingProseReference");
+  DANGLING_PROSE_REFERENCE("danglingProseReference"),
+  /**
+   * A use case's main-scenario step numbers, in list order, do not run 1 … n
+   * (phase 13): a number is missing, repeated, out of order or no whole number.
+   */
+  USE_CASE_STEP_NUMBERING("useCaseStepNumbering"),
+  /**
+   * An extension's label (the first word of its headline, {@code 2a}: a number
+   * and letters) names another step than its branch step's number, or is used
+   * by an earlier extension of the same use case (phase 13). A headline without
+   * a label is not read.
+   */
+  EXTENSION_LABEL_MISMATCH("extensionLabelMismatch"),
+  /** An extension's branch or resume step is a step of another use case (phase 13). */
+  EXTENSION_TARGET_FOREIGN("extensionTargetForeign"),
+  /**
+   * An extension that resumes ({@code returnKind: resumeAtStep}) names no resume
+   * step, or one that does not resume names one (phase 13).
+   */
+  RESUME_STEP_MISSING("resumeStepMissing");
 
   public final String value;
 

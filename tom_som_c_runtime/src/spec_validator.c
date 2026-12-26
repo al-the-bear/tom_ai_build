@@ -52,6 +52,10 @@ const char *const SPEC_VALIDATION_ALL_CODES[SPEC_VALIDATION_ALL_CODES_COUNT] = {
     SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
     SPEC_VALIDATION_CODE_UNMARKABLE,
     SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE,
+    SPEC_VALIDATION_CODE_USE_CASE_STEP_NUMBERING,
+    SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH,
+    SPEC_VALIDATION_CODE_EXTENSION_TARGET_FOREIGN,
+    SPEC_VALIDATION_CODE_RESUME_STEP_MISSING,
 };
 
 int spec_validation_code_index(const char *code) {
@@ -2170,6 +2174,468 @@ static void validate_prose_references(const SpecReflection *refl,
   spec_section_id_names_free(&names);
 }
 
+/* ---- phase 13: the shape of a use case ----------------------------------- */
+
+/* The first form field of `cls` whose form holds a field `name`; NULL when
+   none. */
+static const SpecField *uc_form_with(const SpecClass *cls, const char *name) {
+  for (size_t i = 0; i < cls->fields_len; i++) {
+    const SpecField *f = &cls->fields[i];
+    if (f->kind == NULL || strcmp(f->kind, SPEC_FIELD_KIND_FORM) != 0)
+      continue;
+    for (size_t j = 0; j < f->form_fields_len; j++) {
+      if (strcmp(f->form_fields[j].name, name) == 0)
+        return f;
+    }
+  }
+  return NULL;
+}
+
+/* One use case's steps, in list order. */
+typedef struct {
+  char *owner;      /* owned */
+  SomStrList steps; /* owned copies */
+} UcOwnerSteps;
+
+typedef struct {
+  const SpecDocument *doc;
+  SomStrList items;          /* every list item with a class, in path order */
+  const SpecClass **classes; /* parallel to `items` */
+  SomMap item_index;         /* item → its index in `items` */
+  SomMap list_of;            /* every list item → its list path */
+  UcOwnerSteps *owners;
+  size_t owners_len;
+  size_t owners_cap;
+  SomMap step_id;    /* step → its effective section id */
+  SomMap step_owner; /* step → its use case */
+} UcContext;
+
+static const SpecClass *uc_class_of(const UcContext *u, const char *item) {
+  const char *index = som_map_get(&u->item_index, item);
+  return index == NULL ? NULL : u->classes[strtoul(index, NULL, 10)];
+}
+
+/* The nearest list item strictly above `path`; NULL when none. Owned. */
+static char *uc_nearest_item(const UcContext *u, const char *path) {
+  size_t n = strlen(path);
+  for (;;) {
+    while (n > 0 && path[n - 1] != '/')
+      n--;
+    if (n == 0)
+      return NULL;
+    n--;
+    char *prefix = som_strdup_n(path, n);
+    if (som_map_get(&u->list_of, prefix) != NULL)
+      return prefix;
+    free(prefix);
+  }
+}
+
+static UcOwnerSteps *uc_owner_steps(const UcContext *u, const char *owner) {
+  for (size_t i = 0; owner != NULL && i < u->owners_len; i++) {
+    if (strcmp(u->owners[i].owner, owner) == 0)
+      return &u->owners[i];
+  }
+  return NULL;
+}
+
+static UcOwnerSteps *uc_owner_steps_put(UcContext *u, const char *owner) {
+  UcOwnerSteps *hit = uc_owner_steps(u, owner);
+  if (hit != NULL)
+    return hit;
+  if (u->owners_len == u->owners_cap) {
+    u->owners_cap = u->owners_cap ? u->owners_cap * 2 : 4;
+    u->owners = (UcOwnerSteps *)realloc(u->owners,
+                                        u->owners_cap * sizeof(UcOwnerSteps));
+  }
+  u->owners[u->owners_len].owner = som_strdup(owner);
+  som_strlist_init(&u->owners[u->owners_len].steps);
+  return &u->owners[u->owners_len++];
+}
+
+static int uc_cmp_owner(const void *a, const void *b) {
+  return strcmp(((const UcOwnerSteps *)a)->owner,
+                ((const UcOwnerSteps *)b)->owner);
+}
+
+/* `<item>/<segment of the form holding field>`. The form must exist. Owned. */
+static char *uc_form_path(const UcContext *u, const char *item,
+                          const char *field) {
+  const SpecField *f = uc_form_with(uc_class_of(u, item), field);
+  return spec_path_join(item, spec_reflection_field_segment(f));
+}
+
+/* Form field `field` of `item`, read with every inline mark rejected, trimmed;
+   "" when its class has no form holding it. Owned. */
+static char *uc_value(const UcContext *u, const char *item, const char *field) {
+  const SpecClass *cls = uc_class_of(u, item);
+  const SpecField *f = cls == NULL ? NULL : uc_form_with(cls, field);
+  if (f == NULL)
+    return som_strdup("");
+  char *path = spec_path_join(item, spec_reflection_field_segment(f));
+  const char *raw = spec_document_form_field(u->doc, path, field);
+  free(path);
+  char *applied = spec_apply_inline_marks_text(raw != NULL ? raw : "", 0);
+  char *value = trim_dup(applied);
+  free(applied);
+  return value;
+}
+
+/* The step of `steps` whose effective id is `id`; NULL when none. Borrowed. */
+static const char *uc_resolve(const UcContext *u, const UcOwnerSteps *steps,
+                              const char *id) {
+  for (size_t i = 0; steps != NULL && i < steps->steps.len; i++) {
+    const char *sid = som_map_get(&u->step_id, steps->steps.items[i]);
+    if (sid != NULL && strcmp(sid, id) == 0)
+      return steps->steps.items[i];
+  }
+  return NULL;
+}
+
+/* Whether a step of another use case than `owner` has the id `id`. */
+static int uc_elsewhere(const UcContext *u, const char *owner, const char *id) {
+  for (size_t i = 0; i < u->step_id.len; i++) {
+    if (strcmp(u->step_id.entries[i].val, id) != 0)
+      continue;
+    const char *o = som_map_get(&u->step_owner, u->step_id.entries[i].key);
+    if (owner == NULL || o == NULL || strcmp(o, owner) != 0)
+      return 1;
+  }
+  return 0;
+}
+
+/* `^(\d+)([a-z]+)$` over `word`, matched by hand (the runtime has no regex
+   engine): the length of its number, or 0 when it is no label. */
+static size_t uc_label_number_len(const char *word) {
+  size_t n = 0;
+  while (word[n] >= '0' && word[n] <= '9')
+    n++;
+  if (n == 0)
+    return 0;
+  size_t k = n;
+  while (word[k] >= 'a' && word[k] <= 'z')
+    k++;
+  return k > n && word[k] == '\0' ? n : 0;
+}
+
+/* Builds "the <kind> step <id> is a step of another use case, ...". */
+static char *uc_foreign_message(const char *kind, const char *id) {
+  SomBuf b;
+  som_buf_init(&b);
+  som_buf_puts(&b, "the ");
+  som_buf_puts(&b, kind);
+  som_buf_puts(&b, " step ");
+  som_buf_puts(&b, id);
+  som_buf_puts(&b, " is a step of another use case, not of this one");
+  return som_buf_take(&b);
+}
+
+/* Rule 1: the step numbers of each use case (sorted by use case) run 1 … n;
+   the first mismatch of a use case is reported. */
+static void uc_check_numbering(const UcContext *u, SpecValidationErrors *out) {
+  if (u->owners_len == 0)
+    return;
+  UcOwnerSteps *sorted =
+      (UcOwnerSteps *)malloc(u->owners_len * sizeof(UcOwnerSteps));
+  memcpy(sorted, u->owners, u->owners_len * sizeof(UcOwnerSteps));
+  qsort(sorted, u->owners_len, sizeof(UcOwnerSteps), uc_cmp_owner);
+  for (size_t o = 0; o < u->owners_len; o++) {
+    const SomStrList *list = &sorted[o].steps;
+    SomStrList numbers;
+    som_strlist_init(&numbers);
+    for (size_t i = 0; i < list->len; i++)
+      som_strlist_push(&numbers, uc_value(u, list->items[i], "stepNumber"));
+    for (size_t i = 0; i < list->len; i++) {
+      char expected[32];
+      snprintf(expected, sizeof(expected), "%zu", i + 1);
+      if (strcmp(numbers.items[i], expected) == 0)
+        continue;
+      SomBuf b;
+      som_buf_init(&b);
+      som_buf_puts(&b, "step ");
+      som_buf_puti(&b, (long long)i + 1);
+      som_buf_puts(&b, " of the use case is numbered \"");
+      som_buf_puts(&b, numbers.items[i]);
+      som_buf_puts(&b, "\"; the steps are numbered ");
+      for (size_t k = 0; k < numbers.len; k++) {
+        if (k > 0)
+          som_buf_puts(&b, ", ");
+        som_buf_puts(&b, numbers.items[k][0] == '\0' ? "?" : numbers.items[k]);
+      }
+      som_buf_puts(&b, ", not 1 \xe2\x80\xa6 ");
+      som_buf_puti(&b, (long long)list->len);
+      char *path = uc_form_path(u, list->items[i], "stepNumber");
+      errors_push(out, path, SPEC_VALIDATION_CODE_USE_CASE_STEP_NUMBERING,
+                  som_buf_take(&b));
+      free(path);
+      break;
+    }
+    som_strlist_free(&numbers);
+  }
+  free(sorted);
+}
+
+/* Rules 2–4 for one extension: its branch and resume steps, its label and its
+   return. `labels` holds each use case's labels (label → first extension). */
+static void uc_check_extension(const UcContext *u, const char *ext,
+                               KeyedMaps *labels, SpecValidationErrors *out) {
+  char *owner = uc_nearest_item(u, ext);
+  const UcOwnerSteps *steps = uc_owner_steps(u, owner);
+
+  char *branch = uc_value(u, ext, "branchPoint");
+  const char *branch_step =
+      branch[0] == '\0' ? NULL : uc_resolve(u, steps, branch);
+  const SpecField *resume_form =
+      uc_form_with(uc_class_of(u, ext), "resumeStep");
+  char *resume =
+      resume_form == NULL ? som_strdup("") : uc_value(u, ext, "resumeStep");
+  if (branch[0] != '\0' && uc_resolve(u, steps, branch) == NULL &&
+      uc_elsewhere(u, owner, branch)) {
+    char *path = uc_form_path(u, ext, "branchPoint");
+    errors_push(out, path, SPEC_VALIDATION_CODE_EXTENSION_TARGET_FOREIGN,
+                uc_foreign_message("branch", branch));
+    free(path);
+  }
+  if (resume[0] != '\0' && uc_resolve(u, steps, resume) == NULL &&
+      uc_elsewhere(u, owner, resume)) {
+    char *path = uc_form_path(u, ext, "resumeStep");
+    errors_push(out, path, SPEC_VALIDATION_CODE_EXTENSION_TARGET_FOREIGN,
+                uc_foreign_message("resume", resume));
+    free(path);
+  }
+
+  /* The label names the branch step's number, once per use case. */
+  const char *raw_headline = spec_document_headline(u->doc, ext);
+  char *applied =
+      spec_apply_inline_marks_text(raw_headline != NULL ? raw_headline : "", 0);
+  char *word = trim_dup(applied);
+  free(applied);
+  size_t wlen = 0;
+  while (word[wlen] != '\0' && !isspace((unsigned char)word[wlen]))
+    wlen++;
+  word[wlen] = '\0';
+  size_t number_len = uc_label_number_len(word);
+  if (number_len > 0) {
+    SomMap *seen = keyed_maps_put(labels, owner != NULL ? owner : "");
+    const char *first = som_map_get(seen, word);
+    if (first != NULL) {
+      SomBuf b;
+      som_buf_init(&b);
+      som_buf_puts(&b, "the label ");
+      som_buf_puts(&b, word);
+      som_buf_puts(&b, " is used by ");
+      som_buf_puts(&b, first);
+      som_buf_puts(&b, " too");
+      errors_push(out, ext, SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH,
+                  som_buf_take(&b));
+    } else {
+      som_map_set(seen, word, ext);
+    }
+    if (branch_step != NULL) {
+      char *number = uc_value(u, branch_step, "stepNumber");
+      if (number[0] != '\0' && (strlen(number) != number_len ||
+                                strncmp(number, word, number_len) != 0)) {
+        SomBuf b;
+        som_buf_init(&b);
+        som_buf_puts(&b, "the label ");
+        som_buf_puts(&b, word);
+        som_buf_puts(&b, " names step ");
+        som_buf_putn(&b, word, number_len);
+        som_buf_puts(&b, ", but the branch step ");
+        som_buf_puts(&b, branch);
+        som_buf_puts(&b, " is step ");
+        som_buf_puts(&b, number);
+        errors_push(out, ext, SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH,
+                    som_buf_take(&b));
+      }
+      free(number);
+    }
+  }
+  free(word);
+
+  /* A resuming extension names its resume step; no other one does. */
+  char *return_kind = uc_value(u, ext, "returnKind");
+  if (resume_form != NULL && return_kind[0] != '\0') {
+    int resumes = strcmp(return_kind, "resumeAtStep") == 0;
+    char *message = NULL;
+    if (resumes && resume[0] == '\0') {
+      message = som_strdup(
+          "the extension resumes at a step but names no resume step");
+    } else if (!resumes && resume[0] != '\0') {
+      SomBuf b;
+      som_buf_init(&b);
+      som_buf_puts(&b, "the extension does not resume (");
+      som_buf_puts(&b, return_kind);
+      som_buf_puts(&b, ") but names the resume step ");
+      som_buf_puts(&b, resume);
+      message = som_buf_take(&b);
+    }
+    if (message != NULL) {
+      char *path = uc_form_path(u, ext, "resumeStep");
+      errors_push(out, path, SPEC_VALIDATION_CODE_RESUME_STEP_MISSING, message);
+      free(path);
+    }
+  }
+  free(return_kind);
+  free(resume);
+  free(branch);
+  free(owner);
+}
+
+/* Phase 13: the shape of a use case (SOM §9). Recognised by the model's facts,
+   never by class name: an **extension** is a list item whose class has a form
+   field `branchPoint` referring to `S.@sectionId`, and may hold a `returnKind`
+   (`resumeAtStep` resumes) and, in a member form, a `resumeStep`; a **step**
+   is a list item of class `S` holding the form field `stepNumber`; a **use
+   case** is the nearest list item above a step list. Steps and extensions are
+   read in path order, the use cases' steps in list order. */
+static void validate_use_cases(const SpecReflection *refl,
+                               const SpecDocument *doc,
+                               SpecValidationErrors *out) {
+  UcContext u;
+  memset(&u, 0, sizeof(u));
+  u.doc = doc;
+  som_strlist_init(&u.items);
+  som_map_init(&u.item_index);
+  som_map_init(&u.list_of);
+  som_map_init(&u.step_id);
+  som_map_init(&u.step_owner);
+  size_t classes_cap = 0;
+
+  /* Every list item, with its class. */
+  SomStrList list_paths;
+  spec_document_list_paths(doc, &list_paths);
+  strlist_sort(&list_paths);
+  for (size_t i = 0; i < list_paths.len; i++) {
+    const SomStrList *items =
+        spec_document_list_items(doc, list_paths.items[i]);
+    for (size_t j = 0; items != NULL && j < items->len; j++) {
+      const char *item = items->items[j];
+      SpecResolution res;
+      if (spec_reflection_resolve(refl, item, &res)) {
+        if (res.target_class != NULL) {
+          if (u.items.len == classes_cap) {
+            classes_cap = classes_cap ? classes_cap * 2 : 16;
+            u.classes = (const SpecClass **)realloc(
+                u.classes, classes_cap * sizeof(const SpecClass *));
+          }
+          char index[32];
+          snprintf(index, sizeof(index), "%zu", u.items.len);
+          som_map_set(&u.item_index, item, index);
+          u.classes[u.items.len] = res.target_class;
+          som_strlist_push_copy(&u.items, item);
+        }
+        spec_resolution_free(&res);
+      }
+      som_map_set(&u.list_of, item, list_paths.items[i]);
+    }
+  }
+
+  /* The step classes the model's `branchPoint` fields name, and the extension
+     classes holding them. */
+  SomStrList step_classes;
+  SomStrList extension_classes;
+  som_strlist_init(&step_classes);
+  som_strlist_init(&extension_classes);
+  const char *suffix = "." SPEC_SECTION_ID_SLOT;
+  size_t slen = strlen(suffix);
+  for (size_t c = 0; c < refl->model->classes_len; c++) {
+    const SpecClass *cls = refl->model->classes_in_order[c];
+    const SpecField *branch = uc_form_with(cls, "branchPoint");
+    if (branch == NULL)
+      continue;
+    const FormFieldSpec *ff = NULL;
+    for (size_t j = 0; ff == NULL && j < branch->form_fields_len; j++) {
+      if (strcmp(branch->form_fields[j].name, "branchPoint") == 0)
+        ff = &branch->form_fields[j];
+    }
+    SomStrList targets;
+    som_strlist_init(&targets);
+    for (size_t t = 0; t < ff->refers_to.len; t++) {
+      const char *target = ff->refers_to.items[t];
+      size_t tlen = strlen(target);
+      if (tlen >= slen && strcmp(target + tlen - slen, suffix) == 0)
+        som_strlist_push(&targets, som_strdup_n(target, tlen - slen));
+    }
+    if (targets.len > 0 && has_chars(cls->section_id)) {
+      for (size_t t = 0; t < targets.len; t++)
+        set_add(&step_classes, targets.items[t]);
+      set_add(&extension_classes, cls->section_id);
+    }
+    som_strlist_free(&targets);
+  }
+
+  if (step_classes.len > 0) {
+    /* The steps, by use case (in list order), with their effective ids. */
+    for (size_t i = 0; i < list_paths.len; i++) {
+      const char *list_path = list_paths.items[i];
+      const char *pattern = "";
+      const char *stem = NULL;
+      SpecResolution lres;
+      if (spec_reflection_resolve(refl, list_path, &lres)) {
+        if (lres.field != NULL) {
+          pattern = lres.field->section_id_pattern;
+          stem = lres.field->name;
+        }
+        spec_resolution_free(&lres);
+      }
+      if (stem == NULL) {
+        const char *slash = strrchr(list_path, '/');
+        stem = slash != NULL ? slash + 1 : list_path;
+      }
+      const SomStrList *items = spec_document_list_items(doc, list_path);
+      for (size_t j = 0; items != NULL && j < items->len; j++) {
+        const char *item = items->items[j];
+        const SpecClass *cls = uc_class_of(&u, item);
+        if (cls == NULL || !has_chars(cls->section_id) ||
+            !som_strlist_contains(&step_classes, cls->section_id) ||
+            uc_form_with(cls, "stepNumber") == NULL)
+          continue;
+        char *owner = uc_nearest_item(&u, item);
+        if (owner == NULL)
+          continue;
+        som_strlist_push_copy(&uc_owner_steps_put(&u, owner)->steps, item);
+        som_map_set(&u.step_owner, item, owner);
+        char *id = spec_effective_list_item_section_id(
+            spec_document_item_section_id(doc, item), pattern, (long long)j + 1,
+            stem);
+        som_map_set(&u.step_id, item, id);
+        free(id);
+        free(owner);
+      }
+    }
+
+    /* 1. The step numbers of each use case run 1 … n. */
+    uc_check_numbering(&u, out);
+
+    /* 2–4. Each extension's label, branch and resume steps, and return, in
+       the path order of the items. */
+    KeyedMaps labels;
+    keyed_maps_init(&labels);
+    for (size_t i = 0; i < u.items.len; i++) {
+      if (has_chars(u.classes[i]->section_id) &&
+          som_strlist_contains(&extension_classes, u.classes[i]->section_id))
+        uc_check_extension(&u, u.items.items[i], &labels, out);
+    }
+    keyed_maps_free(&labels);
+  }
+
+  som_strlist_free(&step_classes);
+  som_strlist_free(&extension_classes);
+  som_strlist_free(&list_paths);
+  for (size_t i = 0; i < u.owners_len; i++) {
+    free(u.owners[i].owner);
+    som_strlist_free(&u.owners[i].steps);
+  }
+  free(u.owners);
+  som_strlist_free(&u.items);
+  free(u.classes);
+  som_map_free(&u.item_index);
+  som_map_free(&u.list_of);
+  som_map_free(&u.step_id);
+  som_map_free(&u.step_owner);
+}
+
 void validate_document(const SpecModel *model, const SpecDocument *doc,
                        SpecValidationErrors *out) {
   out->items = NULL;
@@ -2457,6 +2923,11 @@ void validate_document(const SpecModel *model, const SpecDocument *doc,
   /* 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
      bare id of a registry the document reaches that names no section of it. */
   validate_prose_references(&refl, doc, out);
+
+  /* 13. The shape of a use case: its step numbers, its extensions' labels,
+     branch and resume steps (`useCaseStepNumbering`, `extensionLabelMismatch`,
+     `extensionTargetForeign`, `resumeStepMissing`). */
+  validate_use_cases(&refl, doc, out);
 
   /* Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
      comment blocks, question blocks and inline marks. Findings, never parse

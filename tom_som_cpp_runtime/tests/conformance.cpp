@@ -854,7 +854,19 @@ static void test_validation(Checker& c, const som::SpecModel& model) {
     som::DocumentJson state =
         som::documentJsonFromJson(som::jsonGet(cc, "state"));
     som::SpecDocument doc = doc_from_state(state);
-    auto errs = som::validateDocument(model, doc);
+    // A case naming another corpus model (`model`) is validated with it.
+    const std::string modelFile = som::jsonStrOr(cc, "model");
+    std::unique_ptr<som::SpecModel> caseModel;
+    if (!modelFile.empty()) {
+      std::string err;
+      caseModel = som::SpecModel::fromJsonStr(read_corpus(modelFile), &err);
+      if (caseModel == nullptr) {
+        std::fprintf(stderr, "load model %s: %s\n", modelFile.c_str(),
+                     err.c_str());
+        std::exit(2);
+      }
+    }
+    auto errs = som::validateDocument(caseModel ? *caseModel : model, doc);
 
     std::string got_s;
     for (std::size_t e = 0; e < errs.size(); e++) {

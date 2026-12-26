@@ -158,13 +158,27 @@ pub const SPEC_VALIDATION_CODE_UNMARKABLE: &str = "unmarkable";
 /// document reaches (`INEN-INTE-UC-12`), that names no section of the
 /// document (`tom_specs_model_rules.md` §6.2.8).
 pub const SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE: &str = "danglingProseReference";
+/// A use case's main-scenario step numbers, in list order, do not run 1 … n
+/// (phase 13): a number is missing, repeated, out of order or no whole number.
+pub const SPEC_VALIDATION_CODE_USE_CASE_STEP_NUMBERING: &str = "useCaseStepNumbering";
+/// An extension's label (the first word of its headline, `2a`: a number and
+/// letters) names another step than its branch step's number, or is used by an
+/// earlier extension of the same use case (phase 13). A headline without a
+/// label is not read.
+pub const SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH: &str = "extensionLabelMismatch";
+/// An extension's branch or resume step is a step of another use case
+/// (phase 13).
+pub const SPEC_VALIDATION_CODE_EXTENSION_TARGET_FOREIGN: &str = "extensionTargetForeign";
+/// An extension that resumes (`returnKind: resumeAtStep`) names no resume
+/// step, or one that does not resume names one (phase 13).
+pub const SPEC_VALIDATION_CODE_RESUME_STEP_MISSING: &str = "resumeStepMissing";
 
 /// Every `SPEC_VALIDATION_CODE_*` constant, in declaration order — the
 /// enumerable vocabulary Dart has from its enum, as [`DOCSPECS_ALL_RULES`](crate::DOCSPECS_ALL_RULES)
 /// is for the §14 rules. A tool switches over it exhaustively instead of
 /// matching on message text; a runtime test reads the constants above and
 /// fails when one is missing here.
-pub const SPEC_VALIDATION_ALL_CODES: [&str; 36] = [
+pub const SPEC_VALIDATION_ALL_CODES: [&str; 40] = [
     SPEC_VALIDATION_CODE_DANGLING_PATH,
     SPEC_VALIDATION_CODE_KIND_MISMATCH,
     SPEC_VALIDATION_CODE_UNKNOWN_FORM_FIELD,
@@ -201,6 +215,10 @@ pub const SPEC_VALIDATION_ALL_CODES: [&str; 36] = [
     SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
     SPEC_VALIDATION_CODE_UNMARKABLE,
     SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE,
+    SPEC_VALIDATION_CODE_USE_CASE_STEP_NUMBERING,
+    SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH,
+    SPEC_VALIDATION_CODE_EXTENSION_TARGET_FOREIGN,
+    SPEC_VALIDATION_CODE_RESUME_STEP_MISSING,
 ];
 
 /// The declaration order of `code` (Dart's `SpecValidationCode.index`), which
@@ -246,7 +264,8 @@ fn dangling(path: &str) -> SpecValidationError {
 /// SOM §9 (content paths, forms, lists, `@OneOf` cases, references, stated
 /// counts, derived values, generation units, then the link checks of
 /// [`crate::spec_links_validator::validate_links`] as phases 9 and 10), the
-/// section ids named in prose (phase 12), then the review-annotation findings.
+/// section ids named in prose (phase 12), the shape of a use case (phase 13),
+/// then the review-annotation findings.
 pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValidationError> {
     let refl = SpecReflection::new(model);
     let mut errors = Vec::new();
@@ -476,6 +495,11 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
     // 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
     // bare id of a registry the document reaches that names no section of it.
     errors.extend(validate_prose_references(&refl, doc));
+
+    // 13. The shape of a use case: its step numbers, its extensions' labels,
+    // branch and resume steps (`useCaseStepNumbering`, `extensionLabelMismatch`,
+    // `extensionTargetForeign`, `resumeStepMissing`).
+    errors.extend(validate_use_cases(&refl, doc));
 
     // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
     // comment blocks, question blocks and inline marks. Findings, never parse
@@ -2192,4 +2216,288 @@ pub(crate) fn spec_section_id_names(
         model_ids,
         stems: stems.into_iter().collect(),
     }
+}
+
+// --- the shape of a use case (phase 13) -------------------------------------
+
+/// The first form field of `c` whose form fields include `name`.
+fn form_with<'c>(c: &'c SpecClass, name: &str) -> Option<&'c SpecField> {
+    c.fields
+        .iter()
+        .find(|f| f.kind == SPEC_FIELD_KIND_FORM && f.form_fields.iter().any(|ff| ff.name == name))
+}
+
+/// The nearest list item above `path` (`list_of` maps every list item to its
+/// list), or `None`.
+fn nearest_item(list_of: &BTreeMap<String, String>, path: &str) -> Option<String> {
+    let mut p = path;
+    while let Some(slash) = p.rfind('/') {
+        p = &p[..slash];
+        if list_of.contains_key(p) {
+            return Some(p.to_string());
+        }
+    }
+    None
+}
+
+/// An extension label (`^(\d+)([a-z]+)$`): its number, or `None`.
+fn extension_label_number(word: &str) -> Option<&str> {
+    let digits = word.bytes().take_while(u8::is_ascii_digit).count();
+    let rest = &word[digits..];
+    if digits == 0 || rest.is_empty() || !rest.bytes().all(|b| b.is_ascii_lowercase()) {
+        return None;
+    }
+    Some(&word[..digits])
+}
+
+/// Phase 13: the shape of a use case (SOM §9). Recognised by the model's
+/// facts, never by class name: an **extension** is a list item whose class has
+/// a form field `branchPoint` referring to `S.@sectionId`, and may hold a
+/// `returnKind` (`resumeAtStep` resumes) and, in a member form, a
+/// `resumeStep`; a **step** is a list item of class `S` holding the form field
+/// `stepNumber`; a **use case** is the nearest list item above a step list.
+/// Steps and extensions are read in path order, the use cases' steps in list
+/// order.
+fn validate_use_cases(refl: &SpecReflection, doc: &SpecDocument) -> Vec<SpecValidationError> {
+    // Every list item, with its class (`item_order` keeps the reading order).
+    let mut item_class: BTreeMap<String, SpecClass> = BTreeMap::new();
+    let mut item_order: Vec<String> = Vec::new();
+    let mut list_of: BTreeMap<String, String> = BTreeMap::new();
+    // list_paths is already sorted.
+    for list_path in doc.list_paths() {
+        for item in doc.list_items(&list_path) {
+            if let Some(cls) = refl.resolve(&item).and_then(|r| r.target_class) {
+                if !item_class.contains_key(&item) {
+                    item_order.push(item.clone());
+                }
+                item_class.insert(item.clone(), cls);
+            }
+            list_of.insert(item, list_path.clone());
+        }
+    }
+
+    // The step classes the model's `branchPoint` fields name, and the
+    // extensions the document holds.
+    let slot_suffix = format!(".{}", K_SECTION_ID_SLOT);
+    let mut step_classes: BTreeSet<String> = BTreeSet::new();
+    let mut extension_classes: BTreeSet<String> = BTreeSet::new();
+    for c in refl.classes() {
+        let Some(branch) = form_with(c, "branchPoint") else {
+            continue;
+        };
+        let Some(ff) = branch.form_fields.iter().find(|x| x.name == "branchPoint") else {
+            continue;
+        };
+        let targets: Vec<String> = ff
+            .refers_to
+            .iter()
+            .filter_map(|t| t.strip_suffix(slot_suffix.as_str()).map(str::to_string))
+            .collect();
+        if targets.is_empty() || c.section_id.is_empty() {
+            continue;
+        }
+        step_classes.extend(targets);
+        extension_classes.insert(c.section_id.clone());
+    }
+    let extensions: Vec<String> = item_order
+        .iter()
+        .filter(|i| extension_classes.contains(&item_class[*i].section_id))
+        .cloned()
+        .collect();
+    if step_classes.is_empty() {
+        return Vec::new();
+    }
+
+    // The steps, by use case (in list order), with their effective ids.
+    let mut steps: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut step_id: Vec<(String, String)> = Vec::new();
+    let mut step_owner: BTreeMap<String, String> = BTreeMap::new();
+    for list_path in doc.list_paths() {
+        let items = doc.list_items(&list_path);
+        let list_field = refl.resolve(&list_path).and_then(|r| r.field);
+        for (i, item) in items.iter().enumerate() {
+            let Some(cls) = item_class.get(item) else {
+                continue;
+            };
+            if !step_classes.contains(&cls.section_id) || form_with(cls, "stepNumber").is_none() {
+                continue;
+            }
+            let Some(owner) = nearest_item(&list_of, item) else {
+                continue;
+            };
+            steps.entry(owner.clone()).or_default().push(item.clone());
+            step_owner.insert(item.clone(), owner);
+            let pattern = list_field
+                .as_ref()
+                .map(|f| f.section_id_pattern.clone())
+                .unwrap_or_default();
+            let stem = match &list_field {
+                Some(f) => f.name.clone(),
+                None => list_path.rsplit('/').next().unwrap_or("").to_string(),
+            };
+            step_id.push((
+                item.clone(),
+                effective_list_item_section_id(
+                    doc.item_section_id(item).map(String::as_str),
+                    &pattern,
+                    i + 1,
+                    &stem,
+                ),
+            ));
+        }
+    }
+    let id_of = |s: &str| {
+        step_id
+            .iter()
+            .find(|(k, _)| k == s)
+            .map(|(_, v)| v.as_str())
+    };
+
+    let form_path = |item: &str, field: &str| -> String {
+        let f = form_with(&item_class[item], field).expect("the class holds the field");
+        format!("{}/{}", item, refl.field_segment(f))
+    };
+    let value = |item: &str, field: &str| -> String {
+        let Some(f) = form_with(&item_class[item], field) else {
+            return String::new();
+        };
+        let raw = doc
+            .form_field(&format!("{}/{}", item, refl.field_segment(f)), field)
+            .cloned()
+            .unwrap_or_default();
+        apply_inline_marks_text(&raw, false).trim().to_string()
+    };
+
+    let mut errors = Vec::new();
+
+    // 1. The step numbers of each use case run 1 … n.
+    for list in steps.values() {
+        let numbers: Vec<String> = list.iter().map(|s| value(s, "stepNumber")).collect();
+        for (i, step) in list.iter().enumerate() {
+            if numbers[i] == (i + 1).to_string() {
+                continue;
+            }
+            let shown: Vec<&str> = numbers
+                .iter()
+                .map(|n| if n.is_empty() { "?" } else { n.as_str() })
+                .collect();
+            errors.push(SpecValidationError {
+                path: form_path(step, "stepNumber"),
+                code: SPEC_VALIDATION_CODE_USE_CASE_STEP_NUMBERING.to_string(),
+                message: format!(
+                    "step {} of the use case is numbered \"{}\"; the steps are numbered {}, \
+                     not 1 … {}",
+                    i + 1,
+                    numbers[i],
+                    shown.join(", "),
+                    list.len()
+                ),
+            });
+            break;
+        }
+    }
+
+    // 2–4. Each extension's label, branch and resume steps, and return.
+    let mut labels: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+    for ext in &extensions {
+        let owner = nearest_item(&list_of, ext);
+        let own_steps: &[String] = owner
+            .as_ref()
+            .and_then(|o| steps.get(o))
+            .map_or(&[], Vec::as_slice);
+        let resolve = |id: &str| -> Option<String> {
+            own_steps.iter().find(|s| id_of(s) == Some(id)).cloned()
+        };
+        let elsewhere = |id: &str| -> bool {
+            step_id
+                .iter()
+                .any(|(k, v)| v == id && step_owner.get(k) != owner.as_ref())
+        };
+
+        let branch = value(ext, "branchPoint");
+        let branch_step = if branch.is_empty() {
+            None
+        } else {
+            resolve(&branch)
+        };
+        let mut targets: Vec<(&str, String, String)> = Vec::new();
+        if !branch.is_empty() {
+            targets.push(("branch", branch.clone(), form_path(ext, "branchPoint")));
+        }
+        let resume_form = form_with(&item_class[ext], "resumeStep");
+        let resume = if resume_form.is_none() {
+            String::new()
+        } else {
+            value(ext, "resumeStep")
+        };
+        if !resume.is_empty() {
+            targets.push(("resume", resume.clone(), form_path(ext, "resumeStep")));
+        }
+        for (kind, id, path) in &targets {
+            if resolve(id).is_none() && elsewhere(id) {
+                errors.push(SpecValidationError {
+                    path: path.clone(),
+                    code: SPEC_VALIDATION_CODE_EXTENSION_TARGET_FOREIGN.to_string(),
+                    message: format!(
+                        "the {} step {} is a step of another use case, not of this one",
+                        kind, id
+                    ),
+                });
+            }
+        }
+
+        // The label names the branch step's number, once per use case.
+        let headline =
+            apply_inline_marks_text(doc.headline(ext).map(String::as_str).unwrap_or(""), false);
+        let word = headline.split_whitespace().next().unwrap_or("");
+        if let Some(label_number) = extension_label_number(word) {
+            let seen = labels.entry(owner.clone().unwrap_or_default()).or_default();
+            if let Some(first) = seen.get(word) {
+                errors.push(SpecValidationError {
+                    path: ext.clone(),
+                    code: SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH.to_string(),
+                    message: format!("the label {} is used by {} too", word, first),
+                });
+            } else {
+                seen.insert(word.to_string(), ext.clone());
+            }
+            if let Some(step) = &branch_step {
+                let number = value(step, "stepNumber");
+                if !number.is_empty() && number != label_number {
+                    errors.push(SpecValidationError {
+                        path: ext.clone(),
+                        code: SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH.to_string(),
+                        message: format!(
+                            "the label {} names step {}, but the branch step {} is step {}",
+                            word, label_number, branch, number
+                        ),
+                    });
+                }
+            }
+        }
+
+        // A resuming extension names its resume step; no other one does.
+        let return_kind = value(ext, "returnKind");
+        if resume_form.is_none() || return_kind.is_empty() {
+            continue;
+        }
+        let resumes = return_kind == "resumeAtStep";
+        if resumes && resume.is_empty() {
+            errors.push(SpecValidationError {
+                path: form_path(ext, "resumeStep"),
+                code: SPEC_VALIDATION_CODE_RESUME_STEP_MISSING.to_string(),
+                message: "the extension resumes at a step but names no resume step".to_string(),
+            });
+        } else if !resumes && !resume.is_empty() {
+            errors.push(SpecValidationError {
+                path: form_path(ext, "resumeStep"),
+                code: SPEC_VALIDATION_CODE_RESUME_STEP_MISSING.to_string(),
+                message: format!(
+                    "the extension does not resume ({}) but names the resume step {}",
+                    return_kind, resume
+                ),
+            });
+        }
+    }
+    errors
 }

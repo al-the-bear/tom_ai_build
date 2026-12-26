@@ -667,7 +667,13 @@ def test_validation(model: SpecModel) -> None:
     for case in _read_json("validation_cases.json"):
         name = case["name"]
         doc = _document_from_state(case["state"])
-        errors = validate_document(model, doc)
+        # A case naming another corpus model (`model`) is validated with it.
+        m = (
+            model
+            if case.get("model") is None
+            else SpecModel.from_json(_read_json(case["model"]))
+        )
+        errors = validate_document(m, doc)
         got = [(e.path, e.code.value) for e in errors]
         want = [(e["path"], e["code"]) for e in case["errors"]]
         _check(f"validate[{name}]", got == want, f"{got} != {want}")

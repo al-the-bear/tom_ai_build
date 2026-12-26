@@ -2,6 +2,7 @@
 #include "spec_validator.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -1153,6 +1154,279 @@ validateProseReferences(const SpecReflection& refl, const SpecDocument& doc) {
   return errors;
 }
 
+/* The first form field of `cls` whose form holds a field `name`; null when
+   none. */
+const SpecField* formWith(const SpecClass& cls, const std::string& name) {
+  for (const SpecField& f : cls.fields) {
+    if (f.kind != kSpecFieldKindForm)
+      continue;
+    for (const FormFieldSpec& ff : f.formFields) {
+      if (ff.name == name)
+        return &f;
+    }
+  }
+  return nullptr;
+}
+
+/* `^(\d+)([a-z]+)$` over `word`: the length of its number, or 0 when it is no
+   label. */
+std::size_t labelNumberLength(const std::string& word) {
+  std::size_t n = 0;
+  while (n < word.size() && word[n] >= '0' && word[n] <= '9')
+    n++;
+  if (n == 0)
+    return 0;
+  std::size_t k = n;
+  while (k < word.size() && word[k] >= 'a' && word[k] <= 'z')
+    k++;
+  return k > n && k == word.size() ? n : 0;
+}
+
+/* Phase 13: the shape of a use case (SOM §9). Recognised by the model's facts,
+   never by class name: an **extension** is a list item whose class has a form
+   field `branchPoint` referring to `S.@sectionId`, and may hold a `returnKind`
+   (`resumeAtStep` resumes) and, in a member form, a `resumeStep`; a **step**
+   is a list item of class `S` holding the form field `stepNumber`; a **use
+   case** is the nearest list item above a step list. Steps and extensions are
+   read in path order, the use cases' steps in list order. */
+std::vector<SpecValidationError> validateUseCases(const SpecReflection& refl,
+                                                  const SpecDocument& doc) {
+  // Every list item, with its class (in path order).
+  std::vector<std::pair<std::string, const SpecClass*>> itemClasses;
+  std::map<std::string, const SpecClass*> itemClass;
+  std::map<std::string, std::string> listOf;
+  const std::vector<std::string> listPaths = doc.listPaths();
+  for (const std::string& listPath : listPaths) {
+    for (const std::string& item : doc.listItems(listPath)) {
+      const std::optional<SpecResolution> res = refl.resolve(item);
+      if (res && res->targetClass != nullptr) {
+        itemClasses.emplace_back(item, res->targetClass);
+        itemClass[item] = res->targetClass;
+      }
+      listOf[item] = listPath;
+    }
+  }
+  auto nearestItem =
+      [&](const std::string& path) -> std::optional<std::string> {
+    std::string p = path;
+    while (true) {
+      const std::size_t slash = p.rfind('/');
+      if (slash == std::string::npos)
+        return std::nullopt;
+      p = p.substr(0, slash);
+      if (listOf.count(p) != 0)
+        return p;
+    }
+  };
+  auto classOf = [&](const std::string& item) -> const SpecClass* {
+    const auto it = itemClass.find(item);
+    return it == itemClass.end() ? nullptr : it->second;
+  };
+
+  // The step classes the model's `branchPoint` fields name, and the extension
+  // classes holding them.
+  const std::string suffix = std::string(".") + kSectionIdSlot;
+  std::set<std::string> stepClasses;
+  std::set<std::string> extensionClasses;
+  for (const SpecClass* c : refl.model().classesInOrder()) {
+    const SpecField* branch = formWith(*c, "branchPoint");
+    if (branch == nullptr)
+      continue;
+    std::vector<std::string> targets;
+    for (const FormFieldSpec& ff : branch->formFields) {
+      if (ff.name != "branchPoint")
+        continue;
+      for (const std::string& t : ff.refersTo) {
+        if (t.size() >= suffix.size() &&
+            t.compare(t.size() - suffix.size(), suffix.size(), suffix) == 0)
+          targets.push_back(t.substr(0, t.size() - suffix.size()));
+      }
+      break;
+    }
+    if (targets.empty() || c->sectionId.empty())
+      continue;
+    stepClasses.insert(targets.begin(), targets.end());
+    extensionClasses.insert(c->sectionId);
+  }
+  std::vector<std::string> extensions;
+  for (const auto& [item, cls] : itemClasses) {
+    if (!cls->sectionId.empty() && extensionClasses.count(cls->sectionId) != 0)
+      extensions.push_back(item);
+  }
+  std::vector<SpecValidationError> errors;
+  if (stepClasses.empty())
+    return errors;
+
+  // The steps, by use case (in list order), with their effective ids.
+  std::map<std::string, std::vector<std::string>> steps;
+  std::map<std::string, std::string> stepId;
+  std::map<std::string, std::string> stepOwner;
+  for (const std::string& listPath : listPaths) {
+    const std::vector<std::string> items = doc.listItems(listPath);
+    const std::optional<SpecResolution> res = refl.resolve(listPath);
+    std::string pattern;
+    std::string stem;
+    if (res && res->field != nullptr) {
+      pattern = res->field->sectionIdPattern;
+      stem = res->field->name;
+    } else {
+      const std::size_t slash = listPath.rfind('/');
+      stem = slash == std::string::npos ? listPath : listPath.substr(slash + 1);
+    }
+    for (std::size_t i = 0; i < items.size(); i++) {
+      const SpecClass* cls = classOf(items[i]);
+      if (cls == nullptr || cls->sectionId.empty() ||
+          stepClasses.count(cls->sectionId) == 0 ||
+          formWith(*cls, "stepNumber") == nullptr)
+        continue;
+      const std::optional<std::string> owner = nearestItem(items[i]);
+      if (!owner)
+        continue;
+      steps[*owner].push_back(items[i]);
+      stepOwner[items[i]] = *owner;
+      stepId[items[i]] =
+          effectiveListItemSectionId(doc.itemSectionIdOpt(items[i]), pattern,
+                                     static_cast<long long>(i) + 1, stem);
+    }
+  }
+
+  auto formPath = [&](const std::string& item, const std::string& field) {
+    const SpecField* f = formWith(*classOf(item), field);
+    return specPathJoin(item, SpecReflection::fieldSegment(*f));
+  };
+  auto value = [&](const std::string& item, const std::string& field) {
+    const SpecClass* cls = classOf(item);
+    const SpecField* f = cls == nullptr ? nullptr : formWith(*cls, field);
+    if (f == nullptr)
+      return std::string();
+    return trimmed(applyInlineMarksText(
+        doc.formField(specPathJoin(item, SpecReflection::fieldSegment(*f)),
+                      field),
+        false));
+  };
+
+  // 1. The step numbers of each use case run 1 … n (std::map: sorted keys).
+  for (const auto& [owner, list] : steps) {
+    std::vector<std::string> numbers;
+    for (const std::string& s : list)
+      numbers.push_back(value(s, "stepNumber"));
+    for (std::size_t i = 0; i < list.size(); i++) {
+      if (numbers[i] == std::to_string(i + 1))
+        continue;
+      std::string all;
+      for (std::size_t k = 0; k < numbers.size(); k++) {
+        if (k > 0)
+          all += ", ";
+        all += numbers[k].empty() ? "?" : numbers[k];
+      }
+      errors.push_back({formPath(list[i], "stepNumber"),
+                        kSpecValidationCodeUseCaseStepNumbering,
+                        "step " + std::to_string(i + 1) +
+                            " of the use case is numbered \"" + numbers[i] +
+                            "\"; the steps are numbered " + all + ", not 1 … " +
+                            std::to_string(list.size())});
+      break;
+    }
+  }
+
+  // 2–4. Each extension's label, branch and resume steps, and return.
+  std::map<std::string, std::map<std::string, std::string>> labels;
+  for (const std::string& ext : extensions) {
+    const std::optional<std::string> owner = nearestItem(ext);
+    const std::vector<std::string>* ownSteps = nullptr;
+    if (owner) {
+      const auto it = steps.find(*owner);
+      if (it != steps.end())
+        ownSteps = &it->second;
+    }
+    auto resolve = [&](const std::string& id) -> const std::string* {
+      if (ownSteps == nullptr)
+        return nullptr;
+      for (const std::string& s : *ownSteps) {
+        if (stepId[s] == id)
+          return &s;
+      }
+      return nullptr;
+    };
+    auto elsewhere = [&](const std::string& id) {
+      for (const auto& [s, sid] : stepId) {
+        if (sid == id && (!owner || stepOwner[s] != *owner))
+          return true;
+      }
+      return false;
+    };
+
+    const std::string branch = value(ext, "branchPoint");
+    const std::string* branchStep = branch.empty() ? nullptr : resolve(branch);
+    std::vector<std::pair<std::string, std::string>> targets; // kind, field
+    if (!branch.empty())
+      targets.emplace_back("branch", "branchPoint");
+    const SpecField* resumeForm = formWith(*classOf(ext), "resumeStep");
+    const std::string resume =
+        resumeForm == nullptr ? std::string() : value(ext, "resumeStep");
+    if (!resume.empty())
+      targets.emplace_back("resume", "resumeStep");
+    for (const auto& [kind, field] : targets) {
+      const std::string& id = kind == "branch" ? branch : resume;
+      if (resolve(id) == nullptr && elsewhere(id)) {
+        errors.push_back({formPath(ext, field),
+                          kSpecValidationCodeExtensionTargetForeign,
+                          "the " + kind + " step " + id +
+                              " is a step of another use case, not of this "
+                              "one"});
+      }
+    }
+
+    // The label names the branch step's number, once per use case.
+    const std::string headline =
+        trimmed(applyInlineMarksText(doc.headline(ext), false));
+    std::size_t end = 0;
+    while (end < headline.size() &&
+           !std::isspace(static_cast<unsigned char>(headline[end])))
+      end++;
+    const std::string word = headline.substr(0, end);
+    const std::size_t numberLength = labelNumberLength(word);
+    if (numberLength > 0) {
+      const std::string number = word.substr(0, numberLength);
+      std::map<std::string, std::string>& seen = labels[owner ? *owner : ""];
+      const auto first = seen.find(word);
+      if (first != seen.end()) {
+        errors.push_back(
+            {ext, kSpecValidationCodeExtensionLabelMismatch,
+             "the label " + word + " is used by " + first->second + " too"});
+      } else {
+        seen[word] = ext;
+      }
+      if (branchStep != nullptr) {
+        const std::string stated = value(*branchStep, "stepNumber");
+        if (!stated.empty() && stated != number) {
+          errors.push_back({ext, kSpecValidationCodeExtensionLabelMismatch,
+                            "the label " + word + " names step " + number +
+                                ", but the branch step " + branch +
+                                " is step " + stated});
+        }
+      }
+    }
+
+    // A resuming extension names its resume step; no other one does.
+    const std::string returnKind = value(ext, "returnKind");
+    if (resumeForm == nullptr || returnKind.empty())
+      continue;
+    const bool resumes = returnKind == "resumeAtStep";
+    if (resumes && resume.empty()) {
+      errors.push_back(
+          {formPath(ext, "resumeStep"), kSpecValidationCodeResumeStepMissing,
+           "the extension resumes at a step but names no resume step"});
+    } else if (!resumes && !resume.empty()) {
+      errors.push_back({formPath(ext, "resumeStep"),
+                        kSpecValidationCodeResumeStepMissing,
+                        "the extension does not resume (" + returnKind +
+                            ") but names the resume step " + resume});
+    }
+  }
+  return errors;
+}
+
 } // namespace
 
 std::vector<SpecValidationError> validateDocument(const SpecModel& model,
@@ -1357,6 +1631,13 @@ std::vector<SpecValidationError> validateDocument(const SpecModel& model,
   // 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
   // bare id of a registry the document reaches that names no section of it.
   for (SpecValidationError& e : validateProseReferences(refl, doc)) {
+    out.push_back(std::move(e));
+  }
+
+  // 13. The shape of a use case: its step numbers, its extensions' labels,
+  // branch and resume steps (`useCaseStepNumbering`, `extensionLabelMismatch`,
+  // `extensionTargetForeign`, `resumeStepMissing`).
+  for (SpecValidationError& e : validateUseCases(refl, doc)) {
     out.push_back(std::move(e));
   }
 

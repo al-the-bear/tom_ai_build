@@ -231,9 +231,13 @@ void testExpandAndIds() {
                    1;
   check("codeIndex.last",
         som::specValidationCodeIndex(som::kSpecValidationCodeUnmarkable) ==
-                last - 1 &&
+                last - 5 &&
             som::specValidationCodeIndex(
-                som::kSpecValidationCodeDanglingProseReference) == last);
+                som::kSpecValidationCodeDanglingProseReference) == last - 4 &&
+            som::specValidationCodeIndex(
+                som::kSpecValidationCodeUseCaseStepNumbering) == last - 3 &&
+            som::specValidationCodeIndex(
+                som::kSpecValidationCodeResumeStepMissing) == last);
   check("codeIndex.none", som::specValidationCodeIndex("nope") == -1);
 }
 

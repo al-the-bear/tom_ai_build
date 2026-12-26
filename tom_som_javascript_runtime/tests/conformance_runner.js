@@ -1350,7 +1350,9 @@ function testValidation(model) {
   for (const c of _readJson('validation_cases.json')) {
     const name = c.name;
     const doc = _documentFromState(c.state);
-    const errors = validateDocument(model, doc);
+    // A case naming another corpus model (`model`) is validated with it.
+    const m = c.model == null ? model : SpecModel.fromJson(_readJson(c.model));
+    const errors = validateDocument(m, doc);
     const got = errors.map((e) => [e.path, e.code]);
     const want = c.errors.map((e) => [e.path, e.code]);
     _check(`validate[${name}]`, _deepEqual(got, want), `${JSON.stringify(got)} != ${JSON.stringify(want)}`);

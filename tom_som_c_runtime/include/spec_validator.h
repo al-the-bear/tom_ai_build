@@ -152,13 +152,28 @@
  * document reaches (`INEN-INTE-UC-12`), that names no section of the
  * document (`tom_specs_model_rules.md` §6.2.8). */
 #define SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE "danglingProseReference"
+/* A use case's main-scenario step numbers, in list order, do not run 1 … n
+ * (phase 13): a number is missing, repeated, out of order or no whole
+ * number. */
+#define SPEC_VALIDATION_CODE_USE_CASE_STEP_NUMBERING "useCaseStepNumbering"
+/* An extension's label (the first word of its headline, `2a`: a number and
+ * letters) names another step than its branch step's number, or is used by
+ * an earlier extension of the same use case (phase 13). A headline without a
+ * label is not read. */
+#define SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH "extensionLabelMismatch"
+/* An extension's branch or resume step is a step of another use case
+ * (phase 13). */
+#define SPEC_VALIDATION_CODE_EXTENSION_TARGET_FOREIGN "extensionTargetForeign"
+/* An extension that resumes (`returnKind: resumeAtStep`) names no resume
+ * step, or one that does not resume names one (phase 13). */
+#define SPEC_VALIDATION_CODE_RESUME_STEP_MISSING "resumeStepMissing"
 
 /* Every SPEC_VALIDATION_CODE_* above, in declaration order — the enumerable
  * vocabulary Dart has from its enum, as DOCSPECS_ALL_RULES is for the §14
  * rules. A tool switches over it exhaustively instead of matching on message
  * text; tests/spec_validation_all_codes_test.c reads the defines above and
  * fails when one is missing here. */
-#define SPEC_VALIDATION_ALL_CODES_COUNT 36
+#define SPEC_VALIDATION_ALL_CODES_COUNT 40
 extern const char *const
     SPEC_VALIDATION_ALL_CODES[SPEC_VALIDATION_ALL_CODES_COUNT];
 
@@ -186,8 +201,11 @@ typedef struct {
  * section's `units`, one group), then the link checks of `spec_validate_links`
  * (phases 9 and 10 of SOM §9, one group sorted by path, then by code), then
  * the section ids named in prose (phase 12, `danglingProseReference`), then
- * the review annotations (SOM §11.9.5, `spec_review_annotations_validate`);
- * each group sorted by path. An empty list means the document is valid. */
+ * the shape of a use case (phase 13: `useCaseStepNumbering`,
+ * `extensionLabelMismatch`, `extensionTargetForeign`, `resumeStepMissing`),
+ * then the review annotations (SOM §11.9.5,
+ * `spec_review_annotations_validate`); each group sorted by path. An empty list
+ * means the document is valid. */
 void validate_document(const SpecModel *model, const SpecDocument *doc,
                        SpecValidationErrors *out);
 

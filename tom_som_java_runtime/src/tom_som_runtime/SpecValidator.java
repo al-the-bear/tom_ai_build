@@ -44,7 +44,8 @@ public final class SpecValidator {
    * ten phases of SOM §9 (content paths, forms, lists, {@code @OneOf} cases,
    * references, stated counts, derived values, generation units, then the link
    * checks of {@link #validateLinks} as phases 9 and 10), the section ids
-   * named in prose (phase 12), then the review-annotation findings.
+   * named in prose (phase 12), the shape of a use case (phase 13), then the
+   * review-annotation findings.
    */
   public static List<SpecValidationError> validateDocument(SpecModel model, SpecDocument doc) {
     SpecReflection refl = new SpecReflection(model);
@@ -250,6 +251,11 @@ public final class SpecValidator {
     // 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
     // bare id of a registry the document reaches that names no section of it.
     errors.addAll(validateProseReferences(refl, doc));
+
+    // 13. The shape of a use case: its step numbers, its extensions' labels,
+    // branch and resume steps (`useCaseStepNumbering`, `extensionLabelMismatch`,
+    // `extensionTargetForeign`, `resumeStepMissing`).
+    errors.addAll(validateUseCases(refl, doc));
 
     // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
     // comment blocks, question blocks and inline marks. Findings, never parse
@@ -1882,5 +1888,314 @@ public final class SpecValidator {
       }
     }
     return new SectionIdNames(fixed, model, new ArrayList<>(stems));
+  }
+
+  // --- the shape of a use case (phase 13) ------------------------------------
+
+  /** The form field of a class holding a form field: the form and the field's name. */
+  private static final class FormWith {
+    final SpecField form;
+    final String field;
+
+    FormWith(SpecField form, String field) {
+      this.form = form;
+      this.field = field;
+    }
+  }
+
+  /** The first form field of {@code c} whose form fields include {@code name}. */
+  private static FormWith formWith(SpecClass c, String name) {
+    for (SpecField f : c.fields) {
+      if (f.kind != SpecFieldKind.FORM) {
+        continue;
+      }
+      for (FormFieldSpec ff : f.formFields) {
+        if (ff.name.equals(name)) {
+          return new FormWith(f, name);
+        }
+      }
+    }
+    return null;
+  }
+
+  /** The nearest list item above {@code path}, or {@code null}. */
+  private static String nearestItem(Map<String, String> listOf, String path) {
+    String p = path;
+    while (true) {
+      int slash = p.lastIndexOf('/');
+      if (slash < 0) {
+        return null;
+      }
+      p = p.substring(0, slash);
+      if (listOf.containsKey(p)) {
+        return p;
+      }
+    }
+  }
+
+  private static final java.util.regex.Pattern EXTENSION_LABEL =
+      java.util.regex.Pattern.compile("^(\\d+)([a-z]+)$");
+
+  /**
+   * Phase 13: the shape of a use case (SOM §9). Recognised by the model's facts, never by class
+   * name: an <b>extension</b> is a list item whose class has a form field {@code branchPoint}
+   * referring to {@code S.@sectionId}, and may hold a {@code returnKind} ({@code resumeAtStep}
+   * resumes) and, in a member form, a {@code resumeStep}; a <b>step</b> is a list item of class
+   * {@code S} holding the form field {@code stepNumber}; a <b>use case</b> is the nearest list item
+   * above a step list. Steps and extensions are read in path order, the use cases' steps in list
+   * order.
+   */
+  private static List<SpecValidationError> validateUseCases(
+      SpecReflection refl, SpecDocument doc) {
+    // Every list item, with its class.
+    Map<String, SpecClass> itemClass = new LinkedHashMap<>();
+    Map<String, String> listOf = new HashMap<>();
+    for (String listPath : new TreeSet<>(doc.listPaths())) {
+      for (String item : doc.listItems(listPath)) {
+        SpecResolution res = refl.resolve(item);
+        SpecClass cls = res == null ? null : res.targetClass;
+        if (cls != null) {
+          itemClass.put(item, cls);
+        }
+        listOf.put(item, listPath);
+      }
+    }
+
+    // The step classes the model's `branchPoint` fields name, and the
+    // extensions the document holds.
+    Set<String> stepClasses = new HashSet<>();
+    Set<String> extensionClasses = new HashSet<>();
+    String slotSuffix = "." + SpecSectionId.K_SECTION_ID_SLOT;
+    for (SpecClass c : refl.classes()) {
+      FormWith branch = formWith(c, "branchPoint");
+      if (branch == null) {
+        continue;
+      }
+      FormFieldSpec ff = null;
+      for (FormFieldSpec x : branch.form.formFields) {
+        if (x.name.equals("branchPoint")) {
+          ff = x;
+          break;
+        }
+      }
+      List<String> targets = new ArrayList<>();
+      if (ff.refersTo != null) {
+        for (String t : ff.refersTo) {
+          if (t.endsWith(slotSuffix)) {
+            targets.add(t.substring(0, t.length() - slotSuffix.length()));
+          }
+        }
+      }
+      if (targets.isEmpty() || c.sectionId == null) {
+        continue;
+      }
+      stepClasses.addAll(targets);
+      extensionClasses.add(c.sectionId);
+    }
+    List<String> extensions = new ArrayList<>();
+    for (Map.Entry<String, SpecClass> e : itemClass.entrySet()) {
+      if (extensionClasses.contains(e.getValue().sectionId)) {
+        extensions.add(e.getKey());
+      }
+    }
+    if (stepClasses.isEmpty()) {
+      return Collections.emptyList();
+    }
+
+    // The steps, by use case (in list order), with their effective ids.
+    Map<String, List<String>> steps = new HashMap<>();
+    Map<String, String> stepId = new LinkedHashMap<>();
+    Map<String, String> stepOwner = new HashMap<>();
+    for (String listPath : new TreeSet<>(doc.listPaths())) {
+      List<String> items = doc.listItems(listPath);
+      SpecResolution res = refl.resolve(listPath);
+      SpecField listField = res == null ? null : res.field;
+      for (int i = 0; i < items.size(); i++) {
+        String item = items.get(i);
+        SpecClass cls = itemClass.get(item);
+        if (cls == null || !stepClasses.contains(cls.sectionId)) {
+          continue;
+        }
+        if (formWith(cls, "stepNumber") == null) {
+          continue;
+        }
+        String owner = nearestItem(listOf, item);
+        if (owner == null) {
+          continue;
+        }
+        steps.computeIfAbsent(owner, k -> new ArrayList<>()).add(item);
+        stepOwner.put(item, owner);
+        String stem =
+            listField != null && listField.name != null
+                ? listField.name
+                : listPath.substring(listPath.lastIndexOf('/') + 1);
+        stepId.put(
+            item,
+            SpecSectionId.effectiveListItemSectionId(
+                doc.itemSectionId(item),
+                listField == null ? null : listField.sectionIdPattern,
+                i + 1,
+                stem));
+      }
+    }
+
+    java.util.function.BiFunction<String, String, String> formPath =
+        (item, field) -> item + "/" + refl.fieldSegment(formWith(itemClass.get(item), field).form);
+    java.util.function.BiFunction<String, String, String> value =
+        (item, field) -> {
+          FormWith f = formWith(itemClass.get(item), field);
+          if (f == null) {
+            return "";
+          }
+          String raw = doc.formField(item + "/" + refl.fieldSegment(f.form), field);
+          return SpecReviewAnnotations.applyInlineMarksText(raw == null ? "" : raw, false).trim();
+        };
+
+    List<SpecValidationError> errors = new ArrayList<>();
+
+    // 1. The step numbers of each use case run 1 … n.
+    for (String owner : new TreeSet<>(steps.keySet())) {
+      List<String> list = steps.get(owner);
+      List<String> numbers = new ArrayList<>();
+      for (String s : list) {
+        numbers.add(value.apply(s, "stepNumber"));
+      }
+      for (int i = 0; i < list.size(); i++) {
+        if (numbers.get(i).equals(String.valueOf(i + 1))) {
+          continue;
+        }
+        List<String> shown = new ArrayList<>();
+        for (String n : numbers) {
+          shown.add(n.isEmpty() ? "?" : n);
+        }
+        errors.add(
+            new SpecValidationError(
+                formPath.apply(list.get(i), "stepNumber"),
+                SpecValidationCode.USE_CASE_STEP_NUMBERING,
+                "step "
+                    + (i + 1)
+                    + " of the use case is numbered \""
+                    + numbers.get(i)
+                    + "\"; the steps are numbered "
+                    + String.join(", ", shown)
+                    + ", not 1 … "
+                    + list.size()));
+        break;
+      }
+    }
+
+    // 2–4. Each extension's label, branch and resume steps, and return.
+    Map<String, Map<String, String>> labels = new HashMap<>();
+    for (String ext : extensions) {
+      String owner = nearestItem(listOf, ext);
+      List<String> ownSteps = owner == null ? null : steps.get(owner);
+      java.util.function.Function<String, String> resolve =
+          id -> {
+            if (ownSteps != null) {
+              for (String s : ownSteps) {
+                if (id.equals(stepId.get(s))) {
+                  return s;
+                }
+              }
+            }
+            return null;
+          };
+      java.util.function.Predicate<String> elsewhere =
+          id -> {
+            for (Map.Entry<String, String> e : stepId.entrySet()) {
+              if (e.getValue().equals(id)
+                  && !java.util.Objects.equals(stepOwner.get(e.getKey()), owner)) {
+                return true;
+              }
+            }
+            return false;
+          };
+
+      String branch = value.apply(ext, "branchPoint");
+      String branchStep = branch.isEmpty() ? null : resolve.apply(branch);
+      List<String[]> targets = new ArrayList<>();
+      if (!branch.isEmpty()) {
+        targets.add(new String[] {"branch", branch, formPath.apply(ext, "branchPoint")});
+      }
+      FormWith resumeForm = formWith(itemClass.get(ext), "resumeStep");
+      String resume = resumeForm == null ? "" : value.apply(ext, "resumeStep");
+      if (!resume.isEmpty()) {
+        targets.add(new String[] {"resume", resume, formPath.apply(ext, "resumeStep")});
+      }
+      for (String[] t : targets) {
+        if (resolve.apply(t[1]) == null && elsewhere.test(t[1])) {
+          errors.add(
+              new SpecValidationError(
+                  t[2],
+                  SpecValidationCode.EXTENSION_TARGET_FOREIGN,
+                  "the " + t[0] + " step " + t[1] + " is a step of another use case, not of "
+                      + "this one"));
+        }
+      }
+
+      // The label names the branch step's number, once per use case.
+      String rawHeadline = doc.headline(ext);
+      String headline =
+          SpecReviewAnnotations.applyInlineMarksText(
+                  rawHeadline == null ? "" : rawHeadline, false)
+              .trim();
+      String word = headline.split("\\s+", -1)[0];
+      java.util.regex.Matcher m = EXTENSION_LABEL.matcher(word);
+      if (m.find()) {
+        Map<String, String> seen =
+            labels.computeIfAbsent(owner == null ? "" : owner, k -> new HashMap<>());
+        String first = seen.get(word);
+        if (first != null) {
+          errors.add(
+              new SpecValidationError(
+                  ext,
+                  SpecValidationCode.EXTENSION_LABEL_MISMATCH,
+                  "the label " + word + " is used by " + first + " too"));
+        } else {
+          seen.put(word, ext);
+        }
+        if (branchStep != null) {
+          String number = value.apply(branchStep, "stepNumber");
+          if (!number.isEmpty() && !number.equals(m.group(1))) {
+            errors.add(
+                new SpecValidationError(
+                    ext,
+                    SpecValidationCode.EXTENSION_LABEL_MISMATCH,
+                    "the label "
+                        + word
+                        + " names step "
+                        + m.group(1)
+                        + ", but the branch step "
+                        + branch
+                        + " is step "
+                        + number));
+          }
+        }
+      }
+
+      // A resuming extension names its resume step; no other one does.
+      String returnKind = value.apply(ext, "returnKind");
+      if (resumeForm == null || returnKind.isEmpty()) {
+        continue;
+      }
+      boolean resumes = returnKind.equals("resumeAtStep");
+      if (resumes && resume.isEmpty()) {
+        errors.add(
+            new SpecValidationError(
+                formPath.apply(ext, "resumeStep"),
+                SpecValidationCode.RESUME_STEP_MISSING,
+                "the extension resumes at a step but names no resume step"));
+      } else if (!resumes && !resume.isEmpty()) {
+        errors.add(
+            new SpecValidationError(
+                formPath.apply(ext, "resumeStep"),
+                SpecValidationCode.RESUME_STEP_MISSING,
+                "the extension does not resume ("
+                    + returnKind
+                    + ") but names the resume step "
+                    + resume));
+      }
+    }
+    return errors;
   }
 }

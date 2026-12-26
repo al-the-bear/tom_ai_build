@@ -150,6 +150,21 @@ const (
 	// document reaches (`INEN-INTE-UC-12`), that names no section of the
 	// document (`tom_specs_model_rules.md` §6.2.8).
 	SpecValidationCodeDanglingProseReference = "danglingProseReference"
+	// A use case's main-scenario step numbers, in list order, do not run
+	// 1 … n (phase 13): a number is missing, repeated, out of order or no
+	// whole number.
+	SpecValidationCodeUseCaseStepNumbering = "useCaseStepNumbering"
+	// An extension's label (the first word of its headline, `2a`: a number
+	// and letters) names another step than its branch step's number, or is
+	// used by an earlier extension of the same use case (phase 13). A headline
+	// without a label is not read.
+	SpecValidationCodeExtensionLabelMismatch = "extensionLabelMismatch"
+	// An extension's branch or resume step is a step of another use case
+	// (phase 13).
+	SpecValidationCodeExtensionTargetForeign = "extensionTargetForeign"
+	// An extension that resumes (`returnKind: resumeAtStep`) names no resume
+	// step, or one that does not resume names one (phase 13).
+	SpecValidationCodeResumeStepMissing = "resumeStepMissing"
 )
 
 // SpecValidationAllCodes is the complete SpecValidationCode vocabulary, in
@@ -194,6 +209,10 @@ var SpecValidationAllCodes = []string{
 	SpecValidationCodeLinkValuePending,
 	SpecValidationCodeUnmarkable,
 	SpecValidationCodeDanglingProseReference,
+	SpecValidationCodeUseCaseStepNumbering,
+	SpecValidationCodeExtensionLabelMismatch,
+	SpecValidationCodeExtensionTargetForeign,
+	SpecValidationCodeResumeStepMissing,
 }
 
 // SpecValidationCodeIndex returns the declaration order of code (Dart's
@@ -436,6 +455,11 @@ func ValidateDocument(model *SpecModel, doc *SpecDocument) []SpecValidationError
 	// 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
 	// bare id of a registry the document reaches that names no section of it.
 	errors = append(errors, validateProseReferences(refl, doc)...)
+
+	// 13. The shape of a use case: its step numbers, its extensions' labels,
+	// branch and resume steps (`useCaseStepNumbering`, `extensionLabelMismatch`,
+	// `extensionTargetForeign`, `resumeStepMissing`).
+	errors = append(errors, validateUseCases(refl, doc)...)
 
 	// Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
 	// comment blocks, question blocks and inline marks. Findings, never parse
@@ -2074,4 +2098,297 @@ func specSectionIDNamesOf(refl *SpecReflection, roots map[string]bool) specSecti
 	}
 	sort.Strings(stems)
 	return specSectionIDNames{fixed: fixed, modelIDs: model, stems: stems}
+}
+
+// ---------------------------------------------------------------------------
+// Phase 13: the shape of a use case.
+// ---------------------------------------------------------------------------
+
+// extensionLabel is an extension's label: a number and lower-case letters
+// (`2a`).
+var extensionLabel = regexp.MustCompile(`^([0-9]+)([a-z]+)$`)
+
+// useCaseFormWith returns the first form field of c whose form fields include
+// name, or nil.
+func useCaseFormWith(c *SpecClass, name string) *SpecField {
+	for _, f := range c.Fields {
+		if f.Kind != SpecFieldKindForm {
+			continue
+		}
+		for _, ff := range f.FormFields {
+			if ff.Name == name {
+				return f
+			}
+		}
+	}
+	return nil
+}
+
+// validateUseCases is phase 13: the shape of a use case (SOM §9). Recognised
+// by the model's facts, never by class name: an extension is a list item
+// whose class has a form field `branchPoint` referring to `S.@sectionId`, and
+// may hold a `returnKind` (`resumeAtStep` resumes) and, in a member form, a
+// `resumeStep`; a step is a list item of class `S` holding the form field
+// `stepNumber`; a use case is the nearest list item above a step list. Steps
+// and extensions are read in path order, the use cases' steps in list order.
+func validateUseCases(refl *SpecReflection, doc *SpecDocument) []SpecValidationError {
+	listPaths := doc.ListPaths()
+	sort.Strings(listPaths)
+
+	// Every list item, with its class (items in path order, as read).
+	itemClass := map[string]*SpecClass{}
+	var classedItems []string
+	listOf := map[string]string{}
+	for _, listPath := range listPaths {
+		for _, item := range doc.ListItems(listPath) {
+			if res := refl.Resolve(item); res != nil && res.TargetClass != nil {
+				if _, seen := itemClass[item]; !seen {
+					classedItems = append(classedItems, item)
+				}
+				itemClass[item] = res.TargetClass
+			}
+			listOf[item] = listPath
+		}
+	}
+	nearestItem := func(path string) string {
+		p := path
+		for {
+			slash := strings.LastIndex(p, "/")
+			if slash < 0 {
+				return ""
+			}
+			p = p[:slash]
+			if _, ok := listOf[p]; ok {
+				return p
+			}
+		}
+	}
+
+	// The step classes the model's `branchPoint` fields name, and the
+	// extensions the document holds.
+	stepClasses := map[string]bool{}
+	extensionClasses := map[string]bool{}
+	slotSuffix := "." + KSectionIDSlot
+	for _, c := range refl.Model.Classes {
+		branchForm := useCaseFormWith(c, "branchPoint")
+		if branchForm == nil {
+			continue
+		}
+		var targets []string
+		for _, ff := range branchForm.FormFields {
+			if ff.Name != "branchPoint" {
+				continue
+			}
+			for _, t := range ff.RefersTo {
+				if strings.HasSuffix(t, slotSuffix) {
+					targets = append(targets, t[:len(t)-len(slotSuffix)])
+				}
+			}
+			break
+		}
+		if len(targets) == 0 || c.SectionID == "" {
+			continue
+		}
+		for _, t := range targets {
+			stepClasses[t] = true
+		}
+		extensionClasses[c.SectionID] = true
+	}
+	var extensions []string
+	for _, item := range classedItems {
+		if sid := itemClass[item].SectionID; sid != "" && extensionClasses[sid] {
+			extensions = append(extensions, item)
+		}
+	}
+	if len(stepClasses) == 0 {
+		return nil
+	}
+
+	// The steps, by use case (in list order), with their effective ids.
+	steps := map[string][]string{}
+	stepID := map[string]string{}
+	stepOwner := map[string]string{}
+	var stepOrder []string
+	for _, listPath := range listPaths {
+		items := doc.ListItems(listPath)
+		pattern := ""
+		stem := listPath[strings.LastIndex(listPath, "/")+1:]
+		if res := refl.Resolve(listPath); res != nil && res.Field != nil {
+			pattern = res.Field.SectionIDPattern
+			stem = res.Field.Name
+		}
+		for i, item := range items {
+			cls := itemClass[item]
+			if cls == nil || cls.SectionID == "" || !stepClasses[cls.SectionID] {
+				continue
+			}
+			if useCaseFormWith(cls, "stepNumber") == nil {
+				continue
+			}
+			owner := nearestItem(item)
+			if owner == "" {
+				continue
+			}
+			steps[owner] = append(steps[owner], item)
+			if _, seen := stepOwner[item]; !seen {
+				stepOrder = append(stepOrder, item)
+			}
+			stepOwner[item] = owner
+			stored, has := doc.ItemSectionID(item)
+			stepID[item] = EffectiveListItemSectionID(stored, has, pattern, i+1, stem)
+		}
+	}
+
+	formPath := func(item, field string) string {
+		f := useCaseFormWith(itemClass[item], field)
+		return item + "/" + refl.FieldSegment(f)
+	}
+	value := func(item, field string) string {
+		f := useCaseFormWith(itemClass[item], field)
+		if f == nil {
+			return ""
+		}
+		v, _ := doc.FormField(item+"/"+refl.FieldSegment(f), field)
+		return strings.TrimSpace(ApplyInlineMarksText(v, false))
+	}
+
+	var errors []SpecValidationError
+
+	// 1. The step numbers of each use case run 1 … n.
+	owners := make([]string, 0, len(steps))
+	for owner := range steps {
+		owners = append(owners, owner)
+	}
+	sort.Strings(owners)
+	for _, owner := range owners {
+		list := steps[owner]
+		numbers := make([]string, len(list))
+		shown := make([]string, len(list))
+		for i, s := range list {
+			numbers[i] = value(s, "stepNumber")
+			shown[i] = numbers[i]
+			if shown[i] == "" {
+				shown[i] = "?"
+			}
+		}
+		for i := range list {
+			if numbers[i] == strconv.Itoa(i+1) {
+				continue
+			}
+			errors = append(errors, SpecValidationError{
+				Path: formPath(list[i], "stepNumber"),
+				Code: SpecValidationCodeUseCaseStepNumbering,
+				Message: "step " + strconv.Itoa(i+1) + " of the use case is numbered \"" +
+					numbers[i] + "\"; the steps are numbered " + strings.Join(shown, ", ") +
+					", not 1 … " + strconv.Itoa(len(list)),
+			})
+			break
+		}
+	}
+
+	// 2–4. Each extension's label, branch and resume steps, and return.
+	labels := map[string]map[string]string{}
+	for _, ext := range extensions {
+		owner := nearestItem(ext)
+		resolve := func(id string) string {
+			if owner == "" {
+				return ""
+			}
+			for _, s := range steps[owner] {
+				if stepID[s] == id {
+					return s
+				}
+			}
+			return ""
+		}
+		elsewhere := func(id string) bool {
+			for _, s := range stepOrder {
+				if stepID[s] == id && stepOwner[s] != owner {
+					return true
+				}
+			}
+			return false
+		}
+
+		type target struct{ kind, id, path string }
+		branch := value(ext, "branchPoint")
+		branchStep := ""
+		var targets []target
+		if branch != "" {
+			branchStep = resolve(branch)
+			targets = append(targets, target{"branch", branch, formPath(ext, "branchPoint")})
+		}
+		resumeForm := useCaseFormWith(itemClass[ext], "resumeStep")
+		resume := ""
+		if resumeForm != nil {
+			resume = value(ext, "resumeStep")
+		}
+		if resume != "" {
+			targets = append(targets, target{"resume", resume, formPath(ext, "resumeStep")})
+		}
+		for _, t := range targets {
+			if resolve(t.id) == "" && elsewhere(t.id) {
+				errors = append(errors, SpecValidationError{
+					Path:    t.path,
+					Code:    SpecValidationCodeExtensionTargetForeign,
+					Message: "the " + t.kind + " step " + t.id + " is a step of another use case, not of this one",
+				})
+			}
+		}
+
+		// The label names the branch step's number, once per use case.
+		headline, _ := doc.Headline(ext)
+		word := ""
+		if words := strings.Fields(strings.TrimSpace(ApplyInlineMarksText(headline, false))); len(words) > 0 {
+			word = words[0]
+		}
+		if m := extensionLabel.FindStringSubmatch(word); m != nil {
+			seen := labels[owner]
+			if seen == nil {
+				seen = map[string]string{}
+				labels[owner] = seen
+			}
+			if first, ok := seen[word]; ok {
+				errors = append(errors, SpecValidationError{
+					Path:    ext,
+					Code:    SpecValidationCodeExtensionLabelMismatch,
+					Message: "the label " + word + " is used by " + first + " too",
+				})
+			} else {
+				seen[word] = ext
+			}
+			if branchStep != "" {
+				number := value(branchStep, "stepNumber")
+				if number != "" && number != m[1] {
+					errors = append(errors, SpecValidationError{
+						Path: ext,
+						Code: SpecValidationCodeExtensionLabelMismatch,
+						Message: "the label " + word + " names step " + m[1] +
+							", but the branch step " + branch + " is step " + number,
+					})
+				}
+			}
+		}
+
+		// A resuming extension names its resume step; no other one does.
+		returnKind := value(ext, "returnKind")
+		if resumeForm == nil || returnKind == "" {
+			continue
+		}
+		resumes := returnKind == "resumeAtStep"
+		if resumes && resume == "" {
+			errors = append(errors, SpecValidationError{
+				Path:    formPath(ext, "resumeStep"),
+				Code:    SpecValidationCodeResumeStepMissing,
+				Message: "the extension resumes at a step but names no resume step",
+			})
+		} else if !resumes && resume != "" {
+			errors = append(errors, SpecValidationError{
+				Path:    formPath(ext, "resumeStep"),
+				Code:    SpecValidationCodeResumeStepMissing,
+				Message: "the extension does not resume (" + returnKind + ") but names the resume step " + resume,
+			})
+		}
+	}
+	return errors
 }

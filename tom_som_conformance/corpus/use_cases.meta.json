@@ -1,0 +1,176 @@
+{
+  "metaSchemaVersion": 1,
+  "modelVersion": 1,
+  "modelVersionLabel": "use-cases-1.0",
+  "generatedAt": "2026-12-26T08:00:00.000000Z",
+  "classCount": 4,
+  "rootCount": 1,
+  "roots": [
+    {
+      "type": "UseCaseDocument",
+      "title": "Use Case Document",
+      "sectionId": "UCD",
+      "description": "The use-case shape fixture (phase 13)."
+    }
+  ],
+  "classes": {
+    "UseCaseDocument": {
+      "name": "UseCaseDocument",
+      "sectionId": "UCD",
+      "annotations": [
+        {
+          "name": "Document",
+          "arguments": {
+            "title": "Use Case Document"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "UCD"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "useCases",
+          "kind": "list",
+          "sectionId": "UCS-LST",
+          "sectionIdPattern": "UCS-xxx",
+          "elementType": "UseCase",
+          "elementIsComplex": true
+        }
+      ]
+    },
+    "UseCase": {
+      "name": "UseCase",
+      "sectionId": "UCS",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "UCS"
+          }
+        },
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.container"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "steps",
+          "kind": "list",
+          "sectionId": "STP-LST",
+          "sectionIdPattern": "STP-xxx",
+          "elementType": "Step",
+          "elementIsComplex": true
+        },
+        {
+          "name": "extensions",
+          "kind": "list",
+          "sectionId": "EXT-LST",
+          "sectionIdPattern": "EXT-xxx",
+          "elementType": "Extension",
+          "elementIsComplex": true
+        }
+      ]
+    },
+    "Step": {
+      "name": "Step",
+      "sectionId": "STP",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "STP"
+          }
+        },
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.container"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "stepNumber",
+              "label": "Step Number",
+              "type": "int"
+            },
+            {
+              "name": "action",
+              "label": "Action",
+              "type": "String"
+            }
+          ]
+        }
+      ]
+    },
+    "Extension": {
+      "name": "Extension",
+      "sectionId": "EXT",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "EXT"
+          }
+        },
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.container"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "returnKind",
+              "label": "Return Kind",
+              "type": "FlowReturnPoint",
+              "enumValues": [
+                "resumeAtStep",
+                "endFlow"
+              ]
+            },
+            {
+              "name": "branchPoint",
+              "label": "Branch Point",
+              "type": "String",
+              "refersTo": [
+                "STP.@sectionId"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "resumePoint",
+          "kind": "form",
+          "sectionId": "EXT-RESU",
+          "formFields": [
+            {
+              "name": "resumeStep",
+              "label": "Resume Step",
+              "type": "String",
+              "refersTo": [
+                "STP.@sectionId"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

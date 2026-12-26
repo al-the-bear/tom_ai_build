@@ -856,6 +856,24 @@ A bare id of a registry the document's roots do not reach, and a link into
 another document, are resolved by the document set
 (`crossProseReferenceDangling`).
 
+**The shape of a use case (phase 13).** Last, the use cases. They are
+recognised by the model's facts, never by class name: a **step** is a list
+item of a class some `branchPoint` field refers to (`S.@sectionId`) and that
+holds the form field `stepNumber`; an **extension** is a list item whose class
+holds `branchPoint`, may hold `returnKind` (`resumeAtStep` resumes) and, in a
+member form, `resumeStep`; a **use case** is the nearest list item above a
+step. In the Tom model these are the main-scenario steps and extensions of a
+use case and the steps and alternative flows of a key scenario. The use cases
+are read in path order, each one's steps in list order, its extensions in
+document order:
+
+| Code | What it reports |
+| --- | --- |
+| `useCaseStepNumbering` | the use case's step numbers, in list order, do not run 1 … n: a number missing, repeated, out of order or no whole number; once per use case, at the first step out of line |
+| `extensionLabelMismatch` | an extension's label — the first word of its headline when it is a number and letters (`2a`) — names another number than its branch step's, or an earlier extension of the use case carries the same label; at the extension. A headline without a label is not read |
+| `extensionTargetForeign` | an extension's branch or resume step names no step of its own use case but a step of another; at the form holding it |
+| `resumeStepMissing` | an extension that resumes (`resumeAtStep`) names no resume step, or one that does not resume names one; at the resume form. An extension without a `returnKind` is not read |
+
 **Phase 8 — generation units.** A *generation-unit entry* is a list item whose
 class carries `@NoArtifact(generation)` and declares a form field `unitId`; a
 *mapping* is a list item whose class carries `@NoArtifact(generation)` and

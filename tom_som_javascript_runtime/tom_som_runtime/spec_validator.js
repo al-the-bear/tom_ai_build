@@ -214,6 +214,29 @@ const SpecValidationCode = Object.freeze({
    * document (`tom_specs_model_rules.md` §6.2.8).
    */
   DANGLING_PROSE_REFERENCE: 'danglingProseReference',
+  /**
+   * A use case's main-scenario step numbers, in list order, do not run
+   * 1 … n (phase 13): a number is missing, repeated, out of order or no
+   * whole number.
+   */
+  USE_CASE_STEP_NUMBERING: 'useCaseStepNumbering',
+  /**
+   * An extension's label (the first word of its headline, `2a`: a number
+   * and letters) names another step than its branch step's number, or is
+   * used by an earlier extension of the same use case (phase 13). A headline
+   * without a label is not read.
+   */
+  EXTENSION_LABEL_MISMATCH: 'extensionLabelMismatch',
+  /**
+   * An extension's branch or resume step is a step of another use case
+   * (phase 13).
+   */
+  EXTENSION_TARGET_FOREIGN: 'extensionTargetForeign',
+  /**
+   * An extension that resumes (`returnKind: resumeAtStep`) names no resume
+   * step, or one that does not resume names one (phase 13).
+   */
+  RESUME_STEP_MISSING: 'resumeStepMissing',
 });
 
 const _CODE_ORDER = Object.values(SpecValidationCode);
@@ -481,6 +504,11 @@ function validateDocument(model, doc) {
   // 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
   // bare id of a registry the document reaches that names no section of it.
   errors.push(..._validateProseReferences(refl, doc));
+
+  // 13. The shape of a use case: its step numbers, its extensions' labels,
+  // branch and resume steps (`useCaseStepNumbering`, `extensionLabelMismatch`,
+  // `extensionTargetForeign`, `resumeStepMissing`).
+  errors.push(..._validateUseCases(refl, doc));
 
   // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
   // comment blocks, question blocks and inline marks. Findings, never parse
@@ -1926,6 +1954,237 @@ function specSectionIdNames(refl, roots) {
     }
   }
   return new SpecSectionIdNames(fixed, model, Array.from(stems).sort());
+}
+
+/**
+ * Phase 13: the shape of a use case (SOM §9). Recognised by the model's
+ * facts, never by class name: an **extension** is a list item whose class
+ * has a form field `branchPoint` referring to `S.@sectionId`, and may hold a
+ * `returnKind` (`resumeAtStep` resumes) and, in a member form, a
+ * `resumeStep`; a **step** is a list item of class `S` holding the form field
+ * `stepNumber`; a **use case** is the nearest list item above a step list.
+ * Steps and extensions are read in path order, the use cases' steps in list
+ * order.
+ *
+ * @param {SpecReflection} refl
+ * @param {import('./spec_document').SpecDocument} doc
+ * @returns {SpecValidationError[]}
+ */
+function _validateUseCases(refl, doc) {
+  // Every list item, with its class.
+  const itemClass = new Map();
+  const listOf = new Map();
+  for (const listPath of _sorted(doc.listPaths)) {
+    for (const item of doc.listItems(listPath)) {
+      const res = refl.resolve(item);
+      const cls = res ? res.targetClass : null;
+      if (cls) itemClass.set(item, cls);
+      listOf.set(item, listPath);
+    }
+  }
+  const nearestItem = (path) => {
+    let p = path;
+    for (;;) {
+      const slash = p.lastIndexOf('/');
+      if (slash < 0) return null;
+      p = p.substring(0, slash);
+      if (listOf.has(p)) return p;
+    }
+  };
+
+  // The form of `c` that holds form field `name`.
+  const formWith = (c, name) => {
+    for (const f of c.fields) {
+      if (f.kind !== SpecFieldKind.FORM) continue;
+      if (f.formFields.some((ff) => ff.name === name)) return f;
+    }
+    return null;
+  };
+
+  // The step classes the model's `branchPoint` fields name, and the
+  // extensions the document holds.
+  const stepClasses = new Set();
+  const extensionClasses = new Set();
+  for (const c of refl.model.classes.values()) {
+    const branch = formWith(c, 'branchPoint');
+    if (branch === null) continue;
+    const ff = branch.formFields.find((x) => x.name === 'branchPoint');
+    const suffix = `.${K_SECTION_ID_SLOT}`;
+    const targets = (ff.refersTo || [])
+      .filter((t) => t.endsWith(suffix))
+      .map((t) => t.substring(0, t.length - suffix.length));
+    if (targets.length === 0 || c.sectionId == null) continue;
+    for (const t of targets) stepClasses.add(t);
+    extensionClasses.add(c.sectionId);
+  }
+  const extensions = [];
+  for (const [item, cls] of itemClass) {
+    if (cls.sectionId != null && extensionClasses.has(cls.sectionId)) extensions.push(item);
+  }
+  if (stepClasses.size === 0) return [];
+
+  // The steps, by use case (in list order), with their effective ids.
+  const steps = new Map();
+  const stepId = new Map();
+  const stepOwner = new Map();
+  for (const listPath of _sorted(doc.listPaths)) {
+    const items = doc.listItems(listPath);
+    const res = refl.resolve(listPath);
+    const field = res ? res.field : null;
+    for (let i = 0; i < items.length; i++) {
+      const cls = itemClass.get(items[i]);
+      if (cls === undefined || cls.sectionId == null || !stepClasses.has(cls.sectionId)) continue;
+      if (formWith(cls, 'stepNumber') === null) continue;
+      const owner = nearestItem(items[i]);
+      if (owner === null) continue;
+      let list = steps.get(owner);
+      if (list === undefined) {
+        list = [];
+        steps.set(owner, list);
+      }
+      list.push(items[i]);
+      stepOwner.set(items[i], owner);
+      stepId.set(
+        items[i],
+        effectiveListItemSectionId(
+          doc.itemSectionId(items[i]),
+          field ? field.sectionIdPattern : null,
+          i + 1,
+          field ? field.name : listPath.split('/').pop(),
+        ),
+      );
+    }
+  }
+
+  const formPath = (item, name) => {
+    const f = formWith(itemClass.get(item), name);
+    return `${item}/${refl.fieldSegment(f)}`;
+  };
+  const value = (item, name) => {
+    const f = formWith(itemClass.get(item), name);
+    if (f === null) return '';
+    return applyInlineMarksText(doc.formField(`${item}/${refl.fieldSegment(f)}`, name) ?? '', {
+      accept: false,
+    }).trim();
+  };
+
+  const errors = [];
+
+  // 1. The step numbers of each use case run 1 … n.
+  for (const owner of _sorted(steps.keys())) {
+    const list = steps.get(owner);
+    const numbers = list.map((s) => value(s, 'stepNumber'));
+    for (let i = 0; i < list.length; i++) {
+      if (numbers[i] === `${i + 1}`) continue;
+      errors.push(
+        new SpecValidationError(
+          formPath(list[i], 'stepNumber'),
+          SpecValidationCode.USE_CASE_STEP_NUMBERING,
+          `step ${i + 1} of the use case is numbered "${numbers[i]}"; the steps are numbered ` +
+            `${numbers.map((n) => (n.length === 0 ? '?' : n)).join(', ')}, not 1 … ${list.length}`,
+        ),
+      );
+      break;
+    }
+  }
+
+  // 2–4. Each extension's label, branch and resume steps, and return.
+  const labels = new Map();
+  const label = /^(\d+)([a-z]+)$/;
+  for (const ext of extensions) {
+    const owner = nearestItem(ext);
+    const resolve = (id) => {
+      for (const s of (owner !== null ? steps.get(owner) : undefined) ?? []) {
+        if (stepId.get(s) === id) return s;
+      }
+      return null;
+    };
+    const elsewhere = (id) => {
+      for (const [s, sid] of stepId) {
+        if (sid === id && stepOwner.get(s) !== owner) return true;
+      }
+      return false;
+    };
+
+    const branch = value(ext, 'branchPoint');
+    const branchStep = branch.length === 0 ? null : resolve(branch);
+    const targets = [];
+    if (branch.length > 0) targets.push(['branch', branch, formPath(ext, 'branchPoint')]);
+    const resumeForm = formWith(itemClass.get(ext), 'resumeStep');
+    const resume = resumeForm === null ? '' : value(ext, 'resumeStep');
+    if (resume.length > 0) targets.push(['resume', resume, formPath(ext, 'resumeStep')]);
+    for (const [kind, id, path] of targets) {
+      if (resolve(id) === null && elsewhere(id)) {
+        errors.push(
+          new SpecValidationError(
+            path,
+            SpecValidationCode.EXTENSION_TARGET_FOREIGN,
+            `the ${kind} step ${id} is a step of another use case, not of this one`,
+          ),
+        );
+      }
+    }
+
+    // The label names the branch step's number, once per use case.
+    const headline = applyInlineMarksText(doc.headline(ext) ?? '', { accept: false }).trim();
+    const word = headline.split(/\s+/)[0];
+    const m = label.exec(word);
+    if (m !== null) {
+      const key = owner ?? '';
+      let seen = labels.get(key);
+      if (seen === undefined) {
+        seen = new Map();
+        labels.set(key, seen);
+      }
+      const first = seen.get(word);
+      if (first !== undefined) {
+        errors.push(
+          new SpecValidationError(
+            ext,
+            SpecValidationCode.EXTENSION_LABEL_MISMATCH,
+            `the label ${word} is used by ${first} too`,
+          ),
+        );
+      } else {
+        seen.set(word, ext);
+      }
+      if (branchStep !== null) {
+        const number = value(branchStep, 'stepNumber');
+        if (number.length > 0 && number !== m[1]) {
+          errors.push(
+            new SpecValidationError(
+              ext,
+              SpecValidationCode.EXTENSION_LABEL_MISMATCH,
+              `the label ${word} names step ${m[1]}, but the branch step ${branch} is step ${number}`,
+            ),
+          );
+        }
+      }
+    }
+
+    // A resuming extension names its resume step; no other one does.
+    const returnKind = value(ext, 'returnKind');
+    if (resumeForm === null || returnKind.length === 0) continue;
+    const resumes = returnKind === 'resumeAtStep';
+    if (resumes && resume.length === 0) {
+      errors.push(
+        new SpecValidationError(
+          formPath(ext, 'resumeStep'),
+          SpecValidationCode.RESUME_STEP_MISSING,
+          'the extension resumes at a step but names no resume step',
+        ),
+      );
+    } else if (!resumes && resume.length > 0) {
+      errors.push(
+        new SpecValidationError(
+          formPath(ext, 'resumeStep'),
+          SpecValidationCode.RESUME_STEP_MISSING,
+          `the extension does not resume (${returnKind}) but names the resume step ${resume}`,
+        ),
+      );
+    }
+  }
+  return errors;
 }
 
 module.exports = {

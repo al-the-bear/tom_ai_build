@@ -215,9 +215,15 @@ static void test_expand_and_ids(void) {
   som_strlist_free(&ids);
   check("codeIndex",
         spec_validation_code_index(SPEC_VALIDATION_CODE_UNMARKABLE) ==
-                SPEC_VALIDATION_ALL_CODES_COUNT - 2 &&
+                SPEC_VALIDATION_ALL_CODES_COUNT - 6 &&
             spec_validation_code_index(
                 SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE) ==
+                SPEC_VALIDATION_ALL_CODES_COUNT - 5 &&
+            spec_validation_code_index(
+                SPEC_VALIDATION_CODE_USE_CASE_STEP_NUMBERING) ==
+                SPEC_VALIDATION_ALL_CODES_COUNT - 4 &&
+            spec_validation_code_index(
+                SPEC_VALIDATION_CODE_RESUME_STEP_MISSING) ==
                 SPEC_VALIDATION_ALL_CODES_COUNT - 1 &&
             spec_validation_code_index("nope") == -1,
         NULL);

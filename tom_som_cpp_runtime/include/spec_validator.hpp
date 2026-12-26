@@ -189,6 +189,25 @@ inline constexpr const char* kSpecValidationCodeUnmarkable = "unmarkable";
  * document (`tom_specs_model_rules.md` §6.2.8). */
 inline constexpr const char* kSpecValidationCodeDanglingProseReference =
     "danglingProseReference";
+/* A use case's main-scenario step numbers, in list order, do not run 1 … n
+ * (phase 13): a number is missing, repeated, out of order or no whole
+ * number. */
+inline constexpr const char* kSpecValidationCodeUseCaseStepNumbering =
+    "useCaseStepNumbering";
+/* An extension's label (the first word of its headline, `2a`: a number and
+ * letters) names another step than its branch step's number, or is used by an
+ * earlier extension of the same use case (phase 13). A headline without a
+ * label is not read. */
+inline constexpr const char* kSpecValidationCodeExtensionLabelMismatch =
+    "extensionLabelMismatch";
+/* An extension's branch or resume step is a step of another use case
+ * (phase 13). */
+inline constexpr const char* kSpecValidationCodeExtensionTargetForeign =
+    "extensionTargetForeign";
+/* An extension that resumes (`returnKind: resumeAtStep`) names no resume step,
+ * or one that does not resume names one (phase 13). */
+inline constexpr const char* kSpecValidationCodeResumeStepMissing =
+    "resumeStepMissing";
 
 inline constexpr const char* kSpecValidationAllCodes[] = {
     kSpecValidationCodeDanglingPath,
@@ -227,6 +246,10 @@ inline constexpr const char* kSpecValidationAllCodes[] = {
     kSpecValidationCodeLinkValuePending,
     kSpecValidationCodeUnmarkable,
     kSpecValidationCodeDanglingProseReference,
+    kSpecValidationCodeUseCaseStepNumbering,
+    kSpecValidationCodeExtensionLabelMismatch,
+    kSpecValidationCodeExtensionTargetForeign,
+    kSpecValidationCodeResumeStepMissing,
 };
 
 /* The declaration order of `code` in kSpecValidationAllCodes (Dart's
@@ -246,7 +269,9 @@ struct SpecValidationError {
  * derived values (one group), then the generation units (SOM §11.2 `units`,
  * phase 8), then the link checks of `validateLinks` (phases 9 and 10 of SOM
  * §9, one group sorted by path, then by code), then the section ids named in
- * prose (phase 12, `danglingProseReference`), then the review annotations
+ * prose (phase 12, `danglingProseReference`), then the shape of a use case
+ * (phase 13: `useCaseStepNumbering`, `extensionLabelMismatch`,
+ * `extensionTargetForeign`, `resumeStepMissing`), then the review annotations
  * (SOM §11.9.5, `validateReviewAnnotations`); each group sorted by path. An
  * empty list means the document is valid. */
 std::vector<SpecValidationError> validateDocument(const SpecModel& model,

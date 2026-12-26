@@ -1227,8 +1227,24 @@ static void test_validation(Checker *c, const SpecModel *model) {
     document_json_from_json(som_json_get(cc, "state"), &state);
     SpecDocument doc;
     doc_from_state(&doc, &state);
+    /* A case naming another corpus model (`model`) is validated with it. */
+    const char *model_file = som_json_str_or(cc, "model");
+    SpecModel *case_model = NULL;
+    if (model_file != NULL && model_file[0] != '\0') {
+      char *text = read_corpus(model_file);
+      char *err = NULL;
+      case_model = spec_model_from_json_str(text, &err);
+      free(text);
+      if (case_model == NULL) {
+        fprintf(stderr, "load model %s: %s\n", model_file,
+                err ? err : "(null)");
+        exit(2);
+      }
+    }
     SpecValidationErrors errs;
-    validate_document(model, &doc, &errs);
+    validate_document(case_model != NULL ? case_model : model, &doc, &errs);
+    if (case_model != NULL)
+      spec_model_free(case_model);
 
     /* build got string: "path:code|path:code|..." */
     SomBuf got;

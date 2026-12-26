@@ -1985,7 +1985,12 @@ public final class ConformanceRunner {
       Map<String, Object> c = (Map<String, Object>) caseObj;
       String name = (String) c.get("name");
       SpecDocument doc = documentFromState((Map<String, Object>) c.get("state"));
-      List<SpecValidationError> errors = SpecValidator.validateDocument(model, doc);
+      // A case naming another corpus model (`model`) is validated with it.
+      SpecModel m =
+          c.get("model") == null
+              ? model
+              : SpecModel.fromJson(readJsonObject((String) c.get("model")));
+      List<SpecValidationError> errors = SpecValidator.validateDocument(m, doc);
       List<String> got = new ArrayList<>();
       for (SpecValidationError e : errors) {
         got.add(e.path + "|" + e.code.value);

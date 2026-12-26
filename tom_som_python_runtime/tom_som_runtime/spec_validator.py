@@ -179,6 +179,21 @@ class SpecValidationCode(Enum):
     #: document reaches (``INEN-INTE-UC-12``), that names no section of the
     #: document (``tom_specs_model_rules.md`` §6.2.8).
     DANGLING_PROSE_REFERENCE = "danglingProseReference"
+    #: A use case's main-scenario step numbers, in list order, do not run
+    #: 1 … n (phase 13): a number is missing, repeated, out of order or no
+    #: whole number.
+    USE_CASE_STEP_NUMBERING = "useCaseStepNumbering"
+    #: An extension's label (the first word of its headline, ``2a``: a number
+    #: and letters) names another step than its branch step's number, or is
+    #: used by an earlier extension of the same use case (phase 13). A
+    #: headline without a label is not read.
+    EXTENSION_LABEL_MISMATCH = "extensionLabelMismatch"
+    #: An extension's branch or resume step is a step of another use case
+    #: (phase 13).
+    EXTENSION_TARGET_FOREIGN = "extensionTargetForeign"
+    #: An extension that resumes (``returnKind: resumeAtStep``) names no resume
+    #: step, or one that does not resume names one (phase 13).
+    RESUME_STEP_MISSING = "resumeStepMissing"
 
 
 def spec_validation_code_index(code: SpecValidationCode) -> int:
@@ -436,6 +451,11 @@ def validate_document(model: SpecModel, doc: SpecDocument) -> list[SpecValidatio
     # 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
     # bare id of a registry the document reaches that names no section of it.
     errors.extend(_validate_prose_references(refl, doc))
+
+    # 13. The shape of a use case: its step numbers, its extensions' labels,
+    # branch and resume steps (`useCaseStepNumbering`, `extensionLabelMismatch`,
+    # `extensionTargetForeign`, `resumeStepMissing`).
+    errors.extend(_validate_use_cases(refl, doc))
 
     # Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
     # comment blocks, question blocks and inline marks. Findings, never parse
@@ -1779,3 +1799,233 @@ def spec_section_id_names(refl: SpecReflection, roots: set[str]) -> SpecSectionI
             if f.section_id:
                 model.add(f.section_id)
     return SpecSectionIdNames(fixed, model, sorted(stems))
+
+
+# ---------------------------------------------------------------------------
+# Phase 13: the shape of a use case
+# ---------------------------------------------------------------------------
+
+#: An extension's label: a number and lower-case letters (``2a``).
+_EXTENSION_LABEL = re.compile(r"([0-9]+)([a-z]+)")
+
+
+def _validate_use_cases(
+    refl: SpecReflection, doc: SpecDocument
+) -> list[SpecValidationError]:
+    """Phase 13: the shape of a use case (SOM §9). Recognised by the model's
+    facts, never by class name: an **extension** is a list item whose class
+    has a form field ``branchPoint`` referring to ``S.@sectionId``, and may
+    hold a ``returnKind`` (``resumeAtStep`` resumes) and, in a member form, a
+    ``resumeStep``; a **step** is a list item of class ``S`` holding the form
+    field ``stepNumber``; a **use case** is the nearest list item above a step
+    list. Steps and extensions are read in path order, the use cases' steps in
+    list order."""
+    # Imported here: spec_review_annotations imports this module.
+    from .spec_review_annotations import apply_inline_marks_text
+
+    # Every list item, with its class.
+    item_class: dict[str, SpecClass] = {}
+    list_of: dict[str, str] = {}
+    for list_path in sorted(doc.list_paths):
+        for item in doc.list_items(list_path):
+            res = refl.resolve(item)
+            cls = res.target_class if res is not None else None
+            if cls is not None:
+                item_class[item] = cls
+            list_of[item] = list_path
+
+    def nearest_item(path: str) -> Optional[str]:
+        p = path
+        while True:
+            slash = p.rfind("/")
+            if slash < 0:
+                return None
+            p = p[:slash]
+            if p in list_of:
+                return p
+
+    def form_with(c: SpecClass, name: str) -> Optional[SpecField]:
+        for f in c.fields:
+            if f.kind != SpecFieldKind.FORM:
+                continue
+            if any(ff.name == name for ff in f.form_fields):
+                return f
+        return None
+
+    # The step classes the model's `branchPoint` fields name, and the
+    # extensions the document holds.
+    step_classes: set[str] = set()
+    extension_classes: set[str] = set()
+    slot_suffix = f".{K_SECTION_ID_SLOT}"
+    for c in refl.model.classes.values():
+        branch_form = form_with(c, "branchPoint")
+        if branch_form is None:
+            continue
+        ff = next(x for x in branch_form.form_fields if x.name == "branchPoint")
+        targets = [
+            t[: len(t) - len(slot_suffix)]
+            for t in ff.refers_to
+            if t.endswith(slot_suffix)
+        ]
+        if not targets or c.section_id is None:
+            continue
+        step_classes.update(targets)
+        extension_classes.add(c.section_id)
+    extensions = [
+        item for item, cls in item_class.items() if cls.section_id in extension_classes
+    ]
+    if not step_classes:
+        return []
+
+    # The steps, by use case (in list order), with their effective ids.
+    steps: dict[str, list[str]] = {}
+    step_id: dict[str, str] = {}
+    step_owner: dict[str, str] = {}
+    for list_path in sorted(doc.list_paths):
+        items = doc.list_items(list_path)
+        res = refl.resolve(list_path)
+        fld = res.field if res is not None else None
+        for i, item in enumerate(items):
+            cls = item_class.get(item)
+            if cls is None or cls.section_id not in step_classes:
+                continue
+            if form_with(cls, "stepNumber") is None:
+                continue
+            owner = nearest_item(item)
+            if owner is None:
+                continue
+            steps.setdefault(owner, []).append(item)
+            step_owner[item] = owner
+            step_id[item] = effective_list_item_section_id(
+                stored_id=doc.item_section_id(item),
+                pattern=fld.section_id_pattern if fld is not None else None,
+                position=i + 1,
+                fallback_stem=fld.name if fld is not None else list_path.split("/")[-1],
+            )
+
+    def form_path(item: str, field: str) -> str:
+        f = form_with(item_class[item], field)
+        assert f is not None
+        return f"{item}/{refl.field_segment(f)}"
+
+    def value(item: str, field: str) -> str:
+        f = form_with(item_class[item], field)
+        if f is None:
+            return ""
+        return apply_inline_marks_text(
+            doc.form_field(f"{item}/{refl.field_segment(f)}", field) or "",
+            accept=False,
+        ).strip()
+
+    errors: list[SpecValidationError] = []
+
+    # 1. The step numbers of each use case run 1 … n.
+    for owner in sorted(steps):
+        lst = steps[owner]
+        numbers = [value(s, "stepNumber") for s in lst]
+        for i in range(len(lst)):
+            if numbers[i] == str(i + 1):
+                continue
+            shown = ", ".join("?" if n == "" else n for n in numbers)
+            errors.append(
+                SpecValidationError(
+                    path=form_path(lst[i], "stepNumber"),
+                    code=SpecValidationCode.USE_CASE_STEP_NUMBERING,
+                    message=f'step {i + 1} of the use case is numbered '
+                    f'"{numbers[i]}"; the steps are numbered {shown}, not '
+                    f"1 … {len(lst)}",
+                )
+            )
+            break
+
+    # 2–4. Each extension's label, branch and resume steps, and return.
+    labels: dict[str, dict[str, str]] = {}
+    for ext in extensions:
+        owner = nearest_item(ext)
+
+        def resolve(id_: str, owner: Optional[str] = owner) -> Optional[str]:
+            for s in steps.get(owner, []) if owner is not None else []:
+                if step_id[s] == id_:
+                    return s
+            return None
+
+        def elsewhere(id_: str, owner: Optional[str] = owner) -> bool:
+            return any(
+                v == id_ and step_owner.get(k) != owner for k, v in step_id.items()
+            )
+
+        branch = value(ext, "branchPoint")
+        branch_step = None if branch == "" else resolve(branch)
+        targets: list[tuple[str, str, str]] = []
+        if branch:
+            targets.append(("branch", branch, form_path(ext, "branchPoint")))
+        resume_form = form_with(item_class[ext], "resumeStep")
+        resume = "" if resume_form is None else value(ext, "resumeStep")
+        if resume:
+            targets.append(("resume", resume, form_path(ext, "resumeStep")))
+        for kind, id_, path in targets:
+            if resolve(id_) is None and elsewhere(id_):
+                errors.append(
+                    SpecValidationError(
+                        path=path,
+                        code=SpecValidationCode.EXTENSION_TARGET_FOREIGN,
+                        message=f"the {kind} step {id_} is a step of another use "
+                        "case, not of this one",
+                    )
+                )
+
+        # The label names the branch step's number, once per use case.
+        headline = apply_inline_marks_text(
+            doc.headline(ext) or "", accept=False
+        ).strip()
+        word = re.split(r"\s+", headline)[0]
+        m = _EXTENSION_LABEL.fullmatch(word)
+        if m is not None:
+            seen = labels.setdefault(owner or "", {})
+            first = seen.get(word)
+            if first is not None:
+                errors.append(
+                    SpecValidationError(
+                        path=ext,
+                        code=SpecValidationCode.EXTENSION_LABEL_MISMATCH,
+                        message=f"the label {word} is used by {first} too",
+                    )
+                )
+            else:
+                seen[word] = ext
+            if branch_step is not None:
+                number = value(branch_step, "stepNumber")
+                if number and number != m.group(1):
+                    errors.append(
+                        SpecValidationError(
+                            path=ext,
+                            code=SpecValidationCode.EXTENSION_LABEL_MISMATCH,
+                            message=f"the label {word} names step {m.group(1)}, "
+                            f"but the branch step {branch} is step {number}",
+                        )
+                    )
+
+        # A resuming extension names its resume step; no other one does.
+        return_kind = value(ext, "returnKind")
+        if resume_form is None or not return_kind:
+            continue
+        resumes = return_kind == "resumeAtStep"
+        if resumes and not resume:
+            errors.append(
+                SpecValidationError(
+                    path=form_path(ext, "resumeStep"),
+                    code=SpecValidationCode.RESUME_STEP_MISSING,
+                    message="the extension resumes at a step but names no resume "
+                    "step",
+                )
+            )
+        elif not resumes and resume:
+            errors.append(
+                SpecValidationError(
+                    path=form_path(ext, "resumeStep"),
+                    code=SpecValidationCode.RESUME_STEP_MISSING,
+                    message=f"the extension does not resume ({return_kind}) but "
+                    f"names the resume step {resume}",
+                )
+            )
+    return errors

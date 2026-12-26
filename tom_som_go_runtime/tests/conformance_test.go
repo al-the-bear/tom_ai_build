@@ -954,7 +954,10 @@ func testReflection(c *checker, t *testing.T, model *som.SpecModel) {
 }
 
 type valCase struct {
-	Name   string           `json:"name"`
+	Name string `json:"name"`
+	// Model names another corpus model file the case is validated with
+	// ("" for `model.meta.json`).
+	Model  string           `json:"model"`
 	State  som.DocumentJson `json:"state"`
 	Errors []struct {
 		Path string `json:"path"`
@@ -968,7 +971,16 @@ func testValidation(c *checker, t *testing.T, model *som.SpecModel) {
 	for _, cc := range cases {
 		state := cc.State
 		doc := docFromState(&state)
-		errs := som.ValidateDocument(model, doc)
+		// A case naming another corpus model (`model`) is validated with it.
+		m := model
+		if cc.Model != "" {
+			loaded, err := som.SpecModelFromJSON([]byte(readCorpus(t, cc.Model)))
+			if err != nil {
+				t.Fatalf("validate[%s]: model %s: %v", cc.Name, cc.Model, err)
+			}
+			m = loaded
+		}
+		errs := som.ValidateDocument(m, doc)
 		var got [][2]string
 		for _, e := range errs {
 			got = append(got, [2]string{e.Path, e.Code})

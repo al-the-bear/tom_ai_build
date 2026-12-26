@@ -608,6 +608,460 @@
     ]
   },
   {
+    "name": "useCaseShapeHolds",
+    "model": "use_cases.meta.json",
+    "state": {
+      "forms": {
+        "UCD/UCS-LST-1/STP-LST-1/content": {
+          "stepNumber": "1",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/STP-LST-2/content": {
+          "stepNumber": "2",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/STP-LST-3/content": {
+          "stepNumber": "3",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-2/STP-LST-1/content": {
+          "stepNumber": "1",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-2/STP-LST-2/content": {
+          "stepNumber": "2",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/EXT-LST-1/content": {
+          "branchPoint": "STP-A2",
+          "returnKind": "resumeAtStep"
+        },
+        "UCD/UCS-LST-1/EXT-LST-1/EXT-RESU": {
+          "resumeStep": "STP-A3"
+        },
+        "UCD/UCS-LST-1/EXT-LST-2/content": {
+          "branchPoint": "STP-A2",
+          "returnKind": "endFlow"
+        },
+        "UCD/UCS-LST-1/EXT-LST-3/content": {
+          "branchPoint": "STP-A1",
+          "returnKind": "endFlow"
+        }
+      },
+      "lists": {
+        "UCD/UCS-LST": {
+          "seq": 2,
+          "items": [
+            "UCD/UCS-LST-1",
+            "UCD/UCS-LST-2"
+          ],
+          "ids": {
+            "UCD/UCS-LST-1": "UCS-A",
+            "UCD/UCS-LST-2": "UCS-B"
+          }
+        },
+        "UCD/UCS-LST-1/STP-LST": {
+          "seq": 3,
+          "items": [
+            "UCD/UCS-LST-1/STP-LST-1",
+            "UCD/UCS-LST-1/STP-LST-2",
+            "UCD/UCS-LST-1/STP-LST-3"
+          ],
+          "ids": {
+            "UCD/UCS-LST-1/STP-LST-1": "STP-A1",
+            "UCD/UCS-LST-1/STP-LST-2": "STP-A2",
+            "UCD/UCS-LST-1/STP-LST-3": "STP-A3"
+          }
+        },
+        "UCD/UCS-LST-2/STP-LST": {
+          "seq": 2,
+          "items": [
+            "UCD/UCS-LST-2/STP-LST-1",
+            "UCD/UCS-LST-2/STP-LST-2"
+          ],
+          "ids": {
+            "UCD/UCS-LST-2/STP-LST-1": "STP-B1",
+            "UCD/UCS-LST-2/STP-LST-2": "STP-B2"
+          }
+        },
+        "UCD/UCS-LST-1/EXT-LST": {
+          "seq": 3,
+          "items": [
+            "UCD/UCS-LST-1/EXT-LST-1",
+            "UCD/UCS-LST-1/EXT-LST-2",
+            "UCD/UCS-LST-1/EXT-LST-3"
+          ]
+        }
+      },
+      "headlines": {
+        "UCD/UCS-LST-1/EXT-LST-1": "2a Credit limit",
+        "UCD/UCS-LST-1/EXT-LST-2": "2b Stock missing",
+        "UCD/UCS-LST-1/EXT-LST-3": "No label at all"
+      }
+    },
+    "errors": []
+  },
+  {
+    "name": "useCaseStepNumbering",
+    "model": "use_cases.meta.json",
+    "state": {
+      "forms": {
+        "UCD/UCS-LST-1/STP-LST-1/content": {
+          "stepNumber": "1",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/STP-LST-2/content": {
+          "stepNumber": "3",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/STP-LST-3/content": {
+          "stepNumber": "2",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-2/STP-LST-1/content": {
+          "stepNumber": "1",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-2/STP-LST-2/content": {
+          "stepNumber": "2",
+          "action": "Act."
+        }
+      },
+      "lists": {
+        "UCD/UCS-LST": {
+          "seq": 2,
+          "items": [
+            "UCD/UCS-LST-1",
+            "UCD/UCS-LST-2"
+          ],
+          "ids": {
+            "UCD/UCS-LST-1": "UCS-A",
+            "UCD/UCS-LST-2": "UCS-B"
+          }
+        },
+        "UCD/UCS-LST-1/STP-LST": {
+          "seq": 3,
+          "items": [
+            "UCD/UCS-LST-1/STP-LST-1",
+            "UCD/UCS-LST-1/STP-LST-2",
+            "UCD/UCS-LST-1/STP-LST-3"
+          ],
+          "ids": {
+            "UCD/UCS-LST-1/STP-LST-1": "STP-A1",
+            "UCD/UCS-LST-1/STP-LST-2": "STP-A2",
+            "UCD/UCS-LST-1/STP-LST-3": "STP-A3"
+          }
+        },
+        "UCD/UCS-LST-2/STP-LST": {
+          "seq": 2,
+          "items": [
+            "UCD/UCS-LST-2/STP-LST-1",
+            "UCD/UCS-LST-2/STP-LST-2"
+          ],
+          "ids": {
+            "UCD/UCS-LST-2/STP-LST-1": "STP-B1",
+            "UCD/UCS-LST-2/STP-LST-2": "STP-B2"
+          }
+        }
+      },
+      "headlines": {}
+    },
+    "errors": [
+      {
+        "path": "UCD/UCS-LST-1/STP-LST-2/content",
+        "code": "useCaseStepNumbering"
+      }
+    ]
+  },
+  {
+    "name": "extensionLabelMismatch",
+    "model": "use_cases.meta.json",
+    "state": {
+      "forms": {
+        "UCD/UCS-LST-1/STP-LST-1/content": {
+          "stepNumber": "1",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/STP-LST-2/content": {
+          "stepNumber": "2",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/STP-LST-3/content": {
+          "stepNumber": "3",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-2/STP-LST-1/content": {
+          "stepNumber": "1",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-2/STP-LST-2/content": {
+          "stepNumber": "2",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/EXT-LST-1/content": {
+          "branchPoint": "STP-A2",
+          "returnKind": "endFlow"
+        },
+        "UCD/UCS-LST-1/EXT-LST-2/content": {
+          "branchPoint": "STP-A2",
+          "returnKind": "endFlow"
+        },
+        "UCD/UCS-LST-1/EXT-LST-3/content": {
+          "branchPoint": "STP-A2",
+          "returnKind": "endFlow"
+        }
+      },
+      "lists": {
+        "UCD/UCS-LST": {
+          "seq": 2,
+          "items": [
+            "UCD/UCS-LST-1",
+            "UCD/UCS-LST-2"
+          ],
+          "ids": {
+            "UCD/UCS-LST-1": "UCS-A",
+            "UCD/UCS-LST-2": "UCS-B"
+          }
+        },
+        "UCD/UCS-LST-1/STP-LST": {
+          "seq": 3,
+          "items": [
+            "UCD/UCS-LST-1/STP-LST-1",
+            "UCD/UCS-LST-1/STP-LST-2",
+            "UCD/UCS-LST-1/STP-LST-3"
+          ],
+          "ids": {
+            "UCD/UCS-LST-1/STP-LST-1": "STP-A1",
+            "UCD/UCS-LST-1/STP-LST-2": "STP-A2",
+            "UCD/UCS-LST-1/STP-LST-3": "STP-A3"
+          }
+        },
+        "UCD/UCS-LST-2/STP-LST": {
+          "seq": 2,
+          "items": [
+            "UCD/UCS-LST-2/STP-LST-1",
+            "UCD/UCS-LST-2/STP-LST-2"
+          ],
+          "ids": {
+            "UCD/UCS-LST-2/STP-LST-1": "STP-B1",
+            "UCD/UCS-LST-2/STP-LST-2": "STP-B2"
+          }
+        },
+        "UCD/UCS-LST-1/EXT-LST": {
+          "seq": 3,
+          "items": [
+            "UCD/UCS-LST-1/EXT-LST-1",
+            "UCD/UCS-LST-1/EXT-LST-2",
+            "UCD/UCS-LST-1/EXT-LST-3"
+          ]
+        }
+      },
+      "headlines": {
+        "UCD/UCS-LST-1/EXT-LST-1": "3a Wrong step",
+        "UCD/UCS-LST-1/EXT-LST-2": "2a First",
+        "UCD/UCS-LST-1/EXT-LST-3": "2a Again"
+      }
+    },
+    "errors": [
+      {
+        "path": "UCD/UCS-LST-1/EXT-LST-1",
+        "code": "extensionLabelMismatch"
+      },
+      {
+        "path": "UCD/UCS-LST-1/EXT-LST-3",
+        "code": "extensionLabelMismatch"
+      }
+    ]
+  },
+  {
+    "name": "extensionTargetForeign",
+    "model": "use_cases.meta.json",
+    "state": {
+      "forms": {
+        "UCD/UCS-LST-1/STP-LST-1/content": {
+          "stepNumber": "1",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/STP-LST-2/content": {
+          "stepNumber": "2",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/STP-LST-3/content": {
+          "stepNumber": "3",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-2/STP-LST-1/content": {
+          "stepNumber": "1",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-2/STP-LST-2/content": {
+          "stepNumber": "2",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/EXT-LST-1/content": {
+          "branchPoint": "STP-B1",
+          "returnKind": "resumeAtStep"
+        },
+        "UCD/UCS-LST-1/EXT-LST-1/EXT-RESU": {
+          "resumeStep": "STP-B2"
+        }
+      },
+      "lists": {
+        "UCD/UCS-LST": {
+          "seq": 2,
+          "items": [
+            "UCD/UCS-LST-1",
+            "UCD/UCS-LST-2"
+          ],
+          "ids": {
+            "UCD/UCS-LST-1": "UCS-A",
+            "UCD/UCS-LST-2": "UCS-B"
+          }
+        },
+        "UCD/UCS-LST-1/STP-LST": {
+          "seq": 3,
+          "items": [
+            "UCD/UCS-LST-1/STP-LST-1",
+            "UCD/UCS-LST-1/STP-LST-2",
+            "UCD/UCS-LST-1/STP-LST-3"
+          ],
+          "ids": {
+            "UCD/UCS-LST-1/STP-LST-1": "STP-A1",
+            "UCD/UCS-LST-1/STP-LST-2": "STP-A2",
+            "UCD/UCS-LST-1/STP-LST-3": "STP-A3"
+          }
+        },
+        "UCD/UCS-LST-2/STP-LST": {
+          "seq": 2,
+          "items": [
+            "UCD/UCS-LST-2/STP-LST-1",
+            "UCD/UCS-LST-2/STP-LST-2"
+          ],
+          "ids": {
+            "UCD/UCS-LST-2/STP-LST-1": "STP-B1",
+            "UCD/UCS-LST-2/STP-LST-2": "STP-B2"
+          }
+        },
+        "UCD/UCS-LST-1/EXT-LST": {
+          "seq": 1,
+          "items": [
+            "UCD/UCS-LST-1/EXT-LST-1"
+          ]
+        }
+      },
+      "headlines": {
+        "UCD/UCS-LST-1/EXT-LST-1": "1a Elsewhere"
+      }
+    },
+    "errors": [
+      {
+        "path": "UCD/UCS-LST-1/EXT-LST-1/content",
+        "code": "extensionTargetForeign"
+      },
+      {
+        "path": "UCD/UCS-LST-1/EXT-LST-1/EXT-RESU",
+        "code": "extensionTargetForeign"
+      }
+    ]
+  },
+  {
+    "name": "resumeStepMissing",
+    "model": "use_cases.meta.json",
+    "state": {
+      "forms": {
+        "UCD/UCS-LST-1/STP-LST-1/content": {
+          "stepNumber": "1",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/STP-LST-2/content": {
+          "stepNumber": "2",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/STP-LST-3/content": {
+          "stepNumber": "3",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-2/STP-LST-1/content": {
+          "stepNumber": "1",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-2/STP-LST-2/content": {
+          "stepNumber": "2",
+          "action": "Act."
+        },
+        "UCD/UCS-LST-1/EXT-LST-1/content": {
+          "branchPoint": "STP-A1",
+          "returnKind": "resumeAtStep"
+        },
+        "UCD/UCS-LST-1/EXT-LST-2/content": {
+          "branchPoint": "STP-A2",
+          "returnKind": "endFlow"
+        },
+        "UCD/UCS-LST-1/EXT-LST-2/EXT-RESU": {
+          "resumeStep": "STP-A3"
+        }
+      },
+      "lists": {
+        "UCD/UCS-LST": {
+          "seq": 2,
+          "items": [
+            "UCD/UCS-LST-1",
+            "UCD/UCS-LST-2"
+          ],
+          "ids": {
+            "UCD/UCS-LST-1": "UCS-A",
+            "UCD/UCS-LST-2": "UCS-B"
+          }
+        },
+        "UCD/UCS-LST-1/STP-LST": {
+          "seq": 3,
+          "items": [
+            "UCD/UCS-LST-1/STP-LST-1",
+            "UCD/UCS-LST-1/STP-LST-2",
+            "UCD/UCS-LST-1/STP-LST-3"
+          ],
+          "ids": {
+            "UCD/UCS-LST-1/STP-LST-1": "STP-A1",
+            "UCD/UCS-LST-1/STP-LST-2": "STP-A2",
+            "UCD/UCS-LST-1/STP-LST-3": "STP-A3"
+          }
+        },
+        "UCD/UCS-LST-2/STP-LST": {
+          "seq": 2,
+          "items": [
+            "UCD/UCS-LST-2/STP-LST-1",
+            "UCD/UCS-LST-2/STP-LST-2"
+          ],
+          "ids": {
+            "UCD/UCS-LST-2/STP-LST-1": "STP-B1",
+            "UCD/UCS-LST-2/STP-LST-2": "STP-B2"
+          }
+        },
+        "UCD/UCS-LST-1/EXT-LST": {
+          "seq": 2,
+          "items": [
+            "UCD/UCS-LST-1/EXT-LST-1",
+            "UCD/UCS-LST-1/EXT-LST-2"
+          ]
+        }
+      },
+      "headlines": {
+        "UCD/UCS-LST-1/EXT-LST-1": "1a Resumes",
+        "UCD/UCS-LST-1/EXT-LST-2": "2a Ends"
+      }
+    },
+    "errors": [
+      {
+        "path": "UCD/UCS-LST-1/EXT-LST-1/EXT-RESU",
+        "code": "resumeStepMissing"
+      },
+      {
+        "path": "UCD/UCS-LST-1/EXT-LST-2/EXT-RESU",
+        "code": "resumeStepMissing"
+      }
+    ]
+  },
+  {
     "name": "crossDocumentReferenceSkipped",
     "state": {
       "forms": {

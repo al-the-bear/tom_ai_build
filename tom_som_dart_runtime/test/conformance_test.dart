@@ -128,6 +128,7 @@ void main() {
     void write(String name, String body) =>
         File('${corpusDir.path}/$name').writeAsStringSync(body);
     write('model.meta.json', '${enc.convert(meta)}\n');
+    write('use_cases.meta.json', '${enc.convert(_useCaseMeta())}\n');
     write('state.json', '${enc.convert(state)}\n');
     write('expected.tomspecs.yaml', yamlGolden);
     write('expected.tables.md', mdGolden);
@@ -700,8 +701,14 @@ void main() {
     final cases = jsonDecode(read('validation_cases.json')) as List;
     for (final c in cases.cast<Map<String, dynamic>>()) {
       final d = SpecDocument()..loadJson(c['state'] as Map);
+      // A case naming another corpus model (`model`) is validated with it.
+      final m = c['model'] == null
+          ? model
+          : SpecModel.fromJson(
+              jsonDecode(read(c['model'] as String)) as Map<String, dynamic>,
+            );
       final errs = validateDocument(
-        model,
+        m,
         d,
       ).map((e) => {'path': e.path, 'code': e.code.name}).toList();
       expect(errs, c['errors'], reason: 'validation ${c['name']}');
@@ -6048,13 +6055,25 @@ List<Map<String, dynamic>> _reflectionCases(SpecModel model) {
 }
 
 List<Map<String, dynamic>> _validationCases(SpecModel model) {
-  Map<String, dynamic> caseFor(String name, Map<String, Object?> state) {
+  final useCaseModel = SpecModel.fromJson(_useCaseMeta());
+  // A case validated with [model] — a corpus model file other than
+  // `model.meta.json` — names it under `model`; the replay loads it.
+  Map<String, dynamic> caseFor(
+    String name,
+    Map<String, Object?> state, {
+    String? modelFile,
+  }) {
     final d = SpecDocument()..loadJson(state);
     final errs = validateDocument(
-      model,
+      modelFile == null ? model : useCaseModel,
       d,
     ).map((e) => {'path': e.path, 'code': e.code.name}).toList();
-    return {'name': name, 'state': state, 'errors': errs};
+    return {
+      'name': name,
+      if (modelFile != null) 'model': modelFile,
+      'state': state,
+      'errors': errs,
+    };
   }
 
   return [
@@ -6216,6 +6235,61 @@ List<Map<String, dynamic>> _validationCases(SpecModel model) {
       };
       return state;
     }()),
+    // spchk3: the shape of a use case (phase 13), on the fixture model
+    // `use_cases.meta.json`. A use case whose steps run 1 … n and whose
+    // extensions carry their branch step's number, branch and resume in it,
+    // and name a resume step exactly when they resume, is clean; an
+    // extension without a label is not read.
+    caseFor(
+      'useCaseShapeHolds',
+      _useCaseState(
+        extensions: const [
+          ('2a Credit limit', 'STP-A2', 'resumeAtStep', 'STP-A3'),
+          ('2b Stock missing', 'STP-A2', 'endFlow', ''),
+          ('No label at all', 'STP-A1', 'endFlow', ''),
+        ],
+      ),
+      modelFile: 'use_cases.meta.json',
+    ),
+    caseFor(
+      'useCaseStepNumbering',
+      _useCaseState(numbers: const ['1', '3', '2']),
+      modelFile: 'use_cases.meta.json',
+    ),
+    // A label naming another step, and a label used twice.
+    caseFor(
+      'extensionLabelMismatch',
+      _useCaseState(
+        extensions: const [
+          ('3a Wrong step', 'STP-A2', 'endFlow', ''),
+          ('2a First', 'STP-A2', 'endFlow', ''),
+          ('2a Again', 'STP-A2', 'endFlow', ''),
+        ],
+      ),
+      modelFile: 'use_cases.meta.json',
+    ),
+    // A branch step and a resume step of the other use case.
+    caseFor(
+      'extensionTargetForeign',
+      _useCaseState(
+        extensions: const [
+          ('1a Elsewhere', 'STP-B1', 'resumeAtStep', 'STP-B2'),
+        ],
+      ),
+      modelFile: 'use_cases.meta.json',
+    ),
+    // A resuming extension without its resume step, and an ending one with
+    // one.
+    caseFor(
+      'resumeStepMissing',
+      _useCaseState(
+        extensions: const [
+          ('1a Resumes', 'STP-A1', 'resumeAtStep', ''),
+          ('2a Ends', 'STP-A2', 'endFlow', 'STP-A3'),
+        ],
+      ),
+      modelFile: 'use_cases.meta.json',
+    ),
     // A reference is skipped, not reported, when the document's own root
     // cannot reach the target registry: `Sidecar` reaches no registry, so its
     // unresolvable reference is a cross-document one and stays silent.
@@ -14569,4 +14643,182 @@ Map<String, Object?> _runReviewFormCase(
         y.rendition == m.rendition &&
         jsonEncode(y.report) == jsonEncode(m.report),
   };
+}
+
+/// The fixture model of the use-case shape cases (`use_cases.meta.json`,
+/// phase 13): a document of use cases, each with numbered steps and
+/// extensions branching from a step and maybe resuming at one. The field
+/// names `stepNumber`, `branchPoint`, `returnKind` and `resumeStep` are what
+/// the runtimes recognise; the classes and section ids are the fixture's own.
+Map<String, dynamic> _useCaseMeta() {
+  Map<String, dynamic> cls(String name, String id, List<Object> fields) => {
+    'name': name,
+    'sectionId': id,
+    'annotations': [
+      {
+        'name': 'SectionId',
+        'arguments': {'id': id},
+      },
+      {
+        'name': 'NoArtifact',
+        'arguments': {'reason': 'NoArtifactReason.container'},
+      },
+    ],
+    'fields': fields,
+  };
+  return {
+    'metaSchemaVersion': 1,
+    'modelVersion': 1,
+    'modelVersionLabel': 'use-cases-1.0',
+    'generatedAt': '2026-12-26T08:00:00.000000Z',
+    'classCount': 4,
+    'rootCount': 1,
+    'roots': [
+      {
+        'type': 'UseCaseDocument',
+        'title': 'Use Case Document',
+        'sectionId': 'UCD',
+        'description': 'The use-case shape fixture (phase 13).',
+      },
+    ],
+    'classes': {
+      'UseCaseDocument': {
+        ...cls('UseCaseDocument', 'UCD', [
+          {
+            'name': 'useCases',
+            'kind': 'list',
+            'sectionId': 'UCS-LST',
+            'sectionIdPattern': 'UCS-xxx',
+            'elementType': 'UseCase',
+            'elementIsComplex': true,
+          },
+        ]),
+        'annotations': [
+          {
+            'name': 'Document',
+            'arguments': {'title': 'Use Case Document'},
+          },
+          {
+            'name': 'SectionId',
+            'arguments': {'id': 'UCD'},
+          },
+        ],
+      },
+      'UseCase': cls('UseCase', 'UCS', [
+        {
+          'name': 'steps',
+          'kind': 'list',
+          'sectionId': 'STP-LST',
+          'sectionIdPattern': 'STP-xxx',
+          'elementType': 'Step',
+          'elementIsComplex': true,
+        },
+        {
+          'name': 'extensions',
+          'kind': 'list',
+          'sectionId': 'EXT-LST',
+          'sectionIdPattern': 'EXT-xxx',
+          'elementType': 'Extension',
+          'elementIsComplex': true,
+        },
+      ]),
+      'Step': cls('Step', 'STP', [
+        {
+          'name': 'content',
+          'kind': 'form',
+          'formFields': [
+            {'name': 'stepNumber', 'label': 'Step Number', 'type': 'int'},
+            {'name': 'action', 'label': 'Action', 'type': 'String'},
+          ],
+        },
+      ]),
+      'Extension': cls('Extension', 'EXT', [
+        {
+          'name': 'content',
+          'kind': 'form',
+          'formFields': [
+            {
+              'name': 'returnKind',
+              'label': 'Return Kind',
+              'type': 'FlowReturnPoint',
+              'enumValues': ['resumeAtStep', 'endFlow'],
+            },
+            {
+              'name': 'branchPoint',
+              'label': 'Branch Point',
+              'type': 'String',
+              'refersTo': ['STP.@sectionId'],
+            },
+          ],
+        },
+        {
+          'name': 'resumePoint',
+          'kind': 'form',
+          'sectionId': 'EXT-RESU',
+          'formFields': [
+            {
+              'name': 'resumeStep',
+              'label': 'Resume Step',
+              'type': 'String',
+              'refersTo': ['STP.@sectionId'],
+            },
+          ],
+        },
+      ]),
+    },
+  };
+}
+
+/// A document of the use-case fixture: use case `UCS-A` with steps
+/// `STP-A1` … `STP-A3` (numbered by [numbers]) and the extensions
+/// [extensions] (headline, branch point, return kind, resume step), and use
+/// case `UCS-B` with steps `STP-B1`, `STP-B2`.
+Map<String, Object?> _useCaseState({
+  List<String> numbers = const ['1', '2', '3'],
+  List<(String, String, String, String)> extensions = const [],
+}) {
+  final forms = <String, Object?>{};
+  final headlines = <String, Object?>{};
+  final lists = <String, Object?>{
+    'UCD/UCS-LST': {
+      'seq': 2,
+      'items': ['UCD/UCS-LST-1', 'UCD/UCS-LST-2'],
+      'ids': {'UCD/UCS-LST-1': 'UCS-A', 'UCD/UCS-LST-2': 'UCS-B'},
+    },
+  };
+  void steps(String uc, String letter, List<String> numbers) {
+    final items = [for (var i = 1; i <= numbers.length; i++) '$uc/STP-LST-$i'];
+    lists['$uc/STP-LST'] = {
+      'seq': numbers.length,
+      'items': items,
+      'ids': {
+        for (var i = 1; i <= numbers.length; i++)
+          '$uc/STP-LST-$i': 'STP-$letter$i',
+      },
+    };
+    for (var i = 0; i < numbers.length; i++) {
+      forms['${items[i]}/content'] = {
+        'stepNumber': numbers[i],
+        'action': 'Act.',
+      };
+    }
+  }
+
+  steps('UCD/UCS-LST-1', 'A', numbers);
+  steps('UCD/UCS-LST-2', 'B', const ['1', '2']);
+  if (extensions.isNotEmpty) {
+    final uc = 'UCD/UCS-LST-1';
+    lists['$uc/EXT-LST'] = {
+      'seq': extensions.length,
+      'items': [for (var i = 1; i <= extensions.length; i++) '$uc/EXT-LST-$i'],
+    };
+    for (var i = 0; i < extensions.length; i++) {
+      final (headline, branch, kind, resume) = extensions[i];
+      final item = '$uc/EXT-LST-${i + 1}';
+      headlines[item] = headline;
+      forms['$item/content'] = {'branchPoint': branch, 'returnKind': kind};
+      if (resume.isNotEmpty) forms['$item/EXT-RESU'] = {'resumeStep': resume};
+    }
+  }
+  return {'forms': forms, 'lists': lists, 'headlines': headlines};
 }

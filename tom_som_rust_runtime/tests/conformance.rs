@@ -1235,7 +1235,14 @@ fn test_validation(c: &mut Checker, model: &SpecModel) {
         let name = cc.str_or("name");
         let state = DocumentJson::from_json(cc.get("state").unwrap());
         let doc = doc_from_state(&state);
-        let errs = validate_document(model, &doc);
+        // A case naming another corpus model (`model`) is validated with it.
+        let case_model = match cc.get("model") {
+            None | Some(Json::Null) => None,
+            Some(m) => Some(SpecModel::from_json(&read_json(
+                m.as_str().expect("validation case model is a file name"),
+            ))),
+        };
+        let errs = validate_document(case_model.as_ref().unwrap_or(model), &doc);
         let got: Vec<(String, String)> = errs
             .iter()
             .map(|e| (e.path.clone(), e.code.clone()))

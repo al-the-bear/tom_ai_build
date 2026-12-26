@@ -21,8 +21,10 @@ use tom_som_rust_runtime::{
     spec_link_ids, spec_validation_code_index, validate_links, DocumentJson, SpecDocument,
     SpecLinkFix, SpecLinkValidator, SpecModel, SpecReviewAnnotations, K_SPEC_HEADLINE_FIELD,
     SPEC_LINK_FIX_COPY, SPEC_VALIDATION_ALL_CODES, SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE,
-    SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH, SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
-    SPEC_VALIDATION_CODE_UNMARKABLE,
+    SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH, SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH,
+    SPEC_VALIDATION_CODE_EXTENSION_TARGET_FOREIGN, SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
+    SPEC_VALIDATION_CODE_RESUME_STEP_MISSING, SPEC_VALIDATION_CODE_UNMARKABLE,
+    SPEC_VALIDATION_CODE_USE_CASE_STEP_NUMBERING,
 };
 
 fn corpus(name: &str) -> String {
@@ -210,10 +212,26 @@ fn spec_link_expand_and_ids() {
     assert_eq!(spec_link_ids(" A, ,B ,"), ["A", "B"]);
     assert_eq!(
         spec_validation_code_index(SPEC_VALIDATION_CODE_UNMARKABLE),
-        SPEC_VALIDATION_ALL_CODES.len() as i64 - 2
+        SPEC_VALIDATION_ALL_CODES.len() as i64 - 6
     );
     assert_eq!(
         spec_validation_code_index(SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE),
+        SPEC_VALIDATION_ALL_CODES.len() as i64 - 5
+    );
+    assert_eq!(
+        spec_validation_code_index(SPEC_VALIDATION_CODE_USE_CASE_STEP_NUMBERING),
+        SPEC_VALIDATION_ALL_CODES.len() as i64 - 4
+    );
+    assert_eq!(
+        spec_validation_code_index(SPEC_VALIDATION_CODE_EXTENSION_LABEL_MISMATCH),
+        SPEC_VALIDATION_ALL_CODES.len() as i64 - 3
+    );
+    assert_eq!(
+        spec_validation_code_index(SPEC_VALIDATION_CODE_EXTENSION_TARGET_FOREIGN),
+        SPEC_VALIDATION_ALL_CODES.len() as i64 - 2
+    );
+    assert_eq!(
+        spec_validation_code_index(SPEC_VALIDATION_CODE_RESUME_STEP_MISSING),
         SPEC_VALIDATION_ALL_CODES.len() as i64 - 1
     );
     assert_eq!(spec_validation_code_index("nope"), -1);

@@ -185,9 +185,13 @@ public final class SpecLinkValidatorTest {
     check("ids", SpecLinkValidator.linkIds(" A, ,B ,").equals(List.of("A", "B")), "");
     SpecValidationCode[] all = SpecValidationCode.values();
     check(
-        "codes.unmarkableBeforeProse",
-        all[all.length - 2] == SpecValidationCode.UNMARKABLE
-            && all[all.length - 1] == SpecValidationCode.DANGLING_PROSE_REFERENCE,
+        "codes.proseBeforeUseCases",
+        all[all.length - 6] == SpecValidationCode.UNMARKABLE
+            && all[all.length - 5] == SpecValidationCode.DANGLING_PROSE_REFERENCE
+            && all[all.length - 4] == SpecValidationCode.USE_CASE_STEP_NUMBERING
+            && all[all.length - 3] == SpecValidationCode.EXTENSION_LABEL_MISMATCH
+            && all[all.length - 2] == SpecValidationCode.EXTENSION_TARGET_FOREIGN
+            && all[all.length - 1] == SpecValidationCode.RESUME_STEP_MISSING,
         "");
     check(
         "fix.toJson",

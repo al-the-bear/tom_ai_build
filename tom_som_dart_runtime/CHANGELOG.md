@@ -20,6 +20,11 @@
   (`tom_specs_model_rules.md` §6.2.8). `syncReport` resolves the bare ids of
   another document's registries and the links into another document across
   the set (`crossProseReferenceDangling`).
+- `validateDocument` checks the shape of a use case (phase 13): its step
+  numbers run 1 … n (`useCaseStepNumbering`), an extension's label names its
+  branch step and is unique (`extensionLabelMismatch`), its branch and resume
+  steps are its own use case's (`extensionTargetForeign`), and it names a
+  resume step exactly when it resumes (`resumeStepMissing`).
 - `spec_checks.dart`: `checkTextReferences`, the identifiers a set's texts
   write in code spans, the use-case extensions they name and REST shapes in
   operations and interfaces that are not REST, as warnings
