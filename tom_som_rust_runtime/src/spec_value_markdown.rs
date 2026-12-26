@@ -219,7 +219,7 @@ pub fn spec_canonical_values(model: &SpecModel, doc: &SpecDocument) -> SpecDocum
 
 /// Whether `field` is a model member annotated `@ContentType('Embedded', …)`
 /// (SOM §11.3 rule 7).
-fn is_embedded(field: Option<&SpecField>) -> bool {
+pub(crate) fn is_embedded(field: Option<&SpecField>) -> bool {
     let Some(field) = field else {
         return false;
     };
@@ -1615,6 +1615,124 @@ fn blank_lines(ls: Vec<Ll>) -> Vec<String> {
         out.push(l.0);
     }
     out
+}
+
+// ---------------------------------------------------------------------------
+// Prose references.
+// ---------------------------------------------------------------------------
+
+/// The section ids the prose of a stored value names, for the instance tier's
+/// prose-reference check (`danglingProseReference`, SOM §9) and the document
+/// set's (`crossProseReferenceDangling`). Read from the prose lines only, with
+/// what the normalizer never touches masked: fenced code, blockquotes, code
+/// spans, review marks, citations and divs the codec writes name nothing.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct SpecProseReferences {
+    /// The ids of bare references `[ID]`: a section of the same document.
+    pub(crate) same_document: Vec<String>,
+    /// Section-id shaped words written without brackets (`INEN-INTE-UC-12`):
+    /// upper-case segments joined by hyphens, two segments at least.
+    pub(crate) bare: Vec<String>,
+    /// The links into another document, `[ID](<file>#<anchor>)`: (id, file).
+    pub(crate) links: Vec<(String, String)>,
+}
+
+/// The section ids `value`'s prose names (see [`SpecProseReferences`]).
+pub(crate) fn spec_prose_references(value: &str) -> SpecProseReferences {
+    let mut out = SpecProseReferences::default();
+    let lines: Vec<String> = value.split('\n').map(str::to_string).collect();
+    let kinds = classify(&lines);
+    let mut i = 0;
+    while i < lines.len() {
+        if kinds[i] != Line::Prose {
+            i += 1;
+            continue;
+        }
+        let mut j = i;
+        while j < lines.len() && kinds[j] == Line::Prose {
+            j += 1;
+        }
+        let mut m = Masks::default();
+        let s = mask_literals(&lines[i..j].join("\n"), &mut m);
+        replace_all(&s, bare_reference, |whole, g| {
+            out.same_document.push(g[0].clone());
+            whole.to_string()
+        });
+        replace_all(&s, masked_link, |whole, g| {
+            let dest = g[1].parse::<usize>().ok().and_then(|n| m.parts.get(n));
+            if let Some(file) = dest.and_then(|d| file_destination(d)) {
+                out.links.push((g[0].clone(), file));
+            }
+            whole.to_string()
+        });
+        replace_all(&s, bare_section_id, |whole, g| {
+            out.bare.push(g[0].clone());
+            whole.to_string()
+        });
+        i = j;
+    }
+    out
+}
+
+/// A link whose destination [`mask_literals`] masked: `[text` and the mask,
+/// `\[([A-Za-z0-9][A-Za-z0-9_.\-]*)\u{E000}(\d+)\u{E001}`.
+fn masked_link(s: &str, i: usize) -> Option<(usize, Vec<String>)> {
+    let b = s.as_bytes();
+    if b[i] != b'[' || i + 1 >= b.len() || !b[i + 1].is_ascii_alphanumeric() {
+        return None;
+    }
+    let mut k = i + 2;
+    while k < b.len() && id_char(b[k]) {
+        k += 1;
+    }
+    let (end, g) = placeholder(s, k)?;
+    Some((end, vec![s[i + 1..k].to_string(), g[0].clone()]))
+}
+
+/// The file of a masked destination `](<file>#<anchor>)`, matched as
+/// `^\]\(([^#()\s]+)#([^()\s]+)\)$`: a file before the hash names another
+/// document.
+fn file_destination(dest: &str) -> Option<String> {
+    let inner = dest.strip_prefix("](")?.strip_suffix(')')?;
+    let hash = inner.find('#')?;
+    let (file, anchor) = (&inner[..hash], &inner[hash + 1..]);
+    let plain = |c: char| c != '(' && c != ')' && !js_space(c);
+    (!file.is_empty() && !anchor.is_empty() && file.chars().all(plain) && anchor.chars().all(plain))
+        .then(|| file.to_string())
+}
+
+/// A section-id shaped word outside brackets, upper-case letters and digits in
+/// two segments at least, joined by single hyphens:
+/// `(?<![A-Za-z0-9_\-\[/#.:])([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)(?![A-Za-z0-9_\-])`.
+/// A shorter match would end before a letter, a digit or a hyphen, which the
+/// look-ahead refuses, so only the longest run is tried. A word after a colon
+/// is a release-qualified id (`1.0.2:CHI-ITEM-7`): another release's item, not
+/// read.
+fn bare_section_id(s: &str, i: usize) -> Option<(usize, Vec<String>)> {
+    let b = s.as_bytes();
+    let upper_or_digit = |c: u8| c.is_ascii_uppercase() || c.is_ascii_digit();
+    if !b[i].is_ascii_uppercase() {
+        return None;
+    }
+    if i > 0 && (b[i - 1].is_ascii_alphanumeric() || b"_-[/#.:".contains(&b[i - 1])) {
+        return None;
+    }
+    let mut k = i + 1;
+    while k < b.len() && upper_or_digit(b[k]) {
+        k += 1;
+    }
+    let mut segments = 0;
+    while k + 1 < b.len() && b[k] == b'-' && upper_or_digit(b[k + 1]) {
+        k += 2;
+        while k < b.len() && upper_or_digit(b[k]) {
+            k += 1;
+        }
+        segments += 1;
+    }
+    if segments == 0 || (k < b.len() && (b[k].is_ascii_alphanumeric() || b"_-".contains(&b[k]))) {
+        return None;
+    }
+    Some((k, vec![s[i..k].to_string()]))
 }
 
 #[cfg(test)]

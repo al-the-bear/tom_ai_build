@@ -8410,6 +8410,697 @@
                 "info": false
               },
               "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-FIRST-ADMINISTRATORS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-FIRST-ADMINISTRATORS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-FIRST-ADMINISTRATORS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-PLATFORM-TENANT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-PLATFORM-TENANT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-PLATFORM-TENANT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-SLUG-IMMUTABLE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-SLUG-IMMUTABLE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-SLUG-IMMUTABLE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BJOEN-OBJE-TENANT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BJOEN-OBJE-TENANT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BJOEN-OBJE-TENANT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-01",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-01",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-01, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-23",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-23",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-23, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-CREATE-TENANT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-CREATE-TENANT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-CREATE-TENANT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-LIST-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-LIST-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-LIST-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/testCases/content",
+                  "value": "ETETS-ENDT-SUBSCRIPTIONS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "ETETS-ENDT-SUBSCRIPTIONS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names ETETS-ENDT-SUBSCRIPTIONS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-DASHBOARD",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-DASHBOARD",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-DASHBOARD, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-INVITATION",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-INVITATION",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-INVITATION, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-SUBSCRIPTION-SCHEMES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-SUBSCRIPTION-SCHEMES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-SUBSCRIPTION-SCHEMES, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-CREATE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANT-EXPORT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANT-EXPORT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-EXPORT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TEST-ONBOARDING",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TEST-ONBOARDING",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TEST-ONBOARDING, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-FEATURES-WITHIN-AVAILABLE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-FEATURES-WITHIN-AVAILABLE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-FEATURES-WITHIN-AVAILABLE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "COPL-ITEM-SAML-VULNERABILITY",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "COPL-ITEM-SAML-VULNERABILITY",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names COPL-ITEM-SAML-VULNERABILITY, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-22",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-22",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-22, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-26",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-26",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-26, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SEVT-CUST-FEDERATION-SWITCH",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SEVT-CUST-FEDERATION-SWITCH",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SEVT-CUST-FEDERATION-SWITCH, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-CHANGE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-CHANGE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-CHANGE-TENANT-FEATURES, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-ENABLE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-ENABLE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-ENABLE-TENANT-FEATURES, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                  "value": "SCREN-ITEM-SETTINGS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-SETTINGS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-SETTINGS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-CREATE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
             }
           ],
           "blueprint": {
@@ -9012,6 +9703,697 @@
                 "info": false
               },
               "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-FIRST-ADMINISTRATORS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-FIRST-ADMINISTRATORS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-FIRST-ADMINISTRATORS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-PLATFORM-TENANT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-PLATFORM-TENANT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-PLATFORM-TENANT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-SLUG-IMMUTABLE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-SLUG-IMMUTABLE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-SLUG-IMMUTABLE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BJOEN-OBJE-TENANT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BJOEN-OBJE-TENANT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BJOEN-OBJE-TENANT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-01",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-01",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-01, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-23",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-23",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-23, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-CREATE-TENANT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-CREATE-TENANT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-CREATE-TENANT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-LIST-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-LIST-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-LIST-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/testCases/content",
+                  "value": "ETETS-ENDT-SUBSCRIPTIONS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "ETETS-ENDT-SUBSCRIPTIONS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names ETETS-ENDT-SUBSCRIPTIONS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-DASHBOARD",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-DASHBOARD",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-DASHBOARD, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-INVITATION",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-INVITATION",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-INVITATION, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-SUBSCRIPTION-SCHEMES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-SUBSCRIPTION-SCHEMES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-SUBSCRIPTION-SCHEMES, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-CREATE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANT-EXPORT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANT-EXPORT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-EXPORT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TEST-ONBOARDING",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TEST-ONBOARDING",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TEST-ONBOARDING, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-FEATURES-WITHIN-AVAILABLE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-FEATURES-WITHIN-AVAILABLE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-FEATURES-WITHIN-AVAILABLE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "COPL-ITEM-SAML-VULNERABILITY",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "COPL-ITEM-SAML-VULNERABILITY",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names COPL-ITEM-SAML-VULNERABILITY, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-22",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-22",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-22, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-26",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-26",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-26, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SEVT-CUST-FEDERATION-SWITCH",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SEVT-CUST-FEDERATION-SWITCH",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SEVT-CUST-FEDERATION-SWITCH, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-CHANGE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-CHANGE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-CHANGE-TENANT-FEATURES, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-ENABLE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-ENABLE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-ENABLE-TENANT-FEATURES, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                  "value": "SCREN-ITEM-SETTINGS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-SETTINGS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-SETTINGS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-CREATE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
             }
           ],
           "blueprint": {
@@ -9499,6 +10881,10 @@
             [
               "sharedLinkRowMissing",
               2
+            ],
+            [
+              "crossProseReferenceDangling",
+              27
             ]
           ],
           "clean": false
@@ -11591,6 +12977,697 @@
                 "info": false
               },
               "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-FIRST-ADMINISTRATORS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-FIRST-ADMINISTRATORS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-FIRST-ADMINISTRATORS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-PLATFORM-TENANT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-PLATFORM-TENANT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-PLATFORM-TENANT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-SLUG-IMMUTABLE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-SLUG-IMMUTABLE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-SLUG-IMMUTABLE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BJOEN-OBJE-TENANT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BJOEN-OBJE-TENANT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BJOEN-OBJE-TENANT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-01",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-01",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-01, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-23",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-23",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-23, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-CREATE-TENANT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-CREATE-TENANT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-CREATE-TENANT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-LIST-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-LIST-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-LIST-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/testCases/content",
+                  "value": "ETETS-ENDT-SUBSCRIPTIONS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "ETETS-ENDT-SUBSCRIPTIONS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names ETETS-ENDT-SUBSCRIPTIONS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-DASHBOARD",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-DASHBOARD",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-DASHBOARD, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-INVITATION",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-INVITATION",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-INVITATION, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-SUBSCRIPTION-SCHEMES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-SUBSCRIPTION-SCHEMES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-SUBSCRIPTION-SCHEMES, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-CREATE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANT-EXPORT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANT-EXPORT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-EXPORT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TEST-ONBOARDING",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TEST-ONBOARDING",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TEST-ONBOARDING, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-FEATURES-WITHIN-AVAILABLE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-FEATURES-WITHIN-AVAILABLE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-FEATURES-WITHIN-AVAILABLE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "COPL-ITEM-SAML-VULNERABILITY",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "COPL-ITEM-SAML-VULNERABILITY",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names COPL-ITEM-SAML-VULNERABILITY, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-22",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-22",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-22, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-26",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-26",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-26, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SEVT-CUST-FEDERATION-SWITCH",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SEVT-CUST-FEDERATION-SWITCH",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SEVT-CUST-FEDERATION-SWITCH, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-CHANGE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-CHANGE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-CHANGE-TENANT-FEATURES, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-ENABLE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-ENABLE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-ENABLE-TENANT-FEATURES, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                  "value": "SCREN-ITEM-SETTINGS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-SETTINGS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-SETTINGS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-CREATE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
             }
           ],
           "blueprint": {
@@ -12266,6 +14343,697 @@
                 "info": false
               },
               "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-FIRST-ADMINISTRATORS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-FIRST-ADMINISTRATORS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-FIRST-ADMINISTRATORS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-PLATFORM-TENANT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-PLATFORM-TENANT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-PLATFORM-TENANT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-SLUG-IMMUTABLE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-SLUG-IMMUTABLE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-SLUG-IMMUTABLE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "BJOEN-OBJE-TENANT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BJOEN-OBJE-TENANT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BJOEN-OBJE-TENANT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-01",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-01",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-01, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-23",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-23",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-23, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-CREATE-TENANT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-CREATE-TENANT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-CREATE-TENANT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-LIST-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-LIST-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-LIST-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/testCases/content",
+                  "value": "ETETS-ENDT-SUBSCRIPTIONS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "ETETS-ENDT-SUBSCRIPTIONS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names ETETS-ENDT-SUBSCRIPTIONS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-DASHBOARD",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-DASHBOARD",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-DASHBOARD, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-INVITATION",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-INVITATION",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-INVITATION, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-SUBSCRIPTION-SCHEMES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-SUBSCRIPTION-SCHEMES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-SUBSCRIPTION-SCHEMES, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-CREATE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANT-EXPORT",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANT-EXPORT",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-EXPORT, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                  "value": "SCREN-ITEM-TEST-ONBOARDING",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TEST-ONBOARDING",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TEST-ONBOARDING, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "BIRU-BUSI-FEATURES-WITHIN-AVAILABLE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "BIRU-BUSI-FEATURES-WITHIN-AVAILABLE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-FEATURES-WITHIN-AVAILABLE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "COPL-ITEM-SAML-VULNERABILITY",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "COPL-ITEM-SAML-VULNERABILITY",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names COPL-ITEM-SAML-VULNERABILITY, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-22",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-22",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-22, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "INEN-INTE-UC-26",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "INEN-INTE-UC-26",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-26, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SEVT-CUST-FEDERATION-SWITCH",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SEVT-CUST-FEDERATION-SWITCH",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SEVT-CUST-FEDERATION-SWITCH, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-CHANGE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-CHANGE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-CHANGE-TENANT-FEATURES, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+                  "field": "source",
+                  "value": "SVOPE-OPER-ENABLE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SVOPE-OPER-ENABLE-TENANT-FEATURES",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-ENABLE-TENANT-FEATURES, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                  "value": "SCREN-ITEM-SETTINGS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-SETTINGS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-SETTINGS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANT-CREATE",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-CREATE, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
+            },
+            {
+              "finding": {
+                "code": "crossProseReferenceDangling",
+                "pair": "RSP",
+                "blueprint": {
+                  "document": "tom_uam.rsp.tomspecs.yaml",
+                  "root": "RSP",
+                  "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "detail": {
+                  "document": null,
+                  "root": "",
+                  "path": "",
+                  "value": "SCREN-ITEM-TENANTS",
+                  "pendingMarks": false
+                },
+                "holder": "detail",
+                "resolution": "agent",
+                "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+                "info": false
+              },
+              "reason": "agent"
             }
           ],
           "blueprint": {
@@ -12802,6 +15570,10 @@
             [
               "sharedLinkRowMissing",
               2
+            ],
+            [
+              "crossProseReferenceDangling",
+              27
             ]
           ],
           "clean": false

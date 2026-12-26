@@ -45,10 +45,15 @@ import { SpecNodeKind, SpecReflection } from './spec_reflection';
 import { K_SPEC_HEADLINE_FIELD, applyInlineMarksText } from './spec_review_annotations';
 import { K_SECTION_ID_SLOT, effectiveListItemSectionId } from './spec_section_id';
 import {
+  SpecSectionIdNames,
   SpecValidationCode,
   SpecValidationError,
+  specItemSectionIds,
+  specProseValues,
+  specSectionIdNames,
   validateDocument,
 } from './spec_validator';
+import { specProseReferences } from './spec_value_markdown';
 
 // ---------------------------------------------------------------------------
 // The vocabulary of the set
@@ -152,6 +157,14 @@ export const SpecSyncCode = {
    * overwrites it.
    */
   SHARED_VALUE_BLUEPRINT_SAYS_MORE: 'sharedValueBlueprintSaysMore',
+  /**
+   * A value's prose names a section id of a registry another document of the
+   * set holds (`INEN-INTE-UC-12` in a Phase 3 document, or a link
+   * `[ID](<file>#ID)`) that no document of the set declares. The document's
+   * own registries are checked by `validateDocument`
+   * (`danglingProseReference`).
+   */
+  CROSS_PROSE_REFERENCE_DANGLING: 'crossProseReferenceDangling',
 } as const;
 
 export type SpecSyncCodeValue = (typeof SpecSyncCode)[keyof typeof SpecSyncCode];
@@ -2574,6 +2587,61 @@ export class SpecSetCheck {
               this._crossInverse(order, pairId, name, doc, member, ff);
             }
           }
+        }
+      }
+    }
+    this._crossProse(pairs, order);
+  }
+
+  /**
+   * The section ids a value's prose names in another document's registries
+   * ({@link SpecSyncCode.CROSS_PROSE_REFERENCE_DANGLING}): a bare id whose
+   * stem the document's own roots do not reach, and a link into another
+   * document, resolved against every document of the set. Decidable only for
+   * an id of a registry some document of the set reaches; others are left
+   * alone.
+   */
+  private _crossProse(pairs: Set<string> | null, order: number): void {
+    const set = this.set;
+    const names = new Map<string, SpecSectionIdNames>();
+    for (const name of set.names) {
+      names.set(name, specSectionIdNames(this.refl, [set.rootOf(name)!]));
+    }
+    const setNames = specSectionIdNames(
+      this.refl,
+      set.names.map((name) => set.rootOf(name)!),
+    );
+    const known = new Set<string>(setNames.fixed);
+    for (const name of set.names) {
+      for (const id of specItemSectionIds(this.refl, set.get(name)!)) known.add(id);
+    }
+    for (const name of set.names) {
+      const doc = set.get(name)!;
+      const pair =
+        this.refl.model.roots.find((r) => r.type === set.rootOf(name))!.sectionId ?? name;
+      if (pairs !== null && !pairs.has(pair)) continue;
+      const own = names.get(name)!;
+      for (const v of specProseValues(this.refl, doc)) {
+        if (!v.text.includes('-')) continue;
+        const refs = specProseReferences(v.text);
+        const seen = new Set<string>();
+        const candidates = [
+          ...refs.bare.filter((id) => !own.inScopeStem(id)),
+          ...refs.links.map(([id]) => id),
+        ];
+        for (const id of candidates) {
+          if (known.has(id) || !setNames.inScopeStem(id)) continue;
+          if (seen.has(id)) continue;
+          seen.add(id);
+          const where = v.field === null ? 'the text' : `form field "${v.field}"`;
+          this._cross(
+            order,
+            SpecSyncCode.CROSS_PROSE_REFERENCE_DANGLING,
+            pair,
+            this._place(name, v.path, { field: v.field, value: id }),
+            this._place(null, '', { value: id }),
+            `${where} in ${name} names ${id}, which no document of the set declares`,
+          );
         }
       }
     }

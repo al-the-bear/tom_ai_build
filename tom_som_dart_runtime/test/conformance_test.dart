@@ -6184,6 +6184,38 @@ List<Map<String, dynamic>> _validationCases(SpecModel model) {
       };
       return state;
     }()),
+    // spchk2: section ids named in prose. `[ID]` names a section of the
+    // document — an item (`RGE-ALPHA`, positional `RGE-2`) or a fixed section
+    // (`DEMO`, `RGE-LST`); a bare id of a registry in scope (`RGE-2`) too. A
+    // code span, `[x]`, `[1]` and an id of no registry (`UTF-8`) name none.
+    caseFor('proseReferencesResolve', () {
+      final state = _registryState(
+        entryCode: 'ALPHA',
+        entryId: 'RGE-ALPHA',
+        anyRefs: 'ALPHA',
+      );
+      (state['forms'] as Map<String, Object?>)['DEMO/REG/RGE-LST-1/RGE-DET'] = {
+        'code': 'ALPHA',
+        'label':
+            'Follows [RGE-ALPHA] and RGE-2 under [DEMO] and [RGE-LST]; '
+            '`RGE-9` is code, [x] and [1] name nothing, UTF-8 neither.',
+      };
+      return state;
+    }()),
+    // A `[ID]` naming no section, and a bare id of a registry in scope no
+    // entry declares, are reported, each once per value.
+    caseFor('danglingProseReference', () {
+      final state = _registryState(
+        entryCode: 'ALPHA',
+        entryId: 'RGE-ALPHA',
+        anyRefs: 'ALPHA',
+      );
+      (state['forms'] as Map<String, Object?>)['DEMO/REG/RGE-LST-1/RGE-DET'] = {
+        'code': 'ALPHA',
+        'label': 'Follows [RGE-9], RGE-ZETA and again [RGE-9].',
+      };
+      return state;
+    }()),
     // A reference is skipped, not reported, when the document's own root
     // cannot reach the target registry: `Sidecar` reaches no registry, so its
     // unresolvable reference is a cross-document one and stays silent.

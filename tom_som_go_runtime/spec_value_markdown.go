@@ -1380,3 +1380,159 @@ func vmdBlankLines(ls []vmdLL) []string {
 	}
 	return out
 }
+
+// ---------------------------------------------------------------------------
+// The section ids a value's prose names.
+// ---------------------------------------------------------------------------
+
+// specProseReferences holds the section ids the prose of a stored value
+// names, for the instance tier's prose-reference check
+// (`danglingProseReference`, SOM §9) and the document set's
+// (`crossProseReferenceDangling`). Read from the prose lines only, with what
+// the normalizer never touches masked: fenced code, blockquotes, code spans,
+// review marks, citations and divs the codec writes name nothing. Each kind of
+// id in the order the value names them.
+type specProseReferences struct {
+	// sameDocument holds the ids of bare references `[ID]`: a section of the
+	// same document.
+	sameDocument []string
+	// bare holds section-id shaped words written without brackets
+	// (`INEN-INTE-UC-12`): upper-case segments joined by hyphens, two
+	// segments at least.
+	bare []string
+	// links holds the links into another document, `[ID](<file>#<anchor>)`:
+	// (id, file).
+	links [][2]string
+}
+
+// specProseReferencesOf returns the section ids value's prose names (see
+// specProseReferences).
+func specProseReferencesOf(value string) specProseReferences {
+	var refs specProseReferences
+	lines := strings.Split(value, "\n")
+	kinds := vmdClassify(lines)
+	for i := 0; i < len(lines); {
+		if kinds[i] != vmdProse {
+			i++
+			continue
+		}
+		j := i
+		for j < len(lines) && kinds[j] == vmdProse {
+			j++
+		}
+		m := &vmdMasks{}
+		s := vmdMaskLiterals(strings.Join(lines[i:j], "\n"), m)
+		vmdEachMatch(s, vmdBareReference, func(g []string) {
+			refs.sameDocument = append(refs.sameDocument, g[0])
+		})
+		vmdEachMatch(s, vmdMaskedLink, func(g []string) {
+			n, err := strconv.Atoi(g[1])
+			if err != nil || n >= len(m.parts) {
+				return
+			}
+			// `](<file>#<anchor>)`: a file before the hash names another
+			// document.
+			if file, ok := vmdFileLinkDestination(m.parts[n]); ok {
+				refs.links = append(refs.links, [2]string{g[0], file})
+			}
+		})
+		vmdEachMatch(s, vmdBareSectionID, func(g []string) {
+			refs.bare = append(refs.bare, g[0])
+		})
+		i = j
+	}
+	return refs
+}
+
+// vmdEachMatch calls f with the groups of every match of m in s, scanning
+// left to right as a regular expression's allMatches does.
+func vmdEachMatch(s string, m vmdMatcher, f func(groups []string)) {
+	for i := 0; i < len(s); {
+		if end, g, ok := m(s, i); ok && end > i {
+			f(g)
+			i = end
+			continue
+		}
+		i++
+	}
+}
+
+// vmdMaskedLink is `\[([A-Za-z0-9][A-Za-z0-9_.\-]*)(\d+)`: a link
+// whose destination vmdMaskLiterals masked, `[text` and the mask.
+func vmdMaskedLink(s string, i int) (int, []string, bool) {
+	if s[i] != '[' || i+1 >= len(s) || !vmdIsAlnum(s[i+1]) {
+		return 0, nil, false
+	}
+	k := i + 2
+	for k < len(s) && vmdIDChar(s[k]) {
+		k++
+	}
+	if k >= len(s) {
+		return 0, nil, false
+	}
+	end, g, ok := vmdPlaceholder(s, k)
+	if !ok {
+		return 0, nil, false
+	}
+	return end, []string{s[i+1 : k], g[0]}, true
+}
+
+// vmdFileLinkDestination matches a masked link destination against
+// `^\]\(([^#()\s]+)#([^()\s]+)\)$` and returns its file part.
+func vmdFileLinkDestination(dest string) (string, bool) {
+	if len(dest) < 3 || !strings.HasPrefix(dest, "](") || !strings.HasSuffix(dest, ")") {
+		return "", false
+	}
+	inner := dest[2 : len(dest)-1]
+	for _, r := range inner {
+		if r == '(' || r == ')' || vmdJSSpace(r) {
+			return "", false
+		}
+	}
+	hash := strings.IndexByte(inner, '#')
+	if hash <= 0 || hash == len(inner)-1 {
+		return "", false
+	}
+	return inner[:hash], true
+}
+
+// vmdBareSectionIDBefore is `[A-Za-z0-9_\-\[/#.:]`, what may not stand before a
+// bare section id.
+func vmdBareSectionIDBefore(c byte) bool {
+	return vmdIsAlnum(c) || strings.IndexByte("_-[/#.:", c) >= 0
+}
+
+// vmdSectionIDChar is `[A-Z0-9]`.
+func vmdSectionIDChar(c byte) bool { return (c >= 'A' && c <= 'Z') || vmdIsDigit(c) }
+
+// vmdBareSectionID is
+// `(?<![A-Za-z0-9_\-\[/#.:])([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)(?![A-Za-z0-9_\-])`:
+// a section-id shaped word outside brackets, upper-case letters and digits in
+// two segments at least, joined by single hyphens; a release-qualified id
+// (`1.0.2:CHI-ITEM-7`) names another release's item and is not read. Backtracking never yields a
+// shorter match (it would end before a character the lookahead refuses), so
+// the greedy run decides.
+func vmdBareSectionID(s string, i int) (int, []string, bool) {
+	if s[i] < 'A' || s[i] > 'Z' || (i > 0 && vmdBareSectionIDBefore(s[i-1])) {
+		return 0, nil, false
+	}
+	k := i + 1
+	for k < len(s) && vmdSectionIDChar(s[k]) {
+		k++
+	}
+	segments := 0
+	for k+1 < len(s) && s[k] == '-' && vmdSectionIDChar(s[k+1]) {
+		k += 2
+		for k < len(s) && vmdSectionIDChar(s[k]) {
+			k++
+		}
+		segments++
+	}
+	if segments == 0 {
+		return 0, nil, false
+	}
+	if k < len(s) && (vmdIsAlnum(s[k]) || s[k] == '_' || s[k] == '-') {
+		return 0, nil, false
+	}
+	return k, []string{s[i:k]}, true
+}

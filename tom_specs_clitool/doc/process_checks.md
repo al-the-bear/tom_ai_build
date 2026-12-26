@@ -32,6 +32,7 @@ package folder does the same.
 | `:spec-idea-coverage` | `<project_idea.md> <sbp.tomspecs.yaml> [--exclusions <yaml>] [--all]` | Every Project Idea id cited by a requirement's source, carried by a covered id, or excluded by a record. `--all` lists the covered ids too. |
 | `:spec-authorization` | `<sbp.tomspecs.yaml>` | Operations, the role matrix, screens and use cases agree. |
 | `:spec-coverage` | `<sample.tomspecs.yaml> <sbp.tomspecs.yaml> [<old.tomspecs.yaml>] [--tsv <out.tsv>]` | How much of the model the document fills, per configured row, and the class of every empty section. |
+| `:spec-text-references` | `<doc.tomspecs.yaml>... [--json]` | The identifiers the documents' texts name — code spans, use-case extensions — against the set's registries, and REST shapes in operations and interfaces that are not REST, as warnings by document path; see [References written in a text](#references-written-in-a-text). Exits `0`. |
 | `:spec-fill-frem` | `<doc.tomspecs.yaml> [--dry-run] [--rendition <doc.tomspecs.md>]` | Fills every functional requirement's `FREM` (version, last modified, modified by) from the document's git history; see [Filling FREM from git](#filling-frem-from-git). |
 | `:spec-sync-report` | `<doc.tomspecs.yaml>… [--pairs <ids>] [--at-gate] [--json]` | The document-set validation; a set holding a release document `PRM` is checked with its Blueprint too; see [Checking a release document with its Blueprint](#checking-a-release-document-with-its-blueprint). |
 | `:spec-prm-migrate` | `--blueprint <sbp.tomspecs.yaml> [--detail <doc.tomspecs.yaml>…] --prm <prm.tomspecs.yaml> [--expected-revision <rev>] [--stage-folder <dir>] [--dry-run] [--json]` | Moves the Blueprint's deprecated release fields into a release document (`PRM`) and lists the texts a person moves; see [Moving the release fields into the PRM](#moving-the-release-fields-into-the-prm). |
@@ -53,6 +54,69 @@ package folder does the same.
 Exit codes: `0` clean, `1` findings, `2` usage error (or a refused import).
 The model is the one the installed `tom_som_dart_v0` embeds; the document's
 root is read from the document.
+
+## References written in a text
+
+A text names far more than its reference fields. Two checks resolve what it
+names:
+
+- **Section ids, a finding.** `:spec-validate` (the instance tier, every
+  runtime) reports `danglingProseReference` for a same-document reference
+  `[ID]`, or a bare section id of a registry the document reaches
+  (`INEN-INTE-UC-12`), that names no section of the document. In a document set
+  (`:spec-sync-report`) a bare id of another document's registry and a link
+  `[ID](<file>#ID)` resolve against every document of the set
+  (`crossProseReferenceDangling`). The rule: `tom_specs_model_rules.md`
+  §6.2.8.
+- **Identifiers and REST shapes, warnings.** `:spec-text-references` reads the
+  code spans of every value's prose (fenced code and blockquotes left out), and
+  the whole text for use-case extensions and REST shapes, and lists what a
+  person judges:
+
+| Warning | When |
+| --- | --- |
+| `unknownSectionId` | A code span holds a section id of a registry the set reaches, and no document of the set holds that section. |
+| `unknownAttribute` | A code span `Entity.attribute` names an entity of the set, and the entity has no such attribute (its attributes' headlines and column names, its keys' columns). |
+| `unknownEnumValue` | A code span `EnumName.value` names a domain enum, and it has no such value (`DMEVA.valueId`). |
+| `unknownIdentifier` | A code span matches a pattern of a kind in `checks/text_references.yaml`, and none of the matching kinds' registries declares it. |
+| `unknownUseCase`, `unknownExtension` | A text names `UC-12 extension 2a`, and no use case is `UC-12` (its id, the number its headline starts with, or its id after `INEN-INTE-`), or it has no extension headed `2a`. |
+| `restShape` | A text of an operation whose API style is not `rest` (no style is Tom's POST contract), or of an external interface whose stated style is not `rest`, holds an HTTP method with a path (`GET /users/{id}`), problem details (`application/problem+json`, RFC 7807 / 9457) or content negotiation. |
+
+The kinds a project names by pattern, and the registries each resolves against:
+`operation` (`SVOPE.operationName`), `member` (the request and response
+members' headlines), `attribute` (every entity's attributes), `enumValue`
+(every enum value), `messageKey` (`MSGKE.key`), `handler`
+(`AZHAN.handlerName`), `role` (`AZRO.roleName`), `entitlement`
+(`ENT.entitlementName`, `RESKEY.resourceKey`), `errorCode`
+(`SYERCO.errorCode`, `ERCEN.code`), `setting` (the `settingKey` of the four
+setting registries), `job` (`SCJOB`), `rule` (`BIRU`) and `requirement` (`FRE`,
+`TERQ`, `SECRQ`, `ORRQ`; the last three by id, headline number or headline). A
+code span matching the patterns of several kinds resolves when any of them
+declares it. Without the file only the section ids, the qualified names, the
+extensions and the REST shapes are read. Tom UAM's file:
+
+```yaml
+# <spec-root>/checks/text_references.yaml
+kinds:
+  messageKey: ['^uam\.[a-z]']
+  entitlement: ['^uam\.[a-z]']
+  errorCode: ['^UAM-[0-9]{3}-[A-Z]']
+  operation: ['^[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*$']
+  member: ['^[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*$']
+  attribute: ['^[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*$']
+  enumValue: ['^[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*$']
+  handler: ['^[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*$']
+  setting: ['^[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*$']
+  requirement: ['^(FR|TR|SR|OR)-[0-9]+$']
+  rule: ['^BR-[0-9]+$']
+exceptions: []
+```
+
+A warning is a lead: a reviewed one that is right as written goes into
+`exceptions`, a convention the registries do not declare (a key built from two
+names) into `ignore` as a pattern. `--json` prints the report as `spec-text-references`: `values`,
+`identifiers`, `counts` per warning and the `warnings`, each with its document,
+path, field, identifier and message.
 
 ## The ISO/IEC 25010 cross-map
 
@@ -1105,6 +1169,7 @@ kept in its spec root's `checks/` folder and reviewed like code:
 | `authorization_cross_check.yaml` | `authorization` (required) | The role model: `platformOnlyKeys`, `roleKeys`, `handlerRoles`, `actorRoles`, `otherActorOperations`, `pendingQuestions` |
 | `coverage_rows.yaml`, `coverage_reasons.yaml` | `coverage` (required) | The rows of the coverage table and the rules classing an empty section |
 | `project_idea_coverage.yaml` | `project-idea-coverage` (optional) | `exclusions`: each Project Idea id not cited, with its `reason` and the `record` that excludes it |
+| `text_references.yaml` | `text-references` (optional) | `kinds` (per kind the patterns of its identifiers), `extension` (the use-case extension pattern), `exceptions` (identifiers never reported), `ignore` (patterns of identifiers never reported) |
 | `question_register.yaml` | `question-register` (optional) | `prefixes` (the question-id prefixes), `groups` (one count column each: `key`, `label` with `{max}`, `prefix`, `from`, `to`) and `statuses` (`key`, `label`, `waiting`) |
 
 Without `question_register.yaml` every upper-case prefix is a question id, each

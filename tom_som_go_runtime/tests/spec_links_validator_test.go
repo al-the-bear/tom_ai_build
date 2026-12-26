@@ -138,7 +138,7 @@ func TestSpecLinkExpandAndIDs(t *testing.T) {
 	if got := som.SpecLinkIDs(" A, ,B ,"); !reflect.DeepEqual(got, []string{"A", "B"}) {
 		t.Fatalf("ids %v", got)
 	}
-	if som.SpecValidationCodeIndex(som.SpecValidationCodeUnmarkable) != len(som.SpecValidationAllCodes)-1 ||
+	if som.SpecValidationCodeIndex(som.SpecValidationCodeDanglingProseReference) != len(som.SpecValidationAllCodes)-1 ||
 		som.SpecValidationCodeIndex("nope") != -1 {
 		t.Fatal("SpecValidationCodeIndex")
 	}

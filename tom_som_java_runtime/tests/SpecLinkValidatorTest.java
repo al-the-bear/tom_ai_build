@@ -185,8 +185,9 @@ public final class SpecLinkValidatorTest {
     check("ids", SpecLinkValidator.linkIds(" A, ,B ,").equals(List.of("A", "B")), "");
     SpecValidationCode[] all = SpecValidationCode.values();
     check(
-        "codes.unmarkableLast",
-        all[all.length - 1] == SpecValidationCode.UNMARKABLE,
+        "codes.unmarkableBeforeProse",
+        all[all.length - 2] == SpecValidationCode.UNMARKABLE
+            && all[all.length - 1] == SpecValidationCode.DANGLING_PROSE_REFERENCE,
         "");
     check(
         "fix.toJson",

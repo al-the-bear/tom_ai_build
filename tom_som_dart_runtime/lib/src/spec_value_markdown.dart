@@ -664,3 +664,99 @@ List<String> _blankLines(List<(String, _Line)> ls) {
   }
   return out;
 }
+
+/// The section ids the prose of a stored value names, for the instance tier's
+/// prose-reference check (`danglingProseReference`, SOM §9) and the document
+/// set's (`crossProseReferenceDangling`). Read from the prose lines only, with
+/// what the normalizer never touches masked: fenced code, blockquotes, code
+/// spans, review marks, citations and divs the codec writes name nothing.
+class SpecProseReferences {
+  /// The three kinds of id, each in the order the value names them.
+  const SpecProseReferences(this.sameDocument, this.bare, this.links);
+
+  /// The ids of bare references `[ID]`: a section of the same document.
+  final List<String> sameDocument;
+
+  /// Section-id shaped words written without brackets (`INEN-INTE-UC-12`):
+  /// upper-case segments joined by hyphens, two segments at least.
+  final List<String> bare;
+
+  /// The links into another document, `[ID](<file>#<anchor>)`: (id, file).
+  final List<(String, String)> links;
+}
+
+/// The section ids [value]'s prose names (see [SpecProseReferences]).
+SpecProseReferences specProseReferences(String value) {
+  final same = <String>[];
+  final bare = <String>[];
+  final links = <(String, String)>[];
+  final lines = value.split('\n');
+  final kinds = _classify(lines);
+  var i = 0;
+  while (i < lines.length) {
+    if (kinds[i] != _Line.prose) {
+      i++;
+      continue;
+    }
+    var j = i;
+    while (j < lines.length && kinds[j] == _Line.prose) {
+      j++;
+    }
+    final m = _maskLiterals(lines.sublist(i, j).join('\n'));
+    final s = m.$1;
+    for (final x in _bareReference.allMatches(s)) {
+      same.add(x.group(1)!);
+    }
+    for (final x in _maskedLink.allMatches(s)) {
+      final dest = m.$2.parts[int.parse(x.group(2)!)];
+      // `](<file>#<anchor>)`: a file before the hash names another document.
+      final d = RegExp(r'^\]\(([^#()\s]+)#([^()\s]+)\)$').firstMatch(dest);
+      if (d != null) links.add((x.group(1)!, d.group(1)!));
+    }
+    for (final x in _bareSectionId.allMatches(s)) {
+      bare.add(x.group(1)!);
+    }
+    i = j;
+  }
+  return SpecProseReferences(same, bare, links);
+}
+
+/// A link whose destination [_maskLiterals] masked: `[text` and the mask.
+final _maskedLink = RegExp('\\[([A-Za-z0-9][A-Za-z0-9_.\\-]*)(\\d+)');
+
+/// A section-id shaped word outside brackets: upper-case letters and digits
+/// in two segments at least, joined by single hyphens. A word after a `:` is
+/// qualified (`1.0.2:CHI-ITEM-7`, another release's item) and not read.
+final _bareSectionId = RegExp(
+  r'(?<![A-Za-z0-9_\-\[/#.:])([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)(?![A-Za-z0-9_\-])',
+);
+
+/// The code spans of [value]'s prose lines, their contents without the
+/// backticks and trimmed, in order (`tomspecs :spec-text-references`): the
+/// identifiers a text writes as code. Fenced code, blockquotes and the divs
+/// the codec writes are not read.
+List<String> specProseCodeSpans(String value) {
+  final out = <String>[];
+  final lines = value.split('\n');
+  final kinds = _classify(lines);
+  var i = 0;
+  while (i < lines.length) {
+    if (kinds[i] != _Line.prose) {
+      i++;
+      continue;
+    }
+    var j = i;
+    while (j < lines.length && kinds[j] == _Line.prose) {
+      j++;
+    }
+    final m = _Masks();
+    _maskCodeSpans(lines.sublist(i, j).join('\n'), m);
+    for (final part in m.parts) {
+      if (!part.startsWith('`')) continue;
+      final body = part.replaceAll(RegExp(r'^`+|`+$'), '').trim();
+      if (body.isNotEmpty) out.add(body);
+    }
+    i = j;
+  }
+  return out;
+}

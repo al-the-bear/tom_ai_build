@@ -37,8 +37,12 @@ from .spec_section_id import K_SECTION_ID_SLOT, effective_list_item_section_id
 from .spec_validator import (
     SpecValidationCode,
     SpecValidationError,
+    spec_item_section_ids,
+    spec_prose_values,
+    spec_section_id_names,
     validate_document,
 )
+from .spec_value_markdown import spec_prose_references
 
 # ---------------------------------------------------------------------------
 # The vocabulary of the set
@@ -122,6 +126,12 @@ class SpecSyncCode:
     #: a leading label up to `` — `` aside). The agent decides; ``backfill``
     #: never overwrites it.
     SHARED_VALUE_BLUEPRINT_SAYS_MORE = "sharedValueBlueprintSaysMore"
+    #: A value's prose names a section id of a registry another document of
+    #: the set holds (``INEN-INTE-UC-12`` in a Phase 3 document, or a link
+    #: ``[ID](<file>#ID)``) that no document of the set declares. The
+    #: document's own registries are checked by ``validate_document``
+    #: (``danglingProseReference``).
+    CROSS_PROSE_REFERENCE_DANGLING = "crossProseReferenceDangling"
 
     #: Every code, in declaration order.
     ALL = (
@@ -143,6 +153,7 @@ class SpecSyncCode:
         SHARED_VALUE_DIFFERS_IN_WHITESPACE,
         SHARED_VALUE_DIFFERS_IN_NOTATION,
         SHARED_VALUE_BLUEPRINT_SAYS_MORE,
+        CROSS_PROSE_REFERENCE_DANGLING,
     )
 
 
@@ -2220,6 +2231,59 @@ class SpecSetCheck:
                             self._cross_summary_field(order, pair_id, name, doc, member, ff)
                         if ff.inverse_of is not None and not ff.inverse_of.symmetric:
                             self._cross_inverse(order, pair_id, name, doc, member, ff)
+        self._cross_prose(pairs, order)
+
+    def _cross_prose(self, pairs: Optional[set[str]], order: int) -> None:
+        """The section ids a value's prose names in another document's
+        registries (:attr:`SpecSyncCode.CROSS_PROSE_REFERENCE_DANGLING`): a
+        bare id whose stem the document's own roots do not reach, and a link
+        into another document, resolved against every document of the set.
+        Decidable only for an id of a registry some document of the set
+        reaches; others are left alone."""
+        names = {
+            name: spec_section_id_names(self.refl, {self.set.root_of(name)})
+            for name in self.set.names
+        }
+        set_names = spec_section_id_names(
+            self.refl, {self.set.root_of(name) for name in self.set.names}
+        )
+        known = set(set_names.fixed)
+        for name in self.set.names:
+            known |= spec_item_section_ids(self.refl, self.set.get(name))
+        for name in self.set.names:
+            doc = self.set.get(name)
+            root = self.set.root_of(name)
+            assert doc is not None and root is not None
+            pair = next(
+                (r.section_id for r in self.refl.model.roots if r.type == root), None
+            ) or name
+            if pairs is not None and pair not in pairs:
+                continue
+            own = names[name]
+            for v in spec_prose_values(self.refl, doc):
+                if "-" not in v.text:
+                    continue
+                refs = spec_prose_references(v.text)
+                seen: set[str] = set()
+                candidates = [
+                    id_ for id_ in refs.bare if not own.in_scope_stem(id_)
+                ] + [id_ for id_, _ in refs.links]
+                for id_ in candidates:
+                    if id_ in known or not set_names.in_scope_stem(id_):
+                        continue
+                    if id_ in seen:
+                        continue
+                    seen.add(id_)
+                    where = "the text" if v.field is None else f'form field "{v.field}"'
+                    self._cross(
+                        order,
+                        SpecSyncCode.CROSS_PROSE_REFERENCE_DANGLING,
+                        pair,
+                        self._place(name, v.path, fld=v.field, value=id_),
+                        self._place(None, "", value=id_),
+                        f"{where} in {name} names {id_}, which no document of the "
+                        "set declares",
+                    )
 
     def _cross_detail(self, s: Any) -> Optional[tuple[str, SpecDocument, dict[str, str]]]:
         """The detail elements of a cross summary: (document name, document,

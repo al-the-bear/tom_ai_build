@@ -20,8 +20,9 @@ import '../bin/tomspecs.dart';
 /// commands added since in their place: `spec-impact-walk` (the change mode's
 /// impact walk) after `spec-validate`, `spec-readable` (the readable
 /// rendition and its merge back) after `spec-render`, `spec-mark-secondary`
-/// (the marker tool) after `spec-accept-marks`, `spec-fill-frem` (FREM
-/// from git) after `spec-coverage`, and the document-set commands
+/// (the marker tool) after `spec-accept-marks`, the text references
+/// `spec-text-references` and `spec-fill-frem` (FREM from git) after
+/// `spec-coverage`, and the document-set commands
 /// `spec-sync-report` … `spec-prm-migrate` after `spec-fill-frem` (with
 /// `spec-normalize`, the one-time pass, after `spec-derive-fields`, and
 /// `spec-lint`, the values' lint, after it), the status
@@ -54,6 +55,7 @@ const _tsb7 = [
   'spec-idea-coverage',
   'spec-authorization',
   'spec-coverage',
+  'spec-text-references',
   'spec-fill-frem',
   'spec-sync-report',
   'spec-backfill',

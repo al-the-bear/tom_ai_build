@@ -43,8 +43,8 @@ public final class SpecValidator {
    * document is valid; otherwise one error per problem, in a stable order: the
    * ten phases of SOM §9 (content paths, forms, lists, {@code @OneOf} cases,
    * references, stated counts, derived values, generation units, then the link
-   * checks of {@link #validateLinks} as phases 9 and 10), then the
-   * review-annotation findings.
+   * checks of {@link #validateLinks} as phases 9 and 10), the section ids
+   * named in prose (phase 12), then the review-annotation findings.
    */
   public static List<SpecValidationError> validateDocument(SpecModel model, SpecDocument doc) {
     SpecReflection refl = new SpecReflection(model);
@@ -246,6 +246,10 @@ public final class SpecValidator {
     // pending value is listed once for both, so the two report together, as
     // validateLinks returns them: sorted by path, then by code.
     errors.addAll(SpecLinkValidator.validateLinks(model, doc));
+
+    // 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
+    // bare id of a registry the document reaches that names no section of it.
+    errors.addAll(validateProseReferences(refl, doc));
 
     // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
     // comment blocks, question blocks and inline marks. Findings, never parse
@@ -1072,6 +1076,21 @@ public final class SpecValidator {
    * belongs to. A document spanning several roots contributes the union.
    */
   private static Set<String> registryScope(SpecReflection refl, SpecDocument doc) {
+    Set<String> ids = new HashSet<>();
+    for (String type : documentRootTypes(refl, doc)) {
+      for (String name : refl.reachableClassNames(type)) {
+        SpecClass cls = refl.classNamed(name);
+        String id = cls == null ? null : cls.sectionId;
+        if (id != null && !id.isEmpty()) {
+          ids.add(id);
+        }
+      }
+    }
+    return ids;
+  }
+
+  /** The root types {@code doc} uses: the root of every path's first segment. */
+  private static Set<String> documentRootTypes(SpecReflection refl, SpecDocument doc) {
     Set<String> rootTypes = new LinkedHashSet<>();
     for (Set<String> group :
         List.of(doc.contentPaths(), doc.formPaths(), doc.listPaths(), doc.headlinePaths())) {
@@ -1084,18 +1103,7 @@ public final class SpecValidator {
         }
       }
     }
-
-    Set<String> ids = new HashSet<>();
-    for (String type : rootTypes) {
-      for (String name : refl.reachableClassNames(type)) {
-        SpecClass cls = refl.classNamed(name);
-        String id = cls == null ? null : cls.sectionId;
-        if (id != null && !id.isEmpty()) {
-          ids.add(id);
-        }
-      }
-    }
-    return ids;
+    return rootTypes;
   }
 
   // --- deprecated form fields --------------------------------------------------
@@ -1642,5 +1650,237 @@ public final class SpecValidator {
       }
     }
     return false;
+  }
+
+  // --- section ids named in prose (phase 12) ---------------------------------
+
+  /**
+   * Phase 12: the section ids a value's prose names ({@code danglingProseReference},
+   * {@code tom_specs_model_rules.md} §6.2.8). A same-document reference {@code [ID]} must name a
+   * section of the document: a section the document's roots reach in the model (its fixed section
+   * id) or a list item it holds (its effective id). A candidate is section-id shaped, its first
+   * segment a section id of the model (an {@code [x]} or {@code [1]} names no section). A bare id
+   * counts only when it starts with the item-id stem of a list whose entries the document can hold
+   * ({@code INEN-INTE-} of {@code INEN-INTE-xxx}); one of a registry out of scope is another
+   * document's, resolved in the set ({@code crossProseReferenceDangling}). Read: content leaves and
+   * form preambles holding prose, and the text form fields that are no reference, enum, code, URL
+   * or stated value; embedded members are not prose.
+   */
+  private static List<SpecValidationError> validateProseReferences(
+      SpecReflection refl, SpecDocument doc) {
+    Set<String> roots = documentRootTypes(refl, doc);
+    if (roots.isEmpty()) {
+      return Collections.emptyList();
+    }
+    SectionIdNames names = specSectionIdNames(refl, roots);
+    Set<String> known = new HashSet<>(names.fixed);
+    known.addAll(specItemSectionIds(refl, doc));
+    List<SpecValidationError> errors = new ArrayList<>();
+
+    for (ProseValue v : specProseValues(refl, doc)) {
+      if (!v.text.contains("-") && !v.text.contains("[")) {
+        continue;
+      }
+      String where = v.field == null ? "the text" : "form field \"" + v.field + "\"";
+      SpecValueMarkdown.ProseReferences refs = SpecValueMarkdown.specProseReferences(v.text);
+      Set<String> seen = new HashSet<>();
+      for (String id : refs.sameDocument) {
+        if (!names.isModelId(id) || known.contains(id) || !seen.add(id)) {
+          continue;
+        }
+        errors.add(
+            new SpecValidationError(
+                v.path,
+                SpecValidationCode.DANGLING_PROSE_REFERENCE,
+                where + " names [" + id + "], which names no section of the document"));
+      }
+      for (String id : refs.bare) {
+        if (!names.inScopeStem(id) || known.contains(id) || !seen.add(id)) {
+          continue;
+        }
+        errors.add(
+            new SpecValidationError(
+                v.path,
+                SpecValidationCode.DANGLING_PROSE_REFERENCE,
+                where + " names " + id + ", which names no section of the document"));
+      }
+    }
+    return errors;
+  }
+
+  /**
+   * Whether form field {@code ff} holds prose the prose-reference checks read: text, no reference
+   * ({@code refersTo}, checked as one), enum, code, URL or stated value.
+   */
+  static boolean specProseFormField(FormFieldSpec ff) {
+    String base = SpecTypedValues.somScalarBase(ff.type);
+    return isEmptyList(ff.enumValues)
+        && isEmptyList(ff.refersTo)
+        && !ff.code
+        && !ff.url
+        && isEmptyList(ff.countOf)
+        && isEmptyList(ff.productOf)
+        && ff.rankOf == null
+        && (base == null ? "String" : base).equals("String");
+  }
+
+  private static boolean isEmptyList(List<String> l) {
+    return l == null || l.isEmpty();
+  }
+
+  /**
+   * One value holding prose: its path, its form field ({@code null} for a content leaf or a form
+   * preamble) and its text.
+   */
+  static final class ProseValue {
+    final String path;
+    final String field;
+    final String text;
+
+    ProseValue(String path, String field, String text) {
+      this.path = path;
+      this.field = field;
+      this.text = text;
+    }
+  }
+
+  /**
+   * The values of {@code doc} holding prose, in path order: content leaves and form preambles that
+   * are no embedded member, and the form fields {@link #specProseFormField} accepts, empty ones
+   * left out.
+   */
+  static List<ProseValue> specProseValues(SpecReflection refl, SpecDocument doc) {
+    List<ProseValue> out = new ArrayList<>();
+    for (String path : new TreeSet<>(doc.contentPaths())) {
+      SpecResolution res = refl.resolve(path);
+      if (res == null) {
+        continue;
+      }
+      boolean prose =
+          res.kind == SpecNodeKind.CONTENT
+              || res.kind == SpecNodeKind.FORM
+              || (res.kind == SpecNodeKind.SECTION && res.targetClass == null);
+      if (!prose || SpecValueMarkdown.isEmbedded(res.field)) {
+        continue;
+      }
+      String text = doc.content(path);
+      if (text != null && !text.isEmpty()) {
+        out.add(new ProseValue(path, null, text));
+      }
+    }
+    for (String path : new TreeSet<>(doc.formPaths())) {
+      SpecResolution res = refl.resolve(path);
+      if (res == null || res.kind != SpecNodeKind.FORM || res.field == null) {
+        continue;
+      }
+      for (FormFieldSpec ff : res.field.formFields) {
+        if (!specProseFormField(ff)) {
+          continue;
+        }
+        String value = doc.formField(path, ff.name);
+        if (value == null || value.isEmpty()) {
+          continue;
+        }
+        out.add(new ProseValue(path, ff.name, value));
+      }
+    }
+    return out;
+  }
+
+  /** The effective section id of every list item {@code doc} holds. */
+  static Set<String> specItemSectionIds(SpecReflection refl, SpecDocument doc) {
+    Set<String> ids = new HashSet<>();
+    for (String listPath : doc.listPaths()) {
+      SpecResolution listRes = refl.resolve(listPath);
+      SpecField field = listRes == null ? null : listRes.field;
+      String pattern = field == null ? null : field.sectionIdPattern;
+      String stem =
+          field != null ? field.name : listPath.substring(listPath.lastIndexOf('/') + 1);
+      List<String> items = doc.listItems(listPath);
+      for (int i = 0; i < items.size(); i++) {
+        ids.add(
+            SpecSectionId.effectiveListItemSectionId(
+                doc.itemSectionId(items.get(i)), pattern, i + 1, stem));
+      }
+    }
+    return ids;
+  }
+
+  /** The section ids of a model as the prose-reference checks read them, for a set of roots. */
+  static final class SectionIdNames {
+    /** The fixed section ids of every class the roots reach and of its fields. */
+    final Set<String> fixed;
+
+    /** The fixed section ids of the whole model. */
+    private final Set<String> modelIds;
+
+    /** The item-id stems ({@code INEN-INTE-}) of the lists the roots reach. */
+    private final List<String> stems;
+
+    SectionIdNames(Set<String> fixed, Set<String> modelIds, List<String> stems) {
+      this.fixed = fixed;
+      this.modelIds = modelIds;
+      this.stems = stems;
+    }
+
+    /** Whether {@code id} is section-id shaped with a first segment the model knows. */
+    boolean isModelId(String id) {
+      if (!SECTION_ID_SHAPE.matcher(id).matches()) {
+        return false;
+      }
+      int dash = id.indexOf('-');
+      return modelIds.contains(dash < 0 ? id : id.substring(0, dash)) || modelIds.contains(id);
+    }
+
+    /** Whether {@code id} carries one of the stems, with something after it. */
+    boolean inScopeStem(String id) {
+      for (String s : stems) {
+        if (id.length() > s.length() && id.startsWith(s)) {
+          return true;
+        }
+      }
+      return false;
+    }
+  }
+
+  private static final java.util.regex.Pattern SECTION_ID_SHAPE =
+      java.util.regex.Pattern.compile("[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*");
+
+  /** {@link SectionIdNames} of {@code refl}'s model for {@code roots} (root type names). */
+  static SectionIdNames specSectionIdNames(SpecReflection refl, Set<String> roots) {
+    Set<String> fixed = new HashSet<>();
+    Set<String> stems = new TreeSet<>();
+    for (String type : roots) {
+      for (String name : refl.reachableClassNames(type)) {
+        SpecClass c = refl.classNamed(name);
+        if (c == null) {
+          continue;
+        }
+        if (c.sectionId != null && !c.sectionId.isEmpty()) {
+          fixed.add(c.sectionId);
+        }
+        for (SpecField f : c.fields) {
+          if (f.sectionId != null && !f.sectionId.isEmpty()) {
+            fixed.add(f.sectionId);
+          }
+          String pattern = f.sectionIdPattern;
+          if (pattern != null && pattern.endsWith("xxx") && pattern.length() > 3) {
+            stems.add(pattern.substring(0, pattern.length() - 3));
+          }
+        }
+      }
+    }
+    Set<String> model = new HashSet<>();
+    for (SpecClass c : refl.classes()) {
+      if (c.sectionId != null && !c.sectionId.isEmpty()) {
+        model.add(c.sectionId);
+      }
+      for (SpecField f : c.fields) {
+        if (f.sectionId != null && !f.sectionId.isEmpty()) {
+          model.add(f.sectionId);
+        }
+      }
+    }
+    return new SectionIdNames(fixed, model, new ArrayList<>(stems));
   }
 }

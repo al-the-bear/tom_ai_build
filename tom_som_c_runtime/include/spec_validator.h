@@ -147,13 +147,18 @@
  * be marked exactly (a difference inside fenced code, SOM §11.9.3); it is
  * left as it was, for the agent. */
 #define SPEC_VALIDATION_CODE_UNMARKABLE "unmarkable"
+/* A value's prose names a section that does not exist (phase 12): a
+ * same-document reference `[ID]`, or a bare section id of a registry the
+ * document reaches (`INEN-INTE-UC-12`), that names no section of the
+ * document (`tom_specs_model_rules.md` §6.2.8). */
+#define SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE "danglingProseReference"
 
 /* Every SPEC_VALIDATION_CODE_* above, in declaration order — the enumerable
  * vocabulary Dart has from its enum, as DOCSPECS_ALL_RULES is for the §14
  * rules. A tool switches over it exhaustively instead of matching on message
  * text; tests/spec_validation_all_codes_test.c reads the defines above and
  * fails when one is missing here. */
-#define SPEC_VALIDATION_ALL_CODES_COUNT 35
+#define SPEC_VALIDATION_ALL_CODES_COUNT 36
 extern const char *const
     SPEC_VALIDATION_ALL_CODES[SPEC_VALIDATION_ALL_CODES_COUNT];
 
@@ -180,6 +185,7 @@ typedef struct {
  * generation units (SOM §11.2 `units`, phase 8: the register and every
  * section's `units`, one group), then the link checks of `spec_validate_links`
  * (phases 9 and 10 of SOM §9, one group sorted by path, then by code), then
+ * the section ids named in prose (phase 12, `danglingProseReference`), then
  * the review annotations (SOM §11.9.5, `spec_review_annotations_validate`);
  * each group sorted by path. An empty list means the document is valid. */
 void validate_document(const SpecModel *model, const SpecDocument *doc,

@@ -187,7 +187,7 @@ public final class SpecValueMarkdown {
   }
 
   /** Whether {@code field} holds embedded content (its content type {@code Embedded}). */
-  private static boolean isEmbedded(SpecField field) {
+  static boolean isEmbedded(SpecField field) {
     if (field == null) {
       return false;
     }
@@ -799,5 +799,93 @@ public final class SpecValueMarkdown {
       out.add(l.text);
     }
     return out;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Prose references.
+  // ---------------------------------------------------------------------------
+
+  /**
+   * The section ids the prose of a stored value names, for the instance tier's prose-reference
+   * check ({@code danglingProseReference}, SOM §9) and the document set's ({@code
+   * crossProseReferenceDangling}). Read from the prose lines only, with what the normalizer never
+   * touches masked: fenced code, blockquotes, code spans, review marks, citations and divs the
+   * codec writes name nothing.
+   */
+  static final class ProseReferences {
+    /** The ids of bare references {@code [ID]}: a section of the same document. */
+    final List<String> sameDocument;
+
+    /**
+     * Section-id shaped words written without brackets ({@code INEN-INTE-UC-12}): upper-case
+     * segments joined by hyphens, two segments at least.
+     */
+    final List<String> bare;
+
+    /** The links into another document, {@code [ID](<file>#<anchor>)}: {id, file}. */
+    final List<String[]> links;
+
+    ProseReferences(List<String> sameDocument, List<String> bare, List<String[]> links) {
+      this.sameDocument = sameDocument;
+      this.bare = bare;
+      this.links = links;
+    }
+  }
+
+  /** A link whose destination {@link #maskLiterals} masked: {@code [text} and the mask. */
+  private static final Pattern MASKED_LINK =
+      Pattern.compile("\\[([A-Za-z0-9][A-Za-z0-9_.\\-]*)\\uE000(\\d+)\\uE001");
+
+  /** A masked destination {@code ](<file>#<anchor>)}: a file before the hash names another document. */
+  private static final Pattern FILE_DESTINATION =
+      Pattern.compile("^\\]\\(([^#()" + WS + "]+)#([^()" + WS + "]+)\\)\\z");
+
+  /**
+   * A section-id shaped word outside brackets: upper-case letters and digits in two segments at
+   * least, joined by single hyphens. A word after a colon is a release-qualified id ({@code
+   * 1.0.2:CHI-ITEM-7}): another release's item, not read.
+   */
+  private static final Pattern BARE_SECTION_ID =
+      Pattern.compile(
+          "(?<![A-Za-z0-9_\\-\\[/#.:])([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)(?![A-Za-z0-9_\\-])");
+
+  /** The section ids {@code value}'s prose names (see {@link ProseReferences}). */
+  static ProseReferences specProseReferences(String value) {
+    List<String> same = new ArrayList<>();
+    List<String> bare = new ArrayList<>();
+    List<String[]> links = new ArrayList<>();
+    List<String> lines = split(value);
+    List<Kind> kinds = classify(lines);
+    int i = 0;
+    while (i < lines.size()) {
+      if (kinds.get(i) != Kind.PROSE) {
+        i++;
+        continue;
+      }
+      int j = i;
+      while (j < lines.size() && kinds.get(j) == Kind.PROSE) {
+        j++;
+      }
+      Masks m = new Masks();
+      String s = maskLiterals(String.join("\n", lines.subList(i, j)), m);
+      Matcher x = BARE_REFERENCE.matcher(s);
+      while (x.find()) {
+        same.add(x.group(1));
+      }
+      x = MASKED_LINK.matcher(s);
+      while (x.find()) {
+        String dest = m.parts.get(Integer.parseInt(x.group(2)));
+        Matcher d = FILE_DESTINATION.matcher(dest);
+        if (d.find()) {
+          links.add(new String[] {x.group(1), d.group(1)});
+        }
+      }
+      x = BARE_SECTION_ID.matcher(s);
+      while (x.find()) {
+        bare.add(x.group(1));
+      }
+      i = j;
+    }
+    return new ProseReferences(same, bare, links);
   }
 }

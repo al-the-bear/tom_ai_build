@@ -321,7 +321,8 @@ static void test_helpers(void) {
             SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_WHITESPACE == 15 &&
             SPEC_SYNC_CODE_SHARED_VALUE_DIFFERS_IN_NOTATION == 16 &&
             SPEC_SYNC_CODE_SHARED_VALUE_BLUEPRINT_SAYS_MORE == 17 &&
-            SPEC_SYNC_CODE_COUNT == 18,
+            SPEC_SYNC_CODE_CROSS_PROSE_REFERENCE_DANGLING == 18 &&
+            SPEC_SYNC_CODE_COUNT == 19,
         NULL);
   SpecSyncCode code;
   check("helpers.fromName(unknown)", !spec_sync_code_from_name("nope", &code),

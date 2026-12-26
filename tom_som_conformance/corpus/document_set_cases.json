@@ -16875,6 +16875,976 @@
       }
     },
     {
+      "name": "prose naming an id of another document of the set",
+      "intent": [
+        "clean"
+      ],
+      "documents": [
+        [
+          "blueprint",
+          {
+            "content": {
+              "BLU/criteriaSummary/content": "The criteria at a glance.",
+              "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "BLU/FOC": {
+                "focusScreens": "SCRN-LOGIN"
+              },
+              "BLU/REV-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "version": "1.1"
+              },
+              "BLU/REV-ITEM-LST-2/content": {
+                "requirementRef": "REQ-IMPORT",
+                "version": "1.0"
+              },
+              "BLU/REV-ITEM-LST-3/content": {
+                "requirementRef": "REQ-PURGE",
+                "version": "0.9"
+              },
+              "BLU/RVENT-REVS-LST-1/content": {
+                "author": "ana",
+                "date": "2026-11-01",
+                "summary": "First version.",
+                "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
+              "BLU/acceptance/content": {
+                "owner": "quality team"
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "BLU/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              },
+              "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                "screenRef": "SCRN-LOGIN"
+              }
+            },
+            "lists": {
+              "BLU/REV-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/REV-ITEM-LST-1",
+                  "BLU/REV-ITEM-LST-2",
+                  "BLU/REV-ITEM-LST-3"
+                ]
+              },
+              "BLU/RVENT-REVS-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/RVENT-REVS-LST-1"
+                ]
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2",
+                  "BLU/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              },
+              "BLU/screenOverview/OVR-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/screenOverview/OVR-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+              "BLU/requirements/REQ-ITEM-LST-2": "Import",
+              "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        ],
+        [
+          "detail",
+          {
+            "content": {
+              "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "DET/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "DET/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "DET/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQX": {
+                "rationale": "Presets save the export settings once."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "DET/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "DET/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "DET/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "DET/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              }
+            },
+            "lists": {
+              "DET/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/criteria/CRIT-ITEM-LST-1",
+                  "DET/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "DET/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "DET/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "DET/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-2",
+                  "DET/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "DET/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "DET/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "DET/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "DET/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "DET/requirements/REQ-ITEM-LST-1": "Export presets",
+              "DET/requirements/REQ-ITEM-LST-2": "Import",
+              "DET/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        ],
+        [
+          "screens",
+          {
+            "forms": {
+              "SCR/SCRN-ITEM-LST-1/content": {
+                "purpose": "Sign in, as REQ-EXPORT asks.",
+                "relatedRequirements": "REQ-EXPORT"
+              },
+              "SCR/acceptance/content": {
+                "owner": "quality team"
+              },
+              "SCR/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "text": "Every screen is reachable by key."
+              }
+            },
+            "lists": {
+              "SCR/SCRN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SCR/SCRN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SCR/SCRN-ITEM-LST-1": "SCRN-LOGIN"
+                }
+              },
+              "SCR/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SCR/acceptance/criteria/CRIT-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SCR/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-UX"
+                }
+              }
+            },
+            "headlines": {
+              "SCR/SCRN-ITEM-LST-1": "Login"
+            }
+          }
+        ]
+      ],
+      "expect": {
+        "findings": [],
+        "documentFindings": [
+          [
+            "blueprint",
+            []
+          ],
+          [
+            "detail",
+            []
+          ],
+          [
+            "screens",
+            []
+          ]
+        ],
+        "notStarted": [],
+        "notStartedPairs": [],
+        "countsByCode": [],
+        "countsByResolution": [],
+        "clean": true
+      }
+    },
+    {
+      "name": "prose naming an id no document of the set declares",
+      "intent": [
+        "crossProseReferenceDangling"
+      ],
+      "documents": [
+        [
+          "blueprint",
+          {
+            "content": {
+              "BLU/criteriaSummary/content": "The criteria at a glance.",
+              "BLU/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "BLU/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "BLU/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "BLU/FOC": {
+                "focusScreens": "SCRN-LOGIN"
+              },
+              "BLU/REV-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "version": "1.1"
+              },
+              "BLU/REV-ITEM-LST-2/content": {
+                "requirementRef": "REQ-IMPORT",
+                "version": "1.0"
+              },
+              "BLU/REV-ITEM-LST-3/content": {
+                "requirementRef": "REQ-PURGE",
+                "version": "0.9"
+              },
+              "BLU/RVENT-REVS-LST-1/content": {
+                "author": "ana",
+                "date": "2026-11-01",
+                "summary": "First version.",
+                "version": "1.0"
+              },
+              "BLU/STA": {
+                "newestVersion": "1.0"
+              },
+              "BLU/acceptance/content": {
+                "owner": "quality team"
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "BLU/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              },
+              "BLU/screenOverview/OVR-ITEM-LST-1/content": {
+                "screenRef": "SCRN-LOGIN"
+              }
+            },
+            "lists": {
+              "BLU/REV-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/REV-ITEM-LST-1",
+                  "BLU/REV-ITEM-LST-2",
+                  "BLU/REV-ITEM-LST-3"
+                ]
+              },
+              "BLU/RVENT-REVS-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/RVENT-REVS-LST-1"
+                ]
+              },
+              "BLU/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/acceptance/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/criteriaSummary/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "BLU/criteriaSummary/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-2",
+                  "BLU/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "BLU/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "BLU/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "BLU/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "BLU/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "BLU/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              },
+              "BLU/screenOverview/OVR-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "BLU/screenOverview/OVR-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "BLU/requirements/REQ-ITEM-LST-1": "Export presets",
+              "BLU/requirements/REQ-ITEM-LST-2": "Import",
+              "BLU/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        ],
+        [
+          "detail",
+          {
+            "content": {
+              "DET/requirements/REQ-ITEM-LST-1/REQAB": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE.",
+              "DET/requirements/REQ-ITEM-LST-2/REQAB": "Imports files.",
+              "DET/requirements/REQ-ITEM-LST-3/REQAB": "Purges old data."
+            },
+            "forms": {
+              "DET/criteria/CRIT-ITEM-LST-1/content": {
+                "kind": "functional",
+                "relatedRequirements": "REQ-EXPORT",
+                "text": "Exports finish in 5 s."
+              },
+              "DET/criteria/CRIT-ITEM-LST-2/content": {
+                "kind": "quality",
+                "text": "Every purge is logged."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1/content": {
+                "linkType": "namedInText"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2/content": {
+                "linkType": "conflict"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQC": {
+                "conflictsWith": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQD": {
+                "description": "Exports use the formats of REQ-IMPORT and never run with REQ-PURGE."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQT": {
+                "relatedCriteria": "CRIT-SPEED",
+                "relatedScreens": "SCRN-LOGIN"
+              },
+              "DET/requirements/REQ-ITEM-LST-1/REQX": {
+                "rationale": "Presets save the export settings once."
+              },
+              "DET/requirements/REQ-ITEM-LST-1/content": {
+                "lastVersion": "1.1",
+                "owner": "ana",
+                "status": "approved",
+                "weight": "2"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-PURGE"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1/content": {
+                "linkType": "constrainedBy"
+              },
+              "DET/requirements/REQ-ITEM-LST-2/REQC": {
+                "constraints": "Bounded by REQ-PURGE."
+              },
+              "DET/requirements/REQ-ITEM-LST-2/REQD": {
+                "description": "Imports files."
+              },
+              "DET/requirements/REQ-ITEM-LST-2/content": {
+                "lastVersion": "1.0",
+                "status": "done"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/LNK-REF": {
+                "ref": "REQ-EXPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1/content": {
+                "linkType": "conflict"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/LNK-REF": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2/content": {
+                "linkType": "prerequisite"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1/content": {
+                "ref": "REQ-IMPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/REQC": {
+                "conflictsWith": "REQ-EXPORT"
+              },
+              "DET/requirements/REQ-ITEM-LST-3/REQD": {
+                "description": "Purges old data."
+              },
+              "DET/requirements/REQ-ITEM-LST-3/content": {
+                "lastVersion": "0.9",
+                "status": "draft"
+              },
+              "DET/requirements/REQS-SUM": {
+                "allRequirements": "REQ-EXPORT, REQ-IMPORT, REQ-PURGE",
+                "settled": "2",
+                "total": "3"
+              },
+              "DET/requirements/keyRequirements/KEY-ITEM-LST-1/content": {
+                "requirementRef": "REQ-EXPORT",
+                "title": "Export presets"
+              }
+            },
+            "lists": {
+              "DET/criteria/CRIT-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/criteria/CRIT-ITEM-LST-1",
+                  "DET/criteria/CRIT-ITEM-LST-2"
+                ],
+                "ids": {
+                  "DET/criteria/CRIT-ITEM-LST-1": "CRIT-SPEED",
+                  "DET/criteria/CRIT-ITEM-LST-2": "CRIT-AUDIT"
+                }
+              },
+              "DET/requirements/REQ-ITEM-LST": {
+                "seq": 3,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-2",
+                  "DET/requirements/REQ-ITEM-LST-3"
+                ],
+                "ids": {
+                  "DET/requirements/REQ-ITEM-LST-1": "REQ-EXPORT",
+                  "DET/requirements/REQ-ITEM-LST-2": "REQ-IMPORT",
+                  "DET/requirements/REQ-ITEM-LST-3": "REQ-PURGE"
+                }
+              },
+              "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-1/LNK-ITEM-LST-2"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-2/LNK-ITEM-LST-1"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST": {
+                "seq": 2,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-1",
+                  "DET/requirements/REQ-ITEM-LST-3/LNK-ITEM-LST-2"
+                ]
+              },
+              "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/REQ-ITEM-LST-3/PRE-ITEM-LST-1"
+                ]
+              },
+              "DET/requirements/keyRequirements/KEY-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "DET/requirements/keyRequirements/KEY-ITEM-LST-1"
+                ]
+              }
+            },
+            "headlines": {
+              "DET/requirements/REQ-ITEM-LST-1": "Export presets",
+              "DET/requirements/REQ-ITEM-LST-2": "Import",
+              "DET/requirements/REQ-ITEM-LST-3": "Purge"
+            }
+          }
+        ],
+        [
+          "screens",
+          {
+            "forms": {
+              "SCR/SCRN-ITEM-LST-1/content": {
+                "purpose": "Sign in, as REQ-GONE asks.",
+                "relatedRequirements": "REQ-EXPORT"
+              },
+              "SCR/acceptance/content": {
+                "owner": "quality team"
+              },
+              "SCR/acceptance/criteria/CRIT-ITEM-LST-1/content": {
+                "text": "Every screen is reachable by key."
+              }
+            },
+            "lists": {
+              "SCR/SCRN-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SCR/SCRN-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SCR/SCRN-ITEM-LST-1": "SCRN-LOGIN"
+                }
+              },
+              "SCR/acceptance/criteria/CRIT-ITEM-LST": {
+                "seq": 1,
+                "items": [
+                  "SCR/acceptance/criteria/CRIT-ITEM-LST-1"
+                ],
+                "ids": {
+                  "SCR/acceptance/criteria/CRIT-ITEM-LST-1": "CRIT-UX"
+                }
+              }
+            },
+            "headlines": {
+              "SCR/SCRN-ITEM-LST-1": "Login"
+            }
+          }
+        ]
+      ],
+      "expect": {
+        "findings": [
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "SCR",
+            "blueprint": {
+              "document": "screens",
+              "root": "SCR",
+              "path": "SCR/SCRN-ITEM-LST-1/content",
+              "field": "purpose",
+              "value": "REQ-GONE",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "REQ-GONE",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"purpose\" in screens names REQ-GONE, which no document of the set declares",
+            "info": false
+          }
+        ],
+        "documentFindings": [
+          [
+            "blueprint",
+            []
+          ],
+          [
+            "detail",
+            []
+          ],
+          [
+            "screens",
+            []
+          ]
+        ],
+        "notStarted": [],
+        "notStartedPairs": [],
+        "countsByCode": [
+          [
+            "crossProseReferenceDangling",
+            1
+          ]
+        ],
+        "countsByResolution": [
+          [
+            "agent",
+            1
+          ]
+        ],
+        "clean": false
+      }
+    },
+    {
       "name": "a value holding a pending change is listed; the report stays clean",
       "intent": [
         "pendingReview",
@@ -21484,9 +22454,10 @@
       }
     },
     {
-      "name": "the real model: a cut of Tom UAM's requirements and their RSP counterpart agrees",
+      "name": "the real model: a cut of Tom UAM's requirements and their RSP counterpart agrees in every pair; the ids its prose names in sections the cut leaves out dangle",
       "intent": [
-        "clean"
+        "danglingProseReference",
+        "crossProseReferenceDangling"
       ],
       "model": "som",
       "documents": [
@@ -22506,7 +23477,618 @@
         ]
       ],
       "expect": {
-        "findings": [],
+        "findings": [
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "BIRU-BUSI-FIRST-ADMINISTRATORS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "BIRU-BUSI-FIRST-ADMINISTRATORS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-FIRST-ADMINISTRATORS, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "BIRU-BUSI-PLATFORM-TENANT",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "BIRU-BUSI-PLATFORM-TENANT",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-PLATFORM-TENANT, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "BIRU-BUSI-SLUG-IMMUTABLE",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "BIRU-BUSI-SLUG-IMMUTABLE",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-SLUG-IMMUTABLE, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "BJOEN-OBJE-TENANT",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "BJOEN-OBJE-TENANT",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BJOEN-OBJE-TENANT, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "INEN-INTE-UC-01",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "INEN-INTE-UC-01",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-01, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "INEN-INTE-UC-23",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "INEN-INTE-UC-23",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-23, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "SVOPE-OPER-CREATE-TENANT",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SVOPE-OPER-CREATE-TENANT",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-CREATE-TENANT, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "SVOPE-OPER-LIST-TENANTS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SVOPE-OPER-LIST-TENANTS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-LIST-TENANTS, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/testCases/content",
+              "value": "ETETS-ENDT-SUBSCRIPTIONS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "ETETS-ENDT-SUBSCRIPTIONS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names ETETS-ENDT-SUBSCRIPTIONS, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-DASHBOARD",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-DASHBOARD",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-DASHBOARD, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-INVITATION",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-INVITATION",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-INVITATION, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-SUBSCRIPTION-SCHEMES",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-SUBSCRIPTION-SCHEMES",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-SUBSCRIPTION-SCHEMES, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-TENANT-CREATE",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TENANT-CREATE",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-CREATE, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-TENANT-EXPORT",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TENANT-EXPORT",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-EXPORT, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-TENANTS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TENANTS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-TEST-ONBOARDING",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TEST-ONBOARDING",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TEST-ONBOARDING, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "BIRU-BUSI-FEATURES-WITHIN-AVAILABLE",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "BIRU-BUSI-FEATURES-WITHIN-AVAILABLE",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-FEATURES-WITHIN-AVAILABLE, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "COPL-ITEM-SAML-VULNERABILITY",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "COPL-ITEM-SAML-VULNERABILITY",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names COPL-ITEM-SAML-VULNERABILITY, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "INEN-INTE-UC-22",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "INEN-INTE-UC-22",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-22, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "INEN-INTE-UC-26",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "INEN-INTE-UC-26",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-26, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "SCREN-ITEM-TENANTS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TENANTS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "SEVT-CUST-FEDERATION-SWITCH",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SEVT-CUST-FEDERATION-SWITCH",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SEVT-CUST-FEDERATION-SWITCH, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "SVOPE-OPER-CHANGE-TENANT-FEATURES",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SVOPE-OPER-CHANGE-TENANT-FEATURES",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-CHANGE-TENANT-FEATURES, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "SVOPE-OPER-ENABLE-TENANT-FEATURES",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SVOPE-OPER-ENABLE-TENANT-FEATURES",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-ENABLE-TENANT-FEATURES, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+              "value": "SCREN-ITEM-SETTINGS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-SETTINGS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-SETTINGS, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+              "value": "SCREN-ITEM-TENANT-CREATE",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TENANT-CREATE",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-CREATE, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+              "value": "SCREN-ITEM-TENANTS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TENANTS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+            "info": false
+          }
+        ],
         "documentFindings": [
           [
             "tom_uam.sbp.tomspecs.yaml",
@@ -22895,6 +24477,186 @@
                 "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRED",
                 "code": "danglingReference",
                 "message": "FR-74 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/testCases/content",
+                "code": "danglingProseReference",
+                "message": "the text names ETETS-ENDT-SUBSCRIPTIONS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-DASHBOARD, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-SUBSCRIPTION-SCHEMES, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-TENANT-CREATE, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-TENANTS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-TENANT-EXPORT, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-INVITATION, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-TEST-ONBOARDING, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-SETTINGS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-TENANTS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-TENANT-CREATE, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-BREAK-GLASS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-TENANT-REACH, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-FOUR-EYES, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-SECOND-FACTORS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-SESSIONS-SSO, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-SETTINGS-HIERARCHY, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names SECRQ-REQU-KEY-MANAGEMENT, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-TENANT-OFFBOARDING, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names BJOEN-OBJE-TENANT, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names SVOPE-OPER-CREATE-TENANT, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names SVOPE-OPER-LIST-TENANTS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names BIRU-BUSI-PLATFORM-TENANT, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names BIRU-BUSI-FIRST-ADMINISTRATORS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names BIRU-BUSI-SLUG-IMMUTABLE, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names INEN-INTE-UC-01, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names INEN-INTE-UC-23, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/dependencies/RQDEP-ITEM-LST-2/content",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-TENANT-OFFBOARDING, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names SVOPE-OPER-CHANGE-TENANT-FEATURES, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names SVOPE-OPER-ENABLE-TENANT-FEATURES, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names BIRU-BUSI-FEATURES-WITHIN-AVAILABLE, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names INEN-INTE-UC-22, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names INEN-INTE-UC-26, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names SCREN-ITEM-TENANTS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names SEVT-CUST-FEDERATION-SWITCH, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-2/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names COPL-ITEM-SAML-VULNERABILITY, which names no section of the document"
               }
             ]
           ],
@@ -23025,6 +24787,51 @@
                 "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRED",
                 "code": "danglingReference",
                 "message": "FR-74 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-BREAK-GLASS, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-TENANT-REACH, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-FOUR-EYES, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-SECOND-FACTORS, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-SESSIONS-SSO, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-SETTINGS-HIERARCHY, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names SECRQ-REQU-KEY-MANAGEMENT, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-TENANT-OFFBOARDING, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/dependencies/RQDEP-ITEM-LST-2/content",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-TENANT-OFFBOARDING, which names no section of the document"
               }
             ]
           ]
@@ -23049,9 +24856,19 @@
           "RERE",
           "REQCOV"
         ],
-        "countsByCode": [],
-        "countsByResolution": [],
-        "clean": true
+        "countsByCode": [
+          [
+            "crossProseReferenceDangling",
+            27
+          ]
+        ],
+        "countsByResolution": [
+          [
+            "agent",
+            27
+          ]
+        ],
+        "clean": false
       }
     },
     {
@@ -24057,6 +25874,616 @@
             "resolution": "agent",
             "message": "the row FRE-REQU-TENANT-FEATURES → FRE-REQU-ITEM-TYPES (\"named in its text\") is only in tom_uam.rsp.tomspecs.yaml, at neither end of the Blueprint: add it there or remove it here",
             "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "BIRU-BUSI-FIRST-ADMINISTRATORS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "BIRU-BUSI-FIRST-ADMINISTRATORS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-FIRST-ADMINISTRATORS, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "BIRU-BUSI-PLATFORM-TENANT",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "BIRU-BUSI-PLATFORM-TENANT",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-PLATFORM-TENANT, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "BIRU-BUSI-SLUG-IMMUTABLE",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "BIRU-BUSI-SLUG-IMMUTABLE",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-SLUG-IMMUTABLE, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "BJOEN-OBJE-TENANT",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "BJOEN-OBJE-TENANT",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BJOEN-OBJE-TENANT, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "INEN-INTE-UC-01",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "INEN-INTE-UC-01",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-01, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "INEN-INTE-UC-23",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "INEN-INTE-UC-23",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-23, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "SVOPE-OPER-CREATE-TENANT",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SVOPE-OPER-CREATE-TENANT",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-CREATE-TENANT, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRES",
+              "field": "source",
+              "value": "SVOPE-OPER-LIST-TENANTS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SVOPE-OPER-LIST-TENANTS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-LIST-TENANTS, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/testCases/content",
+              "value": "ETETS-ENDT-SUBSCRIPTIONS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "ETETS-ENDT-SUBSCRIPTIONS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names ETETS-ENDT-SUBSCRIPTIONS, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-DASHBOARD",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-DASHBOARD",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-DASHBOARD, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-INVITATION",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-INVITATION",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-INVITATION, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-SUBSCRIPTION-SCHEMES",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-SUBSCRIPTION-SCHEMES",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-SUBSCRIPTION-SCHEMES, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-TENANT-CREATE",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TENANT-CREATE",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-CREATE, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-TENANT-EXPORT",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TENANT-EXPORT",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-EXPORT, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-TENANTS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TENANTS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+              "value": "SCREN-ITEM-TEST-ONBOARDING",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TEST-ONBOARDING",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TEST-ONBOARDING, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "BIRU-BUSI-FEATURES-WITHIN-AVAILABLE",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "BIRU-BUSI-FEATURES-WITHIN-AVAILABLE",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names BIRU-BUSI-FEATURES-WITHIN-AVAILABLE, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "COPL-ITEM-SAML-VULNERABILITY",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "COPL-ITEM-SAML-VULNERABILITY",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names COPL-ITEM-SAML-VULNERABILITY, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "INEN-INTE-UC-22",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "INEN-INTE-UC-22",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-22, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "INEN-INTE-UC-26",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "INEN-INTE-UC-26",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names INEN-INTE-UC-26, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "SCREN-ITEM-TENANTS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TENANTS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "SEVT-CUST-FEDERATION-SWITCH",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SEVT-CUST-FEDERATION-SWITCH",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SEVT-CUST-FEDERATION-SWITCH, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "SVOPE-OPER-CHANGE-TENANT-FEATURES",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SVOPE-OPER-CHANGE-TENANT-FEATURES",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-CHANGE-TENANT-FEATURES, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRES",
+              "field": "source",
+              "value": "SVOPE-OPER-ENABLE-TENANT-FEATURES",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SVOPE-OPER-ENABLE-TENANT-FEATURES",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "form field \"source\" in tom_uam.rsp.tomspecs.yaml names SVOPE-OPER-ENABLE-TENANT-FEATURES, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+              "value": "SCREN-ITEM-SETTINGS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-SETTINGS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-SETTINGS, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+              "value": "SCREN-ITEM-TENANT-CREATE",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TENANT-CREATE",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANT-CREATE, which no document of the set declares",
+            "info": false
+          },
+          {
+            "code": "crossProseReferenceDangling",
+            "pair": "RSP",
+            "blueprint": {
+              "document": "tom_uam.rsp.tomspecs.yaml",
+              "root": "RSP",
+              "path": "RSP/functionalRequirements/FRE-REQU-LST-2/uiSpecification/content",
+              "value": "SCREN-ITEM-TENANTS",
+              "pendingMarks": false
+            },
+            "detail": {
+              "document": null,
+              "root": "",
+              "path": "",
+              "value": "SCREN-ITEM-TENANTS",
+              "pendingMarks": false
+            },
+            "holder": "detail",
+            "resolution": "agent",
+            "message": "the text in tom_uam.rsp.tomspecs.yaml names SCREN-ITEM-TENANTS, which no document of the set declares",
+            "info": false
           }
         ],
         "documentFindings": [
@@ -24327,6 +26754,131 @@
                 "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
                 "code": "danglingReference",
                 "message": "FR-97 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/testCases/content",
+                "code": "danglingProseReference",
+                "message": "the text names ETETS-ENDT-SUBSCRIPTIONS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-DASHBOARD, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-SUBSCRIPTION-SCHEMES, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-TENANT-CREATE, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-TENANTS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-TENANT-EXPORT, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-INVITATION, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/uiSpecification/content",
+                "code": "danglingProseReference",
+                "message": "the text names SCREN-ITEM-TEST-ONBOARDING, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-BREAK-GLASS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-TENANT-REACH, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-FOUR-EYES, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-SECOND-FACTORS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-SESSIONS-SSO, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-SETTINGS-HIERARCHY, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names SECRQ-REQU-KEY-MANAGEMENT, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-TENANT-OFFBOARDING, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names BJOEN-OBJE-TENANT, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names SVOPE-OPER-CREATE-TENANT, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names SVOPE-OPER-LIST-TENANTS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names BIRU-BUSI-PLATFORM-TENANT, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names BIRU-BUSI-FIRST-ADMINISTRATORS, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names BIRU-BUSI-SLUG-IMMUTABLE, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names INEN-INTE-UC-01, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/FRES",
+                "code": "danglingProseReference",
+                "message": "form field \"source\" names INEN-INTE-UC-23, which names no section of the document"
+              },
+              {
+                "path": "SBP/introductionAndScope/requirements/functionalRequirements/FRE-REQU-LST-1/dependencies/RQDEP-ITEM-LST-2/content",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-TENANT-OFFBOARDING, which names no section of the document"
               }
             ]
           ],
@@ -24457,6 +27009,51 @@
                 "path": "RSP/functionalRequirements/FRE-REQU-LST-2/FRED",
                 "code": "danglingReference",
                 "message": "FR-74 is named in FRED.description as the number of an entry of FRE.@sectionId / TERQ.@sectionId / SECRQ.@sectionId / ORRQ.@sectionId, but no entry carries it"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-BREAK-GLASS, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-TENANT-REACH, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-FOUR-EYES, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-SECOND-FACTORS, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-SESSIONS-SSO, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-SETTINGS-HIERARCHY, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names SECRQ-REQU-KEY-MANAGEMENT, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/FRED",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-TENANT-OFFBOARDING, which names no section of the document"
+              },
+              {
+                "path": "RSP/functionalRequirements/FRE-REQU-LST-1/dependencies/RQDEP-ITEM-LST-2/content",
+                "code": "danglingProseReference",
+                "message": "form field \"description\" names FRE-REQU-TENANT-OFFBOARDING, which names no section of the document"
               }
             ]
           ]
@@ -24505,6 +27102,10 @@
           [
             "sharedLinkRowMissing",
             2
+          ],
+          [
+            "crossProseReferenceDangling",
+            27
           ]
         ],
         "countsByResolution": [
@@ -24514,7 +27115,7 @@
           ],
           [
             "agent",
-            4
+            31
           ],
           [
             "info",

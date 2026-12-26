@@ -23,6 +23,7 @@ import 'spec_reflection.dart';
 import 'spec_review_annotations.dart';
 import 'spec_section_id.dart';
 import 'spec_validator.dart';
+import 'spec_value_markdown.dart' show specProseReferences;
 
 part 'spec_backfill.dart';
 part 'spec_prefill.dart';
@@ -120,6 +121,13 @@ enum SpecSyncCode {
   /// aside). The Blueprint was likely written after the Phase 3 document, so
   /// the agent decides; `backfill` never overwrites it.
   sharedValueBlueprintSaysMore,
+
+  /// A value's prose names a section id of a registry another document of
+  /// the set holds (`INEN-INTE-UC-12` in a Phase 3 document, or a link
+  /// `[ID](<file>#ID)`) that no document of the set declares. The document's
+  /// own registries are checked by `validateDocument`
+  /// (`danglingProseReference`).
+  crossProseReferenceDangling,
 }
 
 /// How a finding of the set is resolved.
@@ -2114,6 +2122,61 @@ class _SetCheck {
               _crossInverse(order, pairId, name, doc, member, ff);
             }
           }
+        }
+      }
+    }
+    _crossProse(pairs, order);
+  }
+
+  /// The section ids a value's prose names in another document's registries
+  /// ([SpecSyncCode.crossProseReferenceDangling]): a bare id whose stem the
+  /// document's own roots do not reach, and a link into another document,
+  /// resolved against every document of the set. Decidable only for an id of
+  /// a registry some document of the set reaches; others are left alone.
+  void _crossProse(Set<String>? pairs, int order) {
+    final names = {
+      for (final name in set.names)
+        name: specSectionIdNames(refl, {set.rootOf(name)!}),
+    };
+    final setNames = specSectionIdNames(refl, {
+      for (final name in set.names) set.rootOf(name)!,
+    });
+    final known = <String>{...setNames.fixed};
+    for (final name in set.names) {
+      known.addAll(specItemSectionIds(refl, set[name]!));
+    }
+    for (final name in set.names) {
+      final doc = set[name]!;
+      final pair =
+          refl.model.roots
+              .firstWhere((r) => r.type == set.rootOf(name))
+              .sectionId ??
+          name;
+      if (pairs != null && !pairs.contains(pair)) continue;
+      final own = names[name]!;
+      for (final v in specProseValues(refl, doc)) {
+        if (!v.text.contains('-')) continue;
+        final refs = specProseReferences(v.text);
+        final seen = <String>{};
+        final candidates = [
+          for (final id in refs.bare)
+            if (!own.inScopeStem(id)) id,
+          for (final (id, _) in refs.links) id,
+        ];
+        for (final id in candidates) {
+          if (known.contains(id) || !setNames.inScopeStem(id)) continue;
+          if (!seen.add(id)) continue;
+          final where = v.field == null
+              ? 'the text'
+              : 'form field "${v.field}"';
+          _cross(
+            order,
+            SpecSyncCode.crossProseReferenceDangling,
+            pair,
+            _place(name, v.path, field: v.field, value: id),
+            _place(null, '', value: id),
+            '$where in $name names $id, which no document of the set declares',
+          );
         }
       }
     }

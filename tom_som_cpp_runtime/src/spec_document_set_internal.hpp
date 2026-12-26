@@ -142,6 +142,10 @@ public:
    * inverses, at `order`; `pairs` (non-null) keeps those of the classes with
    * those section ids. */
   void crossChecks(const std::set<std::string>* pairs, std::size_t order);
+  /* Adds the findings of the section ids a value's prose names in another
+   * document's registries (`crossProseReferenceDangling`), at `order`;
+   * `pairs` (non-null) keeps those of the documents whose root is one. */
+  void crossProse(const std::set<std::string>* pairs, std::size_t order);
   /* Lists every value of every document that holds pending change marks. */
   void pendingScan(std::size_t order);
   /* What a marked dry run of deriveFields would do in each document: every

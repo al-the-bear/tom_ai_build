@@ -521,6 +521,93 @@
     ]
   },
   {
+    "name": "proseReferencesResolve",
+    "state": {
+      "forms": {
+        "DEMO/REG/RGE-LST-1/RGE-DET": {
+          "code": "ALPHA",
+          "label": "Follows [RGE-ALPHA] and RGE-2 under [DEMO] and [RGE-LST]; `RGE-9` is code, [x] and [1] name nothing, UTF-8 neither."
+        },
+        "DEMO/REG/RGE-LST-2/RGE-DET": {
+          "code": "BETA",
+          "label": "Beta"
+        },
+        "DEMO/REG/RGL-LST-1/RGL-DET": {
+          "entryCode": "ALPHA",
+          "entryId": "RGE-ALPHA",
+          "anyRefs": "ALPHA"
+        }
+      },
+      "lists": {
+        "DEMO/REG/RGE-LST": {
+          "seq": 2,
+          "items": [
+            "DEMO/REG/RGE-LST-1",
+            "DEMO/REG/RGE-LST-2"
+          ],
+          "ids": {
+            "DEMO/REG/RGE-LST-1": "RGE-ALPHA"
+          }
+        },
+        "DEMO/REG/RGL-LST": {
+          "seq": 1,
+          "items": [
+            "DEMO/REG/RGL-LST-1"
+          ]
+        }
+      }
+    },
+    "errors": []
+  },
+  {
+    "name": "danglingProseReference",
+    "state": {
+      "forms": {
+        "DEMO/REG/RGE-LST-1/RGE-DET": {
+          "code": "ALPHA",
+          "label": "Follows [RGE-9], RGE-ZETA and again [RGE-9]."
+        },
+        "DEMO/REG/RGE-LST-2/RGE-DET": {
+          "code": "BETA",
+          "label": "Beta"
+        },
+        "DEMO/REG/RGL-LST-1/RGL-DET": {
+          "entryCode": "ALPHA",
+          "entryId": "RGE-ALPHA",
+          "anyRefs": "ALPHA"
+        }
+      },
+      "lists": {
+        "DEMO/REG/RGE-LST": {
+          "seq": 2,
+          "items": [
+            "DEMO/REG/RGE-LST-1",
+            "DEMO/REG/RGE-LST-2"
+          ],
+          "ids": {
+            "DEMO/REG/RGE-LST-1": "RGE-ALPHA"
+          }
+        },
+        "DEMO/REG/RGL-LST": {
+          "seq": 1,
+          "items": [
+            "DEMO/REG/RGL-LST-1"
+          ]
+        }
+      }
+    },
+    "errors": [
+      {
+        "path": "DEMO/REG/RGE-LST-1/RGE-DET",
+        "code": "danglingProseReference"
+      },
+      {
+        "path": "DEMO/REG/RGE-LST-1/RGE-DET",
+        "code": "danglingProseReference"
+      }
+    ]
+  },
+  {
     "name": "crossDocumentReferenceSkipped",
     "state": {
       "forms": {

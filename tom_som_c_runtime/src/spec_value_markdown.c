@@ -9,6 +9,7 @@
 #include "som_json.h"
 #include "som_util.h"
 #include "spec_markdown_table.h"
+#include "spec_prose_references_internal.h"
 
 /* ---- code points --------------------------------------------------------- */
 
@@ -1958,4 +1959,191 @@ char *spec_link_value_references(const char *markdown,
   som_strlist_free(&lines);
   free(kinds);
   return joined;
+}
+
+/* ---- the section ids prose names -----------------------------------------
+ */
+
+/* `\[([A-Za-z0-9][A-Za-z0-9_.\-]*)(\d+)`: a link whose destination the
+ * masks hold, `[text` and the placeholder (group 2 its index). */
+static int find_masked_link(const char *s, size_t len, size_t from, Match *m) {
+  for (size_t i = from; i + 1 < len; i++) {
+    if (s[i] != '[' || (!is_alpha(s[i + 1]) && !is_digit(s[i + 1])))
+      continue;
+    size_t k = i + 2;
+    while (k < len && is_name_char(s[k]))
+      k++;
+    if (k + 3 > len || strncmp(s + k, MASK_OPEN, 3) != 0)
+      continue;
+    size_t e = k + 3;
+    while (e < len && is_digit(s[e]))
+      e++;
+    if (e == k + 3 || e + 3 > len || strncmp(s + e, MASK_CLOSE, 3) != 0)
+      continue;
+    m->st = i;
+    m->en = e + 3;
+    m->g1s = i + 1;
+    m->g1e = k;
+    m->g2s = k + 3;
+    m->g2e = e;
+    return 1;
+  }
+  return 0;
+}
+
+/* The end of a run of code points of `s` from `i` up to `end` that are no
+ * white space and none of `stops` (ASCII). */
+static size_t run_outside(const char *s, size_t i, size_t end,
+                          const char *stops) {
+  while (i < end) {
+    size_t n = 1;
+    unsigned long c = cp_at(s, end, i, &n);
+    if (js_ws(c) || (c < 0x80 && strchr(stops, (int)c) != NULL))
+      break;
+    i += n;
+  }
+  return i;
+}
+
+/* `^\]\(([^#()\s]+)#([^()\s]+)\)$`: a masked link destination whose file
+ * part is not empty; its file (owned) in `*file`. */
+static int other_document_destination(const char *d, char **file) {
+  size_t len = strlen(d);
+  if (len < 4 || d[0] != ']' || d[1] != '(' || d[len - 1] != ')')
+    return 0;
+  size_t end = len - 1;
+  size_t hash = run_outside(d, 2, end, "#()");
+  if (hash == 2 || hash >= end || d[hash] != '#')
+    return 0;
+  size_t anchor_end = run_outside(d, hash + 1, end, "()");
+  if (anchor_end == hash + 1 || anchor_end != end)
+    return 0;
+  *file = som_strdup_n(d + 2, hash - 2);
+  return 1;
+}
+
+static int is_upper_or_digit(char c) {
+  return (c >= 'A' && c <= 'Z') || is_digit(c);
+}
+
+/* `(?<![A-Za-z0-9_\-\[/#.:])([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)(?![A-Za-z0-9_\-])`:
+ * a section-id shaped word outside brackets. The greedy segments can only end
+ * where the run of capitals, digits and hyphens does, so the one end tried is
+ * the longest. */
+static int find_bare_section_id(const char *s, size_t len, size_t from,
+                                Match *m) {
+  for (size_t i = from; i < len; i++) {
+    if (s[i] < 'A' || s[i] > 'Z')
+      continue;
+    if (i > 0) {
+      char b = s[i - 1];
+      if (is_alpha(b) || is_digit(b) || b == '_' || b == '-' || b == '[' ||
+          b == '/' || b == '#' || b == '.' || b == ':')
+        continue;
+    }
+    size_t k = i + 1;
+    while (k < len && is_upper_or_digit(s[k]))
+      k++;
+    size_t segments = 0;
+    while (k + 1 < len && s[k] == '-' && is_upper_or_digit(s[k + 1])) {
+      k += 2;
+      while (k < len && is_upper_or_digit(s[k]))
+        k++;
+      segments++;
+    }
+    if (segments == 0)
+      continue;
+    char a = k < len ? s[k] : '\0';
+    if (is_alpha(a) || is_digit(a) || a == '_' || a == '-')
+      continue;
+    m->st = i;
+    m->en = k;
+    m->g1s = i;
+    m->g1e = k;
+    return 1;
+  }
+  return 0;
+}
+
+/* Pushes group 1 of every match of `find` over `s` to `out`. */
+static void push_groups(const char *s, Finder find, SomStrList *out) {
+  size_t len = strlen(s);
+  size_t pos = 0;
+  Match m;
+  while (pos <= len && find(s, len, pos, &m)) {
+    som_strlist_push(out, som_strdup_n(s + m.g1s, m.g1e - m.g1s));
+    pos = m.en > m.st ? m.en : m.st + 1;
+  }
+}
+
+/* The ids one run of prose lines names, added to `out`. */
+static void prose_run_references(const char *text, SpecProseReferences *out) {
+  Masks m;
+  som_strlist_init(&m.parts);
+  char *s = mask_literals_head(text, &m);
+  s = mask_all(&m, s, find_link_destination);
+  s = mask_all(&m, s, find_autolink);
+  s = mask_all(&m, s, find_allowed_html);
+  push_groups(s, find_bare_reference, &out->same_document);
+  size_t len = strlen(s);
+  size_t pos = 0;
+  Match x;
+  while (pos <= len && find_masked_link(s, len, pos, &x)) {
+    size_t index = 0;
+    for (size_t k = x.g2s; k < x.g2e && index <= m.parts.len; k++)
+      index = index * 10 + (size_t)(s[k] - '0');
+    char *file = NULL;
+    /* `](<file>#<anchor>)`: a file before the hash names another document. */
+    if (index < m.parts.len &&
+        other_document_destination(m.parts.items[index], &file)) {
+      som_strlist_push(&out->link_ids, som_strdup_n(s + x.g1s, x.g1e - x.g1s));
+      som_strlist_push(&out->link_files, file);
+    }
+    pos = x.en;
+  }
+  push_groups(s, find_bare_section_id, &out->bare);
+  free(s);
+  som_strlist_free(&m.parts);
+}
+
+void spec_prose_references(const char *value, SpecProseReferences *out) {
+  som_strlist_init(&out->same_document);
+  som_strlist_init(&out->bare);
+  som_strlist_init(&out->link_ids);
+  som_strlist_init(&out->link_files);
+  SomStrList lines;
+  split_lines(value, &lines);
+  int *kinds = classify(&lines);
+  size_t i = 0;
+  while (i < lines.len) {
+    if (kinds[i] != LINE_PROSE) {
+      i++;
+      continue;
+    }
+    size_t j = i;
+    while (j < lines.len && kinds[j] == LINE_PROSE)
+      j++;
+    SomStrList run;
+    som_strlist_init(&run);
+    for (size_t k = i; k < j; k++)
+      som_strlist_push_copy(&run, lines.items[k]);
+    char *text = som_strlist_join(&run, "\n");
+    som_strlist_free(&run);
+    prose_run_references(text, out);
+    free(text);
+    i = j;
+  }
+  free(kinds);
+  som_strlist_free(&lines);
+}
+
+void spec_prose_references_free(SpecProseReferences *r) {
+  som_strlist_free(&r->same_document);
+  som_strlist_free(&r->bare);
+  som_strlist_free(&r->link_ids);
+  som_strlist_free(&r->link_files);
+}
+
+int spec_prose_field_is_embedded(const SpecField *field) {
+  return is_embedded(field);
 }

@@ -215,6 +215,9 @@ static void test_expand_and_ids(void) {
   som_strlist_free(&ids);
   check("codeIndex",
         spec_validation_code_index(SPEC_VALIDATION_CODE_UNMARKABLE) ==
+                SPEC_VALIDATION_ALL_CODES_COUNT - 2 &&
+            spec_validation_code_index(
+                SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE) ==
                 SPEC_VALIDATION_ALL_CODES_COUNT - 1 &&
             spec_validation_code_index("nope") == -1,
         NULL);

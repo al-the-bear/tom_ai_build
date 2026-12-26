@@ -22,7 +22,7 @@ the end of the text.
 from __future__ import annotations
 
 import re
-from typing import Callable, Optional
+from typing import Callable, NamedTuple, Optional
 
 from .spec_document import SpecDocument
 from .spec_markdown_table import spec_markdown_table_row
@@ -682,3 +682,65 @@ def _blank_lines(ls: list[_Entry]) -> list[str]:
         blank = False
         out.append(entry[0])
     return out
+
+
+class SpecProseReferences(NamedTuple):
+    """The section ids the prose of a stored value names, for the instance
+    tier's prose-reference check (``danglingProseReference``, SOM §9) and the
+    document set's (``crossProseReferenceDangling``). Read from the prose lines
+    only, with what the normalizer never touches masked: fenced code,
+    blockquotes, code spans, review marks, citations and divs the codec writes
+    name nothing. Each kind of id in the order the value names them."""
+
+    #: The ids of bare references ``[ID]``: a section of the same document.
+    same_document: list[str]
+    #: Section-id shaped words written without brackets (``INEN-INTE-UC-12``):
+    #: upper-case segments joined by hyphens, two segments at least.
+    bare: list[str]
+    #: The links into another document, ``[ID](<file>#<anchor>)``: (id, file).
+    links: list[tuple[str, str]]
+
+
+def spec_prose_references(value: str) -> SpecProseReferences:
+    """The section ids *value*'s prose names (see :class:`SpecProseReferences`)."""
+    same: list[str] = []
+    bare: list[str] = []
+    links: list[tuple[str, str]] = []
+    lines = value.split("\n")
+    kinds = _classify(lines)
+    i = 0
+    while i < len(lines):
+        if kinds[i] != _PROSE:
+            i += 1
+            continue
+        j = i
+        while j < len(lines) and kinds[j] == _PROSE:
+            j += 1
+        s, m = _mask_literals("\n".join(lines[i:j]))
+        for x in _BARE_REFERENCE.finditer(s):
+            same.append(x.group(1))
+        for x in _MASKED_LINK.finditer(s):
+            dest = m.parts[int(x.group(2))]
+            # `](<file>#<anchor>)`: a file before the hash names another
+            # document.
+            d = _FILE_LINK_DESTINATION.fullmatch(dest)
+            if d is not None:
+                links.append((x.group(1), d.group(1)))
+        for x in _BARE_SECTION_ID.finditer(s):
+            bare.append(x.group(1))
+        i = j
+    return SpecProseReferences(same, bare, links)
+
+
+#: A link whose destination :func:`_mask_literals` masked: ``[text`` and the
+#: mask.
+_MASKED_LINK = re.compile("\\[([A-Za-z0-9][A-Za-z0-9_.\\-]*)([0-9]+)")
+
+#: A masked link destination naming a file before the hash.
+_FILE_LINK_DESTINATION = re.compile(rf"\]\(([^#(){_WS}]+)#([^(){_WS}]+)\)")
+
+#: A section-id shaped word outside brackets: upper-case letters and digits in
+#: two segments at least, joined by single hyphens.
+_BARE_SECTION_ID = re.compile(
+    r"(?<![A-Za-z0-9_\-\[/#.:])([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)(?![A-Za-z0-9_\-])"
+)

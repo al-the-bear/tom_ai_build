@@ -229,8 +229,11 @@ void testExpandAndIds() {
   const int last = static_cast<int>(sizeof(som::kSpecValidationAllCodes) /
                                     sizeof(som::kSpecValidationAllCodes[0])) -
                    1;
-  check("codeIndex.last", som::specValidationCodeIndex(
-                              som::kSpecValidationCodeUnmarkable) == last);
+  check("codeIndex.last",
+        som::specValidationCodeIndex(som::kSpecValidationCodeUnmarkable) ==
+                last - 1 &&
+            som::specValidationCodeIndex(
+                som::kSpecValidationCodeDanglingProseReference) == last);
   check("codeIndex.none", som::specValidationCodeIndex("nope") == -1);
 }
 

@@ -7,7 +7,11 @@ import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
 import 'package:tom_specs_clitool/src/spec_sync_cli.dart';
 
 /// The cut of Tom UAM's requirements the conformance corpus holds: its
-/// Blueprint and its Requirements Specification, as documents.
+/// Blueprint and its Requirements Specification, as documents. The texts that
+/// name sections the cut leaves out (a requirement's sources, its test cases
+/// and screens) are emptied in both documents alike, so the set agrees and
+/// names nothing outside itself (`danglingProseReference`,
+/// `crossProseReferenceDangling`).
 Map<String, SpecDocument> _cut() {
   final cut = jsonDecode(
     File(
@@ -15,10 +19,22 @@ Map<String, SpecDocument> _cut() {
       'uam_requirements_cut.json',
     ).readAsStringSync(),
   ) as Map<String, dynamic>;
-  return {
+  final docs = {
     'SBP': SpecDocument()..loadJson(cut['blueprint'] as Map),
     'RSP': SpecDocument()..loadJson(cut['rsp'] as Map),
   };
+  for (final d in docs.values) {
+    for (final path in d.contentPaths.toList()) {
+      if (path.endsWith('/testCases/content') ||
+          path.endsWith('/uiSpecification/content')) {
+        d.setContent(path, '');
+      }
+    }
+    for (final path in d.formPaths.toList()) {
+      if (path.endsWith('/FRES')) d.setFormField(path, 'source', '');
+    }
+  }
+  return docs;
 }
 
 String _yaml(SpecDocument doc, String rootType) => SpecDocumentYaml.encode(

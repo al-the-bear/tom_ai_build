@@ -1234,6 +1234,35 @@ not yet known. An empty field is the explicit "not yet known"; a placeholder
 such as `TBD` or `gate-driven` is a value no reader can tell from a real one,
 and is not written.
 
+#### 6.2.8 Section ids named in prose
+
+A text names sections too: a section of the same document as `[ID]`, one of
+another document as `[ID](<file>#ID)` (SOM §11.3, *Markdown inside a value*),
+and often an id written bare (`INEN-INTE-UC-12`). The instance tier holds what
+it can decide (`danglingProseReference`, SOM §9):
+
+1. **`[ID]` names a section of the document.** It resolves when the document's
+   roots reach a section with that id in the model (a fixed section id) or
+   when the document holds a list item with that effective id (§7.6). Only a
+   section-id shaped id whose first segment is a section id of the model is
+   read: `[x]`, `[1]` or `[UTF-8]` name no section.
+2. **A bare id of a registry the document reaches names an entry of it.** A
+   word starts with the item-id stem of a list the document's roots reach
+   (`INEN-INTE-` of `INEN-INTE-xxx`) and is longer than it; it resolves like
+   `[ID]`. A word qualified by a release (`1.0.2:CHI-ITEM-7`, after a `:`) names
+   another release's item and is not read. A bare id of a registry the
+   document does not reach is another document's, and so is a link into another document: the document set
+   resolves them against every document of the set
+   (`crossProseReferenceDangling`) when some document of the set reaches the
+   registry, and leaves them alone otherwise.
+3. **Only prose is read.** Content leaves and form preambles that hold prose,
+   and the text form fields that are no reference (`refersTo`, checked as
+   one), enum, code, URL or stated value; embedded members are no prose. Inside
+   a value, fenced code, code spans, blockquotes (the review notation),
+   review marks, citations and the divs the codec writes are not read. An id in
+   a code span is an identifier `:spec-text-references` resolves, as a warning
+   (`tom_specs_clitool/doc/process_checks.md`).
+
 ### 6.3 Form decomposition
 
 `@Form` sections target **3–10 fields**. Larger forms are decomposed so the

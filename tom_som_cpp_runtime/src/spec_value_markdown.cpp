@@ -5,10 +5,12 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstring>
 #include <string>
 #include <vector>
 
 #include "spec_markdown_table.hpp"
+#include "spec_prose_references_internal.hpp"
 
 namespace som {
 namespace {
@@ -1731,6 +1733,163 @@ std::string specLinkValueReferences(
                    });
     return m.restore(s);
   }));
+}
+
+namespace {
+
+/* `\[([A-Za-z0-9][A-Za-z0-9_.\-]*)(\d+)`: a link whose destination the
+ * masks hold, `[text` and the placeholder (group 2 its index). */
+bool findMaskedLink(const std::string& s, std::size_t from, Match& m) {
+  for (std::size_t i = from; i + 1 < s.size(); i++) {
+    if (s[i] != '[' || (!isAlpha(s[i + 1]) && !isDigit(s[i + 1])))
+      continue;
+    std::size_t k = i + 2;
+    while (k < s.size() && isNameChar(s[k]))
+      k++;
+    if (s.compare(k, 3, kMaskOpen) != 0)
+      continue;
+    std::size_t e = k + 3;
+    while (e < s.size() && isDigit(s[e]))
+      e++;
+    if (e == k + 3 || s.compare(e, 3, kMaskClose) != 0)
+      continue;
+    m.st = i;
+    m.en = e + 3;
+    m.g1s = i + 1;
+    m.g1e = k;
+    m.g2s = k + 3;
+    m.g2e = e;
+    return true;
+  }
+  return false;
+}
+
+/* The end of a run of code points of `s` from `i` up to `end` that are no
+ * white space and none of `stops` (ASCII). */
+std::size_t runOutside(const std::string& s, std::size_t i, std::size_t end,
+                       const char* stops) {
+  while (i < end) {
+    std::size_t n = 1;
+    const unsigned long c = cpAt(s, i, n);
+    if (jsSpace(c) || (c < 0x80 && std::strchr(stops, static_cast<int>(c))))
+      break;
+    i += n;
+  }
+  return i;
+}
+
+/* `^\]\(([^#()\s]+)#([^()\s]+)\)$`: a masked link destination whose file
+ * part is not empty; the file in `file`. */
+bool otherDocumentDestination(const std::string& d, std::string& file) {
+  if (d.size() < 4 || d.compare(0, 2, "](") != 0 || d.back() != ')')
+    return false;
+  const std::size_t end = d.size() - 1;
+  const std::size_t hash = runOutside(d, 2, end, "#()");
+  if (hash == 2 || hash >= end || d[hash] != '#')
+    return false;
+  const std::size_t anchorEnd = runOutside(d, hash + 1, end, "()");
+  if (anchorEnd == hash + 1 || anchorEnd != end)
+    return false;
+  file = d.substr(2, hash - 2);
+  return true;
+}
+
+bool isUpperOrDigit(char c) { return (c >= 'A' && c <= 'Z') || isDigit(c); }
+
+/* `(?<![A-Za-z0-9_\-\[/#.:])([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)(?![A-Za-z0-9_\-])`:
+ * a section-id shaped word outside brackets. The greedy segments can only end
+ * where the run of capitals, digits and hyphens does, so the one end tried is
+ * the longest. */
+bool findBareSectionId(const std::string& s, std::size_t from, Match& m) {
+  for (std::size_t i = from; i < s.size(); i++) {
+    if (s[i] < 'A' || s[i] > 'Z')
+      continue;
+    if (i > 0) {
+      const char b = s[i - 1];
+      if (isAlpha(b) || isDigit(b) || b == '_' || b == '-' || b == '[' ||
+          b == '/' || b == '#' || b == '.' || b == ':')
+        continue;
+    }
+    std::size_t k = i + 1;
+    while (k < s.size() && isUpperOrDigit(s[k]))
+      k++;
+    std::size_t segments = 0;
+    while (k + 1 < s.size() && s[k] == '-' && isUpperOrDigit(s[k + 1])) {
+      k += 2;
+      while (k < s.size() && isUpperOrDigit(s[k]))
+        k++;
+      segments++;
+    }
+    if (segments == 0)
+      continue;
+    const char a = at(s, k);
+    if (isAlpha(a) || isDigit(a) || a == '_' || a == '-')
+      continue;
+    m.st = i;
+    m.en = k;
+    m.g1s = i;
+    m.g1e = k;
+    return true;
+  }
+  return false;
+}
+
+/* Every group 1 of `find` over `s`, matches searched left to right. */
+void eachGroup(const std::string& s, Finder find,
+               const std::function<void(const Match&)>& f) {
+  std::size_t pos = 0;
+  Match m;
+  while (pos <= s.size() && find(s, pos, m)) {
+    f(m);
+    pos = m.en > m.st ? m.en : m.st + 1;
+  }
+}
+
+} // namespace
+
+SpecProseReferences specProseReferences(const std::string& value) {
+  SpecProseReferences out;
+  const std::vector<std::string> lines = splitLines(value);
+  const std::vector<Kind> kinds = classify(lines);
+  std::size_t i = 0;
+  while (i < lines.size()) {
+    if (kinds[i] != Kind::Prose) {
+      i++;
+      continue;
+    }
+    std::size_t j = i;
+    while (j < lines.size() && kinds[j] == Kind::Prose)
+      j++;
+    const std::vector<std::string> run(lines.begin() + static_cast<long>(i),
+                                       lines.begin() + static_cast<long>(j));
+    Masks m;
+    std::string s = maskLiteralsHead(joinLines(run), m);
+    s = m.maskAll(s, findLinkDestination);
+    s = m.maskAll(s, findAutolink);
+    s = m.maskAll(s, findAllowedHtml);
+    eachGroup(s, findBareReference, [&](const Match& x) {
+      out.sameDocument.push_back(s.substr(x.g1s, x.g1e - x.g1s));
+    });
+    eachGroup(s, findMaskedLink, [&](const Match& x) {
+      std::size_t index = 0;
+      for (std::size_t k = x.g2s; k < x.g2e && index <= m.parts.size(); k++)
+        index = index * 10 + static_cast<std::size_t>(s[k] - '0');
+      std::string file;
+      // `](<file>#<anchor>)`: a file before the hash names another document.
+      if (index < m.parts.size() &&
+          otherDocumentDestination(m.parts[index], file))
+        out.links.emplace_back(s.substr(x.g1s, x.g1e - x.g1s), file);
+    });
+    eachGroup(s, findBareSectionId, [&](const Match& x) {
+      out.bare.push_back(s.substr(x.g1s, x.g1e - x.g1s));
+    });
+    i = j;
+  }
+  return out;
+}
+
+bool specProseFieldIsEmbedded(const SpecField* field) {
+  return isEmbedded(field);
 }
 
 } // namespace som

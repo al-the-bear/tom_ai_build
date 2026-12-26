@@ -176,7 +176,14 @@ public enum SpecValidationCode {
    * cannot be marked exactly (a difference inside fenced code, SOM §11.9.3); it
    * is left as it was, for the agent.
    */
-  UNMARKABLE("unmarkable");
+  UNMARKABLE("unmarkable"),
+  /**
+   * A value's prose names a section that does not exist (phase 12): a
+   * same-document reference {@code [ID]}, or a bare section id of a registry
+   * the document reaches ({@code INEN-INTE-UC-12}), that names no section of
+   * the document ({@code tom_specs_model_rules.md} §6.2.8).
+   */
+  DANGLING_PROSE_REFERENCE("danglingProseReference");
 
   public final String value;
 

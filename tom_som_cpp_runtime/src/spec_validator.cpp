@@ -14,6 +14,7 @@
 #include "spec_links_validator.hpp"
 #include "spec_paths.hpp"
 #include "spec_place.hpp"
+#include "spec_prose_references_internal.hpp"
 #include "spec_reference_aliases_internal.hpp"
 #include "spec_reflection.hpp"
 #include "spec_review_annotations.hpp"
@@ -217,27 +218,8 @@ std::string registrySectionId(const std::string& target) {
    an error. A document spanning several roots contributes the union. */
 std::set<std::string> registryScope(const SpecReflection& refl,
                                     const SpecDocument& doc) {
-  std::set<std::string> rootTypes;
-  auto addRootOf = [&](const std::string& path) {
-    std::size_t slash = path.find('/');
-    std::string segment =
-        slash == std::string::npos ? path : path.substr(0, slash);
-    const SpecRoot* root = refl.rootForSegment(segment);
-    if (root != nullptr) {
-      rootTypes.insert(root->type);
-    }
-  };
-  for (const std::string& p : doc.contentPaths())
-    addRootOf(p);
-  for (const std::string& p : doc.formPaths())
-    addRootOf(p);
-  for (const std::string& p : doc.listPaths())
-    addRootOf(p);
-  for (const std::string& p : doc.headlinePaths())
-    addRootOf(p);
-
   std::set<std::string> ids;
-  for (const std::string& type : rootTypes) {
+  for (const std::string& type : specDocumentRootTypes(refl, doc)) {
     for (const std::string& name : refl.reachableClassNames(type)) {
       const SpecClass* cls = refl.model().classNamed(name);
       if (cls != nullptr && !cls->sectionId.empty()) {
@@ -1100,6 +1082,77 @@ validateGenerationUnits(const SpecReflection& refl, const SpecDocument& doc) {
   return errors;
 }
 
+/* `^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$`: section-id shaped. */
+bool sectionIdShaped(const std::string& id) {
+  if (id.empty() || id[0] < 'A' || id[0] > 'Z')
+    return false;
+  bool afterHyphen = false;
+  for (std::size_t i = 1; i < id.size(); i++) {
+    const char c = id[i];
+    if (c == '-') {
+      if (afterHyphen)
+        return false;
+      afterHyphen = true;
+    } else if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {
+      afterHyphen = false;
+    } else {
+      return false;
+    }
+  }
+  return !afterHyphen;
+}
+
+/* Phase 12: the section ids a value's prose names (`danglingProseReference`,
+   `tom_specs_model_rules.md` §6.2.8). A same-document reference `[ID]` must
+   name a section of the document: a section the document's roots reach in the
+   model (its fixed section id) or a list item it holds (its effective id). A
+   candidate is section-id shaped, its first segment a section id of the model
+   (an `[x]` or `[1]` names no section). A bare id counts only when it starts
+   with the item-id stem of a list whose entries the document can hold
+   (`INEN-INTE-` of `INEN-INTE-xxx`); one of a registry out of scope is another
+   document's, resolved in the set (`crossProseReferenceDangling`). Read:
+   content leaves and form preambles holding prose, and the text form fields
+   that are no reference, enum, code, URL or stated value; embedded members are
+   not prose. */
+std::vector<SpecValidationError>
+validateProseReferences(const SpecReflection& refl, const SpecDocument& doc) {
+  std::vector<SpecValidationError> errors;
+  const std::set<std::string> roots = specDocumentRootTypes(refl, doc);
+  if (roots.empty())
+    return errors;
+  const SpecSectionIdNames names = specSectionIdNames(refl, roots);
+  std::set<std::string> known = names.fixed;
+  for (const std::string& id : specItemSectionIds(refl, doc))
+    known.insert(id);
+
+  for (const SpecProseValue& v : specProseValues(refl, doc)) {
+    if (v.text.find('-') == std::string::npos &&
+        v.text.find('[') == std::string::npos)
+      continue;
+    const std::string where =
+        v.field ? "form field \"" + *v.field + "\"" : "the text";
+    const SpecProseReferences refs = specProseReferences(v.text);
+    std::set<std::string> seen;
+    for (const std::string& id : refs.sameDocument) {
+      if (!names.isModelId(id) || known.count(id) != 0 ||
+          !seen.insert(id).second)
+        continue;
+      errors.push_back({v.path, kSpecValidationCodeDanglingProseReference,
+                        where + " names [" + id +
+                            "], which names no section of the document"});
+    }
+    for (const std::string& id : refs.bare) {
+      if (!names.inScopeStem(id) || known.count(id) != 0 ||
+          !seen.insert(id).second)
+        continue;
+      errors.push_back({v.path, kSpecValidationCodeDanglingProseReference,
+                        where + " names " + id +
+                            ", which names no section of the document"});
+    }
+  }
+  return errors;
+}
+
 } // namespace
 
 std::vector<SpecValidationError> validateDocument(const SpecModel& model,
@@ -1298,6 +1351,12 @@ std::vector<SpecValidationError> validateDocument(const SpecModel& model,
   // pending value is listed once for both, so the two report together, as
   // validateLinks returns them: sorted by path, then by code.
   for (SpecValidationError& e : validateLinks(model, doc)) {
+    out.push_back(std::move(e));
+  }
+
+  // 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
+  // bare id of a registry the document reaches that names no section of it.
+  for (SpecValidationError& e : validateProseReferences(refl, doc)) {
     out.push_back(std::move(e));
   }
 
@@ -1582,6 +1641,146 @@ std::vector<SpecPreambleProse> preambleProseFindings(const SpecModel& model,
     out.push_back({path, text});
   }
   return out;
+}
+
+std::set<std::string> specDocumentRootTypes(const SpecReflection& refl,
+                                            const SpecDocument& doc) {
+  std::set<std::string> rootTypes;
+  auto addRootOf = [&](const std::string& path) {
+    std::size_t slash = path.find('/');
+    std::string segment =
+        slash == std::string::npos ? path : path.substr(0, slash);
+    const SpecRoot* root = refl.rootForSegment(segment);
+    if (root != nullptr) {
+      rootTypes.insert(root->type);
+    }
+  };
+  for (const std::string& p : doc.contentPaths())
+    addRootOf(p);
+  for (const std::string& p : doc.formPaths())
+    addRootOf(p);
+  for (const std::string& p : doc.listPaths())
+    addRootOf(p);
+  for (const std::string& p : doc.headlinePaths())
+    addRootOf(p);
+  return rootTypes;
+}
+
+bool specProseFormField(const FormFieldSpec& ff) {
+  const std::string base = somScalarBase(ff.type);
+  return ff.enumValues.empty() && ff.refersTo.empty() && !ff.code && !ff.url &&
+         ff.countOf.empty() && ff.productOf.empty() && !ff.rankOf &&
+         (base.empty() || base == "String");
+}
+
+std::vector<SpecProseValue> specProseValues(const SpecReflection& refl,
+                                            const SpecDocument& doc) {
+  std::vector<SpecProseValue> out;
+  std::vector<std::string> contentPaths = doc.contentPaths();
+  std::sort(contentPaths.begin(), contentPaths.end());
+  for (const std::string& path : contentPaths) {
+    const std::optional<SpecResolution> res = refl.resolve(path);
+    if (!res)
+      continue;
+    const bool prose =
+        res->kind == kSpecNodeKindContent || res->kind == kSpecNodeKindForm ||
+        (res->kind == kSpecNodeKindSection && res->targetClass == nullptr);
+    if (!prose || specProseFieldIsEmbedded(res->field))
+      continue;
+    const std::string text = doc.content(path);
+    if (!text.empty())
+      out.push_back({path, std::nullopt, text});
+  }
+  std::vector<std::string> formPaths = doc.formPaths();
+  std::sort(formPaths.begin(), formPaths.end());
+  for (const std::string& path : formPaths) {
+    const std::optional<SpecResolution> res = refl.resolve(path);
+    if (!res || res->kind != kSpecNodeKindForm || res->field == nullptr)
+      continue;
+    for (const FormFieldSpec& ff : res->field->formFields) {
+      if (!specProseFormField(ff))
+        continue;
+      const std::string* value = doc.formFieldOpt(path, ff.name);
+      if (value == nullptr || value->empty())
+        continue;
+      out.push_back({path, ff.name, *value});
+    }
+  }
+  return out;
+}
+
+std::set<std::string> specItemSectionIds(const SpecReflection& refl,
+                                         const SpecDocument& doc) {
+  std::set<std::string> ids;
+  for (const std::string& listPath : doc.listPaths()) {
+    const std::optional<SpecResolution> listRes = refl.resolve(listPath);
+    std::string pattern;
+    std::string stem;
+    if (listRes && listRes->field != nullptr) {
+      pattern = listRes->field->sectionIdPattern;
+      stem = listRes->field->name;
+    } else {
+      const std::size_t slash = listPath.rfind('/');
+      stem = slash == std::string::npos ? listPath : listPath.substr(slash + 1);
+    }
+    const std::vector<std::string> items = doc.listItems(listPath);
+    for (std::size_t i = 0; i < items.size(); i++) {
+      ids.insert(
+          effectiveListItemSectionId(doc.itemSectionIdOpt(items[i]), pattern,
+                                     static_cast<long long>(i) + 1, stem));
+    }
+  }
+  return ids;
+}
+
+bool SpecSectionIdNames::isModelId(const std::string& id) const {
+  if (!sectionIdShaped(id))
+    return false;
+  const std::size_t dash = id.find('-');
+  return modelIds.count(dash == std::string::npos ? id : id.substr(0, dash)) !=
+             0 ||
+         modelIds.count(id) != 0;
+}
+
+bool SpecSectionIdNames::inScopeStem(const std::string& id) const {
+  for (const std::string& s : stems) {
+    if (id.size() > s.size() && id.compare(0, s.size(), s) == 0)
+      return true;
+  }
+  return false;
+}
+
+SpecSectionIdNames specSectionIdNames(const SpecReflection& refl,
+                                      const std::set<std::string>& roots) {
+  SpecSectionIdNames names;
+  std::set<std::string> stems;
+  for (const std::string& type : roots) {
+    for (const std::string& name : refl.reachableClassNames(type)) {
+      const SpecClass* c = refl.model().classNamed(name);
+      if (c == nullptr)
+        continue;
+      if (!c->sectionId.empty())
+        names.fixed.insert(c->sectionId);
+      for (const SpecField& f : c->fields) {
+        if (!f.sectionId.empty())
+          names.fixed.insert(f.sectionId);
+        const std::string& pattern = f.sectionIdPattern;
+        if (pattern.size() > 3 &&
+            pattern.compare(pattern.size() - 3, 3, "xxx") == 0)
+          stems.insert(pattern.substr(0, pattern.size() - 3));
+      }
+    }
+  }
+  for (const SpecClass* c : refl.model().classesInOrder()) {
+    if (!c->sectionId.empty())
+      names.modelIds.insert(c->sectionId);
+    for (const SpecField& f : c->fields) {
+      if (!f.sectionId.empty())
+        names.modelIds.insert(f.sectionId);
+    }
+  }
+  names.stems.assign(stems.begin(), stems.end());
+  return names;
 }
 
 } // namespace som

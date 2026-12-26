@@ -106,10 +106,16 @@ enum class SpecSyncCode {
    * document's: longer, and not contained in it (the rule link rows follow, a
    * leading label up to " — " aside). The agent decides; `backfill` never
    * overwrites it. */
-  SharedValueBlueprintSaysMore
+  SharedValueBlueprintSaysMore,
+  /* A value's prose names a section id of a registry another document of the
+   * set holds (`INEN-INTE-UC-12` in a Phase 3 document, or a link
+   * `[ID](<file>#ID)`) that no document of the set declares. The document's
+   * own registries are checked by `validateDocument`
+   * (`danglingProseReference`). */
+  CrossProseReferenceDangling
 };
 
-inline constexpr std::size_t kSpecSyncCodeCount = 18;
+inline constexpr std::size_t kSpecSyncCodeCount = 19;
 
 /* Every code, in declaration order. */
 const std::vector<SpecSyncCode>& specSyncCodes();

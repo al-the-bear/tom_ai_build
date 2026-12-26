@@ -4,6 +4,7 @@
  * `SpecSetCheck` of the Rust `spec_document_set.rs` (the C
  * `spec_document_set_check.c`). */
 #include <algorithm>
+#include <map>
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
@@ -11,6 +12,7 @@
 #include "spec_derive_fields.hpp"
 #include "spec_document_set_internal.hpp"
 #include "spec_links_validator.hpp"
+#include "spec_prose_references_internal.hpp"
 #include "spec_review_annotations.hpp"
 #include "spec_section_id.hpp"
 
@@ -1735,6 +1737,70 @@ void SpecSetCheck::crossChecks(const std::set<std::string>* pairs,
             crossInverse(order, pairId, name, doc, member, ff);
           }
         }
+      }
+    }
+  }
+  crossProse(pairs, order);
+}
+
+/* The section ids a value's prose names in another document's registries
+ * (crossProseReferenceDangling): a bare id whose stem the document's own roots
+ * do not reach, and a link into another document, resolved against every
+ * document of the set. Decidable only for an id of a registry some document of
+ * the set reaches; others are left alone. */
+void SpecSetCheck::crossProse(const std::set<std::string>* pairs,
+                              std::size_t order) {
+  const SpecDocumentSet& set = *set_;
+  const std::vector<std::string> names = set.names();
+  std::map<std::string, SpecSectionIdNames> own;
+  std::set<std::string> allRoots;
+  for (const std::string& name : names) {
+    own.emplace(name, specSectionIdNames(refl_, {set.rootOf(name)}));
+    allRoots.insert(set.rootOf(name));
+  }
+  const SpecSectionIdNames setNames = specSectionIdNames(refl_, allRoots);
+  std::set<std::string> known = setNames.fixed;
+  for (const std::string& name : names) {
+    for (const std::string& id : specItemSectionIds(refl_, *set.get(name)))
+      known.insert(id);
+  }
+  for (const std::string& name : names) {
+    const SpecDocument& doc = *set.get(name);
+    std::string pair = name;
+    for (const SpecRoot& r : refl_.model().roots) {
+      if (r.type == set.rootOf(name)) {
+        if (!r.sectionId.empty())
+          pair = r.sectionId;
+        break;
+      }
+    }
+    if (pairs != nullptr && pairs->count(pair) == 0)
+      continue;
+    const SpecSectionIdNames& mine = own.at(name);
+    for (const SpecProseValue& v : specProseValues(refl_, doc)) {
+      if (v.text.find('-') == std::string::npos)
+        continue;
+      const SpecProseReferences refs = specProseReferences(v.text);
+      std::vector<std::string> candidates;
+      for (const std::string& id : refs.bare) {
+        if (!mine.inScopeStem(id))
+          candidates.push_back(id);
+      }
+      for (const auto& link : refs.links)
+        candidates.push_back(link.first);
+      std::set<std::string> seen;
+      for (const std::string& id : candidates) {
+        if (known.count(id) != 0 || !setNames.inScopeStem(id))
+          continue;
+        if (!seen.insert(id).second)
+          continue;
+        const std::string where =
+            v.field ? "form field \"" + *v.field + "\"" : "the text";
+        cross(order, SpecSyncCode::CrossProseReferenceDangling, pair,
+              placeOf(name, v.path, v.field.value_or(""), id),
+              placeOf("", "", "", id),
+              where + " in " + name + " names " + id +
+                  ", which no document of the set declares");
       }
     }
   }

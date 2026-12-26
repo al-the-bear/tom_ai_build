@@ -20,8 +20,9 @@ use tom_som_rust_runtime::{
     som_is_typed_field, som_typed_reading, spec_derived_numbers, spec_expand_pattern,
     spec_link_ids, spec_validation_code_index, validate_links, DocumentJson, SpecDocument,
     SpecLinkFix, SpecLinkValidator, SpecModel, SpecReviewAnnotations, K_SPEC_HEADLINE_FIELD,
-    SPEC_LINK_FIX_COPY, SPEC_VALIDATION_ALL_CODES, SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH,
-    SPEC_VALIDATION_CODE_LINK_VALUE_PENDING, SPEC_VALIDATION_CODE_UNMARKABLE,
+    SPEC_LINK_FIX_COPY, SPEC_VALIDATION_ALL_CODES, SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE,
+    SPEC_VALIDATION_CODE_DERIVED_VALUE_MISMATCH, SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
+    SPEC_VALIDATION_CODE_UNMARKABLE,
 };
 
 fn corpus(name: &str) -> String {
@@ -209,6 +210,10 @@ fn spec_link_expand_and_ids() {
     assert_eq!(spec_link_ids(" A, ,B ,"), ["A", "B"]);
     assert_eq!(
         spec_validation_code_index(SPEC_VALIDATION_CODE_UNMARKABLE),
+        SPEC_VALIDATION_ALL_CODES.len() as i64 - 2
+    );
+    assert_eq!(
+        spec_validation_code_index(SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE),
         SPEC_VALIDATION_ALL_CODES.len() as i64 - 1
     );
     assert_eq!(spec_validation_code_index("nope"), -1);

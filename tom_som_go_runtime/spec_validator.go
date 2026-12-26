@@ -145,6 +145,11 @@ const (
 	// cannot be marked exactly (a difference inside fenced code, SOM §11.9.3);
 	// it is left as it was, for the agent.
 	SpecValidationCodeUnmarkable = "unmarkable"
+	// A value's prose names a section that does not exist (phase 12): a
+	// same-document reference `[ID]`, or a bare section id of a registry the
+	// document reaches (`INEN-INTE-UC-12`), that names no section of the
+	// document (`tom_specs_model_rules.md` §6.2.8).
+	SpecValidationCodeDanglingProseReference = "danglingProseReference"
 )
 
 // SpecValidationAllCodes is the complete SpecValidationCode vocabulary, in
@@ -188,6 +193,7 @@ var SpecValidationAllCodes = []string{
 	SpecValidationCodeSameAsMismatch,
 	SpecValidationCodeLinkValuePending,
 	SpecValidationCodeUnmarkable,
+	SpecValidationCodeDanglingProseReference,
 }
 
 // SpecValidationCodeIndex returns the declaration order of code (Dart's
@@ -426,6 +432,10 @@ func ValidateDocument(model *SpecModel, doc *SpecDocument) []SpecValidationError
 	// and a pending value is listed once for both, so the two report together,
 	// as ValidateLinks returns them: sorted by path, then by code.
 	errors = append(errors, ValidateLinks(model, doc)...)
+
+	// 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
+	// bare id of a registry the document reaches that names no section of it.
+	errors = append(errors, validateProseReferences(refl, doc)...)
 
 	// Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
 	// comment blocks, question blocks and inline marks. Findings, never parse
@@ -1498,6 +1508,20 @@ func registrySectionID(target string) string {
 // with its root's segment, so the document already says which root(s) it belongs
 // to. A document spanning several roots contributes the union.
 func registryScope(refl *SpecReflection, doc *SpecDocument) map[string]bool {
+	ids := map[string]bool{}
+	for rootType := range documentRootTypes(refl, doc) {
+		for name := range refl.ReachableClassNames(rootType) {
+			if cls := refl.ClassNamed(name); cls != nil && cls.SectionID != "" {
+				ids[cls.SectionID] = true
+			}
+		}
+	}
+	return ids
+}
+
+// documentRootTypes returns the root types doc uses: the root of every path's
+// first segment.
+func documentRootTypes(refl *SpecReflection, doc *SpecDocument) map[string]bool {
 	rootTypes := map[string]bool{}
 	for _, group := range [][]string{
 		doc.ContentPaths(), doc.FormPaths(), doc.ListPaths(), doc.HeadlinePaths(),
@@ -1512,16 +1536,7 @@ func registryScope(refl *SpecReflection, doc *SpecDocument) map[string]bool {
 			}
 		}
 	}
-
-	ids := map[string]bool{}
-	for rootType := range rootTypes {
-		for name := range refl.ReachableClassNames(rootType) {
-			if cls := refl.ClassNamed(name); cls != nil && cls.SectionID != "" {
-				ids[cls.SectionID] = true
-			}
-		}
-	}
-	return ids
+	return rootTypes
 }
 
 // SpecDerivedNumber is one derived number SpecDerivedNumbers computes: the
@@ -1816,4 +1831,247 @@ func specToFixed(value float64, digits int) float64 {
 		out = -out
 	}
 	return out
+}
+
+// ---------------------------------------------------------------------------
+// Phase 12: section ids named in prose.
+// ---------------------------------------------------------------------------
+
+// validateProseReferences is phase 12: the section ids a value's prose names
+// (`danglingProseReference`, `tom_specs_model_rules.md` §6.2.8). A
+// same-document reference `[ID]` must name a section of the document: a
+// section the document's roots reach in the model (its fixed section id) or a
+// list item it holds (its effective id). A candidate is section-id shaped, its
+// first segment a section id of the model (an `[x]` or `[1]` names no
+// section). A bare id counts only when it starts with the item-id stem of a
+// list whose entries the document can hold (`INEN-INTE-` of `INEN-INTE-xxx`);
+// one of a registry out of scope is another document's, resolved in the set
+// (`crossProseReferenceDangling`). Read: content leaves and form preambles
+// holding prose, and the text form fields that are no reference, enum, code,
+// URL or stated value; embedded members are not prose.
+func validateProseReferences(refl *SpecReflection, doc *SpecDocument) []SpecValidationError {
+	roots := documentRootTypes(refl, doc)
+	if len(roots) == 0 {
+		return nil
+	}
+	names := specSectionIDNamesOf(refl, roots)
+	known := map[string]bool{}
+	for id := range names.fixed {
+		known[id] = true
+	}
+	for id := range specItemSectionIDs(refl, doc) {
+		known[id] = true
+	}
+	var errors []SpecValidationError
+
+	for _, v := range specProseValuesOf(refl, doc) {
+		if !strings.Contains(v.text, "-") && !strings.Contains(v.text, "[") {
+			continue
+		}
+		where := "the text"
+		if v.field != "" {
+			where = `form field "` + v.field + `"`
+		}
+		refs := specProseReferencesOf(v.text)
+		seen := map[string]bool{}
+		for _, id := range refs.sameDocument {
+			if !names.isModelID(id) || known[id] || seen[id] {
+				continue
+			}
+			seen[id] = true
+			errors = append(errors, SpecValidationError{
+				Path:    v.path,
+				Code:    SpecValidationCodeDanglingProseReference,
+				Message: where + " names [" + id + "], which names no section of the document",
+			})
+		}
+		for _, id := range refs.bare {
+			if !names.inScopeStem(id) || known[id] || seen[id] {
+				continue
+			}
+			seen[id] = true
+			errors = append(errors, SpecValidationError{
+				Path:    v.path,
+				Code:    SpecValidationCodeDanglingProseReference,
+				Message: where + " names " + id + ", which names no section of the document",
+			})
+		}
+	}
+	return errors
+}
+
+// specProseFormField reports whether form field ff holds prose the
+// prose-reference checks read: text, no reference (`refersTo`, checked as
+// one), enum, code, URL or stated value.
+func specProseFormField(ff *FormFieldSpec) bool {
+	base := SomScalarBase(ff.Type)
+	return len(ff.EnumValues) == 0 &&
+		len(ff.RefersTo) == 0 &&
+		!ff.Code &&
+		!ff.URL &&
+		len(ff.CountOf) == 0 &&
+		len(ff.ProductOf) == 0 &&
+		ff.RankOf == "" &&
+		(base == "" || base == "String")
+}
+
+// specProseValue is one value holding prose: its path, its form field (""
+// for a content leaf or a form preamble) and its text.
+type specProseValue struct {
+	path  string
+	field string
+	text  string
+}
+
+// specProseValuesOf returns the values of doc holding prose, in path order:
+// content leaves and form preambles that are no embedded member, and the form
+// fields specProseFormField accepts, empty ones left out.
+func specProseValuesOf(refl *SpecReflection, doc *SpecDocument) []specProseValue {
+	var out []specProseValue
+	contentPaths := doc.ContentPaths()
+	sort.Strings(contentPaths)
+	for _, path := range contentPaths {
+		res := refl.Resolve(path)
+		if res == nil {
+			continue
+		}
+		prose := res.Kind == SpecNodeKindContent ||
+			res.Kind == SpecNodeKindForm ||
+			(res.Kind == SpecNodeKindSection && res.TargetClass == nil)
+		if !prose || vmdIsEmbedded(res.Field) {
+			continue
+		}
+		if text, _ := doc.Content(path); text != "" {
+			out = append(out, specProseValue{path: path, text: text})
+		}
+	}
+	formPaths := doc.FormPaths()
+	sort.Strings(formPaths)
+	for _, path := range formPaths {
+		res := refl.Resolve(path)
+		if res == nil || res.Kind != SpecNodeKindForm || res.Field == nil {
+			continue
+		}
+		for _, ff := range res.Field.FormFields {
+			if !specProseFormField(ff) {
+				continue
+			}
+			if value, _ := doc.FormField(path, ff.Name); value != "" {
+				out = append(out, specProseValue{path: path, field: ff.Name, text: value})
+			}
+		}
+	}
+	return out
+}
+
+// specItemSectionIDs returns the effective section id of every list item doc
+// holds.
+func specItemSectionIDs(refl *SpecReflection, doc *SpecDocument) map[string]bool {
+	ids := map[string]bool{}
+	for _, listPath := range doc.ListPaths() {
+		pattern := ""
+		stem := listPath[strings.LastIndex(listPath, "/")+1:]
+		if res := refl.Resolve(listPath); res != nil && res.Field != nil {
+			pattern = res.Field.SectionIDPattern
+			stem = res.Field.Name
+		}
+		for i, item := range doc.ListItems(listPath) {
+			stored, has := doc.ItemSectionID(item)
+			ids[EffectiveListItemSectionID(stored, has, pattern, i+1, stem)] = true
+		}
+	}
+	return ids
+}
+
+// specSectionIDNames holds the section ids of a model as the prose-reference
+// checks read them, for a set of roots.
+type specSectionIDNames struct {
+	// fixed holds the fixed section ids of every class the roots reach and of
+	// its fields.
+	fixed map[string]bool
+	// modelIDs holds the fixed section ids of the whole model.
+	modelIDs map[string]bool
+	// stems holds the item-id stems (`INEN-INTE-`) of the lists the roots
+	// reach.
+	stems []string
+}
+
+// isModelID reports whether id is section-id shaped
+// (`^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$`) with a first segment the model knows.
+func (n specSectionIDNames) isModelID(id string) bool {
+	if id == "" || id[0] < 'A' || id[0] > 'Z' {
+		return false
+	}
+	for k := 1; k < len(id); k++ {
+		c := id[k]
+		if c == '-' {
+			if k+1 >= len(id) || !vmdSectionIDChar(id[k+1]) {
+				return false
+			}
+			continue
+		}
+		if !vmdSectionIDChar(c) {
+			return false
+		}
+	}
+	first := id
+	if dash := strings.IndexByte(id, '-'); dash >= 0 {
+		first = id[:dash]
+	}
+	return n.modelIDs[first] || n.modelIDs[id]
+}
+
+// inScopeStem reports whether id carries one of the stems, with something
+// after it.
+func (n specSectionIDNames) inScopeStem(id string) bool {
+	for _, s := range n.stems {
+		if len(id) > len(s) && strings.HasPrefix(id, s) {
+			return true
+		}
+	}
+	return false
+}
+
+// specSectionIDNamesOf returns the specSectionIDNames of refl's model for
+// roots (root type names).
+func specSectionIDNamesOf(refl *SpecReflection, roots map[string]bool) specSectionIDNames {
+	fixed := map[string]bool{}
+	stemSet := map[string]bool{}
+	for rootType := range roots {
+		for name := range refl.ReachableClassNames(rootType) {
+			c := refl.ClassNamed(name)
+			if c == nil {
+				continue
+			}
+			if c.SectionID != "" {
+				fixed[c.SectionID] = true
+			}
+			for _, f := range c.Fields {
+				if f.SectionID != "" {
+					fixed[f.SectionID] = true
+				}
+				p := f.SectionIDPattern
+				if strings.HasSuffix(p, "xxx") && len(p) > 3 {
+					stemSet[p[:len(p)-3]] = true
+				}
+			}
+		}
+	}
+	model := map[string]bool{}
+	for _, c := range refl.Model.Classes {
+		if c.SectionID != "" {
+			model[c.SectionID] = true
+		}
+		for _, f := range c.Fields {
+			if f.SectionID != "" {
+				model[f.SectionID] = true
+			}
+		}
+	}
+	stems := make([]string, 0, len(stemSet))
+	for s := range stemSet {
+		stems = append(stems, s)
+	}
+	sort.Strings(stems)
+	return specSectionIDNames{fixed: fixed, modelIDs: model, stems: stems}
 }

@@ -685,6 +685,67 @@ function _isEmbedded(field) {
   return type === 'Embedded';
 }
 
+/**
+ * The section ids the prose of a stored value names, for the instance tier's
+ * prose-reference check (`danglingProseReference`, SOM §9) and the document
+ * set's (`crossProseReferenceDangling`). Read from the prose lines only, with
+ * what the normalizer never touches masked: fenced code, blockquotes, code
+ * spans, review marks, citations and divs the codec writes name nothing.
+ *
+ * Answers `{sameDocument, bare, links}`: the ids of bare references `[ID]`
+ * (a section of the same document); the section-id shaped words written
+ * without brackets (`INEN-INTE-UC-12`: upper-case segments joined by hyphens,
+ * two segments at least); and the links into another document,
+ * `[ID](<file>#<anchor>)`, as `[id, file]` — each in the order the value
+ * names them. Internal: not part of the package surface.
+ *
+ * @param {string} value
+ * @returns {{sameDocument: string[], bare: string[], links: Array<[string, string]>}}
+ */
+function specProseReferences(value) {
+  const same = [];
+  const bare = [];
+  const links = [];
+  const lines = value.split('\n');
+  const kinds = _classify(lines);
+  let i = 0;
+  while (i < lines.length) {
+    if (kinds[i] !== _Line.PROSE) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < lines.length && kinds[j] === _Line.PROSE) {
+      j++;
+    }
+    const [s, m] = _maskLiterals(lines.slice(i, j).join('\n'));
+    for (const x of s.matchAll(_bareReference)) {
+      same.push(x[1]);
+    }
+    for (const x of s.matchAll(_maskedLink)) {
+      const dest = m.parts[Number(x[2])];
+      // `](<file>#<anchor>)`: a file before the hash names another document.
+      const d = /^\]\(([^#()\s]+)#([^()\s]+)\)$/.exec(dest);
+      if (d !== null) links.push([x[1], d[1]]);
+    }
+    for (const x of s.matchAll(_bareSectionId)) {
+      bare.push(x[1]);
+    }
+    i = j;
+  }
+  return { sameDocument: same, bare, links };
+}
+
+/** A link whose destination `_maskLiterals` masked: `[text` and the mask. */
+const _maskedLink = /\[([A-Za-z0-9][A-Za-z0-9_.-]*)\uE000(\d+)\uE001/g;
+
+/**
+ * A section-id shaped word outside brackets: upper-case letters and digits
+ * in two segments at least, joined by single hyphens.
+ */
+const _bareSectionId =
+  /(?<![A-Za-z0-9_\-[/#.:])([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)(?![A-Za-z0-9_-])/g;
+
 module.exports = {
   specNormalizeValueMarkdown,
   specValueIsMarkdown,
@@ -694,4 +755,7 @@ module.exports = {
   specCanonicalValue,
   specCanonicalValues,
   specLinkValueReferences,
+  specProseReferences,
+  // Internal: whether a field is an embedded member (not prose).
+  specFieldIsEmbedded: _isEmbedded,
 };

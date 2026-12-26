@@ -10,6 +10,20 @@
 - `deriveFields` in a release in work (`changes`) writes a place derived by a
   lookup with `newest` plain, not as a release change mark: it follows the
   revision history, whose entry is the change of record.
+- A reference to an `@sectionId` registry also resolves by the number the
+  entry's headline starts with and by its unique whole headline
+  (`tom_specs_model_rules.md` §6.2, rule 8), in the reference check and in the
+  inverse and symmetric link checks.
+- `validateDocument` reads the section ids a value's prose names (phase 12,
+  `danglingProseReference`): a same-document `[ID]`, or a bare id of a
+  registry the document reaches, that names no section of the document
+  (`tom_specs_model_rules.md` §6.2.8). `syncReport` resolves the bare ids of
+  another document's registries and the links into another document across
+  the set (`crossProseReferenceDangling`).
+- `spec_checks.dart`: `checkTextReferences`, the identifiers a set's texts
+  write in code spans, the use-case extensions they name and REST shapes in
+  operations and interfaces that are not REST, as warnings
+  (`tomspecs :spec-text-references`).
 
 ## 1.36.0
 

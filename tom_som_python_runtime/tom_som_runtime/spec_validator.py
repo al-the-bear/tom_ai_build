@@ -35,6 +35,7 @@ from .spec_typed_values import (
     som_typed_reading,
     som_typed_text_readable,
 )
+from .spec_value_markdown import _is_embedded, spec_prose_references
 
 
 class SpecValidationCode(Enum):
@@ -173,6 +174,11 @@ class SpecValidationCode(Enum):
     #: cannot be marked exactly (a difference inside fenced code, SOM
     #: §11.9.3); it is left as it was, for the agent.
     UNMARKABLE = "unmarkable"
+    #: A value's prose names a section that does not exist (phase 12): a
+    #: same-document reference ``[ID]``, or a bare section id of a registry the
+    #: document reaches (``INEN-INTE-UC-12``), that names no section of the
+    #: document (``tom_specs_model_rules.md`` §6.2.8).
+    DANGLING_PROSE_REFERENCE = "danglingProseReference"
 
 
 def spec_validation_code_index(code: SpecValidationCode) -> int:
@@ -427,6 +433,10 @@ def validate_document(model: SpecModel, doc: SpecDocument) -> list[SpecValidatio
 
     errors.extend(validate_links(model, doc))
 
+    # 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
+    # bare id of a registry the document reaches that names no section of it.
+    errors.extend(_validate_prose_references(refl, doc))
+
     # Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
     # comment blocks, question blocks and inline marks. Findings, never parse
     # rejections — the rest of the document still validates.
@@ -573,6 +583,17 @@ def _registry_scope(refl: SpecReflection, doc: SpecDocument) -> set[str]:
     whole-project container) contributes the union, which is what makes a
     project-wide validation see every sibling registry.
     """
+    ids: set[str] = set()
+    for type_name in _document_root_types(refl, doc):
+        for name in refl.reachable_class_names(type_name):
+            cls = refl.class_named(name)
+            if cls is not None and cls.section_id:
+                ids.add(cls.section_id)
+    return ids
+
+
+def _document_root_types(refl: SpecReflection, doc: SpecDocument) -> set[str]:
+    """The root types *doc* uses: the root of every path's first segment."""
     root_types: set[str] = set()
 
     def add_root_of(path: str) -> None:
@@ -590,14 +611,7 @@ def _registry_scope(refl: SpecReflection, doc: SpecDocument) -> set[str]:
         add_root_of(p)
     for p in doc.headline_paths:
         add_root_of(p)
-
-    ids: set[str] = set()
-    for type_name in root_types:
-        for name in refl.reachable_class_names(type_name):
-            cls = refl.class_named(name)
-            if cls is not None and cls.section_id:
-                ids.add(cls.section_id)
-    return ids
+    return root_types
 
 
 def _validate_reference_instances(
@@ -1565,3 +1579,203 @@ def _to_fixed(value: float, digits: int) -> float:
 
 #: A stated rank read back: an optionally signed run of ASCII digits.
 _SIGNED_WHOLE = re.compile(r"[+-]?[0-9]+")
+
+
+# ---------------------------------------------------------------------------
+# Phase 12: section ids named in prose
+# ---------------------------------------------------------------------------
+
+
+def _validate_prose_references(
+    refl: SpecReflection, doc: SpecDocument
+) -> list[SpecValidationError]:
+    """Phase 12: the section ids a value's prose names
+    (``danglingProseReference``, ``tom_specs_model_rules.md`` §6.2.8). A
+    same-document reference ``[ID]`` must name a section of the document: a
+    section the document's roots reach in the model (its fixed section id) or
+    a list item it holds (its effective id). A candidate is section-id shaped,
+    its first segment a section id of the model (an ``[x]`` or ``[1]`` names no
+    section). A bare id counts only when it starts with the item-id stem of a
+    list whose entries the document can hold (``INEN-INTE-`` of
+    ``INEN-INTE-xxx``); one of a registry out of scope is another document's,
+    resolved in the set (``crossProseReferenceDangling``). Read: content leaves
+    and form preambles holding prose, and the text form fields that are no
+    reference, enum, code, URL or stated value; embedded members are not
+    prose."""
+    roots = _document_root_types(refl, doc)
+    if not roots:
+        return []
+    names = spec_section_id_names(refl, roots)
+    known = names.fixed | spec_item_section_ids(refl, doc)
+    errors: list[SpecValidationError] = []
+
+    for v in spec_prose_values(refl, doc):
+        if "-" not in v.text and "[" not in v.text:
+            continue
+        where = "the text" if v.field is None else f'form field "{v.field}"'
+        refs = spec_prose_references(v.text)
+        seen: set[str] = set()
+        for id_ in refs.same_document:
+            if not names.is_model_id(id_) or id_ in known or id_ in seen:
+                continue
+            seen.add(id_)
+            errors.append(
+                SpecValidationError(
+                    path=v.path,
+                    code=SpecValidationCode.DANGLING_PROSE_REFERENCE,
+                    message=f"{where} names [{id_}], which names no section of "
+                    "the document",
+                )
+            )
+        for id_ in refs.bare:
+            if not names.in_scope_stem(id_) or id_ in known or id_ in seen:
+                continue
+            seen.add(id_)
+            errors.append(
+                SpecValidationError(
+                    path=v.path,
+                    code=SpecValidationCode.DANGLING_PROSE_REFERENCE,
+                    message=f"{where} names {id_}, which names no section of the "
+                    "document",
+                )
+            )
+    return errors
+
+
+def spec_prose_form_field(ff: FormFieldSpec) -> bool:
+    """Whether form field *ff* holds prose the prose-reference checks read:
+    text, no reference (``refersTo``, checked as one), enum, code, URL or
+    stated value."""
+    return (
+        not ff.enum_values
+        and not ff.refers_to
+        and not ff.code
+        and not ff.url
+        and not ff.count_of
+        and not ff.product_of
+        and ff.rank_of is None
+        and (som_scalar_base(ff.type) or "String") == "String"
+    )
+
+
+class SpecProseValue(NamedTuple):
+    """One value holding prose: its path, its form field (``None`` for a
+    content leaf or a form preamble) and its text."""
+
+    path: str
+    field: Optional[str]
+    text: str
+
+
+def spec_prose_values(refl: SpecReflection, doc: SpecDocument) -> list[SpecProseValue]:
+    """The values of *doc* holding prose, in path order: content leaves and
+    form preambles that are no embedded member, and the form fields
+    :func:`spec_prose_form_field` accepts, empty ones left out."""
+    out: list[SpecProseValue] = []
+    for path in sorted(doc.content_paths):
+        res = refl.resolve(path)
+        if res is None:
+            continue
+        prose = (
+            res.kind == SpecNodeKind.CONTENT
+            or res.kind == SpecNodeKind.FORM
+            or (res.kind == SpecNodeKind.SECTION and res.target_class is None)
+        )
+        if not prose or _is_embedded(res.field):
+            continue
+        text = doc.content(path) or ""
+        if text:
+            out.append(SpecProseValue(path, None, text))
+    for path in sorted(doc.form_paths):
+        res = refl.resolve(path)
+        if res is None or res.kind != SpecNodeKind.FORM or res.field is None:
+            continue
+        for ff in res.field.form_fields:
+            if not spec_prose_form_field(ff):
+                continue
+            value = doc.form_field(path, ff.name)
+            if not value:
+                continue
+            out.append(SpecProseValue(path, ff.name, value))
+    return out
+
+
+def spec_item_section_ids(refl: SpecReflection, doc: SpecDocument) -> set[str]:
+    """The effective section id of every list item *doc* holds."""
+    ids: set[str] = set()
+    for list_path in doc.list_paths:
+        list_res = refl.resolve(list_path)
+        fld = list_res.field if list_res is not None else None
+        pattern = fld.section_id_pattern if fld is not None else None
+        stem = fld.name if fld is not None else list_path.split("/")[-1]
+        for i, item in enumerate(doc.list_items(list_path)):
+            ids.add(
+                effective_list_item_section_id(
+                    stored_id=doc.item_section_id(item),
+                    pattern=pattern,
+                    position=i + 1,
+                    fallback_stem=stem,
+                )
+            )
+    return ids
+
+
+_SECTION_ID_SHAPE = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*")
+
+
+class SpecSectionIdNames:
+    """The section ids of a model as the prose-reference checks read them, for
+    a set of roots."""
+
+    def __init__(
+        self, fixed: set[str], model_ids: set[str], stems: list[str]
+    ) -> None:
+        #: The fixed section ids of every class the roots reach and of its
+        #: fields.
+        self.fixed = fixed
+        #: The fixed section ids of the whole model.
+        self._model_ids = model_ids
+        #: The item-id stems (``INEN-INTE-``) of the lists the roots reach.
+        self._stems = stems
+
+    def is_model_id(self, id_: str) -> bool:
+        """Whether *id_* is section-id shaped with a first segment the model
+        knows."""
+        if _SECTION_ID_SHAPE.fullmatch(id_) is None:
+            return False
+        dash = id_.find("-")
+        return (id_ if dash < 0 else id_[:dash]) in self._model_ids or (
+            id_ in self._model_ids
+        )
+
+    def in_scope_stem(self, id_: str) -> bool:
+        """Whether *id_* carries one of the stems, with something after it."""
+        return any(len(id_) > len(s) and id_.startswith(s) for s in self._stems)
+
+
+def spec_section_id_names(refl: SpecReflection, roots: set[str]) -> SpecSectionIdNames:
+    """:class:`SpecSectionIdNames` of *refl*'s model for *roots* (root type
+    names)."""
+    fixed: set[str] = set()
+    stems: set[str] = set()
+    for type_name in roots:
+        for name in refl.reachable_class_names(type_name):
+            cls = refl.class_named(name)
+            if cls is None:
+                continue
+            if cls.section_id:
+                fixed.add(cls.section_id)
+            for f in cls.fields:
+                if f.section_id:
+                    fixed.add(f.section_id)
+                pattern = f.section_id_pattern
+                if pattern is not None and pattern.endswith("xxx") and len(pattern) > 3:
+                    stems.add(pattern[:-3])
+    model: set[str] = set()
+    for cls in refl.model.classes.values():
+        if cls.section_id:
+            model.add(cls.section_id)
+        for f in cls.fields:
+            if f.section_id:
+                model.add(f.section_id)
+    return SpecSectionIdNames(fixed, model, sorted(stems))

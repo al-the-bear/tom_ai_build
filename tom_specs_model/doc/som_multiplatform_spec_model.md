@@ -841,6 +841,21 @@ finding names, after the ten phases above:
 | `embeddedSchemaNotFound` | the schema the member names is neither a readable path nor a known `$id` |
 | `embeddedComments` | a warning: the block holds YAML comments, which the canonical writing drops |
 
+**Section ids in prose (phase 12).** After the embedded members, every value
+holding prose is read for the section ids it names (`tom_specs_model_rules.md`
+§6.2.8): content leaves and form preambles, and the text form fields that are
+no reference, enum, code, URL or stated value, in path order; inside a value
+only its prose lines, with fenced code, code spans, blockquotes, review marks,
+citations and the codec's divs masked as the normalizer masks them (§11.3):
+
+| Code | What it reports |
+| --- | --- |
+| `danglingProseReference` | a same-document reference `[ID]` (section-id shaped, its first segment a section id of the model) or a bare id starting with the item-id stem of a list the document's roots reach (`INEN-INTE-UC-12`; not one qualified by a release, `1.0.2:CHI-ITEM-7`), naming neither a section the roots reach nor a list item the document holds; once per id and value |
+
+A bare id of a registry the document's roots do not reach, and a link into
+another document, are resolved by the document set
+(`crossProseReferenceDangling`).
+
 **Phase 8 — generation units.** A *generation-unit entry* is a list item whose
 class carries `@NoArtifact(generation)` and declares a form field `unitId`; a
 *mapping* is a list item whose class carries `@NoArtifact(generation)` and

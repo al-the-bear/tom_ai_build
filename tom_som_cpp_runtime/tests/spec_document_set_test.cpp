@@ -222,7 +222,7 @@ void testHelpers() {
   check("helpers.codeOrder",
         som::specSyncCodes().front() == som::SpecSyncCode::SharedValueDiffers &&
             som::specSyncCodes().back() ==
-                som::SpecSyncCode::SharedValueBlueprintSaysMore &&
+                som::SpecSyncCode::CrossProseReferenceDangling &&
             som::specSyncCodes().size() == som::kSpecSyncCodeCount);
   check("helpers.fromName(unknown)", !som::specSyncCodeFromName("nope"));
   check("helpers.fromName", som::specSyncCodeFromName("pendingReview") ==

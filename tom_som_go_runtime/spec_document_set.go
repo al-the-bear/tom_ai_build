@@ -110,6 +110,12 @@ const (
 	// contained in it (the rule link rows follow, a leading label up to " — "
 	// aside). The agent decides; Backfill never overwrites it.
 	SpecSyncCodeSharedValueBlueprintSaysMore = "sharedValueBlueprintSaysMore"
+	// SpecSyncCodeCrossProseReferenceDangling: a value's prose names a section
+	// id of a registry another document of the set holds (`INEN-INTE-UC-12` in
+	// a Phase 3 document, or a link `[ID](<file>#ID)`) that no document of the
+	// set declares. The document's own registries are checked by
+	// ValidateDocument (`danglingProseReference`).
+	SpecSyncCodeCrossProseReferenceDangling = "crossProseReferenceDangling"
 )
 
 // SpecSyncCodes is every SpecSyncCode, in declaration order.
@@ -132,6 +138,7 @@ var SpecSyncCodes = []string{
 	SpecSyncCodeSharedValueDiffersInWhitespace,
 	SpecSyncCodeSharedValueDiffersInNotation,
 	SpecSyncCodeSharedValueBlueprintSaysMore,
+	SpecSyncCodeCrossProseReferenceDangling,
 }
 
 // SpecSyncCodeIndex is the position of code in the declaration order (-1 when
@@ -2724,6 +2731,77 @@ func (c *SpecSetCheck) CrossChecks(pairs map[string]bool, order int) {
 						c.crossInverse(order, pairID, name, doc, member, ff)
 					}
 				}
+			}
+		}
+	}
+	c.crossProse(pairs, order)
+}
+
+// crossProse adds the section ids a value's prose names in another
+// document's registries (SpecSyncCodeCrossProseReferenceDangling): a bare id
+// whose stem the document's own roots do not reach, and a link into another
+// document, resolved against every document of the set. Decidable only for an
+// id of a registry some document of the set reaches; others are left alone.
+func (c *SpecSetCheck) crossProse(pairs map[string]bool, order int) {
+	names := map[string]specSectionIDNames{}
+	setRoots := map[string]bool{}
+	for _, name := range c.Set.Names() {
+		names[name] = specSectionIDNamesOf(c.Refl, map[string]bool{c.Set.RootOf(name): true})
+		setRoots[c.Set.RootOf(name)] = true
+	}
+	setNames := specSectionIDNamesOf(c.Refl, setRoots)
+	known := map[string]bool{}
+	for id := range setNames.fixed {
+		known[id] = true
+	}
+	for _, name := range c.Set.Names() {
+		for id := range specItemSectionIDs(c.Refl, c.Set.Get(name)) {
+			known[id] = true
+		}
+	}
+	for _, name := range c.Set.Names() {
+		doc := c.Set.Get(name)
+		pair := name
+		for _, r := range c.Refl.Model.Roots {
+			if r.Type == c.Set.RootOf(name) {
+				if r.SectionID != "" {
+					pair = r.SectionID
+				}
+				break
+			}
+		}
+		if pairs != nil && !pairs[pair] {
+			continue
+		}
+		own := names[name]
+		for _, v := range specProseValuesOf(c.Refl, doc) {
+			if !strings.Contains(v.text, "-") {
+				continue
+			}
+			refs := specProseReferencesOf(v.text)
+			seen := map[string]bool{}
+			var candidates []string
+			for _, id := range refs.bare {
+				if !own.inScopeStem(id) {
+					candidates = append(candidates, id)
+				}
+			}
+			for _, link := range refs.links {
+				candidates = append(candidates, link[0])
+			}
+			for _, id := range candidates {
+				if known[id] || !setNames.inScopeStem(id) || seen[id] {
+					continue
+				}
+				seen[id] = true
+				where := "the text"
+				if v.field != "" {
+					where = `form field "` + v.field + `"`
+				}
+				c.cross(order, SpecSyncCodeCrossProseReferenceDangling, pair,
+					c.place(name, v.path, v.field, setStrPtr(id)),
+					c.place("", "", "", setStrPtr(id)),
+					where+" in "+name+" names "+id+", which no document of the set declares")
 			}
 		}
 	}

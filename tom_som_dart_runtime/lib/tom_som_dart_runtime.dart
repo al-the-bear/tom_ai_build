@@ -105,7 +105,8 @@ export 'src/spec_document.dart';
 export 'src/spec_document_assembly.dart';
 export 'src/spec_document_markdown.dart';
 export 'src/spec_markdown_table.dart';
-export 'src/spec_value_markdown.dart';
+export 'src/spec_value_markdown.dart'
+    hide SpecProseReferences, specProseReferences, specProseCodeSpans;
 export 'src/spec_document_set_rendition.dart';
 export 'src/spec_document_set.dart';
 export 'src/spec_document_strip.dart';
@@ -152,4 +153,11 @@ export 'src/spec_schema_validation.dart';
 export 'src/spec_serialization_order.dart';
 export 'src/spec_text_pattern.dart';
 export 'src/spec_typed_values.dart';
-export 'src/spec_validator.dart';
+export 'src/spec_validator.dart'
+    hide
+        SpecSectionIdNames,
+        specSectionIdNames,
+        specProseFormField,
+        SpecProseValue,
+        specProseValues,
+        specItemSectionIds;

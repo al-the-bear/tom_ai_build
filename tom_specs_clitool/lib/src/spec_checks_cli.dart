@@ -38,6 +38,7 @@ const Map<String, String> specCheckCommandNames = {
   'authorization': 'spec-authorization',
   'coverage': 'spec-coverage',
   'fill-frem': 'spec-fill-frem',
+  'text-references': 'spec-text-references',
 };
 
 /// [specChecksCommands]' usage line of [check], with the check id replaced by
@@ -106,6 +107,11 @@ const Map<String, String> specChecksCommands = {
       'fill-frem <doc.tomspecs.yaml> [--dry-run] [--rendition <doc.tomspecs.md>] '
       "— every functional requirement's FREM (version, date, author) from the "
       'document revision of the git revision that last changed it',
+  'text-references':
+      'text-references <doc.tomspecs.yaml>... [--json] — the identifiers '
+      "the documents' texts name (code spans, use-case extensions) against "
+      "the set's registries, and REST shapes in operations and interfaces "
+      'that are not REST, as warnings (checks/text_references.yaml)',
 };
 
 /// The top-level options; a check's own arguments follow its name and are
@@ -165,6 +171,7 @@ int runSpecChecks(List<String> arguments, {IOSink? out, IOSink? err}) {
       'authorization' => _authorization(args, specRoot, o, e),
       'coverage' => _coverage(args, specRoot, o, e),
       'fill-frem' => _fillFrem(args, o, e),
+      'text-references' => _textReferences(args, specRoot, o, e),
       _ => 2,
     };
   } on _Usage catch (u) {
@@ -1367,4 +1374,56 @@ int _fillFrem(List<String> args, IOSink o, IOSink e) {
     }
   }
   return plan.findings.isEmpty ? 0 : 1;
+}
+
+int _textReferences(List<String> args, String? specRoot, IOSink o, IOSink e) {
+  final json = _flag(args, '--json');
+  if (args.isEmpty) throw _Usage();
+  final docs = <String, SpecDocument>{};
+  for (final path in args) {
+    final text = _read(path);
+    try {
+      docs[p.basename(path)] = _definitionOf(text).decode(text);
+    } on Exception catch (x) {
+      e.writeln('DECODE FAILED: $path: $x');
+      return 1;
+    } on ArgumentError catch (x) {
+      e.writeln('DECODE FAILED: $path: ${x.message}');
+      return 1;
+    }
+  }
+  final data = _checkData(
+    specRootOf(args.first, specRoot),
+    'text_references.yaml',
+  );
+  final TextReferencesConfig config;
+  try {
+    config = data == null
+        ? TextReferencesConfig()
+        : TextReferencesConfig.parse(data);
+  } on FormatException catch (x) {
+    throw _Usage(x.message);
+  }
+  final report = checkTextReferences(somSpecModel, docs, config: config);
+  if (json) {
+    o.writeln(
+      const JsonEncoder.withIndent('  ').convert({
+        'format': 'spec-text-references',
+        'values': report.values,
+        'identifiers': report.identifiers,
+        'counts': report.counts,
+        'warnings': [for (final w in report.warnings) w.toJson()],
+      }),
+    );
+    return 0;
+  }
+  for (final w in report.warnings) {
+    o.writeln('WARNING   $w');
+  }
+  o.writeln(
+    'texts     ${report.values} values, ${report.identifiers} code-span '
+    'identifiers — ${report.warnings.length} warning(s) '
+    '${report.counts}',
+  );
+  return 0;
 }

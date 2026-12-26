@@ -3960,6 +3960,26 @@ Map<String, Object?> buildDocumentSetCases(Map<String, dynamic> meta) {
           '',
         ),
       ),
+      // spchk2: a section id of another document's registry named in prose
+      // resolves against the set; one no document declares is reported.
+      report(
+        'prose naming an id of another document of the set',
+        ['clean'],
+        (d) => d['screens']!.setFormField(
+          'SCR/SCRN-ITEM-LST-1/content',
+          'purpose',
+          'Sign in, as REQ-EXPORT asks.',
+        ),
+      ),
+      report(
+        'prose naming an id no document of the set declares',
+        ['crossProseReferenceDangling'],
+        (d) => d['screens']!.setFormField(
+          'SCR/SCRN-ITEM-LST-1/content',
+          'purpose',
+          'Sign in, as REQ-GONE asks.',
+        ),
+      ),
       report(
         'a value holding a pending change is listed; the report stays clean',
         ['pendingReview', 'clean'],
@@ -4054,8 +4074,9 @@ Map<String, Object?> buildDocumentSetCases(Map<String, dynamic> meta) {
       for (final (name, intent, shaped) in [
         (
           'the real model: a cut of Tom UAM\'s requirements and their RSP '
-              'counterpart agrees',
-          ['clean'],
+              'counterpart agrees in every pair; the ids its prose names in '
+              'sections the cut leaves out dangle',
+          ['danglingProseReference', 'crossProseReferenceDangling'],
           false,
         ),
         (

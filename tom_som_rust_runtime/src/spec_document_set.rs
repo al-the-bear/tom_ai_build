@@ -39,8 +39,10 @@ use crate::spec_reflection::{
 use crate::spec_review_annotations::{apply_inline_marks_text, K_SPEC_HEADLINE_FIELD};
 use crate::spec_section_id::K_SECTION_ID_SLOT;
 use crate::spec_validator::{
-    validate_document, SpecValidationError, SPEC_VALIDATION_CODE_UNMARKABLE,
+    spec_item_section_ids, spec_prose_values, spec_section_id_names, validate_document,
+    SpecValidationError, SPEC_VALIDATION_CODE_UNMARKABLE,
 };
+use crate::spec_value_markdown::spec_prose_references;
 
 // --- JSON helpers ----------------------------------------------------------------
 
@@ -148,11 +150,17 @@ pub enum SpecSyncCode {
     /// a leading label up to ` — ` aside). The agent decides; `backfill` never
     /// overwrites it.
     SharedValueBlueprintSaysMore,
+    /// A value's prose names a section id of a registry another document of
+    /// the set holds (`INEN-INTE-UC-12` in a Phase 3 document, or a link
+    /// `[ID](<file>#ID)`) that no document of the set declares. The
+    /// document's own registries are checked by `validate_document`
+    /// (`danglingProseReference`).
+    CrossProseReferenceDangling,
 }
 
 impl SpecSyncCode {
     /// Every code, in declaration order.
-    pub const ALL: [SpecSyncCode; 18] = [
+    pub const ALL: [SpecSyncCode; 19] = [
         SpecSyncCode::SharedValueDiffers,
         SpecSyncCode::SharedValueMissing,
         SpecSyncCode::SharedValueOnlyInBlueprint,
@@ -171,6 +179,7 @@ impl SpecSyncCode {
         SpecSyncCode::SharedValueDiffersInWhitespace,
         SpecSyncCode::SharedValueDiffersInNotation,
         SpecSyncCode::SharedValueBlueprintSaysMore,
+        SpecSyncCode::CrossProseReferenceDangling,
     ];
 
     /// The code's name as the corpus writes it (`sharedValueDiffers`, …).
@@ -194,6 +203,7 @@ impl SpecSyncCode {
             SpecSyncCode::SharedValueDiffersInWhitespace => "sharedValueDiffersInWhitespace",
             SpecSyncCode::SharedValueDiffersInNotation => "sharedValueDiffersInNotation",
             SpecSyncCode::SharedValueBlueprintSaysMore => "sharedValueBlueprintSaysMore",
+            SpecSyncCode::CrossProseReferenceDangling => "crossProseReferenceDangling",
         }
     }
 
@@ -3300,6 +3310,81 @@ impl<'s, 'm> SpecSetCheck<'s, 'm> {
                             self.cross_inverse(order, &pair_id, &name, doc, &member, ff);
                         }
                     }
+                }
+            }
+        }
+        self.cross_prose(pairs, order);
+    }
+
+    /// The section ids a value's prose names in another document's registries
+    /// ([`SpecSyncCode::CrossProseReferenceDangling`]): a bare id whose stem
+    /// the document's own roots do not reach, and a link into another
+    /// document, resolved against every document of the set. Decidable only
+    /// for an id of a registry some document of the set reaches; others are
+    /// left alone.
+    fn cross_prose(&mut self, pairs: Option<&HashSet<String>>, order: usize) {
+        let set = self.set;
+        let names = set.names();
+        let all_roots: BTreeSet<String> = names.iter().map(|n| set.root_of(n)).collect();
+        let set_names = spec_section_id_names(&self.refl, &all_roots);
+        let mut known: BTreeSet<String> = set_names.fixed.clone();
+        for name in &names {
+            known.extend(spec_item_section_ids(&self.refl, &set.documents[name]));
+        }
+        for name in &names {
+            let doc = &set.documents[name];
+            let root = set.root_of(name);
+            let pair = self
+                .refl
+                .model
+                .roots
+                .iter()
+                .find(|r| r.type_ == root)
+                .map(|r| r.section_id.clone())
+                .filter(|id| !id.is_empty())
+                .unwrap_or_else(|| name.clone());
+            if pairs.is_some_and(|p| !p.contains(&pair)) {
+                continue;
+            }
+            let own = spec_section_id_names(&self.refl, &BTreeSet::from([root]));
+            for v in spec_prose_values(&self.refl, doc) {
+                if !v.text.contains('-') {
+                    continue;
+                }
+                let refs = spec_prose_references(&v.text);
+                let mut seen: BTreeSet<String> = BTreeSet::new();
+                let candidates: Vec<String> = refs
+                    .bare
+                    .iter()
+                    .filter(|id| !own.in_scope_stem(id))
+                    .cloned()
+                    .chain(refs.links.iter().map(|(id, _)| id.clone()))
+                    .collect();
+                for id in candidates {
+                    if known.contains(&id) || !set_names.in_scope_stem(&id) {
+                        continue;
+                    }
+                    if !seen.insert(id.clone()) {
+                        continue;
+                    }
+                    let where_ = match &v.field {
+                        None => "the text".to_string(),
+                        Some(f) => format!("form field \"{}\"", f),
+                    };
+                    let field = v.field.clone().unwrap_or_default();
+                    let here = self.place_of(name, &v.path, &field, Some(id.clone()));
+                    let there = self.place_of("", "", "", Some(id.clone()));
+                    self.cross(
+                        order,
+                        SpecSyncCode::CrossProseReferenceDangling,
+                        &pair,
+                        here,
+                        there,
+                        format!(
+                            "{} in {} names {}, which no document of the set declares",
+                            where_, name, id
+                        ),
+                    );
                 }
             }
         }

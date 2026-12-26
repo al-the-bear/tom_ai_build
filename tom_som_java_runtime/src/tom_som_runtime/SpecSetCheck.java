@@ -1694,6 +1694,77 @@ public final class SpecSetCheck {
         }
       }
     }
+    crossProse(pairs, order);
+  }
+
+  /**
+   * The section ids a value's prose names in another document's registries
+   * ({@link SpecSyncCode#CROSS_PROSE_REFERENCE_DANGLING}): a bare id whose stem
+   * the document's own roots do not reach, and a link into another document,
+   * resolved against every document of the set. Decidable only for an id of a
+   * registry some document of the set reaches; others are left alone.
+   */
+  private void crossProse(Set<String> pairs, int order) {
+    Map<String, SpecValidator.SectionIdNames> names = new HashMap<>();
+    Set<String> allRoots = new java.util.LinkedHashSet<>();
+    for (String name : set.names()) {
+      names.put(name, SpecValidator.specSectionIdNames(refl, Set.of(set.rootOf(name))));
+      allRoots.add(set.rootOf(name));
+    }
+    SpecValidator.SectionIdNames setNames = SpecValidator.specSectionIdNames(refl, allRoots);
+    Set<String> known = new HashSet<>(setNames.fixed);
+    for (String name : set.names()) {
+      known.addAll(SpecValidator.specItemSectionIds(refl, set.get(name)));
+    }
+    for (String name : set.names()) {
+      SpecDocument doc = set.get(name);
+      String pair = null;
+      for (SpecRoot r : refl.model.roots) {
+        if (r.type.equals(set.rootOf(name))) {
+          pair = r.sectionId;
+          break;
+        }
+      }
+      if (pair == null) {
+        pair = name;
+      }
+      if (pairs != null && !pairs.contains(pair)) {
+        continue;
+      }
+      SpecValidator.SectionIdNames own = names.get(name);
+      for (SpecValidator.ProseValue v : SpecValidator.specProseValues(refl, doc)) {
+        if (!v.text.contains("-")) {
+          continue;
+        }
+        SpecValueMarkdown.ProseReferences refs = SpecValueMarkdown.specProseReferences(v.text);
+        Set<String> seen = new HashSet<>();
+        List<String> candidates = new ArrayList<>();
+        for (String id : refs.bare) {
+          if (!own.inScopeStem(id)) {
+            candidates.add(id);
+          }
+        }
+        for (String[] link : refs.links) {
+          candidates.add(link[0]);
+        }
+        for (String id : candidates) {
+          if (known.contains(id) || !setNames.inScopeStem(id)) {
+            continue;
+          }
+          if (!seen.add(id)) {
+            continue;
+          }
+          String where = v.field == null ? "the text" : "form field \"" + v.field + "\"";
+          cross(
+              order,
+              SpecSyncCode.CROSS_PROSE_REFERENCE_DANGLING,
+              pair,
+              place(name, v.path, v.field, id),
+              place(null, "", null, id),
+              where + " in " + name + " names " + id + ", which no document of the set declares");
+        }
+      }
+    }
   }
 
   private static boolean present(String s) {

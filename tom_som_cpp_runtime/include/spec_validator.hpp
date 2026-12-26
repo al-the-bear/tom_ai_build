@@ -183,6 +183,12 @@ inline constexpr const char* kSpecValidationCodeLinkValuePending =
  * be marked exactly (a difference inside fenced code, SOM §11.9.3); it is left
  * as it was, for the agent. */
 inline constexpr const char* kSpecValidationCodeUnmarkable = "unmarkable";
+/* A value's prose names a section that does not exist (phase 12): a
+ * same-document reference `[ID]`, or a bare section id of a registry the
+ * document reaches (`INEN-INTE-UC-12`), that names no section of the
+ * document (`tom_specs_model_rules.md` §6.2.8). */
+inline constexpr const char* kSpecValidationCodeDanglingProseReference =
+    "danglingProseReference";
 
 inline constexpr const char* kSpecValidationAllCodes[] = {
     kSpecValidationCodeDanglingPath,
@@ -220,6 +226,7 @@ inline constexpr const char* kSpecValidationAllCodes[] = {
     kSpecValidationCodeSameAsMismatch,
     kSpecValidationCodeLinkValuePending,
     kSpecValidationCodeUnmarkable,
+    kSpecValidationCodeDanglingProseReference,
 };
 
 /* The declaration order of `code` in kSpecValidationAllCodes (Dart's
@@ -238,7 +245,8 @@ struct SpecValidationError {
  * references, then `countOf` stated counts, then `productOf` / `rankOf`
  * derived values (one group), then the generation units (SOM §11.2 `units`,
  * phase 8), then the link checks of `validateLinks` (phases 9 and 10 of SOM
- * §9, one group sorted by path, then by code), then the review annotations
+ * §9, one group sorted by path, then by code), then the section ids named in
+ * prose (phase 12, `danglingProseReference`), then the review annotations
  * (SOM §11.9.5, `validateReviewAnnotations`); each group sorted by path. An
  * empty list means the document is valid. */
 std::vector<SpecValidationError> validateDocument(const SpecModel& model,

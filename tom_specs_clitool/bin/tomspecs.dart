@@ -485,6 +485,18 @@ final List<TomspecsCommand> tomspecsCommands = [
     specRoot: true,
   ),
   _check(
+    'spec-text-references',
+    'text-references',
+    "Check the identifiers the documents' texts name, and REST shapes",
+    options: const [
+      OptionDefinition.flag(
+        name: 'json',
+        description: 'Print the report as JSON.',
+      ),
+    ],
+    specRoot: true,
+  ),
+  _check(
     'spec-fill-frem',
     'fill-frem',
     "Fill each functional requirement's FREM from the document's git history",

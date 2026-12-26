@@ -9,6 +9,7 @@
 #include "spec_links_validator.h"
 #include "spec_paths.h"
 #include "spec_place.h"
+#include "spec_prose_references_internal.h"
 #include "spec_reference_aliases_internal.h"
 #include "spec_reflection.h"
 #include "spec_review_annotations.h"
@@ -50,6 +51,7 @@ const char *const SPEC_VALIDATION_ALL_CODES[SPEC_VALIDATION_ALL_CODES_COUNT] = {
     SPEC_VALIDATION_CODE_SAME_AS_MISMATCH,
     SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
     SPEC_VALIDATION_CODE_UNMARKABLE,
+    SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE,
 };
 
 int spec_validation_code_index(const char *code) {
@@ -492,33 +494,13 @@ static char *registry_section_id(const char *target) {
 static void registry_scope(const SpecReflection *refl, const SpecDocument *doc,
                            SomStrList *out) {
   som_strlist_init(out);
-  SomStrList root_types;
-  som_strlist_init(&root_types);
-
-  SomStrList groups[4];
-  spec_document_content_paths(doc, &groups[0]);
-  spec_document_form_paths(doc, &groups[1]);
-  spec_document_list_paths(doc, &groups[2]);
-  spec_document_headline_paths(doc, &groups[3]);
-  for (size_t g = 0; g < 4; g++) {
-    for (size_t i = 0; i < groups[g].len; i++) {
-      const char *path = groups[g].items[i];
-      const char *slash = strchr(path, '/');
-      char *segment = slash == NULL
-                          ? som_strdup(path)
-                          : som_strdup_n(path, (size_t)(slash - path));
-      const SpecRoot *root = spec_reflection_root_for_segment(refl, segment);
-      free(segment);
-      if (root != NULL) {
-        set_add(&root_types, root->type);
-      }
-    }
-    som_strlist_free(&groups[g]);
-  }
+  SomMap root_types;
+  spec_document_root_types(refl, doc, &root_types);
 
   for (size_t i = 0; i < root_types.len; i++) {
     SomStrList names;
-    spec_reflection_reachable_class_names(refl, root_types.items[i], &names);
+    spec_reflection_reachable_class_names(refl, root_types.entries[i].key,
+                                          &names);
     for (size_t j = 0; j < names.len; j++) {
       const SpecClass *cls =
           spec_model_class_named(refl->model, names.items[j]);
@@ -529,7 +511,7 @@ static void registry_scope(const SpecReflection *refl, const SpecDocument *doc,
     }
     som_strlist_free(&names);
   }
-  som_strlist_free(&root_types);
+  som_map_free(&root_types);
 }
 
 /* Every form instance in `doc` with its field and the class it sits on, in path
@@ -1864,6 +1846,330 @@ static void validate_generation_units(const SpecReflection *refl,
   }
 }
 
+/* ---- section ids named in prose (phase 12) ------------------------------- */
+
+static int has_chars(const char *s) { return s != NULL && s[0] != '\0'; }
+
+void spec_document_root_types(const SpecReflection *refl,
+                              const SpecDocument *doc, SomMap *out) {
+  som_map_init(out);
+  SomStrList groups[4];
+  spec_document_content_paths(doc, &groups[0]);
+  spec_document_form_paths(doc, &groups[1]);
+  spec_document_list_paths(doc, &groups[2]);
+  spec_document_headline_paths(doc, &groups[3]);
+  for (size_t g = 0; g < 4; g++) {
+    for (size_t i = 0; i < groups[g].len; i++) {
+      const char *path = groups[g].items[i];
+      const char *slash = strchr(path, '/');
+      char *segment = slash == NULL
+                          ? som_strdup(path)
+                          : som_strdup_n(path, (size_t)(slash - path));
+      const SpecRoot *root = spec_reflection_root_for_segment(refl, segment);
+      free(segment);
+      if (root != NULL) {
+        som_map_set(out, root->type, "");
+      }
+    }
+    som_strlist_free(&groups[g]);
+  }
+}
+
+int spec_prose_form_field(const FormFieldSpec *ff) {
+  char *base = som_scalar_base(ff->type);
+  int text = base == NULL || base[0] == '\0' || strcmp(base, "String") == 0;
+  free(base);
+  return text && ff->enum_values.len == 0 && ff->refers_to.len == 0 &&
+         !ff->code && !ff->url && ff->count_of.len == 0 &&
+         ff->product_of.len == 0 && ff->rank_of == NULL;
+}
+
+static void prose_values_push(SpecProseValues *v, const char *path,
+                              const char *field, const char *text) {
+  if (v->len == v->cap) {
+    v->cap = v->cap ? v->cap * 2 : 8;
+    v->items =
+        (SpecProseValue *)realloc(v->items, v->cap * sizeof(SpecProseValue));
+  }
+  v->items[v->len].path = som_strdup(path);
+  v->items[v->len].field = field == NULL ? NULL : som_strdup(field);
+  v->items[v->len].text = som_strdup(text);
+  v->len++;
+}
+
+void spec_prose_values(const SpecReflection *refl, const SpecDocument *doc,
+                       SpecProseValues *out) {
+  memset(out, 0, sizeof(*out));
+  SomStrList content_paths;
+  spec_document_content_paths(doc, &content_paths);
+  strlist_sort(&content_paths);
+  for (size_t i = 0; i < content_paths.len; i++) {
+    const char *path = content_paths.items[i];
+    SpecResolution res;
+    if (!spec_reflection_resolve(refl, path, &res))
+      continue;
+    int prose = strcmp(res.kind, SPEC_NODE_KIND_CONTENT) == 0 ||
+                strcmp(res.kind, SPEC_NODE_KIND_FORM) == 0 ||
+                (strcmp(res.kind, SPEC_NODE_KIND_SECTION) == 0 &&
+                 res.target_class == NULL);
+    int embedded = spec_prose_field_is_embedded(res.field);
+    spec_resolution_free(&res);
+    if (!prose || embedded)
+      continue;
+    const char *text = spec_document_content(doc, path);
+    if (has_chars(text))
+      prose_values_push(out, path, NULL, text);
+  }
+  som_strlist_free(&content_paths);
+
+  SomStrList form_paths;
+  spec_document_form_paths(doc, &form_paths);
+  strlist_sort(&form_paths);
+  for (size_t i = 0; i < form_paths.len; i++) {
+    const char *path = form_paths.items[i];
+    SpecResolution res;
+    if (!spec_reflection_resolve(refl, path, &res))
+      continue;
+    const SpecField *field = res.field;
+    int form = strcmp(res.kind, SPEC_NODE_KIND_FORM) == 0;
+    spec_resolution_free(&res);
+    if (!form || field == NULL)
+      continue;
+    for (size_t k = 0; k < field->form_fields_len; k++) {
+      const FormFieldSpec *ff = &field->form_fields[k];
+      if (!spec_prose_form_field(ff))
+        continue;
+      const char *value = spec_document_form_field(doc, path, ff->name);
+      if (has_chars(value))
+        prose_values_push(out, path, ff->name, value);
+    }
+  }
+  som_strlist_free(&form_paths);
+}
+
+void spec_prose_values_free(SpecProseValues *v) {
+  for (size_t i = 0; i < v->len; i++) {
+    free(v->items[i].path);
+    free(v->items[i].field);
+    free(v->items[i].text);
+  }
+  free(v->items);
+  memset(v, 0, sizeof(*v));
+}
+
+void spec_item_section_ids(const SpecReflection *refl, const SpecDocument *doc,
+                           SomMap *ids) {
+  SomStrList list_paths;
+  spec_document_list_paths(doc, &list_paths);
+  for (size_t i = 0; i < list_paths.len; i++) {
+    const char *list_path = list_paths.items[i];
+    const char *pattern = "";
+    const char *stem = NULL;
+    SpecResolution lres;
+    if (spec_reflection_resolve(refl, list_path, &lres)) {
+      if (lres.field != NULL) {
+        pattern = lres.field->section_id_pattern;
+        stem = lres.field->name;
+      }
+      spec_resolution_free(&lres);
+    }
+    if (stem == NULL) {
+      const char *slash = strrchr(list_path, '/');
+      stem = slash != NULL ? slash + 1 : list_path;
+    }
+    const SomStrList *items = spec_document_list_items(doc, list_path);
+    for (size_t j = 0; items != NULL && j < items->len; j++) {
+      char *id = spec_effective_list_item_section_id(
+          spec_document_item_section_id(doc, items->items[j]), pattern,
+          (long long)j + 1, stem);
+      som_map_set(ids, id, "");
+      free(id);
+    }
+  }
+  som_strlist_free(&list_paths);
+}
+
+void spec_section_id_names(const SpecReflection *refl, const SomMap *roots,
+                           SpecSectionIdNames *out) {
+  som_map_init(&out->fixed);
+  som_map_init(&out->model_ids);
+  som_map_init(&out->stems);
+  for (size_t r = 0; r < roots->len; r++) {
+    SomStrList names;
+    spec_reflection_reachable_class_names(refl, roots->entries[r].key, &names);
+    for (size_t n = 0; n < names.len; n++) {
+      const SpecClass *c = spec_model_class_named(refl->model, names.items[n]);
+      if (c == NULL)
+        continue;
+      if (has_chars(c->section_id))
+        som_map_set(&out->fixed, c->section_id, "");
+      for (size_t f = 0; f < c->fields_len; f++) {
+        const SpecField *field = &c->fields[f];
+        if (has_chars(field->section_id))
+          som_map_set(&out->fixed, field->section_id, "");
+        const char *pattern = field->section_id_pattern;
+        size_t plen = pattern == NULL ? 0 : strlen(pattern);
+        if (plen > 3 && strcmp(pattern + plen - 3, "xxx") == 0) {
+          char *stem = som_strdup_n(pattern, plen - 3);
+          som_map_set(&out->stems, stem, "");
+          free(stem);
+        }
+      }
+    }
+    som_strlist_free(&names);
+  }
+  for (size_t i = 0; i < refl->model->classes_len; i++) {
+    const SpecClass *c = refl->model->classes[i].cls;
+    if (has_chars(c->section_id))
+      som_map_set(&out->model_ids, c->section_id, "");
+    for (size_t f = 0; f < c->fields_len; f++) {
+      if (has_chars(c->fields[f].section_id))
+        som_map_set(&out->model_ids, c->fields[f].section_id, "");
+    }
+  }
+}
+
+void spec_section_id_names_free(SpecSectionIdNames *n) {
+  som_map_free(&n->fixed);
+  som_map_free(&n->model_ids);
+  som_map_free(&n->stems);
+}
+
+/* `^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$`: section-id shaped. */
+static int section_id_shaped(const char *id) {
+  if (id[0] < 'A' || id[0] > 'Z')
+    return 0;
+  int after_hyphen = 0;
+  for (const char *p = id + 1; *p != '\0'; p++) {
+    if (*p == '-') {
+      if (after_hyphen)
+        return 0;
+      after_hyphen = 1;
+    } else if ((*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9')) {
+      after_hyphen = 0;
+    } else {
+      return 0;
+    }
+  }
+  return !after_hyphen;
+}
+
+int spec_section_id_names_is_model_id(const SpecSectionIdNames *n,
+                                      const char *id) {
+  if (!section_id_shaped(id))
+    return 0;
+  if (som_map_get(&n->model_ids, id) != NULL)
+    return 1;
+  const char *dash = strchr(id, '-');
+  if (dash == NULL)
+    return 0;
+  char *first = som_strdup_n(id, (size_t)(dash - id));
+  int known = som_map_get(&n->model_ids, first) != NULL;
+  free(first);
+  return known;
+}
+
+int spec_section_id_names_in_scope_stem(const SpecSectionIdNames *n,
+                                        const char *id) {
+  size_t len = strlen(id);
+  for (size_t i = 0; i < n->stems.len; i++) {
+    const char *stem = n->stems.entries[i].key;
+    size_t slen = strlen(stem);
+    if (len > slen && strncmp(id, stem, slen) == 0)
+      return 1;
+  }
+  return 0;
+}
+
+/* Phase 12: the section ids a value's prose names (`danglingProseReference`,
+   `tom_specs_model_rules.md` §6.2.8). A same-document reference `[ID]` must
+   name a section of the document: a section the document's roots reach in the
+   model (its fixed section id) or a list item it holds (its effective id). A
+   candidate is section-id shaped, its first segment a section id of the model
+   (an `[x]` or `[1]` names no section). A bare id counts only when it starts
+   with the item-id stem of a list whose entries the document can hold
+   (`INEN-INTE-` of `INEN-INTE-xxx`); one of a registry out of scope is another
+   document's, resolved in the set (`crossProseReferenceDangling`). Read:
+   content leaves and form preambles holding prose, and the text form fields
+   that are no reference, enum, code, URL or stated value; embedded members are
+   not prose. */
+static void validate_prose_references(const SpecReflection *refl,
+                                      const SpecDocument *doc,
+                                      SpecValidationErrors *out) {
+  SomMap roots;
+  spec_document_root_types(refl, doc, &roots);
+  if (roots.len == 0) {
+    som_map_free(&roots);
+    return;
+  }
+  SpecSectionIdNames names;
+  spec_section_id_names(refl, &roots, &names);
+  som_map_free(&roots);
+  SomMap known;
+  som_map_init(&known);
+  for (size_t i = 0; i < names.fixed.len; i++)
+    som_map_set(&known, names.fixed.entries[i].key, "");
+  spec_item_section_ids(refl, doc, &known);
+
+  SpecProseValues values;
+  spec_prose_values(refl, doc, &values);
+  for (size_t i = 0; i < values.len; i++) {
+    const SpecProseValue *v = &values.items[i];
+    if (strchr(v->text, '-') == NULL && strchr(v->text, '[') == NULL)
+      continue;
+    char *where = som_strdup("the text");
+    if (v->field != NULL) {
+      SomBuf w;
+      som_buf_init(&w);
+      som_buf_puts(&w, "form field \"");
+      som_buf_puts(&w, v->field);
+      som_buf_putc(&w, '"');
+      free(where);
+      where = som_buf_take(&w);
+    }
+    SpecProseReferences refs;
+    spec_prose_references(v->text, &refs);
+    SomMap seen;
+    som_map_init(&seen);
+    for (size_t k = 0; k < refs.same_document.len; k++) {
+      const char *id = refs.same_document.items[k];
+      if (!spec_section_id_names_is_model_id(&names, id) ||
+          som_map_get(&known, id) != NULL || som_map_get(&seen, id) != NULL)
+        continue;
+      som_map_set(&seen, id, "");
+      SomBuf b;
+      som_buf_init(&b);
+      som_buf_puts(&b, where);
+      som_buf_puts(&b, " names [");
+      som_buf_puts(&b, id);
+      som_buf_puts(&b, "], which names no section of the document");
+      errors_push(out, v->path, SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE,
+                  som_buf_take(&b));
+    }
+    for (size_t k = 0; k < refs.bare.len; k++) {
+      const char *id = refs.bare.items[k];
+      if (!spec_section_id_names_in_scope_stem(&names, id) ||
+          som_map_get(&known, id) != NULL || som_map_get(&seen, id) != NULL)
+        continue;
+      som_map_set(&seen, id, "");
+      SomBuf b;
+      som_buf_init(&b);
+      som_buf_puts(&b, where);
+      som_buf_puts(&b, " names ");
+      som_buf_puts(&b, id);
+      som_buf_puts(&b, ", which names no section of the document");
+      errors_push(out, v->path, SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE,
+                  som_buf_take(&b));
+    }
+    som_map_free(&seen);
+    spec_prose_references_free(&refs);
+    free(where);
+  }
+  spec_prose_values_free(&values);
+  som_map_free(&known);
+  spec_section_id_names_free(&names);
+}
+
 void validate_document(const SpecModel *model, const SpecDocument *doc,
                        SpecValidationErrors *out) {
   out->items = NULL;
@@ -2147,6 +2453,10 @@ void validate_document(const SpecModel *model, const SpecDocument *doc,
     }
     spec_validation_errors_free(&links);
   }
+
+  /* 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
+     bare id of a registry the document reaches that names no section of it. */
+  validate_prose_references(&refl, doc, out);
 
   /* Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
      comment blocks, question blocks and inline marks. Findings, never parse

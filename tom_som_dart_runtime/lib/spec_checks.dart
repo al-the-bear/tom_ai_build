@@ -33,6 +33,14 @@ export 'src/spec_checks/authorization_cross_check.dart'
         Step,
         UseCase,
         crossCheckAuthorization;
+export 'src/spec_checks/text_references_check.dart'
+    show
+        TextReferenceWarning,
+        TextReferencesConfig,
+        TextReferencesReport,
+        checkTextReferences,
+        textReferenceCodes,
+        textReferenceKinds;
 export 'src/spec_checks/blueprint_coverage_check.dart'
     show
         BlueprintCoverageFinding,

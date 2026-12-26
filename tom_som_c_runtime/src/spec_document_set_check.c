@@ -11,6 +11,7 @@
 #include "spec_derive_fields.h"
 #include "spec_document_set_internal.h"
 #include "spec_links_validator.h"
+#include "spec_prose_references_internal.h"
 #include "spec_review_annotations.h"
 #include "spec_section_id.h"
 
@@ -3677,6 +3678,106 @@ static void cross_inverse(SpecSetCheck *c, size_t order, const char *pair,
   som_strlist_free(&bs);
 }
 
+/* The section ids a value's prose names in another document's registries
+ * (crossProseReferenceDangling): a bare id whose stem the document's own roots
+ * do not reach, and a link into another document, resolved against every
+ * document of the set. Decidable only for an id of a registry some document of
+ * the set reaches; others are left alone. */
+static void cross_prose(SpecSetCheck *c, const SomStrList *pairs,
+                        size_t order) {
+  SomStrList names;
+  spec_document_set_names(c->set, &names);
+  SpecSectionIdNames *own =
+      (SpecSectionIdNames *)calloc(names.len ? names.len : 1, sizeof(*own));
+  SomMap all_roots;
+  som_map_init(&all_roots);
+  for (size_t i = 0; i < names.len; i++) {
+    const char *root = spec_document_set_root_of(c->set, names.items[i]);
+    SomMap one;
+    som_map_init(&one);
+    som_map_set(&one, root, "");
+    spec_section_id_names(&c->refl, &one, &own[i]);
+    som_map_free(&one);
+    som_map_set(&all_roots, root, "");
+  }
+  SpecSectionIdNames set_names;
+  spec_section_id_names(&c->refl, &all_roots, &set_names);
+  som_map_free(&all_roots);
+  SomMap known;
+  som_map_init(&known);
+  for (size_t i = 0; i < set_names.fixed.len; i++)
+    som_map_set(&known, set_names.fixed.entries[i].key, "");
+  for (size_t i = 0; i < names.len; i++)
+    spec_item_section_ids(
+        &c->refl, spec_document_set_get(c->set, names.items[i]), &known);
+
+  for (size_t ni = 0; ni < names.len; ni++) {
+    const char *name = names.items[ni];
+    const char *root = spec_document_set_root_of(c->set, name);
+    const char *pair = name;
+    for (size_t r = 0; r < c->refl.model->roots_len; r++) {
+      const SpecRoot *sr = &c->refl.model->roots[r];
+      if (str_eq(sr->type, root)) {
+        if (has_text(sr->section_id))
+          pair = sr->section_id;
+        break;
+      }
+    }
+    if (!spec_set_in_scope(pairs, pair))
+      continue;
+    SpecProseValues values;
+    spec_prose_values(&c->refl, spec_document_set_get(c->set, name), &values);
+    for (size_t vi = 0; vi < values.len; vi++) {
+      const SpecProseValue *v = &values.items[vi];
+      if (strchr(v->text, '-') == NULL)
+        continue;
+      SpecProseReferences refs;
+      spec_prose_references(v->text, &refs);
+      SomStrList candidates;
+      som_strlist_init(&candidates);
+      for (size_t k = 0; k < refs.bare.len; k++) {
+        if (!spec_section_id_names_in_scope_stem(&own[ni], refs.bare.items[k]))
+          som_strlist_push_copy(&candidates, refs.bare.items[k]);
+      }
+      for (size_t k = 0; k < refs.link_ids.len; k++)
+        som_strlist_push_copy(&candidates, refs.link_ids.items[k]);
+      SomMap seen;
+      som_map_init(&seen);
+      for (size_t k = 0; k < candidates.len; k++) {
+        const char *id = candidates.items[k];
+        if (som_map_get(&known, id) != NULL ||
+            !spec_section_id_names_in_scope_stem(&set_names, id))
+          continue;
+        if (som_map_get(&seen, id) != NULL)
+          continue;
+        som_map_set(&seen, id, "");
+        char *where = v->field == NULL
+                          ? som_strdup("the text")
+                          : scat("form field \"", v->field, "\"", NULL);
+        SpecSyncPlace here, there;
+        place_of(c, name, v->path, v->field == NULL ? "" : v->field,
+                 som_strdup(id), &here);
+        place_of(c, "", "", "", som_strdup(id), &there);
+        cross(c, order, SPEC_SYNC_CODE_CROSS_PROSE_REFERENCE_DANGLING, pair,
+              &here, &there,
+              scat(where, " in ", name, " names ", id,
+                   ", which no document of the set declares", NULL));
+        free(where);
+      }
+      som_map_free(&seen);
+      som_strlist_free(&candidates);
+      spec_prose_references_free(&refs);
+    }
+    spec_prose_values_free(&values);
+  }
+  som_map_free(&known);
+  spec_section_id_names_free(&set_names);
+  for (size_t i = 0; i < names.len; i++)
+    spec_section_id_names_free(&own[i]);
+  free(own);
+  som_strlist_free(&names);
+}
+
 void spec_set_check_cross_checks(SpecSetCheck *c, const SomStrList *pairs,
                                  size_t order) {
   SomStrList names;
@@ -3726,6 +3827,7 @@ void spec_set_check_cross_checks(SpecSetCheck *c, const SomStrList *pairs,
     instances_free(&inst);
   }
   som_strlist_free(&names);
+  cross_prose(c, pairs, order);
 }
 
 /* ---- the report

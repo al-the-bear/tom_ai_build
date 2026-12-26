@@ -16,8 +16,8 @@ use crate::spec_paths::spec_path_join;
 use crate::spec_place::SpecPlaceFilter;
 use crate::spec_reference_aliases::spec_reference_aliases;
 use crate::spec_reflection::{
-    SpecReflection, SpecResolution, SPEC_NODE_KIND_FORM, SPEC_NODE_KIND_LIST,
-    SPEC_NODE_KIND_SCALAR, SPEC_NODE_KIND_SECTION,
+    SpecReflection, SpecResolution, SPEC_NODE_KIND_CONTENT, SPEC_NODE_KIND_FORM,
+    SPEC_NODE_KIND_LIST, SPEC_NODE_KIND_SCALAR, SPEC_NODE_KIND_SECTION,
 };
 use crate::spec_review_annotations::{apply_inline_marks_text, strip_annotations_text};
 use crate::spec_section_id::{effective_list_item_section_id, K_SECTION_ID_SLOT};
@@ -25,6 +25,7 @@ use crate::spec_typed_values::{
     is_int_text, som_format_double, som_is_typed_field, som_scalar_base, som_typed_reading,
     som_typed_text_readable,
 };
+use crate::spec_value_markdown::{is_embedded, spec_prose_references};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Why a single value in a document is invalid against the model.
@@ -152,13 +153,18 @@ pub const SPEC_VALIDATION_CODE_LINK_VALUE_PENDING: &str = "linkValuePending";
 /// be marked exactly (a difference inside fenced code, SOM §11.9.3); it is
 /// left as it was, for the agent.
 pub const SPEC_VALIDATION_CODE_UNMARKABLE: &str = "unmarkable";
+/// A value's prose names a section that does not exist (phase 12): a
+/// same-document reference `[ID]`, or a bare section id of a registry the
+/// document reaches (`INEN-INTE-UC-12`), that names no section of the
+/// document (`tom_specs_model_rules.md` §6.2.8).
+pub const SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE: &str = "danglingProseReference";
 
 /// Every `SPEC_VALIDATION_CODE_*` constant, in declaration order — the
 /// enumerable vocabulary Dart has from its enum, as [`DOCSPECS_ALL_RULES`](crate::DOCSPECS_ALL_RULES)
 /// is for the §14 rules. A tool switches over it exhaustively instead of
 /// matching on message text; a runtime test reads the constants above and
 /// fails when one is missing here.
-pub const SPEC_VALIDATION_ALL_CODES: [&str; 35] = [
+pub const SPEC_VALIDATION_ALL_CODES: [&str; 36] = [
     SPEC_VALIDATION_CODE_DANGLING_PATH,
     SPEC_VALIDATION_CODE_KIND_MISMATCH,
     SPEC_VALIDATION_CODE_UNKNOWN_FORM_FIELD,
@@ -194,6 +200,7 @@ pub const SPEC_VALIDATION_ALL_CODES: [&str; 35] = [
     SPEC_VALIDATION_CODE_SAME_AS_MISMATCH,
     SPEC_VALIDATION_CODE_LINK_VALUE_PENDING,
     SPEC_VALIDATION_CODE_UNMARKABLE,
+    SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE,
 ];
 
 /// The declaration order of `code` (Dart's `SpecValidationCode.index`), which
@@ -238,8 +245,8 @@ fn dangling(path: &str) -> SpecValidationError {
 /// valid; otherwise one error per problem, in a stable order: the ten phases of
 /// SOM §9 (content paths, forms, lists, `@OneOf` cases, references, stated
 /// counts, derived values, generation units, then the link checks of
-/// [`crate::spec_links_validator::validate_links`] as phases 9 and 10), then
-/// the review-annotation findings.
+/// [`crate::spec_links_validator::validate_links`] as phases 9 and 10), the
+/// section ids named in prose (phase 12), then the review-annotation findings.
 pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValidationError> {
     let refl = SpecReflection::new(model);
     let mut errors = Vec::new();
@@ -465,6 +472,10 @@ pub fn validate_document(model: &SpecModel, doc: &SpecDocument) -> Vec<SpecValid
     // derives and a pending value is listed once for both, so the two report
     // together, as `validate_links` returns them: sorted by path, then by code.
     errors.extend(crate::spec_links_validator::validate_links(model, doc));
+
+    // 12. Section ids named in prose (`danglingProseReference`): a `[ID]` or a
+    // bare id of a registry the document reaches that names no section of it.
+    errors.extend(validate_prose_references(&refl, doc));
 
     // Last: review annotations (SOM §11.9.5): malformed, misplaced or duplicated
     // comment blocks, question blocks and inline marks. Findings, never parse
@@ -1480,6 +1491,21 @@ fn registry_section_id(target: &str) -> &str {
 /// with its root's segment, so the document already says which root(s) it belongs
 /// to. A document spanning several roots contributes the union.
 fn registry_scope(refl: &SpecReflection, doc: &SpecDocument) -> BTreeSet<String> {
+    let mut ids: BTreeSet<String> = BTreeSet::new();
+    for root_type in document_root_types(refl, doc) {
+        for name in refl.reachable_class_names(&root_type) {
+            if let Some(cls) = refl.class_named(&name) {
+                if !cls.section_id.is_empty() {
+                    ids.insert(cls.section_id.clone());
+                }
+            }
+        }
+    }
+    ids
+}
+
+/// The root types `doc` uses: the root of every path's first segment.
+fn document_root_types(refl: &SpecReflection, doc: &SpecDocument) -> BTreeSet<String> {
     let mut root_types: BTreeSet<String> = BTreeSet::new();
     for group in [
         doc.content_paths(),
@@ -1497,18 +1523,7 @@ fn registry_scope(refl: &SpecReflection, doc: &SpecDocument) -> BTreeSet<String>
             }
         }
     }
-
-    let mut ids: BTreeSet<String> = BTreeSet::new();
-    for root_type in root_types {
-        for name in refl.reachable_class_names(&root_type) {
-            if let Some(cls) = refl.class_named(&name) {
-                if !cls.section_id.is_empty() {
-                    ids.insert(cls.section_id.clone());
-                }
-            }
-        }
-    }
-    ids
+    root_types
 }
 
 /// One derived number [`spec_derived_numbers`] computes: the value the form
@@ -1922,4 +1937,259 @@ pub fn preamble_prose_findings(model: &SpecModel, doc: &SpecDocument) -> Vec<Spe
         out.push(SpecPreambleProse { path, text });
     }
     out
+}
+
+// --- section ids named in prose (phase 12) ----------------------------------
+
+/// Phase 12: the section ids a value's prose names (`danglingProseReference`,
+/// `tom_specs_model_rules.md` §6.2.8). A same-document reference `[ID]` must
+/// name a section of the document: a section the document's roots reach in
+/// the model (its fixed section id) or a list item it holds (its effective
+/// id). A candidate is section-id shaped, its first segment a section id of
+/// the model (an `[x]` or `[1]` names no section). A bare id counts only when
+/// it starts with the item-id stem of a list whose entries the document can
+/// hold (`INEN-INTE-` of `INEN-INTE-xxx`); one of a registry out of scope is
+/// another document's, resolved in the set (`crossProseReferenceDangling`).
+/// Read: content leaves and form preambles holding prose, and the text form
+/// fields that are no reference, enum, code, URL or stated value; embedded
+/// members are not prose.
+fn validate_prose_references(
+    refl: &SpecReflection,
+    doc: &SpecDocument,
+) -> Vec<SpecValidationError> {
+    let roots = document_root_types(refl, doc);
+    if roots.is_empty() {
+        return Vec::new();
+    }
+    let names = spec_section_id_names(refl, &roots);
+    let mut known = names.fixed.clone();
+    known.extend(spec_item_section_ids(refl, doc));
+    let mut errors = Vec::new();
+
+    for v in spec_prose_values(refl, doc) {
+        if !v.text.contains('-') && !v.text.contains('[') {
+            continue;
+        }
+        let where_ = match &v.field {
+            None => "the text".to_string(),
+            Some(f) => format!("form field \"{}\"", f),
+        };
+        let refs = spec_prose_references(&v.text);
+        let mut seen: BTreeSet<String> = BTreeSet::new();
+        for id in &refs.same_document {
+            if !names.is_model_id(id) || known.contains(id) || !seen.insert(id.clone()) {
+                continue;
+            }
+            errors.push(SpecValidationError {
+                path: v.path.clone(),
+                code: SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE.to_string(),
+                message: format!(
+                    "{} names [{}], which names no section of the document",
+                    where_, id
+                ),
+            });
+        }
+        for id in &refs.bare {
+            if !names.in_scope_stem(id) || known.contains(id) || !seen.insert(id.clone()) {
+                continue;
+            }
+            errors.push(SpecValidationError {
+                path: v.path.clone(),
+                code: SPEC_VALIDATION_CODE_DANGLING_PROSE_REFERENCE.to_string(),
+                message: format!(
+                    "{} names {}, which names no section of the document",
+                    where_, id
+                ),
+            });
+        }
+    }
+    errors
+}
+
+/// Whether form field `ff` holds prose the prose-reference checks read: text,
+/// no reference (`refersTo`, checked as one), enum, code, URL or stated value.
+pub(crate) fn spec_prose_form_field(ff: &FormFieldSpec) -> bool {
+    ff.enum_values.is_empty()
+        && ff.refers_to.is_empty()
+        && !ff.code
+        && !ff.url
+        && ff.count_of.is_empty()
+        && ff.product_of.is_empty()
+        && ff.rank_of.is_none()
+        && som_scalar_base(Some(&ff.type_)).unwrap_or("String") == "String"
+}
+
+/// One value holding prose: its path, its form field (`None` for a content
+/// leaf or a form preamble) and its text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct SpecProseValue {
+    pub(crate) path: String,
+    pub(crate) field: Option<String>,
+    pub(crate) text: String,
+}
+
+/// The values of `doc` holding prose, in path order: content leaves and form
+/// preambles that are no embedded member, and the form fields
+/// [`spec_prose_form_field`] accepts, empty ones left out.
+pub(crate) fn spec_prose_values(refl: &SpecReflection, doc: &SpecDocument) -> Vec<SpecProseValue> {
+    let mut out = Vec::new();
+    // content_paths and form_paths are already sorted.
+    for path in doc.content_paths() {
+        let Some(res) = refl.resolve(&path) else {
+            continue;
+        };
+        let prose = res.kind == SPEC_NODE_KIND_CONTENT
+            || res.kind == SPEC_NODE_KIND_FORM
+            || (res.kind == SPEC_NODE_KIND_SECTION && res.target_class.is_none());
+        if !prose || is_embedded(res.field.as_ref()) {
+            continue;
+        }
+        let text = doc.content(&path).cloned().unwrap_or_default();
+        if !text.is_empty() {
+            out.push(SpecProseValue {
+                path,
+                field: None,
+                text,
+            });
+        }
+    }
+    for path in doc.form_paths() {
+        let Some(res) = refl.resolve(&path) else {
+            continue;
+        };
+        if res.kind != SPEC_NODE_KIND_FORM {
+            continue;
+        }
+        let Some(field) = res.field.as_ref() else {
+            continue;
+        };
+        for ff in &field.form_fields {
+            if !spec_prose_form_field(ff) {
+                continue;
+            }
+            let Some(value) = doc.form_field(&path, &ff.name) else {
+                continue;
+            };
+            if value.is_empty() {
+                continue;
+            }
+            out.push(SpecProseValue {
+                path: path.clone(),
+                field: Some(ff.name.clone()),
+                text: value.clone(),
+            });
+        }
+    }
+    out
+}
+
+/// The effective section id of every list item `doc` holds.
+pub(crate) fn spec_item_section_ids(refl: &SpecReflection, doc: &SpecDocument) -> BTreeSet<String> {
+    let mut ids = BTreeSet::new();
+    for list_path in doc.list_paths() {
+        let field = refl.resolve(&list_path).and_then(|r| r.field);
+        let pattern = field
+            .as_ref()
+            .map(|f| f.section_id_pattern.clone())
+            .unwrap_or_default();
+        let stem = match &field {
+            Some(f) => f.name.clone(),
+            None => list_path.rsplit('/').next().unwrap_or("").to_string(),
+        };
+        for (i, item) in doc.list_items(&list_path).iter().enumerate() {
+            ids.insert(effective_list_item_section_id(
+                doc.item_section_id(item).map(String::as_str),
+                &pattern,
+                i + 1,
+                &stem,
+            ));
+        }
+    }
+    ids
+}
+
+/// The section ids of a model as the prose-reference checks read them, for a
+/// set of roots.
+#[derive(Debug, Clone)]
+pub(crate) struct SpecSectionIdNames {
+    /// The fixed section ids of every class the roots reach and of its fields.
+    pub(crate) fixed: BTreeSet<String>,
+    /// The fixed section ids of the whole model.
+    model_ids: BTreeSet<String>,
+    /// The item-id stems (`INEN-INTE-`) of the lists the roots reach.
+    stems: Vec<String>,
+}
+
+impl SpecSectionIdNames {
+    /// Whether `id` is section-id shaped with a first segment the model knows.
+    pub(crate) fn is_model_id(&self, id: &str) -> bool {
+        if !section_id_shaped(id) {
+            return false;
+        }
+        let first = id.split('-').next().unwrap_or(id);
+        self.model_ids.contains(first) || self.model_ids.contains(id)
+    }
+
+    /// Whether `id` carries one of the stems, with something after it.
+    pub(crate) fn in_scope_stem(&self, id: &str) -> bool {
+        self.stems
+            .iter()
+            .any(|s| id.len() > s.len() && id.starts_with(s.as_str()))
+    }
+}
+
+/// `^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$`.
+fn section_id_shaped(id: &str) -> bool {
+    let mut segments = id.split('-');
+    let Some(first) = segments.next() else {
+        return false;
+    };
+    let upper_or_digit = |c: u8| c.is_ascii_uppercase() || c.is_ascii_digit();
+    first.as_bytes().first().is_some_and(u8::is_ascii_uppercase)
+        && first.bytes().all(upper_or_digit)
+        && segments.all(|s| !s.is_empty() && s.bytes().all(upper_or_digit))
+}
+
+/// [`SpecSectionIdNames`] of `refl`'s model for `roots` (root type names).
+pub(crate) fn spec_section_id_names(
+    refl: &SpecReflection,
+    roots: &BTreeSet<String>,
+) -> SpecSectionIdNames {
+    let mut fixed = BTreeSet::new();
+    let mut stems = BTreeSet::new();
+    for root_type in roots {
+        for name in refl.reachable_class_names(root_type) {
+            let Some(c) = refl.class_named(&name) else {
+                continue;
+            };
+            if !c.section_id.is_empty() {
+                fixed.insert(c.section_id.clone());
+            }
+            for f in &c.fields {
+                if !f.section_id.is_empty() {
+                    fixed.insert(f.section_id.clone());
+                }
+                let pattern = &f.section_id_pattern;
+                if pattern.ends_with("xxx") && pattern.len() > 3 {
+                    stems.insert(pattern[..pattern.len() - 3].to_string());
+                }
+            }
+        }
+    }
+    let mut model_ids = BTreeSet::new();
+    for c in refl.classes() {
+        if !c.section_id.is_empty() {
+            model_ids.insert(c.section_id.clone());
+        }
+        for f in &c.fields {
+            if !f.section_id.is_empty() {
+                model_ids.insert(f.section_id.clone());
+            }
+        }
+    }
+    SpecSectionIdNames {
+        fixed,
+        model_ids,
+        stems: stems.into_iter().collect(),
+    }
 }

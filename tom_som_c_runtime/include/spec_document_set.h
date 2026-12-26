@@ -98,10 +98,16 @@ typedef enum {
    * document's: longer, and not contained in it (the rule link rows follow, a
    * leading label up to " — " aside). The agent decides; `backfill` never
    * overwrites it. */
-  SPEC_SYNC_CODE_SHARED_VALUE_BLUEPRINT_SAYS_MORE
+  SPEC_SYNC_CODE_SHARED_VALUE_BLUEPRINT_SAYS_MORE,
+  /* A value's prose names a section id of a registry another document of the
+   * set holds (`INEN-INTE-UC-12` in a Phase 3 document, or a link
+   * `[ID](<file>#ID)`) that no document of the set declares. The document's
+   * own registries are checked by `validate_document`
+   * (`danglingProseReference`). */
+  SPEC_SYNC_CODE_CROSS_PROSE_REFERENCE_DANGLING
 } SpecSyncCode;
 
-#define SPEC_SYNC_CODE_COUNT 18
+#define SPEC_SYNC_CODE_COUNT 19
 
 /* The code's name as the corpus writes it (`sharedValueDiffers`, ...). */
 const char *spec_sync_code_name(SpecSyncCode code);

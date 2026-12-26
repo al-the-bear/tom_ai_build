@@ -92,7 +92,15 @@ public enum SpecSyncCode {
    * leading label up to " — " aside). The agent decides; {@code backfill}
    * never overwrites it.
    */
-  SHARED_VALUE_BLUEPRINT_SAYS_MORE("sharedValueBlueprintSaysMore");
+  SHARED_VALUE_BLUEPRINT_SAYS_MORE("sharedValueBlueprintSaysMore"),
+  /**
+   * A value's prose names a section id of a registry another document of the
+   * set holds ({@code INEN-INTE-UC-12} in a Phase 3 document, or a link
+   * {@code [ID](<file>#ID)}) that no document of the set declares. The
+   * document's own registries are checked by {@code validateDocument}
+   * ({@code danglingProseReference}).
+   */
+  CROSS_PROSE_REFERENCE_DANGLING("crossProseReferenceDangling");
 
   public final String value;
 

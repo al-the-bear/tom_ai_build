@@ -153,7 +153,8 @@ static const char *const k_sync_code_names[SPEC_SYNC_CODE_COUNT] = {
     "derivedChangePending",
     "sharedValueDiffersInWhitespace",
     "sharedValueDiffersInNotation",
-    "sharedValueBlueprintSaysMore"};
+    "sharedValueBlueprintSaysMore",
+    "crossProseReferenceDangling"};
 
 const char *spec_sync_code_name(SpecSyncCode code) {
   return (unsigned)code < SPEC_SYNC_CODE_COUNT ? k_sync_code_names[code] : "";
