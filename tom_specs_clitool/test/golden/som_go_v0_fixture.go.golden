@@ -118,7 +118,7 @@ func (x *SolutionBlueprint) EditabilityFor(documentVersion string) som.SomEditab
 
 // LoadYamlSolutionBlueprint loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated SolutionBlueprintMetaTree, so v2 hierarchical documents

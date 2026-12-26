@@ -251,7 +251,7 @@ class SomPythonEmitter {
           '— one call for',
         )
         ..writeln(
-          '        the former decode → load_json → thread-'
+          '        the decode → load_json → thread-'
           '`document_version` sequence."""',
         )
         ..writeln(

@@ -152,9 +152,8 @@ class LocalizationTranslationRequirements extends DocSpecsSection {
 /// The documentation *quality criteria* cross-map lives in SBP.14
 /// (`DocumentationQualityCriteria`).
 ///
-/// Holds the documentation half of the former `DocumentationAndTraining`,
-/// split out in L34C-7 ([UserDocumentationRequirements]). The training half
-/// re-homed to [TrainingEnablementRequirements].
+/// Holds the user documentation requirements ([UserDocumentationRequirements]);
+/// the training deliverables belong to [TrainingEnablementRequirements].
 @StandardReferences(
   [
     'ISO/IEC/IEEE 26511 — managing information for users',
@@ -175,7 +174,7 @@ class InformationForUseRequirements extends DocSpecsSection {
   @SerializationOrder(0)
   String? content;
 
-  /// User documentation requirements (doc half of the former DOANTR).
+  /// User documentation requirements.
   @SerializationOrder(1)
   UserDocumentationRequirements userDocumentation =
       UserDocumentationRequirements();
@@ -184,9 +183,8 @@ class InformationForUseRequirements extends DocSpecsSection {
 /// Training & Enablement requirements.
 ///
 /// The training-materials *delivery* and rollout sequencing re-home to SBP.15.
-/// The detailed training-material content and module catalogue is the training
-/// half of the former `DocumentationAndTraining`, split out in L34C-7 and
-/// re-homed here as [TrainingDeliverableRequirements].
+/// The detailed training-material content and module catalogue is held here as
+/// [TrainingDeliverableRequirements].
 @StandardReferences([
   'ISO/IEC/IEEE 29148:2018 — transition requirements',
   'PMBOK — transition / enablement',
@@ -219,7 +217,7 @@ class TrainingEnablementRequirements extends DocSpecsSection {
   @SerializationOrder(0)
   String? content;
 
-  /// Training deliverable requirements (training half of the former DOANTR).
+  /// Training deliverable requirements.
   @SerializationOrder(1)
   TrainingDeliverableRequirements trainingDeliverables =
       TrainingDeliverableRequirements();

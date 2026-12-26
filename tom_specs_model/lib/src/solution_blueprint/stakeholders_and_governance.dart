@@ -33,8 +33,7 @@ from standard organizational project governance procedures.
   @SerializationOrder(0)
   String? content;
 
-  /// Governance overview summary statistics (folded in from the former
-  /// `AdministrativeSummary` when the `Administrative` wrapper was dissolved).
+  /// Governance overview summary statistics.
   @SectionId('ADMSM')
   @StandardReferences(
     [
@@ -131,7 +130,6 @@ from standard organizational project governance procedures.
   ChangeProcedure changeProcedure = ChangeProcedure();
 
   /// Legal and contractual requirements (IP, NDAs, compliance, audit).
-  /// Renamed to `LegalAndContractualRequirements` in L34C-9.
   @SerializationOrder(7)
   LegalAndContractualRequirements legalAndContractual =
       LegalAndContractualRequirements();

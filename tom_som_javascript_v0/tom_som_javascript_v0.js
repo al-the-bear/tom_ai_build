@@ -2313,8 +2313,8 @@ class AcceptanceCriteriaList extends SomNode {
 // checklist. The full enumerated, traceable acceptance criteria are NOT
 // re-declared here — they live in the canonical [AcceptanceCriteriaList]
 // (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-// explicitly via [detailedCriteria] (SR-54: one canonical spine, summary
-// referencing list).
+// explicitly via [detailedCriteria]: one list of record, the summary referring
+// to it.
 class AcceptanceCriteriaSummary extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -2364,7 +2364,8 @@ class AcceptanceCriteriaSummary extends SomNode {
     return new QualityGateChecklist(this.doc, this.path + "/qualityGateChecklist");
   }
 
-  // Canonical, enumerated acceptance criteria (SR-54 explicit link).
+  // Canonical, enumerated acceptance criteria (the explicit link to the list
+  // of record).
   //
   // A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
   // seed; in the Quality & Acceptance Plan its root's acceptance criteria):
@@ -8587,8 +8588,7 @@ class CommunicationTypeEntry extends SomNode {
 //
 // Degree to which the product can exchange information with other products and
 // share the same environment and resources (co-existence + interoperability).
-// Introduced by the 25010:2023 regroup (L34C-8); modelled as an overview
-// pending project-specific compatibility leaves.
+// Modelled as an overview; it has no compatibility leaves of its own.
 class CompatibilityCharacteristic extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -10969,7 +10969,7 @@ class D00SolutionBlueprint extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d00SolutionBlueprintMetaTree);
     return new D00SolutionBlueprint(doc, doc.modelVersion);
@@ -11099,7 +11099,7 @@ class D01CurrentLandscapeAssessment extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d01CurrentLandscapeAssessmentMetaTree);
     return new D01CurrentLandscapeAssessment(doc, doc.modelVersion);
@@ -11216,7 +11216,7 @@ class D02TargetOperatingModel extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d02TargetOperatingModelMetaTree);
     return new D02TargetOperatingModel(doc, doc.modelVersion);
@@ -11344,7 +11344,7 @@ class D03InformationModel extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d03InformationModelMetaTree);
     return new D03InformationModel(doc, doc.modelVersion);
@@ -11454,17 +11454,15 @@ class D03InformationModel extends SomNode {
 
   // Validation constraints.
   //
-  // One whole-catalog content section (mirrors `dataDictionary` and the
-  // collapsed SBP source); collapsed from `List<ValidationConstraints>`
-  // (L34C-12 SR-25).
+  // One whole-catalog content section, not a list of sections (as
+  // `dataDictionary` and the SBP source are).
   get validationConstraints() {
     return new ValidationConstraints(this.doc, this.path + "/validationConstraints");
   }
 
   // Integrity constraints.
   //
-  // One whole-catalog content section; collapsed from
-  // `List<IntegrityConstraints>` (L34C-12 SR-25).
+  // One whole-catalog content section, not a list of sections.
   get integrityConstraints() {
     return new IntegrityConstraints(this.doc, this.path + "/integrityConstraints");
   }
@@ -11534,7 +11532,7 @@ class D04RequirementsSpecification extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d04RequirementsSpecificationMetaTree);
     return new D04RequirementsSpecification(doc, doc.modelVersion);
@@ -11654,7 +11652,7 @@ class D05InteractionScenarios extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d05InteractionScenariosMetaTree);
     return new D05InteractionScenarios(doc, doc.modelVersion);
@@ -11767,7 +11765,7 @@ class D06ArchitectureTechnologySpecification extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d06ArchitectureTechnologySpecificationMetaTree);
     return new D06ArchitectureTechnologySpecification(doc, doc.modelVersion);
@@ -11904,7 +11902,7 @@ class D07IntegrationInterfaceSpecification extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d07IntegrationInterfaceSpecificationMetaTree);
     return new D07IntegrationInterfaceSpecification(doc, doc.modelVersion);
@@ -12037,7 +12035,7 @@ class D08SecurityAccessSpecification extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d08SecurityAccessSpecificationMetaTree);
     return new D08SecurityAccessSpecification(doc, doc.modelVersion);
@@ -12167,7 +12165,7 @@ class D09ExperienceDesignSpecification extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d09ExperienceDesignSpecificationMetaTree);
     return new D09ExperienceDesignSpecification(doc, doc.modelVersion);
@@ -12285,10 +12283,9 @@ class D09ExperienceDesignSpecification extends SomNode {
     return new Prototype(this.doc, this.path + "/prototype");
   }
 
-  // Wireframes and mockups (new in Phase A).
+  // Wireframes and mockups.
   //
-  // One whole-catalog content section; collapsed from
-  // `List<WireframesAndMockups>` (L34C-12 SR-52).
+  // One whole-catalog content section, not a list of sections.
   get wireframesAndMockups() {
     return new WireframesAndMockups(this.doc, this.path + "/wireframesAndMockups");
   }
@@ -12310,7 +12307,7 @@ class D10QualityAcceptancePlan extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d10QualityAcceptancePlanMetaTree);
     return new D10QualityAcceptancePlan(doc, doc.modelVersion);
@@ -12408,7 +12405,7 @@ class D10QualityAcceptancePlan extends SomNode {
     return new MaintainabilityCharacteristic(this.doc, this.path + "/maintainability");
   }
 
-  // Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+  // Flexibility (ISO/IEC 25010:2023; includes portability).
   get flexibility() {
     return new FlexibilityCharacteristic(this.doc, this.path + "/flexibility");
   }
@@ -12483,7 +12480,7 @@ class D11DeliveryRoadmap extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d11DeliveryRoadmapMetaTree);
     return new D11DeliveryRoadmap(doc, doc.modelVersion);
@@ -12606,7 +12603,7 @@ class D12TransitionRolloutPlan extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d12TransitionRolloutPlanMetaTree);
     return new D12TransitionRolloutPlan(doc, doc.modelVersion);
@@ -12679,14 +12676,12 @@ class D12TransitionRolloutPlan extends SomNode {
     return new LocaleRolloutPlan(this.doc, this.path + "/localeRolloutPlan");
   }
 
-  // User documentation requirements (doc half of the former DOANTR;
-  // split in L34C-7).
+  // User documentation requirements.
   get userDocumentation() {
     return new UserDocumentationRequirements(this.doc, this.path + "/userDocumentation");
   }
 
-  // Training deliverable requirements (training half of the former DOANTR;
-  // split in L34C-7).
+  // Training deliverable requirements.
   get trainingDeliverables() {
     return new TrainingDeliverableRequirements(this.doc, this.path + "/trainingDeliverables");
   }
@@ -12703,16 +12698,14 @@ class D12TransitionRolloutPlan extends SomNode {
 
   // User manuals.
   //
-  // One whole-catalog content section; collapsed from `List<UserManual>`
-  // (L34C-12 SR-57).
+  // One whole-catalog content section, not a list of sections.
   get userManuals() {
     return new UserManual(this.doc, this.path + "/userManuals");
   }
 
   // Training materials.
   //
-  // One whole-catalog content section; collapsed from
-  // `List<RolloutTrainingMaterial>` (L34C-12 SR-57).
+  // One whole-catalog content section, not a list of sections.
   get trainingMaterials() {
     return new RolloutTrainingMaterial(this.doc, this.path + "/trainingMaterials");
   }
@@ -12724,8 +12717,7 @@ class D12TransitionRolloutPlan extends SomNode {
 
   // Cutover procedures.
   //
-  // One whole-catalog content section; collapsed from `List<CutoverProcedure>`
-  // (L34C-12 SR-57).
+  // One whole-catalog content section, not a list of sections.
   get cutoverProcedures() {
     return new CutoverProcedure(this.doc, this.path + "/cutoverProcedures");
   }
@@ -12759,7 +12751,7 @@ class D13CodeSpecsProjection extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d13CodeSpecsProjectionMetaTree);
     return new D13CodeSpecsProjection(doc, doc.modelVersion);
@@ -13006,7 +12998,7 @@ class D14ProductReleaseManagement extends SomNode {
 
   // Loads a `*.tomspecs.yaml` document and returns the typed root with the
   // document's authoring stamp already applied (SOM §21) — one call for
-  // the former decode → loadJson → thread-`documentVersion` sequence.
+  // the decode → loadJson → thread-`documentVersion` sequence.
   static loadYaml(yaml) {
     const doc = SpecDocument.fromYaml(yaml, _meta.d14ProductReleaseManagementMetaTree);
     return new D14ProductReleaseManagement(doc, doc.modelVersion);
@@ -14357,16 +14349,16 @@ class DataModel extends SomNode {
 
   // 7.1.5. Validation Constraints.
   //
-  // One whole-catalog content section (mirrors `dataDictionary`); collapsed
-  // from `List<ValidationConstraints>` (L34C-12 SR-25).
+  // One whole-catalog content section, not a list of sections (as
+  // `dataDictionary` is).
   get validationConstraints() {
     return new ValidationConstraints(this.doc, this.path + "/validationConstraints");
   }
 
   // 7.1.6. Integrity Constraints.
   //
-  // One whole-catalog content section (mirrors `dataDictionary`); collapsed
-  // from `List<IntegrityConstraints>` (L34C-12 SR-25).
+  // One whole-catalog content section, not a list of sections (as
+  // `dataDictionary` is).
   get integrityConstraints() {
     return new IntegrityConstraints(this.doc, this.path + "/integrityConstraints");
   }
@@ -15912,8 +15904,7 @@ class DependencyManagement extends SomNode {
 // Captures an external dependency the solution relies on — another system, a
 // team, a vendor, a prerequisite deliverable, or a framework condition — so the
 // dependency content otherwise scattered across SBP.2 / framework conditions
-// has a canonical home in SBP.6 (the prerequisite destination for the L34C-4
-// dependency re-home).
+// has its one home in SBP.6.
 class DependencyRegisterEntry extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -17373,10 +17364,10 @@ class DocumentationDeliverables extends SomNode {
 // Documentation-deliverable quality criteria — readability, completeness,
 // correctness, and changeability of the user/technical documentation. This
 // characteristic has no home in the ISO/IEC 25010:2023 product-quality model
-// (which scopes the *product*, not its documentation), so per L34C-8 it is
-// retained as a documentation-quality annex aligned to ISO/IEC 26514
-// (systems & software engineering — design and development of information for
-// users) rather than re-homed under a 25010:2023 characteristic.
+// (which scopes the *product*, not its documentation), so it is a
+// documentation-quality annex aligned to ISO/IEC 26514 (systems & software
+// engineering — design and development of information for users), not a
+// 25010:2023 characteristic.
 class DocumentationQualityCriteria extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -19541,8 +19532,7 @@ class ExperienceDesignFollowUp extends SomNode {
 
   // 10.3.6. Wireframes and Mockups.
   //
-  // One whole-catalog content section; collapsed from
-  // `List<WireframesAndMockups>` (L34C-12 SR-52).
+  // One whole-catalog content section, not a list of sections.
   get wireframesAndMockups() {
     return new WireframesAndMockups(this.doc, this.path + "/wireframesAndMockups");
   }
@@ -21032,12 +21022,12 @@ class Flexibility extends SomNode {
   }
 }
 
-// 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+// 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
 //
 // Degree to which the product can be adapted to changes in requirements,
 // contexts of use, or system environment (adaptability, scalability,
-// installability, replaceability). Re-homes the former technical-bucket
-// flexibility and portability leaves under the 25010:2023 spine (L34C-8).
+// installability, replaceability), with the flexibility and portability
+// leaves.
 class FlexibilityCharacteristic extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -21061,8 +21051,8 @@ class FlexibilityCharacteristic extends SomNode {
   // The changes the system must absorb without redesign, and the environments
   // it must run in.
   //
-  // Flexibility in ISO/IEC 25010:2023 absorbs the former portability
-  // characteristic, so this one band covers adaptability, scalability,
+  // Flexibility in ISO/IEC 25010:2023 includes portability, so this one band
+  // covers adaptability, scalability,
   // installability and replaceability together. It is about change to the
   // system's *context* — more load, a new platform, a different deployment —
   // where maintainability is about change to the *product* by someone
@@ -21472,8 +21462,7 @@ class FunctionalResponsibilities extends SomNode {
 // 11.2. Functional Suitability (ISO/IEC 25010:2023).
 //
 // Degree to which the product provides functions that meet stated and implied
-// needs — functional completeness and correctness. Re-homes the former
-// user-bucket functional leaves under the 25010:2023 spine (L34C-8).
+// needs — functional completeness and correctness.
 class FunctionalSuitabilityCharacteristic extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -22908,9 +22897,8 @@ class InformationArchitecture extends SomNode {
 // The documentation *quality criteria* cross-map lives in SBP.14
 // (`DocumentationQualityCriteria`).
 //
-// Holds the documentation half of the former `DocumentationAndTraining`,
-// split out in L34C-7 ([UserDocumentationRequirements]). The training half
-// re-homed to [TrainingEnablementRequirements].
+// Holds the user documentation requirements ([UserDocumentationRequirements]);
+// the training deliverables belong to [TrainingEnablementRequirements].
 class InformationForUseRequirements extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -22931,7 +22919,7 @@ class InformationForUseRequirements extends SomNode {
     this.doc.setContent(this.path + "/content", value);
   }
 
-  // User documentation requirements (doc half of the former DOANTR).
+  // User documentation requirements.
   get userDocumentation() {
     return new UserDocumentationRequirements(this.doc, this.path + "/userDocumentation");
   }
@@ -23405,9 +23393,8 @@ class InteractionBusinessRules extends SomNode {
 // 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 //
 // Degree to which the product can be interacted with effectively, efficiently
-// and satisfactorily by users. Re-homes the former user-bucket usability leaf
-// under the 25010:2023 spine (L34C-8). The dissolved user-quality overview
-// form is preserved here so no authored content is lost.
+// and satisfactorily by users. It holds the usability leaf and the overview of
+// the user population and the experience aimed at.
 class InteractionCapabilityCharacteristic extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -24298,7 +24285,7 @@ class IpOwnershipEntry extends SomNode {
 //
 // A coverage view over the canonical quality spine: the eight
 // `*Characteristic` classes under [SystemQualityGoals] are the single source
-// of truth for the taxonomy (L34C-8); this cross-map does not re-declare it.
+// of truth for the taxonomy; this cross-map does not re-declare it.
 // Each entry names one of those characteristics (via the closed
 // [Iso25010Characteristic] enum) and records, as authored text, which
 // quality goals / NFRs address it and the target metric. Nothing in it is
@@ -25446,9 +25433,9 @@ class LocalizationProcess extends SomNode {
 
 // Localization & Translation execution processes.
 //
-// Bundles the localization and translation *workflow* concerns re-homed from
-// the former `MultiLanguageSupport` cluster (their requirement counterparts
-// live in SBP.9 `LocalizationTranslationRequirements`).
+// Bundles the localization and translation *workflow* concerns (their
+// requirement counterparts live in SBP.9
+// `LocalizationTranslationRequirements`).
 class LocalizationTranslationProcess extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -25809,8 +25796,7 @@ class Maintainability extends SomNode {
 // 11.8. Maintainability (ISO/IEC 25010:2023).
 //
 // Degree of effectiveness and efficiency with which the product can be
-// modified. Re-homes the former technical-bucket maintainability leaf under
-// the 25010:2023 spine (L34C-8).
+// modified, with the maintainability leaf.
 class MaintainabilityCharacteristic extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -29364,7 +29350,7 @@ class OrganizationalFramework extends SomNode {
   //
   // Single composite section: the role multiplicity is carried by the inner
   // new/changed/removed-role lists, so this is one section, not a catalog of
-  // sections (collapsed from `List<JobDescriptionsAndStaffing>`, L34C-12 SR-23).
+  // sections.
   get jobDescriptions() {
     return new JobDescriptionsAndStaffing(this.doc, this.path + "/jobDescriptions");
   }
@@ -30122,9 +30108,8 @@ class PenetrationTestingRequirements extends SomNode {
 // 11.3. Performance Efficiency (ISO/IEC 25010:2023).
 //
 // Performance relative to the amount of resources used under stated
-// conditions. Re-homes the former technical-bucket efficiency leaf under the
-// 25010:2023 spine (L34C-8). The dissolved technical-quality overview form is
-// preserved here so no authored content is lost.
+// conditions. It holds the efficiency leaf and the overview of the
+// engineering stance the performance and structural targets are set against.
 class PerformanceEfficiencyCharacteristic extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -30151,8 +30136,8 @@ class PerformanceEfficiencyCharacteristic extends SomNode {
   // Performance efficiency in ISO/IEC 25010:2023 is behaviour *relative to the
   // resources used*, so a figure stated here means nothing without the load
   // profile the section narrative supplies. The band also carries the
-  // code-quality and design-principle commitments inherited from the former
-  // technical-quality grouping; they sit with performance rather than under
+  // code-quality and design-principle commitments; they sit with performance
+  // rather than under
   // maintainability because they are stated once for the build as a whole,
   // whereas maintainability states what modifying that build must cost.
   get performanceEfficiencyContent() {
@@ -33887,10 +33872,9 @@ class Reliability extends SomNode {
 //
 // Degree to which the product performs specified functions under specified
 // conditions for a specified period (availability, fault tolerance,
-// recoverability, maturity). Re-homes the former technical-bucket reliability
-// leaf and the operations-bucket availability, service-level and monitoring
-// leaves under the 25010:2023 spine (L34C-8). The dissolved operations-quality
-// overview form is preserved here so no authored content is lost.
+// recoverability, maturity), with the reliability leaf, the availability,
+// service-level and monitoring leaves, and the overview of how the system is
+// run.
 class ReliabilityCharacteristic extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -34428,8 +34412,7 @@ class ReportFilterEntry extends SomNode {
   // Temporal-kind filter options — a promoted `@OneOf` case.
   //
   // Present only for date/date-time filters; carries the temporal control —
-  // including the range picker that the former free-text `DateRange` type
-  // stood for — and the selectable window.
+  // including the range picker — and the selectable window.
   get dateFilterOptions() {
     return new ReportFilterEntryDateFilterOptionsForm(this.doc, this.path + "/RFEID");
   }
@@ -36131,12 +36114,10 @@ class RiskResponse extends SomNode {
 // risk identification, analysis, response planning, and ongoing monitoring
 // throughout the project lifecycle.
 //
-// Assumptions are **not** held here (L34C-4 consolidation, SR-11): the
-// canonical assumptions register lives in SBP.6 (Assumptions, Constraints &
-// Dependencies). Only the risks half — unique to SBP.4.7 — remains in this
-// node.
-// (The class name remains `RisksAndAssumptions` pending the L34C-9 rename
-// sweep, which will rename it to `Risks`.)
+// Assumptions are **not** held here: the canonical assumptions register lives
+// in SBP.6 (Assumptions, Constraints & Dependencies). This node holds the
+// risks only, which are unique to SBP.4.7, under the class name
+// `RisksAndAssumptions`.
 class RisksAndAssumptions extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -38358,9 +38339,8 @@ class SecurityCertificationRequirements extends SomNode {
 
 // 11.7. Security (ISO/IEC 25010:2023).
 //
-// Degree to which the product protects information and data. Re-homes the
-// former technical-bucket security leaf and the operations-bucket IT-security
-// operations leaf under the 25010:2023 spine (L34C-8).
+// Degree to which the product protects information and data, with the
+// security leaf and the IT-security operations leaf.
 class SecurityCharacteristic extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -41204,7 +41184,7 @@ class StagingStrategy extends SomNode {
 //
 // Keeps only the scope-framing identity + benefit. Role, interest, influence,
 // concerns and engagement strategy are owned by the canonical SBP.4
-// `StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).
+// `StakeholderRegisterEntry` and are not restated here.
 // [content]'s `stakeholderRef` names that register entry (a
 // `STKRE-STAK-…` section id).
 class StakeholderEntry extends SomNode {
@@ -41243,7 +41223,7 @@ class StakeholderRegisterEntry extends SomNode {
 // from the system and what they gain. The canonical stakeholder register —
 // with role, interest, influence, concerns and engagement strategy — lives in
 // SBP.4 (`StakeholderRegisterEntry` list); those attributes are recorded there
-// once and are not restated here (L34C-6 / SR-15).
+// once and are not restated here.
 class StakeholdersAndBeneficiaries extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -41296,8 +41276,7 @@ class StakeholdersAndGovernance extends SomNode {
     this.doc.setContent(this.path + "/content", value);
   }
 
-  // Governance overview summary statistics (folded in from the former
-  // `AdministrativeSummary` when the `Administrative` wrapper was dissolved).
+  // Governance overview summary statistics.
   get summary() {
     return new StakeholdersAndGovernanceSummaryForm(this.doc, this.path + "/ADMSM");
   }
@@ -41328,7 +41307,6 @@ class StakeholdersAndGovernance extends SomNode {
   }
 
   // Legal and contractual requirements (IP, NDAs, compliance, audit).
-  // Renamed to `LegalAndContractualRequirements` in L34C-9.
   get legalAndContractual() {
     return new LegalAndContractualRequirements(this.doc, this.path + "/legalAndContractual");
   }
@@ -43085,14 +43063,13 @@ class SystemQualityGoals extends SomNode {
     return new MaintainabilityCharacteristic(this.doc, this.path + "/maintainability");
   }
 
-  // 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+  // 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
   get flexibility() {
     return new FlexibilityCharacteristic(this.doc, this.path + "/flexibility");
   }
 
   // 11.10. Documentation Quality (ISO/IEC 26514 documentation-deliverable
-  // annex — has no ISO/IEC 25010:2023 product-quality home; retained as a
-  // documentation-quality annex per L34C-8).
+  // annex — has no ISO/IEC 25010:2023 product-quality home).
   get documentationQuality() {
     return new DocumentationQualityCriteria(this.doc, this.path + "/documentationQuality");
   }
@@ -43185,17 +43162,15 @@ class SystemRollout extends SomNode {
 
   // 15.3. User Manuals.
   //
-  // One whole-catalog content section (mirrors the `rolloutPlan` /
-  // `migrationPlan` / `pilotPlan` siblings); collapsed from
-  // `List<UserManual>` (L34C-12 SR-57).
+  // One whole-catalog content section, not a list of sections (as the
+  // `rolloutPlan` / `migrationPlan` / `pilotPlan` siblings are).
   get userManuals() {
     return new UserManual(this.doc, this.path + "/userManuals");
   }
 
   // 15.4. Training Materials.
   //
-  // One whole-catalog content section; collapsed from
-  // `List<RolloutTrainingMaterial>` (L34C-12 SR-57).
+  // One whole-catalog content section, not a list of sections.
   get trainingMaterials() {
     return new RolloutTrainingMaterial(this.doc, this.path + "/trainingMaterials");
   }
@@ -43207,8 +43182,7 @@ class SystemRollout extends SomNode {
 
   // 15.6. Cutover Procedures.
   //
-  // One whole-catalog content section; collapsed from
-  // `List<CutoverProcedure>` (L34C-12 SR-57).
+  // One whole-catalog content section, not a list of sections.
   get cutoverProcedures() {
     return new CutoverProcedure(this.doc, this.path + "/cutoverProcedures");
   }
@@ -45458,11 +45432,10 @@ class TrainingAssessment extends SomNode {
 
 // 10.12.3b. Training Deliverable Requirements.
 //
-// End-user training materials and module catalogue. The training half of the
-// former `DocumentationAndTraining` (`DOANTR`); split from its documentation
-// half in L34C-7 (SR-29). Logically re-homed under SBP.9
-// `TrainingEnablementRequirements` (`TREQ`) while physically staying in this
-// file. Maps to D12 under the existing training detail subsection `TRP-TRN`
+// End-user training materials and module catalogue; the documentation
+// deliverables are [UserDocumentationRequirements]. It belongs under SBP.9
+// `TrainingEnablementRequirements` (`TREQ`), and its class is declared in this
+// file. Maps to D12 under the training detail subsection `TRP-TRN`
 // (shared with SBP.15 `RolloutTrainingMaterial`), grouping all training
 // content in one D12 subsection rather than fragmenting it across a new id.
 class TrainingDeliverableRequirements extends SomNode {
@@ -45534,9 +45507,8 @@ class TrainingDeliverables extends SomNode {
 // Training & Enablement requirements.
 //
 // The training-materials *delivery* and rollout sequencing re-home to SBP.15.
-// The detailed training-material content and module catalogue is the training
-// half of the former `DocumentationAndTraining`, split out in L34C-7 and
-// re-homed here as [TrainingDeliverableRequirements].
+// The detailed training-material content and module catalogue is held here as
+// [TrainingDeliverableRequirements].
 class TrainingEnablementRequirements extends SomNode {
   constructor(doc, path) {
     super(doc, path);
@@ -45547,7 +45519,7 @@ class TrainingEnablementRequirements extends SomNode {
     return new TrainingEnablementRequirementsContentForm(this.doc, this.path + "/content");
   }
 
-  // Training deliverable requirements (training half of the former DOANTR).
+  // Training deliverable requirements.
   get trainingDeliverables() {
     return new TrainingDeliverableRequirements(this.doc, this.path + "/trainingDeliverables");
   }
@@ -47159,12 +47131,11 @@ class UserCategoryEntry extends SomNode {
 
 // 10.12.3. User Documentation Requirements.
 //
-// End-user documentation deliverables. The documentation half of the former
-// `DocumentationAndTraining` (`DOANTR`); split from its training half in
-// L34C-7 (SR-29). Logically re-homed under SBP.9
-// `InformationForUseRequirements` (`IFUR`) while physically staying in this
-// file alongside its `DATD`/`DATL` sub-forms and the shared `TextSection`.
-// Retains `DOANTR` + the shared `TRP-DOC` D12 detail subsection.
+// End-user documentation deliverables; the training deliverables are
+// [TrainingDeliverableRequirements]. It belongs under SBP.9
+// `InformationForUseRequirements` (`IFUR`), and its class is declared in this
+// file beside its `DATD`/`DATL` sub-forms and the shared `TextSection`. Its
+// section id is `DOANTR`; its D12 detail subsection is the shared `TRP-DOC`.
 class UserDocumentationRequirements extends SomNode {
   constructor(doc, path) {
     super(doc, path);

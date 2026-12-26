@@ -5922,8 +5922,8 @@ class AcceptanceCriteriaList : public som::SomNode {
 // checklist. The full enumerated, traceable acceptance criteria are NOT
 // re-declared here — they live in the canonical [AcceptanceCriteriaList]
 // (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-// explicitly via [detailedCriteria] (SR-54: one canonical spine, summary
-// referencing list).
+// explicitly via [detailedCriteria]: one list of record, the summary referring
+// to it.
 class AcceptanceCriteriaSummary : public som::SomNode {
  public:
   AcceptanceCriteriaSummary(som::SpecDocument& doc, std::string path);
@@ -5949,7 +5949,8 @@ class AcceptanceCriteriaSummary : public som::SomNode {
   MustPassCriteria mustPassCriteria() const;
   // 11.7.2. Quality Gate Checklist.
   QualityGateChecklist qualityGateChecklist() const;
-  // Canonical, enumerated acceptance criteria (SR-54 explicit link).
+  // Canonical, enumerated acceptance criteria (the explicit link to the list
+  // of record).
   //
   // A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
   // seed; in the Quality & Acceptance Plan its root's acceptance criteria):
@@ -9735,8 +9736,7 @@ class CommunicationTypeEntry : public som::SomNode {
 //
 // Degree to which the product can exchange information with other products and
 // share the same environment and resources (co-existence + interoperability).
-// Introduced by the 25010:2023 regroup (L34C-8); modelled as an overview
-// pending project-specific compatibility leaves.
+// Modelled as an overview; it has no compatibility leaves of its own.
 class CompatibilityCharacteristic : public som::SomNode {
  public:
   CompatibilityCharacteristic(som::SpecDocument& doc, std::string path);
@@ -11163,7 +11163,7 @@ class D00SolutionBlueprint : public som::SomNode {
   explicit D00SolutionBlueprint(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D00SolutionBlueprint loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -11232,7 +11232,7 @@ class D01CurrentLandscapeAssessment : public som::SomNode {
   explicit D01CurrentLandscapeAssessment(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D01CurrentLandscapeAssessment loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -11299,7 +11299,7 @@ class D02TargetOperatingModel : public som::SomNode {
   explicit D02TargetOperatingModel(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D02TargetOperatingModel loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -11372,7 +11372,7 @@ class D03InformationModel : public som::SomNode {
   explicit D03InformationModel(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D03InformationModel loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -11428,14 +11428,12 @@ class D03InformationModel : public som::SomNode {
   DataDictionary dataDictionary() const;
   // Validation constraints.
   //
-  // One whole-catalog content section (mirrors `dataDictionary` and the
-  // collapsed SBP source); collapsed from `List<ValidationConstraints>`
-  // (L34C-12 SR-25).
+  // One whole-catalog content section, not a list of sections (as
+  // `dataDictionary` and the SBP source are).
   ValidationConstraints validationConstraints() const;
   // Integrity constraints.
   //
-  // One whole-catalog content section; collapsed from
-  // `List<IntegrityConstraints>` (L34C-12 SR-25).
+  // One whole-catalog content section, not a list of sections.
   IntegrityConstraints integrityConstraints() const;
   // Domain enum registry — the closed value sets the data model relies on
   // (`domainEnum` home + closed-choice discriminator source).
@@ -11486,7 +11484,7 @@ class D04RequirementsSpecification : public som::SomNode {
   explicit D04RequirementsSpecification(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D04RequirementsSpecification loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -11556,7 +11554,7 @@ class D05InteractionScenarios : public som::SomNode {
   explicit D05InteractionScenarios(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D05InteractionScenarios loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -11622,7 +11620,7 @@ class D06ArchitectureTechnologySpecification : public som::SomNode {
   explicit D06ArchitectureTechnologySpecification(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D06ArchitectureTechnologySpecification loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -11696,7 +11694,7 @@ class D07IntegrationInterfaceSpecification : public som::SomNode {
   explicit D07IntegrationInterfaceSpecification(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D07IntegrationInterfaceSpecification loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -11773,7 +11771,7 @@ class D08SecurityAccessSpecification : public som::SomNode {
   explicit D08SecurityAccessSpecification(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D08SecurityAccessSpecification loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -11849,7 +11847,7 @@ class D09ExperienceDesignSpecification : public som::SomNode {
   explicit D09ExperienceDesignSpecification(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D09ExperienceDesignSpecification loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -11902,10 +11900,9 @@ class D09ExperienceDesignSpecification : public som::SomNode {
   LanguageCountrySelection languageCountrySelection() const;
   // Prototype.
   Prototype prototype() const;
-  // Wireframes and mockups (new in Phase A).
+  // Wireframes and mockups.
   //
-  // One whole-catalog content section; collapsed from
-  // `List<WireframesAndMockups>` (L34C-12 SR-52).
+  // One whole-catalog content section, not a list of sections.
   WireframesAndMockups wireframesAndMockups() const;
   // This section type declares the standard `content` text leaf (SOM §21):
   // a structural, document-independent override of the `som::SomNode`
@@ -11926,7 +11923,7 @@ class D10QualityAcceptancePlan : public som::SomNode {
   explicit D10QualityAcceptancePlan(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D10QualityAcceptancePlan loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -11971,7 +11968,7 @@ class D10QualityAcceptancePlan : public som::SomNode {
   SecurityCharacteristic security() const;
   // Maintainability (ISO/IEC 25010:2023).
   MaintainabilityCharacteristic maintainability() const;
-  // Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+  // Flexibility (ISO/IEC 25010:2023; includes portability).
   FlexibilityCharacteristic flexibility() const;
   // Documentation quality (ISO/IEC 26514 annex).
   DocumentationQualityCriteria documentationQualityCriteria() const;
@@ -12015,7 +12012,7 @@ class D11DeliveryRoadmap : public som::SomNode {
   explicit D11DeliveryRoadmap(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D11DeliveryRoadmap loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -12085,7 +12082,7 @@ class D12TransitionRolloutPlan : public som::SomNode {
   explicit D12TransitionRolloutPlan(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D12TransitionRolloutPlan loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -12120,11 +12117,9 @@ class D12TransitionRolloutPlan : public som::SomNode {
   TranslationProcess translationProcess() const;
   // Multi-language rollout plan: the locales' rollout by region and time.
   LocaleRolloutPlan localeRolloutPlan() const;
-  // User documentation requirements (doc half of the former DOANTR;
-  // split in L34C-7).
+  // User documentation requirements.
   UserDocumentationRequirements userDocumentation() const;
-  // Training deliverable requirements (training half of the former DOANTR;
-  // split in L34C-7).
+  // Training deliverable requirements.
   TrainingDeliverableRequirements trainingDeliverables() const;
   // Rollout plan.
   RolloutPlan rolloutPlan() const;
@@ -12132,20 +12127,17 @@ class D12TransitionRolloutPlan : public som::SomNode {
   MigrationPlan migrationPlan() const;
   // User manuals.
   //
-  // One whole-catalog content section; collapsed from `List<UserManual>`
-  // (L34C-12 SR-57).
+  // One whole-catalog content section, not a list of sections.
   UserManual userManuals() const;
   // Training materials.
   //
-  // One whole-catalog content section; collapsed from
-  // `List<RolloutTrainingMaterial>` (L34C-12 SR-57).
+  // One whole-catalog content section, not a list of sections.
   RolloutTrainingMaterial trainingMaterials() const;
   // Pilot plan.
   PilotPlan pilotPlan() const;
   // Cutover procedures.
   //
-  // One whole-catalog content section; collapsed from `List<CutoverProcedure>`
-  // (L34C-12 SR-57).
+  // One whole-catalog content section, not a list of sections.
   CutoverProcedure cutoverProcedures() const;
   // Knowledge transfer.
   KnowledgeTransfer knowledgeTransfer() const;
@@ -12172,7 +12164,7 @@ class D13CodeSpecsProjection : public som::SomNode {
   explicit D13CodeSpecsProjection(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D13CodeSpecsProjection loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -12349,7 +12341,7 @@ class D14ProductReleaseManagement : public som::SomNode {
   explicit D14ProductReleaseManagement(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static D14ProductReleaseManagement loadYaml(som::SpecDocument& doc, const std::string& yaml);
@@ -13225,13 +13217,13 @@ class DataModel : public som::SomNode {
   DataDictionary dataDictionary() const;
   // 7.1.5. Validation Constraints.
   //
-  // One whole-catalog content section (mirrors `dataDictionary`); collapsed
-  // from `List<ValidationConstraints>` (L34C-12 SR-25).
+  // One whole-catalog content section, not a list of sections (as
+  // `dataDictionary` is).
   ValidationConstraints validationConstraints() const;
   // 7.1.6. Integrity Constraints.
   //
-  // One whole-catalog content section (mirrors `dataDictionary`); collapsed
-  // from `List<IntegrityConstraints>` (L34C-12 SR-25).
+  // One whole-catalog content section, not a list of sections (as
+  // `dataDictionary` is).
   IntegrityConstraints integrityConstraints() const;
   // This section type declares the standard `content` text leaf (SOM §21):
   // a structural, document-independent override of the `som::SomNode`
@@ -14153,8 +14145,7 @@ class DependencyManagement : public som::SomNode {
 // Captures an external dependency the solution relies on — another system, a
 // team, a vendor, a prerequisite deliverable, or a framework condition — so the
 // dependency content otherwise scattered across SBP.2 / framework conditions
-// has a canonical home in SBP.6 (the prerequisite destination for the L34C-4
-// dependency re-home).
+// has its one home in SBP.6.
 class DependencyRegisterEntry : public som::SomNode {
  public:
   DependencyRegisterEntry(som::SpecDocument& doc, std::string path);
@@ -15025,10 +15016,10 @@ class DocumentationDeliverables : public som::SomNode {
 // Documentation-deliverable quality criteria — readability, completeness,
 // correctness, and changeability of the user/technical documentation. This
 // characteristic has no home in the ISO/IEC 25010:2023 product-quality model
-// (which scopes the *product*, not its documentation), so per L34C-8 it is
-// retained as a documentation-quality annex aligned to ISO/IEC 26514
-// (systems & software engineering — design and development of information for
-// users) rather than re-homed under a 25010:2023 characteristic.
+// (which scopes the *product*, not its documentation), so it is a
+// documentation-quality annex aligned to ISO/IEC 26514 (systems & software
+// engineering — design and development of information for users), not a
+// 25010:2023 characteristic.
 class DocumentationQualityCriteria : public som::SomNode {
  public:
   DocumentationQualityCriteria(som::SpecDocument& doc, std::string path);
@@ -16408,8 +16399,7 @@ class ExperienceDesignFollowUp : public som::SomNode {
   Prototype prototype() const;
   // 10.3.6. Wireframes and Mockups.
   //
-  // One whole-catalog content section; collapsed from
-  // `List<WireframesAndMockups>` (L34C-12 SR-52).
+  // One whole-catalog content section, not a list of sections.
   WireframesAndMockups wireframesAndMockups() const;
   // This section type declares the standard `content` text leaf (SOM §21):
   // a structural, document-independent override of the `som::SomNode`
@@ -17338,12 +17328,12 @@ class Flexibility : public som::SomNode {
   // (skipped: narrative has no target type)
 };
 
-// 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+// 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
 //
 // Degree to which the product can be adapted to changes in requirements,
 // contexts of use, or system environment (adaptability, scalability,
-// installability, replaceability). Re-homes the former technical-bucket
-// flexibility and portability leaves under the 25010:2023 spine (L34C-8).
+// installability, replaceability), with the flexibility and portability
+// leaves.
 class FlexibilityCharacteristic : public som::SomNode {
  public:
   FlexibilityCharacteristic(som::SpecDocument& doc, std::string path);
@@ -17355,8 +17345,8 @@ class FlexibilityCharacteristic : public som::SomNode {
   // The changes the system must absorb without redesign, and the environments
   // it must run in.
   //
-  // Flexibility in ISO/IEC 25010:2023 absorbs the former portability
-  // characteristic, so this one band covers adaptability, scalability,
+  // Flexibility in ISO/IEC 25010:2023 includes portability, so this one band
+  // covers adaptability, scalability,
   // installability and replaceability together. It is about change to the
   // system's *context* — more load, a new platform, a different deployment —
   // where maintainability is about change to the *product* by someone
@@ -17612,8 +17602,7 @@ class FunctionalResponsibilities : public som::SomNode {
 // 11.2. Functional Suitability (ISO/IEC 25010:2023).
 //
 // Degree to which the product provides functions that meet stated and implied
-// needs — functional completeness and correctness. Re-homes the former
-// user-bucket functional leaves under the 25010:2023 spine (L34C-8).
+// needs — functional completeness and correctness.
 class FunctionalSuitabilityCharacteristic : public som::SomNode {
  public:
   FunctionalSuitabilityCharacteristic(som::SpecDocument& doc, std::string path);
@@ -18509,9 +18498,8 @@ class InformationArchitecture : public som::SomNode {
 // The documentation *quality criteria* cross-map lives in SBP.14
 // (`DocumentationQualityCriteria`).
 //
-// Holds the documentation half of the former `DocumentationAndTraining`,
-// split out in L34C-7 ([UserDocumentationRequirements]). The training half
-// re-homed to [TrainingEnablementRequirements].
+// Holds the user documentation requirements ([UserDocumentationRequirements]);
+// the training deliverables belong to [TrainingEnablementRequirements].
 class InformationForUseRequirements : public som::SomNode {
  public:
   InformationForUseRequirements(som::SpecDocument& doc, std::string path);
@@ -18520,7 +18508,7 @@ class InformationForUseRequirements : public som::SomNode {
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   std::string content() const;
   void setContent(const std::string& value);
-  // User documentation requirements (doc half of the former DOANTR).
+  // User documentation requirements.
   UserDocumentationRequirements userDocumentation() const;
   // This section type declares the standard `content` text leaf (SOM §21):
   // a structural, document-independent override of the `som::SomNode`
@@ -18819,9 +18807,8 @@ class InteractionBusinessRules : public som::SomNode {
 // 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 //
 // Degree to which the product can be interacted with effectively, efficiently
-// and satisfactorily by users. Re-homes the former user-bucket usability leaf
-// under the 25010:2023 spine (L34C-8). The dissolved user-quality overview
-// form is preserved here so no authored content is lost.
+// and satisfactorily by users. It holds the usability leaf and the overview of
+// the user population and the experience aimed at.
 class InteractionCapabilityCharacteristic : public som::SomNode {
  public:
   InteractionCapabilityCharacteristic(som::SpecDocument& doc, std::string path);
@@ -19361,7 +19348,7 @@ class IpOwnershipEntry : public som::SomNode {
 //
 // A coverage view over the canonical quality spine: the eight
 // `*Characteristic` classes under [SystemQualityGoals] are the single source
-// of truth for the taxonomy (L34C-8); this cross-map does not re-declare it.
+// of truth for the taxonomy; this cross-map does not re-declare it.
 // Each entry names one of those characteristics (via the closed
 // [Iso25010Characteristic] enum) and records, as authored text, which
 // quality goals / NFRs address it and the target metric. Nothing in it is
@@ -20065,9 +20052,9 @@ class LocalizationProcess : public som::SomNode {
 
 // Localization & Translation execution processes.
 //
-// Bundles the localization and translation *workflow* concerns re-homed from
-// the former `MultiLanguageSupport` cluster (their requirement counterparts
-// live in SBP.9 `LocalizationTranslationRequirements`).
+// Bundles the localization and translation *workflow* concerns (their
+// requirement counterparts live in SBP.9
+// `LocalizationTranslationRequirements`).
 class LocalizationTranslationProcess : public som::SomNode {
  public:
   LocalizationTranslationProcess(som::SpecDocument& doc, std::string path);
@@ -20301,8 +20288,7 @@ class Maintainability : public som::SomNode {
 // 11.8. Maintainability (ISO/IEC 25010:2023).
 //
 // Degree of effectiveness and efficiency with which the product can be
-// modified. Re-homes the former technical-bucket maintainability leaf under
-// the 25010:2023 spine (L34C-8).
+// modified, with the maintainability leaf.
 class MaintainabilityCharacteristic : public som::SomNode {
  public:
   MaintainabilityCharacteristic(som::SpecDocument& doc, std::string path);
@@ -22450,7 +22436,7 @@ class OrganizationalFramework : public som::SomNode {
   //
   // Single composite section: the role multiplicity is carried by the inner
   // new/changed/removed-role lists, so this is one section, not a catalog of
-  // sections (collapsed from `List<JobDescriptionsAndStaffing>`, L34C-12 SR-23).
+  // sections.
   JobDescriptionsAndStaffing jobDescriptions() const;
   // 5.3. Workplace Descriptions — contains 1+× per user category.
   // Returns the list view; element type: WorkplaceDescriptionEntry (construct from item paths).
@@ -22906,9 +22892,8 @@ class PenetrationTestingRequirements : public som::SomNode {
 // 11.3. Performance Efficiency (ISO/IEC 25010:2023).
 //
 // Performance relative to the amount of resources used under stated
-// conditions. Re-homes the former technical-bucket efficiency leaf under the
-// 25010:2023 spine (L34C-8). The dissolved technical-quality overview form is
-// preserved here so no authored content is lost.
+// conditions. It holds the efficiency leaf and the overview of the
+// engineering stance the performance and structural targets are set against.
 class PerformanceEfficiencyCharacteristic : public som::SomNode {
  public:
   PerformanceEfficiencyCharacteristic(som::SpecDocument& doc, std::string path);
@@ -22923,8 +22908,8 @@ class PerformanceEfficiencyCharacteristic : public som::SomNode {
   // Performance efficiency in ISO/IEC 25010:2023 is behaviour *relative to the
   // resources used*, so a figure stated here means nothing without the load
   // profile the section narrative supplies. The band also carries the
-  // code-quality and design-principle commitments inherited from the former
-  // technical-quality grouping; they sit with performance rather than under
+  // code-quality and design-principle commitments; they sit with performance
+  // rather than under
   // maintainability because they are stated once for the build as a whole,
   // whereas maintainability states what modifying that build must cost.
   PerformanceEfficiencyCharacteristicPerformanceEfficiencyContentForm performanceEfficiencyContent() const;
@@ -25228,10 +25213,9 @@ class Reliability : public som::SomNode {
 //
 // Degree to which the product performs specified functions under specified
 // conditions for a specified period (availability, fault tolerance,
-// recoverability, maturity). Re-homes the former technical-bucket reliability
-// leaf and the operations-bucket availability, service-level and monitoring
-// leaves under the 25010:2023 spine (L34C-8). The dissolved operations-quality
-// overview form is preserved here so no authored content is lost.
+// recoverability, maturity), with the reliability leaf, the availability,
+// service-level and monitoring leaves, and the overview of how the system is
+// run.
 class ReliabilityCharacteristic : public som::SomNode {
  public:
   ReliabilityCharacteristic(som::SpecDocument& doc, std::string path);
@@ -25555,8 +25539,7 @@ class ReportFilterEntry : public som::SomNode {
   // Temporal-kind filter options — a promoted `@OneOf` case.
   //
   // Present only for date/date-time filters; carries the temporal control —
-  // including the range picker that the former free-text `DateRange` type
-  // stood for — and the selectable window.
+  // including the range picker — and the selectable window.
   ReportFilterEntryDateFilterOptionsForm dateFilterOptions() const;
   // Boolean-kind filter options — a promoted `@OneOf` case.
   //
@@ -26634,12 +26617,10 @@ class RiskResponse : public som::SomNode {
 // risk identification, analysis, response planning, and ongoing monitoring
 // throughout the project lifecycle.
 //
-// Assumptions are **not** held here (L34C-4 consolidation, SR-11): the
-// canonical assumptions register lives in SBP.6 (Assumptions, Constraints &
-// Dependencies). Only the risks half — unique to SBP.4.7 — remains in this
-// node.
-// (The class name remains `RisksAndAssumptions` pending the L34C-9 rename
-// sweep, which will rename it to `Risks`.)
+// Assumptions are **not** held here: the canonical assumptions register lives
+// in SBP.6 (Assumptions, Constraints & Dependencies). This node holds the
+// risks only, which are unique to SBP.4.7, under the class name
+// `RisksAndAssumptions`.
 class RisksAndAssumptions : public som::SomNode {
  public:
   RisksAndAssumptions(som::SpecDocument& doc, std::string path);
@@ -28052,9 +28033,8 @@ class SecurityCertificationRequirements : public som::SomNode {
 
 // 11.7. Security (ISO/IEC 25010:2023).
 //
-// Degree to which the product protects information and data. Re-homes the
-// former technical-bucket security leaf and the operations-bucket IT-security
-// operations leaf under the 25010:2023 spine (L34C-8).
+// Degree to which the product protects information and data, with the
+// security leaf and the IT-security operations leaf.
 class SecurityCharacteristic : public som::SomNode {
  public:
   SecurityCharacteristic(som::SpecDocument& doc, std::string path);
@@ -29781,7 +29761,7 @@ class StagingStrategy : public som::SomNode {
 //
 // Keeps only the scope-framing identity + benefit. Role, interest, influence,
 // concerns and engagement strategy are owned by the canonical SBP.4
-// `StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).
+// `StakeholderRegisterEntry` and are not restated here.
 // [content]'s `stakeholderRef` names that register entry (a
 // `STKRE-STAK-…` section id).
 class StakeholderEntry : public som::SomNode {
@@ -29812,7 +29792,7 @@ class StakeholderRegisterEntry : public som::SomNode {
 // from the system and what they gain. The canonical stakeholder register —
 // with role, interest, influence, concerns and engagement strategy — lives in
 // SBP.4 (`StakeholderRegisterEntry` list); those attributes are recorded there
-// once and are not restated here (L34C-6 / SR-15).
+// once and are not restated here.
 class StakeholdersAndBeneficiaries : public som::SomNode {
  public:
   StakeholdersAndBeneficiaries(som::SpecDocument& doc, std::string path);
@@ -29842,8 +29822,7 @@ class StakeholdersAndGovernance : public som::SomNode {
   // §11.4 rule 7); the field values themselves live in the section's `form`.
   std::string content() const;
   void setContent(const std::string& value);
-  // Governance overview summary statistics (folded in from the former
-  // `AdministrativeSummary` when the `Administrative` wrapper was dissolved).
+  // Governance overview summary statistics.
   StakeholdersAndGovernanceSummaryForm summary() const;
   // Governance, steering committee, RACI, process deviations.
   ProjectOrganizationAndProcess projectOrganizationProcess() const;
@@ -29856,7 +29835,6 @@ class StakeholdersAndGovernance : public som::SomNode {
   // Change procedure.
   ChangeProcedure changeProcedure() const;
   // Legal and contractual requirements (IP, NDAs, compliance, audit).
-  // Renamed to `LegalAndContractualRequirements` in L34C-9.
   LegalAndContractualRequirements legalAndContractual() const;
   // Stakeholder register.
   // Returns the list view; element type: StakeholderRegisterEntry (construct from item paths).
@@ -30891,11 +30869,10 @@ class SystemQualityGoals : public som::SomNode {
   SecurityCharacteristic security() const;
   // 11.8. Maintainability (ISO/IEC 25010:2023).
   MaintainabilityCharacteristic maintainability() const;
-  // 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+  // 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
   FlexibilityCharacteristic flexibility() const;
   // 11.10. Documentation Quality (ISO/IEC 26514 documentation-deliverable
-  // annex — has no ISO/IEC 25010:2023 product-quality home; retained as a
-  // documentation-quality annex per L34C-8).
+  // annex — has no ISO/IEC 25010:2023 product-quality home).
   DocumentationQualityCriteria documentationQuality() const;
   // 11.6. Quality Prioritization.
   QualityPrioritization prioritization() const;
@@ -30946,21 +30923,18 @@ class SystemRollout : public som::SomNode {
   MigrationPlan migrationPlan() const;
   // 15.3. User Manuals.
   //
-  // One whole-catalog content section (mirrors the `rolloutPlan` /
-  // `migrationPlan` / `pilotPlan` siblings); collapsed from
-  // `List<UserManual>` (L34C-12 SR-57).
+  // One whole-catalog content section, not a list of sections (as the
+  // `rolloutPlan` / `migrationPlan` / `pilotPlan` siblings are).
   UserManual userManuals() const;
   // 15.4. Training Materials.
   //
-  // One whole-catalog content section; collapsed from
-  // `List<RolloutTrainingMaterial>` (L34C-12 SR-57).
+  // One whole-catalog content section, not a list of sections.
   RolloutTrainingMaterial trainingMaterials() const;
   // 15.5. Pilot Plan.
   PilotPlan pilotPlan() const;
   // 15.6. Cutover Procedures.
   //
-  // One whole-catalog content section; collapsed from
-  // `List<CutoverProcedure>` (L34C-12 SR-57).
+  // One whole-catalog content section, not a list of sections.
   CutoverProcedure cutoverProcedures() const;
   // 15.7. Knowledge Transfer.
   KnowledgeTransfer knowledgeTransfer() const;
@@ -32305,11 +32279,10 @@ class TrainingAssessment : public som::SomNode {
 
 // 10.12.3b. Training Deliverable Requirements.
 //
-// End-user training materials and module catalogue. The training half of the
-// former `DocumentationAndTraining` (`DOANTR`); split from its documentation
-// half in L34C-7 (SR-29). Logically re-homed under SBP.9
-// `TrainingEnablementRequirements` (`TREQ`) while physically staying in this
-// file. Maps to D12 under the existing training detail subsection `TRP-TRN`
+// End-user training materials and module catalogue; the documentation
+// deliverables are [UserDocumentationRequirements]. It belongs under SBP.9
+// `TrainingEnablementRequirements` (`TREQ`), and its class is declared in this
+// file. Maps to D12 under the training detail subsection `TRP-TRN`
 // (shared with SBP.15 `RolloutTrainingMaterial`), grouping all training
 // content in one D12 subsection rather than fragmenting it across a new id.
 class TrainingDeliverableRequirements : public som::SomNode {
@@ -32357,15 +32330,14 @@ class TrainingDeliverables : public som::SomNode {
 // Training & Enablement requirements.
 //
 // The training-materials *delivery* and rollout sequencing re-home to SBP.15.
-// The detailed training-material content and module catalogue is the training
-// half of the former `DocumentationAndTraining`, split out in L34C-7 and
-// re-homed here as [TrainingDeliverableRequirements].
+// The detailed training-material content and module catalogue is held here as
+// [TrainingDeliverableRequirements].
 class TrainingEnablementRequirements : public som::SomNode {
  public:
   TrainingEnablementRequirements(som::SpecDocument& doc, std::string path);
   // Training & enablement requirement form.
   TrainingEnablementRequirementsContentForm content() const;
-  // Training deliverable requirements (training half of the former DOANTR).
+  // Training deliverable requirements.
   TrainingDeliverableRequirements trainingDeliverables() const;
 };
 
@@ -33342,12 +33314,11 @@ class UserCategoryEntry : public som::SomNode {
 
 // 10.12.3. User Documentation Requirements.
 //
-// End-user documentation deliverables. The documentation half of the former
-// `DocumentationAndTraining` (`DOANTR`); split from its training half in
-// L34C-7 (SR-29). Logically re-homed under SBP.9
-// `InformationForUseRequirements` (`IFUR`) while physically staying in this
-// file alongside its `DATD`/`DATL` sub-forms and the shared `TextSection`.
-// Retains `DOANTR` + the shared `TRP-DOC` D12 detail subsection.
+// End-user documentation deliverables; the training deliverables are
+// [TrainingDeliverableRequirements]. It belongs under SBP.9
+// `InformationForUseRequirements` (`IFUR`), and its class is declared in this
+// file beside its `DATD`/`DATL` sub-forms and the shared `TextSection`. Its
+// section id is `DOANTR`; its D12 detail subsection is the shared `TRP-DOC`.
 class UserDocumentationRequirements : public som::SomNode {
  public:
   UserDocumentationRequirements(som::SpecDocument& doc, std::string path);

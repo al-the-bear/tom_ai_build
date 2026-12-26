@@ -324,7 +324,7 @@ class SomTypeScriptEmitter {
           'one call for',
         )
         ..writeln(
-          '  // the former decode → loadJson → thread-`documentVersion` '
+          '  // the decode → loadJson → thread-`documentVersion` '
           'sequence.',
         )
         ..writeln('  static loadYaml(yaml: string): ${cls.name} {')

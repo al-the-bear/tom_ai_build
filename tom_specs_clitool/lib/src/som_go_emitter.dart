@@ -507,7 +507,7 @@ class SomGoEmitter {
         )
         ..writeln(
           "// root with the document's retained authoring stamp — one "
-          'call for the former',
+          'call for the',
         )
         ..writeln(
           '// decode → loadJson → thread-documentVersion sequence '

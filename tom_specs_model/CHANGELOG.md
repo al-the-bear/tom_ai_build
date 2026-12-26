@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.27.1
+
+- Doc comments state the current model only: no plan ids, no account of
+  what a class or field replaced.
+
 ## 1.27.0
 
 - The header's `version`, `date` and `author` (`DocumentHeader`, `DOCHD`)

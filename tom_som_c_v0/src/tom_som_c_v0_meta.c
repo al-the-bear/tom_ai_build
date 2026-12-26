@@ -12762,7 +12762,7 @@ static void meta_build_acceptance_criteria_summary_detailed_criteria(SomMetaNode
   meta_set(&n->type_name, "AcceptanceCriteriaList");
   n->has_serialization_order = 1;
   n->serialization_order = 5;
-  meta_set(&n->doc_comment, "Canonical, enumerated acceptance criteria (SR-54 explicit link).\n\nA copy of the acceptance criteria the acceptance plan holds (the QAP-CRI\nseed; in the Quality & Acceptance Plan its root's acceptance criteria):\nit is not edited here — `deriveFields` writes it from the holder, and\nthe rendition marks it as a copy (S1, `@SameAs`).");
+  meta_set(&n->doc_comment, "Canonical, enumerated acceptance criteria (the explicit link to the list\nof record).\n\nA copy of the acceptance criteria the acceptance plan holds (the QAP-CRI\nseed; in the Quality & Acceptance Plan its root's acceptance criteria):\nit is not edited here — `deriveFields` writes it from the holder, and\nthe rendition marks it as a copy (S1, `@SameAs`).");
   meta_set(&n->class_doc_comment, "14.2.1. Acceptance Criteria.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
   n->extra_len = 1;
@@ -20719,8 +20719,8 @@ static void meta_build_assumption_constraint_dependency_register_dependencies_el
   meta_set(&n->class_section_id, "DEPRE");
   n->kind = SOM_META_KIND_COMPLEX;
   meta_set(&n->type_name, "DependencyRegisterEntry");
-  meta_set(&n->doc_comment, "A single dependency register entry (form).\n\nCaptures an external dependency the solution relies on — another system, a\nteam, a vendor, a prerequisite deliverable, or a framework condition — so the\ndependency content otherwise scattered across SBP.2 / framework conditions\nhas a canonical home in SBP.6 (the prerequisite destination for the L34C-4\ndependency re-home).");
-  meta_set(&n->class_doc_comment, "A single dependency register entry (form).\n\nCaptures an external dependency the solution relies on — another system, a\nteam, a vendor, a prerequisite deliverable, or a framework condition — so the\ndependency content otherwise scattered across SBP.2 / framework conditions\nhas a canonical home in SBP.6 (the prerequisite destination for the L34C-4\ndependency re-home).");
+  meta_set(&n->doc_comment, "A single dependency register entry (form).\n\nCaptures an external dependency the solution relies on — another system, a\nteam, a vendor, a prerequisite deliverable, or a framework condition — so the\ndependency content otherwise scattered across SBP.2 / framework conditions\nhas its one home in SBP.6.");
+  meta_set(&n->class_doc_comment, "A single dependency register entry (form).\n\nCaptures an external dependency the solution relies on — another system, a\nteam, a vendor, a prerequisite deliverable, or a framework condition — so the\ndependency content otherwise scattered across SBP.2 / framework conditions\nhas its one home in SBP.6.");
 }
 static void meta_build_assumption_register_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "AssumptionRegisterEntry");
@@ -43316,7 +43316,7 @@ static void meta_build_d03_information_model_validation_constraints(SomMetaNode 
   meta_set(&n->type_name, "ValidationConstraints");
   n->has_serialization_order = 1;
   n->serialization_order = 14;
-  meta_set(&n->doc_comment, "Validation constraints.\n\nOne whole-catalog content section (mirrors `dataDictionary` and the\ncollapsed SBP source); collapsed from `List<ValidationConstraints>`\n(L34C-12 SR-25).");
+  meta_set(&n->doc_comment, "Validation constraints.\n\nOne whole-catalog content section, not a list of sections (as\n`dataDictionary` and the SBP source are).");
   meta_set(&n->class_doc_comment, "7.1.6. Validation Constraints.\n\nCross-entity validation policy. Per-field validation lives in entity\nform fields; this section captures rules that span multiple fields or\nentities.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
@@ -43328,7 +43328,7 @@ static void meta_build_d03_information_model_integrity_constraints(SomMetaNode *
   meta_set(&n->type_name, "IntegrityConstraints");
   n->has_serialization_order = 1;
   n->serialization_order = 15;
-  meta_set(&n->doc_comment, "Integrity constraints.\n\nOne whole-catalog content section; collapsed from\n`List<IntegrityConstraints>` (L34C-12 SR-25).");
+  meta_set(&n->doc_comment, "Integrity constraints.\n\nOne whole-catalog content section, not a list of sections.");
   meta_set(&n->class_doc_comment, "7.1.7. Integrity Constraints.\n\nCross-entity integrity rules beyond simple referential integrity.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
@@ -44526,7 +44526,7 @@ static void meta_build_d09_experience_design_specification_wireframes_and_mockup
   meta_set(&n->type_name, "WireframesAndMockups");
   n->has_serialization_order = 1;
   n->serialization_order = 16;
-  meta_set(&n->doc_comment, "Wireframes and mockups (new in Phase A).\n\nOne whole-catalog content section; collapsed from\n`List<WireframesAndMockups>` (L34C-12 SR-52).");
+  meta_set(&n->doc_comment, "Wireframes and mockups.\n\nOne whole-catalog content section, not a list of sections.");
   meta_set(&n->class_doc_comment, "10.14. Wireframes and Mockups.\n\nWireframe and mockup inventory beyond individual screen descriptions.\n.");
   meta_set(&n->maps_to, "D09ExperienceDesignSpecification");
   meta_set(&n->detailed_in, "D09ExperienceDesignSpecification");
@@ -44611,7 +44611,7 @@ static void meta_build_d10_quality_acceptance_plan_functional_suitability(SomMet
   n->has_serialization_order = 1;
   n->serialization_order = 5;
   meta_set(&n->doc_comment, "Functional suitability (ISO/IEC 25010:2023).");
-  meta_set(&n->class_doc_comment, "11.2. Functional Suitability (ISO/IEC 25010:2023).\n\nDegree to which the product provides functions that meet stated and implied\nneeds — functional completeness and correctness. Re-homes the former\nuser-bucket functional leaves under the 25010:2023 spine (L34C-8).");
+  meta_set(&n->class_doc_comment, "11.2. Functional Suitability (ISO/IEC 25010:2023).\n\nDegree to which the product provides functions that meet stated and implied\nneeds — functional completeness and correctness.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_d10_quality_acceptance_plan_performance_efficiency(SomMetaNode *n) {
@@ -44623,7 +44623,7 @@ static void meta_build_d10_quality_acceptance_plan_performance_efficiency(SomMet
   n->has_serialization_order = 1;
   n->serialization_order = 6;
   meta_set(&n->doc_comment, "Performance efficiency (ISO/IEC 25010:2023).");
-  meta_set(&n->class_doc_comment, "11.3. Performance Efficiency (ISO/IEC 25010:2023).\n\nPerformance relative to the amount of resources used under stated\nconditions. Re-homes the former technical-bucket efficiency leaf under the\n25010:2023 spine (L34C-8). The dissolved technical-quality overview form is\npreserved here so no authored content is lost.");
+  meta_set(&n->class_doc_comment, "11.3. Performance Efficiency (ISO/IEC 25010:2023).\n\nPerformance relative to the amount of resources used under stated\nconditions. It holds the efficiency leaf and the overview of the\nengineering stance the performance and structural targets are set against.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_d10_quality_acceptance_plan_compatibility(SomMetaNode *n) {
@@ -44635,7 +44635,7 @@ static void meta_build_d10_quality_acceptance_plan_compatibility(SomMetaNode *n)
   n->has_serialization_order = 1;
   n->serialization_order = 7;
   meta_set(&n->doc_comment, "Compatibility (ISO/IEC 25010:2023).");
-  meta_set(&n->class_doc_comment, "11.4. Compatibility (ISO/IEC 25010:2023).\n\nDegree to which the product can exchange information with other products and\nshare the same environment and resources (co-existence + interoperability).\nIntroduced by the 25010:2023 regroup (L34C-8); modelled as an overview\npending project-specific compatibility leaves.");
+  meta_set(&n->class_doc_comment, "11.4. Compatibility (ISO/IEC 25010:2023).\n\nDegree to which the product can exchange information with other products and\nshare the same environment and resources (co-existence + interoperability).\nModelled as an overview; it has no compatibility leaves of its own.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_d10_quality_acceptance_plan_interaction_capability(SomMetaNode *n) {
@@ -44647,7 +44647,7 @@ static void meta_build_d10_quality_acceptance_plan_interaction_capability(SomMet
   n->has_serialization_order = 1;
   n->serialization_order = 8;
   meta_set(&n->doc_comment, "Interaction capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).");
-  meta_set(&n->class_doc_comment, "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.");
+  meta_set(&n->class_doc_comment, "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. It holds the usability leaf and the overview of\nthe user population and the experience aimed at.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_d10_quality_acceptance_plan_reliability(SomMetaNode *n) {
@@ -44659,7 +44659,7 @@ static void meta_build_d10_quality_acceptance_plan_reliability(SomMetaNode *n) {
   n->has_serialization_order = 1;
   n->serialization_order = 9;
   meta_set(&n->doc_comment, "Reliability (ISO/IEC 25010:2023).");
-  meta_set(&n->class_doc_comment, "11.6. Reliability (ISO/IEC 25010:2023).\n\nDegree to which the product performs specified functions under specified\nconditions for a specified period (availability, fault tolerance,\nrecoverability, maturity). Re-homes the former technical-bucket reliability\nleaf and the operations-bucket availability, service-level and monitoring\nleaves under the 25010:2023 spine (L34C-8). The dissolved operations-quality\noverview form is preserved here so no authored content is lost.");
+  meta_set(&n->class_doc_comment, "11.6. Reliability (ISO/IEC 25010:2023).\n\nDegree to which the product performs specified functions under specified\nconditions for a specified period (availability, fault tolerance,\nrecoverability, maturity), with the reliability leaf, the availability,\nservice-level and monitoring leaves, and the overview of how the system is\nrun.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_d10_quality_acceptance_plan_security(SomMetaNode *n) {
@@ -44671,7 +44671,7 @@ static void meta_build_d10_quality_acceptance_plan_security(SomMetaNode *n) {
   n->has_serialization_order = 1;
   n->serialization_order = 10;
   meta_set(&n->doc_comment, "Security (ISO/IEC 25010:2023).");
-  meta_set(&n->class_doc_comment, "11.7. Security (ISO/IEC 25010:2023).\n\nDegree to which the product protects information and data. Re-homes the\nformer technical-bucket security leaf and the operations-bucket IT-security\noperations leaf under the 25010:2023 spine (L34C-8).");
+  meta_set(&n->class_doc_comment, "11.7. Security (ISO/IEC 25010:2023).\n\nDegree to which the product protects information and data, with the\nsecurity leaf and the IT-security operations leaf.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_d10_quality_acceptance_plan_maintainability(SomMetaNode *n) {
@@ -44683,7 +44683,7 @@ static void meta_build_d10_quality_acceptance_plan_maintainability(SomMetaNode *
   n->has_serialization_order = 1;
   n->serialization_order = 11;
   meta_set(&n->doc_comment, "Maintainability (ISO/IEC 25010:2023).");
-  meta_set(&n->class_doc_comment, "11.8. Maintainability (ISO/IEC 25010:2023).\n\nDegree of effectiveness and efficiency with which the product can be\nmodified. Re-homes the former technical-bucket maintainability leaf under\nthe 25010:2023 spine (L34C-8).");
+  meta_set(&n->class_doc_comment, "11.8. Maintainability (ISO/IEC 25010:2023).\n\nDegree of effectiveness and efficiency with which the product can be\nmodified, with the maintainability leaf.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_d10_quality_acceptance_plan_flexibility(SomMetaNode *n) {
@@ -44694,8 +44694,8 @@ static void meta_build_d10_quality_acceptance_plan_flexibility(SomMetaNode *n) {
   meta_set(&n->type_name, "FlexibilityCharacteristic");
   n->has_serialization_order = 1;
   n->serialization_order = 12;
-  meta_set(&n->doc_comment, "Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).");
-  meta_set(&n->class_doc_comment, "11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).\n\nDegree to which the product can be adapted to changes in requirements,\ncontexts of use, or system environment (adaptability, scalability,\ninstallability, replaceability). Re-homes the former technical-bucket\nflexibility and portability leaves under the 25010:2023 spine (L34C-8).");
+  meta_set(&n->doc_comment, "Flexibility (ISO/IEC 25010:2023; includes portability).");
+  meta_set(&n->class_doc_comment, "11.9. Flexibility (ISO/IEC 25010:2023; includes portability).\n\nDegree to which the product can be adapted to changes in requirements,\ncontexts of use, or system environment (adaptability, scalability,\ninstallability, replaceability), with the flexibility and portability\nleaves.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_d10_quality_acceptance_plan_documentation_quality_criteria(SomMetaNode *n) {
@@ -44707,7 +44707,7 @@ static void meta_build_d10_quality_acceptance_plan_documentation_quality_criteri
   n->has_serialization_order = 1;
   n->serialization_order = 13;
   meta_set(&n->doc_comment, "Documentation quality (ISO/IEC 26514 annex).");
-  meta_set(&n->class_doc_comment, "11.10. Documentation Quality (ISO/IEC 26514 annex).\n\nDocumentation-deliverable quality criteria — readability, completeness,\ncorrectness, and changeability of the user/technical documentation. This\ncharacteristic has no home in the ISO/IEC 25010:2023 product-quality model\n(which scopes the *product*, not its documentation), so per L34C-8 it is\nretained as a documentation-quality annex aligned to ISO/IEC 26514\n(systems & software engineering — design and development of information for\nusers) rather than re-homed under a 25010:2023 characteristic.");
+  meta_set(&n->class_doc_comment, "11.10. Documentation Quality (ISO/IEC 26514 annex).\n\nDocumentation-deliverable quality criteria — readability, completeness,\ncorrectness, and changeability of the user/technical documentation. This\ncharacteristic has no home in the ISO/IEC 25010:2023 product-quality model\n(which scopes the *product*, not its documentation), so it is a\ndocumentation-quality annex aligned to ISO/IEC 26514 (systems & software\nengineering — design and development of information for users), not a\n25010:2023 characteristic.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_d10_quality_acceptance_plan_quality_prioritization(SomMetaNode *n) {
@@ -44731,7 +44731,7 @@ static void meta_build_d10_quality_acceptance_plan_acceptance_criteria_summary(S
   n->has_serialization_order = 1;
   n->serialization_order = 15;
   meta_set(&n->doc_comment, "Acceptance criteria summary.");
-  meta_set(&n->class_doc_comment, "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria] (SR-54: one canonical spine, summary\nreferencing list).");
+  meta_set(&n->class_doc_comment, "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_d10_quality_acceptance_plan_test_strategy(SomMetaNode *n) {
@@ -45101,8 +45101,8 @@ static void meta_build_d12_transition_rollout_plan_user_documentation(SomMetaNod
   meta_set(&n->type_name, "UserDocumentationRequirements");
   n->has_serialization_order = 1;
   n->serialization_order = 7;
-  meta_set(&n->doc_comment, "User documentation requirements (doc half of the former DOANTR;\nsplit in L34C-7).");
-  meta_set(&n->class_doc_comment, "10.12.3. User Documentation Requirements.\n\nEnd-user documentation deliverables. The documentation half of the former\n`DocumentationAndTraining` (`DOANTR`); split from its training half in\nL34C-7 (SR-29). Logically re-homed under SBP.9\n`InformationForUseRequirements` (`IFUR`) while physically staying in this\nfile alongside its `DATD`/`DATL` sub-forms and the shared `TextSection`.\nRetains `DOANTR` + the shared `TRP-DOC` D12 detail subsection.");
+  meta_set(&n->doc_comment, "User documentation requirements.");
+  meta_set(&n->class_doc_comment, "10.12.3. User Documentation Requirements.\n\nEnd-user documentation deliverables; the training deliverables are\n[TrainingDeliverableRequirements]. It belongs under SBP.9\n`InformationForUseRequirements` (`IFUR`), and its class is declared in this\nfile beside its `DATD`/`DATL` sub-forms and the shared `TextSection`. Its\nsection id is `DOANTR`; its D12 detail subsection is the shared `TRP-DOC`.");
   meta_set(&n->maps_to, "D12TransitionRolloutPlan");
   meta_set(&n->detailed_in, "D12TransitionRolloutPlan");
 }
@@ -45114,8 +45114,8 @@ static void meta_build_d12_transition_rollout_plan_training_deliverables(SomMeta
   meta_set(&n->type_name, "TrainingDeliverableRequirements");
   n->has_serialization_order = 1;
   n->serialization_order = 8;
-  meta_set(&n->doc_comment, "Training deliverable requirements (training half of the former DOANTR;\nsplit in L34C-7).");
-  meta_set(&n->class_doc_comment, "10.12.3b. Training Deliverable Requirements.\n\nEnd-user training materials and module catalogue. The training half of the\nformer `DocumentationAndTraining` (`DOANTR`); split from its documentation\nhalf in L34C-7 (SR-29). Logically re-homed under SBP.9\n`TrainingEnablementRequirements` (`TREQ`) while physically staying in this\nfile. Maps to D12 under the existing training detail subsection `TRP-TRN`\n(shared with SBP.15 `RolloutTrainingMaterial`), grouping all training\ncontent in one D12 subsection rather than fragmenting it across a new id.");
+  meta_set(&n->doc_comment, "Training deliverable requirements.");
+  meta_set(&n->class_doc_comment, "10.12.3b. Training Deliverable Requirements.\n\nEnd-user training materials and module catalogue; the documentation\ndeliverables are [UserDocumentationRequirements]. It belongs under SBP.9\n`TrainingEnablementRequirements` (`TREQ`), and its class is declared in this\nfile. Maps to D12 under the training detail subsection `TRP-TRN`\n(shared with SBP.15 `RolloutTrainingMaterial`), grouping all training\ncontent in one D12 subsection rather than fragmenting it across a new id.");
   meta_set(&n->maps_to, "D12TransitionRolloutPlan");
   meta_set(&n->detailed_in, "D12TransitionRolloutPlan");
 }
@@ -45151,7 +45151,7 @@ static void meta_build_d12_transition_rollout_plan_user_manuals(SomMetaNode *n) 
   meta_set(&n->type_name, "UserManual");
   n->has_serialization_order = 1;
   n->serialization_order = 11;
-  meta_set(&n->doc_comment, "User manuals.\n\nOne whole-catalog content section; collapsed from `List<UserManual>`\n(L34C-12 SR-57).");
+  meta_set(&n->doc_comment, "User manuals.\n\nOne whole-catalog content section, not a list of sections.");
   meta_set(&n->class_doc_comment, "15.3. User Manuals.\n\nEnd-user documentation deliverables covering user-manual content.\n\nThis is the *execution* side of user documentation. The documentation\n*requirements* (deliverables, formats, platforms, versioning,\nlocalization) are owned by SBP.9 `InformationForUseRequirements`\n(`IFUR`); reference them via the shared `TRP-DOC` detail link rather\nthan restating the requirements here.");
   meta_set(&n->detailed_in, "D12TransitionRolloutPlan");
 }
@@ -45163,7 +45163,7 @@ static void meta_build_d12_transition_rollout_plan_training_materials(SomMetaNod
   meta_set(&n->type_name, "RolloutTrainingMaterial");
   n->has_serialization_order = 1;
   n->serialization_order = 12;
-  meta_set(&n->doc_comment, "Training materials.\n\nOne whole-catalog content section; collapsed from\n`List<RolloutTrainingMaterial>` (L34C-12 SR-57).");
+  meta_set(&n->doc_comment, "Training materials.\n\nOne whole-catalog content section, not a list of sections.");
   meta_set(&n->class_doc_comment, "15.4. Training Materials.\n\nTraining deliverables covering training-material content.\n\nThis is the *execution* side of training. The training *requirements*\n(audiences, competency outcomes, certification, ongoing enablement) are\nowned by SBP.9 `TrainingEnablementRequirements` (`TREQ`); reference them\nvia the shared `TRP-TRN` detail link rather than restating the\nrequirements here.");
   meta_set(&n->detailed_in, "D12TransitionRolloutPlan");
 }
@@ -45187,7 +45187,7 @@ static void meta_build_d12_transition_rollout_plan_cutover_procedures(SomMetaNod
   meta_set(&n->type_name, "CutoverProcedure");
   n->has_serialization_order = 1;
   n->serialization_order = 14;
-  meta_set(&n->doc_comment, "Cutover procedures.\n\nOne whole-catalog content section; collapsed from `List<CutoverProcedure>`\n(L34C-12 SR-57).");
+  meta_set(&n->doc_comment, "Cutover procedures.\n\nOne whole-catalog content section, not a list of sections.");
   meta_set(&n->class_doc_comment, "15.6. Cutover Procedures.\n\nDetailed cutover runbook for go-live. Minute-by-minute procedure\ncovering the transition from current operation to the target system.");
   meta_set(&n->detailed_in, "D12TransitionRolloutPlan");
 }
@@ -49813,7 +49813,7 @@ static void meta_build_data_model_validation_constraints(SomMetaNode *n) {
   meta_set(&n->type_name, "ValidationConstraints");
   n->has_serialization_order = 1;
   n->serialization_order = 5;
-  meta_set(&n->doc_comment, "7.1.5. Validation Constraints.\n\nOne whole-catalog content section (mirrors `dataDictionary`); collapsed\nfrom `List<ValidationConstraints>` (L34C-12 SR-25).");
+  meta_set(&n->doc_comment, "7.1.5. Validation Constraints.\n\nOne whole-catalog content section, not a list of sections (as\n`dataDictionary` is).");
   meta_set(&n->class_doc_comment, "7.1.6. Validation Constraints.\n\nCross-entity validation policy. Per-field validation lives in entity\nform fields; this section captures rules that span multiple fields or\nentities.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
@@ -49825,7 +49825,7 @@ static void meta_build_data_model_integrity_constraints(SomMetaNode *n) {
   meta_set(&n->type_name, "IntegrityConstraints");
   n->has_serialization_order = 1;
   n->serialization_order = 6;
-  meta_set(&n->doc_comment, "7.1.6. Integrity Constraints.\n\nOne whole-catalog content section (mirrors `dataDictionary`); collapsed\nfrom `List<IntegrityConstraints>` (L34C-12 SR-25).");
+  meta_set(&n->doc_comment, "7.1.6. Integrity Constraints.\n\nOne whole-catalog content section, not a list of sections (as\n`dataDictionary` is).");
   meta_set(&n->class_doc_comment, "7.1.7. Integrity Constraints.\n\nCross-entity integrity rules beyond simple referential integrity.");
   meta_set(&n->detailed_in, "D03InformationModel");
 }
@@ -54703,7 +54703,7 @@ static void meta_build_delivery_transition_and_rollout_localization_translation_
   n->has_serialization_order = 1;
   n->serialization_order = 3;
   meta_set(&n->doc_comment, "Localization & translation *execution* processes (re-homed from MLAR in\nIP-6: the execution side of i18n, as opposed to the requirements that\nlive in SBP.9).");
-  meta_set(&n->class_doc_comment, "Localization & Translation execution processes.\n\nBundles the localization and translation *workflow* concerns re-homed from\nthe former `MultiLanguageSupport` cluster (their requirement counterparts\nlive in SBP.9 `LocalizationTranslationRequirements`).");
+  meta_set(&n->class_doc_comment, "Localization & Translation execution processes.\n\nBundles the localization and translation *workflow* concerns (their\nrequirement counterparts live in SBP.9\n`LocalizationTranslationRequirements`).");
 }
 static void meta_build_delivery_transition_and_rollout_locale_rollout_plan(SomMetaNode *n) {
   meta_set(&n->class_name, "LocaleRolloutPlan");
@@ -66762,7 +66762,7 @@ static void meta_build_experience_design_follow_up_wireframes_and_mockups(SomMet
   meta_set(&n->type_name, "WireframesAndMockups");
   n->has_serialization_order = 1;
   n->serialization_order = 6;
-  meta_set(&n->doc_comment, "10.3.6. Wireframes and Mockups.\n\nOne whole-catalog content section; collapsed from\n`List<WireframesAndMockups>` (L34C-12 SR-52).");
+  meta_set(&n->doc_comment, "10.3.6. Wireframes and Mockups.\n\nOne whole-catalog content section, not a list of sections.");
   meta_set(&n->class_doc_comment, "10.14. Wireframes and Mockups.\n\nWireframe and mockup inventory beyond individual screen descriptions.\n.");
   meta_set(&n->maps_to, "D09ExperienceDesignSpecification");
   meta_set(&n->detailed_in, "D09ExperienceDesignSpecification");
@@ -72182,7 +72182,7 @@ static void meta_build_flexibility_characteristic_flexibility_content(SomMetaNod
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 1;
-  meta_set(&n->doc_comment, "The changes the system must absorb without redesign, and the environments\nit must run in.\n\nFlexibility in ISO/IEC 25010:2023 absorbs the former portability\ncharacteristic, so this one band covers adaptability, scalability,\ninstallability and replaceability together. It is about change to the\nsystem's *context* — more load, a new platform, a different deployment —\nwhere maintainability is about change to the *product* by someone\nmodifying it. A system can be highly flexible and hard to maintain, or the\nreverse, and keeping the two targets apart is what stops either being\noffered as evidence for the other.");
+  meta_set(&n->doc_comment, "The changes the system must absorb without redesign, and the environments\nit must run in.\n\nFlexibility in ISO/IEC 25010:2023 includes portability, so this one band\ncovers adaptability, scalability,\ninstallability and replaceability together. It is about change to the\nsystem's *context* — more load, a new platform, a different deployment —\nwhere maintainability is about change to the *product* by someone\nmodifying it. A system can be highly flexible and hard to maintain, or the\nreverse, and keeping the two targets apart is what stops either being\noffered as evidence for the other.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 2;
   n->form->fields = (SomFormFieldMeta *)calloc(2, sizeof(SomFormFieldMeta));
@@ -77901,8 +77901,8 @@ static void meta_build_information_for_use_requirements_user_documentation(SomMe
   meta_set(&n->type_name, "UserDocumentationRequirements");
   n->has_serialization_order = 1;
   n->serialization_order = 1;
-  meta_set(&n->doc_comment, "User documentation requirements (doc half of the former DOANTR).");
-  meta_set(&n->class_doc_comment, "10.12.3. User Documentation Requirements.\n\nEnd-user documentation deliverables. The documentation half of the former\n`DocumentationAndTraining` (`DOANTR`); split from its training half in\nL34C-7 (SR-29). Logically re-homed under SBP.9\n`InformationForUseRequirements` (`IFUR`) while physically staying in this\nfile alongside its `DATD`/`DATL` sub-forms and the shared `TextSection`.\nRetains `DOANTR` + the shared `TRP-DOC` D12 detail subsection.");
+  meta_set(&n->doc_comment, "User documentation requirements.");
+  meta_set(&n->class_doc_comment, "10.12.3. User Documentation Requirements.\n\nEnd-user documentation deliverables; the training deliverables are\n[TrainingDeliverableRequirements]. It belongs under SBP.9\n`InformationForUseRequirements` (`IFUR`), and its class is declared in this\nfile beside its `DATD`/`DATL` sub-forms and the shared `TextSection`. Its\nsection id is `DOANTR`; its D12 detail subsection is the shared `TRP-DOC`.");
   meta_set(&n->maps_to, "D12TransitionRolloutPlan");
   meta_set(&n->detailed_in, "D12TransitionRolloutPlan");
 }
@@ -82984,7 +82984,7 @@ static void meta_build_introduction_and_scope_risks_and_assumptions(SomMetaNode 
   n->has_serialization_order = 1;
   n->serialization_order = 9;
   meta_set(&n->doc_comment, "4.7. Risks and Assumptions.");
-  meta_set(&n->class_doc_comment, "4.7. Risks.\n\nDocuments identified project risks following ISO 31000 Risk Management and\nPMBOK risk management best practices. Provides a structured framework for\nrisk identification, analysis, response planning, and ongoing monitoring\nthroughout the project lifecycle.\n\nAssumptions are **not** held here (L34C-4 consolidation, SR-11): the\ncanonical assumptions register lives in SBP.6 (Assumptions, Constraints &\nDependencies). Only the risks half — unique to SBP.4.7 — remains in this\nnode.\n(The class name remains `RisksAndAssumptions` pending the L34C-9 rename\nsweep, which will rename it to `Risks`.)");
+  meta_set(&n->class_doc_comment, "4.7. Risks.\n\nDocuments identified project risks following ISO 31000 Risk Management and\nPMBOK risk management best practices. Provides a structured framework for\nrisk identification, analysis, response planning, and ongoing monitoring\nthroughout the project lifecycle.\n\nAssumptions are **not** held here: the canonical assumptions register lives\nin SBP.6 (Assumptions, Constraints & Dependencies). This node holds the\nrisks only, which are unique to SBP.4.7, under the class name\n`RisksAndAssumptions`.");
 }
 static void meta_build_ip_ownership_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "IpOwnershipEntry");
@@ -100004,7 +100004,7 @@ static void meta_build_organizational_framework_job_descriptions(SomMetaNode *n)
   meta_set(&n->type_name, "JobDescriptionsAndStaffing");
   n->has_serialization_order = 1;
   n->serialization_order = 3;
-  meta_set(&n->doc_comment, "5.2. Job Descriptions and Staffing Plans.\n\nSingle composite section: the role multiplicity is carried by the inner\nnew/changed/removed-role lists, so this is one section, not a catalog of\nsections (collapsed from `List<JobDescriptionsAndStaffing>`, L34C-12 SR-23).");
+  meta_set(&n->doc_comment, "5.2. Job Descriptions and Staffing Plans.\n\nSingle composite section: the role multiplicity is carried by the inner\nnew/changed/removed-role lists, so this is one section, not a catalog of\nsections.");
   meta_set(&n->class_doc_comment, "5.2. Job Descriptions and Staffing Plans.\n\nDocuments new and changed roles resulting from the system introduction,\nfollowing HR best practices and job analysis methodologies (O*NET, SHRM).\nIncludes competency frameworks, staffing projections, and recruitment planning.");
 }
 static void meta_build_organizational_framework_workplace_descriptions(SomMetaNode *n) {
@@ -102678,7 +102678,7 @@ static void meta_build_performance_efficiency_characteristic_performance_efficie
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 1;
-  meta_set(&n->doc_comment, "The engineering stance the performance and structural targets are set\nagainst.\n\nPerformance efficiency in ISO/IEC 25010:2023 is behaviour *relative to the\nresources used*, so a figure stated here means nothing without the load\nprofile the section narrative supplies. The band also carries the\ncode-quality and design-principle commitments inherited from the former\ntechnical-quality grouping; they sit with performance rather than under\nmaintainability because they are stated once for the build as a whole,\nwhereas maintainability states what modifying that build must cost.");
+  meta_set(&n->doc_comment, "The engineering stance the performance and structural targets are set\nagainst.\n\nPerformance efficiency in ISO/IEC 25010:2023 is behaviour *relative to the\nresources used*, so a figure stated here means nothing without the load\nprofile the section narrative supplies. The band also carries the\ncode-quality and design-principle commitments; they sit with performance\nrather than under\nmaintainability because they are stated once for the build as a whole,\nwhereas maintainability states what modifying that build must cost.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 5;
   n->form->fields = (SomFormFieldMeta *)calloc(5, sizeof(SomFormFieldMeta));
@@ -111899,7 +111899,7 @@ static void meta_build_quality_and_acceptance_model_iso25010_coverage(SomMetaNod
   n->has_serialization_order = 1;
   n->serialization_order = 3;
   meta_set(&n->doc_comment, "ISO/IEC 25010:2023 product-quality cross-map — the IP-6 completeness\naddition, as the library doc states.");
-  meta_set(&n->class_doc_comment, "ISO/IEC 25010:2023 product-quality cross-map.\n\nA coverage view over the canonical quality spine: the eight\n`*Characteristic` classes under [SystemQualityGoals] are the single source\nof truth for the taxonomy (L34C-8); this cross-map does not re-declare it.\nEach entry names one of those characteristics (via the closed\n[Iso25010Characteristic] enum) and records, as authored text, which\nquality goals / NFRs address it and the target metric. Nothing in it is\nderived: the characteristics are eight sections, not the rows of one\nlist, and what addresses each is the author's statement. That every\ncharacteristic has its entry is a process check, so coverage of any\n25010:2023 characteristic (e.g. compatibility, flexibility) cannot be\nsilently missed.");
+  meta_set(&n->class_doc_comment, "ISO/IEC 25010:2023 product-quality cross-map.\n\nA coverage view over the canonical quality spine: the eight\n`*Characteristic` classes under [SystemQualityGoals] are the single source\nof truth for the taxonomy; this cross-map does not re-declare it.\nEach entry names one of those characteristics (via the closed\n[Iso25010Characteristic] enum) and records, as authored text, which\nquality goals / NFRs address it and the target metric. Nothing in it is\nderived: the characteristics are eight sections, not the rows of one\nlist, and what addresses each is the author's statement. That every\ncharacteristic has its entry is a process check, so coverage of any\n25010:2023 characteristic (e.g. compatibility, flexibility) cannot be\nsilently missed.");
 }
 static void meta_build_quality_category_entry_content(SomMetaNode *n) {
   meta_set(&n->class_name, "QualityCategoryEntry");
@@ -117761,7 +117761,7 @@ static void meta_build_report_filter_entry_date_filter_options(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 4;
-  meta_set(&n->doc_comment, "Temporal-kind filter options — a promoted `@OneOf` case.\n\nPresent only for date/date-time filters; carries the temporal control —\nincluding the range picker that the former free-text `DateRange` type\nstood for — and the selectable window.");
+  meta_set(&n->doc_comment, "Temporal-kind filter options — a promoted `@OneOf` case.\n\nPresent only for date/date-time filters; carries the temporal control —\nincluding the range picker — and the selectable window.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 3;
   n->form->fields = (SomFormFieldMeta *)calloc(3, sizeof(SomFormFieldMeta));
@@ -119621,7 +119621,7 @@ static void meta_build_requirements_follow_up_information_for_use(SomMetaNode *n
   n->has_serialization_order = 1;
   n->serialization_order = 2;
   meta_set(&n->doc_comment, "Information-for-Use (user documentation) requirements (NFR-DOC-NNN).");
-  meta_set(&n->class_doc_comment, "Information-for-Use (user documentation) requirements.\n\nThe documentation *quality criteria* cross-map lives in SBP.14\n(`DocumentationQualityCriteria`).\n\nHolds the documentation half of the former `DocumentationAndTraining`,\nsplit out in L34C-7 ([UserDocumentationRequirements]). The training half\nre-homed to [TrainingEnablementRequirements].");
+  meta_set(&n->class_doc_comment, "Information-for-Use (user documentation) requirements.\n\nThe documentation *quality criteria* cross-map lives in SBP.14\n(`DocumentationQualityCriteria`).\n\nHolds the user documentation requirements ([UserDocumentationRequirements]);\nthe training deliverables belong to [TrainingEnablementRequirements].");
 }
 static void meta_build_requirements_follow_up_training_enablement(SomMetaNode *n) {
   meta_set(&n->class_name, "TrainingEnablementRequirements");
@@ -119632,7 +119632,7 @@ static void meta_build_requirements_follow_up_training_enablement(SomMetaNode *n
   n->has_serialization_order = 1;
   n->serialization_order = 3;
   meta_set(&n->doc_comment, "Training & Enablement requirements (NFR-TRN-NNN).");
-  meta_set(&n->class_doc_comment, "Training & Enablement requirements.\n\nThe training-materials *delivery* and rollout sequencing re-home to SBP.15.\nThe detailed training-material content and module catalogue is the training\nhalf of the former `DocumentationAndTraining`, split out in L34C-7 and\nre-homed here as [TrainingDeliverableRequirements].");
+  meta_set(&n->class_doc_comment, "Training & Enablement requirements.\n\nThe training-materials *delivery* and rollout sequencing re-home to SBP.15.\nThe detailed training-material content and module catalogue is held here as\n[TrainingDeliverableRequirements].");
 }
 static void meta_build_requirements_overview_content(SomMetaNode *n) {
   meta_set(&n->class_name, "RequirementsOverview");
@@ -141851,8 +141851,8 @@ static void meta_build_stakeholders_and_beneficiaries_primary_stakeholders_elem(
   meta_set(&n->class_section_id, "STKNT");
   n->kind = SOM_META_KIND_COMPLEX;
   meta_set(&n->type_name, "StakeholderEntry");
-  meta_set(&n->doc_comment, "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).");
-  meta_set(&n->class_doc_comment, "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).");
+  meta_set(&n->doc_comment, "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here.\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).");
+  meta_set(&n->class_doc_comment, "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here.\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).");
 }
 static void meta_build_stakeholders_and_beneficiaries_secondary_stakeholders(SomMetaNode *n) {
   meta_set(&n->class_name, "StakeholdersAndBeneficiaries");
@@ -141877,8 +141877,8 @@ static void meta_build_stakeholders_and_beneficiaries_secondary_stakeholders_ele
   meta_set(&n->class_section_id, "STKNT");
   n->kind = SOM_META_KIND_COMPLEX;
   meta_set(&n->type_name, "StakeholderEntry");
-  meta_set(&n->doc_comment, "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).");
-  meta_set(&n->class_doc_comment, "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).");
+  meta_set(&n->doc_comment, "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here.\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).");
+  meta_set(&n->class_doc_comment, "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here.\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).");
 }
 static void meta_build_stakeholders_and_governance_content(SomMetaNode *n) {
   meta_set(&n->class_name, "StakeholdersAndGovernance");
@@ -141901,7 +141901,7 @@ static void meta_build_stakeholders_and_governance_summary(SomMetaNode *n) {
   meta_set(&n->type_name, "String");
   n->has_serialization_order = 1;
   n->serialization_order = 1;
-  meta_set(&n->doc_comment, "Governance overview summary statistics (folded in from the former\n`AdministrativeSummary` when the `Administrative` wrapper was dissolved).");
+  meta_set(&n->doc_comment, "Governance overview summary statistics.");
   n->form = (SomFormMeta *)calloc(1, sizeof(SomFormMeta));
   n->form->fields_len = 10;
   n->form->fields = (SomFormFieldMeta *)calloc(10, sizeof(SomFormFieldMeta));
@@ -142033,7 +142033,7 @@ static void meta_build_stakeholders_and_governance_legal_and_contractual(SomMeta
   meta_set(&n->type_name, "LegalAndContractualRequirements");
   n->has_serialization_order = 1;
   n->serialization_order = 7;
-  meta_set(&n->doc_comment, "Legal and contractual requirements (IP, NDAs, compliance, audit).\nRenamed to `LegalAndContractualRequirements` in L34C-9.");
+  meta_set(&n->doc_comment, "Legal and contractual requirements (IP, NDAs, compliance, audit).");
   meta_set(&n->class_doc_comment, "3.6. Legal and Contractual Requirements.\n\nAdditional administrative agreements, constraints, or requirements not\ncovered by other sections: IP ownership, NDAs, regulatory compliance,\naudit requirements, and other legal or organizational agreements.");
 }
 static void meta_build_stakeholders_and_governance_stakeholder_register(SomMetaNode *n) {
@@ -147290,7 +147290,7 @@ static void meta_build_system_purpose_stakeholders(SomMetaNode *n) {
   n->has_serialization_order = 1;
   n->serialization_order = 4;
   meta_set(&n->doc_comment, "4.1.1.3. Stakeholders and Beneficiaries.");
-  meta_set(&n->class_doc_comment, "4.1.1.3. Stakeholders and Beneficiaries.\n\nA scope-framing *benefits lens* over the stakeholder landscape: who benefits\nfrom the system and what they gain. The canonical stakeholder register —\nwith role, interest, influence, concerns and engagement strategy — lives in\nSBP.4 (`StakeholderRegisterEntry` list); those attributes are recorded there\nonce and are not restated here (L34C-6 / SR-15).");
+  meta_set(&n->class_doc_comment, "4.1.1.3. Stakeholders and Beneficiaries.\n\nA scope-framing *benefits lens* over the stakeholder landscape: who benefits\nfrom the system and what they gain. The canonical stakeholder register —\nwith role, interest, influence, concerns and engagement strategy — lives in\nSBP.4 (`StakeholderRegisterEntry` list); those attributes are recorded there\nonce and are not restated here.");
 }
 static void meta_build_system_purpose_value_proposition(SomMetaNode *n) {
   meta_set(&n->class_name, "ValueProposition");
@@ -147624,7 +147624,7 @@ static void meta_build_system_quality_goals_functional_suitability(SomMetaNode *
   n->has_serialization_order = 1;
   n->serialization_order = 12;
   meta_set(&n->doc_comment, "11.2. Functional Suitability (ISO/IEC 25010:2023).");
-  meta_set(&n->class_doc_comment, "11.2. Functional Suitability (ISO/IEC 25010:2023).\n\nDegree to which the product provides functions that meet stated and implied\nneeds — functional completeness and correctness. Re-homes the former\nuser-bucket functional leaves under the 25010:2023 spine (L34C-8).");
+  meta_set(&n->class_doc_comment, "11.2. Functional Suitability (ISO/IEC 25010:2023).\n\nDegree to which the product provides functions that meet stated and implied\nneeds — functional completeness and correctness.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_system_quality_goals_performance_efficiency(SomMetaNode *n) {
@@ -147636,7 +147636,7 @@ static void meta_build_system_quality_goals_performance_efficiency(SomMetaNode *
   n->has_serialization_order = 1;
   n->serialization_order = 13;
   meta_set(&n->doc_comment, "11.3. Performance Efficiency (ISO/IEC 25010:2023).");
-  meta_set(&n->class_doc_comment, "11.3. Performance Efficiency (ISO/IEC 25010:2023).\n\nPerformance relative to the amount of resources used under stated\nconditions. Re-homes the former technical-bucket efficiency leaf under the\n25010:2023 spine (L34C-8). The dissolved technical-quality overview form is\npreserved here so no authored content is lost.");
+  meta_set(&n->class_doc_comment, "11.3. Performance Efficiency (ISO/IEC 25010:2023).\n\nPerformance relative to the amount of resources used under stated\nconditions. It holds the efficiency leaf and the overview of the\nengineering stance the performance and structural targets are set against.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_system_quality_goals_compatibility(SomMetaNode *n) {
@@ -147648,7 +147648,7 @@ static void meta_build_system_quality_goals_compatibility(SomMetaNode *n) {
   n->has_serialization_order = 1;
   n->serialization_order = 14;
   meta_set(&n->doc_comment, "11.4. Compatibility (ISO/IEC 25010:2023).");
-  meta_set(&n->class_doc_comment, "11.4. Compatibility (ISO/IEC 25010:2023).\n\nDegree to which the product can exchange information with other products and\nshare the same environment and resources (co-existence + interoperability).\nIntroduced by the 25010:2023 regroup (L34C-8); modelled as an overview\npending project-specific compatibility leaves.");
+  meta_set(&n->class_doc_comment, "11.4. Compatibility (ISO/IEC 25010:2023).\n\nDegree to which the product can exchange information with other products and\nshare the same environment and resources (co-existence + interoperability).\nModelled as an overview; it has no compatibility leaves of its own.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_system_quality_goals_interaction_capability(SomMetaNode *n) {
@@ -147660,7 +147660,7 @@ static void meta_build_system_quality_goals_interaction_capability(SomMetaNode *
   n->has_serialization_order = 1;
   n->serialization_order = 15;
   meta_set(&n->doc_comment, "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).");
-  meta_set(&n->class_doc_comment, "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.");
+  meta_set(&n->class_doc_comment, "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. It holds the usability leaf and the overview of\nthe user population and the experience aimed at.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_system_quality_goals_reliability(SomMetaNode *n) {
@@ -147672,7 +147672,7 @@ static void meta_build_system_quality_goals_reliability(SomMetaNode *n) {
   n->has_serialization_order = 1;
   n->serialization_order = 16;
   meta_set(&n->doc_comment, "11.6. Reliability (ISO/IEC 25010:2023).");
-  meta_set(&n->class_doc_comment, "11.6. Reliability (ISO/IEC 25010:2023).\n\nDegree to which the product performs specified functions under specified\nconditions for a specified period (availability, fault tolerance,\nrecoverability, maturity). Re-homes the former technical-bucket reliability\nleaf and the operations-bucket availability, service-level and monitoring\nleaves under the 25010:2023 spine (L34C-8). The dissolved operations-quality\noverview form is preserved here so no authored content is lost.");
+  meta_set(&n->class_doc_comment, "11.6. Reliability (ISO/IEC 25010:2023).\n\nDegree to which the product performs specified functions under specified\nconditions for a specified period (availability, fault tolerance,\nrecoverability, maturity), with the reliability leaf, the availability,\nservice-level and monitoring leaves, and the overview of how the system is\nrun.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_system_quality_goals_security(SomMetaNode *n) {
@@ -147684,7 +147684,7 @@ static void meta_build_system_quality_goals_security(SomMetaNode *n) {
   n->has_serialization_order = 1;
   n->serialization_order = 17;
   meta_set(&n->doc_comment, "11.7. Security (ISO/IEC 25010:2023).");
-  meta_set(&n->class_doc_comment, "11.7. Security (ISO/IEC 25010:2023).\n\nDegree to which the product protects information and data. Re-homes the\nformer technical-bucket security leaf and the operations-bucket IT-security\noperations leaf under the 25010:2023 spine (L34C-8).");
+  meta_set(&n->class_doc_comment, "11.7. Security (ISO/IEC 25010:2023).\n\nDegree to which the product protects information and data, with the\nsecurity leaf and the IT-security operations leaf.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_system_quality_goals_maintainability(SomMetaNode *n) {
@@ -147696,7 +147696,7 @@ static void meta_build_system_quality_goals_maintainability(SomMetaNode *n) {
   n->has_serialization_order = 1;
   n->serialization_order = 18;
   meta_set(&n->doc_comment, "11.8. Maintainability (ISO/IEC 25010:2023).");
-  meta_set(&n->class_doc_comment, "11.8. Maintainability (ISO/IEC 25010:2023).\n\nDegree of effectiveness and efficiency with which the product can be\nmodified. Re-homes the former technical-bucket maintainability leaf under\nthe 25010:2023 spine (L34C-8).");
+  meta_set(&n->class_doc_comment, "11.8. Maintainability (ISO/IEC 25010:2023).\n\nDegree of effectiveness and efficiency with which the product can be\nmodified, with the maintainability leaf.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_system_quality_goals_flexibility(SomMetaNode *n) {
@@ -147707,8 +147707,8 @@ static void meta_build_system_quality_goals_flexibility(SomMetaNode *n) {
   meta_set(&n->type_name, "FlexibilityCharacteristic");
   n->has_serialization_order = 1;
   n->serialization_order = 19;
-  meta_set(&n->doc_comment, "11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).");
-  meta_set(&n->class_doc_comment, "11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).\n\nDegree to which the product can be adapted to changes in requirements,\ncontexts of use, or system environment (adaptability, scalability,\ninstallability, replaceability). Re-homes the former technical-bucket\nflexibility and portability leaves under the 25010:2023 spine (L34C-8).");
+  meta_set(&n->doc_comment, "11.9. Flexibility (ISO/IEC 25010:2023; includes portability).");
+  meta_set(&n->class_doc_comment, "11.9. Flexibility (ISO/IEC 25010:2023; includes portability).\n\nDegree to which the product can be adapted to changes in requirements,\ncontexts of use, or system environment (adaptability, scalability,\ninstallability, replaceability), with the flexibility and portability\nleaves.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_system_quality_goals_documentation_quality(SomMetaNode *n) {
@@ -147719,8 +147719,8 @@ static void meta_build_system_quality_goals_documentation_quality(SomMetaNode *n
   meta_set(&n->type_name, "DocumentationQualityCriteria");
   n->has_serialization_order = 1;
   n->serialization_order = 20;
-  meta_set(&n->doc_comment, "11.10. Documentation Quality (ISO/IEC 26514 documentation-deliverable\nannex — has no ISO/IEC 25010:2023 product-quality home; retained as a\ndocumentation-quality annex per L34C-8).");
-  meta_set(&n->class_doc_comment, "11.10. Documentation Quality (ISO/IEC 26514 annex).\n\nDocumentation-deliverable quality criteria — readability, completeness,\ncorrectness, and changeability of the user/technical documentation. This\ncharacteristic has no home in the ISO/IEC 25010:2023 product-quality model\n(which scopes the *product*, not its documentation), so per L34C-8 it is\nretained as a documentation-quality annex aligned to ISO/IEC 26514\n(systems & software engineering — design and development of information for\nusers) rather than re-homed under a 25010:2023 characteristic.");
+  meta_set(&n->doc_comment, "11.10. Documentation Quality (ISO/IEC 26514 documentation-deliverable\nannex — has no ISO/IEC 25010:2023 product-quality home).");
+  meta_set(&n->class_doc_comment, "11.10. Documentation Quality (ISO/IEC 26514 annex).\n\nDocumentation-deliverable quality criteria — readability, completeness,\ncorrectness, and changeability of the user/technical documentation. This\ncharacteristic has no home in the ISO/IEC 25010:2023 product-quality model\n(which scopes the *product*, not its documentation), so it is a\ndocumentation-quality annex aligned to ISO/IEC 26514 (systems & software\nengineering — design and development of information for users), not a\n25010:2023 characteristic.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_system_quality_goals_prioritization(SomMetaNode *n) {
@@ -147744,7 +147744,7 @@ static void meta_build_system_quality_goals_acceptance_criteria(SomMetaNode *n) 
   n->has_serialization_order = 1;
   n->serialization_order = 22;
   meta_set(&n->doc_comment, "11.7. Acceptance Criteria Summary.");
-  meta_set(&n->class_doc_comment, "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria] (SR-54: one canonical spine, summary\nreferencing list).");
+  meta_set(&n->class_doc_comment, "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.");
   meta_set(&n->detailed_in, "D10QualityAcceptancePlan");
 }
 static void meta_build_system_quality_goals_test_strategy(SomMetaNode *n) {
@@ -147969,7 +147969,7 @@ static void meta_build_system_rollout_user_manuals(SomMetaNode *n) {
   meta_set(&n->type_name, "UserManual");
   n->has_serialization_order = 1;
   n->serialization_order = 3;
-  meta_set(&n->doc_comment, "15.3. User Manuals.\n\nOne whole-catalog content section (mirrors the `rolloutPlan` /\n`migrationPlan` / `pilotPlan` siblings); collapsed from\n`List<UserManual>` (L34C-12 SR-57).");
+  meta_set(&n->doc_comment, "15.3. User Manuals.\n\nOne whole-catalog content section, not a list of sections (as the\n`rolloutPlan` / `migrationPlan` / `pilotPlan` siblings are).");
   meta_set(&n->class_doc_comment, "15.3. User Manuals.\n\nEnd-user documentation deliverables covering user-manual content.\n\nThis is the *execution* side of user documentation. The documentation\n*requirements* (deliverables, formats, platforms, versioning,\nlocalization) are owned by SBP.9 `InformationForUseRequirements`\n(`IFUR`); reference them via the shared `TRP-DOC` detail link rather\nthan restating the requirements here.");
   meta_set(&n->detailed_in, "D12TransitionRolloutPlan");
 }
@@ -147981,7 +147981,7 @@ static void meta_build_system_rollout_training_materials(SomMetaNode *n) {
   meta_set(&n->type_name, "RolloutTrainingMaterial");
   n->has_serialization_order = 1;
   n->serialization_order = 4;
-  meta_set(&n->doc_comment, "15.4. Training Materials.\n\nOne whole-catalog content section; collapsed from\n`List<RolloutTrainingMaterial>` (L34C-12 SR-57).");
+  meta_set(&n->doc_comment, "15.4. Training Materials.\n\nOne whole-catalog content section, not a list of sections.");
   meta_set(&n->class_doc_comment, "15.4. Training Materials.\n\nTraining deliverables covering training-material content.\n\nThis is the *execution* side of training. The training *requirements*\n(audiences, competency outcomes, certification, ongoing enablement) are\nowned by SBP.9 `TrainingEnablementRequirements` (`TREQ`); reference them\nvia the shared `TRP-TRN` detail link rather than restating the\nrequirements here.");
   meta_set(&n->detailed_in, "D12TransitionRolloutPlan");
 }
@@ -148005,7 +148005,7 @@ static void meta_build_system_rollout_cutover_procedures(SomMetaNode *n) {
   meta_set(&n->type_name, "CutoverProcedure");
   n->has_serialization_order = 1;
   n->serialization_order = 6;
-  meta_set(&n->doc_comment, "15.6. Cutover Procedures.\n\nOne whole-catalog content section; collapsed from\n`List<CutoverProcedure>` (L34C-12 SR-57).");
+  meta_set(&n->doc_comment, "15.6. Cutover Procedures.\n\nOne whole-catalog content section, not a list of sections.");
   meta_set(&n->class_doc_comment, "15.6. Cutover Procedures.\n\nDetailed cutover runbook for go-live. Minute-by-minute procedure\ncovering the transition from current operation to the target system.");
   meta_set(&n->detailed_in, "D12TransitionRolloutPlan");
 }
@@ -156617,8 +156617,8 @@ static void meta_build_training_enablement_requirements_training_deliverables(So
   meta_set(&n->type_name, "TrainingDeliverableRequirements");
   n->has_serialization_order = 1;
   n->serialization_order = 1;
-  meta_set(&n->doc_comment, "Training deliverable requirements (training half of the former DOANTR).");
-  meta_set(&n->class_doc_comment, "10.12.3b. Training Deliverable Requirements.\n\nEnd-user training materials and module catalogue. The training half of the\nformer `DocumentationAndTraining` (`DOANTR`); split from its documentation\nhalf in L34C-7 (SR-29). Logically re-homed under SBP.9\n`TrainingEnablementRequirements` (`TREQ`) while physically staying in this\nfile. Maps to D12 under the existing training detail subsection `TRP-TRN`\n(shared with SBP.15 `RolloutTrainingMaterial`), grouping all training\ncontent in one D12 subsection rather than fragmenting it across a new id.");
+  meta_set(&n->doc_comment, "Training deliverable requirements.");
+  meta_set(&n->class_doc_comment, "10.12.3b. Training Deliverable Requirements.\n\nEnd-user training materials and module catalogue; the documentation\ndeliverables are [UserDocumentationRequirements]. It belongs under SBP.9\n`TrainingEnablementRequirements` (`TREQ`), and its class is declared in this\nfile. Maps to D12 under the training detail subsection `TRP-TRN`\n(shared with SBP.15 `RolloutTrainingMaterial`), grouping all training\ncontent in one D12 subsection rather than fragmenting it across a new id.");
   meta_set(&n->maps_to, "D12TransitionRolloutPlan");
   meta_set(&n->detailed_in, "D12TransitionRolloutPlan");
 }

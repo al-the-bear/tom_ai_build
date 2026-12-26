@@ -128,8 +128,10 @@ unpublished_drift:
     1.26.0 regenerated from model 1.26.0 (the release document's delivery
     record, take-ins and change items, the criterion's statement; tom_specs
     rcytrial7); 1.27.0 regenerated from model 1.27.0 (the header's lookup
-    with newest) on runtime ^1.37.0 (tom_specs rcytrial4b). Published with
-    the facade's next release.
+    with newest) on runtime ^1.37.0 (tom_specs rcytrial4b); 1.27.1
+    regenerated from model 1.27.1, whose doc comments name no plan ids and no
+    former shapes, and the loadYaml comment reworded (tom_specs asis2).
+    Published with the facade's next release.
   tom_specs_model: >-
     Since 1.25.1: documentation only, the versions line of
     llm_and_d4rt_tools.md (tom_spec_engine on tom_d4rt_dcli ^2.11.0); 1.25.2
@@ -142,7 +144,9 @@ unpublished_drift:
     (doc only, tom_specs rcytrial10); Phase 7's stand-in deploy and
     G8-TRP-1 without a TRP (doc only, tom_specs rcytrial11); 1.27.0: the
     header's version, date and author follow the highest-version revision
-    entry (DerivedFrom.lookup newest; tom_specs rcytrial4b). Published with
+    entry (DerivedFrom.lookup newest; tom_specs rcytrial4b); 1.27.1: doc
+    comments without plan ids or 'the former' narration, the GR checklist's
+    header and a project-flow line reworded (tom_specs asis2). Published with
     the model's next release.
   tom_specs_clitool: >-
     Since 0.38.0: :spec-release-create copies the base's test mapping
@@ -169,7 +173,8 @@ unpublished_drift:
     the size measure and keeps the analyst's part of impact/evaluation.md,
     :spec-release-create carries the base's impact/backlinks.json (tom_specs
     rcytrial13); DERIVE-SOURCE checks a lookup's newest (tom_specs
-    rcytrial4b).
+    rcytrial4b); the emitters' loadYaml comment and one comment reworded to
+    state the current state (tom_specs asis2).
     Published with the clitool's next release.
   tom_specs_core: >-
     Since 0.5.9: comments, README and doc/ reworded to state the current
@@ -203,19 +208,23 @@ unpublished_drift:
     check matches by section id and its files carry one stamp (tom_specs
     rcytrial9); 1.37.0: a lookup with newest reads the highest-version row
     (specCompareVersions), and deriveFields in a release writes such places
-    plain (tom_specs rcytrial4b). Published with the runtime's next release.
+    plain (tom_specs rcytrial4b); toMarkdown's comment reworded (tom_specs
+    asis2). Published with the runtime's next release.
 
   tom_code_specs: >-
     Since 0.20.0: documentation only — the README and doc/ formatted with
     buildkit :mdformat and markdownlint-clean (fences, tables, a heading
-    level). Published with the package's next release.
+    level); the library comment and the README state the current owner
+    without the retired quest (tom_specs asis2). Published with the package's
+    next release.
   tom_core_codespecs: >-
     Since 0.14.4: documentation only — the CodeSpecs documents in doc/
     formatted with buildkit :mdformat and markdownlint-clean (fences, tables,
     a stray table header, two lines that rendered as list items); the README
     and codespecs_mapping.md name only API that exists (TomDbMigrations.migrateAll,
-    no TomClientConfiguration or TomButton; tom_specs 07_rcy5). Published
-    with the package's next release.
+    no TomClientConfiguration or TomButton; tom_specs 07_rcy5); one sentence
+    of codespecs_mapping.md reworded (tom_specs asis2). Published with the
+    package's next release.
 
 published_from:
   tom_specs_core: {version: '0.5.8', commit: 'e19a08c5'}

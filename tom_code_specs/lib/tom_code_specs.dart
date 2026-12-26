@@ -3,8 +3,8 @@
 /// This is the code home for CodeSpecs — the `Cs*` **annotation family** and
 /// the code-side DocSpecs↔CodeSpecs link annotations (`@CodeSpec`, `@DocSpec` /
 /// `DocRef`, `codespecs_mapping.md` §9.3). It is a **code framework, not a
-/// document model**: the former `tom_code_specs` package that modelled Phase 4
-/// as a DocSpec was deleted (see `codespecs_mapping.md` §1/§1.1).
+/// document model**: Phase 4 is not modelled as a DocSpec (see
+/// `codespecs_mapping.md` §1/§1.1).
 ///
 /// The framework carries **annotations only — no base classes**, and every
 /// annotation uses the **`Cs*` prefix** (`codespecs_mapping.md` §1.1 pillar
@@ -13,8 +13,7 @@
 /// (`tom_core_kernel` / `_flutter` / `_server` / `_d4rt` / `tom_flutter_ui`)
 /// and *marked* by these `Cs*` annotations ([CsForm], [CsTable], [CsEndpoint],
 /// …) together with the identity/trace annotations [CodeSpec] and `@DocSpec`.
-/// The framework is owned by the `tom_specs` quest (the former `code_spec`
-/// quest is retired).
+/// The framework is owned by the `tom_specs` quest.
 ///
 /// The *type-level* forward link (`@CodeSpecKind`) and the shared kind
 /// vocabulary (`CodeSpecPart`) annotate the SOM model and therefore live in

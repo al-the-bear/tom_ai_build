@@ -177,7 +177,7 @@ impl SolutionBlueprint {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<SolutionBlueprint, SomLoadError> {

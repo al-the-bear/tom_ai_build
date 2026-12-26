@@ -98,7 +98,7 @@ class SolutionBlueprint extends SomNode {
 
   /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
   /// document's authoring stamp already applied (SOM §21) — one call for
-  /// the former decode → loadJson → thread-`documentVersion` sequence.
+  /// the decode → loadJson → thread-`documentVersion` sequence.
   static SolutionBlueprint loadYaml(String yaml) {
     final doc = SpecDocument.fromYaml(yaml, solutionBlueprintMetaTree);
     return SolutionBlueprint(doc, documentVersion: doc.modelVersion);

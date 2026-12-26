@@ -261,9 +261,8 @@ class SystemQualityGoals extends DocSpecsSection {
   @SerializationOrder(11)
   QualityFramework framework = QualityFramework();
 
-  // 11.2–11.9: the eight ISO/IEC 25010:2023 product-quality characteristics.
-  // The former handbook buckets (user / technical / operations) were dissolved
-  // in L34C-8 and their attribute leaves re-homed under these characteristics.
+  // 11.2–11.9: the eight ISO/IEC 25010:2023 product-quality characteristics,
+  // each holding its own attribute leaves.
 
   /// 11.2. Functional Suitability (ISO/IEC 25010:2023).
   @SerializationOrder(12)
@@ -297,13 +296,12 @@ class SystemQualityGoals extends DocSpecsSection {
   MaintainabilityCharacteristic maintainability =
       MaintainabilityCharacteristic();
 
-  /// 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+  /// 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
   @SerializationOrder(19)
   FlexibilityCharacteristic flexibility = FlexibilityCharacteristic();
 
   /// 11.10. Documentation Quality (ISO/IEC 26514 documentation-deliverable
-  /// annex — has no ISO/IEC 25010:2023 product-quality home; retained as a
-  /// documentation-quality annex per L34C-8).
+  /// annex — has no ISO/IEC 25010:2023 product-quality home).
   @SerializationOrder(20)
   DocumentationQualityCriteria documentationQuality =
       DocumentationQualityCriteria();
@@ -717,8 +715,7 @@ class QualityCategoryEntry extends DocSpecsSection {
 /// 11.2. Functional Suitability (ISO/IEC 25010:2023).
 ///
 /// Degree to which the product provides functions that meet stated and implied
-/// needs — functional completeness and correctness. Re-homes the former
-/// user-bucket functional leaves under the 25010:2023 spine (L34C-8).
+/// needs — functional completeness and correctness.
 @StandardReferences(
   [
     'ISO/IEC 25010:2023 — functional suitability is the degree to which a product or system provides functions that meet stated and implied needs when used under specified conditions',
@@ -801,9 +798,8 @@ class FunctionalSuitabilityCharacteristic extends DocSpecsSection {
 /// 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 ///
 /// Degree to which the product can be interacted with effectively, efficiently
-/// and satisfactorily by users. Re-homes the former user-bucket usability leaf
-/// under the 25010:2023 spine (L34C-8). The dissolved user-quality overview
-/// form is preserved here so no authored content is lost.
+/// and satisfactorily by users. It holds the usability leaf and the overview of
+/// the user population and the experience aimed at.
 @StandardReferences(
   [
     'ISO/IEC 25010:2023 — interaction capability is the degree to which a product or system can be interacted with by specified users to exchange information through the user interface to complete specified tasks',
@@ -829,7 +825,7 @@ class InteractionCapabilityCharacteristic extends DocSpecsSection {
   String? content;
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Interaction Capability Overview (migrated from the former user bucket)
+  // Interaction Capability Overview
   // ─────────────────────────────────────────────────────────────────────────
   /// The user population whose experience sets the bar, and the level of
   /// experience aimed at.
@@ -1296,9 +1292,8 @@ class Correctness extends DocSpecsSection {
 /// 11.3. Performance Efficiency (ISO/IEC 25010:2023).
 ///
 /// Performance relative to the amount of resources used under stated
-/// conditions. Re-homes the former technical-bucket efficiency leaf under the
-/// 25010:2023 spine (L34C-8). The dissolved technical-quality overview form is
-/// preserved here so no authored content is lost.
+/// conditions. It holds the efficiency leaf and the overview of the
+/// engineering stance the performance and structural targets are set against.
 @StandardReferences(
   [
     'ISO/IEC 25010:2023 — performance efficiency is the degree to which a product performs its functions within specified time and throughput parameters and is efficient in the use of resources under stated conditions',
@@ -1325,7 +1320,7 @@ class PerformanceEfficiencyCharacteristic extends DocSpecsSection {
   String? content;
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Performance Efficiency Overview (migrated from the former technical bucket)
+  // Performance Efficiency Overview
   // ─────────────────────────────────────────────────────────────────────────
   /// The engineering stance the performance and structural targets are set
   /// against.
@@ -1333,8 +1328,8 @@ class PerformanceEfficiencyCharacteristic extends DocSpecsSection {
   /// Performance efficiency in ISO/IEC 25010:2023 is behaviour *relative to the
   /// resources used*, so a figure stated here means nothing without the load
   /// profile the section narrative supplies. The band also carries the
-  /// code-quality and design-principle commitments inherited from the former
-  /// technical-quality grouping; they sit with performance rather than under
+  /// code-quality and design-principle commitments; they sit with performance
+  /// rather than under
   /// maintainability because they are stated once for the build as a whole,
   /// whereas maintainability states what modifying that build must cost.
   @SectionId('PEEF-PERF')
@@ -1390,8 +1385,7 @@ class PerformanceEfficiencyCharacteristic extends DocSpecsSection {
 ///
 /// Degree to which the product can exchange information with other products and
 /// share the same environment and resources (co-existence + interoperability).
-/// Introduced by the 25010:2023 regroup (L34C-8); modelled as an overview
-/// pending project-specific compatibility leaves.
+/// Modelled as an overview; it has no compatibility leaves of its own.
 @StandardReferences(
   [
     'ISO/IEC 25010:2023 — compatibility is the degree to which a product, system, or component can exchange information with other products, systems, or components, or perform its required functions while sharing the same common environment and resources',
@@ -1451,12 +1445,12 @@ class CompatibilityCharacteristic extends DocSpecsSection {
   TextSection overview = TextSection();
 }
 
-/// 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+/// 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
 ///
 /// Degree to which the product can be adapted to changes in requirements,
 /// contexts of use, or system environment (adaptability, scalability,
-/// installability, replaceability). Re-homes the former technical-bucket
-/// flexibility and portability leaves under the 25010:2023 spine (L34C-8).
+/// installability, replaceability), with the flexibility and portability
+/// leaves.
 @StandardReferences(
   [
     'ISO/IEC 25010:2023 — flexibility is the degree to which a product can be adapted to changes in its requirements, contexts of use, or system environment',
@@ -1485,8 +1479,8 @@ class FlexibilityCharacteristic extends DocSpecsSection {
   /// The changes the system must absorb without redesign, and the environments
   /// it must run in.
   ///
-  /// Flexibility in ISO/IEC 25010:2023 absorbs the former portability
-  /// characteristic, so this one band covers adaptability, scalability,
+  /// Flexibility in ISO/IEC 25010:2023 includes portability, so this one band
+  /// covers adaptability, scalability,
   /// installability and replaceability together. It is about change to the
   /// system's *context* — more load, a new platform, a different deployment —
   /// where maintainability is about change to the *product* by someone
@@ -1530,9 +1524,8 @@ class FlexibilityCharacteristic extends DocSpecsSection {
 
 /// 11.7. Security (ISO/IEC 25010:2023).
 ///
-/// Degree to which the product protects information and data. Re-homes the
-/// former technical-bucket security leaf and the operations-bucket IT-security
-/// operations leaf under the 25010:2023 spine (L34C-8).
+/// Degree to which the product protects information and data, with the
+/// security leaf and the IT-security operations leaf.
 @StandardReferences(
   [
     'ISO/IEC 25010:2023 — security is the degree to which a product protects information and data so that persons or other products have the degree of data access appropriate to their types and levels of authorization',
@@ -1609,8 +1602,7 @@ class SecurityCharacteristic extends DocSpecsSection {
 /// 11.8. Maintainability (ISO/IEC 25010:2023).
 ///
 /// Degree of effectiveness and efficiency with which the product can be
-/// modified. Re-homes the former technical-bucket maintainability leaf under
-/// the 25010:2023 spine (L34C-8).
+/// modified, with the maintainability leaf.
 @StandardReferences(
   [
     'ISO/IEC 25010:2023 — maintainability is the degree of effectiveness and efficiency with which a product can be modified to correct, improve, extend, or adapt it',
@@ -2512,10 +2504,9 @@ class Reliability extends DocSpecsSection {
 ///
 /// Degree to which the product performs specified functions under specified
 /// conditions for a specified period (availability, fault tolerance,
-/// recoverability, maturity). Re-homes the former technical-bucket reliability
-/// leaf and the operations-bucket availability, service-level and monitoring
-/// leaves under the 25010:2023 spine (L34C-8). The dissolved operations-quality
-/// overview form is preserved here so no authored content is lost.
+/// recoverability, maturity), with the reliability leaf, the availability,
+/// service-level and monitoring leaves, and the overview of how the system is
+/// run.
 @StandardReferences([
   'ISO/IEC 25010:2023 — reliability is the degree to which a system performs specified functions under specified conditions for a specified period of time',
 ], 'This section describes the reliability characteristic of the solution.')
@@ -2539,7 +2530,7 @@ class ReliabilityCharacteristic extends DocSpecsSection {
   String? content;
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Reliability Overview (migrated from the former operations bucket)
+  // Reliability Overview
   // ─────────────────────────────────────────────────────────────────────────
   /// How the system will be run: the operating model, the responsible party,
   /// and the processes an incident or a change passes through.
@@ -3363,10 +3354,10 @@ class ItSecurityOperations extends DocSpecsSection {
 /// Documentation-deliverable quality criteria — readability, completeness,
 /// correctness, and changeability of the user/technical documentation. This
 /// characteristic has no home in the ISO/IEC 25010:2023 product-quality model
-/// (which scopes the *product*, not its documentation), so per L34C-8 it is
-/// retained as a documentation-quality annex aligned to ISO/IEC 26514
-/// (systems & software engineering — design and development of information for
-/// users) rather than re-homed under a 25010:2023 characteristic.
+/// (which scopes the *product*, not its documentation), so it is a
+/// documentation-quality annex aligned to ISO/IEC 26514 (systems & software
+/// engineering — design and development of information for users), not a
+/// 25010:2023 characteristic.
 @StandardReferences(
   [
     'ISO/IEC 26514:2008 — information for users is designed and developed to defined quality criteria covering completeness, accuracy, and usability',
@@ -4475,8 +4466,8 @@ class TradeOffDecisionEntry extends DocSpecsSection {
 /// checklist. The full enumerated, traceable acceptance criteria are NOT
 /// re-declared here — they live in the canonical [AcceptanceCriteriaList]
 /// (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-/// explicitly via [detailedCriteria] (SR-54: one canonical spine, summary
-/// referencing list).
+/// explicitly via [detailedCriteria]: one list of record, the summary referring
+/// to it.
 @StandardReferences(
   [
     'ISO/IEC 25040:2011 — the product quality evaluation concludes by judging the product against defined acceptance criteria',
@@ -4580,7 +4571,8 @@ class AcceptanceCriteriaSummary extends DocSpecsSection {
   @SerializationOrder(4)
   QualityGateChecklist qualityGateChecklist = QualityGateChecklist();
 
-  /// Canonical, enumerated acceptance criteria (SR-54 explicit link).
+  /// Canonical, enumerated acceptance criteria (the explicit link to the list
+  /// of record).
   ///
   /// A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
   /// seed; in the Quality & Acceptance Plan its root's acceptance criteria):

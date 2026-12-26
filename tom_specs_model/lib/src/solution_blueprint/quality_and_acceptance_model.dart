@@ -44,7 +44,7 @@ class QualityAndAcceptanceModel extends DocSpecsSection {
 ///
 /// A coverage view over the canonical quality spine: the eight
 /// `*Characteristic` classes under [SystemQualityGoals] are the single source
-/// of truth for the taxonomy (L34C-8); this cross-map does not re-declare it.
+/// of truth for the taxonomy; this cross-map does not re-declare it.
 /// Each entry names one of those characteristics (via the closed
 /// [Iso25010Characteristic] enum) and records, as authored text, which
 /// quality goals / NFRs address it and the target metric. Nothing in it is

@@ -133,7 +133,7 @@ public:
 
   /* Renders this document to Markdown in one call (SOM §21).
    *
-   * Collapses the former markdownExportRoot(model, doc,
+   * One call for the markdownExportRoot(model, doc,
    * model.rootByType(...)) sequence. When `rootType` is non-empty, that root is
    * exported (via SpecModel::rootByType); when empty, the document's single
    * populated root is used — a root is populated when it has any value beneath

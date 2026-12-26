@@ -2173,8 +2173,8 @@ four step entries carries a `serverOperation` form field citing
 recovered from a sentence. A step's prose (MNSST's `systemResponse` and its
 siblings' equivalents) says what the system does *for a reader*; the member says
 which operation it calls *for the generator*, and `codespecs_derivation_contract.md`
-§2.4 **B8** is satisfied because nothing has to read the former to obtain the
-latter.
+§2.4 **B8** is satisfied because nothing has to read the prose to obtain the
+operation.
 
 The field is **optional**, and its absence is meaningful rather than a gap: a
 step that names no operation reaches no server, so CE-SC is emitted **exactly

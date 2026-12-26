@@ -41,7 +41,7 @@ class OrganizationalFramework extends DocSpecsSection {
   ///
   /// Single composite section: the role multiplicity is carried by the inner
   /// new/changed/removed-role lists, so this is one section, not a catalog of
-  /// sections (collapsed from `List<JobDescriptionsAndStaffing>`, L34C-12 SR-23).
+  /// sections.
   @SerializationOrder(3)
   JobDescriptionsAndStaffing jobDescriptions = JobDescriptionsAndStaffing();
 

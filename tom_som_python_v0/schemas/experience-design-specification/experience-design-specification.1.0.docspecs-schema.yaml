@@ -2088,7 +2088,7 @@ section-types:
     description: Understandable principles.
   wianmo:
     prefix: WIANMO
-    description: Wireframes and mockups (new in Phase A).
+    description: Wireframes and mockups.
   azgrd:
     prefix: AZGRD
     subsection-types:

@@ -183,8 +183,8 @@ class SpecDocument {
 
   /// Renders this document to Markdown in one call (SOM §21).
   ///
-  /// Collapses the former `SpecDocumentMarkdown(model, doc).exportRoot(
-  /// model.roots.firstWhere((r) => r.type == …))` incantation. When [rootType]
+  /// One call for `SpecDocumentMarkdown(model, doc).exportRoot(
+  /// model.roots.firstWhere((r) => r.type == …))`. When [rootType]
   /// is given, that root is exported (via [SpecModel.rootByType]); when omitted,
   /// the document's single **populated** root is used — a root is populated when
   /// it has any value beneath its segment ([hasValuesUnder]). Throws

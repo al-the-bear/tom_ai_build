@@ -89,7 +89,7 @@ class SpecDocument {
    * Loads a hierarchical v2 `*.tomspecs.yaml` document in one call: decode
    * the YAML against the document's {@link SomMetaTree} and return the
    * populated document (with {@link modelVersion} already threaded by the
-   * codec). Collapses the former three-step `decode` → `loadJson` →
+   * codec). One call for the three-step `decode` → `loadJson` →
    * thread-`documentVersion` incantation (SOM §21).
    *
    * The yaml codec is required lazily to sidestep any load-order/circular
@@ -138,7 +138,7 @@ class SpecDocument {
   /**
    * Renders this document to Markdown in one call (SOM §21).
    *
-   * Collapses the former `new SpecDocumentMarkdown(model, doc).exportRoot(
+   * One call for the `new SpecDocumentMarkdown(model, doc).exportRoot(
    * model.roots.find((r) => r.type === …))` incantation. When `rootType` is
    * given, that root is exported (via {@link SpecModel.rootByType}); when
    * omitted, the document's single **populated** root is used — a root is

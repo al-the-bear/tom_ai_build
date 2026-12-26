@@ -56,7 +56,7 @@ const char *solution_blueprint_object_model_version(const SolutionBlueprint *sel
 SomEditability solution_blueprint_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a

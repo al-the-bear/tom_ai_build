@@ -72,7 +72,7 @@ public final class SpecDocument {
    * Loads a hierarchical-v2 {@code *.tomspecs.yaml} document in one call:
    * decode the YAML against the metadata {@code tree} and retain the parsed
    * {@link #modelVersion} on the document (the decoder already stamps it).
-   * Collapses the former three-step decode → loadJson →
+   * One call for the three-step decode → loadJson →
    * thread-{@code documentVersion} incantation.
    */
   public static SpecDocument fromYaml(String yaml, SomMetaTree tree) {
@@ -134,7 +134,7 @@ public final class SpecDocument {
   /**
    * Renders this document to Markdown in one call (SOM §21).
    *
-   * <p>Collapses the former {@code new SpecDocumentMarkdown(model, doc)
+   * <p>One call for the {@code new SpecDocumentMarkdown(model, doc)
    * .exportRoot(model.rootByType(…))} incantation. When {@code rootType} is
    * given, that root is exported (via {@link SpecModel#rootByType}); when
    * {@code null}, the document's single <b>populated</b> root is used — a root

@@ -5767,8 +5767,8 @@ SomList acceptance_criteria_list_items(const AcceptanceCriteriaList *self);
 // checklist. The full enumerated, traceable acceptance criteria are NOT
 // re-declared here — they live in the canonical [AcceptanceCriteriaList]
 // (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-// explicitly via [detailedCriteria] (SR-54: one canonical spine, summary
-// referencing list).
+// explicitly via [detailedCriteria]: one list of record, the summary referring
+// to it.
 // Binds a AcceptanceCriteriaSummary facade to a document and a path (path copied).
 void acceptance_criteria_summary_init(AcceptanceCriteriaSummary *self, SpecDocument *doc, const char *path);
 void acceptance_criteria_summary_free(AcceptanceCriteriaSummary *self);
@@ -5796,7 +5796,8 @@ AcceptanceCriteriaSummaryAcceptanceFrameworkContentForm acceptance_criteria_summ
 MustPassCriteria acceptance_criteria_summary_must_pass_criteria(const AcceptanceCriteriaSummary *self);
 // 11.7.2. Quality Gate Checklist.
 QualityGateChecklist acceptance_criteria_summary_quality_gate_checklist(const AcceptanceCriteriaSummary *self);
-// Canonical, enumerated acceptance criteria (SR-54 explicit link).
+// Canonical, enumerated acceptance criteria (the explicit link to the list
+// of record).
 //
 // A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
 // seed; in the Quality & Acceptance Plan its root's acceptance criteria):
@@ -9564,8 +9565,7 @@ CommunicationTypeEntryContentForm communication_type_entry_content(const Communi
 //
 // Degree to which the product can exchange information with other products and
 // share the same environment and resources (co-existence + interoperability).
-// Introduced by the 25010:2023 regroup (L34C-8); modelled as an overview
-// pending project-specific compatibility leaves.
+// Modelled as an overview; it has no compatibility leaves of its own.
 // Binds a CompatibilityCharacteristic facade to a document and a path (path copied).
 void compatibility_characteristic_init(CompatibilityCharacteristic *self, SpecDocument *doc, const char *path);
 void compatibility_characteristic_free(CompatibilityCharacteristic *self);
@@ -10970,7 +10970,7 @@ const char *d00_solution_blueprint_object_model_version(const D00SolutionBluepri
 SomEditability d00_solution_blueprint_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11036,7 +11036,7 @@ const char *d01_current_landscape_assessment_object_model_version(const D01Curre
 SomEditability d01_current_landscape_assessment_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11100,7 +11100,7 @@ const char *d02_target_operating_model_object_model_version(const D02TargetOpera
 SomEditability d02_target_operating_model_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11170,7 +11170,7 @@ const char *d03_information_model_object_model_version(const D03InformationModel
 SomEditability d03_information_model_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11225,14 +11225,12 @@ SomList d03_information_model_business_rules(const D03InformationModel *self);
 DataDictionary d03_information_model_data_dictionary(const D03InformationModel *self);
 // Validation constraints.
 //
-// One whole-catalog content section (mirrors `dataDictionary` and the
-// collapsed SBP source); collapsed from `List<ValidationConstraints>`
-// (L34C-12 SR-25).
+// One whole-catalog content section, not a list of sections (as
+// `dataDictionary` and the SBP source are).
 ValidationConstraints d03_information_model_validation_constraints(const D03InformationModel *self);
 // Integrity constraints.
 //
-// One whole-catalog content section; collapsed from
-// `List<IntegrityConstraints>` (L34C-12 SR-25).
+// One whole-catalog content section, not a list of sections.
 IntegrityConstraints d03_information_model_integrity_constraints(const D03InformationModel *self);
 // Domain enum registry — the closed value sets the data model relies on
 // (`domainEnum` home + closed-choice discriminator source).
@@ -11281,7 +11279,7 @@ const char *d04_requirements_specification_object_model_version(const D04Require
 SomEditability d04_requirements_specification_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11348,7 +11346,7 @@ const char *d05_interaction_scenarios_object_model_version(const D05InteractionS
 SomEditability d05_interaction_scenarios_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11411,7 +11409,7 @@ const char *d06_architecture_technology_specification_object_model_version(const
 SomEditability d06_architecture_technology_specification_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11482,7 +11480,7 @@ const char *d07_integration_interface_specification_object_model_version(const D
 SomEditability d07_integration_interface_specification_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11556,7 +11554,7 @@ const char *d08_security_access_specification_object_model_version(const D08Secu
 SomEditability d08_security_access_specification_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11629,7 +11627,7 @@ const char *d09_experience_design_specification_object_model_version(const D09Ex
 SomEditability d09_experience_design_specification_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11681,10 +11679,9 @@ UiComponents d09_experience_design_specification_ui_components(const D09Experien
 LanguageCountrySelection d09_experience_design_specification_language_country_selection(const D09ExperienceDesignSpecification *self);
 // Prototype.
 Prototype d09_experience_design_specification_prototype(const D09ExperienceDesignSpecification *self);
-// Wireframes and mockups (new in Phase A).
+// Wireframes and mockups.
 //
-// One whole-catalog content section; collapsed from
-// `List<WireframesAndMockups>` (L34C-12 SR-52).
+// One whole-catalog content section, not a list of sections.
 WireframesAndMockups d09_experience_design_specification_wireframes_and_mockups(const D09ExperienceDesignSpecification *self);
 
 // QAP00 Quality & Acceptance Plan.
@@ -11703,7 +11700,7 @@ const char *d10_quality_acceptance_plan_object_model_version(const D10QualityAcc
 SomEditability d10_quality_acceptance_plan_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11747,7 +11744,7 @@ ReliabilityCharacteristic d10_quality_acceptance_plan_reliability(const D10Quali
 SecurityCharacteristic d10_quality_acceptance_plan_security(const D10QualityAcceptancePlan *self);
 // Maintainability (ISO/IEC 25010:2023).
 MaintainabilityCharacteristic d10_quality_acceptance_plan_maintainability(const D10QualityAcceptancePlan *self);
-// Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+// Flexibility (ISO/IEC 25010:2023; includes portability).
 FlexibilityCharacteristic d10_quality_acceptance_plan_flexibility(const D10QualityAcceptancePlan *self);
 // Documentation quality (ISO/IEC 26514 annex).
 DocumentationQualityCriteria d10_quality_acceptance_plan_documentation_quality_criteria(const D10QualityAcceptancePlan *self);
@@ -11789,7 +11786,7 @@ const char *d11_delivery_roadmap_object_model_version(const D11DeliveryRoadmap *
 SomEditability d11_delivery_roadmap_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11856,7 +11853,7 @@ const char *d12_transition_rollout_plan_object_model_version(const D12Transition
 SomEditability d12_transition_rollout_plan_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -11890,11 +11887,9 @@ LocalizationProcess d12_transition_rollout_plan_localization_process(const D12Tr
 TranslationProcess d12_transition_rollout_plan_translation_process(const D12TransitionRolloutPlan *self);
 // Multi-language rollout plan: the locales' rollout by region and time.
 LocaleRolloutPlan d12_transition_rollout_plan_locale_rollout_plan(const D12TransitionRolloutPlan *self);
-// User documentation requirements (doc half of the former DOANTR;
-// split in L34C-7).
+// User documentation requirements.
 UserDocumentationRequirements d12_transition_rollout_plan_user_documentation(const D12TransitionRolloutPlan *self);
-// Training deliverable requirements (training half of the former DOANTR;
-// split in L34C-7).
+// Training deliverable requirements.
 TrainingDeliverableRequirements d12_transition_rollout_plan_training_deliverables(const D12TransitionRolloutPlan *self);
 // Rollout plan.
 RolloutPlan d12_transition_rollout_plan_rollout_plan(const D12TransitionRolloutPlan *self);
@@ -11902,20 +11897,17 @@ RolloutPlan d12_transition_rollout_plan_rollout_plan(const D12TransitionRolloutP
 MigrationPlan d12_transition_rollout_plan_migration_plan(const D12TransitionRolloutPlan *self);
 // User manuals.
 //
-// One whole-catalog content section; collapsed from `List<UserManual>`
-// (L34C-12 SR-57).
+// One whole-catalog content section, not a list of sections.
 UserManual d12_transition_rollout_plan_user_manuals(const D12TransitionRolloutPlan *self);
 // Training materials.
 //
-// One whole-catalog content section; collapsed from
-// `List<RolloutTrainingMaterial>` (L34C-12 SR-57).
+// One whole-catalog content section, not a list of sections.
 RolloutTrainingMaterial d12_transition_rollout_plan_training_materials(const D12TransitionRolloutPlan *self);
 // Pilot plan.
 PilotPlan d12_transition_rollout_plan_pilot_plan(const D12TransitionRolloutPlan *self);
 // Cutover procedures.
 //
-// One whole-catalog content section; collapsed from `List<CutoverProcedure>`
-// (L34C-12 SR-57).
+// One whole-catalog content section, not a list of sections.
 CutoverProcedure d12_transition_rollout_plan_cutover_procedures(const D12TransitionRolloutPlan *self);
 // Knowledge transfer.
 KnowledgeTransfer d12_transition_rollout_plan_knowledge_transfer(const D12TransitionRolloutPlan *self);
@@ -11940,7 +11932,7 @@ const char *d13_code_specs_projection_object_model_version(const D13CodeSpecsPro
 SomEditability d13_code_specs_projection_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -12114,7 +12106,7 @@ const char *d14_product_release_management_object_model_version(const D14Product
 SomEditability d14_product_release_management_editability_for(const char *document_version);
 // Loads a `*.tomspecs.yaml` document in one call: decode the YAML, populate the
 // sparse stores, and bind this typed root at the document root with the document's
-// retained authoring stamp — one call for the former decode → load_json →
+// retained authoring stamp — one call for the decode → load_json →
 // thread-`document_version` sequence (SOM §21). The owned heap document is
 // written to `*out_doc` (which the facade borrows; free it with
 // spec_document_free + free once the root is done). Returns 0 on success; on a
@@ -12977,13 +12969,13 @@ DataClassification data_model_data_classification(const DataModel *self);
 DataDictionary data_model_data_dictionary(const DataModel *self);
 // 7.1.5. Validation Constraints.
 //
-// One whole-catalog content section (mirrors `dataDictionary`); collapsed
-// from `List<ValidationConstraints>` (L34C-12 SR-25).
+// One whole-catalog content section, not a list of sections (as
+// `dataDictionary` is).
 ValidationConstraints data_model_validation_constraints(const DataModel *self);
 // 7.1.6. Integrity Constraints.
 //
-// One whole-catalog content section (mirrors `dataDictionary`); collapsed
-// from `List<IntegrityConstraints>` (L34C-12 SR-25).
+// One whole-catalog content section, not a list of sections (as
+// `dataDictionary` is).
 IntegrityConstraints data_model_integrity_constraints(const DataModel *self);
 
 // 7.10. Data Model Follow-up Facets.
@@ -13894,8 +13886,7 @@ DependencyManagementOperationsForm dependency_management_operations(const Depend
 // Captures an external dependency the solution relies on — another system, a
 // team, a vendor, a prerequisite deliverable, or a framework condition — so the
 // dependency content otherwise scattered across SBP.2 / framework conditions
-// has a canonical home in SBP.6 (the prerequisite destination for the L34C-4
-// dependency re-home).
+// has its one home in SBP.6.
 // Binds a DependencyRegisterEntry facade to a document and a path (path copied).
 void dependency_register_entry_init(DependencyRegisterEntry *self, SpecDocument *doc, const char *path);
 void dependency_register_entry_free(DependencyRegisterEntry *self);
@@ -14758,10 +14749,10 @@ SomList documentation_deliverables_items(const DocumentationDeliverables *self);
 // Documentation-deliverable quality criteria — readability, completeness,
 // correctness, and changeability of the user/technical documentation. This
 // characteristic has no home in the ISO/IEC 25010:2023 product-quality model
-// (which scopes the *product*, not its documentation), so per L34C-8 it is
-// retained as a documentation-quality annex aligned to ISO/IEC 26514
-// (systems & software engineering — design and development of information for
-// users) rather than re-homed under a 25010:2023 characteristic.
+// (which scopes the *product*, not its documentation), so it is a
+// documentation-quality annex aligned to ISO/IEC 26514 (systems & software
+// engineering — design and development of information for users), not a
+// 25010:2023 characteristic.
 // Binds a DocumentationQualityCriteria facade to a document and a path (path copied).
 void documentation_quality_criteria_init(DocumentationQualityCriteria *self, SpecDocument *doc, const char *path);
 void documentation_quality_criteria_free(DocumentationQualityCriteria *self);
@@ -16104,8 +16095,7 @@ Accessibility experience_design_follow_up_accessibility(const ExperienceDesignFo
 Prototype experience_design_follow_up_prototype(const ExperienceDesignFollowUp *self);
 // 10.3.6. Wireframes and Mockups.
 //
-// One whole-catalog content section; collapsed from
-// `List<WireframesAndMockups>` (L34C-12 SR-52).
+// One whole-catalog content section, not a list of sections.
 WireframesAndMockups experience_design_follow_up_wireframes_and_mockups(const ExperienceDesignFollowUp *self);
 
 // SBP.13 Experience & Interface Design — localization L10N follow-up subtree.
@@ -17040,12 +17030,12 @@ FlexibilityExtensibilityForm flexibility_extensibility(const Flexibility *self);
 // Detailed flexibility requirements narrative.
 // (skipped: narrative has no target type)
 
-// 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+// 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
 //
 // Degree to which the product can be adapted to changes in requirements,
 // contexts of use, or system environment (adaptability, scalability,
-// installability, replaceability). Re-homes the former technical-bucket
-// flexibility and portability leaves under the 25010:2023 spine (L34C-8).
+// installability, replaceability), with the flexibility and portability
+// leaves.
 // Binds a FlexibilityCharacteristic facade to a document and a path (path copied).
 void flexibility_characteristic_init(FlexibilityCharacteristic *self, SpecDocument *doc, const char *path);
 void flexibility_characteristic_free(FlexibilityCharacteristic *self);
@@ -17059,8 +17049,8 @@ void flexibility_characteristic_set_content(FlexibilityCharacteristic *self, con
 // The changes the system must absorb without redesign, and the environments
 // it must run in.
 //
-// Flexibility in ISO/IEC 25010:2023 absorbs the former portability
-// characteristic, so this one band covers adaptability, scalability,
+// Flexibility in ISO/IEC 25010:2023 includes portability, so this one band
+// covers adaptability, scalability,
 // installability and replaceability together. It is about change to the
 // system's *context* — more load, a new platform, a different deployment —
 // where maintainability is about change to the *product* by someone
@@ -17309,8 +17299,7 @@ SomList functional_responsibilities_items(const FunctionalResponsibilities *self
 // 11.2. Functional Suitability (ISO/IEC 25010:2023).
 //
 // Degree to which the product provides functions that meet stated and implied
-// needs — functional completeness and correctness. Re-homes the former
-// user-bucket functional leaves under the 25010:2023 spine (L34C-8).
+// needs — functional completeness and correctness.
 // Binds a FunctionalSuitabilityCharacteristic facade to a document and a path (path copied).
 void functional_suitability_characteristic_init(FunctionalSuitabilityCharacteristic *self, SpecDocument *doc, const char *path);
 void functional_suitability_characteristic_free(FunctionalSuitabilityCharacteristic *self);
@@ -18199,9 +18188,8 @@ SomList information_architecture_global_entry_points(const InformationArchitectu
 // The documentation *quality criteria* cross-map lives in SBP.14
 // (`DocumentationQualityCriteria`).
 //
-// Holds the documentation half of the former `DocumentationAndTraining`,
-// split out in L34C-7 ([UserDocumentationRequirements]). The training half
-// re-homed to [TrainingEnablementRequirements].
+// Holds the user documentation requirements ([UserDocumentationRequirements]);
+// the training deliverables belong to [TrainingEnablementRequirements].
 // Binds a InformationForUseRequirements facade to a document and a path (path copied).
 void information_for_use_requirements_init(InformationForUseRequirements *self, SpecDocument *doc, const char *path);
 void information_for_use_requirements_free(InformationForUseRequirements *self);
@@ -18212,7 +18200,7 @@ int information_for_use_requirements_can_have_content(const InformationForUseReq
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 char *information_for_use_requirements_content(const InformationForUseRequirements *self);
 void information_for_use_requirements_set_content(InformationForUseRequirements *self, const char *value);
-// User documentation requirements (doc half of the former DOANTR).
+// User documentation requirements.
 UserDocumentationRequirements information_for_use_requirements_user_documentation(const InformationForUseRequirements *self);
 
 // Infrastructure as Code requirements.
@@ -18507,9 +18495,8 @@ InteractionBusinessRulesContentForm interaction_business_rules_content(const Int
 // 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 //
 // Degree to which the product can be interacted with effectively, efficiently
-// and satisfactorily by users. Re-homes the former user-bucket usability leaf
-// under the 25010:2023 spine (L34C-8). The dissolved user-quality overview
-// form is preserved here so no authored content is lost.
+// and satisfactorily by users. It holds the usability leaf and the overview of
+// the user population and the experience aimed at.
 // Binds a InteractionCapabilityCharacteristic facade to a document and a path (path copied).
 void interaction_capability_characteristic_init(InteractionCapabilityCharacteristic *self, SpecDocument *doc, const char *path);
 void interaction_capability_characteristic_free(InteractionCapabilityCharacteristic *self);
@@ -19043,7 +19030,7 @@ IpOwnershipEntryContentForm ip_ownership_entry_content(const IpOwnershipEntry *s
 //
 // A coverage view over the canonical quality spine: the eight
 // `*Characteristic` classes under [SystemQualityGoals] are the single source
-// of truth for the taxonomy (L34C-8); this cross-map does not re-declare it.
+// of truth for the taxonomy; this cross-map does not re-declare it.
 // Each entry names one of those characteristics (via the closed
 // [Iso25010Characteristic] enum) and records, as authored text, which
 // quality goals / NFRs address it and the target metric. Nothing in it is
@@ -19733,9 +19720,9 @@ LocalizationProcessDeploymentForm localization_process_deployment(const Localiza
 
 // Localization & Translation execution processes.
 //
-// Bundles the localization and translation *workflow* concerns re-homed from
-// the former `MultiLanguageSupport` cluster (their requirement counterparts
-// live in SBP.9 `LocalizationTranslationRequirements`).
+// Bundles the localization and translation *workflow* concerns (their
+// requirement counterparts live in SBP.9
+// `LocalizationTranslationRequirements`).
 // Binds a LocalizationTranslationProcess facade to a document and a path (path copied).
 void localization_translation_process_init(LocalizationTranslationProcess *self, SpecDocument *doc, const char *path);
 void localization_translation_process_free(LocalizationTranslationProcess *self);
@@ -19973,8 +19960,7 @@ MaintainabilityGovernanceForm maintainability_governance(const Maintainability *
 // 11.8. Maintainability (ISO/IEC 25010:2023).
 //
 // Degree of effectiveness and efficiency with which the product can be
-// modified. Re-homes the former technical-bucket maintainability leaf under
-// the 25010:2023 spine (L34C-8).
+// modified, with the maintainability leaf.
 // Binds a MaintainabilityCharacteristic facade to a document and a path (path copied).
 void maintainability_characteristic_init(MaintainabilityCharacteristic *self, SpecDocument *doc, const char *path);
 void maintainability_characteristic_free(MaintainabilityCharacteristic *self);
@@ -22080,7 +22066,7 @@ NewOrganizationStructure organizational_framework_organization_structure(const O
 //
 // Single composite section: the role multiplicity is carried by the inner
 // new/changed/removed-role lists, so this is one section, not a catalog of
-// sections (collapsed from `List<JobDescriptionsAndStaffing>`, L34C-12 SR-23).
+// sections.
 JobDescriptionsAndStaffing organizational_framework_job_descriptions(const OrganizationalFramework *self);
 // 5.3. Workplace Descriptions — contains 1+× per user category.
 // Returns the list view; element type: WorkplaceDescriptionEntry (construct from item paths).
@@ -22529,9 +22515,8 @@ PenetrationTestingRequirementsReportingForm penetration_testing_requirements_rep
 // 11.3. Performance Efficiency (ISO/IEC 25010:2023).
 //
 // Performance relative to the amount of resources used under stated
-// conditions. Re-homes the former technical-bucket efficiency leaf under the
-// 25010:2023 spine (L34C-8). The dissolved technical-quality overview form is
-// preserved here so no authored content is lost.
+// conditions. It holds the efficiency leaf and the overview of the
+// engineering stance the performance and structural targets are set against.
 // Binds a PerformanceEfficiencyCharacteristic facade to a document and a path (path copied).
 void performance_efficiency_characteristic_init(PerformanceEfficiencyCharacteristic *self, SpecDocument *doc, const char *path);
 void performance_efficiency_characteristic_free(PerformanceEfficiencyCharacteristic *self);
@@ -22548,8 +22533,8 @@ void performance_efficiency_characteristic_set_content(PerformanceEfficiencyChar
 // Performance efficiency in ISO/IEC 25010:2023 is behaviour *relative to the
 // resources used*, so a figure stated here means nothing without the load
 // profile the section narrative supplies. The band also carries the
-// code-quality and design-principle commitments inherited from the former
-// technical-quality grouping; they sit with performance rather than under
+// code-quality and design-principle commitments; they sit with performance
+// rather than under
 // maintainability because they are stated once for the build as a whole,
 // whereas maintainability states what modifying that build must cost.
 PerformanceEfficiencyCharacteristicPerformanceEfficiencyContentForm performance_efficiency_characteristic_performance_efficiency_content(const PerformanceEfficiencyCharacteristic *self);
@@ -24799,10 +24784,9 @@ ReliabilityVerificationForm reliability_verification(const Reliability *self);
 //
 // Degree to which the product performs specified functions under specified
 // conditions for a specified period (availability, fault tolerance,
-// recoverability, maturity). Re-homes the former technical-bucket reliability
-// leaf and the operations-bucket availability, service-level and monitoring
-// leaves under the 25010:2023 spine (L34C-8). The dissolved operations-quality
-// overview form is preserved here so no authored content is lost.
+// recoverability, maturity), with the reliability leaf, the availability,
+// service-level and monitoring leaves, and the overview of how the system is
+// run.
 // Binds a ReliabilityCharacteristic facade to a document and a path (path copied).
 void reliability_characteristic_init(ReliabilityCharacteristic *self, SpecDocument *doc, const char *path);
 void reliability_characteristic_free(ReliabilityCharacteristic *self);
@@ -25129,8 +25113,7 @@ ReportFilterEntryNumericFilterOptionsForm report_filter_entry_numeric_filter_opt
 // Temporal-kind filter options — a promoted `@OneOf` case.
 //
 // Present only for date/date-time filters; carries the temporal control —
-// including the range picker that the former free-text `DateRange` type
-// stood for — and the selectable window.
+// including the range picker — and the selectable window.
 ReportFilterEntryDateFilterOptionsForm report_filter_entry_date_filter_options(const ReportFilterEntry *self);
 // Boolean-kind filter options — a promoted `@OneOf` case.
 //
@@ -26185,12 +26168,10 @@ RiskResponseImplementationForm risk_response_implementation(const RiskResponse *
 // risk identification, analysis, response planning, and ongoing monitoring
 // throughout the project lifecycle.
 //
-// Assumptions are **not** held here (L34C-4 consolidation, SR-11): the
-// canonical assumptions register lives in SBP.6 (Assumptions, Constraints &
-// Dependencies). Only the risks half — unique to SBP.4.7 — remains in this
-// node.
-// (The class name remains `RisksAndAssumptions` pending the L34C-9 rename
-// sweep, which will rename it to `Risks`.)
+// Assumptions are **not** held here: the canonical assumptions register lives
+// in SBP.6 (Assumptions, Constraints & Dependencies). This node holds the
+// risks only, which are unique to SBP.4.7, under the class name
+// `RisksAndAssumptions`.
 // Binds a RisksAndAssumptions facade to a document and a path (path copied).
 void risks_and_assumptions_init(RisksAndAssumptions *self, SpecDocument *doc, const char *path);
 void risks_and_assumptions_free(RisksAndAssumptions *self);
@@ -27590,9 +27571,8 @@ SecurityCertificationRequirementsMaintenanceForm security_certification_requirem
 
 // 11.7. Security (ISO/IEC 25010:2023).
 //
-// Degree to which the product protects information and data. Re-homes the
-// former technical-bucket security leaf and the operations-bucket IT-security
-// operations leaf under the 25010:2023 spine (L34C-8).
+// Degree to which the product protects information and data, with the
+// security leaf and the IT-security operations leaf.
 // Binds a SecurityCharacteristic facade to a document and a path (path copied).
 void security_characteristic_init(SecurityCharacteristic *self, SpecDocument *doc, const char *path);
 void security_characteristic_free(SecurityCharacteristic *self);
@@ -29324,7 +29304,7 @@ SomList staging_strategy_constraints(const StagingStrategy *self);
 //
 // Keeps only the scope-framing identity + benefit. Role, interest, influence,
 // concerns and engagement strategy are owned by the canonical SBP.4
-// `StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).
+// `StakeholderRegisterEntry` and are not restated here.
 // [content]'s `stakeholderRef` names that register entry (a
 // `STKRE-STAK-…` section id).
 // Binds a StakeholderEntry facade to a document and a path (path copied).
@@ -29357,7 +29337,7 @@ StakeholderRegisterEntryContentForm stakeholder_register_entry_content(const Sta
 // from the system and what they gain. The canonical stakeholder register —
 // with role, interest, influence, concerns and engagement strategy — lives in
 // SBP.4 (`StakeholderRegisterEntry` list); those attributes are recorded there
-// once and are not restated here (L34C-6 / SR-15).
+// once and are not restated here.
 // Binds a StakeholdersAndBeneficiaries facade to a document and a path (path copied).
 void stakeholders_and_beneficiaries_init(StakeholdersAndBeneficiaries *self, SpecDocument *doc, const char *path);
 void stakeholders_and_beneficiaries_free(StakeholdersAndBeneficiaries *self);
@@ -29386,8 +29366,7 @@ int stakeholders_and_governance_can_have_content(const StakeholdersAndGovernance
 // §11.4 rule 7); the field values themselves live in the section's `form`.
 char *stakeholders_and_governance_content(const StakeholdersAndGovernance *self);
 void stakeholders_and_governance_set_content(StakeholdersAndGovernance *self, const char *value);
-// Governance overview summary statistics (folded in from the former
-// `AdministrativeSummary` when the `Administrative` wrapper was dissolved).
+// Governance overview summary statistics.
 StakeholdersAndGovernanceSummaryForm stakeholders_and_governance_summary(const StakeholdersAndGovernance *self);
 // Governance, steering committee, RACI, process deviations.
 ProjectOrganizationAndProcess stakeholders_and_governance_project_organization_process(const StakeholdersAndGovernance *self);
@@ -29400,7 +29379,6 @@ DistributionList stakeholders_and_governance_distribution_list(const Stakeholder
 // Change procedure.
 ChangeProcedure stakeholders_and_governance_change_procedure(const StakeholdersAndGovernance *self);
 // Legal and contractual requirements (IP, NDAs, compliance, audit).
-// Renamed to `LegalAndContractualRequirements` in L34C-9.
 LegalAndContractualRequirements stakeholders_and_governance_legal_and_contractual(const StakeholdersAndGovernance *self);
 // Stakeholder register.
 // Returns the list view; element type: StakeholderRegisterEntry (construct from item paths).
@@ -30403,11 +30381,10 @@ ReliabilityCharacteristic system_quality_goals_reliability(const SystemQualityGo
 SecurityCharacteristic system_quality_goals_security(const SystemQualityGoals *self);
 // 11.8. Maintainability (ISO/IEC 25010:2023).
 MaintainabilityCharacteristic system_quality_goals_maintainability(const SystemQualityGoals *self);
-// 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+// 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
 FlexibilityCharacteristic system_quality_goals_flexibility(const SystemQualityGoals *self);
 // 11.10. Documentation Quality (ISO/IEC 26514 documentation-deliverable
-// annex — has no ISO/IEC 25010:2023 product-quality home; retained as a
-// documentation-quality annex per L34C-8).
+// annex — has no ISO/IEC 25010:2023 product-quality home).
 DocumentationQualityCriteria system_quality_goals_documentation_quality(const SystemQualityGoals *self);
 // 11.6. Quality Prioritization.
 QualityPrioritization system_quality_goals_prioritization(const SystemQualityGoals *self);
@@ -30456,21 +30433,18 @@ RolloutPlan system_rollout_rollout_plan(const SystemRollout *self);
 MigrationPlan system_rollout_migration_plan(const SystemRollout *self);
 // 15.3. User Manuals.
 //
-// One whole-catalog content section (mirrors the `rolloutPlan` /
-// `migrationPlan` / `pilotPlan` siblings); collapsed from
-// `List<UserManual>` (L34C-12 SR-57).
+// One whole-catalog content section, not a list of sections (as the
+// `rolloutPlan` / `migrationPlan` / `pilotPlan` siblings are).
 UserManual system_rollout_user_manuals(const SystemRollout *self);
 // 15.4. Training Materials.
 //
-// One whole-catalog content section; collapsed from
-// `List<RolloutTrainingMaterial>` (L34C-12 SR-57).
+// One whole-catalog content section, not a list of sections.
 RolloutTrainingMaterial system_rollout_training_materials(const SystemRollout *self);
 // 15.5. Pilot Plan.
 PilotPlan system_rollout_pilot_plan(const SystemRollout *self);
 // 15.6. Cutover Procedures.
 //
-// One whole-catalog content section; collapsed from
-// `List<CutoverProcedure>` (L34C-12 SR-57).
+// One whole-catalog content section, not a list of sections.
 CutoverProcedure system_rollout_cutover_procedures(const SystemRollout *self);
 // 15.7. Knowledge Transfer.
 KnowledgeTransfer system_rollout_knowledge_transfer(const SystemRollout *self);
@@ -31800,11 +31774,10 @@ TrainingAssessmentReportingForm training_assessment_reporting(const TrainingAsse
 
 // 10.12.3b. Training Deliverable Requirements.
 //
-// End-user training materials and module catalogue. The training half of the
-// former `DocumentationAndTraining` (`DOANTR`); split from its documentation
-// half in L34C-7 (SR-29). Logically re-homed under SBP.9
-// `TrainingEnablementRequirements` (`TREQ`) while physically staying in this
-// file. Maps to D12 under the existing training detail subsection `TRP-TRN`
+// End-user training materials and module catalogue; the documentation
+// deliverables are [UserDocumentationRequirements]. It belongs under SBP.9
+// `TrainingEnablementRequirements` (`TREQ`), and its class is declared in this
+// file. Maps to D12 under the training detail subsection `TRP-TRN`
 // (shared with SBP.15 `RolloutTrainingMaterial`), grouping all training
 // content in one D12 subsection rather than fragmenting it across a new id.
 // Binds a TrainingDeliverableRequirements facade to a document and a path (path copied).
@@ -31846,9 +31819,8 @@ SomList training_deliverables_items(const TrainingDeliverables *self);
 // Training & Enablement requirements.
 //
 // The training-materials *delivery* and rollout sequencing re-home to SBP.15.
-// The detailed training-material content and module catalogue is the training
-// half of the former `DocumentationAndTraining`, split out in L34C-7 and
-// re-homed here as [TrainingDeliverableRequirements].
+// The detailed training-material content and module catalogue is held here as
+// [TrainingDeliverableRequirements].
 // Binds a TrainingEnablementRequirements facade to a document and a path (path copied).
 void training_enablement_requirements_init(TrainingEnablementRequirements *self, SpecDocument *doc, const char *path);
 void training_enablement_requirements_free(TrainingEnablementRequirements *self);
@@ -31856,7 +31828,7 @@ void training_enablement_requirements_free(TrainingEnablementRequirements *self)
 int training_enablement_requirements_can_have_content(const TrainingEnablementRequirements *self);
 // Training & enablement requirement form.
 TrainingEnablementRequirementsContentForm training_enablement_requirements_content(const TrainingEnablementRequirements *self);
-// Training deliverable requirements (training half of the former DOANTR).
+// Training deliverable requirements.
 TrainingDeliverableRequirements training_enablement_requirements_training_deliverables(const TrainingEnablementRequirements *self);
 
 // Training materials and resources.
@@ -32806,12 +32778,11 @@ UserJourney user_category_entry_user_journey(const UserCategoryEntry *self);
 
 // 10.12.3. User Documentation Requirements.
 //
-// End-user documentation deliverables. The documentation half of the former
-// `DocumentationAndTraining` (`DOANTR`); split from its training half in
-// L34C-7 (SR-29). Logically re-homed under SBP.9
-// `InformationForUseRequirements` (`IFUR`) while physically staying in this
-// file alongside its `DATD`/`DATL` sub-forms and the shared `TextSection`.
-// Retains `DOANTR` + the shared `TRP-DOC` D12 detail subsection.
+// End-user documentation deliverables; the training deliverables are
+// [TrainingDeliverableRequirements]. It belongs under SBP.9
+// `InformationForUseRequirements` (`IFUR`), and its class is declared in this
+// file beside its `DATD`/`DATL` sub-forms and the shared `TextSection`. Its
+// section id is `DOANTR`; its D12 detail subsection is the shared `TRP-DOC`.
 // Binds a UserDocumentationRequirements facade to a document and a path (path copied).
 void user_documentation_requirements_init(UserDocumentationRequirements *self, SpecDocument *doc, const char *path);
 void user_documentation_requirements_free(UserDocumentationRequirements *self);

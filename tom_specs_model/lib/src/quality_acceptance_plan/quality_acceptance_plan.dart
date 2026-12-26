@@ -3,7 +3,7 @@
 /// Phase 3 DocSpec root class. Aggregates the top-level sections projected
 /// (flattened) from the Solution Blueprint quality-goal and acceptance
 /// sections. The quality-goal projection follows the ISO/IEC 25010:2023
-/// eight-characteristic spine (L34C-8) plus the ISO/IEC 26514 documentation
+/// eight-characteristic spine plus the ISO/IEC 26514 documentation
 /// annex.
 library;
 
@@ -104,7 +104,7 @@ class D10QualityAcceptancePlan extends DocSpecsSection {
   MaintainabilityCharacteristic maintainability =
       MaintainabilityCharacteristic();
 
-  /// Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+  /// Flexibility (ISO/IEC 25010:2023; includes portability).
   @SerializationOrder(12)
   FlexibilityCharacteristic flexibility = FlexibilityCharacteristic();
 

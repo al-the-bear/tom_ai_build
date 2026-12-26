@@ -19,7 +19,7 @@ import '../document_stubs.dart';
 /// field carries `textConstraints`, a numeric one `numericConstraints`, a
 /// temporal one `temporalConstraints`, a choice field `choiceOptions`, an
 /// upload `fileConstraints`. `boolean` carries no per-kind attributes and so
-/// binds no case. Replaces the former free-text `fieldType`.
+/// binds no case.
 ///
 /// This is the *requirement-side* vocabulary (RSP, D04). The authoritative UI
 /// element vocabulary is `ScreenElementFieldKind` in the D09 Experience Design
@@ -846,7 +846,7 @@ class OpportunityStatement extends DocSpecsSection {
 /// from the system and what they gain. The canonical stakeholder register —
 /// with role, interest, influence, concerns and engagement strategy — lives in
 /// SBP.4 (`StakeholderRegisterEntry` list); those attributes are recorded there
-/// once and are not restated here (L34C-6 / SR-15).
+/// once and are not restated here.
 @StandardReferences(
   [
     'BABOK v3 §10.43 — stakeholder list/map/personas',
@@ -923,7 +923,7 @@ class StakeholdersAndBeneficiaries extends DocSpecsSection {
 ///
 /// Keeps only the scope-framing identity + benefit. Role, interest, influence,
 /// concerns and engagement strategy are owned by the canonical SBP.4
-/// `StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).
+/// `StakeholderRegisterEntry` and are not restated here.
 /// [content]'s `stakeholderRef` names that register entry (a
 /// `STKRE-STAK-…` section id).
 @StandardReferences(
@@ -18979,12 +18979,10 @@ class IntegrationConstraintEntry extends DocSpecsSection {
 /// risk identification, analysis, response planning, and ongoing monitoring
 /// throughout the project lifecycle.
 ///
-/// Assumptions are **not** held here (L34C-4 consolidation, SR-11): the
-/// canonical assumptions register lives in SBP.6 (Assumptions, Constraints &
-/// Dependencies). Only the risks half — unique to SBP.4.7 — remains in this
-/// node.
-/// (The class name remains `RisksAndAssumptions` pending the L34C-9 rename
-/// sweep, which will rename it to `Risks`.)
+/// Assumptions are **not** held here: the canonical assumptions register lives
+/// in SBP.6 (Assumptions, Constraints & Dependencies). This node holds the
+/// risks only, which are unique to SBP.4.7, under the class name
+/// `RisksAndAssumptions`.
 @StandardReferences(
   [
     'ISO 31000:2018 — risk management',

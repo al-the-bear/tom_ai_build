@@ -112,9 +112,9 @@ class LocaleRolloutPlan extends DocSpecsSection {
 
 /// Localization & Translation execution processes.
 ///
-/// Bundles the localization and translation *workflow* concerns re-homed from
-/// the former `MultiLanguageSupport` cluster (their requirement counterparts
-/// live in SBP.9 `LocalizationTranslationRequirements`).
+/// Bundles the localization and translation *workflow* concerns (their
+/// requirement counterparts live in SBP.9
+/// `LocalizationTranslationRequirements`).
 @StandardReferences(
   ['ISO/IEC/IEEE 29148:2018 — transition requirements'],
   'The execution-side localization and translation workflows that put the '

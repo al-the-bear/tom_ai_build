@@ -272,7 +272,7 @@ class SomJavaEmitter {
           '— one call for',
         )
         ..writeln(
-          '$_i2// the former decode → loadJson → thread-documentVersion '
+          '$_i2// the decode → loadJson → thread-documentVersion '
           'sequence. The',
         )
         ..writeln(

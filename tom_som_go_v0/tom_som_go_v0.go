@@ -2500,8 +2500,8 @@ func (x *AcceptanceCriteriaList) Items() *som.SomList[*DeliveryAcceptanceCriteri
 // checklist. The full enumerated, traceable acceptance criteria are NOT
 // re-declared here — they live in the canonical [AcceptanceCriteriaList]
 // (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-// explicitly via [detailedCriteria] (SR-54: one canonical spine, summary
-// referencing list).
+// explicitly via [detailedCriteria]: one list of record, the summary referring
+// to it.
 type AcceptanceCriteriaSummary struct {
 	som.SomNode
 }
@@ -2555,7 +2555,8 @@ func (x *AcceptanceCriteriaSummary) QualityGateChecklist() *QualityGateChecklist
 	return NewQualityGateChecklist(x.Doc(), x.Path()+"/qualityGateChecklist")
 }
 
-// Canonical, enumerated acceptance criteria (SR-54 explicit link).
+// Canonical, enumerated acceptance criteria (the explicit link to the list
+// of record).
 //
 // A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
 // seed; in the Quality & Acceptance Plan its root's acceptance criteria):
@@ -9458,8 +9459,7 @@ func (x *CommunicationTypeEntry) Content() *CommunicationTypeEntryContentForm {
 //
 // Degree to which the product can exchange information with other products and
 // share the same environment and resources (co-existence + interoperability).
-// Introduced by the 25010:2023 regroup (L34C-8); modelled as an overview
-// pending project-specific compatibility leaves.
+// Modelled as an overview; it has no compatibility leaves of its own.
 type CompatibilityCharacteristic struct {
 	som.SomNode
 }
@@ -12144,7 +12144,7 @@ func (x *D00SolutionBlueprint) EditabilityFor(documentVersion string) som.SomEdi
 
 // LoadYamlD00SolutionBlueprint loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D00SolutionBlueprintMetaTree, so v2 hierarchical documents
@@ -12294,7 +12294,7 @@ func (x *D01CurrentLandscapeAssessment) EditabilityFor(documentVersion string) s
 
 // LoadYamlD01CurrentLandscapeAssessment loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D01CurrentLandscapeAssessmentMetaTree, so v2 hierarchical documents
@@ -12435,7 +12435,7 @@ func (x *D02TargetOperatingModel) EditabilityFor(documentVersion string) som.Som
 
 // LoadYamlD02TargetOperatingModel loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D02TargetOperatingModelMetaTree, so v2 hierarchical documents
@@ -12589,7 +12589,7 @@ func (x *D03InformationModel) EditabilityFor(documentVersion string) som.SomEdit
 
 // LoadYamlD03InformationModel loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D03InformationModelMetaTree, so v2 hierarchical documents
@@ -12707,17 +12707,15 @@ func (x *D03InformationModel) DataDictionary() *DataDictionary {
 
 // Validation constraints.
 //
-// One whole-catalog content section (mirrors `dataDictionary` and the
-// collapsed SBP source); collapsed from `List<ValidationConstraints>`
-// (L34C-12 SR-25).
+// One whole-catalog content section, not a list of sections (as
+// `dataDictionary` and the SBP source are).
 func (x *D03InformationModel) ValidationConstraints() *ValidationConstraints {
 	return NewValidationConstraints(x.Doc(), x.Path()+"/validationConstraints")
 }
 
 // Integrity constraints.
 //
-// One whole-catalog content section; collapsed from
-// `List<IntegrityConstraints>` (L34C-12 SR-25).
+// One whole-catalog content section, not a list of sections.
 func (x *D03InformationModel) IntegrityConstraints() *IntegrityConstraints {
 	return NewIntegrityConstraints(x.Doc(), x.Path()+"/integrityConstraints")
 }
@@ -12807,7 +12805,7 @@ func (x *D04RequirementsSpecification) EditabilityFor(documentVersion string) so
 
 // LoadYamlD04RequirementsSpecification loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D04RequirementsSpecificationMetaTree, so v2 hierarchical documents
@@ -12951,7 +12949,7 @@ func (x *D05InteractionScenarios) EditabilityFor(documentVersion string) som.Som
 
 // LoadYamlD05InteractionScenarios loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D05InteractionScenariosMetaTree, so v2 hierarchical documents
@@ -13088,7 +13086,7 @@ func (x *D06ArchitectureTechnologySpecification) EditabilityFor(documentVersion 
 
 // LoadYamlD06ArchitectureTechnologySpecification loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D06ArchitectureTechnologySpecificationMetaTree, so v2 hierarchical documents
@@ -13247,7 +13245,7 @@ func (x *D07IntegrationInterfaceSpecification) EditabilityFor(documentVersion st
 
 // LoadYamlD07IntegrationInterfaceSpecification loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D07IntegrationInterfaceSpecificationMetaTree, so v2 hierarchical documents
@@ -13410,7 +13408,7 @@ func (x *D08SecurityAccessSpecification) EditabilityFor(documentVersion string) 
 
 // LoadYamlD08SecurityAccessSpecification loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D08SecurityAccessSpecificationMetaTree, so v2 hierarchical documents
@@ -13562,7 +13560,7 @@ func (x *D09ExperienceDesignSpecification) EditabilityFor(documentVersion string
 
 // LoadYamlD09ExperienceDesignSpecification loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D09ExperienceDesignSpecificationMetaTree, so v2 hierarchical documents
@@ -13682,10 +13680,9 @@ func (x *D09ExperienceDesignSpecification) Prototype() *Prototype {
 	return NewPrototype(x.Doc(), x.Path()+"/prototype")
 }
 
-// Wireframes and mockups (new in Phase A).
+// Wireframes and mockups.
 //
-// One whole-catalog content section; collapsed from
-// `List<WireframesAndMockups>` (L34C-12 SR-52).
+// One whole-catalog content section, not a list of sections.
 func (x *D09ExperienceDesignSpecification) WireframesAndMockups() *WireframesAndMockups {
 	return NewWireframesAndMockups(x.Doc(), x.Path()+"/wireframesAndMockups")
 }
@@ -13727,7 +13724,7 @@ func (x *D10QualityAcceptancePlan) EditabilityFor(documentVersion string) som.So
 
 // LoadYamlD10QualityAcceptancePlan loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D10QualityAcceptancePlanMetaTree, so v2 hierarchical documents
@@ -13827,7 +13824,7 @@ func (x *D10QualityAcceptancePlan) Maintainability() *MaintainabilityCharacteris
 	return NewMaintainabilityCharacteristic(x.Doc(), x.Path()+"/maintainability")
 }
 
-// Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+// Flexibility (ISO/IEC 25010:2023; includes portability).
 func (x *D10QualityAcceptancePlan) Flexibility() *FlexibilityCharacteristic {
 	return NewFlexibilityCharacteristic(x.Doc(), x.Path()+"/flexibility")
 }
@@ -13922,7 +13919,7 @@ func (x *D11DeliveryRoadmap) EditabilityFor(documentVersion string) som.SomEdita
 
 // LoadYamlD11DeliveryRoadmap loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D11DeliveryRoadmapMetaTree, so v2 hierarchical documents
@@ -14069,7 +14066,7 @@ func (x *D12TransitionRolloutPlan) EditabilityFor(documentVersion string) som.So
 
 // LoadYamlD12TransitionRolloutPlan loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D12TransitionRolloutPlanMetaTree, so v2 hierarchical documents
@@ -14144,14 +14141,12 @@ func (x *D12TransitionRolloutPlan) LocaleRolloutPlan() *LocaleRolloutPlan {
 	return NewLocaleRolloutPlan(x.Doc(), x.Path()+"/localeRolloutPlan")
 }
 
-// User documentation requirements (doc half of the former DOANTR;
-// split in L34C-7).
+// User documentation requirements.
 func (x *D12TransitionRolloutPlan) UserDocumentation() *UserDocumentationRequirements {
 	return NewUserDocumentationRequirements(x.Doc(), x.Path()+"/userDocumentation")
 }
 
-// Training deliverable requirements (training half of the former DOANTR;
-// split in L34C-7).
+// Training deliverable requirements.
 func (x *D12TransitionRolloutPlan) TrainingDeliverables() *TrainingDeliverableRequirements {
 	return NewTrainingDeliverableRequirements(x.Doc(), x.Path()+"/trainingDeliverables")
 }
@@ -14168,16 +14163,14 @@ func (x *D12TransitionRolloutPlan) MigrationPlan() *MigrationPlan {
 
 // User manuals.
 //
-// One whole-catalog content section; collapsed from `List<UserManual>`
-// (L34C-12 SR-57).
+// One whole-catalog content section, not a list of sections.
 func (x *D12TransitionRolloutPlan) UserManuals() *UserManual {
 	return NewUserManual(x.Doc(), x.Path()+"/userManuals")
 }
 
 // Training materials.
 //
-// One whole-catalog content section; collapsed from
-// `List<RolloutTrainingMaterial>` (L34C-12 SR-57).
+// One whole-catalog content section, not a list of sections.
 func (x *D12TransitionRolloutPlan) TrainingMaterials() *RolloutTrainingMaterial {
 	return NewRolloutTrainingMaterial(x.Doc(), x.Path()+"/trainingMaterials")
 }
@@ -14189,8 +14182,7 @@ func (x *D12TransitionRolloutPlan) PilotPlan() *PilotPlan {
 
 // Cutover procedures.
 //
-// One whole-catalog content section; collapsed from `List<CutoverProcedure>`
-// (L34C-12 SR-57).
+// One whole-catalog content section, not a list of sections.
 func (x *D12TransitionRolloutPlan) CutoverProcedures() *CutoverProcedure {
 	return NewCutoverProcedure(x.Doc(), x.Path()+"/cutoverProcedures")
 }
@@ -14244,7 +14236,7 @@ func (x *D13CodeSpecsProjection) EditabilityFor(documentVersion string) som.SomE
 
 // LoadYamlD13CodeSpecsProjection loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D13CodeSpecsProjectionMetaTree, so v2 hierarchical documents
@@ -14511,7 +14503,7 @@ func (x *D14ProductReleaseManagement) EditabilityFor(documentVersion string) som
 
 // LoadYamlD14ProductReleaseManagement loads a `*.tomspecs.yaml` document in one call: decode the
 // YAML, populate the sparse stores, and construct the typed root at the document
-// root with the document's retained authoring stamp — one call for the former
+// root with the document's retained authoring stamp — one call for the
 // decode → loadJson → thread-documentVersion sequence (SOM §21). Returns a
 // *som.SomVersionError when the stamp is not editable (SOM §4.2). Decoding runs
 // against the generated D14ProductReleaseManagementMetaTree, so v2 hierarchical documents
@@ -15998,16 +15990,16 @@ func (x *DataModel) DataDictionary() *DataDictionary {
 
 // 7.1.5. Validation Constraints.
 //
-// One whole-catalog content section (mirrors `dataDictionary`); collapsed
-// from `List<ValidationConstraints>` (L34C-12 SR-25).
+// One whole-catalog content section, not a list of sections (as
+// `dataDictionary` is).
 func (x *DataModel) ValidationConstraints() *ValidationConstraints {
 	return NewValidationConstraints(x.Doc(), x.Path()+"/validationConstraints")
 }
 
 // 7.1.6. Integrity Constraints.
 //
-// One whole-catalog content section (mirrors `dataDictionary`); collapsed
-// from `List<IntegrityConstraints>` (L34C-12 SR-25).
+// One whole-catalog content section, not a list of sections (as
+// `dataDictionary` is).
 func (x *DataModel) IntegrityConstraints() *IntegrityConstraints {
 	return NewIntegrityConstraints(x.Doc(), x.Path()+"/integrityConstraints")
 }
@@ -17734,8 +17726,7 @@ func (x *DependencyManagement) Operations() *DependencyManagementOperationsForm 
 // Captures an external dependency the solution relies on — another system, a
 // team, a vendor, a prerequisite deliverable, or a framework condition — so the
 // dependency content otherwise scattered across SBP.2 / framework conditions
-// has a canonical home in SBP.6 (the prerequisite destination for the L34C-4
-// dependency re-home).
+// has its one home in SBP.6.
 type DependencyRegisterEntry struct {
 	som.SomNode
 }
@@ -19369,10 +19360,10 @@ func (x *DocumentationDeliverables) Items() *som.SomList[*DeliverableEntry] {
 // Documentation-deliverable quality criteria — readability, completeness,
 // correctness, and changeability of the user/technical documentation. This
 // characteristic has no home in the ISO/IEC 25010:2023 product-quality model
-// (which scopes the *product*, not its documentation), so per L34C-8 it is
-// retained as a documentation-quality annex aligned to ISO/IEC 26514
-// (systems & software engineering — design and development of information for
-// users) rather than re-homed under a 25010:2023 characteristic.
+// (which scopes the *product*, not its documentation), so it is a
+// documentation-quality annex aligned to ISO/IEC 26514 (systems & software
+// engineering — design and development of information for users), not a
+// 25010:2023 characteristic.
 type DocumentationQualityCriteria struct {
 	som.SomNode
 }
@@ -21806,8 +21797,7 @@ func (x *ExperienceDesignFollowUp) Prototype() *Prototype {
 
 // 10.3.6. Wireframes and Mockups.
 //
-// One whole-catalog content section; collapsed from
-// `List<WireframesAndMockups>` (L34C-12 SR-52).
+// One whole-catalog content section, not a list of sections.
 func (x *ExperienceDesignFollowUp) WireframesAndMockups() *WireframesAndMockups {
 	return NewWireframesAndMockups(x.Doc(), x.Path()+"/wireframesAndMockups")
 }
@@ -23449,12 +23439,12 @@ func (x *Flexibility) Extensibility() *FlexibilityExtensibilityForm {
 // Detailed flexibility requirements narrative.
 // (skipped: narrative has no target type)
 
-// 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+// 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
 //
 // Degree to which the product can be adapted to changes in requirements,
 // contexts of use, or system environment (adaptability, scalability,
-// installability, replaceability). Re-homes the former technical-bucket
-// flexibility and portability leaves under the 25010:2023 spine (L34C-8).
+// installability, replaceability), with the flexibility and portability
+// leaves.
 type FlexibilityCharacteristic struct {
 	som.SomNode
 }
@@ -23484,8 +23474,8 @@ func (x *FlexibilityCharacteristic) SetContent(value string) {
 // The changes the system must absorb without redesign, and the environments
 // it must run in.
 //
-// Flexibility in ISO/IEC 25010:2023 absorbs the former portability
-// characteristic, so this one band covers adaptability, scalability,
+// Flexibility in ISO/IEC 25010:2023 includes portability, so this one band
+// covers adaptability, scalability,
 // installability and replaceability together. It is about change to the
 // system's *context* — more load, a new platform, a different deployment —
 // where maintainability is about change to the *product* by someone
@@ -23938,8 +23928,7 @@ func (x *FunctionalResponsibilities) Items() *som.SomList[*ResponsibilityEntry] 
 // 11.2. Functional Suitability (ISO/IEC 25010:2023).
 //
 // Degree to which the product provides functions that meet stated and implied
-// needs — functional completeness and correctness. Re-homes the former
-// user-bucket functional leaves under the 25010:2023 spine (L34C-8).
+// needs — functional completeness and correctness.
 type FunctionalSuitabilityCharacteristic struct {
 	som.SomNode
 }
@@ -25553,9 +25542,8 @@ func (x *InformationArchitecture) GlobalEntryPoints() *som.SomList[*som.SomScala
 // The documentation *quality criteria* cross-map lives in SBP.14
 // (`DocumentationQualityCriteria`).
 //
-// Holds the documentation half of the former `DocumentationAndTraining`,
-// split out in L34C-7 ([UserDocumentationRequirements]). The training half
-// re-homed to [TrainingEnablementRequirements].
+// Holds the user documentation requirements ([UserDocumentationRequirements]);
+// the training deliverables belong to [TrainingEnablementRequirements].
 type InformationForUseRequirements struct {
 	som.SomNode
 }
@@ -25582,7 +25570,7 @@ func (x *InformationForUseRequirements) SetContent(value string) {
 	x.Doc().SetContent(x.Path()+"/content", value)
 }
 
-// User documentation requirements (doc half of the former DOANTR).
+// User documentation requirements.
 func (x *InformationForUseRequirements) UserDocumentation() *UserDocumentationRequirements {
 	return NewUserDocumentationRequirements(x.Doc(), x.Path()+"/userDocumentation")
 }
@@ -26124,9 +26112,8 @@ func (x *InteractionBusinessRules) Content() *InteractionBusinessRulesContentFor
 // 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 //
 // Degree to which the product can be interacted with effectively, efficiently
-// and satisfactorily by users. Re-homes the former user-bucket usability leaf
-// under the 25010:2023 spine (L34C-8). The dissolved user-quality overview
-// form is preserved here so no authored content is lost.
+// and satisfactorily by users. It holds the usability leaf and the overview of
+// the user population and the experience aimed at.
 type InteractionCapabilityCharacteristic struct {
 	som.SomNode
 }
@@ -27139,7 +27126,7 @@ func (x *IpOwnershipEntry) Content() *IpOwnershipEntryContentForm {
 //
 // A coverage view over the canonical quality spine: the eight
 // `*Characteristic` classes under [SystemQualityGoals] are the single source
-// of truth for the taxonomy (L34C-8); this cross-map does not re-declare it.
+// of truth for the taxonomy; this cross-map does not re-declare it.
 // Each entry names one of those characteristics (via the closed
 // [Iso25010Characteristic] enum) and records, as authored text, which
 // quality goals / NFRs address it and the target metric. Nothing in it is
@@ -28409,9 +28396,9 @@ func (x *LocalizationProcess) Deployment() *LocalizationProcessDeploymentForm {
 
 // Localization & Translation execution processes.
 //
-// Bundles the localization and translation *workflow* concerns re-homed from
-// the former `MultiLanguageSupport` cluster (their requirement counterparts
-// live in SBP.9 `LocalizationTranslationRequirements`).
+// Bundles the localization and translation *workflow* concerns (their
+// requirement counterparts live in SBP.9
+// `LocalizationTranslationRequirements`).
 type LocalizationTranslationProcess struct {
 	som.SomNode
 }
@@ -28806,8 +28793,7 @@ func (x *Maintainability) Governance() *MaintainabilityGovernanceForm {
 // 11.8. Maintainability (ISO/IEC 25010:2023).
 //
 // Degree of effectiveness and efficiency with which the product can be
-// modified. Re-homes the former technical-bucket maintainability leaf under
-// the 25010:2023 spine (L34C-8).
+// modified, with the maintainability leaf.
 type MaintainabilityCharacteristic struct {
 	som.SomNode
 }
@@ -32737,7 +32723,7 @@ func (x *OrganizationalFramework) OrganizationStructure() *NewOrganizationStruct
 //
 // Single composite section: the role multiplicity is carried by the inner
 // new/changed/removed-role lists, so this is one section, not a catalog of
-// sections (collapsed from `List<JobDescriptionsAndStaffing>`, L34C-12 SR-23).
+// sections.
 func (x *OrganizationalFramework) JobDescriptions() *JobDescriptionsAndStaffing {
 	return NewJobDescriptionsAndStaffing(x.Doc(), x.Path()+"/jobDescriptions")
 }
@@ -33586,9 +33572,8 @@ func (x *PenetrationTestingRequirements) Reporting() *PenetrationTestingRequirem
 // 11.3. Performance Efficiency (ISO/IEC 25010:2023).
 //
 // Performance relative to the amount of resources used under stated
-// conditions. Re-homes the former technical-bucket efficiency leaf under the
-// 25010:2023 spine (L34C-8). The dissolved technical-quality overview form is
-// preserved here so no authored content is lost.
+// conditions. It holds the efficiency leaf and the overview of the
+// engineering stance the performance and structural targets are set against.
 type PerformanceEfficiencyCharacteristic struct {
 	som.SomNode
 }
@@ -33621,8 +33606,8 @@ func (x *PerformanceEfficiencyCharacteristic) SetContent(value string) {
 // Performance efficiency in ISO/IEC 25010:2023 is behaviour *relative to the
 // resources used*, so a figure stated here means nothing without the load
 // profile the section narrative supplies. The band also carries the
-// code-quality and design-principle commitments inherited from the former
-// technical-quality grouping; they sit with performance rather than under
+// code-quality and design-principle commitments; they sit with performance
+// rather than under
 // maintainability because they are stated once for the build as a whole,
 // whereas maintainability states what modifying that build must cost.
 func (x *PerformanceEfficiencyCharacteristic) PerformanceEfficiencyContent() *PerformanceEfficiencyCharacteristicPerformanceEfficiencyContentForm {
@@ -37873,10 +37858,9 @@ func (x *Reliability) Verification() *ReliabilityVerificationForm {
 //
 // Degree to which the product performs specified functions under specified
 // conditions for a specified period (availability, fault tolerance,
-// recoverability, maturity). Re-homes the former technical-bucket reliability
-// leaf and the operations-bucket availability, service-level and monitoring
-// leaves under the 25010:2023 spine (L34C-8). The dissolved operations-quality
-// overview form is preserved here so no authored content is lost.
+// recoverability, maturity), with the reliability leaf, the availability,
+// service-level and monitoring leaves, and the overview of how the system is
+// run.
 type ReliabilityCharacteristic struct {
 	som.SomNode
 }
@@ -38471,8 +38455,7 @@ func (x *ReportFilterEntry) NumericFilterOptions() *ReportFilterEntryNumericFilt
 // Temporal-kind filter options — a promoted `@OneOf` case.
 //
 // Present only for date/date-time filters; carries the temporal control —
-// including the range picker that the former free-text `DateRange` type
-// stood for — and the selectable window.
+// including the range picker — and the selectable window.
 func (x *ReportFilterEntry) DateFilterOptions() *ReportFilterEntryDateFilterOptionsForm {
 	return NewReportFilterEntryDateFilterOptionsForm(x.Doc(), x.Path()+"/RFEID")
 }
@@ -40417,12 +40400,10 @@ func (x *RiskResponse) Implementation() *RiskResponseImplementationForm {
 // risk identification, analysis, response planning, and ongoing monitoring
 // throughout the project lifecycle.
 //
-// Assumptions are **not** held here (L34C-4 consolidation, SR-11): the
-// canonical assumptions register lives in SBP.6 (Assumptions, Constraints &
-// Dependencies). Only the risks half — unique to SBP.4.7 — remains in this
-// node.
-// (The class name remains `RisksAndAssumptions` pending the L34C-9 rename
-// sweep, which will rename it to `Risks`.)
+// Assumptions are **not** held here: the canonical assumptions register lives
+// in SBP.6 (Assumptions, Constraints & Dependencies). This node holds the
+// risks only, which are unique to SBP.4.7, under the class name
+// `RisksAndAssumptions`.
 type RisksAndAssumptions struct {
 	som.SomNode
 }
@@ -42911,9 +42892,8 @@ func (x *SecurityCertificationRequirements) Maintenance() *SecurityCertification
 
 // 11.7. Security (ISO/IEC 25010:2023).
 //
-// Degree to which the product protects information and data. Re-homes the
-// former technical-bucket security leaf and the operations-bucket IT-security
-// operations leaf under the 25010:2023 spine (L34C-8).
+// Degree to which the product protects information and data, with the
+// security leaf and the IT-security operations leaf.
 type SecurityCharacteristic struct {
 	som.SomNode
 }
@@ -46020,7 +46000,7 @@ func (x *StagingStrategy) Constraints() *som.SomList[*som.SomScalar] {
 //
 // Keeps only the scope-framing identity + benefit. Role, interest, influence,
 // concerns and engagement strategy are owned by the canonical SBP.4
-// `StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).
+// `StakeholderRegisterEntry` and are not restated here.
 // [content]'s `stakeholderRef` names that register entry (a
 // `STKRE-STAK-…` section id).
 type StakeholderEntry struct {
@@ -46065,7 +46045,7 @@ func (x *StakeholderRegisterEntry) Content() *StakeholderRegisterEntryContentFor
 // from the system and what they gain. The canonical stakeholder register —
 // with role, interest, influence, concerns and engagement strategy — lives in
 // SBP.4 (`StakeholderRegisterEntry` list); those attributes are recorded there
-// once and are not restated here (L34C-6 / SR-15).
+// once and are not restated here.
 type StakeholdersAndBeneficiaries struct {
 	som.SomNode
 }
@@ -46133,8 +46113,7 @@ func (x *StakeholdersAndGovernance) SetContent(value string) {
 	x.Doc().SetContent(x.Path()+"/content", value)
 }
 
-// Governance overview summary statistics (folded in from the former
-// `AdministrativeSummary` when the `Administrative` wrapper was dissolved).
+// Governance overview summary statistics.
 func (x *StakeholdersAndGovernance) Summary() *StakeholdersAndGovernanceSummaryForm {
 	return NewStakeholdersAndGovernanceSummaryForm(x.Doc(), x.Path()+"/ADMSM")
 }
@@ -46165,7 +46144,6 @@ func (x *StakeholdersAndGovernance) ChangeProcedure() *ChangeProcedure {
 }
 
 // Legal and contractual requirements (IP, NDAs, compliance, audit).
-// Renamed to `LegalAndContractualRequirements` in L34C-9.
 func (x *StakeholdersAndGovernance) LegalAndContractual() *LegalAndContractualRequirements {
 	return NewLegalAndContractualRequirements(x.Doc(), x.Path()+"/legalAndContractual")
 }
@@ -48129,14 +48107,13 @@ func (x *SystemQualityGoals) Maintainability() *MaintainabilityCharacteristic {
 	return NewMaintainabilityCharacteristic(x.Doc(), x.Path()+"/maintainability")
 }
 
-// 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+// 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
 func (x *SystemQualityGoals) Flexibility() *FlexibilityCharacteristic {
 	return NewFlexibilityCharacteristic(x.Doc(), x.Path()+"/flexibility")
 }
 
 // 11.10. Documentation Quality (ISO/IEC 26514 documentation-deliverable
-// annex — has no ISO/IEC 25010:2023 product-quality home; retained as a
-// documentation-quality annex per L34C-8).
+// annex — has no ISO/IEC 25010:2023 product-quality home).
 func (x *SystemQualityGoals) DocumentationQuality() *DocumentationQualityCriteria {
 	return NewDocumentationQualityCriteria(x.Doc(), x.Path()+"/documentationQuality")
 }
@@ -48239,17 +48216,15 @@ func (x *SystemRollout) MigrationPlan() *MigrationPlan {
 
 // 15.3. User Manuals.
 //
-// One whole-catalog content section (mirrors the `rolloutPlan` /
-// `migrationPlan` / `pilotPlan` siblings); collapsed from
-// `List<UserManual>` (L34C-12 SR-57).
+// One whole-catalog content section, not a list of sections (as the
+// `rolloutPlan` / `migrationPlan` / `pilotPlan` siblings are).
 func (x *SystemRollout) UserManuals() *UserManual {
 	return NewUserManual(x.Doc(), x.Path()+"/userManuals")
 }
 
 // 15.4. Training Materials.
 //
-// One whole-catalog content section; collapsed from
-// `List<RolloutTrainingMaterial>` (L34C-12 SR-57).
+// One whole-catalog content section, not a list of sections.
 func (x *SystemRollout) TrainingMaterials() *RolloutTrainingMaterial {
 	return NewRolloutTrainingMaterial(x.Doc(), x.Path()+"/trainingMaterials")
 }
@@ -48261,8 +48236,7 @@ func (x *SystemRollout) PilotPlan() *PilotPlan {
 
 // 15.6. Cutover Procedures.
 //
-// One whole-catalog content section; collapsed from
-// `List<CutoverProcedure>` (L34C-12 SR-57).
+// One whole-catalog content section, not a list of sections.
 func (x *SystemRollout) CutoverProcedures() *CutoverProcedure {
 	return NewCutoverProcedure(x.Doc(), x.Path()+"/cutoverProcedures")
 }
@@ -50751,11 +50725,10 @@ func (x *TrainingAssessment) Reporting() *TrainingAssessmentReportingForm {
 
 // 10.12.3b. Training Deliverable Requirements.
 //
-// End-user training materials and module catalogue. The training half of the
-// former `DocumentationAndTraining` (`DOANTR`); split from its documentation
-// half in L34C-7 (SR-29). Logically re-homed under SBP.9
-// `TrainingEnablementRequirements` (`TREQ`) while physically staying in this
-// file. Maps to D12 under the existing training detail subsection `TRP-TRN`
+// End-user training materials and module catalogue; the documentation
+// deliverables are [UserDocumentationRequirements]. It belongs under SBP.9
+// `TrainingEnablementRequirements` (`TREQ`), and its class is declared in this
+// file. Maps to D12 under the training detail subsection `TRP-TRN`
 // (shared with SBP.15 `RolloutTrainingMaterial`), grouping all training
 // content in one D12 subsection rather than fragmenting it across a new id.
 type TrainingDeliverableRequirements struct {
@@ -50839,9 +50812,8 @@ func (x *TrainingDeliverables) Items() *som.SomList[*DeliverableEntry] {
 // Training & Enablement requirements.
 //
 // The training-materials *delivery* and rollout sequencing re-home to SBP.15.
-// The detailed training-material content and module catalogue is the training
-// half of the former `DocumentationAndTraining`, split out in L34C-7 and
-// re-homed here as [TrainingDeliverableRequirements].
+// The detailed training-material content and module catalogue is held here as
+// [TrainingDeliverableRequirements].
 type TrainingEnablementRequirements struct {
 	som.SomNode
 }
@@ -50856,7 +50828,7 @@ func (x *TrainingEnablementRequirements) Content() *TrainingEnablementRequiremen
 	return NewTrainingEnablementRequirementsContentForm(x.Doc(), x.Path()+"/content")
 }
 
-// Training deliverable requirements (training half of the former DOANTR).
+// Training deliverable requirements.
 func (x *TrainingEnablementRequirements) TrainingDeliverables() *TrainingDeliverableRequirements {
 	return NewTrainingDeliverableRequirements(x.Doc(), x.Path()+"/trainingDeliverables")
 }
@@ -52679,12 +52651,11 @@ func (x *UserCategoryEntry) UserJourney() *UserJourney {
 
 // 10.12.3. User Documentation Requirements.
 //
-// End-user documentation deliverables. The documentation half of the former
-// `DocumentationAndTraining` (`DOANTR`); split from its training half in
-// L34C-7 (SR-29). Logically re-homed under SBP.9
-// `InformationForUseRequirements` (`IFUR`) while physically staying in this
-// file alongside its `DATD`/`DATL` sub-forms and the shared `TextSection`.
-// Retains `DOANTR` + the shared `TRP-DOC` D12 detail subsection.
+// End-user documentation deliverables; the training deliverables are
+// [TrainingDeliverableRequirements]. It belongs under SBP.9
+// `InformationForUseRequirements` (`IFUR`), and its class is declared in this
+// file beside its `DATD`/`DATL` sub-forms and the shared `TextSection`. Its
+// section id is `DOANTR`; its D12 detail subsection is the shared `TRP-DOC`.
 type UserDocumentationRequirements struct {
 	som.SomNode
 }

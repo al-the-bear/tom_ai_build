@@ -112,10 +112,9 @@ class D09ExperienceDesignSpecification extends DocSpecsSection {
   @SerializationOrder(15)
   Prototype prototype = Prototype();
 
-  /// Wireframes and mockups (new in Phase A).
+  /// Wireframes and mockups.
   ///
-  /// One whole-catalog content section; collapsed from
-  /// `List<WireframesAndMockups>` (L34C-12 SR-52).
+  /// One whole-catalog content section, not a list of sections.
   @SerializationOrder(16)
   WireframesAndMockups wireframesAndMockups = WireframesAndMockups();
 }

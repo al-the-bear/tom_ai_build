@@ -48,8 +48,7 @@ with the gaps `tom_core` genuinely lacks supplied by
 > `Ca*` prefix and no `Cs*` base class**. A CodeSpec is built on an existing
 > `tom_core`-family class marked by `Cs*` annotations; the concrete classes
 > `tom_core` lacks live in [`tom_core_codespecs`](../tom_core_codespecs).
-> The framework is owned by the **`tom_specs` quest** (the former `code_spec`
-> quest is retired — see
+> The framework is owned by the **`tom_specs` quest** (see
 > [codespecs_mapping.md](../tom_core_codespecs/doc/codespecs_mapping.md) §1.1/§12).
 
 A CodeSpec declaration is therefore an ordinary Dart class or member with three

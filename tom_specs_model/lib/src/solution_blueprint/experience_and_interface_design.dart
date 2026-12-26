@@ -228,9 +228,8 @@ enum ScreenElementKind {
 ///
 /// The discriminator enum for the `ScreenElementFieldSpec` `@OneOf` group: it
 /// picks the promoted, kind-specific options subsection — `numberOptions`,
-/// `dateOptions`, `selectOptions`, or `textOptions` — so a Date field no longer
-/// carries `decimalPlaces` and a Number field no longer carries
-/// `optionsSource`. Replaces the former free-text `dataType`.
+/// `dateOptions`, `selectOptions`, or `textOptions` — so a Date field carries
+/// no `decimalPlaces` and a Number field no `optionsSource`.
 enum ScreenElementFieldKind {
   /// Free-form text with no narrower interpretation.
   ///
@@ -362,7 +361,6 @@ enum ScreenElementFieldKind {
 /// which formatting subsection applies — a numeric column carries
 /// `numericFormat`, a currency column `currencyFormat`, a temporal column
 /// `dateFormat`, a boolean column `booleanFormat`, a text column `textFormat`.
-/// Replaces the former free-text `dataType`.
 enum ReportColumnKind {
   /// A textual column.
   ///
@@ -413,8 +411,7 @@ enum ReportColumnKind {
 /// The closed set of export-field value types (`ExportFieldMappingEntry`).
 ///
 /// The discriminator enum for the `ExportFieldMappingEntry` `@OneOf` group: it
-/// picks which per-type serialization subsection applies. Replaces the former
-/// free-text `dataType`.
+/// picks which per-type serialization subsection applies.
 enum ExportFieldKind {
   /// A textual export field.
   ///
@@ -472,14 +469,12 @@ enum ExportFieldKind {
 /// The discriminator enum for the `ReportFilterEntry` `@OneOf` group: it picks
 /// which input-control and value-bound subsection applies — a numeric filter
 /// carries `numericFilterOptions`, a temporal one `dateFilterOptions`, a
-/// selection one `selectFilterOptions`, a text one `textFilterOptions`.
-/// Replaces the former free-text `dataType` / `inputType` pair, whose
-/// combination was previously unconstrained — a Date filter could be given a
-/// Multi-Select control and nothing objected.
+/// selection one `selectFilterOptions`, a text one `textFilterOptions`. The
+/// value type and the input control are chosen together, so a Date filter
+/// cannot be given a Multi-Select control.
 ///
-/// The former free-text `DateRange` value is not a separate kind: a range is a
-/// choice of *control* on a temporal filter, so it is expressed by
-/// `dateFilterOptions.inputType`.
+/// A date range is not a separate kind: a range is a choice of *control* on a
+/// temporal filter, so it is expressed by `dateFilterOptions.inputType`.
 enum ReportFilterValueKind {
   /// A text-valued filter.
   ///
@@ -853,8 +848,7 @@ class ExperienceDesignFollowUp extends DocSpecsSection {
 
   /// 10.3.6. Wireframes and Mockups.
   ///
-  /// One whole-catalog content section; collapsed from
-  /// `List<WireframesAndMockups>` (L34C-12 SR-52).
+  /// One whole-catalog content section, not a list of sections.
   @SerializationOrder(6)
   WireframesAndMockups wireframesAndMockups = WireframesAndMockups();
 }
@@ -7509,9 +7503,8 @@ class ReportChartAxes extends DocSpecsSection {
   note:
       'Report-filter value-type closed choice: the filter value type '
       'selects both its input control and its value bounds (text / numeric / '
-      'date / boolean / select / entity-reference). This replaces the former '
-      'unconstrained `dataType` + `inputType` free-text pair, in which a Date '
-      'filter could be given a Multi-Select control.',
+      'date / boolean / select / entity-reference), so a Date filter cannot '
+      'be given a Multi-Select control.',
 )
 @CodeSpecKind(
   [CodeSpecPart.reporting],
@@ -7625,8 +7618,7 @@ class ReportFilterEntry extends DocSpecsSection {
   /// Temporal-kind filter options — a promoted `@OneOf` case.
   ///
   /// Present only for date/date-time filters; carries the temporal control —
-  /// including the range picker that the former free-text `DateRange` type
-  /// stood for — and the selectable window.
+  /// including the range picker — and the selectable window.
   @SectionId('RFEID')
   @StandardReferences([
     'ISO 8601-1:2019 — representation of dates and times',
@@ -15368,12 +15360,11 @@ class TranslationVendorEntry extends DocSpecsSection {
 
 /// 10.12.3. User Documentation Requirements.
 ///
-/// End-user documentation deliverables. The documentation half of the former
-/// `DocumentationAndTraining` (`DOANTR`); split from its training half in
-/// L34C-7 (SR-29). Logically re-homed under SBP.9
-/// `InformationForUseRequirements` (`IFUR`) while physically staying in this
-/// file alongside its `DATD`/`DATL` sub-forms and the shared `TextSection`.
-/// Retains `DOANTR` + the shared `TRP-DOC` D12 detail subsection.
+/// End-user documentation deliverables; the training deliverables are
+/// [TrainingDeliverableRequirements]. It belongs under SBP.9
+/// `InformationForUseRequirements` (`IFUR`), and its class is declared in this
+/// file beside its `DATD`/`DATL` sub-forms and the shared `TextSection`. Its
+/// section id is `DOANTR`; its D12 detail subsection is the shared `TRP-DOC`.
 @StandardReferences(
   [
     'ISO/IEC/IEEE 26514 — user documentation design and format follow a defined content structure',
@@ -15516,11 +15507,10 @@ class UserDocumentationRequirements extends DocSpecsSection {
 
 /// 10.12.3b. Training Deliverable Requirements.
 ///
-/// End-user training materials and module catalogue. The training half of the
-/// former `DocumentationAndTraining` (`DOANTR`); split from its documentation
-/// half in L34C-7 (SR-29). Logically re-homed under SBP.9
-/// `TrainingEnablementRequirements` (`TREQ`) while physically staying in this
-/// file. Maps to D12 under the existing training detail subsection `TRP-TRN`
+/// End-user training materials and module catalogue; the documentation
+/// deliverables are [UserDocumentationRequirements]. It belongs under SBP.9
+/// `TrainingEnablementRequirements` (`TREQ`), and its class is declared in this
+/// file. Maps to D12 under the training detail subsection `TRP-TRN`
 /// (shared with SBP.15 `RolloutTrainingMaterial`), grouping all training
 /// content in one D12 subsection rather than fragmenting it across a new id.
 @StandardReferences(

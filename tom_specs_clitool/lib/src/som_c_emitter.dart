@@ -482,7 +482,7 @@ class SomCEmitter {
           "root with the document's",
         )
         ..writeln(
-          '// retained authoring stamp — one call for the former decode '
+          '// retained authoring stamp — one call for the decode '
           '→ load_json →',
         )
         ..writeln(

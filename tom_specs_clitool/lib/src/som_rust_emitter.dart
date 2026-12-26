@@ -574,7 +574,7 @@ class SomRustEmitter {
           '— one call for',
         )
         ..writeln(
-          '\t/// the former decode → load_json → thread-'
+          '\t/// the decode → load_json → thread-'
           '`document_version` sequence.',
         )
         ..writeln(

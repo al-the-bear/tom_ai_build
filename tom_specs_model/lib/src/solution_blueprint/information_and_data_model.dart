@@ -143,7 +143,7 @@ enum ObjectLifecycleKind {
 /// `fileReferenceOptions`, an enumerated one `enumerationTypeOptions`.
 /// [boolean], [uuid] and [json] carry no per-kind attributes and so bind no
 /// case; each says below why, so the validator's coverage warning reads as a
-/// decision rather than an omission. Replaces the former free-text `dataType`.
+/// decision rather than an omission.
 enum DataAttributeKind {
   // Text facet.
   /// Character data of bounded length. Binds
@@ -429,15 +429,15 @@ are authored in the Data Model Follow-up Facets section (7.9).
 
   /// 7.1.5. Validation Constraints.
   ///
-  /// One whole-catalog content section (mirrors `dataDictionary`); collapsed
-  /// from `List<ValidationConstraints>` (L34C-12 SR-25).
+  /// One whole-catalog content section, not a list of sections (as
+  /// `dataDictionary` is).
   @SerializationOrder(5)
   ValidationConstraints validationConstraints = ValidationConstraints();
 
   /// 7.1.6. Integrity Constraints.
   ///
-  /// One whole-catalog content section (mirrors `dataDictionary`); collapsed
-  /// from `List<IntegrityConstraints>` (L34C-12 SR-25).
+  /// One whole-catalog content section, not a list of sections (as
+  /// `dataDictionary` is).
   @SerializationOrder(6)
   IntegrityConstraints integrityConstraints = IntegrityConstraints();
 }

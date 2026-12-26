@@ -106,7 +106,7 @@ class SpecDocument:
     ) -> str:
         """Renders this document to Markdown in one call (SOM §21).
 
-        Collapses the former ``SpecDocumentMarkdown(model, doc).export_root(
+        One call for the ``SpecDocumentMarkdown(model, doc).export_root(
         model.root_by_type(…))`` incantation. When *root_type* is given, that
         root is exported (via :meth:`SpecModel.root_by_type`); when omitted, the
         document's single **populated** root is used — a root is populated when

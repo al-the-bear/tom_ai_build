@@ -120,8 +120,7 @@ class ConstraintRegisterEntry extends DocSpecsSection {
 /// Captures an external dependency the solution relies on — another system, a
 /// team, a vendor, a prerequisite deliverable, or a framework condition — so the
 /// dependency content otherwise scattered across SBP.2 / framework conditions
-/// has a canonical home in SBP.6 (the prerequisite destination for the L34C-4
-/// dependency re-home).
+/// has its one home in SBP.6.
 @StandardReferences(
   ['ISO/IEC/IEEE 29148:2018 — assumptions and constraints'],
   'A single external dependency the solution relies on, with its type and '

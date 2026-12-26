@@ -2126,7 +2126,7 @@ decisions, all of which belong in the `TRP`:
 - Schema migration across every tenant database
 - Backward compatibility for the duration of a rolling upgrade
 - Tenant communication plan
-- Opt-in versus mandatory upgrades, and the deadline for the former
+- Opt-in versus mandatory upgrades, and the deadline for an opt-in upgrade
 
 ---
 

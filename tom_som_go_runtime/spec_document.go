@@ -112,7 +112,7 @@ func NewSpecDocument() *SpecDocument {
 
 // FromYaml loads a hierarchical `*.tomspecs.yaml` document in one call: decode
 // the YAML against the document's metadata tree (SOM §12) and retain the parsed
-// ModelVersion on the document. Collapses the former DecodeYaml →
+// ModelVersion on the document. One call for the DecodeYaml →
 // thread-documentVersion incantation (SOM §21). Format problems surface as a
 // *SpecYamlFormatException.
 func FromYaml(yaml string, tree *SomMetaTree) (*SpecDocument, error) {
@@ -1007,7 +1007,7 @@ func (d *SpecDocument) ApplyMarkdownResult(result *SpecMarkdownResult, allowReje
 
 // ToMarkdown renders this document to Markdown in one call (SOM §21).
 //
-// It collapses the former
+// It is one call for the
 // `NewSpecDocumentMarkdown(model, doc).ExportRoot(model.RootByType(…))`
 // incantation. An empty rootType ("") means "omitted": the document's single
 // populated root is used — a root is populated when it has any value beneath its

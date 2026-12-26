@@ -142,9 +142,9 @@ class SomDartEmitter {
         ..write(fc.source)
         ..writeln();
     }
-    // SOM §8: the former per-root `<Code>Paths` constant holders are retired
-    // (SOM §8) — the dot-notation and ID-tree surfaces in the exported meta
-    // library carry the same paths as discoverable symbols.
+    // SOM §8: there are no per-root `<Code>Paths` constant holders — the
+    // dot-notation and ID-tree surfaces in the exported meta library carry the
+    // paths as discoverable symbols.
     return buffer.toString();
   }
 
@@ -261,7 +261,7 @@ class SomDartEmitter {
           '— one call for',
         )
         ..writeln(
-          '  /// the former decode → loadJson → thread-`documentVersion` '
+          '  /// the decode → loadJson → thread-`documentVersion` '
           'sequence.',
         )
         ..writeln('  static ${cls.name} loadYaml(String yaml) {')

@@ -13915,7 +13915,7 @@ section-types:
         max-count: 1
       datl:
         max-count: 1
-    description: User documentation requirements (doc half of the former DOANTR).
+    description: User documentation requirements.
   dochqu:
     prefix: DOCHQU
     subsection-types:
@@ -17171,7 +17171,7 @@ section-types:
   admsm:
     prefix: ADMSM
     format: admsm-form
-    description: Governance overview summary statistics (folded in from the former
+    description: Governance overview summary statistics.
   apmus:
     prefix: APMUS
     format: apmus-form
@@ -19445,7 +19445,7 @@ section-types:
         max-count: 1
       tme-trai-lst:
         max-count: 1
-    description: Training deliverable requirements (training half of the former DOANTR).
+    description: Training deliverable requirements.
   trogv:
     prefix: TROGV
     format: trogv-form
@@ -21982,7 +21982,7 @@ section-types:
         max-count: 1
       poqu:
         max-count: 1
-    description: 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+    description: 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
   fmec:
     prefix: FMEC
     format: fmec-form

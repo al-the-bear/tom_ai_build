@@ -77,7 +77,7 @@ class SolutionBlueprint(SomNode):
     def load_yaml(cls, yaml):
         """Loads a `*.tomspecs.yaml` document and returns the typed root with the
         document's authoring stamp already applied (SOM §21) — one call for
-        the former decode → load_json → thread-`document_version` sequence."""
+        the decode → load_json → thread-`document_version` sequence."""
         doc = SpecDocument.from_yaml(yaml, solutionBlueprintMetaTree)
         return cls(doc, document_version=doc.model_version)
 

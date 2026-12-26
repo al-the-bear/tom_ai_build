@@ -78,14 +78,12 @@ class D12TransitionRolloutPlan extends DocSpecsSection {
   @SerializationOrder(6)
   LocaleRolloutPlan localeRolloutPlan = LocaleRolloutPlan();
 
-  /// User documentation requirements (doc half of the former DOANTR;
-  /// split in L34C-7).
+  /// User documentation requirements.
   @SerializationOrder(7)
   UserDocumentationRequirements userDocumentation =
       UserDocumentationRequirements();
 
-  /// Training deliverable requirements (training half of the former DOANTR;
-  /// split in L34C-7).
+  /// Training deliverable requirements.
   @SerializationOrder(8)
   TrainingDeliverableRequirements trainingDeliverables =
       TrainingDeliverableRequirements();
@@ -102,15 +100,13 @@ class D12TransitionRolloutPlan extends DocSpecsSection {
 
   /// User manuals.
   ///
-  /// One whole-catalog content section; collapsed from `List<UserManual>`
-  /// (L34C-12 SR-57).
+  /// One whole-catalog content section, not a list of sections.
   @SerializationOrder(11)
   UserManual userManuals = UserManual();
 
   /// Training materials.
   ///
-  /// One whole-catalog content section; collapsed from
-  /// `List<RolloutTrainingMaterial>` (L34C-12 SR-57).
+  /// One whole-catalog content section, not a list of sections.
   @SerializationOrder(12)
   RolloutTrainingMaterial trainingMaterials = RolloutTrainingMaterial();
 
@@ -120,8 +116,7 @@ class D12TransitionRolloutPlan extends DocSpecsSection {
 
   /// Cutover procedures.
   ///
-  /// One whole-catalog content section; collapsed from `List<CutoverProcedure>`
-  /// (L34C-12 SR-57).
+  /// One whole-catalog content section, not a list of sections.
   @SerializationOrder(14)
   CutoverProcedure cutoverProcedures = CutoverProcedure();
 

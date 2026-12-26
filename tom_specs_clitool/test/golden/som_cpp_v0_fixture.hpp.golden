@@ -55,7 +55,7 @@ class SolutionBlueprint : public som::SomNode {
   explicit SolutionBlueprint(som::SpecDocument& doc, const std::string& documentVersion = "");
   // Loads a `*.tomspecs.yaml` document into the caller-owned `doc` and
   // returns the typed root with the document's authoring stamp already
-  // applied (SOM §21) — one call for the former decode → loadJson →
+  // applied (SOM §21) — one call for the decode → loadJson →
   // thread-documentVersion sequence. `doc` is borrowed by the returned
   // root and must outlive it (RAII ownership model).
   static SolutionBlueprint loadYaml(som::SpecDocument& doc, const std::string& yaml);

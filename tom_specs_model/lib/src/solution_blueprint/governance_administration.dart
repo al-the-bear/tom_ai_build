@@ -5,22 +5,19 @@
 /// project including governance structure, staffing, communication channels,
 /// and change management.
 ///
-/// The former `Administrative` (`ADMN`) wrapper was dissolved in L34C-5; these
-/// classes now hang directly off SBP.4 `StakeholdersAndGovernance`.
-/// `ReferenceDocuments` was re-homed to SBP.1 `DocumentControl`.
+/// These classes hang directly off SBP.4 `StakeholdersAndGovernance`;
+/// `ReferenceDocuments` belongs to SBP.1 `DocumentControl`.
 library;
 
 import 'package:tom_specs_core/tom_specs_core.dart';
 
 import '../common/enums.dart';
 
-// The former `Administrative` (`ADMN`) wrapper was dissolved in L34C-5: its
-// children now hang directly off SBP.4 `StakeholdersAndGovernance`
+// The classes below are children of SBP.4 `StakeholdersAndGovernance`
 // (`ProjectOrganization`, `ProjectTeamStaffing`, `DistributionList`,
 // `ChangeProcedure`, `LegalAndContractualRequirements`, and the
-// `AdministrativeSummary` governance overview), and `ReferenceDocuments` was
-// re-homed to SBP.1 `DocumentControl` (ISO/IEC/IEEE 29148 §6 front matter).
-// The classes below remain here; only the wrapper class was removed.
+// `AdministrativeSummary` governance overview); `ReferenceDocuments` is a
+// child of SBP.1 `DocumentControl` (ISO/IEC/IEEE 29148 §6 front matter).
 
 // ---------------------------------------------------------------------------
 // 3.1 Project Organization

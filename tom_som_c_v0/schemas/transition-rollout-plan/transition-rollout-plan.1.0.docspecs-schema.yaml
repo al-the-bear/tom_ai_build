@@ -120,7 +120,7 @@ section-types:
         max-count: 1
       datl:
         max-count: 1
-    description: User documentation requirements (doc half of the former DOANTR;
+    description: User documentation requirements.
   loprde:
     prefix: LOPRDE
     format: loprde-form
@@ -186,7 +186,7 @@ section-types:
         max-count: 1
       tme-trai-lst:
         max-count: 1
-    description: Training deliverable requirements (training half of the former DOANTR;
+    description: Training deliverable requirements.
   wrtsp:
     prefix: WRTSP
     description: Warranty and support.

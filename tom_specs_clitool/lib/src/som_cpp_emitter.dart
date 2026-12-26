@@ -410,7 +410,7 @@ class SomCppEmitter {
           'stamp already',
         )
         ..writeln(
-          '  // applied (SOM §21) — one call for the former decode → '
+          '  // applied (SOM §21) — one call for the decode → '
           'loadJson →',
         )
         ..writeln(

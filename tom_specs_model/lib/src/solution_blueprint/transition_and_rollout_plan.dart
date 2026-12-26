@@ -46,16 +46,14 @@ localization, translation, and documentation subtrees.
 
   /// 15.3. User Manuals.
   ///
-  /// One whole-catalog content section (mirrors the `rolloutPlan` /
-  /// `migrationPlan` / `pilotPlan` siblings); collapsed from
-  /// `List<UserManual>` (L34C-12 SR-57).
+  /// One whole-catalog content section, not a list of sections (as the
+  /// `rolloutPlan` / `migrationPlan` / `pilotPlan` siblings are).
   @SerializationOrder(3)
   UserManual userManuals = UserManual();
 
   /// 15.4. Training Materials.
   ///
-  /// One whole-catalog content section; collapsed from
-  /// `List<RolloutTrainingMaterial>` (L34C-12 SR-57).
+  /// One whole-catalog content section, not a list of sections.
   @SerializationOrder(4)
   RolloutTrainingMaterial trainingMaterials = RolloutTrainingMaterial();
 
@@ -65,8 +63,7 @@ localization, translation, and documentation subtrees.
 
   /// 15.6. Cutover Procedures.
   ///
-  /// One whole-catalog content section; collapsed from
-  /// `List<CutoverProcedure>` (L34C-12 SR-57).
+  /// One whole-catalog content section, not a list of sections.
   @SerializationOrder(6)
   CutoverProcedure cutoverProcedures = CutoverProcedure();
 

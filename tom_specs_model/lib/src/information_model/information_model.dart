@@ -127,16 +127,14 @@ class D03InformationModel extends DocSpecsSection {
 
   /// Validation constraints.
   ///
-  /// One whole-catalog content section (mirrors `dataDictionary` and the
-  /// collapsed SBP source); collapsed from `List<ValidationConstraints>`
-  /// (L34C-12 SR-25).
+  /// One whole-catalog content section, not a list of sections (as
+  /// `dataDictionary` and the SBP source are).
   @SerializationOrder(14)
   ValidationConstraints validationConstraints = ValidationConstraints();
 
   /// Integrity constraints.
   ///
-  /// One whole-catalog content section; collapsed from
-  /// `List<IntegrityConstraints>` (L34C-12 SR-25).
+  /// One whole-catalog content section, not a list of sections.
   @SerializationOrder(15)
   IntegrityConstraints integrityConstraints = IntegrityConstraints();
 

@@ -190,7 +190,7 @@ public final class TomSomV0Meta {
         n.memberName = "detailedCriteria";
         n.classSectionId = "ACRITL";
         n.serializationOrder = 5;
-        n.docComment = "Canonical, enumerated acceptance criteria (SR-54 explicit link).\n\nA copy of the acceptance criteria the acceptance plan holds (the QAP-CRI\nseed; in the Quality & Acceptance Plan its root's acceptance criteria):\nit is not edited here — `deriveFields` writes it from the holder, and\nthe rendition marks it as a copy (S1, `@SameAs`).";
+        n.docComment = "Canonical, enumerated acceptance criteria (the explicit link to the list\nof record).\n\nA copy of the acceptance criteria the acceptance plan holds (the QAP-CRI\nseed; in the Quality & Acceptance Plan its root's acceptance criteria):\nit is not edited here — `deriveFields` writes it from the holder, and\nthe rendition marks it as a copy (S1, `@SameAs`).";
         n.classDocComment = "14.2.1. Acceptance Criteria.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.extra = Arrays.asList(new SomMetaExtra("SameAs", metaArgs("note", "S1: the acceptance plan holds the acceptance criteria; the summary carries their copy.")));
@@ -5540,8 +5540,8 @@ public final class TomSomV0Meta {
         n.elementNode = metaCx("DependencyRegisterEntry", s, DependencyRegisterEntryNav::metaChildren, (r, c) -> {
           SomMetaNode e = new SomMetaNode("DependencyRegisterEntry", SomMetaKind.COMPLEX, "DependencyRegisterEntry");
           e.classSectionId = "DEPRE";
-          e.docComment = "A single dependency register entry (form).\n\nCaptures an external dependency the solution relies on — another system, a\nteam, a vendor, a prerequisite deliverable, or a framework condition — so the\ndependency content otherwise scattered across SBP.2 / framework conditions\nhas a canonical home in SBP.6 (the prerequisite destination for the L34C-4\ndependency re-home).";
-          e.classDocComment = "A single dependency register entry (form).\n\nCaptures an external dependency the solution relies on — another system, a\nteam, a vendor, a prerequisite deliverable, or a framework condition — so the\ndependency content otherwise scattered across SBP.2 / framework conditions\nhas a canonical home in SBP.6 (the prerequisite destination for the L34C-4\ndependency re-home).";
+          e.docComment = "A single dependency register entry (form).\n\nCaptures an external dependency the solution relies on — another system, a\nteam, a vendor, a prerequisite deliverable, or a framework condition — so the\ndependency content otherwise scattered across SBP.2 / framework conditions\nhas its one home in SBP.6.";
+          e.classDocComment = "A single dependency register entry (form).\n\nCaptures an external dependency the solution relies on — another system, a\nteam, a vendor, a prerequisite deliverable, or a framework condition — so the\ndependency content otherwise scattered across SBP.2 / framework conditions\nhas its one home in SBP.6.";
           e.recursive = r;
           e.children = c;
           return e;
@@ -22502,7 +22502,7 @@ public final class TomSomV0Meta {
         n.memberName = "validationConstraints";
         n.classSectionId = "VACO";
         n.serializationOrder = 14;
-        n.docComment = "Validation constraints.\n\nOne whole-catalog content section (mirrors `dataDictionary` and the\ncollapsed SBP source); collapsed from `List<ValidationConstraints>`\n(L34C-12 SR-25).";
+        n.docComment = "Validation constraints.\n\nOne whole-catalog content section, not a list of sections (as\n`dataDictionary` and the SBP source are).";
         n.classDocComment = "7.1.6. Validation Constraints.\n\nCross-entity validation policy. Per-field validation lives in entity\nform fields; this section captures rules that span multiple fields or\nentities.";
         n.detailedIn = "D03InformationModel";
         n.recursive = r;
@@ -22514,7 +22514,7 @@ public final class TomSomV0Meta {
         n.memberName = "integrityConstraints";
         n.classSectionId = "INCO";
         n.serializationOrder = 15;
-        n.docComment = "Integrity constraints.\n\nOne whole-catalog content section; collapsed from\n`List<IntegrityConstraints>` (L34C-12 SR-25).";
+        n.docComment = "Integrity constraints.\n\nOne whole-catalog content section, not a list of sections.";
         n.classDocComment = "7.1.7. Integrity Constraints.\n\nCross-entity integrity rules beyond simple referential integrity.";
         n.detailedIn = "D03InformationModel";
         n.recursive = r;
@@ -24108,7 +24108,7 @@ public final class TomSomV0Meta {
         n.memberName = "wireframesAndMockups";
         n.classSectionId = "WIANMO";
         n.serializationOrder = 16;
-        n.docComment = "Wireframes and mockups (new in Phase A).\n\nOne whole-catalog content section; collapsed from\n`List<WireframesAndMockups>` (L34C-12 SR-52).";
+        n.docComment = "Wireframes and mockups.\n\nOne whole-catalog content section, not a list of sections.";
         n.classDocComment = "10.14. Wireframes and Mockups.\n\nWireframe and mockup inventory beyond individual screen descriptions.\n.";
         n.mapsTo = "D09ExperienceDesignSpecification";
         n.detailedIn = "D09ExperienceDesignSpecification";
@@ -24270,7 +24270,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "FNSU";
         n.serializationOrder = 5;
         n.docComment = "Functional suitability (ISO/IEC 25010:2023).";
-        n.classDocComment = "11.2. Functional Suitability (ISO/IEC 25010:2023).\n\nDegree to which the product provides functions that meet stated and implied\nneeds — functional completeness and correctness. Re-homes the former\nuser-bucket functional leaves under the 25010:2023 spine (L34C-8).";
+        n.classDocComment = "11.2. Functional Suitability (ISO/IEC 25010:2023).\n\nDegree to which the product provides functions that meet stated and implied\nneeds — functional completeness and correctness.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -24282,7 +24282,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "PEEF";
         n.serializationOrder = 6;
         n.docComment = "Performance efficiency (ISO/IEC 25010:2023).";
-        n.classDocComment = "11.3. Performance Efficiency (ISO/IEC 25010:2023).\n\nPerformance relative to the amount of resources used under stated\nconditions. Re-homes the former technical-bucket efficiency leaf under the\n25010:2023 spine (L34C-8). The dissolved technical-quality overview form is\npreserved here so no authored content is lost.";
+        n.classDocComment = "11.3. Performance Efficiency (ISO/IEC 25010:2023).\n\nPerformance relative to the amount of resources used under stated\nconditions. It holds the efficiency leaf and the overview of the\nengineering stance the performance and structural targets are set against.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -24294,7 +24294,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "CMPT";
         n.serializationOrder = 7;
         n.docComment = "Compatibility (ISO/IEC 25010:2023).";
-        n.classDocComment = "11.4. Compatibility (ISO/IEC 25010:2023).\n\nDegree to which the product can exchange information with other products and\nshare the same environment and resources (co-existence + interoperability).\nIntroduced by the 25010:2023 regroup (L34C-8); modelled as an overview\npending project-specific compatibility leaves.";
+        n.classDocComment = "11.4. Compatibility (ISO/IEC 25010:2023).\n\nDegree to which the product can exchange information with other products and\nshare the same environment and resources (co-existence + interoperability).\nModelled as an overview; it has no compatibility leaves of its own.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -24306,7 +24306,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "INCP";
         n.serializationOrder = 8;
         n.docComment = "Interaction capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).";
-        n.classDocComment = "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.";
+        n.classDocComment = "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. It holds the usability leaf and the overview of\nthe user population and the experience aimed at.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -24318,7 +24318,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "RELC";
         n.serializationOrder = 9;
         n.docComment = "Reliability (ISO/IEC 25010:2023).";
-        n.classDocComment = "11.6. Reliability (ISO/IEC 25010:2023).\n\nDegree to which the product performs specified functions under specified\nconditions for a specified period (availability, fault tolerance,\nrecoverability, maturity). Re-homes the former technical-bucket reliability\nleaf and the operations-bucket availability, service-level and monitoring\nleaves under the 25010:2023 spine (L34C-8). The dissolved operations-quality\noverview form is preserved here so no authored content is lost.";
+        n.classDocComment = "11.6. Reliability (ISO/IEC 25010:2023).\n\nDegree to which the product performs specified functions under specified\nconditions for a specified period (availability, fault tolerance,\nrecoverability, maturity), with the reliability leaf, the availability,\nservice-level and monitoring leaves, and the overview of how the system is\nrun.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -24330,7 +24330,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "SECC";
         n.serializationOrder = 10;
         n.docComment = "Security (ISO/IEC 25010:2023).";
-        n.classDocComment = "11.7. Security (ISO/IEC 25010:2023).\n\nDegree to which the product protects information and data. Re-homes the\nformer technical-bucket security leaf and the operations-bucket IT-security\noperations leaf under the 25010:2023 spine (L34C-8).";
+        n.classDocComment = "11.7. Security (ISO/IEC 25010:2023).\n\nDegree to which the product protects information and data, with the\nsecurity leaf and the IT-security operations leaf.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -24342,7 +24342,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "MNTC";
         n.serializationOrder = 11;
         n.docComment = "Maintainability (ISO/IEC 25010:2023).";
-        n.classDocComment = "11.8. Maintainability (ISO/IEC 25010:2023).\n\nDegree of effectiveness and efficiency with which the product can be\nmodified. Re-homes the former technical-bucket maintainability leaf under\nthe 25010:2023 spine (L34C-8).";
+        n.classDocComment = "11.8. Maintainability (ISO/IEC 25010:2023).\n\nDegree of effectiveness and efficiency with which the product can be\nmodified, with the maintainability leaf.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -24353,8 +24353,8 @@ public final class TomSomV0Meta {
         n.memberName = "flexibility";
         n.classSectionId = "FLXC";
         n.serializationOrder = 12;
-        n.docComment = "Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).";
-        n.classDocComment = "11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).\n\nDegree to which the product can be adapted to changes in requirements,\ncontexts of use, or system environment (adaptability, scalability,\ninstallability, replaceability). Re-homes the former technical-bucket\nflexibility and portability leaves under the 25010:2023 spine (L34C-8).";
+        n.docComment = "Flexibility (ISO/IEC 25010:2023; includes portability).";
+        n.classDocComment = "11.9. Flexibility (ISO/IEC 25010:2023; includes portability).\n\nDegree to which the product can be adapted to changes in requirements,\ncontexts of use, or system environment (adaptability, scalability,\ninstallability, replaceability), with the flexibility and portability\nleaves.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -24366,7 +24366,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "DOQUCR";
         n.serializationOrder = 13;
         n.docComment = "Documentation quality (ISO/IEC 26514 annex).";
-        n.classDocComment = "11.10. Documentation Quality (ISO/IEC 26514 annex).\n\nDocumentation-deliverable quality criteria — readability, completeness,\ncorrectness, and changeability of the user/technical documentation. This\ncharacteristic has no home in the ISO/IEC 25010:2023 product-quality model\n(which scopes the *product*, not its documentation), so per L34C-8 it is\nretained as a documentation-quality annex aligned to ISO/IEC 26514\n(systems & software engineering — design and development of information for\nusers) rather than re-homed under a 25010:2023 characteristic.";
+        n.classDocComment = "11.10. Documentation Quality (ISO/IEC 26514 annex).\n\nDocumentation-deliverable quality criteria — readability, completeness,\ncorrectness, and changeability of the user/technical documentation. This\ncharacteristic has no home in the ISO/IEC 25010:2023 product-quality model\n(which scopes the *product*, not its documentation), so it is a\ndocumentation-quality annex aligned to ISO/IEC 26514 (systems & software\nengineering — design and development of information for users), not a\n25010:2023 characteristic.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -24390,7 +24390,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "ACCRSU";
         n.serializationOrder = 15;
         n.docComment = "Acceptance criteria summary.";
-        n.classDocComment = "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria] (SR-54: one canonical spine, summary\nreferencing list).";
+        n.classDocComment = "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -24920,8 +24920,8 @@ public final class TomSomV0Meta {
         n.memberName = "userDocumentation";
         n.classSectionId = "DOANTR";
         n.serializationOrder = 7;
-        n.docComment = "User documentation requirements (doc half of the former DOANTR;\nsplit in L34C-7).";
-        n.classDocComment = "10.12.3. User Documentation Requirements.\n\nEnd-user documentation deliverables. The documentation half of the former\n`DocumentationAndTraining` (`DOANTR`); split from its training half in\nL34C-7 (SR-29). Logically re-homed under SBP.9\n`InformationForUseRequirements` (`IFUR`) while physically staying in this\nfile alongside its `DATD`/`DATL` sub-forms and the shared `TextSection`.\nRetains `DOANTR` + the shared `TRP-DOC` D12 detail subsection.";
+        n.docComment = "User documentation requirements.";
+        n.classDocComment = "10.12.3. User Documentation Requirements.\n\nEnd-user documentation deliverables; the training deliverables are\n[TrainingDeliverableRequirements]. It belongs under SBP.9\n`InformationForUseRequirements` (`IFUR`), and its class is declared in this\nfile beside its `DATD`/`DATL` sub-forms and the shared `TextSection`. Its\nsection id is `DOANTR`; its D12 detail subsection is the shared `TRP-DOC`.";
         n.mapsTo = "D12TransitionRolloutPlan";
         n.detailedIn = "D12TransitionRolloutPlan";
         n.recursive = r;
@@ -24933,8 +24933,8 @@ public final class TomSomV0Meta {
         n.memberName = "trainingDeliverables";
         n.classSectionId = "TRMAT";
         n.serializationOrder = 8;
-        n.docComment = "Training deliverable requirements (training half of the former DOANTR;\nsplit in L34C-7).";
-        n.classDocComment = "10.12.3b. Training Deliverable Requirements.\n\nEnd-user training materials and module catalogue. The training half of the\nformer `DocumentationAndTraining` (`DOANTR`); split from its documentation\nhalf in L34C-7 (SR-29). Logically re-homed under SBP.9\n`TrainingEnablementRequirements` (`TREQ`) while physically staying in this\nfile. Maps to D12 under the existing training detail subsection `TRP-TRN`\n(shared with SBP.15 `RolloutTrainingMaterial`), grouping all training\ncontent in one D12 subsection rather than fragmenting it across a new id.";
+        n.docComment = "Training deliverable requirements.";
+        n.classDocComment = "10.12.3b. Training Deliverable Requirements.\n\nEnd-user training materials and module catalogue; the documentation\ndeliverables are [UserDocumentationRequirements]. It belongs under SBP.9\n`TrainingEnablementRequirements` (`TREQ`), and its class is declared in this\nfile. Maps to D12 under the training detail subsection `TRP-TRN`\n(shared with SBP.15 `RolloutTrainingMaterial`), grouping all training\ncontent in one D12 subsection rather than fragmenting it across a new id.";
         n.mapsTo = "D12TransitionRolloutPlan";
         n.detailedIn = "D12TransitionRolloutPlan";
         n.recursive = r;
@@ -24970,7 +24970,7 @@ public final class TomSomV0Meta {
         n.memberName = "userManuals";
         n.classSectionId = "USRMAN";
         n.serializationOrder = 11;
-        n.docComment = "User manuals.\n\nOne whole-catalog content section; collapsed from `List<UserManual>`\n(L34C-12 SR-57).";
+        n.docComment = "User manuals.\n\nOne whole-catalog content section, not a list of sections.";
         n.classDocComment = "15.3. User Manuals.\n\nEnd-user documentation deliverables covering user-manual content.\n\nThis is the *execution* side of user documentation. The documentation\n*requirements* (deliverables, formats, platforms, versioning,\nlocalization) are owned by SBP.9 `InformationForUseRequirements`\n(`IFUR`); reference them via the shared `TRP-DOC` detail link rather\nthan restating the requirements here.";
         n.detailedIn = "D12TransitionRolloutPlan";
         n.recursive = r;
@@ -24982,7 +24982,7 @@ public final class TomSomV0Meta {
         n.memberName = "trainingMaterials";
         n.classSectionId = "RLTTM";
         n.serializationOrder = 12;
-        n.docComment = "Training materials.\n\nOne whole-catalog content section; collapsed from\n`List<RolloutTrainingMaterial>` (L34C-12 SR-57).";
+        n.docComment = "Training materials.\n\nOne whole-catalog content section, not a list of sections.";
         n.classDocComment = "15.4. Training Materials.\n\nTraining deliverables covering training-material content.\n\nThis is the *execution* side of training. The training *requirements*\n(audiences, competency outcomes, certification, ongoing enablement) are\nowned by SBP.9 `TrainingEnablementRequirements` (`TREQ`); reference them\nvia the shared `TRP-TRN` detail link rather than restating the\nrequirements here.";
         n.detailedIn = "D12TransitionRolloutPlan";
         n.recursive = r;
@@ -25006,7 +25006,7 @@ public final class TomSomV0Meta {
         n.memberName = "cutoverProcedures";
         n.classSectionId = "CUTPRC";
         n.serializationOrder = 14;
-        n.docComment = "Cutover procedures.\n\nOne whole-catalog content section; collapsed from `List<CutoverProcedure>`\n(L34C-12 SR-57).";
+        n.docComment = "Cutover procedures.\n\nOne whole-catalog content section, not a list of sections.";
         n.classDocComment = "15.6. Cutover Procedures.\n\nDetailed cutover runbook for go-live. Minute-by-minute procedure\ncovering the transition from current operation to the target system.";
         n.detailedIn = "D12TransitionRolloutPlan";
         n.recursive = r;
@@ -28333,7 +28333,7 @@ public final class TomSomV0Meta {
         n.memberName = "validationConstraints";
         n.classSectionId = "VACO";
         n.serializationOrder = 5;
-        n.docComment = "7.1.5. Validation Constraints.\n\nOne whole-catalog content section (mirrors `dataDictionary`); collapsed\nfrom `List<ValidationConstraints>` (L34C-12 SR-25).";
+        n.docComment = "7.1.5. Validation Constraints.\n\nOne whole-catalog content section, not a list of sections (as\n`dataDictionary` is).";
         n.classDocComment = "7.1.6. Validation Constraints.\n\nCross-entity validation policy. Per-field validation lives in entity\nform fields; this section captures rules that span multiple fields or\nentities.";
         n.detailedIn = "D03InformationModel";
         n.recursive = r;
@@ -28345,7 +28345,7 @@ public final class TomSomV0Meta {
         n.memberName = "integrityConstraints";
         n.classSectionId = "INCO";
         n.serializationOrder = 6;
-        n.docComment = "7.1.6. Integrity Constraints.\n\nOne whole-catalog content section (mirrors `dataDictionary`); collapsed\nfrom `List<IntegrityConstraints>` (L34C-12 SR-25).";
+        n.docComment = "7.1.6. Integrity Constraints.\n\nOne whole-catalog content section, not a list of sections (as\n`dataDictionary` is).";
         n.classDocComment = "7.1.7. Integrity Constraints.\n\nCross-entity integrity rules beyond simple referential integrity.";
         n.detailedIn = "D03InformationModel";
         n.recursive = r;
@@ -31756,7 +31756,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "LCTP";
         n.serializationOrder = 3;
         n.docComment = "Localization & translation *execution* processes (re-homed from MLAR in\nIP-6: the execution side of i18n, as opposed to the requirements that\nlive in SBP.9).";
-        n.classDocComment = "Localization & Translation execution processes.\n\nBundles the localization and translation *workflow* concerns re-homed from\nthe former `MultiLanguageSupport` cluster (their requirement counterparts\nlive in SBP.9 `LocalizationTranslationRequirements`).";
+        n.classDocComment = "Localization & Translation execution processes.\n\nBundles the localization and translation *workflow* concerns (their\nrequirement counterparts live in SBP.9\n`LocalizationTranslationRequirements`).";
         n.recursive = r;
         n.children = c;
         return n;
@@ -40982,7 +40982,7 @@ public final class TomSomV0Meta {
         n.memberName = "wireframesAndMockups";
         n.classSectionId = "WIANMO";
         n.serializationOrder = 6;
-        n.docComment = "10.3.6. Wireframes and Mockups.\n\nOne whole-catalog content section; collapsed from\n`List<WireframesAndMockups>` (L34C-12 SR-52).";
+        n.docComment = "10.3.6. Wireframes and Mockups.\n\nOne whole-catalog content section, not a list of sections.";
         n.classDocComment = "10.14. Wireframes and Mockups.\n\nWireframe and mockup inventory beyond individual screen descriptions.\n.";
         n.mapsTo = "D09ExperienceDesignSpecification";
         n.detailedIn = "D09ExperienceDesignSpecification";
@@ -44692,7 +44692,7 @@ public final class TomSomV0Meta {
         n.memberName = "flexibilityContent";
         n.sectionId = "FLXC-FLEX";
         n.serializationOrder = 1;
-        n.docComment = "The changes the system must absorb without redesign, and the environments\nit must run in.\n\nFlexibility in ISO/IEC 25010:2023 absorbs the former portability\ncharacteristic, so this one band covers adaptability, scalability,\ninstallability and replaceability together. It is about change to the\nsystem's *context* — more load, a new platform, a different deployment —\nwhere maintainability is about change to the *product* by someone\nmodifying it. A system can be highly flexible and hard to maintain, or the\nreverse, and keeping the two targets apart is what stops either being\noffered as evidence for the other.";
+        n.docComment = "The changes the system must absorb without redesign, and the environments\nit must run in.\n\nFlexibility in ISO/IEC 25010:2023 includes portability, so this one band\ncovers adaptability, scalability,\ninstallability and replaceability together. It is about change to the\nsystem's *context* — more load, a new platform, a different deployment —\nwhere maintainability is about change to the *product* by someone\nmodifying it. A system can be highly flexible and hard to maintain, or the\nreverse, and keeping the two targets apart is what stops either being\noffered as evidence for the other.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("flexibilityApproach", "String", "Flexibility Approach", false, "How adaptability, scalability and portability are achieved", 0),
             new SomFormFieldMeta("portabilityTarget", "String", "Portability Target", false, "Target environments/platforms the product must run on", 1)));
@@ -49090,8 +49090,8 @@ public final class TomSomV0Meta {
         n.memberName = "userDocumentation";
         n.classSectionId = "DOANTR";
         n.serializationOrder = 1;
-        n.docComment = "User documentation requirements (doc half of the former DOANTR).";
-        n.classDocComment = "10.12.3. User Documentation Requirements.\n\nEnd-user documentation deliverables. The documentation half of the former\n`DocumentationAndTraining` (`DOANTR`); split from its training half in\nL34C-7 (SR-29). Logically re-homed under SBP.9\n`InformationForUseRequirements` (`IFUR`) while physically staying in this\nfile alongside its `DATD`/`DATL` sub-forms and the shared `TextSection`.\nRetains `DOANTR` + the shared `TRP-DOC` D12 detail subsection.";
+        n.docComment = "User documentation requirements.";
+        n.classDocComment = "10.12.3. User Documentation Requirements.\n\nEnd-user documentation deliverables; the training deliverables are\n[TrainingDeliverableRequirements]. It belongs under SBP.9\n`InformationForUseRequirements` (`IFUR`), and its class is declared in this\nfile beside its `DATD`/`DATL` sub-forms and the shared `TextSection`. Its\nsection id is `DOANTR`; its D12 detail subsection is the shared `TRP-DOC`.";
         n.mapsTo = "D12TransitionRolloutPlan";
         n.detailedIn = "D12TransitionRolloutPlan";
         n.recursive = r;
@@ -52484,7 +52484,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "RIANAS";
         n.serializationOrder = 9;
         n.docComment = "4.7. Risks and Assumptions.";
-        n.classDocComment = "4.7. Risks.\n\nDocuments identified project risks following ISO 31000 Risk Management and\nPMBOK risk management best practices. Provides a structured framework for\nrisk identification, analysis, response planning, and ongoing monitoring\nthroughout the project lifecycle.\n\nAssumptions are **not** held here (L34C-4 consolidation, SR-11): the\ncanonical assumptions register lives in SBP.6 (Assumptions, Constraints &\nDependencies). Only the risks half — unique to SBP.4.7 — remains in this\nnode.\n(The class name remains `RisksAndAssumptions` pending the L34C-9 rename\nsweep, which will rename it to `Risks`.)";
+        n.classDocComment = "4.7. Risks.\n\nDocuments identified project risks following ISO 31000 Risk Management and\nPMBOK risk management best practices. Provides a structured framework for\nrisk identification, analysis, response planning, and ongoing monitoring\nthroughout the project lifecycle.\n\nAssumptions are **not** held here: the canonical assumptions register lives\nin SBP.6 (Assumptions, Constraints & Dependencies). This node holds the\nrisks only, which are unique to SBP.4.7, under the class name\n`RisksAndAssumptions`.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -64696,7 +64696,7 @@ public final class TomSomV0Meta {
         n.memberName = "jobDescriptions";
         n.classSectionId = "JDAS";
         n.serializationOrder = 3;
-        n.docComment = "5.2. Job Descriptions and Staffing Plans.\n\nSingle composite section: the role multiplicity is carried by the inner\nnew/changed/removed-role lists, so this is one section, not a catalog of\nsections (collapsed from `List<JobDescriptionsAndStaffing>`, L34C-12 SR-23).";
+        n.docComment = "5.2. Job Descriptions and Staffing Plans.\n\nSingle composite section: the role multiplicity is carried by the inner\nnew/changed/removed-role lists, so this is one section, not a catalog of\nsections.";
         n.classDocComment = "5.2. Job Descriptions and Staffing Plans.\n\nDocuments new and changed roles resulting from the system introduction,\nfollowing HR best practices and job analysis methodologies (O*NET, SHRM).\nIncludes competency frameworks, staffing projections, and recruitment planning.";
         n.recursive = r;
         n.children = c;
@@ -66672,7 +66672,7 @@ public final class TomSomV0Meta {
         n.memberName = "performanceEfficiencyContent";
         n.sectionId = "PEEF-PERF";
         n.serializationOrder = 1;
-        n.docComment = "The engineering stance the performance and structural targets are set\nagainst.\n\nPerformance efficiency in ISO/IEC 25010:2023 is behaviour *relative to the\nresources used*, so a figure stated here means nothing without the load\nprofile the section narrative supplies. The band also carries the\ncode-quality and design-principle commitments inherited from the former\ntechnical-quality grouping; they sit with performance rather than under\nmaintainability because they are stated once for the build as a whole,\nwhereas maintainability states what modifying that build must cost.";
+        n.docComment = "The engineering stance the performance and structural targets are set\nagainst.\n\nPerformance efficiency in ISO/IEC 25010:2023 is behaviour *relative to the\nresources used*, so a figure stated here means nothing without the load\nprofile the section narrative supplies. The band also carries the\ncode-quality and design-principle commitments; they sit with performance\nrather than under\nmaintainability because they are stated once for the build as a whole,\nwhereas maintainability states what modifying that build must cost.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("technicalQualityPhilosophy", "String", "Technical Quality Philosophy", false, "Performance-first, maintainability-first, balanced", 0),
             new SomFormFieldMeta("architecturalQualityGoals", "String", "Architectural Quality Goals", false, "Key architectural quality attributes", 1),
@@ -73488,7 +73488,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "I25CV";
         n.serializationOrder = 3;
         n.docComment = "ISO/IEC 25010:2023 product-quality cross-map — the IP-6 completeness\naddition, as the library doc states.";
-        n.classDocComment = "ISO/IEC 25010:2023 product-quality cross-map.\n\nA coverage view over the canonical quality spine: the eight\n`*Characteristic` classes under [SystemQualityGoals] are the single source\nof truth for the taxonomy (L34C-8); this cross-map does not re-declare it.\nEach entry names one of those characteristics (via the closed\n[Iso25010Characteristic] enum) and records, as authored text, which\nquality goals / NFRs address it and the target metric. Nothing in it is\nderived: the characteristics are eight sections, not the rows of one\nlist, and what addresses each is the author's statement. That every\ncharacteristic has its entry is a process check, so coverage of any\n25010:2023 characteristic (e.g. compatibility, flexibility) cannot be\nsilently missed.";
+        n.classDocComment = "ISO/IEC 25010:2023 product-quality cross-map.\n\nA coverage view over the canonical quality spine: the eight\n`*Characteristic` classes under [SystemQualityGoals] are the single source\nof truth for the taxonomy; this cross-map does not re-declare it.\nEach entry names one of those characteristics (via the closed\n[Iso25010Characteristic] enum) and records, as authored text, which\nquality goals / NFRs address it and the target metric. Nothing in it is\nderived: the characteristics are eight sections, not the rows of one\nlist, and what addresses each is the author's statement. That every\ncharacteristic has its entry is a process check, so coverage of any\n25010:2023 characteristic (e.g. compatibility, flexibility) cannot be\nsilently missed.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -77325,7 +77325,7 @@ public final class TomSomV0Meta {
         n.memberName = "dateFilterOptions";
         n.sectionId = "RFEID";
         n.serializationOrder = 4;
-        n.docComment = "Temporal-kind filter options — a promoted `@OneOf` case.\n\nPresent only for date/date-time filters; carries the temporal control —\nincluding the range picker that the former free-text `DateRange` type\nstood for — and the selectable window.";
+        n.docComment = "Temporal-kind filter options — a promoted `@OneOf` case.\n\nPresent only for date/date-time filters; carries the temporal control —\nincluding the range picker — and the selectable window.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("inputType", "String", "Input Type", false, "Date-Picker / Date-Range-Picker / Relative-Period", 0),
             new SomFormFieldMeta("earliestDate", "String", "Earliest Date", false, "Earliest selectable date/time", 1),
@@ -78669,7 +78669,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "IFUR";
         n.serializationOrder = 2;
         n.docComment = "Information-for-Use (user documentation) requirements (NFR-DOC-NNN).";
-        n.classDocComment = "Information-for-Use (user documentation) requirements.\n\nThe documentation *quality criteria* cross-map lives in SBP.14\n(`DocumentationQualityCriteria`).\n\nHolds the documentation half of the former `DocumentationAndTraining`,\nsplit out in L34C-7 ([UserDocumentationRequirements]). The training half\nre-homed to [TrainingEnablementRequirements].";
+        n.classDocComment = "Information-for-Use (user documentation) requirements.\n\nThe documentation *quality criteria* cross-map lives in SBP.14\n(`DocumentationQualityCriteria`).\n\nHolds the user documentation requirements ([UserDocumentationRequirements]);\nthe training deliverables belong to [TrainingEnablementRequirements].";
         n.recursive = r;
         n.children = c;
         return n;
@@ -78680,7 +78680,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "TREQ";
         n.serializationOrder = 3;
         n.docComment = "Training & Enablement requirements (NFR-TRN-NNN).";
-        n.classDocComment = "Training & Enablement requirements.\n\nThe training-materials *delivery* and rollout sequencing re-home to SBP.15.\nThe detailed training-material content and module catalogue is the training\nhalf of the former `DocumentationAndTraining`, split out in L34C-7 and\nre-homed here as [TrainingDeliverableRequirements].";
+        n.classDocComment = "Training & Enablement requirements.\n\nThe training-materials *delivery* and rollout sequencing re-home to SBP.15.\nThe detailed training-material content and module catalogue is held here as\n[TrainingDeliverableRequirements].";
         n.recursive = r;
         n.children = c;
         return n;
@@ -93701,8 +93701,8 @@ public final class TomSomV0Meta {
         n.elementNode = metaCx("StakeholderEntry", s, StakeholderEntryNav::metaChildren, (r, c) -> {
           SomMetaNode e = new SomMetaNode("StakeholderEntry", SomMetaKind.COMPLEX, "StakeholderEntry");
           e.classSectionId = "STKNT";
-          e.docComment = "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).";
-          e.classDocComment = "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).";
+          e.docComment = "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here.\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).";
+          e.classDocComment = "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here.\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).";
           e.recursive = r;
           e.children = c;
           return e;
@@ -93721,8 +93721,8 @@ public final class TomSomV0Meta {
         n.elementNode = metaCx("StakeholderEntry", s, StakeholderEntryNav::metaChildren, (r, c) -> {
           SomMetaNode e = new SomMetaNode("StakeholderEntry", SomMetaKind.COMPLEX, "StakeholderEntry");
           e.classSectionId = "STKNT";
-          e.docComment = "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).";
-          e.classDocComment = "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).";
+          e.docComment = "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here.\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).";
+          e.classDocComment = "A stakeholder or beneficiary entry — benefits lens (form).\n\nKeeps only the scope-framing identity + benefit. Role, interest, influence,\nconcerns and engagement strategy are owned by the canonical SBP.4\n`StakeholderRegisterEntry` and are not restated here.\n[content]'s `stakeholderRef` names that register entry (a\n`STKRE-STAK-…` section id).";
           e.recursive = r;
           e.children = c;
           return e;
@@ -93772,7 +93772,7 @@ public final class TomSomV0Meta {
         n.memberName = "summary";
         n.sectionId = "ADMSM";
         n.serializationOrder = 1;
-        n.docComment = "Governance overview summary statistics (folded in from the former\n`AdministrativeSummary` when the `Administrative` wrapper was dissolved).";
+        n.docComment = "Governance overview summary statistics.";
         n.form = new SomFormMeta(Arrays.asList(
             new SomFormFieldMeta("totalTeamMembers", "int", "Total Team Members", false, "Number of people assigned to the project", 0),
             new SomFormFieldMeta("internalResources", "int", "Internal Resources", false, "Number of internal staff", 1),
@@ -93847,7 +93847,7 @@ public final class TomSomV0Meta {
         n.memberName = "legalAndContractual";
         n.classSectionId = "LCR";
         n.serializationOrder = 7;
-        n.docComment = "Legal and contractual requirements (IP, NDAs, compliance, audit).\nRenamed to `LegalAndContractualRequirements` in L34C-9.";
+        n.docComment = "Legal and contractual requirements (IP, NDAs, compliance, audit).";
         n.classDocComment = "3.6. Legal and Contractual Requirements.\n\nAdditional administrative agreements, constraints, or requirements not\ncovered by other sections: IP ownership, NDAs, regulatory compliance,\naudit requirements, and other legal or organizational agreements.";
         n.recursive = r;
         n.children = c;
@@ -97834,7 +97834,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "SAB";
         n.serializationOrder = 4;
         n.docComment = "4.1.1.3. Stakeholders and Beneficiaries.";
-        n.classDocComment = "4.1.1.3. Stakeholders and Beneficiaries.\n\nA scope-framing *benefits lens* over the stakeholder landscape: who benefits\nfrom the system and what they gain. The canonical stakeholder register —\nwith role, interest, influence, concerns and engagement strategy — lives in\nSBP.4 (`StakeholderRegisterEntry` list); those attributes are recorded there\nonce and are not restated here (L34C-6 / SR-15).";
+        n.classDocComment = "4.1.1.3. Stakeholders and Beneficiaries.\n\nA scope-framing *benefits lens* over the stakeholder landscape: who benefits\nfrom the system and what they gain. The canonical stakeholder register —\nwith role, interest, influence, concerns and engagement strategy — lives in\nSBP.4 (`StakeholderRegisterEntry` list); those attributes are recorded there\nonce and are not restated here.";
         n.recursive = r;
         n.children = c;
         return n;
@@ -98063,7 +98063,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "FNSU";
         n.serializationOrder = 12;
         n.docComment = "11.2. Functional Suitability (ISO/IEC 25010:2023).";
-        n.classDocComment = "11.2. Functional Suitability (ISO/IEC 25010:2023).\n\nDegree to which the product provides functions that meet stated and implied\nneeds — functional completeness and correctness. Re-homes the former\nuser-bucket functional leaves under the 25010:2023 spine (L34C-8).";
+        n.classDocComment = "11.2. Functional Suitability (ISO/IEC 25010:2023).\n\nDegree to which the product provides functions that meet stated and implied\nneeds — functional completeness and correctness.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -98075,7 +98075,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "PEEF";
         n.serializationOrder = 13;
         n.docComment = "11.3. Performance Efficiency (ISO/IEC 25010:2023).";
-        n.classDocComment = "11.3. Performance Efficiency (ISO/IEC 25010:2023).\n\nPerformance relative to the amount of resources used under stated\nconditions. Re-homes the former technical-bucket efficiency leaf under the\n25010:2023 spine (L34C-8). The dissolved technical-quality overview form is\npreserved here so no authored content is lost.";
+        n.classDocComment = "11.3. Performance Efficiency (ISO/IEC 25010:2023).\n\nPerformance relative to the amount of resources used under stated\nconditions. It holds the efficiency leaf and the overview of the\nengineering stance the performance and structural targets are set against.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -98087,7 +98087,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "CMPT";
         n.serializationOrder = 14;
         n.docComment = "11.4. Compatibility (ISO/IEC 25010:2023).";
-        n.classDocComment = "11.4. Compatibility (ISO/IEC 25010:2023).\n\nDegree to which the product can exchange information with other products and\nshare the same environment and resources (co-existence + interoperability).\nIntroduced by the 25010:2023 regroup (L34C-8); modelled as an overview\npending project-specific compatibility leaves.";
+        n.classDocComment = "11.4. Compatibility (ISO/IEC 25010:2023).\n\nDegree to which the product can exchange information with other products and\nshare the same environment and resources (co-existence + interoperability).\nModelled as an overview; it has no compatibility leaves of its own.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -98099,7 +98099,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "INCP";
         n.serializationOrder = 15;
         n.docComment = "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).";
-        n.classDocComment = "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.";
+        n.classDocComment = "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. It holds the usability leaf and the overview of\nthe user population and the experience aimed at.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -98111,7 +98111,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "RELC";
         n.serializationOrder = 16;
         n.docComment = "11.6. Reliability (ISO/IEC 25010:2023).";
-        n.classDocComment = "11.6. Reliability (ISO/IEC 25010:2023).\n\nDegree to which the product performs specified functions under specified\nconditions for a specified period (availability, fault tolerance,\nrecoverability, maturity). Re-homes the former technical-bucket reliability\nleaf and the operations-bucket availability, service-level and monitoring\nleaves under the 25010:2023 spine (L34C-8). The dissolved operations-quality\noverview form is preserved here so no authored content is lost.";
+        n.classDocComment = "11.6. Reliability (ISO/IEC 25010:2023).\n\nDegree to which the product performs specified functions under specified\nconditions for a specified period (availability, fault tolerance,\nrecoverability, maturity), with the reliability leaf, the availability,\nservice-level and monitoring leaves, and the overview of how the system is\nrun.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -98123,7 +98123,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "SECC";
         n.serializationOrder = 17;
         n.docComment = "11.7. Security (ISO/IEC 25010:2023).";
-        n.classDocComment = "11.7. Security (ISO/IEC 25010:2023).\n\nDegree to which the product protects information and data. Re-homes the\nformer technical-bucket security leaf and the operations-bucket IT-security\noperations leaf under the 25010:2023 spine (L34C-8).";
+        n.classDocComment = "11.7. Security (ISO/IEC 25010:2023).\n\nDegree to which the product protects information and data, with the\nsecurity leaf and the IT-security operations leaf.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -98135,7 +98135,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "MNTC";
         n.serializationOrder = 18;
         n.docComment = "11.8. Maintainability (ISO/IEC 25010:2023).";
-        n.classDocComment = "11.8. Maintainability (ISO/IEC 25010:2023).\n\nDegree of effectiveness and efficiency with which the product can be\nmodified. Re-homes the former technical-bucket maintainability leaf under\nthe 25010:2023 spine (L34C-8).";
+        n.classDocComment = "11.8. Maintainability (ISO/IEC 25010:2023).\n\nDegree of effectiveness and efficiency with which the product can be\nmodified, with the maintainability leaf.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -98146,8 +98146,8 @@ public final class TomSomV0Meta {
         n.memberName = "flexibility";
         n.classSectionId = "FLXC";
         n.serializationOrder = 19;
-        n.docComment = "11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).";
-        n.classDocComment = "11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).\n\nDegree to which the product can be adapted to changes in requirements,\ncontexts of use, or system environment (adaptability, scalability,\ninstallability, replaceability). Re-homes the former technical-bucket\nflexibility and portability leaves under the 25010:2023 spine (L34C-8).";
+        n.docComment = "11.9. Flexibility (ISO/IEC 25010:2023; includes portability).";
+        n.classDocComment = "11.9. Flexibility (ISO/IEC 25010:2023; includes portability).\n\nDegree to which the product can be adapted to changes in requirements,\ncontexts of use, or system environment (adaptability, scalability,\ninstallability, replaceability), with the flexibility and portability\nleaves.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -98158,8 +98158,8 @@ public final class TomSomV0Meta {
         n.memberName = "documentationQuality";
         n.classSectionId = "DOQUCR";
         n.serializationOrder = 20;
-        n.docComment = "11.10. Documentation Quality (ISO/IEC 26514 documentation-deliverable\nannex — has no ISO/IEC 25010:2023 product-quality home; retained as a\ndocumentation-quality annex per L34C-8).";
-        n.classDocComment = "11.10. Documentation Quality (ISO/IEC 26514 annex).\n\nDocumentation-deliverable quality criteria — readability, completeness,\ncorrectness, and changeability of the user/technical documentation. This\ncharacteristic has no home in the ISO/IEC 25010:2023 product-quality model\n(which scopes the *product*, not its documentation), so per L34C-8 it is\nretained as a documentation-quality annex aligned to ISO/IEC 26514\n(systems & software engineering — design and development of information for\nusers) rather than re-homed under a 25010:2023 characteristic.";
+        n.docComment = "11.10. Documentation Quality (ISO/IEC 26514 documentation-deliverable\nannex — has no ISO/IEC 25010:2023 product-quality home).";
+        n.classDocComment = "11.10. Documentation Quality (ISO/IEC 26514 annex).\n\nDocumentation-deliverable quality criteria — readability, completeness,\ncorrectness, and changeability of the user/technical documentation. This\ncharacteristic has no home in the ISO/IEC 25010:2023 product-quality model\n(which scopes the *product*, not its documentation), so it is a\ndocumentation-quality annex aligned to ISO/IEC 26514 (systems & software\nengineering — design and development of information for users), not a\n25010:2023 characteristic.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -98183,7 +98183,7 @@ public final class TomSomV0Meta {
         n.classSectionId = "ACCRSU";
         n.serializationOrder = 22;
         n.docComment = "11.7. Acceptance Criteria Summary.";
-        n.classDocComment = "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria] (SR-54: one canonical spine, summary\nreferencing list).";
+        n.classDocComment = "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.";
         n.detailedIn = "D10QualityAcceptancePlan";
         n.recursive = r;
         n.children = c;
@@ -98472,7 +98472,7 @@ public final class TomSomV0Meta {
         n.memberName = "userManuals";
         n.classSectionId = "USRMAN";
         n.serializationOrder = 3;
-        n.docComment = "15.3. User Manuals.\n\nOne whole-catalog content section (mirrors the `rolloutPlan` /\n`migrationPlan` / `pilotPlan` siblings); collapsed from\n`List<UserManual>` (L34C-12 SR-57).";
+        n.docComment = "15.3. User Manuals.\n\nOne whole-catalog content section, not a list of sections (as the\n`rolloutPlan` / `migrationPlan` / `pilotPlan` siblings are).";
         n.classDocComment = "15.3. User Manuals.\n\nEnd-user documentation deliverables covering user-manual content.\n\nThis is the *execution* side of user documentation. The documentation\n*requirements* (deliverables, formats, platforms, versioning,\nlocalization) are owned by SBP.9 `InformationForUseRequirements`\n(`IFUR`); reference them via the shared `TRP-DOC` detail link rather\nthan restating the requirements here.";
         n.detailedIn = "D12TransitionRolloutPlan";
         n.recursive = r;
@@ -98484,7 +98484,7 @@ public final class TomSomV0Meta {
         n.memberName = "trainingMaterials";
         n.classSectionId = "RLTTM";
         n.serializationOrder = 4;
-        n.docComment = "15.4. Training Materials.\n\nOne whole-catalog content section; collapsed from\n`List<RolloutTrainingMaterial>` (L34C-12 SR-57).";
+        n.docComment = "15.4. Training Materials.\n\nOne whole-catalog content section, not a list of sections.";
         n.classDocComment = "15.4. Training Materials.\n\nTraining deliverables covering training-material content.\n\nThis is the *execution* side of training. The training *requirements*\n(audiences, competency outcomes, certification, ongoing enablement) are\nowned by SBP.9 `TrainingEnablementRequirements` (`TREQ`); reference them\nvia the shared `TRP-TRN` detail link rather than restating the\nrequirements here.";
         n.detailedIn = "D12TransitionRolloutPlan";
         n.recursive = r;
@@ -98508,7 +98508,7 @@ public final class TomSomV0Meta {
         n.memberName = "cutoverProcedures";
         n.classSectionId = "CUTPRC";
         n.serializationOrder = 6;
-        n.docComment = "15.6. Cutover Procedures.\n\nOne whole-catalog content section; collapsed from\n`List<CutoverProcedure>` (L34C-12 SR-57).";
+        n.docComment = "15.6. Cutover Procedures.\n\nOne whole-catalog content section, not a list of sections.";
         n.classDocComment = "15.6. Cutover Procedures.\n\nDetailed cutover runbook for go-live. Minute-by-minute procedure\ncovering the transition from current operation to the target system.";
         n.detailedIn = "D12TransitionRolloutPlan";
         n.recursive = r;
@@ -104442,8 +104442,8 @@ public final class TomSomV0Meta {
         n.memberName = "trainingDeliverables";
         n.classSectionId = "TRMAT";
         n.serializationOrder = 1;
-        n.docComment = "Training deliverable requirements (training half of the former DOANTR).";
-        n.classDocComment = "10.12.3b. Training Deliverable Requirements.\n\nEnd-user training materials and module catalogue. The training half of the\nformer `DocumentationAndTraining` (`DOANTR`); split from its documentation\nhalf in L34C-7 (SR-29). Logically re-homed under SBP.9\n`TrainingEnablementRequirements` (`TREQ`) while physically staying in this\nfile. Maps to D12 under the existing training detail subsection `TRP-TRN`\n(shared with SBP.15 `RolloutTrainingMaterial`), grouping all training\ncontent in one D12 subsection rather than fragmenting it across a new id.";
+        n.docComment = "Training deliverable requirements.";
+        n.classDocComment = "10.12.3b. Training Deliverable Requirements.\n\nEnd-user training materials and module catalogue; the documentation\ndeliverables are [UserDocumentationRequirements]. It belongs under SBP.9\n`TrainingEnablementRequirements` (`TREQ`), and its class is declared in this\nfile. Maps to D12 under the training detail subsection `TRP-TRN`\n(shared with SBP.15 `RolloutTrainingMaterial`), grouping all training\ncontent in one D12 subsection rather than fragmenting it across a new id.";
         n.mapsTo = "D12TransitionRolloutPlan";
         n.detailedIn = "D12TransitionRolloutPlan";
         n.recursive = r;

@@ -5413,8 +5413,8 @@ impl AcceptanceCriteriaList {
 /// checklist. The full enumerated, traceable acceptance criteria are NOT
 /// re-declared here — they live in the canonical [AcceptanceCriteriaList]
 /// (ACRITL / QAP-CRI) under the acceptance plan, which this summary references
-/// explicitly via [detailedCriteria] (SR-54: one canonical spine, summary
-/// referencing list).
+/// explicitly via [detailedCriteria]: one list of record, the summary referring
+/// to it.
 pub struct AcceptanceCriteriaSummary {
     pub node: som::SomNode,
 }
@@ -5471,7 +5471,8 @@ impl AcceptanceCriteriaSummary {
         QualityGateChecklist::new(self.node.doc(), format!("{}/{}", self.node.path(), "qualityGateChecklist"))
     }
 
-    /// Canonical, enumerated acceptance criteria (SR-54 explicit link).
+    /// Canonical, enumerated acceptance criteria (the explicit link to the list
+    /// of record).
     ///
     /// A copy of the acceptance criteria the acceptance plan holds (the QAP-CRI
     /// seed; in the Quality & Acceptance Plan its root's acceptance criteria):
@@ -13982,8 +13983,7 @@ impl CommunicationTypeEntry {
 ///
 /// Degree to which the product can exchange information with other products and
 /// share the same environment and resources (co-existence + interoperability).
-/// Introduced by the 25010:2023 regroup (L34C-8); modelled as an overview
-/// pending project-specific compatibility leaves.
+/// Modelled as an overview; it has no compatibility leaves of its own.
 pub struct CompatibilityCharacteristic {
     pub node: som::SomNode,
 }
@@ -17272,7 +17272,7 @@ impl D00SolutionBlueprint {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D00SolutionBlueprint, SomLoadError> {
@@ -17417,7 +17417,7 @@ impl D01CurrentLandscapeAssessment {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D01CurrentLandscapeAssessment, SomLoadError> {
@@ -17559,7 +17559,7 @@ impl D02TargetOperatingModel {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D02TargetOperatingModel, SomLoadError> {
@@ -17717,7 +17717,7 @@ impl D03InformationModel {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D03InformationModel, SomLoadError> {
@@ -17850,17 +17850,15 @@ impl D03InformationModel {
 
     /// Validation constraints.
     ///
-    /// One whole-catalog content section (mirrors `dataDictionary` and the
-    /// collapsed SBP source); collapsed from `List<ValidationConstraints>`
-    /// (L34C-12 SR-25).
+    /// One whole-catalog content section, not a list of sections (as
+    /// `dataDictionary` and the SBP source are).
     pub fn validation_constraints(&self) -> ValidationConstraints {
         ValidationConstraints::new(self.node.doc(), format!("{}/{}", self.node.path(), "validationConstraints"))
     }
 
     /// Integrity constraints.
     ///
-    /// One whole-catalog content section; collapsed from
-    /// `List<IntegrityConstraints>` (L34C-12 SR-25).
+    /// One whole-catalog content section, not a list of sections.
     pub fn integrity_constraints(&self) -> IntegrityConstraints {
         IntegrityConstraints::new(self.node.doc(), format!("{}/{}", self.node.path(), "integrityConstraints"))
     }
@@ -17948,7 +17946,7 @@ impl D04RequirementsSpecification {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D04RequirementsSpecification, SomLoadError> {
@@ -18094,7 +18092,7 @@ impl D05InteractionScenarios {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D05InteractionScenarios, SomLoadError> {
@@ -18232,7 +18230,7 @@ impl D06ArchitectureTechnologySpecification {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D06ArchitectureTechnologySpecification, SomLoadError> {
@@ -18389,7 +18387,7 @@ impl D07IntegrationInterfaceSpecification {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D07IntegrationInterfaceSpecification, SomLoadError> {
@@ -18562,7 +18560,7 @@ impl D08SecurityAccessSpecification {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D08SecurityAccessSpecification, SomLoadError> {
@@ -18712,7 +18710,7 @@ impl D09ExperienceDesignSpecification {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D09ExperienceDesignSpecification, SomLoadError> {
@@ -18832,10 +18830,9 @@ impl D09ExperienceDesignSpecification {
         Prototype::new(self.node.doc(), format!("{}/{}", self.node.path(), "prototype"))
     }
 
-    /// Wireframes and mockups (new in Phase A).
+    /// Wireframes and mockups.
     ///
-    /// One whole-catalog content section; collapsed from
-    /// `List<WireframesAndMockups>` (L34C-12 SR-52).
+    /// One whole-catalog content section, not a list of sections.
     pub fn wireframes_and_mockups(&self) -> WireframesAndMockups {
         WireframesAndMockups::new(self.node.doc(), format!("{}/{}", self.node.path(), "wireframesAndMockups"))
     }
@@ -18875,7 +18872,7 @@ impl D10QualityAcceptancePlan {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D10QualityAcceptancePlan, SomLoadError> {
@@ -18975,7 +18972,7 @@ impl D10QualityAcceptancePlan {
         MaintainabilityCharacteristic::new(self.node.doc(), format!("{}/{}", self.node.path(), "maintainability"))
     }
 
-    /// Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+    /// Flexibility (ISO/IEC 25010:2023; includes portability).
     pub fn flexibility(&self) -> FlexibilityCharacteristic {
         FlexibilityCharacteristic::new(self.node.doc(), format!("{}/{}", self.node.path(), "flexibility"))
     }
@@ -19068,7 +19065,7 @@ impl D11DeliveryRoadmap {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D11DeliveryRoadmap, SomLoadError> {
@@ -19216,7 +19213,7 @@ impl D12TransitionRolloutPlan {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D12TransitionRolloutPlan, SomLoadError> {
@@ -19291,14 +19288,12 @@ impl D12TransitionRolloutPlan {
         LocaleRolloutPlan::new(self.node.doc(), format!("{}/{}", self.node.path(), "localeRolloutPlan"))
     }
 
-    /// User documentation requirements (doc half of the former DOANTR;
-    /// split in L34C-7).
+    /// User documentation requirements.
     pub fn user_documentation(&self) -> UserDocumentationRequirements {
         UserDocumentationRequirements::new(self.node.doc(), format!("{}/{}", self.node.path(), "userDocumentation"))
     }
 
-    /// Training deliverable requirements (training half of the former DOANTR;
-    /// split in L34C-7).
+    /// Training deliverable requirements.
     pub fn training_deliverables(&self) -> TrainingDeliverableRequirements {
         TrainingDeliverableRequirements::new(self.node.doc(), format!("{}/{}", self.node.path(), "trainingDeliverables"))
     }
@@ -19315,16 +19310,14 @@ impl D12TransitionRolloutPlan {
 
     /// User manuals.
     ///
-    /// One whole-catalog content section; collapsed from `List<UserManual>`
-    /// (L34C-12 SR-57).
+    /// One whole-catalog content section, not a list of sections.
     pub fn user_manuals(&self) -> UserManual {
         UserManual::new(self.node.doc(), format!("{}/{}", self.node.path(), "userManuals"))
     }
 
     /// Training materials.
     ///
-    /// One whole-catalog content section; collapsed from
-    /// `List<RolloutTrainingMaterial>` (L34C-12 SR-57).
+    /// One whole-catalog content section, not a list of sections.
     pub fn training_materials(&self) -> RolloutTrainingMaterial {
         RolloutTrainingMaterial::new(self.node.doc(), format!("{}/{}", self.node.path(), "trainingMaterials"))
     }
@@ -19336,8 +19329,7 @@ impl D12TransitionRolloutPlan {
 
     /// Cutover procedures.
     ///
-    /// One whole-catalog content section; collapsed from `List<CutoverProcedure>`
-    /// (L34C-12 SR-57).
+    /// One whole-catalog content section, not a list of sections.
     pub fn cutover_procedures(&self) -> CutoverProcedure {
         CutoverProcedure::new(self.node.doc(), format!("{}/{}", self.node.path(), "cutoverProcedures"))
     }
@@ -19389,7 +19381,7 @@ impl D13CodeSpecsProjection {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D13CodeSpecsProjection, SomLoadError> {
@@ -19651,7 +19643,7 @@ impl D14ProductReleaseManagement {
 
     /// Loads a `*.tomspecs.yaml` document and returns the typed root with the
     /// document's authoring stamp already applied (SOM §21) — one call for
-    /// the former decode → load_json → thread-`document_version` sequence.
+    /// the decode → load_json → thread-`document_version` sequence.
     /// Decoding is metadata-driven (SOM §7.2): the generated tree from `meta` guides
     /// the tree-based codec.
     pub fn load_yaml(yaml: &str) -> Result<D14ProductReleaseManagement, SomLoadError> {
@@ -21403,16 +21395,16 @@ impl DataModel {
 
     /// 7.1.5. Validation Constraints.
     ///
-    /// One whole-catalog content section (mirrors `dataDictionary`); collapsed
-    /// from `List<ValidationConstraints>` (L34C-12 SR-25).
+    /// One whole-catalog content section, not a list of sections (as
+    /// `dataDictionary` is).
     pub fn validation_constraints(&self) -> ValidationConstraints {
         ValidationConstraints::new(self.node.doc(), format!("{}/{}", self.node.path(), "validationConstraints"))
     }
 
     /// 7.1.6. Integrity Constraints.
     ///
-    /// One whole-catalog content section (mirrors `dataDictionary`); collapsed
-    /// from `List<IntegrityConstraints>` (L34C-12 SR-25).
+    /// One whole-catalog content section, not a list of sections (as
+    /// `dataDictionary` is).
     pub fn integrity_constraints(&self) -> IntegrityConstraints {
         IntegrityConstraints::new(self.node.doc(), format!("{}/{}", self.node.path(), "integrityConstraints"))
     }
@@ -23545,8 +23537,7 @@ impl DependencyManagement {
 /// Captures an external dependency the solution relies on — another system, a
 /// team, a vendor, a prerequisite deliverable, or a framework condition — so the
 /// dependency content otherwise scattered across SBP.2 / framework conditions
-/// has a canonical home in SBP.6 (the prerequisite destination for the L34C-4
-/// dependency re-home).
+/// has its one home in SBP.6.
 pub struct DependencyRegisterEntry {
     pub node: som::SomNode,
 }
@@ -25559,10 +25550,10 @@ impl DocumentationDeliverables {
 /// Documentation-deliverable quality criteria — readability, completeness,
 /// correctness, and changeability of the user/technical documentation. This
 /// characteristic has no home in the ISO/IEC 25010:2023 product-quality model
-/// (which scopes the *product*, not its documentation), so per L34C-8 it is
-/// retained as a documentation-quality annex aligned to ISO/IEC 26514
-/// (systems & software engineering — design and development of information for
-/// users) rather than re-homed under a 25010:2023 characteristic.
+/// (which scopes the *product*, not its documentation), so it is a
+/// documentation-quality annex aligned to ISO/IEC 26514 (systems & software
+/// engineering — design and development of information for users), not a
+/// 25010:2023 characteristic.
 pub struct DocumentationQualityCriteria {
     pub node: som::SomNode,
 }
@@ -28498,8 +28489,7 @@ impl ExperienceDesignFollowUp {
 
     /// 10.3.6. Wireframes and Mockups.
     ///
-    /// One whole-catalog content section; collapsed from
-    /// `List<WireframesAndMockups>` (L34C-12 SR-52).
+    /// One whole-catalog content section, not a list of sections.
     pub fn wireframes_and_mockups(&self) -> WireframesAndMockups {
         WireframesAndMockups::new(self.node.doc(), format!("{}/{}", self.node.path(), "wireframesAndMockups"))
     }
@@ -30541,12 +30531,12 @@ impl Flexibility {
     // (skipped: narrative has no target type)
 }
 
-/// 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+/// 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
 ///
 /// Degree to which the product can be adapted to changes in requirements,
 /// contexts of use, or system environment (adaptability, scalability,
-/// installability, replaceability). Re-homes the former technical-bucket
-/// flexibility and portability leaves under the 25010:2023 spine (L34C-8).
+/// installability, replaceability), with the flexibility and portability
+/// leaves.
 pub struct FlexibilityCharacteristic {
     pub node: som::SomNode,
 }
@@ -30579,8 +30569,8 @@ impl FlexibilityCharacteristic {
     /// The changes the system must absorb without redesign, and the environments
     /// it must run in.
     ///
-    /// Flexibility in ISO/IEC 25010:2023 absorbs the former portability
-    /// characteristic, so this one band covers adaptability, scalability,
+    /// Flexibility in ISO/IEC 25010:2023 includes portability, so this one band
+    /// covers adaptability, scalability,
     /// installability and replaceability together. It is about change to the
     /// system's *context* — more load, a new platform, a different deployment —
     /// where maintainability is about change to the *product* by someone
@@ -31130,8 +31120,7 @@ impl FunctionalResponsibilities {
 /// 11.2. Functional Suitability (ISO/IEC 25010:2023).
 ///
 /// Degree to which the product provides functions that meet stated and implied
-/// needs — functional completeness and correctness. Re-homes the former
-/// user-bucket functional leaves under the 25010:2023 spine (L34C-8).
+/// needs — functional completeness and correctness.
 pub struct FunctionalSuitabilityCharacteristic {
     pub node: som::SomNode,
 }
@@ -33134,9 +33123,8 @@ impl InformationArchitecture {
 /// The documentation *quality criteria* cross-map lives in SBP.14
 /// (`DocumentationQualityCriteria`).
 ///
-/// Holds the documentation half of the former `DocumentationAndTraining`,
-/// split out in L34C-7 ([UserDocumentationRequirements]). The training half
-/// re-homed to [TrainingEnablementRequirements].
+/// Holds the user documentation requirements ([UserDocumentationRequirements]);
+/// the training deliverables belong to [TrainingEnablementRequirements].
 pub struct InformationForUseRequirements {
     pub node: som::SomNode,
 }
@@ -33166,7 +33154,7 @@ impl InformationForUseRequirements {
         self.node.doc().borrow_mut().set_content(&path, value);
     }
 
-    /// User documentation requirements (doc half of the former DOANTR).
+    /// User documentation requirements.
     pub fn user_documentation(&self) -> UserDocumentationRequirements {
         UserDocumentationRequirements::new(self.node.doc(), format!("{}/{}", self.node.path(), "userDocumentation"))
     }
@@ -33857,9 +33845,8 @@ impl InteractionBusinessRules {
 /// 11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).
 ///
 /// Degree to which the product can be interacted with effectively, efficiently
-/// and satisfactorily by users. Re-homes the former user-bucket usability leaf
-/// under the 25010:2023 spine (L34C-8). The dissolved user-quality overview
-/// form is preserved here so no authored content is lost.
+/// and satisfactorily by users. It holds the usability leaf and the overview of
+/// the user population and the experience aimed at.
 pub struct InteractionCapabilityCharacteristic {
     pub node: som::SomNode,
 }
@@ -35118,7 +35105,7 @@ impl IpOwnershipEntry {
 ///
 /// A coverage view over the canonical quality spine: the eight
 /// `*Characteristic` classes under [SystemQualityGoals] are the single source
-/// of truth for the taxonomy (L34C-8); this cross-map does not re-declare it.
+/// of truth for the taxonomy; this cross-map does not re-declare it.
 /// Each entry names one of those characteristics (via the closed
 /// [Iso25010Characteristic] enum) and records, as authored text, which
 /// quality goals / NFRs address it and the target metric. Nothing in it is
@@ -36674,9 +36661,9 @@ impl LocalizationProcess {
 
 /// Localization & Translation execution processes.
 ///
-/// Bundles the localization and translation *workflow* concerns re-homed from
-/// the former `MultiLanguageSupport` cluster (their requirement counterparts
-/// live in SBP.9 `LocalizationTranslationRequirements`).
+/// Bundles the localization and translation *workflow* concerns (their
+/// requirement counterparts live in SBP.9
+/// `LocalizationTranslationRequirements`).
 pub struct LocalizationTranslationProcess {
     pub node: som::SomNode,
 }
@@ -37175,8 +37162,7 @@ impl Maintainability {
 /// 11.8. Maintainability (ISO/IEC 25010:2023).
 ///
 /// Degree of effectiveness and efficiency with which the product can be
-/// modified. Re-homes the former technical-bucket maintainability leaf under
-/// the 25010:2023 spine (L34C-8).
+/// modified, with the maintainability leaf.
 pub struct MaintainabilityCharacteristic {
     pub node: som::SomNode,
 }
@@ -41938,7 +41924,7 @@ impl OrganizationalFramework {
     ///
     /// Single composite section: the role multiplicity is carried by the inner
     /// new/changed/removed-role lists, so this is one section, not a catalog of
-    /// sections (collapsed from `List<JobDescriptionsAndStaffing>`, L34C-12 SR-23).
+    /// sections.
     pub fn job_descriptions(&self) -> JobDescriptionsAndStaffing {
         JobDescriptionsAndStaffing::new(self.node.doc(), format!("{}/{}", self.node.path(), "jobDescriptions"))
     }
@@ -42995,9 +42981,8 @@ impl PenetrationTestingRequirements {
 /// 11.3. Performance Efficiency (ISO/IEC 25010:2023).
 ///
 /// Performance relative to the amount of resources used under stated
-/// conditions. Re-homes the former technical-bucket efficiency leaf under the
-/// 25010:2023 spine (L34C-8). The dissolved technical-quality overview form is
-/// preserved here so no authored content is lost.
+/// conditions. It holds the efficiency leaf and the overview of the
+/// engineering stance the performance and structural targets are set against.
 pub struct PerformanceEfficiencyCharacteristic {
     pub node: som::SomNode,
 }
@@ -43033,8 +43018,8 @@ impl PerformanceEfficiencyCharacteristic {
     /// Performance efficiency in ISO/IEC 25010:2023 is behaviour *relative to the
     /// resources used*, so a figure stated here means nothing without the load
     /// profile the section narrative supplies. The band also carries the
-    /// code-quality and design-principle commitments inherited from the former
-    /// technical-quality grouping; they sit with performance rather than under
+    /// code-quality and design-principle commitments; they sit with performance
+    /// rather than under
     /// maintainability because they are stated once for the build as a whole,
     /// whereas maintainability states what modifying that build must cost.
     pub fn performance_efficiency_content(&self) -> PerformanceEfficiencyCharacteristicPerformanceEfficiencyContentForm {
@@ -48365,10 +48350,9 @@ impl Reliability {
 ///
 /// Degree to which the product performs specified functions under specified
 /// conditions for a specified period (availability, fault tolerance,
-/// recoverability, maturity). Re-homes the former technical-bucket reliability
-/// leaf and the operations-bucket availability, service-level and monitoring
-/// leaves under the 25010:2023 spine (L34C-8). The dissolved operations-quality
-/// overview form is preserved here so no authored content is lost.
+/// recoverability, maturity), with the reliability leaf, the availability,
+/// service-level and monitoring leaves, and the overview of how the system is
+/// run.
 pub struct ReliabilityCharacteristic {
     pub node: som::SomNode,
 }
@@ -49097,8 +49081,7 @@ impl ReportFilterEntry {
     /// Temporal-kind filter options — a promoted `@OneOf` case.
     ///
     /// Present only for date/date-time filters; carries the temporal control —
-    /// including the range picker that the former free-text `DateRange` type
-    /// stood for — and the selectable window.
+    /// including the range picker — and the selectable window.
     pub fn date_filter_options(&self) -> ReportFilterEntryDateFilterOptionsForm {
         ReportFilterEntryDateFilterOptionsForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "RFEID"))
     }
@@ -51516,12 +51499,10 @@ impl RiskResponse {
 /// risk identification, analysis, response planning, and ongoing monitoring
 /// throughout the project lifecycle.
 ///
-/// Assumptions are **not** held here (L34C-4 consolidation, SR-11): the
-/// canonical assumptions register lives in SBP.6 (Assumptions, Constraints &
-/// Dependencies). Only the risks half — unique to SBP.4.7 — remains in this
-/// node.
-/// (The class name remains `RisksAndAssumptions` pending the L34C-9 rename
-/// sweep, which will rename it to `Risks`.)
+/// Assumptions are **not** held here: the canonical assumptions register lives
+/// in SBP.6 (Assumptions, Constraints & Dependencies). This node holds the
+/// risks only, which are unique to SBP.4.7, under the class name
+/// `RisksAndAssumptions`.
 pub struct RisksAndAssumptions {
     pub node: som::SomNode,
 }
@@ -54576,9 +54557,8 @@ impl SecurityCertificationRequirements {
 
 /// 11.7. Security (ISO/IEC 25010:2023).
 ///
-/// Degree to which the product protects information and data. Re-homes the
-/// former technical-bucket security leaf and the operations-bucket IT-security
-/// operations leaf under the 25010:2023 spine (L34C-8).
+/// Degree to which the product protects information and data, with the
+/// security leaf and the IT-security operations leaf.
 pub struct SecurityCharacteristic {
     pub node: som::SomNode,
 }
@@ -58374,7 +58354,7 @@ impl StagingStrategy {
 ///
 /// Keeps only the scope-framing identity + benefit. Role, interest, influence,
 /// concerns and engagement strategy are owned by the canonical SBP.4
-/// `StakeholderRegisterEntry` and are not restated here (L34C-6 / SR-15).
+/// `StakeholderRegisterEntry` and are not restated here.
 /// [content]'s `stakeholderRef` names that register entry (a
 /// `STKRE-STAK-…` section id).
 pub struct StakeholderEntry {
@@ -58437,7 +58417,7 @@ impl StakeholderRegisterEntry {
 /// from the system and what they gain. The canonical stakeholder register —
 /// with role, interest, influence, concerns and engagement strategy — lives in
 /// SBP.4 (`StakeholderRegisterEntry` list); those attributes are recorded there
-/// once and are not restated here (L34C-6 / SR-15).
+/// once and are not restated here.
 pub struct StakeholdersAndBeneficiaries {
     pub node: som::SomNode,
 }
@@ -58518,8 +58498,7 @@ impl StakeholdersAndGovernance {
         self.node.doc().borrow_mut().set_content(&path, value);
     }
 
-    /// Governance overview summary statistics (folded in from the former
-    /// `AdministrativeSummary` when the `Administrative` wrapper was dissolved).
+    /// Governance overview summary statistics.
     pub fn summary(&self) -> StakeholdersAndGovernanceSummaryForm {
         StakeholdersAndGovernanceSummaryForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "ADMSM"))
     }
@@ -58550,7 +58529,6 @@ impl StakeholdersAndGovernance {
     }
 
     /// Legal and contractual requirements (IP, NDAs, compliance, audit).
-    /// Renamed to `LegalAndContractualRequirements` in L34C-9.
     pub fn legal_and_contractual(&self) -> LegalAndContractualRequirements {
         LegalAndContractualRequirements::new(self.node.doc(), format!("{}/{}", self.node.path(), "legalAndContractual"))
     }
@@ -60922,14 +60900,13 @@ impl SystemQualityGoals {
         MaintainabilityCharacteristic::new(self.node.doc(), format!("{}/{}", self.node.path(), "maintainability"))
     }
 
-    /// 11.9. Flexibility (ISO/IEC 25010:2023; absorbs the former Portability).
+    /// 11.9. Flexibility (ISO/IEC 25010:2023; includes portability).
     pub fn flexibility(&self) -> FlexibilityCharacteristic {
         FlexibilityCharacteristic::new(self.node.doc(), format!("{}/{}", self.node.path(), "flexibility"))
     }
 
     /// 11.10. Documentation Quality (ISO/IEC 26514 documentation-deliverable
-    /// annex — has no ISO/IEC 25010:2023 product-quality home; retained as a
-    /// documentation-quality annex per L34C-8).
+    /// annex — has no ISO/IEC 25010:2023 product-quality home).
     pub fn documentation_quality(&self) -> DocumentationQualityCriteria {
         DocumentationQualityCriteria::new(self.node.doc(), format!("{}/{}", self.node.path(), "documentationQuality"))
     }
@@ -61051,17 +61028,15 @@ impl SystemRollout {
 
     /// 15.3. User Manuals.
     ///
-    /// One whole-catalog content section (mirrors the `rolloutPlan` /
-    /// `migrationPlan` / `pilotPlan` siblings); collapsed from
-    /// `List<UserManual>` (L34C-12 SR-57).
+    /// One whole-catalog content section, not a list of sections (as the
+    /// `rolloutPlan` / `migrationPlan` / `pilotPlan` siblings are).
     pub fn user_manuals(&self) -> UserManual {
         UserManual::new(self.node.doc(), format!("{}/{}", self.node.path(), "userManuals"))
     }
 
     /// 15.4. Training Materials.
     ///
-    /// One whole-catalog content section; collapsed from
-    /// `List<RolloutTrainingMaterial>` (L34C-12 SR-57).
+    /// One whole-catalog content section, not a list of sections.
     pub fn training_materials(&self) -> RolloutTrainingMaterial {
         RolloutTrainingMaterial::new(self.node.doc(), format!("{}/{}", self.node.path(), "trainingMaterials"))
     }
@@ -61073,8 +61048,7 @@ impl SystemRollout {
 
     /// 15.6. Cutover Procedures.
     ///
-    /// One whole-catalog content section; collapsed from
-    /// `List<CutoverProcedure>` (L34C-12 SR-57).
+    /// One whole-catalog content section, not a list of sections.
     pub fn cutover_procedures(&self) -> CutoverProcedure {
         CutoverProcedure::new(self.node.doc(), format!("{}/{}", self.node.path(), "cutoverProcedures"))
     }
@@ -64116,11 +64090,10 @@ impl TrainingAssessment {
 
 /// 10.12.3b. Training Deliverable Requirements.
 ///
-/// End-user training materials and module catalogue. The training half of the
-/// former `DocumentationAndTraining` (`DOANTR`); split from its documentation
-/// half in L34C-7 (SR-29). Logically re-homed under SBP.9
-/// `TrainingEnablementRequirements` (`TREQ`) while physically staying in this
-/// file. Maps to D12 under the existing training detail subsection `TRP-TRN`
+/// End-user training materials and module catalogue; the documentation
+/// deliverables are [UserDocumentationRequirements]. It belongs under SBP.9
+/// `TrainingEnablementRequirements` (`TREQ`), and its class is declared in this
+/// file. Maps to D12 under the training detail subsection `TRP-TRN`
 /// (shared with SBP.15 `RolloutTrainingMaterial`), grouping all training
 /// content in one D12 subsection rather than fragmenting it across a new id.
 pub struct TrainingDeliverableRequirements {
@@ -64218,9 +64191,8 @@ impl TrainingDeliverables {
 /// Training & Enablement requirements.
 ///
 /// The training-materials *delivery* and rollout sequencing re-home to SBP.15.
-/// The detailed training-material content and module catalogue is the training
-/// half of the former `DocumentationAndTraining`, split out in L34C-7 and
-/// re-homed here as [TrainingDeliverableRequirements].
+/// The detailed training-material content and module catalogue is held here as
+/// [TrainingDeliverableRequirements].
 pub struct TrainingEnablementRequirements {
     pub node: som::SomNode,
 }
@@ -64243,7 +64215,7 @@ impl TrainingEnablementRequirements {
         TrainingEnablementRequirementsContentForm::new(self.node.doc(), format!("{}/{}", self.node.path(), "content"))
     }
 
-    /// Training deliverable requirements (training half of the former DOANTR).
+    /// Training deliverable requirements.
     pub fn training_deliverables(&self) -> TrainingDeliverableRequirements {
         TrainingDeliverableRequirements::new(self.node.doc(), format!("{}/{}", self.node.path(), "trainingDeliverables"))
     }
@@ -66484,12 +66456,11 @@ impl UserCategoryEntry {
 
 /// 10.12.3. User Documentation Requirements.
 ///
-/// End-user documentation deliverables. The documentation half of the former
-/// `DocumentationAndTraining` (`DOANTR`); split from its training half in
-/// L34C-7 (SR-29). Logically re-homed under SBP.9
-/// `InformationForUseRequirements` (`IFUR`) while physically staying in this
-/// file alongside its `DATD`/`DATL` sub-forms and the shared `TextSection`.
-/// Retains `DOANTR` + the shared `TRP-DOC` D12 detail subsection.
+/// End-user documentation deliverables; the training deliverables are
+/// [TrainingDeliverableRequirements]. It belongs under SBP.9
+/// `InformationForUseRequirements` (`IFUR`), and its class is declared in this
+/// file beside its `DATD`/`DATL` sub-forms and the shared `TextSection`. Its
+/// section id is `DOANTR`; its D12 detail subsection is the shared `TRP-DOC`.
 pub struct UserDocumentationRequirements {
     pub node: som::SomNode,
 }

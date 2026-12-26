@@ -390,7 +390,7 @@ impl SpecDocument {
 
     /// Loads a `*.tomspecs.yaml` document in one call: decode the hierarchical
     /// v2 YAML against `tree` (the document root's metadata tree) and retain
-    /// the parsed `model_version` on the document. Collapses the former
+    /// the parsed `model_version` on the document. One call for the
     /// `decode_yaml` → thread-`model_version` incantation (SOM §21). Returns
     /// the decoder's structured error for a malformed file.
     pub fn from_yaml(
@@ -415,7 +415,7 @@ impl SpecDocument {
 
     /// Renders this document to Markdown in one call (SOM §21).
     ///
-    /// Collapses the former `SpecDocumentMarkdown::new(model, doc)
+    /// One call for the `SpecDocumentMarkdown::new(model, doc)
     /// .export_root(model.root_by_type(…))` incantation. When `root_type` is
     /// `Some`, that root is exported (via [`SpecModel::root_by_type`]); when
     /// `None`, the document's single **populated** root is used — a root is
