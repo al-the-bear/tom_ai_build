@@ -25,6 +25,10 @@
   branch step and is unique (`extensionLabelMismatch`), its branch and resume
   steps are its own use case's (`extensionTargetForeign`), and it names a
   resume step exactly when it resumes (`resumeStepMissing`).
+- `spec_checks.dart`: `checkOperations`, the operation registry against
+  itself — ids and names, the screens' primary actions, idempotency keys, the
+  error codes the texts name, the business-object twins, members typed
+  unlike their entity's attributes (`tomspecs :spec-operations`).
 - `spec_checks.dart`: `checkTextReferences`, the identifiers a set's texts
   write in code spans, the use-case extensions they name and REST shapes in
   operations and interfaces that are not REST, as warnings

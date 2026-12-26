@@ -2145,16 +2145,17 @@ Every operation returns this one envelope: a success arm carrying the operation'
 | <a id="MSGKE-MKEY-2"></a>MSGKE-MKEY-2 | State filter label | screen.orders.filter.state | State | | Label of the state selector on the work list filter bar. |
 | <a id="MSGKE-MKEY-3"></a>MSGKE-MKEY-3 | State filter hint | screen.orders.filter.state.hint | Show only orders in the selected lifecycle state | | Helper text of the state selector. |
 | <a id="MSGKE-MKEY-4"></a>MSGKE-MKEY-4 | Open order action | screen.orders.action.open | Open | | Row action that navigates from the work list to order detail. |
-| <a id="MSGKE-MKEY-5"></a>MSGKE-MKEY-5 | Empty queue message | screen.orders.empty | No orders match the selected state filter | | Shown on the work list when the filtered queue is empty, and as the status column's empty-data copy. |
-| <a id="MSGKE-MKEY-6"></a>MSGKE-MKEY-6 | Clear filter action | screen.orders.empty.action.clear | Clear filter | | Recovery action offered on the empty work list. |
-| <a id="MSGKE-MKEY-7"></a>MSGKE-MKEY-7 | Order detail title | screen.order.title | Order {orderId} | orderId | Page title of order detail (SCR-02). |
-| <a id="MSGKE-MKEY-8"></a>MSGKE-MKEY-8 | Amend line action | screen.order.action.amend | Amend line | | Submit action on an order line. |
-| <a id="MSGKE-MKEY-9"></a>MSGKE-MKEY-9 | Release hold action | screen.order.action.release | Release hold | | Header action that releases a credit or stock hold. |
-| <a id="MSGKE-MKEY-10"></a>MSGKE-MKEY-10 | Amendment rejected message | screen.order.amend.error | The amendment could not be applied | | Shown on order detail when a line amendment fails validation or reservation. |
-| <a id="MSGKE-MKEY-11"></a>MSGKE-MKEY-11 | Retry amendment action | screen.order.amend.action.retry | Retry | | Recovery action offered after a rejected amendment. |
-| <a id="MSGKE-MKEY-12"></a>MSGKE-MKEY-12 | Version conflict message | error.order.versionConflict | The order changed while you were editing; reload and retry | | Copy of the ORDER_VERSION_CONFLICT error code. |
-| <a id="MSGKE-MKEY-13"></a>MSGKE-MKEY-13 | Amend line operation description | op.order.amendLine | Re-prices and re-reserves an amended order line | | Description of the amendOrderLine server operation. |
-| <a id="MSGKE-MKEY-14"></a>MSGKE-MKEY-14 | Work list operation description | op.order.fetchWorkList | Fetches a state-filtered page of the order work list | | Description of the fetchOrderWorkList server operation. |
+| <a id="MSGKE-MKEY-5"></a>MSGKE-MKEY-5 | Refresh work list action | screen.orders.action.refresh | Refresh | | Header action that loads the work list again. |
+| <a id="MSGKE-MKEY-6"></a>MSGKE-MKEY-6 | Empty queue message | screen.orders.empty | No orders match the selected state filter | | Shown on the work list when the filtered queue is empty, and as the status column's empty-data copy. |
+| <a id="MSGKE-MKEY-7"></a>MSGKE-MKEY-7 | Clear filter action | screen.orders.empty.action.clear | Clear filter | | Recovery action offered on the empty work list. |
+| <a id="MSGKE-MKEY-8"></a>MSGKE-MKEY-8 | Order detail title | screen.order.title | Order {orderId} | orderId | Page title of order detail (SCR-02). |
+| <a id="MSGKE-MKEY-9"></a>MSGKE-MKEY-9 | Amend line action | screen.order.action.amend | Amend line | | Submit action on an order line. |
+| <a id="MSGKE-MKEY-10"></a>MSGKE-MKEY-10 | Release hold action | screen.order.action.release | Release hold | | Header action that releases a credit or stock hold. |
+| <a id="MSGKE-MKEY-11"></a>MSGKE-MKEY-11 | Amendment rejected message | screen.order.amend.error | The amendment could not be applied | | Shown on order detail when a line amendment fails validation or reservation. |
+| <a id="MSGKE-MKEY-12"></a>MSGKE-MKEY-12 | Retry amendment action | screen.order.amend.action.retry | Retry | | Recovery action offered after a rejected amendment. |
+| <a id="MSGKE-MKEY-13"></a>MSGKE-MKEY-13 | Version conflict message | error.order.versionConflict | The order changed while you were editing; reload and retry | | Copy of the ORDER_VERSION_CONFLICT error code. |
+| <a id="MSGKE-MKEY-14"></a>MSGKE-MKEY-14 | Amend line operation description | op.order.amendLine | Re-prices and re-reserves an amended order line | | Description of the amendOrderLine server operation. |
+| <a id="MSGKE-MKEY-15"></a>MSGKE-MKEY-15 | Work list operation description | op.order.fetchWorkList | Fetches a state-filtered page of the order work list | | Description of the fetchOrderWorkList server operation. |
 
 :::
 
@@ -2760,6 +2761,27 @@ Description: Opens the selected order's detail screen.
 | | Placement | Row |
 | | ButtonStyle | Primary |
 
+########## <!--[SCRAC-ITEM-2]--> <a id="SCREN-ITEM-SCR-01/SCAC/SCRAC-ITEM-2"></a> Refresh work list
+
+| TomSpecField | Value |
+| --- | --- |
+| ActionId | SCR-01-ACT-2 |
+| ActionType | Query |
+| OwningController | Order |
+| ContextType | OrderViewModel |
+
+Description: Loads the current page of the work list again.
+
+| TomSpecField | Value |
+| --- | --- |
+| Operations | fetchOrderWorkList |
+
+| Section | TomSpecField | Value |
+| --- | --- | --- |
+| <a id="SCREN-ITEM-SCR-01/SCAC/SCRAC-ITEM-2/SAEV"></a>SAEV | LabelResource | screen.orders.action.refresh |
+| | Placement | Header |
+| | ButtonStyle | Secondary |
+
 ######## <!--[SCST]--> <a id="SCREN-ITEM-SCR-01/SCST"></a> States
 
 ######### <!--[SCRST-ITEM-LST]--> <a id="SCREN-ITEM-SCR-01/SCST/SCRST-ITEM-LST"></a> Items
@@ -2888,6 +2910,10 @@ Purpose: Editable list of lines with price and reservation status.
 | ContextType | OrderViewModel |
 
 Description: Submits the amended line quantity for revalidation.
+
+| TomSpecField | Value |
+| --- | --- |
+| Operations | amendOrderLine |
 
 | Section | TomSpecField | Value |
 | --- | --- | --- |

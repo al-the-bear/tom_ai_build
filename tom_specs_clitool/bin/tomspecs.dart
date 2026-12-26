@@ -497,6 +497,17 @@ final List<TomspecsCommand> tomspecsCommands = [
     specRoot: true,
   ),
   _check(
+    'spec-operations',
+    'operations',
+    'Check that the operation registry agrees with itself',
+    options: const [
+      OptionDefinition.flag(
+        name: 'json',
+        description: 'Print the report as JSON.',
+      ),
+    ],
+  ),
+  _check(
     'spec-fill-frem',
     'fill-frem',
     "Fill each functional requirement's FREM from the document's git history",

@@ -1876,6 +1876,8 @@ document:
                           the journal reference on success.
                         contextType: |2-
                           Form
+                        operations: |2-
+                          grantRoleOnResource
                       SAEV visual:
                         labelResource: |2-
                           uam.grantEditor.saveAction

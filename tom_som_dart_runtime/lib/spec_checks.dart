@@ -33,6 +33,16 @@ export 'src/spec_checks/authorization_cross_check.dart'
         Step,
         UseCase,
         crossCheckAuthorization;
+export 'src/spec_checks/operations_check.dart'
+    show
+        OperationFinding,
+        OperationsReport,
+        checkOperations,
+        operationFindingCodes,
+        operationKebab,
+        operationWarningCodes,
+        twinAuthorizationMismatch,
+        twinIdempotency;
 export 'src/spec_checks/text_references_check.dart'
     show
         TextReferenceWarning,

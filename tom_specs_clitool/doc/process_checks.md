@@ -33,6 +33,7 @@ package folder does the same.
 | `:spec-authorization` | `<sbp.tomspecs.yaml>` | Operations, the role matrix, screens and use cases agree. |
 | `:spec-coverage` | `<sample.tomspecs.yaml> <sbp.tomspecs.yaml> [<old.tomspecs.yaml>] [--tsv <out.tsv>]` | How much of the model the document fills, per configured row, and the class of every empty section. |
 | `:spec-text-references` | `<doc.tomspecs.yaml>... [--json]` | The identifiers the documents' texts name — code spans, use-case extensions — against the set's registries, and REST shapes in operations and interfaces that are not REST, as warnings by document path; see [References written in a text](#references-written-in-a-text). Exits `0`. |
+| `:spec-operations` | `<doc.tomspecs.yaml>... [--json]` | The operation registry agrees with itself: ids and names, the screens' primary actions, idempotency keys, the error codes the texts name, the business-object twins (findings, exit `1`); members typed unlike their primary entity's attributes (warnings); see [The operation registry](#the-operation-registry). |
 | `:spec-fill-frem` | `<doc.tomspecs.yaml> [--dry-run] [--rendition <doc.tomspecs.md>]` | Fills every functional requirement's `FREM` (version, last modified, modified by) from the document's git history; see [Filling FREM from git](#filling-frem-from-git). |
 | `:spec-sync-report` | `<doc.tomspecs.yaml>… [--pairs <ids>] [--at-gate] [--json]` | The document-set validation; a set holding a release document `PRM` is checked with its Blueprint too; see [Checking a release document with its Blueprint](#checking-a-release-document-with-its-blueprint). |
 | `:spec-prm-migrate` | `--blueprint <sbp.tomspecs.yaml> [--detail <doc.tomspecs.yaml>…] --prm <prm.tomspecs.yaml> [--expected-revision <rev>] [--stage-folder <dir>] [--dry-run] [--json]` | Moves the Blueprint's deprecated release fields into a release document (`PRM`) and lists the texts a person moves; see [Moving the release fields into the PRM](#moving-the-release-fields-into-the-prm). |
@@ -117,6 +118,29 @@ A warning is a lead: a reviewed one that is right as written goes into
 names) into `ignore` as a pattern. `--json` prints the report as `spec-text-references`: `values`,
 `identifiers`, `counts` per warning and the `warnings`, each with its document,
 path, field, identifier and message.
+
+## The operation registry
+
+`:spec-operations` reads each document of the set on its own: its server
+operations (`SVOPE`), its screens (`SCREN`) and its business-object operations
+(`OBOP`). The error codes a text may name (`ERCEN.code`, `SYERCO.errorCode`)
+and the entities with their attributes are the whole set's.
+
+| Code | Kind | When |
+| --- | --- | --- |
+| `operationIdMismatch` | finding | An operation's item id is not `SVOPE-OPER-` and the kebab form of its `operationName` (`createTenant` → `SVOPE-OPER-CREATE-TENANT`). A positional id (`SVOPE-OPER-3`) carries no name and is not read. |
+| `operationNameDuplicate` | finding | Two operations of one document have one `operationName` (reported at the second). |
+| `primaryActionNotCalled` | finding | A screen's primary action (`SCETR.primaryAction`) is an operation none of the screen's actions calls (`SCRAC.operations`). |
+| `idempotencyKeyMismatch` | finding | The idempotency (`SVOCT.idempotency`) is `idempotentWithKey` and the request has no idempotency-key member (headed `idempotencyKey`), or the request has one and the idempotency is another. |
+| `errorCodeNotListed` | finding | A text of the operation — any value below it, its members' included — names a declared error code its `errorCodes` do not list. |
+| `twinIdempotencyMismatch` | finding | A business-object operation (headed with the operation's name, or carrying its kebab form in its id) states an idempotency (`OOEG.idempotent`: `With an idempotency key …`, `Yes …`, `No …`) other than its server operation's. |
+| `twinAuthorizationMismatch` | finding | The business-object operation's authorization text names keys in code spans of which none is, or is a dotted sub-key or parent key of, the server operation's entitlement patterns, resource key or roles (a custom handler's keys are not compared); or it says the operation is public (it starts with `public` or `none`) while the server operation is not. A text in prose alone is not compared. |
+| `memberTypeMismatch` | warning | A member named like an attribute of the operation's primary entity has another type; compared only when both types are of the model's data types (`string`, `integer`, `decimal`, `date`, `dateTime`, `binary`, `boolean`, `uuid`, `json`, `enumeration`). |
+
+`--json` prints `spec-operations`: `operations`, `screens`, `twins`, `counts`
+and the `findings`, each with its code, `warning`, document, path, field and
+message. The paging of `list*` operations is a project's convention and not
+checked.
 
 ## The ISO/IEC 25010 cross-map
 

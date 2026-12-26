@@ -2050,6 +2050,16 @@ document:
                 Row action that navigates from the work list to order detail.
           MSGKE-MKEY-5:
             headline: |2-
+              Refresh work list action
+            content:
+              key: |2-
+                screen.orders.action.refresh
+              defaultCopy: |2-
+                Refresh
+              description: |2-
+                Header action that loads the work list again.
+          MSGKE-MKEY-6:
+            headline: |2-
               Empty queue message
             content:
               key: |2-
@@ -2058,7 +2068,7 @@ document:
                 No orders match the selected state filter
               description: |2-
                 Shown on the work list when the filtered queue is empty, and as the status column's empty-data copy.
-          MSGKE-MKEY-6:
+          MSGKE-MKEY-7:
             headline: |2-
               Clear filter action
             content:
@@ -2068,7 +2078,7 @@ document:
                 Clear filter
               description: |2-
                 Recovery action offered on the empty work list.
-          MSGKE-MKEY-7:
+          MSGKE-MKEY-8:
             headline: |2-
               Order detail title
             content:
@@ -2080,7 +2090,7 @@ document:
                 orderId
               description: |2-
                 Page title of order detail (SCR-02).
-          MSGKE-MKEY-8:
+          MSGKE-MKEY-9:
             headline: |2-
               Amend line action
             content:
@@ -2090,7 +2100,7 @@ document:
                 Amend line
               description: |2-
                 Submit action on an order line.
-          MSGKE-MKEY-9:
+          MSGKE-MKEY-10:
             headline: |2-
               Release hold action
             content:
@@ -2100,7 +2110,7 @@ document:
                 Release hold
               description: |2-
                 Header action that releases a credit or stock hold.
-          MSGKE-MKEY-10:
+          MSGKE-MKEY-11:
             headline: |2-
               Amendment rejected message
             content:
@@ -2110,7 +2120,7 @@ document:
                 The amendment could not be applied
               description: |2-
                 Shown on order detail when a line amendment fails validation or reservation.
-          MSGKE-MKEY-11:
+          MSGKE-MKEY-12:
             headline: |2-
               Retry amendment action
             content:
@@ -2120,7 +2130,7 @@ document:
                 Retry
               description: |2-
                 Recovery action offered after a rejected amendment.
-          MSGKE-MKEY-12:
+          MSGKE-MKEY-13:
             headline: |2-
               Version conflict message
             content:
@@ -2130,7 +2140,7 @@ document:
                 The order changed while you were editing; reload and retry
               description: |2-
                 Copy of the ORDER_VERSION_CONFLICT error code.
-          MSGKE-MKEY-13:
+          MSGKE-MKEY-14:
             headline: |2-
               Amend line operation description
             content:
@@ -2140,7 +2150,7 @@ document:
                 Re-prices and re-reserves an amended order line
               description: |2-
                 Description of the amendOrderLine server operation.
-          MSGKE-MKEY-14:
+          MSGKE-MKEY-15:
             headline: |2-
               Work list operation description
             content:
@@ -2827,6 +2837,29 @@ document:
                           Row
                         buttonStyle: |2-
                           Primary
+                    SCRAC-ITEM-2:
+                      headline: |2-
+                        Refresh work list
+                      content:
+                        actionId: |2-
+                          SCR-01-ACT-2
+                        actionType: |2-
+                          Query
+                        owningController: |2-
+                          Order
+                        contextType: |2-
+                          OrderViewModel
+                        description: |2-
+                          Loads the current page of the work list again.
+                        operations: |2-
+                          fetchOrderWorkList
+                      SAEV visual:
+                        labelResource: |2-
+                          screen.orders.action.refresh
+                        placement: |2-
+                          Header
+                        buttonStyle: |2-
+                          Secondary
                 SCST states:
                   SCRST-ITEM-LST items:
                     SCRST-ITEM-1:
@@ -2943,6 +2976,8 @@ document:
                           OrderViewModel
                         description: |2-
                           Submits the amended line quantity for revalidation.
+                        operations: |2-
+                          amendOrderLine
                       SAEV visual:
                         labelResource: |2-
                           screen.order.action.amend

@@ -1926,6 +1926,20 @@ void _authorScreens(D00SolutionBlueprint sbp) {
     ..labelResource = 'screen.orders.action.open'
     ..placement = 'Row'
     ..buttonStyle = 'Primary';
+  // The screen's primary action is an operation one of its actions calls.
+  final refreshAction = wl.actions.items.add();
+  refreshAction.$headline = 'Refresh work list';
+  refreshAction.content
+    ..actionId = 'SCR-01-ACT-2'
+    ..actionType = 'Query'
+    ..owningController = 'Order'
+    ..description = 'Loads the current page of the work list again.'
+    ..contextType = 'OrderViewModel'
+    ..operations = 'fetchOrderWorkList';
+  refreshAction.visual
+    ..labelResource = 'screen.orders.action.refresh'
+    ..placement = 'Header'
+    ..buttonStyle = 'Secondary';
 
   final emptyState = wl.states.items.add();
   emptyState.$headline = 'Empty queue';
@@ -2000,7 +2014,8 @@ void _authorScreens(D00SolutionBlueprint sbp) {
     ..actionType = 'Submit'
     ..owningController = 'Order'
     ..description = 'Submits the amended line quantity for revalidation.'
-    ..contextType = 'OrderViewModel';
+    ..contextType = 'OrderViewModel'
+    ..operations = 'amendOrderLine';
   amend.visual
     ..labelResource = 'screen.order.action.amend'
     ..placement = 'Row'
@@ -2454,6 +2469,12 @@ void _authorMessageKeys(D00SolutionBlueprint sbp) {
     'screen.orders.action.open',
     'Open',
     'Row action that navigates from the work list to order detail.',
+  );
+  key(
+    'Refresh work list action',
+    'screen.orders.action.refresh',
+    'Refresh',
+    'Header action that loads the work list again.',
   );
   key(
     'Empty queue message',
