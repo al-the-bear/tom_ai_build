@@ -251,6 +251,12 @@ unpublished_drift:
     spots fixed without a change of output, SpecDocumentYaml.decodeParsed
     (tom_specs spperf1). Published with the runtime's next release.
 
+  tom_som_dart_scripting: >-
+    Since 0.1.0: the runtime's D4rt bridges regenerated for
+    SpecDocumentYaml.decodeParsed (tom_specs quest_refresh31). They call the
+    runtime's unpublished 1.37.0 API, so the package is published with the
+    runtime's next release, not before it.
+
   tom_code_specs: >-
     Since 0.20.0: documentation only — the README and doc/ formatted with
     buildkit :mdformat and markdownlint-clean (fences, tables, a heading
