@@ -24,7 +24,7 @@ import '../bin/tomspecs.dart';
 /// `spec-text-references`, the operation registry `spec-operations`, the
 /// data model `spec-data-model`, the message keys `spec-message-keys`, the
 /// registry entries nothing reaches `spec-usage`, the inventory
-/// `spec-inventory` and
+/// `spec-inventory`, the scripted checks `spec-check` and
 /// `spec-fill-frem` (FREM from git) after `spec-coverage`, and the document-set commands
 /// `spec-sync-report` … `spec-prm-migrate` after `spec-fill-frem` (with
 /// `spec-normalize`, the one-time pass, after `spec-derive-fields`, and
@@ -64,6 +64,7 @@ const _tsb7 = [
   'spec-message-keys',
   'spec-usage',
   'spec-inventory',
+  'spec-check',
   'spec-fill-frem',
   'spec-sync-report',
   'spec-backfill',
@@ -179,6 +180,16 @@ void main() {
     expect(out, contains('--format'));
     expect(out, contains('One of: json'));
     expect(out, isNot(contains('--mapper')));
+  });
+
+  test('TS8: :gate-dartdoc refuses a package folder that is not there '
+      'as bad usage', () async {
+    final (code, _, _) = await _run([
+      ':gate-dartdoc',
+      '--package',
+      'no/such/package',
+    ]);
+    expect(code, 2);
   });
 
   group('TS5: several commands in one call (TSB-5)', () {

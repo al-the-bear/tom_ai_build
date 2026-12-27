@@ -198,7 +198,10 @@ unpublished_drift:
     :spec-release-create carries the base's impact/backlinks.json (tom_specs
     rcytrial13); DERIVE-SOURCE checks a lookup's newest (tom_specs
     rcytrial4b); the emitters' loadYaml comment and one comment reworded to
-    state the current state (tom_specs asis2).
+    state the current state (tom_specs asis2); :spec-authorization checks G,
+    H and I, :spec-usage, :spec-inventory, :spec-lint's placeholders, and
+    :spec-check, the scripted checks on tom_aibuild_base's D4rt engine with
+    tom_som_dart_scripting (tom_specs spchk7-14).
     Published with the clitool's next release.
   tom_specs_core: >-
     Since 0.5.9: comments, README and doc/ reworded to state the current

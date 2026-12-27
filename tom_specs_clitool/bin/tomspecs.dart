@@ -1,5 +1,6 @@
 /// `tomspecs` — every tool of this package as a command of one binary, on
-/// `tom_build_base` (stand-alone commands: `strictCommandOptions`).
+/// `tom_build_base` (stand-alone commands: `strictCommandOptions`); the
+/// scripted checks (`:spec-check`) run on `tom_aibuild_base`'s D4rt engine.
 ///
 /// ```text
 /// dart run tom_specs_clitool:tomspecs --help
@@ -26,6 +27,7 @@ import 'dart:io';
 import 'package:args/args.dart' hide OptionType;
 import 'package:tom_build_base/tom_build_base_v2.dart';
 import 'package:tom_specs_clitool/src/bundled_schemas.dart';
+import 'package:tom_specs_clitool/src/spec_check_runner.dart';
 import 'package:tom_specs_clitool/src/spec_checks_cli.dart';
 import 'package:tom_specs_clitool/src/md_links_cli.dart';
 import 'package:tom_specs_clitool/src/spec_release_cli.dart';
@@ -555,6 +557,12 @@ final List<TomspecsCommand> tomspecsCommands = [
         description: 'Print the inventory as JSON.',
       ),
     ],
+  ),
+  _tool(
+    'spec-check',
+    "Run the project's scripted checks (D4rt) in one process",
+    specCheckParser,
+    runSpecCheck,
   ),
   _check(
     'spec-fill-frem',

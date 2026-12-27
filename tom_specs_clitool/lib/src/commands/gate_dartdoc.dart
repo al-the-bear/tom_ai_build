@@ -77,6 +77,15 @@ Future<void> _mainCheckDartdocBuild(List<String> arguments) async {
     }
     packages = DartdocBuildSet.parse(manifest.readAsStringSync()).packages;
   }
+  for (final package in packages) {
+    if (!Directory(p.join(containerRoot, package)).existsSync()) {
+      stderr.writeln(
+        'no package folder: $package (container-relative, under '
+        '$containerRoot)',
+      );
+      throw ToolExit(2);
+    }
+  }
 
   final scratch = Directory.systemTemp.createTempSync('dartdoc_build_');
   try {

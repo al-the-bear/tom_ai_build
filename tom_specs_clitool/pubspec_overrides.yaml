@@ -11,3 +11,5 @@ dependency_overrides:
     path: ../tom_specs_core
   tom_specs_model:
     path: ../tom_specs_model
+  tom_som_dart_scripting:
+    path: ../tom_som_dart_scripting

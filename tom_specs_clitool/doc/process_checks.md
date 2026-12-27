@@ -38,6 +38,7 @@ package folder does the same.
 | `:spec-message-keys` | `<doc.tomspecs.yaml>... [--json]` | The message-key registry: no key twice, every key with its default copy and the placeholders it declares, a copy key on every enum value and error code, every key a field or text names registered; all findings (exit `1`); see [The message keys](#the-message-keys). |
 | `:spec-usage` | `<doc.tomspecs.yaml>... [--json]` | The registry entries nothing reaches, per kind — external systems, interfaces, screens, operations, rules, acceptance criteria, entities, actors —, as warnings (exit `0`); reviewed leads in `checks/usage_exceptions.yaml` stay quiet; see [What nothing reaches](#what-nothing-reaches). |
 | `:spec-inventory` | `<doc.tomspecs.yaml>... [--out <file.md>] [--json]` | The inventory a consistency round works from: per element kind every entry, where it is defined and how often each top-level section and each document names it, a zero marked as a lead; a checklist, always exit `0`; see [The inventory](#the-inventory). |
+| `:spec-check` | `<doc.tomspecs.yaml>... [--spec-root <dir>] [--config <file>] [--rounds <n>] [--strict] [--json]` | The project's scripted checks: D4rt scripts over the document set, configured in `checks/scripted_checks.yaml`, run in one process on one warm interpreter; findings by check and path, a `finding` sets exit `1`, a `warning` only with `--strict`; see [Scripted checks](#scripted-checks). |
 | `:spec-fill-frem` | `<doc.tomspecs.yaml> [--dry-run] [--rendition <doc.tomspecs.md>]` | Fills every functional requirement's `FREM` (version, last modified, modified by) from the document's git history; see [Filling FREM from git](#filling-frem-from-git). |
 | `:spec-sync-report` | `<doc.tomspecs.yaml>… [--pairs <ids>] [--at-gate] [--json]` | The document-set validation; a set holding a release document `PRM` is checked with its Blueprint too; see [Checking a release document with its Blueprint](#checking-a-release-document-with-its-blueprint). |
 | `:spec-prm-migrate` | `--blueprint <sbp.tomspecs.yaml> [--detail <doc.tomspecs.yaml>…] --prm <prm.tomspecs.yaml> [--expected-revision <rev>] [--stage-folder <dir>] [--dry-run] [--json]` | Moves the Blueprint's deprecated release fields into a release document (`PRM`) and lists the texts a person moves; see [Moving the release fields into the PRM](#moving-the-release-fields-into-the-prm). |
@@ -278,6 +279,59 @@ name it), the counts per document (every document of the set, a zero written
 `**0**`), and **lead** where nothing names it. An entry two documents hold is
 listed once per document. `--json` prints `spec-inventory`: the documents and,
 per kind, the entries with `bySection`, `byDocument` and `lead`.
+
+## Scripted checks
+
+`:spec-check` runs a project's own checks: D4rt scripts over its document set,
+for what is the project's convention rather than the model's (the identifiers
+its business rules name, its operation preamble, its key prefixes). The checks
+are configured in `<spec-root>/checks/scripted_checks.yaml` (`--config` names
+another file):
+
+```yaml
+checks:
+  - id: description-keys          # the check's id, in every finding
+    script: scripted/description_keys.d4rt   # relative to this file
+    severity: finding             # finding (exit 1) or warning (default)
+    documents: [ifm]              # root section ids, lower case; default all
+    params:                       # passed to the script's main(Map params)
+      prefix: uam.op.
+```
+
+A script imports the check API and reports through the `specSet` global:
+
+```dart
+import 'package:tom_specs/checks_api.dart';
+
+void main(Map params) {
+  for (final op in specSet.items('SVOPE')) {
+    final name = specSet.field(op['doc'], op['path'], 'content', 'operationName');
+    if (!name.startsWith(params['prefix'])) {
+      specSet.report(op['doc'], op['path'], '`$name` lacks the prefix');
+    }
+  }
+}
+```
+
+The API (`items`, `field`, `text`, `names`, `find`, `report`,
+`documentNames`) is `tom_som_dart_scripting`'s, and the SOM runtime's bridges
+are registered beside it (`package:tom_som_dart_runtime/tom_som_dart_runtime.dart`
+may be imported too); see that package's `doc/check_api.md`. A script may
+import those two and what tom_aibuild_base allows (its scripting library,
+`package:path`, `package:tom_dcli`); it runs read-only.
+
+The command decodes the documents once and builds the API's indexes once,
+then runs every check in configuration order on tom_aibuild_base's
+`ScriptEngine`: one interpreter for the process, each script parsed once. The
+output is one line per finding (`FINDING` / `WARNING`, the check, the
+document, the path and the message), an `ERROR` line per check that could not
+run (a missing script, an import it may not use, a failure in the script; the
+other checks still run, the exit code is `1`), and a summary. `--rounds <n>`
+runs the set n times in the process and prints each run's time (the findings
+are the first round's); `--json` prints `spec-check` with the findings, the
+errors and the timings (load, indexes, the interpreters created, the scripts
+parsed, the warm calls, each run). A project without the configuration file
+is clean.
 
 ## The ISO/IEC 25010 cross-map
 
@@ -1350,6 +1404,7 @@ kept in its spec root's `checks/` folder and reviewed like code:
 | `text_references.yaml` | `text-references` (optional) | `kinds` (per kind the patterns of its identifiers), `extension` (the use-case extension pattern), `exceptions` (identifiers never reported), `ignore` (patterns of identifiers never reported) |
 | `usage_exceptions.yaml` | `usage` (optional) | `exceptions`: the reviewed leads, each `{code, entry, reason}` |
 | `placeholders.yaml` | `lint` (optional) | `words`, `phrases`, `wholeValues`: placeholder markers added to the shared ones; `exceptions`: the reviewed places (`place`, `marker`, `reason`) |
+| `scripted_checks.yaml` | `check` (optional) | `checks`: each scripted check's `id`, `script` (relative to the file), `severity`, `documents` and `params`; the scripts beside it |
 | `question_register.yaml` | `question-register` (optional) | `prefixes` (the question-id prefixes), `groups` (one count column each: `key`, `label` with `{max}`, `prefix`, `from`, `to`) and `statuses` (`key`, `label`, `waiting`) |
 
 Without `question_register.yaml` every upper-case prefix is a question id, each
