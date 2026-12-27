@@ -15,7 +15,7 @@ input, one stamp.
 ## Generated trees (do not hand-edit)
 
 | Path | Contents |
-|------|----------|
+| --- | --- |
 | `../tom_som_<slug>_v0/lib/` (or `src/`, `include/`, …) | The typed editing facade + its metadata module |
 | `../tom_som_<slug>_v0/meta/spec_model.meta.json` | The lossless resolved class graph |
 | `../tom_som_<slug>_v0/schemas/` | One DocSpecs schema folder per `@Document` root |
@@ -65,7 +65,7 @@ the rule is enforced rather than merely stated.
 committed artefacts were generated:
 
 | Piece | Role |
-|-------|------|
+| --- | --- |
 | [`lib/src/model_freshness.dart`](../lib/src/model_freshness.dart) | Fingerprints the model source the generator reads |
 | `tool/model_surface.stamp.json` | The fingerprint the committed artefacts were generated from — written by `tomspecs :som-generate`, committed alongside them |
 | [`test/model_freshness_test.dart`](../test/model_freshness_test.dart) | Recomputes the fingerprint and fails when it no longer matches the stamp |
@@ -227,9 +227,33 @@ the D4rt bridges in `tom_spec_engine` are generated from. `tomspecs :som-generat
 prints that reminder; see
 [`tom_spec_engine/_agent_guidelines/bridge_regeneration.md`](../../tom_spec_engine/_agent_guidelines/bridge_regeneration.md).
 
-After regenerating, run the quality gates:
+## Closing steps of a model or runtime change
 
-```bash
-dart analyze
-dart test          # or: testkit :test
-```
+A change to `tom_specs_model` or to `tom_som_dart_runtime` ends with these
+steps, **whatever the todo's DONE WHEN names**. A todo's own checks cover the
+packages it edited; these cover the packages that depend on them, which a green
+DONE WHEN has more than once left red without anyone noticing:
+
+1. **The packages edited:** `dart analyze` and `dart test` (or
+   `testkit :test`) in each, `tom_specs_clitool` included.
+2. **The D4rt bridges, when a public surface moved:** the runtime's bridges in
+   `tom_som_dart_scripting`
+   (`cd tool/bridge_generator && dart run bin/regenerate_bridges.dart`) after a
+   change to the runtime's public API; the `tom_som_dart_v0` facade's bridges
+   in `tom_spec_engine`
+   ([bridge_regeneration.md](../../tom_spec_engine/_agent_guidelines/bridge_regeneration.md))
+   after a model change. Then `dart analyze` and `dart test` in
+   `tom_som_dart_scripting` and in `tom_spec_engine`: their bridge freshness
+   tests say whether a regeneration is owed, and `dart analyze` whether the
+   regenerated bridges compile.
+3. **The conformance driver:** `tom_som_conformance/tool/run_all_suites.sh`,
+   all 24 suites — the nine runtimes, the nine facades, the sample gates and
+   the editor's `flutter test` (`tom_specs_editor`, in `tom_forge`).
+4. **The reviewer:** `flutter test` (or `testkit :test`) in
+   `tom_specs_reviewer`, which compiles against the runtime and pins its
+   snapshot's stamp in its README.
+
+A failure in a package the change touched is fixed in the same todo; a
+failure the change did not cause is filed where it belongs
+([working_on_tomspecs.md](working_on_tomspecs.md), "A failing gate may not
+be yours"). The todo's notes record the numbers of each step.

@@ -8,7 +8,7 @@
 ### Global Guidelines
 
 | Document | Purpose |
-|----------|---------|
+| --- | --- |
 | [Coding Guidelines](../../../../_agent_guidelines/dart/coding_guidelines.md) | Naming conventions, error handling, patterns |
 | [Unit Tests](../../../../_agent_guidelines/dart/unit_tests.md) | Test structure, matchers, mocking patterns |
 | [Tool Dependencies](../../../../_agent_guidelines/tool_dependencies.md) | `tom_build_base`-first policy for CLI infrastructure |
@@ -16,8 +16,8 @@
 ## Project-Specific Guidelines
 
 | Document | Purpose |
-|----------|---------|
-| [SOM Regeneration](som_regeneration.md) | When and how to regenerate the nine committed `tom_som_<slug>_v0` packages, and the freshness gate that catches a stale one |
+| --- | --- |
+| [SOM Regeneration](som_regeneration.md) | When and how to regenerate the nine committed `tom_som_<slug>_v0` packages, the freshness gate that catches a stale one, and the closing steps every model or runtime change runs (bridges, conformance driver, reviewer) |
 | [Working on the TomSpecs stack](working_on_tomspecs.md) | The model-change cascade in order, accessors in all nine runtimes, generated text changed in its emitter, a failing gate that may not be yours, commit scoping, the dart_style pin moving with the SDK |
 
 ## Quick Reference

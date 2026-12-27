@@ -20,8 +20,9 @@ or an annotation's `note` — is followed, in this order, by:
 3. the outlines: `tool/regenerate_outlines.sh`;
 4. the two model-graph assets: `dart run bin/tomspecs.dart :model-json --target reviewer`
    and `--target editor` (the editor's asset is in the `tom_forge` repository);
-5. the conformance driver, `tom_som_conformance/tool/run_all_suites.sh`, and the
-   clitool's own `dart test`.
+5. the closing steps of [som_regeneration.md](som_regeneration.md) (the
+   conformance driver, the reviewer, the bridge packages' analyze and tests),
+   which a change to `tom_som_dart_runtime` runs too.
 
 Batch model edits so the cascade runs once per session, not once per edit.
 
@@ -66,6 +67,7 @@ pushing again.
 
 Everything in the clitool that formats Dart uses `dart_style`, linked into the
 package through one helper, `DartFormat` in `lib/src/dart_format.dart`:
+
 - the formatting gate (`tomspecs :gate-format`);
 - the spec-ops registry generator and `:codespecs-areas`' accessor;
 - the registry tests generator;
@@ -85,6 +87,7 @@ helper's output to the SDK's for the same input at the same place.
 
 After an SDK upgrade `test/dart_style_pin_test.dart` fails with the version to
 move to:
+
 1. change both the pin and the constant, and run `dart pub get`;
 2. run the formatting gate, the dart-tom round trip
    (`test/irspecs_dart_tom_test.dart`) and the phase4 sample's
