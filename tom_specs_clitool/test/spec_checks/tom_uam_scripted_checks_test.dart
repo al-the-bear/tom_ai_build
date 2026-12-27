@@ -1,8 +1,8 @@
 /// Tom UAM's scripted checks (tom_specs spchk16) on fixtures: each check of
-/// `tom_uam/tom_specs/checks/scripted_checks.yaml` — its script and its
-/// parameters as Tom UAM configures them — runs on the Meridian sample with
-/// one lead provoked, and reports it, and nothing on the clean case. Skipped
-/// when Tom UAM is not cloned beside this tool.
+/// `tom_uam/tom_specs/checks/scripted_checks.yaml` — a bundled rule set's
+/// script with the parameters Tom UAM gives it — runs on the Meridian sample
+/// with one lead provoked, and reports it, and nothing on the clean case.
+/// Skipped when Tom UAM is not cloned beside this tool.
 @TestOn('vm')
 library;
 
@@ -49,6 +49,8 @@ ScriptedCheck _check(String id) {
     severity: c.severity,
     documents: const {},
     params: c.params,
+    source: c.source,
+    ruleSet: c.ruleSet,
   );
 }
 

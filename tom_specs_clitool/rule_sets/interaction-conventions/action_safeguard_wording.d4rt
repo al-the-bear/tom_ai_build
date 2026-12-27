@@ -1,0 +1,50 @@
+// A screen action's wording says the safeguards of the operations it names
+// (tom_uam check_actions stepup, foureyes): when an operation's preamble
+// **Safeguards** line names step-up or four-eyes, the action's text says so
+// too, and the action does not claim a safeguard none of its operations has.
+import 'package:tom_specs/checks_api.dart';
+
+// The patterns are matched against the text in lower case.
+bool has(String text, String pattern) =>
+    specSet.find(text.toLowerCase(), pattern).isNotEmpty;
+
+void main(Map params) {
+  final safeguards = <String, String>{};
+  for (final o in specSet.items('SVOPE')) {
+    final name = specSet.field(o['doc'], o['path'], 'content', 'operationName');
+    // A preamble line wraps; read each `- **Label:**` line as one.
+    final pre = specSet.field(o['doc'], o['path'], '', '')
+        .replaceAll(RegExp(r'\n[ \t]+(?![ \t]|- )'), ' ');
+    final m = specSet.find(pre, r'\*\*Safeguards:\*\*(.*)', 1);
+    safeguards[name] = m.isEmpty ? '' : m.first;
+  }
+  final stepUp = params['stepUpPattern'];
+  final fourEyes = params['fourEyesPattern'];
+  final fourEyesAction = params['fourEyesActionPattern'];
+  for (final a in specSet.items('SCRAC')) {
+    final doc = a['doc'];
+    final path = a['path'];
+    if (!path.contains(params['screenListSegment'])) continue;
+    // Question blocks are not the action's wording.
+    final body = '${a['headline']}\n${specSet.text(doc, path)}'
+        .replaceAll(RegExp(r'^>.*$', multiLine: true), '');
+    final named = [
+      for (final w in specSet.find(body, r'`([a-z][A-Za-z0-9]+)`', 1).toSet())
+        if (safeguards.containsKey(w)) w,
+    ]..sort();
+    if (named.isEmpty) continue;
+    final safe = [for (final o in named) safeguards[o]].join(' ');
+    if (has(safe, stepUp) && !has(body, stepUp)) {
+      specSet.report(doc, path, '${a['id']}: $named safeguards name step-up; the action does not');
+    }
+    if (has(body, stepUp) && !has(safe, stepUp)) {
+      specSet.report(doc, path, '${a['id']}: the action says step-up; $named safeguards do not');
+    }
+    if (has(safe, fourEyes) && !has(body, fourEyesAction)) {
+      specSet.report(doc, path, '${a['id']}: $named safeguards name four-eyes; the action does not');
+    }
+    if (has(body, fourEyes) && !has(safe, fourEyes)) {
+      specSet.report(doc, path, '${a['id']}: the action says four-eyes; $named safeguards do not');
+    }
+  }
+}

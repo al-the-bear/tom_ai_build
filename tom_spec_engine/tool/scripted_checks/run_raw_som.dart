@@ -3,7 +3,11 @@
 /// (`TomSomRuntimeBridge`, `TomSomBridge`), without the checks API, for the measurement only.
 ///
 ///     dart run tool/scripted_checks/run_raw_som.dart <script.d4rt> \
-///       <params.yaml-key> <scripted_checks.yaml> <doc>...
+///       <check id> <scripted_checks.yaml> <doc>...
+///
+/// The check's parameters are read from its entry under `checks`, or from
+/// its `overrides` (a bundled rule set's check, as Tom UAM's
+/// `rule-identifiers` is).
 library;
 
 import 'dart:io';
@@ -19,13 +23,16 @@ import 'package:yaml/yaml.dart';
 Future<void> main(List<String> args) async {
   final script = File(args[0]).readAsStringSync();
   final cfg = loadYaml(File(args[2]).readAsStringSync()) as YamlMap;
+  // The check's parameters: its own entry under `checks`, or what the
+  // project gives it under `overrides` (a bundled rule set's check).
+  final own = ((cfg['checks'] as YamlList?) ?? YamlList()).where(
+    (c) => c['id'] == args[1],
+  );
+  final given = own.isNotEmpty
+      ? own.first['params']
+      : ((cfg['overrides'] as YamlMap?)?[args[1]] as YamlMap?)?['params'];
   final params = {
-    for (final e
-        in ((cfg['checks'] as YamlList).firstWhere(
-                  (c) => c['id'] == args[1],
-                )['params']
-                as YamlMap)
-            .entries)
+    for (final e in ((given as YamlMap?) ?? YamlMap()).entries)
       '${e.key}': e.value is YamlList ? [...e.value as YamlList] : e.value,
   };
   final docs = <String, SpecDocument>{};

@@ -1,0 +1,64 @@
+// Use cases against the actors' interactions (tom_uam check_roles_uc): a use
+// case's primary actor lists it among its primary interactions, a supporting
+// actor among its interactions, and back.
+import 'package:tom_specs/checks_api.dart';
+
+String uc(String s) {
+  final m = specSet.find(s, r'UC-\d+');
+  return m.isEmpty ? '' : m.first;
+}
+
+void main(Map params) {
+  // Actor id and name → (primary, secondary) use cases.
+  final actorOf = <String, String>{};
+  final primary = <String, Set<String>>{};
+  final secondary = <String, Set<String>>{};
+  for (final a in specSet.items('ACEN')) {
+    final name = a['headline'];
+    actorOf[a['id']] = name;
+    actorOf[name] = name;
+    final p = specSet.field(a['doc'], a['path'], 'ACINSU', 'primaryInteractions');
+    final s = specSet.field(a['doc'], a['path'], 'ACINSU', 'secondaryInteractions');
+    primary[name] = specSet.find(p.replaceAll('INEN-INTE-', ''), r'UC-\d+').toSet();
+    secondary[name] = specSet.find(s.replaceAll('INEN-INTE-', ''), r'UC-\d+').toSet();
+  }
+  final primaryOf = <String, String>{};
+  for (final u in specSet.items('INEN')) {
+    final id = uc(u['id']);
+    if (id.isEmpty) continue;
+    final doc = u['doc'];
+    final path = u['path'];
+    final p = specSet.field(doc, path, 'INID', 'primaryActor');
+    final name = actorOf[p];
+    if (name == null) {
+      specSet.report(doc, path, '$id: primary actor "$p" not in the actor list');
+      continue;
+    }
+    primaryOf[id] = name;
+    if (!primary[name].contains(id)) {
+      specSet.report(doc, path, '$id: not in the primary interactions of "$name"'
+          '${secondary[name].contains(id) ? ' (in the secondary)' : ''}');
+    }
+    final supporting = specSet.field(doc, path, 'INID', 'supportingActors');
+    for (final a in specSet.items('ACEN')) {
+      final an = a['headline'];
+      if (an == name) continue;
+      final named = supporting.contains(a['id']) ||
+          specSet.find(supporting, '(?<![\\w-])${RegExp.escape(an)}(?![\\w-])').isNotEmpty;
+      if (named && !primary[an].contains(id) && !secondary[an].contains(id)) {
+        specSet.report(doc, path, '$id: supporting actor "$an" does not list it');
+      }
+    }
+  }
+  for (final a in specSet.items('ACEN')) {
+    final name = a['headline'];
+    for (final id in primary[name]) {
+      final p = primaryOf[id];
+      if (p == null) {
+        specSet.report(a['doc'], a['path'], '"$name" lists $id, which does not exist');
+      } else if (p != name) {
+        specSet.report(a['doc'], a['path'], '"$name" lists $id as primary, its primary actor is "$p"');
+      }
+    }
+  }
+}

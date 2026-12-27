@@ -1,0 +1,35 @@
+# tomspecs:operation-conventions — an operation's preamble, audit event,
+# paging and refusal lists follow the registry's conventions. A parameter
+# written `null` is the project's to give.
+description: Operations follow the conventions of their registry
+checks:
+  - id: operation-preamble
+    script: operation_preamble.d4rt
+    severity: warning
+    params:
+      keyMention: idempotency key
+      withKey: idempotentWithKey
+  - id: audit-events
+    script: audit_events.d4rt
+    severity: warning
+    params:
+      categoryEnum: AuditCategory
+      eventPattern: '`[a-z][A-Za-z]*\.[a-z][A-Za-z.]*`'
+      ignoreWords: [in, the, or, and]
+  - id: list-paging
+    script: list_paging.d4rt
+    severity: warning
+    params:
+      listPrefix: list
+      pageType: json
+      nextPageType: string
+      nextPageAllowed: [query, search, read]
+  - id: tenant-suspended-list
+    script: tenant_suspended_list.d4rt
+    severity: warning
+    params:
+      # The error code a suspended tenant's operations answer.
+      code: null
+      convention: '**Suspended tenants**'
+      # The operations that must name the code.
+      mustName: []

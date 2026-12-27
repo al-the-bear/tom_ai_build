@@ -1,0 +1,22 @@
+# tomspecs:interaction-conventions — screens, actions and use cases say what
+# the operations, responsive rules and actors say.
+description: Screens, actions and use cases agree with what they rest on
+checks:
+  - id: action-safeguard-wording
+    script: action_safeguard_wording.d4rt
+    severity: warning
+    params:
+      screenListSegment: /SCREN-ITEM-LST-
+      stepUpPattern: 'step[- ]up'
+      fourEyesPattern: 'four[- ]eyes'
+      fourEyesActionPattern: 'four[- ]eyes|approv'
+  - id: responsive-screen-rule
+    script: responsive_screen_rule.d4rt
+    severity: warning
+    params:
+      exemptRowPattern: '^\| `([A-Z0-9-]+)` \| Server page \|'
+      # The sentence that gives the exempt pages one layout; empty: none exempt.
+      exemptPhrase: ''
+  - id: use-case-actors
+    script: use_case_actors.d4rt
+    severity: warning

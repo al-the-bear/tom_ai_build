@@ -1,0 +1,32 @@
+// An interface cites the framework dependency it is built on (tom_uam
+// check_interfaces): every interface names a dependency entry
+// (params.dependencyPattern) that exists, and every dependency the document
+// cites exists.
+import 'package:tom_specs/checks_api.dart';
+
+void main(Map params) {
+  final pattern = params['dependencyPattern'];
+  final defined = specSet.names('DEPRE', '', 'id');
+  // The list's own id (`...-LST`) names the list, not an entry.
+  bool known(String d) => defined.contains(d) || d.endsWith('-LST');
+  for (final i in specSet.items('EIE')) {
+    final doc = i['doc'];
+    final path = i['path'];
+    final deps = specSet.find(specSet.text(doc, path), pattern).toSet();
+    if (deps.isEmpty) specSet.report(doc, path, '${i['id']} cites no dependency entry');
+    for (final d in deps) {
+      if (!known(d)) specSet.report(doc, path, '${i['id']} cites $d, which no dependency entry is');
+    }
+  }
+  for (final doc in specSet.documentNames()) {
+    final items = [
+      for (final x in specSet.items('EIE'))
+        if (x['doc'] == doc) x,
+    ];
+    if (items.isEmpty) continue;
+    final root = items.first['path'].split('/').first;
+    for (final d in specSet.find(specSet.text(doc, root), pattern).toSet()) {
+      if (!known(d)) specSet.report(doc, root, '$d is cited and no dependency entry');
+    }
+  }
+}

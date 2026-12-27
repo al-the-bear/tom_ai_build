@@ -290,12 +290,12 @@ another file):
 
 ```yaml
 checks:
-  - id: description-keys          # the check's id, in every finding
-    script: scripted/description_keys.d4rt   # relative to this file
+  - id: operation-prefix          # the check's id, in every finding
+    script: scripted/operation_prefix.d4rt   # relative to this file
     severity: finding             # finding (exit 1) or warning (default)
     documents: [ifm]              # root section ids, lower case; default all
     params:                       # passed to the script's main(Map params)
-      prefix: uam.op.
+      prefix: app.op.
 ```
 
 A script imports the check API and reports through the `specSet` global:
@@ -333,6 +333,61 @@ findings are the first round's); `--json` prints `spec-check` with the findings,
 errors and the timings (load, indexes, the interpreters created, the scripts
 parsed, the warm calls, each run). A project without the configuration file
 is clean.
+
+### Rule sets
+
+tomspecs brings checks that hold for any project writing its specification
+the same way, as **rule sets**: a set is a list of checks with their default
+severities, documents and parameters, bundled with the binary and versioned
+with tomspecs (`rule_sets/<set>/` of this package, `<set>.rule-set.yaml` and
+its scripts). A project's configuration takes, beside its own `checks`:
+
+| Key | What it does |
+| --- | --- |
+| `extends` | The sets whose checks run, `tomspecs:<set>`, in order |
+| `overrides` | Per check of a set (or of the project): `params` (each parameter given replaces the set's; a parameter the set does not declare is refused), `severity` and `documents` |
+| `disabled` | The checks not run |
+| `checks` | The project's own checks, as above; an id of an extended set's check is refused (change it under `overrides`) |
+
+```yaml
+extends:
+  - tomspecs:registry-identifiers
+  - tomspecs:operation-conventions
+overrides:
+  description-keys:
+    documents: [ifm]
+    params: {prefix: app.op., keyPattern: '`?(app\.op\.[A-Za-z.]+[A-Za-z])'}
+  audit-events:
+    severity: finding
+disabled: [tenant-suspended-list]
+checks:
+  - id: operation-prefix
+    script: scripted/operation_prefix.d4rt
+```
+
+A parameter a set gives no default (`required` below) is the project's to
+give; a check left without one is refused, unless it is disabled. A set's
+checks read every document unless `documents` narrows them. The sets:
+
+| Set | Check | Severity | What it checks | Parameters (default) |
+| --- | --- | --- | --- | --- |
+| `tomspecs:registry-identifiers` | `rule-identifiers` | warning | The identifiers a business rule names exist: operations (and backticked words that look like one, by `operationVerbs`), message keys, error codes, jobs, rules, requirements | `messageKeyPattern` (required, group 1 the key), `errorCodePattern` (required), `requirementPattern` (`FR-`, `TR-`, `SR-`, `OR-` ids), `operationVerbs` |
+| | `description-keys` | finding | An operation's description key is `<prefix><operationName>`, and every key its text names is registered | `prefix` (required), `keyPattern` (required, group 1 the key) |
+| | `key-working-assumptions` | warning | No message key's description names a working assumption | `phrase` (`working assumption`) |
+| | `interface-core-dependency` | warning | Every interface cites a dependency entry that exists, and every dependency cited exists | `dependencyPattern` (`DEPRE-DEPS-…` ids) |
+| `tomspecs:operation-conventions` | `operation-preamble` | warning | An operation's controls are filled, its preamble's **Audit event**, **Rate-limit class** and **Called by** say what the controls say, and it mentions the idempotency key exactly when the operation takes one | `keyMention` (`idempotency key`), `withKey` (`idempotentWithKey`) |
+| | `audit-events` | warning | An audit event names events of the configured shape, each category in parentheses a value of the category enum | `categoryEnum` (`AuditCategory`), `eventPattern`, `ignoreWords` |
+| | `list-paging` | warning | A list operation takes `page` and answers `nextPage`; no other operation answers `nextPage` | `listPrefix` (`list`), `pageType` (`json`), `nextPageType` (`string`), `nextPageAllowed` (`query`, `search`, `read`) |
+| | `tenant-suspended-list` | warning | The operations naming the suspended tenant's code are the ones the registry's convention lists, and those that must name it do | `code` (required), `convention` (`**Suspended tenants**`), `mustName` (none) |
+| `tomspecs:data-model-conventions` | `entity-summary-table` | warning | An entity's attribute summary table and its attribute sections agree: rows and sections, type, required, class | `rowPattern` (five columns), `standardColumns` (`id`, `tenantId`, `createdAt`, `updatedAt`, `version`), `levelPrefix` (`DCLSE-ITEM-`) |
+| `tomspecs:interaction-conventions` | `action-safeguard-wording` | warning | A screen action says the step-up and four-eyes its operations' **Safeguards** name, and claims none they lack | `screenListSegment`, `stepUpPattern`, `fourEyesPattern`, `fourEyesActionPattern` |
+| | `responsive-screen-rule` | warning | A responsive screen rule names every screen, bar the inventory's rows matching `exemptRowPattern` while the document says `exemptPhrase` | `exemptRowPattern` (`Server page` rows), `exemptPhrase` (empty: none exempt) |
+| | `use-case-actors` | warning | A use case's primary and supporting actors list it among their interactions, and back | — |
+
+Tom UAM's `tom_specs/checks/scripted_checks.yaml` extends all four with its
+own parameters; `test/scripted_rule_sets_test.dart` holds this table against
+the bundled sets. A change to a set is made in `rule_sets/` and bundled with
+`dart run tool/bundle_rule_sets.dart`.
 
 ## The ISO/IEC 25010 cross-map
 
@@ -1405,7 +1460,7 @@ kept in its spec root's `checks/` folder and reviewed like code:
 | `text_references.yaml` | `text-references` (optional) | `kinds` (per kind the patterns of its identifiers), `extension` (the use-case extension pattern), `exceptions` (identifiers never reported), `ignore` (patterns of identifiers never reported) |
 | `usage_exceptions.yaml` | `usage` (optional) | `exceptions`: the reviewed leads, each `{code, entry, reason}` |
 | `placeholders.yaml` | `lint` (optional) | `words`, `phrases`, `wholeValues`: placeholder markers added to the shared ones; `exceptions`: the reviewed places (`place`, `marker`, `reason`) |
-| `scripted_checks.yaml` | `check` (optional) | `checks`: each scripted check's `id`, `script` (relative to the file), `severity`, `documents` and `params`; the scripts beside it |
+| `scripted_checks.yaml` | `check` (optional) | `extends` (bundled rule sets), `overrides`, `disabled`, and `checks`: each own scripted check's `id`, `script` (relative to the file), `severity`, `documents` and `params`; the scripts beside it ([Rule sets](#rule-sets)) |
 | `question_register.yaml` | `question-register` (optional) | `prefixes` (the question-id prefixes), `groups` (one count column each: `key`, `label` with `{max}`, `prefix`, `from`, `to`) and `statuses` (`key`, `label`, `waiting`) |
 
 Without `question_register.yaml` every upper-case prefix is a question id, each

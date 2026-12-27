@@ -1,0 +1,46 @@
+// An operation's preamble lines agree with its controls (tom_uam op_check):
+// the controls are filled; the **Audit event**, **Rate-limit class** and
+// **Called by** lines say what the controls say; and the preamble mentions the
+// idempotency key (params.keyMention) exactly when the operation takes one
+// (its idempotency is params.withKey).
+import 'package:tom_specs/checks_api.dart';
+
+String line(String text, String label) {
+  final m = specSet.find(text, '\\*\\*$label:\\*\\* (.*)', 1);
+  return m.isEmpty ? '' : m.first.trim();
+}
+
+String flat(String s) => s.replaceAll(' ', '').replaceAll('\n', '');
+
+void main(Map params) {
+  for (final o in specSet.items('SVOPE')) {
+    final doc = o['doc'];
+    final path = o['path'];
+    // A preamble line wraps; read each `- **Label:**` line as one.
+    final pre = specSet.field(doc, path, '', '').replaceAll(RegExp(r'\n[ \t]+(?![ \t]|- )'), ' ');
+    final audit = specSet.field(doc, path, 'SVOCT', 'auditEvent');
+    final rate = specSet.field(doc, path, 'SVOCT', 'rateLimitClass');
+    final callers = specSet.field(doc, path, 'SVOCT', 'callers');
+    for (final f in ['idempotency', 'auditEvent', 'rateLimitClass', 'callers']) {
+      if (specSet.field(doc, path, 'SVOCT', f).isEmpty) specSet.report(doc, path, 'controls $f empty');
+    }
+    final ae = line(pre, 'Audit event');
+    if (ae.isNotEmpty && flat(ae) != flat(audit)) {
+      specSet.report(doc, path, 'audit preamble "$ae" vs controls "$audit"');
+    }
+    final rl = line(pre, 'Rate-limit class');
+    if (rl.isNotEmpty && rl != rate) specSet.report(doc, path, 'rate-limit preamble "$rl" vs "$rate"');
+    final idem = specSet.field(doc, path, 'SVOCT', 'idempotency');
+    final mentions = pre.toLowerCase().contains(params['keyMention']);
+    if (mentions != (idem == params['withKey'])) {
+      specSet.report(doc, path, 'preamble idempotency key mention vs $idem');
+    }
+    final cb = line(pre, 'Called by');
+    if (cb.isNotEmpty) {
+      final head = cb.length > 60 ? cb.substring(0, 60) : cb;
+      if (!callers.replaceAll('\n', ' ').startsWith(head)) {
+        specSet.report(doc, path, 'callers vs Called by: "${cb.length > 80 ? cb.substring(0, 80) : cb}"');
+      }
+    }
+  }
+}

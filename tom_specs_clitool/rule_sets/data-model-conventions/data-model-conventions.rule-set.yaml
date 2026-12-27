@@ -1,0 +1,11 @@
+# tomspecs:data-model-conventions — an entity's text agrees with its
+# attribute sections.
+description: Entity texts agree with the attribute sections
+checks:
+  - id: entity-summary-table
+    script: entity_summary_table.d4rt
+    severity: warning
+    params:
+      rowPattern: '^\| `\w+` \| [^|\n]+ \| [^|\n]+ \| [^|\n]+ \| [^|\n]+ \|$'
+      standardColumns: [id, tenantId, createdAt, updatedAt, version]
+      levelPrefix: DCLSE-ITEM-

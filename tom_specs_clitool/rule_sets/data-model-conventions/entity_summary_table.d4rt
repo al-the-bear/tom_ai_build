@@ -1,0 +1,85 @@
+// An entity's attribute summary table agrees with its attribute sections
+// (tom_uam check_entities T, entity_check's table): every row has a section
+// and every section a row (bar params.standardColumns), and a row's type,
+// required and class columns say what its section's data type, domain enum,
+// mandatory constraint and sensitivity level say.
+import 'package:tom_specs/checks_api.dart';
+
+String first(String s) {
+  final m = specSet.find(s.trim(), r'^\S+');
+  return m.isEmpty ? '' : m.first.replaceAll(',', '').toLowerCase();
+}
+
+void main(Map params) {
+  final standard = (params['standardColumns'] as List).toSet();
+  // The constraints of each attribute: the first one's mandatory.
+  final mandatory = <String, String>{};
+  for (final c in specSet.items('DATAA')) {
+    final p = c['path'];
+    final i = p.lastIndexOf('/DATAA-CONS-LST-');
+    if (i < 0) continue;
+    final attr = '${c['doc']}|${p.substring(0, i)}';
+    if (!mandatory.containsKey(attr)) {
+      mandatory[attr] = specSet.field(c['doc'], p, 'content', 'mandatory');
+    }
+  }
+  final attrsOf = <String, List<Map>>{};
+  for (final a in specSet.items('DAATT')) {
+    final p = a['path'];
+    final i = p.lastIndexOf('/DAATT-ATTR-LST-');
+    if (i < 0) continue;
+    attrsOf.putIfAbsent('${a['doc']}|${p.substring(0, i)}', () => []).add(a);
+  }
+  for (final e in specSet.items('DAENT')) {
+    final doc = e['doc'];
+    final path = e['path'];
+    final rows = <String, List<String>>{};
+    final prose = specSet.field(doc, path, '', '');
+    final cols = specSet.find(prose, params['rowPattern']);
+    for (final row in cols) {
+      final cells = specSet.find(row, r'[^|]+');
+      final c = [for (final x in cells) x.trim()];
+      if (c.length < 5) continue;
+      rows[c[0].replaceAll('`', '')] = c;
+    }
+    final seen = <String>{};
+    for (final a in attrsOf['$doc|$path'] ?? const []) {
+      final name = a['headline'].replaceAll('`', '');
+      seen.add(name);
+      final ap = a['path'];
+      final row = rows[name];
+      if (row == null) {
+        if (rows.isNotEmpty && !standard.contains(name)) {
+          specSet.report(doc, ap, 'attribute $name has a section but no row in the summary table');
+        }
+        continue;
+      }
+      final type = row[1];
+      final required = row[2];
+      final cls = row[4];
+      final dt = specSet.field(doc, ap, 'DAATT-DATA', 'dataType');
+      final en = specSet.field(doc, ap, 'DAATT-DTEN', 'domainEnum');
+      if (dt == 'enumeration') {
+        if (en.isNotEmpty && !type.contains(en)) {
+          specSet.report(doc, ap, 'attribute $name: table type "$type" vs domain enum $en');
+        }
+      } else if (dt.isNotEmpty && !type.toLowerCase().contains(first(dt))) {
+        specSet.report(doc, ap, 'attribute $name: table type "$type" vs data type $dt');
+      }
+      final mand = mandatory['$doc|$ap'] ?? '';
+      if (mand.isNotEmpty && first(mand) != first(required)) {
+        specSet.report(doc, ap, 'attribute $name: table required "$required" vs mandatory "$mand"');
+      }
+      final sl = specSet.field(doc, ap, 'DAATT-SECU', 'sensitivityLevel');
+      if (sl.isNotEmpty) {
+        final level = sl.replaceAll(params['levelPrefix'], '').toLowerCase();
+        if (cls.toLowerCase().replaceAll(' ', '-') != level && cls.toLowerCase() != level) {
+          specSet.report(doc, ap, 'attribute $name: table class "$cls" vs sensitivity level $sl');
+        }
+      }
+    }
+    for (final r in rows.keys) {
+      if (!seen.contains(r)) specSet.report(doc, path, 'summary table row $r has no attribute section');
+    }
+  }
+}

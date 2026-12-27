@@ -1,0 +1,30 @@
+// Every screen has a responsive screen rule (tom_uam check_screens respons):
+// a rule's screenId names it — except a screen whose screen-inventory row
+// matches params.exemptRowPattern (group 1 its key) while the document says
+// params.exemptPhrase (those pages share one layout); an empty phrase exempts
+// none.
+import 'package:tom_specs/checks_api.dart';
+
+void main(Map params) {
+  final ruled = <String>{};
+  for (final r in specSet.items('RESPSR')) {
+    ruled.addAll(specSet.find(specSet.field(r['doc'], r['path'], 'content', 'screenId'), r'SCREN-ITEM-[A-Z0-9-]+'));
+  }
+  final exempt = <String, Set<String>>{};
+  for (final s in specSet.items('SCREN')) {
+    final doc = s['doc'];
+    final path = s['path'];
+    final root = path.split('/').first;
+    final ex = exempt.putIfAbsent(doc, () {
+      final all = specSet.text(doc, root);
+      final phrase = params['exemptPhrase'];
+      return phrase.isNotEmpty && all.contains(phrase)
+          ? specSet.find(all, params['exemptRowPattern'], 1).toSet()
+          : <String>{};
+    });
+    final id = s['id'];
+    if (ruled.contains(id)) continue;
+    if (ex.contains(id.replaceFirst('SCREN-ITEM-', ''))) continue;
+    specSet.report(doc, path, 'no responsive screen rule names $id');
+  }
+}

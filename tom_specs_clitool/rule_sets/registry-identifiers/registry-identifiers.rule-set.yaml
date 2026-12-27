@@ -1,0 +1,33 @@
+# tomspecs:registry-identifiers — the identifiers a text names are entries of
+# their registries. A parameter written `null` is the project's to give
+# (`overrides` in its checks/scripted_checks.yaml).
+description: The identifiers texts name exist in their registries
+checks:
+  - id: rule-identifiers
+    script: rule_identifiers.d4rt
+    severity: warning
+    params:
+      # The message keys a rule names, group 1 the key, e.g. '`(app\.[A-Za-z0-9.]+)`'.
+      messageKeyPattern: null
+      # The error codes a rule names, e.g. 'APP-\d{3}-[A-Z0-9-]*[A-Z0-9]'.
+      errorCodePattern: null
+      requirementPattern: '\b(?:FR|TR|SR|OR)-\d+\b'
+      operationVerbs: [save, create, remove, delete, list, start, decide, request, change, set, update, grant, revoke, approve]
+  - id: description-keys
+    script: description_keys.d4rt
+    severity: finding
+    params:
+      # The description key of an operation is <prefix><operationName>, e.g. app.op.
+      prefix: null
+      # The message keys an operation's text names, group 1 the key.
+      keyPattern: null
+  - id: key-working-assumptions
+    script: key_working_assumptions.d4rt
+    severity: warning
+    params:
+      phrase: working assumption
+  - id: interface-core-dependency
+    script: interface_core_dependency.d4rt
+    severity: warning
+    params:
+      dependencyPattern: 'DEPRE-DEPS-[A-Z0-9-]+'

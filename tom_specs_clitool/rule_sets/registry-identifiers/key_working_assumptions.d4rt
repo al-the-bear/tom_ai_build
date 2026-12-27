@@ -1,0 +1,13 @@
+// A message key's description names no working assumption (tom_uam
+// check_message_keys): what a key means is decided, not assumed.
+import 'package:tom_specs/checks_api.dart';
+
+void main(Map params) {
+  final phrase = params['phrase'];
+  for (final k in specSet.items('MSGKE')) {
+    final d = specSet.field(k['doc'], k['path'], 'content', 'description');
+    if (d.toLowerCase().contains(phrase)) {
+      specSet.report(k['doc'], k['path'], 'the description of ${specSet.field(k['doc'], k['path'], 'content', 'key')} names a $phrase');
+    }
+  }
+}

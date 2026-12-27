@@ -1,0 +1,30 @@
+// The operations answering the tenant-suspended code are the registry's list
+// (tom_uam check_operations suspended): an operation naming params.code is one
+// of the operations the registry's convention (params.convention, a line of
+// the operation registry's own text) names, and each of params.mustName names
+// the code.
+import 'package:tom_specs/checks_api.dart';
+
+void main(Map params) {
+  final code = params['code'];
+  final listed = <String, Set<String>>{};
+  final mustName = (params['mustName'] as List).toSet();
+  for (final o in specSet.items('SVOPE')) {
+    final doc = o['doc'];
+    final path = o['path'];
+    final registry = path.substring(0, path.lastIndexOf('/SVOPE-OPER-LST-'));
+    final list = listed.putIfAbsent('$doc|$registry', () {
+      final conv = specSet.field(doc, registry, '', '').replaceAll(RegExp(r'\n[ \t]+(?![ \t]|- )'), ' ');
+      final line = specSet.find(conv, '${RegExp.escape(params['convention'])}(.*)', 1);
+      return line.isEmpty ? <String>{} : specSet.find(line.first, r'`([a-z][A-Za-z]+)`', 1).toSet();
+    });
+    final name = specSet.field(doc, path, 'content', 'operationName');
+    final says = specSet.text(doc, path).contains(code);
+    if (says && !list.contains(name)) {
+      specSet.report(doc, path, '$name answers $code, not in the registry\'s list');
+    }
+    if (!says && list.contains(name) && mustName.contains(name)) {
+      specSet.report(doc, path, '$name is in the registry\'s list, does not name $code');
+    }
+  }
+}

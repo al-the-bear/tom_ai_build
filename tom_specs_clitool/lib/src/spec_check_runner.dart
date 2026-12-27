@@ -19,35 +19,37 @@ import 'package:tom_d4rt/tom_d4rt.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_som_dart_scripting/tom_som_dart_scripting.dart';
 import 'package:tom_som_dart_v0/tom_som_dart_v0_model.dart';
-import 'package:yaml/yaml.dart';
 
 import 'spec_checks_cli.dart' show specRootOf;
+import 'scripted_rule_sets.dart';
 import 'spec_load_cache.dart';
 import 'validate_spec_cli.dart' show resolveSpecDocumentRoot;
+
+export 'scripted_rule_sets.dart' show scriptedCheckSeverities;
 
 /// The configuration file under `<spec-root>/checks/`.
 const scriptedChecksFile = 'scripted_checks.yaml';
 
-/// The severities a configured check takes.
-const scriptedCheckSeverities = ['finding', 'warning'];
-
 /// One configured check.
 class ScriptedCheck {
-  /// The check [id] running the script at [scriptPath] with [severity] over
-  /// [documents] (root section ids in lower case; empty: every one) with
-  /// [params].
+  /// The check [id] running the script at [scriptPath] (or [source], a
+  /// bundled rule set's) with [severity] over [documents] (root section ids
+  /// in lower case; empty: every one) with [params].
   const ScriptedCheck({
     required this.id,
     required this.scriptPath,
     required this.severity,
     required this.documents,
     required this.params,
+    this.source,
+    this.ruleSet,
   });
 
   /// Its id.
   final String id;
 
-  /// The script's path (resolved against the configuration's folder).
+  /// The script's path (resolved against the configuration's folder), or
+  /// `tomspecs:<set>/<file>` for a bundled rule set's.
   final String scriptPath;
 
   /// `finding` (sets the exit code) or `warning`.
@@ -59,57 +61,34 @@ class ScriptedCheck {
   /// Its parameters, passed to the script's `main(Map params)`.
   final Map<String, Object?> params;
 
-  /// Reads the checks of [yaml] (the configuration file in [folder]). An
-  /// entry without its id or script, an unknown severity or a duplicate id
-  /// throws a [FormatException].
-  static List<ScriptedCheck> parse(String yaml, String folder) {
-    final doc = loadYaml(yaml);
-    final list = doc is Map ? doc['checks'] : null;
-    if (list is! List) {
-      throw const FormatException(
-        '$scriptedChecksFile: a map with a `checks` list expected',
-      );
-    }
-    final out = <ScriptedCheck>[];
-    for (final c in list) {
-      if (c is! Map || c['id'] == null || c['script'] == null) {
-        throw const FormatException(
-          '$scriptedChecksFile: every check needs an id and a script',
-        );
-      }
-      final id = '${c['id']}';
-      if (out.any((x) => x.id == id)) {
-        throw FormatException('$scriptedChecksFile: the id $id twice');
-      }
-      final severity = '${c['severity'] ?? 'warning'}';
-      if (!scriptedCheckSeverities.contains(severity)) {
-        throw FormatException(
-          '$scriptedChecksFile: $id has the unknown severity $severity '
-          '(${scriptedCheckSeverities.join(', ')})',
-        );
-      }
-      out.add(
-        ScriptedCheck(
-          id: id,
-          scriptPath: p.normalize(p.join(folder, '${c['script']}')),
-          severity: severity,
-          documents: {
-            for (final d in (c['documents'] as List?) ?? const []) '$d',
-          },
-          params: ((_plain(c['params']) as Map?) ?? const {})
-              .cast<String, Object?>(),
-        ),
-      );
-    }
-    return out;
-  }
-}
+  /// The script's source when it is a bundled rule set's; null: read
+  /// [scriptPath].
+  final String? source;
 
-Object? _plain(Object? v) => switch (v) {
-  YamlMap m => {for (final e in m.entries) '${e.key}': _plain(e.value)},
-  YamlList l => [for (final x in l) _plain(x)],
-  _ => v,
-};
+  /// The rule set it comes from (`tomspecs:<set>`), or null.
+  final String? ruleSet;
+
+  /// The checks of the configuration [yaml] (the file in [folder]): its own
+  /// `checks` and those of the rule sets it `extends`, with its `overrides`
+  /// applied and its `disabled` left out (`scripted_rule_sets.dart`). Throws
+  /// a [FormatException] for what the configuration gets wrong.
+  static List<ScriptedCheck> parse(String yaml, String folder) => [
+    for (final c in resolveScriptedChecks(
+      yaml,
+      folder,
+      name: scriptedChecksFile,
+    ))
+      ScriptedCheck(
+        id: c.id,
+        scriptPath: c.scriptPath,
+        severity: c.severity,
+        documents: c.documents,
+        params: c.params,
+        source: c.source,
+        ruleSet: c.ruleSet,
+      ),
+  ];
+}
 
 /// The timing of one check's run.
 class ScriptedCheckRun {
@@ -251,8 +230,9 @@ Future<ScriptedChecksReport> runScriptedChecks(
         final watch = Stopwatch()..start();
         String? error;
         try {
-          final source = sources[c.scriptPath] ??= File(c.scriptPath)
-              .readAsStringSync();
+          final source =
+              c.source ??
+              (sources[c.scriptPath] ??= File(c.scriptPath).readAsStringSync());
           await engine.call(
             source,
             c.scriptPath,

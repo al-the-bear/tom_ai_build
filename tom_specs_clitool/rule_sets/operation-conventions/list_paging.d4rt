@@ -1,0 +1,40 @@
+// A list operation pages (tom_uam check_operations paging): an operation whose
+// name starts with params.listPrefix takes a `page` request member of type
+// params.pageType and answers a `nextPage` member of type params.nextPageType;
+// any other operation answers no `nextPage` unless its name starts with one of
+// params.nextPageAllowed.
+import 'package:tom_specs/checks_api.dart';
+
+void main(Map params) {
+  final request = <String, Map<String, String>>{};
+  final response = <String, Map<String, String>>{};
+  for (final m in specSet.items('SVOPM')) {
+    final p = m['path'];
+    final req = p.lastIndexOf('/SVOPM-REQM-LST-');
+    final res = p.lastIndexOf('/SVOPM-RESM-LST-');
+    final at = req >= 0 ? req : res;
+    if (at < 0) continue;
+    final into = req >= 0 ? request : response;
+    into.putIfAbsent('${m['doc']}|${p.substring(0, at)}', () => {})[m['headline']] =
+        specSet.field(m['doc'], p, 'content', 'memberType');
+  }
+  final allowed = (params['nextPageAllowed'] as List);
+  for (final o in specSet.items('SVOPE')) {
+    final doc = o['doc'];
+    final path = o['path'];
+    final name = specSet.field(doc, path, 'content', 'operationName');
+    final req = request['$doc|$path'] ?? const {};
+    final res = response['$doc|$path'] ?? const {};
+    if (name.startsWith(params['listPrefix'])) {
+      final page = req['page'];
+      if (page != params['pageType']) {
+        specSet.report(doc, path, page == null ? '$name: list without a `page` member' : '$name: `page` is $page, not ${params['pageType']}');
+      }
+      if (res['nextPage'] != params['nextPageType']) {
+        specSet.report(doc, path, '$name: list without a ${params['nextPageType']} `nextPage` member (${res['nextPage'] ?? 'none'})');
+      }
+    } else if (res.containsKey('nextPage') && !allowed.any((x) => name.startsWith(x))) {
+      specSet.report(doc, path, '$name: `nextPage` on an operation that lists nothing');
+    }
+  }
+}
