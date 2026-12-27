@@ -41,6 +41,13 @@ export 'src/spec_checks/data_model_check.dart'
         dataModelFindingCodes,
         dataModelWarningCodes,
         implicitIdAttribute;
+export 'src/spec_checks/message_keys_check.dart'
+    show
+        MessageKeyFinding,
+        MessageKeysReport,
+        checkMessageKeys,
+        messageKeyFindingCodes,
+        messagePlaceholders;
 export 'src/spec_checks/operations_check.dart'
     show
         OperationFinding,

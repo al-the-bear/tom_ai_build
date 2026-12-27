@@ -2021,10 +2021,10 @@ Description: Each order line references exactly one product.
 
 ::: {.records}
 
-| Id | Title | ValueId | BackingValue | Description |
-| --- | --- | --- | --- | --- |
-| <a id="DMENE-ENUM-1/DMEVA-VALU-1"></a>DMEVA-VALU-1 | edi | edi | EDI | The wholesale electronic data interchange channel. |
-| <a id="DMENE-ENUM-1/DMEVA-VALU-2"></a>DMEVA-VALU-2 | rest | rest | REST | The public REST order API. |
+| Id | Title | ValueId | BackingValue | CopyKey | Description |
+| --- | --- | --- | --- | --- | --- |
+| <a id="DMENE-ENUM-1/DMEVA-VALU-1"></a>DMEVA-VALU-1 | edi | edi | EDI | enum.orderChannel.edi | The wholesale electronic data interchange channel. |
+| <a id="DMENE-ENUM-1/DMEVA-VALU-2"></a>DMEVA-VALU-2 | rest | rest | REST | enum.orderChannel.rest | The public REST order API. |
 
 :::
 
@@ -2043,17 +2043,17 @@ Description: Each order line references exactly one product.
 
 ::: {.records}
 
-| Id | Title | ValueId | BackingValue | Description |
-| --- | --- | --- | --- | --- |
-| <a id="DMENE-ENUM-2/DMEVA-VALU-1"></a>DMEVA-VALU-1 | captured | captured | Captured | Accepted from EDI or REST; lifecycle entry state. |
-| <a id="DMENE-ENUM-2/DMEVA-VALU-2"></a>DMEVA-VALU-2 | validated | validated | Validated | Customer and product references verified. |
-| <a id="DMENE-ENUM-2/DMEVA-VALU-3"></a>DMEVA-VALU-3 | priced | priced | Priced | Unit prices snapshotted onto every line. |
-| <a id="DMENE-ENUM-2/DMEVA-VALU-4"></a>DMEVA-VALU-4 | reserved | reserved | Reserved | Stock reserved for every line. |
-| <a id="DMENE-ENUM-2/DMEVA-VALU-5"></a>DMEVA-VALU-5 | confirmed | confirmed | Confirmed | Confirmed to the customer with a fulfilment window. |
-| <a id="DMENE-ENUM-2/DMEVA-VALU-6"></a>DMEVA-VALU-6 | fulfilled | fulfilled | Fulfilled | Dispatched; the public tracking page reflects it. |
-| <a id="DMENE-ENUM-2/DMEVA-VALU-7"></a>DMEVA-VALU-7 | closed | closed | Closed | Invoiced and complete; terminal state. |
-| <a id="DMENE-ENUM-2/DMEVA-VALU-8"></a>DMEVA-VALU-8 | hold | hold | Hold | Awaiting manual review; resumes at the transition that placed it on hold. |
-| <a id="DMENE-ENUM-2/DMEVA-VALU-9"></a>DMEVA-VALU-9 | cancelled | cancelled | Cancelled | Cancelled before dispatch, with an audited reason; terminal state. |
+| Id | Title | ValueId | BackingValue | CopyKey | Description |
+| --- | --- | --- | --- | --- | --- |
+| <a id="DMENE-ENUM-2/DMEVA-VALU-1"></a>DMEVA-VALU-1 | captured | captured | Captured | enum.orderStatus.captured | Accepted from EDI or REST; lifecycle entry state. |
+| <a id="DMENE-ENUM-2/DMEVA-VALU-2"></a>DMEVA-VALU-2 | validated | validated | Validated | enum.orderStatus.validated | Customer and product references verified. |
+| <a id="DMENE-ENUM-2/DMEVA-VALU-3"></a>DMEVA-VALU-3 | priced | priced | Priced | enum.orderStatus.priced | Unit prices snapshotted onto every line. |
+| <a id="DMENE-ENUM-2/DMEVA-VALU-4"></a>DMEVA-VALU-4 | reserved | reserved | Reserved | enum.orderStatus.reserved | Stock reserved for every line. |
+| <a id="DMENE-ENUM-2/DMEVA-VALU-5"></a>DMEVA-VALU-5 | confirmed | confirmed | Confirmed | enum.orderStatus.confirmed | Confirmed to the customer with a fulfilment window. |
+| <a id="DMENE-ENUM-2/DMEVA-VALU-6"></a>DMEVA-VALU-6 | fulfilled | fulfilled | Fulfilled | enum.orderStatus.fulfilled | Dispatched; the public tracking page reflects it. |
+| <a id="DMENE-ENUM-2/DMEVA-VALU-7"></a>DMEVA-VALU-7 | closed | closed | Closed | enum.orderStatus.closed | Invoiced and complete; terminal state. |
+| <a id="DMENE-ENUM-2/DMEVA-VALU-8"></a>DMEVA-VALU-8 | hold | hold | Hold | enum.orderStatus.hold | Awaiting manual review; resumes at the transition that placed it on hold. |
+| <a id="DMENE-ENUM-2/DMEVA-VALU-9"></a>DMEVA-VALU-9 | cancelled | cancelled | Cancelled | enum.orderStatus.cancelled | Cancelled before dispatch, with an audited reason; terminal state. |
 
 :::
 
@@ -2156,6 +2156,17 @@ Every operation returns this one envelope: a success arm carrying the operation'
 | <a id="MSGKE-MKEY-13"></a>MSGKE-MKEY-13 | Version conflict message | error.order.versionConflict | The order changed while you were editing; reload and retry | | Copy of the ORDER_VERSION_CONFLICT error code. |
 | <a id="MSGKE-MKEY-14"></a>MSGKE-MKEY-14 | Amend line operation description | op.order.amendLine | Re-prices and re-reserves an amended order line | | Description of the amendOrderLine server operation. |
 | <a id="MSGKE-MKEY-15"></a>MSGKE-MKEY-15 | Work list operation description | op.order.fetchWorkList | Fetches a state-filtered page of the order work list | | Description of the fetchOrderWorkList server operation. |
+| <a id="MSGKE-MKEY-16"></a>MSGKE-MKEY-16 | Order channel EDI | enum.orderChannel.edi | EDI | | The label of the order channel edi. |
+| <a id="MSGKE-MKEY-17"></a>MSGKE-MKEY-17 | Order channel REST | enum.orderChannel.rest | REST | | The label of the order channel rest. |
+| <a id="MSGKE-MKEY-18"></a>MSGKE-MKEY-18 | Order status Captured | enum.orderStatus.captured | Captured | | The label of the order status captured. |
+| <a id="MSGKE-MKEY-19"></a>MSGKE-MKEY-19 | Order status Validated | enum.orderStatus.validated | Validated | | The label of the order status validated. |
+| <a id="MSGKE-MKEY-20"></a>MSGKE-MKEY-20 | Order status Priced | enum.orderStatus.priced | Priced | | The label of the order status priced. |
+| <a id="MSGKE-MKEY-21"></a>MSGKE-MKEY-21 | Order status Reserved | enum.orderStatus.reserved | Reserved | | The label of the order status reserved. |
+| <a id="MSGKE-MKEY-22"></a>MSGKE-MKEY-22 | Order status Confirmed | enum.orderStatus.confirmed | Confirmed | | The label of the order status confirmed. |
+| <a id="MSGKE-MKEY-23"></a>MSGKE-MKEY-23 | Order status Fulfilled | enum.orderStatus.fulfilled | Fulfilled | | The label of the order status fulfilled. |
+| <a id="MSGKE-MKEY-24"></a>MSGKE-MKEY-24 | Order status Closed | enum.orderStatus.closed | Closed | | The label of the order status closed. |
+| <a id="MSGKE-MKEY-25"></a>MSGKE-MKEY-25 | Order status On hold | enum.orderStatus.hold | On hold | | The label of the order status hold. |
+| <a id="MSGKE-MKEY-26"></a>MSGKE-MKEY-26 | Order status Cancelled | enum.orderStatus.cancelled | Cancelled | | The label of the order status cancelled. |
 
 :::
 

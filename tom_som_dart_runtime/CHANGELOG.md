@@ -25,6 +25,9 @@
   branch step and is unique (`extensionLabelMismatch`), its branch and resume
   steps are its own use case's (`extensionTargetForeign`), and it names a
   resume step exactly when it resumes (`resumeStepMissing`).
+- `spec_checks.dart`: `checkMessageKeys`, the message-key registry — no key
+  twice, default copies and their placeholders, copy keys of enum values and
+  error codes, every named key registered (`tomspecs :spec-message-keys`).
 - `spec_checks.dart`: `checkDataModel`, the data model against itself —
   keys' columns and foreign keys, enumeration attributes' enums, business
   objects' key states, relationship summaries and uuid attributes

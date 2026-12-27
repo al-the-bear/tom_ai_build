@@ -1816,6 +1816,8 @@ document:
                     edi
                   backingValue: |2-
                     EDI
+                  copyKey: |2-
+                    enum.orderChannel.edi
                   description: |2-
                     The wholesale electronic data interchange channel.
               DMEVA-VALU-2:
@@ -1826,6 +1828,8 @@ document:
                     rest
                   backingValue: |2-
                     REST
+                  copyKey: |2-
+                    enum.orderChannel.rest
                   description: |2-
                     The public REST order API.
           DMENE-ENUM-2:
@@ -1849,6 +1853,8 @@ document:
                     captured
                   backingValue: |2-
                     Captured
+                  copyKey: |2-
+                    enum.orderStatus.captured
                   description: |2-
                     Accepted from EDI or REST; lifecycle entry state.
               DMEVA-VALU-2:
@@ -1859,6 +1865,8 @@ document:
                     validated
                   backingValue: |2-
                     Validated
+                  copyKey: |2-
+                    enum.orderStatus.validated
                   description: |2-
                     Customer and product references verified.
               DMEVA-VALU-3:
@@ -1869,6 +1877,8 @@ document:
                     priced
                   backingValue: |2-
                     Priced
+                  copyKey: |2-
+                    enum.orderStatus.priced
                   description: |2-
                     Unit prices snapshotted onto every line.
               DMEVA-VALU-4:
@@ -1879,6 +1889,8 @@ document:
                     reserved
                   backingValue: |2-
                     Reserved
+                  copyKey: |2-
+                    enum.orderStatus.reserved
                   description: |2-
                     Stock reserved for every line.
               DMEVA-VALU-5:
@@ -1889,6 +1901,8 @@ document:
                     confirmed
                   backingValue: |2-
                     Confirmed
+                  copyKey: |2-
+                    enum.orderStatus.confirmed
                   description: |2-
                     Confirmed to the customer with a fulfilment window.
               DMEVA-VALU-6:
@@ -1899,6 +1913,8 @@ document:
                     fulfilled
                   backingValue: |2-
                     Fulfilled
+                  copyKey: |2-
+                    enum.orderStatus.fulfilled
                   description: |2-
                     Dispatched; the public tracking page reflects it.
               DMEVA-VALU-7:
@@ -1909,6 +1925,8 @@ document:
                     closed
                   backingValue: |2-
                     Closed
+                  copyKey: |2-
+                    enum.orderStatus.closed
                   description: |2-
                     Invoiced and complete; terminal state.
               DMEVA-VALU-8:
@@ -1919,6 +1937,8 @@ document:
                     hold
                   backingValue: |2-
                     Hold
+                  copyKey: |2-
+                    enum.orderStatus.hold
                   description: |2-
                     Awaiting manual review; resumes at the transition that placed it on hold.
               DMEVA-VALU-9:
@@ -1929,6 +1949,8 @@ document:
                     cancelled
                   backingValue: |2-
                     Cancelled
+                  copyKey: |2-
+                    enum.orderStatus.cancelled
                   description: |2-
                     Cancelled before dispatch, with an audited reason; terminal state.
       ERCRG errorCodeRegistry:
@@ -2160,6 +2182,116 @@ document:
                 Fetches a state-filtered page of the order work list
               description: |2-
                 Description of the fetchOrderWorkList server operation.
+          MSGKE-MKEY-16:
+            headline: |2-
+              Order channel EDI
+            content:
+              key: |2-
+                enum.orderChannel.edi
+              defaultCopy: |2-
+                EDI
+              description: |2-
+                The label of the order channel edi.
+          MSGKE-MKEY-17:
+            headline: |2-
+              Order channel REST
+            content:
+              key: |2-
+                enum.orderChannel.rest
+              defaultCopy: |2-
+                REST
+              description: |2-
+                The label of the order channel rest.
+          MSGKE-MKEY-18:
+            headline: |2-
+              Order status Captured
+            content:
+              key: |2-
+                enum.orderStatus.captured
+              defaultCopy: |2-
+                Captured
+              description: |2-
+                The label of the order status captured.
+          MSGKE-MKEY-19:
+            headline: |2-
+              Order status Validated
+            content:
+              key: |2-
+                enum.orderStatus.validated
+              defaultCopy: |2-
+                Validated
+              description: |2-
+                The label of the order status validated.
+          MSGKE-MKEY-20:
+            headline: |2-
+              Order status Priced
+            content:
+              key: |2-
+                enum.orderStatus.priced
+              defaultCopy: |2-
+                Priced
+              description: |2-
+                The label of the order status priced.
+          MSGKE-MKEY-21:
+            headline: |2-
+              Order status Reserved
+            content:
+              key: |2-
+                enum.orderStatus.reserved
+              defaultCopy: |2-
+                Reserved
+              description: |2-
+                The label of the order status reserved.
+          MSGKE-MKEY-22:
+            headline: |2-
+              Order status Confirmed
+            content:
+              key: |2-
+                enum.orderStatus.confirmed
+              defaultCopy: |2-
+                Confirmed
+              description: |2-
+                The label of the order status confirmed.
+          MSGKE-MKEY-23:
+            headline: |2-
+              Order status Fulfilled
+            content:
+              key: |2-
+                enum.orderStatus.fulfilled
+              defaultCopy: |2-
+                Fulfilled
+              description: |2-
+                The label of the order status fulfilled.
+          MSGKE-MKEY-24:
+            headline: |2-
+              Order status Closed
+            content:
+              key: |2-
+                enum.orderStatus.closed
+              defaultCopy: |2-
+                Closed
+              description: |2-
+                The label of the order status closed.
+          MSGKE-MKEY-25:
+            headline: |2-
+              Order status On hold
+            content:
+              key: |2-
+                enum.orderStatus.hold
+              defaultCopy: |2-
+                On hold
+              description: |2-
+                The label of the order status hold.
+          MSGKE-MKEY-26:
+            headline: |2-
+              Order status Cancelled
+            content:
+              key: |2-
+                enum.orderStatus.cancelled
+              defaultCopy: |2-
+                Cancelled
+              description: |2-
+                The label of the order status cancelled.
       SVOPR serverOperationRegistry:
         content: |2-
           The application's own operation surface. Both operations return the shared

@@ -41,6 +41,7 @@ const Map<String, String> specCheckCommandNames = {
   'text-references': 'spec-text-references',
   'operations': 'spec-operations',
   'data-model': 'spec-data-model',
+  'message-keys': 'spec-message-keys',
 };
 
 /// [specChecksCommands]' usage line of [check], with the check id replaced by
@@ -124,6 +125,11 @@ const Map<String, String> specChecksCommands = {
       "with itself: keys' columns and foreign keys are attributes, "
       "enumeration attributes name their enum, key states are the entity's "
       'states; relationship summaries and uuid attributes as warnings',
+  'message-keys':
+      'message-keys <doc.tomspecs.yaml>... [--json] — the message-key '
+      'registry: no key twice, every key with its default copy and its '
+      'placeholders, a copy key for every enum value and error code, every '
+      'key a field or text names registered',
 };
 
 /// The top-level options; a check's own arguments follow its name and are
@@ -186,6 +192,7 @@ int runSpecChecks(List<String> arguments, {IOSink? out, IOSink? err}) {
       'text-references' => _textReferences(args, specRoot, o, e),
       'operations' => _operations(args, o, e),
       'data-model' => _dataModel(args, o, e),
+      'message-keys' => _messageKeys(args, o, e),
       _ => 2,
     };
   } on _Usage catch (u) {
@@ -1524,6 +1531,46 @@ int _dataModel(List<String> args, IOSink o, IOSink e) {
     'relationships, ${report.businessObjects} business objects — '
     '${report.errors.length} finding(s), ${report.warnings.length} '
     'warning(s) ${report.counts}',
+  );
+  return code;
+}
+
+int _messageKeys(List<String> args, IOSink o, IOSink e) {
+  final json = _flag(args, '--json');
+  if (args.isEmpty) throw _Usage();
+  final docs = <String, SpecDocument>{};
+  for (final path in args) {
+    final text = _read(path);
+    try {
+      docs[p.basename(path)] = _definitionOf(text).decode(text);
+    } on Exception catch (x) {
+      e.writeln('DECODE FAILED: $path: $x');
+      return 1;
+    } on ArgumentError catch (x) {
+      e.writeln('DECODE FAILED: $path: ${x.message}');
+      return 1;
+    }
+  }
+  final report = checkMessageKeys(somSpecModel, docs);
+  final code = report.findings.isEmpty ? 0 : 1;
+  if (json) {
+    o.writeln(
+      const JsonEncoder.withIndent('  ').convert({
+        'format': 'spec-message-keys',
+        'keys': report.keys,
+        'references': report.references,
+        'counts': report.counts,
+        'findings': [for (final f in report.findings) f.toJson()],
+      }),
+    );
+    return code;
+  }
+  for (final f in report.findings) {
+    o.writeln('FINDING   $f');
+  }
+  o.writeln(
+    'keys      ${report.keys} keys, ${report.references} places naming a '
+    'key — ${report.findings.length} finding(s) ${report.counts}',
   );
   return code;
 }

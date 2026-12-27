@@ -2110,6 +2110,7 @@ void _authorDomainEnums(D00SolutionBlueprint sbp) {
     v.content
       ..valueId = id
       ..backingValue = backing
+      ..copyKey = 'enum.orderChannel.$id'
       ..description = description;
   }
 
@@ -2134,6 +2135,7 @@ void _authorDomainEnums(D00SolutionBlueprint sbp) {
     v.content
       ..valueId = id
       ..backingValue = backing
+      ..copyKey = 'enum.orderStatus.$id'
       ..description = description;
   }
 
@@ -2541,6 +2543,34 @@ void _authorMessageKeys(D00SolutionBlueprint sbp) {
     'Fetches a state-filtered page of the order work list',
     'Description of the fetchOrderWorkList server operation.',
   );
+
+  // Every enum value carries a copy key: the label a screen shows for it.
+  for (final (id, label) in const [('edi', 'EDI'), ('rest', 'REST')]) {
+    key(
+      'Order channel $label',
+      'enum.orderChannel.$id',
+      label,
+      'The label of the order channel $id.',
+    );
+  }
+  for (final (id, label) in const [
+    ('captured', 'Captured'),
+    ('validated', 'Validated'),
+    ('priced', 'Priced'),
+    ('reserved', 'Reserved'),
+    ('confirmed', 'Confirmed'),
+    ('fulfilled', 'Fulfilled'),
+    ('closed', 'Closed'),
+    ('hold', 'On hold'),
+    ('cancelled', 'Cancelled'),
+  ]) {
+    key(
+      'Order status $label',
+      'enum.orderStatus.$id',
+      label,
+      'The label of the order status $id.',
+    );
+  }
 }
 
 /// SBP.12.1.4 User Authorization. The two roles both screens hold their access

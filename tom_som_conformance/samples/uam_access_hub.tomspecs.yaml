@@ -1366,6 +1366,8 @@ document:
                     none
                   description: |2-
                     No access; the closed default for an absent row.
+                  copyKey: |2-
+                    uam.enum.tomAuthState.none
               DMEVA-VALU-2:
                 headline: |2-
                   disabled
@@ -1377,6 +1379,8 @@ document:
                   description: |2-
                     Visible but inoperable; the UI renders the affordance
                     greyed out.
+                  copyKey: |2-
+                    uam.enum.tomAuthState.disabled
               DMEVA-VALU-3:
                 headline: |2-
                   read
@@ -1387,6 +1391,8 @@ document:
                     read
                   description: |2-
                     Read paths allowed; every mutation denied.
+                  copyKey: |2-
+                    uam.enum.tomAuthState.read
               DMEVA-VALU-4:
                 headline: |2-
                   full
@@ -1397,6 +1403,8 @@ document:
                     full
                   description: |2-
                     Unrestricted access within the role's scope.
+                  copyKey: |2-
+                    uam.enum.tomAuthState.full
           DMENE-ENUM-2:
             headline: |2-
               DelegationMode
@@ -1420,6 +1428,8 @@ document:
                   description: |2-
                     The delegate acts with the delegator's whole effective
                     role set for the window.
+                  copyKey: |2-
+                    uam.enum.delegationMode.full
               DMEVA-VALU-2:
                 headline: |2-
                   scoped
@@ -1430,6 +1440,8 @@ document:
                     scoped
                   description: |2-
                     A single role on a single resource key.
+                  copyKey: |2-
+                    uam.enum.delegationMode.scoped
           DMENE-ENUM-3:
             headline: |2-
               TwoFactorType
@@ -1453,6 +1465,8 @@ document:
                     none
                   description: |2-
                     No second factor enrolled.
+                  copyKey: |2-
+                    uam.enum.twoFactorType.none
               DMEVA-VALU-2:
                 headline: |2-
                   totp
@@ -1463,6 +1477,8 @@ document:
                     totp
                   description: |2-
                     Time-based one-time password from an authenticator app.
+                  copyKey: |2-
+                    uam.enum.twoFactorType.totp
               DMEVA-VALU-3:
                 headline: |2-
                   webauthn
@@ -1473,6 +1489,8 @@ document:
                     webauthn
                   description: |2-
                     A platform or roaming WebAuthn authenticator.
+                  copyKey: |2-
+                    uam.enum.twoFactorType.webauthn
       ERCRG errorCodeRegistry:
         content: |2-
           Error codes are stable strings surfaced in the result envelope and
@@ -1613,6 +1631,96 @@ document:
               description: |2-
                 User-facing description of the campaign-item resolution
                 operation.
+          MSGKE-MKEY-8:
+            headline: |2-
+              uam.enum.tomAuthState.none
+            content:
+              key: |2-
+                uam.enum.tomAuthState.none
+              defaultCopy: |2-
+                None
+              description: |2-
+                The label of the value none.
+          MSGKE-MKEY-9:
+            headline: |2-
+              uam.enum.tomAuthState.disabled
+            content:
+              key: |2-
+                uam.enum.tomAuthState.disabled
+              defaultCopy: |2-
+                Disabled
+              description: |2-
+                The label of the value disabled.
+          MSGKE-MKEY-10:
+            headline: |2-
+              uam.enum.tomAuthState.read
+            content:
+              key: |2-
+                uam.enum.tomAuthState.read
+              defaultCopy: |2-
+                Read
+              description: |2-
+                The label of the value read.
+          MSGKE-MKEY-11:
+            headline: |2-
+              uam.enum.tomAuthState.full
+            content:
+              key: |2-
+                uam.enum.tomAuthState.full
+              defaultCopy: |2-
+                Full
+              description: |2-
+                The label of the value full.
+          MSGKE-MKEY-12:
+            headline: |2-
+              uam.enum.delegationMode.full
+            content:
+              key: |2-
+                uam.enum.delegationMode.full
+              defaultCopy: |2-
+                Full
+              description: |2-
+                The label of the value full.
+          MSGKE-MKEY-13:
+            headline: |2-
+              uam.enum.delegationMode.scoped
+            content:
+              key: |2-
+                uam.enum.delegationMode.scoped
+              defaultCopy: |2-
+                Scoped
+              description: |2-
+                The label of the value scoped.
+          MSGKE-MKEY-14:
+            headline: |2-
+              uam.enum.twoFactorType.none
+            content:
+              key: |2-
+                uam.enum.twoFactorType.none
+              defaultCopy: |2-
+                None
+              description: |2-
+                The label of the value none.
+          MSGKE-MKEY-15:
+            headline: |2-
+              uam.enum.twoFactorType.totp
+            content:
+              key: |2-
+                uam.enum.twoFactorType.totp
+              defaultCopy: |2-
+                Totp
+              description: |2-
+                The label of the value totp.
+          MSGKE-MKEY-16:
+            headline: |2-
+              uam.enum.twoFactorType.webauthn
+            content:
+              key: |2-
+                uam.enum.twoFactorType.webauthn
+              defaultCopy: |2-
+                Webauthn
+              description: |2-
+                The label of the value webauthn.
       SVOPR serverOperationRegistry:
         content: |2-
           Operations follow the POST-only contract with the standard result

@@ -519,6 +519,17 @@ final List<TomspecsCommand> tomspecsCommands = [
     ],
   ),
   _check(
+    'spec-message-keys',
+    'message-keys',
+    'Check that the message-key registry is complete',
+    options: const [
+      OptionDefinition.flag(
+        name: 'json',
+        description: 'Print the report as JSON.',
+      ),
+    ],
+  ),
+  _check(
     'spec-fill-frem',
     'fill-frem',
     "Fill each functional requirement's FREM from the document's git history",

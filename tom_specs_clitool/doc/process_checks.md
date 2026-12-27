@@ -35,6 +35,7 @@ package folder does the same.
 | `:spec-text-references` | `<doc.tomspecs.yaml>... [--json]` | The identifiers the documents' texts name — code spans, use-case extensions — against the set's registries, and REST shapes in operations and interfaces that are not REST, as warnings by document path; see [References written in a text](#references-written-in-a-text). Exits `0`. |
 | `:spec-operations` | `<doc.tomspecs.yaml>... [--json]` | The operation registry agrees with itself: ids and names, the screens' primary actions, idempotency keys, the error codes the texts name, the business-object twins (findings, exit `1`); members typed unlike their primary entity's attributes (warnings); see [The operation registry](#the-operation-registry). |
 | `:spec-data-model` | `<doc.tomspecs.yaml>... [--json]` | The data model agrees with itself: keys' columns and foreign keys are attributes of their entity, enumeration attributes name their enum, business objects' key states are their entity's states (findings, exit `1`); relationship summaries and uuid attributes against the relationships (warnings); see [The data model](#the-data-model). |
+| `:spec-message-keys` | `<doc.tomspecs.yaml>... [--json]` | The message-key registry: no key twice, every key with its default copy and the placeholders it declares, a copy key on every enum value and error code, every key a field or text names registered; all findings (exit `1`); see [The message keys](#the-message-keys). |
 | `:spec-fill-frem` | `<doc.tomspecs.yaml> [--dry-run] [--rendition <doc.tomspecs.md>]` | Fills every functional requirement's `FREM` (version, last modified, modified by) from the document's git history; see [Filling FREM from git](#filling-frem-from-git). |
 | `:spec-sync-report` | `<doc.tomspecs.yaml>… [--pairs <ids>] [--at-gate] [--json]` | The document-set validation; a set holding a release document `PRM` is checked with its Blueprint too; see [Checking a release document with its Blueprint](#checking-a-release-document-with-its-blueprint). |
 | `:spec-prm-migrate` | `--blueprint <sbp.tomspecs.yaml> [--detail <doc.tomspecs.yaml>…] --prm <prm.tomspecs.yaml> [--expected-revision <rev>] [--stage-folder <dir>] [--dry-run] [--json]` | Moves the Blueprint's deprecated release fields into a release document (`PRM`) and lists the texts a person moves; see [Moving the release fields into the PRM](#moving-the-release-fields-into-the-prm). |
@@ -163,6 +164,26 @@ without declaring it.
 `--json` prints `spec-data-model`: `entities`, `relationships`,
 `businessObjects`, `counts` and the `findings`, each with its code,
 `warning`, document, path, field and message.
+
+## The message keys
+
+`:spec-message-keys` reads each document's message-key registry (`MSGKE`) on
+its own; what is registered is the whole set's. A key's default copy
+(`defaultCopy`) is its text for the document's default locale; the copies of
+other locales (`MSGLV`) are no part of the specification and are not read.
+
+| Code | When |
+| --- | --- |
+| `messageKeyDuplicate` | Two entries of one document register one key (reported at the second). |
+| `defaultCopyMissing` | A key has no default copy. |
+| `placeholderMismatch` | The default copy uses a placeholder (`{name}`, or an ICU argument's name, `{count, plural, …}`) the key does not declare (`placeholders`, comma-separated), or the key declares one the default copy leaves out. |
+| `copyKeyMissing` | An enum value (`DMEVA`) or an error code (`ERCEN`) carries no copy key (`copyKey`). |
+| `messageKeyUnregistered` | A field referring to a key (`refersTo: MSGKE.key`: a copy key, a label, a description key) names a key no document of the set registers; or a text writes one as a code span — a dotted name of three segments or more whose first two segments are a prefix registered keys use (`uam.error.` of `uam.error.validation`), and no entitlement or resource key nor a name below one. |
+
+`--json` prints `spec-message-keys`: `keys`, `references`, `counts` and the
+`findings`, each with its code, document, path, field and message. The
+synthetic coverage sample (`exercise_full_model.tomspecs.yaml`) fills required
+fields only and so lists its copy keys as missing.
 
 ## The ISO/IEC 25010 cross-map
 
