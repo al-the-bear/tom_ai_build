@@ -28,6 +28,13 @@ public final class DocSpecsSectionType {
   public final String description;
   public final String validationPrompt;
 
+  /**
+   * The {@code content:} block of a {@code format: yaml} type: what its
+   * embedded YAML must be (DocSpecs specification, <i>The {@code content:}
+   * block</i>); {@code null} for a type without one.
+   */
+  public final SpecEmbeddedContent content;
+
   public DocSpecsSectionType(
       String name,
       String prefix,
@@ -39,6 +46,23 @@ public final class DocSpecsSectionType {
       Integer maxTextLength,
       String description,
       String validationPrompt) {
+    this(name, prefix, patternCheck, subsectionTypes, format, textRequired, minTextLength,
+        maxTextLength, description, validationPrompt, null);
+  }
+
+  /** A section type with a {@code content:} block ({@link #content}). */
+  public DocSpecsSectionType(
+      String name,
+      String prefix,
+      DocSpecsPatternCheck patternCheck,
+      Map<String, DocSpecsSubsectionRule> subsectionTypes,
+      String format,
+      boolean textRequired,
+      Integer minTextLength,
+      Integer maxTextLength,
+      String description,
+      String validationPrompt,
+      SpecEmbeddedContent content) {
     this.name = name;
     this.prefix = prefix;
     this.patternCheck = patternCheck;
@@ -49,5 +73,6 @@ public final class DocSpecsSectionType {
     this.maxTextLength = maxTextLength;
     this.description = description;
     this.validationPrompt = validationPrompt;
+    this.content = content;
   }
 }

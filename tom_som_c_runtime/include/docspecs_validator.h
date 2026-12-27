@@ -30,6 +30,8 @@
 #include "som_util.h"
 #include "spec_document.h"
 #include "spec_document_markdown.h"
+#include "spec_embedded.h"
+#include "spec_json_schema.h"
 #include "spec_model.h"
 #include "yaml.h"
 
@@ -74,12 +76,31 @@
 #define DOCSPECS_RULE_MALFORMED_BLOCK "malformedBlock"
 /* A form-table row or a record-table column naming no field of its form. */
 #define DOCSPECS_RULE_UNKNOWN_FIELD "unknownField"
+/* The embedded YAML findings (DocSpecs specification, *Embedded YAML*; SOM
+ * §11.3 rule 7) of a section type with `format: yaml` and a `content:` block
+ * (spec_embedded.h): the section holds no fenced `yaml` block, more than one,
+ * or text beside it (at the heading); the YAML does not read, or a map key is
+ * no string (at the line the reader names); one per schema error, and a top
+ * level that does not fit `shape` (at the offending node's line); a list
+ * entry without its `item-key`, or a key value that repeats (at the entry);
+ * `schema` is neither a readable path nor a known `$id` (at the heading); the
+ * schema uses a keyword the checker does not support (at the heading); and
+ * the warning: the block holds YAML comments, which a canonical write drops
+ * (at the first comment's line). */
+#define DOCSPECS_RULE_EMBEDDED_MISSING SPEC_EMBEDDED_MISSING
+#define DOCSPECS_RULE_EMBEDDED_PARSE SPEC_EMBEDDED_PARSE
+#define DOCSPECS_RULE_EMBEDDED_SCHEMA SPEC_EMBEDDED_SCHEMA
+#define DOCSPECS_RULE_EMBEDDED_DUPLICATE_KEY SPEC_EMBEDDED_DUPLICATE_KEY
+#define DOCSPECS_RULE_EMBEDDED_SCHEMA_NOT_FOUND SPEC_EMBEDDED_SCHEMA_NOT_FOUND
+#define DOCSPECS_RULE_EMBEDDED_SCHEMA_UNSUPPORTED                              \
+  SPEC_EMBEDDED_SCHEMA_UNSUPPORTED
+#define DOCSPECS_RULE_EMBEDDED_COMMENTS SPEC_EMBEDDED_COMMENTS
 
 /* The complete §14 vocabulary, in declaration order — the enumerable form of
  * what Dart gets for free from its enum. The conformance runner diffs it
  * against the rules the shared corpus exercises, so a rule added here without a
  * corpus case fails the suite instead of going unnoticed. */
-#define DOCSPECS_ALL_RULES_COUNT 24
+#define DOCSPECS_ALL_RULES_COUNT 31
 extern const char *const DOCSPECS_ALL_RULES[DOCSPECS_ALL_RULES_COUNT];
 
 /* ---- violation ----------------------------------------------------------- */
@@ -211,6 +232,10 @@ typedef struct {
   int max_text_length;
   char *description;       /* owned, "" when none */
   char *validation_prompt; /* owned, "" when none */
+  /* The `content:` block of a `format: yaml` type: what its embedded YAML
+   * must be (DocSpecs specification, *The `content:` block*); owned, NULL for
+   * any other type. */
+  SpecEmbeddedContent *content;
 } DocSpecsSectionType;
 
 /* Returns the subsection rule named `name`, or NULL. */
@@ -282,8 +307,11 @@ char *docspecs_schema_root_section_id(const DocSpecsSchema *s);
 const DocSpecsSectionType *
 docspecs_schema_resolve_section_type(const DocSpecsSchema *s, const char *id);
 
-/* Loads a schema from YAML text. Unknown keys warn; a non-map root, or a
- * document section whose `position` is not `relative` / `any`, returns 0
+/* Loads a schema from YAML text. Unknown keys warn; a non-map root, a
+ * document section whose `position` is not `relative` / `any`, or a
+ * section type's `content:` block that is refused (one without `format:
+ * yaml`, not a mapping, or refused by spec_embedded_content_from_docspecs),
+ * returns 0
  * (writing an owned message to `*err` when non-NULL). On success writes an
  * owned schema to `*out` (free with docspecs_schema_free) and returns 1. */
 int docspecs_schema_from_yaml_text(const char *text, DocSpecsSchema **out,
@@ -305,15 +333,28 @@ typedef struct {
                   * notation is then scanned value by value (a form field's
                   * value apart from the next), and a div without a class and
                   * an unregistered kind are reported too */
+  /* Where the JSON Schemas of embedded YAML sections are found (borrowed;
+   * must outlive the validator): a relative `schema:` path is read from its
+   * base folder, which should be the DocSpecs schema file's folder. NULL: a
+   * resolver of each validation's own, reading paths from the current folder,
+   * with no override folders and no bundled copies (this runtime ships
+   * none). */
+  SpecSchemaResolver *schemas;
 } DocSpecsValidator;
 
 /* Binds a schema to the validator (borrowed; must outlive the validator);
- * `tom_specs` off. */
+ * `tom_specs` off, no schema resolver. */
 DocSpecsValidator docspecs_validator_new(const DocSpecsSchema *schema);
 
 /* The same, with `tom_specs` set as given. */
 DocSpecsValidator docspecs_validator_new_with(const DocSpecsSchema *schema,
                                               int tom_specs);
+
+/* The same, with the resolver of embedded sections' JSON Schemas (borrowed;
+ * NULL as docspecs_validator_new). */
+DocSpecsValidator
+docspecs_validator_new_with_schemas(const DocSpecsSchema *schema, int tom_specs,
+                                    SpecSchemaResolver *schemas);
 
 /* Parses + validates in one step, writing ALL findings to `*out`
  * (init/free with docspecs_violation_list_*). */

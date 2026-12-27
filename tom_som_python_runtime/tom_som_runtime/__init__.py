@@ -87,6 +87,25 @@ from .spec_generation_units import (
     spec_default_units,
     spec_generation_units,
 )
+from .spec_embedded import (
+    SpecEmbeddedBlock,
+    SpecEmbeddedContent,
+    SpecEmbeddedFinding,
+    SpecEmbeddedParse,
+    check_embedded_value,
+    check_embedded_yaml,
+    find_embedded_yaml_block,
+    parse_embedded_yaml,
+)
+from .spec_json_schema import (
+    SpecJsonSchemaChecker,
+    SpecJsonSchemaError,
+    SpecJsonSchemaResult,
+    SpecJsonSchemaUnsupported,
+    SpecResolvedSchema,
+    SpecSchemaResolver,
+    spec_json_path,
+)
 from .spec_impact_walk import (
     SpecImpactFolder,
     SpecImpactLevel,
@@ -585,6 +604,22 @@ __all__ = [
     "assemble_spec_documents",
     "build_som_meta_tree",
     "som_meta_node_diff",
+    # embedded YAML sections (DocSpecs specification, Embedded YAML)
+    "SpecEmbeddedBlock",
+    "SpecEmbeddedContent",
+    "SpecEmbeddedFinding",
+    "SpecEmbeddedParse",
+    "check_embedded_value",
+    "check_embedded_yaml",
+    "find_embedded_yaml_block",
+    "parse_embedded_yaml",
+    "SpecJsonSchemaChecker",
+    "SpecJsonSchemaError",
+    "SpecJsonSchemaResult",
+    "SpecJsonSchemaUnsupported",
+    "SpecResolvedSchema",
+    "SpecSchemaResolver",
+    "spec_json_path",
     # the reading notation (DocSpecs specification, Reading Notation)
     "NotationElement",
     "NotationFinding",

@@ -35,8 +35,8 @@ const _defaultSchema =
 // The deliberately-invalid companion fixture and the hand-authored demo schema
 // it is written against (the same schema the runtime conformance corpus uses).
 // The generated SBP schema cannot stand in for it: it declares no
-// `pattern-check:` and no `text-required:`, so two of the eleven rules are
-// unreachable against it whatever the document says.
+// `pattern-check:`, no `text-required:` and no embedded section type, so rules
+// of the vocabulary are unreachable against it whatever the document says.
 const _defaultInvalidSampleMd =
     '../tom_som_conformance/samples/invalid_demo_document.tomspecs.md';
 const _defaultDemoSchema = '../tom_som_conformance/corpus/docspecs_schema.yaml';
@@ -382,16 +382,25 @@ void main(List<String> args) {
   // This section puts the per-violation emission, and with it every rule
   // spelling, under the byte-identity comparison.
   //
-  // The fixture reaches each of the eleven rules exactly once, and the
-  // generator asserts that rather than merely reporting it: a rule added to the
+  // The fixture reaches each rule of the vocabulary exactly once — the
+  // embedded-YAML rules through its embedded sections — and the generator
+  // asserts that rather than merely reporting it: a rule added to the
   // vocabulary later without a matching fixture section aborts all nine
   // generators instead of going quietly unexercised. ---
   out.add('SECTION\tdocspecs-invalid');
   final demoSchema =
       DocSpecsSchema.fromYamlText(File(_defaultDemoSchema).readAsStringSync());
   final invalidMd = File(_defaultInvalidSampleMd).readAsStringSync();
-  final invalidViolations =
-      DocSpecsValidator(demoSchema).validateMarkdown(invalidMd);
+  // The fixture's embedded sections name their JSON Schemas by paths
+  // relative to the demo schema's folder; no bundled copies, so every
+  // generator resolves them the same way.
+  final invalidViolations = DocSpecsValidator(
+    demoSchema,
+    schemas: SpecSchemaResolver(
+      baseDir: File(_defaultDemoSchema).parent.path,
+      bundled: const {},
+    ),
+  ).validateMarkdown(invalidMd);
   // The reading notation's nine rules and the reading view's two findings
   // (`malformedBlock`, `unknownField`; SOM §14) are held by their own corpus
   // cases (`notation_cases.json`, the `readingView` Markdown cases). The

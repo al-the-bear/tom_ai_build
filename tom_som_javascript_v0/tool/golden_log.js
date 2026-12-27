@@ -19,7 +19,7 @@ const _runtimePath = path.resolve(
 );
 const {
   SpecDocument, DocSpecsSchema, DocSpecsValidator, DocSpecsViolationRule,
-  NotationFindingCode,
+  NotationFindingCode, SpecSchemaResolver,
 } = require(_runtimePath);
 const m = require(path.join(_PROJECT, 'tom_som_javascript_v0.js'));
 
@@ -35,8 +35,8 @@ const DEFAULT_SCHEMA = path.resolve(
 // The deliberately-invalid companion fixture and the hand-authored demo schema
 // it is written against (the same schema the runtime conformance corpus uses).
 // The generated SBP schema cannot stand in for it: it declares no
-// `pattern-check:` and no `text-required:`, so two of the thirteen rules are
-// unreachable against it whatever the document says.
+// `pattern-check:`, no `text-required:` and no embedded section type, so rules
+// of the vocabulary are unreachable against it whatever the document says.
 const DEFAULT_INVALID_SAMPLE_MD = path.resolve(
   _PROJECT, '..', 'tom_som_conformance', 'samples',
   'invalid_demo_document.tomspecs.md');
@@ -389,7 +389,8 @@ function main() {
   // per-violation emission, and with it every rule spelling, under the
   // byte-identity comparison.
   //
-  // The fixture reaches each of the thirteen rules exactly once, and the
+  // The fixture reaches each rule of the vocabulary exactly once (the
+  // embedded-YAML rules through its embedded sections), and the
   // generator asserts that rather than merely reporting it: a rule added to the
   // vocabulary later without a matching fixture section aborts all nine
   // generators instead of going quietly unexercised. ---
@@ -398,8 +399,15 @@ function main() {
     fs.readFileSync(DEFAULT_DEMO_SCHEMA, 'utf8'),
   );
   const invalidMd = fs.readFileSync(DEFAULT_INVALID_SAMPLE_MD, 'utf8');
-  const invalidViolations =
-    new DocSpecsValidator(demoSchema).validateMarkdown(invalidMd);
+  // The fixture's embedded sections name their JSON Schemas by paths
+  // relative to the demo schema's folder; no bundled copies, so every
+  // generator resolves them the same way.
+  const invalidViolations = new DocSpecsValidator(demoSchema, {
+    schemas: new SpecSchemaResolver({
+      baseDir: path.dirname(DEFAULT_DEMO_SCHEMA),
+      bundled: {},
+    }),
+  }).validateMarkdown(invalidMd);
   // The reading notation's nine rules and the reading view's two findings
   // (`malformedBlock`, `unknownField`; SOM §14) are held by their own corpus
   // cases (`notation_cases.json`, the `readingView` Markdown cases). The

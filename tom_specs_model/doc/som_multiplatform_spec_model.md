@@ -4705,12 +4705,14 @@ through a separate accessor. The JavaScript generator read `v.rule.name` against
 a runtime that models the vocabulary as frozen string constants; it emitted `DV
 undefined`, and nothing was red. A companion section closes it:
 `samples/invalid_demo_document.tomspecs.md` is a deliberately invalid document that
-breaks each of the eleven rules exactly once, and every generator emits a
+breaks each rule of the vocabulary exactly once — the embedded-YAML rules
+through embedded sections whose schemas it names by paths relative to the demo
+schema's folder — and every generator emits a
 `docspecs-invalid` section (FORMAT 10) validating it against
 `corpus/docspecs_schema.yaml` — the demo schema rather than the generated SBP
 one, which is forced rather than chosen, since the SBP schema declares no
-`pattern-check:` and no `text-required:` and so cannot reach two of the eleven
-rules at all. The generators **assert** that the fixture reaches the whole
+`pattern-check:`, no `text-required:` and no embedded section type, and so
+cannot reach those rules at all. The generators **assert** that the fixture reaches the whole
 vocabulary and abort otherwise, which is the only workable form of the guard
 here: `golden/` is git-ignored, so there is no committed log whose diff would
 surface a newly-unexercised rule.

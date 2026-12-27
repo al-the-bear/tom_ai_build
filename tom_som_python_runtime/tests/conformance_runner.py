@@ -174,6 +174,13 @@ from tom_som_runtime import (  # noqa: E402
     rename_id,
     sync_report,
 )
+from tom_som_runtime.spec_embedded import (  # noqa: E402
+    EMBEDDED_PARSE_PREFIX,
+    SpecEmbeddedContent,
+    check_embedded_yaml,
+    parse_embedded_yaml,
+)
+from tom_som_runtime.spec_json_schema import SpecSchemaResolver  # noqa: E402
 from tom_som_runtime.spec_typed_values import (  # noqa: E402
     som_format_double,
     som_format_int,
@@ -1182,10 +1189,206 @@ def test_docspecs() -> None:
         want = [(v["rule"], v["sectionId"], v["line"]) for v in case["violations"]]
         _check(f"docspecs[{name}]", got == want, f"{got} != {want}")
         covered.update(v["rule"] for v in case["violations"])
+    # The embedded YAML rules (SOM §11.3 rule 7) are exercised by
+    # `embedded_cases.json` (its `docspecs` cases, test_embedded).
+    for case in _read_json("embedded_cases.json")["cases"]:
+        if case["kind"] == "docspecs":
+            covered.update(v["rule"] for v in case["expect"]["violations"])
     uncovered = sorted(
         r.value for r in DocSpecsViolationRule if r.value not in covered
     )
     _check("docspecs.ruleCoverage", not uncovered, f"uncovered: {uncovered}")
+
+
+# The kinds of `embedded_cases.json` this plane replays: the DocSpecs side.
+# The others are the SOM embedded API (setEmbedded, the canonical writing, the
+# instance tier, the codecs), not ported yet.
+_EMBEDDED_KINDS = ("parse", "check", "resolve", "docspecs", "docspecsSchema")
+_EMBEDDED_API_SKIP = "SOM embedded API: 14_rcy2"
+_EMBEDDED_BUNDLED_SKIP = "bundled schema copies: 14_rcy2"
+
+
+def _embedded_resolver(case: dict, ctx: dict) -> SpecSchemaResolver:
+    dirs = case.get("overrideDirs")
+    if not isinstance(dirs, list):
+        dirs = ctx["overrideDirs"]
+    return SpecSchemaResolver(
+        override_dirs=[f"{_CORPUS}/{d}" for d in dirs],
+        base_dir=os.path.normpath(os.path.join(_CORPUS, ctx["baseDir"])),
+    )
+
+
+def _embedded_content(j: dict) -> SpecEmbeddedContent:
+    return SpecEmbeddedContent(
+        media_type=j.get("mediaType"),
+        schema=j.get("schema"),
+        shape=j.get("shape") or "value",
+        item_key=j.get("itemKey"),
+    )
+
+
+def _embedded_message(message: str):
+    return None if message.startswith(EMBEDDED_PARSE_PREFIX) else message
+
+
+def _embedded_relative(file: str) -> str:
+    base = os.path.abspath(_CORPUS) + os.sep
+    absolute = os.path.abspath(file)
+    if absolute.startswith(base):
+        return absolute[len(base):].replace(os.sep, "/")
+    return absolute
+
+
+def _embedded_skip(case: dict, ctx: dict) -> str:
+    """Why *case* is not replayed here, or ``""``. A case whose schema only
+    the bundled copies hold is skipped: this plane bundles none."""
+    kind = case["kind"]
+    if kind not in _EMBEDDED_KINDS:
+        return _EMBEDDED_API_SKIP
+    if case["name"].startswith("resolve-bundled-"):
+        return _EMBEDDED_BUNDLED_SKIP
+    resolver = _embedded_resolver(case, ctx)
+    if kind == "check":
+        findings = case["expect"]["findings"]
+        name = case["content"].get("schema")
+        if (
+            name is not None
+            and resolver.resolve(name) is None
+            and not any(f["code"] == "embeddedSchemaNotFound" for f in findings)
+        ):
+            return _EMBEDDED_BUNDLED_SKIP
+    if kind == "docspecs":
+        schema = DocSpecsSchema.from_yaml_text(ctx["docspecsSchema"])
+        not_found = {
+            v["sectionId"]
+            for v in case["expect"]["violations"]
+            if v["rule"] == "embeddedSchemaNotFound"
+        }
+        for t in schema.section_types:
+            c = t.content
+            if c is None or c.schema is None or t.prefix in not_found:
+                continue
+            if f"<!--[{t.prefix}" in case["markdown"] and resolver.resolve(c.schema) is None:
+                return _EMBEDDED_BUNDLED_SKIP
+    return ""
+
+
+def _run_embedded_case(case: dict, ctx: dict) -> dict:
+    """The outcome of *case*, in the shape of its ``expect`` (as the Dart
+    runner ``embedded_case_runner.dart`` builds it)."""
+    resolver = _embedded_resolver(case, ctx)
+    kind = case["kind"]
+    if kind == "parse":
+        p = parse_embedded_yaml(case["text"])
+        out: dict = {"ok": p.ok}
+        if p.ok:
+            out["value"] = p.value
+        else:
+            out["errors"] = [line for _, line in p.errors]
+        out["commentLine"] = p.comment_line
+        if case.get("lines") is True and p.ok:
+            out["lines"] = dict(p.lines)
+        return out
+    if kind == "check":
+        first_line = case.get("firstLine")
+        return {
+            "findings": [
+                {
+                    "code": f.code,
+                    "line": f.line,
+                    "message": _embedded_message(f.message),
+                }
+                for f in check_embedded_yaml(
+                    case["text"],
+                    _embedded_content(case["content"]),
+                    resolver=resolver,
+                    section_id=case["sectionId"],
+                    first_line=first_line if isinstance(first_line, int) else 1,
+                )
+            ]
+        }
+    if kind == "docspecs":
+        schema = DocSpecsSchema.from_yaml_text(ctx["docspecsSchema"])
+        return {
+            "violations": [
+                {
+                    "rule": v.rule.value,
+                    "sectionId": v.section_id,
+                    "line": v.line,
+                    "message": _embedded_message(v.message),
+                    "warning": v.is_warning,
+                }
+                for v in DocSpecsValidator(schema, schemas=resolver)
+                .validate_markdown(case["markdown"])
+                if v.rule.value.startswith("embedded")
+            ]
+        }
+    if kind == "docspecsSchema":
+        try:
+            DocSpecsSchema.from_yaml_text(case["schema"])
+            return {"error": None}
+        except ValueError as e:
+            return {"error": str(e)}
+    if kind == "resolve":
+        found = resolver.resolve(case["schema"])
+        if found is None:
+            return {"found": False}
+        out = {"found": True, "source": found.source}
+        if found.uri.startswith("file:"):
+            out["file"] = _embedded_relative(found.file)
+        else:
+            out["uri"] = found.uri
+        if found.source == "override":
+            out["file"] = _embedded_relative(found.file)
+        return out
+    raise ValueError(f"unknown case kind {kind}")
+
+
+def _embedded_same(a, b) -> bool:
+    """JSON equality, key order aside (a number by value, never a bool)."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_embedded_same(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_embedded_same(a[k], b[k]) for k in a)
+    return a == b
+
+
+def test_embedded() -> None:
+    """The embedded-sections tier (``embedded_cases.json``; SOM §11.3 rule 7,
+    DocSpecs specification, Embedded YAML): its DocSpecs-side cases —
+    ``parse``, ``check``, ``resolve``, ``docspecs``, ``docspecsSchema`` —
+    each against its ``expect``, as the Dart runner replays them. The SOM
+    embedded API's cases, and the cases whose schema only the bundled copies
+    hold (this plane bundles none), are skipped with the reason printed."""
+    file = _read_json("embedded_cases.json")
+    ctx = {
+        "overrideDirs": file["overrideDirs"],
+        "baseDir": file.get("baseDir") or ".",
+        "docspecsSchema": file["docspecsSchema"],
+    }
+    skipped = 0
+    for case in file["cases"]:
+        name = f"embedded.{case['name']}"
+        reason = _embedded_skip(case, ctx)
+        if reason:
+            skipped += 1
+            print(f"skip {name}: {reason}")
+            continue
+        try:
+            outcome = _run_embedded_case(case, ctx)
+        except Exception as e:  # noqa: BLE001 - reported as a failure
+            _check(name, False, f"threw {type(e).__name__}: {e}")
+            continue
+        _check(
+            name,
+            _embedded_same(outcome, case["expect"]),
+            f"got {json.dumps(outcome)} want {json.dumps(case['expect'])}",
+        )
+    print(f"embedded: {skipped} cases skipped")
 
 
 def test_notation() -> None:
@@ -4172,6 +4375,7 @@ def main() -> int:
     test_schema_id()
     test_serialization_order()
     test_docspecs()
+    test_embedded()
     test_notation()
     test_strip(model)
     test_strip_merge(model)

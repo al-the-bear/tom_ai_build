@@ -44,6 +44,9 @@
 //!   - the merge back of an edited stripped rendition (SOM §11.10): one
 //!     value's merge and a whole document's (strip_merge_cases.json,
 //!     `valueCases` and `documentCases`);
+//!   - the embedded YAML sections' DocSpecs side (embedded_cases.json:
+//!     parse, check, resolve, docspecs, docspecsSchema;
+//!     `conformance_embedded/mod.rs`);
 //!   - the SOM §14 DocSpecs tier (one case per violation rule), and its
 //!     findings bound to document paths through the renderer's heading map
 //!     (docspecs_path_cases.json);
@@ -127,6 +130,7 @@ use tom_som_rust_runtime::{
 };
 
 mod conformance_document_set;
+mod conformance_embedded;
 mod conformance_links;
 mod conformance_rendition;
 
@@ -270,6 +274,7 @@ fn conformance() {
     test_node_creation_cases(&mut c, &model);
     test_node_creation_script(&mut c, &model);
     test_docspecs(&mut c);
+    conformance_embedded::test_embedded(&mut c);
     test_notation(&mut c);
     test_strip(&mut c, &model);
     test_strip_merge(&mut c, &model);
@@ -1316,6 +1321,23 @@ fn test_docspecs(c: &mut Checker) {
             got == want,
             &format!("{:?} != {:?}", got, want),
         );
+    }
+
+    // The embedded YAML rules (SOM §11.3 rule 7) are exercised by
+    // `embedded_cases.json` (its `docspecs` cases, `conformance_embedded`).
+    let embedded = read_json("embedded_cases.json");
+    for ec in embedded
+        .get("cases")
+        .and_then(|x| x.as_array())
+        .unwrap_or(&[])
+    {
+        if ec.str_or("kind") != "docspecs" {
+            continue;
+        }
+        let violations = ec.get("expect").and_then(|e| e.get("violations"));
+        for v in violations.and_then(|v| v.as_array()).unwrap_or(&[]) {
+            covered.push(v.str_or("rule"));
+        }
     }
 
     let uncovered: Vec<&str> = DOCSPECS_ALL_RULES

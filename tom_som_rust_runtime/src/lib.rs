@@ -31,8 +31,11 @@ pub mod spec_document_set_rendition;
 pub mod spec_document_strip;
 pub mod spec_document_yaml;
 pub mod spec_editor;
+pub mod spec_embedded;
+pub(crate) mod spec_embedded_yaml;
 pub mod spec_generation_units;
 pub mod spec_impact_walk;
+pub mod spec_json_schema;
 pub mod spec_links_validator;
 pub(crate) mod spec_list_order;
 pub mod spec_markdown_table;
@@ -69,15 +72,19 @@ pub use docspecs_validator::{
     DocSpecsSchema, DocSpecsSection, DocSpecsSectionType, DocSpecsSubsectionRule,
     DocSpecsValidator, DocSpecsViolation, DOCSPECS_ALL_RULES, DOCSPECS_RULE_ANNOTATION_INSIDE_DIV,
     DOCSPECS_RULE_DIV_INSIDE_ANNOTATION, DOCSPECS_RULE_DIV_WITHOUT_KIND,
-    DOCSPECS_RULE_DUPLICATE_ID_PATH, DOCSPECS_RULE_FIELD_PATTERN_MISMATCH,
-    DOCSPECS_RULE_FORMAT_MISMATCH, DOCSPECS_RULE_ID_PATTERN_MISMATCH,
-    DOCSPECS_RULE_MALFORMED_BLOCK, DOCSPECS_RULE_MALFORMED_HEADING,
-    DOCSPECS_RULE_MARK_ACROSS_NOTATION, DOCSPECS_RULE_MISSING_REQUIRED_FIELD,
-    DOCSPECS_RULE_MISSING_REQUIRED_SECTION, DOCSPECS_RULE_REJECTED_BLOCK,
-    DOCSPECS_RULE_SECTION_OUT_OF_ORDER, DOCSPECS_RULE_STRAY_CLOSING_FENCE,
-    DOCSPECS_RULE_TEXT_LENGTH_OUT, DOCSPECS_RULE_TEXT_REQUIRED, DOCSPECS_RULE_TOO_FEW_ITEMS,
-    DOCSPECS_RULE_TOO_MANY_ITEMS, DOCSPECS_RULE_UNCLOSED_DIV, DOCSPECS_RULE_UNCLOSED_SPAN,
-    DOCSPECS_RULE_UNKNOWN_FIELD, DOCSPECS_RULE_UNKNOWN_KIND, DOCSPECS_RULE_UNKNOWN_SECTION,
+    DOCSPECS_RULE_DUPLICATE_ID_PATH, DOCSPECS_RULE_EMBEDDED_COMMENTS,
+    DOCSPECS_RULE_EMBEDDED_DUPLICATE_KEY, DOCSPECS_RULE_EMBEDDED_MISSING,
+    DOCSPECS_RULE_EMBEDDED_PARSE, DOCSPECS_RULE_EMBEDDED_SCHEMA,
+    DOCSPECS_RULE_EMBEDDED_SCHEMA_NOT_FOUND, DOCSPECS_RULE_EMBEDDED_SCHEMA_UNSUPPORTED,
+    DOCSPECS_RULE_FIELD_PATTERN_MISMATCH, DOCSPECS_RULE_FORMAT_MISMATCH,
+    DOCSPECS_RULE_ID_PATTERN_MISMATCH, DOCSPECS_RULE_MALFORMED_BLOCK,
+    DOCSPECS_RULE_MALFORMED_HEADING, DOCSPECS_RULE_MARK_ACROSS_NOTATION,
+    DOCSPECS_RULE_MISSING_REQUIRED_FIELD, DOCSPECS_RULE_MISSING_REQUIRED_SECTION,
+    DOCSPECS_RULE_REJECTED_BLOCK, DOCSPECS_RULE_SECTION_OUT_OF_ORDER,
+    DOCSPECS_RULE_STRAY_CLOSING_FENCE, DOCSPECS_RULE_TEXT_LENGTH_OUT, DOCSPECS_RULE_TEXT_REQUIRED,
+    DOCSPECS_RULE_TOO_FEW_ITEMS, DOCSPECS_RULE_TOO_MANY_ITEMS, DOCSPECS_RULE_UNCLOSED_DIV,
+    DOCSPECS_RULE_UNCLOSED_SPAN, DOCSPECS_RULE_UNKNOWN_FIELD, DOCSPECS_RULE_UNKNOWN_KIND,
+    DOCSPECS_RULE_UNKNOWN_SECTION,
 };
 pub use json::Json;
 pub use som_facade::{
@@ -164,6 +171,11 @@ pub use spec_document_yaml::{
     SpecYamlError, SpecYamlFormatException, FORMAT_VERSION,
 };
 pub use spec_editor::{SomValue, SpecEditor};
+pub use spec_embedded::{
+    check_embedded_section, check_embedded_value, check_embedded_yaml, find_embedded_yaml_block,
+    parse_embedded_yaml, DocSpecsContentValue, SpecEmbeddedBlock, SpecEmbeddedContent,
+    SpecEmbeddedFinding, SpecEmbeddedParse, SPEC_EMBEDDED_PARSER_PREFIX,
+};
 pub use spec_generation_units::{
     spec_default_units, spec_generation_units, SpecGenerationUnit, SpecGenerationUnitMapping,
     SPEC_STANDARD_EMITTERS,
@@ -172,6 +184,10 @@ pub use spec_impact_walk::{
     spec_impact_document_files, spec_impact_level, spec_impact_walk, spec_impact_walk_markdown,
     SpecImpactFolder, SpecImpactLevel, SpecImpactLevelDocument, SpecImpactRootWalk, SpecImpactRow,
     SpecImpactRowKind,
+};
+pub use spec_json_schema::{
+    spec_json_path, SpecJsonSchemaChecker, SpecJsonSchemaError, SpecJsonSchemaResult,
+    SpecJsonSchemaUnsupported, SpecResolvedSchema, SpecSchemaResolver,
 };
 pub use spec_links_validator::{
     spec_expand_pattern, spec_link_field_of, spec_link_ids, spec_resolve_link_place,

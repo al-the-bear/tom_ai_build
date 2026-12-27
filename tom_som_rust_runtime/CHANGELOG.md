@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+- Embedded YAML sections in DocSpecs (DocSpecs specification, *Embedded
+  YAML*; SOM §11.3 rule 7): a section type with `format: yaml` takes a
+  `content:` block (`media-type`, `schema`, `shape`, `item-key`; read into
+  `DocSpecsSectionType.content`, refused as the Dart reference refuses it),
+  and `DocSpecsValidator` checks such a section's one fenced `yaml` block
+  under the seven rules `embeddedMissing`, `embeddedParse`,
+  `embeddedSchema`, `embeddedDuplicateKey`, `embeddedSchemaNotFound`,
+  `embeddedSchemaUnsupported` and the warning `embeddedComments`
+  (`DocSpecsViolation::is_warning`). `DOCSPECS_ALL_RULES` holds them.
+- New `spec_embedded`: `SpecEmbeddedContent`, `find_embedded_yaml_block`,
+  `parse_embedded_yaml` (YAML 1.2 core schema into the JSON data model,
+  each node's line by JSON Pointer, the first comment's line),
+  `check_embedded_yaml` / `check_embedded_value` / `check_embedded_section`.
+- New `spec_json_schema`: `SpecSchemaResolver` (paths relative to a base
+  folder, absolute paths, `file:` URIs, `$id`s in override folders; bundled
+  copies only when passed: the crate ships none) and
+  `SpecJsonSchemaChecker` (the keyword set of the Dart checker, its error
+  order and messages, unsupported keywords reported once per place).
+  `DocSpecsValidator::with_schemas` sets the resolver.
+- The conformance runner replays the DocSpecs side of
+  `embedded_cases.json` (parse, check, resolve, docspecs, docspecsSchema);
+  the cases that need bundled schema copies and those of the SOM embedded
+  API are skipped with their reason.
+
 ## 1.27.0
 
 - A `lookup` derivation reads the optional argument `newest`

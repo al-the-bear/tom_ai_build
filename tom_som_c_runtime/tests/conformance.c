@@ -38,7 +38,10 @@
  *   - the impact walk of the change mode (`impact_walk_cases.json`);
  *   - the document set, its report and the global rename, `deriveFields`,
  *     `prefill` and `backfill` (`document_set_cases.json`,
- *     `derive_cases.json`, `prefill_cases.json`, `backfill_cases.json`).
+ *     `derive_cases.json`, `prefill_cases.json`, `backfill_cases.json`);
+ *   - embedded YAML sections (`embedded_cases.json`): the YAML read, the
+ *     checks, the schema lookup, the DocSpecs findings and the `content:`
+ *     refusals (the SOM embedded API's cases skipped, named).
  *
  * The corpus directory is argv[1], defaulting to
  * "../tom_som_conformance/corpus" relative to the runner's cwd. Exit 0 == all
@@ -2305,10 +2308,11 @@ static void test_docspecs(Checker *c) {
     free(want_s);
   }
 
+  /* The embedded rules are covered by the embedded cases (test_embedded). */
   SomBuf uncovered;
   som_buf_init(&uncovered);
   for (size_t r = 0; r < DOCSPECS_ALL_RULES_COUNT; r++) {
-    if (covered[r])
+    if (covered[r] || strncmp(DOCSPECS_ALL_RULES[r], "embedded", 8) == 0)
       continue;
     if (uncovered.len > 0)
       som_buf_putc(&uncovered, ',');
@@ -2322,6 +2326,413 @@ static void test_docspecs(Checker *c) {
 
   som_json_free(cases);
   docspecs_schema_free(schema);
+}
+
+/* The embedded-sections tier (`embedded_cases.json`; SOM §11.3 rule 7, the
+ * DocSpecs specification's *Embedded YAML*), replayed as the Dart runner
+ * `embedded_case_runner.dart` does for the kinds this runtime implements:
+ * `parse` (the YAML read: value, errors, comment line, node lines), `check`
+ * (spec_check_embedded_yaml's findings), `resolve` (the schema lookup),
+ * `docspecs` (the embedded findings of a DocSpecs validation against the
+ * file's `docspecsSchema`) and `docspecsSchema` (the `content:` refusals).
+ * Every case's resolver reads the case's `overrideDirs` (else the file's)
+ * and paths from the file's `baseDir`, both relative to the corpus; this
+ * runtime ships no bundled schema copies, so a case that needs them is
+ * skipped and says so, as is every case of the SOM embedded API (writing,
+ * setEmbedded, bindings), which this runtime does not implement. A finding's
+ * message is compared unless the YAML reader words it (`embeddedParse` with
+ * the parser prefix; `null` in the corpus). */
+
+#define EMBEDDED_BUNDLED_PREFIX                                                \
+  "https://raw.githubusercontent.com/al-the-bear/tom_binaries/"
+
+/* Rules covered by the embedded cases replayed (DocSpecs rule names). */
+static int g_embedded_covered[DOCSPECS_ALL_RULES_COUNT];
+
+static int embedded_rule_index(const char *rule) {
+  for (size_t r = 0; r < DOCSPECS_ALL_RULES_COUNT; r++) {
+    if (strcmp(rule, DOCSPECS_ALL_RULES[r]) == 0)
+      return (int)r;
+  }
+  return -1;
+}
+
+static int embedded_is_rule(const char *rule) {
+  return strncmp(rule, "embedded", 8) == 0;
+}
+
+static SpecSchemaResolver *embedded_resolver(const SomJson *file,
+                                             const SomJson *kase) {
+  const SomJson *dirs = som_json_get(kase, "overrideDirs");
+  if (dirs == NULL || dirs->type != SOM_JSON_ARRAY)
+    dirs = som_json_get(file, "overrideDirs");
+  size_t n = som_json_array_len(dirs);
+  char **paths = calloc(n + 1, sizeof(char *));
+  for (size_t i = 0; i < n; i++) {
+    const char *d = som_json_as_str(som_json_array_at(dirs, i));
+    size_t len = strlen(g_corpus_dir) + strlen(d != NULL ? d : "") + 2;
+    paths[i] = malloc(len);
+    snprintf(paths[i], len, "%s/%s", g_corpus_dir, d != NULL ? d : "");
+  }
+  const char *base = som_json_str_or(file, "baseDir");
+  char base_dir[4608];
+  if (base[0] == '\0' || strcmp(base, ".") == 0)
+    snprintf(base_dir, sizeof(base_dir), "%s", g_corpus_dir);
+  else
+    snprintf(base_dir, sizeof(base_dir), "%s/%s", g_corpus_dir, base);
+  SpecSchemaResolver *r = spec_schema_resolver_new((const char *const *)paths,
+                                                   n, base_dir, NULL, NULL, 0);
+  for (size_t i = 0; i < n; i++)
+    free(paths[i]);
+  free(paths);
+  return r;
+}
+
+/* Whether `schema` is a `$id` only the bundled copies hold. */
+static int embedded_needs_bundled(SpecSchemaResolver *r, const char *schema) {
+  return strncmp(schema, EMBEDDED_BUNDLED_PREFIX,
+                 strlen(EMBEDDED_BUNDLED_PREFIX)) == 0 &&
+         spec_schema_resolver_resolve(r, schema) == NULL;
+}
+
+static void embedded_content(const SomJson *json, SpecEmbeddedContent *out) {
+  spec_embedded_content_init(
+      out, som_json_str_or(json, "mediaType"), som_json_str_or(json, "schema"),
+      som_json_str_or(json, "shape"), som_json_str_or(json, "itemKey"));
+}
+
+/* A corpus line: a number, or 0 for null. */
+static long long embedded_line(const SomJson *v) {
+  long long n = 0;
+  som_json_as_i64(v, &n);
+  return n;
+}
+
+/* A message as the corpus writes it: "" for one the YAML reader words. */
+static const char *embedded_message(const char *message) {
+  return strncmp(message, SPEC_EMBEDDED_PARSER_PREFIX,
+                 strlen(SPEC_EMBEDDED_PARSER_PREFIX)) == 0
+             ? ""
+             : message;
+}
+
+/* `rule|line|message` and, with `with_warning`, `|sectionId|warning`. */
+static void embedded_put_finding(SomBuf *b, const char *code, long long line,
+                                 const char *message) {
+  if (b->len > 0)
+    som_buf_puts(b, " // ");
+  som_buf_puts(b, code);
+  som_buf_putc(b, '|');
+  som_buf_puti(b, line);
+  som_buf_putc(b, '|');
+  som_buf_puts(b, message);
+}
+
+static void embedded_case_parse(Checker *c, const char *tag,
+                                const SomJson *kase) {
+  SpecEmbeddedParse p;
+  spec_embedded_parse_yaml(som_json_str_or(kase, "text"), &p);
+  const SomJson *expect = som_json_get(kase, "expect");
+  int ok = p.errors_len == 0;
+  int want_ok = som_json_bool_or(expect, "ok");
+  SomBuf got, want;
+  som_buf_init(&got);
+  som_buf_init(&want);
+  som_buf_puts(&got, ok ? "ok" : "failed");
+  som_buf_puts(&want, want_ok ? "ok" : "failed");
+  if (ok) {
+    char *v = spec_json_encode(p.value);
+    som_buf_puts(&got, " value=");
+    som_buf_puts(&got, v);
+    free(v);
+  } else {
+    som_buf_puts(&got, " errors=");
+    for (size_t i = 0; i < p.errors_len; i++) {
+      if (i > 0)
+        som_buf_putc(&got, ',');
+      som_buf_puti(&got, p.errors[i].line);
+    }
+  }
+  if (want_ok) {
+    char *v = spec_json_encode(som_json_get(expect, "value"));
+    som_buf_puts(&want, " value=");
+    som_buf_puts(&want, v);
+    free(v);
+  } else {
+    som_buf_puts(&want, " errors=");
+    const SomJson *errors = som_json_get(expect, "errors");
+    for (size_t i = 0; i < som_json_array_len(errors); i++) {
+      if (i > 0)
+        som_buf_putc(&want, ',');
+      som_buf_puti(&want, embedded_line(som_json_array_at(errors, i)));
+    }
+  }
+  som_buf_puts(&got, " comment=");
+  som_buf_puti(&got, p.comment_line);
+  som_buf_puts(&want, " comment=");
+  som_buf_puti(&want, embedded_line(som_json_get(expect, "commentLine")));
+  if (som_json_bool_or(kase, "lines") && ok) {
+    /* the node lines, in the corpus's order */
+    const SomJson *lines = som_json_get(expect, "lines");
+    size_t n = lines != NULL && lines->type == SOM_JSON_OBJECT
+                   ? lines->as.object.len
+                   : 0;
+    som_buf_puts(&got, " lines=");
+    som_buf_puts(&want, " lines=");
+    for (size_t i = 0; i < n; i++) {
+      const char *pointer = lines->as.object.members[i].key;
+      long long line = 0;
+      for (size_t k = 0; k < p.lines_len; k++) {
+        if (strcmp(p.lines[k].pointer, pointer) == 0)
+          line = p.lines[k].line;
+      }
+      som_buf_puts(&got, pointer);
+      som_buf_putc(&got, '=');
+      som_buf_puti(&got, line);
+      som_buf_putc(&got, ';');
+      som_buf_puts(&want, pointer);
+      som_buf_putc(&want, '=');
+      som_buf_puti(&want, embedded_line(lines->as.object.members[i].value));
+      som_buf_putc(&want, ';');
+    }
+    som_buf_puts(&got, " count=");
+    som_buf_puti(&got, (long long)p.lines_len);
+    som_buf_puts(&want, " count=");
+    som_buf_puti(&want, (long long)n);
+  }
+  char *g = som_buf_take(&got), *w = som_buf_take(&want);
+  char detail[4096];
+  snprintf(detail, sizeof(detail), "%s != %s", g, w);
+  check(c, tag, strcmp(g, w) == 0, detail);
+  free(g);
+  free(w);
+  spec_embedded_parse_free(&p);
+}
+
+static void embedded_case_check(Checker *c, const char *tag,
+                                const SomJson *kase, SpecSchemaResolver *r) {
+  SpecEmbeddedContent content;
+  embedded_content(som_json_get(kase, "content"), &content);
+  long long first_line = 1;
+  som_json_as_i64(som_json_get(kase, "firstLine"), &first_line);
+  SpecEmbeddedFindingList findings;
+  spec_embedded_finding_list_init(&findings);
+  spec_check_embedded_yaml(som_json_str_or(kase, "text"), &content, r,
+                           som_json_str_or(kase, "sectionId"), (int)first_line,
+                           &findings);
+  SomBuf got, want;
+  som_buf_init(&got);
+  som_buf_init(&want);
+  for (size_t i = 0; i < findings.len; i++) {
+    embedded_put_finding(&got, findings.items[i].code, findings.items[i].line,
+                         embedded_message(findings.items[i].message));
+  }
+  const SomJson *expected =
+      som_json_get(som_json_get(kase, "expect"), "findings");
+  for (size_t i = 0; i < som_json_array_len(expected); i++) {
+    const SomJson *f = som_json_array_at(expected, i);
+    embedded_put_finding(&want, som_json_str_or(f, "code"),
+                         embedded_line(som_json_get(f, "line")),
+                         som_json_str_or(f, "message"));
+  }
+  char *g = som_buf_take(&got), *w = som_buf_take(&want);
+  char detail[4096];
+  snprintf(detail, sizeof(detail), "%s != %s", g, w);
+  check(c, tag, strcmp(g, w) == 0, detail);
+  free(g);
+  free(w);
+  spec_embedded_finding_list_free(&findings);
+  spec_embedded_content_free(&content);
+}
+
+static void embedded_case_docspecs(Checker *c, const char *tag,
+                                   const SomJson *kase,
+                                   const DocSpecsSchema *schema,
+                                   SpecSchemaResolver *r) {
+  DocSpecsValidator val = docspecs_validator_new_with_schemas(schema, 0, r);
+  DocSpecsViolationList list;
+  docspecs_violation_list_init(&list);
+  docspecs_validator_validate_markdown(&val, som_json_str_or(kase, "markdown"),
+                                       &list);
+  SomBuf got, want;
+  som_buf_init(&got);
+  som_buf_init(&want);
+  for (size_t i = 0; i < list.len; i++) {
+    const DocSpecsViolation *v = &list.items[i];
+    if (!embedded_is_rule(v->rule))
+      continue;
+    embedded_put_finding(&got, v->rule, v->line, embedded_message(v->message));
+    som_buf_putc(&got, '|');
+    som_buf_puts(&got, v->section_id);
+    som_buf_puts(&got, strcmp(v->rule, DOCSPECS_RULE_EMBEDDED_COMMENTS) == 0
+                           ? "|warning"
+                           : "|error");
+  }
+  const SomJson *expected =
+      som_json_get(som_json_get(kase, "expect"), "violations");
+  for (size_t i = 0; i < som_json_array_len(expected); i++) {
+    const SomJson *v = som_json_array_at(expected, i);
+    const char *rule = som_json_str_or(v, "rule");
+    embedded_put_finding(&want, rule, embedded_line(som_json_get(v, "line")),
+                         som_json_str_or(v, "message"));
+    som_buf_putc(&want, '|');
+    som_buf_puts(&want, som_json_str_or(v, "sectionId"));
+    som_buf_puts(&want, som_json_bool_or(v, "warning") ? "|warning" : "|error");
+    int r_index = embedded_rule_index(rule);
+    if (r_index >= 0)
+      g_embedded_covered[r_index] = 1;
+  }
+  char *g = som_buf_take(&got), *w = som_buf_take(&want);
+  char detail[4096];
+  snprintf(detail, sizeof(detail), "%s != %s", g, w);
+  check(c, tag, strcmp(g, w) == 0, detail);
+  free(g);
+  free(w);
+  docspecs_violation_list_free(&list);
+}
+
+static void embedded_case_docspecs_schema(Checker *c, const char *tag,
+                                          const SomJson *kase) {
+  DocSpecsSchema *schema = NULL;
+  char *err = NULL;
+  int ok = docspecs_schema_from_yaml_text(som_json_str_or(kase, "schema"),
+                                          &schema, &err);
+  const char *got = ok ? "" : (err != NULL ? err : "(no message)");
+  const char *want = som_json_str_or(som_json_get(kase, "expect"), "error");
+  char detail[4096];
+  snprintf(detail, sizeof(detail), "'%s' != '%s'", got, want);
+  check(c, tag, strcmp(got, want) == 0, detail);
+  free(err);
+  docspecs_schema_free(schema);
+}
+
+static void embedded_case_resolve(Checker *c, const char *tag,
+                                  const SomJson *kase, SpecSchemaResolver *r) {
+  const SpecResolvedSchema *found =
+      spec_schema_resolver_resolve(r, som_json_str_or(kase, "schema"));
+  const SomJson *expect = som_json_get(kase, "expect");
+  SomBuf got, want;
+  som_buf_init(&got);
+  som_buf_init(&want);
+  if (found == NULL) {
+    som_buf_puts(&got, "not found");
+  } else {
+    som_buf_puts(&got, found->source);
+    if (strncmp(found->uri, "file:", 5) != 0) {
+      som_buf_puts(&got, " uri=");
+      som_buf_puts(&got, found->uri);
+    }
+  }
+  if (!som_json_bool_or(expect, "found")) {
+    som_buf_puts(&want, "not found");
+  } else {
+    som_buf_puts(&want, som_json_str_or(expect, "source"));
+    if (som_json_get(expect, "uri") != NULL) {
+      som_buf_puts(&want, " uri=");
+      som_buf_puts(&want, som_json_str_or(expect, "uri"));
+    }
+  }
+  /* the file, relative to the corpus: the found file ends with it */
+  const char *want_file = som_json_str_or(expect, "file");
+  int file_ok = 1;
+  if (found != NULL && want_file[0] != '\0') {
+    size_t fl = strlen(found->file), wl = strlen(want_file);
+    file_ok = fl > wl && strcmp(found->file + fl - wl, want_file) == 0 &&
+              found->file[fl - wl - 1] == '/';
+  }
+  char *g = som_buf_take(&got), *w = som_buf_take(&want);
+  char detail[4096];
+  snprintf(detail, sizeof(detail), "%s != %s (file %s, want %s)", g, w,
+           found != NULL && found->file != NULL ? found->file : "-", want_file);
+  check(c, tag, strcmp(g, w) == 0 && file_ok, detail);
+  free(g);
+  free(w);
+}
+
+static void test_embedded(Checker *c) {
+  SomJson *file = read_json("embedded_cases.json");
+  DocSpecsSchema *schema = NULL;
+  char *serr = NULL;
+  if (!docspecs_schema_from_yaml_text(som_json_str_or(file, "docspecsSchema"),
+                                      &schema, &serr)) {
+    fprintf(stderr, "embedded docspecs schema: %s\n",
+            serr ? serr : "(no message)");
+    exit(2);
+  }
+  const SomJson *cases = som_json_get(file, "cases");
+  size_t n = som_json_array_len(cases);
+  check(c, "embedded.cases", n > 0, "no cases in embedded_cases.json");
+  size_t run = 0, skipped = 0;
+  for (size_t i = 0; i < n; i++) {
+    const SomJson *kase = som_json_array_at(cases, i);
+    const char *name = som_json_str_or(kase, "name");
+    const char *kind = som_json_str_or(kase, "kind");
+    char tag[512];
+    snprintf(tag, sizeof(tag), "embedded[%s]", name);
+    SpecSchemaResolver *r = embedded_resolver(file, kase);
+    const char *skip = NULL;
+    if (strcmp(kind, "check") == 0) {
+      if (embedded_needs_bundled(
+              r, som_json_str_or(som_json_get(kase, "content"), "schema")))
+        skip = "bundled schema copies: 14_rcy2";
+    } else if (strcmp(kind, "resolve") == 0) {
+      if (strcmp(som_json_str_or(som_json_get(kase, "expect"), "source"),
+                 "bundled") == 0)
+        skip = "bundled schema copies: 14_rcy2";
+    } else if (strcmp(kind, "docspecs") == 0) {
+      const char *markdown = som_json_str_or(kase, "markdown");
+      for (size_t t = 0; t < schema->section_types_len && skip == NULL; t++) {
+        const DocSpecsSectionType *st = &schema->section_types[t];
+        if (st->content == NULL ||
+            !embedded_needs_bundled(r, st->content->schema))
+          continue;
+        char anchor[512];
+        snprintf(anchor, sizeof(anchor), "<!--[%s", st->prefix);
+        if (strstr(markdown, anchor) != NULL)
+          skip = "bundled schema copies: 14_rcy2";
+      }
+    } else if (strcmp(kind, "parse") != 0 &&
+               strcmp(kind, "docspecsSchema") != 0) {
+      skip = "SOM embedded API: 14_rcy2";
+    }
+    if (skip != NULL) {
+      printf("  skip %s (%s): %s\n", tag, kind, skip);
+      skipped++;
+    } else {
+      run++;
+      if (strcmp(kind, "parse") == 0)
+        embedded_case_parse(c, tag, kase);
+      else if (strcmp(kind, "check") == 0)
+        embedded_case_check(c, tag, kase, r);
+      else if (strcmp(kind, "docspecs") == 0)
+        embedded_case_docspecs(c, tag, kase, schema, r);
+      else if (strcmp(kind, "docspecsSchema") == 0)
+        embedded_case_docspecs_schema(c, tag, kase);
+      else
+        embedded_case_resolve(c, tag, kase, r);
+    }
+    spec_schema_resolver_free(r);
+  }
+  printf("  embedded cases: %zu replayed, %zu skipped\n", run, skipped);
+
+  /* every embedded rule is reached by a replayed docspecs case */
+  SomBuf uncovered;
+  som_buf_init(&uncovered);
+  for (size_t r = 0; r < DOCSPECS_ALL_RULES_COUNT; r++) {
+    if (!embedded_is_rule(DOCSPECS_ALL_RULES[r]) || g_embedded_covered[r])
+      continue;
+    if (uncovered.len > 0)
+      som_buf_putc(&uncovered, ',');
+    som_buf_puts(&uncovered, DOCSPECS_ALL_RULES[r]);
+  }
+  char *uncovered_s = som_buf_take(&uncovered);
+  char detail[1024];
+  snprintf(detail, sizeof(detail), "uncovered: %s", uncovered_s);
+  check(c, "embedded.ruleCoverage", uncovered_s[0] == '\0', detail);
+  free(uncovered_s);
+
+  docspecs_schema_free(schema);
+  som_json_free(file);
 }
 
 /* docspecs_path_cases.json, run like the Dart reference: for each case the
@@ -7273,6 +7684,7 @@ int main(int argc, char **argv) {
   test_schema_id(&c);
   test_serialization_order(&c);
   test_docspecs(&c);
+  test_embedded(&c);
   test_notation(&c);
   test_strip(&c, model);
   test_strip_merge(&c, model);

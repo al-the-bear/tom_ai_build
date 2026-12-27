@@ -170,8 +170,9 @@ unpublished_drift:
     header's version, date and author follow the highest-version revision
     entry (DerivedFrom.lookup newest; tom_specs rcytrial4b); 1.27.1: doc
     comments without plan ids or 'the former' narration, the GR checklist's
-    header and a project-flow line reworded (tom_specs asis2). Published with
-    the model's next release.
+    header and a project-flow line reworded (tom_specs asis2); SOM §19's
+    invalid fixture reaches the embedded-YAML rules in all nine planes (doc
+    only, tom_specs goldenembed1). Published with the model's next release.
   tom_specs_clitool: >-
     Since 0.38.0: :spec-release-create copies the base's test mapping
     quality/tests_map.yaml into the new release folder, with its test;
@@ -203,7 +204,8 @@ unpublished_drift:
     :spec-check, the scripted checks on tom_aibuild_base's D4rt engine with
     tom_som_dart_scripting, several commands of one call sharing what they
     load, and the bundled rule sets of scripted checks (tom_specs
-    spchk7-17).
+    spchk7-17); the parity exceptions of the embedded DocSpecs side, now in
+    all nine planes, removed (tom_specs goldenembed1).
     Published with the clitool's next release.
   tom_specs_core: >-
     Since 0.5.9: comments, README and doc/ reworded to state the current

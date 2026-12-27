@@ -721,10 +721,11 @@ int main(int argc, char **argv) {
    * section puts the per-violation emission, and with it every rule spelling,
    * under the byte-identity comparison.
    *
-   * The fixture reaches each of the thirteen rules exactly once, and the generator
-   * asserts that rather than merely reporting it: a rule added to the vocabulary
-   * later without a matching fixture section aborts all nine generators instead
-   * of going quietly unexercised. --- */
+   * The fixture reaches each rule of the vocabulary — the embedded-YAML rules
+   * through its embedded sections — and the generator asserts that rather than
+   * merely reporting it: a rule added to the vocabulary later without a
+   * matching fixture section aborts all nine generators instead of going
+   * quietly unexercised. --- */
   som_strlist_push_copy(&out, "SECTION\tdocspecs-invalid");
   {
     char *schema_text =
@@ -736,7 +737,13 @@ int main(int argc, char **argv) {
     if (!docspecs_schema_from_yaml_text(schema_text, &schema, &ds_err)) {
       die(ds_err != NULL ? ds_err : "demo schema load failed");
     }
-    DocSpecsValidator val = docspecs_validator_new(schema);
+    /* The fixture's embedded sections name their JSON Schemas by paths
+     * relative to the demo schema's folder; no bundled copies, so every
+     * generator resolves them the same way. */
+    SpecSchemaResolver *schemas = spec_schema_resolver_new(
+        NULL, 0, "../tom_som_conformance/corpus", NULL, NULL, 0);
+    DocSpecsValidator val =
+        docspecs_validator_new_with_schemas(schema, 0, schemas);
     DocSpecsViolationList violations;
     docspecs_violation_list_init(&violations);
     docspecs_validator_validate_markdown(&val, invalid_md, &violations);
@@ -805,6 +812,7 @@ int main(int argc, char **argv) {
     }
 
     docspecs_violation_list_free(&violations);
+    spec_schema_resolver_free(schemas);
     docspecs_schema_free(schema);
     free(invalid_md);
     free(schema_text);

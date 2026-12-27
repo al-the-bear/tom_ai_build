@@ -455,12 +455,46 @@ bool isSupportedSectionTypeKey(const std::string& k) {
   return k == "prefix" || k == "pattern-check-id" || k == "subsection-types" ||
          k == "format" || k == "text-required" || k == "min-text-length" ||
          k == "max-text-length" || k == "description" ||
-         k == "validation-prompt";
+         k == "validation-prompt" || k == "content";
 }
 
-void loadSectionTypes(DocSpecsSchema& s, const YamlRef& node) {
+/* The `content:` block of section type `name` (`raw`), checked as the
+ * DocSpecs specification states: allowed only with `format: yaml`, its keys by
+ * SpecEmbeddedContent::fromDocSpecs. False (with `*err`) when refused. */
+bool loadContent(const std::string& name, const YamlRef& raw,
+                 DocSpecsSectionType& t, std::string* err) {
+  YamlRef node = yamlGet(raw, "content");
+  if (node == nullptr) {
+    return true;
+  }
+  auto refuse = [&](const std::string& message) {
+    if (err != nullptr) {
+      *err = message;
+    }
+    return false;
+  };
+  YamlRef format = yamlGet(raw, "format");
+  if (format == nullptr || yamlScalarString(format) != "yaml") {
+    return refuse("Section type '" + name +
+                  "': a content: block is allowed only with 'format: yaml'");
+  }
+  // An empty value (`content:`) reads as an empty plain map: YAML null.
+  if (node->type != YamlType::Map || (node->plain && node->map.empty())) {
+    return refuse("Section type '" + name + "': content: must be a mapping");
+  }
+  std::optional<SpecEmbeddedContent> content =
+      SpecEmbeddedContent::fromDocSpecs(name, *node, err);
+  if (!content.has_value()) {
+    return false;
+  }
+  t.content = std::move(content);
+  return true;
+}
+
+bool loadSectionTypes(DocSpecsSchema& s, const YamlRef& node,
+                      std::string* err) {
   if (node == nullptr || node->type != YamlType::Map) {
-    return;
+    return true;
   }
   for (const auto& kv : node->map) {
     const std::string& name = kv.first;
@@ -520,8 +554,12 @@ void loadSectionTypes(DocSpecsSchema& s, const YamlRef& node) {
     t.textRequired = dvIsTrue(yamlGet(rawRef, "text-required"));
     t.description = yamlScalarString(yamlGet(rawRef, "description"));
     t.validationPrompt = yamlScalarString(yamlGet(rawRef, "validation-prompt"));
+    if (!loadContent(name, rawRef, t, err)) {
+      return false;
+    }
     s.sectionTypes.push_back(std::move(t));
   }
+  return true;
 }
 
 void loadFormTypes(DocSpecsSchema& s, const YamlRef& node) {
@@ -1105,7 +1143,9 @@ docspecsSchemaFromYamlText(const std::string& text, std::string* err) {
     if (k == "title-format") {
       schema.titleFormat = yamlScalarString(v);
     } else if (k == "section-types") {
-      loadSectionTypes(schema, v);
+      if (!loadSectionTypes(schema, v, err)) {
+        return std::nullopt;
+      }
     } else if (k == "form-types") {
       loadFormTypes(schema, v);
     } else if (k == "document") {
@@ -1422,13 +1462,15 @@ struct VTable {
 /* The walk over a document: virtual sections, tables, list bodies. */
 class Walk {
 public:
-  Walk(const DocSpecsSchema& schema, std::vector<DocSpecsViolation>& v)
-      : schema_(schema), v_(v) {}
+  Walk(const DocSpecsSchema& schema, const SpecSchemaResolver& schemas,
+       std::vector<DocSpecsViolation>& v)
+      : schema_(schema), schemas_(schemas), v_(v) {}
 
   void documentSections(VNode& root);
 
 private:
   const DocSpecsSchema& schema_;
+  const SpecSchemaResolver& schemas_;
   std::vector<DocSpecsViolation>& v_;
 
   const DocSpecsSectionType* resolveChild(const VNode& section);
@@ -1436,6 +1478,8 @@ private:
   void validateText(const VNode& section, const DocSpecsSectionType& t);
   void validateFormat(const VNode& section, const DocSpecsSectionType& t);
   void validateForm(const VNode& section, const DocSpecsFormType& form);
+  void validateEmbedded(const VNode& section,
+                        const SpecEmbeddedContent& content);
   int checkOrder(const VNode& child, const std::string& typeName,
                  const std::vector<std::optional<std::string>>& order,
                  int lastIndex);
@@ -1655,6 +1699,10 @@ void Walk::validateFormat(const VNode& section, const DocSpecsSectionType& t) {
     validateForm(section, *form);
     return;
   }
+  if (t.content.has_value()) {
+    validateEmbedded(section, *t.content);
+    return;
+  }
   SpecMarkdownFenceTracker fence;
   bool sawFence = false;
   for (const std::string& l : section.body) {
@@ -1668,6 +1716,26 @@ void Walk::validateFormat(const VNode& section, const DocSpecsSectionType& t) {
            "section format \"" + format +
                "\" demands a fenced code block, but the body contains none",
            section.id, "");
+  }
+}
+
+/* An embedded YAML section (DocSpecs specification, *Embedded YAML*): its one
+ * fenced `yaml` block, parsed and checked against `content` by
+ * checkEmbeddedYaml, each finding at the document line it concerns (the
+ * heading when it names none). */
+void Walk::validateEmbedded(const VNode& section,
+                            const SpecEmbeddedContent& content) {
+  SpecEmbeddedBlock block =
+      findEmbeddedYamlBlock(section.body, section.bodyStartLine());
+  if (!block.ok()) {
+    dvPush(v_, kDocSpecsRuleEmbeddedMissing, section.line, block.problem,
+           section.id, "");
+    return;
+  }
+  for (const SpecEmbeddedFinding& f : checkEmbeddedYaml(
+           block.content, content, schemas_, section.id, block.contentLine)) {
+    dvPush(v_, f.code, f.line.value_or(section.line), f.message, section.id,
+           "");
   }
 }
 
@@ -2362,7 +2430,7 @@ void DocSpecsValidator::validate(const DocSpecsDocument& doc,
            "unexpected additional top-level section", extra.id, "");
   }
   std::unique_ptr<VNode> walkRoot = VNode::of(root);
-  Walk(*schema_, out).documentSections(*walkRoot);
+  Walk(*schema_, *schemas_, out).documentSections(*walkRoot);
   validateNotation(*schema_, tomSpecs_, doc, out);
   validateIdPaths(doc.sections, out);
 }

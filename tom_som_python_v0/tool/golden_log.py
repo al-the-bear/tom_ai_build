@@ -38,6 +38,7 @@ from tom_som_runtime import (  # noqa: E402
     NotationFindingCode,
     SomMetaKind,
     SpecDocument,
+    SpecSchemaResolver,
 )
 import tom_som_python_v0 as m  # noqa: E402
 
@@ -50,8 +51,8 @@ _DEFAULT_SCHEMA = os.path.join(
 # The deliberately-invalid companion fixture and the hand-authored demo schema
 # it is written against (the same schema the runtime conformance corpus uses).
 # The generated SBP schema cannot stand in for it: it declares no
-# ``pattern-check:`` and no ``text-required:``, so two of the thirteen rules are
-# unreachable against it whatever the document says.
+# ``pattern-check:``, no ``text-required:`` and no embedded section type, so
+# rules of the vocabulary are unreachable against it whatever the document says.
 _DEFAULT_INVALID_SAMPLE_MD = os.path.normpath(os.path.join(
     _PROJECT, "..", "tom_som_conformance", "samples",
     "invalid_demo_document.tomspecs.md"))
@@ -383,8 +384,9 @@ def main() -> None:
     # was invisible. This section puts the per-violation emission, and with it
     # every rule spelling, under the byte-identity comparison.
     #
-    # The fixture reaches each of the thirteen rules exactly once, and the
-    # generator asserts that rather than merely reporting it: a rule added to
+    # The fixture reaches each rule of the vocabulary exactly once (the
+    # embedded-YAML rules through its embedded sections), and the generator
+    # asserts that rather than merely reporting it: a rule added to
     # the vocabulary later without a matching fixture section aborts all nine
     # generators instead of going quietly unexercised. ---
     out.append("SECTION\tdocspecs-invalid")
@@ -392,8 +394,16 @@ def main() -> None:
         demo_schema = DocSpecsSchema.from_yaml_text(fh.read())
     with open(_DEFAULT_INVALID_SAMPLE_MD, encoding="utf-8") as fh:
         invalid_md = fh.read()
-    invalid_violations = DocSpecsValidator(demo_schema).validate_markdown(
-        invalid_md)
+    # The fixture's embedded sections name their JSON Schemas by paths
+    # relative to the demo schema's folder; no bundled copies, so every
+    # generator resolves them the same way.
+    invalid_violations = DocSpecsValidator(
+        demo_schema,
+        schemas=SpecSchemaResolver(
+            base_dir=os.path.dirname(_DEFAULT_DEMO_SCHEMA),
+            bundled={},
+        ),
+    ).validate_markdown(invalid_md)
     # The reading notation's nine rules and the reading view's two findings
     # (``malformedBlock``, ``unknownField``; SOM §14) are held by their own
     # corpus cases (``notation_cases.json``, the ``readingView`` Markdown

@@ -16,7 +16,8 @@ import java.util.regex.Pattern;
  *
  * <p>Java conventions: {@code null} stands in for Go's {@code ""} on the
  * absent {@link #titleFormat}; the one throwing entry point
- * ({@link #fromYamlText}'s "must be a YAML map") throws
+ * ({@link #fromYamlText}'s "must be a YAML map", and a refused section type
+ * {@code content:} block) throws
  * {@link IllegalStateException} where Go returns an error.
  * {@link #formTypes} / {@link #documentSections} are {@link LinkedHashMap}s,
  * so they keep the schema file order the other ports iterate.
@@ -35,7 +36,8 @@ public final class DocSpecsSchema {
           "min-text-length",
           "max-text-length",
           "description",
-          "validation-prompt");
+          "validation-prompt",
+          "content");
 
   /** The schema's {@code title-format}, {@code null} when absent. */
   public String titleFormat;
@@ -202,10 +204,33 @@ public final class DocSpecsSchema {
               asInt(raw.get("min-text-length")),
               asInt(raw.get("max-text-length")),
               str(raw.get("description")),
-              str(raw.get("validation-prompt")));
+              str(raw.get("validation-prompt")),
+              content(name, raw));
       sectionTypes.add(t);
       sectionTypesByName.put(name, t);
     }
+  }
+
+  /**
+   * The {@code content:} block of section type {@code name}, checked as the
+   * DocSpecs specification states: allowed only with {@code format: yaml}, its
+   * keys by {@link SpecEmbeddedContent#fromDocSpecs}. Throws {@link
+   * IllegalStateException} (the Dart {@code FormatException}).
+   */
+  private static SpecEmbeddedContent content(String name, Map<String, Object> st) {
+    if (!st.containsKey("content")) {
+      return null;
+    }
+    Object node = st.get("content");
+    if (!"yaml".equals(str(st.get("format")))) {
+      throw new IllegalStateException(
+          "Section type '" + name + "': a content: block is allowed only with 'format: yaml'");
+    }
+    Map<String, Object> m = asMap(node);
+    if (m == null) {
+      throw new IllegalStateException("Section type '" + name + "': content: must be a mapping");
+    }
+    return SpecEmbeddedContent.fromDocSpecs(name, m);
   }
 
   private void loadFormTypes(Object node) {

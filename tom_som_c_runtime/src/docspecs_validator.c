@@ -7,6 +7,8 @@
 #include <string.h>
 
 #include "spec_document_markdown.h"
+#include "spec_embedded.h"
+#include "spec_json_schema.h"
 #include "spec_notation.h"
 
 const char *const DOCSPECS_ALL_RULES[DOCSPECS_ALL_RULES_COUNT] = {
@@ -34,6 +36,13 @@ const char *const DOCSPECS_ALL_RULES[DOCSPECS_ALL_RULES_COUNT] = {
     DOCSPECS_RULE_REJECTED_BLOCK,
     DOCSPECS_RULE_MALFORMED_BLOCK,
     DOCSPECS_RULE_UNKNOWN_FIELD,
+    DOCSPECS_RULE_EMBEDDED_MISSING,
+    DOCSPECS_RULE_EMBEDDED_PARSE,
+    DOCSPECS_RULE_EMBEDDED_SCHEMA,
+    DOCSPECS_RULE_EMBEDDED_DUPLICATE_KEY,
+    DOCSPECS_RULE_EMBEDDED_SCHEMA_NOT_FOUND,
+    DOCSPECS_RULE_EMBEDDED_SCHEMA_UNSUPPORTED,
+    DOCSPECS_RULE_EMBEDDED_COMMENTS,
 };
 
 /* ---- small helpers ------------------------------------------------------- */
@@ -518,6 +527,51 @@ int docspecs_pattern_check_matches(const DocSpecsPatternCheck *c,
   int ok = rx_search(&rx, value);
   rx_free(&rx);
   return ok;
+}
+
+/* Whether `pattern` holds a lookaround group (`(?=`, `(?!`, `(?<`), which the
+ * matcher above does not read: outside a class and an escape, `(?` followed
+ * by anything but `:`. */
+static int rx_has_lookaround(const char *pattern) {
+  int in_class = 0;
+  for (size_t i = 0; pattern[i] != '\0'; i++) {
+    char ch = pattern[i];
+    if (ch == '\\') {
+      if (pattern[i + 1] != '\0')
+        i++;
+      continue;
+    }
+    if (in_class) {
+      if (ch == ']')
+        in_class = 0;
+      continue;
+    }
+    if (ch == '[') {
+      in_class = 1;
+      if (pattern[i + 1] == '^')
+        i++;
+      if (pattern[i + 1] == ']')
+        i++;
+      continue;
+    }
+    if (ch == '(' && pattern[i + 1] == '?' && pattern[i + 2] != ':')
+      return 1;
+  }
+  return 0;
+}
+
+int spec_pattern_search(const char *pattern, const char *text) {
+  if (rx_has_lookaround(pattern))
+    return -1;
+  Rx rx;
+  rx_compile(&rx, pattern);
+  if (!rx.ok) {
+    rx_free(&rx);
+    return -1;
+  }
+  int found = rx_search(&rx, text);
+  rx_free(&rx);
+  return found;
 }
 
 /* ---- violation ----------------------------------------------------------- */
@@ -1310,16 +1364,61 @@ static int is_supported_section_type_key(const char *k) {
          strcmp(k, "subsection-types") == 0 || strcmp(k, "format") == 0 ||
          strcmp(k, "text-required") == 0 || strcmp(k, "min-text-length") == 0 ||
          strcmp(k, "max-text-length") == 0 || strcmp(k, "description") == 0 ||
-         strcmp(k, "validation-prompt") == 0;
+         strcmp(k, "validation-prompt") == 0 || strcmp(k, "content") == 0;
 }
 
 static void schema_warn(DocSpecsSchema *s, char *owned) {
   som_strlist_push(&s->warnings, owned);
 }
 
-static void load_section_types(DocSpecsSchema *s, const YamlValue *node) {
+/* The `content:` block of section type `name` (`raw`), checked as the
+ * DocSpecs specification states: allowed only with `format: yaml`, a mapping,
+ * its keys by spec_embedded_content_from_docspecs. Returns 0 with an owned
+ * message to `*err` (when non-NULL) when refused; `*out` NULL when the type
+ * has none. */
+static int load_section_content(const char *name, const YamlValue *raw,
+                                SpecEmbeddedContent **out, char **err) {
+  *out = NULL;
+  const YamlValue *node = yaml_get(raw, "content");
+  if (node == NULL) {
+    return 1;
+  }
+  const YamlValue *format = yaml_get(raw, "format");
+  char *format_s = format != NULL ? yaml_scalar_string(format) : NULL;
+  int is_yaml = format_s != NULL && strcmp(format_s, "yaml") == 0;
+  free(format_s);
+  if (!is_yaml) {
+    if (err != NULL) {
+      *err =
+          vcat("Section type '", name,
+               "': a content: block is allowed only with 'format: yaml'", NULL);
+    }
+    return 0;
+  }
+  /* an empty value (`content:`) reads as an empty plain map: null */
+  if (node->type != YAML_MAP || (node->plain && node->as.map.len == 0)) {
+    if (err != NULL) {
+      *err =
+          vcat("Section type '", name, "': content: must be a mapping", NULL);
+    }
+    return 0;
+  }
+  SpecEmbeddedContent content;
+  if (!spec_embedded_content_from_docspecs(name, node, &content, err)) {
+    return 0;
+  }
+  *out = malloc(sizeof(SpecEmbeddedContent));
+  **out = content;
+  return 1;
+}
+
+/* Loads the `section-types:` block; returns 0 (an owned message to `*err`
+ * when non-NULL) when a type's `content:` block is refused, the types loaded
+ * so far staying in `s` for docspecs_schema_free. */
+static int load_section_types(DocSpecsSchema *s, const YamlValue *node,
+                              char **err) {
   if (node == NULL || node->type != YAML_MAP) {
-    return;
+    return 1;
   }
   for (size_t mi = 0; mi < node->as.map.len; mi++) {
     const char *name = node->as.map.entries[mi].key;
@@ -1368,6 +1467,15 @@ static void load_section_types(DocSpecsSchema *s, const YamlValue *node) {
                             name, "\" ignored", NULL));
       }
     }
+    /* content (refused before anything of the type is allocated) */
+    SpecEmbeddedContent *content = NULL;
+    if (!load_section_content(name, raw, &content, err)) {
+      for (size_t si = 0; si < subs_len; si++) {
+        free(subs[si].name);
+      }
+      free(subs);
+      return 0;
+    }
     /* prefix */
     char *prefix;
     if (yaml_get(raw, "prefix") != NULL) {
@@ -1408,7 +1516,9 @@ static void load_section_types(DocSpecsSchema *s, const YamlValue *node) {
     t->description = yaml_scalar_string(yaml_get(raw, "description"));
     t->validation_prompt =
         yaml_scalar_string(yaml_get(raw, "validation-prompt"));
+    t->content = content;
   }
+  return 1;
 }
 
 static void load_form_types(DocSpecsSchema *s, const YamlValue *node) {
@@ -1551,7 +1661,11 @@ int docspecs_schema_from_yaml_text(const char *text, DocSpecsSchema **out,
       free(schema->title_format);
       schema->title_format = yaml_scalar_string(v);
     } else if (strcmp(k, "section-types") == 0) {
-      load_section_types(schema, v);
+      if (!load_section_types(schema, v, err)) {
+        yaml_value_free(data);
+        docspecs_schema_free(schema);
+        return 0;
+      }
     } else if (strcmp(k, "form-types") == 0) {
       load_form_types(schema, v);
     } else if (strcmp(k, "document") == 0) {
@@ -1584,6 +1698,10 @@ static void section_type_free(DocSpecsSectionType *t) {
   free(t->format);
   free(t->description);
   free(t->validation_prompt);
+  if (t->content != NULL) {
+    spec_embedded_content_free(t->content);
+    free(t->content);
+  }
 }
 
 void docspecs_schema_free(DocSpecsSchema *s) {
@@ -1697,9 +1815,16 @@ DocSpecsValidator docspecs_validator_new(const DocSpecsSchema *schema) {
 
 DocSpecsValidator docspecs_validator_new_with(const DocSpecsSchema *schema,
                                               int tom_specs) {
+  return docspecs_validator_new_with_schemas(schema, tom_specs, NULL);
+}
+
+DocSpecsValidator
+docspecs_validator_new_with_schemas(const DocSpecsSchema *schema, int tom_specs,
+                                    SpecSchemaResolver *schemas) {
   DocSpecsValidator v;
   v.schema = schema;
   v.tom_specs = tom_specs;
+  v.schemas = schemas;
   return v;
 }
 
@@ -3034,6 +3159,35 @@ static void validate_form(const DocSpecsValidator *val, DvNode *section,
   free(occ);
 }
 
+/* An embedded YAML section (DocSpecs specification, *Embedded YAML*): its
+ * one fenced `yaml` block, read and checked against `content` by
+ * spec_check_embedded_yaml, each finding at the document line it concerns
+ * (the heading when it names none). */
+static void validate_embedded(const DocSpecsValidator *val, DvNode *section,
+                              const SpecEmbeddedContent *content,
+                              DocSpecsViolationList *v) {
+  SpecEmbeddedBlock block;
+  spec_find_embedded_yaml_block((const char *const *)section->body.items,
+                                section->body.len, section->line + 1, &block);
+  if (block.problem != NULL) {
+    dv_push(v, DOCSPECS_RULE_EMBEDDED_MISSING, section->line,
+            som_strdup(block.problem), section->id, "");
+    spec_embedded_block_free(&block);
+    return;
+  }
+  SpecEmbeddedFindingList findings;
+  spec_embedded_finding_list_init(&findings);
+  spec_check_embedded_yaml(block.content, content, val->schemas, section->id,
+                           block.content_line, &findings);
+  for (size_t i = 0; i < findings.len; i++) {
+    const SpecEmbeddedFinding *f = &findings.items[i];
+    dv_push(v, f->code, f->line != 0 ? f->line : section->line,
+            som_strdup(f->message), section->id, "");
+  }
+  spec_embedded_finding_list_free(&findings);
+  spec_embedded_block_free(&block);
+}
+
 static void validate_format(const DocSpecsValidator *val, DvNode *section,
                             const DocSpecsSectionType *t,
                             DocSpecsViolationList *v) {
@@ -3044,6 +3198,10 @@ static void validate_format(const DocSpecsValidator *val, DvNode *section,
   const DocSpecsFormType *form = docspecs_schema_form_type(val->schema, format);
   if (form != NULL) {
     validate_form(val, section, form, v);
+    return;
+  }
+  if (t->content != NULL) {
+    validate_embedded(val, section, t->content, v);
     return;
   }
   SpecMarkdownFenceTracker fence;
@@ -3445,9 +3603,27 @@ static void validate_notation(const DocSpecsValidator *val,
   free((void *)all);
 }
 
+static void validate_document(const DocSpecsValidator *val,
+                              const DocSpecsDocument *doc,
+                              DocSpecsViolationList *out);
+
 void docspecs_validator_validate(const DocSpecsValidator *val,
                                  const DocSpecsDocument *doc,
                                  DocSpecsViolationList *out) {
+  if (val->schemas != NULL) {
+    validate_document(val, doc, out);
+    return;
+  }
+  /* no resolver given: one of this validation's own */
+  DocSpecsValidator own = *val;
+  own.schemas = spec_schema_resolver_new(NULL, 0, NULL, NULL, NULL, 0);
+  validate_document(&own, doc, out);
+  spec_schema_resolver_free(own.schemas);
+}
+
+static void validate_document(const DocSpecsValidator *val,
+                              const DocSpecsDocument *doc,
+                              DocSpecsViolationList *out) {
   /* copy the parse-time violations first */
   for (size_t i = 0; i < doc->violations.len; i++) {
     const DocSpecsViolation *src = &doc->violations.items[i];

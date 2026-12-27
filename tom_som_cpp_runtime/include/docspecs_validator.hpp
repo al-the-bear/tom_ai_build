@@ -31,6 +31,8 @@
 #include <vector>
 
 #include "spec_document_markdown.hpp"
+#include "spec_embedded.hpp"
+#include "spec_json_schema.hpp"
 #include "spec_model.hpp"
 #include "yaml.hpp"
 
@@ -82,24 +84,56 @@ inline constexpr const char* kDocSpecsRuleRejectedBlock = "rejectedBlock";
 inline constexpr const char* kDocSpecsRuleMalformedBlock = "malformedBlock";
 /* A form-table row or a record-table column naming no field of its form. */
 inline constexpr const char* kDocSpecsRuleUnknownField = "unknownField";
+/* The embedded YAML findings (DocSpecs specification, *Embedded YAML*; SOM
+ * §11.3 rule 7) of a section type with `format: yaml` and a `content:` block
+ * (DocSpecsSectionType::content), as `tom_doc_specs` names them
+ * (spec_embedded.hpp). */
+/* No fenced `yaml` block, more than one, or text beside it; at the heading. */
+inline constexpr const char* kDocSpecsRuleEmbeddedMissing =
+    kSpecEmbeddedMissing;
+/* The YAML does not parse, or a map key is not a string; at the line the
+ * reader names. */
+inline constexpr const char* kDocSpecsRuleEmbeddedParse = kSpecEmbeddedParse;
+/* One per schema error (`$[1].provider: ...`), and a top level that does not
+ * fit `shape`; at the offending node's line. */
+inline constexpr const char* kDocSpecsRuleEmbeddedSchema = kSpecEmbeddedSchema;
+/* A list entry without its `item-key`, or a key value that repeats; at the
+ * entry (for a repeat, the second, naming both lines). */
+inline constexpr const char* kDocSpecsRuleEmbeddedDuplicateKey =
+    kSpecEmbeddedDuplicateKey;
+/* `schema` is neither a readable path nor a known `$id`; at the heading. */
+inline constexpr const char* kDocSpecsRuleEmbeddedSchemaNotFound =
+    kSpecEmbeddedSchemaNotFound;
+/* The schema uses a keyword the checker does not support
+ * (SpecJsonSchemaChecker); at the heading. */
+inline constexpr const char* kDocSpecsRuleEmbeddedSchemaUnsupported =
+    kSpecEmbeddedSchemaUnsupported;
+/* A warning (DocSpecsViolation::isWarning): the block holds YAML comments,
+ * which a canonical write drops; at the first comment's line. */
+inline constexpr const char* kDocSpecsRuleEmbeddedComments =
+    kSpecEmbeddedComments;
 
 /* The complete §14 vocabulary, in declaration order — the enumerable form of
  * what Dart gets for free from its enum. The conformance runner diffs it
  * against the rules the shared corpus exercises, so a rule added here without a
  * corpus case fails the suite instead of going unnoticed. */
 inline constexpr const char* kDocSpecsAllRules[] = {
-    kDocSpecsRuleUnknownSection,       kDocSpecsRuleMissingRequiredSection,
-    kDocSpecsRuleIdPatternMismatch,    kDocSpecsRuleTooFewItems,
-    kDocSpecsRuleTooManyItems,         kDocSpecsRuleMissingRequiredField,
-    kDocSpecsRuleFieldPatternMismatch, kDocSpecsRuleTextRequired,
-    kDocSpecsRuleTextLengthOut,        kDocSpecsRuleFormatMismatch,
-    kDocSpecsRuleMalformedHeading,     kDocSpecsRuleSectionOutOfOrder,
-    kDocSpecsRuleDuplicateIdPath,      kDocSpecsRuleUnclosedDiv,
-    kDocSpecsRuleStrayClosingFence,    kDocSpecsRuleUnclosedSpan,
-    kDocSpecsRuleDivWithoutKind,       kDocSpecsRuleUnknownKind,
-    kDocSpecsRuleMarkAcrossNotation,   kDocSpecsRuleAnnotationInsideDiv,
-    kDocSpecsRuleDivInsideAnnotation,  kDocSpecsRuleRejectedBlock,
-    kDocSpecsRuleMalformedBlock,       kDocSpecsRuleUnknownField,
+    kDocSpecsRuleUnknownSection,         kDocSpecsRuleMissingRequiredSection,
+    kDocSpecsRuleIdPatternMismatch,      kDocSpecsRuleTooFewItems,
+    kDocSpecsRuleTooManyItems,           kDocSpecsRuleMissingRequiredField,
+    kDocSpecsRuleFieldPatternMismatch,   kDocSpecsRuleTextRequired,
+    kDocSpecsRuleTextLengthOut,          kDocSpecsRuleFormatMismatch,
+    kDocSpecsRuleMalformedHeading,       kDocSpecsRuleSectionOutOfOrder,
+    kDocSpecsRuleDuplicateIdPath,        kDocSpecsRuleUnclosedDiv,
+    kDocSpecsRuleStrayClosingFence,      kDocSpecsRuleUnclosedSpan,
+    kDocSpecsRuleDivWithoutKind,         kDocSpecsRuleUnknownKind,
+    kDocSpecsRuleMarkAcrossNotation,     kDocSpecsRuleAnnotationInsideDiv,
+    kDocSpecsRuleDivInsideAnnotation,    kDocSpecsRuleRejectedBlock,
+    kDocSpecsRuleMalformedBlock,         kDocSpecsRuleUnknownField,
+    kDocSpecsRuleEmbeddedMissing,        kDocSpecsRuleEmbeddedParse,
+    kDocSpecsRuleEmbeddedSchema,         kDocSpecsRuleEmbeddedDuplicateKey,
+    kDocSpecsRuleEmbeddedSchemaNotFound, kDocSpecsRuleEmbeddedSchemaUnsupported,
+    kDocSpecsRuleEmbeddedComments,
 };
 
 /* ---- violation ----------------------------------------------------------- */
@@ -111,6 +145,13 @@ struct DocSpecsViolation {
   std::string message;
   std::string sectionId; // "" when none
   std::string path;      // "" when none; validateSpecDocument fills it
+
+  /* Whether the finding is a warning rather than an error: `unknownKind` and
+   * `embeddedComments` are. A warning does not make a document invalid. */
+  bool isWarning() const {
+    return rule == kDocSpecsRuleUnknownKind ||
+           rule == kDocSpecsRuleEmbeddedComments;
+  }
 
   /* Renders as `line N: rule [section] (path) — message` (the bracket / paren
    * parts are omitted when empty; the dash is U+2014). */
@@ -207,6 +248,10 @@ struct DocSpecsSectionType {
   int maxTextLength = 0;
   std::string description;      // "" when none
   std::string validationPrompt; // "" when none
+  /* The `content:` block of a `format: yaml` type: what its embedded YAML
+   * must be (DocSpecs specification, *The `content:` block*); std::nullopt
+   * for any other type. */
+  std::optional<SpecEmbeddedContent> content;
 
   /* Returns the subsection rule named `name`, or nullptr. */
   const DocSpecsSubsectionRule* subsection(const std::string& name) const;
@@ -264,9 +309,11 @@ struct DocSpecsSchema {
   const DocSpecsSectionType* resolveSectionType(const std::string& id) const;
 };
 
-/* Loads a schema from YAML text. Unknown keys warn; a non-map root, or a
- * document section whose `position` is neither `relative` nor `any`, returns
- * std::nullopt (writing a message to `*err` when non-null). */
+/* Loads a schema from YAML text. Unknown keys warn; a non-map root, a
+ * document section whose `position` is neither `relative` nor `any`, and a
+ * `content:` block without `format: yaml` or one
+ * SpecEmbeddedContent::fromDocSpecs refuses return std::nullopt (writing a
+ * message to `*err` when non-null). */
 std::optional<DocSpecsSchema>
 docspecsSchemaFromYamlText(const std::string& text, std::string* err);
 
@@ -285,13 +332,26 @@ public:
    * `tomSpecs` says the documents are TomSpecs renditions: the reading
    * notation is then scanned value by value as SOM §14 states (a form field's
    * value apart from the next), and a div without a class and an unregistered
-   * kind are reported too. */
+   * kind are reported too. `schemas` (borrowed; must outlive the validator)
+   * finds the JSON Schemas of embedded YAML sections: a relative `schema`
+   * path is read from its `baseDir` (the DocSpecs schema file's folder); null
+   * uses a resolver of its own, reading relative paths from the current
+   * folder. */
   explicit DocSpecsValidator(const DocSpecsSchema& schema,
-                             bool tomSpecs = false)
-      : schema_(&schema), tomSpecs_(tomSpecs) {}
+                             bool tomSpecs = false,
+                             const SpecSchemaResolver* schemas = nullptr)
+      : schema_(&schema), tomSpecs_(tomSpecs), schemas_(schemas) {
+    if (schemas_ == nullptr) {
+      ownSchemas_ = std::make_shared<SpecSchemaResolver>();
+      schemas_ = ownSchemas_.get();
+    }
+  }
 
   /* Whether the documents are TomSpecs renditions (see the constructor). */
   bool tomSpecs() const { return tomSpecs_; }
+
+  /* Where the JSON Schemas of embedded YAML sections are found. */
+  const SpecSchemaResolver& schemas() const { return *schemas_; }
 
   /* Parses + validates in one step, appending ALL findings to `out`. */
   void validateMarkdown(const std::string& markdown,
@@ -305,6 +365,8 @@ public:
 private:
   const DocSpecsSchema* schema_;
   bool tomSpecs_ = false;
+  const SpecSchemaResolver* schemas_ = nullptr;
+  std::shared_ptr<SpecSchemaResolver> ownSchemas_;
 };
 
 /* ---- bind ---------------------------------------------------------------- */

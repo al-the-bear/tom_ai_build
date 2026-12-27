@@ -29,6 +29,12 @@ from typing import Any, Callable, Optional
 import yaml
 
 from .spec_document import SpecDocument
+from .spec_embedded import (
+    SpecEmbeddedContent,
+    check_embedded_yaml,
+    find_embedded_yaml_block,
+)
+from .spec_json_schema import SpecSchemaResolver
 from .spec_document_markdown import (
     MarkdownFenceTracker,
     SpecDocumentMarkdown,
@@ -76,6 +82,31 @@ class DocSpecsViolationRule(Enum):
     MALFORMED_BLOCK = "malformedBlock"
     # A form-table row or a record-table column naming no field of its form.
     UNKNOWN_FIELD = "unknownField"
+    # The embedded YAML findings (DocSpecs specification, Embedded YAML; SOM
+    # §11.3 rule 7), of a section type with `format: yaml` and a `content:`
+    # block (DocSpecsSectionType.content), as `tom_doc_specs` names them.
+    # The section holds no fenced `yaml` block, more than one, or text beside
+    # it; at the heading.
+    EMBEDDED_MISSING = "embeddedMissing"
+    # The YAML does not parse, or a map key is not a string; at the line the
+    # reader names.
+    EMBEDDED_PARSE = "embeddedParse"
+    # One per schema error, with the instance's JSON path (`$[1].provider`);
+    # also a top level that does not fit `shape`; at the offending node's
+    # line.
+    EMBEDDED_SCHEMA = "embeddedSchema"
+    # A list entry without its `item-key`, or a key value that repeats; at the
+    # entry (for a repeat, the second, naming both lines).
+    EMBEDDED_DUPLICATE_KEY = "embeddedDuplicateKey"
+    # `schema` is neither a readable path nor a known `$id`; at the heading.
+    # The rest of the document is still validated.
+    EMBEDDED_SCHEMA_NOT_FOUND = "embeddedSchemaNotFound"
+    # The schema uses a keyword the runtime's checker does not support
+    # (SpecJsonSchemaChecker); at the heading.
+    EMBEDDED_SCHEMA_UNSUPPORTED = "embeddedSchemaUnsupported"
+    # A warning (DocSpecsViolation.is_warning): the block holds YAML comments,
+    # which a canonical write drops; at the first comment's line.
+    EMBEDDED_COMMENTS = "embeddedComments"
 
 
 class DocSpecsViolation:
@@ -97,6 +128,16 @@ class DocSpecsViolation:
         self.path = path
         self.line = line
         self.message = message
+
+    @property
+    def is_warning(self) -> bool:
+        """Whether the finding is a warning rather than an error:
+        ``unknownKind`` and ``embeddedComments`` are. A warning does not make
+        a document invalid."""
+        return self.rule in (
+            DocSpecsViolationRule.UNKNOWN_KIND,
+            DocSpecsViolationRule.EMBEDDED_COMMENTS,
+        )
 
     def __str__(self) -> str:
         sid = f" [{self.section_id}]" if self.section_id is not None else ""
@@ -402,6 +443,7 @@ class DocSpecsSectionType:
         max_text_length: Optional[int] = None,
         description: Optional[str] = None,
         validation_prompt: Optional[str] = None,
+        content: Optional[SpecEmbeddedContent] = None,
     ) -> None:
         self.name = name
         #: The id prefix (in transformed grammar) a heading id must start
@@ -421,6 +463,10 @@ class DocSpecsSectionType:
         self.description = description
         #: Carried as data (SOM §14) — not interpreted by this validator.
         self.validation_prompt = validation_prompt
+        #: The ``content:`` block of a ``format: yaml`` type: what its
+        #: embedded YAML must be (DocSpecs specification, *The ``content:``
+        #: block*); ``None`` for a type without one.
+        self.content = content
 
 
 class DocSpecsFormField:
@@ -493,6 +539,7 @@ class DocSpecsSchema:
         "max-text-length",
         "description",
         "validation-prompt",
+        "content",
     }
 
     def __init__(self) -> None:
@@ -600,9 +647,29 @@ class DocSpecsSchema:
                 max_text_length=max_tl if _is_int(max_tl) else None,
                 description=None if desc is None else str(desc),
                 validation_prompt=None if vp is None else str(vp),
+                content=DocSpecsSchema._content(name, st),
             )
             schema.section_types.append(type_)
             schema.section_types_by_name[name] = type_
+
+    @staticmethod
+    def _content(name: str, st: dict) -> Optional[SpecEmbeddedContent]:
+        """The ``content:`` block of section type *name* (*st*), checked as
+        the DocSpecs specification states: allowed only with ``format:
+        yaml``, its keys by :meth:`SpecEmbeddedContent.from_doc_specs`. Raises
+        :class:`ValueError`."""
+        if "content" not in st:
+            return None
+        node = st.get("content")
+        fmt = st.get("format")
+        if fmt is None or str(fmt) != "yaml":
+            raise ValueError(
+                f"Section type '{name}': a content: block is allowed only "
+                "with 'format: yaml'"
+            )
+        if not isinstance(node, dict):
+            raise ValueError(f"Section type '{name}': content: must be a mapping")
+        return SpecEmbeddedContent.from_doc_specs(name, node)
 
     @staticmethod
     def _load_form_types(schema: "DocSpecsSchema", node: Any) -> None:
@@ -705,12 +772,32 @@ class DocSpecsValidator:
 
     _FIELD_LABEL = re.compile(r"^([A-Za-z][A-Za-z0-9_]*): ?(.*)$")
 
-    def __init__(self, schema: DocSpecsSchema, tom_specs: bool = False) -> None:
+    def __init__(
+        self,
+        schema: DocSpecsSchema,
+        tom_specs: bool = False,
+        *,
+        schemas: Optional[SpecSchemaResolver] = None,
+    ) -> None:
         self.schema = schema
         #: The documents are TomSpecs renditions: the reading notation is then
         #: scanned value by value (a form field's value apart from the next),
         #: and a div without a class and an unregistered kind are reported too.
         self.tom_specs = tom_specs is True
+        #: Where the JSON Schemas of embedded YAML sections are found: a
+        #: relative ``schema:`` path is read from its ``base_dir``, which
+        #: should be the DocSpecs schema file's folder. ``None`` for a
+        #: resolver of the bundled copies only (this plane bundles none).
+        self.schemas = schemas
+        self._resolver: Optional[SpecSchemaResolver] = None
+
+    @property
+    def _schemas(self) -> SpecSchemaResolver:
+        if self._resolver is None:
+            self._resolver = (
+                self.schemas if self.schemas is not None else SpecSchemaResolver()
+            )
+        return self._resolver
 
     def validate_markdown(self, markdown: str) -> list[DocSpecsViolation]:
         """Convenience: parse + validate in one call."""
@@ -1097,6 +1184,10 @@ class DocSpecsValidator:
         if form is not None:
             self._validate_form(section, form, v)
             return
+        content = type_.content
+        if content is not None:
+            self._validate_embedded(section, content, v)
+            return
         # A non-form format (`code`, `mermaid`, …) demands a fenced block.
         fence = MarkdownFenceTracker()
         saw_fence = False
@@ -1114,6 +1205,43 @@ class DocSpecsValidator:
                         f'section format "{format_}" demands a fenced code '
                         "block, but the body contains none"
                     ),
+                )
+            )
+
+    def _validate_embedded(
+        self,
+        section: "_Node",
+        content: SpecEmbeddedContent,
+        v: list[DocSpecsViolation],
+    ) -> None:
+        """An embedded YAML section (DocSpecs specification, *Embedded
+        YAML*): its one fenced ``yaml`` block, parsed and checked against
+        *content* by :func:`check_embedded_yaml`, each finding at the document
+        line it concerns (the heading when it names none)."""
+        block = find_embedded_yaml_block(section.body, section.body_start_line)
+        if block.problem is not None:
+            v.append(
+                DocSpecsViolation(
+                    rule=DocSpecsViolationRule.EMBEDDED_MISSING,
+                    section_id=section.id,
+                    line=section.line,
+                    message=block.problem,
+                )
+            )
+            return
+        for f in check_embedded_yaml(
+            block.content,
+            content,
+            resolver=self._schemas,
+            section_id=section.id or "",
+            first_line=block.content_line,
+        ):
+            v.append(
+                DocSpecsViolation(
+                    rule=DocSpecsViolationRule(f.code),
+                    section_id=section.id,
+                    line=f.line if f.line is not None else section.line,
+                    message=f.message,
                 )
             )
 

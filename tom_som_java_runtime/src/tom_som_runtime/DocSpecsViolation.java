@@ -45,6 +45,26 @@ public final class DocSpecsViolation {
   public static final String RULE_MALFORMED_BLOCK = "malformedBlock";
   // A form-table row or a record-table column naming no field of its form.
   public static final String RULE_UNKNOWN_FIELD = "unknownField";
+  // The embedded YAML findings (DocSpecs specification, Embedded YAML; SOM
+  // §11.3 rule 7), of a section type with `format: yaml` and a `content:`
+  // block (DocSpecsSectionType.content); SpecEmbeddedCheck reports them.
+  /** The section holds no fenced {@code yaml} block, more than one, or text beside it; at the heading. */
+  public static final String RULE_EMBEDDED_MISSING = "embeddedMissing";
+  /** The YAML does not parse, or a map key is not a string; at the line the reader names. */
+  public static final String RULE_EMBEDDED_PARSE = "embeddedParse";
+  /**
+   * One per schema error, with the instance's JSON path ({@code $[1].provider});
+   * also a top level that does not fit {@code shape}; at the offending node's line.
+   */
+  public static final String RULE_EMBEDDED_SCHEMA = "embeddedSchema";
+  /** A list entry without its {@code item-key}, or a key value that repeats; at the entry. */
+  public static final String RULE_EMBEDDED_DUPLICATE_KEY = "embeddedDuplicateKey";
+  /** {@code schema} (or a schema it refers to) is neither a readable path nor a known {@code $id}; at the heading. */
+  public static final String RULE_EMBEDDED_SCHEMA_NOT_FOUND = "embeddedSchemaNotFound";
+  /** The schema uses a keyword {@link SpecJsonSchemaChecker} does not support; at the heading. */
+  public static final String RULE_EMBEDDED_SCHEMA_UNSUPPORTED = "embeddedSchemaUnsupported";
+  /** A warning ({@link #isWarning}): the block holds YAML comments; at the first comment's line. */
+  public static final String RULE_EMBEDDED_COMMENTS = "embeddedComments";
 
   /**
    * The complete §14 vocabulary, in declaration order — the enumerable form of
@@ -77,6 +97,13 @@ public final class DocSpecsViolation {
     RULE_REJECTED_BLOCK,
     RULE_MALFORMED_BLOCK,
     RULE_UNKNOWN_FIELD,
+    RULE_EMBEDDED_MISSING,
+    RULE_EMBEDDED_PARSE,
+    RULE_EMBEDDED_SCHEMA,
+    RULE_EMBEDDED_DUPLICATE_KEY,
+    RULE_EMBEDDED_SCHEMA_NOT_FOUND,
+    RULE_EMBEDDED_SCHEMA_UNSUPPORTED,
+    RULE_EMBEDDED_COMMENTS,
   };
 
   public final String rule;
@@ -102,6 +129,15 @@ public final class DocSpecsViolation {
     this.message = message;
     this.sectionId = sectionId;
     this.path = path;
+  }
+
+  /**
+   * Whether the finding is a warning rather than an error: {@code unknownKind}
+   * and {@code embeddedComments} are. A warning does not make a document
+   * invalid.
+   */
+  public boolean isWarning() {
+    return RULE_UNKNOWN_KIND.equals(rule) || RULE_EMBEDDED_COMMENTS.equals(rule);
   }
 
   @Override

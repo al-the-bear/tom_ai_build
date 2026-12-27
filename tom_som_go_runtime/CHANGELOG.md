@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- Embedded YAML sections, the DocSpecs side (SOM §11.3 rule 7): a section
+  type with `format: yaml` takes a `content:` block (`media-type`, `schema`,
+  `shape`, `item-key`; `DocSpecsSectionType.Content`), and the validator
+  checks its section's one fenced `yaml` block under the seven new rules
+  `embeddedMissing`, `embeddedParse`, `embeddedSchema`,
+  `embeddedDuplicateKey`, `embeddedSchemaNotFound`,
+  `embeddedSchemaUnsupported` and the warning `embeddedComments`
+  (`DocSpecsViolation.IsWarning`). New `NewDocSpecsValidatorWithSchemas`,
+  `SpecSchemaResolver`, `SpecJsonSchemaChecker`, `ParseEmbeddedYaml`,
+  `CheckEmbeddedYaml` and the full YAML reader `ParseYamlNode`. The
+  conformance suite replays the DocSpecs-side cases of
+  `embedded_cases.json`; the SOM embedded API and the bundled schema copies
+  are not ported yet.
+
 ## 1.27.0
 
 - `DerivedFrom.lookup` takes `newest`, a row field ordering the rows as a

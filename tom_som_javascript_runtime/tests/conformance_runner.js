@@ -37,6 +37,11 @@
  *     guard and the `ROUTE-TOTAL` error cases;
  *   * the SOM §14 DocSpecs tier (schema load + one violation case per rule),
  *     and findings bound to their document path (`docspecs_path_cases.json`);
+ *   * embedded YAML sections (`embedded_cases.json`, SOM §11.3 rule 7): the
+ *     DocSpecs side — parsing, checking, schema resolution, the DocSpecs
+ *     validator and its schema load (`tests/embedded_case_runner.js`; the SOM
+ *     API cases and those needing bundled schema copies are skipped, each
+ *     with its reason printed);
  *   * section automation over `links.meta.json` and the real model: the link
  *     readers, `validateLinks`, the document set, deriveFields, prefill,
  *     backfill, and the rendition's qualified anchors, `linked` marker and
@@ -49,6 +54,8 @@
 
 const fs = require('fs');
 const path = require('path');
+
+const { runEmbeddedTier } = require('./embedded_case_runner');
 
 const _HERE = __dirname;
 const _PKG_ROOT = path.dirname(_HERE); // tom_som_javascript_runtime
@@ -1778,7 +1785,19 @@ function testSerializationOrder() {
  * produces; matching them is what proves this port implements each rule at
  * all, rather than merely declaring its name.
  */
-function testDocSpecs() {
+/**
+ * The embedded-sections tier (`embedded_cases.json`): the replayed cases
+ * against their `expect`, each skipped case printed with its reason. Answers
+ * the rules its replayed `docspecs` cases expect.
+ */
+function testEmbedded() {
+  return runEmbeddedTier(
+    (name, ok, detail = '') => _check(name, ok, detail),
+    (name, reason) => process.stdout.write(`SKIP ${name}: ${reason}\n`),
+  );
+}
+
+function testDocSpecs(embeddedRules = new Set()) {
   const schema = DocSpecsSchema.fromYamlText(_read('docspecs_schema.yaml'));
   _check('docspecs.schemaWarnings', schema.warnings.length === 0,
     String(schema.warnings));
@@ -1799,6 +1818,11 @@ function testDocSpecs() {
     for (const v of c.violations) {
       covered.add(v.rule);
     }
+  }
+  // The embedded YAML rules (SOM §11.3 rule 7) are exercised by
+  // `embedded_cases.json` (its `docspecs` cases, testEmbedded).
+  for (const r of embeddedRules) {
+    covered.add(r);
   }
   const uncovered = Object.values(DocSpecsViolationRule)
     .filter((r) => !covered.has(r))
@@ -4420,7 +4444,7 @@ function main() {
   testCursorScript(model);
   testNodeCreation(model);
   testNodeCreationScript(model);
-  testDocSpecs();
+  testDocSpecs(testEmbedded());
   testNotation();
   testStripCases(model);
   testStripMergeCases(model);

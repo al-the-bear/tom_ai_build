@@ -37,6 +37,56 @@ One step, where the schema demands two.
 
 No fenced block here.
 
+## <!--[EMBS]--> Embedded sections
+
+### <!--[EMB-MISSING]--> No yaml block
+
+Text only, where the section demands one fenced yaml block.
+
+### <!--[EMB-PARSE]--> A key that is not a string
+
+```yaml
+- id: E-1
+  title: First
+  7: seven
+```
+
+### <!--[EMB-COMMENTED]--> A comment
+
+```yaml
+- id: E-1
+  title: First # a remark
+```
+
+### <!--[EMB-TWICE]--> The same id twice
+
+```yaml
+- id: E-1
+  title: First
+- id: E-1
+  title: Again
+```
+
+### <!--[EMB-WRONG]--> A title that is no string
+
+```yaml
+- id: E-1
+  title: 42
+```
+
+### <!--[LOST]--> A schema that is not there
+
+```yaml
+- id: E-1
+```
+
+### <!--[FREE]--> A schema keyword not supported
+
+```yaml
+- id: E-1
+  title: First
+```
+
 ## <!--[XYZ-1]--> Section of no known type
 
 Body.

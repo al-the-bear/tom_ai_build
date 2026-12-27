@@ -32,6 +32,8 @@ use crate::spec_document_markdown::{
     md_table_line, MarkdownFenceTracker, SpecDocumentMarkdown, SpecMarkdownResult,
     SPEC_MARKDOWN_APPENDIX_MARKER,
 };
+use crate::spec_embedded::{check_embedded_section, DocSpecsContentValue, SpecEmbeddedContent};
+use crate::spec_json_schema::SpecSchemaResolver;
 use crate::spec_model::SpecModel;
 use crate::spec_notation::scan_notation;
 use crate::yaml::{yaml_parse, YamlValue};
@@ -103,11 +105,37 @@ pub const DOCSPECS_RULE_MALFORMED_BLOCK: &str = "malformedBlock";
 /// A form-table row or a record-table column naming no field of its form.
 pub const DOCSPECS_RULE_UNKNOWN_FIELD: &str = "unknownField";
 
+// The embedded YAML findings (DocSpecs specification, *Embedded YAML*; SOM
+// §11.3 rule 7), of a section type with `format: yaml` and a `content:`
+// block ([`DocSpecsSectionType::content`]), as `tom_doc_specs` names them
+// (checked by [`crate::spec_embedded`]).
+
+/// The section holds no fenced `yaml` block, more than one, or text beside
+/// it; at the heading.
+pub const DOCSPECS_RULE_EMBEDDED_MISSING: &str = "embeddedMissing";
+/// The YAML does not parse, or a map key is not a string; at the line the
+/// reader names.
+pub const DOCSPECS_RULE_EMBEDDED_PARSE: &str = "embeddedParse";
+/// One per schema error, with the instance's JSON path (`$[1].provider`);
+/// also a top level that does not fit `shape`; at the offending node's line.
+pub const DOCSPECS_RULE_EMBEDDED_SCHEMA: &str = "embeddedSchema";
+/// A list entry without its `item-key`, or a key value that repeats; at the
+/// entry (for a repeat, the second, naming both lines).
+pub const DOCSPECS_RULE_EMBEDDED_DUPLICATE_KEY: &str = "embeddedDuplicateKey";
+/// `schema` is neither a readable path nor a known `$id`; at the heading.
+pub const DOCSPECS_RULE_EMBEDDED_SCHEMA_NOT_FOUND: &str = "embeddedSchemaNotFound";
+/// The schema uses a keyword the checker does not support
+/// ([`crate::spec_json_schema::SpecJsonSchemaChecker`]); at the heading.
+pub const DOCSPECS_RULE_EMBEDDED_SCHEMA_UNSUPPORTED: &str = "embeddedSchemaUnsupported";
+/// A warning ([`DocSpecsViolation::is_warning`]): the block holds YAML
+/// comments, which a canonical write drops; at the first comment's line.
+pub const DOCSPECS_RULE_EMBEDDED_COMMENTS: &str = "embeddedComments";
+
 /// The complete §14 vocabulary, in declaration order — the enumerable form of
 /// what Dart gets for free from its enum. The conformance runner diffs it
 /// against the rules the shared corpus exercises, so a rule added here without
 /// a corpus case fails the suite instead of going unnoticed.
-pub const DOCSPECS_ALL_RULES: [&str; 24] = [
+pub const DOCSPECS_ALL_RULES: [&str; 31] = [
     DOCSPECS_RULE_UNKNOWN_SECTION,
     DOCSPECS_RULE_MISSING_REQUIRED_SECTION,
     DOCSPECS_RULE_ID_PATTERN_MISMATCH,
@@ -132,6 +160,13 @@ pub const DOCSPECS_ALL_RULES: [&str; 24] = [
     DOCSPECS_RULE_REJECTED_BLOCK,
     DOCSPECS_RULE_MALFORMED_BLOCK,
     DOCSPECS_RULE_UNKNOWN_FIELD,
+    DOCSPECS_RULE_EMBEDDED_MISSING,
+    DOCSPECS_RULE_EMBEDDED_PARSE,
+    DOCSPECS_RULE_EMBEDDED_SCHEMA,
+    DOCSPECS_RULE_EMBEDDED_DUPLICATE_KEY,
+    DOCSPECS_RULE_EMBEDDED_SCHEMA_NOT_FOUND,
+    DOCSPECS_RULE_EMBEDDED_SCHEMA_UNSUPPORTED,
+    DOCSPECS_RULE_EMBEDDED_COMMENTS,
 ];
 
 /// One validation finding.
@@ -145,6 +180,13 @@ pub struct DocSpecsViolation {
 }
 
 impl DocSpecsViolation {
+    /// Whether the finding is a warning rather than an error:
+    /// [`DOCSPECS_RULE_UNKNOWN_KIND`] and [`DOCSPECS_RULE_EMBEDDED_COMMENTS`]
+    /// are. A warning does not make a document invalid.
+    pub fn is_warning(&self) -> bool {
+        self.rule == DOCSPECS_RULE_UNKNOWN_KIND || self.rule == DOCSPECS_RULE_EMBEDDED_COMMENTS
+    }
+
     /// Renders the violation as `line N: rule [sid] (path) — message`.
     pub fn to_display(&self) -> String {
         let sid = if self.section_id.is_empty() {
@@ -604,6 +646,10 @@ pub struct DocSpecsSectionType {
     pub max_text_length: Option<i64>,
     pub description: String,
     pub validation_prompt: String,
+    /// The `content:` block of a `format: yaml` type: what its embedded YAML
+    /// must be (DocSpecs specification, *The `content:` block*); `None` for a
+    /// type without one.
+    pub content: Option<SpecEmbeddedContent>,
 }
 
 impl DocSpecsSectionType {
@@ -686,7 +732,7 @@ fn dv_int(v: Option<&YamlValue>) -> Option<i64> {
     }
 }
 
-const DOCSPECS_SECTION_TYPE_KEYS: [&str; 9] = [
+const DOCSPECS_SECTION_TYPE_KEYS: [&str; 10] = [
     "prefix",
     "pattern-check-id",
     "subsection-types",
@@ -696,6 +742,7 @@ const DOCSPECS_SECTION_TYPE_KEYS: [&str; 9] = [
     "max-text-length",
     "description",
     "validation-prompt",
+    "content",
 ];
 
 /// A loaded `*.docspecs-schema.yaml` schema.
@@ -759,7 +806,7 @@ impl DocSpecsSchema {
         for (k, v) in data.iter() {
             match k.as_str() {
                 "title-format" => schema.title_format = dv_str(Some(v)),
-                "section-types" => schema.load_section_types(v),
+                "section-types" => schema.load_section_types(v)?,
                 "form-types" => schema.load_form_types(v),
                 "document" => schema.load_document(v)?,
                 "schema" | "version" | "name" | "description" => {
@@ -774,10 +821,12 @@ impl DocSpecsSchema {
         Ok(schema)
     }
 
-    fn load_section_types(&mut self, node: &YamlValue) {
+    /// Loads `section-types:`; a `content:` block refused by
+    /// [`docspecs_content`] is an error (the other ports' throw).
+    fn load_section_types(&mut self, node: &YamlValue) -> Result<(), String> {
         let m = match node.as_map() {
             Some(m) => m,
-            None => return,
+            None => return Ok(()),
         };
         for (name, raw_v) in m.iter() {
             let raw = match raw_v.as_map() {
@@ -830,8 +879,10 @@ impl DocSpecsSchema {
                 max_text_length: dv_int(raw.get("max-text-length")),
                 description: dv_str(raw.get("description")),
                 validation_prompt: dv_str(raw.get("validation-prompt")),
+                content: docspecs_content(name, raw)?,
             });
         }
+        Ok(())
     }
 
     fn load_form_types(&mut self, node: &YamlValue) {
@@ -937,6 +988,74 @@ impl DocSpecsSchema {
     }
 }
 
+/// The `content:` block of section type `name` (`raw`), checked as the
+/// DocSpecs specification states: allowed only with `format: yaml`, its keys
+/// by [`SpecEmbeddedContent::from_docspecs`].
+fn docspecs_content(
+    name: &str,
+    raw: &crate::yaml::YamlMap,
+) -> Result<Option<SpecEmbeddedContent>, String> {
+    let node = match raw.get("content") {
+        Some(n) => n,
+        None => return Ok(None),
+    };
+    if dv_str(raw.get("format")) != "yaml" {
+        return Err(format!(
+            "Section type '{}': a content: block is allowed only with 'format: yaml'",
+            name
+        ));
+    }
+    let map = match node.as_map() {
+        Some(m) => m,
+        None => {
+            return Err(format!(
+                "Section type '{}': content: must be a mapping",
+                name
+            ))
+        }
+    };
+    let entries: Vec<(String, Option<DocSpecsContentValue>)> = map
+        .iter()
+        .map(|(k, v)| {
+            let value = match v {
+                YamlValue::Str(s) if s.is_empty() => None,
+                YamlValue::Str(s) => Some(DocSpecsContentValue::Str(s.clone())),
+                YamlValue::Null => None,
+                YamlValue::Map(m) if m.is_empty() => None,
+                other => Some(DocSpecsContentValue::Other(dv_yaml_text(other))),
+            };
+            (k.clone(), value)
+        })
+        .collect();
+    SpecEmbeddedContent::from_docspecs(name, &entries).map(Some)
+}
+
+/// A schema value as Dart's interpolation shows it in a refusal.
+fn dv_yaml_text(v: &YamlValue) -> String {
+    match v {
+        YamlValue::Str(s) => s.clone(),
+        YamlValue::Int(n) => n.to_string(),
+        YamlValue::Float(f) => crate::spec_document_yaml::format_yaml_float(*f),
+        YamlValue::Bool(b) => b.to_string(),
+        YamlValue::Null => "null".to_string(),
+        YamlValue::Seq(items) => format!(
+            "[{}]",
+            items
+                .iter()
+                .map(dv_yaml_text)
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        YamlValue::Map(m) => format!(
+            "{{{}}}",
+            m.iter()
+                .map(|(k, v)| format!("{}: {}", k, dv_yaml_text(v)))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+    }
+}
+
 fn docspecs_pattern_check(node: Option<&YamlValue>) -> Option<DocSpecsPatternCheck> {
     let node = node?;
     if let Some(m) = node.as_map() {
@@ -963,21 +1082,34 @@ pub struct DocSpecsValidator {
     /// scanned value by value (a form field's value apart from the next), and
     /// a div without a class and an unregistered kind are reported too.
     pub tom_specs: bool,
+    /// Where the JSON Schemas of embedded YAML sections are found: a relative
+    /// `schema:` path is read from its `base_dir`, which should be the
+    /// DocSpecs schema file's folder. By default the current folder and no
+    /// override folders (this runtime bundles no schema copies).
+    pub schemas: SpecSchemaResolver,
 }
 
 impl DocSpecsValidator {
     /// Binds a schema to the validator.
     pub fn new(schema: DocSpecsSchema) -> DocSpecsValidator {
-        DocSpecsValidator {
-            schema,
-            tom_specs: false,
-        }
+        DocSpecsValidator::with_tom_specs(schema, false)
     }
 
     /// Binds a schema to a validator of TomSpecs renditions (`tom_specs`
     /// true) or of plain DocSpecs documents (false, as [`Self::new`]).
     pub fn with_tom_specs(schema: DocSpecsSchema, tom_specs: bool) -> DocSpecsValidator {
-        DocSpecsValidator { schema, tom_specs }
+        DocSpecsValidator {
+            schema,
+            tom_specs,
+            schemas: SpecSchemaResolver::default(),
+        }
+    }
+
+    /// The same validator finding the JSON Schemas of embedded YAML sections
+    /// through `schemas` (Dart: `DocSpecsValidator(schema, schemas: …)`).
+    pub fn with_schemas(mut self, schemas: SpecSchemaResolver) -> DocSpecsValidator {
+        self.schemas = schemas;
+        self
     }
 
     /// Parses + validates in one step.
@@ -1422,6 +1554,10 @@ impl DocSpecsValidator {
             self.validate_form(section, form, v);
             return;
         }
+        if let Some(content) = &t.content {
+            self.validate_embedded(section, content, v);
+            return;
+        }
         let mut fence = MarkdownFenceTracker::new();
         let mut saw_fence = false;
         for raw in &section.body {
@@ -1438,6 +1574,33 @@ impl DocSpecsValidator {
                     "section format \"{}\" demands a fenced code block, but the body contains none",
                     format
                 ),
+                section_id: section.id.clone(),
+                path: String::new(),
+            });
+        }
+    }
+
+    /// An embedded YAML section (DocSpecs specification, *Embedded YAML*): its
+    /// one fenced `yaml` block, parsed and checked against `content` by
+    /// [`check_embedded_section`], each finding at the document line it
+    /// concerns (the heading when it names none).
+    fn validate_embedded(
+        &self,
+        section: &DvNode<'_>,
+        content: &SpecEmbeddedContent,
+        v: &mut Vec<DocSpecsViolation>,
+    ) {
+        for f in check_embedded_section(
+            &section.body,
+            section.body_start_line(),
+            content,
+            &self.schemas,
+            &section.id,
+        ) {
+            v.push(DocSpecsViolation {
+                rule: f.code.to_string(),
+                line: f.line.unwrap_or(section.line),
+                message: f.message,
                 section_id: section.id.clone(),
                 path: String::new(),
             });
@@ -2370,6 +2533,12 @@ pub fn bind_docspecs_markdown(
 // pattern outside the subset fails to compile — and, exactly like the Go
 // port's non-compiling pattern, the check then reports "no match".
 // ---------------------------------------------------------------------------
+
+/// An unanchored search of `pattern` in `text` with the crate's matcher;
+/// `None` when the pattern is outside the subset it reads.
+pub(crate) fn dv_regex_search(pattern: &str, text: &str) -> Option<bool> {
+    DvRegex::compile(pattern).map(|re| re.is_match(text))
+}
 
 #[derive(Debug, Clone)]
 struct DvClass {

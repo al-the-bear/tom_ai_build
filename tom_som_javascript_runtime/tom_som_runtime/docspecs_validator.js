@@ -22,6 +22,12 @@
 const { MarkdownFenceTracker, SpecDocumentMarkdown } = require('./spec_document_markdown');
 const { scanNotation } = require('./spec_notation');
 const yaml = require('./yaml');
+const {
+  SpecEmbeddedContent,
+  checkEmbeddedYaml,
+  findEmbeddedYamlBlock,
+} = require('./spec_embedded');
+const { SpecSchemaResolver } = require('./spec_json_schema');
 
 /** The vocabulary of validation violation rules (Dart-parity names). */
 const DocSpecsViolationRule = Object.freeze({
@@ -61,6 +67,30 @@ const DocSpecsViolationRule = Object.freeze({
   MALFORMED_BLOCK: 'malformedBlock',
   // A form-table row or a record-table column naming no field of its form.
   UNKNOWN_FIELD: 'unknownField',
+  // The embedded YAML findings (DocSpecs specification, *Embedded YAML*; SOM
+  // §11.3 rule 7), of a section type with `format: yaml` and a `content:`
+  // block (DocSpecsSectionType.content), as `tom_doc_specs` names them.
+  // The section holds no fenced `yaml` block, more than one, or text beside
+  // it; at the heading.
+  EMBEDDED_MISSING: 'embeddedMissing',
+  // The YAML does not parse, or a map key is not a string; at the line the
+  // reader names.
+  EMBEDDED_PARSE: 'embeddedParse',
+  // One per schema error, with the instance's JSON path (`$[1].provider`);
+  // also a top level that does not fit `shape`; at the offending node's line.
+  EMBEDDED_SCHEMA: 'embeddedSchema',
+  // A list entry without its `item-key`, or a key value that repeats; at the
+  // entry (for a repeat, the second, naming both lines).
+  EMBEDDED_DUPLICATE_KEY: 'embeddedDuplicateKey',
+  // `schema` is neither a readable path nor a known `$id`; at the heading.
+  // The rest of the document is still validated.
+  EMBEDDED_SCHEMA_NOT_FOUND: 'embeddedSchemaNotFound',
+  // The schema uses a keyword the runtime's checker does not support
+  // (SpecJsonSchemaChecker); at the heading.
+  EMBEDDED_SCHEMA_UNSUPPORTED: 'embeddedSchemaUnsupported',
+  // A warning (DocSpecsViolation.isWarning): the block holds YAML comments,
+  // which a canonical write drops; at the first comment's line.
+  EMBEDDED_COMMENTS: 'embeddedComments',
 });
 
 /** One validation finding. */
@@ -71,6 +101,17 @@ class DocSpecsViolation {
     this.message = message;
     this.sectionId = sectionId;
     this.path = path;
+  }
+
+  /**
+   * Whether the finding is a warning rather than an error: `unknownKind` and
+   * `embeddedComments` are. A warning does not make a document invalid.
+   */
+  get isWarning() {
+    return (
+      this.rule === DocSpecsViolationRule.UNKNOWN_KIND ||
+      this.rule === DocSpecsViolationRule.EMBEDDED_COMMENTS
+    );
   }
 
   toString() {
@@ -412,6 +453,7 @@ class DocSpecsSectionType {
     maxTextLength = null,
     description = null,
     validationPrompt = null,
+    content = null,
   }) {
     this.name = name;
     this.prefix = prefix;
@@ -424,6 +466,13 @@ class DocSpecsSectionType {
     this.maxTextLength = maxTextLength;
     this.description = description;
     this.validationPrompt = validationPrompt;
+    /**
+     * The `content:` block of a `format: yaml` type: what its embedded YAML
+     * must be (DocSpecs specification, *The `content:` block*); `null` for a
+     * type without one.
+     * @type {SpecEmbeddedContent|null}
+     */
+    this.content = content;
   }
 }
 
@@ -494,6 +543,7 @@ const _SECTION_TYPE_KEYS = new Set([
   'max-text-length',
   'description',
   'validation-prompt',
+  'content',
 ]);
 
 /** A loaded `*.docspecs-schema.yaml` schema. */
@@ -614,10 +664,30 @@ class DocSpecsSchema {
         maxTextLength: _isInt(raw['max-text-length']) ? raw['max-text-length'] : null,
         description: raw.description != null ? String(raw.description) : null,
         validationPrompt: raw['validation-prompt'] != null ? String(raw['validation-prompt']) : null,
+        content: DocSpecsSchema._content(name, raw),
       });
       this.sectionTypes.push(type);
       this.sectionTypesByName[name] = type;
     }
+  }
+
+  /**
+   * The `content:` block of section type `name` (`raw`), checked as the
+   * DocSpecs specification states: allowed only with `format: yaml`, its keys
+   * by {@link SpecEmbeddedContent.fromDocSpecs}. Throws an `Error`.
+   */
+  static _content(name, raw) {
+    if (!Object.prototype.hasOwnProperty.call(raw, 'content')) return null;
+    const node = raw.content;
+    if (raw.format == null || String(raw.format) !== 'yaml') {
+      throw new Error(
+        `Section type '${name}': a content: block is allowed only with 'format: yaml'`,
+      );
+    }
+    if (!_isPlainObject(node) && !(node instanceof Map)) {
+      throw new Error(`Section type '${name}': content: must be a mapping`);
+    }
+    return SpecEmbeddedContent.fromDocSpecs(name, node);
   }
 
   _loadFormTypes(node) {
@@ -839,14 +909,35 @@ function _cellId(cell) {
 class DocSpecsValidator {
   /**
    * @param {DocSpecsSchema} schema
-   * @param {{tomSpecs?: boolean}} [options] `tomSpecs`: the documents are
-   *   TomSpecs renditions — the reading notation is then scanned value by
-   *   value (a form field's value apart from the next), and a div without a
-   *   class and an unregistered kind are reported too.
+   * @param {{tomSpecs?: boolean, schemas?: SpecSchemaResolver|null}} [options]
+   *   `tomSpecs`: the documents are TomSpecs renditions — the reading notation
+   *   is then scanned value by value (a form field's value apart from the
+   *   next), and a div without a class and an unregistered kind are reported
+   *   too. `schemas` finds the JSON Schemas of embedded YAML sections: a
+   *   relative `schema:` path is read from its `baseDir`, which should be the
+   *   DocSpecs schema file's folder. By default a resolver with no override
+   *   folders, reading paths from the current folder (this runtime bundles no
+   *   schema copies).
    */
   constructor(schema, options = {}) {
     this.schema = schema;
     this.tomSpecs = options.tomSpecs === true;
+    /**
+     * Where the JSON Schemas of embedded YAML sections are found; `null` for
+     * the default resolver.
+     * @type {SpecSchemaResolver|null}
+     */
+    this.schemas = options.schemas != null ? options.schemas : null;
+    /** @type {SpecSchemaResolver|null} */
+    this._resolver = null;
+  }
+
+  /** The resolver of the embedded sections' schemas. */
+  get _schemas() {
+    if (this._resolver === null) {
+      this._resolver = this.schemas != null ? this.schemas : new SpecSchemaResolver();
+    }
+    return this._resolver;
   }
 
   /**
@@ -1177,6 +1268,37 @@ class DocSpecsValidator {
     }
   }
 
+  /**
+   * An embedded YAML section (DocSpecs specification, *Embedded YAML*): its
+   * one fenced `yaml` block, parsed and checked against `content` by
+   * {@link checkEmbeddedYaml}, each finding at the document line it concerns
+   * (the heading when it names none).
+   */
+  _validateEmbedded(section, content, v) {
+    const block = findEmbeddedYamlBlock(section.body, section.bodyStartLine);
+    if (block.problem !== null) {
+      v.push(new DocSpecsViolation(
+        DocSpecsViolationRule.EMBEDDED_MISSING,
+        section.line,
+        block.problem,
+        section.id,
+      ));
+      return;
+    }
+    for (const f of checkEmbeddedYaml(block.content, content, {
+      resolver: this._schemas,
+      sectionId: section.id != null ? section.id : '',
+      firstLine: block.contentLine,
+    })) {
+      v.push(new DocSpecsViolation(
+        f.code,
+        f.line != null ? f.line : section.line,
+        f.message,
+        section.id,
+      ));
+    }
+  }
+
   _validateFormat(section, type, v) {
     const format = type.format;
     // Values a section table or list body gave a section the schema declares
@@ -1187,6 +1309,11 @@ class DocSpecsValidator {
     const form = this.schema.formTypes[format];
     if (form != null) {
       this._validateForm(section, form, v);
+      return;
+    }
+    const content = type.content;
+    if (content != null) {
+      this._validateEmbedded(section, content, v);
       return;
     }
     const fence = new MarkdownFenceTracker();

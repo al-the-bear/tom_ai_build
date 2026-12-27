@@ -674,8 +674,13 @@ func TestDocspecsStripOwnAnchor(t *testing.T) {
 
 func TestDocspecsAllRulesHasReadingViewRules(t *testing.T) {
 	joined := "," + strings.Join(som.DocSpecsAllRules, ",") + ","
-	mdCheck(t, "allRules.count", len(som.DocSpecsAllRules) == 24,
+	mdCheck(t, "allRules.count", len(som.DocSpecsAllRules) == 31,
 		fmt.Sprintf("%d", len(som.DocSpecsAllRules)))
 	mdCheck(t, "allRules.malformedBlock", strings.Contains(joined, ",malformedBlock,"))
 	mdCheck(t, "allRules.unknownField", strings.Contains(joined, ",unknownField,"))
+	for _, rule := range []string{"embeddedMissing", "embeddedParse", "embeddedSchema",
+		"embeddedDuplicateKey", "embeddedSchemaNotFound", "embeddedSchemaUnsupported",
+		"embeddedComments"} {
+		mdCheck(t, "allRules."+rule, strings.Contains(joined, ","+rule+","))
+	}
 }

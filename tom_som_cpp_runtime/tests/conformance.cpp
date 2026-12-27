@@ -1613,6 +1613,18 @@ static void test_docspecs(Checker& c) {
 
     c.check("docspecs[" + name + "]", got_s == want_s, got_s + " != " + want_s);
   }
+  // The embedded YAML rules (SOM §11.3 rule 7) are exercised by
+  // `embedded_cases.json` (its `docspecs` cases, test_embedded).
+  som::JsonPtr embedded = read_json("embedded_cases.json");
+  som::JsonRef embeddedCases = som::jsonGet(embedded, "cases");
+  for (std::size_t i = 0; i < som::jsonArrayLen(embeddedCases); i++) {
+    som::JsonRef ec = som::jsonArrayAt(embeddedCases, i);
+    if (som::jsonStrOr(ec, "kind") != "docspecs")
+      continue;
+    som::JsonRef ev = som::jsonGet(som::jsonGet(ec, "expect"), "violations");
+    for (std::size_t k = 0; k < som::jsonArrayLen(ev); k++)
+      covered.insert(som::jsonStrOr(som::jsonArrayAt(ev, k), "rule"));
+  }
 
   std::vector<std::string> uncovered;
   for (const char* rule : som::kDocSpecsAllRules) {
@@ -3836,6 +3848,7 @@ static som::SpecQuestionDraft draft_from_json(const som::JsonRef& j) {
 #include "conformance_links.hpp"
 #include "conformance_document_set.hpp"
 #include "conformance_rendition.hpp"
+#include "conformance_embedded.hpp"
 
 /* Runs one op and returns its result as canonical JSON text — `{"error":true}`
  * when it raised SpecReviewAnnotationError. A `strip` result is returned as
@@ -4855,6 +4868,7 @@ int main(int argc, char** argv) {
   test_link_rendition(c);
   test_set_rendition(c);
   test_rendition_schema_tier(c);
+  test_embedded(c);
 
   return c.finish();
 }

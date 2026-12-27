@@ -52,6 +52,14 @@ public final class DocSpecsValidator {
    */
   public final boolean tomSpecs;
 
+  /**
+   * Where the JSON Schemas of embedded YAML sections are found (a relative
+   * path is read from its {@link SpecSchemaResolver#baseDir}, the DocSpecs
+   * schema file's folder); a resolver of the current folder when none is
+   * given.
+   */
+  public final SpecSchemaResolver schemas;
+
   public DocSpecsValidator(DocSpecsSchema schema) {
     this(schema, false);
   }
@@ -61,8 +69,23 @@ public final class DocSpecsValidator {
    * TomSpecs renditions ({@link #tomSpecs}).
    */
   public DocSpecsValidator(DocSpecsSchema schema, boolean tomSpecs) {
+    this(schema, tomSpecs, null);
+  }
+
+  /**
+   * A validator for {@code schema} whose embedded YAML sections find their
+   * JSON Schemas through {@code schemas} ({@code null}: a resolver of the
+   * current folder) — Dart's {@code DocSpecsValidator(schema, schemas: ...)}.
+   */
+  public DocSpecsValidator(DocSpecsSchema schema, SpecSchemaResolver schemas) {
+    this(schema, false, schemas);
+  }
+
+  /** A validator with both options ({@link #tomSpecs}, {@link #schemas}). */
+  public DocSpecsValidator(DocSpecsSchema schema, boolean tomSpecs, SpecSchemaResolver schemas) {
     this.schema = schema;
     this.tomSpecs = tomSpecs;
+    this.schemas = schemas != null ? schemas : new SpecSchemaResolver();
   }
 
   /** Parses + validates in one step. */
@@ -441,6 +464,11 @@ public final class DocSpecsValidator {
       validateForm(section, form, v);
       return;
     }
+    if (t.content != null) {
+      validateEmbedded(section, t.content, v);
+      return;
+    }
+    // A non-form format (`code`, `mermaid`, ...) demands a fenced block.
     MarkdownFenceTracker fence = new MarkdownFenceTracker();
     boolean sawFence = false;
     for (String raw : section.body) {
@@ -458,6 +486,34 @@ public final class DocSpecsValidator {
                   + format
                   + "\" demands a fenced code block, but the body contains none",
               section.id));
+    }
+  }
+
+  /**
+   * An embedded YAML section (DocSpecs specification, <i>Embedded YAML</i>):
+   * its one fenced {@code yaml} block, parsed and checked against {@code
+   * content} by {@link SpecEmbeddedCheck#checkYaml}, each finding at the
+   * document line it concerns (the heading when it names none).
+   */
+  private void validateEmbedded(
+      Node section, SpecEmbeddedContent content, List<DocSpecsViolation> v) {
+    SpecEmbeddedBlock block = SpecEmbeddedBlock.find(section.body, section.bodyStartLine());
+    if (block.problem != null) {
+      v.add(
+          new DocSpecsViolation(
+              DocSpecsViolation.RULE_EMBEDDED_MISSING, section.line, block.problem, section.id));
+      return;
+    }
+    for (SpecEmbeddedFinding f :
+        SpecEmbeddedCheck.checkYaml(
+            block.content,
+            content,
+            schemas,
+            section.id == null ? "" : section.id,
+            block.contentLine)) {
+      v.add(
+          new DocSpecsViolation(
+              f.code, f.line == null ? section.line : f.line, f.message, section.id));
     }
   }
 

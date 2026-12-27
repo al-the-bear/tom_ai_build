@@ -107,9 +107,12 @@ tag / path-`replace` routes and how to pin.
 | `spec_notation.go` | The reading notation's scanner (DocSpecs Reading Notation): `ScanNotation` returns a value's divs, spans and citations (`NotationElement`, UTF-16 ranges) and the notation's findings (`NotationFinding`, `NotationFindingCode`, `NotationSeverity`), which the DocSpecs validator reports as rules. |
 | `spec_section_id.go` | List-item section ids: `GenerateListItemSectionID`, `EncodeTwoLetterDate`, `EffectiveListItemSectionID`, `SectionIDPatternPrefix`, `SpecSectionIDCollision`. |
 | `spec_serialization_order.go` | `SpecSerializationOrder` — the model's member order (`OrderKey`, `OrderPaths`, `OrderFormFields`), which every codec writes in. |
-| `docspecs_validator.go` | DocSpecs Markdown documents: the schema-free parse (`DocSpecsDocument`, its sections and `AllSections`), the schema check (`DocSpecsValidator`, with the nine reading-notation rules; `NewDocSpecsValidatorWithTomSpecs(schema, true)`: scanned per form-field value, unknown kinds and classless divs reported; it reads the reading view's form tables (headed `TomSpecField` or `DocSpecsField`, any case), list bodies (`refs`, `records`), section tables and styled-div headings, `docspecs_validator_tables.go`; a stripped rendition's readable header and appendix are skipped) and `DocSpecsReplaceSectionBody`. |
+| `docspecs_validator.go` | DocSpecs Markdown documents: the schema-free parse (`DocSpecsDocument`, its sections and `AllSections`), the schema check (`DocSpecsValidator`, with the nine reading-notation rules; `NewDocSpecsValidatorWithTomSpecs(schema, true)`: scanned per form-field value, unknown kinds and classless divs reported; it reads the reading view's form tables (headed `TomSpecField` or `DocSpecsField`, any case), list bodies (`refs`, `records`), section tables and styled-div headings, `docspecs_validator_tables.go`; a stripped rendition's readable header and appendix are skipped; a `format: yaml` section type's `content:` block is checked as embedded YAML, its JSON Schemas found through `NewDocSpecsValidatorWithSchemas(schema, resolver)`) and `DocSpecsReplaceSectionBody`. |
+| `spec_embedded.go` | Embedded YAML sections as DocSpecs checks them (SOM §11.3 rule 7): the `content:` block (`SpecEmbeddedContent`, `SpecEmbeddedContentFromDocSpecs`), the section's one fenced `yaml` block (`FindEmbeddedYamlBlock`), its value with each node's line (`ParseEmbeddedYaml`) and the checks (`CheckEmbeddedYaml`, `CheckEmbeddedValue`) under the seven `embedded…` rules. The SOM embedded API (setEmbedded, the canonical writing) is not ported yet. |
+| `spec_json_schema.go` | The JSON Schemas of embedded sections: `SpecSchemaResolver` (override folders, a base folder, `file:` URIs; this runtime bundles no schema copies) and `SpecJsonSchemaChecker` (the supported keywords, each unsupported one reported; a `pattern` RE2 cannot compile is reported unsupported), `SpecJsonPath`. |
 | `spec_schema_validation.go` | `ValidateSpecDocument` — the DocSpecs schema tier over a document's Markdown rendition. |
 | `yaml.go` | The YAML reader the codec uses (`YamlParse`, `YamlParseMap`) and the insertion-ordered `YamlMap` the review pass is read into. |
+| `yaml_full.go` | The full YAML 1.2 reader of embedded sections (`ParseYamlNode`): flow collections, anchors and aliases, quoted and block scalars, each `YamlNode` with its place in the text. |
 
 ## Quick start
 
@@ -147,7 +150,8 @@ fmt.Println(len(som.ValidateDocument(model, doc)) == 0)
 The module depends only on the Go standard library — no third-party packages.
 JSON parsing uses `encoding/json`; YAML uses a **hand-rolled, dependency-free**
 parser (`yaml.go`, the constrained docspecs subset, ported from the Java
-runtime's `Yaml.java`). Byte-stable `*.tomspecs.yaml` output requires a custom
+runtime's `Yaml.java`; `yaml_full.go`, the full reader of embedded sections,
+ported from the TypeScript runtime's `parseYamlNode`). Byte-stable `*.tomspecs.yaml` output requires a custom
 `jsJSONString` that matches JavaScript's `JSON.stringify` exactly — Go's
 `encoding/json` HTML-escapes `<`, `>`, `&` and U+2028/U+2029, so it is **not**
 used for the on-disk YAML scalars.

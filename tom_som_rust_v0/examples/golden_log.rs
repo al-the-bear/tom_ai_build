@@ -27,6 +27,10 @@ fn die(msg: &str) -> ! {
     exit(2);
 }
 
+/// The hand-authored demo DocSpecs schema the invalid fixture is validated
+/// against.
+const DEMO_SCHEMA_PATH: &str = "../tom_som_conformance/corpus/docspecs_schema.yaml";
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let sample = if args.len() > 1 {
@@ -521,12 +525,12 @@ fn main() {
     // This section puts the per-violation emission, and with it every rule
     // spelling, under the byte-identity comparison.
     //
-    // The fixture reaches each of the thirteen rules exactly once, and the
+    // The fixture reaches each of its rules at least once, and the
     // generator asserts that rather than merely reporting it: a rule added to the
     // vocabulary later without a matching fixture section aborts all nine
     // generators instead of going quietly unexercised. ---
     out.push("SECTION\tdocspecs-invalid".to_string());
-    let demo_schema_text = fs::read_to_string("../tom_som_conformance/corpus/docspecs_schema.yaml")
+    let demo_schema_text = fs::read_to_string(DEMO_SCHEMA_PATH)
         .unwrap_or_else(|e| die(&format!("read demo schema: {}", e)));
     let demo_schema = som::DocSpecsSchema::from_yaml_text(&demo_schema_text)
         .unwrap_or_else(|e| die(&format!("from_yaml_text: {}", e)));
@@ -535,8 +539,15 @@ fn main() {
             .unwrap_or_else(|e| die(&format!("read invalid sample md: {}", e)));
     let demo_root_id = demo_schema.root_section_id();
     let demo_warnings_len = demo_schema.warnings.len();
-    let invalid_violations =
-        som::DocSpecsValidator::new(demo_schema).validate_markdown(&invalid_md);
+    // The fixture's embedded sections name their JSON Schemas by paths
+    // relative to the demo schema's folder; no bundled copies, so every
+    // generator resolves them the same way.
+    let demo_schema_dir = Path::new(DEMO_SCHEMA_PATH)
+        .parent()
+        .map(|p| p.to_string_lossy().into_owned());
+    let invalid_violations = som::DocSpecsValidator::new(demo_schema)
+        .with_schemas(som::SpecSchemaResolver::new(Vec::new(), demo_schema_dir))
+        .validate_markdown(&invalid_md);
     // The reading notation's nine rules and the reading view's two findings
     // (`malformedBlock`, `unknownField`; SOM §14) are held by their own corpus
     // cases (`notation_cases.json`, the `readingView` Markdown cases). The

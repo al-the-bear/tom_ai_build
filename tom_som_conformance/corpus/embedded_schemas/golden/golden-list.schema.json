@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/tom-som-conformance/golden-list/1.0/golden-list.schema.json",
+  "title": "The entries of the invalid fixture's embedded sections",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id"],
+    "properties": {
+      "id": {"type": "string"},
+      "title": {"type": "string"}
+    },
+    "additionalProperties": false
+  }
+}

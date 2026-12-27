@@ -326,16 +326,17 @@ proves it.
 
 ##### …and so does the DocSpecs tier (SOM §14)
 
-The SOM §14 DocSpecs tier is a **second, separate** rule vocabulary — the thirteen
-`DocSpecsViolationRule` constants, not the instance tier's
+The SOM §14 DocSpecs tier is a **second, separate** rule vocabulary — the
+`DocSpecsViolationRule` constants (the plain layout's rules, the seven
+embedded-YAML rules among them), not the instance tier's
 `SpecValidationCode` — and it is nine-language for the same reason. Its corpus
 is a pair:
 
 | File | Role |
 | --- | --- |
-| [`corpus/docspecs_schema.yaml`](corpus/docspecs_schema.yaml) | The shared schema **input** — one schema whose features exist to provoke all thirteen rules (a `max-text-length`, a `min-count: 2` container, a required form field with a pattern check, …). |
+| [`corpus/docspecs_schema.yaml`](corpus/docspecs_schema.yaml) | The shared schema **input** — one schema whose features exist to provoke every rule of the vocabulary (a `max-text-length`, a `min-count: 2` container, a required form field with a pattern check, embedded YAML section types, …). |
 | [`corpus/docspecs_cases.json`](corpus/docspecs_cases.json) | One case per rule: the invalid markdown plus the `rule` / `sectionId` / `line` triples the reference produces. |
-| [`samples/invalid_demo_document.tomspecs.md`](samples/invalid_demo_document.tomspecs.md) | The golden tier's counterpart to the cases file — one document violating all thirteen rules at once, against the *same* schema. Read only by the nine golden generators, not by the runtime runners. |
+| [`samples/invalid_demo_document.tomspecs.md`](samples/invalid_demo_document.tomspecs.md) | The golden tier's counterpart to the cases file — one document violating every rule of the vocabulary at once — the seven embedded-YAML rules through its embedded sections — against the *same* schema. Read only by the nine golden generators, not by the runtime runners. |
 
 Three things about the table are deliberate:
 
@@ -1021,16 +1022,27 @@ corpus was restored.
 surrounding whitespace names it with lookarounds, as the backfill and prefill
 runs do.
 
-##### …and the embedded sections (SOM §11.3 rule 7) — Dart and TypeScript
+##### …and the embedded sections (SOM §11.3 rule 7)
 
 [`corpus/embedded_cases.json`](corpus/embedded_cases.json) pins embedded
 sections: a member annotated `@ContentType('Embedded', …)` holding a YAML
-value checked against a JSON Schema (the release document's `DEPCH`). It is
-replayed by the Dart and TypeScript runtimes only, until
-`14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports it to the other
-seven; [`tool/parity_gate.sh`](tool/parity_gate.sh) lists it as such in one
-place (`partial_suites`), so a gate over it defaults to `dart_runtime
-typescript_runtime`.
+value checked against a JSON Schema (the release document's `DEPCH`). The Dart
+and TypeScript runtimes replay every case. The other seven replay its DocSpecs
+side — the kinds `parse`, `check`, `resolve`, `docspecs` and `docspecsSchema`
+— and skip the rest with a printed reason: the document API's kinds (`SOM
+embedded API: 14_rcy2`) and the cases whose schema only the bundled copies
+hold (`bundled schema copies: 14_rcy2`), until
+`14_rcy2_alfj-embedded-sections-prm-checks-change-marks` ports them.
+[`tool/parity_gate.sh`](tool/parity_gate.sh) lists the table in one place
+(`partial_suites`), so a gate over it defaults to `dart_runtime
+typescript_runtime`; a mutation of a DocSpecs-side case names the nine suites.
+
+The shared invalid DocSpecs fixture of the golden harness
+([`samples/invalid_demo_document.tomspecs.md`](samples/invalid_demo_document.tomspecs.md))
+holds embedded sections too, one per embedded rule, against the demo schema's
+`emb-item`, `emb-lost` and `emb-free` types and the schemas of
+[`corpus/embedded_schemas/golden/`](corpus/embedded_schemas/golden/), so every
+writer's `docspecs-invalid` section reaches the seven embedded rules.
 
 The table is self-contained. Its model is
 [`corpus/embedded.meta.json`](corpus/embedded.meta.json) (a root `EMB` with one

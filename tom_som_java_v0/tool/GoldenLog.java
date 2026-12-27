@@ -31,6 +31,7 @@ import tom_som_runtime.SomMetaNode;
 import tom_som_runtime.SomMetaRef;
 import tom_som_runtime.SomMetaTree;
 import tom_som_runtime.SpecDocument;
+import tom_som_runtime.SpecSchemaResolver;
 import tom_som_runtime.SomList;
 import tom_som_runtime.SomNode;
 import tom_som_java_v0.TomSomV0.D00SolutionBlueprint;
@@ -306,13 +307,14 @@ public final class GoldenLog {
     // spelling, under the byte-identity comparison.
     //
     // The demo schema is used rather than the generated SBP one: the latter
-    // declares no `pattern-check:` and no `text-required:`, so two of the thirteen
-    // rules are unreachable against it whatever the document says.
+    // declares no `pattern-check:` and no `text-required:`, so two of the rules
+    // are unreachable against it whatever the document says.
     //
-    // The fixture reaches each of the thirteen rules exactly once, and the
-    // generator asserts that rather than merely reporting it: a rule added to
-    // the vocabulary later without a matching fixture section aborts all nine
-    // generators instead of going quietly unexercised. ---
+    // The fixture reaches each rule of the vocabulary — the embedded-YAML
+    // rules through its embedded sections — and the generator asserts that
+    // rather than merely reporting it: a rule added to the vocabulary later
+    // without a matching fixture section aborts all nine generators instead of
+    // going quietly unexercised. ---
     out.add("SECTION\tdocspecs-invalid");
     String demoSchemaText = new String(Files.readAllBytes(Paths.get(
         "../tom_som_conformance/corpus/docspecs_schema.yaml")),
@@ -321,8 +323,18 @@ public final class GoldenLog {
     String invalidMd = new String(Files.readAllBytes(Paths.get(
         "../tom_som_conformance/samples/invalid_demo_document.tomspecs.md")),
         StandardCharsets.UTF_8);
+    // The fixture's embedded sections name their JSON Schemas by paths
+    // relative to the demo schema's folder; no bundled copies, so every
+    // generator resolves them the same way.
+    Path demoSchemaPath = Paths.get("../tom_som_conformance/corpus/docspecs_schema.yaml");
     List<DocSpecsViolation> invalidViolations =
-        new DocSpecsValidator(demoSchema).validateMarkdown(invalidMd);
+        new DocSpecsValidator(
+                demoSchema,
+                new SpecSchemaResolver(
+                    null,
+                    demoSchemaPath.toAbsolutePath().getParent().toString(),
+                    Collections.emptyMap()))
+            .validateMarkdown(invalidMd);
     // The reading notation's nine rules and the reading view's two findings
     // (`malformedBlock`, `unknownField`; SOM §14) are held by their own corpus
     // cases (`notation_cases.json`, the `readingView` Markdown cases). The

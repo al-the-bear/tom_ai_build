@@ -471,7 +471,8 @@ int main(int argc, char** argv) {
   // section puts the per-violation emission, and with it every rule spelling,
   // under the byte-identity comparison.
   //
-  // The fixture reaches each of the thirteen rules exactly once, and the generator
+  // The fixture reaches each rule of the vocabulary exactly once (the
+  // embedded-YAML rules through its embedded sections), and the generator
   // asserts that rather than merely reporting it: a rule added to the vocabulary
   // later without a matching fixture section aborts all nine generators instead
   // of going quietly unexercised. ---
@@ -485,7 +486,12 @@ int main(int argc, char** argv) {
     if (!demoSchema) die("demo DocSpecsSchemaFromYamlText failed: " + schemaErr);
     const std::string invalidMd =
         readFile("../tom_som_conformance/samples/invalid_demo_document.tomspecs.md");
-    som::DocSpecsValidator validator(*demoSchema);
+    // The fixture's embedded sections name their JSON Schemas by paths
+    // relative to the demo schema's folder; no bundled copies, so every
+    // generator resolves them the same way.
+    const som::SpecSchemaResolver schemas({}, "../tom_som_conformance/corpus",
+                                          {});
+    som::DocSpecsValidator validator(*demoSchema, false, &schemas);
     std::vector<som::DocSpecsViolation> invalidViolations;
     validator.validateMarkdown(invalidMd, invalidViolations);
 

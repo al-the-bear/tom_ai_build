@@ -426,10 +426,12 @@ func main() {
 	// spelling, under the byte-identity comparison.
 	//
 	// The demo schema is used rather than the generated SBP one: the latter
-	// declares no `pattern-check:` and no `text-required:`, so two of the thirteen
-	// rules are unreachable against it whatever the document says.
+	// declares no `pattern-check:`, no `text-required:` and no embedded section
+	// type, so rules of the vocabulary are unreachable against it whatever the
+	// document says.
 	//
-	// The fixture reaches each of the thirteen rules exactly once, and the
+	// The fixture reaches each rule of the vocabulary exactly once (the
+	// embedded-YAML rules through its embedded sections), and the
 	// generator asserts that rather than merely reporting it: a rule added to
 	// the vocabulary later without a matching fixture section aborts all nine
 	// generators instead of going quietly unexercised. ---
@@ -448,7 +450,12 @@ func main() {
 	if err != nil {
 		die("read invalid sample md failed: " + err.Error())
 	}
-	invalidViolations := som.NewDocSpecsValidator(demoSchema).ValidateMarkdown(string(invalidMd))
+	// The fixture's embedded sections name their JSON Schemas by paths
+	// relative to the demo schema's folder; no bundled copies, so every
+	// generator resolves them the same way.
+	invalidViolations := som.NewDocSpecsValidatorWithSchemas(demoSchema,
+		som.NewSpecSchemaResolver(nil, filepath.Join("..", "tom_som_conformance", "corpus"), nil),
+	).ValidateMarkdown(string(invalidMd))
 	// The reading notation's nine rules and the reading view's two findings
 	// (`malformedBlock`, `unknownField`; SOM §14) are held by their own corpus
 	// cases (`notation_cases.json`, the `readingView` Markdown cases). The

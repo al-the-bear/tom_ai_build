@@ -48,6 +48,8 @@
 #include "spec_review_merge.hpp"
 #include "spec_answers.hpp"
 #include "yaml.hpp"
+#include "spec_json_schema.hpp"
+#include "spec_embedded.hpp"
 #include "spec_document_yaml.hpp"
 #include "spec_document_markdown.hpp"
 #include "spec_document_set_rendition.hpp"

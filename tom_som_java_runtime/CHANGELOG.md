@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- Embedded YAML sections in DocSpecs (DocSpecs specification, *Embedded
+  YAML*; SOM §11.3 rule 7): a section type with `format: yaml` takes a
+  `content:` block (`media-type`, `schema`, `shape`, `item-key`;
+  `SpecEmbeddedContent.fromDocSpecs`, refused as the Dart reference refuses
+  it), and `DocSpecsValidator` checks such a section's one fenced `yaml`
+  block under the seven rules `embeddedMissing`, `embeddedParse`,
+  `embeddedSchema`, `embeddedDuplicateKey`, `embeddedSchemaNotFound`,
+  `embeddedSchemaUnsupported` and the warning `embeddedComments`
+  (`DocSpecsViolation.isWarning`). New `SpecEmbeddedParse` (the value with
+  node lines by JSON Pointer and the first comment line, read by a
+  dependency-free YAML 1.2 reader), `SpecEmbeddedBlock`, `SpecEmbeddedCheck`,
+  `SpecSchemaResolver` (override folders, a base folder, `file:` URIs, `$id`
+  lookup; no bundled copies by default) and `SpecJsonSchemaChecker` (the
+  reference's keyword set, error order and messages). The validator takes a
+  resolver: `new DocSpecsValidator(schema, schemas)`. The conformance runner
+  replays the DocSpecs side of `embedded_cases.json`; the cases needing the
+  reference's bundled schema copies and those of the SOM embedded API are
+  skipped with their reason.
+
 ## 1.27.0
 
 - `DerivedFrom.lookup` takes `newest`, a row field ordering the rows as a

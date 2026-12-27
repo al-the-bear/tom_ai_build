@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+- Embedded YAML sections, the DocSpecs side (SOM §11.3 rule 7; DocSpecs
+  specification, *Embedded YAML*): a section type with `format: yaml` takes a
+  `content:` block (`media-type`, `schema`, `shape`, `item-key`;
+  `DocSpecsSectionType.content`), refused without `format: yaml` and for an
+  unknown key, a missing `media-type` or `schema`, a bad `shape` or an
+  `item-key` without `shape: list`. The validator checks such a section's one
+  fenced `yaml` block under seven new rules — `embeddedMissing`,
+  `embeddedParse`, `embeddedSchema`, `embeddedDuplicateKey`,
+  `embeddedSchemaNotFound`, `embeddedSchemaUnsupported` and the warning
+  `embeddedComments` (`DocSpecsViolation.isWarning`) — and takes the resolver
+  of its JSON Schemas (`new DocSpecsValidator(schema, { schemas })`).
+- New `spec_embedded.js` (`SpecEmbeddedContent`, `findEmbeddedYamlBlock`,
+  `parseEmbeddedYaml`, `checkEmbeddedYaml`, `checkEmbeddedValue`, …) and
+  `spec_json_schema.js` (`SpecSchemaResolver`, `SpecJsonSchemaChecker`,
+  `SpecSchemaView`, `specJsonPath`); no schema copies are bundled.
+- `yaml.js` gains the full YAML 1.2 reader of embedded values
+  (`parseYamlNode`, `YamlSyntaxError`).
+- The conformance runner replays the DocSpecs-side cases of
+  `embedded_cases.json`; the golden log's `docspecs-invalid` section reaches
+  the seven embedded rules.
+
 ## 1.27.0
 
 - A `lookup` derivation with `newest` (`SpecDerivation.newest`, read from the

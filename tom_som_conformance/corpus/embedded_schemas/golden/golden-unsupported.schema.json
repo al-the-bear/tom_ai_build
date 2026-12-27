@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/tom-som-conformance/golden-unsupported/1.0/golden-unsupported.schema.json",
+  "title": "A schema with a keyword the checker does not evaluate",
+  "type": "array",
+  "maxItems": 5,
+  "items": {"type": "object"}
+}

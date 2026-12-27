@@ -17,6 +17,8 @@
 //   - the imperative operations script;
 //   - the generic editor script (YRD7);
 //   - the SOM §14 DocSpecs tier (one case per violation rule);
+//   - embedded YAML sections, the DocSpecs side (embedded_cases.json:
+//     conformance_embedded_test.go);
 //   - the portable text-pattern subset (match spans + compile rejections);
 //   - the query surface (match lists, cursor laziness, the projection walk);
 //   - the Phase-4 CodeSpecs extract generator (routing verdicts, the per-area
@@ -233,6 +235,7 @@ func TestConformance(t *testing.T) {
 	testSchemaId(c, t)
 	testSerializationOrder(c, t)
 	testDocSpecs(c, t)
+	testEmbedded(c, t)
 	testNotation(c, t)
 	testStripCases(c, t, model)
 	testStripMergeCases(c, t, model)
@@ -1051,6 +1054,11 @@ func testDocSpecs(c *checker, t *testing.T) {
 			canonJSON(t, got)+" != "+canonJSON(t, want))
 	}
 
+	// The embedded YAML rules (SOM §11.3 rule 7) are exercised by
+	// `embedded_cases.json` (its `docspecs` cases, testEmbedded).
+	for _, rule := range embeddedDocSpecsRules(t) {
+		covered[rule] = true
+	}
 	var uncovered []string
 	for _, rule := range som.DocSpecsAllRules {
 		if !covered[rule] {

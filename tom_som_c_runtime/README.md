@@ -113,11 +113,14 @@ pkg-config / vendored-tarball / in-tree-monorepo routes and how to pin.
 | `spec_meta_diff.c` | `som_meta_node_diff` — the first difference between two metadata trees, or NULL. |
 | `spec_section_id.c` | List-item section ids: `spec_generate_list_item_section_id`, `spec_effective_list_item_section_id`, `spec_section_id_pattern_prefix`. |
 | `spec_serialization_order.c` | The model's member order, which every codec writes in (`spec_serialization_order_paths`, `spec_serialization_order_order_key`, `spec_serialization_order_form_fields`). |
-| `docspecs_validator.c` | DocSpecs Markdown documents: the schema-free parse (`docspecs_parse_document`, `docspecs_document_all_sections`) and the schema check (`docspecs_validator_new`, `docspecs_validator_new_with` for a TomSpecs rendition, `docspecs_validator_validate_markdown`), the reading notation's nine rules included; it reads both form layouts (a form table's field column headed `TomSpecField` or `DocSpecsField`, any case), `refs` / `records` list bodies, section tables and styled-div headings (SOM §14), and the rendition's `linked` marker and generated blocks as no text. |
+| `docspecs_validator.c` | DocSpecs Markdown documents: the schema-free parse (`docspecs_parse_document`, `docspecs_document_all_sections`) and the schema check (`docspecs_validator_new`, `docspecs_validator_new_with` for a TomSpecs rendition, `docspecs_validator_new_with_schemas` with the resolver of embedded sections' JSON Schemas, `docspecs_validator_validate_markdown`), the reading notation's nine rules and the seven embedded-YAML rules of a `format: yaml` section type with a `content:` block included; it reads both form layouts (a form table's field column headed `TomSpecField` or `DocSpecsField`, any case), `refs` / `records` list bodies, section tables and styled-div headings (SOM §14), and the rendition's `linked` marker and generated blocks as no text. |
 | `spec_document_merge.c` | The merge back (SOM §11.10): `spec_merge_stripped_value` puts the pieces of one value's strip back into its edited text, `spec_strip_merge` merges an edited readable rendition onto its document (three ways from the original at the export when it moved, structural edits refused, the result checked to strip back), `spec_strip_merge_git_show_file` reads that original from git. |
 | `spec_document_strip.c` | Stripped renditions (SOM §11.10): `spec_strip_notation_text` drops, unmarks or moves secondary prose and review annotations of one value per `SpecStripOptions` (`spec_strip_options_from_names`), returning the stripped text, its pieces and appendix entries; `spec_document_strip` strips a whole document with the emptying rule and writes its readable rendition, the readable header (`spec_readable_header_format` / `_parse`) first and the appendix *Notes* last. |
 | `spec_notation.c` | The reading notation's scanner (DocSpecs Reading Notation RN-1 to RN-13): `spec_scan_notation` returns a value's fenced divs, bracketed spans and citation shapes, nested, with byte and UTF-16 offsets, and its findings. |
 | `spec_schema_validation.c` | `validate_spec_document` — the DocSpecs schema tier over a document's Markdown rendition. |
+| `spec_embedded.c` | Embedded YAML sections (SOM §11.3 rule 7): the `content:` block (`spec_embedded_content_from_docspecs`), the one fenced `yaml` block (`spec_find_embedded_yaml_block`) and its checks (`spec_check_embedded_yaml`, `spec_check_embedded_value`: shape, item key, JSON Schema), findings under the DocSpecs rule names. The SOM document API on embedded members (writing, `setEmbedded`) is not ported. |
+| `spec_embedded_yaml.c` | `spec_embedded_parse_yaml` — a hand-written YAML 1.2 reader of embedded values (block and flow collections, plain, quoted and block scalars, anchors, aliases, tags, comments) into the JSON data model by the core schema, with each node's line by JSON Pointer, the reader's errors with their lines and the first comment's line. |
+| `spec_json_schema.c` | The JSON Schemas of embedded sections: `SpecSchemaResolver` (override folders by `<id>/<version>/<id>.schema.json`, paths relative to a base folder, `file:` URIs, bundled copies when given — the runtime ships none) and `SpecJsonSchemaChecker` (the reference's keyword set, `$ref` through the resolver, its error order and messages, unsupported keywords reported). |
 
 ## Quick start
 
@@ -160,7 +163,9 @@ spec_validation_errors_free(&errs);
 
 The library depends only on the C standard library. JSON parsing uses the
 hand-rolled `som_json` module; YAML uses the hand-rolled `yaml` module (the
-constrained docspecs subset). Byte-stable `*.tomspecs.yaml` output requires a
+constrained docspecs subset), and embedded YAML values the hand-rolled reader
+of `spec_embedded_yaml` (YAML 1.2 as values use it). The JSON Schemas of
+embedded sections are checked by the hand-written `spec_json_schema`. Byte-stable `*.tomspecs.yaml` output requires a
 `js_json_string` that matches JavaScript's `JSON.stringify` exactly — it
 delegates to `som_json_encode_str`, which emits the short escapes for
 `" \ \b \f \n \r \t`, control characters below `0x20` as lowercase `\u00xx`, and

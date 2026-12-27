@@ -94,6 +94,37 @@ const (
 	// DocSpecsRuleUnknownField: a form-table row or a record-table column
 	// naming no field of its form.
 	DocSpecsRuleUnknownField = "unknownField"
+
+	// The embedded YAML findings (DocSpecs specification, Embedded YAML; SOM
+	// §11.3 rule 7), of a section type with `format: yaml` and a `content:`
+	// block (DocSpecsSectionType.Content), as `tom_doc_specs` names them.
+
+	// DocSpecsRuleEmbeddedMissing: the section holds no fenced `yaml` block,
+	// more than one, or text beside it; at the heading.
+	DocSpecsRuleEmbeddedMissing = SpecEmbeddedCodeMissing
+	// DocSpecsRuleEmbeddedParse: the YAML does not parse, or a map key is not
+	// a string; at the line the reader names.
+	DocSpecsRuleEmbeddedParse = SpecEmbeddedCodeParse
+	// DocSpecsRuleEmbeddedSchema: one per schema error, with the instance's
+	// JSON path (`$[1].provider`); also a top level that does not fit
+	// `shape`; at the offending node's line.
+	DocSpecsRuleEmbeddedSchema = SpecEmbeddedCodeSchema
+	// DocSpecsRuleEmbeddedDuplicateKey: a list entry without its `item-key`,
+	// or a key value that repeats; at the entry (for a repeat, the second,
+	// naming both lines).
+	DocSpecsRuleEmbeddedDuplicateKey = SpecEmbeddedCodeDuplicateKey
+	// DocSpecsRuleEmbeddedSchemaNotFound: `schema` is neither a readable path
+	// nor a known `$id`; at the heading. The rest of the document is still
+	// validated.
+	DocSpecsRuleEmbeddedSchemaNotFound = SpecEmbeddedCodeSchemaNotFound
+	// DocSpecsRuleEmbeddedSchemaUnsupported: the schema uses a keyword the
+	// runtime's checker does not support (SpecJsonSchemaChecker); at the
+	// heading.
+	DocSpecsRuleEmbeddedSchemaUnsupported = SpecEmbeddedCodeSchemaUnsupported
+	// DocSpecsRuleEmbeddedComments: a warning (DocSpecsViolation.IsWarning):
+	// the block holds YAML comments, which a canonical write drops; at the
+	// first comment's line.
+	DocSpecsRuleEmbeddedComments = SpecEmbeddedCodeComments
 )
 
 // DocSpecsAllRules is the complete §14 vocabulary, in declaration order — the
@@ -125,6 +156,13 @@ var DocSpecsAllRules = []string{
 	DocSpecsRuleRejectedBlock,
 	DocSpecsRuleMalformedBlock,
 	DocSpecsRuleUnknownField,
+	DocSpecsRuleEmbeddedMissing,
+	DocSpecsRuleEmbeddedParse,
+	DocSpecsRuleEmbeddedSchema,
+	DocSpecsRuleEmbeddedDuplicateKey,
+	DocSpecsRuleEmbeddedSchemaNotFound,
+	DocSpecsRuleEmbeddedSchemaUnsupported,
+	DocSpecsRuleEmbeddedComments,
 }
 
 // DocSpecsViolation is one validation finding.
@@ -134,6 +172,13 @@ type DocSpecsViolation struct {
 	Message   string
 	SectionID string
 	Path      string
+}
+
+// IsWarning reports whether the finding is a warning rather than an error:
+// `unknownKind` and `embeddedComments` are. A warning does not make a document
+// invalid.
+func (v *DocSpecsViolation) IsWarning() bool {
+	return v.Rule == DocSpecsRuleUnknownKind || v.Rule == DocSpecsRuleEmbeddedComments
 }
 
 func (v *DocSpecsViolation) String() string {
@@ -414,6 +459,10 @@ type DocSpecsSectionType struct {
 	MaxTextLength    *int
 	Description      string
 	ValidationPrompt string
+	// Content is the `content:` block of a `format: yaml` type: what its
+	// embedded YAML must be (DocSpecs specification, The `content:` block);
+	// nil for any other type.
+	Content *SpecEmbeddedContent
 }
 
 // DocSpecsFormField is one field of a `form-types` entry.
@@ -485,6 +534,7 @@ var docSpecsSectionTypeKeys = map[string]bool{
 	"max-text-length":   true,
 	"description":       true,
 	"validation-prompt": true,
+	"content":           true,
 }
 
 // DocSpecsSchema is a loaded `*.docspecs-schema.yaml` schema.
@@ -541,7 +591,9 @@ func DocSpecsSchemaFromYamlText(text string) (*DocSpecsSchema, error) {
 		case "title-format":
 			schema.TitleFormat = dvStr(v)
 		case "section-types":
-			schema.loadSectionTypes(v)
+			if err := schema.loadSectionTypes(v); err != nil {
+				return nil, err
+			}
 		case "form-types":
 			schema.loadFormTypes(v)
 		case "document":
@@ -571,10 +623,10 @@ func docspecsPatternCheck(node interface{}) *DocSpecsPatternCheck {
 	return &DocSpecsPatternCheck{Pattern: dvStr(node)}
 }
 
-func (s *DocSpecsSchema) loadSectionTypes(node interface{}) {
+func (s *DocSpecsSchema) loadSectionTypes(node interface{}) error {
 	m, ok := node.(*YamlMap)
 	if !ok {
-		return
+		return nil
 	}
 	for _, name := range m.Keys() {
 		raw, ok := m.GetOr(name).(*YamlMap)
@@ -619,6 +671,10 @@ func (s *DocSpecsSchema) loadSectionTypes(node interface{}) {
 			v := n
 			maxText = &v
 		}
+		content, err := docspecsSectionContent(name, raw)
+		if err != nil {
+			return err
+		}
 		t := &DocSpecsSectionType{
 			Name:             name,
 			Prefix:           prefix,
@@ -631,10 +687,30 @@ func (s *DocSpecsSchema) loadSectionTypes(node interface{}) {
 			MaxTextLength:    maxText,
 			Description:      dvStr(raw.GetOr("description")),
 			ValidationPrompt: dvStr(raw.GetOr("validation-prompt")),
+			Content:          content,
 		}
 		s.SectionTypes = append(s.SectionTypes, t)
 		s.SectionTypesByName[name] = t
 	}
+	return nil
+}
+
+// docspecsSectionContent reads the `content:` block of section type name
+// (raw), checked as the DocSpecs specification states: allowed only with
+// `format: yaml`, its keys by SpecEmbeddedContentFromDocSpecs.
+func docspecsSectionContent(name string, raw *YamlMap) (*SpecEmbeddedContent, error) {
+	if !raw.Has("content") {
+		return nil, nil
+	}
+	if format, ok := raw.GetOr("format").(string); !ok || format != "yaml" {
+		return nil, errors.New("Section type '" + name + "': a content: block is allowed " +
+			"only with 'format: yaml'")
+	}
+	node, ok := raw.GetOr("content").(*YamlMap)
+	if !ok {
+		return nil, errors.New("Section type '" + name + "': content: must be a mapping")
+	}
+	return SpecEmbeddedContentFromDocSpecs(name, node)
 }
 
 func (s *DocSpecsSchema) loadFormTypes(node interface{}) {
@@ -737,6 +813,18 @@ type DocSpecsValidator struct {
 	// the next), and a div without a class and an unregistered kind are
 	// reported too.
 	TomSpecs bool
+	// Schemas finds the JSON Schemas of embedded YAML sections: a relative
+	// `schema` path is read from its BaseDir (the DocSpecs schema file's
+	// folder). nil: a resolver reading paths from the current folder, with no
+	// override folders and no bundled copies.
+	Schemas *SpecSchemaResolver
+}
+
+// NewDocSpecsValidatorWithSchemas binds a schema to the validator of plain
+// DocSpecs documents whose embedded YAML sections find their JSON Schemas
+// through schemas (the Dart reference's `DocSpecsValidator(schema, schemas:)`).
+func NewDocSpecsValidatorWithSchemas(schema *DocSpecsSchema, schemas *SpecSchemaResolver) *DocSpecsValidator {
+	return &DocSpecsValidator{Schema: schema, Schemas: schemas}
 }
 
 // NewDocSpecsValidator binds a schema to the validator of plain DocSpecs
@@ -1161,6 +1249,10 @@ func (val *DocSpecsValidator) validateFormat(
 	if form, ok := val.Schema.FormTypes[format]; ok {
 		return val.validateForm(section, form, v)
 	}
+	if t.Content != nil {
+		return val.validateEmbedded(section, t.Content, v)
+	}
+	// A non-form format (`code`, `mermaid`, …) demands a fenced block.
 	fence := &MarkdownFenceTracker{}
 	sawFence := false
 	for _, raw := range section.body {
@@ -1177,6 +1269,33 @@ func (val *DocSpecsValidator) validateFormat(
 				"block, but the body contains none",
 			SectionID: section.id,
 		})
+	}
+	return v
+}
+
+// validateEmbedded checks an embedded YAML section (DocSpecs specification,
+// Embedded YAML): its one fenced `yaml` block, parsed and checked against
+// content by CheckEmbeddedYaml, each finding at the document line it concerns
+// (the heading when it names none).
+func (val *DocSpecsValidator) validateEmbedded(
+	section *docspecsNode, content *SpecEmbeddedContent, v []*DocSpecsViolation,
+) []*DocSpecsViolation {
+	violation := func(rule, message string, line int) *DocSpecsViolation {
+		if line == 0 {
+			line = section.line
+		}
+		return &DocSpecsViolation{Rule: rule, Line: line, Message: message, SectionID: section.id}
+	}
+	block := FindEmbeddedYamlBlock(section.body, section.bodyStartLine())
+	if block.Problem != "" {
+		return append(v, violation(DocSpecsRuleEmbeddedMissing, block.Problem, 0))
+	}
+	if val.Schemas == nil {
+		val.Schemas = NewSpecSchemaResolver(nil, "", nil)
+	}
+	for _, f := range CheckEmbeddedYaml(block.Content, content, val.Schemas, section.id,
+		block.ContentLine) {
+		v = append(v, violation(f.Code, f.Message, f.Line))
 	}
 	return v
 }

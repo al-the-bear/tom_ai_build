@@ -388,6 +388,33 @@ const {
   DocSpecsValidator,
   bindDocspecsMarkdown,
 } = require('./docspecs_validator');
+const {
+  SpecEmbeddedContent,
+  SpecEmbeddedBlock,
+  findEmbeddedYamlBlock,
+  isEmbeddedRenditionText,
+  embeddedYamlFence,
+  embeddedTextOfRendition,
+  SpecEmbeddedParse,
+  parseEmbeddedYaml,
+  toEmbeddedJson,
+  SpecEmbeddedFinding,
+  checkEmbeddedYaml,
+  checkEmbeddedValue,
+  checkEmbeddedStored,
+} = require('./spec_embedded');
+const {
+  SpecResolvedSchema,
+  SpecSchemaResolver,
+  SpecJsonSchemaError,
+  SpecJsonSchemaUnsupported,
+  SpecJsonSchemaResult,
+  SpecJsonSchemaChecker,
+  K_SPEC_PROSE_MEDIA_TYPE,
+  SpecSchemaView,
+  specJsonPath,
+  specBundledJsonSchemas,
+} = require('./spec_json_schema');
 
 module.exports = {
   // paths
@@ -739,6 +766,31 @@ module.exports = {
   DocSpecsSchema,
   DocSpecsValidator,
   bindDocspecsMarkdown,
+  // embedded YAML sections (SOM §11.3 rule 7; the DocSpecs side)
+  SpecEmbeddedContent,
+  SpecEmbeddedBlock,
+  findEmbeddedYamlBlock,
+  isEmbeddedRenditionText,
+  embeddedYamlFence,
+  embeddedTextOfRendition,
+  SpecEmbeddedParse,
+  parseEmbeddedYaml,
+  toEmbeddedJson,
+  SpecEmbeddedFinding,
+  checkEmbeddedYaml,
+  checkEmbeddedValue,
+  checkEmbeddedStored,
+  // the JSON Schemas of embedded sections
+  SpecResolvedSchema,
+  SpecSchemaResolver,
+  SpecJsonSchemaError,
+  SpecJsonSchemaUnsupported,
+  SpecJsonSchemaResult,
+  SpecJsonSchemaChecker,
+  K_SPEC_PROSE_MEDIA_TYPE,
+  SpecSchemaView,
+  specJsonPath,
+  specBundledJsonSchemas,
   validateSpecDocument,
   // The names TS `index.ts` uses, beside the ones above (same values).
   formatYamlFloat,

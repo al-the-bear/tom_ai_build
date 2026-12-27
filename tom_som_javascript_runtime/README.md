@@ -85,7 +85,9 @@ and how to pin.
 | `spec_markdown_table.js` | `specMarkdownTableRow` — the table row every Markdown writer of the runtime emits, in the compact style markdownlint asks for (MD060): one space either side of a cell, `\| \|` for an empty one. |
 | `spec_document_strip.js` | Stripped renditions (SOM §11.10): `stripNotationText` strips one value, `SpecDocumentStrip.strip` a whole document into a `.readable.md` with its readable header and appendix (`SpecStripOptions`, `SpecReadableHeader`, `SpecStripResult`). |
 | `spec_document_merge.js` | The merge back (SOM §11.10): `mergeStrippedValue` merges one edited value onto its original, `SpecStripMerge.merge` an edited `.readable.md` onto its document — pieces put back or placed, conflicts and refused edits reported, a stale original merged three ways from git (`SpecStripMergeResult`, `exitCode`). |
-| `docspecs_validator.js` | Schema-free DocSpecs parse, schema loader, and never-fail-fast validator (`SOM §14`), with the nine reading-notation rules (`{ tomSpecs: true }`: scanned per form-field value, unknown kinds and classless divs reported) and the reading view's form tables, list bodies, section tables and styled-div headings (`malformedBlock`, `unknownField`); a stripped rendition's readable header and appendix are skipped. |
+| `docspecs_validator.js` | Schema-free DocSpecs parse, schema loader, and never-fail-fast validator (`SOM §14`), with the nine reading-notation rules (`{ tomSpecs: true }`: scanned per form-field value, unknown kinds and classless divs reported) and the reading view's form tables, list bodies, section tables and styled-div headings (`malformedBlock`, `unknownField`); a stripped rendition's readable header and appendix are skipped. A section type with `format: yaml` and a `content:` block holds embedded YAML, checked by `spec_embedded.js` under the seven `embedded…` rules (`embeddedComments` a warning); `new DocSpecsValidator(schema, { schemas })` takes the `SpecSchemaResolver` its JSON Schemas are found by. |
+| `spec_embedded.js` | Embedded YAML sections, the DocSpecs side (SOM §11.3 rule 7; DocSpecs specification, *Embedded YAML*): `SpecEmbeddedContent.fromDocSpecs` (the `content:` block), `findEmbeddedYamlBlock`, `parseEmbeddedYaml` (YAML 1.2 core schema, node lines by JSON Pointer, the first comment line), `checkEmbeddedYaml` / `checkEmbeddedValue` (shape, item key, schema; `SpecEmbeddedFinding`). The SOM side (model members, `embedded` / `setEmbedded`, the canonical writing) is not ported. |
+| `spec_json_schema.js` | The JSON Schemas of embedded sections: `SpecSchemaResolver` (override folders by `$id`, paths relative to `baseDir`, `file:` URIs; this runtime bundles no schema copies, a caller may pass `bundled`), `SpecJsonSchemaChecker` (exactly the keywords the bundled schemas use; others reported unsupported), `SpecSchemaView`, `specJsonPath`. |
 | `som_facade.js` | Editing-facade base types (`SomNode`, `SomScalar`, `SomList`) for the generated `tom_som_javascript_v0`. |
 | `spec_place.js` | The place and filter grammar of the links between places (`tom_specs_model_rules.md` §9.7): `SpecPlace` (parsed, resolved under an anchor to the path its value is stored at), `SpecPlaceFilter` (`<SECTIONID>.<field>=<value>`, `\|` alternatives, read by `countOf` too), the `@SameAs` bindings and section positions. The typed link readers themselves (`SpecSync`, `SpecSummaryOf`, `SpecDerivation`, `SpecInverseOf`, `SpecExtractsLinks`, `SpecSameAs`) are in `spec_model.js`. |
 | `spec_links_validator.js` | `validateLinks` — the link checks of one document: derived copies, rows, lookups and lists in step, inverses named back, ids named in a text with their rows, summaries against their details, `@SameAs` copies against their holders, pending changes. A lookup with `newest` (`SpecDerivation.newest`) reads the matching row holding the highest version by `specCompareVersions` (a tie: the later row), so several matching rows are no `derivedLookupMiss`, and the places it derives are listed in `historyPlaces`. |
@@ -105,7 +107,7 @@ and how to pin.
 | `spec_section_id.js` | List-item section ids: `generateListItemSectionId`, `encodeTwoLetterDate`, `effectiveListItemSectionId`, `K_SECTION_ID_SLOT`, `SpecSectionIdCollision`. |
 | `spec_serialization_order.js` | `SpecSerializationOrder` — the model's member order, which every codec writes in. |
 | `spec_schema_validation.js` | `validateSpecDocument` — the DocSpecs schema tier over a document's Markdown rendition. |
-| `yaml.js` | The YAML reader the codec uses (`parse`, `parseMap`, the typed reading of the review pass) and `YamlFloat` / `formatYamlFloat`, the review pass's float form. |
+| `yaml.js` | The YAML reader the codec uses (`parse`, `parseMap`, the typed reading of the review pass), `YamlFloat` / `formatYamlFloat`, the review pass's float form, and the full YAML 1.2 reader of embedded sections (`parseYamlNode`: nodes with their place in the text, flow collections, anchors and aliases; `YamlSyntaxError` with its line). |
 
 ### Call style
 
@@ -167,7 +169,8 @@ by raw section paths.
 The build host carries only Node.js — no npm packages (no js-yaml). JSON parsing
 uses the native `JSON.parse`/`JSON.stringify`; YAML uses a **hand-rolled,
 dependency-free** parser (`yaml.js`, the constrained docspecs subset, ported from
-the Java runtime's `Yaml.java`).
+the Java runtime's `Yaml.java`, beside a full YAML 1.2 reader for embedded
+sections, ported from the TypeScript runtime's `yaml.ts`).
 
 ### Building and running the tests
 
@@ -190,7 +193,11 @@ section-automation tables: the link readers, `validateLinks`, the document set
 (`syncReport`, `renameId`), `deriveFields`, `backfill`, `prefill`, the
 rendition's navigation and generated parts (`link_rendition_cases.json`) and the
 typed inline marks (`typedCases`) — over the fixture model `corpus/links.meta.json`
-and, for the cases naming it, the real model of `tom_som_dart_v0/meta/`. The conformance suite is a
+and, for the cases naming it, the real model of `tom_som_dart_v0/meta/`. It
+replays the DocSpecs side of `embedded_cases.json`
+(`tests/embedded_case_runner.js`: `parse`, `check`, `resolve`, `docspecs`,
+`docspecsSchema`); the SOM-API cases and those needing the bundled schema
+copies are skipped, each printed with its reason. The conformance suite is a
 plain-Node `main()` (`tests/conformance_runner.js`), with a thin `node --test`
 wrapper (`tests/conformance.test.js`).
 

@@ -246,7 +246,7 @@ public final class Yaml {
   }
 
   /** The YAML 1.2 core-schema reading of the plain scalar {@code t} (SOM §12.5). */
-  private static Object typedScalar(String t) {
+  static Object typedScalar(String t) {
     switch (t) {
       case "true":
       case "True":

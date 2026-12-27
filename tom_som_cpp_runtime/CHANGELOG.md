@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+- Embedded YAML sections in DocSpecs (SOM §11.3 rule 7): a section type with
+  `format: yaml` takes a `content:` block (`media-type`, `schema`, `shape`,
+  `item-key`; refused without `format: yaml`, with an unknown key, a missing
+  `media-type` or `schema`, another shape, or `item-key` without
+  `shape: list`), and `DocSpecsValidator` checks such a section under seven
+  new rules: `embeddedMissing`, `embeddedParse`, `embeddedSchema`,
+  `embeddedDuplicateKey`, `embeddedSchemaNotFound`,
+  `embeddedSchemaUnsupported` and the warning `embeddedComments`
+  (`DocSpecsViolation::isWarning`). The validator takes a `SpecSchemaResolver`.
+- New `spec_embedded` (`SpecEmbeddedContent`, `findEmbeddedYamlBlock`,
+  `parseEmbeddedYaml`, `checkEmbeddedYaml`, `checkEmbeddedValue`) and
+  `spec_json_schema` (`SpecSchemaResolver`, `SpecJsonSchemaChecker`,
+  `specJsonPath`); no bundled schema copies.
+- The conformance harness replays the DocSpecs-side cases of
+  `embedded_cases.json` (`parse`, `check`, `resolve`, `docspecs`,
+  `docspecsSchema`); the SOM embedded API's cases and those needing the bundled
+  schema copies are skipped with their reason printed.
+
 ## 1.27.0
 
 - A `lookup` derivation reads the optional argument `newest`

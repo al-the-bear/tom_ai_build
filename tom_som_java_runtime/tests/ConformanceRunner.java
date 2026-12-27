@@ -40,6 +40,12 @@ import tom_som_runtime.DocSpecsDocument;
 import tom_som_runtime.DocSpecsSchema;
 import tom_som_runtime.DocSpecsValidator;
 import tom_som_runtime.DocSpecsViolation;
+import tom_som_runtime.SpecEmbeddedCheck;
+import tom_som_runtime.SpecEmbeddedContent;
+import tom_som_runtime.SpecEmbeddedFinding;
+import tom_som_runtime.SpecEmbeddedParse;
+import tom_som_runtime.SpecResolvedSchema;
+import tom_som_runtime.SpecSchemaResolver;
 import tom_som_runtime.FormFieldSpec;
 import tom_som_runtime.Json;
 import tom_som_runtime.SomEditability;
@@ -2648,6 +2654,18 @@ public final class ConformanceRunner {
       check("docspecs[" + name + "]", got.equals(want), got + " != " + want);
     }
 
+    // The embedded-YAML rules are held by the `docspecs` cases of
+    // embedded_cases.json (replayed by testEmbeddedCases).
+    for (Object caseObj : (List<Object>) readJsonObject("embedded_cases.json").get("cases")) {
+      Map<String, Object> c = (Map<String, Object>) caseObj;
+      if (!"docspecs".equals(c.get("kind"))) {
+        continue;
+      }
+      for (Object vObj : (List<Object>) ((Map<String, Object>) c.get("expect")).get("violations")) {
+        covered.add((String) ((Map<String, Object>) vObj).get("rule"));
+      }
+    }
+
     List<String> uncovered = new ArrayList<>();
     for (String rule : DocSpecsViolation.ALL_RULES) {
       if (!covered.contains(rule)) {
@@ -2655,6 +2673,258 @@ public final class ConformanceRunner {
       }
     }
     check("docspecs.ruleCoverage", uncovered.isEmpty(), "uncovered: " + uncovered);
+  }
+
+  // --- embedded_cases.json: embedded YAML sections, the DocSpecs side -------
+
+  /** The reason a case that needs the bundled schema copies is skipped. */
+  private static final String SKIP_BUNDLED = "bundled schema copies: 14_rcy2";
+
+  /** The reason a case of the SOM embedded API is skipped. */
+  private static final String SKIP_SOM_API = "SOM embedded API: 14_rcy2";
+
+  /**
+   * The {@code $id}s of the schema copies the Dart reference bundles; this
+   * runtime bundles none, so a case reaching one is skipped.
+   */
+  private static final Set<String> REFERENCE_BUNDLED_IDS =
+      new HashSet<>(
+          java.util.Arrays.asList(
+              "change-report/1.0/change-report",
+              "change-report/1.1/change-report",
+              "dependency-change/1.0/dependency-change",
+              "dependency-change/1.1/dependency-change",
+              "dependency-change/1.2/dependency-change",
+              "dependency-change/1.3/dependency-change",
+              "todo/1.0/todo",
+              "todo/1.1/todo",
+              "todo/1.2/todo",
+              "todo/1.3/todo"));
+
+  private static boolean isReferenceBundledId(String id) {
+    String prefix = "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/";
+    String suffix = ".schema.json";
+    return id.startsWith(prefix)
+        && id.endsWith(suffix)
+        && REFERENCE_BUNDLED_IDS.contains(
+            id.substring(prefix.length(), id.length() - suffix.length()));
+  }
+
+  /**
+   * {@code embedded_cases.json}: the DocSpecs side of embedded sections (SOM
+   * §11.3 rule 7; DocSpecs specification, <i>Embedded YAML</i>) — the kinds
+   * {@code parse}, {@code check}, {@code resolve}, {@code docspecs} and {@code
+   * docspecsSchema}, each outcome compared with the case's {@code expect} as
+   * the Dart {@code embedded_case_runner.dart} computes it. The resolver of a
+   * case reads the file's {@code overrideDirs} (or the case's own) and {@code
+   * baseDir} below the corpus, with no bundled copies: a case that reaches a
+   * copy the reference bundles is skipped, and so are the other kinds (the SOM
+   * embedded API).
+   */
+  @SuppressWarnings("unchecked")
+  private static void testEmbeddedCases() throws IOException {
+    Map<String, Object> table = readJsonObject("embedded_cases.json");
+    Path baseDir = corpus.resolve((String) table.get("baseDir")).normalize();
+    List<Object> defaultOverrides = (List<Object>) table.get("overrideDirs");
+    String docspecsSchema = (String) table.get("docspecsSchema");
+    int run = 0;
+    int skipped = 0;
+    for (Object caseObj : (List<Object>) table.get("cases")) {
+      Map<String, Object> c = (Map<String, Object>) caseObj;
+      String name = (String) c.get("name");
+      String kind = (String) c.get("kind");
+      if (!java.util.Arrays.asList("parse", "check", "resolve", "docspecs", "docspecsSchema")
+          .contains(kind)) {
+        System.out.println("SKIP embedded[" + name + "]: " + SKIP_SOM_API);
+        skipped++;
+        continue;
+      }
+      Set<String> bundledAsked = new LinkedHashSet<>();
+      Map<String, String> bundled =
+          new java.util.AbstractMap<String, String>() {
+            @Override
+            public String get(Object key) {
+              bundledAsked.add(String.valueOf(key));
+              return null;
+            }
+
+            @Override
+            public Set<Map.Entry<String, String>> entrySet() {
+              return java.util.Collections.emptySet();
+            }
+          };
+      List<String> overrides = new ArrayList<>();
+      for (Object d : c.containsKey("overrideDirs")
+          ? (List<Object>) c.get("overrideDirs")
+          : defaultOverrides) {
+        overrides.add(corpus.resolve((String) d).toString());
+      }
+      SpecSchemaResolver resolver = new SpecSchemaResolver(overrides, baseDir.toString(), bundled);
+      Object outcome;
+      try {
+        outcome = runEmbeddedCase(c, resolver, docspecsSchema);
+      } catch (RuntimeException e) {
+        outcome = "threw " + e;
+      }
+      boolean needsBundled = name.startsWith("resolve-bundled-");
+      for (String id : bundledAsked) {
+        needsBundled |= isReferenceBundledId(id);
+      }
+      if (needsBundled) {
+        System.out.println("SKIP embedded[" + name + "]: " + SKIP_BUNDLED);
+        skipped++;
+        continue;
+      }
+      run++;
+      Object want = c.get("expect");
+      check("embedded[" + name + "]", sameJson(outcome, want),
+          Json.write(outcome) + " != " + Json.write(want));
+    }
+    System.out.println("embedded cases: " + run + " run, " + skipped + " skipped");
+  }
+
+  /** The outcome of one {@code embedded_cases.json} case, in the shape of its {@code expect}. */
+  @SuppressWarnings("unchecked")
+  private static Object runEmbeddedCase(
+      Map<String, Object> c, SpecSchemaResolver resolver, String docspecsSchema) {
+    Map<String, Object> out = new LinkedHashMap<>();
+    switch ((String) c.get("kind")) {
+      case "parse": {
+        SpecEmbeddedParse p = SpecEmbeddedParse.parse((String) c.get("text"));
+        out.put("ok", p.ok());
+        if (p.ok()) {
+          out.put("value", p.value);
+        } else {
+          List<Object> lines = new ArrayList<>();
+          for (SpecEmbeddedParse.Problem e : p.errors) {
+            lines.add(e.line);
+          }
+          out.put("errors", lines);
+        }
+        out.put("commentLine", p.commentLine);
+        if (Boolean.TRUE.equals(c.get("lines")) && p.ok()) {
+          out.put("lines", new LinkedHashMap<String, Object>(p.lines));
+        }
+        return out;
+      }
+      case "check": {
+        Map<String, Object> m = (Map<String, Object>) c.get("content");
+        SpecEmbeddedContent content =
+            new SpecEmbeddedContent(
+                (String) m.get("mediaType"),
+                (String) m.get("schema"),
+                (String) m.get("shape"),
+                (String) m.get("itemKey"));
+        Object firstLine = c.get("firstLine");
+        List<Object> findings = new ArrayList<>();
+        for (SpecEmbeddedFinding f :
+            SpecEmbeddedCheck.checkYaml(
+                (String) c.get("text"),
+                content,
+                resolver,
+                (String) c.get("sectionId"),
+                firstLine == null ? 1 : ((Number) firstLine).intValue())) {
+          Map<String, Object> finding = new LinkedHashMap<>();
+          finding.put("code", f.code);
+          finding.put("line", f.line);
+          finding.put(
+              "message", f.message.startsWith(SpecEmbeddedParse.PARSER_PREFIX) ? null : f.message);
+          findings.add(finding);
+        }
+        out.put("findings", findings);
+        return out;
+      }
+      case "docspecs": {
+        DocSpecsSchema schema = DocSpecsSchema.fromYamlText(docspecsSchema);
+        List<Object> violations = new ArrayList<>();
+        for (DocSpecsViolation v :
+            new DocSpecsValidator(schema, resolver).validateMarkdown((String) c.get("markdown"))) {
+          if (!v.rule.startsWith("embedded")) {
+            continue;
+          }
+          Map<String, Object> m = new LinkedHashMap<>();
+          m.put("rule", v.rule);
+          m.put("sectionId", v.sectionId);
+          m.put("line", v.line);
+          m.put(
+              "message", v.message.startsWith(SpecEmbeddedParse.PARSER_PREFIX) ? null : v.message);
+          m.put("warning", v.isWarning());
+          violations.add(m);
+        }
+        out.put("violations", violations);
+        return out;
+      }
+      case "docspecsSchema":
+        try {
+          DocSpecsSchema.fromYamlText((String) c.get("schema"));
+          out.put("error", null);
+        } catch (IllegalStateException e) {
+          out.put("error", e.getMessage());
+        }
+        return out;
+      case "resolve": {
+        SpecResolvedSchema found = resolver.resolve((String) c.get("schema"));
+        if (found == null) {
+          out.put("found", false);
+          return out;
+        }
+        out.put("found", true);
+        out.put("source", found.source);
+        if (found.uri.startsWith("file:")) {
+          out.put("file", corpusRelative(found.file));
+        } else {
+          out.put("uri", found.uri);
+        }
+        if ("override".equals(found.source)) {
+          out.put("file", corpusRelative(found.file));
+        }
+        return out;
+      }
+      default:
+        throw new IllegalArgumentException("unknown case kind " + c.get("kind"));
+    }
+  }
+
+  /** {@code file} below the corpus folder, written with {@code /}. */
+  private static String corpusRelative(String file) {
+    Path abs = Paths.get(file).toAbsolutePath().normalize();
+    Path base = corpus.toAbsolutePath().normalize();
+    return abs.startsWith(base) ? base.relativize(abs).toString().replace('\\', '/') : file;
+  }
+
+  /** JSON equality, key order aside; numbers by value. */
+  @SuppressWarnings("unchecked")
+  private static boolean sameJson(Object a, Object b) {
+    if (a instanceof Number && b instanceof Number) {
+      return ((Number) a).doubleValue() == ((Number) b).doubleValue();
+    }
+    if (a instanceof List && b instanceof List) {
+      List<Object> x = (List<Object>) a;
+      List<Object> y = (List<Object>) b;
+      if (x.size() != y.size()) {
+        return false;
+      }
+      for (int i = 0; i < x.size(); i++) {
+        if (!sameJson(x.get(i), y.get(i))) {
+          return false;
+        }
+      }
+      return true;
+    }
+    if (a instanceof Map && b instanceof Map) {
+      Map<String, Object> x = (Map<String, Object>) a;
+      Map<String, Object> y = (Map<String, Object>) b;
+      if (x.size() != y.size()) {
+        return false;
+      }
+      for (String k : x.keySet()) {
+        if (!y.containsKey(k) || !sameJson(x.get(k), y.get(k))) {
+          return false;
+        }
+      }
+      return true;
+    }
+    return Objects.equals(a, b);
   }
 
   /**
@@ -5691,6 +5961,7 @@ public final class ConformanceRunner {
     testSchemaId();
     testSerializationOrder();
     testDocSpecs();
+    testEmbeddedCases();
     testNotation();
     testStripCases(model);
     testStripMergeCases(model);
