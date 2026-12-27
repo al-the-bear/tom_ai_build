@@ -75,7 +75,7 @@ The runtime is plain CommonJS with no build step. Verify it and dry-run the
 package from the project directory:
 
 ```bash
-node tests/conformance_runner.js   # or: ./run_conformance.sh, or: node --test
+node tests/conformance_runner.js   # or: node --test
 npm pack --dry-run
 ```
 

@@ -4,9 +4,9 @@
  * The typed facade gives every section its own class, so a section passed
  * where another one belongs is a compile error, not a document that silently
  * holds values in the wrong place. A dynamic port (JavaScript, Python) runs
- * the same mistake and writes the wrong section. `tool/validate.sh` compiles
- * this file and passes only while `tsc` rejects it with the errors recorded
- * in `expected_tsc_output.txt`.
+ * the same mistake and writes the wrong section. The sample's example
+ * `typescript-type-errors` compiles this file and passes only while `tsc`
+ * rejects it with the errors recorded in `expected_tsc_output.txt`.
  */
 import { SpecDocument } from 'tom_som_typescript_runtime';
 import { CurrentLandscape, D00SolutionBlueprint } from 'tom_som_typescript_v0';

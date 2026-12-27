@@ -208,8 +208,7 @@ make                 # builds the static + shared library + pkg-config file
 make test            # builds + runs the conformance harness → "OK: N checks passed"
 make unit            # builds + runs the standalone unit tests
 make memcheck        # both again under the leak checker (leaks on macOS, else valgrind)
-./run_conformance.sh # same as `make test`, via the wrapper script
-./run_tests.sh       # conformance + the per-module suites + memcheck
+testkit :test        # conformance + the per-module suites + memcheck
 ```
 
 `make` produces `build/libtom_som_c_runtime.a` (static),
@@ -243,7 +242,6 @@ The corpus directory can be overridden:
 
 ```sh
 make test CORPUS=/path/to/corpus
-./run_conformance.sh /path/to/corpus
 ```
 
 ## Architecture
@@ -334,4 +332,4 @@ make test CORPUS=/path/to/corpus
 
 Version **1.13.9**, tracking the TomSpecs model version. Covered by 24 test
 files; the conformance runner reports **OK: 4739 checks passed** and
-`./run_tests.sh` is green.
+`testkit :test` is green.

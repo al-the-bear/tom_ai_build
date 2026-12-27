@@ -573,7 +573,7 @@ void main() {
             'A sample is what a new project copies, so its floor should '
             'name the release it runs against — the current one. REMEDY: '
             'raise the floor, `dart pub upgrade` in the sample, and run it '
-            '(`tool/run_all_samples.sh`). If it no longer works on the '
+            '(`testkit :test` in the sample). If it no longer works on the '
             'current release, that is the bug this guard exists to surface: '
             'fix the sample, do not lower the floor.\n${offenders.join('\n')}',
       );

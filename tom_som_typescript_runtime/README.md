@@ -255,8 +255,8 @@ npm install          # brings the pinned tsc + @types/node
 npm run build        # tsc → dist/
 npm run conformance  # node dist/tests/conformance_runner.js  → "OK: N checks passed"
 npm test             # build + conformance
-./run_conformance.sh # install (if needed) + build + conformance
-./run_tests.sh       # conformance + the per-module suites
+npm install && ./node_modules/.bin/tsc && node dist/tests/conformance_runner.js   # conformance
+testkit :test        # conformance + the per-module suites
 ```
 
 The runner reproduces every golden byte-for-byte and exercises the same cases as
@@ -498,4 +498,4 @@ the cases naming it, the real model of `tom_som_dart_v0/meta/`.
 
 Version **1.10.0**, tracking the TomSpecs model version. Requires Node.js ≥ 18.
 Covered by 10 test files; the conformance runner reports
-**OK: 877 checks passed** and `./run_tests.sh` is green.
+**OK: 877 checks passed** and `testkit :test` is green.

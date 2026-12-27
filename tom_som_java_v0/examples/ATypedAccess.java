@@ -9,7 +9,7 @@
 // over a generic `SpecDocument` — every typed write lands in the same path-keyed
 // store the generic API (sample b) reads, which the closing lines prove.
 //
-// Compile + run via run_tests.sh, or directly:
+// Compile + run via testkit :test, or directly:
 //   javac -d build -sourcepath src:../tom_som_java_runtime/src \
 //       examples/ATypedAccess.java
 //   java -cp build ATypedAccess

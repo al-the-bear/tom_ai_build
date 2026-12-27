@@ -10,7 +10,7 @@ sections:
     title: The SOM runtimes and v0 projects of the other languages
     description: >-
       tom_som_{c,cpp,python,javascript,typescript,java,go,rust}_runtime and _v0 are built and tested by their
-      run_tests.sh (and run_conformance.sh against tom_som_conformance's corpus); tom_specs_clitool's emitter and
+      testkit :test (and the conformance family against tom_som_conformance's corpus); tom_specs_clitool's emitter and
       generator tests build the generated code too when the toolchain is found. A runner without its toolchain
       cannot test that language.
     secrets: []
@@ -29,8 +29,8 @@ sections:
         command: python3
         required: false
         description: >-
-          tom_som_python_* (run_tests.sh; PYTHON overrides python3; the runtime depends on PyYAML 6.0 or later) and
-          tom_specs_samples/tool/run_all_samples.sh.
+          tom_som_python_* (testkit :test; the runtime depends on PyYAML 6.0 or later) and
+          the tom_specs_samples ports (testkit :test).
         obtain: macOS - `brew install python@3.12`, then `python3 -m pip install --user PyYAML`; Ubuntu - python3 and python3-yaml.
         check: python3 -c 'import yaml'
       - id: node

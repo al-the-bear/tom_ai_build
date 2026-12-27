@@ -17,3 +17,7 @@ dependencies:
   tom_som_dart_v0: ^1.25.1
   tom_som_dart_runtime: ^1.36.0
   tom_specs_model: ^1.25.1
+
+# The recorded reports' test (test/recorded_reports_test.dart).
+dev_dependencies:
+  test: ^1.25.0

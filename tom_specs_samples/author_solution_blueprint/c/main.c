@@ -34,7 +34,7 @@
  *     `spec_model_from_json_str` is released with `spec_model_free`.
  *
  * The sample runs clean under AddressSanitizer and a leak checker
- * (`tool/validate.sh`).
+ * (`testkit :test --profile memcheck`).
  */
 #include "tom_som_c_v0.h"
 #include "tom_som_c_v0_meta.h"

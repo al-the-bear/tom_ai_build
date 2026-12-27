@@ -90,5 +90,5 @@ move to:
 
 1. change both the pin and the constant, and run `dart pub get`;
 2. run the formatting gate, the dart-tom round trip
-   (`test/irspecs_dart_tom_test.dart`) and the phase4 sample's
-   `tool/validate.sh`.
+   (`test/irspecs_dart_tom_test.dart`) and the phase4 sample's records test
+   (`testkit :test` in `tom_specs_samples/phase4_codespecs_run`).

@@ -10,8 +10,8 @@ A port of `../bin/author_solution_blueprint.dart`, step for step.
 
 ## Prerequisites
 
-* a C++17 compiler (`c++`; clang++ or g++) and `make`, as `som_toolchains.md` specifies for the C++ plane.
-* A checkout of `tom_ai/ai_build`. The C++ runtime and facade, `tom_som_cpp_runtime` and `tom_som_cpp_v0`,
+- a C++17 compiler (`c++`; clang++ or g++) and `make`, as `som_toolchains.md` specifies for the C++ plane.
+- A checkout of `tom_ai/ai_build`. The C++ runtime and facade, `tom_som_cpp_runtime` and `tom_som_cpp_v0`,
   **ship as source only** — there is no package registry for them, by decision —
   so this sample builds them itself from the checkout: a **vendored-source
   build**, which is the intended way to integrate the C++ runtime into a
@@ -48,10 +48,10 @@ to it. Reflection lookups return pointers and references that borrow from the
 model and live as long as it. The rules are the runtime headers' own
 (`som_facade.hpp`, `spec_document.hpp`, `spec_reflection.hpp`).
 
-[`tool/validate.sh`](tool/validate.sh) holds the sample to it. It runs
-[`../../tool/native_memcheck.sh`](../../tool/native_memcheck.sh), which builds the
+`testkit :test --profile memcheck` in the sample holds it to that: the
+profile's memcheck family builds the
 sample with AddressSanitizer and UndefinedBehaviorSanitizer and requires a run
 with no report and the same output, then runs the plain build under a leak
 checker: `leaks --atExit` on macOS (Apple clang's AddressSanitizer has no leak
-detection), else valgrind, else LeakSanitizer. The samples driver runs it after
-the output comparison; a missing tool is a skip with the reason stated.
+detection), else valgrind, else LeakSanitizer. A missing tool is a skip with
+the reason stated.

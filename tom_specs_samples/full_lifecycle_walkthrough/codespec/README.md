@@ -9,7 +9,7 @@ Phase 4 always emits **three** projects whatever the specification says
 shape rather than a shape that depends on its input:
 
 | Directory | Package | Holds |
-|-----------|---------|-------|
+| --- | --- | --- |
 | `shared/` | `<app>_codespec_shared` | Types both halves must agree on |
 | `client/` | `<app>_codespec_client` | Screens, forms, actions, view state |
 | `server/` | `<app>_codespec_server` | Entities, repositories, service units |
@@ -22,7 +22,7 @@ operations that were never specified.
 
 `validation_report.txt` is the recorded output of
 `tomspecs :codespecs-validate` over this trio, kept current by
-`../tool/validate.sh`. The two invocations it records are what make the
+`../test_records/recorded_reports_test.dart`. The two invocations it records are what make the
 `codespecs_mapping.md` §9.6 self-sufficiency property checkable rather than
 asserted: **checks 35 and 36
 only run when `--extracts` is given**, and they are the two that compare the

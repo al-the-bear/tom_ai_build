@@ -20,7 +20,7 @@
  * by the model JSON exporter, a different code path from the meta emitter, so
  * an emitter that drops a root still shows up as a count mismatch.
  *
- * Build & run via `./run_tests.sh`. Exit 0 == all green; prints "OK: N checks".
+ * Build & run via `testkit :test`. Exit 0 == all green; prints "OK: N checks".
  *
  * C has no test framework here, so this is a hand-rolled checker mirroring the
  * runtime's conformance harness: every bridge tree is freed before the model,

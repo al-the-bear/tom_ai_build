@@ -1295,7 +1295,7 @@ print(somDocSpecsSchemaIds.join(', '));
   verifyCommand: '''
 dart pub get
 dart analyze
-./run_tests.sh   # dart test + the three samples''',
+testkit :test    # dart test + the three samples''',
 );
 
 /// Python (PEP 517) packaging descriptor. The facade `tom_som_python_v0` and
@@ -1462,7 +1462,7 @@ print(f"kind={res.kind.value}  value_leaf={res.is_value_leaf}")
   ],
   verifyCommand: '''
 pip install -e ../tom_som_python_runtime -e .
-./run_tests.sh   # the per-module suites + the three samples''',
+testkit :test    # the per-module suites + the three samples''',
 );
 
 /// Java (Maven) packaging descriptor. The facade `tom_som_java_v0` and the
@@ -1612,7 +1612,7 @@ System.out.println("kind=" + res.kind.value + "  valueLeaf=" + res.isValueLeaf()
   ],
   verifyCommand: '''
 ./build_jar.sh
-./run_tests.sh   # the per-module suites + the three samples''',
+testkit :test    # the per-module suites + the three samples''',
 );
 
 /// JavaScript (npm) packaging descriptor. The facade `tom_som_javascript_v0`
@@ -1759,7 +1759,7 @@ console.log(`kind=\${res.kind}  valueLeaf=\${res.isValueLeaf}`);
   ],
   verifyCommand: '''
 npm install
-./run_tests.sh   # the per-module suites + the three samples''',
+testkit :test    # the per-module suites + the three samples''',
 );
 
 /// TypeScript (npm + compiled `dist/`) packaging descriptor. The facade
@@ -1922,7 +1922,7 @@ console.log(`kind=\${res.kind}  valueLeaf=\${res.isValueLeaf}`);
   verifyCommand: '''
 npm install
 npm run build
-./run_tests.sh   # the compiled suites + the three samples''',
+testkit :test    # the compiled suites + the three samples''',
 );
 
 /// Go (module + VCS tag) packaging descriptor. The facade `tom_som_go_v0` and
@@ -2091,7 +2091,7 @@ fmt.Printf("kind=%s  valueLeaf=%v\n", res.Kind, res.IsValueLeaf())
   verifyCommand: '''
 go build ./...
 go vet ./...
-./run_tests.sh   # go test + the three samples''',
+testkit :test    # go test + the three samples''',
 );
 
 /// Rust (Cargo crate) packaging descriptor. The facade `tom_som_rust_v0` and
@@ -2258,7 +2258,7 @@ println!("kind={}  value_leaf={}", res.kind, res.is_value_leaf());
   verifyCommand: '''
 cargo build
 cargo test
-./run_tests.sh   # cargo test + the three samples''',
+testkit :test    # cargo test + the three samples''',
 );
 
 /// C (Makefile + pkg-config) packaging descriptor. The facade `tom_som_c_v0`
@@ -2452,7 +2452,7 @@ spec_model_free(model);
   verifyCommand: '''
 make -C ../tom_som_c_runtime
 make
-./run_tests.sh   # the behavioural suites + the three samples''',
+testkit :test    # the behavioural suites + the three samples''',
 );
 
 /// C++ (Makefile + pkg-config) packaging descriptor. The facade
@@ -2631,7 +2631,7 @@ std::cout << "kind=" << res->kind << "  valueLeaf=" << res->isValueLeaf()
   verifyCommand: '''
 make -C ../tom_som_cpp_runtime
 make
-./run_tests.sh   # the behavioural suites + the three samples''',
+testkit :test    # the behavioural suites + the three samples''',
 );
 
 /// The [PackagingDescriptor] for [language], or `null` when none is registered

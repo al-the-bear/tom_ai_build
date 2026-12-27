@@ -107,7 +107,7 @@ test: $(HARNESS)
 unit: $(UNIT_BIN)
 	@rc=0; for t in $(UNIT_BIN); do echo "== $$t =="; $$t || rc=1; done; exit $$rc
 
-# The unit binaries built but not run, and their list: run_tests.sh runs each
+# The unit binaries built but not run, and their list: testkit :test runs each
 # on its own and records its result for testkit.
 unit-bins: $(UNIT_BIN)
 
@@ -150,7 +150,7 @@ install: all
 
 # Source distribution tarball, versioned by the model version.
 DIST := $(NAME)-$(VERSION)
-DIST_FILES := Makefile run_conformance.sh \
+DIST_FILES := Makefile \
   $(wildcard README.md LICENSE CHANGELOG.md readme_howtointegrate.md)
 DIST_DIRS := src include tests
 dist:

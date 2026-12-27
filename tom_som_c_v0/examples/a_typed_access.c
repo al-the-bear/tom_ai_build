@@ -10,7 +10,7 @@
  * over a generic `SpecDocument` — every typed write lands in the same path-keyed
  * store the generic API (sample b) reads, which the closing lines prove.
  *
- * Build & run from the project root:  ./run_tests.sh   (builds + runs all three)
+ * Build & run from the project root:  testkit :test   (builds + runs all three)
  * or compile directly (see examples/README.md).
  *
  * C has no module system: the generic runtime header is reached purely through

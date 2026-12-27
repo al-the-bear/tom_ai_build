@@ -21,7 +21,7 @@
 // `CodeSpecsGateReport` it returns is a value that OWNS its findings and its
 // extracts, each extract holding its own copy of its area. Facades BORROW the
 // document. The sample runs clean under AddressSanitizer and a leak checker
-// (`tool/validate.sh`).
+// (`testkit :test --profile memcheck`).
 #include "tom_som_cpp_v0.hpp"
 #include "tom_som_cpp_v0_meta.hpp"
 

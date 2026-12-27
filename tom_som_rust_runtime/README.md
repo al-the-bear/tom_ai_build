@@ -189,7 +189,7 @@ uses (`SOM §19`):
 cargo build                                 # compile the runtime
 cargo test                                  # the whole suite
 cargo test --test conformance -- --nocapture # → "OK: N checks passed"
-./run_tests.sh                              # conformance + the per-module suites
+testkit :test                               # conformance + the per-module suites
 ```
 
 The conformance test reproduces every golden byte-for-byte and exercises the same
@@ -305,5 +305,5 @@ rendition.
 ## Status
 
 Version **1.13.9**, tracking the TomSpecs model version. Covered by 25 test files;
-the conformance runner reports **OK: 6336 checks passed** and `./run_tests.sh` is
+the conformance runner reports **OK: 6336 checks passed** and `testkit :test` is
 green.

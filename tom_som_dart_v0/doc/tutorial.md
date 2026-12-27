@@ -38,7 +38,7 @@ Five steps make up every non-trivial use, and the tutorial below is exactly thos
 five in order:
 
 | Step | What it does |
-|------|--------------|
+| --- | --- |
 | 1 | Open a document and wrap it in a typed root |
 | 2 | Edit through named members |
 | 3 | Read a value back |
@@ -59,7 +59,7 @@ same version. Every other dependency route is in
 ## Core Components
 
 | Thing | Where it lives | Role |
-|-------|----------------|------|
+| --- | --- | --- |
 | `D00SolutionBlueprint` … | this package | The fourteen generated document roots — the typed entry points |
 | `SpecDocument` | the runtime | The sparse, path-keyed store the facade is a view over |
 | the metadata tree | this package | The model's shape as data; the codecs walk it |
@@ -112,7 +112,7 @@ void main() {
 
 Output:
 
-```
+```text
 A platform that unifies our fragmented order systems.
 true
 A platform that unifies our fragmented order systems.
@@ -151,7 +151,7 @@ populated subtrees appear. Decoding returns the document plus the file's
 ## Building and testing
 
 ```bash
-./run_tests.sh
+testkit :test
 ```
 
 Every SOM package carries that same script, whatever the ecosystem underneath,
@@ -181,7 +181,7 @@ Everything that can fail throws. `SpecYamlFormatException` names the path it fai
 Three failures are worth recognising by sight:
 
 | Symptom | Cause |
-|---------|-------|
+| --- | --- |
 | The version check refuses a document | Its stamp names a model version this facade was not generated from |
 | The encoder reports a value it cannot place | The object tree holds something the metadata tree does not describe — nothing is silently dropped |
 | The decoder rejects a file | A `version:` it does not support, a key the tree cannot place, or a malformed value shape |

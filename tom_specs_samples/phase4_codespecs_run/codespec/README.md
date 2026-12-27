@@ -11,7 +11,7 @@ Phase 4 always emits **three** projects, whatever the specification says
 (`codespecs_mapping.md` §4.2):
 
 | Directory | Package | Holds |
-|-----------|---------|-------|
+| --- | --- | --- |
 | `shared/` | `<app>_codespec_shared` | Types both halves must agree on |
 | `client/` | `<app>_codespec_client` | Screens, forms, actions, view state |
 | `server/` | `<app>_codespec_server` | Entities, repositories, service units, handlers |
@@ -25,4 +25,4 @@ anyway: the trio is the unit Phase 5 and Phase 6 consume, and a run that
 emitted two projects would be a run whose shape depended on its input.
 
 `validation_report.txt` is stage 4's recorded output, kept current by
-`../tool/validate.sh`.
+`../test/recorded_reports_test.dart`.

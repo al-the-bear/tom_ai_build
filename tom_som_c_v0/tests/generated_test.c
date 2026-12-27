@@ -13,7 +13,7 @@
  *   - the instantiation-time version check (SOM §4.2) accepts an editable stamp and
  *     rejects a newer-minor / cross-major stamp with a non-zero return + message.
  *
- * Build & run via `./run_tests.sh` (compiles against the relative runtime
+ * Build & run via `testkit :test` (compiles against the relative runtime
  * checkout). Exit 0 == all green; it prints "OK: N checks passed".
  *
  * C has no test framework here, so this is a hand-rolled checker mirroring the
@@ -745,7 +745,7 @@ static int strlist_eq(const SomStrList *a, const SomStrList *b) {
  * and asserts c.log is byte-identical to the Dart reference, but golden/ is
  * git-ignored. This committed test pins the three live-document guarantees the C
  * golden generator emits, plus a fourth the golden has no section for —
- * instance-tier cleanliness — so a regression fails ./run_tests.sh, not only a
+ * instance-tier cleanliness — so a regression fails testkit :test, not only a
  * full nine-toolchain golden run. Mirrors the Dart (dsa7) … Rust (dsa13)
  * guards. */
 static void test_live_document_case(void) {

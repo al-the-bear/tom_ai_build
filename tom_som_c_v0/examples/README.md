@@ -17,7 +17,7 @@ From the project root, the runner builds both static libraries and then
 compiles + runs the behavioural test and all three samples:
 
 ```bash
-./run_tests.sh
+testkit :test
 ```
 
 To compile a single sample directly (after `make` and `make -C ../tom_som_c_runtime`):
@@ -35,7 +35,7 @@ so run it from the project root (or pass an explicit path as its first
 argument).
 
 | Sample | File | Access path |
-| ------ | ---- | ----------- |
+| --- | --- | --- |
 | **(a)** Typed object-model | [`a_typed_access.c`](a_typed_access.c) | The generated typed facade — named accessor functions, nested-section navigation, the path-based `SomList` collection. |
 | **(b)** Generic document | [`b_generic_document.c`](b_generic_document.c) | The language-independent generic runtime — string paths into a sparse store, plus JSON / YAML serialization. |
 | **(c)** Reflection / meta-data | [`c_reflection_metadata.c`](c_reflection_metadata.c) | The value-free reflection surface — load `meta/spec_model.meta.json` into a `SpecModel`, enumerate roots/fields, resolve paths to model nodes. |

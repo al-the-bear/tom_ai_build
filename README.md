@@ -84,12 +84,13 @@ Per pair:
 - `README.md` — what the package is; `readme_howtointegrate.md` — every
   dependency route and how to pin the version.
 - `examples/` — runnable examples, executed by the test suites.
-- `run_tests.sh` — builds and runs the package's full suite.
+- `buildkit.yaml` — its `testkit:` section: `testkit :test` builds and runs
+  the package's full suite.
 
 The cross-language proof lives in
 [`tom_som_conformance/`](tom_som_conformance/README.md): a shared corpus and
 golden logs that all nine runtimes must reproduce byte-identically.
-`tool/run_tests.sh` per package, `tom_som_conformance/tool/run_all_suites.sh
+`testkit :test` per package, `tom_som_conformance/tool/run_all_suites.sh
 --strict` for everything at once.
 
 ## Documentation map

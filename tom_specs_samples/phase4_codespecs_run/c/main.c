@@ -24,7 +24,7 @@
  * result (`spec_codespecs_extract_file_stem`, `_to_yaml`, `_to_markdown`, a
  * `char **err`) is OWNED and freed with `free`. Facade values and `SomList`
  * views borrow the document and own their paths (`*_free`). The sample runs
- * clean under AddressSanitizer and a leak checker (`tool/validate.sh`).
+ * clean under AddressSanitizer and a leak checker (`testkit :test --profile memcheck`).
  */
 #include "tom_som_c_v0.h"
 #include "tom_som_c_v0_meta.h"

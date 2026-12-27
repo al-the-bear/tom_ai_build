@@ -10,8 +10,8 @@ A port of `../bin/author_solution_blueprint.dart`, step for step.
 
 ## Prerequisites
 
-* Python 3.9 or later (`python3 --version`), and PyYAML for the runtime.
-* A checkout of `tom_ai/ai_build`. The Python packages, `tom_som_python_runtime`
+- Python 3.9 or later (`python3 --version`), and PyYAML for the runtime.
+- A checkout of `tom_ai/ai_build`. The Python packages, `tom_som_python_runtime`
   and `tom_som_python_v0`, are **not on PyPI** (the non-Dart runtimes are not
   published to registries), so this sample runs on the checkout's sources.
 
@@ -24,7 +24,7 @@ python3 -m venv .venv
 .venv/bin/python main.py
 ```
 
-or put them on `PYTHONPATH` (what `tool/run_all_samples.sh` does):
+or put them on `PYTHONPATH` (what the sample's `examples:` entry does):
 
 ```bash
 PYTHONPATH=../../../tom_som_python_runtime:../../../tom_som_python_v0 python3 main.py

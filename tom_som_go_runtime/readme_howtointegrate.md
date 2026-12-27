@@ -54,7 +54,7 @@ against.
 When the SOM modules sit alongside your code, resolve the runtime from a local
 checkout with a `replace` directive in your `go.mod`:
 
-```
+```text
 require github.com/al-the-bear/tom_ai_build/tom_som_go_runtime v0.0.0
 
 replace github.com/al-the-bear/tom_ai_build/tom_som_go_runtime => ../tom_som_go_runtime
@@ -81,6 +81,4 @@ The runtime builds with the Go toolchain and has no external dependencies:
 go build ./...                       # compile the runtime
 go vet ./...                         # static checks
 go test ./tests/ -run Conformance    # → "OK: N checks passed"
-# or, all-in-one:
-./run_conformance.sh
 ```

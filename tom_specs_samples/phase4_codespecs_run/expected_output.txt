@@ -96,7 +96,7 @@ Variant A — a sufficient specification
            - "package:tom_core_server/tom_core_server.dart"
 
    The Dart + Tom mapper writes the code from it (`tomspecs :ir-map
-   --mapper dart-tom`; tool/validate.sh checks the trio is exactly
+   --mapper dart-tom`; the records test checks the trio is exactly
    what the IR maps to) —
    codespec/server/lib/src/data_access/customer.dart:
 
@@ -173,7 +173,7 @@ Variant A — a sufficient specification
    Four questions cannot be answered from the trio alone, and each
    brings its own corroborating input. When one is absent the tool
    NAMES on stdout the checks it left unrun — so a skipped check
-   never reads as a passed one. Below, recorded by tool/validate.sh,
+   never reads as a passed one. Below, recorded by the records test,
    the same trio validated twice: once without the extracts and once
    with them.
 

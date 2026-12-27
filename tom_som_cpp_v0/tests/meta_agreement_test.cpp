@@ -21,7 +21,7 @@
 // by the model JSON exporter, a different code path from the meta emitter, so
 // an emitter that drops a root still shows up as a count mismatch.
 //
-// Build & run via `./run_tests.sh`. Exit 0 == all green; prints "OK: N checks".
+// Build & run via `testkit :test`. Exit 0 == all green; prints "OK: N checks".
 //
 // C++ RAII means there is nothing to free: the static trees are owned by the
 // module's function-local statics, the bridge trees by std::unique_ptr, and

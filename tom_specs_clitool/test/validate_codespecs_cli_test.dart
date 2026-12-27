@@ -2,7 +2,7 @@
 /// `--backlinks` index, and the compiled standalone binary.
 ///
 /// The subject is the Phase-4 sample's emitted trio and extracts, which the
-/// sample's `tool/validate.sh` already holds clean in text form; a seeded copy
+/// sample's records test already holds clean in text form; a seeded copy
 /// with one renamed back-link token supplies the violation case.
 library;
 

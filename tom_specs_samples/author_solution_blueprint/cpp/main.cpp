@@ -21,7 +21,7 @@
 // section BORROWS the `som::SpecDocument` it was built over (and `loadFile`
 // fills a caller-owned document), so the document must outlive every facade
 // bound to it. The sample runs clean under AddressSanitizer and a leak checker
-// (`tool/validate.sh`).
+// (`testkit :test --profile memcheck`).
 #include "tom_som_cpp_v0.hpp"
 #include "tom_som_cpp_v0_meta.hpp"
 

@@ -181,9 +181,8 @@ uses (`SOM §19`):
 
 ```bash
 node tests/conformance_runner.js   # → "OK: N checks passed"
-./run_conformance.sh               # the same, via the wrapper
 node --test                        # the thin node:test wrapper
-./run_tests.sh                     # conformance + the per-module suites
+testkit :test                      # conformance + the per-module suites
 ```
 
 The runner asserts byte-for-byte equality of the YAML and Markdown encodings, the
@@ -282,4 +281,4 @@ wrapper (`tests/conformance.test.js`).
 
 Version **1.13.9**, tracking the TomSpecs model version. Requires Node.js ≥ 18
 (verified with Node 22.x). Covered by 13 test files; the conformance runner
-reports **OK: 2302 checks passed** and `./run_tests.sh` is green.
+reports **OK: 2302 checks passed** and `testkit :test` is green.

@@ -28,7 +28,7 @@
  * a `SpecResolution` is released with `spec_resolution_free`, a schema with
  * `docspecs_schema_free`, violations with `docspecs_violation_list_free`,
  * validation errors with `spec_validation_errors_free`. The sample runs clean
- * under AddressSanitizer and a leak checker (`tool/validate.sh`).
+ * under AddressSanitizer and a leak checker (`testkit :test --profile memcheck`).
  */
 #include "tom_som_c_v0.h"
 #include "tom_som_c_v0_meta.h"

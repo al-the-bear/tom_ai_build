@@ -161,8 +161,9 @@ uses (`SOM §19`):
 
 ```bash
 ./build_jar.sh        # JDK-only jar build
-./run_conformance.sh  # compile runtime + runner → "OK: N checks passed"
-./run_tests.sh        # conformance + the per-module suites
+javac -Xlint:all -d build src/tom_som_runtime/*.java tests/ConformanceRunner.java
+java -cp build ConformanceRunner ../tom_som_conformance/corpus   # → "OK: N checks passed"
+testkit :test         # conformance + the per-module suites
 ```
 
 The runner asserts byte-for-byte equality of the YAML and Markdown encodings, the
@@ -268,4 +269,4 @@ the real model of `tom_som_dart_v0/meta/`. `SpecPlaceTest`,
 
 Version **1.13.9**, tracking the TomSpecs model version. Requires JDK ≥ 17
 (verified with `javac`/`java` 21). Covered by 23 test files; the conformance
-runner reports **OK: 2501 checks passed** and `./run_tests.sh` is green.
+runner reports **OK: 2501 checks passed** and `testkit :test` is green.

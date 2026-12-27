@@ -11,7 +11,7 @@
 // in the same path-keyed store the generic API (sample b) reads, which the
 // closing lines prove.
 //
-// Build & run from the project root:  ./run_tests.sh   (builds + runs all three)
+// Build & run from the project root:  testkit :test   (builds + runs all three)
 // or compile directly (see examples/README.md).
 //
 // Ownership (RAII): the `som::SpecDocument` is a value that must outlive every

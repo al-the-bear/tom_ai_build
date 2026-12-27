@@ -156,7 +156,7 @@ port uses (`SOM §19`):
 
 ```bash
 python3 tests/conformance_runner.py   # → "OK: N checks passed"
-./run_tests.sh                        # conformance + the per-module suites
+testkit :test                         # conformance + the per-module suites
 ```
 
 The runner asserts byte-for-byte equality of the YAML and Markdown encodings, the
@@ -252,5 +252,5 @@ cases naming it, the real model of `tom_som_dart_v0/meta/`.
 ## Status
 
 Version **1.13.9**, tracking the TomSpecs model version. Covered by 24 test files;
-the conformance runner reports **OK: 2409 checks passed** and `./run_tests.sh` is
+the conformance runner reports **OK: 2409 checks passed** and `testkit :test` is
 green.

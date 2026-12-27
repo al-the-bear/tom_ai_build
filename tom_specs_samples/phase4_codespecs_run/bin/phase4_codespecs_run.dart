@@ -222,7 +222,7 @@ void _stage3(List<CodeSpecsExtract> extracts) {
   }
   print('');
   print('   The Dart + Tom mapper writes the code from it (`tomspecs :ir-map');
-  print('   --mapper dart-tom`; tool/validate.sh checks the trio is exactly');
+  print('   --mapper dart-tom`; the records test checks the trio is exactly');
   print('   what the IR maps to) —');
   print('   codespec/server/lib/src/data_access/customer.dart:');
   print('');
@@ -270,7 +270,7 @@ void _stage4() {
   print('   Four questions cannot be answered from the trio alone, and each');
   print('   brings its own corroborating input. When one is absent the tool');
   print('   NAMES on stdout the checks it left unrun — so a skipped check');
-  print('   never reads as a passed one. Below, recorded by tool/validate.sh,');
+  print('   never reads as a passed one. Below, recorded by the records test,');
   print('   the same trio validated twice: once without the extracts and once');
   print('   with them.');
   print('');
@@ -422,13 +422,13 @@ final String _authoredExample = File(
   'codespec/server/lib/src/data_access/customer.dart',
 ).readAsStringSync();
 
-/// The stage-4 output, recorded by `tool/validate.sh`.
+/// The stage-4 output, recorded by `test/recorded_reports_test.dart`.
 ///
 /// Recorded rather than run here for the same reason `expected_output.txt`
 /// exists at all: `tom_specs_clitool` is a development tool and not a
 /// dependency of the emitted code, so shelling out to it would make this
 /// program's output depend on whether the workspace happens to be beside it.
-/// `tool/validate.sh` re-runs both invocations and fails if this file has gone
+/// `test/recorded_reports_test.dart` re-runs both invocations and fails if this file has gone
 /// stale, which is what keeps it a record rather than a claim.
 final String _validationReport = File(
   'codespec/validation_report.txt',

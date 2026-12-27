@@ -2,3 +2,26 @@
 # buildkit configuration of full_lifecycle_walkthrough
 
 project_id: TSSFLW
+
+# The walkthrough must print expected_output.txt (testkit :test records
+# `example > dart`); the model version and timestamps differ from run to run
+# and are matched by shape.
+examples:
+  expect: expected_output.txt
+  placeholders:
+    model-version: '\d+\.\d+(?:\.\d+)?(?:\+\d+\.[0-9a-f]+)?'
+    timestamp: '\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z'
+  run:
+    dart:
+      build: [dart pub get]
+      command: dart run
+
+# testkit :test: the walkthrough's own tests (dart test of test/, the
+# language default), then the two reports it records and prints, held to
+# what the tools say now (test_records/; TOM_SAMPLE_RECORD=1 re-records them).
+testkit:
+  testers:
+    - name: records
+      each:
+        - command: dart test test_records
+          name: test_records/recorded_reports_test.dart

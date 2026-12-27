@@ -10,7 +10,7 @@
  * serialization helpers. Anything the typed facade can express is expressible
  * here; the typed facade just makes it type-safe and discoverable.
  *
- * Build & run from the project root:  ./run_tests.sh   (builds + runs all three)
+ * Build & run from the project root:  testkit :test   (builds + runs all three)
  * or compile directly (see examples/README.md).
  *
  * Ownership: `spec_document_to_json` / `document_json_to_canonical_json` and

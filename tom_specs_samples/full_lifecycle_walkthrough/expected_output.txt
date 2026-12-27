@@ -157,7 +157,7 @@ PHASE 4 — CodeSpecs
               a trace to a token no area routed is stale or invented
 
   Both need the extracts, so both run only when `--extracts` is
-  given. `tool/validate.sh` runs the validator twice for exactly
+  given. The records test runs the validator twice for exactly
   that reason; its recorded output is below.
 
   $ tomspecs :codespecs-validate --shared codespec/shared --client codespec/client \

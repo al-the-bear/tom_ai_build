@@ -17,7 +17,7 @@ java -cp build ATypedAccess
 ```
 
 | Sample | File | Access path | Run |
-| ------ | ---- | ----------- | --- |
+| --- | --- | --- | --- |
 | **(a)** Typed object-model | [`ATypedAccess.java`](ATypedAccess.java) | The generated typed facade — named accessors, nested-section navigation, the typed `SomList` collection. | `java -cp build ATypedAccess` |
 | **(b)** Generic document | [`BGenericDocument.java`](BGenericDocument.java) | The language-independent generic runtime — string paths into a sparse store, plus JSON / YAML serialization. | `java -cp build BGenericDocument` |
 | **(c)** Reflection / meta-data | [`CReflectionMetadata.java`](CReflectionMetadata.java) | The value-free reflection surface — load `meta/spec_model.meta.json` into a `SpecModel`, enumerate roots/fields, resolve paths to model nodes. | `java -cp build CReflectionMetadata` |
@@ -28,5 +28,5 @@ their Dart counterparts in `tom_som_dart_v0/example/` and Python counterparts in
 type-safe surface over the exact generic store (b), whose schema is described by
 the reflection model (c).
 
-`../run_tests.sh` compiles these samples alongside the behavioural test
+`testkit :test` compiles these samples alongside the behavioural test
 (`tests/GeneratedModelTest.java`) and runs the test as the green gate.

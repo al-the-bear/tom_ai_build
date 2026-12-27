@@ -22,7 +22,7 @@
 // an emitter that drops a root still shows up as a count mismatch.
 //
 // Zero external deps: a plain `main()` that exits 0 on success (no JUnit), run
-// by `run_tests.sh` from the project directory (the meta JSON is read
+// by `testkit :test` from the project directory (the meta JSON is read
 // relative to the cwd, matching GeneratedModelTest / GoldenLog).
 
 import java.io.IOException;

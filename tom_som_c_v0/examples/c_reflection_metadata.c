@@ -13,7 +13,7 @@
  *
  * Run from the project root:  ./build/c_reflection_metadata [meta.json]
  * The meta-data path defaults to `meta/spec_model.meta.json` (relative to cwd);
- * pass an explicit path to run from elsewhere. `run_tests.sh` runs it from the
+ * pass an explicit path to run from elsewhere. `testkit :test` runs it from the
  * project root so the default resolves.
  */
 #include "tom_som_c_runtime.h"

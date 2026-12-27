@@ -280,7 +280,7 @@ this runtime and which every other port is validated against byte-for-byte
 ```bash
 dart pub get
 dart analyze
-./run_tests.sh        # or: dart test
+testkit :test         # or: dart test
 ```
 
 ## Architecture
@@ -373,4 +373,4 @@ packages, as opposed to this package's own `example/`:
 ## Status
 
 Version **1.10.0**, tracking the TomSpecs model version. Covered by 23 test files
-carrying **793 tests**, conformance suite included; `./run_tests.sh` is green.
+carrying **793 tests**, conformance suite included; `testkit :test` is green.

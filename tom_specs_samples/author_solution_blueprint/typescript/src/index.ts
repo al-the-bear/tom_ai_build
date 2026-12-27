@@ -8,7 +8,8 @@
  *
  * TypeScript adds one thing the dynamic ports cannot show: assigning a section
  * of the wrong type is a COMPILE error. `type-errors/miswritten_section.ts`
- * holds one, and `tool/validate.sh` proves `tsc` still rejects it.
+ * holds one, and the sample's `typescript-type-errors` example proves `tsc`
+ * still rejects it.
  *
  * Six steps, in the order a real authoring task takes them:
  *

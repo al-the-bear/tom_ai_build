@@ -17,7 +17,7 @@ dart run
 
 Everything the sample needs comes from published packages
 (`tom_som_dart_v0`, `tom_som_dart_runtime`, `tom_specs_model`). The recorded
-output is `expected_output.txt`; `../tool/run_all_samples.sh` diffs the two, so
+output is `expected_output.txt`; `testkit :test` (the `examples:` section) diffs the two, so
 this sample is a gate and not a demo.
 
 ## What Phase 4 is
@@ -29,7 +29,7 @@ It runs in **two passes**, and the boundary between them is the single thing
 readers get wrong. So every step the sample prints is marked:
 
 | Stage | | What runs |
-|-------|--|-----------|
+| --- | --- | --- |
 | 1 | **[MECHANICAL]** | The starting prompt's quality gate (`codespecs_prompt.md` §4) |
 | 2 | **[MECHANICAL]** | The extract generator — one bounded, cited extract per area |
 | 3 | **[JUDGMENT]** | The authoring agent — one prompt pass per area, writing the IR the Dart is mapped from |
@@ -56,8 +56,8 @@ schema — *completeness*) and A2 (`validateDocument` over the document's own
 values — the *instance tier*), then A3 (routing totality, which is the strict
 extraction walk itself). It runs them for two documents:
 
-* **Variant A** passes all three, so the run may begin.
-* **Variant B** is the same document with `DAENT-CLAS.aggregateRoot` cleared on
+- **Variant A** passes all three, so the run may begin.
+- **Variant B** is the same document with `DAENT-CLAS.aggregateRoot` cleared on
   both entities. A1 and A2 each report two `missingRequiredField` findings: the
   classification form still holds other values, so its empty required field is
   seen by both tiers. The tiers part where a value is absent rather than empty —
@@ -99,25 +99,25 @@ run" to "ran".
 `tom_specs_clitool` is a **development tool**, not a dependency of the emitted
 code — so it is deliberately absent from this sample's `pubspec.yaml`. Shelling
 out to it from the sample would make the sample's own stdout depend on whether
-the workspace happens to sit beside it, and `run_all_samples.sh` diffs that
-stdout.
+the workspace happens to sit beside it, and the sample's `examples:` entry
+compares that stdout with `expected_output.txt`.
 
 So stage 4's output is recorded in `codespec/validation_report.txt`, and
-`tool/validate.sh` is what keeps the record honest: it re-runs both invocations
-and fails if the file has gone stale. Before them it maps the IR —
+[`test/recorded_reports_test.dart`](test/recorded_reports_test.dart) is what
+keeps the record honest: it re-runs both invocations and fails if the file has
+gone stale. Before them it maps the IR —
 `tomspecs :ir-map --mapper dart-tom --ir codespec/irspecs`, into
 `build/irspecs_mapped/` — and fails unless every Dart file equals the
 committed trio's byte for byte: the trio is what the agent's IR maps to
 (`codespecs_mapping.md` §1.1.2 stage 5). The second invocation is also recorded in
 the form a tool reads, `codespec/validation_report.json` (`--json`), with the
 sample's own path removed from the echoed inputs so the record names no
-machine. Like `run_all_samples.sh`, it **skips with
-the reason stated** when the toolchain is absent, and `--strict` turns a skip
-into a failure.
+machine. It **skips with the reason stated** when `tom_specs_clitool` is not
+beside the sample. `testkit :test` (or `dart test`) runs it:
 
 ```bash
-./tool/validate.sh            # compare against the recorded report
-./tool/validate.sh --record   # overwrite it after a deliberate change
+dart test                        # compare against the recorded reports
+TOM_SAMPLE_RECORD=1 dart test    # overwrite them after a deliberate change
 ```
 
 ## Why the sample authors its own specification
@@ -142,9 +142,9 @@ empty. The stages are the ones below; only the numbers differ.
 ## Files
 
 | Path | |
-|------|--|
+| --- | --- |
 | `bin/phase4_codespecs_run.dart` | The run: the specification, the four stages |
-| `tool/validate.sh` | Records and re-checks stage 4 |
+| `test/recorded_reports_test.dart` | Records and re-checks stage 4 |
 | `codespec/` | The emitted trio — Phase 4's output, with its own README |
 | `codespec/irspecs/` | The IR the authoring agent wrote, one document per area; the trio is mapped from it |
 | `codespec/validation_report.txt` | Stage 4's recorded output |
@@ -155,7 +155,7 @@ empty. The stages are the ones below; only the numbers differ.
 ## Reading on
 
 | Document | For |
-|----------|-----|
+| --- | --- |
 | `tom_specs_model/doc/codespecs_prompt.md` | The gate stage 1 runs, and when a run may begin |
 | `tom_ai/ai_build/tom_core_codespecs/doc/codespecs_mapping.md` | Which SOM section feeds which part; the areas, slices and projects |
 | `tom_ai/ai_build/tom_core_codespecs/doc/codespecs_derivation_contract.md` | What code comes out, and the 37 checks stage 4 runs |

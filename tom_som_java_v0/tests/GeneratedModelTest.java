@@ -25,7 +25,7 @@
 //     committed guard because `golden/` is git-ignored.
 //
 // Zero external deps: a plain `main()` that exits 0 on success (no JUnit), run
-// by `run_tests.sh`.
+// by `testkit :test`.
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -235,7 +235,7 @@ public final class GeneratedModelTest {
   }
 
   // The language-agnostic shared sample; read relative to the project dir so the
-  // ../tom_som_conformance path resolves (matches GoldenLog + run_tests.sh cwd).
+  // ../tom_som_conformance path resolves (matches GoldenLog + testkit :test cwd).
   private static final String SAMPLE_PATH =
       "../tom_som_dart_v0/documents/meridian_order_management.tomspecs.yaml";
 
@@ -451,7 +451,7 @@ public final class GeneratedModelTest {
   // git-ignored, so this committed guard pins the three live-document guarantees
   // the Java golden generator emits over the shared Meridian sample, plus a
   // fourth the golden has no section for — instance-tier cleanliness — so a
-  // regression fails `run_tests.sh`, not only a full nine-toolchain golden run.
+  // regression fails `testkit :test`, not only a full nine-toolchain golden run.
   // Mirrors the Dart (dsa7), Python (dsa8), JavaScript (dsa9), TypeScript (dsa10)
   // and Go (dsa11) durability guards.
   private static void testLiveDocumentCase() {

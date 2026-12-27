@@ -24,7 +24,7 @@
 // and references that BORROW from the model (they live as long as it does);
 // the metadata tree is a static the facade owns; facades BORROW the document.
 // The sample runs clean under AddressSanitizer and a leak checker
-// (`tool/validate.sh`).
+// (`testkit :test --profile memcheck`).
 #include "tom_som_cpp_v0.hpp"
 #include "tom_som_cpp_v0_meta.hpp"
 

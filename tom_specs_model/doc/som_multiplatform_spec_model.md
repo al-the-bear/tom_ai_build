@@ -4610,7 +4610,7 @@ Four ecosystems need a note:
   packaged form rewrites its path dependency into a registry dependency, and
   cargo refuses to package against a runtime crates.io does not carry. Until the
   runtime is published there, the facade's pack verification is its build + test
-  suite (`run_tests.sh`); `cargo package` of the facade becomes runnable the day
+  suite (`testkit :test`); `cargo package` of the facade becomes runnable the day
   the runtime crate is on the registry.
 - **C / C++** have no universal registry. "Package" there means a clean,
   versioned, installable artefact — lib + headers + a `pkg-config` discovery
@@ -4727,9 +4727,10 @@ driver in `tom_som_conformance/tool/`:
 | `regenerate_golden.sh` | Rebuilds all nine golden logs and asserts they are byte-identical — the nine APIs read the same specification identically. |
 | `run_all_suites.sh` | Runs the **eighteen** hand-authored suites (nine runtime + nine `v0` packages), so a red suite surfaces the same way a golden mismatch does. Runs four language-agnostic gates first — the `sample_coverage` instantiation gate (`check_sample_coverage.dart`), `corpus_copies`, `sample_decode` and `sample_validate` — once rather than nine times, and the spec-authoring app's Flutter suite (`editor`) last, since no Dart-only driver can run it. |
 
-Every SOM package carries a uniform `run_tests.sh` that runs everything
-hand-authored in it, whatever the ecosystem underneath (`dart test`, `python3`,
-`npm test`, `go test`, `cargo test`, `javac` + `java`, `make` + `cc`/`g++`).
+Every SOM package declares its tests in the `testkit:` section of its
+`buildkit.yaml`, so `testkit :test` runs everything hand-authored in it, whatever
+the ecosystem underneath (`dart test`, `python3`, `node`, `go test`, `cargo
+test`, `javac` + `java`, `make` + `cc`/`g++`).
 `run_all_suites.sh` is the aggregate over those eighteen: it takes optional
 suite names to narrow the run, `--strict` to fail on a skipped suite,
 `--log-dir` to place the per-suite logs (default: a timestamped folder under the

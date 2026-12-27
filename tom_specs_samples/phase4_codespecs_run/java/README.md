@@ -14,8 +14,8 @@ This port says so where they would be, rather than printing what it did not run.
 
 ## Prerequisites
 
-* JDK 17 or later and Maven 3.9 or later (`mvn -v`).
-* A checkout of `tom_ai/ai_build`. The Java artifacts,
+- JDK 17 or later and Maven 3.9 or later (`mvn -v`).
+- A checkout of `tom_ai/ai_build`. The Java artifacts,
   `io.github.al-the-bear:tom_som_java_runtime` and
   `io.github.al-the-bear:tom_som_java_v0`, are **not on Maven Central** (the
   non-Dart runtimes are not published), so they come from the local Maven
@@ -30,8 +30,8 @@ This port says so where they would be, rather than printing what it did not run.
 mvn -q compile exec:java
 ```
 
-The installs are needed once per model version; `run_all_samples.sh` does them
-once per run. The pom's two dependency versions are the checkout's
+The installs are needed once per model version; the sample's `examples:` entry
+does them on every run. The pom's two dependency versions are the checkout's
 (`tom_som_java_runtime/pom.xml`, `tom_som_java_v0/pom.xml`): a pom left on an
 older version resolves that version's jar from the local repository instead. `exec:java` comes from `exec-maven-plugin`, which Maven fetches
 like any other plugin the first time. The pom passes the checkout to the program

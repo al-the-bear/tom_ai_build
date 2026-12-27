@@ -54,7 +54,7 @@ anything that computes the path rather than knowing it.
 ## Core Components
 
 | Type | Role |
-|------|------|
+| --- | --- |
 | `SpecDocument` | The sparse, path-keyed store of content, form and list values |
 | `SpecModel` | The exported class graph — roots, classes, fields, annotations |
 | `SpecReflection` | Resolves and enumerates paths against the model **without reading values** |
@@ -262,7 +262,7 @@ dropping `linked` or `derived` does; the anchors stay.
 ## When to prefer the generic path
 
 | Prefer the **typed facade** when | Prefer the **generic store** when |
-|----------------------------------|-----------------------------------|
+| --- | --- |
 | The section is known at authoring time | The path is computed, or comes from data |
 | You want the compiler to catch a typo | You are walking every section of a document |
 | You are writing application code | You are writing tooling, a migration or a bulk edit |
@@ -275,7 +275,7 @@ choice is per call site, not per program.
 ## Building and testing
 
 ```bash
-./run_tests.sh
+testkit :test
 ```
 
 Every SOM package carries that same script, whatever the ecosystem underneath,
@@ -306,7 +306,7 @@ Everything that can fail throws. `SpecYamlFormatException` names the path it fai
 The generic path has one failure mode the typed path does not:
 
 | Symptom | Cause |
-|---------|-------|
+| --- | --- |
 | A read returns nothing | The path is absent from the document — **or** it names a section the model does not have. The store cannot tell you which |
 | The encoder reports a value it cannot place | The document holds a path the metadata tree does not describe |
 | Validation reports an error the typed path would not have allowed | The generic store accepts any path; validation is where that is caught |

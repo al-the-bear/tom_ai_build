@@ -436,7 +436,7 @@ void _phase4(_Environment env, SpecDocument sbp, Directory out) {
   print('              a trace to a token no area routed is stale or invented');
   print('');
   print('  Both need the extracts, so both run only when `--extracts` is');
-  print('  given. `tool/validate.sh` runs the validator twice for exactly');
+  print('  given. The records test runs the validator twice for exactly');
   print('  that reason; its recorded output is below.');
   print('');
   for (final line in _validationReport.trimRight().split('\n')) {
@@ -966,7 +966,8 @@ bool get _withExtractsPassed => _checksPassed.hasMatch(_withExtracts);
 /// with the derivation contract, and the gate asks whether every check passed.
 final _checksPassed = RegExp(r'codespecs: \d+ checks passed');
 
-/// Stage-4's recorded validator output, kept current by `tool/validate.sh`.
+/// Stage-4's recorded validator output, kept current by
+/// `test_records/recorded_reports_test.dart`.
 final String _validationReport = File('codespec/validation_report.txt')
     .readAsStringSync();
 

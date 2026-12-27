@@ -13,7 +13,7 @@ dart run
 
 Two dependencies — `tom_som_dart_runtime` and `tom_som_dart_v0` — and nothing
 else. The recorded output is `expected_output.txt`;
-`../tool/run_all_samples.sh` diffs the two, so this sample is a gate and not a
+`testkit :test` (the `examples:` section) diffs the two, so this sample is a gate and not a
 demo.
 
 ## Read this before you write any code

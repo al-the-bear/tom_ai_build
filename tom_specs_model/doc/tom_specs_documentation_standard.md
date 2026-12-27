@@ -27,7 +27,7 @@ TomSpecs documentation lives in **two tiers, and a fact belongs to exactly
 one**.
 
 | Tier | Where | Holds | Owned by |
-|------|-------|-------|----------|
+| --- | --- | --- | --- |
 | **Subject matter** | [`tom_ai/ai_build/tom_specs_model/doc/`](index.md) | The methodology, the object model, the file formats, the CodeSpecs mapping and contract, the creation process, and the specifications of the applications | [`index.md`](index.md) — one authority per document |
 | **Package** | `<package>/README.md` and `<package>/doc/` | How to *use this package's code*: what it is, how to install it, its API, its usage guides, its samples | The package |
 
@@ -96,8 +96,8 @@ The workspace module-README order
 three TomSpecs adaptations marked **[T]**:
 
 | # | Section | Required | Content |
-|---|---------|----------|---------|
-| 1 | `# <package name>` | always | The package name, optionally followed by ` — <five-word gloss>`. |
+| --- | --- | --- | --- |
+| 1 | `# <package name>` | always | The package name, optionally followed by a dash and a five-word gloss (`# <package name> — <gloss>`). |
 | 2 | Cross-references blockquote **[T]** | always | See §2.2. |
 | 3 | One-line description | always | Matches the package manifest's `description` word for word. |
 | 4 | **Where this fits** **[T]** | always | See §2.3. |
@@ -235,7 +235,7 @@ hand-written README states the count.
 A package's `doc/` holds **its own** documentation and nothing else:
 
 | Path | Holds |
-|------|-------|
+| --- | --- |
 | `doc/index.md` | The folder's catalogue — one row per file, linking it, saying what it covers. Mandatory once `doc/` holds more than one file. |
 | `doc/<topic>.md` | One file per module or coherent capability. |
 | `doc/api/api_summary_<module>.md` | The hand-written API summary per module (`_agent_guidelines/dart/api_summary_creation.md`). |
@@ -263,7 +263,7 @@ two different things and a reader unable to tell which tier a file is in.
 ### 3.2 Which packages get one
 
 | Package kind | `doc/` | Rationale |
-|--------------|--------|-----------|
+| --- | --- | --- |
 | Library (`tom_specs_core`, `tom_specs_model`, `tom_code_specs`, `tom_core_codespecs`, `tom_doc_scanner`, `tom_doc_specs`) | yes | Consumed as an API; a README cannot carry the depth. |
 | Tool (`tom_specs_clitool`, `tom_spec_engine`, `tom_spec_engine_scripting`, `tom_som_conformance`) | yes | Command surfaces and scripting planes need per-capability guides. |
 | SOM runtime (`tom_som_<lang>_runtime`, nine) | yes | The generic access API, per language. See §4. |
@@ -353,7 +353,7 @@ follows §1.1 applied one level down — the facade is the typed, normal path; t
 runtime is the generic, reflective one.
 
 | Package | Carries |
-|---------|---------|
+| --- | --- |
 | `tom_som_<lang>_v0` | `doc/tutorial.md` — a **hand-written** tutorial showing how the SOM is used *in this language*, end to end: install, open a document, read a section, edit it, validate, serialize. Plus `build/api_doc/` — the **generated** API reference (§5). |
 | `tom_som_<lang>_runtime` | `doc/generic_access.md` — the reflective/untyped API: the meta-data tree, walking a document without typed classes, and when to prefer it over the facade. Plus its own generated API reference. |
 
@@ -392,7 +392,7 @@ emits the whole §2 template, and the three kinds of input it needs come from
 three different places, each for a reason:
 
 | Input | Source | Why there |
-|-------|--------|-----------|
+| --- | --- | --- |
 | Anything the same in all nine (the §2.2 blockquote, "Where this fits", the architecture and ecosystem diagrams, the cross-link block) | The shared template body | One copy, so a wording fix lands in nine files at once. |
 | Anything true of one language only (`manifestDescription`, `whereThisFitsSentence`, `tutorialSentence`, `examples`, `usageSections`, `verifyCommand`) | A `PackagingDescriptor` field | Required fields, so a tenth language cannot be registered with the section silently missing. |
 | Anything decided by the *model* (the document-roots table, the generated-type count) | Read back from the emitted `meta/spec_model.meta.json` | These are not per-language facts. Nine hand-kept copies would be nine things to keep current, and drift would read as a README describing a model its package no longer implements. |
@@ -412,7 +412,7 @@ The API reference is **generated, never hand-written**, and lands in
 workspace `docs` action writes for every Dart package.
 
 | Language | Generator |
-|----------|-----------|
+| --- | --- |
 | Dart | `dart doc` |
 | Python | `pdoc` |
 | JavaScript / TypeScript | `typedoc` |
@@ -439,7 +439,7 @@ Because it is generated, the quality bar is on the **source comments**, not on
 the reference. The bar:
 
 | Package kind | Public-API documentation coverage |
-|--------------|-----------------------------------|
+| --- | --- |
 | Libraries, tools, SOM runtimes | **95 %** |
 | `tom_specs_reviewer` | **90 %** |
 | Generated packages (`tom_som_*_v0`) | exempt — coverage is the **emitter's** responsibility and is measured on the emitter's templates, not on its output |
@@ -633,16 +633,18 @@ lists what each language covers.
 dependency-closed unit that ships; a sample consumes that unit from the
 registry. Adding one would make every edge in it an approved crossing — which
 would say nothing, and would weaken a walk whose value is that a crossing is
-rare and reasoned. Samples are verified by
-`tom_specs_samples/tool/run_all_samples.sh` instead, which is the same
-arrangement the non-Dart runtimes have: outside the Dart closure walk, inside a
-driver of their own.
+rare and reasoned. Samples are verified by testkit instead (`testkit :test -r`
+in `tom_specs_samples`), through the `examples:` section of each sample's
+`buildkit.yaml`, which is the same arrangement the non-Dart runtimes have:
+outside the Dart closure walk, inside sections of their own.
 
-**Every sample carries an `expected_output.txt`** and the driver compares
-against it. Without one a sample is a demo: nobody would notice it breaking,
-and documentation nobody would notice breaking quietly stops being true. The
-driver treats a missing one as a failure rather than skipping the sample, so
-the omission cannot pass as a pass.
+**Every sample carries an `expected_output.txt`** and its `examples:` entry
+compares against it. Without one a sample is a demo: nobody would notice it
+breaking, and documentation nobody would notice breaking quietly stops being
+true. testkit treats a missing one as a failure rather than skipping the
+example, so the omission cannot pass as a pass. A C or C++ port is also run
+under AddressSanitizer and a leak checker (`testkit :test --profile
+memcheck`).
 
 **Every sample carries a `README.md`** stating what it teaches, its
 prerequisites, the command to run it, and what the reader should see. The
@@ -680,22 +682,24 @@ and a `test/` — where producing them is part of the task it teaches. The
 lifecycle walkthrough does: its Phase 5 derives tests and its Phase 6 implements
 against them, and a walkthrough that only *described* that would be teaching the
 opposite of what the phase says. Keep such source free of workspace
-dependencies, so `dart test` runs it from a clean checkout; the driver runs the
-sample's `tool/validate.sh`, which is where the test run belongs (shelling out
+dependencies, so `dart test` runs it from a clean checkout; testkit runs it
+beside the sample's examples, which is where the test run belongs (shelling out
 to a test runner from the sample itself would make its stdout host-dependent,
-and the driver diffs that stdout).
+and the examples diff that stdout).
 
 **Where a sample's output records something a workspace tool produced, carry a
-`tool/validate.sh` beside it.** The `expected_output.txt` diff proves the sample
+records test beside it.** The `expected_output.txt` diff proves the sample
 still *prints* its record; it says nothing about whether the record is still
 *true*. A workspace tool cannot be a sample's dependency — it is a development
 tool, and shelling out to it would make the sample's stdout depend on whether
 the workspace happens to sit beside it — so the tool's output is recorded as a
-committed artifact and `tool/validate.sh` re-derives it and fails when it has
-gone stale. `--record` overwrites it after a deliberate change. Its SKIP and
-`--strict` semantics are `run_all_samples.sh`'s, and that driver runs it
-automatically for any sample that has one, so the second gate needs no
-registration.
+committed artifact, and a Dart test of the sample
+(`test/recorded_reports_test.dart`, or `test_records/` when a record is itself
+a `dart test` run of `test/`) re-derives it and fails when it has gone stale.
+`TOM_SAMPLE_RECORD=1` makes it overwrite the record after a deliberate change,
+and it skips, naming why, when `tom_specs_clitool` is not beside the sample.
+testkit runs it with the sample's tests (in `test_records/`, as a tester of the
+sample's `testkit:` section), so the second gate needs no driver of its own.
 
 ---
 
@@ -705,7 +709,7 @@ A `tsdoc` todo is finished when every applicable line is true. Applicability is
 decided by §3.2 and §6; a line that does not apply is not silently skipped but
 noted as not applicable.
 
-**README**
+**README:**
 
 - [ ] Sections present in the §2.1 order; no empty heading, no "TBD"
 - [ ] Cross-references blockquote directly under the title, ending with the §1.2 boundary sentence (§2.2)
@@ -732,14 +736,14 @@ noted as not applicable.
 - [ ] No review annotation left — no comment block, question block or inline mark outside code (§3.5)
 - [ ] `doc/api/api_summary_<module>.md` present per module
 
-**API reference and dartdoc**
+**API reference and dartdoc:**
 
 - [ ] Public-API coverage at or above the §5 bar for the package kind
 - [ ] No comment that merely restates its identifier counted toward coverage
 - [ ] `build/api_doc/` **regenerates** with the §5 tool for the language — the folder is gitignored, so what is checked is that `tom_specs_clitool/tool/regenerate_api_references.sh` produces it, not that it is committed
 - [ ] Behaviour decided by a subject-matter document cites it, by name and section
 
-**Corpus**
+**Corpus:**
 
 - [ ] `index.md`'s catalogue is consistent with what the folder holds
 - [ ] The default test run is green, citation gates included

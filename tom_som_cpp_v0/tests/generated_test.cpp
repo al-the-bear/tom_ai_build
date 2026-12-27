@@ -14,7 +14,7 @@
 //   - the instantiation-time version check (SOM §4.2) accepts an editable stamp and
 //     rejects a newer-minor / cross-major stamp by throwing som::SomVersionError.
 //
-// Build & run via `./run_tests.sh` (compiles against the relative runtime
+// Build & run via `testkit :test` (compiles against the relative runtime
 // checkout). Exit 0 == all green; it prints "OK: N checks passed".
 //
 // RAII does the memory management the C harness did by hand: a borrowed
@@ -539,7 +539,7 @@ void testOneCallLoading() {
 // golden log itself is git-ignored, so this committed test pins the three
 // live-document guarantees (round-trip stability, DocSpecs validation, node
 // operations) plus a fourth the golden has no section for — instance-tier
-// cleanliness; a regression fails ./run_tests.sh, not only a full
+// cleanliness; a regression fails testkit :test, not only a full
 // nine-toolchain golden run. Mirrors the Dart (dsa7) … C (dsa14) guards.
 void testLiveDocumentCase() {
   namespace m = tom_som_v0_meta;

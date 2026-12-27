@@ -197,8 +197,7 @@ uses (`SOM §19`):
 make                 # builds the static + shared library + pkg-config file
 make test            # builds + runs the conformance harness → "OK: N checks passed"
 make unittest        # builds + runs the standalone unit tests
-./run_conformance.sh # same as `make test`, via the wrapper script
-./run_tests.sh       # conformance + the per-module suites
+testkit :test        # conformance + the per-module suites
 ```
 
 `make` produces `build/libtom_som_cpp_runtime.a` (static),
@@ -232,7 +231,6 @@ The corpus directory can be overridden:
 
 ```sh
 make test CORPUS=/path/to/corpus
-./run_conformance.sh /path/to/corpus
 ```
 
 ## Architecture
@@ -322,4 +320,4 @@ make test CORPUS=/path/to/corpus
 
 Version **1.13.9**, tracking the TomSpecs model version. Requires a C++17
 compiler. Covered by 24 test files; the conformance runner reports
-**OK: 4555 checks passed** and `./run_tests.sh` is green.
+**OK: 4555 checks passed** and `testkit :test` is green.

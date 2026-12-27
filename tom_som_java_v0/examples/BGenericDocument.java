@@ -8,7 +8,7 @@
 // serialization helpers. Anything the typed facade can express is expressible
 // here; the typed facade just makes it type-safe and discoverable.
 //
-// Compile + run via run_tests.sh, or directly:
+// Compile + run via testkit :test, or directly:
 //   javac -d build -sourcepath src:../tom_som_java_runtime/src \
 //       examples/BGenericDocument.java
 //   java -cp build BGenericDocument

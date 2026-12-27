@@ -9,7 +9,7 @@
 // values are involved; this answers "what CAN the model hold?", not "what does a
 // given document hold?".
 //
-// Compile + run via run_tests.sh, or directly (from the package dir):
+// Compile + run via testkit :test, or directly (from the package dir):
 //   javac -d build -sourcepath src:../tom_som_java_runtime/src \
 //       examples/CReflectionMetadata.java
 //   java -cp build CReflectionMetadata          # reads ./meta/spec_model.meta.json

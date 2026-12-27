@@ -21,7 +21,7 @@ from idea to code fits in one reading.
 ## The walk
 
 | Phase | Artifact | Where | Gate |
-|-------|----------|-------|------|
+| --- | --- | --- | --- |
 | 1 Project Idea | free-form document | `spec/01_project_idea.md` | **G1** idea captured |
 | 2 Solution Blueprint | one schema-bound DocSpecs document | `build/` (generated) | **G2** blueprint complete — *business* |
 | 3 Detailed Specifications | `IFM` + `RSP` at specification depth | `build/` (generated) | **G3** specifications complete — *business* |
@@ -109,7 +109,7 @@ in both directions:
   to a token no area routed is stale or invented.
 
 Both need the extracts, so both run only when `tomspecs :codespecs-validate` is given
-`--extracts`. `tool/validate.sh` therefore runs the validator **twice**, and the
+`--extracts`. The records test therefore runs the validator **twice**, and the
 difference between the two recorded invocations is the demonstration: without
 the extracts those checks announce themselves unrun; with them, they run and
 pass.
@@ -119,7 +119,7 @@ pass.
 `PF-GAT-G6` checks it as unbroken, and here it is, end to end:
 
 | Link | Artifact |
-|------|----------|
+| --- | --- |
 | Requirement | `FR-001` — a booking must not overlap another booking of the same room |
 | Idea | `spec/01_project_idea.md` — "The problem" |
 | Blueprint | `SBP.9`, at overview depth |
@@ -136,18 +136,22 @@ with the code rather than living in a document that can drift from it.
 Two things this sample prints, it cannot produce itself: `tomspecs :codespecs-validate`
 needs `tom_specs_clitool`, a **development tool** rather than a dependency of
 the emitted code, and shelling out to `dart test` would make the sample's stdout
-depend on the host's test runner — which `../tool/run_all_samples.sh` diffs.
+depend on the host's test runner — which the sample's `examples:` entry diffs.
 
 So both are recorded — `codespec/validation_report.txt` and
-`spec/06_implementation_report.txt` — and `tool/validate.sh` keeps the records
-honest by re-deriving them and failing when either has gone stale.
+`spec/06_implementation_report.txt` — and
+[`test_records/recorded_reports_test.dart`](test_records/recorded_reports_test.dart)
+keeps the records honest by re-deriving them and failing when either has gone
+stale. It lives in `test_records/`, not `test/`, because the implementation
+report records a plain `dart test` of `test/`; `testkit :test` runs it as the
+`records` tester:
 
 ```bash
-./tool/validate.sh            # compare against the recorded reports
-./tool/validate.sh --record   # overwrite them after a deliberate change
+dart test test_records                        # compare against the recorded reports
+TOM_SAMPLE_RECORD=1 dart test test_records    # overwrite them after a deliberate change
 ```
 
-Under `--record` the walkthrough's own exit status is ignored, and that is
+When recording, the walkthrough's own exit status is ignored, and that is
 deliberate: gate G4 reads the very report the invocation is about to write, so a
 first record legitimately fails at G4 while still producing the extracts G4
 needs. When *comparing*, the records exist and the run must succeed.
@@ -166,20 +170,20 @@ copies would be demonstrating luck.
 ## Files
 
 | Path | |
-|------|--|
+| --- | --- |
 | `bin/full_lifecycle_walkthrough.dart` | The run: the specifications, the six gates |
 | `spec/01_project_idea.md` | Phase 1 |
 | `spec/05_phase5_baseline.txt` | The recorded RED baseline |
 | `spec/06_implementation_report.txt` | Phase 6's recorded test / analyze / format run |
 | `codespec/` | Phase 4's trio, with its own README |
 | `lib/`, `test/` | Phase 6 and Phase 5 |
-| `tool/validate.sh` | Records and re-checks the two external reports |
-| `expected_output.txt` | What `dart run` prints; the samples driver diffs it |
+| `test_records/` | Records and re-checks the two external reports |
+| `expected_output.txt` | What `dart run` prints; `testkit :test` (the `examples:` section) diffs it |
 
 ## Reading on
 
 | Document | For |
-|----------|-----|
+| --- | --- |
 | `tom_specs_model/doc/tom_specs_project_flow.md` | The process authority: phases, gates, iteration, roles, tooling |
 | `tom_specs_model/doc/codespecs_prompt.md` | Phase 4's starting prompt and its gate |
 | `tom_ai/ai_build/tom_core_codespecs/doc/codespecs_mapping.md` | Which specification section feeds which CodeSpecs part |

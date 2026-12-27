@@ -9,7 +9,7 @@
  * these; this test holds the C surface around it — the errors, the defaults,
  * the meta order and the section positions. Reads
  * `../tom_som_conformance/corpus/links.meta.json` (run from the package root,
- * as run_tests.sh does). Exit status is the number of failed checks. */
+ * as testkit :test does). Exit status is the number of failed checks. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

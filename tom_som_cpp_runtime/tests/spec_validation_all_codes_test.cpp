@@ -2,7 +2,7 @@
 // declaration order: it is the enumerable vocabulary a constant-based port
 // owes its readers in place of an enum, and a code added without it would be
 // invisible to every tool that enumerates the list. Reads the header the
-// constants live in (run from the package root, as run_tests.sh does).
+// constants live in (run from the package root, as testkit :test does).
 #include <cstdio>
 #include <fstream>
 #include <iterator>

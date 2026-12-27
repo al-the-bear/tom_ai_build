@@ -51,7 +51,7 @@ dependencies:
 Each root is a whole TomSpecs document, and the first segment of every path beneath it is its section id. Construct the root you need over a `SpecDocument`; the 1298 model classes are reached through it.
 
 | Section id | Document | Generated root type |
-| ---------- | -------- | ------------------- |
+| --- | --- | --- |
 | `SBP` | Solution Blueprint | `D00SolutionBlueprint` |
 | `CLA` | Current Landscape Assessment | `D01CurrentLandscapeAssessment` |
 | `TOM` | Target Operating Model | `D02TargetOperatingModel` |
@@ -93,7 +93,7 @@ Prints `A platform that unifies our fragmented order systems.` — the value jus
 ## Examples
 
 | Sample | Demonstrates |
-| ------ | ------------ |
+| --- | --- |
 | [`a_typed_access.dart`](example/a_typed_access.dart) | The generated typed facade — named members, nested-section navigation, and the typed `SomList` collection. |
 | [`b_generic_document.dart`](example/b_generic_document.dart) | The generic runtime underneath — string paths into a sparse store, plus JSON and YAML serialization. |
 | [`c_reflection_metadata.dart`](example/c_reflection_metadata.dart) | The value-free reflection surface — take the whole model in one expression (`SOM §10.3`), enumerate roots and fields, resolve a path to the model node it lands on. |
@@ -197,7 +197,7 @@ dart run tom_specs_clitool/bin/tomspecs.dart :som-generate
 ```
 
 | Type | Responsibility |
-| ---- | -------------- |
+| --- | --- |
 | `D00SolutionBlueprint` … | The generated document roots — one per row of the table above, each the typed entry point to a whole document. |
 | `SomNode` | The base every generated section type extends: a document plus the path prefix this section is rooted at. |
 | `SomScalar` | One item of a scalar list: its string value, read and written at the item's own path. |
@@ -260,7 +260,7 @@ Version **1.28.0**, tracking the TomSpecs model version and matching `tom_som_da
 ```bash
 dart pub get
 dart analyze
-./run_tests.sh   # dart test + the three samples
+testkit :test    # dart test + the three samples
 ```
 
 A generated README states no fixed test count: the count moves with the model, and a number this file could not update would go stale the first time the model did. The command above is the standing answer — it runs this package against the shared cross-language corpus (`SOM §19`).

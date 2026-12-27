@@ -316,7 +316,7 @@ registry dependency (SOM §17.3's ecosystem notes): `mvn package` in
 `tom_som_java_v0` needs `mvn install` run in `tom_som_java_runtime` first (local
 `~/.m2` resolution), and `cargo package` of `tom_som_rust_v0` is runnable only
 once `tom_som_rust_runtime` is on crates.io — until then the facade's pack
-verification is its `run_tests.sh` build + suite.
+verification is its build + suite (`testkit :test`).
 
 ## Exercising every toolchain at once
 
@@ -324,7 +324,7 @@ Two drivers in `tom_som_conformance/tool/` reach every language
 ([`som_multiplatform_spec_model.md`](som_multiplatform_spec_model.md) §19.1):
 `regenerate_golden.sh` (the nine golden logs) and `run_all_suites.sh` (the
 eighteen hand-authored suites — nine runtime + nine `v0` packages, each behind
-that package's uniform `run_tests.sh`). Together they are the fastest way to
+that package's `testkit :test`, from the `testkit:` section of its `buildkit.yaml`). Together they are the fastest way to
 confirm a host's whole nine-language stack actually works:
 
 ```bash

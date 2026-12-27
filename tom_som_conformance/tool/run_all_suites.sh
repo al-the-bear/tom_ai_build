@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cross-language suite driver: runs the `run_tests.sh` of every SOM package —
+# Cross-language suite driver: runs `testkit :test` in every SOM package —
 # the nine generic runtimes and the nine generated v0 facades — so a red suite
 # surfaces the same way a golden mismatch does. It also runs the one Flutter
 # suite that depends on them, the spec-authoring app's, which nothing else runs.
@@ -296,11 +296,12 @@ for entry in "${SUITES[@]}"; do
   tool="${entry##*:}"
   is_selected "$name" || continue
 
-  script="$ROOT/tom_som_$name/run_tests.sh"
-  if [ ! -x "$script" ]; then
-    # A missing runner is a defect in this repo, not an environment gap.
-    echo "== $name: FAIL (no executable run_tests.sh) =="
-    RESULTS+=("FAIL $name  (missing $script)")
+  pkg="$ROOT/tom_som_$name"
+  if [ ! -f "$pkg/buildkit.yaml" ]; then
+    # A package without its testkit configuration is a defect in this repo,
+    # not an environment gap.
+    echo "== $name: FAIL (no buildkit.yaml) =="
+    RESULTS+=("FAIL $name  (missing $pkg/buildkit.yaml)")
     failed=$((failed + 1))
     continue
   fi
@@ -308,10 +309,17 @@ for entry in "${SUITES[@]}"; do
     record_skip "$name" "$tool not on PATH"
     continue
   fi
+  if ! command -v testkit > /dev/null 2>&1; then
+    record_skip "$name" "testkit not on PATH"
+    continue
+  fi
 
+  # The package's own suite as its buildkit.yaml declares it; its project
+  # families (the conformance runners, the golden writers) have drivers of
+  # their own.
   log="$LOG_DIR/$name.log"
   echo "== $name =="
-  if ! "$script" > "$log" 2>&1; then
+  if ! (cd "$pkg" && testkit :test --no-update --family none) > "$log" 2>&1; then
     record_fail "$name" "$log"
     continue
   fi

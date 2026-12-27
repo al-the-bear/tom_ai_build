@@ -194,8 +194,7 @@ uses (`SOM §19`):
 go build ./...                                  # compile the runtime
 go vet ./...                                    # static checks
 go test ./tests/ -run Conformance -count=1 -v   # → "OK: N checks passed"
-./run_conformance.sh                            # the same, via the wrapper
-./run_tests.sh                                  # conformance + the per-module suites
+testkit :test                                   # conformance + the per-module suites
 ```
 
 The section-automation tables of this port run in
@@ -308,4 +307,4 @@ guard and the `ROUTE-TOTAL` error cases), the stripped renditions
 
 Version **1.13.9**, tracking the TomSpecs model version. Requires Go ≥ 1.21.
 Covered by 31 test files; the conformance runner reports
-**OK: 2714 checks passed** and `./run_tests.sh` is green.
+**OK: 2714 checks passed** and `testkit :test` is green.

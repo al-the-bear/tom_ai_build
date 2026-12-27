@@ -29,6 +29,16 @@ examples:
       build: [npm install --no-audit --no-fund, npm run build]
       command: node dist/index.js
       needs: npm
+    # The compile-time failure the TypeScript port records: tsc must reject
+    # type-errors/miswritten_section.ts (a section of the wrong type, assigned
+    # or passed where another belongs) with exactly the recorded errors.
+    typescript-type-errors:
+      dir: typescript
+      build: [npm install --no-audit --no-fund, npm run build]
+      command: ./node_modules/.bin/tsc -p tsconfig.type-errors.json --pretty false
+      exit: 2
+      expect: typescript/type-errors/expected_tsc_output.txt
+      needs: npm
     go:
       dir: go
       build:
