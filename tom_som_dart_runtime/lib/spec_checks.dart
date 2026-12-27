@@ -48,6 +48,13 @@ export 'src/spec_checks/message_keys_check.dart'
         checkMessageKeys,
         messageKeyFindingCodes,
         messagePlaceholders;
+export 'src/spec_checks/inventory.dart'
+    show
+        Inventory,
+        InventoryEntry,
+        InventoryKind,
+        buildInventory,
+        inventoryKinds;
 export 'src/spec_checks/usage_check.dart'
     show
         UsageException,

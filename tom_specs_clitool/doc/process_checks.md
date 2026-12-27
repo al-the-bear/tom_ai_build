@@ -37,6 +37,7 @@ package folder does the same.
 | `:spec-data-model` | `<doc.tomspecs.yaml>... [--json]` | The data model agrees with itself: keys' columns and foreign keys are attributes of their entity, enumeration attributes name their enum, business objects' key states are their entity's states (findings, exit `1`); relationship summaries and uuid attributes against the relationships (warnings); see [The data model](#the-data-model). |
 | `:spec-message-keys` | `<doc.tomspecs.yaml>... [--json]` | The message-key registry: no key twice, every key with its default copy and the placeholders it declares, a copy key on every enum value and error code, every key a field or text names registered; all findings (exit `1`); see [The message keys](#the-message-keys). |
 | `:spec-usage` | `<doc.tomspecs.yaml>... [--json]` | The registry entries nothing reaches, per kind — external systems, interfaces, screens, operations, rules, acceptance criteria, entities, actors —, as warnings (exit `0`); reviewed leads in `checks/usage_exceptions.yaml` stay quiet; see [What nothing reaches](#what-nothing-reaches). |
+| `:spec-inventory` | `<doc.tomspecs.yaml>... [--out <file.md>] [--json]` | The inventory a consistency round works from: per element kind every entry, where it is defined and how often each top-level section and each document names it, a zero marked as a lead; a checklist, always exit `0`; see [The inventory](#the-inventory). |
 | `:spec-fill-frem` | `<doc.tomspecs.yaml> [--dry-run] [--rendition <doc.tomspecs.md>]` | Fills every functional requirement's `FREM` (version, last modified, modified by) from the document's git history; see [Filling FREM from git](#filling-frem-from-git). |
 | `:spec-sync-report` | `<doc.tomspecs.yaml>… [--pairs <ids>] [--at-gate] [--json]` | The document-set validation; a set holding a release document `PRM` is checked with its Blueprint too; see [Checking a release document with its Blueprint](#checking-a-release-document-with-its-blueprint). |
 | `:spec-prm-migrate` | `--blueprint <sbp.tomspecs.yaml> [--detail <doc.tomspecs.yaml>…] --prm <prm.tomspecs.yaml> [--expected-revision <rev>] [--stage-folder <dir>] [--dry-run] [--json]` | Moves the Blueprint's deprecated release fields into a release document (`PRM`) and lists the texts a person moves; see [Moving the release fields into the PRM](#moving-the-release-fields-into-the-prm). |
@@ -241,6 +242,42 @@ error (exit `2`). An exception no lead matches is printed as `STALE`: the lead
 was fixed, or the entry renamed. `--json` prints `spec-usage`: `entries` (per
 class section id), `counts`, the `warnings` (code, document, path, entry,
 name, message), `quieted` and `unusedExceptions`.
+
+## The inventory
+
+`:spec-inventory` writes the inventory a consistency round works from (the
+process `tom_specs` writes it to `inventory.md` of the step folder with
+`--out`; without it the Markdown goes to standard output). It is a checklist,
+not a check: per element kind every entry of the document set, where it is
+defined, and how often each top-level section and each document names it
+outside the entry itself.
+
+| Kind | Classes (name) |
+| --- | --- |
+| Entities | `DAENT` (`entityName`) |
+| Roles and rights | `AZRO` (`roleName`), `AZGR`, `ENT` (`entitlementName`) |
+| Actors | `ACEN`, `EAE` |
+| Screens | `SCREN` |
+| Screen actions | `SCRAC` (`actionId`) |
+| Operations | `SVOPE` (`operationName`) |
+| Interfaces and external systems | `EIE`, `DIE`, `EXSYCO` |
+| Services | `EXSDE` |
+| Functions | `FUNCT` |
+| Processes | `BPREN` |
+
+An entry is named by its section id or its name: the name field the table
+gives, else its headline without a leading number (`ACT-01` of
+`ACT-01 Order Clerk`). A name of one token (`listUsers`, `tenant-top-admin`,
+`UserAccount`) counts as a whole token; a name of several words as a phrase,
+ignoring case. Texts are every form field value and content, read with every
+inline mark accepted; a place naming an entry by id and by name counts once.
+
+Each kind's table gives the entry's id, name and document path, the counts
+per top-level section (`<root> <section>`, e.g. `SBP INDM`, the sections that
+name it), the counts per document (every document of the set, a zero written
+`**0**`), and **lead** where nothing names it. An entry two documents hold is
+listed once per document. `--json` prints `spec-inventory`: the documents and,
+per kind, the entries with `bySection`, `byDocument` and `lead`.
 
 ## The ISO/IEC 25010 cross-map
 

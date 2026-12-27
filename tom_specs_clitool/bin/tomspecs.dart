@@ -541,6 +541,22 @@ final List<TomspecsCommand> tomspecsCommands = [
     ],
   ),
   _check(
+    'spec-inventory',
+    'inventory',
+    'Write the inventory a consistency round works from',
+    options: const [
+      OptionDefinition.option(
+        name: 'out',
+        description: 'Write the Markdown inventory to this file.',
+        valueName: 'file.md',
+      ),
+      OptionDefinition.flag(
+        name: 'json',
+        description: 'Print the inventory as JSON.',
+      ),
+    ],
+  ),
+  _check(
     'spec-fill-frem',
     'fill-frem',
     "Fill each functional requirement's FREM from the document's git history",

@@ -37,6 +37,10 @@
 - `spec_checks.dart`: `checkUsage`, the registry entries nothing reaches per
   kind, as warnings with reviewed exceptions (`UsageException`,
   `usage_exceptions.yaml`; `tomspecs :spec-usage`), and `criterionCitations`.
+- `spec_checks.dart`: `buildInventory`, the inventory a consistency round
+  works from — per element kind every entry, where it is defined, how often
+  each section and document names it (`Inventory.toMarkdown`;
+  `tomspecs :spec-inventory`).
 - `spec_checks.dart`: `checkDataModel`, the data model against itself —
   keys' columns and foreign keys, enumeration attributes' enums, business
   objects' key states, relationship summaries and uuid attributes

@@ -43,6 +43,7 @@ const Map<String, String> specCheckCommandNames = {
   'data-model': 'spec-data-model',
   'message-keys': 'spec-message-keys',
   'usage': 'spec-usage',
+  'inventory': 'spec-inventory',
 };
 
 /// [specChecksCommands]' usage line of [check], with the check id replaced by
@@ -135,6 +136,11 @@ const Map<String, String> specChecksCommands = {
       'usage <doc.tomspecs.yaml>... [--json] — the registry entries no '
       'reference field, link row or text names, per kind, as warnings; '
       'reviewed leads in checks/usage_exceptions.yaml stay quiet',
+  'inventory':
+      'inventory <doc.tomspecs.yaml>... [--out <file.md>] [--json] — the '
+      'inventory a consistency round works from: per element kind every '
+      'entry, where it is defined and how often each section and document '
+      'names it, a zero marked as a lead',
 };
 
 /// The top-level options; a check's own arguments follow its name and are
@@ -199,6 +205,7 @@ int runSpecChecks(List<String> arguments, {IOSink? out, IOSink? err}) {
       'data-model' => _dataModel(args, o, e),
       'message-keys' => _messageKeys(args, o, e),
       'usage' => _specUsage(args, specRoot, o, e),
+      'inventory' => _inventory(args, o, e),
       _ => 2,
     };
   } on _Usage catch (u) {
@@ -1643,6 +1650,56 @@ int _specUsage(List<String> args, String? specRoot, IOSink o, IOSink e) {
     'usage     ${report.warnings.length} warning(s) ${report.counts}, '
     '${report.quieted.length} quieted by exceptions, '
     '${report.unused.length} stale exception(s)',
+  );
+  return 0;
+}
+
+int _inventory(List<String> args, IOSink o, IOSink e) {
+  final out = _option(args, '--out');
+  final json = _flag(args, '--json');
+  if (args.isEmpty) throw _Usage();
+  final docs = <String, SpecDocument>{};
+  for (final path in args) {
+    final text = _read(path);
+    try {
+      docs[p.basename(path)] = _definitionOf(text).decode(text);
+    } on Exception catch (x) {
+      e.writeln('DECODE FAILED: $path: $x');
+      return 1;
+    } on ArgumentError catch (x) {
+      e.writeln('DECODE FAILED: $path: ${x.message}');
+      return 1;
+    }
+  }
+  final inventory = buildInventory(somSpecModel, docs);
+  if (json) {
+    o.writeln(
+      const JsonEncoder.withIndent('  ').convert({
+        'format': 'spec-inventory',
+        'documents': inventory.documents,
+        'kinds': {
+          for (final k in inventoryKinds)
+            k.key: [
+              for (final x
+                  in inventory.entries[k.key] ?? const <InventoryEntry>[])
+                x.toJson(),
+            ],
+        },
+      }),
+    );
+    return 0;
+  }
+  final markdown = inventory.toMarkdown();
+  if (out == null) {
+    o.write(markdown);
+    return 0;
+  }
+  File(out)
+    ..parent.createSync(recursive: true)
+    ..writeAsStringSync(markdown);
+  o.writeln(
+    'inventory ${inventory.entries.values.fold(0, (n, l) => n + l.length)} '
+    'entries, ${inventory.leads} lead(s) -> $out',
   );
   return 0;
 }
